@@ -1,0 +1,14 @@
+interface Pet for T { fn len(self: Self) -> String; fn add(self: Self, n: i32) -> String; fn to_string(self: Self) -> String }
+impl Pet for String { fn len(self: Self) -> String { "pet len" } fn add(self: Self, n: i32) -> String { "pet add" } fn to_string(self: Self) -> String { "pet text" } }
+impl Pet for i32 { fn len(self: Self) -> String { "pet len" } fn add(self: Self, n: i32) -> String { "pet add" } fn to_string(self: Self) -> String { "pet text" } }
+impl Pet for Array i32 { fn len(self: Self) -> String { "pet len" } fn add(self: Self, n: i32) -> String { "pet add" } fn to_string(self: Self) -> String { "pet text" } }
+interface Make for T { fn make() -> String }
+interface Other for T { fn make() -> String }
+struct Dog { id: i32 }
+methods Dog { fn make() -> String { "inherent" } }
+impl Make for Dog { fn make() -> String { "make" } }
+impl Other for Dog { fn make() -> String { "other" } }
+fn make<T: Make>(x: T) -> String { T.make() }
+fn show<T: Pet>(p: T) -> String { `${p.len()} ${p.add(1)} ${p.to_string()}` }
+fn sum<T: Add T T>(a: T, b: T) -> T { a.add(b) }
+fn main() -> void { print(show("a")); print(show(3)); print(show([3])); print(sum(1, 2)); print(make(Dog { id: 1 })) }

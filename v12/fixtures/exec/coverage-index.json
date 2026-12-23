@@ -975,5 +975,13 @@
   {"id": "exec/10_01_default_method_bound_by_own_interface", "status": "seeded", "spec_sections": ["10.1.2"], "focus": "a default method's where clause may name its own interface"},
   {"id": "exec/10_02_method_parameter_names", "status": "seeded", "spec_sections": ["10.2.1"], "focus": "an implementation's method may rename its type parameters"},
   {"id": "exec/10_02_inherited_methods_supplied", "status": "seeded", "spec_sections": ["10.2.2"], "focus": "a base interface's methods come from any implementation of the base"},
-  {"id": "exec/05_02_literal_against_interface", "status": "seeded", "spec_sections": ["5.2.8"], "focus": "a literal pattern tests the value an interface component holds"}
+  {"id": "exec/05_02_literal_against_interface", "status": "seeded", "spec_sections": ["5.2.8"], "focus": "a literal pattern tests the value an interface component holds"},
+  {"id": "exec/10_03_bound_receiver_methods", "status": "seeded", "spec_sections": ["9.4", "10.3.1"], "focus": "only the bounds of a type parameter supply its methods"},
+  {"id": "exec/10_03_bound_receiver_sources", "status": "seeded", "spec_sections": ["9.4", "10.2.5"], "focus": "free functions and blanket implementations serve type parameters"},
+  {"id": "exec/10_03_bound_receiver_builtin_types", "status": "seeded", "spec_sections": ["9.4", "10.3.2"], "focus": "bounds supply methods of builtin types and statics in generic bodies"},
+  {"id": "exec/10_03_bound_receiver_named_implementation", "status": "seeded", "spec_sections": ["10.3.5"], "focus": "named implementations keep serving a bound with a contested method name"},
+  {"id": "exec/10_03_bound_receiver_dynamic", "status": "seeded", "spec_sections": ["6.10.1", "9.4"], "focus": "generic functions defined at run time use the methods of their bounds"},
+  {"id": "exec/10_03_qualified_error_calls", "status": "seeded", "spec_sections": ["10.3.3"], "focus": "Error.message(value) and Error.cause(value)"},
+  {"id": "exec/10_03_qualified_builtin_interface_calls", "status": "seeded", "spec_sections": ["10.3.3"], "focus": "qualified calls of built-in interfaces"},
+  {"id": "exec/10_03_ambiguous_bound_method_diag", "status": "seeded", "spec_sections": ["10.3.3", "9.4"], "focus": "two bounds declaring one method are ambiguous"}
 ]

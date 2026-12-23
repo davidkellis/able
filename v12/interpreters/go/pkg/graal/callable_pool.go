@@ -28,6 +28,12 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 	if len(site) != 0 {
 		value = g.designatedValue(site[0], value)
 	}
+	receiver, bounded := g.boundReceiver(site, value)
+	if bounded && len(receiver.Interfaces) == 1 && receiver.Interfaces[0] == "Error" && value.kind != kindInterface {
+		if sig := g.errorMethod(name); sig != nil && len(args) == 0 && len(explicit) == 0 {
+			return &callableCandidate{sig: sig, params: sig.params, ret: sig.ret}, true, nil
+		}
+	}
 	if candidate, found, err := g.generatorCandidate(value, name, args, explicit); found || err != nil {
 		return candidate, found, err
 	}
@@ -36,7 +42,7 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 			return nil, false, nil
 		}
 	}
-	if value.kind == kindStruct {
+	if value.kind == kindStruct && !bounded {
 		if layout := g.layoutByClass(value.class); layout != nil {
 			for _, declaration := range layout.fields {
 				if declaration.name != name {
@@ -66,7 +72,7 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 	using := usingMethodSite(site)
 	owner := typeQualifiedOwner(site)
 	methods := methodTargetsNamed(name)
-	if owner == "" && g.defaultBodyUsesInterface(value, name) {
+	if bounded || owner == "" && g.defaultBodyUsesInterface(value, name) {
 		methods = nil
 	}
 	for method := range methods {
@@ -107,8 +113,9 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 	}
 	// Lexical bindings shadow the module free-function binding, while their
 	// signatures compete with other callable categories through the same pool.
+	free := !bounded || len(receiver.Interfaces) == 0
 	lexical := lexicalUFCSName(site)
-	if lexical != "" {
+	if lexical != "" && free {
 		candidate, err := g.lexicalCallableCandidate(lexical, value, args, explicit)
 		if err != nil {
 			failure = err
@@ -117,7 +124,7 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 		}
 	}
 	// Only source function names already in the caller's scope enter UFCS.
-	if lexical == "" && hasFunctionReceiver(g.fns[name], g.generics[name]) {
+	if lexical == "" && free && hasFunctionReceiver(g.fns[name], g.generics[name]) {
 		call := &ast.FunctionCall{Callee: ast.ID(name), Arguments: append([]ast.Expression{ast.ID("$ufcs_receiver")}, args...), TypeArguments: explicit}
 		if using != nil {
 			call.Using = using.Using
@@ -158,6 +165,9 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 			}
 		}
 		found = selected
+	}
+	if bounded {
+		found = boundReceiverMethods(receiver, found)
 	}
 	found = g.parameterBoundMethods(value, distinctBoundMethods(found))
 	if len(found) == 0 && value.kind == kindInterface && (value.class == errorClass || extendsError(value)) && len(args) == 0 && len(explicit) == 0 {

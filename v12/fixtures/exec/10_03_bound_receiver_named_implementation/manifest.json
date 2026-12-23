@@ -1,0 +1,13 @@
+{
+  "description": "A named implementation chosen for a bound serves the bound's method when another interface has the same name",
+  "expect": {
+    "stdout": [
+      "Rex",
+      "Fido",
+      "FidoFidoFido",
+      "Fido",
+      "Rex"
+    ],
+    "exit": 0
+  }
+}

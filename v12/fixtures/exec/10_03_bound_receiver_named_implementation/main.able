@@ -1,0 +1,10 @@
+interface Pet for T { fn name(self: Self) -> String }
+interface Product for T { fn name(self: Self) -> String }
+struct Dog { id: i32 }
+impl Pet for Dog { fn name(self: Self) -> String { "Rex" } }
+Fido = impl Pet for Dog { fn name(self: Self) -> String { "Fido" } }
+impl Product for Dog { fn name(self: Self) -> String { "SKU-42" } }
+fn show<T: Pet>(p: T) -> String { p.name() }
+fn both<T: Pet>(p: T) -> String { show(p) + p.name() + Pet.name(p) }
+fn view<T: Pet>(p: T) -> String { q: Pet := p; q.name() }
+fn main() -> void { d := Dog { id: 1 }; print(show(d) ); print(show(d) using Fido); print(both(d) using Fido); print(view(d) using Fido); u: Dog | i32 := d; print(u match { case x: Dog => show(x), case _: i32 => "" }) }

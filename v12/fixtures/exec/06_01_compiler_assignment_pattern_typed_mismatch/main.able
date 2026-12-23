@@ -5,7 +5,7 @@ import able.collections.hash_map.*
 ## Semantics: typed pattern mismatches yield an Error value (falsy).
 
 fn main() -> void {
-  value := 1
+  value: i32 | HashMap String i32 := 1
   if map_value: HashMap String i32 := value {
     print("ok")
   } else {

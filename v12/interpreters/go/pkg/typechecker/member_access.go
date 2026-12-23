@@ -427,7 +427,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			})
 			break
 		}
-		if ty.InterfaceName == "Error" {
+		if ty.InterfaceName == "Error" && !c.interfaceMemberObjectIsTypeNamespace(env, expr.Object) {
 			if memberType, ok := c.errorMemberType(memberName); ok {
 				final := c.finalizeMemberAccessType(expr, wrapType, memberType)
 				return diags, final
@@ -498,6 +498,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 					Node:    expr,
 				})
 				break
+			}
+			if owners := c.boundMethodOwners(append(c.typeParamConstraints(constraintSubjectKey(ty)), c.typeParamConstraints(parameter.ParameterName)...), memberName); len(owners) != 0 {
+				c.noteBoundReceiver(expr, parameter.ParameterName, interfaceNames(owners))
 			}
 			return diags, c.finalizeMemberAccessType(expr, wrapType, methodType)
 		}
@@ -834,7 +837,18 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			})
 			break
 		}
+		c.lastMethodSelection = MethodSelection{}
+		owners := c.boundMethodOwners(c.typeParamConstraints(ty.ParameterName), memberName)
+		if diag, ambiguous := c.ambiguousBoundMethod(expr, ty.ParameterName, memberName, owners); ambiguous {
+			diags = append(diags, diag)
+			break
+		}
 		if fnType, ok := c.lookupTypeParamMethod(ty.ParameterName, memberName); ok {
+			names := interfaceNames(owners)
+			if len(names) == 0 {
+				names = c.selectedMethodOwners(memberName)
+			}
+			c.noteBoundReceiver(expr, ty.ParameterName, names)
 			final := c.finalizeMemberAccessType(expr, wrapType, fnType)
 			return diags, final
 		}
@@ -845,6 +859,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		// (`impl<T: A> Show for T`) supplies its methods too.
 		fnType, ok, detail := c.lookupParameterBlanketMethod(ty, memberName)
 		if ok {
+			c.noteBoundReceiver(expr, ty.ParameterName, c.selectedMethodOwners(memberName))
 			final := c.finalizeMemberAccessType(expr, wrapType, fnType)
 			return diags, final
 		}
@@ -853,6 +868,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			break
 		}
 		if ufcsType, ok := c.typeParameterUfcsFunction(env, ty, memberName); ok {
+			c.noteBoundReceiver(expr, ty.ParameterName, []string{})
 			return diags, c.finalizeMemberAccessType(expr, wrapType, ufcsType)
 		}
 		diags = append(diags, Diagnostic{

@@ -1,0 +1,22 @@
+{
+  "description": "Error.message(value) and Error.cause(value) work like every qualified interface call",
+  "expect": {
+    "stdout": [
+      "error text",
+      "error text",
+      "error text",
+      "plain 1",
+      "wrap error text",
+      "error text",
+      "error text",
+      "field text",
+      "letter text",
+      "error text",
+      "error text",
+      "plain 2",
+      "error text",
+      "index 5 out of bounds for length 1"
+    ],
+    "exit": 0
+  }
+}

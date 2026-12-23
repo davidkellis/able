@@ -47,6 +47,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 	var diagnostics []ModuleDiagnostic
 	inferred := make(map[string]InferenceMap)
 	laterUse := make(map[string]InferenceMap)
+	bound := make(map[string]BoundReceiverMap)
 	methodSelections := make(map[string]MethodSelectionMap)
 	callableSelections := make(map[string]CallableSelectionMap)
 	patternCoverage := make(map[string]PatternCoverageMap)
@@ -75,6 +76,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		}
 		// An unnamed entry module's later-use facts are kept too (under "").
 		laterUse[mod.Package] = checker.LaterUseTypes()
+		bound[mod.Package] = checker.BoundReceivers()
 		if mod.Package != "" {
 			inferred[mod.Package] = checker.Inference()
 			methodSelections[mod.Package] = checker.MethodSelections()
@@ -120,6 +122,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		Packages:    shadow.SourceNames(pc.clonePackageSummaries()),
 		Inferred:    inferred,
 		LaterUse:    laterUse,
+		Bound:       bound,
 		Methods:     methodSelections,
 		Calls:       callableSelections,
 		Coverage:    patternCoverage,

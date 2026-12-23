@@ -190,6 +190,9 @@ func (g *gen) emitMethodTarget(value valType, name string, args []ast.Expression
 }
 
 func (g *gen) staticMethodTarget(owner, name string, args []ast.Expression, explicit []ast.TypeExpression) (*fnSig, bool, error) {
+	if g.boundStatic(g.staticSite) {
+		return nil, false, nil
+	}
 	typ, err := g.typeOf(ast.Ty(owner))
 	if value, ok := g.definitionReceiver(owner); ok {
 		typ, err = value, nil

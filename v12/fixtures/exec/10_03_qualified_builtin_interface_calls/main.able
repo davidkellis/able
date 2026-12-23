@@ -1,0 +1,20 @@
+import able.core.interfaces.{Error, Index, Apply}
+import able.collections.array
+struct P { x: i32, clone: i32, to_string: String }
+impl Display for P { fn to_string(self: Self) -> String { `P${self.x}` } }
+impl Clone for P { fn clone(self: Self) -> P { P { x: self.x + 1, clone: 0, to_string: "f" } } }
+impl PartialEq P for P { fn eq(self: Self, other: Self) -> bool { self.x == other.x } }
+struct Twice { apply: i32 }
+impl Apply i32 i32 for Twice { fn apply(self: Self, n: i32) -> i32 { n * 2 } }
+fn main() -> void {
+  p := P { x: 1, clone: 5, to_string: "field" }
+  print(Display.to_string(p))
+  print(Clone.clone(p).x)
+  print(PartialEq.eq(p, p))
+  print(Apply.apply(Twice { apply: 1 }, 4))
+  print(Add.add(1, 2))
+  print(Display.to_string(3))
+  print(Iterable.iterator([7, 8]).next() match { case n: i32 => n, case _ => 0 })
+  print(Index.get([7, 8], 1)!!)
+  print(Ord.cmp(1, 2) match { case Less => "less", case _ => "other" })
+}

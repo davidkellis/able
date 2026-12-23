@@ -1,6 +1,8 @@
 package graal
 
 import (
+	"sync"
+
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/typechecker"
@@ -27,6 +29,10 @@ var checkedLaterUse struct {
 	// program is the result of checking the program being compiled, when the
 	// source checker has already run on it.
 	program *typechecker.CheckResult
+	// bound says which bounds supply members of type parameters; loadBound
+	// checks the program the first time a body needs it.
+	bound     map[boundReceiverKey]typechecker.BoundReceiver
+	loadBound func() (typechecker.CheckResult, error)
 }
 
 func laterUseKeyOf(id *ast.Identifier) laterUseKey {
@@ -39,17 +45,19 @@ func laterUseKeyOf(id *ast.Identifier) laterUseKey {
 func useCheckedLaterUse(result typechecker.CheckResult) func() {
 	previous := checkedLaterUse
 	checkedLaterUse.table, checkedLaterUse.load, checkedLaterUse.program = laterUseTable(result), nil, &result
+	checkedLaterUse.bound, checkedLaterUse.loadBound = boundReceiverTable(result), nil
 	return func() { checkedLaterUse = previous }
 }
 
 // checkLaterUseOnDemand arranges for the program at path to be checked when a
 // declaration first needs a later-use fact, unless facts are already present.
-func checkLaterUseOnDemand(path string, searchPaths []driver.SearchPath) func() {
+// Source compiled at run time uses only the facts about type parameters.
+func checkLaterUseOnDemand(path string, searchPaths []driver.SearchPath, runtimeSource bool) func() {
 	previous := checkedLaterUse
-	if previous.table != nil || previous.load != nil {
+	if previous.table != nil || previous.load != nil || previous.bound != nil || previous.loadBound != nil {
 		return func() {}
 	}
-	checkedLaterUse.load = func() (typechecker.CheckResult, error) {
+	load := sync.OnceValues(func() (typechecker.CheckResult, error) {
 		loader, err := driver.NewLoader(searchPaths)
 		if err != nil {
 			return typechecker.CheckResult{}, err
@@ -60,6 +68,10 @@ func checkLaterUseOnDemand(path string, searchPaths []driver.SearchPath) func() 
 			return typechecker.CheckResult{}, err
 		}
 		return typechecker.NewProgramChecker().Check(program)
+	})
+	checkedLaterUse.loadBound = load
+	if !runtimeSource {
+		checkedLaterUse.load = load
 	}
 	return func() { checkedLaterUse = previous }
 }

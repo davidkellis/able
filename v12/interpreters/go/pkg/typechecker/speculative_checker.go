@@ -15,6 +15,7 @@ func (c *Checker) speculativeChecker() *Checker {
 	s := *c
 	s.infer = maps.Clone(c.infer)
 	s.laterUseTypes = maps.Clone(c.laterUseTypes)
+	s.boundReceivers = maps.Clone(c.boundReceivers)
 	s.methodSelections = maps.Clone(c.methodSelections)
 	s.callableSelections = maps.Clone(c.callableSelections)
 	s.patternCoverage = maps.Clone(c.patternCoverage)
