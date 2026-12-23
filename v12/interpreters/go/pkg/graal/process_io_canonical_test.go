@@ -31,7 +31,7 @@ func TestCanonicalIOBytesAndNominalErrors(t *testing.T) {
 	source := `import able.io.{IOError, Closed, read_all, close, read}
 extern java fn input()->IoHandle {return new java.io.ByteArrayInputStream(new byte[]{(byte)255,0,65});}
 fn main() {
- h:=input();data:=read_all(h,2)
+ h:=input();data:=read_all(h,2)!!
  print(data.len());print(data[0]);print(data[1]);print(data[2])
  close(h)!!
  read(h,1) match {
@@ -56,7 +56,7 @@ extern java fn input()->IoHandle {return new java.io.ByteArrayInputStream("é\r\
 fn main() {
  h:=input();reader:=BufferedReader.new(h,1)
  print(reader.read_line());print(reader.read_line());print(reader.read_line());print(reader.read_line())
- print(decode_utf8(read_all(input(),2))!!)
+ print(decode_utf8(read_all(input(),2)!!)!!)
  close(h)!!
  read(h,1) match {
   case error:IOError=>{

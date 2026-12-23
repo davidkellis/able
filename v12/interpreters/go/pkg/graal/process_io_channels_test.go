@@ -90,7 +90,7 @@ final class ShortInput implements java.nio.channels.ReadableByteChannel {
 }}
 extern java fn input()->IoHandle {return new ShortInput();}
 fn main()->void {
- h:=input();bytes:=read_all(h,3);close(h)!!
+ h:=input();bytes:=read_all(h,3)!!;close(h)!!
  print(bytes.len());print(bytes[0]);print(bytes[1])
 }`, map[string]string{})
 	runImplementationEntry(t, entry, "2\n255\n65\n")

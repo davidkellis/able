@@ -9,6 +9,6 @@ fn main() {
     os.exit(3)
     print("task continued")
   }
-  task.value()
+  task.value() or {}
   print("main continued")
 }

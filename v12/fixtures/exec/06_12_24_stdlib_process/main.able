@@ -21,7 +21,7 @@ fn main() -> void {
     case nil => {}
   }
   handle := process.spawn(spec)!!
-  out := io.decode_utf8(io.read_all(process.stdout(handle), 128))!!
+  out := io.decode_utf8(io.read_all(process.stdout(handle), 128)!!)!!
   status := process.wait(handle)!!
 
   print(`spawn_exit_zero ${status.code == 0}`)
