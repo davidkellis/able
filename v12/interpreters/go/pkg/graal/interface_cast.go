@@ -1,6 +1,8 @@
 package graal
 
 import (
+	"errors"
+	"fmt"
 	"sort"
 
 	"able/interpreter-go/pkg/ast"
@@ -67,16 +69,22 @@ func (g *gen) emitCheckedInterfaceCast(got, target valType, at ast.Node) error {
 				g.a.checkcast(interfaceViewClass)
 				g.a.invokeInterface(interfaceViewClass, "$payload", "()Ljava/lang/Object;")
 			}
-			g.unbox(value)
-			if err := g.coerce(value, target, at); err != nil {
-				return err
+			if message := g.ambiguousCast(value, target); message != "" {
+				g.a.popCat1()
+				g.a.ldcString(message)
+				g.emitStringRaise()
+			} else {
+				g.unbox(value)
+				if err := g.coerce(value, target, at); err != nil {
+					return err
+				}
+				g.a.gotoLabel(done)
 			}
-			g.a.gotoLabel(done)
 			g.a.setStack(prefix)
 			g.a.label(next)
 		}
 	}
-	g.a.ldcString("value does not implement " + target.class)
+	g.a.ldcString("value does not implement " + interfaceLabel(target.class))
 	g.emitStringRaise()
 	g.a.setStack(prefix)
 	g.a.label(existing)
@@ -85,6 +93,20 @@ func (g *gen) emitCheckedInterfaceCast(got, target valType, at ast.Node) error {
 	g.a.setStack(append(prefix, target.vinfo()))
 	g.a.label(done)
 	return nil
+}
+
+// ambiguousCast is the error a cast raises once it meets a value whose type
+// has no single most specific implementation (§10.3.4), or "".
+func (g *gen) ambiguousCast(value, target valType) string {
+	want, err := interfaceValueLayout(target, g.structs, g.ifaces)
+	if err != nil || want == nil {
+		return ""
+	}
+	_, err = selectTypeInterfaceImplementation(g.regionEvidence(value, target), want, g.structs)
+	if ambiguity := (*ambiguousImplementationError)(nil); errors.As(err, &ambiguity) {
+		return fmt.Sprintf("ambiguous implementations of %s for %s", want.name, patternTypeLabel(value))
+	}
+	return ""
 }
 
 func (g *gen) emitErrorPayloadCast(got, target valType, at ast.Node) error {

@@ -1,0 +1,13 @@
+{
+  "description": "Runtime-checked casts to an interface raise ambiguity and missing-implementation errors",
+  "expect": {
+    "stdout": [
+      "odd",
+      "ambiguous implementations of Shown for Both",
+      "value does not implement Shown",
+      "odd",
+      "ambiguous implementations of Shown for Both",
+      "value does not implement Shown"
+    ]
+  }
+}

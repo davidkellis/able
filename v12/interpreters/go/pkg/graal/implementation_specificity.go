@@ -168,5 +168,14 @@ func ambiguousImplementations(name string, candidates []*ifaceLayout) error {
 		ordered = append(ordered, label)
 	}
 	sort.Strings(ordered)
-	return fmt.Errorf("ambiguous implementation of %s; candidates: %s; hide a conflicting import or call a named implementation explicitly", name, strings.Join(ordered, ", "))
+	return &ambiguousImplementationError{name: name, candidates: ordered}
+}
+
+type ambiguousImplementationError struct {
+	name       string
+	candidates []string
+}
+
+func (e *ambiguousImplementationError) Error() string {
+	return fmt.Sprintf("ambiguous implementation of %s; candidates: %s; hide a conflicting import or call a named implementation explicitly", e.name, strings.Join(e.candidates, ", "))
 }

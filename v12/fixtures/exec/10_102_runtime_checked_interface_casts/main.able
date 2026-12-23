@@ -1,0 +1,72 @@
+package main
+
+## A cast to an interface from a value whose concrete type is not known selects
+## the implementation when it is evaluated: a type with two equally specific
+## ones raises an ambiguity error, and one with none raises too (spec 10.3.4).
+
+interface Shown { fn show(self: Self) -> String }
+interface Odd { fn odd(self: Self) -> i32 }
+interface Even { fn even(self: Self) -> i32 }
+interface Any { fn any(self: Self) -> i32 }
+struct Both {}
+struct One {}
+struct Neither {}
+impl Any for Both { fn any(self: Self) -> i32 { 1 } }
+impl Any for One { fn any(self: Self) -> i32 { 2 } }
+impl Any for Neither { fn any(self: Self) -> i32 { 3 } }
+impl Odd for Both { fn odd(self: Self) -> i32 { 1 } }
+impl Even for Both { fn even(self: Self) -> i32 { 2 } }
+impl Odd for One { fn odd(self: Self) -> i32 { 1 } }
+impl<T: Odd> Shown for T { fn show(self: Self) -> String { "odd" } }
+impl<T: Even> Shown for T { fn show(self: Self) -> String { "even" } }
+
+fn cast(value: Any) -> String {
+  do {
+    shown := value as Shown
+    shown.show()
+  } rescue { case e: Error => e.message() }
+}
+
+fn compiled() {
+  print(cast(One {}))
+  print(cast(Both {}))
+  print(cast(Neither {}))
+}
+
+fn main() {
+  compiled()
+  ## The same program as runtime-defined code.
+  p := dyn.def_package("rules.rt") or { e => raise e }
+  p.def("
+interface Shown { fn show(self: Self) -> String }
+interface Odd { fn odd(self: Self) -> i32 }
+interface Even { fn even(self: Self) -> i32 }
+interface Any { fn any(self: Self) -> i32 }
+struct Both {}
+struct One {}
+struct Neither {}
+impl Any for Both { fn any(self: Self) -> i32 { 1 } }
+impl Any for One { fn any(self: Self) -> i32 { 2 } }
+impl Any for Neither { fn any(self: Self) -> i32 { 3 } }
+impl Odd for Both { fn odd(self: Self) -> i32 { 1 } }
+impl Even for Both { fn even(self: Self) -> i32 { 2 } }
+impl Odd for One { fn odd(self: Self) -> i32 { 1 } }
+impl<T: Odd> Shown for T { fn show(self: Self) -> String { \"odd\" } }
+impl<T: Even> Shown for T { fn show(self: Self) -> String { \"even\" } }
+
+fn cast(value: Any) -> String {
+  do {
+    shown := value as Shown
+    shown.show()
+  } rescue { case e: Error => e.message() }
+}
+
+fn run() {
+  print(cast(One {}))
+  print(cast(Both {}))
+  print(cast(Neither {}))
+}
+") or { e => raise e }
+  dynimport rules.rt.{run}
+  run()
+}
