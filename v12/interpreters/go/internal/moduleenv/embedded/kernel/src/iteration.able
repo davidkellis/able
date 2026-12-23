@@ -118,7 +118,7 @@ interface Iterator T for Self {
   ## Lazily groups elements into arrays of `size`; the last may be shorter.
   ## Raises if `size` is not positive.
   fn chunks(self: Self, size: i32) -> Iterator (Array T) {
-    if size <= 0 { raise "chunks: size must be positive" }
+    if size <= 0 { raise RangeError { message: "chunks: size must be positive" } }
     Iterator (Array T) { gen =>
       iter := self
       chunk: Array T := Array.with_capacity(size)
@@ -143,7 +143,7 @@ interface Iterator T for Self {
   ## Lazily yields each run of `size` consecutive elements, as fresh arrays.
   ## Raises if `size` is not positive.
   fn windows(self: Self, size: i32) -> Iterator (Array T) {
-    if size <= 0 { raise "windows: size must be positive" }
+    if size <= 0 { raise RangeError { message: "windows: size must be positive" } }
     Iterator (Array T) { gen =>
       iter := self
       window: Array T := Array.with_capacity(size)
@@ -183,7 +183,7 @@ interface Iterator T for Self {
   ## (`step_by(2)` keeps positions 0, 2, 4, ...). Raises if `step` is not
   ## positive.
   fn step_by(self: Self, step: i32) -> Iterator T {
-    if step <= 0 { raise "step_by: step must be positive" }
+    if step <= 0 { raise RangeError { message: "step_by: step must be positive" } }
     StepByAdapter { source: self, step: step, started: false }
   }
 
