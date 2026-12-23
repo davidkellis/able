@@ -16,7 +16,7 @@ fn run(count:i64)->i64 {
  while index<count {data.push((index%251_i64) as u8);index+=1_i64}
  reader:=new_reader();writer:=new_writer()
  producer:=spawn do {write_all(writer,data)!! ensure {close(writer)!!}}
- received:=read_all(reader,nil) ensure {close(reader)!!}
+ received:=read_all(reader,nil)!! ensure {close(reader)!!}
  producer.value() or {err=>raise err}
  total:=0_i64
  for byte in received {total=total.wrapping_add(byte as i64)}

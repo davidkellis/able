@@ -51,7 +51,7 @@ fn main() -> void {
     print(`read_text ${fs.read_text(file)!!}`)
 
     reader := fs.open(file, fs.read_only(), nil)!!
-    all := io.read_all(reader, nil)
+    all := io.read_all(reader, nil)!!
     io.close(reader)!!
     print(`read_all_len ${all.len()}`)
 
