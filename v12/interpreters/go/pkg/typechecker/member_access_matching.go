@@ -118,6 +118,20 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 	if actual == nil || isUnknownType(actual) {
 		return true, 0
 	}
+	if want, got, built := builtinArguments(pattern, actual); built {
+		if len(want) != len(got) {
+			return false, 0
+		}
+		score := 0
+		for i := range want {
+			ok, s := matchTypeArgument(got[i], want[i], subst)
+			if !ok {
+				return false, 0
+			}
+			score += s
+		}
+		return true, score
+	}
 	switch p := pattern.(type) {
 	case TypeParameterType:
 		if p.ParameterName == "" {
@@ -207,6 +221,41 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 		return true, 0
 	}
 	return false, 0
+}
+
+// builtinArguments pairs the type arguments of a built-in generic pattern
+// (`Array T`, `Future T`, ...) with those of the actual type, whichever of
+// their encodings either uses. got is empty for another type.
+func builtinArguments(pattern, actual Type) (want, got []Type, built bool) {
+	actual = normalizeSpecialType(actual)
+	switch p := normalizeSpecialType(pattern).(type) {
+	case ArrayType:
+		if a, ok := actual.(ArrayType); ok {
+			got = []Type{a.Element}
+		}
+		return []Type{p.Element}, got, true
+	case IteratorType:
+		if a, ok := actual.(IteratorType); ok {
+			got = []Type{a.Element}
+		}
+		return []Type{p.Element}, got, true
+	case RangeType:
+		if a, ok := actual.(RangeType); ok {
+			got = []Type{a.Element}
+		}
+		return []Type{p.Element}, got, true
+	case FutureType:
+		if a, ok := actual.(FutureType); ok {
+			got = []Type{a.Result}
+		}
+		return []Type{p.Result}, got, true
+	case MapType:
+		if a, ok := actual.(MapType); ok {
+			got = []Type{a.Key, a.Value}
+		}
+		return []Type{p.Key, p.Value}, got, true
+	}
+	return nil, nil, false
 }
 
 // matchFunctionArgument matches a function type against a pattern such as

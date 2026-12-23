@@ -139,7 +139,11 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 					resultType = exprType
 				}
 			default:
-				diags = append(diags, c.checkStatement(blockEnv, s)...)
+				stmtDiags, value := c.checkBlockStatement(blockEnv, s, idx == len(e.Body)-1, nil)
+				diags = append(diags, stmtDiags...)
+				if value != nil {
+					resultType = value
+				}
 			}
 		}
 		c.infer.set(e, resultType)
@@ -449,7 +453,11 @@ loop:
 				resultType = exprType
 			}
 		default:
-			diags = append(diags, c.checkStatement(blockEnv, s)...)
+			stmtDiags, value := c.checkBlockStatement(blockEnv, s, idx == len(e.Body)-1, expected)
+			diags = append(diags, stmtDiags...)
+			if value != nil {
+				resultType = value
+			}
 		}
 	}
 	if c.designatedBlockValue(resultType, expected) {

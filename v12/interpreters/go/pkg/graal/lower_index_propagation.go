@@ -17,7 +17,17 @@ func (g *gen) nativeIndexPayload(expr ast.Expression) (valType, bool) {
 }
 
 // Consume an already evaluated receiver/key pair. Only this read's bounds
-// failure returns early; exceptions from evaluating either operand still raise.
+// failure leaves early (see emitIndexFailure); exceptions from evaluating either operand still raise.
 func (g *gen) emitPropagatingArrayRead(array valType, at ast.Node) (valType, error) {
 	return g.emitNativeArrayRead(array, at, true)
+}
+
+// emitIndexFailure leaves an `xs[i]!` or `xs[i]!!` with the IndexError on the
+// stack.
+func (g *gen) emitIndexFailure(elem valType, at ast.Node) error {
+	if g.unwrappingIndex {
+		g.wrapRaised()
+		return nil
+	}
+	return g.emitPropagatedFailure(errorType(), outcomeType(kindResult, elem), at)
 }

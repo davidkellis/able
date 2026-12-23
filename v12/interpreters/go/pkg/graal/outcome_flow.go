@@ -140,8 +140,9 @@ func (g *gen) dispatchAlternatives(typ valType, split func(valType) bool, succes
 }
 
 // emitOutcomeOperand emits the operand of `!` or `!!` as an outcome whose
-// success and failure variants can be dispatched.
-func (g *gen) emitOutcomeOperand(operand ast.Expression) (valType, error) {
+// success and failure variants can be dispatched. unwrap raises the bounds
+// Error of an array read, which `!` returns.
+func (g *gen) emitOutcomeOperand(operand ast.Expression, unwrap bool) (valType, error) {
 	var inner valType
 	var err error
 	if g.directDynamicResult(operand) {
@@ -149,10 +150,10 @@ func (g *gen) emitOutcomeOperand(operand ast.Expression) (valType, error) {
 		// An open dynamic result cannot use a guessed scalar return carrier.
 		inner, _, err = g.emitDynScalarCall(operand.(*ast.FunctionCall), "value")
 	} else if _, ok := g.nativeIndexPayload(operand); ok {
-		previous := g.propagatingIndex
-		g.propagatingIndex = operand.(*ast.IndexExpression)
+		previous, unwrapping := g.propagatingIndex, g.unwrappingIndex
+		g.propagatingIndex, g.unwrappingIndex = operand.(*ast.IndexExpression), unwrap
 		inner, err = g.emitHandle(operand)
-		g.propagatingIndex = previous
+		g.propagatingIndex, g.unwrappingIndex = previous, unwrapping
 	} else {
 		inner, err = g.emitHandle(operand)
 		// Observe a task that produces the outcome, but keep tasks inside an
@@ -169,7 +170,7 @@ func (g *gen) emitPropagate(expr *ast.PropagationExpression) (valType, error) {
 	if g.inModuleInitializer() && g.fn.name != dynamicEvaluationEntry && !g.inDynamicRealm() {
 		return valType{}, g.fail(expr, "`!` at package level has no enclosing function to receive the failure; handle it with or, else or match")
 	}
-	inner, err := g.emitOutcomeOperand(expr.Expression)
+	inner, err := g.emitOutcomeOperand(expr.Expression, false)
 	if err != nil {
 		return valType{}, err
 	}

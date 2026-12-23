@@ -231,7 +231,7 @@ func (g *gen) emitScalarIndexError(site scalarArrayIndex, at ast.Node) error {
 		return nil
 	}
 	if site.propagate {
-		return g.emitPropagatedFailure(errorType(), outcomeType(kindResult, site.array.elem), at)
+		return g.emitIndexFailure(site.array.elem, at)
 	}
 	g.wrapRaised()
 	return nil

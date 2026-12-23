@@ -25,7 +25,13 @@ func collectFunctions(filename string, module *ast.Module, structs map[string]*s
 	if err != nil {
 		return nil, nil, err
 	}
-	impls = append(impls, userImpls...)
+	// The package's own implementations can meet the bounds of a generic Error
+	// implementation anywhere in the program.
+	bounded, err := applyNotedErrorImpls(0)
+	if err != nil {
+		return nil, nil, err
+	}
+	impls = append(append(impls, userImpls...), bounded...)
 	for _, fn := range impls {
 		if seen[fn.name] {
 			return nil, nil, fmt.Errorf("%s:%d: duplicate function %s", filename, lineOf(fn.fn), fn.name)

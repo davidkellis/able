@@ -62,7 +62,7 @@ func (g *gen) emitNativeArrayRead(array valType, at ast.Node, propagate bool) (v
 	g.a.putfield(indexErrorClass, "length", "J")
 	if !propagate {
 		g.packFailure()
-	} else if err := g.emitPropagatedFailure(errorType(), outcomeType(kindResult, *array.elem), at); err != nil {
+	} else if err := g.emitIndexFailure(*array.elem, at); err != nil {
 		return valType{}, err
 	}
 	g.a.setStack(result)

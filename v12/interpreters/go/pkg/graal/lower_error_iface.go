@@ -67,38 +67,39 @@ func collectErrorImpls(filename string, module *ast.Module, structs map[string]*
 		}
 	}
 	separate := len(impls)
+	noted := len(errorBlankets)
+	errorBlanketsPending = true
 	for index, impl := range append(impls, parts...) {
-		if len(impl.GenericParams) > 0 && len(impl.InterfaceArgs) == 0 {
-			sigs, err := noteGenericErrorImpl(filename, impl, structs, ifaces)
-			if err != nil {
+		inferImplGenerics(impl, structs, ifaces)
+		if len(impl.InterfaceArgs) > 0 {
+			return nil, fmt.Errorf("%s:%d: Error takes no type arguments", filename, lineOf(impl))
+		}
+		if _, applied := impl.TargetType.(*ast.GenericTypeExpression); applied || len(impl.GenericParams) > 0 {
+			if err := noteGenericErrorImpl(filename, impl, index >= separate, structs, ifaces); err != nil {
 				return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
 			}
-			fns = append(fns, sigs...)
 			continue
 		}
-		if len(impl.GenericParams) > 0 || len(impl.InterfaceArgs) > 0 {
-			return nil, fmt.Errorf("%s:%d: this impl is not lowered yet", filename, lineOf(impl))
+		target, err := resolveTypeEnv(impl.TargetType, structs, ifaces, nil)
+		if err != nil {
+			return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
 		}
-		simple, ok := impl.TargetType.(*ast.SimpleTypeExpression)
-		if !ok || simple.Name == nil {
+		layout := layoutByClassName(structs, target.class)
+		if target.kind != kindStruct || layout == nil {
 			return nil, fmt.Errorf("%s:%d: impl Error needs a struct target", filename, lineOf(impl))
-		}
-		layout := structs[simple.Name.Name]
-		if layout == nil {
-			return nil, fmt.Errorf("%s:%d: unknown struct %s", filename, lineOf(impl), simple.Name.Name)
 		}
 		if index >= separate && layout.implementsError {
 			continue // a separate implementation of the base serves it (§10.2.2)
 		}
-		if seen[layout.name] {
+		if seen[layout.className] {
 			return nil, fmt.Errorf("%s:%d: duplicate impl Error for %s", filename, lineOf(impl), layout.name)
 		}
-		seen[layout.name] = true
+		seen[layout.className] = true
 		message, cause, err := errorImplMethods(filename, impl, layout.name)
 		if err != nil {
 			return nil, err
 		}
-		self := valType{kind: kindStruct, class: layout.className}
+		self := layoutSelfType(layout)
 		msgSig, err := errorMethodSig(filename, structs, ifaces, layout, message, self, stringType(), "message")
 		if err != nil {
 			return nil, err
@@ -112,7 +113,8 @@ func collectErrorImpls(filename string, module *ast.Module, structs map[string]*
 		layout.errorCauseJVM = causeSig.jvm
 		fns = append(fns, msgSig, causeSig)
 	}
-	return fns, nil
+	generic, err := applyNotedErrorImpls(noted)
+	return append(fns, generic...), err
 }
 
 func errorImplMethods(filename string, impl *ast.ImplementationDefinition, target string) (*ast.FunctionDefinition, *ast.FunctionDefinition, error) {
