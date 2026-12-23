@@ -1,0 +1,15 @@
+## A logical operator yields an operand, whose type an Error, a struct, an Option
+## or a Result on the left leaves open or decides (spec 6.3.2, 6.11).
+struct Bad {}
+impl Error for Bad { fn message(self: Self) -> String { "bad" } fn cause(self: Self) -> ?Error { nil } }
+struct P { x: i32 }
+fn r(ok: bool) -> !i32 { if ok { 3 } else { Bad {} } }
+fn o(ok: bool) -> ?i32 { if ok { 4 } else { nil } }
+fn main() -> void {
+  a: i32 := Bad {} || 5
+  print(a)
+  b := P { x: 1 } && 6; print(b + 1)
+  print((r(false) || 7) match { case n: i32 => n, case e: Error => -1 })
+  c: ?i32 := o(true) || 8; print(c)
+  d := o(false) || r(true); print(d!!)
+}

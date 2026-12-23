@@ -8,6 +8,9 @@ import (
 )
 
 func (g *gen) callableValueField(value valType, mem *ast.MemberAccessExpression) (valType, bool) {
+	if _, bound := g.boundReceiver([]ast.Node{mem}, value); bound {
+		return valType{}, false // a type parameter has no fields
+	}
 	if value.kind == kindStruct {
 		if layout := g.layoutByClass(value.class); layout != nil {
 			if field, err := g.memberValueField(value, layout, mem.Member); err == nil {
@@ -125,7 +128,7 @@ func (g *gen) partialMember(mem *ast.MemberAccessExpression, value valType, args
 		if method.static || !g.methodSetVisible(method) {
 			continue
 		}
-		bound, matches := method.receiverBindings(value)
+		value, bound, matches := method.instanceBindings(value)
 		if !matches {
 			continue
 		}

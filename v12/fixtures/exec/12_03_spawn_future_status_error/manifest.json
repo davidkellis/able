@@ -6,8 +6,8 @@
       "ok values 21 21",
       "counter 1",
       "err status Failed",
-      "err message Future failed: boom",
-      "err rethrow Future failed: boom"
+      "err message boom",
+      "err rethrow boom"
     ],
     "exit": 0
   }

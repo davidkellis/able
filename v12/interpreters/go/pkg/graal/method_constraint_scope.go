@@ -1,8 +1,6 @@
 package graal
 
 import (
-	"fmt"
-
 	"able/interpreter-go/pkg/ast"
 )
 
@@ -42,7 +40,7 @@ func methodScopeConstraints(parameters []*ast.GenericParameter, where []*ast.Whe
 	for _, parameter := range parameters {
 		name := parameter.Name.Name
 		if _, ok := bound[name]; !ok {
-			return nil, fmt.Errorf("cannot infer %s", name)
+			return nil, &uninferredTypeArgument{name: name}
 		}
 		for _, requirement := range parameter.Constraints {
 			class, err := constraintClass(requirement, structs, ifaces, bound)

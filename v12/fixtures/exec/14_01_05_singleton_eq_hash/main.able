@@ -1,0 +1,36 @@
+import able.collections.hash_map.{HashMap}
+import able.collections.hash_set.{HashSet}
+struct Red;
+struct Blue;
+private struct Hidden;
+union Color = Red | Blue
+struct Pixel { color: Color, mark: Red }
+derive Eq for Pixel
+struct Tag;
+struct Pair T { left: T, right: T }
+derive Eq, Hash for Pair T
+fn same_value<T: Eq>(x: T, y: T) -> bool { x == y }
+fn partly<T: PartialEq T>(x: T, y: T) -> bool { x != y }
+fn called<T: Eq>(x: T, y: T) -> bool { x.eq(y) }
+fn count<T>(xs: Array T) -> i64 where T: Hash + Eq { m := HashMap.new<T, bool>(); for x in xs { m.set(x, true) }; m.size() as i64 }
+methods Tag { fn hash(self: Self) -> String { "own hash" } }
+fn main() -> void {
+  print(same_value(Red, Red))
+  print(partly(Red, Red))
+  print(called(Hidden, Hidden))
+  c: Color := Red
+  print(same_value<Color>(c, Blue))
+  print(called<Color>(c, Red))
+  print([Red] == [Red])
+  print([c, Blue] == [c, Red])
+  print(Pixel { color: c, mark: Red } == Pixel { color: Red, mark: Red })
+  print(Pixel { color: Blue, mark: Red } == Pixel { color: c, mark: Red })
+  print(count([Red, Red]))
+  print(count([Pair { left: Red, right: Red }, Pair { left: Red, right: Red }]))
+  print(Red.eq(Red))
+  t := Tag
+  print(t.hash())
+  o: ?Red := nil
+  print(same_value<?Red>(o, Red))
+  print("ok")
+}

@@ -1,0 +1,18 @@
+fn f() -> !i32 { (spawn { raise RangeError { message: "t" }; 1 }).value() }
+fn g(c: bool) { if c { return 5 }; raise RangeError { message: "g" }; 1 }
+fn h() { raise RangeError { message: "h" }; "text" }
+fn k() { x := 1; loop { raise RangeError { message: "k" } }; x }
+fn m() { return 3; "never" }
+fn tell(v: Error | i32 | String) -> String { v match { case n: i32 => `${n}`, case s: String => s, case e: Error => e.message() } }
+fn main() -> void {
+  print(tell(f()))
+  print(tell(g(true))); print(tell(g(false) rescue { case e: Error => { e.message() } }))
+  print(h() rescue { case e: Error => e.message() })
+  print((k() + 1) rescue { case e: Error => -1 })
+  print(m() + 1)
+  l := { c: bool => raise RangeError { message: "l" }; [1] }
+  print(l(true).len() rescue { case e: Error => 0 })
+  t := spawn { future_yield(); raise RangeError { message: "late" }; "s" }
+  s: String := t.value() match { case s: String => s, case e: Error => e.message() }
+  print(s)
+}

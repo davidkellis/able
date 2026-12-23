@@ -1,0 +1,15 @@
+{
+  "description": "array elements are upcast to an interface whose argument they determine",
+  "expect": {
+    "stdout": [
+      "axbx",
+      "ayby",
+      "d12",
+      "azbz",
+      "dqzaz",
+      "bt",
+      "bwaw"
+    ],
+    "exit": 0
+  }
+}

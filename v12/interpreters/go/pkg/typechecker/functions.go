@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -83,6 +84,7 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 	var diags []Diagnostic
 	c.pushConstraintScope(fnType.TypeParams, fnType.Where)
 	defer c.popConstraintScope()
+	diags = append(diags, repeatedParameterDiagnostics(def.Params)...)
 
 	// Bind parameters using the collected signature when available.
 	for idx, param := range def.Params {
@@ -187,12 +189,13 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 					assignable = c.typeAssignableToExpectedInterfaceMember(bodyType, expectedReturn)
 				}
 				if !assignable {
-					diags = append(diags, c.assignabilityDiagnostic(
+					diags = append(diags, assignabilityDiagnostic(
 						fmt.Sprintf(
-							"typechecker: function '%s' body returns %s, expected %s",
+							"typechecker: function '%s' body returns %s, expected %s%s",
 							defName(def),
 							formatType(bodyType),
 							formatType(expectedReturn),
+							c.ambiguityNote(bodyType, expectedReturn),
 						),
 						def.Body,
 						bodyType,
@@ -324,7 +327,7 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 	}
 
 	lambdaEnv := env.Extend()
-	var diags []Diagnostic
+	diags := repeatedParameterDiagnostics(expr.Params)
 	typeParams, whereSpecs := c.callableGenericSignature(expr.GenericParams, expr.WhereClause)
 	if len(typeParams) > 0 || len(whereSpecs) > 0 {
 		c.pushConstraintScope(typeParams, whereSpecs)
@@ -355,6 +358,11 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 				Node:    param,
 			})
 		}
+	}
+
+	if slices.ContainsFunc(paramTypes, containsUnknownType) {
+		c.openLambdas++
+		defer func() { c.openLambdas-- }()
 	}
 
 	var receiver Type
@@ -420,8 +428,8 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 				bodyType = coerced
 			} else if !c.typeAssignableInExpectedContext(bodyType, expectedReturn) &&
 				!c.typeAssignableToExpectedInterfaceMember(bodyType, expectedReturn) {
-				diags = append(diags, c.assignabilityDiagnostic(
-					fmt.Sprintf("typechecker: lambda body returns %s, expected %s", typeName(bodyType), typeName(expectedReturn)),
+				diags = append(diags, assignabilityDiagnostic(
+					fmt.Sprintf("typechecker: lambda body returns %s, expected %s%s", typeName(bodyType), typeName(expectedReturn), c.ambiguityNote(bodyType, expectedReturn)),
 					expr.Body,
 					bodyType,
 					expectedReturn,
@@ -515,7 +523,7 @@ func (c *Checker) checkReturnStatement(env *Environment, stmt *ast.ReturnStateme
 					}
 				}
 				if !assignable {
-					message := fmt.Sprintf("typechecker: return expects %s, got %s%s", typeName(expected), typeName(returnType), c.hiddenAssignmentNote(returnType, expected))
+					message := fmt.Sprintf("typechecker: return expects %s, got %s%s", typeName(expected), typeName(returnType), c.ambiguityNote(returnType, expected))
 					if msg, ok := literalMismatchMessage(returnType, expected); ok {
 						message = fmt.Sprintf("typechecker: %s", msg)
 					}

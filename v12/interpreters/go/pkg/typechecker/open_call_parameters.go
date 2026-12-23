@@ -1,0 +1,61 @@
+package typechecker
+
+// CheckWithoutImports tells the checker that the module's imports are not
+// loaded. A call whose arguments depend on an imported declaration then leaves
+// some of the callee's type parameters open. Their names mean nothing at the
+// call, so its result and callback types become unknown instead of naming a
+// parameter that may not exist there, or is another one of the same name.
+func (c *Checker) CheckWithoutImports() { c.importsMissing = true }
+
+// openParameters maps the type parameters an instantiated call left open to
+// the unknown type when imports are missing.
+func (c *Checker) openParameters(inst FunctionType) map[string]Type {
+	if !c.importsMissing || len(inst.TypeParams) == 0 {
+		return nil
+	}
+	open := make(map[string]Type, len(inst.TypeParams))
+	for _, param := range inst.TypeParams {
+		if param.Name != "" {
+			open[param.Name] = UnknownType{}
+		}
+	}
+	return open
+}
+
+// callResultType is the type of a call. A parameter the call left open that is
+// spelled like one in scope here (`Array.new()` in `fn f<T>`) is still open, not
+// that one.
+func (c *Checker) callResultType(inst FunctionType) Type {
+	open := c.openParameters(inst)
+	for _, param := range inst.TypeParams {
+		if open == nil && c.typeParamInScope(param.Name) {
+			open = make(map[string]Type)
+		}
+		if open != nil && c.typeParamInScope(param.Name) {
+			open[param.Name] = UnknownType{}
+		}
+	}
+	return substituteType(inst.Return, open)
+}
+
+// callbackParameters are the parameter types callable arguments are checked
+// against. A callback's own result may stay open: it is inferred from the body.
+func (c *Checker) callbackParameters(inst FunctionType) []Type {
+	open := c.openParameters(inst)
+	if len(open) == 0 {
+		return inst.Params
+	}
+	params := make([]Type, len(inst.Params))
+	for i, param := range inst.Params {
+		params[i] = param
+		if callable, ok := callableContext(param); ok {
+			inputs := make([]Type, len(callable.Params))
+			for j, input := range callable.Params {
+				inputs[j] = substituteType(input, open)
+			}
+			callable.Params = inputs
+			params[i] = callable
+		}
+	}
+	return params
+}

@@ -55,24 +55,29 @@ func wrapParseError(node *sitter.Node, err error) error {
 
 func syntaxError(root *sitter.Node, source []byte) *ParseError {
 	missing := findFirstMissingNode(root)
-	errorNode := missing
-	if errorNode == nil {
-		errorNode = findFirstErrorNode(root)
+	errorNode, span := missing, missing
+	if inner, outer := findFirstErrorNode(root); missing == nil || inner != nil && inner.StartByte() < missing.StartByte() {
+		errorNode, span = inner, outer
 	}
 	if errorNode == nil {
-		errorNode = root
+		errorNode, span = root, root
 	}
 	location := SourceLocation{}
 	if errorNode != nil {
 		location = locationForNode(errorNode)
 	}
 	problem := ""
-	if missing != nil {
+	if missing != nil && errorNode == missing {
 		problem = "expected " + formatExpectedKind(nodeKind(missing))
 	} else if errorNode != nil && errorNode.IsError() {
 		// The parser gave up here; what it cannot read starts at this text.
 		if text := lineFrom(source, errorNode.StartByte()); text != "" {
 			problem = fmt.Sprintf("near `%s`", text)
+		}
+		if missing != nil {
+			if expected := formatExpectedKind(nodeKind(missing)); strings.HasPrefix(expected, "'") {
+				problem += "; expected " + expected
+			}
 		}
 	}
 	message := "parser: syntax error"
@@ -83,8 +88,8 @@ func syntaxError(root *sitter.Node, source []byte) *ParseError {
 		Message:  message,
 		Location: location,
 	}
-	if errorNode != nil {
-		result.StartByte, result.EndByte = errorNode.StartByte(), errorNode.EndByte()
+	if span != nil {
+		result.StartByte, result.EndByte = span.StartByte(), span.EndByte()
 	}
 	end := uint(len(bytes.TrimRight(source, " \t\n\r\v\f")))
 	walkNodes(root, func(node *sitter.Node) {
@@ -136,10 +141,26 @@ func findFirstMissingNode(root *sitter.Node) *sitter.Node {
 	return best
 }
 
-func findFirstErrorNode(root *sitter.Node) *sitter.Node {
+// findFirstErrorNode finds the text the parser could not read. An error node
+// around one on a later line holds what was read before giving up on the
+// construct, so the inner one is the place. The outer one is the span of the diagnostic.
+func findFirstErrorNode(root *sitter.Node) (best, span *sitter.Node) {
+	span = firstErrorNodeWithin(root)
+	best = span
+	for best != nil {
+		inner := firstErrorNodeWithin(best)
+		if inner == nil || inner.StartPosition().Row == best.StartPosition().Row {
+			break
+		}
+		best = inner
+	}
+	return best, span
+}
+
+func firstErrorNodeWithin(root *sitter.Node) *sitter.Node {
 	var best *sitter.Node
 	walkNodes(root, func(node *sitter.Node) {
-		if node == nil || !node.IsError() {
+		if node == nil || node.Id() == root.Id() || !node.IsError() {
 			return
 		}
 		if best == nil || node.StartByte() < best.StartByte() {

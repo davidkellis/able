@@ -1,0 +1,22 @@
+## Constraints of a struct named through an alias (spec 4.7.2, 4.5.1).
+struct Vec { x: i32 }
+struct Two K V where K: Hash { k: K, v: V }
+type Bad V = Two Vec V
+type Swap A B = Two B A
+type Deep V = ?(Two String (Two V i32))
+type Nest V = Swap V String
+type Arr V = Two (Array V) i32
+fn main() -> void {
+  a: Swap Vec String := Two { k: "a", v: Vec { x: 1 } }
+  b: Swap String Vec := Two { k: Vec { x: 1 }, v: "a" }
+  c: Deep Vec := nil
+  d: Deep String := nil
+  e: Nest Vec := Two { k: "a", v: Vec { x: 1 } }
+  f: ?(Arr Vec) := nil
+  g: ?(Arr i32) := nil
+}
+fn ok(d: Nest Vec) -> void {}
+fn bad(d: Swap String Vec) -> void {}
+fn gen<T>(d: Swap String T) -> void {}
+fn gen2<T>(d: Swap T String) -> void {}
+fn use() -> void { gen(Two { k: "a", v: "b" }) }

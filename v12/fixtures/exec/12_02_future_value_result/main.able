@@ -1,0 +1,30 @@
+## Future T.value() is !T, and `or`, `!` and `!!` see the value of a Future.
+struct Low { n: i32 }
+impl Error for Low { fn message(self: Self) -> String { `low ${self.n}` } fn cause(self: Self) -> ?Error { nil } }
+fn work(n: i32) -> !i32 { if n < 0 { Low { n: n } } else { n * n } }
+fn boom(n: i32) -> i32 { raise Low { n: n } }
+fn value_of(task: Future i32) -> !i32 { task.value() }
+fn passed(task: Future (!i32)) -> !i32 { task.value()! + 1 }
+
+fn main() -> void {
+  text := spawn do { "x" }
+  print(text.value() match { case s: String => s, case _: FutureError => "future error", case e: Error => e.message() })
+  failed := spawn boom(3)
+  print(failed.value() match { case i: i32 => "value", case e: Low => "low", case e: FutureError => "future error", case _: Error => "error" })
+  print(value_of(spawn do { 4 }) match { case i: i32 => i, case _: Error => -1 })
+  print(passed(spawn work(3)) match { case i: i32 => i, case _: Error => -1 })
+  print(passed(spawn work(-3)) match { case i: i32 => "value", case Low { n } => `low ${n}`, case _: Error => "error" })
+  done := spawn do { print("ran") }
+  done.value() match { case e: Error => print("error"), case _ => print("done") }
+
+  good := spawn work(5)
+  a: i32 := good or { -1 }
+  print(a)
+  bad := spawn work(-5)
+  b: i32 := bad or { e => print(e.message()); 0 }
+  print(b)
+  either := (spawn work(-6)) or { "handled" }
+  print(either match { case i: i32 => "value", case s: String => s })
+  c: i32 := (spawn work(6)).value() or { -2 }
+  print(c)
+}

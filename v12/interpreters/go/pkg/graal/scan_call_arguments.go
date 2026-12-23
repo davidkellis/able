@@ -81,7 +81,9 @@ func (g *gen) callArgumentParameters(call *ast.FunctionCall) []valType {
 		if owner, ok := mem.Object.(*ast.Identifier); ok && !mem.Safe {
 			if bound, exists := g.lookupBinding(owner.Name); !exists || bound.typ.kind == kindDefinition {
 				if name, ok := mem.Member.(*ast.Identifier); ok {
-					if sig, found, err := g.declaredStaticTarget(owner.Name, name.Name, call.Arguments, call.TypeArguments); found {
+					if g.boundStatic(mem) {
+						// The bounds of the type parameter supply it, below.
+					} else if sig, found, err := g.declaredStaticTarget(owner.Name, name.Name, call.Arguments, call.TypeArguments); found {
 						if err == nil {
 							return sig.params
 						}

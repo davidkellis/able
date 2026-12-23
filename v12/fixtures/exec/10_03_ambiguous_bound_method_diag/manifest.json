@@ -1,0 +1,10 @@
+{
+  "description": "a method that two bounds of a type parameter declare needs the qualified form",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_03_ambiguous_bound_method_diag/main.able:4:42 typechecker: ambiguous method 'name' on type parameter T: Pet and Product declare it; write `Pet.name(p)` or `Product.name(p)` (spec 10.3.3)",
+      "typechecker: v12/fixtures/exec/10_03_ambiguous_bound_method_diag/main.able:5:49 typechecker: ambiguous method 'name' on type parameter T: Pet and Product declare it; write `Pet.name(p)` or `Product.name(p)` (spec 10.3.3)",
+      "typechecker: v12/fixtures/exec/10_03_ambiguous_bound_method_diag/main.able:6:33 typechecker: ambiguous method 'name' on type parameter T: Pet and Product declare it; write `Pet.name(p)` or `Product.name(p)` (spec 10.3.3)"
+    ]
+  }
+}

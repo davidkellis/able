@@ -103,7 +103,7 @@ func (g *gen) breakPrefixSlot(expr *ast.BreakpointExpression) binding {
 func (g *gen) nonlocalBreakTypes(body *ast.BlockExpression, target string) ([]valType, error) {
 	lambdas := directLambdas(body)
 	for _, literal := range directGenerators(body) {
-		lambdas = append(lambdas, generatorLambda(literal, valType{kind: kindIter, class: "able/prog/GeneratorInference"}))
+		lambdas = append(lambdas, generatorLambda(literal, valType{kind: kindIter, class: generatorInferenceClass}))
 	}
 	var types []valType
 	eachPlaceholderLambda(body, g.rootsPlaceholder, func(expr ast.Expression) {

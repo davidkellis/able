@@ -1,0 +1,28 @@
+{
+  "description": "lambdas, local functions, task blocks and runtime-defined code return the Error of a propagated array read",
+  "expect": {
+    "stdout": [
+      "ok 1",
+      "err index 4 out of bounds for length 1",
+      "err index 7 out of bounds for length 1",
+      "err index 3 out of bounds for length 1",
+      "err index 9 out of bounds for length 1",
+      "err index 8 out of bounds for length 1",
+      "err index 8 out of bounds for length 1",
+      "index 5 out of bounds for length 1",
+      "failed",
+      "index 5 out of bounds for length 1",
+      "failed",
+      "index 5 out of bounds for length 1",
+      "resolved",
+      "err",
+      "err",
+      "err",
+      "2",
+      "err",
+      "failed",
+      "index 7 out of bounds for length 1"
+    ],
+    "exit": 0
+  }
+}

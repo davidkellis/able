@@ -92,7 +92,7 @@ func TestOperatorsRequireScopedInterfaceImplementations(t *testing.T) {
 struct Box {}
 ` + definition + `
 fn main() {value:=Box {}+Box {}}`
-		if _, err := compileSource("operator_visibility.able", []byte(source)); err == nil || !strings.Contains(err.Error(), "Add") {
+		if _, err := compileSource("operator_visibility.able", []byte(source)); err == nil || !strings.Contains(err.Error(), "'+' has no implementation for Box and Box") {
 			t.Fatalf("non-implicit operator: %v", err)
 		}
 	}

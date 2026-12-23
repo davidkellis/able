@@ -2,11 +2,11 @@ package typechecker
 
 import "able/interpreter-go/pkg/ast"
 
-func (c *Checker) assignabilityDiagnostic(message string, node ast.Node, actual, expected Type) Diagnostic {
+func assignabilityDiagnostic(message string, node ast.Node, actual, expected Type) Diagnostic {
 	return Diagnostic{
 		Severity: SeverityError,
 		Code:     assignabilityDiagnosticCode(actual, expected),
-		Message:  message + c.hiddenAssignmentNote(actual, expected),
+		Message:  message,
 		Node:     node,
 	}
 }

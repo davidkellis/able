@@ -52,6 +52,44 @@ func (g *gen) explicitImplementationSelection(expr ast.Expression, member ast.Ex
 }
 
 func (g *gen) qualifiedInterfaceNamespace(expr ast.Expression) (*ifaceLayout, bool, error) {
+	iface, found, err := g.interfaceQualifier(expr)
+	if iface != nil && iface.className == errorClass {
+		return nil, false, nil // errorQualifiedFunction serves it
+	}
+	return iface, found, err
+}
+
+// errorQualifiedFunction is the target of `Error.message(value)`. Error has
+// one JVM interface rather than dictionaries, so the receiver is converted to
+// an Error and called through it.
+func (g *gen) errorQualifiedFunction(member *ast.MemberAccessExpression) (*fnSig, bool) {
+	name, ok := member.Member.(*ast.Identifier)
+	if !ok {
+		return nil, false
+	}
+	iface, found, err := g.interfaceQualifier(member.Object)
+	if !found || err != nil || iface == nil || iface.className != errorClass {
+		return nil, false
+	}
+	sig := g.errorMethod(name.Name)
+	return sig, sig != nil
+}
+
+// errorMethod is a function that calls a method of Error on its argument.
+func (g *gen) errorMethod(name string) *fnSig {
+	method := ifaceMethod{name: name}
+	switch name {
+	case "message":
+		method.ret = stringType()
+	case "cause":
+		method.ret = errorCauseType()
+	default:
+		return nil
+	}
+	return g.namedMethodAdapter(boundMethod{iface: &ifaceLayout{name: "Error", className: errorClass}, method: method}, errorType())
+}
+
+func (g *gen) interfaceQualifier(expr ast.Expression) (*ifaceLayout, bool, error) {
 	name := ""
 	switch value := expr.(type) {
 	case *ast.Identifier:
@@ -73,8 +111,11 @@ func (g *gen) qualifiedInterfaceNamespace(expr ast.Expression) (*ifaceLayout, bo
 		return nil, false, nil
 	}
 	typ, err := g.typeOf(ast.Ty(name))
-	if err == nil && (typ.kind != kindInterface || typ.class == errorClass) {
+	if err == nil && typ.kind != kindInterface {
 		return nil, false, nil
+	}
+	if err == nil && typ.class == errorClass {
+		return &ifaceLayout{name: "Error", className: errorClass}, true, nil
 	}
 	if err != nil || typ.class == "" {
 		if _, bound := g.subst[name]; bound {

@@ -1,0 +1,23 @@
+package exec_07_01_04_interface_argument_callbacks
+
+fn app<A, C>(a: Iterable A, f: A -> C) -> Array C { out: Array C := []; for x in a { out.push(f(x)) }; out }
+fn run_0() -> void { print(app([1, 2], { a => a + 1 })); print(app([1, 2]) { a => `${a}` }) }
+
+fn zw<A, C>(a: Iterator A, f: A -> C) -> C {
+  a.next() match { case IteratorEnd => { raise UnwrapError {} }, case av: A => f(av) }
+}
+fn run_1() -> void { print(zw([1, 2].iterator()) { a => `${a}` }) }
+
+interface Matcher T { fn matches(self: Self, v: T) -> bool }
+struct EqM T { want: T }
+impl Matcher T for EqM T where T: PartialEq T { fn matches(self: Self, v: T) -> bool { self.want == v } }
+struct Any1 T { ms: Array (Matcher T) }
+fn eq<T>(want: T) -> EqM T where T: PartialEq T { EqM { want } }
+fn any_of<T>(ms: Array (Matcher T)) -> Any1 T { Any1 { ms } }
+fn run_2() -> void { m: Any1 i32 := any_of([eq(1), eq(3)]); print(m.ms.len()) }
+
+fn main() -> void {
+  run_0()
+  run_1()
+  run_2()
+}

@@ -36,19 +36,19 @@ func genericTemplate(filename string, fn *ast.FunctionDefinition, structs map[st
 			}
 			if deferred, err := tmpl.deferDependentBound(param.Name.Name, constraint, ifaces); deferred || err != nil {
 				if err != nil {
-					return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(param), err)
+					return nil, placeError(filename, param, err)
 				}
 				continue
 			}
 			class, err := constraintClass(constraint, structs, ifaces, subst)
 			if err != nil {
-				return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(param), err)
+				return nil, placeError(filename, param, err)
 			}
 			tmpl.constraints[param.Name.Name] = append(tmpl.constraints[param.Name.Name], class)
 		}
 	}
 	if err := tmpl.collectFunctionWhereBounds(structs, ifaces, subst); err != nil {
-		return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(fn), err)
+		return nil, placeError(filename, fn, err)
 	}
 	return tmpl, nil
 }
@@ -283,7 +283,7 @@ func (w *specState) walkFn() error {
 	for i, param := range w.fn.fn.Params {
 		name, err := paramIdent(param)
 		if err != nil {
-			return fmt.Errorf("%s:%d: %w", w.file, lineOf(param), err)
+			return placeError(w.file, param, err)
 		}
 		if i < len(w.fn.params) {
 			env[name] = w.fn.params[i]
@@ -683,10 +683,10 @@ func (w *specState) demand(tmpl *fnSig, explicit []ast.TypeExpression, argTypes 
 	}
 	bound, err := bindCallDictionaries(tmpl, explicit, argTypes, w.structs, w.ifaces, w.fn.subst, selections, designate, tmpl.polyAmbient)
 	if err != nil {
-		return nil, fmt.Errorf("%s:%d: %w", w.file, lineOf(at), err)
+		return nil, placeError(w.file, at, err)
 	}
 	if err := checkUnusedCallUsing(selections); err != nil {
-		return nil, fmt.Errorf("%s:%d: %w", w.file, lineOf(at), err)
+		return nil, placeError(w.file, at, err)
 	}
 	spec, key, err := tmpl.sharedSpec(bound, func(key string) *fnSig { return w.specs[key] }, w.structs, w.ifaces)
 	if err == nil && spec == nil {
@@ -698,7 +698,7 @@ func (w *specState) demand(tmpl *fnSig, explicit []ast.TypeExpression, argTypes 
 		}
 	}
 	if err != nil {
-		return nil, fmt.Errorf("%s:%d: %w", w.file, lineOf(at), err)
+		return nil, placeError(w.file, at, err)
 	}
 	return spec, nil
 }
@@ -749,7 +749,8 @@ func bindCall(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, st
 	return bindCallDictionaries(tmpl, explicit, argTypes, structs, ifaces, subst, nil, nil, initial...)
 }
 
-func inferCallTypeBindings(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType, initial ...map[string]valType) (map[string]valType, error) {
+func inferCallTypeBindings(tmpl *fnSig, explicit []ast.TypeExpression, argTypes []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType, initial ...map[string]valType) (_ map[string]valType, err error) {
+	defer func() { err = calleeInference(err, tmpl) }()
 	callerTypes, callerStructs := currentTypes(), structs
 	if len(argTypes) != len(tmpl.fn.Params) {
 		return nil, fmt.Errorf("function %s expects %d arguments", tmpl.name, len(tmpl.fn.Params))

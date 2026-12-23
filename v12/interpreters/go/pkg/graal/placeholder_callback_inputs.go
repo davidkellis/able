@@ -21,7 +21,7 @@ func (g *gen) placeholderWithInputs(arg ast.Expression, inputs []valType) (valTy
 	if !owns {
 		return valType{}, false, nil
 	}
-	body, err := g.bindNestedPlaceholderArguments(arg)
+	body, err := g.bindNestedPlaceholderArguments(arg, valType{})
 	if err != nil {
 		return valType{}, true, err
 	}

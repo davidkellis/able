@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, typeArgs []ast.TypeExpression, at ast.Node) (*fnSig, bool, error) {
 	var layout *structLayout
@@ -22,6 +26,9 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 	// In a default body, Self is known through the interface: its own static
 	// methods come before a same-named one of another interface.
 	own := func(bound boundMethod) bool { return true }
+	if receiver, bounded := g.boundReceiver([]ast.Node{at}, typ); bounded {
+		own = func(bound boundMethod) bool { return slices.Contains(receiver.Interfaces, boundMethodOwner(bound)) }
+	}
 	if typeName == "Self" && g.fn != nil && g.fn.defaultIface != nil {
 		provided := func(bound boundMethod) bool {
 			return bound.iface != nil && interfaceProvides(g.fn.defaultIface, bound.iface.className)

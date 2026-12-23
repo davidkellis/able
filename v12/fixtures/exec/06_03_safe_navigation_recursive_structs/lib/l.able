@@ -1,0 +1,3 @@
+struct Outer { inner: ?Inner, m: i32 }
+struct Inner { outer: ?Outer, n: i32 }
+fn mk() -> Outer { Outer { m: 1, inner: Inner { n: 2, outer: Outer { m: 3, inner: Inner { n: 4, outer: Outer { m: 5, inner: Inner { n: 6, outer: nil } } } } } } }

@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -133,6 +134,12 @@ func (c *Checker) evaluateObligation(ob ConstraintObligation) []Diagnostic {
 		}}
 	}
 	if ok, detail := c.obligationSatisfied(ob, res); !ok {
+		if name, callee, open := openBoundParameter(ob, res.args); open {
+			return []Diagnostic{{
+				Message: fmt.Sprintf("typechecker: cannot infer type argument %s of this call to %s; write it explicitly, as in %s<...>(...)", name, callee, callee),
+				Node:    ob.Node,
+			}}
+		}
 		subject := formatType(ob.Subject)
 		interfaceLabel := formatInterfaceApplication(res.iface, res.args)
 		reason := ""
@@ -150,6 +157,12 @@ func (c *Checker) evaluateObligation(ob ConstraintObligation) []Diagnostic {
 func (c *Checker) resolveConstraintInterfaceType(t Type) interfaceResolution {
 	switch val := t.(type) {
 	case InterfaceType:
+		if val.Methods == nil && val.Bases == nil {
+			// An interface's own signatures name it before it is complete.
+			if full := c.interfaceFromName(val.InterfaceName); full.err == "" && full.name == val.InterfaceName && len(full.args) == 0 {
+				return full
+			}
+		}
 		return interfaceResolution{iface: val, name: val.InterfaceName}
 	case AppliedType:
 		base := c.resolveConstraintInterfaceType(val.Base)
@@ -387,4 +400,22 @@ func (c *Checker) obligationSetSatisfied(obligations []ConstraintObligation) (bo
 		}
 	}
 	return true, "", ConstraintObligation{}
+}
+
+// openBoundParameter finds the type parameter of a called function that a
+// failed bound (`C: Index K V`) still mentions because neither the arguments
+// nor the expected type fixed it (spec 7.1.4).
+func openBoundParameter(ob ConstraintObligation, args []Type) (name, callee string, open bool) {
+	callee, isFunction := strings.CutPrefix(ob.Owner, "fn ")
+	if !isFunction || strings.Contains(callee, " ") {
+		return "", "", false
+	}
+	for _, arg := range args {
+		for _, name := range typeParameterNames(arg) {
+			if slices.Contains(ob.open, name) {
+				return name, callee, true
+			}
+		}
+	}
+	return "", "", false
 }

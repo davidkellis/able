@@ -125,7 +125,7 @@ fn read()->void {
  print(saved.value() match{case e:Error=>e.message(),case _=>"unexpected value"})
  do{value:i64:=alias;print(value)}rescue{case e:Error=>print(e.message())}
 }`
-	if got := runJar(t, graalJava(t), compileJar(t, "producer_future_failure.able", producerUFCSProgram(producer, consumer, "read()"))); got != "Future failed: original failure\nFuture failed: original failure\noriginal failure\n" {
+	if got := runJar(t, graalJava(t), compileJar(t, "producer_future_failure.able", producerUFCSProgram(producer, consumer, "read()"))); got != "original failure\noriginal failure\noriginal failure\n" {
 		t.Fatalf("Future explicit/implicit failure: %q", got)
 	}
 }

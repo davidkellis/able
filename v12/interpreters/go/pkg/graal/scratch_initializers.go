@@ -24,6 +24,16 @@ func (g *gen) planScratchInitializers() {
 	a.scratch = &scratchInitializers{base: g.tempBase, types: types}
 }
 
+// scratchClass is the verification type of a reference stored in slot. A
+// scratch slot keeps its planned type whatever is stored: a narrower one would
+// hold on one path only and fail to verify where paths join.
+func (a *assembler) scratchClass(slot int, class string) string {
+	if s := a.scratch; s != nil && slot >= s.base && slot < s.base+len(s.types) && s.types[slot-s.base].kind == vtObject {
+		return s.types[slot-s.base].class
+	}
+	return class
+}
+
 func (a *assembler) zeroScratch(slot int, t vinfo) {
 	switch t.kind {
 	case vtLong:

@@ -1,0 +1,12 @@
+{
+  "description": "The result of a logical operator has the types of the operands it can yield.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_11_logical_operand_types_diag/main.able:5:26 typechecker: function 'whole' body returns bool | i32, expected i32",
+      "typechecker: v12/fixtures/exec/06_11_logical_operand_types_diag/main.able:9:13 typechecker: argument 1 has type bool, expected i32",
+      "typechecker: v12/fixtures/exec/06_11_logical_operand_types_diag/main.able:10:13 typechecker: argument 1 has type bool | i32, expected i32",
+      "typechecker: v12/fixtures/exec/06_11_logical_operand_types_diag/main.able:11:13 typechecker: argument 1 has type bool | i32, expected i32",
+      "typechecker: v12/fixtures/exec/06_11_logical_operand_types_diag/main.able:13:3 typechecker: this pattern does not match every value of type bool | i32; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)"
+    ]
+  }
+}

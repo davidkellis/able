@@ -1,0 +1,22 @@
+## Aliases that fix or reorder the parameters of a constrained struct (spec
+## 4.7.2): each constraint applies to the argument that fills its parameter.
+import able.collections.hash_map
+import alias_bounds.lib.{Named, Cell}
+type Early V = Late String V
+struct Late K V where K: Hash + Eq { k: K, v: V }
+struct Vec T { x: T }
+type Table V = HashMap String V
+type Two V = Table (Array V)
+impl Display for Late K V { fn to_string(self: Self) -> String { "late" } }
+fn pick<V>(t: Table V, k: String) -> ?V { t.get(k) }
+fn main() -> void {
+  t: Table (Vec i32) := #{ "a": Vec { x: 1 } }
+  print(t.get("a")!!.x)
+  e: Early (Vec i32) := Late { k: "k", v: Vec { x: 2 } }
+  print(e.v.x)
+  n: Named (Vec i32) := Cell { k: "c", v: Vec { x: 3 } }
+  print(n.v.x)
+  w: Two (Vec i32) := #{ "w": [Vec { x: 5 }] }
+  print(w.get("w")!![0]!!.x)
+  print(pick(t, "a")!!.x)
+}

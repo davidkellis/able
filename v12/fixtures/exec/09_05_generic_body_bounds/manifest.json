@@ -1,0 +1,21 @@
+{
+  "description": "a generic body calls what its own bounds prove",
+  "expect": {
+    "stdout": [
+      "i1",
+      "btrue",
+      "i2",
+      "W(i3)",
+      "W(W(i4))",
+      "loud list",
+      "true",
+      "false",
+      "i3",
+      "i5",
+      "i6",
+      "i7",
+      "i8"
+    ],
+    "exit": 0
+  }
+}

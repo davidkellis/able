@@ -1,0 +1,7 @@
+interface Pet for T { fn name(self: Self) -> String }
+interface Product for T { fn name(self: Self) -> String }
+interface Both for T = Pet + Product
+fn a<T: Pet + Product>(p: T) -> String { p.name() }
+fn b<T: Pet>(p: T) -> String where T: Product { p.name() }
+fn c<T: Both>(p: T) -> String { p.name() }
+fn main() -> void { }

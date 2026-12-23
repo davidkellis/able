@@ -100,6 +100,10 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 		expr.UsePositionalFields()
 	}
 
+	if hasInfo {
+		diags = append(diags, structLiteralShapeDiagnostics(structInfo, expr)...)
+	}
+
 	fields := make(map[string]Type)
 	if len(expr.FunctionalUpdateSources) != 0 {
 		var sourceDiags []Diagnostic
@@ -227,6 +231,13 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 			valueDiags, valueType = c.checkExpressionWithExpectedType(env, valueExpr, hint)
 		} else {
 			valueDiags, valueType = c.checkExpression(env, valueExpr)
+			if hasInfo && len(typeArgs) == 0 {
+				declared := structInfo.Fields[name]
+				if name == "" && idx < len(structInfo.Positional) {
+					declared = structInfo.Positional[idx]
+				}
+				valueType = c.upcastArrayLiteral(valueExpr, valueType, declared)
+			}
 		}
 		diags = append(diags, valueDiags...)
 
@@ -330,6 +341,9 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 				labels[i] = c.inferredTypeLabel(arg)
 			}
 			expr.TypeArguments = labels
+		}
+		if len(expr.TypeArguments) == 0 {
+			diags = append(diags, c.literalBoundDiagnostics(structInfo, typeArgs, expr)...)
 		}
 		instantiateLiteralFields(structInfo, typeArgs, fields, positional)
 	}

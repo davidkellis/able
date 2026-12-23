@@ -650,7 +650,7 @@ func (ctx *parseContext) parseAssignmentTarget(node *sitter.Node) (ast.Assignmen
 		}
 		target, ok := pattern.(ast.AssignmentTarget)
 		if !ok {
-			return nil, fmt.Errorf("parser: pattern cannot be used as assignment target: %T", pattern)
+			return nil, fmt.Errorf("parser: this pattern cannot be assigned to")
 		}
 		return target, nil
 	default:
@@ -663,7 +663,7 @@ func (ctx *parseContext) parseAssignmentTarget(node *sitter.Node) (ast.Assignmen
 			return nil, fmt.Errorf("parser: a struct value cannot be assigned to; in a pattern, `field: Type` annotates a field and `field::name` renames it (spec 5.2.3)")
 		}
 		if !ok {
-			return nil, fmt.Errorf("parser: expression cannot be used as assignment target: %T", expr)
+			return nil, fmt.Errorf("parser: only a variable, field, element or pattern can be assigned to")
 		}
 		return target, nil
 	}

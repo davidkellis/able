@@ -1,0 +1,38 @@
+import able.core.interfaces.{Error, Error::Failure}
+import able.core.interfaces
+import able.collections.array
+interface Letter for T { fn message(self: Self) -> String }
+struct Bounce { message: String, cause: i32 }
+impl Error for Bounce {
+  fn message(self: Self) -> String { "error text" }
+  fn cause(self: Self) -> ?Error { Plain { n: 1 } }
+}
+impl Letter for Bounce { fn message(self: Self) -> String { "letter text" } }
+struct Plain { n: i32 }
+impl Error for Plain { fn message(self: Self) -> String { `plain ${self.n}` } fn cause(self: Self) -> ?Error { nil } }
+struct Wrap T { item: T, message: String }
+impl<T: Error> Error for Wrap T {
+  fn message(self: Self) -> String { `wrap ${Error.message(self.item)}` }
+  fn cause(self: Self) -> ?Error { self.item }
+}
+fn text<T: Error>(e: T) -> String { Error.message(e) }
+fn both<T: Error>(e: T) -> String { e.message() }
+fn main() -> void {
+  b := Bounce { message: "field text", cause: 3 }
+  print(Error.message(b))
+  print(Failure.message(b))
+  print(interfaces.Error.message(b))
+  print(Error.cause(b) match { case e: Error => Error.message(e), case nil => "none" })
+  print(Error.message(Wrap { item: b, message: "w" }))
+  print(text(b)); print(both(b))
+  print(b.message); print(Letter.message(b))
+  view: Error := b
+  print(Error.message(view))
+  print(b |> Error.message)
+  texts := [Plain { n: 1 }, Plain { n: 2 }].map({ e => Error.message(e) })
+  print(texts[1]!!)
+  f := spawn Error.message(b)
+  print(f.value() match { case s: String => s, case _: Error => "failed" })
+  bad := [1][5]
+  print(bad match { case e: Error => Error.message(e), case _: i32 => "no" })
+}

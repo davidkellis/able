@@ -1,0 +1,37 @@
+import able.core.interfaces.{Error}
+import able.collections.array
+interface Pet for T { fn name(self: Self) -> String; fn greet(self: Self, n: i32) -> String { `${self.name()}/${n}` } }
+interface Product for T { fn name(self: Self) -> String }
+interface Good for T: Product { fn price(self: Self) -> i32 }
+struct Dog { id: i32, name: String }
+methods Dog { fn name(self: Self) -> String { "inherent" } fn greet(self: Self, n: i32) -> String { "inherent greet" } }
+impl Pet for Dog { fn name(self: Self) -> String { "Rex" } }
+impl Product for Dog { fn name(self: Self) -> String { "SKU-42" } }
+impl Good for Dog { fn price(self: Self) -> i32 { 7 } }
+fn show_pet<T: Pet>(p: T) -> String { p.name() }
+fn show_product<T: Product>(p: T) -> String { p.name() }
+fn show_good<T: Good>(p: T) -> String { `${p.name()} ${p.price()}` }
+fn show_where<T>(p: T) -> String where T: Pet { p.name() }
+fn show_default<T: Pet>(p: T) -> String { p.greet(2) }
+fn show_all<T: Pet>(ps: Array T) -> String { out := ""; for p in ps { out = out + p.name() }; out + ps[0]!!.name() }
+fn show_lambda<T: Pet>(p: T) -> String { f := { => p.name() }; g := { q: T => q.name() }; f() + g(p) }
+fn show_mapped<T: Pet>(ps: Array T) -> String { ps.map({ p => p.name() })[0]!! }
+fn show_optional<T: Pet>(p: ?T) -> String { p?.name() or { "none" } }
+fn show_spawn<T: Pet>(p: T) -> String { f := spawn p.name(); f.value() match { case s: String => s, case _: Error => "failed" } }
+fn show_value<T: Pet>(p: T) -> String { f := p.name; f() }
+fn mixed<T: Pet>(p: T, d: Dog) -> String { `${p.name()} ${d.name}` }
+fn nested<T: Pet>(p: T) -> String { show_pet(p) + show_where([p][0]!!) }
+fn qualified<T: Pet + Product>(p: T) -> String { `${Pet.name(p)} ${Product.name(p)}` }
+struct Kennel T { item: T }
+methods Kennel T where T: Pet { fn label(self: Self) -> String { self.item.name() } fn twice(self: Self) -> String { f := { => self.item.name() }; f() + f() } }
+interface Tag for T { fn tag(self: Self) -> String }
+impl<T: Product> Tag for Kennel T { fn tag(self: Self) -> String { self.item.name() } }
+fn main() -> void {
+  d := Dog { id: 1, name: "field" }
+  print(show_pet(d)); print(show_product(d)); print(show_good(d)); print(show_where(d)); print(show_default(d))
+  print(show_all([d])); print(show_lambda(d)); print(show_mapped([d])); print(show_optional(d)); print(show_spawn(d))
+  print(show_value(d)); print(mixed(d, d)); print(nested(d)); print(qualified(d))
+  k := Kennel { item: d }
+  print(k.label()); print(k.twice()); print(k.tag())
+  print(d.name); print(Pet.name(d)); print(Product.name(d)); p: Pet := d; print(p.name())
+}

@@ -90,7 +90,8 @@ func (g *gen) inferMethodTarget(m *methodTarget, value valType, bound map[string
 	return &methodCallBinding{receiver: value, owner: ownerBound, bound: bound, arguments: args}, nil
 }
 
-func (g *gen) specializeMethodTarget(m *methodTarget, binding *methodCallBinding, selections []callUsingSelection) (*fnSig, error) {
+func (g *gen) specializeMethodTarget(m *methodTarget, binding *methodCallBinding, selections []callUsingSelection) (_ *fnSig, err error) {
+	defer func() { err = namedInference(err, parameterNames(m.ownerParams, m.fn.GenericParams), m.fn.ID.Name) }()
 	caller := activeGlobals
 	structs, ifaces, leave := m.enter()
 	defer leave()

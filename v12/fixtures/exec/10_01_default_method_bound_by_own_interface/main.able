@@ -1,0 +1,20 @@
+interface Named for T {
+  fn name(self: Self) -> String
+  fn beside<X>(self: Self, other: X) -> String where X: Named { `${self.name()} ${other.name()}` }
+  fn both<X, Y>(self: Self, x: X, y: Y) -> String where X: Named, Y: Named { `${self.beside(x)} ${x.beside(y)}` }
+}
+interface Holder A for T {
+  fn held(self: Self) -> A
+  fn first<H>(self: Self, other: H) -> A where H: Holder A { other.held() }
+}
+struct Box T { v: T }
+impl Named for i32 { fn name(self: Self) -> String { `i${self}` } }
+impl Named for bool { fn name(self: Self) -> String { "flag" } }
+impl Holder A for Box A { fn held(self: Self) -> A { self.v } }
+fn main() -> void {
+  print(1.beside(true))
+  print(1.both(true, 2))
+  n: Named := 3
+  print(n.name())
+  print(Box { v: 1 }.first(Box { v: 2 }))
+}

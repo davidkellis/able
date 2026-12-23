@@ -64,7 +64,7 @@ fn main(){print(classify(Small {value:7_i8}));print(classify(Large {value:8_i64}
  first:()->i32:=fn()->i32 {-1};second:()->i32:=fn()->i32 {-1}
  items:Array Choices:=[First {value:[3]},Second {value:[4],extra:true}]
  for item in items {item match {case {value::all:Array i32 [head,...]}=>do {
-  if head==3 {first=fn()->i32 {head+all[0]!}} else {second=fn()->i32 {head+all[0]!}}
+  if head==3 {first=fn()->i32 {head+all[0]!!}} else {second=fn()->i32 {head+all[0]!!}}
  }}}
  print(first());print(second())
 }`

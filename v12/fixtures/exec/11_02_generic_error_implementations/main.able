@@ -1,0 +1,37 @@
+## `impl Error for` every kind of generic target: implicit and declared
+## parameters, bounds, one application, repeated and nested arguments.
+struct Wrap T { e: T }
+impl Error for Wrap T { fn message(self: Self) -> String { "wrap" } fn cause(self: Self) -> ?Error { nil } }
+impl Error for Wrap i32 { fn message(self: Self) -> String { `wrap i32 ${self.e}` } fn cause(self: Self) -> ?Error { nil } }
+struct Text T { v: T }
+impl Error for Text T where T: Display { fn message(self: Self) -> String { `text ${self.v}` } fn cause(self: Self) -> ?Error { Wrap { e: self.v } } }
+struct Pair A B { a: A, b: B }
+impl Error for Pair A A { fn message(self: Self) -> String { "pair" } fn cause(self: Self) -> ?Error { nil } }
+struct One T { v: T }
+impl Error for One (Array String) { fn message(self: Self) -> String { `${self.v.len()} texts` } fn cause(self: Self) -> ?Error { nil } }
+struct Old T { v: T }
+impl<T> Error for Old T { fn message(self: Self) -> String { "old" } fn cause(self: Self) -> ?Error { nil } }
+interface Coded for T : Error { fn code(self: Self) -> i32 }
+struct Http T { body: T }
+impl Coded for Http T { fn code(self: Self) -> i32 { 404 } fn message(self: Self) -> String { "http" } fn cause(self: Self) -> ?Error { nil } }
+
+fn a() -> !i32 { Wrap { e: "x" } }
+fn b() -> !i32 { Wrap { e: 1 } }
+fn c<T: Display>(v: T) -> !i32 { Text { v: v } }
+fn d() -> !i32 { b()! + 1 }
+fn tell(r: !i32) -> void { r match { case n: i32 => print(n), case e: Error => print(e.message()) } }
+fn main() -> void {
+  tell(a()); tell(b()); tell(c(true)); tell(c(2.5)); tell(d()); tell(3)
+  c("deep") match { case e: Error => print(e.cause() match { case nil => "none", case inner: Error => inner.message() }), case _ => print("no") }
+  print(do { raise Wrap { e: 7 }; 1 } rescue { case w: Wrap i32 => w.e + 1, case _: Error => 0 })
+  print(do { raise Wrap { e: 'c' }; "1" } rescue { case w: Wrap i32 => "i32", case e: Error => e.message() })
+  p: !i32 := Pair { a: 1, b: 2 }; tell(p)
+  o: !i32 := One { v: ["a", "b"] }; tell(o)
+  l: !i32 := Old { v: 1 }; tell(l)
+  h: !i32 := Http { body: 1 }; tell(h)
+  k: Coded := Http { body: "b" }; print(`${k.code()} ${k.message()}`)
+  q := dyn.def_package("wraperr") or { e => raise e }
+  q.def("struct Box T { v: T }\nimpl Error for Box T { fn message(self: Self) -> String { \"boxed\" } fn cause(self: Self) -> ?Error { nil } }\nfn boxed() -> !i32 { Box { v: 1 } }") or { e => raise e }
+  dynimport wraperr.{boxed}
+  boxed() match { case e: Error => print(e.message()), case _ => print("no") }
+}

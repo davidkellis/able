@@ -87,11 +87,17 @@ type projectionAttempt struct {
 
 // projectionAttempts orders the types an open value may have. A union's own
 // members come before widenings, so an i8 stays an i8 in `i64 | i8`, however
-// the union is written; a widening takes the narrowest member that fits.
+// the union is written; a widening takes the narrowest member that fits. An
+// open member accepts whatever the other members do not, so it comes last and
+// nothing follows it.
 func projectionAttempts(want valType) []projectionAttempt {
-	var exact, widened []projectionAttempt
+	var exact, widened, open []projectionAttempt
 	targets := patternAlternatives(want)
 	for _, target := range targets {
+		if target.kind == kindFieldValue {
+			open = append(open, projectionAttempt{target: target, actuals: []valType{target}})
+			continue
+		}
 		exact = append(exact, projectionAttempt{target: target, actuals: []valType{target}})
 		if !target.numeric() {
 			continue
@@ -103,6 +109,9 @@ func projectionAttempts(want valType) []projectionAttempt {
 			}
 		}
 		widened = append(widened, attempt)
+	}
+	if len(open) != 0 {
+		return append(exact, open[0])
 	}
 	return append(exact, widened...)
 }
@@ -141,6 +150,7 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 	retry, mismatch := context.fresh("semantic_required_type"), context.fresh("semantic_type_mismatch")
 	entry := append([]vinfo(nil), a.locals...)
 	a.label(retry)
+	total := false
 	for _, attempt := range projectionAttempts(want) {
 		target := attempt.target
 		for _, actual := range attempt.actuals {
@@ -153,6 +163,7 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 				finish()
 				a.setStack(nil)
 				a.locals = append([]vinfo(nil), entry...)
+				total = true
 				continue
 			}
 			if actual.kind == kindInterface && actual.class != errorClass {
@@ -197,36 +208,38 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 			}
 		}
 	}
-	// Expected union/interface/handle alternatives have priority over an
-	// implicit value view. Retry after one observation, preserving inner tasks.
-	a.aload(0)
-	a.invoke(0xb6, fieldValueClass, "observedLayer", "()"+fieldValueType().descriptor(), true)
-	a.dup()
-	a.ifNull(mismatch)
-	a.astore(0, fieldValueClass)
-	a.gotoLabel(retry)
-	a.setStack([]vinfo{fieldValueType().vinfo()})
-	a.label(mismatch)
-	a.popCat1()
-	message := "open value does not match " + want.String()
-	if mode == projectionAssignmentMarker {
-		a.newObject(assignmentMismatchClass)
+	if !total {
+		// Expected union/interface/handle alternatives have priority over an
+		// implicit value view. Retry after one observation, preserving inner tasks.
+		a.aload(0)
+		a.invoke(0xb6, fieldValueClass, "observedLayer", "()"+fieldValueType().descriptor(), true)
 		a.dup()
-		a.ldcString(message)
-		a.invoke(0xb7, assignmentMismatchClass, "<init>", "(Ljava/lang/String;)V", true)
-		a.athrow()
-	} else if mode == projectionAssignmentOutcome {
-		a.newObject("able/prog/MessageError")
-		a.dup()
-		a.invoke(0xb7, "able/prog/MessageError", "<init>", "()V", true)
-		a.dup()
-		a.ldcString(message)
-		a.putfield("able/prog/MessageError", "message", "Ljava/lang/String;")
-		context.packFailure()
-		a.areturn()
-	} else {
-		a.ldcString(message)
-		context.emitStringRaise()
+		a.ifNull(mismatch)
+		a.astore(0, fieldValueClass)
+		a.gotoLabel(retry)
+		a.setStack([]vinfo{fieldValueType().vinfo()})
+		a.label(mismatch)
+		a.popCat1()
+		message := "open value does not match " + want.String()
+		if mode == projectionAssignmentMarker {
+			a.newObject(assignmentMismatchClass)
+			a.dup()
+			a.ldcString(message)
+			a.invoke(0xb7, assignmentMismatchClass, "<init>", "(Ljava/lang/String;)V", true)
+			a.athrow()
+		} else if mode == projectionAssignmentOutcome {
+			a.newObject("able/prog/MessageError")
+			a.dup()
+			a.invoke(0xb7, "able/prog/MessageError", "<init>", "()V", true)
+			a.dup()
+			a.ldcString(message)
+			a.putfield("able/prog/MessageError", "message", "Ljava/lang/String;")
+			context.packFailure()
+			a.areturn()
+		} else {
+			a.ldcString(message)
+			context.emitStringRaise()
+		}
 	}
 	if mode == projectionAssignmentOutcome {
 		// Share packing across all accepted widths/variants, keeping the

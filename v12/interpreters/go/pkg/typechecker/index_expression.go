@@ -173,16 +173,36 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 	return diags, result
 }
 
-func (c *Checker) checkIndexAssignment(
+// checkIndexAssignment checks `object[index] = value` and its compound forms.
+// The value is checked against the element type, so a literal adopts it.
+func (c *Checker) checkIndexAssignment(env *Environment, assignment *ast.AssignmentExpression, expr *ast.IndexExpression) []Diagnostic {
+	checked := false
+	value := func(expected Type) ([]Diagnostic, Type) {
+		checked = true
+		if assignment.Operator != ast.AssignmentAssign {
+			expected = nil
+		}
+		diags, typ := c.checkExpressionWithExpectedType(env, assignment.Right, expected)
+		if typ == nil {
+			typ = UnknownType{}
+		}
+		return diags, typ
+	}
+	diags := c.checkIndexTarget(env, assignment, expr, value)
+	if !checked {
+		valueDiags, _ := value(nil)
+		diags = append(diags, valueDiags...)
+	}
+	return diags
+}
+
+func (c *Checker) checkIndexTarget(
 	env *Environment,
 	assignment *ast.AssignmentExpression,
 	expr *ast.IndexExpression,
-	valueType Type,
-	op ast.AssignmentOperator,
+	value func(expected Type) ([]Diagnostic, Type),
 ) []Diagnostic {
-	if expr == nil {
-		return nil
-	}
+	op := assignment.Operator
 	var diags []Diagnostic
 	objDiags, objectType := c.checkExpression(env, expr.Object)
 	diags = append(diags, objDiags...)
@@ -211,20 +231,27 @@ func (c *Checker) checkIndexAssignment(
 		if expected == nil {
 			expected = UnknownType{}
 		}
-		if op == ast.AssignmentAssign && assignment != nil {
+		valueDiags, valueType := value(expected)
+		diags = append(diags, valueDiags...)
+		if op == ast.AssignmentAssign {
 			overloadDiags, selected := c.assignedOverload(assignment.Right, valueType, expected)
 			diags = append(diags, overloadDiags...)
 			valueType = selected
 		}
 		c.infer.set(expr, AppliedType{Base: StructType{StructName: "Result"}, Arguments: []Type{expected}})
 		c.infer.set(assignment, AppliedType{Base: StructType{StructName: "Result"}, Arguments: []Type{assignmentValueType(valueType, expected)}})
+		if _, compound := compoundBinaryOperator(op); compound {
+			compoundDiags, _ := c.checkCompoundAssignment(assignment, expected, valueType, true)
+			diags = append(diags, compoundDiags...)
+			return
+		}
 		if detail := c.staticInterfaceUpcastAmbiguity(valueType, expected); detail != "" {
 			diags = append(diags, Diagnostic{Message: "typechecker: " + detail, Node: expr})
 		}
 		if valueType != nil && expected != nil && !isUnknownType(valueType) && !isUnknownType(expected) && !c.typeAssignableInExpectedContext(valueType, expected) {
 			diags = append(diags, Diagnostic{
 				Message: fmt.Sprintf("typechecker: index assignment expects value type %s, got %s", typeName(expected), typeName(valueType)),
-				Node:    expr,
+				Node:    assignment.Right,
 			})
 		}
 	}

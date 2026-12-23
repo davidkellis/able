@@ -1,0 +1,62 @@
+import able.core.interfaces.{Index}
+import able.collections.hash_map.{HashMap}
+struct P { x: i32 }
+struct Grid { cells: Array i32, rows: Array (Array i32), p: ?P }
+struct NoCell { at: i64 }
+impl Error for NoCell { fn message(self: Self) -> String { `no cell ${self.at}` } fn cause(self: Self) -> ?Error { nil } }
+impl Index i64 i32 for Grid {
+  fn get(self: Self, at: i64) -> !i32 { if at > 1 { NoCell { at: at } } else { self.cells[at] } }
+}
+methods Grid {
+  fn #cell(at: i64) { self.cells[at]! }
+  fn #deep(r: i64, c: i64) { self.rows[r]![c]! }
+  fn #own(at: i64) { self[at]! + 1 }
+  fn #inp() { self.p!.x }
+  fn first(xs: Array i32) { xs[0]! }
+}
+fn tell(v: Error | i32 | nil) -> String { v match { case n: i32 => `ok ${n}`, case nil => "nil", case e: Error => `err ${e.message()}` } }
+fn add(a: i32, b: i32) -> i32 { a + b }
+fn arg(xs: Array i32) { add(xs[0]!, xs[1]!) }
+fn text(xs: Array i32) { `<${xs[1]!}>` }
+fn lit(xs: Array i32) { [xs[0]!, xs[1]!] }
+fn strct(xs: Array i32) { P { x: xs[1]! } }
+fn cond(xs: Array i32) { if xs[1]! > 0 { 1 } else { 2 } }
+fn loopy(xs: Array i32) { i := 0; while true { xs[i]!; i = i + 1 }; 5 }
+fn forr(xs: Array i32) { t := 0; for i in 0..3 { t = t + xs[i]! }; t }
+fn mat(xs: Array i32) { xs[1]! match { case 1 => 10, case _ => 20 } }
+fn cast(xs: Array i32) { xs[1]! as i64 }
+fn lg(xs: Array i32) { xs[0]! == 1 && xs[1]! == 2 }
+fn ret(xs: Array i32) { return xs[1]! }
+fn setat(xs: Array i32, at: i64) { xs[at] = 5; (xs[at] = 6)! }
+fn gen<T>(xs: Array T, at: i64) { xs[at]! }
+fn getm(m: HashMap String i32) { m["z"]! }
+fn local() { ys := [1, 2, 3]; ys[5]! }
+fn local2(k: i64) { ys := [1, 2, 3]; ys[k]! + ys[0]! }
+fn enss(xs: Array i32) { do { xs[1]! } ensure { print("clean") } }
+fn resc(xs: Array i32) { xs[1]! rescue { case _: Error => 77 } }
+fn opt(xs: Array (?i32)) { xs[0]! }
+fn show<T>(v: T) -> String where T: Display { v.to_string() }
+fn main() -> void {
+  g := Grid { cells: [1], rows: [[1]], p: nil }
+  print(tell(g.cell(0))); print(tell(g.cell(3))); print(tell(g.deep(0, 0))); print(tell(g.deep(0, 4))); print(tell(g.deep(4, 0)))
+  print(tell(g.own(0))); print(tell(g.own(1))); print(tell(g.own(9))); print(tell(g.inp())); print(tell(Grid.first([])))
+  xs := [1]
+  print(tell(arg(xs))); print(tell(arg([1, 2])))
+  print(text(xs) match { case s: String => s, case e: Error => e.message() })
+  print(lit(xs) match { case s: Array i32 => s.len(), case e: Error => e.message() })
+  print(strct(xs) match { case s: P => s.x, case e: Error => e.message() })
+  print(cond(xs) match { case e: Error => e.message(), case _ => "no" })
+  print(loopy(xs) match { case e: Error => e.message(), case _ => "no" })
+  print(tell(forr(xs)))
+  print(mat(xs) match { case e: Error => e.message(), case _ => "no" })
+  print(cast(xs) match { case e: Error => e.message(), case n: i64 => n })
+  print(lg(xs) match { case e: Error => e.message(), case b: bool => b })
+  print(tell(ret(xs)))
+  print(setat(xs, 4) match { case e: Error => e.message(), case n: i32 => n })
+  print(gen(["a"], 2) match { case e: Error => e.message(), case n: String => n })
+  print(gen(["a"], 0) match { case e: Error => e.message(), case n: String => n })
+  print(tell(getm(#{ "a": 1 })))
+  print(local() match { case e: Error => e.message(), case _ => "no" })
+  print(local2(7) match { case e: Error => e.message(), case _ => "no" })
+  print(tell(enss(xs))); print(tell(resc(xs))); print(tell(opt([nil]))); print(tell(opt([]))); print(tell(opt([4])))
+}

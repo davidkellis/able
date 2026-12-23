@@ -30,6 +30,9 @@ func (c *Checker) checkCallObligations(env *Environment, call *ast.FunctionCall,
 	}
 	if call == nil || len(call.Using) == 0 {
 		c.obligations = append(c.obligations, c.stampDesignations(fn.Obligations)...)
+		return c.unprovenParameterBounds(fn.Obligations)
+	}
+	if c.deferCallUsing(env, call, fn) {
 		return nil
 	}
 	ctx := &callUsingContext{excluded: make([]byte, len(call.Using))}

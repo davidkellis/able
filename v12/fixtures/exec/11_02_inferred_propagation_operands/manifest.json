@@ -1,0 +1,42 @@
+{
+  "description": "an inferred return type has the Error of every propagated index read: array, map and user Index, nested, generic, in methods and loops",
+  "expect": {
+    "stdout": [
+      "ok 1",
+      "err index 3 out of bounds for length 1",
+      "ok 1",
+      "err index 4 out of bounds for length 1",
+      "err index 4 out of bounds for length 1",
+      "ok 2",
+      "err index 1 out of bounds for length 1",
+      "err no cell 9",
+      "nil",
+      "err index 0 out of bounds for length 0",
+      "err index 1 out of bounds for length 1",
+      "ok 3",
+      "index 1 out of bounds for length 1",
+      "index 1 out of bounds for length 1",
+      "index 1 out of bounds for length 1",
+      "index 1 out of bounds for length 1",
+      "index 1 out of bounds for length 1",
+      "err index 1 out of bounds for length 1",
+      "index 1 out of bounds for length 1",
+      "index 1 out of bounds for length 1",
+      "index 1 out of bounds for length 1",
+      "err index 1 out of bounds for length 1",
+      "index 4 out of bounds for length 1",
+      "index 2 out of bounds for length 1",
+      "a",
+      "err key z is not in the map",
+      "index 5 out of bounds for length 3",
+      "index 7 out of bounds for length 3",
+      "clean",
+      "err index 1 out of bounds for length 1",
+      "err index 1 out of bounds for length 1",
+      "nil",
+      "err index 0 out of bounds for length 0",
+      "ok 4"
+    ],
+    "exit": 0
+  }
+}

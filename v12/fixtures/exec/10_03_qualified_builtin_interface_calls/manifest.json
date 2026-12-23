@@ -1,0 +1,17 @@
+{
+  "description": "Qualified calls of built-in interfaces, with fields of the same name",
+  "expect": {
+    "stdout": [
+      "P1",
+      "2",
+      "true",
+      "8",
+      "3",
+      "3",
+      "7",
+      "8",
+      "less"
+    ],
+    "exit": 0
+  }
+}

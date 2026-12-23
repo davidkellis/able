@@ -4,6 +4,7 @@ import (
 	"strconv"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
 )
 
 // Evaluate the RHS first, then capture the address and read its current value.
@@ -14,15 +15,16 @@ func (r *bindingResolver) compound(expr *ast.AssignmentExpression, op string) as
 	temporary := func(value ast.Expression) *ast.Identifier {
 		r.next++
 		id := ast.NewIdentifier("$address" + strconv.Itoa(r.next))
+		ast.SetSpan(id, value.Span())
 		decl := ast.NewAssignmentExpression(ast.AssignmentDeclare, id, value)
 		ast.SetSpan(decl, expr.Span())
 		statements = append(statements, decl)
 		return id
 	}
 	rhs := expr.Right
-	// A pure integer literal retains the operator's resolving numeric context.
-	// Evaluating it has no target-address side effects to order before the read.
-	if !untypedInteger(rhs) {
+	// A literal-only operand stays in the operation, where it adopts the
+	// target's type (spec 6.1.1). It has no effects to order before the read.
+	if !typechecker.UntypedNumericExpression(rhs) {
 		rhs = temporary(rhs)
 	}
 	var target ast.AssignmentTarget
@@ -33,19 +35,23 @@ func (r *bindingResolver) compound(expr *ast.AssignmentExpression, op string) as
 	case *ast.MemberAccessExpression:
 		object := temporary(left.Object)
 		member := ast.NewMemberAccessExpression(object, left.Member)
+		ast.SetSpan(member, left.Span())
 		target, read = member, member
 	case *ast.ImplicitMemberExpression:
 		target, read = left, left
 	case *ast.IndexExpression:
 		object, index := temporary(left.Object), temporary(left.Index)
 		indexed := ast.NewIndexExpression(object, index)
+		ast.SetSpan(indexed, left.Span())
 		target, read = indexed, indexed
 	default:
 		return expr
 	}
 	readIndex := len(statements)
 	old := temporary(read)
-	value := temporary(ast.NewBinaryExpression(op, old, rhs))
+	operation := ast.NewBinaryExpression(op, old, rhs)
+	ast.SetSpan(operation, expr.Span())
+	value := temporary(operation)
 	write := ast.NewAssignmentExpression(ast.AssignmentAssign, target, value)
 	if _, local := target.(*ast.Identifier); local && rhs != expr.Right && op != ".<<" && op != ".>>" {
 		compoundOperands[write] = statements[0].(*ast.AssignmentExpression)

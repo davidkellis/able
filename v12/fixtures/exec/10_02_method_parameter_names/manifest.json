@@ -1,0 +1,11 @@
+{
+  "description": "an implementation's method may rename its type parameters",
+  "expect": {
+    "stdout": [
+      "n1",
+      "3",
+      "s"
+    ],
+    "exit": 0
+  }
+}

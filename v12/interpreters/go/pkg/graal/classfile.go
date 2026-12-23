@@ -473,7 +473,7 @@ func (a *assembler) aload(slot int) {
 func (a *assembler) astore(slot int, class string) {
 	a.pop(vtObject)
 	a.localInstruction(0x3a, slot, 1)
-	a.noteLocal(slot, vinfo{kind: vtObject, class: class})
+	a.noteLocal(slot, vinfo{kind: vtObject, class: a.scratchClass(slot, class)})
 }
 
 func (a *assembler) popCat1() {

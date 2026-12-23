@@ -1,0 +1,9 @@
+interface Mapper A for F _ { fn map_to<B>(self: Self A, f: A -> B) -> Self B }
+struct W T { v: T }
+impl Mapper A for W { fn map_to<B>(self: W A, f: A -> B) -> W A { self } }
+struct V T { v: T }
+impl Mapper A for V { fn map_to<B>(self: V A, f: B -> A) -> V B { V { v: f(self.v) } } }
+interface Pick for T { fn pick<A, B>(self: Self, a: A, b: B) -> A }
+impl Pick for i32 { fn pick<A, B>(self: Self, a: A, b: B) -> B { b } }
+impl Pick for bool { fn pick<A, B>(self: Self, a: B, b: A) -> B { a } }
+fn main() -> void { print(1) }

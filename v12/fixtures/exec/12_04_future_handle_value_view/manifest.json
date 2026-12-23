@@ -4,10 +4,10 @@
     "stdout": [
       "values first=10 second=20",
       "status Resolved Resolved",
-      "first error Future failed: boom",
-      "second error Future failed: boom",
-      "first raised Future failed: boom",
-      "second raised Future failed: boom",
+      "first error boom",
+      "second error boom",
+      "first raised boom",
+      "second raised boom",
       "cancel seen true",
       "cancel status Cancelled"
     ],

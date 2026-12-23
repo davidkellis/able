@@ -123,3 +123,18 @@ func functionMentionsParameters(inst FunctionType, names map[string]bool) bool {
 	}
 	return false
 }
+
+// openLambdaResults forgets the partly known result a lambda argument got before
+// its parameter types were known (`{ n => { x: i32 => x + n } }`), so that it
+// does not fix the callee's result parameter.
+func openLambdaResults(args []ast.Expression, argTypes []Type) {
+	for i, arg := range args {
+		if !isLambda(arg) || i >= len(argTypes) {
+			continue
+		}
+		if fn, ok := argTypes[i].(FunctionType); ok && containsUnknownType(fn.Return) {
+			fn.Return = UnknownType{}
+			argTypes[i] = fn
+		}
+	}
+}

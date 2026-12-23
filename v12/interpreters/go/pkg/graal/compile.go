@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"able/interpreter-go/pkg/ast"
-	"able/interpreter-go/pkg/derive"
 	"able/interpreter-go/pkg/parser"
 )
 
@@ -90,6 +89,7 @@ type spawnSite struct {
 }
 
 type gen struct {
+	failed                 failedNode        // the last error and where it arose
 	adaptingReturn         bool              // coercing a function result (mismatch wording)
 	region                 *designationScope // designations in effect at the code being lowered
 	staticSite             ast.Node          // the type-qualified call being lowered, for its designations
@@ -256,8 +256,8 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	if body, handled, err := compileDynamicImportedSource(filename, module, dynamicSource...); handled || err != nil {
 		return body, err
 	}
-	if err := derive.Expand(module, nil, nil); err != nil {
-		return nil, fmt.Errorf("%s: %w", filename, err)
+	if err := expandDerives(filename, module); err != nil {
+		return nil, err
 	}
 	var sourcePlan *deadCodePlan
 	if !runtimeSourceFlag(dynamicSource) {
@@ -325,10 +325,10 @@ func (g *gen) prescan(fn *ast.FunctionDefinition) error {
 	for _, param := range fn.Params {
 		name, typ, err := paramType(param, g.structs, g.fn.self, g.ifaces, g.subst)
 		if err != nil {
-			return fmt.Errorf("%s:%d: %w", g.file, lineOf(param), err)
+			return placeError(g.file, param, err)
 		}
 		if _, ok := g.bindings[name]; ok {
-			return g.fail(param, "duplicate parameter %s", name)
+			return g.fail(param, "parameter '%s' is declared twice", lexicalSourceName(name))
 		}
 		g.bindings[name] = binding{slot: slot, typ: typ}
 		slot += typ.slots()
@@ -437,17 +437,6 @@ func (g *gen) emitFunctionBody(block *ast.BlockExpression) (bool, error) {
 			return true, nil
 		}
 		g.emitTestFileEntry(stmts, i)
-		terminated, err := g.emitStmt(stmt)
-		if err != nil || terminated {
-			return terminated, err
-		}
-	}
-	return false, nil
-}
-
-func (g *gen) emitStmtList(stmts []ast.Statement) (bool, error) {
-	g.initializeLocalFunctions(stmts)
-	for _, stmt := range stmts {
 		terminated, err := g.emitStmt(stmt)
 		if err != nil || terminated {
 			return terminated, err

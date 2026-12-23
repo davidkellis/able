@@ -5,10 +5,6 @@ import "able/interpreter-go/pkg/ast"
 const futuresClass = "able/prog/Futures"
 const futureErrorClass = "able/prog/FutureError"
 
-// futureErrorPendingField holds the raised value of a status() failure until
-// FutureError.message() reports it (spec §12.2: status() runs no user code).
-const futureErrorPendingField = "$pending"
-
 func (g *gen) futureHelperType(call *ast.FunctionCall) (valType, bool, error) {
 	id, ok := call.Callee.(*ast.Identifier)
 	if !ok || g.fns[id.Name] != nil || g.generics[id.Name] != nil {

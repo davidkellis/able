@@ -1,0 +1,13 @@
+{
+  "description": "Bounds supply the methods of primitives, strings and arrays in generic bodies, and static methods",
+  "expect": {
+    "stdout": [
+      "pet len pet add pet text",
+      "pet len pet add pet text",
+      "pet len pet add pet text",
+      "3",
+      "make"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "description": "Operands without an implementation or a result type, and float literals that do not fit.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_03_operands_without_result_diag/main.able:4:20 typechecker: literal 1e+39 does not fit in f32",
+      "typechecker: v12/fixtures/exec/06_03_operands_without_result_diag/main.able:7:9 typechecker: '+' has no implementation for String and i32",
+      "typechecker: v12/fixtures/exec/06_03_operands_without_result_diag/main.able:8:9 typechecker: '+' has no implementation for Pt and Pt",
+      "typechecker: v12/fixtures/exec/06_03_operands_without_result_diag/main.able:9:9 typechecker: '<' has no implementation for Pt and Pt",
+      "typechecker: v12/fixtures/exec/06_03_operands_without_result_diag/main.able:10:9 typechecker: '*' has no implementation for bool and i32",
+      "typechecker: v12/fixtures/exec/06_03_operands_without_result_diag/main.able:11:13 typechecker: literal 1e+39 does not fit in f32",
+      "typechecker: v12/fixtures/exec/06_03_operands_without_result_diag/main.able:12:3 typechecker: a value of type f64 can never have type i32 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/06_03_operands_without_result_diag/main.able:18:9 typechecker: '+' has no result type for u128 and i128: it needs 129 bits; cast an operand with `as` (spec 6.3.2)",
+      "typechecker: v12/fixtures/exec/06_03_operands_without_result_diag/main.able:19:9 typechecker: '-' has no result type for u64 and i128: it needs 129 bits; cast an operand with `as` (spec 6.3.2)",
+      "typechecker: v12/fixtures/exec/06_03_operands_without_result_diag/main.able:20:19 typechecker: map value expects type i32, got String"
+    ]
+  }
+}

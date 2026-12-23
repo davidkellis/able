@@ -1,0 +1,23 @@
+{
+  "description": "singleton structs implement Eq and Hash in bounds, derives and map keys",
+  "expect": {
+    "stdout": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "true",
+      "false",
+      "true",
+      "false",
+      "1",
+      "1",
+      "true",
+      "own hash",
+      "false",
+      "ok"
+    ],
+    "exit": 0
+  }
+}

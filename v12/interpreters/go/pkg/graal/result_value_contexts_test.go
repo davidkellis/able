@@ -6,7 +6,7 @@ import (
 )
 
 func TestResultValueContexts(t *testing.T) {
-	runImplementationEntry(t, "../../../../fixtures/exec/11_02_result_value_contexts/main.able", "value 7\nproblem\nvalue 11\nvalue 13\nFuture failed: boom\nresult\nvalue 7\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/11_02_result_value_contexts/main.able", "value 7\nproblem\nvalue 11\nvalue 13\nboom\nresult\nvalue 7\n")
 	for _, source := range []string{
 		`fn accept(value:!i32)->bool {true};fn main(){task:=spawn {"wrong"};print(accept(task.value()))}`,
 		`struct UnimplementedError {};fn accept(value:!i32)->bool {true};fn main(){print(accept(UnimplementedError {}))}`,

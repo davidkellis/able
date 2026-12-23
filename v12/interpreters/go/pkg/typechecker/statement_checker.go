@@ -12,17 +12,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		defer markTypeNamespaceAlias(env, s, assignsTypeName(env, s))
 		if idx, ok := s.Left.(*ast.IndexExpression); ok {
 			c.infer.set(s, UnknownType{})
-			var diags []Diagnostic
-			rhsDiags, typ := c.checkExpression(env, s.Right)
-			diags = append(diags, rhsDiags...)
-			if typ == nil {
-				typ = UnknownType{}
-			}
-			diags = append(
-				diags,
-				c.checkIndexAssignment(env, s, idx, typ, s.Operator)...,
-			)
-			return diags
+			return c.checkIndexAssignment(env, s, idx)
 		}
 		member, explicitMember := s.Left.(*ast.MemberAccessExpression)
 		implicit, implicitMember := s.Left.(*ast.ImplicitMemberExpression)
@@ -40,11 +30,15 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			}
 			memberDiags, memberType := c.checkExpression(env, target)
 			diags = append(diags, memberDiags...)
-			rhsDiags, rhsType := c.checkExpression(env, s.Right)
-			diags = append(diags, rhsDiags...)
 			if memberType == nil {
 				memberType = UnknownType{}
 			}
+			var valueContext Type
+			if s.Operator == ast.AssignmentAssign {
+				valueContext = memberType
+			}
+			rhsDiags, rhsType := c.checkExpressionWithExpectedType(env, s.Right, valueContext)
+			diags = append(diags, rhsDiags...)
 			if rhsType == nil {
 				rhsType = UnknownType{}
 			}
@@ -120,6 +114,9 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		if len(c.returnTypeStack) == 0 && s.Operator == ast.AssignmentDeclare { // package level
 			c.typeNameReceiver = s.Right
 		}
+		if call, ok := s.Right.(*ast.FunctionCall); ok && s.Operator == ast.AssignmentDeclare {
+			c.declaredCall = call
+		}
 		rhsDiags, typ := c.checkExpressionWithExpectedType(env, s.Right, rhsExpected)
 		diags = append(diags, rhsDiags...)
 		if typ == nil {
@@ -189,7 +186,11 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		}
 		if s.Operator == ast.AssignmentDeclare {
 			diags = append(diags, c.bindPattern(env, s.Left, typ, true, intent)...)
-			c.notePendingLocal(env, s, typ)
+			using, usingDiags := c.takeDeferredUsing(c.notePendingLocal(env, s, typ))
+			diags = append(diags, usingDiags...)
+			if using != nil {
+				c.pendingLocals[len(c.pendingLocals)-1].using = using
+			}
 			if ident, ok := s.Left.(*ast.Identifier); ok && ident != nil && untypedNumericExpression(s.Right) {
 				env.markLiteralInit(ident.Name, s.Right)
 			}
@@ -229,10 +230,10 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		}
 		return diags
 	case *ast.WhileLoop:
-		diags, _ := c.checkWhileLoop(env, s)
+		diags, _ := c.checkWhileLoop(env, s, nil)
 		return diags
 	case *ast.ForLoop:
-		diags, _ := c.checkForLoop(env, s)
+		diags, _ := c.checkForLoop(env, s, nil)
 		return diags
 	case *ast.RaiseStatement:
 		return c.checkRaiseStatement(env, s)
@@ -250,7 +251,13 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		diags := c.checkLocalTypeDeclaration(identifierName(s.ID), s)
 		return append(diags, c.checkInterfaceDefaultBodies(env, s)...)
 	case *ast.TypeAliasDefinition:
-		return c.checkLocalTypeDeclaration(identifierName(s.ID), s)
+		if env != c.moduleEnv && env != c.global {
+			if diags := c.checkLocalTypeDeclaration(identifierName(s.ID), s); len(diags) != 0 {
+				return diags
+			}
+			return []Diagnostic{{Message: "typechecker: a type alias can only be declared at package level (spec 4.7)", Node: s}}
+		}
+		return append(c.checkLocalTypeDeclaration(identifierName(s.ID), s), c.aliasBoundDiagnostics(s)...)
 	case *ast.ImportStatement:
 		return c.checkBlockImport(env, s)
 	case *ast.UsingDeclaration:

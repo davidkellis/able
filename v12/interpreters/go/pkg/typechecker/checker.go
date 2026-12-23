@@ -21,6 +21,7 @@ type Checker struct {
 	taskBodyDepth          int            // spawn and iterator bodies
 	generatorFrame         int            // len(returnTypeStack)+1 directly inside a generator body
 	deferredDepth          int            // lambda and spawn bodies
+	openLambdas            int            // lambda bodies checked before their parameter types are known
 	typeNameReceiver       ast.Expression // where a type's name is allowed
 	functionGenericStack   []functionGenericContext
 	rescueDepth            int
@@ -63,7 +64,12 @@ type Checker struct {
 	pendingLocals              []pendingLocal
 	// laterUseTypes maps a pending declaration's name to the type a later
 	// use determined for it (spec §5.1.2), for compilers lowering the source.
-	laterUseTypes InferenceMap
+	laterUseTypes  InferenceMap
+	declaredCall   *ast.FunctionCall // later_use_using.go
+	callUsingLater *deferredUsing
+	importsMissing bool // open_call_parameters.go
+	// boundReceivers says which bounds supply members of type parameters.
+	boundReceivers BoundReceiverMap
 	// blockImports records method sets and impls added by imports inside the
 	// block currently being checked, so they can be removed when it ends.
 	blockImports []blockImportFrame
@@ -220,6 +226,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	// Reset inference map between runs.
 	c.infer = make(InferenceMap)
 	c.laterUseTypes = make(InferenceMap)
+	c.boundReceivers = make(BoundReceiverMap)
 	c.methodSelections = make(MethodSelectionMap)
 	c.callableSelections = make(CallableSelectionMap)
 	c.patternCoverage = make(PatternCoverageMap)

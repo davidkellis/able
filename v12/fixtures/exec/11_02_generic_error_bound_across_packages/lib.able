@@ -1,0 +1,6 @@
+package lib
+struct Wrap T { e: T }
+struct Why { s: String }
+impl Error for Why { fn message(self: Self) -> String { self.s } fn cause(self: Self) -> ?Error { nil } }
+impl Error for Wrap T where T: Display { fn message(self: Self) -> String { label(self.e) } fn cause(self: Self) -> ?Error { Why { s: "why" } } }
+private fn label<T: Display>(v: T) -> String { `lib ${v}` }

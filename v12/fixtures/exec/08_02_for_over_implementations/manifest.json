@@ -1,0 +1,12 @@
+{
+  "description": "for over a channel and a user type through their Iterable implementations.",
+  "expect": {
+    "stdout": [
+      "1",
+      "2",
+      "a",
+      "b"
+    ],
+    "exit": 0
+  }
+}

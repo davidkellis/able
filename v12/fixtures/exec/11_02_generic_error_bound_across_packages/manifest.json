@@ -1,0 +1,10 @@
+{
+  "description": "a generic Error implementation whose bound another package's implementation meets",
+  "expect": {
+    "stdout": [
+      "lib mine 3",
+      "why"
+    ],
+    "exit": 0
+  }
+}

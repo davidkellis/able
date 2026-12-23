@@ -25,7 +25,7 @@ func (g *gen) genericMethodPlaceholderParameters(receiver valType, name string, 
 		if method.static || !g.methodSetVisible(method) || len(method.fn.Params) != len(call.Arguments)+1 {
 			continue
 		}
-		bound, matches := method.receiverBindings(receiver)
+		receiver, bound, matches := method.instanceBindings(receiver)
 		if !matches {
 			continue
 		}

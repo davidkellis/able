@@ -1,0 +1,89 @@
+## The right side of a pipe may be any expression that yields a callable, and a
+## lambda literal called where it stands takes its parameter types from the
+## arguments (spec 6.3.2, 7.2.2); also in runtime-defined code.
+import able.collections.array
+import able.core.interfaces.{Apply}
+struct Scale { by: i32 }
+impl Apply i32 i32 for Scale { fn apply(self: Self, n: i32) -> i32 { n * self.by } }
+struct Shop { rate: i32 }
+methods Shop {
+  fn #pricer(extra: i32) -> (i32 -> i32) { r := #rate; { n => n * r + extra } }
+  fn #add(a: i32, b: i32) -> i32 { #rate + a * 10 + b }
+}
+fn adder(n: i32) -> (i32 -> i32) { { x => x + n } }
+fn scale(by: i32) -> Scale { Scale { by } }
+fn constant<T>(v: T) -> (T -> T) { { _ => v } }
+fn over(n: i32) -> (i32 -> String) { { x => `one ${x + n}` } }
+fn over(a: i32, b: i32, c: i32) -> String { `three ${a + b + c}` }
+fn plus(a: i32, b: i32) -> i32 { a - b }
+fn opt(a: i32, b: ?i32) -> i32 { a * 100 + (b or { 7 }) }
+fn curry(a: i32) -> (i32 -> (i32 -> i32)) { { b => { c => a * 100 + b * 10 + c } } }
+fn twice<T>(v: T) -> Array T { v |> { x => [x, x] } }
+fn main() -> void {
+  all()
+  dyn.def_package("pipes")!!.def("import able.collections.array
+import able.core.interfaces.{Apply}
+struct Scale { by: i32 }
+impl Apply i32 i32 for Scale { fn apply(self: Self, n: i32) -> i32 { n * self.by } }
+struct Shop { rate: i32 }
+methods Shop {
+  fn #pricer(extra: i32) -> (i32 -> i32) { r := #rate; { n => n * r + extra } }
+  fn #add(a: i32, b: i32) -> i32 { #rate + a * 10 + b }
+}
+fn adder(n: i32) -> (i32 -> i32) { { x => x + n } }
+fn scale(by: i32) -> Scale { Scale { by } }
+fn constant<T>(v: T) -> (T -> T) { { _ => v } }
+fn over(n: i32) -> (i32 -> String) { { x => `one ${x + n}` } }
+fn over(a: i32, b: i32, c: i32) -> String { `three ${a + b + c}` }
+fn plus(a: i32, b: i32) -> i32 { a - b }
+fn opt(a: i32, b: ?i32) -> i32 { a * 100 + (b or { 7 }) }
+fn curry(a: i32) -> (i32 -> (i32 -> i32)) { { b => { c => a * 100 + b * 10 + c } } }
+fn twice<T>(v: T) -> Array T { v |> { x => [x, x] } }
+fn all() -> void {
+  print(5 |> adder(3))
+  print(5 |> (adder(3)))
+  print(5 |> plus(3))
+  print(5 |> scale(4))
+  print(\"a\" |> constant(\"b\"))
+  print(5 |> over(1)); print(5 |> over(1, 2))
+  s := Shop { rate: 3 }
+  print(5 |> s.pricer(1)); print(5 |> s.add(1))
+  print(5 |> opt(2)); print(5 |> opt())
+  print(3 |> curry(1)(2)); print(1 |> curry(2) |> { f => f(3) })
+  print(5 |> { x => x + 1 } |> { x => `<${x}>` })
+  k := 10
+  print({ x, y => x * k + y }(2, 3))
+  print({ x: i32, y => `${x}${y}` }(2, \"z\"))
+  print([1, 2] |> { xs => xs.map({ x => x + k }) })
+  print(twice(\"q\")); print(twice(2))
+  print(1.5 |> { x => x * 2 })
+  5 |> { x => print(x) }
+  print({ => 4 }())
+  r := [1, 2] |> { xs => for x in xs { k += x }; k }
+  print(r); print(k)
+}")!!
+  dyn.package("pipes")!!.eval("all()")!!
+}
+fn all() -> void {
+  print(5 |> adder(3))
+  print(5 |> (adder(3)))
+  print(5 |> plus(3))
+  print(5 |> scale(4))
+  print("a" |> constant("b"))
+  print(5 |> over(1)); print(5 |> over(1, 2))
+  s := Shop { rate: 3 }
+  print(5 |> s.pricer(1)); print(5 |> s.add(1))
+  print(5 |> opt(2)); print(5 |> opt())
+  print(3 |> curry(1)(2)); print(1 |> curry(2) |> { f => f(3) })
+  print(5 |> { x => x + 1 } |> { x => `<${x}>` })
+  k := 10
+  print({ x, y => x * k + y }(2, 3))
+  print({ x: i32, y => `${x}${y}` }(2, "z"))
+  print([1, 2] |> { xs => xs.map({ x => x + k }) })
+  print(twice("q")); print(twice(2))
+  print(1.5 |> { x => x * 2 })
+  5 |> { x => print(x) }
+  print({ => 4 }())
+  r := [1, 2] |> { xs => for x in xs { k += x }; k }
+  print(r); print(k)
+}

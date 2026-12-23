@@ -1,0 +1,61 @@
+## A failed task's value() and Failed.error are the Error its body propagated
+## or raised (spec 12.2.2, 12.2.3); a FutureError is a failure of the future.
+import able.kernel.{Channel}
+
+struct Missing { path: String }
+impl Error for Missing {
+  fn message(self: Self) -> String { print("message runs"); `missing ${self.path}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn open(path: String) -> !i32 { if path == "" { return Missing { path: "empty" } }; 7 }
+fn fail(path: String) -> i32 { raise Missing { path } }
+
+fn describe(result: !i32) -> String {
+  result match {
+    case n: i32 => `value ${n}`,
+    case e: Missing => `missing path ${e.path}`,
+    case _: FutureError => "future error",
+    case e: Error => `error ${e.message()}`
+  }
+}
+
+fn state<T>(task: Future T) -> String {
+  task.status() match {
+    case Failed { error } => error match {
+      case m: Missing => `failed with ${m.path}`,
+      case _: FutureError => "failed with a future error",
+      case e: Error => `failed with ${e.message()}`
+    },
+    case Cancelled => "cancelled",
+    case Resolved => "resolved",
+    case Pending => "pending"
+  }
+}
+
+fn main() -> void {
+  propagated := spawn { open("")! }
+  print(describe(propagated.value())); print(state(propagated))
+  raised := spawn fail("x")
+  print(describe(raised.value())); print(describe(raised.value())); print(state(raised))
+  returned := spawn open("")
+  print(describe(returned.value())); print(state(returned))
+  bounds := spawn { xs: Array i32 := [1]; xs[4]! }
+  print(describe(bounds.value()))
+  big := 2147483647
+  overflow := spawn { big + 1 }
+  print(overflow.value() match { case e: OverflowError => "overflow", case _: Error => "other error", case _: i32 => "value" })
+  print(state(overflow))
+  zero := 0
+  division := spawn { 1 // zero }
+  print(describe(division.value()))
+  gate: Channel i32 := Channel.new(0)
+  blocked := spawn { gate.send(1); 1 }
+  blocked.cancel()
+  print(describe(blocked.value())); print(state(blocked))
+  print(raised.value() or { e => print(e.message()); -1 })
+  original := Missing { path: "same" }
+  task := spawn { if big > 0 { raise original }; 1 }
+  print(task.value() match { case m: Missing => same(m, original), case _ => false })
+  print(raised rescue { case m: Missing => 5 })
+}

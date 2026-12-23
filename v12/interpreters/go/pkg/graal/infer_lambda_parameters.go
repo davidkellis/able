@@ -32,6 +32,7 @@ func inferLambdaParameters(file string, module *ast.Module) error {
 	}
 	defer preserveLambdaProbeDeclarations(module)()
 	checker := typechecker.New()
+	checker.CheckWithoutImports()
 	diags, err := checker.CheckModule(module)
 	if err != nil {
 		return fmt.Errorf("%s: callable inference: %w", file, err)
@@ -104,6 +105,12 @@ func factTypeExpression(typ typechecker.Type) (ast.TypeExpression, bool) {
 			return nil, false
 		}
 		return factAppliedType(base, t.Arguments)
+	case typechecker.FutureType:
+		return factAppliedType(ast.Ty("Future"), []typechecker.Type{t.Result})
+	case typechecker.IteratorType:
+		return factAppliedType(ast.Ty("Iterator"), []typechecker.Type{t.Element})
+	case typechecker.RangeType:
+		return factAppliedType(ast.Ty("Range"), []typechecker.Type{t.Element})
 	case typechecker.NullableType:
 		inner, ok := factTypeExpression(t.Inner)
 		if !ok {

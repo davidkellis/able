@@ -1,0 +1,2 @@
+struct Cell K V where K: Hash { k: K, v: V }
+type Named V = Cell String V

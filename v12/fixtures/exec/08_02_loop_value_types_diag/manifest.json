@@ -1,0 +1,14 @@
+{
+  "description": "uses of a loop's value that its break and void types rule out",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/08_02_loop_value_types_diag/main.able:2:28 typechecker: function 'a' body returns i32 | void, expected i32",
+      "typechecker: v12/fixtures/exec/08_02_loop_value_types_diag/main.able:3:21 typechecker: function 'b' body returns void, expected i32",
+      "typechecker: v12/fixtures/exec/08_02_loop_value_types_diag/main.able:5:3 typechecker: a value of type String | void can never have type i32 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/08_02_loop_value_types_diag/main.able:7:9 typechecker: '+' requires numeric operands (got void and i32)",
+      "typechecker: v12/fixtures/exec/08_02_loop_value_types_diag/main.able:8:16 typechecker: argument 2 has type String, expected i32",
+      "typechecker: v12/fixtures/exec/08_02_loop_value_types_diag/main.able:9:71 typechecker: pattern can never match a value of type i32 | void",
+      "typechecker: v12/fixtures/exec/08_02_loop_value_types_diag/main.able:10:3 typechecker: a value of type i32 | void can never have type String (spec 5.2.8)"
+    ]
+  }
+}

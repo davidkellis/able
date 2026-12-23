@@ -20,7 +20,7 @@ fn main() {
   print("prefix:"+(good.value() or {"wrong"}))
   print("again:"+good.value()!)
 }`
-	want := "Future failed: boom\nFuture failed: boom\nFuture failed: boom\nFuture failed: boom\n9\nboom\nFuture cancelled\nprefix:ok\nagain:ok\n"
+	want := "boom\nboom\nboom\nboom\n9\nboom\nFuture cancelled\nprefix:ok\nagain:ok\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "future_explicit_errors.able", source)); got != want {
 		t.Fatalf("explicit Future result %q, want %q", got, want)
 	}

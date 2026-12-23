@@ -60,7 +60,7 @@ func (g *gen) checkAbruptBinaryType(binary *ast.BinaryExpression, left valType) 
 	}
 	candidate, err := g.protocolMethod(left, protocol.iface, protocol.method, []ast.Expression{binary.Right}, binary)
 	if err == nil && candidate == nil {
-		err = g.fail(binary, "operator %s requires an applicable %s implementation", binary.Operator, protocol.iface)
+		err = g.missingOperator(binary, left)
 	}
 	return err
 }
@@ -97,5 +97,5 @@ func (g *gen) checkAbruptComparison(expr *ast.BinaryExpression, left valType) er
 		_, _, err = g.orderingTags(candidate.ret, expr)
 		return err
 	}
-	return g.fail(expr, "operator %s requires an applicable comparison implementation", expr.Operator)
+	return g.missingOperator(expr, left)
 }

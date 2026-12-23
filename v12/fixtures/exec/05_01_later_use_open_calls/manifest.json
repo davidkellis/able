@@ -1,0 +1,23 @@
+{
+  "description": "later uses fix the result of generic calls and take the type of any argument, not only of literals",
+  "expect": {
+    "stdout": [
+      "5000000003",
+      "5000000005",
+      "[a]",
+      "5000000002",
+      "5000000004",
+      "[11]",
+      "true",
+      "[2.0]",
+      "[a]",
+      "7",
+      "x",
+      "0",
+      "12",
+      "true",
+      "5000000003"
+    ],
+    "exit": 0
+  }
+}

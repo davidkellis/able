@@ -20,7 +20,7 @@ func TestSpawnCarrierCalls(t *testing.T) {
 		{"channel_receive", `fn main(){gate:Channel i64:=Channel.new(0);f:=spawn gate.receive();print("submitted");gate.send(7_i64);print(f.value() or {0_i64})}`, "submitted\n7\n"},
 		{"channel_send", `fn arg()->i64{print("argument");7_i64};fn main(){gate:Channel i64:=Channel.new(0);f:=spawn gate.send(arg());print("submitted");print(gate.receive() or {0_i64});print(f.value()! ==void)}`, "argument\nsubmitted\n7\ntrue\n"},
 		{"channel_future", `fn work()->i64{7_i64};fn main(){gate:Channel(Future i64):=Channel.new(1);inner:=spawn work();f:=spawn gate.send(inner);f.value()!;saved:Future i64:=gate.receive() or {raise "missing"};print(saved.value()!)}`, "7\n"},
-		{"body_failure", `fn main(){gate:Channel i64:=Channel.new(0);gate.close();f:=spawn gate.send(7_i64);print(f.value() match{case _:FutureError=>true,case _=>false});print(f.value() match{case _:FutureError=>true,case _=>false});m:=Mutex.new();g:=spawn m.unlock();print(g.value() match{case _:FutureError=>true,case _=>false})}`, "true\ntrue\ntrue\n"},
+		{"body_failure", `fn main(){gate:Channel i64:=Channel.new(0);gate.close();f:=spawn gate.send(7_i64);print(f.value() match{case _:FutureError=>false,case _:Error=>true,case _=>false});print(f.value() match{case _:FutureError=>false,case _:Error=>true,case _=>false});m:=Mutex.new();g:=spawn m.unlock();print(g.value() match{case _:FutureError=>false,case _:Error=>true,case _=>false})}`, "true\ntrue\ntrue\n"},
 	})
 }
 

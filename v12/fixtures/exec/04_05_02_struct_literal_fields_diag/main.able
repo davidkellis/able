@@ -1,0 +1,20 @@
+## A struct literal gives every field a value, `...` updates named fields only,
+## and the arguments a literal infers meet the struct's constraints (spec
+## 4.5.1, 4.5.2, 4.5.3).
+struct Pt { x: i32, y: i32, tag: ?String }
+struct Duo { i32, String }
+struct Box T { v: T }
+struct Key T where T: Hash { v: T }
+struct Unit
+fn main() -> void {
+  whole := Pt { x: 1, y: 2, tag: nil }
+  moved := Pt { ...whole, x: 3 }
+  unit := Unit
+  a := Pt { x: 1 }
+  b := Duo { 1 }
+  c := Duo { ...Duo { 1, "a" } }
+  d := Box {}
+  e := [Pt { x: 1, tag: nil }]
+  f := Key { v: 1.5 }
+  g := Key { v: "ok" }
+}

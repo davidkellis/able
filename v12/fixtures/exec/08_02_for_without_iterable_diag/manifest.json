@@ -1,0 +1,9 @@
+{
+  "description": "for rejects a value whose type has no Iterable implementation in scope.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/08_02_for_without_iterable_diag/main.able:6:12 typechecker: for-loop iterable must be array, range, String, or iterator, got Channel i32; no implementation of Iterable for it is declared or imported here",
+      "typechecker: v12/fixtures/exec/08_02_for_without_iterable_diag/main.able:7:12 typechecker: for-loop iterable must be array, range, String, or iterator, got Queue i32; no implementation of Iterable for it is declared or imported here"
+    ]
+  }
+}

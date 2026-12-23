@@ -8,17 +8,9 @@ func (g *gen) emitBinary(expr *ast.BinaryExpression) (valType, error) {
 	if expr.Operator == "&&" || expr.Operator == "||" || expr.Operator == "!" {
 		return valType{}, g.fail(expr, "operator %s is not a binary operator", expr.Operator)
 	}
+	defer g.operandContext(expr)()
 	if isComparison(expr.Operator) {
-		// A comparison's expected type is its bool result's; it says nothing
-		// about the operands (`check(xs.fold(0) {...} == 7)`).
-		previous, hinted := g.hint, g.hinted
-		g.hinted = false
-		err := g.emitComparison(expr)
-		g.hint, g.hinted = previous, hinted
-		if err != nil {
-			return valType{}, err
-		}
-		return boolType(), nil
+		return boolType(), g.emitComparison(expr)
 	}
 	if result, handled, err := g.emitDynamicArithmetic(expr); handled || err != nil {
 		return result, err
@@ -458,6 +450,7 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 		if n.Operator == "&&" || n.Operator == "||" {
 			return g.logicType(n.Operator, n.Left, n.Right)
 		}
+		defer g.operandContext(n)()
 		if isComparison(n.Operator) {
 			return boolType(), nil
 		}
@@ -811,10 +804,6 @@ func emitStructClass(layout *structLayout) ([]byte, error) {
 		}
 	}
 	fields = append(fields, hashHandleCacheFields(layout)...)
-	if layout.className == futureErrorClass {
-		// A status() error's raised value, until message() reports it.
-		fields = append(fields, fieldInfo{access: 0x0001, name: futureErrorPendingField, desc: "Ljava/lang/Object;"})
-	}
 	if keepsImplementations(layout) {
 		fields = append(fields, fieldInfo{access: 0x0001, name: captureField, desc: captureFieldDesc})
 	}

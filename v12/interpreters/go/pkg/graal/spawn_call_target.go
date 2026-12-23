@@ -184,6 +184,9 @@ func (g *gen) spawnedStaticTarget(mem *ast.MemberAccessExpression, call *ast.Fun
 	}
 	resolve := []func() (*fnSig, bool, error){
 		func() (*fnSig, bool, error) {
+			if g.boundStatic(mem) {
+				return nil, false, nil
+			}
 			return g.declaredStaticTarget(owner.Name, name.Name, call.Arguments, call.TypeArguments)
 		},
 		func() (*fnSig, bool, error) {

@@ -57,10 +57,13 @@ func (c *Checker) appendUfcsCandidate(
 	return candidates, nil, false
 }
 
-func makeValueUnion(success Type) Type {
-	futureErr := StructType{StructName: "FutureError"}
-	members := []Type{success, futureErr}
-	return UnionLiteralType{Members: members}
+// futureOutcome is the `!T` that Future T.value() returns (§12.2.3). A task
+// that returns `!T` has that same outcome.
+func futureOutcome(result Type) Type {
+	if isResultType(normalizeSpecialType(expandAliasForUnion(result))) {
+		return result
+	}
+	return AppliedType{Base: StructType{StructName: "Result"}, Arguments: []Type{result}}
 }
 
 func stripNilFromUnion(u UnionLiteralType) Type {

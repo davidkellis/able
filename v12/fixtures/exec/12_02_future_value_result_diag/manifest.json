@@ -1,0 +1,10 @@
+{
+  "description": "matches and uses of a Future's value that leave out Error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/12_02_future_value_result_diag/main.able:4:9 typechecker: non-exhaustive match: no clause covers every value of Error; add those cases or `case _ =>`, or use `match?` (spec 8.1.2)",
+      "typechecker: v12/fixtures/exec/12_02_future_value_result_diag/main.able:5:3 typechecker: this pattern does not match every value of type !i32; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)",
+      "typechecker: v12/fixtures/exec/12_02_future_value_result_diag/main.able:7:24 typechecker: pattern can never match a value of type i32"
+    ]
+  }
+}

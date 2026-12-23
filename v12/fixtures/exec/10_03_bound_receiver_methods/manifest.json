@@ -1,0 +1,29 @@
+{
+  "description": "A value typed by a type parameter has only the methods its bounds declare, whatever else the concrete type has",
+  "expect": {
+    "stdout": [
+      "Rex",
+      "SKU-42",
+      "SKU-42 7",
+      "Rex",
+      "Rex/2",
+      "RexRex",
+      "RexRex",
+      "Rex",
+      "Rex",
+      "Rex",
+      "Rex",
+      "Rex field",
+      "RexRex",
+      "Rex SKU-42",
+      "Rex",
+      "RexRex",
+      "SKU-42",
+      "field",
+      "Rex",
+      "SKU-42",
+      "Rex"
+    ],
+    "exit": 0
+  }
+}

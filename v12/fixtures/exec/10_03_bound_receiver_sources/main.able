@@ -1,0 +1,18 @@
+fn describe<T>(x: T) -> String { "free" }
+interface Pet for T { fn name(self: Self) -> String }
+interface Loud for T { fn shout(self: Self) -> String }
+impl<T: Pet> Loud for T { fn shout(self: Self) -> String { self.name() + "!" } }
+interface Quiet for T { fn shout(self: Self) -> String }
+struct Dog { id: i32, describe: i32 }
+methods Dog { fn describe(self: Self) -> String { "inherent" } }
+impl Pet for Dog { fn name(self: Self) -> String { "Rex" } }
+impl Quiet for Dog { fn shout(self: Self) -> String { "shh" } }
+fn a<T: Pet>(p: T) -> String { p.describe() }
+fn b<T: Pet>(p: T) -> String { p.shout() }
+interface Conv B for T { fn conv(self: Self) -> B }
+interface Pick for T { fn pick<U>(self: Self, u: U) -> U; fn conv(self: Self) -> String }
+impl Conv i32 for Dog { fn conv(self: Self) -> i32 { 3 } }
+impl Pick for Dog { fn pick<U>(self: Self, u: U) -> U { u } fn conv(self: Self) -> String { "pick" } }
+fn c<T: Conv i32>(p: T) -> i32 { p.conv() }
+fn d<T: Pick>(p: T) -> String { p.pick(p.conv()) }
+fn main() -> void { x := Dog { id: 1, describe: 2 }; print(a(x)); print(b(x)); print(c(x)); print(d(x)) }

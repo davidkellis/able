@@ -789,5 +789,5 @@ fn main() {
 	if stdout != "" {
 		t.Fatalf("expected no stdout on failure, got %q", stdout)
 	}
-	assertTextContainsAll(t, stderr, "requires numeric operands")
+	assertTextContainsAll(t, stderr, "has no implementation for i32 and String")
 }

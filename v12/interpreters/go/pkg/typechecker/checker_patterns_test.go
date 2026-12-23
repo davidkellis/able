@@ -18,6 +18,7 @@ func TestWildcardPatternIgnoresValue(t *testing.T) {
 		t.Fatalf("expected no diagnostics, got %v", diags)
 	}
 }
+
 // Spec 5.2.8: a typed declaration that no value can match is an error.
 func TestTypedPatternMismatchIsReportedInAssignment(t *testing.T) {
 	checker := New()

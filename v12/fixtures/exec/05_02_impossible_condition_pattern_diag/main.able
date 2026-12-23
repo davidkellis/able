@@ -1,0 +1,10 @@
+fn half(n: i32) -> i32 | String { if n > 5 { "big" } else { n } }
+fn main() -> void {
+  if x: String := half(9) { print(x) }
+  if y: i32 := half(1) { print(y) }
+  if z: u8 := 5 { print(z) }
+  if w: String := 5 { print(w) }
+  while v: String := 7 { break }
+  q: String := 8 else { return }
+  print(q)
+}

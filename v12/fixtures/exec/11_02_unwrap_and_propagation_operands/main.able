@@ -1,0 +1,75 @@
+import able.core.interfaces.{Index}
+import able.collections.hash_map.{HashMap}
+## Every form of operand: `!` returns its failure, `!!` raises it.
+struct Row { cells: Array i32, opt: ?i32, res: !i32 }
+struct Shelf { size: i64 }
+impl Index i64 i32 for Shelf { fn get(self: Self, at: i64) -> !i32 { if at < self.size { 7 } else { RangeError { message: "shelf" } } } }
+fn call(ok: bool) -> !i32 { if ok { 7 } else { RangeError { message: "call" } } }
+fn seven(ok: bool) -> i64 { if ok { 0 } else { 5 } }
+fn sevens() -> Array i32 { [7] }
+fn row(ok: bool) -> Row { if ok { Row { cells: [7], opt: 7, res: 7 } } else { Row { cells: [], opt: nil, res: RangeError { message: "field" } } } }
+fn gen<T>(xs: Array T, at: i64) -> !T { xs[at]! }
+fn gen2<T>(xs: Array T, at: i64) -> !T { xs[at]!! }
+fn add(a: i32, b: i32) -> i32 { a + b }
+
+fn say(name: String, f: bool -> ?(!i32)) -> void {
+  line := name
+  for ok in [true, false] {
+    line = line + (do { f(ok) match { case n: i32 => ` ${n}`, case nil => " returned nil", case e: Error => ` returned ${e.message()}` } }
+      rescue { case e: Error => ` raised ${e.message()}` })
+  }
+  print(line)
+}
+fn bodies() -> void {
+  xs := [7]
+  say("lambda !", { ok => xs[seven(ok)]! }); say("lambda !!", { ok => xs[seven(ok)]!! })
+  l := { ok: bool => xs[seven(ok)]! }; m := { ok: bool => xs[seven(ok)]!! }
+  say("inferred lambda !", { ok => l(ok) }); say("inferred lambda !!", { ok => m(ok) })
+  fn loc(ok: bool) { xs[seven(ok)]! }
+  fn loc2(ok: bool) { xs[seven(ok)]!! }
+  say("local !", { ok => loc(ok) }); say("local !!", { ok => loc2(ok) })
+  say("task !", { ok => (spawn do { xs[seven(ok)]! }).value() }); say("task !!", { ok => (spawn do { xs[seven(ok)]!! }).value() })
+}
+fn ret1(ok: bool) -> i32 | Error { xs := [7]; xs[seven(ok)]! }
+fn ret2(ok: bool) -> i32 | Error { xs := [7]; xs[seven(ok)]!! }
+fn plain(ok: bool) -> i32 { xs := [7]; xs[seven(ok)]!! }
+fn optional(ok: bool) -> ?i32 { [7][seven(ok)]!! }
+fn done(ok: bool) -> !void { [7][seven(ok)]!; void }
+fn done2(ok: bool) -> !void { [7][seven(ok)]!!; void }
+fn inf(xs: Array i32, ok: bool) { xs[seven(ok)]! + 1 }
+fn inf2(xs: Array i32, ok: bool) { xs[seven(ok)]!! + 1 }
+methods Row {
+  fn #at(ok: bool) { #cells[seven(ok)]! }
+  fn #at2(ok: bool) { #cells[seven(ok)]!! }
+}
+fn code(v: !void) -> ?(!i32) { v match { case _: void => 7, case e: Error => e } }
+## A rescue around `!!` catches; `!` leaves the function first.
+fn caught(ok: bool) -> !i32 { (do { xs := [7]; xs[seven(ok)]!! }) rescue { case e: IndexError => -7 } }
+fn passed(ok: bool) -> !i32 { (do { xs := [7]; xs[seven(ok)]! }) rescue { case e: IndexError => -7 } }
+fn cleanup(ok: bool) -> !i32 { do { xs := [7]; xs[seven(ok)]!! } ensure { print("ensured") } }
+fn mixed(ok: bool) -> !i32 { xs: Array i32 := [7]; rows: Array (Array i32) := [[1], [7]]; add(xs[seven(ok)]!! rescue { case _: Error => 1 }, rows[1]![seven(ok)]!) }
+fn both(ok: bool) -> !i32 { ks := [0_i64]; [7][ks[seven(ok)]!]!! }
+fn both2(ok: bool) -> !i32 { ks := [0_i64]; [7][ks[seven(ok)]!!]! }
+
+fn main() -> void {
+  m := #{ "a": 7 }
+  say("array !", { ok => gen([7], seven(ok)) }); say("array !!", { ok => gen2([7], seven(ok)) })
+  say("map !", { ok => m[if ok { "a" } else { "z" }]! }); say("map !!", { ok => m[if ok { "a" } else { "z" }]!! })
+  s := Shelf { size: 1 }
+  say("index !", { ok => s[seven(ok)]! }); say("index !!", { ok => s[seven(ok)]!! })
+  say("call !", { ok => call(ok)! }); say("call !!", { ok => call(ok)!! })
+  say("get !", { ok => sevens().get(if ok { 0 } else { 5 })! }); say("get !!", { ok => sevens().get(if ok { 0 } else { 5 })!! })
+  say("result field !", { ok => row(ok).res! }); say("result field !!", { ok => row(ok).res!! })
+  say("optional field !", { ok => row(ok).opt! }); say("optional field !!", { ok => row(ok).opt!! })
+  say("array field !", { ok => row(ok).cells[0]! }); say("array field !!", { ok => row(ok).cells[0]!! })
+  bodies()
+  say("union !", { ok => ret1(ok) }); say("union !!", { ok => ret2(ok) }); say("plain !!", { ok => plain(ok) }); say("optional !!", { ok => optional(ok) })
+  say("void !", { ok => code(done(ok)) }); say("void !!", { ok => code(done2(ok)) })
+  say("inferred !", { ok => inf([7], ok) }); say("inferred !!", { ok => inf2([7], ok) })
+  say("method !", { ok => Row { cells: [7], opt: nil, res: 1 }.at(ok) }); say("method !!", { ok => Row { cells: [7], opt: nil, res: 1 }.at2(ok) })
+  say("caught", { ok => caught(ok) }); say("passed", { ok => passed(ok) }); say("cleanup", { ok => cleanup(ok) }); say("mixed", { ok => mixed(ok) }); say("both", { ok => both(ok) }); say("both2", { ok => both2(ok) })
+  p := dyn.def_package("unwraps") or { e => raise e }
+  p.def("fn at(i: i64) -> !i32 { xs := [7]; xs[i]! }\nfn at2(i: i64) -> !i32 { xs := [7]; xs[i]!! }\nfn at3(i: i64) -> !i32 { (do { xs := [7]; xs[i]!! }) rescue { case e: Error => -7 } }") or { e => raise e }
+  dynimport unwraps.{at, at2, at3}
+  say("dynamic !", { ok => at(seven(ok)) }); say("dynamic !!", { ok => at2(seven(ok)) }); say("dynamic caught", { ok => at3(seven(ok)) })
+}

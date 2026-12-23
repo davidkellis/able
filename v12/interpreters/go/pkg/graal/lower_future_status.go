@@ -24,7 +24,6 @@ func futureStatusSingleton(name string) bool {
 // These are the canonical §12 runtime types. Source names may shadow them;
 // the returned status retains the canonical nominal identity regardless.
 func ensureFutureStatusTypes(structs map[string]*structLayout) {
-	errorType := valType{kind: kindStruct, class: futureErrorClass}
 	if allStructs[futureErrorClass] == nil {
 		layout := &structLayout{name: "FutureError", className: futureErrorClass,
 			implementsError: true, fields: []structField{{name: "details", typ: stringType()}}}
@@ -40,7 +39,7 @@ func ensureFutureStatusTypes(structs map[string]*structLayout) {
 		if layout == nil {
 			layout = &structLayout{name: name, className: class, singleton: i != 3}
 			if i == 3 {
-				layout.fields = []structField{{name: "error", typ: errorType}}
+				layout.fields = []structField{{name: "error", typ: errorType()}}
 			}
 			allStructs[class] = layout
 			pendingStructs = append(pendingStructs, layout)
@@ -79,20 +78,12 @@ func (g *gen) emitFutureStatus(at ast.Node) (valType, error) {
 		g.emitSingleton(variant)
 		if i == 3 {
 			g.a.dup()
-			g.a.newObject(futureErrorClass)
-			g.a.dup()
-			g.a.invoke(0xb7, futureErrorClass, "<init>", "()V", true)
-			g.a.dup()
 			g.a.aload(g.scratchObj)
 			g.a.checkcast(futureClass)
-			g.a.invoke(0xb8, futuresClass, "failureMessage", "(L"+futureClass+";)Ljava/lang/String;", false)
-			g.a.putfield(futureErrorClass, "details", "Ljava/lang/String;")
-			g.a.dup()
-			g.a.aload(g.scratchObj)
-			g.a.checkcast(futureClass)
-			g.a.invoke(0xb8, futuresClass, "pendingReport", "(L"+futureClass+";)Ljava/lang/Object;", false)
-			g.a.putfield(futureErrorClass, futureErrorPendingField, "Ljava/lang/Object;")
-			g.a.putfield(variant.class, "error", "L"+futureErrorClass+";")
+			g.a.invoke(0xb8, futuresClass, "observe", "(L"+futureClass+";)L"+observedClass+";", false)
+			g.a.astore(g.scratchObj, "java/lang/Object")
+			g.emitObservedError()
+			g.a.putfield(variant.class, "error", errorType().descriptor())
 		}
 		if err := g.wrapUnion(union, i, variant); err != nil {
 			return valType{}, err

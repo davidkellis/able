@@ -1,0 +1,9 @@
+{
+  "description": "Generic functions defined at run time call the methods of their bounds",
+  "expect": {
+    "stdout": [
+      "Rex SKU-42 Rex field"
+    ],
+    "exit": 0
+  }
+}

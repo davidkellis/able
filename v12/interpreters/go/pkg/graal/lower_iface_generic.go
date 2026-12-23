@@ -415,14 +415,14 @@ func adoptGenericImpl(filename string, layout *structLayout, via *ifaceLayout, m
 		implementationBindings = bindings[0]
 	}
 	if err := genericImplWhereMatches(fn, method, implementationBindings, structs, ifaces); err != nil {
-		return fmt.Errorf("%s:%d: %w", filename, lineOf(fn), err)
+		return placeError(filename, fn, err)
 	}
 	ambient := method.ifaceSubst
 	if len(bindings) > 0 {
 		ambient = mergeSubst(ambient, bindings[0])
 	}
 	if err := constructorImplWhereMatches(fn, method, ambient, structs, ifaces); err != nil {
-		return fmt.Errorf("%s:%d: %w", filename, lineOf(fn), err)
+		return placeError(filename, fn, err)
 	}
 	self := bindSelfConstructor(method.owner, layoutSelfType(layout))
 	var subst map[string]valType
@@ -550,7 +550,7 @@ func (w *specState) demandGenericMethod(templates []ifaceMethod, explicit []ast.
 	}
 	tmpl, bound, err := bindGenericMethod(templates, receiver, explicit, argTypes, w.structs, w.ifaces, subst)
 	if err != nil {
-		return ifaceMethod{}, fmt.Errorf("%s:%d: %w", w.file, lineOf(at), err)
+		return ifaceMethod{}, placeError(w.file, at, err)
 	}
 	return w.materializeMethod(tmpl, bound)
 }
@@ -638,11 +638,11 @@ func bindOneMethod(tmpl ifaceMethod, explicit []ast.TypeExpression, argTypes []v
 		return nil
 	}()
 	if err != nil {
-		return nil, err
+		return nil, namedInference(err, tmpl.typeParams, tmpl.name)
 	}
 	for _, name := range tmpl.typeParams {
 		if _, ok := bound[name]; !ok {
-			return nil, &pendingTypeArgument{name: name}
+			return nil, &pendingTypeArgument{name: name, callee: tmpl.name}
 		}
 	}
 	dependent, err := tmpl.resolvedBounds(bound, structs, ifaces)

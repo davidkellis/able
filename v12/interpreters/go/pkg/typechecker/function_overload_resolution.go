@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -408,7 +409,7 @@ func (c *Checker) applyFunctionCallSignature(
 					})
 				} else {
 					diags = append(diags, Diagnostic{
-						Message: fmt.Sprintf("typechecker: argument %d has type %s, expected %s%s", i+1, typeName(argTypes[i]), typeName(expected), c.hiddenAssignmentNote(argTypes[i], expected)),
+						Message: fmt.Sprintf("typechecker: argument %d has type %s, expected %s%s", i+1, typeName(argTypes[i]), typeName(expected), c.ambiguityNote(argTypes[i], expected)),
 						Node:    args[i],
 					})
 				}
@@ -436,13 +437,20 @@ func (c *Checker) applyFunctionCallSignature(
 				})
 			} else {
 				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: argument %d has type %s, expected %s%s", i+1, typeName(argTypes[i]), typeName(expected), c.hiddenAssignmentNote(argTypes[i], expected)),
+					Message: fmt.Sprintf("typechecker: argument %d has type %s, expected %s%s", i+1, typeName(argTypes[i]), typeName(expected), c.ambiguityNote(argTypes[i], expected)),
 					Node:    args[i],
 				})
 			}
 		}
 	}
-	return diags, fn.Return
+	return diags, c.callResultType(fn)
+}
+
+// awaitsLambdaParameter reports arguments that cannot select an overload yet: a
+// lambda body is first checked while the types of its unannotated parameters
+// are unknown, and again when its use has given them.
+func (c *Checker) awaitsLambdaParameter(argTypes []Type) bool {
+	return c.openLambdas > 0 && slices.ContainsFunc(argTypes, containsUnknownType)
 }
 
 func (c *Checker) checkOverloadedFunctionCall(
@@ -504,6 +512,9 @@ func (c *Checker) checkOverloadedFunctionCall(
 		}
 		candidates = defaultLiteralCandidates(candidates, args, argTypes)
 		best, ambiguous := c.selectBestOverload(candidates)
+		if ambiguous && c.awaitsLambdaParameter(argTypes) {
+			return nil, UnknownType{}
+		}
 		if ambiguous {
 			return []Diagnostic{{
 				Message: ambiguousOverloadMessage(tiedOverloadLabels(overloadLabel(call), candidates)),
@@ -528,6 +539,9 @@ func (c *Checker) checkOverloadedFunctionCall(
 		diags = append(diags, c.checkCallObligations(env, call, partial.inst)...)
 		c.recordCallableSelection(call, partial.fn.Definition)
 		return c.applyFunctionCallSignature(call, partial.inst, args, argTypes, diags)
+	}
+	if c.awaitsLambdaParameter(argTypes) {
+		return nil, UnknownType{}
 	}
 	return []Diagnostic{{
 		Message: fmt.Sprintf("typechecker: no overloads of %s match provided arguments", overloadLabel(call)),

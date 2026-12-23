@@ -67,15 +67,8 @@ func TestSpawnHandleMethodsHaveExpectedTypes(t *testing.T) {
 	if !ok {
 		t.Fatalf("expected function type for value, got %#v", valueType)
 	}
-	union, ok := valueFn.Return.(UnionLiteralType)
-	if !ok || len(union.Members) != 2 {
-		t.Fatalf("expected value() to return union, got %#v", valueFn.Return)
-	}
-	if union.Members[0] == nil || typeName(union.Members[0]) != "i32" {
-		t.Fatalf("expected union first member i32, got %#v", union.Members[0])
-	}
-	if union.Members[1] == nil || typeName(union.Members[1]) != "FutureError" {
-		t.Fatalf("expected union second member FutureError, got %#v", union.Members[1])
+	if typeName(valueFn.Return) != "!i32" || !isResultType(valueFn.Return) {
+		t.Fatalf("expected value() to return !i32, got %s", typeName(valueFn.Return))
 	}
 	cancelType, ok := checker.infer[cancelMember]
 	if !ok {

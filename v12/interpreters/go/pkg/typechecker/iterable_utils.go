@@ -93,14 +93,12 @@ func iterableElementType(t Type) (Type, bool) {
 	}
 	if name, ok := structName(t); ok {
 		switch name {
-		case "Array", "Iterator", "List", "LinkedList", "LazySeq", "Vector", "HashSet", "Deque", "Queue", "Channel":
+		case "Array", "Iterator":
 			elem := typeArgumentOrUnknown(t, 0)
 			if elem == nil || isUnknownType(elem) {
 				return UnknownType{}, true
 			}
 			return elem, true
-		case "BitSet":
-			return IntegerType{Suffix: "i32"}, true
 		case "Range":
 			return UnknownType{}, true
 		}

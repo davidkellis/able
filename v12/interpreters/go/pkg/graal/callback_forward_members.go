@@ -81,7 +81,7 @@ func (p *callbackInputProbe) addDeclaredInputs(g *gen, constraints *callbackInpu
 		if method.static != static || static && !method.visible() || !static && !g.methodSetVisible(method) {
 			continue
 		}
-		bound, matches := method.receiverBindings(value)
+		value, bound, matches := method.instanceBindings(value)
 		if !matches {
 			continue
 		}

@@ -140,7 +140,8 @@ func arityAccepts(params []*ast.FunctionParameter, args int) bool {
 }
 
 // callableParameterContexts marks the argument positions (parameters offset by
-// skip) written as the same function type in every parameter list.
+// skip) written as the same function type, or the same container of functions,
+// in every parameter list.
 func callableParameterContexts(lists [][]*ast.FunctionParameter, args, skip int) []valType {
 	return labelledParameterContexts(lists, args, skip, func(fn *ast.FunctionTypeExpression) string { return ast.TypeLabel(fn) })
 }
@@ -159,17 +160,14 @@ func labelledParameterContexts(lists [][]*ast.FunctionParameter, args, skip int,
 	var contexts []valType
 	for index := 0; index < args; index++ {
 		label := ""
+		var context valType
 		for _, params := range lists {
 			param := params[index+skip]
-			fnType, ok := (*ast.FunctionTypeExpression)(nil), false
-			if param != nil {
-				fnType, ok = param.ParamType.(*ast.FunctionTypeExpression)
-			}
 			text := ""
-			if ok {
-				text = labelOf(fnType)
+			if param != nil {
+				context, text = callableContextOf(param.ParamType, labelOf)
 			}
-			if !ok || label != "" && text != label {
+			if text == "" || label != "" && text != label {
 				label = ""
 				break
 			}
@@ -181,7 +179,37 @@ func labelledParameterContexts(lists [][]*ast.FunctionParameter, args, skip int,
 		if contexts == nil {
 			contexts = make([]valType, args)
 		}
-		contexts[index] = valType{kind: kindFunc}
+		contexts[index] = context
 	}
 	return contexts
+}
+
+// callableContextOf is what a parameter type says about placeholders in its
+// argument: a function bounds them, and so do the elements of an array of
+// functions (`fs: Array (A -> A)`). The label is empty for any other type.
+func callableContextOf(typ ast.TypeExpression, labelOf func(*ast.FunctionTypeExpression) string) (valType, string) {
+	wrap := func(prefix string, kind kindTag, inner ast.TypeExpression) (valType, string) {
+		context, label := callableContextOf(inner, labelOf)
+		if label == "" {
+			return valType{}, ""
+		}
+		return valType{kind: kind, elem: &context}, prefix + label
+	}
+	switch t := typ.(type) {
+	case *ast.FunctionTypeExpression:
+		return valType{kind: kindFunc}, labelOf(t)
+	case *ast.GenericTypeExpression:
+		if base, ok := t.Base.(*ast.SimpleTypeExpression); ok && base.Name != nil && base.Name.Name == "Array" && len(t.Arguments) == 1 {
+			return wrap("Array ", kindArray, t.Arguments[0])
+		}
+	case *ast.NullableTypeExpression:
+		if context, label := wrap("?", kindOption, t.InnerType); label != "" && context.elem.kind == kindArray {
+			return context, label
+		}
+	case *ast.ResultTypeExpression:
+		if context, label := wrap("!", kindResult, t.InnerType); label != "" && context.elem.kind == kindArray {
+			return context, label
+		}
+	}
+	return valType{}, ""
 }

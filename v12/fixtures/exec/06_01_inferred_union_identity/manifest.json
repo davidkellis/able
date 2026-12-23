@@ -1,0 +1,21 @@
+{
+  "description": "an inferred union and the written union of the same members are one type; same compares the numbers they hold",
+  "expect": {
+    "stdout": [
+      "[1, a, 2, b]",
+      "[1, a]",
+      "[1]",
+      "[b, 2]",
+      "[1, a, z]",
+      "false",
+      "true",
+      "false",
+      "false",
+      "true",
+      "true",
+      "false",
+      "false"
+    ],
+    "exit": 0
+  }
+}

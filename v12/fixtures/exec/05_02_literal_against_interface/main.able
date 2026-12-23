@@ -1,0 +1,24 @@
+interface Show for T { fn show(self: Self) -> String }
+impl Show for i32 { fn show(self: Self) -> String { "i" } }
+impl Show for u8 { fn show(self: Self) -> String { "u" } }
+impl Show for f64 { fn show(self: Self) -> String { "f" } }
+impl Show for bool { fn show(self: Self) -> String { "b" } }
+impl Show for char { fn show(self: Self) -> String { "c" } }
+impl Show for String { fn show(self: Self) -> String { "s" } }
+struct Boxed { Show }
+struct Broken { n: i32 }
+impl Error for Broken { fn message(self: Self) -> String { "broken" } fn cause(self: Self) -> ?Error { nil } }
+impl Show for Boxed { fn show(self: Self) -> String { "x" } }
+fn name(x: Show) -> String { x match { case 5 => "five", case 5_u8 => "five u8", case "a" => "a", case true => "true", case 'q' => "q", case 1.5 => "1.5", case Boxed { 5 } => "boxed five", case nil => "nil", case _ => "other" } }
+fn either(x: Show | nil) -> String { x match { case 5 => "five", case nil => "nil", case _ => "other" } }
+fn fail(n: i32) -> i32 { raise Broken { n: n } }
+fn outcome(n: i32) -> !i32 { if n > 5 { Broken { n: n } } else { n } }
+fn main() -> void {
+  small: u8 := 5
+  print(name(5)); print(name(6)); print(name(small)); print(name("a")); print(name("b"))
+  print(name(true)); print(name(false)); print(name('q')); print(name(1.5)); print(name(Boxed { 5 })); print(name(Boxed { "a" }))
+  print(either(5)); print(either(nil)); print(either("a"))
+  print(fail(1) rescue { case 5 => 0, case "broken" => 3, case Broken { n } if n == 1 => 1, case _ => 2 })
+  print(outcome(5) match { case 5 => "five", case Broken { n } if n == 6 => "six", case _ => "other" })
+  print(outcome(6) match { case 5 => "five", case Broken { n } if n == 6 => "six", case _ => "other" })
+}

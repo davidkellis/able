@@ -1,0 +1,13 @@
+{
+  "description": "Aliases that fix or reorder the parameters of a constrained struct.",
+  "expect": {
+    "stdout": [
+      "1",
+      "2",
+      "3",
+      "5",
+      "1"
+    ],
+    "exit": 0
+  }
+}

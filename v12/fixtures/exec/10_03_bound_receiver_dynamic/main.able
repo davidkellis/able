@@ -1,0 +1,14 @@
+fn main() -> void {
+  p := dyn.def_package("zoo.live")!!
+  p.def("interface Pet for T { fn name(self: Self) -> String }")!!
+  p.def("interface Product for T { fn name(self: Self) -> String }")!!
+  p.def("struct Dog { id: i32, name: String }")!!
+  p.def("methods Dog { fn name(self: Self) -> String { \"inherent\" } }")!!
+  p.def("impl Pet for Dog { fn name(self: Self) -> String { \"Rex\" } }")!!
+  p.def("impl Product for Dog { fn name(self: Self) -> String { \"SKU-42\" } }")!!
+  p.def("fn show_pet<T: Pet>(p: T) -> String { p.name() }")!!
+  p.def("fn show_product<T: Product>(p: T) -> String { f := { => p.name() }; f() }")!!
+  p.def("fn go() -> String { d := Dog { id: 1, name: \"field\" }; `${show_pet(d)} ${show_product(d)} ${Pet.name(d)} ${d.name}` }")!!
+  dynimport zoo.live.{go}
+  print(go())
+}

@@ -1,0 +1,85 @@
+## Functional updates whose result depends on a branch (spec 4.5.2), also in
+## runtime-defined code.
+struct P T { x: i32, y: String, z: f64, t: T }
+struct Q { p: P i64, n: i8 }
+struct Bad
+impl Error for Bad { fn message(self: Self) -> String { "bad" } fn cause(self: Self) -> ?Error { nil } }
+fn risky(n: i32) -> !i32 { if n > 5 { return Bad }; n }
+fn step(q: Q, k: i32) -> Q {
+  if k == 0 { Q { ...q, p: P { ...q.p, x: q.p.x + 1 } } }
+  elsif k == 1 { Q { ...q, n: 7_i8 } }
+  elsif k == 2 { q }
+  else { Q { ...q, p: P { ...q.p, t: q.p.t * 2 } } }
+}
+fn pick(k: i32, p: P i64) -> P i64 {
+  k match {
+    case 0 => p,
+    case 1 => P { ...p, y: "one" },
+    case 2 => P { x: 9, ...p, z: 2.5 },
+    case _ => P { ...p, y: if k > 5 { "big" } else { "small" }, x: k }
+  }
+}
+fn try_it(p: P i64, k: i32) -> !P i64 { P { ...p, x: risky(k)! } }
+fn show(p: P i64) -> void { print(`${p.x} ${p.y} ${p.z} ${p.t}`) }
+fn main() -> void {
+  all()
+  dyn.def_package("updates")!!.def("struct P T { x: i32, y: String, z: f64, t: T }
+struct Q { p: P i64, n: i8 }
+struct Bad
+impl Error for Bad { fn message(self: Self) -> String { \"bad\" } fn cause(self: Self) -> ?Error { nil } }
+fn risky(n: i32) -> !i32 { if n > 5 { return Bad }; n }
+fn step(q: Q, k: i32) -> Q {
+  if k == 0 { Q { ...q, p: P { ...q.p, x: q.p.x + 1 } } }
+  elsif k == 1 { Q { ...q, n: 7_i8 } }
+  elsif k == 2 { q }
+  else { Q { ...q, p: P { ...q.p, t: q.p.t * 2 } } }
+}
+fn pick(k: i32, p: P i64) -> P i64 {
+  k match {
+    case 0 => p,
+    case 1 => P { ...p, y: \"one\" },
+    case 2 => P { x: 9, ...p, z: 2.5 },
+    case _ => P { ...p, y: if k > 5 { \"big\" } else { \"small\" }, x: k }
+  }
+}
+fn try_it(p: P i64, k: i32) -> !P i64 { P { ...p, x: risky(k)! } }
+fn show(p: P i64) -> void { print(`${p.x} ${p.y} ${p.z} ${p.t}`) }
+fn all() -> void {
+  p := P { x: 1, y: \"a\", z: 0.5, t: 3_i64 }
+  q := Q { p, n: 1_i8 }
+  for k in 0..3 { q = step(q, k); show(q.p); print(q.n) }
+  for k in [0, 1, 2, 3, 9] { show(pick(k, p)) }
+  try_it(p, 2) match { case r: P i64 => show(r), case e: Error => print(e.message()) }
+  try_it(p, 8) match { case r: P i64 => show(r), case e: Error => print(e.message()) }
+  f := { b: bool => if b { p } else { P { ...p, x: 77 } } }
+  show(f(true)); show(f(false))
+  n: ?P i64 := nil
+  show(n or { P { ...p, x: 5 } })
+  i := 0
+  while i < 3 { if i == 1 { i += 1; continue }; p = P { ...p, x: i }; i += 1 }
+  show(p)
+  print(p.x > 1 && P { ...p, x: 1 }.x == 1)
+  e := do { P { ...p, x: 1 // 0 } } rescue { case _ => P { ...p, x: 8 } }
+  show(e)
+}
+")!!
+  dyn.package("updates")!!.eval("all()")!!
+}
+fn all() -> void {
+  p := P { x: 1, y: "a", z: 0.5, t: 3_i64 }
+  q := Q { p, n: 1_i8 }
+  for k in 0..3 { q = step(q, k); show(q.p); print(q.n) }
+  for k in [0, 1, 2, 3, 9] { show(pick(k, p)) }
+  try_it(p, 2) match { case r: P i64 => show(r), case e: Error => print(e.message()) }
+  try_it(p, 8) match { case r: P i64 => show(r), case e: Error => print(e.message()) }
+  f := { b: bool => if b { p } else { P { ...p, x: 77 } } }
+  show(f(true)); show(f(false))
+  n: ?P i64 := nil
+  show(n or { P { ...p, x: 5 } })
+  i := 0
+  while i < 3 { if i == 1 { i += 1; continue }; p = P { ...p, x: i }; i += 1 }
+  show(p)
+  print(p.x > 1 && P { ...p, x: 1 }.x == 1)
+  e := do { P { ...p, x: 1 // 0 } } rescue { case _ => P { ...p, x: 8 } }
+  show(e)
+}

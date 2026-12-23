@@ -1,0 +1,17 @@
+{
+  "description": "Safe navigation and field access through mutually recursive structs, declared here or imported.",
+  "expect": {
+    "stdout": [
+      "true",
+      "true",
+      "nil",
+      "t",
+      "1",
+      "g",
+      "0",
+      "81",
+      "6"
+    ],
+    "exit": 0
+  }
+}

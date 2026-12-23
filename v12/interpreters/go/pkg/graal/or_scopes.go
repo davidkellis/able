@@ -16,6 +16,7 @@ type orPlan struct {
 	nilInitializer           ast.Expression
 	nilMissing               string
 	result                   valType
+	literalHandler           bool // the handler's literals adopt result
 }
 
 func (r *bindingResolver) resolveOrElse(expr *ast.OrElseExpression) error {
@@ -108,6 +109,19 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 	types := []valType{success}
 	saved := g.overlay
 	defer func() { g.overlay = saved }()
+	fromSuccess := false
+	adoptSuccess := func(handler *ast.BlockExpression) {
+		if fromSuccess || g.hinted || success.kind == kindNever || success.kind == kindVoid || !g.handlerNeedsContext(handler) {
+			return
+		}
+		g.hint, g.hinted, fromSuccess = success, true, true
+	}
+	context := g.hint
+	defer func() {
+		if fromSuccess {
+			g.hint, g.hinted = context, false
+		}
+	}()
 	if plan.errorFailure || expr.ErrorBinding == nil && plan.nilFailure {
 		if expr.ErrorBinding != nil {
 			bound, exists := g.orBound[expr]
@@ -118,6 +132,7 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 			g.bindings[expr.ErrorBinding.Name] = bound
 			g.overlay = g.withOverlay(expr.ErrorBinding.Name, bound)
 		}
+		adoptSuccess(expr.Handler)
 		if err := g.scanStmts(expr.Handler.Body); err != nil {
 			return err
 		}
@@ -150,6 +165,7 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 				g.undefinedSlots[plan.nilBinding.slot] = plan.nilMissing
 			}
 		}
+		adoptSuccess(info.body)
 		if err := g.scanStmts(info.body.Body); err != nil {
 			return err
 		}
@@ -159,10 +175,44 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 		}
 		types = append(types, typ)
 	}
-	plan.result, err = g.joinFlowTypes(types)
-	if err != nil {
+	// A literal-only handler adopts the success type, as a branch result adopts
+	// its sibling's (spec 6.1.1).
+	shared, adopts := siblingLiteralType([]ast.Expression{expr.Expression, resultExpression(expr.Handler)}, types[:min(len(types), 2)])
+	if fromSuccess && g.allAssignable(types[1:], success) {
+		plan.result, plan.literalHandler = success, true
+	} else if adopts && !g.hinted {
+		plan.result, plan.literalHandler = shared, true
+	} else if plan.result, err = g.joinFlowTypes(types); err != nil {
 		return err
 	}
 	g.orPlans[expr] = plan
 	return nil
+}
+
+// handlerNeedsContext reports an `or` handler whose value cannot be typed
+// alone (`{ [] }`, `{ Array.new() }`). It takes the success type, with which the
+// handler has to be compatible (spec 11.2.4).
+func (g *gen) handlerNeedsContext(handler *ast.BlockExpression) bool {
+	switch result := resultExpression(handler).(type) {
+	case *ast.ArrayLiteral:
+		return len(result.Elements) == 0
+	case *ast.MapLiteral:
+		return len(result.Elements) == 0
+	case *ast.FunctionCall:
+		if len(handler.Body) != 1 {
+			return false
+		}
+		_, err := g.inferType(result)
+		return err != nil
+	}
+	return false
+}
+
+func (g *gen) allAssignable(types []valType, want valType) bool {
+	for _, typ := range types {
+		if typ.kind != kindNever && !g.assignable(typ, want) {
+			return false
+		}
+	}
+	return true
 }

@@ -1,0 +1,13 @@
+{
+  "description": "a type parameter in the wrong place of an implementation's signature",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_method_parameter_mismatch_diag/main.able:3:23 typechecker: impl Mapper for W method 'map_to' return type expected W B, got W A",
+      "typechecker: v12/fixtures/exec/10_02_method_parameter_mismatch_diag/main.able:5:23 typechecker: impl Mapper for V method 'map_to' parameter 2 expected (A) -> B, got (B) -> A",
+      "typechecker: v12/fixtures/exec/10_02_method_parameter_mismatch_diag/main.able:7:21 typechecker: impl Pick for i32 method 'pick' return type expected A, got B",
+      "typechecker: v12/fixtures/exec/10_02_method_parameter_mismatch_diag/main.able:8:22 typechecker: impl Pick for bool method 'pick' parameter 2 expected A, got B",
+      "typechecker: v12/fixtures/exec/10_02_method_parameter_mismatch_diag/main.able:8:22 typechecker: impl Pick for bool method 'pick' parameter 3 expected B, got A",
+      "typechecker: v12/fixtures/exec/10_02_method_parameter_mismatch_diag/main.able:8:22 typechecker: impl Pick for bool method 'pick' return type expected A, got B"
+    ]
+  }
+}

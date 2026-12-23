@@ -337,6 +337,9 @@ func iterStepType() valType {
 }
 
 func (g *gen) strIterMethodType(obj valType, name string, call *ast.FunctionCall) (valType, error) {
+	if obj.class == generatorInferenceClass && (name == "yield" || name == "stop") {
+		return valType{kind: kindVoid}, nil
+	}
 	if obj.class == graphemeEmitClass {
 		switch name {
 		case "as_string":

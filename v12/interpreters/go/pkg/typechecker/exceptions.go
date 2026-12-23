@@ -26,28 +26,8 @@ func (c *Checker) checkUnwrapExpression(env *Environment, expr *ast.UnwrapExpres
 	return diags, success
 }
 
-func unionContainsFutureError(union UnionLiteralType) bool {
-	for _, member := range union.Members {
-		if member != nil && member.Name() == "Struct:FutureError" {
-			return true
-		}
-	}
-	return false
-}
-
-func unionSuccessBranch(union UnionLiteralType) Type {
-	for _, member := range union.Members {
-		if member == nil {
-			continue
-		}
-		if member.Name() != "Struct:FutureError" {
-			return member
-		}
-	}
-	return UnknownType{}
-}
-
 func stripOptionOrResultType(c *Checker, t Type) Type {
+	written := t
 	t = normalizeSpecialType(expandAliasForUnion(t))
 	if t == nil || isUnknownType(t) {
 		return t
@@ -72,6 +52,8 @@ func stripOptionOrResultType(c *Checker, t Type) Type {
 		if stripped, changed := stripFailureMembers(c, v.Variants); changed {
 			return stripped
 		}
+	case MapType:
+		return written // `HashMap K V` normalizes to a Map without its methods.
 	}
 	return t
 }
@@ -173,7 +155,8 @@ func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpres
 	var diags []Diagnostic
 	exprDiags, exprType := c.checkExpression(env, expr.Expression)
 	diags = append(diags, exprDiags...)
-	diags = append(diags, c.checkFailureOperand(expr, "'or'", futureValueView(exprType))...)
+	exprType = futureValueView(exprType)
+	diags = append(diags, c.checkFailureOperand(expr, "'or'", exprType)...)
 
 	successType := stripOptionOrResultType(c, exprType)
 	alwaysNil := exprType != nil && isNilType(normalizeSpecialType(expandAliasForUnion(exprType)))

@@ -1,0 +1,17 @@
+{
+  "description": "constructor-interface methods bind Self B from one member of a union and chain",
+  "expect": {
+    "stdout": [
+      "<2>",
+      "8",
+      "true",
+      "R6",
+      "Lbad",
+      "k2",
+      "0",
+      "R0",
+      "5"
+    ],
+    "exit": 0
+  }
+}

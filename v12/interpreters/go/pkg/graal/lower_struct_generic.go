@@ -117,7 +117,7 @@ func resetCompileState() {
 	funcValueClasses = map[string]string{}
 	ifaceBases = map[string][]string{}
 	blanketImpls = nil
-	errorBlankets = nil
+	errorBlankets, errorBlanketsPending = nil, false
 	blanketPending = nil
 	pendingSelfConstraints = nil
 	typeAliases = map[string]ast.TypeExpression{}
@@ -146,7 +146,7 @@ func noteStructTemplate(filename string, def *ast.StructDefinition, prefix strin
 		names = append(names, param.Name.Name)
 	}
 	if err := validateNominalConstraintSyntax(names, def.GenericParams, def.WhereClause, ifaces); err != nil {
-		return fmt.Errorf("%s:%d: %w", filename, lineOf(def), err)
+		return placeError(filename, def, err)
 	}
 	fields := make([]structFieldAST, 0, len(def.Fields))
 	for i, field := range def.Fields {
@@ -411,7 +411,7 @@ func checkStructBounds(tmpl *structTemplate, args []valType, structs map[string]
 	return declarationArgumentConstraints(tmpl.home, tmpl.typeParams, tmpl.paramNodes, tmpl.where, args, structs, ifaces)
 }
 
-// structBoundCheck is positive while checkStructBounds runs inside the
+// structBoundCheck is positive while bindBounds runs, or checkStructBounds inside the
 // struct's declaring package.
 var structBoundCheck int
 

@@ -1,0 +1,25 @@
+{
+  "description": "a literal pattern tests the value an interface component holds",
+  "expect": {
+    "stdout": [
+      "five",
+      "other",
+      "five",
+      "a",
+      "other",
+      "true",
+      "other",
+      "q",
+      "1.5",
+      "boxed five",
+      "other",
+      "five",
+      "nil",
+      "other",
+      "1",
+      "five",
+      "six"
+    ],
+    "exit": 0
+  }
+}

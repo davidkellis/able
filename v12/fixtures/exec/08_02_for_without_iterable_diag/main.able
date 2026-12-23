@@ -1,0 +1,8 @@
+## `for` needs an Iterable implementation in scope; the struct's name gives it
+## none (spec 8.2.2). Channel's is in able.concurrency.
+struct Queue T { items: Array T }
+fn main() -> void {
+  ch: Channel i32 := Channel.new(1)
+  for v in ch { print(v) }
+  for v in Queue { items: [1] } { print(v) }
+}

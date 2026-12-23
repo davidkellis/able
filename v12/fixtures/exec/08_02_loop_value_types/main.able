@@ -1,0 +1,28 @@
+struct Pt { x: i32 }
+fn find(xs: Array i32, want: i32) -> i32 | void { for x in xs { if x == want { break x } } }
+fn each(xs: Array i32) -> void { for x in xs { break x } }
+fn inf(xs: Array i32) { for x in xs { if x > 5 { break "big" } } }
+fn lit(n: i32) -> u8 | void { while n < 3 { if n == 1 { break 7_u8 }; n += 1 } }
+fn spin(n: i32) -> i32 { while true { if n > 10 { break n }; n += 3 } }
+fn retn(n: i32) -> i32 { while true { if n > 10 { return n }; n += 3 } }
+fn many(n: i32) { while n > 0 { if n == 5 { break "five" }; if n == 7 { break nil }; if n == 8 { break }; n -= 2 } }
+fn show(v: i32 | String | nil | void) -> String { v match { case i: i32 => `i ${i}`, case s: String => s, case nil => "nil", case _: void => "void" } }
+fn main() -> void {
+  print(show(find([1, 2], 2))); print(show(find([1, 2], 5))); each([1])
+  print(show(inf([9]))); print(show(inf([1])))
+  print(lit(1) match { case v: u8 => `u8 ${v}`, case _: void => "void" }); print(lit(2) match { case v: u8 => `u8 ${v}`, case _: void => "void" })
+  print(spin(1)); print(retn(2))
+  print(show(many(5))); print(show(many(9))); print(show(many(8))); print(show(many(4)))
+  r: void | i64 := for i in 1..3 { if i == 2 { break 20 } }
+  print(r match { case v: i64 => v, case _: void => 0 })
+  o := for i in 1..3 { if i == 2 { break Pt { x: i } } }
+  if p: Pt = o { print(p.x) }
+  f := { xs: Array i32 => for x in xs { if x == 3 { break x } } }
+  print(show(f([3]))); print(show(f([])))
+  v := if true { for x in [4] { break x } } else { 3 }
+  print(show(v))
+  q := while false { }
+  print(q)
+  w := loop { for x in [1] { break x }; break "outer" }
+  print(w)
+}

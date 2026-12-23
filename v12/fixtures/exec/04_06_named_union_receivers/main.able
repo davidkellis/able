@@ -1,0 +1,33 @@
+package exec_04_06_named_union_receivers
+
+import able.core.options.*
+
+union Maybe T = nil | T
+union Res T = Error | T
+union IS = i32 | String
+methods Maybe T { fn #or0(d: T) -> T { self match { case nil => d, case v => v } } }
+methods Res T { fn #good() -> bool { self match { case _: Error => false, case _ => true } } }
+methods IS { fn #txt() -> String { self match { case i: i32 => `i${i}`, case s: String => s } } }
+fn half(x: i32) -> ?i32 { if x % 2 == 0 { x // 2 } else { nil } }
+fn r() -> !i32 { 3 }
+fn u(b: bool) -> i32 | String { if b { 1 } else { "s" } }
+fn run_0() -> void {
+  m := half(4) as Maybe i32
+  print(m.or0(1))
+  n: Maybe i32 := half(3)
+  print(n.or0(1))
+  print(u(true).txt())
+  print(u(false).txt())
+  print(half(3).or0(7))
+  print(r().good())
+}
+
+fn run_1() {
+  a := half(8).and_then({ x => half(x) }).map({ x => `h${x}` }).unwrap_or("none"); print(a)
+  b := half(6).and_then({ x => half(x) }).map({ x => x + 1 }).or_else({ => 7 }); print(b or { 0 })
+}
+
+fn main() -> void {
+  run_0()
+  run_1()
+}

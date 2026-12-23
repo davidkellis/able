@@ -21,7 +21,7 @@ func emitFunction(filename string, pool *constPool, fn *fnSig, fns map[string]*f
 	return method, err
 }
 
-func emitFunctionOnce(filename string, pool *constPool, fn *fnSig, fns map[string]*fnSig, spawns *[]spawnSite, structs map[string]*structLayout, arrays map[string]valType, ifaces map[string]*ifaceLayout, generics map[string]*fnSig, specs map[string]*fnSig) (methodInfo, error) {
+func emitFunctionOnce(filename string, pool *constPool, fn *fnSig, fns map[string]*fnSig, spawns *[]spawnSite, structs map[string]*structLayout, arrays map[string]valType, ifaces map[string]*ifaceLayout, generics map[string]*fnSig, specs map[string]*fnSig) (method methodInfo, err error) {
 	defer enterFunctionTypes(fn)()
 	if fn.importedProducer != nil {
 		return methodInfo{}, fmt.Errorf("imported producer function must use its original dynamic scope")
@@ -55,6 +55,7 @@ func emitFunctionOnce(filename string, pool *constPool, fn *fnSig, fns map[strin
 		aliases:       aliasesOf(fn),
 		arrays:        arrays,
 	}
+	defer func() { err = g.placeFailure(err) }()
 	// Lambdas and specializations are not in the package's signature scan.
 	g.trackArray(fn.ret)
 	for _, param := range fn.params {

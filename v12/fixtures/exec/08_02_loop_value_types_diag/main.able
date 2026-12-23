@@ -1,0 +1,11 @@
+fn add(a: i32, b: i32) -> i32 { a + b }
+fn a(xs: Array i32) -> i32 { for x in xs { if x > 5 { break x } } }
+fn b(n: i32) -> i32 { while n < 3 { n += 1 } }
+fn main() -> void {
+  r: i32 := for x in [1, 2] { break "a" }
+  s := for x in [1, 2] { if x == 2 { break x } }
+  print(s + 1)
+  print(add(1, while true { break "s" }))
+  t := do { for x in [1] { break x } } match { case i: i32 => i, case nil => 0, case _: void => 1 }
+  u: String := do { n := 5; for x in [1] { break x } }
+}

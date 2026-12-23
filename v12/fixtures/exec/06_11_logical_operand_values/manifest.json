@@ -1,0 +1,13 @@
+{
+  "description": "Values and types of logical operators over errors, structs, options and results.",
+  "expect": {
+    "stdout": [
+      "5",
+      "7",
+      "7",
+      "4",
+      "3"
+    ],
+    "exit": 0
+  }
+}

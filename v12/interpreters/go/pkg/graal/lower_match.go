@@ -88,7 +88,7 @@ func (g *gen) scanPattern(pat ast.Pattern, expect valType) error {
 		}
 		return nil
 	case *ast.LiteralPattern:
-		if !literalMatches(p.Literal, expect) {
+		if !literalMayMatch(p.Literal, expect) {
 			return g.fail(p, "pattern type does not match the subject")
 		}
 		return nil
@@ -537,7 +537,10 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		g.store(b.slot, b.typ)
 		return nil
 	case *ast.LiteralPattern:
-		if !literalMatches(p.Literal, expect) {
+		if expect.kind == kindInterface {
+			return g.emitInterfaceLiteralPattern(p, expect, next, load)
+		}
+		if !literalMayMatch(p.Literal, expect) {
 			g.skipArm(next)
 			return nil
 		}

@@ -189,8 +189,21 @@ func (c *Checker) checkPlaceholderArgument(env *Environment, arg ast.Expression,
 		c.markPlaceholderReceiverCall(env, arg, want)
 		c.infer.set(arg, want)
 		return diags, want
+	} else if isFunction && len(want.Params) != len(got.Params) {
+		diags = append(diags, Diagnostic{
+			Message: fmt.Sprintf("typechecker: this placeholder function takes %s, but %s is expected (spec 7.6.3)", argumentCount(len(got.Params)), typeName(want)),
+			Node:    arg,
+		})
+		return diags, want
 	}
 	return diags, typ
+}
+
+func argumentCount(n int) string {
+	if n == 1 {
+		return "1 argument"
+	}
+	return fmt.Sprintf("%d arguments", n)
 }
 
 // markPlaceholderReceiverCall records the callable arguments of a lambda

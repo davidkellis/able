@@ -69,6 +69,7 @@ func compileFileUnit(path, contextEntry string, dynamicSource ...bool) ([]byte, 
 }
 
 func compileFileBody(path string, source []byte, module *ast.Module, searchPaths []driver.SearchPath, dynamicSource ...bool) ([]byte, error) {
+	defer checkLaterUseOnDemand(path, searchPaths, runtimeSourceFlag(dynamicSource))()
 	var body []byte
 	var err error
 	if module.Package == nil && len(module.Imports) == 0 && !referencesKernelScope(module) && (!compilerIncludeTests || runtimeSourceFlag(dynamicSource)) {
@@ -110,9 +111,6 @@ func compileLoaded(path string, searchPaths []driver.SearchPath, dynamicSource .
 	}
 	if err := checkSourceDerives(path, searchPaths, program); err != nil {
 		return nil, err
-	}
-	if !runtimeSourceFlag(dynamicSource) {
-		defer checkLaterUseOnDemand(path, searchPaths)()
 	}
 	return compileLoadedProgram(path, program, dynamicSource...)
 }

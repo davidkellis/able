@@ -34,7 +34,7 @@ func rejectPrimitiveDisplayRedefinitions(scope *pkgScope, module *ast.Module) er
 		}
 		typ, err := resolveTypeEnv(impl.TargetType, scope.structs, scope.ifaces, nil)
 		if err == nil && (typ.kind == kindHostHandle || typ.numeric() || typ.character || typ.kind == kindBool || typ.kind == kindString) {
-			return fmt.Errorf("%s:%d: cannot redefine the implicit primitive Display implementation", scope.full, lineOf(impl))
+			return fmt.Errorf("%s:%d: cannot redefine the implicit primitive Display implementation", sourceFile(impl, scope.full), lineOf(impl))
 		}
 	}
 	return nil

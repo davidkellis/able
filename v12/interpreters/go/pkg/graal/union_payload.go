@@ -5,12 +5,12 @@ import (
 	"strings"
 )
 
-// Inferred mixed carriers keep numeric primitives in native fields. Declared
+// Anonymous mixed carriers keep numeric primitives in native fields. Declared
 // union layouts retain their reference payload ABI.
 func unionFactory(tag int) string { return fmt.Sprintf("of$%d", tag) }
 
 func unionPrimitivePayload(layout *unionLayout, variant valType) (string, string) {
-	if !strings.HasPrefix(layout.name, "inferred:") {
+	if !strings.HasPrefix(layout.name, "inferred:") && !strings.HasPrefix(layout.name, "inline:") {
 		return "", ""
 	}
 	var field string
@@ -174,4 +174,46 @@ func (g *gen) truthyUnion(typ valType) {
 	emitStateThrow(g.a, "invalid union tag")
 	g.a.setStack(append(prefix, boolType().vinfo()))
 	g.a.label(done)
+}
+
+// boxedUnionPayload replaces a union that holds numbers in native fields by its
+// held value as an object. It reports false, doing nothing, for other unions.
+func (g *gen) boxedUnionPayload(typ valType) bool {
+	layout := unionValueLayout(typ)
+	native := false
+	for _, variant := range layout.variants {
+		field, _ := unionPrimitivePayload(layout, variant)
+		native = native || field != ""
+	}
+	if !native {
+		return false
+	}
+	prefix := append([]vinfo(nil), g.a.stack[:len(g.a.stack)-1]...)
+	labels := make([]string, len(layout.variants))
+	for i := range labels {
+		labels[i] = g.fresh("union_box")
+	}
+	bad, done := g.fresh("union_box_invalid"), g.fresh("union_box_done")
+	object := append(append([]vinfo(nil), prefix...), vinfo{kind: vtObject, class: "java/lang/Object"})
+	g.a.dup()
+	g.a.getfield(typ.class, "tag", "I")
+	g.a.tableSwitch(labels, bad)
+	for tag, label := range labels {
+		g.a.setStack(append(append([]vinfo(nil), prefix...), typ.vinfo()))
+		g.a.label(label)
+		if variant := layout.variants[tag]; variant.kind == kindLong || variant.kind == kindFloat || variant.kind == kindDouble {
+			g.box(g.loadUnionPayload(typ, tag))
+		} else {
+			g.a.getfield(typ.class, "value", "Ljava/lang/Object;")
+		}
+		g.a.setStack(append([]vinfo(nil), object...))
+		g.a.gotoLabel(done)
+	}
+	g.a.setStack(append(append([]vinfo(nil), prefix...), typ.vinfo()))
+	g.a.label(bad)
+	g.a.popCat1()
+	emitStateThrow(g.a, "invalid union tag")
+	g.a.setStack(object)
+	g.a.label(done)
+	return true
 }

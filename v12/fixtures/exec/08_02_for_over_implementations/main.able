@@ -1,0 +1,18 @@
+import able.concurrency
+struct Queue T { items: Array T }
+struct Walk T { items: Array T, at: i32 }
+impl Iterator T for Walk T {
+  fn next(self: Self) -> T | IteratorEnd {
+    self.items.get(self.at) match {
+      case nil => IteratorEnd,
+      case v: T => do { self.at = self.at + 1; v }
+    }
+  }
+}
+impl Iterable T for Queue T { fn iterator(self: Self) -> (Iterator T) { Walk { items: self.items, at: 0 } } }
+fn main() -> void {
+  ch: Channel i32 := Channel.new(2)
+  ch.send(1); ch.send(2); ch.close()
+  for v in ch { print(v) }
+  for v in Queue { items: ["a", "b"] } { print(v) }
+}
