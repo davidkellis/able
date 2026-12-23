@@ -1,0 +1,26 @@
+{
+  "description": "HashMap implements PartialEq, Eq and Hash: maps through generic bounds, as keys, set members, array elements and derived fields, with entry order ignored",
+  "expect": {
+    "stdout": [
+      "true",
+      "true",
+      "true",
+      "false",
+      "found",
+      "nil",
+      "1",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "dynamic"
+    ],
+    "exit": 0
+  }
+}

@@ -188,11 +188,9 @@ func (g *gen) singletonValue(typ valType) bool {
 }
 
 // withholdKernelArrayEquality drops the kernel's PartialEq/Eq/Hash
-// implementations for Array and HashMap: Graal lowers their equality itself
-// (emitNativeArrayEquality, emitArrayElementEquality, emitMapEquality), and
-// its generic dictionaries do not combine with these constrained
-// implementations yet (a second, specialized Iterable layout fails; see
-// PLAN.md). The Go runtimes keep using them.
+// implementations for Array: Graal stores arrays natively and lowers their
+// equality and hashing itself (emitNativeArrayEquality,
+// emitArrayElementEquality, nativeArrayInterfaceCall).
 func withholdKernelArrayEquality(full string, module *ast.Module) {
 	if full != "able.kernel" || module == nil {
 		return
@@ -202,7 +200,7 @@ func withholdKernelArrayEquality(full string, module *ast.Module) {
 		if impl, ok := statement.(*ast.ImplementationDefinition); ok && impl.InterfaceName != nil {
 			switch impl.InterfaceName.Name {
 			case "PartialEq", "Eq", "Hash":
-				if namedTargetType(impl.TargetType, "Array") || namedTargetType(impl.TargetType, "HashMap") {
+				if namedTargetType(impl.TargetType, "Array") {
 					continue
 				}
 			}
@@ -263,8 +261,8 @@ const mapEqualityHelperSource = `private fn __able_hash_map_entries_equal<K, V>(
 // compares values; the map helper only where HashMap is in scope. Units
 // compiled without the kernel (dynamic definitions) have no PartialEq to
 // bound the helper with, and get none.
-func supplyArrayEqualityHelper(full string, module *ast.Module, kernelLoaded bool) error {
-	if full == "able.kernel" || !kernelLoaded || module == nil || !moduleComparesEquality(module) {
+func supplyArrayEqualityHelper(module *ast.Module, kernelLoaded bool) error {
+	if !kernelLoaded || module == nil || !moduleComparesEquality(module) {
 		return nil
 	}
 	source := arrayEqualityHelperSource
