@@ -540,6 +540,9 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		g.discard(typ)
 		return false, nil
 	case *ast.IfExpression:
+		if done, err := g.emitConditionalStep(n); done || err != nil {
+			return false, err
+		}
 		return g.emitIf(n, false)
 	case *ast.WhileLoop:
 		typ, err := g.emitWhileValue(n, false)

@@ -1,0 +1,63 @@
+## `if c { x = x + k }` in all its spellings and integer types: the step happens
+## exactly when the condition holds, and overflow raises exactly then.
+fn count(xs: Array i32, limit: i32) -> i32 {
+  hits := 0
+  for x in xs { if x > limit { hits = hits + 1 } }
+  hits
+}
+
+fn narrow(up: bool) -> u8 {
+  level := 255_u8
+  if up { level += 1 }
+  level
+}
+
+fn lowest(down: bool) -> i64 {
+  level := -9223372036854775808_i64
+  if down { level = level - 1 }
+  level
+}
+
+fn attempt(f: () -> String) -> String {
+  f() rescue { case e: Error => e.message() }
+}
+
+fn main() {
+  print(count([5, 1, 9, 3, 7], 4))
+
+  n := 10
+  if n > 5 { n -= 3 }
+  if n > 7 { n -= 3 }
+  if n == 7 && n < 8 { n = n - 10 }
+  print(n)
+
+  print(attempt { => `${narrow(false)}` })
+  print(attempt { => `${narrow(true)}` })
+  print(attempt { => `${lowest(false)}` })
+  print(attempt { => `${lowest(true)}` })
+
+  ## The condition is evaluated once, before the step reads the variable.
+  calls := 0
+  probe := { => calls = calls + 1; calls }
+  total := 0
+  if probe() == 1 { total = total + 5 }
+  if probe() == 1 { total = total + 50 }
+  print(`${calls} ${total}`)
+
+  ## A variable shared with a closure.
+  shared := 1
+  bump := { => shared = shared * 2 }
+  bump()
+  if shared == 2 { shared = shared + 1 }
+  if shared == 2 { shared = shared + 100 }
+  print(shared)
+
+  big := 170141183460469231731687303715884105726_i128
+  if big > 0_i128 { big = big + 1 }
+  print(big)
+
+  p := dyn.def_package("steps.dynamic")!!
+  p.def("fn tally(xs: Array i32) -> i32 { n := 0; for x in xs { if x > 1 { n += 2 } }; n }")!!
+  dynimport steps.dynamic.{tally}
+  print(tally([1, 2, 3]))
+}
