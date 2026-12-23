@@ -111,6 +111,9 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		if reassignsExistingIdentifier && isVoidType(expectedType) {
 			rhsExpected = UnknownType{} // a void binding does not make the value void (5.1.3)
 		}
+		if len(c.returnTypeStack) == 0 && s.Operator == ast.AssignmentDeclare { // package level
+			c.typeNameReceiver = s.Right
+		}
 		rhsDiags, typ := c.checkExpressionWithExpectedType(env, s.Right, rhsExpected)
 		diags = append(diags, rhsDiags...)
 		if typ == nil {
@@ -160,7 +163,8 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 					if pending && result != nil && !isUnknownType(result) {
 						env.takeLiteralInit(ident.Name)
 						if !sameType(result, target) {
-							diags = append(diags, c.bindPattern(env, s.Left, result, false, &patternIntent{allowFallback: true})...)
+							env.Assign(ident.Name, result)
+							c.infer.set(ident, result)
 						}
 					}
 				}
@@ -365,6 +369,10 @@ func markTypeNamespaceAlias(env *Environment, s *ast.AssignmentExpression) {
 	for scope := env; scope != nil; scope = scope.parent {
 		if _, found := scope.symbols[left.Name]; found {
 			scope.typeNamespaces[left.Name] = true
+			if scope.typeBindings == nil {
+				scope.typeBindings = map[string]bool{}
+			}
+			scope.typeBindings[left.Name] = true
 			return
 		}
 	}

@@ -1,0 +1,10 @@
+{
+  "description": "a second unnamed implementation for one target is rejected at its declaration",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/04_07_02_duplicate_implementations_diag/main.able:12:1 typechecker: duplicate implementation of Name for u64 (previous implementation at v12/fixtures/exec/04_07_02_duplicate_implementations_diag/main.able:11:1)",
+      "typechecker: v12/fixtures/exec/04_07_02_duplicate_implementations_diag/main.able:16:1 typechecker: duplicate implementation of Name for Box _ (previous implementation at v12/fixtures/exec/04_07_02_duplicate_implementations_diag/main.able:15:1)",
+      "typechecker: v12/fixtures/exec/04_07_02_duplicate_implementations_diag/main.able:21:1 typechecker: duplicate implementation of Eq for Key (previous implementation at v12/fixtures/exec/04_07_02_duplicate_implementations_diag/main.able:20:1)"
+    ]
+  }
+}

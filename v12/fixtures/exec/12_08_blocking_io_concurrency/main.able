@@ -94,7 +94,7 @@ fn main() -> void {
   reader_handle := pipe_reader()
   writer_handle := pipe_writer()
 
-  ready := Channel.new(1)
+  ready: Channel bool := Channel.new(1)
   trace := ""
   trace_lock := Mutex.new()
 

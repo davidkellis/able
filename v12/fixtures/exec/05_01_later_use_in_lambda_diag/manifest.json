@@ -1,0 +1,10 @@
+{
+  "description": "uses inside lambdas and spawn bodies do not decide a binding type",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_01_later_use_in_lambda_diag/main.able:19:3 typechecker: cannot assign String to 'n' of type i64 (a binding keeps the type it was declared with; annotate a union to hold both)",
+      "typechecker: v12/fixtures/exec/05_01_later_use_in_lambda_diag/main.able:9:3 typechecker: cannot infer the type of a from its later uses; annotate it (a: Type := ...)",
+      "typechecker: v12/fixtures/exec/05_01_later_use_in_lambda_diag/main.able:11:3 typechecker: cannot infer the type of b from its later uses; annotate it (b: Type := ...)"
+    ]
+  }
+}

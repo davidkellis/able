@@ -21,6 +21,9 @@ type pendingLocal struct {
 	node     ast.Node
 	declared Type
 	resolved bool
+	// deferred is the checker's deferredDepth at the declaration: uses inside
+	// a lambda or spawn body nested in the declaring one do not count.
+	deferred int
 	// weak holds a type determined only by untyped numeric literals
 	// (`bytes.push(0xC0)`); a later use may still choose the numeric types.
 	weak Type
@@ -39,7 +42,7 @@ func (c *Checker) notePendingLocal(env *Environment, decl *ast.AssignmentExpress
 			return
 		}
 	}
-	c.pendingLocals = append(c.pendingLocals, pendingLocal{name: ident.Name, env: env, node: ident, declared: typ})
+	c.pendingLocals = append(c.pendingLocals, pendingLocal{name: ident.Name, env: env, node: ident, declared: typ, deferred: c.deferredDepth})
 }
 
 // undeterminedConstructor reports initializers that can leave type arguments
@@ -127,7 +130,7 @@ func (c *Checker) pendingLocalRecord(env *Environment, name string) (*pendingLoc
 		if pending.name != name {
 			continue
 		}
-		if pending.resolved || !sameBindingType(pending.declared, typ) && (pending.weak == nil || !sameBindingType(pending.weak, typ)) {
+		if pending.resolved || pending.deferred != c.deferredDepth || !sameBindingType(pending.declared, typ) && (pending.weak == nil || !sameBindingType(pending.weak, typ)) {
 			return nil, nil
 		}
 		if _, found := pending.env.symbols[name]; found {

@@ -1,0 +1,11 @@
+{
+  "description": "only a singleton struct names its own value",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/04_05_01_type_name_as_value_diag/main.able:15:15 typechecker: 'Point' is a type, not a value; only a struct without fields is its own value",
+      "typechecker: v12/fixtures/exec/04_05_01_type_name_as_value_diag/main.able:16:8 typechecker: 'Spot' is a type, not a value; only a struct without fields is its own value",
+      "typechecker: v12/fixtures/exec/04_05_01_type_name_as_value_diag/main.able:17:8 typechecker: 'Point' is a type, not a value; only a struct without fields is its own value",
+      "typechecker: v12/fixtures/exec/04_05_01_type_name_as_value_diag/main.able:18:9 typechecker: 'Place' is a type, not a value; only a struct without fields is its own value"
+    ]
+  }
+}
