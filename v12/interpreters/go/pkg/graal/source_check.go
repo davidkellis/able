@@ -40,6 +40,7 @@ func checkCompilerProgram(path, contextEntry, mode string, output io.Writer) (ty
 		return typechecker.CheckResult{}, err
 	}
 	for _, diagnostic := range result.Diagnostics {
+		checkerSpoke = true
 		fmt.Fprintln(output, typechecker.DescribeModuleDiagnostic(diagnostic))
 	}
 	if mode == "strict" && typechecker.HasErrors(result.Diagnostics) {

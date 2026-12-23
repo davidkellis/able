@@ -153,6 +153,27 @@ func (c *declarationCollector) impliedStructBounds(exprs []ast.TypeExpression, p
 	return where, concrete
 }
 
+// pushImplementationScope opens the bounds that hold inside an impl's methods:
+// its own and those of a constrained struct it targets (`impl Display for
+// SortedBag T`), which every such value satisfies.
+func (c *Checker) pushImplementationScope(spec *ImplementationSpec) {
+	where := append([]WhereConstraintSpec(nil), spec.Where...)
+	own := map[string]bool{}
+	for _, param := range spec.TypeParams {
+		own[param.Name] = true
+	}
+	if spec.Definition != nil {
+		for _, use := range structBoundUses(c.global, spec.Definition.TargetType) {
+			if simple, ok := use.arg.(*ast.SimpleTypeExpression); ok && simple.Name != nil && own[simple.Name.Name] {
+				where = append(where, WhereConstraintSpec{
+					TypeParam: simple.Name.Name, Subject: TypeParameterType{ParameterName: simple.Name.Name}, Constraints: use.constraints,
+				})
+			}
+		}
+	}
+	c.pushConstraintScope(spec.TypeParams, where)
+}
+
 // concreteStructBoundDiagnostics checks a type annotation inside a body
 // (`m: HashMap f64 i32 := ...`): each constrained struct named with concrete
 // arguments must satisfy its constraints. Arguments that mention a type

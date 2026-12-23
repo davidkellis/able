@@ -127,9 +127,12 @@ public final class ScopedCalls {
             Path arguments = directory.resolve("arguments.txt"), jar = directory.resolve("specialization.jar");
             Files.write(snapshot,source);
             Files.writeString(request,key.request(),StandardCharsets.UTF_8);
-            Files.writeString(arguments,key.arguments(),StandardCharsets.UTF_8);
-            List<String> command = List.of(compiler,"-scoped-program",snapshot.toString(),"-dynamic-generic",request.toString(),
-                "-dynamic-generic-arguments",arguments.toString(),"-o",jar.toString(),snapshot.toString());
+            var command = new ArrayList<>(List.of(compiler,"-scoped-program",snapshot.toString(),"-dynamic-generic",request.toString()));
+            if (!key.arguments().isEmpty()) {
+                Files.writeString(arguments,key.arguments(),StandardCharsets.UTF_8);
+                command.addAll(List.of("-dynamic-generic-arguments",arguments.toString()));
+            }
+            command.addAll(List.of("-o",jar.toString(),snapshot.toString()));
             DynCompiler.Result compiled = DynCompiler.run(command);
             if (compiled.exit() != 0)
                 throw new KernelFailure("CallError","scoped specialization failed: " + new String(compiled.output(),StandardCharsets.UTF_8));

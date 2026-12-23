@@ -3313,7 +3313,15 @@
         "required": false,
         "types": [
           {
+            "type": "array_pattern",
+            "named": true
+          },
+          {
             "type": "pattern",
+            "named": true
+          },
+          {
+            "type": "struct_pattern",
             "named": true
           }
         ]

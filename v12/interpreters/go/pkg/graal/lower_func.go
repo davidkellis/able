@@ -200,6 +200,40 @@ func (g *gen) applyContext(typ valType) (valType, bool) {
 	return valType{}, false
 }
 
+// callableHint is the function type that selects a declaration of an
+// overloaded value from the expected type.
+func (g *gen) callableHint() (valType, bool) {
+	if !g.hinted {
+		return valType{}, false
+	}
+	return g.callableContext(g.hint)
+}
+
+// callableContext is a function type, or the one function member of a union
+// or `?(i32 -> String)`.
+func (g *gen) callableContext(typ valType) (valType, bool) {
+	if typ.kind == kindFunc {
+		return typ, true
+	}
+	if callable, ok := g.applyContext(typ); ok {
+		return callable, true
+	}
+	switch typ.kind {
+	case kindOption, kindResult, kindUnion:
+	default:
+		return valType{}, false
+	}
+	var found valType
+	count := 0
+	for _, member := range patternAlternatives(typ) {
+		if member.kind == kindFunc {
+			found = member
+			count++
+		}
+	}
+	return found, count == 1
+}
+
 func (g *gen) lambdaType(lambda *ast.LambdaExpression) (valType, error) {
 	if lambda != nil && len(lambda.GenericParams) != 0 {
 		plan, err := g.genericLambda(lambda)

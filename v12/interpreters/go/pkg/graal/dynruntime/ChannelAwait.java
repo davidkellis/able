@@ -12,13 +12,16 @@ final class ChannelAwait {
     Runnable register(Object owner, boolean sending, Object value, Runnable waker) {
         Token token = new Token(owner, sending, value, waker);
         tokens.addLast(token);
+        channel.armsChanged(); // before the readiness check in signal()
         signal();
         return () -> {
             channel.lock.lock();
-            try { tokens.remove(token); }
+            try { if (tokens.remove(token)) channel.armsChanged(); }
             finally { channel.lock.unlock(); }
         };
     }
+
+    int size() { return tokens.size(); }
 
     boolean ready(Object owner, boolean sending) {
         if (completedToken(owner, sending) != null) return true;
@@ -33,8 +36,8 @@ final class ChannelAwait {
     }
 
     void retire(Object owner, boolean sending) {
-        tokens.removeIf(token -> token.owner == owner && token.thread == Thread.currentThread() &&
-                token.sending == sending && !token.complete);
+        if (tokens.removeIf(token -> token.owner == owner && token.thread == Thread.currentThread() &&
+                token.sending == sending && !token.complete)) channel.armsChanged();
     }
 
     private Token completedToken(Object owner, boolean sending) {

@@ -48,9 +48,9 @@ func (g *gen) staticCallableValue(mem *ast.MemberAccessExpression, args []ast.Ex
 }
 
 func (g *gen) staticCallableParameters(mem *ast.MemberAccessExpression, args []ast.Expression, explicit []ast.TypeExpression) ([]valType, bool, error) {
-	if g.hinted && g.hint.kind == kindFunc {
+	if context, known := g.callableHint(); known {
 		params, err := g.partialArgumentTypes(args)
-		return append(params, functionShape(g.hint).params...), err == nil, err
+		return append(params, functionShape(context).params...), err == nil, err
 	}
 	owner := mem.Object.(*ast.Identifier).Name
 	value, err := g.typeOf(ast.Ty(owner))

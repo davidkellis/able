@@ -1,0 +1,23 @@
+{
+  "description": "Operators whose operand types have no implementation are compile-time errors",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:11:34 typechecker: '<' has no implementation for T and T",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:12:41 typechecker: '-' has no implementation for T and T",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:13:37 typechecker: '+' has no implementation for T and T",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:14:28 typechecker: '+' has no implementation for i32 and T",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:15:34 typechecker: '//' has no implementation for T and T",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:20:8 typechecker: '-' has no implementation for Ratio and i32",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:21:8 typechecker: '*' has no implementation for i32 and Ratio",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:22:8 typechecker: '/' has no implementation for Ratio and f64",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:23:8 typechecker: '<' has no implementation for Ratio and i32",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:24:8 typechecker: '==' has no implementation for Ratio and i32",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:25:3 typechecker: '+' has no implementation for Ratio and i32",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:27:8 typechecker: '+' has no implementation for i32 and Ratio",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:29:8 typechecker: '+' requires numeric operands (got Meters and Plain)",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:30:8 typechecker: '-' requires numeric operands (got Meters and Meters)",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:31:8 typechecker: '==' has no implementation for String and i32",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:32:8 typechecker: '==' has no implementation for i32 and Meters"
+    ]
+  }
+}

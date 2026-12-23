@@ -1,6 +1,9 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
+)
 
 type callableShape struct {
 	wild             bool
@@ -221,6 +224,11 @@ func callableShapeContains(a, b callableShape, structs map[string]*structLayout)
 }
 
 func (g *gen) callableMoreSpecific(a, b *callableCandidate) bool {
+	if len(a.params) != len(b.params) {
+		// Both accept the call, so the longer one fills in an omitted `?T`
+		// (spec 7.4.1): the exact arity is the closer match (spec 9.4).
+		return len(a.params) < len(b.params)
+	}
 	if a.generic != b.generic {
 		return !a.generic
 	}
@@ -255,7 +263,47 @@ func (g *gen) callableMoreSpecific(a, b *callableCandidate) bool {
 	return false
 }
 
+// defaultLiteralCandidates keeps the candidates that accept every unsuffixed
+// literal argument at its default type, if there are any: a literal adopts a
+// parameter's type only where all candidates agree on it (spec 7.7), so
+// `f(3)` never selects `f(u8)` over `f(i32)` or `f(i64)`.
+func (g *gen) defaultLiteralCandidates(candidates []*callableCandidate) []*callableCandidate {
+	if len(candidates) < 2 {
+		return candidates
+	}
+	hint, hinted := g.hint, g.hinted
+	g.hint, g.hinted = valType{}, false
+	defer func() { g.hint, g.hinted = hint, hinted }()
+	defaults := map[ast.Expression]valType{}
+	var kept []*callableCandidate
+candidates:
+	for _, candidate := range candidates {
+		offset := len(candidate.params) - len(candidate.arguments)
+		for i, arg := range candidate.arguments {
+			if offset < 0 || !typechecker.LiteralArgument(arg) {
+				continue
+			}
+			typ, known := defaults[arg]
+			if !known {
+				if inferred, err := g.inferType(arg); err == nil {
+					typ = inferred
+				}
+				defaults[arg] = typ
+			}
+			if typ.kind != kindVoid && !g.assignable(typ, candidate.params[offset+i]) {
+				continue candidates
+			}
+		}
+		kept = append(kept, candidate)
+	}
+	if len(kept) == 0 {
+		return candidates
+	}
+	return kept
+}
+
 func (g *gen) mostSpecificCallable(candidates []*callableCandidate) (*callableCandidate, bool) {
+	candidates = g.defaultLiteralCandidates(candidates)
 	var selected *callableCandidate
 	for i, candidate := range candidates {
 		dominated := false

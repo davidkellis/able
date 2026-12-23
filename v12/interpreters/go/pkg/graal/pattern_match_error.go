@@ -1,6 +1,9 @@
 package graal
 
-import "strings"
+import (
+	"sort"
+	"strings"
+)
 
 const matchErrorClass = "able/prog/MatchError"
 
@@ -44,9 +47,48 @@ func patternTypeLabel(typ valType) string {
 		for _, member := range patternAlternatives(typ) {
 			names = append(names, patternTypeLabel(member))
 		}
+		// An unnamed union's members are ordered by internal keys.
+		if layout := unionValueLayout(typ); layout != nil && layout.source == "" {
+			sort.Strings(names)
+		}
 		return strings.Join(names, " | ")
+	case kindFunc:
+		if shape, known := knownFunctionShape(typ); known {
+			params := make([]string, len(shape.params))
+			for i, param := range shape.params {
+				params[i] = patternTypeLabel(param)
+			}
+			return "(" + strings.Join(params, ", ") + ") -> " + patternTypeLabel(shape.ret)
+		}
+	case kindIter:
+		if typ.elem != nil {
+			return appliedTypeLabel("Iterator", []valType{*typ.elem})
+		}
+	case kindChannel:
+		if typ.elem != nil {
+			return appliedTypeLabel("Channel", []valType{*typ.elem})
+		}
+	case kindRange:
+		return "Range"
+	case kindMutex:
+		return "Mutex"
+	case kindDyn:
+		return "dyn.Package"
+	case kindVoid:
+		return "void"
+	case kindPolyFunc:
+		return "a generic function"
+	case kindDefinition:
+		return "a type"
+	case kindFieldValue:
+		return "a dynamic value"
 	}
 	return variantKey(typ)
+}
+
+// interfaceLabel names an interface class.
+func interfaceLabel(class string) string {
+	return patternTypeLabel(valType{kind: kindInterface, class: class})
 }
 
 func appliedTypeLabel(name string, args []valType) string {

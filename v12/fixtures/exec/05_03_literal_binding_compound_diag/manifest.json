@@ -1,0 +1,11 @@
+{
+  "description": "A literal that does not fit the first compound value keeps its default type",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_03_literal_binding_compound_diag/main.able:5:3 typechecker: '+=' produces i64, which cannot be assigned back to i32",
+      "typechecker: v12/fixtures/exec/05_03_literal_binding_compound_diag/main.able:7:3 typechecker: '+=' produces i64, which cannot be assigned back to i32",
+      "typechecker: v12/fixtures/exec/05_03_literal_binding_compound_diag/main.able:10:3 typechecker: '+=' produces i64, which cannot be assigned back to u8",
+      "typechecker: v12/fixtures/exec/05_03_literal_binding_compound_diag/main.able:12:3 typechecker: cannot assign i32 to 'd' of type f64 (a binding keeps the type it was declared with; annotate a union to hold both)"
+    ]
+  }
+}

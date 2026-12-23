@@ -26,7 +26,7 @@ func (g *gen) foreignInterfaceBridge(target valType) string {
 func emitForeignInterfaceBridge(class string, spec foreignInterfaceBridge) ([]byte, error) {
 	iface := allIfaces[spec.target.class]
 	if iface == nil {
-		return nil, fmt.Errorf("missing foreign interface %s", spec.target.class)
+		return nil, fmt.Errorf("missing foreign interface %s", spec.target)
 	}
 	pool := newConstPool()
 	a := newAssembler(pool)

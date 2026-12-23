@@ -28,7 +28,10 @@ type ParseError struct {
 }
 
 func (e *ParseError) Error() string {
-	return e.Message
+	if e.Location.Line == 0 {
+		return e.Message
+	}
+	return fmt.Sprintf("%s (line %d, column %d)", e.Message, e.Location.Line, e.Location.Column)
 }
 
 func wrapParseError(node *sitter.Node, err error) error {
@@ -63,16 +66,18 @@ func syntaxError(root *sitter.Node, source []byte) *ParseError {
 	if errorNode != nil {
 		location = locationForNode(errorNode)
 	}
-	expected := ""
+	problem := ""
 	if missing != nil {
-		expected = formatExpectedKind(nodeKind(missing))
-	}
-	if expected == "" && errorNode != nil && errorNode.IsError() {
-		expected = "valid syntax"
+		problem = "expected " + formatExpectedKind(nodeKind(missing))
+	} else if errorNode != nil && errorNode.IsError() {
+		// The parser gave up here; what it cannot read starts at this text.
+		if text := lineFrom(source, errorNode.StartByte()); text != "" {
+			problem = fmt.Sprintf("near `%s`", text)
+		}
 	}
 	message := "parser: syntax error"
-	if expected != "" {
-		message = fmt.Sprintf("parser: syntax error: expected %s", expected)
+	if problem != "" {
+		message += ": " + problem
 	}
 	result := &ParseError{
 		Message:  message,
@@ -89,6 +94,19 @@ func syntaxError(root *sitter.Node, source []byte) *ParseError {
 	})
 	result.IsIncomplete = result.IsIncomplete && !invalidDelimiterPrefix(root, source)
 	return result
+}
+
+// lineFrom returns the rest of the source line at an offset, shortened.
+func lineFrom(source []byte, start uint) string {
+	if start >= uint(len(source)) {
+		return ""
+	}
+	line, _, _ := strings.Cut(string(source[start:]), "\n")
+	text := []rune(strings.TrimSpace(line))
+	if len(text) > 40 {
+		return string(text[:40]) + "..."
+	}
+	return string(text)
 }
 
 func locationForNode(node *sitter.Node) SourceLocation {

@@ -79,6 +79,20 @@ public final class HashStorageOracle {
         HashStorage.set(0,map,ops,false,"mixed");
         if (!"mixed".equals(HashStorage.get(0,map,ops,false).value) || !Boolean.TRUE.equals(HashStorage.get(0,map,ops,true).value)) throw new AssertionError("bool demotion");
     }
+    /** A new String for n: of every storage class, some with equal first bytes or equal hash codes. */
+    private static String textKey(long n) {
+        switch ((int)(n%6)) {
+            case 0: return "k"+n;
+            case 1: return "prefix__"+n;
+            case 2: return "x".repeat((int)(n%40))+":"+n;
+            case 3: return "é"+n;
+            case 4: return "€"+n;
+            default:
+                StringBuilder text=new StringBuilder();
+                for (int bit=0;bit<9;bit++) text.append((n>>bit&1)==0?"Aa":"BB");
+                return text.toString();
+        }
+    }
     // Compare random operations with an insertion-ordered model. Mixing
     // i32 and i64 dictionaries forces conversion from the flat layout.
     private static void checkRandomModel(long seed,boolean strings,boolean mixed,boolean boolValues) {
@@ -89,8 +103,8 @@ public final class HashStorageOracle {
         LinkedHashMap<Object,Object> model=new LinkedHashMap<>();
         for (int step=0;step<20000;step++) {
             long n=random.nextInt(strings?300:3000);
-            Object key=strings?"k"+n:(Object)n;
             ops=mixed && step>5000 && n%7==0?HashStorage.primitive(2):base;
+            Object key=strings && ops==base?textKey(n):(Object)n;
             Object modelKey=ops==base?key:"i32:"+n;
             int op=random.nextInt(100);
             if (op<45) {
@@ -222,7 +236,7 @@ public final class HashStorageOracle {
         for (long seed=1;seed<=6;seed++) {
             checkRandomModel(seed,false,false,seed>4);
             checkRandomModel(seed,true,false,seed>4);
-            if (seed<=4) checkRandomModel(seed,false,true,false);
+            if (seed<=4) checkRandomModel(seed,seed>2,true,false);
         }
         checkBools();
         System.out.println("hash oracle passed "+checks+" encodings");

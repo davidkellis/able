@@ -47,11 +47,20 @@ func (g *gen) scanProtocolFor(loop *ast.ForLoop, typ valType) error {
 		return err
 	}
 	source := loop.Iterable
+	if g.openFieldReceiver(typ) {
+		return g.scanOpenFor(loop)
+	}
 	if _, iterator := g.iteratorValueElement(typ); !iterator {
 		call := ast.NewFunctionCall(ast.Member(source, "iterator"), nil, nil, false)
 		produced, err := g.inferHandleType(call)
+		if err != nil && g.inDynamicRealm() {
+			return g.scanOpenFor(loop) // unchecked code fails when the loop runs
+		}
 		if err != nil {
 			return g.fail(loop.Iterable, "for requires an Iterator or Iterable: %v", err)
+		}
+		if g.openFieldReceiver(produced) {
+			return g.scanOpenFor(loop)
 		}
 		if _, iterator := g.iteratorValueElement(produced); !iterator {
 			return g.fail(loop.Iterable, "iterator() must return an Iterator")
@@ -59,15 +68,7 @@ func (g *gen) scanProtocolFor(loop *ast.ForLoop, typ valType) error {
 		source = call
 		typ = produced
 	}
-	// An inference probe rescans a later loop in a fresh frame whose loop
-	// count restarts while the outer loops' iterators stay bound.
-	name := ""
-	for index := len(g.forLoops); ; index++ {
-		name = fmt.Sprintf("$iterator_for_%d", index)
-		if _, taken := g.lookupBinding(name); !taken {
-			break
-		}
-	}
+	name := g.loopIteratorName()
 	g.forLoops[loop] = forState{}
 	iterator := ast.ID(name)
 	step := ast.ID(name + "_step")
@@ -85,13 +86,7 @@ func (g *gen) scanProtocolFor(loop *ast.ForLoop, typ valType) error {
 		ast.NewMatchClause(end, finish, nil),
 		ast.NewMatchClause(loop.Pattern, loop.Body, nil),
 	}
-	types := []valType{unitType()}
-	if _, _, err := forPatternName(loop.Pattern); err != nil {
-		// An element the loop pattern rejects raises MatchError (spec 6.10).
-		element := ast.ID(name + "_mismatch")
-		g.forPatternMismatches[element] = loop.Pattern
-		clauses = append(clauses, ast.NewMatchClause(element, ast.NewBlockExpression([]ast.Statement{ast.NewRaiseStatement(element)}), nil))
-	}
+	clauses = g.appendLoopMismatch(clauses, loop, name)
 	stepDecl := ast.NewAssignmentExpression(ast.AssignmentDeclare, step, ast.NewFunctionCall(ast.Member(iterator, "next"), nil, nil, false))
 	stepMatch := ast.NewMatchExpression(step, clauses)
 	body := ast.NewLoopExpression(ast.NewBlockExpression([]ast.Statement{stepDecl, stepMatch}))
@@ -107,7 +102,32 @@ func (g *gen) scanProtocolFor(loop *ast.ForLoop, typ valType) error {
 	if err := g.scanStmts(body.Body.Body); err != nil {
 		return err
 	}
-	types = append(types, g.sequenceBreakTypes(loop.Body)...)
+	return g.finishProtocolFor(loop, block, body, protected)
+}
+
+// An inference probe rescans a later loop in a fresh frame whose loop count
+// restarts while the outer loops' iterators stay bound.
+func (g *gen) loopIteratorName() string {
+	for index := len(g.forLoops); ; index++ {
+		name := fmt.Sprintf("$iterator_for_%d", index)
+		if _, taken := g.lookupBinding(name); !taken {
+			return name
+		}
+	}
+}
+
+// An element the loop pattern rejects raises MatchError (spec 6.10).
+func (g *gen) appendLoopMismatch(clauses []*ast.MatchClause, loop *ast.ForLoop, name string) []*ast.MatchClause {
+	if _, _, err := forPatternName(loop.Pattern); err == nil {
+		return clauses
+	}
+	element := ast.ID(name + "_mismatch")
+	g.forPatternMismatches[element] = loop.Pattern
+	return append(clauses, ast.NewMatchClause(element, ast.NewBlockExpression([]ast.Statement{ast.NewRaiseStatement(element)}), nil))
+}
+
+func (g *gen) finishProtocolFor(loop *ast.ForLoop, block *ast.BlockExpression, body *ast.LoopExpression, protected ast.Expression) error {
+	types := append([]valType{unitType()}, g.sequenceBreakTypes(loop.Body)...)
 	loopResult, err := g.unifyTypes(types, loop)
 	if err != nil {
 		return err

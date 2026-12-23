@@ -1,0 +1,14 @@
+{
+  "description": "Annotations a value of another built-in shape can never have, and placeholders in an if condition, are compile-time errors",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_02_declared_type_shape_diag/main.able:4:1 typechecker: a value of type i32 can never have type (i32) -> i32 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/05_02_declared_type_shape_diag/main.able:7:3 typechecker: a value of type (i32) -> i32 can never have type i32 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/05_02_declared_type_shape_diag/main.able:8:3 typechecker: a value of type String can never have type Array i32 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/05_02_declared_type_shape_diag/main.able:9:3 typechecker: a value of type i32 can never have type Array i32 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/05_02_declared_type_shape_diag/main.able:10:3 typechecker: a value of type (i32) -> i32 can never have type String (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/05_02_declared_type_shape_diag/main.able:11:23 typechecker: a placeholder in an `if` condition does not make the `if` a function; write a lambda, `{ x => if ... { ... } }` (spec 7.6.3)",
+      "typechecker: v12/fixtures/exec/05_02_declared_type_shape_diag/main.able:12:28 typechecker: a placeholder in an `if` condition does not make the `if` a function; write a lambda, `{ x => if ... { ... } }` (spec 7.6.3)"
+    ]
+  }
+}

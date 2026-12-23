@@ -34,6 +34,10 @@ func (g *gen) attachSemanticView(typ valType, sourceFields ...bool) error {
 	if err != nil {
 		return err
 	}
+	iteration, err := g.semanticIteration(typ)
+	if err != nil {
+		return err
+	}
 	var getter, setter, callable *callableCandidate
 	if typ.kind != kindFuture && typ.kind != kindArray && typ.kind != kindFunc {
 		var err error
@@ -49,7 +53,7 @@ func (g *gen) attachSemanticView(typ valType, sourceFields ...bool) error {
 		if err != nil {
 			return err
 		}
-		if getter == nil && callable == nil && len(operators) == 0 && len(members) == 0 && !semanticErrorReceiver(typ) && !fields {
+		if getter == nil && callable == nil && len(operators) == 0 && len(members) == 0 && !iteration.offered() && !semanticErrorReceiver(typ) && !fields {
 			return nil
 		}
 	}
@@ -72,9 +76,10 @@ func (g *gen) attachSemanticView(typ valType, sourceFields ...bool) error {
 	for _, member := range members {
 		key += ":member:" + member.method.name + ":" + interfaceMethodJVM(member.method)
 	}
+	key += iteration.key()
 	sum := sha256.Sum256([]byte(key))
 	class := fmt.Sprintf("able/prog/SemanticView_%x", sum[:12])
-	if semanticErrorReceiver(typ) && getter == nil && setter == nil && callable == nil && len(operators) == 0 {
+	if semanticErrorReceiver(typ) && getter == nil && setter == nil && callable == nil && len(operators) == 0 && !iteration.offered() {
 		class = semanticErrorViewClass
 	}
 	found := false
@@ -86,7 +91,7 @@ func (g *gen) attachSemanticView(typ valType, sourceFields ...bool) error {
 		// encoding that result so its semantic leaf can reference this view.
 		index := len(lambdaClasses)
 		lambdaClasses = append(lambdaClasses, namedBytes{name: class})
-		body, err := g.semanticViewClass(class, typ, getter, setter, callable, operators, members, fields)
+		body, err := g.semanticViewClass(class, typ, getter, setter, callable, operators, members, iteration, fields)
 		if err != nil {
 			return err
 		}
@@ -108,7 +113,7 @@ func (g *gen) semanticIndexGetter(typ valType) (*callableCandidate, error) {
 }
 
 func (g *gen) semanticProtocolValue(typ valType, protocol, name string) (*callableCandidate, error) {
-	if typ.kind != kindStruct && typ.kind != kindInterface && typ.kind != kindUnion {
+	if typ.kind != kindStruct && typ.kind != kindInterface && typ.kind != kindUnion && (typ.kind != kindChannel || protocol != "Iterable") {
 		return nil, nil
 	}
 	var methods []boundMethod
@@ -170,7 +175,7 @@ func (g *gen) semanticProtocolValue(typ valType, protocol, name string) (*callab
 	return selected, nil
 }
 
-func (g *gen) semanticViewClass(class string, typ valType, getter, setter, callable *callableCandidate, operators []semanticOperator, members []boundMethod, fields bool) ([]byte, error) {
+func (g *gen) semanticViewClass(class string, typ valType, getter, setter, callable *callableCandidate, operators []semanticOperator, members []boundMethod, iteration iterationView, fields bool) ([]byte, error) {
 	pool := newConstPool()
 	var methods []methodInfo
 	if typ.kind == kindFuture {
@@ -181,7 +186,7 @@ func (g *gen) semanticViewClass(class string, typ valType, getter, setter, calla
 		}
 	} else {
 		var err error
-		methods, err = emitSemanticViewInit(pool, class)
+		methods, err = emitSemanticViewInit(pool, class, iteration.publish(class, typ)...)
 		if err != nil {
 			return nil, err
 		}
@@ -258,6 +263,11 @@ func (g *gen) semanticViewClass(class string, typ valType, getter, setter, calla
 			}
 			methods = append(methods, access)
 		}
+		steps, err := g.semanticIterationViews(pool, class, typ, iteration)
+		if err != nil {
+			return nil, err
+		}
+		methods = append(methods, steps...)
 		if typ.kind == kindFunc || callable != nil {
 			calls, err := g.semanticCallableViews(pool, class, typ, callable)
 			if err != nil {

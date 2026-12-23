@@ -1,0 +1,22 @@
+{
+  "description": "Named-field pattern entries (plain, renamed, annotated) followed by nested struct or array patterns bind the field and destructure its value",
+  "expect": {
+    "stdout": [
+      "1 2 1",
+      "1 2",
+      "2 1 2",
+      "3 4 2",
+      "3 4 2 1 2",
+      "3 1 2",
+      "3",
+      "3",
+      "8 9",
+      "5 6",
+      "13",
+      "h",
+      "empty 0",
+      "15"
+    ],
+    "exit": 0
+  }
+}

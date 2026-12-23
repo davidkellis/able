@@ -29,10 +29,14 @@ func compoundOp(op ast.AssignmentOperator) (string, bool) {
 	}
 }
 
+// The held slots, from holdBase: an object, two longs, an object, a long and,
+// at holdData, the backing array of the element being read.
+const holdData, holdSlotCount = 8, 9
+
 func (g *gen) holdSlots() (ref, num, rhsNum, rhsRef int) {
 	if !g.holdReady {
 		g.holdBase = g.totalSlots
-		g.totalSlots += 8
+		g.totalSlots += holdSlotCount
 		g.a.growLocals(g.totalSlots)
 		g.holdReady = true
 		g.a.newObject("java/lang/Object")
@@ -49,6 +53,8 @@ func (g *gen) holdSlots() (ref, num, rhsNum, rhsRef int) {
 		g.a.astore(g.holdBase+5, "java/lang/Object")
 		g.a.lconst(0)
 		g.a.lstore(g.holdBase + 6)
+		g.a.aload(g.holdBase + 5)
+		g.a.astore(g.holdBase+holdData, "java/lang/Object")
 	}
 	base := g.holdBase
 	return base, base + 1, base + 3, base + 5

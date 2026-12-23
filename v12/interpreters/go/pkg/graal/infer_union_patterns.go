@@ -3,6 +3,7 @@ package graal
 import (
 	"crypto/sha256"
 	"fmt"
+	"sort"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -82,7 +83,21 @@ func sameTypeBindings(left, right map[string]valType) bool {
 	return true
 }
 
+// The order of the written members is not significant (spec 4.6.1): `i32 | String`
+// and `String | i32` share one layout, so they agree as type arguments too.
+// A nil member makes the union `?` of the others, as `?(A | B)` is written.
 func internInlineUnion(variants []valType) valType {
+	variants, nullable := splitNilMember(variants)
+	if nullable {
+		if len(variants) == 0 {
+			return nilType()
+		}
+		if len(variants) == 1 {
+			return nullableTypeOf(variants[0])
+		}
+		return nullableTypeOf(internInlineUnion(variants))
+	}
+	sort.SliceStable(variants, func(i, j int) bool { return inlineUnionMemberKey(variants[i]) < inlineUnionMemberKey(variants[j]) })
 	names := make([]string, len(variants))
 	for i, variant := range variants {
 		names[i] = inlineUnionMemberKey(variant)
@@ -94,6 +109,35 @@ func internInlineUnion(variants []valType) valType {
 	union := &unionLayout{name: key, className: "able/prog/Ui_" + strings.Join(names, "_or_"), variants: eraseUnionVariants(variants)}
 	registerUnion(key, union)
 	return unionValueType(union, nil, variants)
+}
+
+// splitNilMember copies a union's members without nil, also taken out of `?T`
+// members, and reports whether there was one.
+func splitNilMember(variants []valType) ([]valType, bool) {
+	var members []valType
+	nullable := false
+	add := func(typ valType) {
+		for _, known := range members {
+			if known.same(typ) {
+				return
+			}
+		}
+		members = append(members, typ)
+	}
+	for _, variant := range variants {
+		switch {
+		case variant.kind == kindNil:
+			nullable = true
+		case variant.kind == kindOption && variant.elem != nil:
+			nullable = true
+			for _, inner := range patternAlternatives(*variant.elem) {
+				add(inner)
+			}
+		default:
+			add(variant)
+		}
+	}
+	return members, nullable
 }
 
 // inlineUnionMemberKey names an inline union member. Every optional and

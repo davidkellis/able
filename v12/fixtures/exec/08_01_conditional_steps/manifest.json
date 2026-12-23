@@ -1,0 +1,18 @@
+{
+  "description": "A conditional integer step happens, and overflows, exactly when its condition holds (spec 8.1.1, 6.3).",
+  "expect": {
+    "stdout": [
+      "3",
+      "-3",
+      "255",
+      "integer overflow",
+      "-9223372036854775808",
+      "integer overflow",
+      "2 5",
+      "3",
+      "170141183460469231731687303715884105727",
+      "4"
+    ],
+    "exit": 0
+  }
+}

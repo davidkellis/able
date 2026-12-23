@@ -1,0 +1,18 @@
+{
+  "description": "Calling the function held by a positional field",
+  "expect": {
+    "stdout": [
+      "5",
+      "2",
+      "42",
+      "7",
+      "a!",
+      "16",
+      "2",
+      "2",
+      "5",
+      "15"
+    ],
+    "exit": 0
+  }
+}

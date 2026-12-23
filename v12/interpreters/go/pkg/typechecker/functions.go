@@ -549,7 +549,7 @@ func (c *Checker) checkImplementationDefinition(env *Environment, def *ast.Imple
 		}
 	}
 	if spec != nil {
-		c.pushConstraintScope(spec.TypeParams, spec.Where)
+		c.pushImplementationScope(spec)
 		defer c.popConstraintScope()
 		if fieldDiags := c.checkDerivedFields(spec); len(fieldDiags) != 0 {
 			return fieldDiags

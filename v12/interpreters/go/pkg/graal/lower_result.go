@@ -255,7 +255,7 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 	if g.inDynamicRealm() {
 		return g.emitDynamicProjection(got, want, at)
 	}
-	return g.fail(at, "value does not match %s (got %s)", want.descriptor(), got.String())
+	return g.fail(at, "value does not match %s (got %s)", want.String(), got.String())
 }
 
 func (g *gen) outcomeMemberAssignable(got, member valType) bool {
@@ -327,7 +327,7 @@ func (g *gen) adaptReturn(got valType, node ast.Node) error {
 		}
 		return g.returnValue(ret)
 	}
-	return g.fail(node, "function %s returns %s (got %s)", g.fn.name, ret.descriptor(), got.String())
+	return g.fail(node, "function %s returns %s (got %s)", g.fn.name, ret.String(), got.String())
 }
 
 func (g *gen) emitValueMethod(obj valType, name string, args []ast.Expression, typeArgs []ast.TypeExpression, at ast.Node) (valType, error) {
@@ -352,5 +352,5 @@ func (g *gen) emitValueMethod(obj valType, name string, args []ast.Expression, t
 			return valType{}, g.fail(at, "%v", err)
 		}
 	}
-	return valType{}, g.fail(at, "method %s on %s (kind %d) is not lowered yet", name, obj.descriptor(), obj.kind)
+	return valType{}, g.fail(at, "method %s on %s is not supported here", name, obj)
 }

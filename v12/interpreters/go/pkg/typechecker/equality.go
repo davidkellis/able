@@ -25,7 +25,60 @@ func (c *Checker) equalityDiagnostics(expr *ast.BinaryExpression, leftType, righ
 			Node:    binaryDiagnosticNode(expr),
 		}}
 	}
+	if c.unrelatedEquality(leftType, rightType) {
+		return []Diagnostic{{
+			Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, noImplementationMessage(leftType, rightType)),
+			Node:    binaryDiagnosticNode(expr),
+		}}
+	}
 	return nil
+}
+
+// unrelatedEquality reports operands of two different kinds of types, each with
+// its own equality, that no implementation compares with each other.
+func (c *Checker) unrelatedEquality(left, right Type) bool {
+	a, b := c.equalityShapes(left), c.equalityShapes(right)
+	if len(a) == 0 || len(b) == 0 {
+		return false
+	}
+	for shape := range a {
+		if b[shape] {
+			return false
+		}
+	}
+	ok, _ := c.typeImplementsInterface(left, InterfaceType{InterfaceName: "PartialEq"}, []Type{right})
+	return !ok
+}
+
+// equalityShapes names the kinds of type a value may have, or none when one of
+// them is not known.
+func (c *Checker) equalityShapes(t Type) map[string]bool {
+	members := equalityUnionMembers(t)
+	if len(members) == 0 {
+		members = []Type{t}
+	}
+	shapes := map[string]bool{}
+	for _, member := range members {
+		shape := builtinShape(member)
+		if shape == "" {
+			switch v := normalizeSpecialType(unwrapPatternCoverageAlias(member)).(type) {
+			case StructType, StructInstanceType:
+				name, _ := structName(v)
+				shape = "struct " + name
+			case PrimitiveType:
+				shape = string(v.Kind)
+			case TypeParameterType:
+				if c.scopedTypeParameter(v) {
+					shape = "parameter " + v.ParameterName
+				}
+			}
+		}
+		if shape == "" {
+			return nil
+		}
+		shapes[shape] = true
+	}
+	return shapes
 }
 
 // typeWithoutEquality reports the type that lacks equality, if any.

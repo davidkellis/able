@@ -288,6 +288,17 @@
                   "name": "Point"
                 }
               }
+            },
+            "binding": {
+              "type": "Identifier",
+              "name": "left"
+            },
+            "typeAnnotation": {
+              "type": "SimpleTypeExpression",
+              "name": {
+                "type": "Identifier",
+                "name": "Point"
+              }
             }
           },
           {
@@ -347,6 +358,17 @@
                   "name": "Point"
                 }
               }
+            },
+            "binding": {
+              "type": "Identifier",
+              "name": "right"
+            },
+            "typeAnnotation": {
+              "type": "SimpleTypeExpression",
+              "name": {
+                "type": "Identifier",
+                "name": "Point"
+              }
             }
           },
           {
@@ -389,6 +411,29 @@
                   }
                 ]
               }
+            },
+            "binding": {
+              "type": "Identifier",
+              "name": "values"
+            },
+            "typeAnnotation": {
+              "type": "GenericTypeExpression",
+              "base": {
+                "type": "SimpleTypeExpression",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Array"
+                }
+              },
+              "arguments": [
+                {
+                  "type": "SimpleTypeExpression",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "i32"
+                  }
+                }
+              ]
             }
           }
         ],

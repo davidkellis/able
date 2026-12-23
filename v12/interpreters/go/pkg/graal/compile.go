@@ -174,6 +174,7 @@ type gen struct {
 	boundedAdditions       map[ast.Node]boundedAddition
 	hint                   valType
 	hinted                 bool
+	openResultHint         bool // The hinted function type gives only parameter types.
 	openPlaceholder        bool // nested placeholder lambdas stay generic
 	followingStmts         []ast.Statement
 	returnedBindings       map[string]valType
@@ -242,7 +243,7 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	if err := checkSourceImports(module); err != nil {
 		return nil, fmt.Errorf("%s: %w", filename, err)
 	}
-	desugarOptionalMatches(module)
+	desugarSyntax(module)
 	resetCompileState()
 	scopedProgram = &scopedProgramSource{Version: 1, Entry: filename, Single: true, Dynamic: runtimeSourceFlag(dynamicSource), Context: captureScopedCompilerContext(),
 		Modules: []scopedModuleSource{{Name: filename, Files: []scopedSourceFile{{Path: filename, Source: string(source)}}}}}
@@ -540,6 +541,9 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		g.discard(typ)
 		return false, nil
 	case *ast.IfExpression:
+		if done, err := g.emitConditionalStep(n); done || err != nil {
+			return false, err
+		}
 		return g.emitIf(n, false)
 	case *ast.WhileLoop:
 		typ, err := g.emitWhileValue(n, false)

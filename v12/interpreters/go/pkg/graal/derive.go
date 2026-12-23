@@ -15,6 +15,9 @@ func checkSourceDerives(path string, searchPaths []driver.SearchPath, program *d
 	if !programHasDerives(program) {
 		return nil
 	}
+	if checkedLaterUse.program != nil {
+		return deriveFailure(*checkedLaterUse.program)
+	}
 	loader, err := driver.NewLoader(searchPaths)
 	if err != nil {
 		return err
@@ -28,6 +31,10 @@ func checkSourceDerives(path string, searchPaths []driver.SearchPath, program *d
 	if err != nil {
 		return err
 	}
+	return deriveFailure(result)
+}
+
+func deriveFailure(result typechecker.CheckResult) error {
 	for _, diagnostic := range result.Diagnostics {
 		if declaration, ok := diagnostic.Diagnostic.Node.(*ast.ImplementationDefinition); ok && declaration.Derived {
 			return errors.New(typechecker.DescribeModuleDiagnostic(diagnostic))

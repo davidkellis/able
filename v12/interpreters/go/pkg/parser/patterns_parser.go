@@ -355,6 +355,11 @@ func (ctx *parseContext) parseStructPatternField(node *sitter.Node) (*ast.Struct
 			return nil, err
 		}
 		pattern = valuePattern
+		if binding == nil && fieldName != nil && !wildcardTypeAnnotation(typeAnnotation) {
+			// The nested pattern is in addition to the field's own binding.
+			binding = ast.ID(fieldName.Name)
+			ast.SetSpan(binding, fieldName.Span())
+		}
 	} else {
 		switch {
 		case binding != nil:

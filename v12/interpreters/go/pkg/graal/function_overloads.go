@@ -154,7 +154,7 @@ func (g *gen) functionCandidates(concrete, template *fnSig, call *ast.FunctionCa
 		if declaration.generic {
 			patterns = functionCallableShapes(declaration, g.structs, g.ifaces)
 		}
-		candidates = append(candidates, &callableCandidate{sig: sig, params: sig.params, ret: sig.ret, generic: declaration.generic, patterns: patterns})
+		candidates = append(candidates, &callableCandidate{sig: sig, params: sig.params, ret: sig.ret, generic: declaration.generic, patterns: patterns, arguments: normalized.Arguments})
 		actuals[sig] = normalized
 	}
 	if len(candidates) == 0 {
@@ -271,10 +271,11 @@ func (g *gen) functionValueBinding(id *ast.Identifier, concrete, template *fnSig
 		_, err := g.functionReturn(group[0])
 		return group[0], err
 	}
-	if !g.hinted || g.hint.kind != kindFunc {
-		return nil, g.fail(id, "overloaded function %s needs a complete callable context", id.Name)
+	context, known := g.callableHint()
+	if !known {
+		return nil, &overloadContextError{g.fail(id, "overloaded function %s needs a complete callable context", id.Name)}
 	}
-	shape := functionShape(g.hint)
+	shape := functionShape(context)
 	call := &ast.FunctionCall{Callee: id}
 	saved := g.overlay
 	hint, hinted := g.hint, g.hinted
@@ -284,7 +285,7 @@ func (g *gen) functionValueBinding(id *ast.Identifier, concrete, template *fnSig
 		g.overlay = g.withOverlay(name, binding{typ: typ})
 		call.Arguments = append(call.Arguments, ast.ID(name))
 	}
-	g.hint, g.hinted = shape.ret, true
+	g.hint, g.hinted = shape.ret, !g.openResultHint
 	sig, _, err := g.namedFunction(concrete, template, call)
 	return sig, err
 }

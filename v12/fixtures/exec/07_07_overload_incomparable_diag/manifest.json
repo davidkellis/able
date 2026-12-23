@@ -1,0 +1,9 @@
+{
+  "description": "Overloads that are not narrower at every position are ambiguous",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_07_overload_incomparable_diag/main.able:8:9 typechecker: ambiguous overload; candidates: pair(i32, i64) -> String, pair(i64, i32) -> String",
+      "typechecker: v12/fixtures/exec/07_07_overload_incomparable_diag/main.able:9:9 typechecker: ambiguous overload; candidates: mixed(?i32, i32) -> String, mixed(i32, i64) -> String"
+    ]
+  }
+}

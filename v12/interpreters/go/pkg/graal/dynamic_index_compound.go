@@ -17,10 +17,13 @@ type openIndexCompound struct {
 // path keeps operands on the caller stack; native paths retain their plan.
 func (g *gen) openIndexCompound(block *ast.BlockExpression) *openIndexCompound {
 	read, indexed := indexCompoundReads[block]
-	if !indexed || !g.inDynamicRealm() {
+	if !indexed {
 		return nil
 	}
 	object := block.Body[read-2].(*ast.AssignmentExpression)
+	if !g.inDynamicRealm() && !g.directDynamicResult(object.Right) {
+		return nil
+	}
 	key := block.Body[read-1].(*ast.AssignmentExpression)
 	operation := block.Body[read+1].(*ast.AssignmentExpression).Right.(*ast.BinaryExpression)
 	target := ast.NewIndexExpression(object.Right, key.Right)
@@ -158,8 +161,7 @@ func (g *gen) openIndexCompoundClass(class string, plan *openIndexCompound, lite
 	}
 	a.aload(1)
 	a.aload(2)
-	a.iconst(1)
-	a.invoke(0xb8, fieldValueClass, "assign", methodDesc(append(params, boolType()), fieldValueType()), false)
+	a.invoke(0xb8, fieldValueClass, "assign", methodDesc(params, fieldValueType()), false)
 	a.areturn()
 	method, err := a.finish(0x0009, "apply", methodDesc(params, fieldValueType()))
 	if err != nil {

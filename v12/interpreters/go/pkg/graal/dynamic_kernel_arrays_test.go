@@ -50,7 +50,7 @@ fn main() {
 		}
 	}
 	t.Log(inventory)
-	for _, want := range []string{"able.prog.Ui_i64_or_String\t", "able.prog.Array_Ui_i64_or_String\t", "able.prog.Array_Array_", "able.prog.Array_Ui_f64_or_String\t"} {
+	for _, want := range []string{"able.prog.Ui_String_or_i64\t", "able.prog.Array_Ui_String_or_i64\t", "able.prog.Array_Array_", "able.prog.Array_Ui_String_or_f64\t"} {
 		if !strings.Contains(inventory, want) {
 			t.Fatalf("kernel inventory lacks %q:\n%s", want, inventory)
 		}
@@ -86,7 +86,7 @@ fn points(values: Array Point) -> void { values.push(Point { x: 9_i64 }) }")!
 	if err := os.WriteFile(entry, []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	runImplementationEntry(t, entry, "Parameter type mismatch for 'values': expected Array Point, got Array FieldValue "+
+	runImplementationEntry(t, entry, "Parameter type mismatch for 'values': expected Array Point, got Array (a dynamic value) "+
 		"(arrays of user-defined element types cannot yet cross dynamic packages on the JVM)\n"+
 		"Parameter type mismatch for 'values': expected Array Point, got Array String\n")
 }

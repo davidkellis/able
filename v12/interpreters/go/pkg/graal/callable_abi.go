@@ -37,6 +37,13 @@ func callableABIValue(value valType) valType {
 		for i, variant := range layout.variants {
 			variants[i] = callableABIValue(variant)
 		}
+		if members, nullable := splitNilMember(variants); nullable && len(members) > 0 {
+			inner := members[0]
+			if len(members) > 1 {
+				inner = callableABIValue(internInlineUnion(members))
+			}
+			return nullableTypeOf(inner)
+		}
 		sort.Slice(variants, func(i, j int) bool { return typeIdentity(variants[i]) < typeIdentity(variants[j]) })
 		keys := make([]string, len(variants))
 		for i, variant := range variants {

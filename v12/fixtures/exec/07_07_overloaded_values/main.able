@@ -1,0 +1,80 @@
+## An overloaded function or method used as a value takes the declaration with
+## the parameter types its context expects (spec 7.7).
+fn show(n: i32) -> String { `i32 ${n}` }
+fn show(s: String) -> String { `String ${s}` }
+
+struct Tag { name: String }
+methods Tag {
+  fn #with(n: i32) -> String { `${self.name}#${n}` }
+  fn #with(s: String) -> String { `${self.name}-${s}` }
+  fn made(n: i32) -> String { `made ${n}` }
+  fn made(s: String) -> String { `made ${s}` }
+}
+struct Cell T { value: T }
+methods Cell T {
+  fn #put(v: T) -> String { "own" }
+  fn #put(a: T, b: T) -> String { "two" }
+}
+
+struct Handler { run: i32 -> String }
+fn text(f: String -> String) -> String { f("t") }
+fn each<T>(x: T, f: T -> String) -> String { f(x) }
+fn convert<T, R>(x: T, f: T -> R) -> R { f(x) }
+fn chosen() -> (i32 -> String) { Tag { name: "r" }.with }
+
+fn main() -> void {
+  tag := Tag { name: "a" }
+
+  ## Declarations, arguments, results, fields and elements.
+  f: i32 -> String := tag.with
+  print(f(1))                                  ## a#1
+  g: String -> String := Tag.made
+  print(g("x"))                                ## made x
+  print(text(show))                            ## String t
+  print(text(tag.with))                        ## a-t
+  print(text(Tag.made))                        ## made t
+  print(chosen()(2))                           ## r#2
+  h := Handler { run: tag.with }
+  print(h.run(3))                              ## a#3
+  h.run = show
+  print(h.run(4))                              ## i32 4
+  xs: Array (i32 -> String) := [show, tag.with, Tag.made]
+  for x in xs { print(x(5)) }                  ## i32 5, a#5, made 5
+  xs[0] = tag.with
+  print(xs[0]!!(6))                            ## a#6
+
+  ## Assignment, branches, and a function inside a nullable or union type.
+  f = show
+  print(f(7))                                  ## i32 7
+  change := { => f = Tag.made }
+  change()
+  print(f(8))                                  ## made 8
+  maybe: ?(i32 -> String) := if xs.len() > 1 { tag.with } else { nil }
+  print(maybe!!(9))                            ## a#9
+  either: i32 | (String -> String) := show
+  either match { case n: i32 => print(n), case s => print(s("u")) } ## String u
+
+  ## The other arguments fix a generic parameter's type.
+  print(each(1, show))                         ## i32 1
+  print(each("s", tag.with))                   ## a-s
+  print(convert(2, Tag.made))                  ## made 2
+  one: i32 -> String := Cell { value: 1 }.put
+  print(one(1))                                ## own
+
+  dyn.def_package("values")!!.def(`
+struct Tag { name: String }
+methods Tag {
+  fn #with(n: i32) -> String { "int" }
+  fn #with(s: String) -> String { "text" }
+}
+fn show(n: i32) -> String { "i32" }
+fn show(s: String) -> String { "String" }
+fn call(f: String -> String) -> String { f("t") }
+fn run() -> String {
+  f: i32 -> String := Tag { name: "a" }.with
+  f(1) + " " + call(show) + " " + call(Tag { name: "a" }.with)
+}
+`)!!
+  dynimport values.{run}
+  print(run())                                 ## int String text
+}

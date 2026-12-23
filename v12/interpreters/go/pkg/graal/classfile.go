@@ -234,7 +234,6 @@ type frameSnap struct {
 
 type assembler struct {
 	scratch         *scratchInitializers
-	pairedLoops     bool
 	err             error
 	pool            *constPool
 	code            []byte
@@ -854,7 +853,6 @@ func (a *assembler) finish(access uint16, name, desc string) (methodInfo, error)
 	if len(a.code) > 65535 || a.maxLocal > 65535 || a.maxStack > 65535 {
 		return methodInfo{}, &methodTooLargeError{name: name, code: len(a.code)}
 	}
-	loops := false
 	if err := a.patchWideBranches(); err != nil {
 		return methodInfo{}, err
 	}
@@ -864,7 +862,6 @@ func (a *assembler) finish(access uint16, name, desc string) (methodInfo, error)
 			return methodInfo{}, fmt.Errorf("undefined label %s", p.label)
 		}
 		rel := target - p.opPos
-		loops = loops || rel <= 0
 		if rel > 32767 || rel < -32768 {
 			return methodInfo{}, fmt.Errorf("branch to %s is out of range", p.label)
 		}
@@ -954,10 +951,7 @@ func (a *assembler) finish(access uint16, name, desc string) (methodInfo, error)
 	writeU2(&attr, uint16(a.pool.utf8Index("Code")))
 	writeU4(&attr, uint32(len(code)))
 	attr.Write(code)
-	for _, patch := range a.widePatches {
-		loops = loops || a.labels[patch.label] <= patch.base
-	}
-	return methodInfo{access: access, name: name, desc: desc, attribute: attr.Bytes(), wide: wide, loops: loops, pairedLoops: a.pairedLoops}, nil
+	return methodInfo{access: access, name: name, desc: desc, attribute: attr.Bytes(), wide: wide}, nil
 }
 
 type fieldInfo struct {
@@ -973,8 +967,6 @@ type methodInfo struct {
 	attribute []byte
 	// wide maps attribute offsets of truncated constant indices (pools past
 	// 0xffff entries) to the full index.
-	wide        map[int]int
-	abstract    bool
-	loops       bool
-	pairedLoops bool
+	wide     map[int]int
+	abstract bool
 }

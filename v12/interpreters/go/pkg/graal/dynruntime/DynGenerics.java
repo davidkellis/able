@@ -71,6 +71,19 @@ public final class DynGenerics {
         return prefix + "\"name\":\"" + escaped + "\"," + body.substring(prefix.length());
     }
 
+    /** The call context body for a call of name instead. */
+    static String renamed(String body, String name) {
+        String prefix = "{\"version\":1,";
+        if (!body.startsWith(prefix+"\"name\":")) return forSymbol(body,name);
+        int start = prefix.length()+7, end = start+1;
+        while (end < body.length() && body.charAt(end)!='\"') {
+            if (body.charAt(end)=='\\') end++;
+            end++;
+        }
+        if (end >= body.length()) throw new KernelFailure("CallError","invalid call context");
+        return body.substring(0,start)+"\""+name+"\""+body.substring(end+1);
+    }
+
     static Set<String> exports(Path jar) throws IOException {
         try (var archive = new ZipFile(jar.toFile())) {
             var entry = archive.getEntry("META-INF/able-jvm-generic-exports");

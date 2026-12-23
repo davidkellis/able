@@ -6,14 +6,13 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
-	"path/filepath"
 	"syscall"
 
 	"able/interpreter-go/pkg/graal"
 )
 
-// runJVMEntry compiles the entry with the Graal compiler into a temporary jar
-// and runs it. The program's exit code is the command's.
+// runJVMEntry compiles the entry with the Graal compiler (or finds
+// it compiled) and runs it. The program's exit code is the command's.
 func runJVMEntry(entryAbs string, programArgs []string, options entryRunOptions) int {
 	java, err := findRunJava()
 	if err != nil {
@@ -26,16 +25,16 @@ func runJVMEntry(entryAbs string, programArgs []string, options entryRunOptions)
 		return 1
 	}
 	defer os.RemoveAll(dir)
-	jar := filepath.Join(dir, "program.jar")
 	check := "strict"
 	if options.skipTypecheck {
 		check = "off"
 	}
-	args := []string{"-quiet", "-typecheck", check, "-o", jar}
+	args := []string{"-typecheck", check}
 	if options.withTests {
 		args = append(args, "-with-tests")
 	}
-	if code := graal.Run(append(args, entryAbs)); code != 0 {
+	jar, code := graal.CompileProgram(entryAbs, dir, args)
+	if code != 0 {
 		return code
 	}
 	command := exec.Command(java, append([]string{"-jar", jar}, programArgs...)...)
@@ -44,7 +43,7 @@ func runJVMEntry(entryAbs string, programArgs []string, options entryRunOptions)
 		fmt.Fprintf(os.Stderr, "able run: %v\n", err)
 		return 1
 	}
-	code, err := runForwardingSignals(command)
+	code, err = runForwardingSignals(command)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "able run: %v\n", err)
 		return 1

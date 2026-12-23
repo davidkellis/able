@@ -49,10 +49,10 @@ public final class DynSemanticTypes {
         return owner == null ? DynSemanticTypes.class : owner.getClass();
     }
 
+    /** The value's type for a compiled specialization, or null when its producer recorded none. */
     static String describe(FieldValue value) {
         TypeRecord type = types.get(owner(value)).get(value.identity);
-        if (type == null) throw new IllegalStateException("runtime generic argument type is unavailable");
-        return type.description();
+        return type == null ? null : type.description();
     }
 
     public static String label(FieldValue value) {
@@ -71,7 +71,7 @@ public final class DynSemanticTypes {
     /** Labels a value rejected by a boundary expecting an Array of user-defined elements. */
     public static String userArrayLabel(String expected, FieldValue value) {
         String got = label(value);
-        if (!got.startsWith("Array ") || !(got.equals(expected) || got.contains("FieldValue"))) return got;
+        if (!got.startsWith("Array ") || !(got.equals(expected) || got.contains("a dynamic value"))) return got;
         return got + " (arrays of user-defined element types cannot yet cross dynamic packages on the JVM)";
     }
 }

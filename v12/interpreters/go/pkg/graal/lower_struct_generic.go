@@ -49,6 +49,7 @@ func resetCompileState() {
 	methodValues = map[*methodTarget]*genericLambdaPlan{}
 	namedGenericValues = map[string]*genericLambdaPlan{}
 	indexCompoundReads = map[*ast.BlockExpression]int{}
+	compoundOperands = map[*ast.AssignmentExpression]*ast.AssignmentExpression{}
 	javaExternDefinitions = map[*ast.FunctionDefinition]*javaExtern{}
 	discardedResultMethods = map[string]*fnSig{}
 	opaqueInterfaceProofs = map[string]*ifaceLayout{}

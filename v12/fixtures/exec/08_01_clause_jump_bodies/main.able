@@ -1,0 +1,50 @@
+## A match or rescue clause's body may be a jump or an assignment without
+## braces (spec 8.1.2, 11.3.2).
+struct Bad { n: i32 }
+impl Error for Bad {
+  fn message(self: Self) -> String { `bad ${self.n}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn next(v: ?i32) -> i32 {
+  v match { case nil => raise Bad { n: 1 }, case x: i32 => return x + 1 }
+}
+fn first_even(xs: Array i32) -> ?i32 {
+  for x in xs { (x % 2) match { case 0 => return x, case _ => continue } }
+  nil
+}
+fn quiet(x: i32) -> void {
+  x match { case 1 => return, case _ => print("other") }
+  print("after")
+}
+fn renamed() -> i32 { next(nil) rescue { case Bad { n } => raise Bad { n: n + 1 }, case _ => rethrow } }
+fn again() -> i32 { next(nil) rescue { case _: Bad => rethrow } }
+fn code() -> i32 { next(nil) rescue { case b: Bad => return b.n } }
+fn message(run: () -> i32) -> String { do { `${run()}` } rescue { case e: Error => e.message() } }
+
+fn main() -> void {
+  print(next(3))                          ## 4
+  print(message(renamed))                 ## bad 2
+  print(message(again))                   ## bad 1
+  print(message(code))                    ## 1
+  print(first_even([1, 3, 6, 8]))         ## 6
+  quiet(1)
+  quiet(2)                                ## other, after
+
+  sum := 0
+  for i in 0..10 { i match { case 2 => continue, case 5 => break, case _ => sum += i } }
+  print(sum)                              ## 0+1+3+4 = 8
+  found := loop { sum match { case 8 => sum = 9, case n => break n * 2 } }
+  print(found)                            ## 18
+  for i in 0..3 { print(i); next(nil) rescue { case _ => break } }  ## 0
+
+  dyn.def_package("clause_jumps")!!.def(`
+fn run() -> i32 {
+  total := 0
+  for i in 0..10 { i match { case 1 => continue, case 4 => return total, case n => total += n } }
+  -1
+}
+`)!!
+  dynimport clause_jumps.{run}
+  print(run())                            ## 0+2+3 = 5
+}

@@ -243,18 +243,6 @@ func (c *Checker) lookupTypeQualifiedSelfMethod(object Type, name string) (Funct
 	return fn, true
 }
 
-// primitiveQualifiedSelfMethod resolves `String.m(value)` or `i32.m(value)`
-// for a Self method of a primitive type.
-func (c *Checker) primitiveQualifiedSelfMethod(env *Environment, expr *ast.MemberAccessExpression, object Type, name string) (FunctionType, bool) {
-	switch object.(type) {
-	case PrimitiveType, IntegerType, FloatType:
-		if c.isTypeNamespaceReceiver(env, expr) {
-			return c.lookupTypeQualifiedSelfMethod(object, name)
-		}
-	}
-	return FunctionType{}, false
-}
-
 // missingMemberMessage names a type-qualified function (spec 9.3) that
 // receiver syntax cannot reach.
 func (c *Checker) missingMemberMessage(object Type, owner, name string) string {

@@ -28,12 +28,22 @@ public final class FieldValue {
         default FieldValue get(FieldValue receiver, FieldValue key) {
             throw new KernelFailure("IndexError", "indexing requires an applicable Index implementation");
         }
-        default FieldValue set(FieldValue receiver, FieldValue key, FieldValue value, boolean raiseMismatch) {
+        default FieldValue set(FieldValue receiver, FieldValue key, FieldValue value) {
             throw new KernelFailure("IndexError", "indexed mutation requires an applicable IndexMut implementation");
         }
         default FieldValue binary(String op, FieldValue receiver, FieldValue rhs) { return null; }
         default FieldValue unary(String op, FieldValue receiver) { return null; }
         default int compare(String op, FieldValue receiver, FieldValue rhs) { return 2; }
+        // Iteration of a `for` loop: an Array offers count and element, a range
+        // its bounds (start, end, inclusive) and element, an Iterator next and
+        // close, and any other Iterable the iterator it makes.
+        default long count(FieldValue receiver) { return -1; }
+        default long[] rangeBounds(FieldValue receiver) { return null; }
+        default FieldValue element(FieldValue receiver, long index) { return null; }
+        default boolean iterates() { return false; }
+        default FieldValue iterator(FieldValue receiver) { return null; }
+        default FieldValue next(FieldValue receiver) { return null; }
+        default FieldValue close(FieldValue receiver) { return null; }
         default IndexRanges longArray(FieldValue receiver) { return null; }
     }
     /** Marker for generated capability views whose observes() is always false. */
@@ -139,11 +149,11 @@ public final class FieldValue {
         return receiver.view.get(receiver, key);
     }
 
-    public static FieldValue assign(FieldValue value, FieldValue raw, FieldValue key, boolean raiseMismatch) {
+    public static FieldValue assign(FieldValue value, FieldValue raw, FieldValue key) {
         FieldValue receiver = raw.valueView();
         if (receiver.view == null)
             throw new KernelFailure("IndexError", "indexed mutation requires an applicable IndexMut implementation");
-        return receiver.view.set(receiver, key, value, raiseMismatch);
+        return receiver.view.set(receiver, key, value);
     }
 
     public static FieldValue binary(FieldValue raw, FieldValue rhs, String op) {
@@ -213,13 +223,13 @@ public final class FieldValue {
         return safe ? result.asOutcome() : result;
     }
 
-    public static FieldValue assignField(FieldValue value, FieldValue raw, String name, boolean raiseMismatch) {
+    public static FieldValue assignField(FieldValue value, FieldValue raw, String name) {
         FieldValue receiver = raw.valueView();
         FieldValue assigned = receiver.view == null ? null : receiver.view.assignField(receiver, name, value);
         if (assigned != null) return assigned;
         if (!(receiver.value instanceof NominalFields fields))
             throw new KernelFailure("FieldError", "field assignment requires a struct");
-        assigned = fields.$assignField(name, value, raiseMismatch);
+        assigned = fields.$assignField(name, value);
         if (assigned == null)
             throw new KernelFailure("FieldError", "missing field '" + name + "'");
         return assigned;

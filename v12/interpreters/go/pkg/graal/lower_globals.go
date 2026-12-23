@@ -363,7 +363,7 @@ func (g *gen) scanGlobalDeclaration(expr *ast.AssignmentExpression) error {
 		return err
 	}
 	if !g.assignable(typ, bound) && !(g.inDynamicRealm() && typ.kind == kindFieldValue) {
-		return g.fail(expr, "module value expects %s", bound.descriptor())
+		return g.fail(expr, "module value expects %s", bound.String())
 	}
 	return g.scanExpr(expr.Right)
 }

@@ -10,28 +10,32 @@ func (g *gen) emitNativeArrayRead(array valType, at ast.Node, propagate bool) (v
 	g.a.astore(ref, "java/lang/Object")
 	prefix := append([]vinfo(nil), g.a.stack...)
 	bad, done := g.fresh("native_index_error"), g.fresh("native_index_value")
-	g.a.lload(index)
-	g.a.lconst(0)
-	g.a.lcmp()
-	g.a.ifBranch(0x9b, bad)
-	g.a.lload(index)
-	g.a.aload(ref)
-	g.a.checkcast(array.class)
-	g.emitArrayCount(array.class)
-	g.a.i2l()
-	g.a.lcmp()
-	g.a.ifBranch(0x9c, bad)
 	layout := layoutArray(array.class, *array.elem)
-	g.a.aload(ref)
-	g.a.checkcast(array.class)
-	if openArrayClass(array.class) {
-		g.a.lload(index)
-		g.a.invoke(0xb6, array.class, "read_slot", "(J)"+array.elem.descriptor(), true)
+	if layout.refClass == "" {
+		g.loadArrayElement(layout, ref, index, bad)
 	} else {
-		g.a.getfield(array.class, "data", layout.dataDesc)
 		g.a.lload(index)
-		g.a.l2i()
-		layout.loadElem(g.a)
+		g.a.lconst(0)
+		g.a.lcmp()
+		g.a.ifBranch(0x9b, bad)
+		g.a.lload(index)
+		g.a.aload(ref)
+		g.a.checkcast(array.class)
+		g.emitArrayCount(array.class)
+		g.a.i2l()
+		g.a.lcmp()
+		g.a.ifBranch(0x9c, bad)
+		g.a.aload(ref)
+		g.a.checkcast(array.class)
+		if openArrayClass(array.class) {
+			g.a.lload(index)
+			g.a.invoke(0xb6, array.class, "read_slot", "(J)"+array.elem.descriptor(), true)
+		} else {
+			g.a.getfield(array.class, "data", layout.dataDesc)
+			g.a.lload(index)
+			g.a.l2i()
+			layout.loadElem(g.a)
+		}
 	}
 	resultType := *array.elem
 	if !propagate {

@@ -1,0 +1,20 @@
+{
+  "description": "Operators on type parameters use the implementations their bounds supply",
+  "expect": {
+    "stdout": [
+      "3",
+      "3",
+      "102",
+      "2.0",
+      "true",
+      "false",
+      "6",
+      "6",
+      "12",
+      "up",
+      "false",
+      "7"
+    ],
+    "exit": 0
+  }
+}

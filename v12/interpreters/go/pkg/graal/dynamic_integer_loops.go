@@ -56,7 +56,6 @@ func (g *gen) emitOpenBoundLoop(loop *ast.WhileLoop, asValue bool, result bindin
 	g.a.getfield(fieldValueClass, "value", "Ljava/lang/Object;")
 	g.a.checkcast("java/lang/Long")
 	g.a.invoke(0xb6, "java/lang/Long", "longValue", "()J", true)
-	g.a.invokeDynamicIndex(g.a.pool.profileTargetIndex("able/prog/DynamicIntegerBounds", "identity", "(J)J", false), "(J)J")
 	g.store(limit.slot, limit.typ)
 	g.a.label(fast)
 	g.load(counter.slot, counter.typ)

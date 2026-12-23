@@ -202,6 +202,7 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 	inProgress := make(map[string]bool)
 	var ordered []*Module
 
+	var parsed map[string]parsedFile
 	var loadPackage func(string) (*Module, error)
 	loadPackage = func(name string) (*Module, error) {
 		if mod, ok := loaded[name]; ok {
@@ -219,7 +220,12 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 
 		fileMods := make([]*fileModule, 0, len(loc.files))
 		for _, path := range loc.files {
-			fm, err := l.parseFile(path, loc.rootDir, loc.rootName, loc.kind)
+			file, ready := parsed[path]
+			delete(parsed, path)
+			if !ready {
+				file.module, file.err = l.parseFile(path, loc.rootDir, loc.rootName, loc.kind)
+			}
+			fm, err := file.module, file.err
 			if err != nil {
 				return nil, err
 			}
@@ -289,6 +295,9 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 	sort.SliceStable(includeNames, func(i, j int) bool {
 		return isKernelOrigin(origins[includeNames[i]]) && !isKernelOrigin(origins[includeNames[j]])
 	})
+	if l.phaseObserver == nil {
+		parsed = parseAhead(includeNames, pkgIndex, !options.ResolveDynamicAtUse)
+	}
 	for _, name := range includeNames {
 		if _, err := loadPackage(name); err != nil {
 			return nil, err

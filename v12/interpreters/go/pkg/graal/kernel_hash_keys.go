@@ -188,7 +188,7 @@ func (g *gen) customHashKeyOps(key valType, at ast.Node) (string, error) {
 		if errors.As(err, &missing) {
 			return "", err
 		}
-		return "", g.fail(at, "hash key %s: %v", typeKey(key), err)
+		return "", g.fail(at, "hash key %s: %v", key, err)
 	}
 	hashDictionary, err := kernelKeyDictionary(element, hashIface, g.structs)
 	if err != nil {

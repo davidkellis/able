@@ -1,0 +1,14 @@
+## A number, a String, an Array and a function are never each other (spec 5.2.7,
+## 5.2.8), and a placeholder in an `if` condition does not make the `if` a
+## function (spec 7.6.3).
+fallback: i32 -> i32 := 5
+
+fn main() {
+  x: i32 := { a: i32 => a }
+  y: Array i32 := "a"
+  z: Array i32 := 5
+  s: String := { a: i32 => a }
+  f: i32 -> i32 := if @ > 2 { 1 } else { 0 }
+  g := if true { 1 } elsif @ { 2 } else { 3 }
+  print("not reached")
+}

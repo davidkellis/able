@@ -90,7 +90,7 @@ func (g *gen) emitPartialCaptures(plan *partialPlan) error {
 			return g.fail(capture.expr, "partial capture staging was not scanned")
 		}
 		if !got.same(capture.rawSlot.typ) {
-			return g.fail(capture.expr, "partial capture staging changed after scanning: got %s, planned %s", got.descriptor(), capture.rawSlot.typ.descriptor())
+			return g.fail(capture.expr, "partial capture staging changed after scanning: got %s, planned %s", got.String(), capture.rawSlot.typ.String())
 		}
 		staged[i] = *capture.rawSlot
 		g.store(staged[i].slot, got)

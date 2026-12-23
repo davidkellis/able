@@ -1,0 +1,47 @@
+## A dynimported package variable that holds a function is called like a
+## function, with its value at the time of the call (spec 6.10, 13.5).
+dynimport vars.{f, add, greet, m, n, triple, apply}
+dynimport vars
+
+fn caught(run: () -> void) -> String {
+  do { run(); "no error" } rescue { case e: Error => "error" }
+}
+
+fn main() -> void {
+  p := dyn.def_package("vars")!!
+  p.def("f := { x: i32 => x + 1 }
+add := { a: i32, b: i32 => a + b }
+greet := { => `hi` }
+n := 4
+fn triple(x: i32) -> i32 { x * 3 }
+fn apply(g: i32 -> i32) -> i32 { g(10) }
+m := triple")!!
+  print(f(3))                         ## 4
+  y: i32 := f(4)
+  print(y)                            ## 5
+  print(add(2, 3) + 1)                ## 6
+  print(greet())                      ## hi
+  print(m(5))                         ## 15
+  print(vars.f(8))                    ## 9
+  print(vars.add(8, 1))               ## 9
+
+  ## A new value serves the calls already compiled.
+  for i in 0...2 {
+    print(f(i))                       ## 1 then 101
+    p.def("f = { x: i32 => x + 100 }")!!
+  }
+  if f(3) == 103 { print("equal") }   ## equal
+  print(`${f(5)}`)                    ## 105
+  print((spawn f(1)).value()!!)       ## 101
+  print((spawn { f(2) }).value()!!)   ## 102
+  print(apply(f))                     ## 110
+
+  ## A wrong call fails when it runs.
+  print(caught({ => _ = f("q") }))    ## error
+  print(caught({ => _ = f(1, 2) }))   ## error
+  print(caught({ => _ = n(1) }))      ## error
+
+  ## The name may become a function.
+  p.def("fn f(x: i32) -> i32 { x * 1000 }")!!
+  print(f(3))                         ## 3000
+}

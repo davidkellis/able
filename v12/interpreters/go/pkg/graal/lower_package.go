@@ -65,7 +65,7 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		for node, path := range mod.NodeOrigins {
 			sourceOrigins[node] = path
 		}
-		desugarOptionalMatches(mod.AST)
+		desugarSyntax(mod.AST)
 		if err := hoistBlockImports(mod.AST, modules); err != nil {
 			return nil, fmt.Errorf("%s: %w", mod.Package, err)
 		}
@@ -522,10 +522,6 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	methods = append(methods, fallback)
-	methods, err = profileStaticMethods(pool, methods)
-	if err != nil {
-		return nil, err
-	}
 	program := &classImage{
 		name:    programClass,
 		super:   "java/lang/Object",

@@ -40,6 +40,9 @@ func (g *gen) emitHashKernelBridge(call *ast.FunctionCall, bridge hashBridge) (v
 	if hashCursorOperations[bridge.operation] != "" {
 		return g.emitHashCursorOperation(call, bridge)
 	}
+	if at := hashWordReaders[wordKind(bridge.ret)]; bridge.operation == "get" && at != "" {
+		return g.emitHashWordLookup(call, bridge, at)
+	}
 	return g.emitKernelOperation(func() (valType, error) {
 		valuePrimitive := false
 		if bridge.operation == "set" {
@@ -90,27 +93,82 @@ func (g *gen) emitHashKernelBridge(call *ast.FunctionCall, bridge hashBridge) (v
 		case "contains":
 			desc = "(J" + hashDataDesc + "L" + hashOpsClass + ";Ljava/lang/Object;)Z"
 		case "get", "remove":
-			desc = "(J" + hashDataDesc + "L" + hashOpsClass + ";Ljava/lang/Object;)L" + hashLookupClass + ";"
+			name += "Value"
+			desc = "(J" + hashDataDesc + "L" + hashOpsClass + ";Ljava/lang/Object;)Ljava/lang/Object;"
 		}
 		g.a.invoke(0xb8, hashStorageClass, name, desc, false)
-		if name == "get" || name == "remove" {
+		if bridge.operation == "get" || bridge.operation == "remove" {
 			g.emitHashLookupValue(*bridge.ret.elem)
 		}
 		return bridge.ret, nil
 	})
 }
 
+// The storage's readers of values that are JVM primitives.
+var hashWordReaders = map[kindTag]string{kindLong: "longAt", kindFloat: "floatAt", kindDouble: "doubleAt", kindBool: "boolAt"}
+
+func wordKind(option valType) kindTag {
+	if option.kind != kindOption || option.elem == nil {
+		return kindVoid
+	}
+	return option.elem.kind
+}
+
+// emitHashWordLookup finds the entry and then reads its value as a primitive,
+// so the lookup boxes nothing even where the JIT does not inline it. An
+// invalid handle still raises after the key's evaluation.
+func (g *gen) emitHashWordLookup(call *ast.FunctionCall, bridge hashBridge, reader string) (valType, error) {
+	return g.emitKernelOperation(func() (valType, error) {
+		if err := g.emitHashHandle(call.Arguments[0]); err != nil {
+			return valType{}, err
+		}
+		key := bridge.params[1]
+		got, err := g.emitExpected(call.Arguments[1], key)
+		if err != nil {
+			return valType{}, err
+		}
+		if err := g.coerce(got, key, call.Arguments[1]); err != nil {
+			return valType{}, err
+		}
+		g.box(key)
+		g.a.astore(g.scratchObj, "java/lang/Object")
+		g.a.invoke(0xb8, hashStorageClass, "require", "(J"+hashDataDesc+")"+hashDataDesc, false)
+		g.a.dup()
+		if err := g.emitHashKeyOps(bridge.key, call); err != nil {
+			return valType{}, err
+		}
+		g.a.aload(g.scratchObj)
+		g.a.invoke(0xb8, hashStorageClass, "locate", "("+hashDataDesc+"L"+hashOpsClass+";Ljava/lang/Object;)I", false)
+		missing, done := g.fresh("hash_missing"), g.fresh("hash_lookup_done")
+		g.a.dup()
+		g.a.ifBranch(0x9b, missing) // iflt
+		prefix := append([]vinfo(nil), g.a.stack...)
+		value := *bridge.ret.elem
+		g.a.invoke(0xb8, hashStorageClass, reader, "("+hashDataDesc+"I)"+value.descriptor(), false)
+		g.packSuccess(value)
+		g.a.gotoLabel(done)
+		g.a.setStack(prefix)
+		g.a.label(missing)
+		g.a.popInt()
+		g.a.popCat1()
+		g.packNil()
+		g.a.label(done)
+		return bridge.ret, nil
+	})
+}
+
+// emitHashLookupValue turns a lookup's object into an option: the storage
+// answers an absent key with its MISSING object, so a hit allocates nothing.
 func (g *gen) emitHashLookupValue(value valType) {
 	g.a.astore(g.scratchObj, "java/lang/Object")
 	prefix := append([]vinfo(nil), g.a.stack...)
 	missing, done := g.fresh("hash_missing"), g.fresh("hash_lookup_done")
 	g.a.aload(g.scratchObj)
-	g.a.checkcast(hashLookupClass)
-	g.a.getfield(hashLookupClass, "found", "Z")
-	g.a.ifBranch(0x99, missing)
+	g.a.getstatic(hashStorageClass, "MISSING", "Ljava/lang/Object;")
+	g.a.pop(vtObject)
+	g.a.pop(vtObject)
+	g.a.branch(0xa5, missing) // if_acmpeq
 	g.a.aload(g.scratchObj)
-	g.a.checkcast(hashLookupClass)
-	g.a.getfield(hashLookupClass, "value", "Ljava/lang/Object;")
 	g.unbox(value)
 	g.packSuccess(value)
 	g.a.gotoLabel(done)

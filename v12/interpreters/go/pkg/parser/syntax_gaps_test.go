@@ -28,6 +28,7 @@ func TestRejectedSyntax(t *testing.T) {
 		{"fn main() { package Foo; 1 }", "package statement"},
 		{"fn main() { x := Self }", "a type is not a value"},
 		{"fn main() { x := (Array i32) }", "a type is not a value"},
+		{"fn main() { P { x: 1, y } := p }", "`field: Type` annotates a field"},
 		{"import a.{T.make::mk}\nfn mk() {}", "both imported and declared"},
 	} {
 		if _, err := parseSource(t, tc.source); err == nil || !strings.Contains(err.Error(), tc.message) {
@@ -107,6 +108,25 @@ func TestStaticImportScopes(t *testing.T) {
 	} {
 		if got := uses(tc.source); got != tc.want {
 			t.Errorf("%q: %d uses of the import, want %d", tc.source, got, tc.want)
+		}
+	}
+}
+
+// A syntax error says where it is and what it could not read.
+func TestSyntaxErrorsNameTheirPlace(t *testing.T) {
+	for _, check := range []struct{ source, want string }{
+		{"union Kind =\n  | String\n  | i32\n", "parser: syntax error: near `| String` (line 2, column 3)"},
+		{"fn main() {\n  y := x +* 2\n}\n", "parser: syntax error: expected identifier (line 2, column 11)"},
+		{"fn main() {\n  print(1\n}\n", "parser: syntax error: expected ')' (line 3, column 1)"},
+	} {
+		p, err := NewModuleParser()
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = p.ParseModule([]byte(check.source))
+		p.Close()
+		if err == nil || err.Error() != check.want {
+			t.Errorf("%q: got %v, want %s", check.source, err, check.want)
 		}
 	}
 }

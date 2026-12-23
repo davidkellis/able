@@ -64,5 +64,5 @@ func dynamicDeclarationType(typ valType) string {
 	if typ.kind == kindNil {
 		return "nil"
 	}
-	return typ.String()
+	return typ.carrierKey()
 }

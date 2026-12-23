@@ -38,7 +38,8 @@ func (c *Checker) notePendingLocal(env *Environment, decl *ast.AssignmentExpress
 	// An undefined owner (`Array` without its import) is already reported.
 	if call, isCall := decl.Right.(*ast.FunctionCall); isCall && env != nil {
 		owner := call.Callee.(*ast.MemberAccessExpression).Object.(*ast.Identifier)
-		if _, defined := env.Lookup(owner.Name); !defined {
+		owned, defined := env.Lookup(owner.Name)
+		if !defined || isUnknownType(owned) { // an open type (`dynimport p.{W}`) gives open values
 			return
 		}
 	}

@@ -50,6 +50,8 @@ func scalarKernelBridge(call *ast.FunctionCall, qualified bool) (scalarBridge, b
 		bridge = scalarBridge{[]valType{stringType()}, arrayType(u8), "utf8_encode"}
 	case "__able_String_to_builtin":
 		bridge = scalarBridge{[]valType{arrayType(u8)}, stringType(), "utf8_decode"}
+	case openIteratorOpen, openIteratorNext, openIteratorElement, openIteratorClose:
+		return openIteratorBridge(name), true, nil
 	case "__able_ratio_from_float":
 		layout := kernelStructLayouts["Ratio"]
 		if layout == nil {
@@ -75,6 +77,10 @@ func (g *gen) emitScalarKernelBridge(call *ast.FunctionCall, qualified bool) (va
 	}
 	if bridge.operation == "utf8_encode" && g.emitUTF8SnapshotProjection(call) {
 		return bridge.ret, true, nil
+	}
+	if bridge.operation == openIterationOperation {
+		ret, err := g.emitOpenIteration(call, bridge)
+		return ret, true, err
 	}
 	for i, arg := range call.Arguments {
 		got, err := g.emitExpected(arg, bridge.params[i])

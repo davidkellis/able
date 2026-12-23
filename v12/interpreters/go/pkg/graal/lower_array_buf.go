@@ -134,24 +134,15 @@ func emitArrayReadSlot(pool *constPool, layout arrayLayout) (methodInfo, error) 
 	a := newAssembler(pool)
 	a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
 	a.noteLocal(1, vinfo{kind: vtLong})
+	layout.emitElementCheck(a, 3, "rmiss")
+	layout.loadChecked(a, 3)
+	layout.returnElem(a)
+	a.label("rmiss")
 	a.lload(1)
 	a.lconst(0)
 	a.lcmp()
-	a.ifBranch(0x9c, "rnonnegative")
-	emitArrayNegativeIndex(a)
-	a.label("rnonnegative")
-	a.lload(1)
-	a.aload(0)
-	a.getfield(layout.className, "size", "I")
-	a.i2l()
-	a.lcmp()
 	a.ifBranch(0x9c, "rzero")
-	a.aload(0)
-	a.getfield(layout.className, "data", layout.dataDesc)
-	a.lload(1)
-	a.l2i()
-	layout.loadElem(a)
-	layout.returnElem(a)
+	emitArrayNegativeIndex(a)
 	a.label("rzero")
 	layout.pushZero(a)
 	layout.returnElem(a)
@@ -159,6 +150,25 @@ func emitArrayReadSlot(pool *constPool, layout arrayLayout) (methodInfo, error) 
 }
 
 func emitArrayWriteSlot(pool *constPool, layout arrayLayout) (methodInfo, error) {
+	a := newAssembler(pool)
+	a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
+	a.noteLocal(1, vinfo{kind: vtLong})
+	a.noteLocal(3, layout.elem.vinfo())
+	layout.emitElementCheck(a, 5, "beyond")
+	layout.storeChecked(a, 5, 3)
+	a.retV()
+	a.label("beyond")
+	a.aload(0)
+	a.lload(1)
+	layout.loadValue(a, 3)
+	a.invoke(0xb7, layout.className, "$write_beyond", "(J"+layout.elem.descriptor()+")V", true)
+	a.retV()
+	return a.finish(0x0001, "write_slot", "(J"+layout.elem.descriptor()+")V")
+}
+
+// emitArrayWriteBeyond grows the array up to an index past its end; a separate
+// method keeps the common write small.
+func emitArrayWriteBeyond(pool *constPool, layout arrayLayout) (methodInfo, error) {
 	a := newAssembler(pool)
 	a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
 	a.noteLocal(1, vinfo{kind: vtLong})
@@ -258,7 +268,7 @@ func emitArrayWriteSlot(pool *constPool, layout arrayLayout) (methodInfo, error)
 	a.label("wset")
 	layout.storeAt(a, valueSlot, 5)
 	a.retV()
-	return a.finish(0x0001, "write_slot", "(J"+layout.elem.descriptor()+")V")
+	return a.finish(0x0002, "$write_beyond", "(J"+layout.elem.descriptor()+")V")
 }
 
 // Kernel slots use a signed index. Reject it before truncating to a JVM array
@@ -332,22 +342,8 @@ func emitArraySetResult(pool *constPool, layout arrayLayout) (methodInfo, error)
 	a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
 	a.noteLocal(1, vinfo{kind: vtLong})
 	a.noteLocal(3, layout.elem.vinfo())
-	emitArrayBounds(a, layout.className)
-	a.aload(0)
-	a.getfield(layout.className, "data", layout.dataDesc)
-	a.lload(1)
-	a.l2i()
-	switch layout.elem.kind {
-	case kindFloat, kindDouble:
-		a.floatLoad(3, layout.elem.vinfo())
-	case kindLong:
-		a.lload(3)
-	case kindBool:
-		a.iload(3)
-	default:
-		a.aload(3)
-	}
-	layout.storeElem(a)
+	layout.emitElementCheck(a, 5, "bad")
+	layout.storeChecked(a, 5, 3)
 	a.newObject(outcomeClass)
 	a.dup()
 	a.invoke(0xb7, outcomeClass, "<init>", "()V", true)
@@ -360,12 +356,12 @@ func emitArraySetResult(pool *constPool, layout arrayLayout) (methodInfo, error)
 	a.areturn()
 	a.label("bad")
 	emitIndexValue(a, layout.className)
-	a.astore(5, indexErrorClass)
+	a.astore(6, indexErrorClass)
 	a.newObject(outcomeClass)
 	a.dup()
 	a.invoke(0xb7, outcomeClass, "<init>", "()V", true)
 	a.dup()
-	a.aload(5)
+	a.aload(6)
 	a.putfield(outcomeClass, "error", "Ljava/lang/Object;")
 	a.areturn()
 	return a.finish(0x0001, "set_result", "(J"+layout.elem.descriptor()+")L"+outcomeClass+";")
@@ -375,15 +371,6 @@ func (layout arrayLayout) storeAt(a *assembler, valueSlot, indexSlot int) {
 	a.aload(0)
 	a.getfield(layout.className, "data", layout.dataDesc)
 	a.iload(indexSlot)
-	switch layout.elem.kind {
-	case kindFloat, kindDouble:
-		a.floatLoad(valueSlot, layout.elem.vinfo())
-	case kindLong:
-		a.lload(valueSlot)
-	case kindBool:
-		a.iload(valueSlot)
-	default:
-		a.aload(valueSlot)
-	}
+	layout.loadValue(a, valueSlot)
 	layout.storeElem(a)
 }

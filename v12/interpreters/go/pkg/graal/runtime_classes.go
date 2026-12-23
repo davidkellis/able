@@ -13,10 +13,103 @@ import (
 )
 
 var (
-	runtimeJavaSources = []string{"Graphemes.java", "NativeProcess.java", "Terminal.java", "NativeOS.java", "FileHandle.java", "BlockingIO.java", "FileSystem.java", "FileText.java", "StringStorage.java", "ProcessIO.java", "Console.java", "ProcessState.java", "RawSync.java", "HostHandles.java", "FieldText.java", "NominalFields.java", "FieldValue.java", "SemanticTextLinker.java", "IndexRanges.java", "ForeignInterfaces.java", "ForeignGenericSlots.java", "ForeignInterfaceCalls.java", "ForeignInterfaceAdapters.java", "NominalClasses.java", "RuntimeABI.java", "InterfaceProofSites.java", "ArgumentCode.java", "CallProfiles.java", "Dyn.java", "DynParseFailure.java", "DynLocals.java", "DynSource.java", "DynRouting.java", "InterfaceDemands.java", "DynDeclarations.java", "DynDeclarationImports.java", "DynGenerics.java", "DynArtifacts.java", "DynSpawns.java", "DynReferences.java", "DynCompiler.java", "DynGenericProfiles.java", "ScopedGlobals.java", "NativeModules.java", "ScopedCalls.java", "DynSemanticTypes.java", "DynGlobals.java", "DynResults.java", "DynArguments.java", "DynamicComparisons.java", "DynamicIntegerBounds.java", "UnicodeOrder.java", "Identity.java", "ArrayEquality.java", "DynFormatting.java", "DynScalars.java", "DynValueArguments.java", "IntegerLiterals.java", "AssignmentMismatch.java", "OpenCalls.java", "PolyClosure.java", "PolyCalls.java", "PolyArguments.java", "NativeMembers.java", "OpenSpawn.java", "ErrorMembers.java", "DynFutures.java", "DynPackage.java", "Numerics.java", "FloatDisplay.java", "FloatPowers.java", "UnicodeFold.java", "UnicodeFoldData.java", "WideInteger.java", "WideDivision.java", "Diagnostics.java", "ProgramParts.java", "DeepStacks.java", "Futures.java", "GeneratorRuntime.java", "BreakTarget.java", "KernelFailure.java", "Chan.java", "Mutex.java", "HashStorage.java", "AwaitProtocol.java", "AwaitBuiltins.java", "AwaitNativeSupport.java", "ChannelAwait.java", "ChannelBuffer.java"}
-	dynClassesOnce     sync.Once
-	dynClasses         map[string][]byte
-	dynClassesErr      error
+	runtimeJavaSources = []string{
+		"ArrayAccess.java",
+		"ArrayEquality.java",
+		"AssignmentMismatch.java",
+		"AwaitBuiltins.java",
+		"AwaitNativeSupport.java",
+		"AwaitProtocol.java",
+		"BlockingIO.java",
+		"BreakTarget.java",
+		"BufferedChannel.java",
+		"Chan.java",
+		"ChannelAwait.java",
+		"ChannelBuffer.java",
+		"ChannelState.java",
+		"Console.java",
+		"DeepStacks.java",
+		"Diagnostics.java",
+		"Dyn.java",
+		"DynArguments.java",
+		"DynArtifacts.java",
+		"DynCompiler.java",
+		"DynDeclarationImports.java",
+		"DynDeclarations.java",
+		"DynFormatting.java",
+		"DynFutures.java",
+		"DynGenericProfiles.java",
+		"DynGenerics.java",
+		"DynGlobals.java",
+		"DynLocals.java",
+		"DynPackage.java",
+		"DynParseFailure.java",
+		"DynReferences.java",
+		"DynResults.java",
+		"DynRouting.java",
+		"DynScalars.java",
+		"DynSemanticTypes.java",
+		"DynSource.java",
+		"DynSpawns.java",
+		"DynValueArguments.java",
+		"DynamicComparisons.java",
+		"DynamicIntegerBounds.java",
+		"ErrorMembers.java",
+		"FieldText.java",
+		"FieldValue.java",
+		"FileHandle.java",
+		"FileSystem.java",
+		"FileText.java",
+		"FloatDisplay.java",
+		"FloatPowers.java",
+		"ForeignGenericSlots.java",
+		"ForeignInterfaceAdapters.java",
+		"ForeignInterfaceCalls.java",
+		"ForeignInterfaces.java",
+		"Futures.java",
+		"GeneratorRuntime.java",
+		"Graphemes.java",
+		"HashStorage.java",
+		"HostHandles.java",
+		"Identity.java",
+		"IndexRanges.java",
+		"IntegerLiterals.java",
+		"InterfaceDemands.java",
+		"InterfaceProofSites.java",
+		"KernelFailure.java",
+		"Mutex.java",
+		"NativeMembers.java",
+		"NativeModules.java",
+		"NativeOS.java",
+		"NativeProcess.java",
+		"NominalClasses.java",
+		"NominalFields.java",
+		"Numerics.java",
+		"OpenCalls.java",
+		"OpenIterator.java",
+		"OpenSpawn.java",
+		"PolyArguments.java",
+		"PolyCalls.java",
+		"PolyClosure.java",
+		"ProcessIO.java",
+		"ProcessState.java",
+		"ProgramParts.java",
+		"RawSync.java",
+		"RuntimeABI.java",
+		"ScopedCalls.java",
+		"ScopedGlobals.java",
+		"SemanticTextLinker.java",
+		"StringStorage.java",
+		"Terminal.java",
+		"UnicodeFold.java",
+		"UnicodeFoldData.java",
+		"UnicodeOrder.java",
+		"WideDivision.java",
+		"WideInteger.java",
+	}
+	dynClassesOnce sync.Once
+	dynClasses     map[string][]byte
+	dynClassesErr  error
 )
 
 func ensureDynClasses() (map[string][]byte, error) {
@@ -70,7 +163,9 @@ func compileDynClassesUncached(javac string) (map[string][]byte, error) {
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
 		return nil, err
 	}
-	args := append([]string{"--release", "21", "-proc:none", "-d", outDir}, sources...)
+	// --release would hide the JDK package that ArrayAccess uses.
+	args := append([]string{"-source", "21", "-target", "21", "-Xlint:-options", "--add-exports", "java.base/jdk.internal.misc=ALL-UNNAMED",
+		"-proc:none", "-d", outDir}, sources...)
 	cmd := exec.Command(javac, args...)
 	if output, err := cmd.CombinedOutput(); err != nil {
 		return nil, fmt.Errorf("javac: %w\n%s", err, output)
@@ -94,7 +189,12 @@ func compileDynClassesUncached(javac string) (map[string][]byte, error) {
 		if rel == filepath.FromSlash(errorClass+".class") || rel == filepath.FromSlash(outcomeClass+".class") || rel == filepath.FromSlash(interfaceViewClass+".class") {
 			return nil // These compile-only declarations never replace Go-emitted ABIs.
 		}
-		classes[filepath.ToSlash(rel)] = body
+		name := filepath.ToSlash(rel)
+		if !runtimeJavaClass(name) {
+			// The cache refuses such a class, so it would never be used.
+			return fmt.Errorf("runtime class %s is not named after its source file", name)
+		}
+		classes[name] = body
 		return nil
 	})
 	if err != nil {

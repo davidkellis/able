@@ -89,6 +89,20 @@ func untypedNumericLiteral(expr ast.Expression) bool {
 func (g *gen) scanLocalVersionWrite(expr *ast.AssignmentExpression) error {
 	id, plain := expr.Left.(*ast.Identifier)
 	state := g.localVersions
+	if plain && expr.Operator == ast.AssignmentAssign {
+		switch expr.Right.(type) {
+		case *ast.Identifier, *ast.MemberAccessExpression:
+			// The binding's function type selects an overload.
+			saved, hinted := g.hint, g.hinted
+			defer func() { g.hint, g.hinted = saved, hinted }()
+			if target, bound := g.bindings[id.Name]; bound {
+				g.hint, g.hinted = target.typ, true
+				if _, callable := g.callableHint(); !callable {
+					g.hint, g.hinted = saved, hinted
+				}
+			}
+		}
+	}
 	if !plain || state == nil || !state.eligible[id.Name] || expr.Operator != ast.AssignmentAssign {
 		return g.scanExpr(expr.Right)
 	}

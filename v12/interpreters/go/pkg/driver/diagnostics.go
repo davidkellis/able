@@ -35,7 +35,7 @@ type ParserDiagnosticError struct {
 }
 
 func (e *ParserDiagnosticError) Error() string {
-	return e.Diagnostic.Message
+	return DescribeParserDiagnostic(e.Diagnostic)
 }
 
 // DescribeParserDiagnostic formats a parser diagnostic for CLI output.

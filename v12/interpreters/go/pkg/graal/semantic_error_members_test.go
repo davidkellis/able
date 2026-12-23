@@ -94,8 +94,8 @@ func TestSemanticErrorMembersRuntimeBoundaryOwnership(t *testing.T) {
 			t.Fatalf("missing shared runtime helper %s", name)
 		}
 	}
-	first := compileJar(t, "error_ownership_one.able", `struct Box{value:i64};fn main(){}`)
-	second := compileJar(t, "error_ownership_two.able", `struct Other{message:String};fn main(){}`)
+	first := compileJar(t, "error_ownership_one.able", `struct Box{value:i64,failure:Error};fn main(){}`)
+	second := compileJar(t, "error_ownership_two.able", `struct Other{message:String,failure:Error};fn main(){}`)
 	view := errorClassBytes(t, first, semanticErrorViewClass)
 	if !bytes.Equal(view, errorClassBytes(t, second, semanticErrorViewClass)) || bytes.Contains(view, []byte(programClass)) {
 		t.Fatal("Error capability acquired a per-module implementation dependency")
