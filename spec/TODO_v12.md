@@ -56,6 +56,13 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - Does an implementation for `union Opt T = nil | T` apply to `?T`? Now: no.
 - `a.eq(b)` on a type with separate `Eq` and `PartialEq` implementations.
   Now: the one of `Eq`.
+- A future whose body propagates an `Error`: 12.2.2 says `value()` returns that
+  error, 12.2.3 a `FutureError`. Now: a `FutureError`.
+- Does `match` on a `Future T` use the value view (12.3.2)? Now: no.
+- Does an empty `[]` argument take its element type from another argument's
+  annotated lambda (6.1.7, 7.1.4)? Now: it needs an annotation.
+- `v := x or { e => ... e ... }` where `x` may be nil and `e` is then unbound
+  (11.2.4): reject it? Now: fails when `e` is read.
 - A discarded `!T` in statement position: accepted silently today. Should the
   checker warn, with `or {}` as the way to say it is meant? A trial lint over the
   stdlib found one real defect (zip extraction ignored a failed close).
