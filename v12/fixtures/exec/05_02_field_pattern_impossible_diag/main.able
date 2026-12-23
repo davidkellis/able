@@ -1,0 +1,12 @@
+package exec_05_02_field_pattern_impossible_diag
+
+## Spec 5.2.8: a typed field pattern disjoint from the field type is impossible.
+
+struct A { x: i32 }
+
+fn main() -> void {
+  print(A { x: 1 } match {
+    case A { x: String } => 1,
+    case _ => 2
+  })
+}

@@ -35,7 +35,8 @@ fn main()->void {exercise() or {err=>raise err}}
 
 func TestAbsenceAnnotationsPreserveRefutableMatching(t *testing.T) {
 	source := `fn main() {
- print((n:nil:=7_i64) match {case _:Error=>"nil mismatch",case _=>"wrong"})
+ n:nil:=nil
+ print(do {n:nil=7_i64;"wrong"} rescue {case _:Error=>"nil mismatch"})
  print((v:void:=9_i64) match {case _:void=>"void coerced",case _=>"wrong"})
  n=nil;v=void
  print(n);print(v)

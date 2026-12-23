@@ -42,7 +42,7 @@ func (g *gen) scanUnionStructPattern(p *ast.StructPattern, expect valType) (bool
 			continue
 		}
 		layout := g.layoutByClass(typ.class)
-		if layout == nil || layout.positional && len(layout.fields) != len(p.Fields) {
+		if layout == nil || !structPatternShapeFits(p, layout) {
 			continue
 		}
 		layout, err := g.valueStructLayout(typ, layout)
@@ -84,19 +84,12 @@ func (g *gen) scanUnionStructPattern(p *ast.StructPattern, expect valType) (bool
 			return true, err
 		}
 		pattern := field.Pattern
-		if field.TypeAnnotation != nil {
-			pattern = ast.NewTypedPattern(pattern, field.TypeAnnotation)
-		}
 		plan.patterns = append(plan.patterns, pattern)
 		if err := g.scanPattern(pattern, typ); err != nil {
 			return true, err
 		}
-		var whole ast.Pattern
-		if field.Binding != nil {
-			whole = field.Binding
-			if field.TypeAnnotation != nil {
-				whole = ast.NewTypedPattern(whole, field.TypeAnnotation)
-			}
+		whole := g.fieldWhole(field)
+		if whole != nil {
 			if err := g.scanPattern(whole, typ); err != nil {
 				return true, err
 			}

@@ -77,8 +77,8 @@ func (g *gen) scanPattern(pat ast.Pattern, expect valType) error {
 	case *ast.Identifier:
 		if p.Name != "_" {
 			if _, bound := g.lookupBinding(p.Name); !bound {
-				if _, ok := g.singletonByName(p.Name); ok {
-					return nil
+				if typ, ok := g.singletonByName(p.Name); ok {
+					return g.scanSingletonPattern(p, typ, expect)
 				}
 			}
 		}
@@ -104,61 +104,7 @@ func (g *gen) scanPattern(pat ast.Pattern, expect valType) error {
 		}
 		return nil
 	case *ast.StructPattern:
-		if handled, err := g.scanUnionStructPattern(p, expect); handled || err != nil {
-			return err
-		}
-		layout, err := g.structPatternLayout(p, expect)
-		if err != nil {
-			return err
-		}
-		if layout == nil {
-			return g.fail(p, "struct pattern does not match the subject")
-		}
-		if p.IsPositional {
-			if !layout.positional {
-				return g.fail(p, "struct %s has named fields", layout.name)
-			}
-			if len(p.Fields) != len(layout.fields) {
-				return g.fail(p, "struct %s expects %d fields", layout.name, len(layout.fields))
-			}
-			g.patBind[p] = g.allocSlot(valType{kind: kindStruct, class: layout.className})
-			for i, field := range p.Fields {
-				if field == nil || field.Pattern == nil {
-					return g.fail(p, "positional pattern is missing a field")
-				}
-				if err := g.scanPattern(field.Pattern, layout.fields[i].typ); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-		if layout.positional {
-			return g.fail(p, "struct %s fields are numbered", layout.name)
-		}
-		g.patBind[p] = g.allocSlot(valType{kind: kindStruct, class: layout.className})
-		seen := map[string]bool{}
-		for _, field := range p.Fields {
-			if field == nil || field.FieldName == nil {
-				return g.fail(p, "struct pattern field is missing a name")
-			}
-			if seen[field.FieldName.Name] {
-				return g.fail(field, "field %s is matched twice", field.FieldName.Name)
-			}
-			seen[field.FieldName.Name] = true
-			found := false
-			for _, decl := range layout.fields {
-				if decl.name == field.FieldName.Name {
-					found = true
-					if err := g.scanPattern(field.Pattern, decl.typ); err != nil {
-						return err
-					}
-				}
-			}
-			if !found {
-				return g.fail(field, "struct %s has no field %s", layout.name, field.FieldName.Name)
-			}
-		}
-		return nil
+		return g.scanStructPattern(p, expect)
 	case *ast.ArrayPattern:
 		var arraySubject valType
 		for _, alternative := range patternAlternatives(expect) {
@@ -304,8 +250,8 @@ func (g *gen) collectOverlay(pat ast.Pattern, dst map[string]binding) error {
 				if err := g.collectOverlay(field.Pattern, dst); err != nil {
 					return err
 				}
-				if field.Binding != nil && g.structPatterns[p] != nil {
-					if err := g.collectOverlay(field.Binding, dst); err != nil {
+				if whole := g.fieldWhole(field); whole != nil {
+					if err := g.collectOverlay(whole, dst); err != nil {
 						return err
 					}
 				}
@@ -522,30 +468,6 @@ func raiseBlock(expr ast.Expression) (*ast.BlockExpression, bool) {
 	return block, ok
 }
 
-func (g *gen) emitSingletonPattern(id *ast.Identifier, expect valType, next string, load func()) error {
-	typ, ok := g.singletonByName(id.Name)
-	if !ok {
-		return g.fail(id, "missing pattern binding")
-	}
-	if expect.kind == kindUnion {
-		tag := g.variantTag(expect, typ)
-		if tag < 0 {
-			g.skipArm(next)
-			return nil
-		}
-		load()
-		g.a.getfield(expect.class, "tag", "I")
-		g.a.iconst(tag)
-		g.a.ifIcmp(0xa0, next)
-		return nil
-	}
-	if expect.kind == kindStruct && expect.class == typ.class {
-		return nil
-	}
-	g.skipArm(next)
-	return nil
-}
-
 func (g *gen) skipArm(next string) {
 	stack := append([]vinfo(nil), g.a.stack...)
 	g.a.gotoLabel(next)
@@ -725,36 +647,7 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 			load()
 			g.store(slot.slot, slot.typ)
 		}
-		layout := g.layoutByClass(slot.typ.class)
-		if p.IsPositional {
-			for i, field := range p.Fields {
-				decl := layout.fields[i]
-				err := g.emitPatternOn(field.Pattern, decl.typ, next, func() {
-					g.load(slot.slot, slot.typ)
-					g.getStructField(layout.className, decl.name, decl.typ)
-				})
-				if err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-		for _, field := range p.Fields {
-			var fieldType valType
-			for _, decl := range layout.fields {
-				if decl.name == field.FieldName.Name {
-					fieldType = decl.typ
-				}
-			}
-			err := g.emitPatternOn(field.Pattern, fieldType, next, func() {
-				g.load(slot.slot, slot.typ)
-				g.getStructField(layout.className, field.FieldName.Name, fieldType)
-			})
-			if err != nil {
-				return err
-			}
-		}
-		return nil
+		return g.emitStructPatternFields(p, slot, next)
 	case *ast.ArrayPattern:
 		slot, ok := g.patBind[p]
 		if !ok {

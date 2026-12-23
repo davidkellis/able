@@ -1,0 +1,24 @@
+{
+  "description": "Destructuring values, discards, positional names and else after an irrefutable pattern",
+  "expect": {
+    "stdout": [
+      "34",
+      "5",
+      "w",
+      "7",
+      "4",
+      "7",
+      "9",
+      "5",
+      "9",
+      "17",
+      "int",
+      "other",
+      "yes",
+      "no",
+      "nil",
+      "some"
+    ],
+    "exit": 0
+  }
+}

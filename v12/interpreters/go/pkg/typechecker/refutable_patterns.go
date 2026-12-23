@@ -28,7 +28,13 @@ func (c *Checker) markConditionAssignment(condition ast.Expression) {
 // refutableDeclarationDiagnostics reports a declaration or assignment whose
 // pattern may fail outside the positions that handle failure.
 func (c *Checker) refutableDeclarationDiagnostics(env *Environment, s *ast.AssignmentExpression, value Type) []Diagnostic {
-	if s == nil || s.PatternChecked || c.conditionAssignments[s] {
+	if s == nil {
+		return nil
+	}
+	if diags := c.impossiblePattern(env, s, value); diags != nil {
+		return diags
+	}
+	if s.PatternChecked || c.conditionAssignments[s] {
 		return nil
 	}
 	if s.Operator != ast.AssignmentDeclare && s.Operator != ast.AssignmentAssign {

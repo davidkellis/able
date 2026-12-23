@@ -41,6 +41,9 @@ func (g *gen) assignmentPatternFacts(pat ast.Pattern, typ valType) (impossible, 
 		if err != nil || view.kind == typedFail {
 			return view.kind == typedFail, true, err
 		}
+		if view.kind == typedConvert {
+			return false, !view.always, nil
+		}
 		if view.kind == typedNarrow {
 			typ = view.typ
 		}
@@ -84,39 +87,23 @@ func (g *gen) assignmentPatternFacts(pat ast.Pattern, typ valType) (impossible, 
 		if p.StructType != nil && p.StructType.Name != "" && !g.patternNominalMatches(p.StructType.Name, layout) {
 			return true, true, nil
 		}
-		positional := layout.positional
-		if p.StructType != nil && p.StructType.Name != "" {
-			positional = p.IsPositional
-		}
-		if positional != layout.positional || positional && len(p.Fields) != len(layout.fields) {
+		if !structPatternShapeFits(p, layout) {
 			return true, true, nil
 		}
-		for i, field := range p.Fields {
-			local, ok := structFieldLocal(field)
-			if !ok {
-				return false, false, g.fail(p, "struct pattern field is missing a name")
-			}
-			decl, ok := assignmentPatternField(layout, field, i, positional)
-			if !ok {
-				return true, true, nil
-			}
-			bad, maybe, err := g.assignmentPatternFacts(local, decl.typ)
-			if bad || err != nil {
-				return bad, true, err
-			}
-			refutable = refutable || maybe
-			if field.TypeAnnotation != nil {
-				annotated, err := g.typeOf(field.TypeAnnotation)
-				if err != nil {
-					return false, false, g.fail(field, "%v", err)
+		fields, err := g.structPatternFields(p, layout)
+		if err != nil {
+			return false, false, err
+		}
+		for _, field := range fields {
+			for _, local := range []ast.Pattern{field.whole, field.pattern} {
+				if local == nil {
+					continue
 				}
-				annotated = valueType(annotated)
-				if !annotated.same(decl.typ) {
-					if !g.canNarrow(decl.typ, annotated) {
-						return true, true, nil
-					}
-					refutable = true
+				bad, maybe, err := g.assignmentPatternFacts(local, field.decl.typ)
+				if bad || err != nil {
+					return bad, true, err
 				}
+				refutable = refutable || maybe
 			}
 		}
 		return false, refutable, nil
@@ -220,7 +207,7 @@ func (g *gen) declareFailedPattern(expr *ast.AssignmentExpression, pat ast.Patte
 			layout = g.namedStruct(p.StructType.Name)
 		}
 		positional := p.IsPositional
-		if p.StructType == nil && layout != nil {
+		if layout != nil {
 			positional = layout.positional
 		}
 		total := 0
@@ -243,16 +230,8 @@ func (g *gen) declareFailedPattern(expr *ast.AssignmentExpression, pat ast.Patte
 			if decl, found := assignmentPatternField(layout, field, i, positional); found {
 				typ = &decl.typ
 			}
-			if field.TypeAnnotation != nil {
-				annotated, err := g.typeOf(field.TypeAnnotation)
-				if err != nil {
-					return 0, g.fail(field, "%v", err)
-				}
-				annotated = valueType(annotated)
-				typ = &annotated
-			}
-			if assignmentCompositePattern(local) && field.Binding != nil {
-				added, err := g.declareFailedPattern(expr, field.Binding, typ, seen)
+			if whole := g.fieldWhole(field); whole != nil {
+				added, err := g.declareFailedPattern(expr, whole, typ, seen)
 				if err != nil {
 					return 0, err
 				}
@@ -268,13 +247,6 @@ func (g *gen) declareFailedPattern(expr *ast.AssignmentExpression, pat ast.Patte
 	default:
 		return 0, g.fail(pat, "this pattern is not lowered yet")
 	}
-}
-
-func assignmentCompositePattern(pat ast.Pattern) bool {
-	if typed, ok := pat.(*ast.TypedPattern); ok {
-		return assignmentCompositePattern(typed.Pattern)
-	}
-	return compositePattern(pat)
 }
 
 func (g *gen) noteRefutablePatternBindings(expr *ast.AssignmentExpression, start int) {

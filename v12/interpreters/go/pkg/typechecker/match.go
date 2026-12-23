@@ -31,8 +31,8 @@ func (c *Checker) checkMatchExpressionWithExpectedType(env *Environment, expr *a
 			continue
 		}
 		reachDiags := c.checkClauseReachability(env, reach, clause)
-		if expr.DeclarationElse && len(reachDiags) != 0 && clause == expr.Clauses[len(expr.Clauses)-1] {
-			reachDiags = []Diagnostic{{Message: "typechecker: the else block can never run: the pattern matches every value (spec 5.4)", Node: expr}}
+		if expr.DeclarationElse && clause == expr.Clauses[len(expr.Clauses)-1] {
+			reachDiags = nil // an `else` may follow an irrefutable pattern (spec 5.4)
 		}
 		diags = append(diags, reachDiags...)
 		clauseProblems = clauseProblems || len(reachDiags) != 0

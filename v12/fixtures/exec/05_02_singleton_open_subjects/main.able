@@ -1,0 +1,27 @@
+package exec_05_02_singleton_open_subjects
+
+## Spec 4.5.1: a singleton is matched by its name, also behind an interface,
+## `Error`, `?T`, `!T` or a type parameter.
+
+struct On; struct Off
+interface Mode for T { fn m(self: Self) -> i32 }
+impl Mode for On { fn m(self: Self) -> i32 { 1 } }
+impl Mode for Off { fn m(self: Self) -> i32 { 0 } }
+struct NF; struct Den
+impl Error for NF { fn message(self: Self) -> String { "nf" } fn cause(self: Self) -> ?Error { nil } }
+impl Error for Den { fn message(self: Self) -> String { "den" } fn cause(self: Self) -> ?Error { nil } }
+struct Box { m: Mode, e: ?Error, u: Error | i32 }
+fn a(m: ?Mode) -> String { m match { case nil => "nil", case On => "on", case Off => "off", case _ => "?" } }
+fn b(x: Box) -> String { x match { case Box { m: On, e: NF } => "on/nf", case Box { e: Den } => "den", case Box { u: Den } => "uden", case _ => "z" } }
+fn c(u: Error | i32) -> String { u match { case NF => "nf", case Den => "den", case n: i32 => "n", case _ => "err" } }
+fn d<T>(v: T) -> String { v match { case On => "on", case _ => "no" } }
+fn r(f: () -> !i32) -> String { do { f() match { case x: i32 => "ok", case e: Error => { raise e } } } rescue { case Den => "den", case NF => "nf" , case _ => "other" } }
+fn main() {
+  print(a(nil)); print(a(On)); print(a(Off))
+  print(b(Box { m: On, e: NF, u: 1 })); print(b(Box { m: Off, e: Den, u: 1 })); print(b(Box { m: Off, e: nil, u: Den })); print(b(Box { m: Off, e: nil, u: NF }))
+  print(c(NF)); print(c(Den)); print(c(1))
+  print(d(On)); print(d(3)); print(d(Off))
+  print(r({ => NF })); print(r({ => Den })); print(r({ => 1 }))
+
+
+}

@@ -1,0 +1,33 @@
+package exec_05_02_dynamic_struct_patterns
+
+## The struct pattern rules hold in runtime-defined code, where a refutable
+## declaration that fails raises an error (spec 5.3).
+
+fn main() -> !void {
+  p := dyn.def_package("dyna.pat")!
+  p.def("struct NF
+impl Error for NF { fn message(self: Self) -> String { \"nf\" } fn cause(self: Self) -> ?Error { nil } }
+struct Pen { c: i32 | String, n: i32 }
+struct IP { i32, i32 }
+struct P { x: i32 }
+struct D { p: P, w: i32 }
+fn m(p: Pen) -> String { p match { case Pen { c: String, n: i64 } => `${c}${n + 4_000_000_000}`, case Pen { c: i32 } => `i${c}` } }
+fn d(p: Pen) -> String { Pen { c::s: String, n: i64 } := p else { return \"else\" }; `${s}${n}` }
+fn e(r: !i32) -> String { r match { case n: i32 => `${n}`, case NF => \"NF\", case _: Error => \"other\" } }
+fn pos(a: i32, b: i32) -> i32 { q := IP { a, b }; IP { x: i64, y } := q; q.0 * 10 + y }
+fn nest(d: D) -> i32 { d match { case D { p::q: P { x }, w } => q.x + x + w } }
+fn one(q: IP) -> i32 { IP { a } := q; a }
+fn bad(p: Pen) -> String { Pen { c: String } := p; c }
+fn res() -> i32 { r := (P { x } := P { x: 4 }); r.x + x }
+fn disc(u: i32 | String) -> String { if _: i32 := u { \"i\" } else { \"s\" } }
+fn all() {
+  print(m(Pen { c: \"a\", n: 1 })); print(m(Pen { c: 2, n: 1 }))
+  print(d(Pen { c: \"a\", n: 1 })); print(d(Pen { c: 2, n: 1 }))
+  print(e(NF)); print(do { raise NF } rescue { case NF => \"caught\", case _ => \"missed\" })
+  print(pos(1, 2)); print(nest(D { p: P { x: 3 }, w: 1 })); print(res()); print(disc(1)); print(disc(\"\"))
+  print(do { bad(Pen { c: 1, n: 1 }) } rescue { case e => e.message() })
+  print(do { one(IP { 1, 2 }) } rescue { case e => e.message() })
+}")!
+  p.eval("all()")!
+  void
+}

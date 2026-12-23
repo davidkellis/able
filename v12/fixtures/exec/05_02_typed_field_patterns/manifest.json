@@ -1,0 +1,29 @@
+{
+  "description": "A field annotation in a struct pattern tests, narrows or widens the field",
+  "expect": {
+    "stdout": [
+      "circle 2 b",
+      "sq 16 4",
+      "other 16 q",
+      "n1",
+      "s",
+      "btrue",
+      "n1",
+      "s",
+      "bool",
+      "5",
+      "-1",
+      "2",
+      "a",
+      "z",
+      "41",
+      "1",
+      "5",
+      "7",
+      "9",
+      "4000000001",
+      "2"
+    ],
+    "exit": 0
+  }
+}

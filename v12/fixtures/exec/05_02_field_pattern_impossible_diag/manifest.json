@@ -1,0 +1,8 @@
+{
+  "description": "a field annotation that no value of the field can have is a compile-time error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_02_field_pattern_impossible_diag/main.able:9:10 typechecker: pattern can never match a value of type A"
+    ]
+  }
+}

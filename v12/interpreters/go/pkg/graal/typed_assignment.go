@@ -36,6 +36,25 @@ func (g *gen) scanTypedAssertion(expr *ast.AssignmentExpression, typed *ast.Type
 	return g.scanExpr(expr.Right)
 }
 
+// declareConverted plans a typed name or discard inside a destructuring
+// pattern whose annotation converts or tests the value it receives. Staging
+// uses the match machinery; the name is written only once the whole pattern
+// has matched.
+func (g *gen) declareConverted(typed *ast.TypedPattern, declared valType, seen map[string]bool) (int, error) {
+	g.typedConversions[typed] = g.allocSlot(declared)
+	switch id := typed.Pattern.(type) {
+	case *ast.WildcardPattern, *ast.LiteralPattern:
+		return 0, nil
+	case *ast.Identifier:
+		if id.Name == "" || id.Name == "_" {
+			return 0, nil
+		}
+		g.patBind[id] = g.allocSlot(declared)
+		return g.declareName(id.Name, declared, id, seen)
+	}
+	return 0, g.fail(typed, "this pattern is not lowered yet")
+}
+
 func (g *gen) initializeTypedAssertion(expr *ast.AssignmentExpression) {
 	pattern, ok := expr.Left.(*ast.TypedPattern)
 	if !ok {
@@ -56,8 +75,8 @@ func (g *gen) initializeTypedAssertion(expr *ast.AssignmentExpression) {
 
 func (g *gen) commitTypedAssertion(pattern *ast.TypedPattern) error {
 	id, ok := pattern.Pattern.(*ast.Identifier)
-	if !ok {
-		return g.fail(pattern, "typed assignment target must be a name")
+	if !ok || id.Name == "_" {
+		return nil // a discard only tests the value
 	}
 	staged, ok := g.patBind[id]
 	if !ok {
@@ -138,6 +157,8 @@ func (g *gen) checkedPatternAssignment(expr *ast.AssignmentExpression) bool {
 	return expr.PatternChecked && (g.patternAssignments == nil || !g.patternAssignments.impossible[pattern])
 }
 
+// patternAssignmentRaises: outside a condition only unchecked code can reach a
+// failed match, which raises (spec 5.3).
 func (g *gen) patternAssignmentRaises(expr *ast.AssignmentExpression) bool {
-	return g.inDynamicRealm() && expr != g.conditionAssignment
+	return expr != g.conditionAssignment
 }

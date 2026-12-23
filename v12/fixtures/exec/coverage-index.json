@@ -792,5 +792,13 @@
   {"id": "exec/06_01_array_literal_expected_interface","status": "seeded","spec_sections": ["6.1.1","7.1.4"],"focus": "an array literal expected as Iterable i64 takes i64 elements through impl Iterable T for Array T"},
   {"id": "exec/10_71_generic_interface_field_assignment","status": "seeded","spec_sections": ["4.5","10.3.4"],"focus": "assignment to a field typed with a generic interface replaces its value"},
   {"id": "exec/12_30_future_value_operands", "status": "seeded", "spec_sections": ["12.3.1"], "focus": "a Future as an operand, under propagation and through type inference"},
-  {"id": "exec/12_31_await_mixed_arms", "status": "seeded", "spec_sections": ["12.6"], "focus": "await arms of different Awaitable types, futures and user-defined arms"}
+  {"id": "exec/12_31_await_mixed_arms", "status": "seeded", "spec_sections": ["12.6"], "focus": "await arms of different Awaitable types, futures and user-defined arms"},
+  {"id": "exec/05_02_typed_field_patterns", "status": "seeded", "spec_sections": ["5.2.3", "5.2.6", "5.2.7", "5.4"], "focus": "A field annotation in a struct pattern tests, narrows or widens the field"},
+  {"id": "exec/05_02_dynamic_struct_patterns", "status": "seeded", "spec_sections": ["5.2.3", "5.2.4", "5.3", "6.10"], "focus": "Struct patterns in runtime-defined code: typed fields, singletons, positions and failures"},
+  {"id": "exec/05_02_singleton_open_subjects", "status": "seeded", "spec_sections": ["4.5.1", "4.6.1", "8.1.2"], "focus": "`case Singleton` matches a value held as an interface, Error or type parameter"},
+  {"id": "exec/04_05_02_struct_update_order", "status": "seeded", "spec_sections": ["4.5.2"], "focus": "Functional update entries evaluate and overwrite in source order"},
+  {"id": "exec/05_02_generic_struct_pattern_subjects", "status": "seeded", "spec_sections": ["5.2.3", "5.2.4", "5.2.7"], "focus": "Struct patterns on subjects declared as a generic application, ?T or !T"},
+  {"id": "exec/05_03_destructuring_forms", "status": "seeded", "spec_sections": ["4.5.3", "5.2.2", "5.2.5", "5.2.7", "5.3", "5.4"], "focus": "Destructuring values, discards, positional names and else after an irrefutable pattern"},
+  {"id": "exec/05_02_struct_pattern_arity_diag", "status": "seeded", "spec_sections": ["5.2.4", "5.2.8"], "focus": "a positional pattern with the wrong number of fields is a compile-time error"},
+  {"id": "exec/05_02_field_pattern_impossible_diag", "status": "seeded", "spec_sections": ["5.2.3", "5.2.8"], "focus": "a field annotation that no value of the field can have is a compile-time error"}
 ]

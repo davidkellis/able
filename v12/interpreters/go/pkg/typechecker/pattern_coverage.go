@@ -225,7 +225,7 @@ func patternCoverageStruct(typ Type) (StructType, bool) {
 		}, true
 	case AppliedType:
 		if base, ok := unwrapPatternCoverageAlias(value.Base).(StructType); ok {
-			return base, true
+			return appliedStructType(base, value.Arguments), true
 		}
 	}
 	return StructType{}, false

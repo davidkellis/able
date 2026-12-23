@@ -21,20 +21,13 @@ func (g *gen) scanOpenStructPattern(p *ast.StructPattern) error {
 			seen[name] = true
 		}
 		pattern := field.Pattern
-		if field.TypeAnnotation != nil {
-			pattern = ast.NewTypedPattern(pattern, field.TypeAnnotation)
-		}
 		plan.patterns = append(plan.patterns, pattern)
 		plan.fields = append(plan.fields, g.allocSlot(fieldValueType()))
 		if err := g.scanPattern(pattern, fieldValueType()); err != nil {
 			return err
 		}
-		var whole ast.Pattern
-		if field.Binding != nil {
-			whole = field.Binding
-			if field.TypeAnnotation != nil {
-				whole = ast.NewTypedPattern(whole, field.TypeAnnotation)
-			}
+		whole := g.fieldWhole(field)
+		if whole != nil {
 			if err := g.scanPattern(whole, fieldValueType()); err != nil {
 				return err
 			}

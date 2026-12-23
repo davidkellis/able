@@ -1,0 +1,10 @@
+package exec_05_02_struct_pattern_arity_diag
+
+## Spec 5.2.4: the number of patterns must equal the number of positional fields.
+
+struct IP { i32, i32 }
+
+fn main() -> void {
+  IP { a } := IP { 1, 2 }
+  print(a)
+}

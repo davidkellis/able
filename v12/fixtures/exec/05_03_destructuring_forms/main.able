@@ -1,0 +1,41 @@
+package exec_05_03_destructuring_forms
+
+## Forms of declarations that destructure, and the values they yield.
+
+struct IP { i32, i32 }
+struct W T { T }
+struct Pt { x: i32, y: i32 }
+struct Data { pt: Pt, w: i32 }
+
+fn mk(a: i32) -> IP { IP { a, 2 } }
+fn disc(u: i32 | String) -> String { if _: i32 := u { "int" } else { "other" } }
+fn need(u: i32 | String) -> String { _: i32 := u else { return "no" }; "yes" }
+fn keep(v: ?String) -> String { s: ?String := v else { return "ran" }; if s == nil { "nil" } else { "some" } }
+
+fn main() {
+  ## 4.5.3: names alone are positional values of a positional struct
+  a := 3; b := 4
+  p := IP { a, b }
+  print(p.0 * 10 + p.1); print(mk(5).0); s := "w"; print(W { s }.0)
+
+  ## 5.3 item 6: destructuring yields its right-hand side
+  r := (IP { c, d } := p)
+  print(c + d); print(r.1)
+  e := 0
+  q := Pt { x: 7, y: 8 }
+  t := (Pt { x::e } = q)
+  print(e); t.y = 9; print(q.y)
+  arr := ([f, g] := [1, 2])
+  print(arr.len() + f + g)
+
+  ## 5.2.2, 5.2.5: discards and the empty array
+  { x: _, y } := q
+  print(y)
+  [] := []
+  Data { pt { x }, w } := Data { pt: q, w: 1 }
+  print(x + pt.y + w)
+
+  ## 5.2.7, 5.4: a typed discard tests; `else` may follow an irrefutable pattern
+  print(disc(1)); print(disc("s")); print(need(1)); print(need("s"))
+  print(keep(nil)); print(keep("s"))
+}
