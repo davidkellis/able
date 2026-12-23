@@ -1,0 +1,14 @@
+## `&&` and `||` yield one of their operands, so their type is the union of the
+## operand types, or the one that can result when the left truth is known (spec
+## 6.3.2, 6.11).
+fn inc(x: i32) -> i32 { x + 1 }
+fn whole(b: bool) -> i32 { b || 1 }
+fn main() -> void {
+  t := true
+  print(inc(false || 1)); print(inc(2 || "never")); print(inc("a" && 3)); print(inc(nil || 4))
+  print(inc(true || 1))
+  print(inc(t || 1))
+  print(inc(t && 1))
+  c: i32 | bool := t || 1
+  d: i32 := t || 1
+}

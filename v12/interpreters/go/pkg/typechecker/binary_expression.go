@@ -171,7 +171,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 
 	switch expr.Operator {
 	case "&&", "||":
-		resultType = mergeBranchTypes([]Type{leftType, rightType})
+		resultType = c.logicalResultType(expr, leftType, rightType)
 	case "+": // string concatenation or numeric addition
 		switch {
 		case isStringType(leftType) && isStringType(rightType):

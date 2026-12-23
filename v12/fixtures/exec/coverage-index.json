@@ -965,5 +965,6 @@
   {"id": "exec/04_07_02_alias_constrained_arguments_diag", "status": "seeded", "spec_sections": ["4.7.2", "4.5.1"], "focus": "A constraint of a struct named through an alias applies to the argument that fills its parameter."},
   {"id": "exec/06_01_literals_in_assignments", "status": "seeded", "spec_sections": ["6.1.1", "6.1.2", "6.3.2"], "focus": "Literals adopt the type of the field, element or binding they are assigned to, also in compound assignments."},
   {"id": "exec/06_03_pipe_into_callable_results", "status": "seeded", "spec_sections": ["6.3.2", "7.2.2"], "focus": "Pipes into calls and expressions that yield a callable, and lambda literals piped into or called directly."},
-  {"id": "exec/06_03_safe_navigation_recursive_structs", "status": "seeded", "spec_sections": ["6.3.4", "4.5"], "focus": "Safe navigation and field access through mutually recursive structs, declared here or imported."}
+  {"id": "exec/06_03_safe_navigation_recursive_structs", "status": "seeded", "spec_sections": ["6.3.4", "4.5"], "focus": "Safe navigation and field access through mutually recursive structs, declared here or imported."},
+  {"id": "exec/06_11_logical_operand_types_diag", "status": "seeded", "spec_sections": ["6.11", "6.3.2"], "focus": "The result of a logical operator has the types of the operands it can yield."}
 ]
