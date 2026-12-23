@@ -241,7 +241,7 @@ func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Patte
 	if _, literal := literalMismatchMessage(value, annotation); literal {
 		return nil, false
 	}
-	if containsUntypedNumericLiteral(rhs) && typeMentionsNumber(annotation, 0) {
+	if containsUntypedNumericLiteral(rhs) && typeMentionsNumber(value, 0) && typeMentionsNumber(annotation, 0) {
 		return nil, false // the literal's numbers adopt the annotation's (spec 6.1.1)
 	}
 	if from, ok := primitiveNumericTarget(value); ok {
