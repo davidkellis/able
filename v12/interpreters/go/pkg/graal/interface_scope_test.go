@@ -91,9 +91,7 @@ func TestPrivateInterfaceImplementationDoesNotLeakToConsumer(t *testing.T) {
 	entry := interfaceScopeProgram(t, true, `import views.a.{make}
 import views.defs.{Item,Lens}
 fn main() {
- result:=(value:Lens:=Item {text:"hidden"})
- print(!result)
- value.render() rescue {case _:Error=>print("unbound")}
+ do {value:Lens:=Item {text:"hidden"};print(value.render())} rescue {case _:Error=>print("unbound")}
 }`)
 	jar, err := compileFile(entry)
 	if err != nil {
@@ -103,7 +101,7 @@ fn main() {
 	if err := os.WriteFile(path, jar, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if got := runJar(t, graalJava(t), path); got != "true\nunbound\n" {
+	if got := runJar(t, graalJava(t), path); got != "unbound\n" {
 		t.Fatalf("consumer captured another package's private implementation: %q", got)
 	}
 	if err := os.WriteFile(entry, []byte(`package main

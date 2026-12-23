@@ -170,18 +170,19 @@ fn main() {
 	runImplementationEntry(t, entry, "110\nimported\n110\n")
 }
 
-func TestGenericAnonymousUndefinedCaptureAndCleanup(t *testing.T) {
+func TestGenericAnonymousCaptureAfterFailedAssignment(t *testing.T) {
 	source := `fn main() {
  wrong:String|i32:="wrong"
- value:i32:=wrong
+ value:i32:=0
+ do {value:i32=wrong} rescue {case _=>print("kept")}
  identity:=fn<T>(input:T)->T {
    do {print(value);input} ensure {print("cleanup")}
  }
- do {identity(1)} rescue {case _=>print("undefined")}
+ identity(1)
  value:i32=9
  print(identity("ok"))
 }`
-	if got := runJar(t, graalJava(t), compileJar(t, "generic_undefined.able", source)); got != "cleanup\nundefined\n9\ncleanup\nok\n" {
+	if got := runJar(t, graalJava(t), compileJar(t, "generic_undefined.able", source)); got != "kept\n0\ncleanup\n9\ncleanup\nok\n" {
 		t.Fatalf("generic capture cleanup: %q", got)
 	}
 }

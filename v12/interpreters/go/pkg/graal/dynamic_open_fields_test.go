@@ -110,20 +110,19 @@ func TestStaticOpenFieldRequiresCheckedProjection(t *testing.T) {
 func TestRawSemanticTypedAssignmentReturnsMismatch(t *testing.T) {
 	source := `fn main(){h:=__able_channel_new(1);number:i16:=3_i16
  __able_channel_send(h,7_i64)
- result:=(number:i16=__able_channel_receive(h))
+ result:=do {number:i16=__able_channel_receive(h)} rescue {case e=>e}
  result match {case _:Error=>print("mismatch"),case _=>print("wrong")}
  print(number)
  __able_channel_send(h,9_i8)
  success:=(number:i16=__able_channel_receive(h))
  print(number);success match {case _:i8=>print("wrong width"),case n:i16=>print(n),case _=>print("wrong")}
  __able_channel_send(h,true)
- missing:=(fresh:i64:=__able_channel_receive(h))
+ missing:=do {fresh:i64:=__able_channel_receive(h);print(fresh);0} rescue {case e=>e}
  missing match {case _:Error=>print("fresh mismatch"),case _=>print("wrong")}
- print(fresh rescue {case _:Error=>-1_i64})
  __able_channel_send(h,7_i64)
  discarded:void:=__able_channel_receive(h);print(discarded==void)
 }`
-	if got := runJar(t, graalJava(t), compileJar(t, "raw_typed_assertion.able", source)); got != "mismatch\n3\n9\n9\nfresh mismatch\n-1\ntrue\n" {
+	if got := runJar(t, graalJava(t), compileJar(t, "raw_typed_assertion.able", source)); got != "mismatch\n3\n9\n9\nfresh mismatch\ntrue\n" {
 		t.Fatalf("raw typed assertion: %q", got)
 	}
 }

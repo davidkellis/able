@@ -162,5 +162,5 @@ func (g *gen) checkedPatternAssignment(expr *ast.AssignmentExpression) bool {
 }
 
 func (g *gen) patternAssignmentRaises(expr *ast.AssignmentExpression) bool {
-	return g.inDynamicRealm() && expr != g.conditionAssignment
+	return expr != g.conditionAssignment
 }
