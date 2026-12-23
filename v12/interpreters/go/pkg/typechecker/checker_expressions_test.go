@@ -504,7 +504,7 @@ func TestBinaryAdditionMismatchedOperandsDiagnostic(t *testing.T) {
 	}
 	found := false
 	for _, d := range diags {
-		if strings.Contains(d.Message, "requires numeric operands") {
+		if strings.Contains(d.Message, "has no implementation for i32 and String") {
 			found = true
 			break
 		}

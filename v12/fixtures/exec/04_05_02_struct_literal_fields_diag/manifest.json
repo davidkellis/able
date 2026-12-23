@@ -1,0 +1,13 @@
+{
+  "description": "Struct literals give every field a value and meet the struct's constraints.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/04_05_02_struct_literal_fields_diag/main.able:13:8 typechecker: struct Pt needs a value for fields 'tag', 'y'",
+      "typechecker: v12/fixtures/exec/04_05_02_struct_literal_fields_diag/main.able:14:8 typechecker: struct Duo has 2 fields, got 1",
+      "typechecker: v12/fixtures/exec/04_05_02_struct_literal_fields_diag/main.able:15:8 typechecker: `...` updates a struct with named fields; the fields of Duo are positional (spec 4.5.3)",
+      "typechecker: v12/fixtures/exec/04_05_02_struct_literal_fields_diag/main.able:16:8 typechecker: struct Box needs a value for field 'v'",
+      "typechecker: v12/fixtures/exec/04_05_02_struct_literal_fields_diag/main.able:17:9 typechecker: struct Pt needs a value for field 'y'",
+      "typechecker: v12/fixtures/exec/04_05_02_struct_literal_fields_diag/main.able:18:8 typechecker: struct Key constraint on T is not satisfied: f64 does not implement Hash"
+    ]
+  }
+}

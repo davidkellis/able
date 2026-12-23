@@ -966,5 +966,11 @@
   {"id": "exec/06_01_literals_in_assignments", "status": "seeded", "spec_sections": ["6.1.1", "6.1.2", "6.3.2"], "focus": "Literals adopt the type of the field, element or binding they are assigned to, also in compound assignments."},
   {"id": "exec/06_03_pipe_into_callable_results", "status": "seeded", "spec_sections": ["6.3.2", "7.2.2"], "focus": "Pipes into calls and expressions that yield a callable, and lambda literals piped into or called directly."},
   {"id": "exec/06_03_safe_navigation_recursive_structs", "status": "seeded", "spec_sections": ["6.3.4", "4.5"], "focus": "Safe navigation and field access through mutually recursive structs, declared here or imported."},
-  {"id": "exec/06_11_logical_operand_types_diag", "status": "seeded", "spec_sections": ["6.11", "6.3.2"], "focus": "The result of a logical operator has the types of the operands it can yield."}
+  {"id": "exec/06_11_logical_operand_types_diag", "status": "seeded", "spec_sections": ["6.11", "6.3.2"], "focus": "The result of a logical operator has the types of the operands it can yield."},
+  {"id": "exec/04_05_02_struct_literal_fields_diag", "status": "seeded", "spec_sections": ["4.5.2", "4.5.3", "4.5.1"], "focus": "Struct literals give every field a value and meet the struct's constraints."},
+  {"id": "exec/06_03_operands_without_result_diag", "status": "seeded", "spec_sections": ["6.3.2", "6.1.1"], "focus": "Operands without an implementation or a result type, and float literals that do not fit."},
+  {"id": "exec/07_06_parameter_lists_diag", "status": "seeded", "spec_sections": ["7.6.3", "4.7"], "focus": "Repeated parameters, placeholder functions of the wrong arity and local aliases."},
+  {"id": "exec/08_02_for_without_iterable_diag", "status": "seeded", "spec_sections": ["8.2.2"], "focus": "for rejects a value whose type has no Iterable implementation in scope."},
+  {"id": "exec/08_02_for_over_implementations", "status": "seeded", "spec_sections": ["8.2.2"], "focus": "for over a channel and a user type through their Iterable implementations."},
+  {"id": "exec/06_11_logical_operand_values", "status": "seeded", "spec_sections": ["6.11", "6.3.2"], "focus": "Values and types of logical operators over errors, structs, options and results."}
 ]

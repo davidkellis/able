@@ -431,7 +431,7 @@ func TestForLoopRangeElementType(t *testing.T) {
 	}
 }
 
-func TestForLoopIterableSupportsStdlibCollections(t *testing.T) {
+func TestForLoopNeedsImplementationForCollectionNames(t *testing.T) {
 	checker := New()
 	listStruct := buildGenericStructDefinition("List", []string{"T"})
 	linkedListStruct := buildGenericStructDefinition("LinkedList", []string{"T"})
@@ -673,79 +673,8 @@ func TestForLoopIterableSupportsStdlibCollections(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 0 {
-		t.Fatalf("expected no diagnostics for stdlib collection iterables, got %v", diags)
-	}
-
-	typ, ok := checker.infer[listValue]
-	if !ok {
-		t.Fatalf("expected inference for list loop value")
-	}
-	if typeName(typ) != "String" {
-		t.Fatalf("expected list loop value to infer String, got %q", typeName(typ))
-	}
-
-	typ, ok = checker.infer[linkedValue]
-	if !ok {
-		t.Fatalf("expected inference for linked list loop value")
-	}
-	if typeName(typ) != "i32" {
-		t.Fatalf("expected linked list loop value to infer i32, got %q", typeName(typ))
-	}
-
-	typ, ok = checker.infer[lazyValue]
-	if !ok {
-		t.Fatalf("expected inference for lazy seq loop value")
-	}
-	if typeName(typ) != "String" {
-		t.Fatalf("expected lazy seq loop value to infer String, got %q", typeName(typ))
-	}
-
-	typ, ok = checker.infer[vectorValue]
-	if !ok {
-		t.Fatalf("expected inference for vector loop value")
-	}
-	if typeName(typ) != "i32" {
-		t.Fatalf("expected vector loop value to infer i32, got %q", typeName(typ))
-	}
-
-	typ, ok = checker.infer[setValue]
-	if !ok {
-		t.Fatalf("expected inference for hash set loop value")
-	}
-	if typeName(typ) != "String" {
-		t.Fatalf("expected hash set loop value to infer String, got %q", typeName(typ))
-	}
-
-	typ, ok = checker.infer[dequeValue]
-	if !ok {
-		t.Fatalf("expected inference for deque loop value")
-	}
-	if typeName(typ) != "String" {
-		t.Fatalf("expected deque loop value to infer String, got %q", typeName(typ))
-	}
-
-	typ, ok = checker.infer[queueValue]
-	if !ok {
-		t.Fatalf("expected inference for queue loop value")
-	}
-	if typeName(typ) != "i32" {
-		t.Fatalf("expected queue loop value to infer i32, got %q", typeName(typ))
-	}
-
-	typ, ok = checker.infer[channelValue]
-	if !ok {
-		t.Fatalf("expected inference for channel loop value")
-	}
-	if typeName(typ) != "String" {
-		t.Fatalf("expected channel loop value to infer String, got %q", typeName(typ))
-	}
-
-	typ, ok = checker.infer[bitValue]
-	if !ok {
-		t.Fatalf("expected inference for bit set loop value")
-	}
-	if typeName(typ) != "i32" {
-		t.Fatalf("expected bit set loop value to infer i32, got %q", typeName(typ))
+	// The names alone do not make these structs iterable.
+	if len(diags) != 9 {
+		t.Fatalf("expected a diagnostic for each struct without an Iterable implementation, got %v", diags)
 	}
 }

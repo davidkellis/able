@@ -1,0 +1,14 @@
+{
+  "description": "Repeated parameters, placeholder functions of the wrong arity and local aliases.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_06_parameter_lists_diag/main.able:4:18 typechecker: parameter 'x' is declared twice",
+      "typechecker: v12/fixtures/exec/07_06_parameter_lists_diag/main.able:8:27 typechecker: this placeholder function takes 1 argument, but (i32, i32) -> i32 is expected (spec 7.6.3)",
+      "typechecker: v12/fixtures/exec/07_06_parameter_lists_diag/main.able:9:20 typechecker: this placeholder function takes 2 arguments, but (i32) -> i32 is expected (spec 7.6.3)",
+      "typechecker: v12/fixtures/exec/07_06_parameter_lists_diag/main.able:11:15 typechecker: this placeholder function takes 1 argument, but (i32, i32) -> i32 is expected (spec 7.6.3)",
+      "typechecker: v12/fixtures/exec/07_06_parameter_lists_diag/main.able:12:15 typechecker: this placeholder function takes 1 argument, but (i32, i32) -> i32 is expected (spec 7.6.3)",
+      "typechecker: v12/fixtures/exec/07_06_parameter_lists_diag/main.able:13:18 typechecker: parameter 'a' is declared twice",
+      "typechecker: v12/fixtures/exec/07_06_parameter_lists_diag/main.able:14:3 typechecker: a type alias can only be declared at package level (spec 4.7)"
+    ]
+  }
+}

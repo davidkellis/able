@@ -192,7 +192,7 @@ func TestBinaryExpressionReportsOverflowWhenNoWidthAvailable(t *testing.T) {
 	if len(diags) == 0 {
 		t.Fatalf("expected diagnostics for exceeding width")
 	}
-	if want := "exceeding available widths"; !strings.Contains(diags[0].Message, want) {
+	if want := "has no result type for i128 and u64"; !strings.Contains(diags[0].Message, want) {
 		t.Fatalf("expected diagnostic to mention %q, got %q", want, diags[0].Message)
 	}
 }
@@ -243,7 +243,7 @@ func TestComparisonRequiresNumericOperands(t *testing.T) {
 	if len(diags) == 0 {
 		t.Fatalf("expected comparison diagnostic")
 	}
-	if want := "requires numeric operands"; !strings.Contains(diags[0].Message, want) {
+	if want := "has no implementation for String and i32"; !strings.Contains(diags[0].Message, want) {
 		t.Fatalf("expected diagnostic to mention %q, got %q", want, diags[0].Message)
 	}
 }

@@ -53,7 +53,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		}
 		typ := FloatType{Suffix: suffix}
 		c.infer.set(e, typ)
-		return nil, typ
+		return floatLiteralFitDiagnostics(e, typ), typ
 	case *ast.BooleanLiteral:
 		typ := PrimitiveType{Kind: PrimitiveBool}
 		c.infer.set(e, typ)
@@ -317,6 +317,13 @@ func isErrorLikeType(c *Checker, t Type) bool {
 func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Expression, expected Type) ([]Diagnostic, Type) {
 	if expr == nil || expected == nil || isUnknownType(expected) {
 		return c.checkExpression(env, expr)
+	}
+	if literal, floating := expr.(*ast.FloatLiteral); floating && literal.FloatType == nil {
+		target := c.numericLiteralContext(expected)
+		if misfit := floatLiteralFitDiagnostics(literal, target); len(misfit) != 0 {
+			c.infer.set(expr, target)
+			return misfit, target
+		}
 	}
 	c.narrowLocalFromExpected(env, expr, expected)
 	if expectedCallable, ok := callableContext(expected); ok {
@@ -858,7 +865,7 @@ func mergeMapComponentType(current Type, candidate Type, label string, node ast.
 		return candidate, nil
 	}
 	diag := Diagnostic{
-		Message: fmt.Sprintf("typechecker: %s expects type %s, got %s", label, current.Name(), candidate.Name()),
+		Message: fmt.Sprintf("typechecker: %s expects type %s, got %s", label, typeName(current), typeName(candidate)),
 		Node:    node,
 	}
 	return current, []Diagnostic{diag}

@@ -81,6 +81,13 @@ func primitiveNumericTarget(t Type) (Type, bool) {
 	return nil, false
 }
 
+func floatLiteralFitDiagnostics(literal *ast.FloatLiteral, target Type) []Diagnostic {
+	if f, ok := target.(FloatType); ok && f.Suffix == "f32" && !floatLiteralFitsF32(literal.Value) {
+		return []Diagnostic{{Message: fmt.Sprintf("typechecker: literal %s does not fit in f32", strconv.FormatFloat(literal.Value, 'g', -1, 64)), Node: literal}}
+	}
+	return nil
+}
+
 // untypedLiteralFit reports the first literal in expr that cannot take target,
 // as a diagnostic message. Float literals never take an integer type; they
 // keep f64 and are not a misfit.
