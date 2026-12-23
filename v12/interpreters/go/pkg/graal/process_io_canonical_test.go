@@ -28,13 +28,13 @@ func useCanonicalOSLibrary(t *testing.T) {
 
 func TestCanonicalIOBytesAndNominalErrors(t *testing.T) {
 	useCanonicalOSLibrary(t)
-	source := `import able.io.{IOError, Closed, read_all, try_close, try_read}
+	source := `import able.io.{IOError, Closed, read_all, close, read}
 extern java fn input()->IoHandle {return new java.io.ByteArrayInputStream(new byte[]{(byte)255,0,65});}
 fn main() {
  h:=input();data:=read_all(h,2)
  print(data.len());print(data[0]);print(data[1]);print(data[2])
- try_close(h)
- try_read(h,1) match {
+ close(h)!!
+ read(h,1) match {
   case error:IOError=>{
    print(error.kind match {case _:Closed=>true,case _=>false})
    print(error.path==nil)
@@ -51,14 +51,14 @@ fn main() {
 
 func TestCanonicalIOBufferedLinesAndNominalErrors(t *testing.T) {
 	useCanonicalOSLibrary(t)
-	source := `import able.io.{BufferedReader, IOError, Closed, bytes_to_string, read_all, try_close, try_read}
+	source := `import able.io.{BufferedReader, IOError, Closed, decode_utf8, read_all, close, read}
 extern java fn input()->IoHandle {return new java.io.ByteArrayInputStream("é\r\n😀\nlast".getBytes(java.nio.charset.StandardCharsets.UTF_8));}
 fn main() {
  h:=input();reader:=BufferedReader.new(h,1)
  print(reader.read_line());print(reader.read_line());print(reader.read_line());print(reader.read_line())
- print(bytes_to_string(read_all(input(),2)))
- try_close(h)
- try_read(h,1) match {
+ print(decode_utf8(read_all(input(),2))!!)
+ close(h)!!
+ read(h,1) match {
   case error:IOError=>{
    print(error.kind match {case _:Closed=>true,case _=>false})
    print(error.path==nil)

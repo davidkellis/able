@@ -9,24 +9,24 @@ import able.term
 
 fn main() {
   root := temp.dir("able-fs-capabilities-*")!!
-  original := os.cwd()
+  original := os.cwd()!!
   do {
-    os.chdir(root.path)
+    os.chdir(root.path)!!
     fs.write_text("data", "abc", false)!!
     flags := FsOpenFlags { read: true, write: true, append: true, create: false, truncate: false }
     handle := fs.open("data", flags, nil)!!
-    print(io.read(handle, 1) match { case data: Array u8 => io.bytes_to_string(data), case nil => "missing" })
-    io.write_all(handle, io.string_to_bytes("x"))
-    io.close(handle)
+    print(io.read(handle, 1) match { case data: Array u8 => io.decode_utf8(data)!!, case nil => "missing", case err: Error => { raise err } })
+    io.write_all(handle, io.string_to_bytes("x"))!!
+    io.close(handle)!!
     print(fs.read_text("data")!!)
     readonly := FsOpenFlags { read: true, write: false, append: false, create: false, truncate: true }
     handle = fs.open("data", readonly, nil)!!
     print(fs.stat("data")!!.size == 0_i64)
-    io.try_write(handle, [120_u8]) match { case _: io.IOError => print(true), case _ => print(false) }
-    io.close(handle)
+    io.write(handle, [120_u8]) match { case _: io.IOError => print(true), case _ => print(false) }
+    io.close(handle)!!
     readonly = FsOpenFlags { ...readonly, create: true, truncate: false }
     created := fs.open("created", readonly, fs.mode(384))!!
-    io.close(created)
+    io.close(created)!!
     print(fs.exists("created"))
     fs.mkdir("names", false)!!
     fs.write_text("names/😀", "astral", false)!!
@@ -38,9 +38,9 @@ fn main() {
     print(fs.read_lines_prefix("data", 0).len() == 0)
     null := fs.open("/dev/null", fs.read_only(), nil)!!
     print(!term.is_tty(null))
-    io.close(null)
+    io.close(null)!!
   } ensure {
-    os.chdir(original)
+    os.chdir(original)!!
     temp.cleanup(root)!!
   }
 }

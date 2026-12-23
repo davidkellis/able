@@ -62,5 +62,5 @@ ${SIZE} ${SIZE}
 }
 
 fn main() -> void {
-  write_all(stdout(), render())
+  write_all(stdout(), render())!!
 }

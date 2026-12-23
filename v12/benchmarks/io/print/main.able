@@ -73,7 +73,7 @@ fn main() -> void {
       print_floats(count as i32)
     }
     elapsed := (now_nanos() - start) // 1000_i64
-    write_all(stderr(), string_to_bytes(`round ${round} us ${elapsed}\n`))
+    write_all(stderr(), string_to_bytes(`round ${round} us ${elapsed}\n`))!!
     round = round + 1_i64
   }
 }

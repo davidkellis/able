@@ -103,5 +103,5 @@ fn generate_fasta(n: i32) -> Array u8 {
 }
 
 fn main() -> void {
-  write_all(stdout(), generate_fasta(arg_or(0, 100000)))
+  write_all(stdout(), generate_fasta(arg_or(0, 100000)))!!
 }

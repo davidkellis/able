@@ -9,7 +9,7 @@ fn depth(n: i64) -> i64 { depth(n + 1) + 1 }
 
 fn main() -> void {
   print("start")
-  write_all(stderr(), string_to_bytes("warning\n"))
+  write_all(stderr(), string_to_bytes("warning\n"))!!
   print("recursing")
   print(depth(0))
 }

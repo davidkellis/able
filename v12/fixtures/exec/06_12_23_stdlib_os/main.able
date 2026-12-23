@@ -34,29 +34,29 @@ fn main() -> void {
 
   name := "ABLE_OS_FIXTURE_ENV"
   prior := os.env(name)
-  os.set_env(name, "ok")
+  os.set_env(name, "ok")!!
   print(`env_value ${os.env(name)}`)
   prior match {
     case nil => {},
-    case value: String => os.set_env(name, value)
+    case value: String => os.set_env(name, value)!!
   }
 
-  original := os.cwd()
+  original := os.cwd()!!
   root := temp.dir("able-os-fixture-")!!.path
   do {
-    os.chdir(root)
-    current_path: Path := path.parse(os.cwd())
+    os.chdir(root)!!
+    current_path: Path := path.parse(os.cwd()!!)
     root_path: Path := path.parse(root)
     changed := current_path.basename() == root_path.basename()
     print(`cwd_changed ${changed}`)
   } ensure {
-    os.chdir(original)
+    os.chdir(original)!!
     cleanup_path(root)
   }
 
   missing := `${root}-missing`
   cleanup_path(missing)
-  result := os.try_chdir(missing)
+  result := os.chdir(missing)
   saw_not_found := false
   result match {
     case err: IOError => {

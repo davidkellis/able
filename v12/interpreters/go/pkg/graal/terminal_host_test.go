@@ -13,9 +13,9 @@ func TestTerminalPTYSizeAndRawStateRestoration(t *testing.T) {
 import able.term
 fn main() {
  h:=io.stdin();print(term.is_tty(h));print(term.term_is_raw_mode(h))
- dimensions:=term.size(h);print(dimensions.rows);print(dimensions.cols)
- term.set_raw_mode(h,true);term.set_raw_mode(h,true);print(term.term_is_raw_mode(h))
- term.set_raw_mode(h,false);term.set_raw_mode(h,false);print(term.term_is_raw_mode(h))
+ dimensions:=term.size(h)!!;print(dimensions.rows);print(dimensions.cols)
+ term.set_raw_mode(h,true)!!;term.set_raw_mode(h,true)!!;print(term.term_is_raw_mode(h))
+ term.set_raw_mode(h,false)!!;term.set_raw_mode(h,false)!!;print(term.term_is_raw_mode(h))
 }`
 	jar := hashKernelJar(t, source)
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
@@ -46,8 +46,8 @@ import able.term
 fn main() {
  h:=fs.open("/dev/null",fs.read_only(),nil)!!
  print(term.is_tty(h));print(term.term_is_raw_mode(h))
- term.try_size(h) match {case error:io.IOError=>print(error.kind match {case _:io.Unsupported=>true,case _=>false}),case _=>print(false)}
- io.close(h)
+ term.size(h) match {case error:io.IOError=>print(error.kind match {case _:io.Unsupported=>true,case _=>false}),case _=>print(false)}
+ io.close(h)!!
 }`
 	if got := runJar(t, graalJava(t), hashKernelJar(t, source)); got != "false\nfalse\ntrue\n" {
 		t.Fatalf("nonterminal character device: %q", got)

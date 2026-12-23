@@ -13,7 +13,7 @@ fn main() -> void {
   print(`tty_bool ${tty == true || tty == false}`)
 
   size_checked := false
-  term.try_size(handle) match {
+  term.size(handle) match {
     case size: TermSize => {
       size_checked = size.rows >= 0 && size.cols >= 0
     },
@@ -25,7 +25,7 @@ fn main() -> void {
   print(`size_checked ${size_checked}`)
 
   raw_checked := false
-  term.try_set_raw_mode(handle, false) match {
+  term.set_raw_mode(handle, false) match {
     case _: void => { raw_checked = true },
     case err: IOError => { raw_checked = err.message != "" },
     case other: Error => { raise other }

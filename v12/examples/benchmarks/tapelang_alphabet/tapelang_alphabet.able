@@ -110,6 +110,7 @@ fn parse_program(code: Array u8) -> Program {
 
 fn read_input_byte() -> i32 {
   read(stdin(), 1) match {
+    case err: Error => { raise err },
     case nil => 0,
     case bytes: Array u8 => {
       if bytes.len() == 0 { 0 } else { bytes.read_slot(0) as i32 }
@@ -163,5 +164,5 @@ fn run_code(code: Array u8) -> Array u8 {
 fn main() -> void {
   args := os.args()
   path := if args.len() > 0 { args.get(0)!! } else { default_program_path() }
-  write_all(stdout(), run_code(fs.read_bytes(path)!!))
+  write_all(stdout(), run_code(fs.read_bytes(path)!!))!!
 }

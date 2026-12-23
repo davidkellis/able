@@ -5,28 +5,28 @@ import able.process
 import able.process.{ProcessSignal}
 
 fn close_pipes(handle: ProcHandle) {
-  io.try_close(process.stdin(handle))
-  io.try_close(process.stdout(handle))
-  io.try_close(process.stderr(handle))
+  io.close(process.stdin(handle)) or {}
+  io.close(process.stdout(handle)) or {}
+  io.close(process.stderr(handle)) or {}
 }
 
 fn main() {
-  normal := process.spawn(process.ProcessSpec.new("/bin/sh", ["-c", "exit 143"]))
-  status := process.wait(normal)
+  normal := process.spawn(process.ProcessSpec.new("/bin/sh", ["-c", "exit 143"]))!!
+  status := process.wait(normal)!!
   print(status.code)
   print(status.signal == nil)
-  print(process.wait(normal).code)
+  print(process.wait(normal)!!.code)
   close_pipes(normal)
-  terminated := process.spawn(process.ProcessSpec.new("/bin/sh", ["-c", "kill -TERM $$"]))
-  status = process.wait(terminated)
+  terminated := process.spawn(process.ProcessSpec.new("/bin/sh", ["-c", "kill -TERM $$"]))!!
+  status = process.wait(terminated)!!
   print(status.code)
   print(status.signal match { case signal: ProcessSignal => signal.name, case nil => "missing" })
   close_pipes(terminated)
-  shared := process.spawn(process.ProcessSpec.new("/bin/sh", ["-c", "exit 7"]))
-  first := spawn { process.wait(shared).code }
-  second := spawn { process.wait(shared).code }
+  shared := process.spawn(process.ProcessSpec.new("/bin/sh", ["-c", "exit 7"]))!!
+  first := spawn { process.wait(shared)!!.code }
+  second := spawn { process.wait(shared)!!.code }
   print(first.value())
   print(second.value())
-  print(process.wait(shared).code)
+  print(process.wait(shared)!!.code)
   close_pipes(shared)
 }

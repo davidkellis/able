@@ -109,10 +109,10 @@ fn main() -> void {
     ready.send(true)
     bytes := read(reader_handle, 4)
     push("r")
-    if bytes == nil {
-      push("<nil>")
-    } else {
-      push("pong")
+    bytes match {
+      case err: Error => { raise err },
+      case nil => push("<nil>"),
+      case _ => push("pong")
     }
   }
 
@@ -120,8 +120,8 @@ fn main() -> void {
     ready.receive()
     push("W")
     push("w")
-    write(writer_handle, string_to_bytes("pong"))
-    close(writer_handle)
+    write(writer_handle, string_to_bytes("pong"))!!
+    close(writer_handle)!!
   }
 
   reader.value()!!

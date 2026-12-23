@@ -16,13 +16,13 @@ impl Error for ConfigError {
   fn cause(self: Self) -> ?Error { nil }
 }
 
-fn note(text: String) -> void { write_all(stderr(), string_to_bytes(`${text}\n`)) }
+fn note(text: String) -> void { write_all(stderr(), string_to_bytes(`${text}\n`))!! }
 
 fn main() -> !void {
   print("out 1")
   note("err 1")
   print("out 2")
-  write_all(stdout(), string_to_bytes("out 3\n"))
+  write_all(stdout(), string_to_bytes("out 3\n"))!!
   note("err 2")
   i := 0
   while i < 3 {

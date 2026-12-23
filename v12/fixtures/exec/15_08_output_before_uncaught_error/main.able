@@ -17,7 +17,7 @@ fn fail(reason: String) -> void { raise Boom { message: reason } }
 
 fn main() -> void {
   print("start")
-  write_all(stderr(), string_to_bytes("warning\n"))
+  write_all(stderr(), string_to_bytes("warning\n"))!!
   print("failing")
   fail("boom")
   print("unreachable")

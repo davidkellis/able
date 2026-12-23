@@ -76,7 +76,7 @@ fn main() -> void {
 
     fs.write_text(file, "failure\n", false)!!
     failed := fs.lines(file)
-    io.close(failed.handle)
+    io.close(failed.handle)!!
     saw_closed := false
     do {
       failed.next()

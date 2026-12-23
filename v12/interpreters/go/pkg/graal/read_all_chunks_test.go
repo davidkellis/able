@@ -22,7 +22,7 @@ final class ChunkInput implements java.nio.channels.ReadableByteChannel {
 }}
 extern java fn input(fail:bool)->IoHandle {return new ChunkInput(fail);}
 fn main()->void {
- h:=input(false);bytes:=read_all(h,11) ensure {close(h)}
+ h:=input(false);bytes:=read_all(h,11) ensure {close(h)!!}
  good:=bytes.len()==513
  for index in 0...513 {
   good=good && (bytes[index] or {err=>raise err})==((index%256) as u8)
@@ -31,7 +31,7 @@ fn main()->void {
  h=input(true)
  do {read_all(h,11);print("unexpected success")} rescue {
   case error:IOError=>{print(error.message);print(error.path==nil)}
- } ensure {close(h)}
+ } ensure {close(h)!!}
 }`
 	if got := runJar(t, graalJava(t), hashKernelJar(t, source)); got != "true\nchunk failure payload\ntrue\n" {
 		t.Fatalf("chunk accumulation: %q", got)

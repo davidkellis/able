@@ -110,6 +110,7 @@ fn parse_program(code: Array u8) -> Program {
 
 fn read_input_byte() -> i32 {
   read(stdin(), 1) match {
+    case err: Error => { raise err },
     case nil => 0,
     case bytes: Array u8 => {
       if bytes.len() == 0 { 0 } else { bytes.read_slot(0) as i32 }

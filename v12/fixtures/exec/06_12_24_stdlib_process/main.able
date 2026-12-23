@@ -10,29 +10,29 @@ import able.process.{with_cwd, with_env}
 
 fn main() -> void {
   base := process.ProcessSpec.new("/bin/sh", ["-c", "printf %s \"$ABLE_PROCESS_SMOKE\""])
-  with_cwd_spec := base.with_cwd(os.cwd())
+  with_cwd_spec := base.with_cwd(os.cwd()!!)
   env := [process.ProcessEnv.new("ABLE_PROCESS_SMOKE", "process-ok")]
   spec := with_cwd_spec.with_env(env)
   saw_cwd := false
   spec.cwd match {
     case value: String => {
-      if value == os.cwd() { saw_cwd = true }
+      if value == os.cwd()!! { saw_cwd = true }
     },
     case nil => {}
   }
-  handle := process.spawn(spec)
-  out := io.bytes_to_string(io.read_all(process.stdout(handle), 128))
-  status := process.wait(handle)
+  handle := process.spawn(spec)!!
+  out := io.decode_utf8(io.read_all(process.stdout(handle), 128))!!
+  status := process.wait(handle)!!
 
   print(`spawn_exit_zero ${status.code == 0}`)
   print(`spawn_stdout ${out}`)
   print(`spec_cwd_set ${saw_cwd}`)
 
-  io.try_close(process.stdin(handle))
-  io.try_close(process.stdout(handle))
-  io.try_close(process.stderr(handle))
+  io.close(process.stdin(handle)) or {}
+  io.close(process.stdout(handle)) or {}
+  io.close(process.stderr(handle)) or {}
 
-  missing := process.try_spawn(process.ProcessSpec.new("/definitely/missing/able-process-smoke-bin", nil))
+  missing := process.spawn(process.ProcessSpec.new("/definitely/missing/able-process-smoke-bin", nil))
   saw_not_found := false
   missing match {
     case err: IOError => {

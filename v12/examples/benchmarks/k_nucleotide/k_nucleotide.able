@@ -116,7 +116,7 @@ fn decode_key(key: u64, k: i32) -> String {
     remaining = remaining .>> 2_u64
     i = i - 1
   }
-  io.bytes_to_string(bytes)
+  io.decode_utf8(bytes)!!
 }
 
 fn entry_before(left: CountEntry, right: CountEntry) -> bool {

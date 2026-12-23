@@ -16,7 +16,7 @@ fn main() -> !void {
   }!
   print("static 1")
   p.eval("speak(1)")!
-  write_all(stderr(), string_to_bytes("err 1\n"))
+  write_all(stderr(), string_to_bytes("err 1\n"))!!
   p.eval("speak(2)")!
   print("static 2")
   void
