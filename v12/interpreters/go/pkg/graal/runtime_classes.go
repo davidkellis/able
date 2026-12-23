@@ -14,7 +14,6 @@ import (
 
 var (
 	runtimeJavaSources = []string{
-		"ArgumentCode.java",
 		"ArrayAccess.java",
 		"ArrayEquality.java",
 		"AssignmentMismatch.java",
@@ -24,7 +23,6 @@ var (
 		"BlockingIO.java",
 		"BreakTarget.java",
 		"BufferedChannel.java",
-		"CallProfiles.java",
 		"Chan.java",
 		"ChannelAwait.java",
 		"ChannelBuffer.java",

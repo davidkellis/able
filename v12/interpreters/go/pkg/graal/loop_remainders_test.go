@@ -83,10 +83,10 @@ func TestLoopRemaindersReachCanonicalPipe(t *testing.T) {
 	java := graalJava(t)
 	out, err := exec.Command(filepath.Join(filepath.Dir(java), "javap"), "-c", "-p", "-classpath", jar, "able.prog.Program").CombinedOutput()
 	bodyText := string(out)
-	if start := strings.Index(bodyText, "static long $profileBody$run("); start >= 0 {
+	if start := strings.Index(bodyText, "static long run("); start >= 0 {
 		bodyText = bodyText[start:]
 	} else {
-		t.Fatal("missing run profile body")
+		t.Fatal("missing run body")
 	}
 	if err != nil || strings.Count(bodyText, "long 251l") < 3 || !strings.Contains(bodyText, "highestOneBit") {
 		t.Fatalf("canonical private construction must reach chunk lowering: %v\n%s", err, out)

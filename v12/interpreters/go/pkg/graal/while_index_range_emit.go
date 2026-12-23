@@ -62,15 +62,12 @@ func (g *gen) emitIndexRangeLoop(loop *ast.WhileLoop, asValue bool, result bindi
 		g.a.iconst(int(*plan.keyUpper))
 		g.a.ifIcmp(0xa4, slow)
 	}
-	if err := g.emitIndexRangeBatches(plan, loop, fast); err != nil {
-		return true, valType{}, err
-	}
 	g.a.label(fast)
 	if err := g.emitCondition(loop.Condition); err != nil {
 		return true, valType{}, err
 	}
 	g.a.ifBranch(0x99, end)
-	if err := g.emitIndexRangeUpdate(plan, nil); err != nil {
+	if err := g.emitIndexRangeUpdate(plan); err != nil {
 		return true, valType{}, err
 	}
 	if _, err := g.emitStmt(step); err != nil {
@@ -98,34 +95,29 @@ func (g *gen) emitIndexRangeLoop(loop *ast.WhileLoop, asValue bool, result bindi
 	return true, valType{kind: kindVoid}, nil
 }
 
-func (g *gen) emitIndexRangeUpdate(plan *indexRangeLoop, knownKey *int64) error {
+func (g *gen) emitIndexRangeUpdate(plan *indexRangeLoop) error {
 	if value := integerLiteralValue(plan.update.rhs); value != nil {
 		g.a.lconst(value.Int64())
 	} else {
 		g.load(plan.counter.slot, plan.counter.typ)
 	}
 	g.store(plan.term.slot, plan.term.typ)
-	if knownKey != nil {
-		g.a.iconst(int(*knownKey))
-		g.store(plan.key32.slot, plan.key32.typ)
+	key := plan.update.target.Index
+	if value := integerLiteralValue(key); value != nil && untypedInteger(key) {
+		g.a.lconst(value.Int64())
 	} else {
-		key := plan.update.target.Index
-		if value := integerLiteralValue(key); value != nil && untypedInteger(key) {
-			g.a.lconst(value.Int64())
-		} else {
-			leave := g.withoutValueContext()
-			got, err := g.emitExpr(key)
-			leave()
-			if err != nil {
-				return err
-			}
-			if err := g.coerce(got, longType(), key); err != nil {
-				return err
-			}
+		leave := g.withoutValueContext()
+		got, err := g.emitExpr(key)
+		leave()
+		if err != nil {
+			return err
 		}
-		g.a.l2i()
-		g.store(plan.key32.slot, plan.key32.typ)
+		if err := g.coerce(got, longType(), key); err != nil {
+			return err
+		}
 	}
+	g.a.l2i()
+	g.store(plan.key32.slot, plan.key32.typ)
 	g.load(plan.data.slot, plan.data.typ)
 	g.load(plan.key32.slot, plan.key32.typ)
 	g.load(plan.data.slot, plan.data.typ)

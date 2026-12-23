@@ -66,9 +66,6 @@ func (g *gen) emitWhileValue(loop *ast.WhileLoop, asValue bool) (valType, error)
 	if emitted, typ, err := g.emitIndexRangeLoop(loop, asValue, result); emitted || err != nil {
 		return typ, err
 	}
-	if emitted, typ, err := g.emitPairedReduction(loop, asValue, result); emitted || err != nil {
-		return typ, err
-	}
 	if emitted, typ, err := g.emitReductionChunks(loop, asValue, result); emitted || err != nil {
 		return typ, err
 	}

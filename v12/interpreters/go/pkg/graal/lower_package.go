@@ -522,10 +522,6 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	methods = append(methods, fallback)
-	methods, err = profileStaticMethods(pool, methods)
-	if err != nil {
-		return nil, err
-	}
 	program := &classImage{
 		name:    programClass,
 		super:   "java/lang/Object",

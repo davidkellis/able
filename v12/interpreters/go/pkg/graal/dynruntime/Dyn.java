@@ -830,8 +830,7 @@ public final class Dyn {
 		protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
 			Class<?> array = sharedArrays.get(name);
 			if (array != null) return array;
-			if (shared.contains(name) || name.equals("able.prog.ArgumentCode") || name.startsWith("able.prog.ArgumentCode$")
-					|| name.equals("able.prog.CallProfiles") || name.startsWith("able.prog.CallProfiles$")
+			if (shared.contains(name)
 					|| name.equals("able.prog.Dyn") || name.startsWith("able.prog.Dyn$")
 					|| name.equals("able.prog.DynGenerics") || name.startsWith("able.prog.DynGenerics$")
 					|| name.equals("able.prog.DynSpawns") || name.startsWith("able.prog.DynSpawns$")
