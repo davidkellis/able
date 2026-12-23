@@ -29,6 +29,7 @@ module.exports = {
 
   literal_pattern: $ => choice(
     $.number_literal,
+    seq("-", $.number_literal),
     $.character_literal,
     $.string_literal,
     $.boolean_literal,
@@ -146,7 +147,9 @@ module.exports = {
     $.parenthesized_pattern,
   ),
 
-  struct_pattern: $ => seq(
+  // `if N { v } := l { ... }` also reads as an assignment to `if N { v }`; the
+  // pattern reading wins.
+  struct_pattern: $ => prec.dynamic(1, seq(
     optional(field("type", $.qualified_identifier)),
     "{",
     choice(
@@ -162,7 +165,7 @@ module.exports = {
         "}",
       ),
     ),
-  ),
+  )),
 
   struct_pattern_element: $ => choice(
     $.struct_pattern_field,
@@ -403,6 +406,8 @@ module.exports = {
     "`",
     repeat(choice(
       $.interpolation_text,
+      // A `$` that does not start `${` is ordinary text.
+      alias(token.immediate("$"), $.interpolation_text),
       $.string_interpolation,
     )),
     "`",

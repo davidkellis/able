@@ -188,6 +188,11 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 	case *ast.UnwrapExpression:
 		return c.checkUnwrapExpression(env, e)
 	case *ast.Identifier:
+		if e.TypeReceiver != nil {
+			typ := c.resolveTypeReference(e.TypeReceiver)
+			c.infer.set(e, typ)
+			return c.unknownTypeNameDiagnostics(env, e.TypeReceiver), typ
+		}
 		if typ, ok := env.Lookup(e.Name); ok {
 			c.infer.set(e, typ)
 			return nil, typ

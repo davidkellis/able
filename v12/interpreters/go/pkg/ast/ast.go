@@ -160,6 +160,19 @@ type Identifier struct {
 	assignmentTargetMarker
 
 	Name string `json:"name"`
+	// TypeReceiver is the type an expression qualifies a call with, as in
+	// `(Array f64).zero()` or `Self.make()`; Name is then its label.
+	TypeReceiver TypeExpression `json:"typeReceiver,omitempty"`
+}
+
+// NewTypeReceiver names a type in the receiver position of a call.
+func NewTypeReceiver(typ TypeExpression) *Identifier {
+	id := NewIdentifier("(" + TypeLabel(typ) + ")")
+	if simple, ok := typ.(*SimpleTypeExpression); ok && simple.Name != nil && simple.Name.Name == "Self" {
+		id.Name = "Self"
+	}
+	id.TypeReceiver = typ
+	return id
 }
 
 func NewIdentifier(name string) *Identifier {

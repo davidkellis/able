@@ -14,9 +14,9 @@ import (
 
 // generatedGrammarRevision deliberately changes whenever the checked-in
 // tree-sitter assets regenerate. Go's cgo cache does not track the parser.c
-// included above, so this source-level stamp forces ordinary Go builds to
+// and scanner.c included above, so this source-level stamp forces ordinary Go builds to
 // relink the language with the matching generated grammar.
-const generatedGrammarRevision = "sha256:0fdb03b1fa35f1f8321913bb998ca778d22944f0bb93c73a2fcc6e1251406a40"
+const generatedGrammarRevision = "sha256:70235866790c92d08d37d8b61dcd923d630e6d02fc42c55c62e9db0f72fdf590"
 
 // Able returns the tree-sitter language for Able v12.
 func Able() *sitter.Language {

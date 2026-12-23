@@ -394,6 +394,10 @@
       "required": false,
       "types": [
         {
+          "type": "package_statement",
+          "named": true
+        },
+        {
           "type": "statement",
           "named": true
         }
@@ -1415,16 +1419,37 @@
   {
     "type": "import_selector",
     "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "identifier",
-          "named": true
-        }
-      ]
+    "fields": {
+      "alias": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "member": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -2086,7 +2111,7 @@
             "named": true
           },
           {
-            "type": "expression",
+            "type": "expression_list",
             "named": true
           }
         ]
@@ -2688,6 +2713,10 @@
           "named": true
         },
         {
+          "type": "type_receiver",
+          "named": true
+        },
+        {
           "type": "verbose_lambda_expression",
           "named": true
         },
@@ -2925,6 +2954,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "package_statement",
+          "named": true
+        },
         {
           "type": "statement",
           "named": true
@@ -3502,6 +3535,21 @@
         },
         {
           "type": "type_prefix",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "type_receiver",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "parenthesized_type",
           "named": true
         }
       ]

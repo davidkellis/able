@@ -1,0 +1,100 @@
+package parser
+
+import (
+	"strings"
+	"testing"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+func parseSource(t *testing.T, source string) (*ast.Module, error) {
+	t.Helper()
+	p, err := NewModuleParser()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	return p.ParseModule([]byte(source))
+}
+
+func TestRejectedSyntax(t *testing.T) {
+	for _, tc := range []struct{ source, message string }{
+		{"fn main() { a == b == c }", "do not chain"},
+		{"fn main() { a < b < c }", "do not chain"},
+		{"fn main() { f(1,) }", "syntax error"},
+		{"fn main() { match := 1 }", "syntax error"},
+		{"fn f(in: i32) {}", "syntax error"},
+		{"fn main() { for as in xs {} }", "syntax error"},
+		{"fn main() { package Foo; 1 }", "package statement"},
+		{"fn main() { x := Self }", "a type is not a value"},
+		{"fn main() { x := (Array i32) }", "a type is not a value"},
+		{"import a.{T.make::mk}\nfn mk() {}", "both imported and declared"},
+	} {
+		if _, err := parseSource(t, tc.source); err == nil || !strings.Contains(err.Error(), tc.message) {
+			t.Errorf("%q: got %v, want an error with %q", tc.source, err, tc.message)
+		}
+	}
+	if _, err := parseSource(t, "fn main() { (a == b) == c\n x.match(1).union(y)\n x as i32 != 3\n (a != b) }"); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestStatementsAreNotMerged(t *testing.T) {
+	for _, source := range []string{
+		"fn main() { f(1)\n { x => x } }",
+		"fn main() { f(1); { x => x } }",
+		"fn main() { y := 1\n { x => x } }",
+		"fn main() { break; f(1) }",
+		"fn main() { { a => f(1); { x => x } }(1); 2 }",
+	} {
+		module, err := parseSource(t, source)
+		if err != nil {
+			t.Fatalf("%q: %v", source, err)
+		}
+		if body := module.Body[0].(*ast.FunctionDefinition).Body.Body; len(body) != 2 {
+			t.Errorf("%q: got %d statements, want 2", source, len(body))
+		}
+	}
+}
+
+// Free uses of an imported `Type.fn` go through the hidden import; bindings of
+// the same name shadow it.
+func TestStaticImportScopes(t *testing.T) {
+	uses := func(source string) int {
+		module, err := parseSource(t, "import a.b.{T.make::mk, U.of}\n"+source)
+		if err != nil {
+			t.Fatalf("%q: %v", source, err)
+		}
+		count := 0
+		ast.Walk(module, func(node ast.Node) bool {
+			if member, ok := node.(*ast.MemberAccessExpression); ok {
+				if owner, ok := member.Object.(*ast.Identifier); ok && strings.Contains(owner.Name, "$static") {
+					count++
+				}
+			}
+			return true
+		})
+		return count
+	}
+	for _, tc := range []struct {
+		source string
+		want   int
+	}{
+		{"fn f() { mk(1); g(mk); x |> mk; S { mk }; S { mk: mk } }", 5},
+		{"fn f() { U.of(1); U.other(1); x.mk }", 1},
+		{"fn f(mk: i32) { mk }", 0},
+		{"fn f() { mk := mk(1); mk }", 1},
+		{"fn f() { g({ mk => mk }); mk }", 1},
+		{"fn f() { for mk in mk() { mk } }", 1},
+		{"fn f() { v match { case mk if mk > 1 => mk, case { mk::other } => mk } }", 1},
+		{"fn f() { if mk := g() { mk } else { mk } }", 1},
+		{"fn f() { while [mk, ...r] := g() { mk }; mk }", 1},
+		{"fn f() { g() or { mk => mk }; do { fn mk() {}; mk }; mk }", 1},
+		{"fn f() { U := 1; U.of(1) }", 0},
+		{"interface I for S { fn d(mk: i32) -> i32 { mk } }", 0},
+	} {
+		if got := uses(tc.source); got != tc.want {
+			t.Errorf("%q: %d uses of the import, want %d", tc.source, got, tc.want)
+		}
+	}
+}

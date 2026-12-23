@@ -32,7 +32,7 @@ module.exports = {
 
   package_statement: $ => seq(
     "package",
-    $.identifier,
+    reserved("callable_names", $.identifier),
   ),
 
   import_statement: $ => seq(
@@ -62,13 +62,15 @@ module.exports = {
   ),
 
   import_path: $ => seq(
-    $.identifier,
-    repeat(seq(".", $.identifier)),
+    reserved("callable_names", $.identifier),
+    repeat(seq(".", reserved("callable_names", $.identifier))),
   ),
 
+  // `Type.fn` selects a type-qualified function (spec 9.3).
   import_selector: $ => seq(
-    $.identifier,
-    optional(seq(renameOperator, $.identifier)),
+    field("name", reserved("callable_names", $.identifier)),
+    optional(seq(".", field("member", reserved("callable_names", $.identifier)))),
+    optional(seq(renameOperator, field("alias", reserved("callable_names", $.identifier)))),
   ),
 
   using_declaration: $ => seq("using", $._implementation_references),
@@ -111,7 +113,7 @@ module.exports = {
     optional("private"),
     "fn",
     field("method_shorthand", optional("#")),
-    field("name", $.identifier),
+    field("name", reserved("callable_names", $.identifier)),
     field("type_parameters", optional($.type_parameter_list)),
     field("parameters", $.parameter_list),
     field("return_type", optional($.return_type)),
@@ -193,9 +195,12 @@ module.exports = {
     $.type_bound_list,
   ),
 
+  // Only the source block of `p.def { package Foo; ... }` (spec 6.10) may
+  // start with a package statement; the AST mapping rejects it elsewhere.
   block: $ => seq(
     "{",
     repeat($._statement_sep),
+    optional(seq($.package_statement, repeat1($._statement_sep))),
     repeat(seq($.statement, repeat1($._statement_sep))),
     optional($.statement),
     "}",
@@ -315,7 +320,7 @@ module.exports = {
   function_signature: $ => seq(
     "fn",
     field("method_shorthand", optional("#")),
-    field("name", $.identifier),
+    field("name", reserved("callable_names", $.identifier)),
     field("type_parameters", optional($.type_parameter_list)),
     field("parameters", $.parameter_list),
     field("return_type", optional($.return_type)),
