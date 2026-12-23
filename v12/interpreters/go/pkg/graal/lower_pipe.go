@@ -2,6 +2,7 @@ package graal
 
 import (
 	"fmt"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -46,7 +47,7 @@ func (g *gen) planPipe(pipe *ast.BinaryExpression) (*pipePlan, error) {
 		if err != nil {
 			return nil, err
 		}
-	} else if call, ok := pipe.Right.(*ast.FunctionCall); ok {
+	} else if call, ok := pipe.Right.(*ast.FunctionCall); ok && !g.completeCallOfCallable(call) {
 		callee, args, explicit, trailing = call.Callee, call.Arguments, call.TypeArguments, call.IsTrailingLambda
 		using = call.Using
 	}
@@ -55,6 +56,64 @@ func (g *gen) planPipe(pipe *ast.BinaryExpression) (*pipePlan, error) {
 	ast.SetSpan(plan.call, pipe.Span())
 	g.pipes[pipe] = plan
 	return plan, nil
+}
+
+// completeCallOfCallable reports a call that gets all its arguments and yields
+// a callable (`5 |> adder(3)`): the pipe calls its result (spec 6.3.2). A call
+// short of arguments is a partial application, which the subject completes.
+func (g *gen) completeCallOfCallable(call *ast.FunctionCall) bool {
+	saved, hinted := g.hint, g.hinted
+	g.hinted = false
+	defer func() { g.hint, g.hinted = saved, hinted }()
+	if partial, err := g.partialValue(call); partial != nil || err != nil {
+		return false
+	}
+	typ, err := g.inferHandleType(call)
+	if err != nil {
+		return false
+	}
+	if typ.kind == kindFunc || typ.kind == kindPolyFunc {
+		return true
+	}
+	if templates, err := genericMethodsNamed(typ, "apply", g.structs, g.ifaces); err == nil && len(applyMethodTemplates(templates)) != 0 {
+		return true
+	}
+	methods, err := methodsNamed(typ, "apply", g.structs, g.ifaces)
+	return err == nil && slices.ContainsFunc(methods, func(method boundMethod) bool { return applicableApplyMethod(typ, method) })
+}
+
+// noteCalledLambda types the unannotated parameters of a lambda literal called
+// where it stands (`{ x => x + 1 }(5)`) from the arguments.
+func (g *gen) noteCalledLambda(call *ast.FunctionCall) {
+	lambda, ok := call.Callee.(*ast.LambdaExpression)
+	if !ok || !hasUntypedParameters(lambda.Params) || len(lambda.Params) != len(call.Arguments) || g.contextualLambdas[lambda] != nil {
+		return
+	}
+	typed := *lambda
+	typed.Params = append([]*ast.FunctionParameter(nil), lambda.Params...)
+	saved, hinted := g.hint, g.hinted
+	g.hinted = false
+	defer func() { g.hint, g.hinted = saved, hinted }()
+	for i, param := range typed.Params {
+		if param == nil || paramTypeExpr(param) != nil {
+			continue
+		}
+		typ, err := g.inferType(call.Arguments[i])
+		if err != nil {
+			return
+		}
+		written, ok := typeExprOf(typ)
+		if !ok {
+			return
+		}
+		copied := *param
+		copied.ParamType = written
+		typed.Params[i] = &copied
+	}
+	if g.contextualLambdas == nil {
+		g.contextualLambdas = map[*ast.LambdaExpression]*ast.LambdaExpression{}
+	}
+	g.contextualLambdas[lambda] = &typed
 }
 
 func (g *gen) pipeScope(plan *pipePlan) func() {

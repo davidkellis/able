@@ -94,8 +94,11 @@ func (c *Checker) checkBinaryExpression(env *Environment, expr *ast.BinaryExpres
 	}
 
 	if expr.Operator == "|>" || expr.Operator == "|>>" {
-		_, lambda := c.placeholderLambdaPlan(env, expr.Right)
-		pipeCall := buildPipeCall(expr, lambda)
+		_, whole := c.placeholderLambdaPlan(env, expr.Right)
+		if call, ok := expr.Right.(*ast.FunctionCall); ok && !whole {
+			whole = c.completeCallOfCallable(env, call)
+		}
+		pipeCall := buildPipeCall(expr, whole)
 		if pipeCall == nil {
 			return []Diagnostic{{Message: "typechecker: invalid pipe expression", Node: expr}}, UnknownType{}
 		}
@@ -468,28 +471,6 @@ func (c *Checker) supportsComparisonInterface(leftType, rightType Type) bool {
 		return typeAssignable(leftType, rightType) && typeAssignable(rightType, leftType)
 	}
 	return false
-}
-
-func buildPipeCall(expr *ast.BinaryExpression, placeholderLambda bool) *ast.FunctionCall {
-	if expr == nil {
-		return nil
-	}
-	if placeholderLambda {
-		return ast.NewFunctionCall(expr.Right, []ast.Expression{expr.Left}, nil, false)
-	}
-	if call, ok := expr.Right.(*ast.FunctionCall); ok && call != nil {
-		args := append([]ast.Expression{expr.Left}, call.Arguments...)
-		typeArgs := call.TypeArguments
-		if len(typeArgs) > 0 {
-			copied := make([]ast.TypeExpression, len(typeArgs))
-			copy(copied, typeArgs)
-			typeArgs = copied
-		}
-		resolved := ast.NewFunctionCall(call.Callee, args, typeArgs, call.IsTrailingLambda)
-		resolved.Using = call.Using
-		return resolved
-	}
-	return ast.NewFunctionCall(expr.Right, []ast.Expression{expr.Left}, nil, false)
 }
 
 func binaryDiagnosticNode(expr *ast.BinaryExpression) ast.Node {

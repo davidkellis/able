@@ -477,6 +477,11 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 	argTypes := make([]Type, len(e.Arguments))
 	calleeType := Type(UnknownType{})
 	calleeExpr := e.Callee
+	if lambda, ok := calleeExpr.(*ast.LambdaExpression); ok && untypedLambdaParameters(lambda, len(e.Arguments)) {
+		diags, resultType = c.checkLambdaCall(env, e, lambda, expectedReturn)
+		c.infer.set(e, resultType)
+		return diags, resultType
+	}
 	if implicit, ok := calleeExpr.(*ast.ImplicitMemberExpression); ok {
 		// `#name(...)` is the method call `self.name(...)` (spec 7.6.2).
 		if member := c.implicitMemberAccess(env, implicit); member != nil {
@@ -667,19 +672,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			for i := 0; i < compareCount; i++ {
 				expected := expectedParams[i]
 				if !argMatches(argTypesForCheck[i], expected) {
-					if msg, ok := literalMismatchMessage(argTypesForCheck[i], expected); ok {
-						diags = append(diags, Diagnostic{
-							Message: fmt.Sprintf("typechecker: %s", msg),
-							Node:    argsForCheck[i],
-						})
-					} else {
-						diags = append(diags, assignabilityDiagnostic(
-							fmt.Sprintf("typechecker: argument %d has type %s, expected %s", i+1, typeName(argTypesForCheck[i]), typeName(expected)),
-							argsForCheck[i],
-							argTypesForCheck[i],
-							expected,
-						))
-					}
+					diags = append(diags, argumentMismatch(i, argsForCheck[i], argTypesForCheck[i], expected))
 				}
 			}
 			remaining := expectedParams[argCount:]
@@ -698,22 +691,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		for i := 0; i < compareCount; i++ {
 			expected := expectedParams[i]
 			if !argMatches(argTypesForCheck[i], expected) {
-				if typeName(argTypesForCheck[i]) == "AutomataRepeatKind" {
-					fmt.Printf("DEBUG automata actual=%#v expected=%#v\n", argTypesForCheck[i], expected)
-				}
-				if msg, ok := literalMismatchMessage(argTypesForCheck[i], expected); ok {
-					diags = append(diags, Diagnostic{
-						Message: fmt.Sprintf("typechecker: %s", msg),
-						Node:    argsForCheck[i],
-					})
-				} else {
-					diags = append(diags, assignabilityDiagnostic(
-						fmt.Sprintf("typechecker: argument %d has type %s, expected %s", i+1, typeName(argTypesForCheck[i]), typeName(expected)),
-						argsForCheck[i],
-						argTypesForCheck[i],
-						expected,
-					))
-				}
+				diags = append(diags, argumentMismatch(i, argsForCheck[i], argTypesForCheck[i], expected))
 			}
 		}
 		resultType = instantiated.Return
