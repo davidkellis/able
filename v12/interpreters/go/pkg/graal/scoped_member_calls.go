@@ -35,7 +35,7 @@ func (g *gen) scopedMemberAvailable(plan *openMemberCallPlan, name string) bool 
 			return true
 		}
 	}
-	return genericImplementationMethod(home, name)
+	return !plan.hasFallback && genericImplementationMethod(home, name)
 }
 
 // genericImplementationMethod reports an implementation for a family of types

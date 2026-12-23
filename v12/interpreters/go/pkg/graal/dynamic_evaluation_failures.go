@@ -40,9 +40,7 @@ func (g *gen) evaluationKey(node ast.Node) (string, bool) {
 	if dynamicDeclarationContext == nil || !g.inDynamicRealm() && g.file != dynamicDeclarationContext.file || node == nil {
 		return "", false
 	}
-	switch node.(type) {
-	case *ast.BinaryExpression, *ast.UnaryExpression, *ast.IndexExpression, *ast.FunctionCall, *ast.MemberAccessExpression, *ast.AssignmentExpression:
-	default:
+	if !receiverOperation(node) {
 		return "", false
 	}
 	if node.Span() == ast.ZeroSpan() {
@@ -59,6 +57,30 @@ func (g *gen) evaluationKey(node ast.Node) (string, bool) {
 		fmt.Fprintf(&key, "|%s=%s", name, typeIdentity(g.subst[name]))
 	}
 	return key.String(), true
+}
+
+// receiverOperation reports an operator, index or member: what it means depends
+// on the operand's type. A name that nothing declares fails the definition.
+func receiverOperation(node ast.Node) bool {
+	switch n := node.(type) {
+	case *ast.BinaryExpression, *ast.UnaryExpression, *ast.IndexExpression, *ast.MemberAccessExpression:
+		return true
+	case *ast.FunctionCall:
+		_, member := n.Callee.(*ast.MemberAccessExpression)
+		return member
+	case *ast.AssignmentExpression:
+		if n.Operator != ast.AssignmentDeclare && n.Operator != ast.AssignmentAssign {
+			return true
+		}
+		switch n.Left.(type) {
+		case *ast.IndexExpression, *ast.MemberAccessExpression:
+			return true
+		}
+		// `n += 2` can arrive as `n = n + 2` with a derived operation.
+		operation, compound := n.Right.(*ast.BinaryExpression)
+		return compound && operation.Span() == ast.ZeroSpan()
+	}
+	return false
 }
 
 func (g *gen) evaluationFailureOf(expr ast.Node) (string, bool) {

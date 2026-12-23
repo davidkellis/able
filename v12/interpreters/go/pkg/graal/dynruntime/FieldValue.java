@@ -135,6 +135,7 @@ public final class FieldValue {
         while (!result.nonObserving && result.view != null && result.view.observes()) result = result.view.observe(result.value);
         return result;
     }
+    boolean observing() { return !nonObserving && view != null && view.observes(); }
     // A required type first gets a chance to accept the raw handle. Observe
     // one layer on a miss so a nested Future can still match the next retry.
     public FieldValue observedLayer() {

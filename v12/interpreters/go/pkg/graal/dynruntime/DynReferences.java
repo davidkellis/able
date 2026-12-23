@@ -82,7 +82,9 @@ public final class DynReferences {
     }
     /** declaredMethod of a value whose type the caller's program does not declare. */
     public static FieldValue foreignMethod(FieldValue raw, String name, String known, Class<?> caller) {
-        FieldValue receiver=raw.valueView();
+        // A candidate of the caller can take a Future as a handle (spec 12.3).
+        if (raw.observing()) return null;
+        FieldValue receiver=raw;
         if (!(receiver.value instanceof NominalFields) || receiver.value.getClass().getClassLoader()==caller.getClassLoader()) return null;
         String pkg=NominalClasses.packageOf(receiver.value.getClass());
         if (pkg==null || pkg.equals(NominalClasses.packageOf(caller)) || known.contains("\n"+pkg+"\n")) return null;

@@ -45,7 +45,7 @@ func TestDynamicMethodExports(t *testing.T) {
 	runDynamicMethodTests(t, []dynamicMethodTest{
 		{"ordinary", "", "", "", `print(echo<i64>(box,7));print(box.echo<i64>(8));print(box?.echo<i64>(9));print(box.echo("text"))`, "7\n8\n9\ntext\n"},
 		{"bound", "", "", "", `saved:=box.echo;print(saved<i64>(7));print(saved("text"));safe:=box?.echo;print(safe<bool>(false))`, "7\ntext\nfalse\n"},
-		{"rename", "", "", "make,echo::renamed", `print(box.renamed<i64>(7));saved:=box.renamed;print(saved<i64>(8));do{print(box.echo<i64>(9))}rescue{case _:Error=>print("not imported")}`, "7\n8\nnot imported\n"},
+		{"rename", "", "", "make,echo::renamed", `print(box.renamed<i64>(7));saved:=box.renamed;print(saved<i64>(8));print(box.echo<i64>(9))`, "7\n8\n9\n"},
 		{"owner", "", `struct Box T{base:T};methods Box T{fn echo<U>(self:Self,v:U)->U{v};fn base(self:Self)->T{self.base}};fn make()->Box i64{Box{base:11_i64}}`, "make,echo,base", `print(box.echo<String>("text"));print(base(box));saved:=box.echo;print(saved<i64>(7))`, "text\n11\n7\n"},
 		{"zero_body", "", `count:=0_i64;struct Box{base:i64};methods Box{fn echo<T>(self:Self)->i64{count+=1_i64;self.base}};fn read()->i64{count};fn make()->Box{Box{base:11_i64}}`, "make,echo,read", `saved:=box.echo;print(read());print(saved<i64>());print(read())`, "0\n11\n1\n"},
 		{"nominal_result", "", "", "", `again:=box.echo(box);print(again.base);again.base=19_i64;print(box.base);print(again.echo<i64>(7))`, "11\n19\n7\n"},
@@ -81,12 +81,14 @@ func TestDynamicMethodPreparation(t *testing.T) {
 	})
 }
 
+// The method set of the package that declares the type is visible wherever the
+// value is; a method's own name need not be in scope (spec 9.4 step 2a).
 func TestDynamicMethodFieldsAndScope(t *testing.T) {
 	runDynamicMethodTests(t, []dynamicMethodTest{
 		{"field", "", `struct Box F{echo:F};methods Box F{fn echo<T>(self:Self,v:T)->String{"method"}};fn alternative(v:i64)->String{"field"};fn make(){Box{echo:alternative}}`, "make,echo", `print(box.echo(7_i64));saved:=box.echo;print(saved(7_i64));task:=spawn box.echo(7_i64);print(task.value()or{e=>raise e})`, "field\nfield\nfield\n"},
 		{"noncallable", "", `struct Box{echo:i64};methods Box{fn echo<T>(self:Self,v:T)->String{"wrong method"}};fn make()->Box{Box{echo:11_i64}}`, "make,echo", `do{print(box.echo<i64>(7))}rescue{case _:Error=>print("not callable")}`, "not callable\n"},
-		{"unimported", "", "", "make", `do{print(box.echo<i64>(7))}rescue{case _:Error=>print("not imported")}`, "not imported\n"},
-		{"namespace", "", "", "make", `dynimport $namespace::ns;do{print(box.echo<i64>(7))}rescue{case _:Error=>print("not imported")};print(ns.echo<i64>(box,8))`, "not imported\n8\n"},
+		{"unimported", "", "", "make", `print(box.echo<i64>(7))`, "7\n"},
+		{"namespace", "", "", "make", `dynimport $namespace::ns;print(box.echo<i64>(7));print(ns.echo<i64>(box,8))`, "7\n8\n"},
 		{"private_overload", "", `struct Box{base:i64};methods Box{fn echo<T>(self:Self,v:T)->String{"public"};private fn echo<T>(self:Self,v:Array T)->String{"private"}};fn make()->Box{Box{base:11_i64}}`, "make,echo", `print(echo(box,[7_i64]));print(box.echo([7_i64]));saved:=box.echo;print(saved([7_i64]))`, "public\npublic\npublic\n"},
 	})
 }
