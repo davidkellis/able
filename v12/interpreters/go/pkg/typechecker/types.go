@@ -265,6 +265,8 @@ type ConstraintObligation struct {
 	// designations are the `using` designations in effect where the
 	// obligation arose, for proofs deferred to the end of the module.
 	designations *designationSet
+	// open lists the called function's type parameters that nothing fixed.
+	open []string
 }
 
 type TypeParameterType struct {

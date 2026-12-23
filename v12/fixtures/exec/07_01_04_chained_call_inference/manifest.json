@@ -1,0 +1,24 @@
+{
+  "description": "chains of generic calls infer lambda parameters; an expected type does not reach range bounds; an Iterator binds an Iterable parameter",
+  "expect": {
+    "stdout": [
+      "2",
+      "n4,n6",
+      "10",
+      "8",
+      "v10",
+      "25,25",
+      "0x 1y",
+      "10",
+      "12",
+      "3",
+      "3",
+      "2",
+      "6",
+      "2",
+      "2",
+      "1"
+    ],
+    "exit": 0
+  }
+}

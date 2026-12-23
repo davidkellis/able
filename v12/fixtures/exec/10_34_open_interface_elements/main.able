@@ -1,0 +1,28 @@
+package exec_10_34_open_interface_elements
+
+interface P C for T { fn go(self: Self, c: C) -> String }
+struct A {}
+struct B {}
+struct D C { c: C }
+impl P String for A { fn go(self: Self, c: String) -> String { "a" + c } }
+impl P String for B { fn go(self: Self, c: String) -> String { "b" + c } }
+impl P C for D C where C: Display { fn go(self: Self, c: C) -> String { `d${self.c}${c}` } }
+struct Eng C { ps: Array (P C) }
+struct Tup C { Array (P C), i32 }
+methods Eng C { fn #all(c: C) -> String { s := ""; for p in #ps { s = s + p.go(c) }; s } fn of(ps: Array (P C)) -> Eng C { Eng { ps } } }
+fn all<C>(ps: Array (P C), c: C) -> String { s := ""; for p in ps { s = s + p.go(c) }; s }
+fn mk() -> P String { A {} }
+fn run_0() -> void {
+  print(Eng { ps: [mk(), B {}] }.all("x"))
+  print(Eng { ps: [A {}, B {}] }.all("y"))
+  print(Eng { ps: [D { c: 1 }] }.all(2))
+  print(all([A {}, B {}], "z"))
+  print(all([D { c: "q" }, A {}], "z"))
+  t := Tup { [B {}, A {}], 3 }
+  print(t.0[0]!!.go("t"))
+  print(Eng.of([B {}, A {}]).all("w"))
+}
+
+fn main() -> void {
+  run_0()
+}

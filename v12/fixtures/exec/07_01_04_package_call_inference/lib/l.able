@@ -1,0 +1,16 @@
+import able.collections.array
+struct Pt T { x: T, tag: String }
+struct Bag T { items: Array T }
+methods Bag T {
+  fn new() -> Bag T { Bag { items: [] } }
+  fn of(x: T) -> Bag T { Bag { items: [x] } }
+  fn #add(x: T) -> Self { #items.push(x); self }
+  fn #map<U>(f: T -> U) -> Bag U { Bag { items: #items.map(f) } }
+  fn #zip<U>(o: Bag U) -> Bag (Pt (?U)) { r := []; for u in o.items { r.push(Pt { x: u, tag: "z" }) }; Bag { items: r } }
+  fn #fold<B>(b: B, f: (B, T) -> B) -> B { #items.fold(b, f) }
+}
+impl Iterable T for Bag T { fn iterator(self: Self) -> (Iterator T) { self.items.iterator() } }
+fn wrap<T>(x: T) -> Pt T { Pt { x, tag: "w" } }
+fn each_of<T, U>(xs: Iterable T, f: T -> U) -> Bag U { Bag { items: xs.lazy().map(f).to_array() } }
+fn numbers() -> Bag i32 { Bag { items: [1, 2, 3] } }
+fn maybe<T>(x: T, ok: bool) -> ?T { if ok { x } else { nil } }

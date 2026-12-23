@@ -1,0 +1,40 @@
+package exec_06_07_generator_element_inference
+
+struct E1 { }
+impl Error for E1 { fn message(self: Self) -> String { "e1" } fn cause(self: Self) -> ?Error { nil } }
+fn all(xs: Iterator i32) -> String { s := ""; for x in xs { s = `${s}${x},` }; s }
+fn run_0() -> void {
+  g := Iterator { gen => do { gen.yield(1); do { gen.yield(2) } ensure { print("in") } } ensure { print("out") } }
+  print(all(g))
+  h := Iterator { gen => for x in [1, 2, 3] { if x == 2 { gen.yield(20) } else { gen.yield(x) } } }
+  print(all(h))
+  m := Iterator { gen =>
+    x: ?i32 := 4
+    x match { case v: i32 => gen.yield(v), case nil => gen.stop() }
+    do { gen.yield(7); raise E1 { } } rescue { case _: E1 => gen.yield(8) }
+    r := if true { gen.yield(9) } else { gen.stop() }
+    gen.stop()
+    gen.yield(10)
+  }
+  print(all(m))
+  s := Iterator { gen => do { gen.yield("a") } ensure { gen.yield("b") } }
+  for x in s { print(x) }
+}
+
+fn run_1() -> void {
+  g := Iterator { gen => do { gen.yield(1) } ensure { } }
+  for x in g { print(x) }
+}
+
+struct Fail { why: String }
+impl Error for Fail { fn message(self: Self) -> String { self.why } fn cause(self: Self) -> ?Error { nil } }
+fn first_ok<T>(fs: Array (() -> !T)) -> ?T { for f in fs { v := f() or { continue }; return v }; nil }
+fn run_2() -> void {
+  print(first_ok<i32>([{ => Fail { why: "x" } }, { => 5 }]))
+}
+
+fn main() -> void {
+  run_0()
+  run_1()
+  run_2()
+}

@@ -1,0 +1,57 @@
+package exec_11_02_or_handler_context
+
+import able.collections.array
+import able.collections.hash_map.{HashMap}
+
+struct S { n: ?i64 }
+fn g(m: ?u8) -> ?u8 { (m or { 0 }) + 1 }
+fn h(m: ?f32) -> f64 { (m or { 0 }) * 2 }
+fn t(v: i64 | u8 | String) -> String { v match { case _: u8 => "u8", case _: i64 => "i64", case _: String => "s" } }
+fn k(m: ?u8) -> i64 | u8 | String { 1 + (m or { 4 }) }
+fn run_0() -> void {
+  n: ?i64 := nil
+  n = 2 * (n or { 3 }) + 1; print(n)
+  n = 1 + n!!; print(n)
+  s := S { n: nil }
+  s.n = (s.n or { 0 }) - 5; print(s.n)
+  print(g(nil)); print(h(1.5)); print(t(k(nil))); print(k(7))
+  c := true; m: ?u8 := 3
+  m = (if c { m or { 0 } } else { 1 }) + 1; print(m)
+  w: i64 | String := (m or { 0 }) + 1_i32; print(w)
+}
+
+struct Bx T { v: T }
+methods Bx T { fn new(v: T) -> Bx T { Bx { v } } fn none() -> Bx (?T) { Bx { v: nil } } }
+fn ok<T>(x: T, b: bool) -> ?T { if b { x } else { nil } }
+fn name(b: bool) -> String { if b { "a" } else { "b" } }
+fn run_1() -> void {
+  xs := ok([1, 2], false) or {
+    print("empty")
+    []
+  }
+  xs.push(4)
+  print(xs.sum())
+  print((ok([[1]], false) or { Array.new() }).len())
+  m := ok(#{ "a": 1 }, false) or { #{} }
+  m.set("k", 2)
+  print(m.len())
+  n := ok(#{ "a": 1 }, true) or { e => HashMap.new() }
+  print(n.get("a") or { 0 })
+  b := ok(Bx.new(ok(1, true)), false) or { Bx.none() }
+  print(b.v == nil)
+  u := ok(1, false) or { name(true) }
+  print(u match { case i: i32 => "i", case s: String => s })
+  for x in ok(["q"], true) or { [] } { print(x) }
+}
+
+fn run_2() {
+  f := fn() -> !(Array i32) { [1, 2] }
+  xs := f() or { [] }
+  print(xs.len())
+}
+
+fn main() -> void {
+  run_0()
+  run_1()
+  run_2()
+}

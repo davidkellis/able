@@ -69,7 +69,7 @@ func (g *gen) argumentContexts(call *ast.FunctionCall) []valType {
 		if method.static || !g.methodSetVisible(method) {
 			continue
 		}
-		bound, matches := method.receiverBindings(receiver)
+		receiver, bound, matches := method.instanceBindings(receiver)
 		if !matches {
 			continue
 		}

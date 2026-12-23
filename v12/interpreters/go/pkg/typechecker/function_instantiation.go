@@ -140,7 +140,14 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 	}
 	if call != nil && len(inst.Obligations) > 0 {
 		var extraObligations []ConstraintObligation
+		var open []string
+		for _, param := range fnType.TypeParams {
+			if subst[param.Name] == nil {
+				open = append(open, param.Name)
+			}
+		}
 		for i := range inst.Obligations {
+			inst.Obligations[i].open = open
 			node := ast.Node(call)
 			if argNode, ok := argNodes[inst.Obligations[i].TypeParam]; ok {
 				node = argNode

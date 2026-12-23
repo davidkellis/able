@@ -109,6 +109,12 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 	types := []valType{success}
 	saved := g.overlay
 	defer func() { g.overlay = saved }()
+	fromSuccess := false
+	if !g.hinted && success.kind != kindNever && g.handlerNeedsContext(expr.Handler) {
+		previous := g.hint
+		defer func() { g.hint, g.hinted = previous, false }()
+		g.hint, g.hinted, fromSuccess = success, true, true
+	}
 	if plan.errorFailure || expr.ErrorBinding == nil && plan.nilFailure {
 		if expr.ErrorBinding != nil {
 			bound, exists := g.orBound[expr]
@@ -163,11 +169,41 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 	// A literal-only handler adopts the success type, as a branch result adopts
 	// its sibling's (spec 6.1.1).
 	shared, adopts := siblingLiteralType([]ast.Expression{expr.Expression, resultExpression(expr.Handler)}, types[:min(len(types), 2)])
-	if adopts && !g.hinted {
+	if fromSuccess && g.allAssignable(types[1:], success) {
+		plan.result, plan.literalHandler = success, true
+	} else if adopts && !g.hinted {
 		plan.result, plan.literalHandler = shared, true
 	} else if plan.result, err = g.joinFlowTypes(types); err != nil {
 		return err
 	}
 	g.orPlans[expr] = plan
 	return nil
+}
+
+// handlerNeedsContext reports an `or` handler whose value cannot be typed
+// alone (`{ [] }`, `{ Array.new() }`). It takes the success type, with which the
+// handler has to be compatible (spec 11.2.4).
+func (g *gen) handlerNeedsContext(handler *ast.BlockExpression) bool {
+	switch result := resultExpression(handler).(type) {
+	case *ast.ArrayLiteral:
+		return len(result.Elements) == 0
+	case *ast.MapLiteral:
+		return len(result.Elements) == 0
+	case *ast.FunctionCall:
+		if len(handler.Body) != 1 {
+			return false
+		}
+		_, err := g.inferType(result)
+		return err != nil
+	}
+	return false
+}
+
+func (g *gen) allAssignable(types []valType, want valType) bool {
+	for _, typ := range types {
+		if typ.kind != kindNever && !g.assignable(typ, want) {
+			return false
+		}
+	}
+	return true
 }
