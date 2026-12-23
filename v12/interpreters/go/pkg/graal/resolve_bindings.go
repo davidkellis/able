@@ -22,6 +22,9 @@ type bindingResolver struct {
 }
 
 func resolveModuleBindings(file string, module *ast.Module) error {
+	for _, function := range ast.MisplacedMethodShorthands(module) {
+		return fmt.Errorf("%s:%d: 'fn #%s' is only allowed in a methods or impl block", file, lineOf(function), function.ID.Name)
+	}
 	if err := inferLambdaParameters(file, module); err != nil {
 		return err
 	}

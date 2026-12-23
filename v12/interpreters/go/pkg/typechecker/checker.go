@@ -254,6 +254,12 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 			Node:    member,
 		})
 	}
+	for _, function := range ast.MisplacedMethodShorthands(module) {
+		diagnostics = append(diagnostics, Diagnostic{
+			Message: fmt.Sprintf("typechecker: 'fn #%s' is only allowed in a methods or impl block", function.ID.Name),
+			Node:    function,
+		})
+	}
 
 	activeBuiltins := c.builtinImplsForModule(module)
 	builtinCount := len(activeBuiltins)
