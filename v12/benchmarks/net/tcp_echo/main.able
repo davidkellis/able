@@ -18,10 +18,7 @@ fn receive_buffer() -> Array u8 {
 
 fn serve(listener: TcpListener, reuse: bool) -> void {
   loop {
-    conn := listener.accept() match {
-      case _: NetError => { return },
-      case stream: TcpStream => stream
-    }
+    conn := listener.accept() or { return }
     conn.set_nodelay(true)!!
     if reuse {
       buffer := receive_buffer()

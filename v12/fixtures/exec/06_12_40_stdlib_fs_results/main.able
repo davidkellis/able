@@ -26,8 +26,8 @@ fn kind(err: IOError) -> String {
   }
 }
 
-fn status(result: IOError | void) -> String {
-  result match { case err: IOError => kind(err), case _ => "ok" }
+fn status(result: !void) -> String {
+  result match { case err: IOError => kind(err), case other: Error => other.message(), case _ => "ok" }
 }
 
 fn rel(root: String, full: String) -> String { full.replace(`${root}/`, "") }
@@ -37,8 +37,8 @@ fn run(root: String) -> !void {
   fs.write_text(`${root}/sub/b.log`, "beta", true)!
   fs.write_text(`${root}/sub/deep/c.txt`, "gamma", true)!
 
-  print(`missing ${fs.read_text(`${root}/nope`) match { case e: IOError => kind(e), case s: String => s }}`)
-  print(`dir-as-file ${fs.read_text(`${root}/sub`) match { case e: IOError => kind(e), case s: String => s }}`)
+  print(`missing ${fs.read_text(`${root}/nope`) match { case e: IOError => kind(e), case _ => "read" }}`)
+  print(`dir-as-file ${fs.read_text(`${root}/sub`) match { case e: IOError => kind(e), case _ => "read" }}`)
   print(`rmdir ${status(fs.remove(`${root}/sub`, false))}`)
   print(`mkdir ${status(fs.create_dir(`${root}/sub`))}`)
   print(`under-file ${status(fs.create_dir_all(`${root}/a.txt/x`))}`)

@@ -12,9 +12,10 @@ fn show(parts: Array String) -> String {
   out
 }
 
-fn parsed(value: NumberParseError | f64) -> String {
+fn parsed(value: !f64) -> String {
   value match {
     case err: NumberParseError => `error ${err.message()}`,
+    case other: Error => `not a NumberParseError: ${other.message()}`,
     case number: f64 => number.format_fixed(3)
   }
 }

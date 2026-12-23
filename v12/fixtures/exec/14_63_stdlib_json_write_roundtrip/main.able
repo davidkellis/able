@@ -6,9 +6,10 @@ import able.text.string.{String}
 ## Semantics: able.json writes compact and indented JSON with escaping and
 ## shortest round-trip floats, keeps i64 integers exact, and round-trips.
 
-fn text_of(result: JsonError | String) -> String {
+fn text_of(result: !String) -> String {
   result match {
     case error: JsonError => `error: ${error.message}`,
+    case other: Error => `not a JsonError: ${other.message()}`,
     case text: String => text
   }
 }
@@ -40,18 +41,15 @@ fn main() -> void {
 
   source := "{\"z\":[1,2.5,-0,1e2,9223372036854775807,9223372036854775808],\"a\":{\"k\":\"v\"}}"
   parse(source) match {
-    case error: JsonError => print(`parse error: ${error.message}`),
+    case error: Error => print(`parse error: ${error.message()}`),
     case value: JsonValue => {
       print(text_of(stringify(value)))
       reparsed := parse(text_of(stringify(value)))
       print(`roundtrip ${reparsed == value}`)
       value match {
         case object: JsonObject => {
-          values := object.array("z") match {
-            case array: JsonArray => array,
-            case error: JsonError => { raise error }
-          }
-          print(`kinds ${values.integer(4) match { case n: i64 => `${n}`, case _: JsonError => "error" }} ${values.integer(5) match { case _: i64 => "int", case _: JsonError => "not an i64" }} ${values.integer(3) match { case n: i64 => `${n}`, case _: JsonError => "error" }}`)
+          values := object.array("z")!!
+          print(`kinds ${values.integer(4) match { case n: i64 => `${n}`, case _: Error => "error" }} ${values.integer(5) match { case _: JsonError => "not an i64", case _ => "int" }} ${values.integer(3) match { case n: i64 => `${n}`, case _: Error => "error" }}`)
         },
         case _ => print("not an object")
       }
