@@ -487,11 +487,15 @@ func (g *gen) fail(node ast.Node, format string, args ...any) error {
 	return err
 }
 
-func lineOf(node ast.Node) int {
-	if node == nil {
-		return 0
+func (g *gen) emitStmtList(stmts []ast.Statement) (bool, error) {
+	g.initializeLocalFunctions(stmts)
+	for _, stmt := range stmts {
+		terminated, err := g.emitStmt(stmt)
+		if err != nil || terminated {
+			return terminated, err
+		}
 	}
-	return node.Span().Start.Line
+	return false, nil
 }
 
 func isPrint(call *ast.FunctionCall) bool {

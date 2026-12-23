@@ -254,7 +254,7 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 				}
 				return funcType(sig.params, sig.ret), nil
 			}
-			return valType{}, &pendingTypeArgument{name: "generic callable context"}
+			return valType{}, &pendingTypeArgument{name: "the parameter types of this function value; annotate them or write the call's type arguments"}
 		}
 	}
 	if err == nil && typ.kind == kindFuture && wantErr == nil && g.hinted && want.kind != kindFuture && g.assignable(typ.futureResult(), want) {

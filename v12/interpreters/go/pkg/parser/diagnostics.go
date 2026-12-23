@@ -56,8 +56,9 @@ func wrapParseError(node *sitter.Node, err error) error {
 func syntaxError(root *sitter.Node, source []byte) *ParseError {
 	missing := findFirstMissingNode(root)
 	errorNode := missing
-	if errorNode == nil {
-		errorNode = findFirstErrorNode(root)
+	unreadable := unreadableNode(root)
+	if missing == nil || unreadable != nil && unreadable.StartByte() < missing.StartByte() {
+		errorNode = unreadable
 	}
 	if errorNode == nil {
 		errorNode = root
@@ -67,12 +68,17 @@ func syntaxError(root *sitter.Node, source []byte) *ParseError {
 		location = locationForNode(errorNode)
 	}
 	problem := ""
-	if missing != nil {
+	if missing != nil && errorNode == missing {
 		problem = "expected " + formatExpectedKind(nodeKind(missing))
 	} else if errorNode != nil && errorNode.IsError() {
 		// The parser gave up here; what it cannot read starts at this text.
 		if text := lineFrom(source, errorNode.StartByte()); text != "" {
 			problem = fmt.Sprintf("near `%s`", text)
+		}
+		if missing != nil {
+			if expected := formatExpectedKind(nodeKind(missing)); strings.HasPrefix(expected, "'") {
+				problem += "; expected " + expected
+			}
 		}
 	}
 	message := "parser: syntax error"
@@ -134,6 +140,27 @@ func findFirstMissingNode(root *sitter.Node) *sitter.Node {
 		}
 	})
 	return best
+}
+
+// unreadableNode is the first text the parser could not read. An error that
+// starts on an earlier line than one inside it only holds what was read before
+// the inner one.
+func unreadableNode(root *sitter.Node) *sitter.Node {
+	found := findFirstErrorNode(root)
+	for found != nil {
+		var inner *sitter.Node
+		for i := uint(0); i < found.ChildCount(); i++ {
+			child := findFirstErrorNode(found.Child(i))
+			if child != nil && (inner == nil || child.StartByte() < inner.StartByte()) {
+				inner = child
+			}
+		}
+		if inner == nil || inner.StartPosition().Row == found.StartPosition().Row {
+			break
+		}
+		found = inner
+	}
+	return found
 }
 
 func findFirstErrorNode(root *sitter.Node) *sitter.Node {

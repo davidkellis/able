@@ -53,7 +53,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		}
 		typ := FloatType{Suffix: suffix}
 		c.infer.set(e, typ)
-		return nil, typ
+		return floatLiteralFitDiagnostics(e, typ), typ
 	case *ast.BooleanLiteral:
 		typ := PrimitiveType{Kind: PrimitiveBool}
 		c.infer.set(e, typ)
@@ -318,6 +318,13 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	if expr == nil || expected == nil || isUnknownType(expected) {
 		return c.checkExpression(env, expr)
 	}
+	if literal, floating := expr.(*ast.FloatLiteral); floating && literal.FloatType == nil {
+		target := c.numericLiteralContext(expected)
+		if misfit := floatLiteralFitDiagnostics(literal, target); len(misfit) != 0 {
+			c.infer.set(expr, target)
+			return misfit, target
+		}
+	}
 	c.narrowLocalFromExpected(env, expr, expected)
 	if lambda, ok := expr.(*ast.LambdaExpression); ok && lambda != nil {
 		// `?(A -> B)` and `!(A -> B)` type a lambda through their callable.
@@ -489,6 +496,11 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 	argTypes := make([]Type, len(e.Arguments))
 	calleeType := Type(UnknownType{})
 	calleeExpr := e.Callee
+	if lambda, ok := calleeExpr.(*ast.LambdaExpression); ok && untypedLambdaParameters(lambda, len(e.Arguments)) {
+		diags, resultType = c.checkLambdaCall(env, e, lambda, expectedReturn)
+		c.infer.set(e, resultType)
+		return diags, resultType
+	}
 	if implicit, ok := calleeExpr.(*ast.ImplicitMemberExpression); ok {
 		// `#name(...)` is the method call `self.name(...)` (spec 7.6.2).
 		if member := c.implicitMemberAccess(env, implicit); member != nil {
@@ -681,19 +693,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			for i := 0; i < compareCount; i++ {
 				expected := expectedParams[i]
 				if !argMatches(argTypesForCheck[i], expected) {
-					if msg, ok := literalMismatchMessage(argTypesForCheck[i], expected); ok {
-						diags = append(diags, Diagnostic{
-							Message: fmt.Sprintf("typechecker: %s", msg),
-							Node:    argsForCheck[i],
-						})
-					} else {
-						diags = append(diags, assignabilityDiagnostic(
-							fmt.Sprintf("typechecker: argument %d has type %s, expected %s", i+1, typeName(argTypesForCheck[i]), typeName(expected)),
-							argsForCheck[i],
-							argTypesForCheck[i],
-							expected,
-						))
-					}
+					diags = append(diags, argumentMismatch(i, argsForCheck[i], argTypesForCheck[i], expected))
 				}
 			}
 			remaining := expectedParams[argCount:]
@@ -712,22 +712,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		for i := 0; i < compareCount; i++ {
 			expected := expectedParams[i]
 			if !argMatches(argTypesForCheck[i], expected) {
-				if typeName(argTypesForCheck[i]) == "AutomataRepeatKind" {
-					fmt.Printf("DEBUG automata actual=%#v expected=%#v\n", argTypesForCheck[i], expected)
-				}
-				if msg, ok := literalMismatchMessage(argTypesForCheck[i], expected); ok {
-					diags = append(diags, Diagnostic{
-						Message: fmt.Sprintf("typechecker: %s", msg),
-						Node:    argsForCheck[i],
-					})
-				} else {
-					diags = append(diags, assignabilityDiagnostic(
-						fmt.Sprintf("typechecker: argument %d has type %s, expected %s", i+1, typeName(argTypesForCheck[i]), typeName(expected)),
-						argsForCheck[i],
-						argTypesForCheck[i],
-						expected,
-					))
-				}
+				diags = append(diags, argumentMismatch(i, argsForCheck[i], argTypesForCheck[i], expected))
 			}
 		}
 		resultType = c.callResultType(instantiated)
@@ -894,7 +879,7 @@ func mergeMapComponentType(current Type, candidate Type, label string, node ast.
 		return candidate, nil
 	}
 	diag := Diagnostic{
-		Message: fmt.Sprintf("typechecker: %s expects type %s, got %s", label, current.Name(), candidate.Name()),
+		Message: fmt.Sprintf("typechecker: %s expects type %s, got %s", label, typeName(current), typeName(candidate)),
 		Node:    node,
 	}
 	return current, []Diagnostic{diag}

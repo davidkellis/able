@@ -22,6 +22,7 @@ type declarationCollector struct {
 	localTypeNames   map[string]struct{}
 	importedBindings map[string]Type
 	refreshingTypes  bool
+	structShapes     map[*ast.StructDefinition]structShape
 	// hktSelfConstructor is the bare constructor target of the constructor
 	// interface implementation being collected (`impl Mappable A for Opt`):
 	// there `Self` is `Opt A`, and `Self B` applies the constructor to B.
@@ -170,7 +171,8 @@ func (c *declarationCollector) predeclareTypeNames(stmts []ast.Statement) {
 			if def.ID == nil || def.ID.Name == "" || !c.predeclares(def.ID.Name) {
 				continue
 			}
-			c.env.Define(def.ID.Name, StructType{StructName: def.ID.Name})
+			shape := c.structShapeOf(def)
+			c.env.Define(def.ID.Name, StructType{StructName: def.ID.Name, Fields: shape.fields, Positional: shape.positional})
 		case *ast.UnionDefinition:
 			if def.ID == nil || def.ID.Name == "" || !c.predeclares(def.ID.Name) {
 				continue

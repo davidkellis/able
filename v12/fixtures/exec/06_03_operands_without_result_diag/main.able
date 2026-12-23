@@ -1,0 +1,21 @@
+## Operands and literals without a result type are rejected where they stand
+## (spec 6.1.1, 6.3.2, 14.1.4).
+struct Pt { x: i32 }
+fn half() -> f32 { 1e39 }
+fn main() -> void {
+  p := Pt { x: 1 }
+  print("a" + 1)
+  print(p + p)
+  print(p < p)
+  print(true * 2)
+  f: f32 := 1e39
+  i: i32 := 1.5
+  a: i128 := 1
+  b: u128 := 5
+  c: u64 := 5
+  print(a == b)
+  print(b + 1)
+  print(b + a)
+  print(c - a)
+  m := #{ "a": 1, "b": "c" }
+}

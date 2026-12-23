@@ -4,31 +4,51 @@ import "able/interpreter-go/pkg/ast"
 
 // Make inner callable boundaries explicit before arity collection and rewriting
 // create an enclosing shorthand lambda. Its parameters must remain independent.
-func (g *gen) bindNestedPlaceholderArguments(expr ast.Expression) (ast.Expression, error) {
+// context is the type expr's position expects, if known.
+func (g *gen) bindNestedPlaceholderArguments(expr ast.Expression, context valType) (ast.Expression, error) {
 	var err error
 	visit := func(child ast.Expression) ast.Expression {
 		if err != nil {
 			return child
 		}
 		var result ast.Expression
-		result, err = g.bindNestedPlaceholderArguments(child)
+		result, err = g.bindNestedPlaceholderArguments(child, valType{})
 		return result
 	}
+	part := func(value ast.Expression, contexts []valType, i int) ast.Expression {
+		if err != nil {
+			return value
+		}
+		var want, bound = valType{}, value
+		if i < len(contexts) {
+			want = contexts[i]
+		}
+		if want.kind == kindFunc {
+			bound, err = g.bindPlaceholderBoundary(value, want)
+		} else {
+			bound, err = g.bindNestedPlaceholderArguments(value, want)
+		}
+		return bound
+	}
 	switch n := expr.(type) {
+	case *ast.ArrayLiteral:
+		copy := *n
+		copy.Elements = append([]ast.Expression(nil), n.Elements...)
+		contexts := g.literalPartContexts(n, context)
+		for i, element := range n.Elements {
+			copy.Elements[i] = part(element, contexts, i)
+		}
+		expr = &copy
 	case *ast.StructLiteral:
 		copy := *n
 		copy.Fields = append([]*ast.StructFieldInitializer(nil), n.Fields...)
-		contexts := g.literalPartContexts(n, valType{})
+		contexts := g.literalPartContexts(n, context)
 		for i, field := range n.Fields {
 			if field == nil || err != nil {
 				continue
 			}
 			bound := *field
-			if i < len(contexts) && contexts[i].kind == kindFunc {
-				bound.Value, err = g.bindPlaceholderBoundary(field.Value, contexts[i])
-			} else {
-				bound.Value = visit(field.Value)
-			}
+			bound.Value = part(field.Value, contexts, i)
 			copy.Fields[i] = &bound
 		}
 		expr = &copy
@@ -61,7 +81,11 @@ func (g *gen) bindNestedPlaceholderArguments(expr ast.Expression) (ast.Expressio
 					continue
 				}
 			}
-			copy.Arguments[i] = visit(arg)
+			var want valType
+			if i < len(params) && params[i].kind != kindFunc {
+				want = params[i]
+			}
+			copy.Arguments[i], err = g.bindNestedPlaceholderArguments(arg, want)
 		}
 		expr = &copy
 	case *ast.BinaryExpression:
@@ -109,7 +133,7 @@ func (g *gen) bindPlaceholderBoundary(value ast.Expression, want valType) (ast.E
 	if owned {
 		return lambda, nil
 	}
-	return g.bindNestedPlaceholderArguments(value)
+	return g.bindNestedPlaceholderArguments(value, valType{})
 }
 
 func placeholderReceiver(call *ast.FunctionCall) bool {

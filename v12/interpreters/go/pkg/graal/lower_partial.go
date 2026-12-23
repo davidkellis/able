@@ -30,6 +30,9 @@ type partialPlan struct {
 }
 
 func (g *gen) partialValue(expr ast.Expression) (*partialPlan, error) {
+	if call, ok := expr.(*ast.FunctionCall); ok {
+		g.noteCalledLambda(call)
+	}
 	if expr == nil || containsPlaceholder(expr) {
 		return nil, nil
 	}

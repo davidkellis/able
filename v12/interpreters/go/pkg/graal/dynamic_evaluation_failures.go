@@ -29,6 +29,7 @@ func (failure *evaluationFailure) Error() string { return failure.located }
 func (g *gen) locateFailure(err error, node ast.Node) {
 	locateAmbiguity(err, node)
 	locateTypeError(err, g.file, node)
+	g.noteFailure(err, node)
 	var failure *evaluationFailure
 	if err != nil && errors.As(err, &failure) && failure.key == "" {
 		failure.key, _ = g.evaluationKey(node)

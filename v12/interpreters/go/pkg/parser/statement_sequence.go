@@ -62,39 +62,48 @@ func isConditionalClauseStatement(node *sitter.Node) bool {
 // `if` expression ending the statement before it.
 func (ctx *parseContext) attachConditionalClause(statements []ast.Statement, node *sitter.Node) error {
 	var target *ast.IfExpression
+	var chain []ast.Expression
 	if len(statements) > 0 {
-		target = findIfExpressionTarget(statements[len(statements)-1])
+		target, chain = ctx.ifExpressionTarget(statements[len(statements)-1])
+	}
+	keyword, elseClause := "else", node
+	if nodeKind(node) == "elsif_clause_statement" {
+		keyword = "elsif"
 	}
 	if target == nil {
-		return wrapParseError(node, fmt.Errorf("parser: %s without preceding if expression", nodeKind(node)))
+		return wrapParseError(node, fmt.Errorf("parser: `%s` without an `if` before it", keyword))
 	}
-	elseClause := node
-	if nodeKind(node) == "elsif_clause_statement" {
-		if target.ElseBody != nil {
-			return wrapParseError(node, fmt.Errorf("parser: elsif clause after else"))
-		}
+	if target.ElseBody != nil {
+		return wrapParseError(node, fmt.Errorf("parser: `%s` after the `else` of this `if`", keyword))
+	}
+	if keyword == "elsif" {
 		clause, err := ctx.parseElseIfClause(node)
 		if err != nil {
 			return wrapParseError(node, err)
 		}
-		target.ElseIfClauses = append(target.ElseIfClauses, clause)
-		extendExpressionToNode(target, node)
-		if elseClause = childByFieldName(node, "else_clause"); elseClause == nil {
-			return nil
+		if conditionBinds(clause.Condition) {
+			rest := ast.NewIfExpression(clause.Condition, clause.Body, nil, nil)
+			annotateExpression(rest, node)
+			target.ElseBody = ctx.conditionScope(rest, node)
+			target = rest
+		} else {
+			target.ElseIfClauses = append(target.ElseIfClauses, clause)
 		}
+		elseClause = childByFieldName(node, "else_clause")
 	}
-	if target.ElseBody != nil {
-		return wrapParseError(elseClause, fmt.Errorf("parser: duplicate else clause"))
+	if elseClause != nil {
+		bodyNode := childByFieldName(elseClause, "alternative")
+		if bodyNode == nil {
+			return wrapParseError(elseClause, fmt.Errorf("parser: else clause missing body"))
+		}
+		body, err := ctx.parseBlock(bodyNode)
+		if err != nil {
+			return wrapParseError(bodyNode, err)
+		}
+		target.ElseBody = body
 	}
-	bodyNode := childByFieldName(elseClause, "alternative")
-	if bodyNode == nil {
-		return wrapParseError(elseClause, fmt.Errorf("parser: else clause missing body"))
+	for _, expr := range chain {
+		extendExpressionToNode(expr, node)
 	}
-	body, err := ctx.parseBlock(bodyNode)
-	if err != nil {
-		return wrapParseError(bodyNode, err)
-	}
-	target.ElseBody = body
-	extendExpressionToNode(target, elseClause)
 	return nil
 }

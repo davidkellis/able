@@ -21,6 +21,7 @@ type Checker struct {
 	taskBodyDepth          int            // spawn and iterator bodies
 	generatorFrame         int            // len(returnTypeStack)+1 directly inside a generator body
 	deferredDepth          int            // lambda and spawn bodies
+	openLambdas            int            // lambda bodies checked before their parameter types are known
 	typeNameReceiver       ast.Expression // where a type's name is allowed
 	functionGenericStack   []functionGenericContext
 	rescueDepth            int

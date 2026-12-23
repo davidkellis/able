@@ -110,7 +110,7 @@ func (g *gen) scanMapLiteral(literal *ast.MapLiteral) error {
 	statements = append(statements, ast.ID(name))
 	body := ast.Block(statements...)
 	ast.Walk(body, func(node ast.Node) bool {
-		if lineOf(node) == 0 {
+		if lineOf(node).line == 0 {
 			inheritSyntaxSource(literal, node)
 		}
 		return true

@@ -19,31 +19,117 @@ type structBoundUse struct {
 	constraints []Type
 	nodes       []ast.TypeExpression
 	arg         ast.TypeExpression
+	// For a struct named through an alias (`Table Vec` for `type Table V =
+	// Two String V`), written is its argument in the alias target and inputs
+	// the alias arguments the target's parameters stand for.
+	written Type
+	inputs  map[string]ast.TypeExpression
+}
+
+// subject is the argument's type; resolve gives the types of written
+// expressions.
+func (use structBoundUse) subject(resolve func(ast.TypeExpression) Type) Type {
+	if use.written == nil {
+		return resolve(use.arg)
+	}
+	bound := map[string]Type{}
+	for name, input := range use.inputs {
+		if bound[name] = resolve(input); bound[name] == nil {
+			bound[name] = UnknownType{}
+		}
+	}
+	return substituteType(use.written, bound)
+}
+
+// aliasBoundUses lists the constrained struct arguments in an alias target
+// that mention the alias's parameters; the others are checked at its
+// declaration.
+func aliasBoundUses(alias AliasType, args []ast.TypeExpression) []structBoundUse {
+	inputs := map[string]ast.TypeExpression{}
+	for i, param := range alias.TypeParams {
+		if i < len(args) && param.Name != "" {
+			inputs[param.Name] = args[i]
+		}
+	}
+	var uses []structBoundUse
+	constrainedArguments(alias.Target, func(use structBoundUse, written Type) {
+		for _, name := range typeParameterNames(written) {
+			if use.arg == nil {
+				use.arg = inputs[name]
+			}
+		}
+		if use.arg == nil {
+			return
+		}
+		if _, direct := written.(TypeParameterType); !direct {
+			use.written, use.inputs = written, inputs
+		}
+		uses = append(uses, use)
+	})
+	return uses
+}
+
+// constrainedArguments visits the arguments in t of structs that constrain
+// them.
+func constrainedArguments(t Type, visit func(use structBoundUse, argument Type)) {
+	walkType(t, func(t Type) {
+		applied, ok := t.(AppliedType)
+		if !ok {
+			return
+		}
+		st, ok := applied.Base.(StructType)
+		if !ok {
+			return
+		}
+		constrained := structParamConstraints(st)
+		for i, argument := range applied.Arguments {
+			if i < len(st.TypeParams) {
+				if use, ok := constrained[st.TypeParams[i].Name]; ok {
+					visit(use, argument)
+				}
+			}
+		}
+	})
+}
+
+// aliasBoundDiagnostics checks the arguments an alias target fixes itself
+// (`type Table V = Two String V` fixes K); its uses give the others.
+func (c *Checker) aliasBoundDiagnostics(def *ast.TypeAliasDefinition) []Diagnostic {
+	alias, ok := lookupAliasInEnv(c.global, identifierName(def.ID))
+	if !ok || alias.Definition != def {
+		return nil
+	}
+	var obligations []ConstraintObligation
+	constrainedArguments(alias.Target, func(use structBoundUse, argument Type) {
+		if typeHasTypeParameter(argument) || typeMentionsUnknown(argument) {
+			return
+		}
+		for _, constraint := range use.constraints {
+			obligations = append(obligations, ConstraintObligation{
+				Owner: fmt.Sprintf("struct %s", use.owner), TypeParam: use.param,
+				Constraint: constraint, Subject: argument, Node: def.TargetType,
+			})
+		}
+	})
+	return c.evaluateObligations(obligations)
 }
 
 func lookupStructInEnv(env *Environment, name string) (StructType, bool) {
 	if env == nil || name == "" {
 		return StructType{}, false
 	}
-	decl, ok := env.Lookup(name)
-	if !ok {
-		return StructType{}, false
+	decl, _ := env.Lookup(name)
+	st, ok := decl.(StructType)
+	return st, ok
+}
+
+func lookupAliasInEnv(env *Environment, name string) (AliasType, bool) {
+	if env == nil || name == "" {
+		return AliasType{}, false
 	}
-	switch typed := decl.(type) {
-	case StructType:
-		return typed, true
-	case AliasType:
-		inst, _ := instantiateAlias(typed, nil)
-		switch resolved := inst.(type) {
-		case StructType:
-			return resolved, true
-		case AppliedType:
-			if st, ok := resolved.Base.(StructType); ok {
-				return st, true
-			}
-		}
-	}
-	return StructType{}, false
+	decl, _ := env.Lookup(name)
+	alias, ok := decl.(AliasType)
+	return alias, ok
 }
 
 // structParamConstraints gathers each type parameter's inline and where-clause
@@ -76,6 +162,9 @@ func structBoundUses(env *Environment, expr ast.TypeExpression) []structBoundUse
 		switch t := expr.(type) {
 		case *ast.GenericTypeExpression:
 			if base, ok := t.Base.(*ast.SimpleTypeExpression); ok && base.Name != nil {
+				if alias, found := lookupAliasInEnv(env, base.Name.Name); found {
+					uses = append(uses, aliasBoundUses(alias, t.Arguments)...)
+				}
 				if st, found := lookupStructInEnv(env, base.Name.Name); found {
 					constrained := structParamConstraints(st)
 					for idx, arg := range t.Arguments {
@@ -130,12 +219,14 @@ func (c *declarationCollector) impliedStructBounds(exprs []ast.TypeExpression, p
 	var concrete []ConstraintObligation
 	for _, expr := range exprs {
 		for _, use := range structBoundUses(c.env, expr) {
-			if simple, ok := use.arg.(*ast.SimpleTypeExpression); ok && simple.Name != nil && own[simple.Name.Name] {
+			if simple, ok := use.arg.(*ast.SimpleTypeExpression); ok && use.written == nil && simple.Name != nil && own[simple.Name.Name] {
 				name := simple.Name.Name
 				where = append(where, WhereConstraintSpec{TypeParam: name, Subject: TypeParameterType{ParameterName: name}, Constraints: use.constraints})
 				continue
 			}
-			subject := c.resolveTypeExpressionWithOptions(use.arg, scope, typeResolutionOptions{})
+			subject := use.subject(func(arg ast.TypeExpression) Type {
+				return c.resolveTypeExpressionWithOptions(arg, scope, typeResolutionOptions{})
+			})
 			if subject == nil || typeMentionsUnknown(subject) || typeMentionsParameters(subject, inScope) {
 				continue
 			}
@@ -164,7 +255,7 @@ func (c *Checker) pushImplementationScope(spec *ImplementationSpec) {
 	}
 	if spec.Definition != nil {
 		for _, use := range structBoundUses(c.global, spec.Definition.TargetType) {
-			if simple, ok := use.arg.(*ast.SimpleTypeExpression); ok && simple.Name != nil && own[simple.Name.Name] {
+			if simple, ok := use.arg.(*ast.SimpleTypeExpression); ok && use.written == nil && simple.Name != nil && own[simple.Name.Name] {
 				where = append(where, WhereConstraintSpec{
 					TypeParam: simple.Name.Name, Subject: TypeParameterType{ParameterName: simple.Name.Name}, Constraints: use.constraints,
 				})
@@ -188,7 +279,7 @@ func (c *Checker) concreteStructBoundDiagnostics(expr ast.TypeExpression) []Diag
 	c.structBoundsChecked[expr] = true
 	var obligations []ConstraintObligation
 	for _, use := range structBoundUses(c.global, expr) {
-		subject := c.resolveTypeReference(use.arg)
+		subject := use.subject(c.resolveTypeReference)
 		if subject == nil || typeMentionsUnknown(subject) || typeHasTypeParameter(subject) {
 			continue
 		}
@@ -227,50 +318,48 @@ func typeHasTypeParameter(t Type) bool {
 // typeParameterNames lists the type parameters named in t.
 func typeParameterNames(t Type) []string {
 	var names []string
-	var walk func(Type)
-	walk = func(t Type) {
-		switch v := t.(type) {
-		case TypeParameterType:
-			names = append(names, v.ParameterName)
-		case AppliedType:
-			walk(v.Base)
-			for _, arg := range v.Arguments {
-				walk(arg)
-			}
-		case NullableType:
-			walk(v.Inner)
-		case UnionLiteralType:
-			for _, member := range v.Members {
-				walk(member)
-			}
-		case UnionType:
-			if len(v.TypeParams) == 0 { // an instantiated generic union, or a plain one
-				for _, member := range v.Variants {
-					walk(member)
-				}
-			}
-		case FunctionType:
-			for _, param := range v.Params {
-				walk(param)
-			}
-			walk(v.Return)
-		case ArrayType:
-			walk(v.Element)
-		case IteratorType:
-			walk(v.Element)
-		case RangeType:
-			walk(v.Element)
-		case MapType:
-			walk(v.Key)
-			walk(v.Value)
-		case FutureType:
-			walk(v.Result)
-		case StructInstanceType:
-			for _, arg := range v.TypeArgs {
-				walk(arg)
-			}
+	walkType(t, func(t Type) {
+		if param, ok := t.(TypeParameterType); ok {
+			names = append(names, param.ParameterName)
+		}
+	})
+	return names
+}
+
+// walkType visits t and the types it is made of.
+func walkType(t Type, visit func(Type)) {
+	visit(t)
+	walk := func(parts ...Type) {
+		for _, part := range parts {
+			walkType(part, visit)
 		}
 	}
-	walk(t)
-	return names
+	switch v := t.(type) {
+	case AppliedType:
+		walk(v.Base)
+		walk(v.Arguments...)
+	case NullableType:
+		walk(v.Inner)
+	case UnionLiteralType:
+		walk(v.Members...)
+	case UnionType:
+		if len(v.TypeParams) == 0 { // an instantiated generic union, or a plain one
+			walk(v.Variants...)
+		}
+	case FunctionType:
+		walk(v.Params...)
+		walk(v.Return)
+	case ArrayType:
+		walk(v.Element)
+	case IteratorType:
+		walk(v.Element)
+	case RangeType:
+		walk(v.Element)
+	case MapType:
+		walk(v.Key, v.Value)
+	case FutureType:
+		walk(v.Result)
+	case StructInstanceType:
+		walk(v.TypeArgs...)
+	}
 }

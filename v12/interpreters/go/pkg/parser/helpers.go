@@ -17,10 +17,13 @@ type parseContext struct {
 	elseBindings int // temporaries of desugared declaration `else`
 	// staticImports notes an `import pkg.{Type.fn}` selector.
 	staticImports bool
+	// conditionScopes holds the blocks scopeIfChain wraps around the part of an
+	// `if` chain that starts at a declaring condition.
+	conditionScopes map[*ast.BlockExpression]bool
 }
 
 func newParseContext(source []byte) *parseContext {
-	return &parseContext{source: source, structKinds: make(map[string]ast.StructKind)}
+	return &parseContext{source: source, structKinds: make(map[string]ast.StructKind), conditionScopes: map[*ast.BlockExpression]bool{}}
 }
 
 func (ctx *parseContext) parseQualifiedIdentifier(node *sitter.Node) ([]*ast.Identifier, error) {

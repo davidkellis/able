@@ -1,0 +1,48 @@
+## `else` and `elsif` on their own line after conditions that declare a name
+## (spec 8.1.1, 5.2).
+struct P { a: ?i32, b: i32 | String }
+fn kind(t: i32 | String) -> String {
+  if n: String := t { n }
+  else { "none" }
+}
+fn which(t: ?i32) -> String {
+  if n := t { `some ${n}` }
+  elsif t == nil { "nil" }
+  else { "none" }
+}
+fn chain(p: P, k: i32) -> String {
+  r := if k == 0 { "zero" }
+  elsif n := p.a { `a ${n}` }
+  elsif k == 1 { "one" }
+  elsif s: String := p.b { s }
+  elsif i: i32 := p.b { `b ${i}` } else { "end" }
+  r
+}
+fn early(t: ?i32) -> i32 {
+  return if n: i32 := t { n }
+  else { -1 }
+}
+fn same(p: P) -> String {
+  if n := p.a { `${n}` }
+  elsif n: String := p.b { n }
+  else { "x" }
+}
+fn main() -> void {
+  print(kind("x")); print(kind(1))
+  print(which(nil)); print(which(4))
+  print(chain(P { a: 1, b: 2 }, 0)); print(chain(P { a: 1, b: 2 }, 5))
+  print(chain(P { a: nil, b: 2 }, 1)); print(chain(P { a: nil, b: "s" }, 2)); print(chain(P { a: nil, b: 3 }, 2))
+  print(early(7)); print(early(nil))
+  print(same(P { a: 1, b: 2 })); print(same(P { a: nil, b: "q" })); print(same(P { a: nil, b: 3 }))
+  f := { t: ?i32 =>
+    if n := t { n }
+    else { 0 }
+  }
+  print(f(3)); print(f(nil))
+  i := 0
+  while i < 2 {
+    if x: i32 := i { print(x) }
+    else { print("never") }
+    i += 1
+  }
+}

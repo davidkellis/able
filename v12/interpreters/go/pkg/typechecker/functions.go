@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -83,6 +84,7 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 	var diags []Diagnostic
 	c.pushConstraintScope(fnType.TypeParams, fnType.Where)
 	defer c.popConstraintScope()
+	diags = append(diags, repeatedParameterDiagnostics(def.Params)...)
 
 	// Bind parameters using the collected signature when available.
 	for idx, param := range def.Params {
@@ -324,7 +326,7 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 	}
 
 	lambdaEnv := env.Extend()
-	var diags []Diagnostic
+	diags := repeatedParameterDiagnostics(expr.Params)
 	typeParams, whereSpecs := c.callableGenericSignature(expr.GenericParams, expr.WhereClause)
 	if len(typeParams) > 0 || len(whereSpecs) > 0 {
 		c.pushConstraintScope(typeParams, whereSpecs)
@@ -355,6 +357,11 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 				Node:    param,
 			})
 		}
+	}
+
+	if slices.ContainsFunc(paramTypes, containsUnknownType) {
+		c.openLambdas++
+		defer func() { c.openLambdas-- }()
 	}
 
 	var receiver Type

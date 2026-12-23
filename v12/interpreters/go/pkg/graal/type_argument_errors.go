@@ -17,7 +17,7 @@ type sourcePlace struct {
 }
 
 func (place *sourcePlace) locate(file string, node ast.Node) {
-	if place.line != 0 || lineOf(node) == 0 {
+	if place.line != 0 || lineOf(node).line == 0 {
 		return
 	}
 	start := node.Span().Start

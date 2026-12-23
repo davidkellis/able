@@ -135,7 +135,11 @@ func Run(args []string) int {
 				fmt.Fprintln(os.Stderr, diagnosticErr)
 			}
 		}
-		fmt.Fprintln(os.Stderr, err)
+		if incomingScopedProgram != nil || *dynamicSource || *dynamicEval || *dynamicRoute != "" || *dynamicPackage != "" {
+			fmt.Fprintln(os.Stderr, err)
+		} else {
+			fmt.Fprintln(os.Stderr, describeCompileFailure(err))
+		}
 		var missing *driver.PackageNotFoundError
 		if *dynamicPackage != "" && errors.As(err, &missing) && missing.Package == *dynamicPackage {
 			return 3

@@ -117,6 +117,9 @@ func TestSyntaxErrorsNameTheirPlace(t *testing.T) {
 	for _, check := range []struct{ source, want string }{
 		{"union Kind =\n  | String\n  | i32\n", "parser: syntax error: near `| String` (line 2, column 3)"},
 		{"fn main() {\n  y := x +* 2\n}\n", "parser: syntax error: expected identifier (line 2, column 11)"},
+		{"fn main() {\n  c := 'ab'\n}\n", "parser: syntax error: near `'ab'` (line 2, column 8)"},
+		{"fn main() {\n  a := 1\n  x := `a${1`\n}\n", "parser: syntax error: near `1`` (line 3, column 12)"},
+		{"fn main() {\n  a := (1 + 2\n  b := 2\n}\n", "parser: syntax error: near `1 + 2`; expected ')' (line 2, column 9)"},
 		{"fn main() {\n  print(1\n}\n", "parser: syntax error: expected ')' (line 3, column 1)"},
 	} {
 		p, err := NewModuleParser()

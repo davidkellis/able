@@ -94,8 +94,11 @@ func (c *Checker) checkBinaryExpression(env *Environment, expr *ast.BinaryExpres
 	}
 
 	if expr.Operator == "|>" || expr.Operator == "|>>" {
-		_, lambda := c.placeholderLambdaPlan(env, expr.Right)
-		pipeCall := buildPipeCall(expr, lambda)
+		_, whole := c.placeholderLambdaPlan(env, expr.Right)
+		if call, ok := expr.Right.(*ast.FunctionCall); ok && !whole {
+			whole = c.completeCallOfCallable(env, call)
+		}
+		pipeCall := buildPipeCall(expr, whole)
 		if pipeCall == nil {
 			return []Diagnostic{{Message: "typechecker: invalid pipe expression", Node: expr}}, UnknownType{}
 		}
@@ -168,7 +171,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 
 	switch expr.Operator {
 	case "&&", "||":
-		resultType = mergeBranchTypes([]Type{leftType, rightType})
+		resultType = c.logicalResultType(expr, leftType, rightType)
 	case "+": // string concatenation or numeric addition
 		switch {
 		case isStringType(leftType) && isStringType(rightType):
@@ -470,28 +473,6 @@ func (c *Checker) supportsComparisonInterface(leftType, rightType Type) bool {
 	return false
 }
 
-func buildPipeCall(expr *ast.BinaryExpression, placeholderLambda bool) *ast.FunctionCall {
-	if expr == nil {
-		return nil
-	}
-	if placeholderLambda {
-		return ast.NewFunctionCall(expr.Right, []ast.Expression{expr.Left}, nil, false)
-	}
-	if call, ok := expr.Right.(*ast.FunctionCall); ok && call != nil {
-		args := append([]ast.Expression{expr.Left}, call.Arguments...)
-		typeArgs := call.TypeArguments
-		if len(typeArgs) > 0 {
-			copied := make([]ast.TypeExpression, len(typeArgs))
-			copy(copied, typeArgs)
-			typeArgs = copied
-		}
-		resolved := ast.NewFunctionCall(call.Callee, args, typeArgs, call.IsTrailingLambda)
-		resolved.Using = call.Using
-		return resolved
-	}
-	return ast.NewFunctionCall(expr.Right, []ast.Expression{expr.Left}, nil, false)
-}
-
 func binaryDiagnosticNode(expr *ast.BinaryExpression) ast.Node {
 	if expr == nil {
 		return nil
@@ -526,12 +507,12 @@ func resolveNumericBinaryTypeConcrete(left, right Type) (Type, string) {
 	}
 	if isFloatType(left) || isFloatType(right) {
 		if !isNumericType(left) || !isNumericType(right) {
-			return UnknownType{}, fmt.Sprintf("requires numeric operands (got %s and %s)", typeName(left), typeName(right))
+			return UnknownType{}, noImplementationMessage(left, right)
 		}
 		return resolveFloatBinaryType(left, right)
 	}
 	if !isNumericType(left) || !isNumericType(right) {
-		return UnknownType{}, fmt.Sprintf("requires numeric operands (got %s and %s)", typeName(left), typeName(right))
+		return UnknownType{}, noImplementationMessage(left, right)
 	}
 	return resolveIntegerBinaryTypeConcrete(left, right)
 }
@@ -557,12 +538,12 @@ func resolveDivisionBinaryTypeConcrete(left, right Type) (Type, string) {
 	}
 	if isFloatType(left) || isFloatType(right) {
 		if !isNumericType(left) || !isNumericType(right) {
-			return UnknownType{}, fmt.Sprintf("requires numeric operands (got %s and %s)", typeName(left), typeName(right))
+			return UnknownType{}, noImplementationMessage(left, right)
 		}
 		return resolveFloatBinaryType(left, right)
 	}
 	if !isNumericType(left) || !isNumericType(right) {
-		return UnknownType{}, fmt.Sprintf("requires numeric operands (got %s and %s)", typeName(left), typeName(right))
+		return UnknownType{}, noImplementationMessage(left, right)
 	}
 	return FloatType{Suffix: "f64"}, ""
 }
@@ -707,7 +688,7 @@ func promoteIntegerSuffixes(left, right string) (string, string) {
 				return suffix, ""
 			}
 		}
-		return "", fmt.Sprintf("integer operands %s and %s require %d bits, exceeding available widths", left, right, targetBits)
+		return "", fmt.Sprintf("has no result type for %s and %s: it needs %d bits; cast an operand with `as` (spec 6.3.2)", left, right, targetBits)
 	}
 	needed := leftInfo.bits + 1
 	if rightInfo.bits+1 > needed {
@@ -726,10 +707,13 @@ func promoteIntegerSuffixes(left, right string) (string, string) {
 		unsignedCandidate = &rightInfo
 		unsignedName = right
 	}
+	if leftInfo.signed && leftInfo.bits == 128 || rightInfo.signed && rightInfo.bits == 128 {
+		unsignedCandidate = nil // neither type subsumes the other's range
+	}
 	if unsignedCandidate != nil && unsignedCandidate.bits >= max(leftInfo.bits, rightInfo.bits) {
 		return unsignedName, ""
 	}
-	return "", fmt.Sprintf("integer operands %s and %s require %d bits, exceeding available widths", left, right, needed)
+	return "", fmt.Sprintf("has no result type for %s and %s: it needs %d bits; cast an operand with `as` (spec 6.3.2)", left, right, needed)
 }
 
 func max(a, b int) int {
@@ -757,7 +741,7 @@ func powerResultTypeConcrete(left, right Type) (Type, string) {
 		return UnknownType{}, ""
 	}
 	if !isNumericType(left) || !isNumericType(right) {
-		return UnknownType{}, fmt.Sprintf("requires numeric operands (got %s and %s)", typeName(left), typeName(right))
+		return UnknownType{}, noImplementationMessage(left, right)
 	}
 	if suffix, ok := integerSuffixForType(left); ok {
 		if _, ok := integerSuffixForType(right); !ok {

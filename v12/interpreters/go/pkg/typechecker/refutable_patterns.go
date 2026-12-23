@@ -244,6 +244,9 @@ func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Patte
 	if _, literal := literalMismatchMessage(value, annotation); literal {
 		return nil, false
 	}
+	if isFloatType(value) && isIntegerType(annotation) {
+		return annotation, true // a float literal never adopts an integer type
+	}
 	if containsUntypedNumericLiteral(rhs) && typeMentionsNumber(annotation, 0) {
 		return nil, false // the literal's numbers adopt the annotation's (spec 6.1.1)
 	}

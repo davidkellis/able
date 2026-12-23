@@ -65,7 +65,7 @@ func (g *gen) protocolBinary(expr *ast.BinaryExpression) (*callableCandidate, va
 		}
 	}
 	if err == nil && candidate == nil {
-		err = g.fail(expr, "operator %s requires an applicable %s implementation", expr.Operator, protocol.iface)
+		err = g.missingOperator(expr, left)
 	}
 	return candidate, left, true, err
 }
@@ -93,7 +93,7 @@ func (g *gen) protocolUnary(expr *ast.UnaryExpression) (*callableCandidate, valT
 	}
 	candidate, err := g.protocolMethod(typ, protocol.iface, protocol.method, nil, expr)
 	if err == nil && candidate == nil {
-		err = g.fail(expr, "operator %s requires an applicable %s implementation", expr.Operator, protocol.iface)
+		err = g.fail(expr, "'%s' has no implementation for %s", expr.Operator, typ)
 	}
 	return candidate, typ, true, err
 }

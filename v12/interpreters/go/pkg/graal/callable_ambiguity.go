@@ -24,7 +24,7 @@ func (e *callableAmbiguity) Error() string {
 
 func locateAmbiguity(err error, node ast.Node) {
 	var ambiguity *callableAmbiguity
-	if err != nil && errors.As(err, &ambiguity) && lineOf(ambiguity.node) == 0 {
+	if err != nil && errors.As(err, &ambiguity) && lineOf(ambiguity.node).line == 0 {
 		ambiguity.node = node
 	}
 }

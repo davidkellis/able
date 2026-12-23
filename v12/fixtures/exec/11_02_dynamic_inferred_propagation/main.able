@@ -1,0 +1,49 @@
+## `!` in functions with an inferred result (spec 11.2.2), static and
+## runtime-defined.
+struct Bad
+impl Error for Bad { fn message(self: Self) -> String { "bad" } fn cause(self: Self) -> ?Error { nil } }
+struct M { v: i32 }
+methods M { fn #go(n: i32) { x := parse(n)!; x + #v } }
+fn parse(n: i32) -> !i32 { if n > 5 { return Bad }; n }
+fn opt(n: i32) -> ?i32 { if n > 5 { return nil }; n }
+fn both(a: i32) { x := parse(a)!; x * 10 }
+fn o(a: i32) { x := opt(a)!; x * 10 }
+fn unit(a: i32) { parse(a)!; void }
+fn text(a: i32) { x := parse(a)!; `v${x}` }
+fn nest(a: i32) { both(a)! + 1 }
+fn branch(a: i32) { if a > 3 { both(a)! } else { 4 } }
+fn main() -> void {
+  all()
+  dyn.def_package("failures")!!.def("struct Bad
+impl Error for Bad { fn message(self: Self) -> String { \"bad\" } fn cause(self: Self) -> ?Error { nil } }
+struct M { v: i32 }
+methods M { fn #go(n: i32) { x := parse(n)!; x + #v } }
+fn parse(n: i32) -> !i32 { if n > 5 { return Bad }; n }
+fn opt(n: i32) -> ?i32 { if n > 5 { return nil }; n }
+fn both(a: i32) { x := parse(a)!; x * 10 }
+fn o(a: i32) { x := opt(a)!; x * 10 }
+fn unit(a: i32) { parse(a)!; void }
+fn text(a: i32) { x := parse(a)!; `v${x}` }
+fn nest(a: i32) { both(a)! + 1 }
+fn branch(a: i32) { if a > 3 { both(a)! } else { 4 } }
+fn all() -> void {
+  print(both(1) match { case e: Error => e.message(), case n => `${n}` }); print(both(9) match { case e: Error => e.message(), case n => `${n}` }); print(text(1) match { case e: Error => e.message(), case n => `${n}` }); print(text(9) match { case e: Error => e.message(), case n => `${n}` }); print(nest(1) match { case e: Error => e.message(), case n => `${n}` }); print(nest(9) match { case e: Error => e.message(), case n => `${n}` })
+  print(branch(9) match { case e: Error => e.message(), case n => `${n}` }); print(branch(1) match { case e: Error => e.message(), case n => `${n}` }); print(branch(4) match { case e: Error => e.message(), case n => `${n}` }); print(M { v: 5 }.go(1) match { case e: Error => e.message(), case n => `${n}` }); print(M { v: 5 }.go(9) match { case e: Error => e.message(), case n => `${n}` })
+  f := { a: i32 => x := parse(a)!; x + 1 }
+  print(f(1) match { case e: Error => e.message(), case n => `${n}` }); print(f(9) match { case e: Error => e.message(), case n => `${n}` })
+  unit(9) match { case e: Error => print(e.message()), case _ => print(\"ok\") }
+  print(said(9) match { case e: Error => e.message(), case _ => \"ok\" }); print(said(1) match { case e: Error => e.message(), case _ => \"ok\" })
+}
+fn said(a: i32) { parse(a)!; print(\"said\") }
+")!!
+  dyn.package("failures")!!.eval("all()")!!
+}
+fn all() -> void {
+  print(both(1) match { case e: Error => e.message(), case n => `${n}` }); print(both(9) match { case e: Error => e.message(), case n => `${n}` }); print(text(1) match { case e: Error => e.message(), case n => `${n}` }); print(text(9) match { case e: Error => e.message(), case n => `${n}` }); print(nest(1) match { case e: Error => e.message(), case n => `${n}` }); print(nest(9) match { case e: Error => e.message(), case n => `${n}` })
+  print(branch(9) match { case e: Error => e.message(), case n => `${n}` }); print(branch(1) match { case e: Error => e.message(), case n => `${n}` }); print(branch(4) match { case e: Error => e.message(), case n => `${n}` }); print(M { v: 5 }.go(1) match { case e: Error => e.message(), case n => `${n}` }); print(M { v: 5 }.go(9) match { case e: Error => e.message(), case n => `${n}` })
+  f := { a: i32 => x := parse(a)!; x + 1 }
+  print(f(1) match { case e: Error => e.message(), case n => `${n}` }); print(f(9) match { case e: Error => e.message(), case n => `${n}` })
+  unit(9) match { case e: Error => print(e.message()), case _ => print("ok") }
+  print(said(9) match { case e: Error => e.message(), case _ => "ok" }); print(said(1) match { case e: Error => e.message(), case _ => "ok" })
+}
+fn said(a: i32) { parse(a)!; print("said") }

@@ -143,10 +143,14 @@ func (g *gen) bodyReturn(block *ast.BlockExpression) (valType, error) {
 }
 
 // propagatedFailureTypes is what `operand!` can return: nil from an optional,
-// the Error members of a result or union. An open dynamic operand is checked
-// when it fails instead.
+// the Error members of a result or union. An open dynamic operand may fail with
+// anything: the result of runtime-defined code is then open too, and elsewhere
+// the failure is checked when it happens.
 func (g *gen) propagatedFailureTypes(operand ast.Expression) ([]valType, error) {
 	if g.directDynamicResult(operand) {
+		if g.inDynamicRealm() {
+			return []valType{fieldValueType()}, nil
+		}
 		return nil, nil
 	}
 	inner, ok := g.nativeIndexPayload(operand)
