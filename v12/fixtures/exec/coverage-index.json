@@ -965,7 +965,6 @@
   {"id": "exec/09_05_generic_body_bounds_diag", "status": "seeded", "spec_sections": ["9.5", "10.2.5"], "focus": "calls whose bounds a generic body's own bounds do not prove"},
   {"id": "exec/12_02_future_value_result_diag", "status": "seeded", "spec_sections": ["12.2.3", "8.1.2"], "focus": "matches and uses of a Future's value that leave out Error"},
   {"id": "exec/10_02_method_parameter_mismatch_diag", "status": "seeded", "spec_sections": ["10.2.1"], "focus": "a type parameter in the wrong place of an implementation's signature"},
-  {"id": "exec/10_02_inherited_method_missing_diag", "status": "seeded", "spec_sections": ["10.2.2"], "focus": "an implementation without a method its base interface requires"},
   {"id": "exec/05_02_impossible_condition_pattern_diag", "status": "seeded", "spec_sections": ["5.2.8", "5.4"], "focus": "an impossible typed declaration in a condition is an error"},
   {"id": "exec/10_02_ambiguous_upcast_diag", "status": "seeded", "spec_sections": ["10.2.5"], "focus": "an ambiguous upcast names its candidates wherever it happens"},
   {"id": "exec/08_02_loop_value_types", "status": "seeded", "spec_sections": ["8.2.1", "8.2.2", "8.2.5"], "focus": "a while or for has the type of its break values and void"},

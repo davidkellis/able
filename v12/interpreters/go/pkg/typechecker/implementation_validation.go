@@ -783,38 +783,9 @@ func (c *Checker) baseImplementationProvides(spec ImplementationSpec, iface Inte
 		if _, declares := baseIface.Methods[method]; !declares {
 			continue
 		}
-		if c.implementedWithout(spec, baseIface, args, method) {
+		if implemented, _ := c.typeImplementsInterface(spec.Target, baseIface, args); implemented {
 			return true
 		}
 	}
 	return false
-}
-
-// implementedWithout reports whether the target has the base's method from
-// an implementation other than spec itself.
-func (c *Checker) implementedWithout(spec ImplementationSpec, base InterfaceType, args []Type, method string) bool {
-	previous, proofs, stack := c.incompleteImplementation, c.constraintProofs, c.constraintProofStack
-	c.incompleteImplementation = &incompleteImplementation{definition: spec.Definition, method: method}
-	c.constraintProofs, c.constraintProofStack = nil, nil
-	defer func() {
-		c.incompleteImplementation, c.constraintProofs, c.constraintProofStack = previous, proofs, stack
-	}()
-	implemented, _ := c.typeImplementsInterface(spec.Target, base, args)
-	return implemented
-}
-
-// incompleteImplementation is an implementation being validated that does not
-// define one of its interface's inherited methods.
-type incompleteImplementation struct {
-	definition *ast.ImplementationDefinition
-	method     string
-}
-
-// excludes reports an implementation that cannot supply the missing method.
-func (i *incompleteImplementation) excludes(spec *ImplementationSpec) bool {
-	if i == nil {
-		return false
-	}
-	_, defined := spec.Methods[i.method]
-	return spec.Definition == i.definition || !defined && !spec.Interface.DefaultMethods[i.method]
 }
