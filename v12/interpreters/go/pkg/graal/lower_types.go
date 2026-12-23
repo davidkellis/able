@@ -201,7 +201,8 @@ type structLayout struct {
 	positional           bool
 	singleton            bool
 	implementsError      bool
-	foreignImage         string // Required original class image for a foreign behavior capability.
+	unmetMethods         map[string]error // interface methods whose `where Self: ...` this type fails
+	foreignImage         string           // Required original class image for a foreign behavior capability.
 	errorMessageJVM      string
 	errorCauseJVM        string
 	methodImpls          []boundMethod

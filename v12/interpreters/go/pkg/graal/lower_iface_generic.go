@@ -535,33 +535,44 @@ func (w *specState) noteGenericMethod(call *ast.FunctionCall, obj valType, name 
 		}
 		argTypes[i] = typ
 	}
-	_, err = w.demandGenericMethod(templates, call.TypeArguments, argTypes, call)
+	_, err = w.demandGenericMethod(templates, call.TypeArguments, argTypes, call, obj)
 	return err
 }
 
-func (w *specState) demandGenericMethod(templates []ifaceMethod, explicit []ast.TypeExpression, argTypes []valType, at ast.Node) (ifaceMethod, error) {
+func (w *specState) demandGenericMethod(templates []ifaceMethod, explicit []ast.TypeExpression, argTypes []valType, at ast.Node, receiver valType) (ifaceMethod, error) {
 	var subst map[string]valType
 	if w.fn != nil {
 		subst = w.fn.subst
 	}
-	tmpl, bound, err := bindGenericMethod(templates, explicit, argTypes, w.structs, w.ifaces, subst)
+	tmpl, bound, err := bindGenericMethod(templates, receiver, explicit, argTypes, w.structs, w.ifaces, subst)
 	if err != nil {
 		return ifaceMethod{}, fmt.Errorf("%s:%d: %w", w.file, lineOf(at), err)
 	}
 	return w.materializeMethod(tmpl, bound)
 }
 
-func bindGenericMethod(templates []ifaceMethod, explicit []ast.TypeExpression, argTypes []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType) (ifaceMethod, map[string]valType, error) {
+// receiverTemplate reads Self in a method's other parameters as the concrete
+// receiver's type while the call's type arguments are inferred. The template
+// itself stays independent of the receiver.
+func receiverTemplate(tmpl ifaceMethod, receiver valType) ifaceMethod {
+	if receiver.kind == kindVoid || receiver.kind == kindInterface || tmpl.owner == nil {
+		return tmpl
+	}
+	tmpl.ifaceSubst = interfaceSelfBindings(tmpl.owner, receiver, tmpl.ifaceSubst)
+	return tmpl
+}
+
+func bindGenericMethod(templates []ifaceMethod, receiver valType, explicit []ast.TypeExpression, argTypes []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType) (ifaceMethod, map[string]valType, error) {
 	templates = distinctMethodTemplates(templates)
 	if len(templates) == 1 {
-		bound, err := bindOneMethod(templates[0], explicit, argTypes, structs, ifaces, subst)
+		bound, err := bindOneMethod(receiverTemplate(templates[0], receiver), explicit, argTypes, structs, ifaces, subst)
 		return templates[0], bound, err
 	}
 	matches := 0
 	var found ifaceMethod
 	var bound map[string]valType
 	for _, tmpl := range templates {
-		got, err := bindOneMethod(tmpl, explicit, argTypes, structs, ifaces, subst)
+		got, err := bindOneMethod(receiverTemplate(tmpl, receiver), explicit, argTypes, structs, ifaces, subst)
 		if err != nil {
 			continue
 		}
@@ -715,6 +726,10 @@ func (w *specState) materializeMethod(tmpl ifaceMethod, bound map[string]valType
 			return ifaceMethod{}, err
 		}
 		// Resolving a dependent obligation can publish this same function while
+		if unmetSelfBound(err) {
+			layout.noteUnmetMethod(tmpl.name, err)
+			continue
+		}
 		// constructing another receiver. Keep one callable entry for that target.
 		if forwarderReady(layout, sig.jvm) {
 			continue
@@ -875,6 +890,10 @@ func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[s
 					return nil, err
 				}
 				if forwarderReady(layout, sig.jvm) {
+				if unmetSelfBound(err) {
+					layout.noteUnmetMethod(impl.method.name, err)
+					continue
+				}
 					continue
 				}
 				if bridged {

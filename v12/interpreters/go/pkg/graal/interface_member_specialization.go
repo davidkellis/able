@@ -9,19 +9,19 @@ func (g *gen) prepareGenericMember(value valType, name string, args []ast.Expres
 	if err != nil {
 		return nil, err
 	}
-	return g.prepareGenericMethods(templates, args, explicit)
+	return g.prepareGenericMethods(templates, value, args, explicit)
 }
 
 // Protocol-specific calls use the same inference/materialization without
 // introducing unrelated interfaces with the same method name.
-func (g *gen) prepareGenericMethods(templates []ifaceMethod, args []ast.Expression, explicit []ast.TypeExpression) (map[string]bool, error) {
+func (g *gen) prepareGenericMethods(templates []ifaceMethod, receiver valType, args []ast.Expression, explicit []ast.TypeExpression) (map[string]bool, error) {
 	if len(templates) == 0 {
 		return nil, nil
 	}
 	selected := map[string]bool{}
 	var failure error
 	for _, template := range templates {
-		bound, err := g.inferInterfaceMemberArguments(template, args, explicit)
+		bound, err := g.inferInterfaceMemberArguments(receiverTemplate(template, receiver), args, explicit)
 		if err != nil {
 			failure = err
 			continue

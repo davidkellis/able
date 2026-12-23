@@ -493,6 +493,20 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			Node:    expr,
 		})
 	case AppliedType:
+		if parameter, ok := ty.Base.(TypeParameterType); ok && !positionalAccess {
+			methodType, ok := c.lookupConstructorParameterMethod(parameter, ty, memberName, c.isTypeNamespaceReceiver(env, expr))
+			if !ok {
+				if ufcsType, free := c.lookupUfcsFreeFunction(env, objectType, memberName); free {
+					return diags, c.finalizeMemberAccessType(expr, wrapType, ufcsType)
+				}
+				diags = append(diags, Diagnostic{
+					Message: fmt.Sprintf("typechecker: cannot access member '%s' on type %s", memberName, typeName(objectType)),
+					Node:    expr,
+				})
+				break
+			}
+			return diags, c.finalizeMemberAccessType(expr, wrapType, methodType)
+		}
 		if _, isStruct := ty.Base.(StructType); positionalAccess && !isStruct {
 			diags = append(diags, Diagnostic{
 				Message: "typechecker: positional member access not supported on this type",
@@ -828,6 +842,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		if fnType, ok := c.lookupTypeParamMethod(ty.ParameterName, memberName); ok {
 			final := c.finalizeMemberAccessType(expr, wrapType, fnType)
 			return diags, final
+		}
+		if fnType, ok := c.constructorStaticMethod(ty, memberName); ok {
+			return diags, c.finalizeMemberAccessType(expr, wrapType, fnType)
 		}
 		// A blanket implementation whose own bounds T's bounds prove
 		// (`impl<T: A> Show for T`) supplies its methods too.

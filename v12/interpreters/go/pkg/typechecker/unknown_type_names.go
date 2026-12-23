@@ -39,7 +39,7 @@ func (c *Checker) unknownTypeNameDiagnostics(env *Environment, annotation ast.Ty
 }
 
 func (c *Checker) typeNameKnown(env *Environment, name string) bool {
-	if name == "" || builtinTypeNames[name] || c.typeParamInScope(name) {
+	if name == "" || builtinTypeNames[name] || c.bodySelf.named(name) || c.typeParamInScope(name) {
 		return true
 	}
 	if _, ok := builtinTypeArgumentArity[name]; ok {

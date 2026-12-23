@@ -30,6 +30,16 @@ func interfaceConstructorArity(iface InterfaceType) int {
 	return arity
 }
 
+// constructorHoleArguments are the interface arguments that fill the holes of
+// a constructor self pattern, the last ones: `impl M K V for Two K` of
+// `interface M K V for Two K _` implements it for `Two K V`.
+func constructorHoleArguments(iface InterfaceType, args []Type) []Type {
+	if arity := interfaceConstructorArity(iface); arity > 0 && len(args) > arity {
+		return args[len(args)-arity:]
+	}
+	return args
+}
+
 // A constructor is derived only from an explicit interface self pattern.
 // Retain any already-bound prefix of an ordinary nominal application.
 func (c *Checker) interfaceSelfConstructor(self Type, arity int) (Type, []Type, bool) {

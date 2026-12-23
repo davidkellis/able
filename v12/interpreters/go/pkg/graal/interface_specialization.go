@@ -10,7 +10,7 @@ func filterInterfaceSpecializations(obj valType, name string, args []valType, ex
 	if len(templates) == 0 {
 		return methods, nil
 	}
-	template, bound, err := bindGenericMethod(templates, explicit, args, structs, ifaces, subst)
+	template, bound, err := bindGenericMethod(templates, obj, explicit, args, structs, ifaces, subst)
 	if err != nil {
 		return nil, err
 	}

@@ -1,6 +1,7 @@
 package graal
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -235,7 +236,7 @@ func constructorWhereTarget(expr ast.TypeExpression, iface *ifaceLayout) bool {
 
 // receiverWhereTarget reports whether a method where-clause constrains the
 // receiver's interface bindings: an applied constructor (`C B`) or one of the
-// interface's own type parameters (`T: Ord`) not shadowed by a method type
+// interface's own type parameters or Self (`T: Ord`) not shadowed by a method type
 // parameter. Both are known only once the receiver is.
 func receiverWhereTarget(expr ast.TypeExpression, iface *ifaceLayout, generics []*ast.GenericParameter) bool {
 	if constructorWhereTarget(expr, iface) {
@@ -252,6 +253,9 @@ func receiverWhereTarget(expr ast.TypeExpression, iface *ifaceLayout, generics [
 		if parameter != nil && parameter.Name != nil && parameter.Name.Name == name {
 			return false
 		}
+	}
+	if name == "Self" || name == iface.selfName {
+		return true
 	}
 	parameters := iface.typeParams
 	if iface.template != nil {
@@ -307,6 +311,9 @@ func checkConstructorWhere(method ifaceMethod, bound map[string]valType, structs
 			if _, err := bindConstraintDictionaries(value, []string{class}, structs, ifaces); err != nil {
 				proven, ok := proveInScopes(value, class, structs, ifaces, callers)
 				if !ok {
+					if interfaceSelfType(clause.TypeParam, method.owner) {
+						return nil, nil, &selfBoundError{err}
+					}
 					return nil, nil, err
 				}
 				chosen = append(chosen, proven.dictionaries[len(value.dictionaries):]...)
@@ -321,6 +328,23 @@ func checkConstructorWhere(method ifaceMethod, bound map[string]valType, structs
 		}
 	}
 	return chosen, parameters, nil
+}
+
+// selfBoundError says a receiver lacks what one method's where clause asks of
+// Self (`fn max_of(...) where Self: Ord`). The type still implements the
+// interface; it only has no such method.
+type selfBoundError struct{ error }
+
+func unmetSelfBound(err error) bool {
+	var unmet *selfBoundError
+	return errors.As(err, &unmet)
+}
+
+func (l *structLayout) noteUnmetMethod(name string, err error) {
+	if l.unmetMethods == nil {
+		l.unmetMethods = map[string]error{}
+	}
+	l.unmetMethods[name] = err
 }
 
 func proveInScopes(value valType, class string, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, scopes []typeScope) (valType, bool) {

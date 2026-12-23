@@ -1,0 +1,6 @@
+{
+  "description": "Default method bodies use Self through the interface, its bases, where clauses and self pattern",
+  "expect": {
+    "stdout": ["p1!", "2", "true", "1", "5", "p1!", "q!", "2", "4", "4", "3", "s", "m3", "rt!", "false", "6"]
+  }
+}

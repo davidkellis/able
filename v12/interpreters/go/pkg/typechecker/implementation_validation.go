@@ -79,7 +79,7 @@ func buildImplementationSubstitution(c *Checker, spec ImplementationSpec, iface 
 		if explicitParams > 0 {
 			implNames := collectGenericParamNameSet(spec.TypeParams)
 			if isTypeConstructorTarget(spec.Definition.TargetType, implNames, c.global) {
-				selfType = applyInterfaceArgsToTargetType(selfType, spec.InterfaceArgs)
+				selfType = applyInterfaceArgsToTargetType(selfType, constructorHoleArguments(iface, spec.InterfaceArgs))
 			}
 		}
 	}

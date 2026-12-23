@@ -11,13 +11,13 @@ func (g *gen) prepareGenericApply(value valType, templates []ifaceMethod, call *
 	selected := map[string]bool{}
 	var failure error
 	for _, method := range templates {
-		prepared, err := g.prepareGenericMethods([]ifaceMethod{method}, call.Arguments, call.TypeArguments)
+		prepared, err := g.prepareGenericMethods([]ifaceMethod{method}, value, call.Arguments, call.TypeArguments)
 		if err != nil && len(call.Arguments) < len(method.sig.Params)-1 {
 			params, partialErr := g.partialFunctionParameters(genericApplyTemplate(value, method), call.Arguments, call.TypeArguments)
 			if partialErr == nil {
 				err = g.withPartialArguments(params, call.Arguments, func(full []ast.Expression) error {
 					var prepareErr error
-					prepared, prepareErr = g.prepareGenericMethods([]ifaceMethod{method}, full, call.TypeArguments)
+					prepared, prepareErr = g.prepareGenericMethods([]ifaceMethod{method}, value, full, call.TypeArguments)
 					return prepareErr
 				})
 			}

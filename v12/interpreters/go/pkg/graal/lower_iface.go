@@ -226,6 +226,10 @@ func ifaceMethodFrom(filename string, sig *ast.FunctionSignature, structs map[st
 	// A where-clause, even one that only constrains the interface's own type
 	// parameters (`fn max(self: Self) -> ?T where T: Ord`), makes the method a
 	// template checked and instantiated per call, like a generic method.
+	if len(sig.GenericParams) == 0 && len(sig.WhereClause) == 0 && constructorArity > 0 && (len(sig.Params) == 0 || !interfaceSelfType(paramTypeExpr(sig.Params[0]), iface)) {
+		// A static of a constructor interface (`fn unit(a: A) -> Self A`).
+		return resolveIfaceMethod(filename, sig, structs, ifaces, iface, subst)
+	}
 	if len(sig.GenericParams) > 0 || constructorArity > 0 || len(sig.WhereClause) > 0 || appliesOwnerToOtherArguments(sig, iface) {
 		return genericIfaceMethod(filename, sig, structs, ifaces, iface, subst)
 	}
@@ -248,6 +252,9 @@ func resolveIfaceMethod(filename string, sig *ast.FunctionSignature, structs map
 	}
 	method.selfRet = interfaceSelfType(sig.ReturnType, iface)
 	method.staticOnly = method.staticOnly || (!method.selfRet && containsInterfaceSelf(sig.ReturnType, iface))
+	for _, clause := range sig.WhereClause {
+		method.staticOnly = method.staticOnly || clause != nil && containsInterfaceSelf(clause.TypeParam, iface)
+	}
 	if method.staticOnly {
 		return method, nil
 	}

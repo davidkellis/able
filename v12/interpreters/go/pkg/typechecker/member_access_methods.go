@@ -324,7 +324,15 @@ func (c *Checker) buildImplementationMethodCandidate(spec ImplementationSpec, ob
 		extendImplementationSubstitution(substitution, iface, spec.InterfaceArgs)
 		applySelfPatternBindings(c, substitution, spec, iface)
 		c.applySelfPatternConstructorSubstitution(substitution, iface, object)
-		c.bindImplementationParamsFromSelf(substitution, method, object)
+		selfType := method
+		if c.interfaceStaticMethod(iface, name) {
+			// No parameter carries the receiver; the implemented type does.
+			selfType = FunctionType{}
+			if interfaceConstructorArity(iface) != 0 {
+				selfType.Params = []Type{applyInterfaceArgsToTargetType(spec.Target, constructorHoleArguments(iface, spec.InterfaceArgs))}
+			}
+		}
+		c.bindImplementationParamsFromSelf(substitution, selfType, object)
 	}
 	for _, param := range spec.TypeParams {
 		if param.Name == "" {
@@ -355,7 +363,7 @@ func (c *Checker) buildImplementationMethodCandidate(spec ImplementationSpec, ob
 	}
 	// An impl for an interface (`impl Iterable T for Iterator T`) writes that
 	// interface as its self type; the receiver is any type implementing it.
-	if shouldBindSelfParam(method, object) || shouldBindSelfParam(method, substituteType(spec.Target, substitution)) {
+	if !c.interfaceStaticMethod(iface, name) && (shouldBindSelfParam(method, object) || shouldBindSelfParam(method, substituteType(spec.Target, substitution))) {
 		method = bindMethodType(method)
 	}
 	return implementationMethodBuild{

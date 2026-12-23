@@ -6,7 +6,7 @@ interface Named for T {
   fn name(self: Self) -> String
 }
 
-interface Tagged for T {
+interface Tagged for T where T: Named {
   fn tag(self: Self) -> String { `tag:${self.name()}` }
 }
 

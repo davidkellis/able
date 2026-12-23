@@ -900,5 +900,8 @@
   {"id": "exec/06_03_alternative_shift_power", "status": "seeded", "spec_sections": ["6.3.2"], "focus": "shift of a union of integers"},
   {"id": "exec/10_24_named_impl_and_base_calls", "status": "seeded", "spec_sections": ["10.1", "10.2", "10.3"], "focus": "named implementation defaults, base interface receivers, interface self variables"},
   {"id": "exec/10_24_named_impl_and_base_calls_diag", "status": "seeded", "spec_sections": ["10.1", "10.3"], "focus": "wrong receivers of named implementations and derived interfaces"},
-  {"id": "exec/04_06_01_union_member_order", "status": "seeded", "spec_sections": ["4.6", "6.10"], "focus": "union member order and widening"}
+  {"id": "exec/04_06_01_union_member_order", "status": "seeded", "spec_sections": ["4.6", "6.10"], "focus": "union member order and widening"},
+  {"id": "exec/10_95_default_method_bodies", "status": "seeded", "spec_sections": ["10.1.2", "10.1.3", "10.1.5"], "focus": "default bodies see Self through the interface, bases, where clauses and self pattern"},
+  {"id": "exec/10_95_default_method_bodies_diag", "status": "seeded", "spec_sections": ["10.1.2", "10.1.5"], "focus": "default method bodies are type-checked at the interface"},
+  {"id": "exec/10_96_interfaces_built_on_error", "status": "seeded", "spec_sections": ["8.1.2", "10.2.2", "11.3"], "focus": "interfaces with Error as a base; interface patterns on interface values"}
 ]

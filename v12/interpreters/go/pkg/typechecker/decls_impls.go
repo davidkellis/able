@@ -218,7 +218,7 @@ func (c *declarationCollector) collectImplementationDefinition(def *ast.Implemen
 	if ifaceType.SelfTypePattern != nil && len(interfaceArgs) > 0 && explicitParams > 0 {
 		implGenericNames := collectGenericParamNameSet(params)
 		if isTypeConstructorTarget(def.TargetType, implGenericNames, c.env) {
-			selfType = applyInterfaceArgsToTargetType(targetType, interfaceArgs)
+			selfType = applyInterfaceArgsToTargetType(targetType, constructorHoleArguments(ifaceType, interfaceArgs))
 			previous := c.hktSelfConstructor
 			c.hktSelfConstructor = targetType
 			defer func() { c.hktSelfConstructor = previous }()

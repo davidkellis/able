@@ -1,0 +1,100 @@
+package main
+
+## A default body sees Self with the interface's own methods, its bases, its
+## where clause and its self pattern (spec 10.1.2, 10.1.3, 10.1.5).
+
+import able.collections.array.{Array}
+
+interface Base for T { fn nm(self: Self) -> String }
+interface Loud for T: Base where T: Clone {
+  fn lo(self: Self) -> String { self.nm() + "!" }
+  fn dup(self: Self) -> Array Self { [self, self.clone()] }
+  fn less(self: Self, other: Self) -> bool where Self: Ord { self < other }
+  fn vals<R>(self: Self, f: T -> R) -> R { f(self) }
+  fn pick<B>(self: Self, other: Self, b: B) -> Self { other }
+}
+struct P { v: i32 }
+derive Clone, Eq, Ord for P
+impl Loud for P { fn nm(self: Self) -> String { `p${self.v}` } }
+
+## Q lacks Ord, so it has no `less`; the rest of Loud is available.
+struct Q { v: i32 }
+derive Clone for Q
+impl Loud for Q { fn nm(self: Self) -> String { "q" } }
+
+interface Ops E for Array E {
+  fn head(self: Self) -> ?E { self.get(0) }
+  fn twice(self: Self) -> Self {
+    r: Self := []
+    for x in self {
+      r.push(x)
+      r.push(x)
+    }
+    r
+  }
+}
+impl Ops i32 for Array i32 {}
+
+struct Two A B { a: A, b: B }
+interface Put K V for M K _ {
+  fn put(self: Self V, k: K, v: V) -> Self V
+  fn put_twice(self: Self V, k: K, v: V) -> Self V { self.put(k, v).put(k, v) }
+}
+impl Put K V for Two K {
+  fn put(self: Self V, k: K, v: V) -> Self V { Two { a: k, b: v } }
+}
+
+interface Mon A for F _ {
+  fn unit(a: A) -> Self A
+  fn bind<B>(self: Self A, f: A -> Self B) -> Self B
+  fn fmap<B>(self: Self A, f: A -> B) -> Self B {
+    self.bind({ a =>
+      r: Self B := (Self B).unit(f(a))
+      r
+    })
+  }
+}
+struct Bx T { v: T }
+impl Mon A for Bx {
+  fn unit(a: A) -> Self A { Bx { v: a } }
+  fn bind<B>(self: Self A, f: A -> Self B) -> Self B { f(self.v) }
+}
+
+fn main() {
+  p := P { v: 1 }
+  print(p.lo())
+  print(p.dup().len())
+  print(p.less(P { v: 2 }))
+  print(p.vals({ x => x.v }))
+  print(p.pick(P { v: 5 }, "b").v)
+  louds: Array Loud := [p, Q { v: 1 }]
+  for l in louds { print(l.lo()) }
+
+  print([3].twice().len())
+  print([4].head() or { 0 })
+  print(Two { a: 1, b: 2 }.put_twice(3, 4).b)
+
+  print((Bx i32).unit(3).v)
+  s: Bx String := Bx.unit("s")
+  print(s.v)
+  print(Bx { v: 3 }.fmap({ x => `m${x}` }).v)
+
+  d := dyn.def_package("bodies_rt") or { e => raise e }
+  d.def("
+    interface Loud for T where T: Clone {
+      fn nm(self: Self) -> String
+      fn lo(self: Self) -> String { self.nm() + \"!\" }
+      fn less(self: Self, other: Self) -> bool where Self: Ord { self < other }
+      fn pick<B>(self: Self, other: Self, b: B) -> Self { other }
+    }
+    struct P { v: i32 }
+    derive Clone, Eq, Ord for P
+    impl Loud for P { fn nm(self: Self) -> String { \"rt\" } }
+    fn t() { p := P { v: 1 }
+      print(p.lo())
+      print(p.less(P { v: 0 }))
+      print(p.pick(P { v: 6 }, 1).v) }
+  ") or { e => raise e }
+  dynimport bodies_rt.{t}
+  t()
+}

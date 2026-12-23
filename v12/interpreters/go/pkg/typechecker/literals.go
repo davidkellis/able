@@ -199,6 +199,10 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 			c.infer.set(e, typ)
 			return c.typeNameValueDiagnostics(env, e, typ), typ
 		}
+		if c.bodySelf.named(e.Name) && c.bodySelf.self != nil {
+			c.infer.set(e, c.bodySelf.self)
+			return nil, c.bodySelf.self
+		}
 		if c.typeParamInScope(e.Name) {
 			typ := TypeParameterType{ParameterName: e.Name}
 			c.infer.set(e, typ)

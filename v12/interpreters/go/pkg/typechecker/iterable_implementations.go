@@ -6,6 +6,9 @@ func (c *Checker) checkedIterableElement(t Type) (Type, bool, string) {
 	if element, ok := iterableElementType(t); ok {
 		return element, true, ""
 	}
+	if element, ok := c.boundedIterationElement(t); ok {
+		return element, true, ""
+	}
 	for _, name := range []string{"Iterator", "Iterable"} {
 		// Imported implementations retain their declaration even when the
 		// protocol's local name was renamed or is hidden by another binding.
@@ -83,4 +86,49 @@ func iterationElementsAgree(matches []implementationMatch) bool {
 		}
 	}
 	return true
+}
+
+// boundedIterationElement is the element of a value whose type is a type
+// parameter bounded by an iteration protocol (`C: Iterable i32`), or a bounded
+// constructor's application (`Self A` in a default of `for C _ : Iterable A`).
+func (c *Checker) boundedIterationElement(t Type) (Type, bool) {
+	parameter, ok := t.(TypeParameterType)
+	if !ok {
+		applied, isApplied := t.(AppliedType)
+		if !isApplied {
+			return nil, false
+		}
+		if parameter, ok = applied.Base.(TypeParameterType); !ok {
+			return nil, false
+		}
+	}
+	for _, bound := range c.typeParamConstraints(constraintSubjectKey(t)) {
+		if element, ok := interfaceIterableElement(bound, map[string]bool{}); ok {
+			return element, true
+		}
+	}
+	for _, bound := range c.typeParamConstraints(parameter.ParameterName) {
+		if applied, ok := t.(AppliedType); ok {
+			bound = boundForConstructorApplication(bound, applied.Arguments)
+		}
+		if element, ok := interfaceIterableElement(bound, map[string]bool{}); ok {
+			return element, true
+		}
+	}
+	return nil, false
+}
+
+// boundForConstructorApplication restates a constructor interface's bound for
+// one application: `F: Mappable A` says of `F B` what `Mappable B` does. The
+// interface parameters its self pattern leaves to the holes come last, as in
+// the implementations' own `impl Mappable A for Array`.
+func boundForConstructorApplication(bound Type, args []Type) Type {
+	iface, have, ok := resolveInterfaceDecl(bound, nil)
+	arity := interfaceConstructorArity(iface)
+	if !ok || arity == 0 || len(args) < arity || len(have) < arity {
+		return bound
+	}
+	arguments := append([]Type(nil), have...)
+	copy(arguments[len(arguments)-arity:], args[len(args)-arity:])
+	return AppliedType{Base: iface, Arguments: arguments}
 }

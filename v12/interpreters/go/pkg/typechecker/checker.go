@@ -90,6 +90,7 @@ type Checker struct {
 	implicitMembers map[*ast.ImplicitMemberExpression]*ast.MemberAccessExpression
 	bodyResults     map[*ast.FunctionDefinition]Type
 	entryModule     bool
+	bodySelf        *bodySelfTypes // interface_default_bodies.go
 }
 
 // DiagnosticSeverity conveys the diagnostic level.
@@ -240,6 +241,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.obligations = nil
 	c.pendingGenericLiterals = nil
 	c.constraintStack = nil
+	c.bodySelf = nil
 	c.allowDynamicLookups = false
 	c.publicDeclarations = nil
 	c.moduleEnv = nil

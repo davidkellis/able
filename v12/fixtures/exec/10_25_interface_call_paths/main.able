@@ -11,7 +11,7 @@ impl Right for Item {fn name(self:Self)->String {"R"}}
 impl Tag for Item {fn tag(self:Self)->String {"consumer"}}
 interface Same {fn same(self:Self,other:Self)->bool}
 impl Same for Item {fn same(self:Self,other:Self)->bool {self.n==other.n}}
-interface Local {fn local(self:Self)->String {self.inherent()}}
+interface Local for Item {fn local(self:Self)->String {self.inherent()}}
 methods Item {fn inherent(self:Self)->String {"inherent"}}
 Named = impl Local for Item {}
 

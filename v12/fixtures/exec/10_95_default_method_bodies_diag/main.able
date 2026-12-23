@@ -1,0 +1,25 @@
+package main
+
+## A wrong default body is reported at the interface, implemented or not.
+
+import able.collections.array.{Array}
+
+interface Plain for Self {
+  fn n(self: Self) -> i32
+  fn wrong_result(self: Self) -> String { self.n() }
+  fn unknown_member(self: Self) -> i32 { self.missing() }
+  fn unbounded(self: Self) -> bool { self == self }
+}
+interface OnArray for Array i32 {
+  fn good(self: Self) -> i32 { self.len() }
+  fn wrong(self: Self) -> String { self.len() }
+}
+interface Mapping A for F _ {
+  fn fmap<B>(self: Self A, f: A -> B) -> Self B
+  fn wrong(self: Self A) -> Self i32 { self.fmap({ _ => "x" }) }
+}
+struct Q { v: i32 }
+interface Loud for T { fn less(self: Self, other: Self) -> bool where Self: Ord { self < other } }
+impl Loud for Q {}
+
+fn main() { print(Q { v: 1 }.less(Q { v: 2 })) }

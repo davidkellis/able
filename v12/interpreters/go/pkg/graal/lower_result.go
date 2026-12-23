@@ -342,3 +342,8 @@ func (g *gen) emitValueMethod(obj valType, name string, args []ast.Expression, t
 	}
 	return valType{}, g.fail(at, "method %s on %s (kind %d) is not lowered yet", name, obj.descriptor(), obj.kind)
 }
+	for _, layout := range implementationLayoutsFor(obj, g.structs) {
+		if err := layout.unmetMethods[name]; err != nil {
+			return valType{}, g.fail(at, "%v", err)
+		}
+	}

@@ -1,0 +1,13 @@
+{
+  "description": "Wrong default method bodies are rejected at the interface; a where clause on Self is checked at the call",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_95_default_method_bodies_diag/main.able:9:41 typechecker: function 'wrong_result' body returns i32, expected String",
+      "typechecker: v12/fixtures/exec/10_95_default_method_bodies_diag/main.able:10:42 typechecker: cannot access member 'missing' on type parameter Self",
+      "typechecker: v12/fixtures/exec/10_95_default_method_bodies_diag/main.able:11:38 typechecker: '==' requires PartialEq: Self does not implement PartialEq (use same(a, b) to compare identity)",
+      "typechecker: v12/fixtures/exec/10_95_default_method_bodies_diag/main.able:15:34 typechecker: function 'wrong' body returns i32, expected String",
+      "typechecker: v12/fixtures/exec/10_95_default_method_bodies_diag/main.able:19:38 typechecker: function 'wrong' body returns Unknown String, expected Unknown i32",
+      "typechecker: v12/fixtures/exec/10_95_default_method_bodies_diag/main.able:25:30 typechecker: fn less constraint on Self is not satisfied: Q does not implement Ord"
+    ]
+  }
+}

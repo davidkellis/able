@@ -173,6 +173,9 @@ func (c *Checker) resolveTypeReferenceWithOptions(expr ast.TypeExpression, skipA
 	if expr == nil {
 		return UnknownType{}
 	}
+	if self, ok := c.selfTypeReference(expr); ok {
+		return self
+	}
 	switch t := expr.(type) {
 	case *ast.SimpleTypeExpression:
 		if t.Name == nil {

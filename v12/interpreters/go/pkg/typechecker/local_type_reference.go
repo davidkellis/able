@@ -11,6 +11,9 @@ func (c *Checker) resolveLocalTypeReference(
 	if expr == nil {
 		return UnknownType{}
 	}
+	if self, ok := c.selfTypeReference(expr); ok {
+		return self
+	}
 	switch typed := expr.(type) {
 	case *ast.SimpleTypeExpression:
 		if typed.Name == nil || typed.Name.Name == "" {

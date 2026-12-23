@@ -91,7 +91,7 @@ func (g *gen) qualifiedInterfaceNamespace(expr ast.Expression) (*ifaceLayout, bo
 
 func (g *gen) specializeExplicitMethod(template ifaceMethod, explicit []ast.TypeExpression, types []valType, at ast.Node) (ifaceMethod, error) {
 	state := &specState{file: g.file, fn: g.fn, specs: allFunctionSpecs, structs: g.structs, ifaces: g.ifaces}
-	method, err := state.demandGenericMethod([]ifaceMethod{template}, explicit, types, at)
+	method, err := state.demandGenericMethod([]ifaceMethod{template}, explicit, types, at, valType{})
 	if err != nil {
 		return ifaceMethod{}, err
 	}
