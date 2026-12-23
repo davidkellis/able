@@ -1,6 +1,7 @@
 package sudoku
 
 import able.kernel.{Array}
+import able.collections.array
 import able.fs
 import able.os
 
