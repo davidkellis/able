@@ -4,10 +4,10 @@ import "able/interpreter-go/pkg/ast"
 
 // A nonconforming value misses this arm. Dictionary ambiguity and construction
 // failures keep their ordinary errors, just as in dyn.as_interface.
-func (g *gen) emitOpenInterfacePatternValue(target valType, at ast.Node, miss string, load func()) error {
+func (g *gen) emitInterfacePatternValue(subject, target valType, at ast.Node, miss string, load func()) error {
 	base := append([]vinfo(nil), g.a.stack...)
 	load()
-	if err := g.emitCheckedInterfaceAdaptation(fieldValueType(), target, at); err != nil {
+	if err := g.emitCheckedInterfaceAdaptation(subject, target, at); err != nil {
 		return err
 	}
 	present := g.fresh("field_interface_present")

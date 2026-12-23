@@ -132,6 +132,9 @@ func methodReceiverType(value valType, method boundMethod) valType {
 	if method.sig != nil && len(method.sig.params) > 0 {
 		return method.sig.params[0]
 	}
+	if method.iface != nil && method.iface.className == errorClass {
+		return errorType()
+	}
 	return value
 }
 

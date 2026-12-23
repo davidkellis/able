@@ -104,6 +104,10 @@ func applyInterfaceBases(filename string, spec *ifaceLayout, exprs []ast.TypeExp
 			return fmt.Errorf("%s:%d: interface %s repeats base %s", filename, lineOf(expr), spec.name, base.name)
 		}
 		seen[base.className] = true
+		if base.className == errorClass {
+			recordIfaceBase(spec.className, errorClass)
+			continue
+		}
 		spec.bases = append(spec.bases, base)
 		recordIfaceBase(spec.className, base.className)
 		if err := inheritMethods(filename, spec, base, expr); err != nil {
@@ -722,14 +726,14 @@ func (w *specState) materializeMethod(tmpl ifaceMethod, bound map[string]valType
 		}
 		seen[layout.className] = true
 		sig, err := buildImplSpec(w.file, impl, concrete, bound, w.structs, w.ifaces)
-		if err != nil {
-			return ifaceMethod{}, err
-		}
-		// Resolving a dependent obligation can publish this same function while
 		if unmetSelfBound(err) {
 			layout.noteUnmetMethod(tmpl.name, err)
 			continue
 		}
+		if err != nil {
+			return ifaceMethod{}, err
+		}
+		// Resolving a dependent obligation can publish this same function while
 		// constructing another receiver. Keep one callable entry for that target.
 		if forwarderReady(layout, sig.jvm) {
 			continue
@@ -886,14 +890,14 @@ func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[s
 					continue
 				}
 				sig, err := spec.build(filename, impl, structs, ifaces)
-				if err != nil {
-					return nil, err
-				}
-				if forwarderReady(layout, sig.jvm) {
 				if unmetSelfBound(err) {
 					layout.noteUnmetMethod(impl.method.name, err)
 					continue
 				}
+				if err != nil {
+					return nil, err
+				}
+				if forwarderReady(layout, sig.jvm) {
 					continue
 				}
 				if bridged {

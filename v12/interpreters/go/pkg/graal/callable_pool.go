@@ -159,7 +159,7 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 		found = selected
 	}
 	found = g.parameterBoundMethods(value, distinctBoundMethods(found))
-	if len(found) == 0 && value.kind == kindInterface && value.class == errorClass && len(args) == 0 && len(explicit) == 0 {
+	if len(found) == 0 && value.kind == kindInterface && (value.class == errorClass || extendsError(value)) && len(args) == 0 && len(explicit) == 0 {
 		ret := valType{}
 		if name == "message" {
 			ret = stringType()

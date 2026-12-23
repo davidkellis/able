@@ -45,6 +45,9 @@ func (g *gen) loadedMemberType(obj valType, expr *ast.MemberAccessExpression) (v
 	}
 	obj = g.dynamicOperatorType(obj)
 	if g.errorPayloadMember(obj, expr) {
+		if extendsError(obj) {
+			g.emitErrorOfView()
+		}
 		return fieldValueType(), nil
 	}
 	if obj.kind == kindArray {

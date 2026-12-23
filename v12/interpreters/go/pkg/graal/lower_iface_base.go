@@ -39,6 +39,10 @@ func linkInterfaceBases(filename string, module *ast.Module, ifaces map[string]*
 				return fmt.Errorf("%s:%d: interface %s repeats base %s", filename, lineOf(def), layout.name, base.name)
 			}
 			seen[base.className] = true
+			if base.className == errorClass {
+				recordIfaceBase(layout.className, errorClass)
+				continue
+			}
 			layout.bases = append(layout.bases, base)
 		}
 	}
@@ -64,7 +68,7 @@ func linkInterfaceBases(filename string, module *ast.Module, ifaces map[string]*
 				return err
 			}
 		}
-		if len(layout.methods) == 0 && len(layout.genericMethods) == 0 && len(layout.selfBases) == 0 {
+		if len(layout.methods) == 0 && len(layout.genericMethods) == 0 && len(layout.selfBases) == 0 && !ifaceExtends(layout.className, errorClass) {
 			return fmt.Errorf("%s:%d: interface %s needs a method", filename, lineOf(at), layout.name)
 		}
 		state[layout.className] = 2

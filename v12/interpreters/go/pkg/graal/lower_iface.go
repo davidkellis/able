@@ -361,7 +361,7 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 	} else if len(impl.InterfaceArgs) > 0 {
 		return nil, nil, fmt.Errorf("%s:%d: %s does not take type arguments", filename, lineOf(impl), iface.name)
 	}
-	if len(iface.methods) == 0 && len(iface.genericMethods) == 0 && len(iface.selfBases) == 0 {
+	if len(iface.methods) == 0 && len(iface.genericMethods) == 0 && len(iface.selfBases) == 0 && !ifaceExtends(iface.className, errorClass) {
 		return nil, nil, fmt.Errorf("%s:%d: unknown interface %s", filename, lineOf(impl), impl.InterfaceName.Name)
 	}
 	target, err := resolveTypeEnv(impl.TargetType, structs, ifaces, subst)
@@ -412,7 +412,12 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 	for _, method := range iface.genericMethods {
 		known[method.name] = true
 	}
+	builtOnError := interfaceExtendsError(iface, structs, ifaces)
 	for name, def := range defs {
+		if builtOnError && errorMethodName(name) && !known[name] {
+			delete(defs, name) // lowered with the type's Error implementation
+			continue
+		}
 		if !known[name] {
 			return nil, nil, fmt.Errorf("%s:%d: %s is not a method of %s", filename, lineOf(def), name, iface.name)
 		}
@@ -748,7 +753,10 @@ func (g *gen) methodTypeFor(obj valType, name string, args []ast.Expression, typ
 }
 
 func (g *gen) emitIfaceMethod(obj valType, name string, args []ast.Expression, typeArgs []ast.TypeExpression, at ast.Node) (valType, bool, error) {
-	if g.implementsError(obj) && len(args) == 0 && (name == "message" || name == "cause") {
+	if (g.implementsError(obj) || extendsError(obj)) && len(args) == 0 && errorMethodName(name) {
+		if extendsError(obj) {
+			g.emitErrorOfView()
+		}
 		if name == "message" {
 			g.a.invokeInterface(errorClass, "message", "()Ljava/lang/String;")
 			return stringType(), true, nil

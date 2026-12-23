@@ -53,18 +53,21 @@ func resolveParamType(t ast.TypeExpression, structs map[string]*structLayout, se
 func collectErrorImpls(filename string, module *ast.Module, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) ([]*fnSig, error) {
 	var fns []*fnSig
 	seen := map[string]bool{}
+	var impls, parts []*ast.ImplementationDefinition
 	for _, stmt := range module.Body {
 		impl, ok := stmt.(*ast.ImplementationDefinition)
-		if !ok {
-			continue
-		}
-		if impl.InterfaceName == nil {
+		if !ok || impl.InterfaceName == nil {
 			continue
 		}
 		iface := ifaceNamed(impl.InterfaceName.Name, ifaces, structs)
-		if iface == nil || iface.className != errorClass {
-			continue
+		if iface != nil && iface.className == errorClass {
+			impls = append(impls, impl)
+		} else if part := errorPart(impl, iface, structs, ifaces); part != nil {
+			parts = append(parts, part)
 		}
+	}
+	separate := len(impls)
+	for index, impl := range append(impls, parts...) {
 		if len(impl.GenericParams) > 0 && len(impl.InterfaceArgs) == 0 {
 			sigs, err := noteGenericErrorImpl(filename, impl, structs, ifaces)
 			if err != nil {
@@ -83,6 +86,9 @@ func collectErrorImpls(filename string, module *ast.Module, structs map[string]*
 		layout := structs[simple.Name.Name]
 		if layout == nil {
 			return nil, fmt.Errorf("%s:%d: unknown struct %s", filename, lineOf(impl), simple.Name.Name)
+		}
+		if index >= separate && layout.implementsError {
+			continue // a separate implementation of the base serves it (§10.2.2)
 		}
 		if seen[layout.name] {
 			return nil, fmt.Errorf("%s:%d: duplicate impl Error for %s", filename, lineOf(impl), layout.name)

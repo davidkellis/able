@@ -1,7 +1,7 @@
 package graal
 
 func implementsErrorType(typ valType, structs map[string]*structLayout) bool {
-	if typ.kind == kindInterface && typ.class == errorClass {
+	if typ.kind == kindInterface && typ.class == errorClass || extendsError(typ) {
 		return true
 	}
 	layout := layoutByClassName(structs, typ.class)

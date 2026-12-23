@@ -149,7 +149,7 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 				continue
 			}
 			if actual.kind == kindInterface && actual.class != errorClass {
-				if err := context.emitOpenInterfacePatternValue(actual, at, next, func() { a.aload(0) }); err != nil {
+				if err := context.emitInterfacePatternValue(fieldValueType(), actual, at, next, func() { a.aload(0) }); err != nil {
 					return nil, err
 				}
 			} else {

@@ -174,6 +174,10 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 			return g.coerce(structForm, want, at)
 		}
 	}
+	if want.kind == kindInterface && want.class == errorClass && extendsError(got) {
+		g.emitErrorOfView()
+		return nil
+	}
 	if futureIsAwaitable(got, want) {
 		return g.emitFutureAwaitable(got, want, at)
 	}
@@ -225,6 +229,9 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 	}
 	if want.kind == kindResult && want.elem != nil {
 		if implementsErrorType(got, g.structs) {
+			if extendsError(got) {
+				g.emitErrorOfView()
+			}
 			g.packFailure()
 			return nil
 		}
@@ -340,10 +347,10 @@ func (g *gen) emitValueMethod(obj valType, name string, args []ast.Expression, t
 			}
 		}
 	}
-	return valType{}, g.fail(at, "method %s on %s (kind %d) is not lowered yet", name, obj.descriptor(), obj.kind)
-}
 	for _, layout := range implementationLayoutsFor(obj, g.structs) {
 		if err := layout.unmetMethods[name]; err != nil {
 			return valType{}, g.fail(at, "%v", err)
 		}
 	}
+	return valType{}, g.fail(at, "method %s on %s (kind %d) is not lowered yet", name, obj.descriptor(), obj.kind)
+}

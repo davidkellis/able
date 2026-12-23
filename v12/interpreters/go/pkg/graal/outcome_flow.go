@@ -87,6 +87,10 @@ func (g *gen) dispatchOutcome(typ valType, success, failure func(valType) error)
 		g.unbox(*typ.elem)
 		return g.dispatchOutcome(*typ.elem, success, failure)
 	default:
+		if extendsError(typ) {
+			g.emitErrorOfView()
+			return failure(errorType())
+		}
 		if typ.kind == kindNil || implementsErrorType(typ, g.structs) {
 			return failure(typ)
 		}

@@ -582,7 +582,23 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 			})
 		}
 		if typ.kind == kindInterface && typ.class == errorClass && implementsErrorType(expect, g.structs) {
+			if extendsError(expect) {
+				view := load
+				load = func() { view(); g.emitErrorOfView() }
+			}
 			return g.emitPatternOn(p.Pattern, typ, next, load)
+		}
+		if expect.kind == kindInterface && typ.kind == kindInterface && !typ.same(expect) {
+			// Whether the value held also implements typ is known only now.
+			if err := g.emitInterfacePatternValue(expect, typ, p, next, load); err != nil {
+				return err
+			}
+			view, planned := g.typedConversions[p]
+			if !planned {
+				return g.fail(p, "interface pattern conversion was not planned")
+			}
+			g.store(view.slot, typ)
+			return g.emitPatternOn(p.Pattern, typ, next, func() { g.load(view.slot, typ) })
 		}
 		if !typ.same(expect) {
 			if (expect.class == "java/lang/Object" || expect.kind == kindInterface) && (typ.kind == kindStruct || typ.kind == kindInterface) {

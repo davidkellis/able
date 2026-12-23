@@ -12,7 +12,9 @@ var compositeResolving map[string]bool
 // An interface with only base obligations is an intersection. Each constituent
 // keeps its selected dictionary; no unrelated implementation supplies a slot.
 func compositeImplementation(value valType, want *ifaceLayout, structs map[string]*structLayout) (*ifaceLayout, error) {
-	if !want.composite || len(want.bases) == 0 || value.kind == kindInterface {
+	builtOnError := ifaceExtends(want.className, errorClass)
+	if !want.composite || len(want.bases) == 0 && !builtOnError || value.kind == kindInterface ||
+		builtOnError && !implementsErrorType(value, structs) {
 		return nil, fmt.Errorf("missing implementation of %s", want.name)
 	}
 	proof := typeKey(value) + ":" + want.className
@@ -35,7 +37,7 @@ func compositeImplementation(value valType, want *ifaceLayout, structs map[strin
 // A retained composite reuses these exact parts without consulting consumer
 // visibility or selecting a newly visible implementation.
 func compositeImplementationFromChoices(value valType, want *ifaceLayout, choices []*ifaceLayout, structs map[string]*structLayout) (*ifaceLayout, error) {
-	if !want.composite || len(choices) != len(want.bases) || len(choices) == 0 {
+	if !want.composite || len(choices) != len(want.bases) || len(choices) == 0 && !ifaceExtends(want.className, errorClass) {
 		return nil, fmt.Errorf("invalid retained composite proof for %s", want.name)
 	}
 	proof := typeKey(value) + ":" + want.className

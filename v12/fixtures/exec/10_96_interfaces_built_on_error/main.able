@@ -1,0 +1,130 @@
+package main
+
+## A value seen through an interface built on Error is an Error: it raises,
+## fails a Result and matches by its own type (spec 10.2.2, 11.3).
+## `case x: Interface` tests what the value held implements (spec 8.1.2).
+
+interface AppError for T : Error { fn code(self: Self) -> i32 { 4 } }
+interface Coded C for T : Error { fn cc(self: Self) -> C }
+interface Deep for T : AppError {
+  fn deep(self: Self) -> String { `deep ${self.message()} ${self.code()}` }
+}
+interface Both for T = AppError + Display
+interface Named for T { fn nm(self: Self) -> String }
+
+struct Box T { v: T }
+impl Coded T for Box T {
+  fn message(self: Self) -> String { "box" }
+  fn cause(self: Self) -> ?Error { nil }
+  fn cc(self: Self) -> T { self.v }
+}
+
+## A separate implementation of the base serves the base.
+struct S {}
+impl Error for S {
+  fn message(self: Self) -> String { "sep" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+impl AppError for S { fn code(self: Self) -> i32 { 9 } }
+impl Display for S { fn to_string(self: Self) -> String { "disp" } }
+impl Named for S { fn nm(self: Self) -> String { "named" } }
+
+struct D { n: i32 }
+impl Deep for D {
+  fn message(self: Self) -> String { `d${self.n}` }
+  fn cause(self: Self) -> ?Error { S {} }
+}
+
+fn make(k: i32) -> AppError { D { n: k } }
+
+fn fail(k: i32) -> i32 {
+  if k == 0 { raise Box { v: "q" } }
+  if k == 1 {
+    c: Coded String := Box { v: "w" }
+    raise c
+  }
+  if k == 2 {
+    b: Both := S {}
+    raise b
+  }
+  if k == 3 { raise make(3) }
+  k
+}
+
+fn raise_bounded<T: AppError>(e: T) -> i32 { raise e }
+
+fn show(k: i32) -> String {
+  do {
+    fail(k)
+    "ok"
+  } rescue {
+    case c: Coded String => `coded ${c.cc()} ${c.message()}`,
+    case s: S => `S ${s.code()}`,
+    case d: Deep => `${d.deep()} ${d.cause() match { case nil => "none", case e: Error => e.message() }}`,
+    case e => e.message()
+  }
+}
+
+fn result(k: i32) -> !i32 {
+  if k > 0 { return make(k) }
+  1
+}
+fn union_of(k: i32) -> i32 | AppError {
+  if k > 0 { return make(k) }
+  0
+}
+fn propagated(k: i32) -> !i32 {
+  v := union_of(k)!
+  v + 1
+}
+fn text(r: !i32) -> String {
+  r match { case e: Error => e.message(), case n: i32 => `${n}` }
+}
+
+fn main() {
+  for k in 0...5 { print(show(k)) }
+  print(raise_bounded(D { n: 6 }) rescue { case d: D => d.n })
+  print(text(result(0)))
+  print(text(result(7)))
+  print(text(propagated(0)))
+  print(text(propagated(8)))
+  print(union_of(3) or { e => e.message() })
+
+  e := make(1)
+  print(`${e}`)
+  print(if e { "truthy" } else { "falsy" })
+  x: Error := e
+  y := x as AppError
+  print(y.code())
+  f: Future AppError := spawn { make(2) }
+  print(f.value() match { case z: Error => z.message() })
+
+  s: Error := S {}
+  print(s match { case n: Named => n.nm(), case _ => "no" })
+  print(x match { case n: Named => n.nm(), case _ => "no" })
+
+  p := dyn.def_package("errors_rt") or { e => raise e }
+  p.def("
+    interface AppError for T : Error { fn code(self: Self) -> i32 }
+    struct E { c: i32 }
+    impl AppError for E {
+      fn message(self: Self) -> String { \"rt\" }
+      fn cause(self: Self) -> ?Error { nil }
+      fn code(self: Self) -> i32 { self.c }
+    }
+    fn mk(c: i32) -> AppError { E { c: c } }
+    fn up(c: i32) -> i32 { raise mk(c) }
+    fn t() {
+      print(up(4) rescue { case e: E => e.c })
+      print(up(5) rescue { case e: AppError => e.code(), case _ => 0 })
+      print(up(6) rescue { case e => { print(e.message())
+        0 } })
+    }
+  ") or { e => raise e }
+  dynimport errors_rt.{t, up}
+  t()
+  print(do {
+    up(7)
+    "none"
+  } rescue { case e: Error => e.message() })
+}

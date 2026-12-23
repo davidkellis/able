@@ -165,7 +165,10 @@ func (g *gen) stringify(at ast.Node, typ valType) error {
 		if err != nil {
 			return err
 		}
-		if !ok && g.implementsError(typ) {
+		if !ok && (g.implementsError(typ) || extendsError(typ)) {
+			if extendsError(typ) {
+				g.emitErrorOfView()
+			}
 			g.a.invokeInterface(errorClass, "message", "()Ljava/lang/String;")
 			return nil
 		}

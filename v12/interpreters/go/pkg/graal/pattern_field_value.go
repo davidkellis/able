@@ -100,7 +100,7 @@ func (g *gen) emitFieldTypedPattern(p *ast.TypedPattern, typ valType, miss strin
 		for _, actual := range actuals {
 			next := g.fresh("field_type_next")
 			if actual.kind == kindInterface && actual.class != errorClass {
-				if err := g.emitOpenInterfacePatternValue(actual, p, next, load); err != nil {
+				if err := g.emitInterfacePatternValue(fieldValueType(), actual, p, next, load); err != nil {
 					return err
 				}
 			} else {

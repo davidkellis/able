@@ -49,7 +49,10 @@ func (g *gen) addSemanticText(image *classImage, typ valType) error {
 			}
 			return g2.semanticTextFailure(image, message)
 		}
-		if !found && g2.implementsError(typ) {
+		if !found && implementsErrorType(typ, g2.structs) {
+			if extendsError(typ) {
+				g2.emitErrorOfView()
+			}
 			a.invokeInterface(errorClass, "message", "()Ljava/lang/String;")
 		} else if !found {
 			a.popCat1()

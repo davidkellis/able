@@ -1,0 +1,6 @@
+{
+  "description": "Values seen through interfaces built on Error raise, propagate and match as errors",
+  "expect": {
+    "stdout": ["coded q box", "coded w box", "S 9", "deep d3 4 sep", "ok", "6", "1", "d7", "1", "d8", "d3", "d1", "falsy", "4", "d2", "named", "no", "4", "5", "rt", "0", "rt"]
+  }
+}

@@ -14,7 +14,7 @@ func (g *gen) errorPayloadMember(obj valType, expr *ast.MemberAccessExpression) 
 		return false
 	}
 	if obj.kind == kindInterface {
-		return obj.class == errorClass
+		return obj.class == errorClass || extendsError(obj)
 	}
 	if obj.kind != kindStruct {
 		return false

@@ -130,7 +130,12 @@ func noteBlanketImpl(filename string, impl *ast.ImplementationDefinition, iface 
 			defs[method.name] = ast.NewFunctionDefinition(method.sig.Name, method.sig.Params, method.sig.DefaultImpl, method.sig.ReturnType, method.sig.GenericParams, method.sig.WhereClause, false, false)
 		}
 	}
+	builtOnError := interfaceExtendsError(iface, structs, ifaces)
 	for methodName := range defs {
+		if builtOnError && errorMethodName(methodName) && !knownMethod[methodName] {
+			delete(defs, methodName) // lowered with the type's Error implementation
+			continue
+		}
 		if !knownMethod[methodName] {
 			return fmt.Errorf("%s is not a method of %s", methodName, iface.name)
 		}
