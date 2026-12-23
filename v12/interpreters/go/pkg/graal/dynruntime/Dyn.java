@@ -688,7 +688,7 @@ public final class Dyn {
 			if (code != 0) {
 				DynParseFailure failure = DynParseFailure.read(diagnostic, source.getBytes(StandardCharsets.UTF_8).length);
 				if (failure != null) throw failure;
-				throw new IllegalStateException("dynamic compile failed: " + new String(output, StandardCharsets.UTF_8));
+				throw new IllegalStateException(DynCompiler.message(output));
 			}
 			retained = true;
 			return jar;

@@ -189,6 +189,8 @@ func (c *Checker) resolveTypeReferenceWithOptions(expr ast.TypeExpression, skipA
 			return UnknownType{}
 		}
 		switch name {
+		case dynamicPackageName:
+			return dynamicPackageType()
 		case "IoHandle":
 			return PrimitiveType{Kind: PrimitiveIoHandle}
 		case "ProcHandle":

@@ -18,6 +18,10 @@ public final class DynCompiler {
         return "no Able compiler for dynamic compilation: ABLEGRAAL is not set";
     }
 
+    static String message(byte[] output) {
+        return new String(output, java.nio.charset.StandardCharsets.UTF_8).strip();
+    }
+
     static Result run(List<String> command) throws IOException, InterruptedException {
         try { slots.acquire(); }
         catch (InterruptedException interrupted) {

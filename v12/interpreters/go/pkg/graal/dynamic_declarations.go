@@ -531,7 +531,7 @@ func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) 
 	defer func() { dynamicEvaluationFile, dynamicEvaluationBindings = previousEval, previousBindings }()
 	body, err := compileFileUnit(unitPath, anchor, true)
 	if err != nil {
-		return nil, err
+		return nil, suppliedTextError(err, unit.String(), string(source))
 	}
 	incoming.globals = saveDynamicGlobals()
 	incoming.nominals = saveDynamicNominals(incoming.globals)

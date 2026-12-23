@@ -1,0 +1,10 @@
+{
+  "description": "dyn.Package as a parameter, field and result type; positions in runtime-supplied text",
+  "expect": {
+    "stdout": [
+      "value 42",
+      "error line 1: unknown function missing",
+      "line 3: unknown function missing"
+    ]
+  }
+}

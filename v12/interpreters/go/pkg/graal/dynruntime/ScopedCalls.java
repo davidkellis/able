@@ -95,18 +95,18 @@ public final class ScopedCalls {
             try { return work.get(); }
             catch (InterruptedException failure) {
                 Thread.currentThread().interrupt();
-                throw new KernelFailure("CallError","scoped specialization interrupted");
+                throw new KernelFailure("CallError","call interrupted while it was being compiled");
             } catch (ExecutionException failure) {
                 Throwable cause = failure.getCause();
                 if (cause instanceof InterruptedException) {
                     cache.discard(key,work);
                     // Another caller may still need the shared specialization.
                     if (!Thread.currentThread().isInterrupted()) continue;
-                    throw new KernelFailure("CallError","scoped specialization interrupted");
+                    throw new KernelFailure("CallError","call interrupted while it was being compiled");
                 }
                 if (cause instanceof VirtualMachineError fatal) throw fatal;
                 if (cause instanceof RuntimeException runtime) throw runtime;
-                throw new KernelFailure("CallError","scoped specialization failed: " + cause.getMessage());
+                throw new KernelFailure("CallError",cause.getMessage());
             } finally { cache.trim(); }
         }
     }
@@ -138,7 +138,7 @@ public final class ScopedCalls {
             command.addAll(List.of("-o",jar.toString(),snapshot.toString()));
             DynCompiler.Result compiled = DynCompiler.run(command);
             if (compiled.exit() != 0)
-                throw new KernelFailure("CallError","scoped specialization failed: " + new String(compiled.output(),StandardCharsets.UTF_8));
+                throw new KernelFailure("CallError",DynCompiler.message(compiled.output()));
             var carriers = new ArrayList<>(key.owners());
             carriers.add(owner.lookupClass());
             Class<?> helper = Dyn.loadScoped(jar,carriers,owner,source);

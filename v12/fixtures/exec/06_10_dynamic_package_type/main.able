@@ -1,0 +1,27 @@
+package exec_06_10_dynamic_package_type
+
+## `dyn.Package` is an ordinary type name (6.10.1), and errors in supplied text
+## name lines of that text.
+
+struct Host { lib: dyn.Package }
+
+fn attempt(p: dyn.Package, source: String) -> void {
+  p.eval(source) match {
+    case e: Error => print(`error ${e.message()}`),
+    case n: i32 => print(`value ${n}`),
+    case _ => print("other")
+  }
+}
+
+fn make(name: String) -> !dyn.Package { dyn.def_package(name) }
+
+fn main() -> !void {
+  host := Host { lib: make("lib")! }
+  host.lib.def("struct P { n: i32 }\nfn mk() -> P { P { n: 1 } }")!
+  attempt(host.lib, "mk().n + 41")
+  attempt(host.lib, "missing(1)")
+  host.lib.def("fn one() -> i32 { 1 }\nfn two() -> i32 {\n  missing(1)\n}") match {
+    case e: Error => print(e.message()),
+    case _ => print("defined")
+  }
+}

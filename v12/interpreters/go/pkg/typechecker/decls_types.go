@@ -61,6 +61,8 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 			switch name {
 			case "bool":
 				return PrimitiveType{Kind: PrimitiveBool}
+			case dynamicPackageName:
+				return dynamicPackageType()
 			case "IoHandle":
 				return PrimitiveType{Kind: PrimitiveIoHandle}
 			case "ProcHandle":

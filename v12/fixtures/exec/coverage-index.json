@@ -198,6 +198,7 @@
   {"id": "exec/06_08_union_array_type_labels","status": "seeded","spec_sections": ["6.8","6.10"],"focus": "Typed arrays report the declared element union across aliases, mutation and dynamic evaluation"},
   {"id": "exec/06_09_lexical_trailing_commas_line_join","status": "seeded","spec_sections": ["6.9"],"focus": "line joining within delimiters and trailing commas in literals/imports"},
   {"id": "exec/06_09_unicode_identifiers_encoding","status": "seeded","spec_sections": ["6.9","4.5","12.2"],"focus": "Unicode names, complete keyword prefixes in spawn calls, and text encoding"},
+  {"id": "exec/06_10_dynamic_package_type","status": "seeded","spec_sections": ["6.10"],"focus": "dyn.Package annotations and error positions"},
   {"id": "exec/06_10_char_values_boundaries","status": "seeded","spec_sections": ["4.2","6.1.4","6.8","10.3.4","12.2"],"focus": "Character identity across arrays, interface views, generic values, captures, and Future payloads"},
   {"id": "exec/06_10_dynamic_call_type_mismatch","status": "seeded","spec_sections": ["5.1","6.10"],"focus": "dynamic calls raise MatchError for unfitting arguments before the body and for unfitting returns; widening calls unchanged"},
   {"id": "exec/06_10_dynamic_callable_members","status": "seeded","spec_sections": ["6.3.4","6.10","7.4","7.5","9.4","12.3"],"focus": "unknown receiver callable fields, nil argument skips, native callable signatures and preserved captured targets"},

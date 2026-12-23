@@ -449,6 +449,8 @@ func resolveTypeEnv(t ast.TypeExpression, structs map[string]*structLayout, ifac
 		return typ, nil
 	}
 	switch simple.Name.Name {
+	case "dyn.Package":
+		return dynType(), nil
 	case "IoHandle", "ProcHandle":
 		return hostHandleType(simple.Name.Name), nil
 	case "char":
