@@ -680,9 +680,17 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 	if exportEnv == nil {
 		exportEnv = checker.global
 	}
+	topLevel := map[ast.Node]bool{}
+	if mod.AST != nil {
+		for _, stmt := range mod.AST.Body {
+			topLevel[stmt] = true
+		}
+	}
 	for _, sym := range checker.ExportedSymbols() {
 		export.symbols[sym.Name] = sym.Type
-		export.declared = append(export.declared, sym.Name)
+		if topLevel[sym.Node] {
+			export.declared = append(export.declared, sym.Name)
+		}
 		if exportEnv.isTypeNamespace(sym.Name) {
 			export.typeNamespaces[sym.Name] = true
 		}

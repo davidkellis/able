@@ -1,0 +1,12 @@
+{
+  "description": "locals named like kernel methods",
+  "expect": {
+    "stdout": [
+      "3",
+      "s",
+      "3",
+      "9"
+    ],
+    "exit": 0
+  }
+}
