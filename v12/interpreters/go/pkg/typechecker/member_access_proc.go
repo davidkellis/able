@@ -27,7 +27,7 @@ func (c *Checker) futureMemberFunction(name string, future FutureType, node ast.
 	case "value":
 		return FunctionType{
 			Params: nil,
-			Return: makeValueUnion(future.Result),
+			Return: futureOutcomeType(future.Result),
 		}, diags
 	case "cancel":
 		return FunctionType{
@@ -41,4 +41,13 @@ func (c *Checker) futureMemberFunction(name string, future FutureType, node ast.
 		})
 		return UnknownType{}, diags
 	}
+}
+
+// futureOutcomeType is what value() yields. A task that always raises has no
+// result type to report, so its outcome is not claimed either.
+func futureOutcomeType(result Type) Type {
+	if result == nil || isUnknownType(result) {
+		return UnknownType{}
+	}
+	return makeValueUnion(result)
 }

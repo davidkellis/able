@@ -170,12 +170,16 @@ func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpres
 	diags = append(diags, c.checkFailureOperand(expr, "'or'", futureValueView(exprType))...)
 
 	successType := stripOptionOrResultType(c, exprType)
+	alwaysNil := exprType != nil && isNilType(normalizeSpecialType(expandAliasForUnion(exprType)))
+	if alwaysNil {
+		successType = UnknownType{} // only the handler yields a value
+	}
 
 	handlerType := Type(PrimitiveType{Kind: PrimitiveNil})
 	handlerReturns := false
 	if expr.Handler != nil {
 		handlerEnv := env.Extend()
-		if expr.ErrorBinding != nil {
+		if expr.ErrorBinding != nil && !alwaysNil { // nil binds no error
 			handlerEnv.Define(expr.ErrorBinding.Name, c.lookupErrorType())
 		}
 		handlerDiags, inferredHandlerType := c.checkExpression(handlerEnv, expr.Handler)

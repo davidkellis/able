@@ -368,6 +368,11 @@ func markTypeNamespaceAlias(env *Environment, s *ast.AssignmentExpression) {
 	if !ok || !rightOK || left == nil || right == nil || s.Operator != ast.AssignmentDeclare || !env.isTypeNamespace(right.Name) {
 		return
 	}
+	if typ, ok := env.Lookup(right.Name); ok {
+		if info, isStruct := typ.(StructType); isStruct && len(info.Fields) == 0 && len(info.Positional) == 0 && len(info.TypeParams) == 0 {
+			return // `thing := Thing` binds the singleton value
+		}
+	}
 	for scope := env; scope != nil; scope = scope.parent {
 		if _, found := scope.symbols[left.Name]; found {
 			scope.typeNamespaces[left.Name] = true
