@@ -31,7 +31,7 @@ func emitSemanticFutureView(pool *constPool, class string, typ valType) ([]metho
 	return append(append(methods, observe), members...), err
 }
 
-func emitSemanticViewInit(pool *constPool, class string) ([]methodInfo, error) {
+func emitSemanticViewInit(pool *constPool, class string, publish ...func(*assembler)) ([]methodInfo, error) {
 	a := newAssembler(pool)
 	a.noteLocal(0, vinfo{kind: vtObject, class: class})
 	a.aload(0)
@@ -46,6 +46,9 @@ func emitSemanticViewInit(pool *constPool, class string) ([]methodInfo, error) {
 	a.dup()
 	a.invoke(0xb7, class, "<init>", "()V", true)
 	a.putstatic(class, "INSTANCE", "L"+class+";")
+	for _, emit := range publish {
+		emit(a)
+	}
 	a.retV()
 	clinit, err := a.finish(0x0008, "<clinit>", "()V")
 	if err != nil {

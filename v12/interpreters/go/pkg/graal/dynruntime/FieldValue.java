@@ -34,6 +34,16 @@ public final class FieldValue {
         default FieldValue binary(String op, FieldValue receiver, FieldValue rhs) { return null; }
         default FieldValue unary(String op, FieldValue receiver) { return null; }
         default int compare(String op, FieldValue receiver, FieldValue rhs) { return 2; }
+        // Iteration of a `for` loop: an Array offers count and element, a range
+        // its bounds (start, end, inclusive) and element, an Iterator next and
+        // close, and any other Iterable the iterator it makes.
+        default long count(FieldValue receiver) { return -1; }
+        default long[] rangeBounds(FieldValue receiver) { return null; }
+        default FieldValue element(FieldValue receiver, long index) { return null; }
+        default boolean iterates() { return false; }
+        default FieldValue iterator(FieldValue receiver) { return null; }
+        default FieldValue next(FieldValue receiver) { return null; }
+        default FieldValue close(FieldValue receiver) { return null; }
         default IndexRanges longArray(FieldValue receiver) { return null; }
     }
     /** Marker for generated capability views whose observes() is always false. */

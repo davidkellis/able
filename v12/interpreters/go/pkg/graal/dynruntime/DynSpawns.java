@@ -88,18 +88,12 @@ public final class DynSpawns {
                 throw new KernelFailure("CallError", "dynimport " + selected.name() + " is not generic");
             if (selected.template() != null) {
                 if (site.request == null) throw new KernelFailure("CallError", "retained generic call context is unavailable");
-                var owners = new ArrayList<Class<?>>();
-                var context = new StringBuilder("ABLE-JVM-GENERIC-ARGUMENTS-1\n");
-                for (int index : site.request.open()) {
-                    FieldValue value = arguments[index];
-                    Class<?> typeOwner = DynSemanticTypes.owner(value);
-                    shapes.add(new Shape(value.identity, typeOwner)); owners.add(typeOwner);
-                    context.append(index).append('\t').append(DynSemanticTypes.describe(value)).append('\n');
-                }
-                DynGenerics.Target compiled = selected.template().specialize(variable
+                for (int index : site.request.open())
+                    shapes.add(new Shape(arguments[index].identity, DynSemanticTypes.owner(arguments[index])));
+                DynGenerics.Target compiled = DynGenericProfiles.specialize(selected.template()::specialize, variable
                         ? DynGenerics.renamed(site.request.body(), selected.template().name)
                         : DynGenerics.forSymbol(site.request.body(), selected.template().name),
-                    shapes.isEmpty() ? "" : context.toString(), site.caller, owners);
+                    site.request.open(), arguments, site.caller);
                 body = compiled.method(); declaration = compiled.declaration(); owner = compiled.owner();
                 name = compiled.entry();
             }
