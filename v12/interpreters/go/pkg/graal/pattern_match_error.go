@@ -1,6 +1,9 @@
 package graal
 
-import "strings"
+import (
+	"sort"
+	"strings"
+)
 
 const matchErrorClass = "able/prog/MatchError"
 
@@ -43,6 +46,10 @@ func patternTypeLabel(typ valType) string {
 		var names []string
 		for _, member := range patternAlternatives(typ) {
 			names = append(names, patternTypeLabel(member))
+		}
+		// An unnamed union's members are ordered by internal keys.
+		if layout := unionValueLayout(typ); layout != nil && layout.source == "" {
+			sort.Strings(names)
 		}
 		return strings.Join(names, " | ")
 	}

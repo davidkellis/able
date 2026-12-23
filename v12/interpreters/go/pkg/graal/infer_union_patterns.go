@@ -111,9 +111,6 @@ func internInlineUnion(variants []valType) valType {
 	return unionValueType(union, nil, variants)
 }
 
-// inlineUnionMemberKey names an inline union member. Every optional and
-// result type shares the Outcome carrier, so its key also names the payload:
-// `?i32 | IteratorEnd` and `?String | IteratorEnd` are different unions.
 // splitNilMember copies a union's members without nil, also taken out of `?T`
 // members, and reports whether there was one.
 func splitNilMember(variants []valType) ([]valType, bool) {
@@ -143,6 +140,9 @@ func splitNilMember(variants []valType) ([]valType, bool) {
 	return members, nullable
 }
 
+// inlineUnionMemberKey names an inline union member. Every optional and
+// result type shares the Outcome carrier, so its key also names the payload:
+// `?i32 | IteratorEnd` and `?String | IteratorEnd` are different unions.
 func inlineUnionMemberKey(variant valType) string {
 	key := variantKey(variant)
 	if (variant.kind == kindOption || variant.kind == kindResult) && variant.elem != nil {
