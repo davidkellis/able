@@ -1,0 +1,70 @@
+## Every field form may end in a nested pattern, which destructures the field's
+## value in addition to the field's own binding (spec 5.2).
+struct Point { x: i32, y: i32 }
+struct Shape { point: Point, items: Array i32 }
+struct Pair { Point, Array i32 }
+struct Cell T { value: T }
+struct Oops { at: Point }
+impl Error for Oops {
+  fn message(self: Self) -> String { "oops" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn first(cell: Cell (Array String)) -> String {
+  cell match {
+    case Cell { value [head, ...] } => head,
+    case Cell { value::rest [] } => `empty ${rest.size()}`,
+    case _ => "none"
+  }
+}
+
+fn main() -> !void {
+  s := Shape { point: Point { x: 1, y: 2 }, items: [3, 4] }
+
+  ## Declarations: a rename, a plain field and an annotation.
+  { point::q { x, y } } := s
+  print(`${x} ${y} ${q.x}`)                       ## 1 2 1
+  { point Point { x::px } } := s
+  print(`${px} ${point.y}`)                       ## 1 2
+  do {
+    { point: Point { y::py }, items::all } := s
+    print(`${py} ${point.x} ${all.size()}`)       ## 2 1 2
+  }
+  Shape { items::ys: Array i32 [a, b] } := s else { return void }
+  print(`${a} ${b} ${ys.size()}`)                 ## 3 4 2
+
+  ## Match and rescue clauses, conditions, loops and assignment.
+  s match {
+    case Shape { items::xs [one] } => print(`${one} ${xs.size()}`),
+    case Shape { items [one, two], point::p { y::py } } => print(`${one} ${two} ${items.size()} ${p.x} ${py}`),
+    case _ => print("none")
+  }                                               ## 3 4 2 1 2
+  if Shape { items::zs [head, ...tail] } := s { print(`${head} ${tail.size()} ${zs.size()}`) } ## 3 1 2
+  for { point::each { x::ex } } in [s, s] { print(ex + each.y) } ## 3 3
+  px = 0
+  { point::q { x::px } } = Shape { point: Point { x: 8, y: 9 }, items: [] }
+  print(`${px} ${q.y}`)                           ## 8 9
+  (do { raise Oops { at: Point { x: 5, y: 6 } } } rescue {
+    case Oops { at::where_ { x::ox } } => print(`${ox} ${where_.y}`)
+  })                                              ## 5 6
+
+  ## Positional structs nest patterns directly; generic fields keep their type.
+  Pair { Point { x::ax }, [only] } := Pair { Point { x: 7, y: 0 }, [6] } else { return void }
+  print(ax + only)                                ## 13
+  print(first(Cell { value: ["h", "t"] }))        ## h
+  print(first(Cell { value: [] }))                ## empty 0
+
+  ## Runtime-defined code uses the same forms.
+  dyn.def_package("nested_fields")!.def(`
+struct Point { x: i32, y: i32 }
+struct Shape { point: Point, items: Array i32 }
+fn run() -> i128 {
+  s := Shape { point: Point { x: 1, y: 2 }, items: [3, 4] }
+  { point::q { x }, items::xs [a, _] } := s
+  s match { case Shape { items [_, b], point: Point { y } } => q.y + x + xs.size() + a + b + y + point.x, case _ => 0 }
+}
+`)!
+  dynimport nested_fields.{run}
+  print(run())                                    ## 2+1+2+3+4+2+1 = 15
+  void
+}

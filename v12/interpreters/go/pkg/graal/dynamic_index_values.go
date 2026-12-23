@@ -3,11 +3,22 @@ package graal
 import "able/interpreter-go/pkg/ast"
 
 func (g *gen) openIndexReceiver(expr *ast.IndexExpression) bool {
-	if g.inDynamicRealm() && g.directDynamicResult(expr.Object) {
+	if g.directDynamicResult(expr.Object) {
 		return true
 	}
 	value, err := g.inferType(expr.Object)
-	return err == nil && g.openFieldReceiver(value)
+	return err == nil && (g.openFieldReceiver(value) || g.inDynamicRealm() && g.unindexable(value, expr))
+}
+
+// Dynamic code is unchecked (spec 6.10): indexing a value that has no Index
+// implementation raises when it runs.
+func (g *gen) unindexable(value valType, expr *ast.IndexExpression) bool {
+	switch value.kind {
+	case kindArray, kindNever, kindVoid, kindDyn:
+		return false
+	}
+	candidate, err := g.protocolMethod(value, "Index", "get", []ast.Expression{expr.Index}, expr)
+	return err == nil && candidate == nil
 }
 
 func (g *gen) emitOpenIndexRead(expr *ast.IndexExpression) (valType, error) {

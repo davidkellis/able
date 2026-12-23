@@ -7,7 +7,18 @@ func (g *gen) openIndexAssignment(target *ast.IndexExpression) bool {
 		return true
 	}
 	owner, err := g.inferType(target.Object)
-	return err == nil && owner.kind == kindNever
+	return err == nil && (owner.kind == kindNever || g.inDynamicRealm() && owner.kind != kindArray && g.unwritable(owner))
+}
+
+// unwritable is unindexable's rule for a value without an IndexMut implementation.
+func (g *gen) unwritable(value valType) bool {
+	methods, err := methodsNamed(value, "set", g.structs, g.ifaces)
+	for _, method := range methods {
+		if interfaceHasProtocol(method.iface, "IndexMut", map[*ifaceLayout]bool{}) {
+			return false
+		}
+	}
+	return err == nil
 }
 
 func (g *gen) emitOpenIndexAssignment(target *ast.IndexExpression, rhs ast.Expression, keep bool) error {
@@ -24,8 +35,7 @@ func (g *gen) emitOpenIndexAssignment(target *ast.IndexExpression, rhs ast.Expre
 		}
 	}
 	_, err := g.emitKernelOperation(func() (valType, error) {
-		g.a.iconst(boolInt(g.inDynamicRealm()))
-		g.a.invoke(0xb8, fieldValueClass, "assign", methodDesc([]valType{fieldValueType(), fieldValueType(), fieldValueType(), boolType()}, fieldValueType()), false)
+		g.a.invoke(0xb8, fieldValueClass, "assign", methodDesc([]valType{fieldValueType(), fieldValueType(), fieldValueType()}, fieldValueType()), false)
 		return dynamicValueType(), nil
 	})
 	if err == nil {

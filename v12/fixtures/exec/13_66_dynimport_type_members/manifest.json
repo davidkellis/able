@@ -1,0 +1,24 @@
+{
+  "description": "Static methods and type-qualified methods of dynimported types",
+  "expect": {
+    "stdout": [
+      "0",
+      "10",
+      "9",
+      "3",
+      "5",
+      "13",
+      "113",
+      "word",
+      "#3",
+      "inside",
+      "2",
+      "21",
+      "2",
+      "31",
+      "argument: open value does not match i32",
+      "12"
+    ],
+    "exit": 0
+  }
+}

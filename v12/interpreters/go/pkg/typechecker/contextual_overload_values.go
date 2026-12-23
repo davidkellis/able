@@ -18,15 +18,30 @@ func (c *Checker) contextualFunctionValue(expr ast.Expression, actual Type, expe
 	default:
 		return nil, actual
 	}
+	best, message := c.selectContextualOverload(expr, declarations, expected.Params, expected.Return)
+	if message == "" {
+		if exactTypeEquivalent(best, expected) {
+			return nil, best
+		}
+		message = fmt.Sprintf("typechecker: callable value has type %s, expected %s",
+			formatTypeForReturnDiagnostic(best), formatTypeForReturnDiagnostic(expected))
+	}
+	return []Diagnostic{{Severity: SeverityError, Code: DiagnosticCodeCallableSignatureMismatch,
+		Message: message, Node: expr}}, expected
+}
+
+// selectContextualOverload picks the declaration with exactly these parameter
+// types, or says why there is none.
+func (c *Checker) selectContextualOverload(expr ast.Expression, declarations []FunctionType, params []Type, ret Type) (FunctionType, string) {
 	call := &ast.FunctionCall{Callee: expr}
 	var candidates []overloadCandidate
 	for _, fn := range declarations {
-		if len(fn.Params) != len(expected.Params) {
+		if len(fn.Params) != len(params) {
 			continue
 		}
-		inst, _, diags := c.instantiateOverloadCandidate(fn, call, expected.Params, expected.Return)
+		inst, _, diags := c.instantiateOverloadCandidate(fn, call, params, ret)
 		if len(diags) != 0 || len(inst.TypeParams) != 0 ||
-			!invariantTypeArgumentsEquivalentWithUnknown(inst.Params, expected.Params, false) {
+			!invariantTypeArgumentsEquivalentWithUnknown(inst.Params, params, false) {
 			continue
 		}
 		if len(c.evaluateObligations(inst.Obligations)) != 0 {
@@ -40,20 +55,70 @@ func (c *Checker) contextualFunctionValue(expr ast.Expression, actual Type, expe
 			isGeneric: len(fn.TypeParams) != 0, specificity: signatureSpecificityScore(fn.Params),
 		})
 	}
-	message := ""
 	if len(candidates) == 0 {
-		message = "typechecker: no overloads match callable context"
-	} else {
-		best, ambiguous := c.selectBestOverload(candidates)
-		if ambiguous {
-			message = ambiguousOverloadMessage(tiedOverloadLabels("", candidates))
-		} else if exactTypeEquivalent(best.inst, expected) {
-			return nil, best.inst
-		} else {
-			message = fmt.Sprintf("typechecker: callable value has type %s, expected %s",
-				formatTypeForReturnDiagnostic(best.inst), formatTypeForReturnDiagnostic(expected))
+		return FunctionType{}, "typechecker: no overloads match callable context"
+	}
+	best, ambiguous := c.selectBestOverload(candidates)
+	if ambiguous {
+		return FunctionType{}, ambiguousOverloadMessage(tiedOverloadLabels("", candidates))
+	}
+	return best.inst, ""
+}
+
+// overloadContext is the function type that selects a declaration of an
+// overloaded value: expected itself, or its one function member.
+func (c *Checker) overloadContext(actual, expected Type) (FunctionType, bool) {
+	if fn, ok := expected.(FunctionType); ok {
+		return fn, true
+	}
+	if _, overloaded := actual.(FunctionOverloadType); !overloaded || expected == nil {
+		return FunctionType{}, false
+	}
+	if fn, ok := callableContext(unwrapPatternCoverageAlias(expected)); ok {
+		return fn, true
+	}
+	components, known := c.patternCoverageComponents(expected)
+	var found FunctionType
+	count := 0
+	for _, component := range components {
+		if fn, ok := callableContext(component); ok {
+			found = fn
+			count++
 		}
 	}
-	return []Diagnostic{{Severity: SeverityError, Code: DiagnosticCodeCallableSignatureMismatch,
-		Message: message, Node: expr}}, expected
+	return found, known && count == 1
+}
+
+// assignedOverload selects the declaration of an overloaded value stored in a
+// field or element of the given type.
+func (c *Checker) assignedOverload(expr ast.Expression, actual, expected Type) ([]Diagnostic, Type) {
+	if _, overloaded := actual.(FunctionOverloadType); !overloaded {
+		return nil, actual
+	}
+	callable, ok := c.overloadContext(actual, expected)
+	if !ok || !completeMonomorphicFunctionType(callable) {
+		return nil, actual
+	}
+	diags, selected := c.contextualFunctionValue(expr, actual, callable)
+	c.infer.set(expr, selected)
+	return diags, selected
+}
+
+// overloadedArgument selects the declaration of an overloaded function or
+// method passed where the other arguments fix the parameter types.
+func (c *Checker) overloadedArgument(argument ast.Expression, value FunctionOverloadType, expected FunctionType, open map[string]bool) (Type, []Diagnostic, bool) {
+	for _, param := range expected.Params {
+		if typeMentionsParameters(param, open) || containsUnknownType(param) {
+			return nil, nil, false
+		}
+	}
+	if !typeMentionsParameters(expected.Return, open) && !containsUnknownType(expected.Return) {
+		diags, typ := c.contextualFunctionValue(argument, value, expected)
+		return typ, diags, true
+	}
+	best, message := c.selectContextualOverload(argument, value.Overloads, expected.Params, nil)
+	if message != "" {
+		return expected, []Diagnostic{{Severity: SeverityError, Code: DiagnosticCodeCallableSignatureMismatch, Message: message, Node: argument}}, true
+	}
+	return best, nil, true
 }

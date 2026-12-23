@@ -13,6 +13,23 @@ const {
   sep1,
 } = require("./helpers");
 
+const structPatternBody = $ => [
+  "{",
+  choice(
+    seq(
+      optional($._line_breaks),
+      "}",
+    ),
+    seq(
+      optional($._line_breaks),
+      sep1($, $.struct_pattern_element, $._comma_sep),
+      optional($._comma_sep),
+      optional($._line_breaks),
+      "}",
+    ),
+  ),
+];
+
 module.exports = {
   literal: $ => choice(
     $.number_literal,
@@ -151,20 +168,12 @@ module.exports = {
   // pattern reading wins.
   struct_pattern: $ => prec.dynamic(1, seq(
     optional(field("type", $.qualified_identifier)),
-    "{",
-    choice(
-      seq(
-        optional($._line_breaks),
-        "}",
-      ),
-      seq(
-        optional($._line_breaks),
-        sep1($, $.struct_pattern_element, $._comma_sep),
-        optional($._comma_sep),
-        optional($._line_breaks),
-        "}",
-      ),
-    ),
+    ...structPatternBody($),
+  )),
+
+  named_struct_pattern: $ => prec.dynamic(1, seq(
+    field("type", $.qualified_identifier),
+    ...structPatternBody($),
   )),
 
   struct_pattern_element: $ => choice(
@@ -172,13 +181,24 @@ module.exports = {
     $.pattern,
   ),
 
+  // Any field form may end in a nested pattern for the field's value (spec
+  // 5.2). `point { x }` alone reads as a struct pattern; the parser decides
+  // whether `point` is a field.
   struct_pattern_field: $ => seq(
     field("field", $.identifier),
-    optional(seq(renameOperator, field("binding", $.identifier))),
-    optional(seq(
-      ":",
-      field("type", $.type_expression),
-      optional(field("value", $.pattern)),
+    optional(choice(
+      seq(
+        renameOperator,
+        field("binding", $.identifier),
+        optional(field("value", choice($.struct_pattern, $.array_pattern))),
+      ),
+      field("value", choice(alias($.named_struct_pattern, $.struct_pattern), $.array_pattern)),
+      seq(
+        optional(seq(renameOperator, field("binding", $.identifier))),
+        ":",
+        field("type", $.type_expression),
+        optional(field("value", $.pattern)),
+      ),
     )),
   ),
 

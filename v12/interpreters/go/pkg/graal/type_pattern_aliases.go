@@ -93,7 +93,7 @@ func bindExactTypePattern(expr ast.TypeExpression, got valType, bound map[string
 		return err
 	}
 	if !expected.same(got) {
-		return fmt.Errorf("type pattern does not match %s", got.descriptor())
+		return fmt.Errorf("type pattern does not match %s", got.String())
 	}
 	return nil
 }

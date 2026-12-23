@@ -211,6 +211,11 @@ func (c *Checker) checkIndexAssignment(
 		if expected == nil {
 			expected = UnknownType{}
 		}
+		if op == ast.AssignmentAssign && assignment != nil {
+			overloadDiags, selected := c.assignedOverload(assignment.Right, valueType, expected)
+			diags = append(diags, overloadDiags...)
+			valueType = selected
+		}
 		c.infer.set(expr, AppliedType{Base: StructType{StructName: "Result"}, Arguments: []Type{expected}})
 		c.infer.set(assignment, AppliedType{Base: StructType{StructName: "Result"}, Arguments: []Type{assignmentValueType(valueType, expected)}})
 		if detail := c.staticInterfaceUpcastAmbiguity(valueType, expected); detail != "" {

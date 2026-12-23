@@ -256,10 +256,12 @@ func overloadTypeSpecificity(t Type) int {
 }
 
 func compareOverloadCandidates(a, b overloadCandidate) int {
-	if a.score > b.score+1e-9 {
-		return 1
-	}
-	if b.score > a.score+1e-9 {
+	if len(a.inst.Params) != len(b.inst.Params) {
+		// The longer one fills in an omitted `?T` (spec 7.4.1): the exact arity
+		// is the closer match (spec 9.4).
+		if len(a.inst.Params) < len(b.inst.Params) {
+			return 1
+		}
 		return -1
 	}
 	if a.isGeneric != b.isGeneric {
@@ -276,23 +278,50 @@ func compareOverloadCandidates(a, b overloadCandidate) int {
 			return -1
 		}
 	}
+	// Between signatures of one kind the narrower parameter types win: an i32
+	// overload over an i64 or a `?i32` one that the argument also fits.
+	narrower, wider := parametersNarrower(a.inst.Params, b.inst.Params), parametersNarrower(b.inst.Params, a.inst.Params)
+	switch {
+	case narrower && !wider:
+		return 1
+	case wider && !narrower:
+		return -1
+	case narrower && wider && a.score != b.score:
+		if a.score > b.score {
+			return 1
+		}
+		return -1
+	}
 	return 0
 }
 
-func (c *Checker) selectBestOverload(candidates []overloadCandidate) (overloadCandidate, bool) {
-	best := candidates[0]
-	ambiguous := false
-	for i := 1; i < len(candidates); i++ {
-		cand := candidates[i]
-		switch compareOverloadCandidates(cand, best) {
-		case 1:
-			best = cand
-			ambiguous = false
-		case 0:
-			ambiguous = true
+// parametersNarrower reports that every parameter of a fits b's at the same
+// position. Summing positions would order signatures that are incomparable.
+func parametersNarrower(a, b []Type) bool {
+	for i := range a {
+		if isUnknownType(a[i]) && !isUnknownType(b[i]) || !typeAssignable(a[i], b[i]) {
+			return false
 		}
 	}
-	return best, ambiguous
+	return true
+}
+
+func (c *Checker) selectBestOverload(candidates []overloadCandidate) (overloadCandidate, bool) {
+	best, found := candidates[0], false
+	for i, candidate := range candidates {
+		beaten := false
+		for j, other := range candidates {
+			beaten = beaten || i != j && compareOverloadCandidates(other, candidate) > 0
+		}
+		if beaten {
+			continue
+		}
+		if found {
+			return best, true
+		}
+		best, found = candidate, true
+	}
+	return best, !found
 }
 
 func (c *Checker) selectPartialOverload(
@@ -473,6 +502,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 		if exact := c.exactInterfaceArguments(call, candidates, argTypes); len(exact) != 0 {
 			candidates = exact
 		}
+		candidates = defaultLiteralCandidates(candidates, args, argTypes)
 		best, ambiguous := c.selectBestOverload(candidates)
 		if ambiguous {
 			return []Diagnostic{{

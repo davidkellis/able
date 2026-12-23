@@ -95,11 +95,11 @@ func TestKernelArrayMetadataDynamicFailuresAndFuture(t *testing.T) {
  p.def("fn make()->Array i32{[7,11]}")or{e=>raise e}
  dynimport array.metadata.failures.{make}
  a:=make();alias:=a
- bad:=(a.length="wrong");print(bad match{case _:Error=>true,case _=>false})
- bad=(a.capacity=3_i64);print(bad match{case _:Error=>true,case _=>false})
+ (a.length="wrong")rescue{case e:Error=>print(e.message())}
+ (a.capacity=3_i64)rescue{case e:Error=>print(e.message())}
  print(alias.length);print(alias.capacity);
  (a.length=-1)rescue{case e:Error=>print(e.message())}
  h:=spawn do{1};print(a.length=h);print(alias.length)
 }`
-	runScopedSource(t, source, "true\ntrue\n2\n2\narray length must be a non-negative integer\n1\n1\n", false)
+	runScopedSource(t, source, "Typed pattern mismatch in assignment: expected i32, got String\nTyped pattern mismatch in assignment: expected i32, got i64\n2\n2\narray length must be a non-negative integer\n1\n1\n", false)
 }

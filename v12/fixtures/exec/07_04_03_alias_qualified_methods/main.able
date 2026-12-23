@@ -1,0 +1,22 @@
+## A type imported under another name qualifies its static and instance methods
+## as the type itself does (spec 7.4.3, 13.4).
+package main
+import alias_qualified_methods.shapes.{Widget::W, Box::B, Shape::S, Small::Tiny}
+import alias_qualified_methods.shapes::sh
+
+type Local = W
+
+fn main() -> void {
+  print(W.make(3).get())              ## 3
+  print(W.get(W.make(4)))             ## 4
+  print(W.plus(W.make(4), 1))         ## 5
+  made := W.make
+  print(made(6).v)                    ## 6
+  print(B.of("x").v)                  ## x
+  print(B.value(B.of("y")))           ## y
+  print(S.size(S.unit()))             ## 1
+  print(Tiny.get(Tiny.make(7)))       ## 7
+  print(Local.get(Local.make(8)))     ## 8
+  print(sh.Widget.make(9).v)          ## 9
+  print(sh.Widget.get(sh.Widget.make(10))) ## 10
+}

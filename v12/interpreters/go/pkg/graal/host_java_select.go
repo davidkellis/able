@@ -151,7 +151,7 @@ func checkJavaHostType(typ valType, result bool) error {
 			return checkJavaHostType(*typ.elem, false)
 		}
 	}
-	return fmt.Errorf("type %s is outside the strict core host mapping; use an explicit adapter", typeKey(typ))
+	return fmt.Errorf("type %s is outside the strict core host mapping; use an explicit adapter", typ)
 }
 
 func emitJavaExternCall(pool *constPool, fn *fnSig) (methodInfo, error) {

@@ -281,6 +281,27 @@ func (c *Checker) checkPlaceholderUsingCall(env *Environment, call *ast.Function
 	return diags
 }
 
+// placeholderConditionDiagnostics rejects `if @ > 2 { ... }` outside a
+// placeholder lambda: the condition would be a function, not a test, and an
+// `if` does not become the body of one.
+func placeholderConditionDiagnostics(expr *ast.IfExpression) []Diagnostic {
+	conditions := []ast.Expression{expr.IfCondition}
+	for _, clause := range expr.ElseIfClauses {
+		if clause != nil {
+			conditions = append(conditions, clause.Condition)
+		}
+	}
+	for _, condition := range conditions {
+		if ast.HasVisiblePlaceholder(condition) {
+			return []Diagnostic{{
+				Message: "typechecker: a placeholder in an `if` condition does not make the `if` a function; write a lambda, `{ x => if ... { ... } }` (spec 7.6.3)",
+				Node:    condition,
+			}}
+		}
+	}
+	return nil
+}
+
 func expressionContainsPlaceholder(expr ast.Expression) bool {
 	return ast.ContainsPlaceholder(expr)
 }

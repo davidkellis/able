@@ -95,18 +95,41 @@ public final class DynGenericProfiles {
         return value.identity.equals(identity) && DynSemanticTypes.owner(value) == owner;
     }
 
+    /**
+     * Compiles the template for the types of its open arguments. An argument
+     * stays an open value in the callee when its producer recorded no type for
+     * it, or when the callee's unit cannot share its class.
+     */
+    static DynGenerics.Target specialize(Specializer template, String request, List<Integer> open,
+            Object[] arguments, Class<?> caller) {
+        var typed = new ArrayList<Integer>(open);
+        for (;;) {
+            var owners = new ArrayList<Class<?>>();
+            var context = new StringBuilder("ABLE-JVM-GENERIC-ARGUMENTS-1\n");
+            for (int position : open) {
+                FieldValue value = (FieldValue) arguments[position];
+                owners.add(DynSemanticTypes.owner(value));
+                String type = typed.contains(position) ? DynSemanticTypes.describe(value) : null;
+                if (type != null) context.append(position).append('\t').append(type).append('\n');
+            }
+            DynGenerics.Target compiled = template.specialize(request, open.isEmpty() ? "" : context.toString(), caller, owners);
+            if (!typed.removeIf(position -> !shares(compiled.owner(), ((FieldValue) arguments[position]).value))) return compiled;
+        }
+    }
+
+    private static boolean shares(Class<?> unit, Object value) {
+        if (!(value instanceof NominalFields)) return true;
+        try { return Class.forName(value.getClass().getName(), false, unit.getClassLoader()) == value.getClass(); }
+        catch (ClassNotFoundException absent) { return true; }
+    }
+
     private static Object link(Site site, Object[] arguments) throws Throwable {
         var shape = new ArrayList<Shape>();
-        var owners = new ArrayList<Class<?>>();
-        var context = new StringBuilder("ABLE-JVM-GENERIC-ARGUMENTS-1\n");
         for (int position : site.request.open()) {
             FieldValue value = (FieldValue) arguments[position];
-            Class<?> owner = DynSemanticTypes.owner(value);
-            shape.add(new Shape(value.identity, owner));
-            owners.add(owner);
-            context.append(position).append('\t').append(DynSemanticTypes.describe(value)).append('\n');
+            shape.add(new Shape(value.identity, DynSemanticTypes.owner(value)));
         }
-        DynGenerics.Target compiled = site.template.specialize(site.request.body(), context.toString(), site.caller, owners);
+        DynGenerics.Target compiled = specialize(site.template, site.request.body(), site.request.open(), arguments, site.caller);
         MethodHandle target = site.adapt.apply(compiled);
         site.publish(shape, target);
         MethodHandle invoke = target.asSpreader(Object[].class, arguments.length)

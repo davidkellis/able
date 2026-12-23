@@ -902,5 +902,22 @@
   {"id": "exec/10_24_named_impl_and_base_calls_diag", "status": "seeded", "spec_sections": ["10.1", "10.3"], "focus": "wrong receivers of named implementations and derived interfaces"},
   {"id": "exec/04_06_01_union_member_order", "status": "seeded", "spec_sections": ["4.6", "6.10"], "focus": "union member order and widening"},
   {"id": "exec/04_06_06_union_type_arguments", "status": "seeded", "spec_sections": ["4.6.1"], "focus": "union spellings as type arguments"},
-  {"id": "exec/08_01_conditional_steps", "status": "seeded", "spec_sections": ["8.1", "6.3"], "focus": "conditional integer steps keep checked overflow"}
+  {"id": "exec/08_01_conditional_steps", "status": "seeded", "spec_sections": ["8.1", "6.3"], "focus": "conditional integer steps keep checked overflow"},
+  {"id": "exec/05_02_nested_field_patterns", "status": "seeded", "spec_sections": ["5.2.3", "5.2.5", "5.2.6"], "focus": "Named-field pattern entries (plain, renamed, annotated) followed by nested struct or array patterns bind the field and destructure its value"},
+  {"id": "exec/05_02_declared_type_shape_diag", "status": "seeded", "spec_sections": ["5.2.7", "5.2.8", "7.6.3"], "focus": "Annotations a value of another built-in shape can never have, and placeholders in an if condition, are compile-time errors"},
+  {"id": "exec/06_10_dynamic_mismatch_type_names", "status": "seeded", "spec_sections": ["6.10", "5.2.7"], "focus": "Mismatch messages of unchecked code name function, union, array and iterator types as Able source does"},
+  {"id": "exec/08_01_clause_jump_bodies", "status": "seeded", "spec_sections": ["8.1.2", "11.3.2"], "focus": "Match and rescue clause bodies that are jumps, raises or assignments without braces"},
+  {"id": "exec/07_07_overload_ranking", "status": "seeded", "spec_sections": ["7.4.1", "7.7", "9.4", "6.1.1"], "focus": "Overload ranking: exact arity over an omitted nullable parameter, narrowest parameter types, and default literal types"},
+  {"id": "exec/07_07_overload_incomparable_diag", "status": "seeded", "spec_sections": ["7.7"], "focus": "Overloads that are not narrower at every position are ambiguous"},
+  {"id": "exec/07_07_overloaded_values", "status": "seeded", "spec_sections": ["7.7"], "focus": "Overloaded functions and methods as values: the expected function type selects the declaration in every context"},
+  {"id": "exec/07_04_03_alias_qualified_methods", "status": "seeded", "spec_sections": ["7.4.3", "13.4"], "focus": "Static and instance methods qualified by an import alias or type alias of a struct, generic struct and union"},
+  {"id": "exec/07_04_positional_field_calls", "status": "seeded", "spec_sections": ["4.5.3", "7.4"], "focus": "Calling the function held by a positional field"},
+  {"id": "exec/05_03_literal_binding_compound", "status": "seeded", "spec_sections": ["5.1.3", "6.1.1"], "focus": "A pending literal binding takes the type of its first compound assignment's value, in closures, loops, clauses and lambdas"},
+  {"id": "exec/05_03_literal_binding_compound_diag", "status": "seeded", "spec_sections": ["5.1.3"], "focus": "A literal that does not fit the first compound value keeps its default type"},
+  {"id": "exec/06_03_operator_type_parameters", "status": "seeded", "spec_sections": ["6.3.3", "14.1.4"], "focus": "Operators on type parameters use the implementations their bounds supply"},
+  {"id": "exec/06_03_operator_implementations_diag", "status": "seeded", "spec_sections": ["6.3.3", "14.1.4", "14.1.5"], "focus": "Operators whose operand types have no implementation are compile-time errors"},
+  {"id": "exec/13_65_dynimport_function_variables", "status": "seeded", "spec_sections": ["6.10", "13.5"], "focus": "Calling dynimported package variables that hold functions"},
+  {"id": "exec/06_10_open_value_iteration", "status": "seeded", "spec_sections": ["6.10"], "focus": "for loops over open values use the iteration of the package that made them"},
+  {"id": "exec/13_66_dynimport_type_members", "status": "seeded", "spec_sections": ["6.10", "13.5"], "focus": "Static methods and type-qualified methods of dynimported types"},
+  {"id": "exec/05_03_unchecked_writes_raise", "status": "seeded", "spec_sections": ["5.3", "6.10"], "focus": "Writes only run time can check raise on a mismatch"}
 ]

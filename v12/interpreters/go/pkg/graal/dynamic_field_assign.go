@@ -3,7 +3,7 @@ package graal
 import "able/interpreter-go/pkg/ast"
 
 func (g *gen) openFieldTarget(member *ast.MemberAccessExpression) bool {
-	if g.inDynamicRealm() && g.directDynamicResult(member.Object) {
+	if g.directDynamicResult(member.Object) {
 		return true
 	}
 	value, err := g.inferType(member.Object)
@@ -33,8 +33,7 @@ func (g *gen) emitOpenFieldAssignment(member *ast.MemberAccessExpression, rhs as
 	}
 	_, err = g.emitKernelOperation(func() (valType, error) {
 		g.a.ldcString(name)
-		g.a.iconst(boolInt(g.inDynamicRealm()))
-		g.a.invoke(0xb8, fieldValueClass, "assignField", methodDesc([]valType{fieldValueType(), fieldValueType(), stringType(), boolType()}, fieldValueType()), false)
+		g.a.invoke(0xb8, fieldValueClass, "assignField", methodDesc([]valType{fieldValueType(), fieldValueType(), stringType()}, fieldValueType()), false)
 		return dynamicValueType(), nil
 	})
 	if err == nil {

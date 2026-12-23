@@ -543,6 +543,9 @@ func (c *Checker) literalPatternType(lit ast.Literal) Type {
 // does not fit is reported as a mismatch (the returned type) and the type is
 // kept. Types still being completed from later uses (5.1.2) are updated.
 func reassignBinding(env *Environment, name string, valueType Type) (bool, Type) {
+	if existing, ok := env.Lookup(name); ok && isUnknownType(existing) {
+		return true, nil // An open value's binding stays open (6.10).
+	}
 	if existing, ok := env.Lookup(name); ok && existing != nil && !isUnknownType(existing) && !containsUnknownType(existing) {
 		if isVoidType(existing) && valueType != nil && !isUnknownType(valueType) && !isVoidType(valueType) {
 			return true, existing // a void binding holds only void

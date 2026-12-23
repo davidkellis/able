@@ -19,7 +19,19 @@ public final class DynReferences {
     }
     private static final class Reference implements FieldValue.ValueView, FieldText {
         final MethodHandle capture;
-        Reference(MethodHandle capture) { this.capture=capture; }
+        final Class<?> caller;
+        private final java.util.concurrent.ConcurrentHashMap<String,FieldValue> members=new java.util.concurrent.ConcurrentHashMap<>();
+        Reference(MethodHandle capture, Class<?> caller) { this.capture=capture;this.caller=caller; }
+        // `T.make` where the imported name T is a type of its package.
+        public FieldValue fallbackMember(FieldValue receiver, String name) {
+            if (!(receiver.value instanceof Dyn.Symbol symbol)) return null;
+            FieldValue known=members.get(name);
+            if (known!=null) return known;
+            FieldValue member=symbol.member(name,caller);
+            if (member==null) return null;
+            FieldValue first=members.putIfAbsent(name,member);
+            return first==null ? member : first;
+        }
         public boolean observes() { return false; }
         public FieldValue observe(Object value) { throw new AssertionError("reference is not a Future"); }
         public String $fieldText() { return "[function]"; }
@@ -63,8 +75,8 @@ public final class DynReferences {
         return bound(new Bound(source,receiver,shape));
     }
     private static FieldValue boundReceiver(FieldValue value) { return ((Bound)value.value).receiver(); }
-    static FieldValue reference(Object identity, MethodHandle capture) {
-        Reference view=new Reference(capture);
+    static FieldValue reference(Object identity, MethodHandle capture, Class<?> caller) {
+        Reference view=new Reference(capture,caller);
         return new FieldValue(identity,"dynamic-reference",0,false,true,null,view).withValueView(view);
     }
     public static boolean isReference(FieldValue value) {

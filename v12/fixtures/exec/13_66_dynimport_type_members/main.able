@@ -1,0 +1,65 @@
+## `T.make(..)` on a dynimported type calls the function the type has in its
+## package when the call runs.
+dynimport shapes.{Point, Point::P, Box, Tag}
+dynimport shapes
+dynimport user.{total}
+
+fn attempt(label: String, run: () -> void) -> void {
+  do { run() } rescue { case e: Error => print(`${label}: ${e.message()}`) }
+}
+
+fn main() {
+  shapes_package := dyn.def_package("shapes")!!
+  shapes_package.def("
+struct Point { x: i32, y: i32 }
+struct Tag { text: String }
+struct Box T { value: T }
+methods Point {
+  fn origin() -> Point { Point { x: 0, y: 0 } }
+  fn new(x: i32, y: ?i32) -> Point { Point { x: x, y: y or { 10 } } }
+  fn #sum() -> i32 { #x + #y }
+  fn #plus(n: i32) -> i32 { #x + #y + n }
+}
+methods Tag {
+  fn of(s: String) -> Tag { Tag { text: s } }
+  fn of(n: i32) -> Tag { Tag { text: `#${n}` } }
+}
+methods Box T { fn new(value: T) -> Box T { Box { value: value } } }
+")!!
+  dyn.def_package("user")!!.def("
+dynimport shapes.{Point}
+fn total(n: i32) { Point.sum(Point.new(n, 1)) }
+")!!
+
+  print(Point.origin().x)
+  print(Point.new(8).y)
+  print(P.new(8, 9).y)
+  print(shapes.Point.new(3, 4).x)
+
+  w := Point.new(5, 6)
+  print(w.x)
+  w.x = 7
+  print(Point.sum(w))
+  print(Point.plus(w, 100))
+
+  print(Tag.of("word").text)
+  print(Tag.of(3).text)
+  print(Box.new("inside").value)
+  print(Box.new(2).value)
+  print(total(20))
+
+  make := Point.new
+  print(make(1, 2).y)
+  task := spawn Point.sum(Point.new(30, 1))
+  print(task.value()!!)
+
+  attempt("argument", { => print(Point.new("a", 1)) })
+
+  ## A later definition is the one the next call sees.
+  shapes_package.def("
+methods Point { fn diagonal(n: i32) -> Point { Point { x: n, y: n } } }
+")!!
+  sum := 0
+  for i in 1..3 { sum = sum + Point.sum(Point.diagonal(i)) }
+  print(sum)
+}

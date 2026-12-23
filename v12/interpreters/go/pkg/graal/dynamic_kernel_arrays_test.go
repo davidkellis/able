@@ -86,7 +86,7 @@ fn points(values: Array Point) -> void { values.push(Point { x: 9_i64 }) }")!
 	if err := os.WriteFile(entry, []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	runImplementationEntry(t, entry, "Parameter type mismatch for 'values': expected Array Point, got Array FieldValue "+
+	runImplementationEntry(t, entry, "Parameter type mismatch for 'values': expected Array Point, got Array (a dynamic value) "+
 		"(arrays of user-defined element types cannot yet cross dynamic packages on the JVM)\n"+
 		"Parameter type mismatch for 'values': expected Array Point, got Array String\n")
 }

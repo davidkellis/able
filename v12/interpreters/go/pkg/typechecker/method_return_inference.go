@@ -54,7 +54,7 @@ func (c *Checker) methodSignature(def *ast.FunctionDefinition, owner ast.Stateme
 		for i := range c.implementations {
 			if spec := &c.implementations[i]; spec.Definition == o {
 				sig, ok := implementationMethodSignature(spec)(def)
-				return sig, func() { c.pushConstraintScope(spec.TypeParams, spec.Where) }, ok
+				return sig, func() { c.pushImplementationScope(spec) }, ok
 			}
 		}
 	}

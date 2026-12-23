@@ -26,12 +26,10 @@ func emitNominalFieldAssignment(pool *constPool, layout *structLayout) (methodIn
 	a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
 	a.noteLocal(1, stringType().vinfo())
 	a.noteLocal(2, fieldValueType().vinfo())
-	a.noteLocal(3, boolType().vinfo())
-	context := base.callableConversionContext(a, 4)
+	context := base.callableConversionContext(a, 3)
 	a.ldcString("")
 	a.astore(context.scratchRef, "java/lang/String")
 	locals := append([]vinfo(nil), a.locals...)
-	failed := context.fresh("field_write_mismatch")
 	for index, field := range layout.fields {
 		next := context.fresh("field_write_next")
 		a.aload(1)
@@ -64,8 +62,6 @@ func emitNominalFieldAssignment(pool *constPool, layout *structLayout) (methodIn
 		a.setStack([]vinfo{{kind: vtObject, class: assignmentMismatchClass}})
 		a.locals = append([]vinfo(nil), locals...)
 		a.label(mismatch)
-		a.iload(3)
-		a.ifBranch(0x99, failed)
 		a.popCat1()
 		if err := context.emitTypedMatchError(field.typ, binding{slot: 2, typ: fieldValueType()}); err != nil {
 			return methodInfo{}, err
@@ -77,22 +73,7 @@ func emitNominalFieldAssignment(pool *constPool, layout *structLayout) (methodIn
 	a.aconstNull()
 	a.checkcast(fieldValueClass)
 	a.areturn()
-	a.setStack([]vinfo{{kind: vtObject, class: assignmentMismatchClass}})
-	a.locals = append([]vinfo(nil), locals...)
-	a.label(failed)
-	a.invoke(0xb6, "java/lang/Throwable", "getMessage", "()Ljava/lang/String;", true)
-	a.astore(context.scratchRef, "java/lang/String")
-	a.newObject("able/prog/MessageError")
-	a.dup()
-	a.invoke(0xb7, "able/prog/MessageError", "<init>", "()V", true)
-	a.dup()
-	a.aload(context.scratchRef)
-	a.putfield("able/prog/MessageError", "message", "Ljava/lang/String;")
-	if err := context.emitFieldValue(errorType()); err != nil {
-		return methodInfo{}, err
-	}
-	a.areturn()
-	return a.finish(0x0001, "$assignField", methodDesc([]valType{stringType(), fieldValueType(), boolType()}, fieldValueType()))
+	return a.finish(0x0001, "$assignField", methodDesc([]valType{stringType(), fieldValueType()}, fieldValueType()))
 }
 
 func (g *gen) coerceFieldAssignment(want valType) error {

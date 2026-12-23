@@ -1,0 +1,86 @@
+## A `for` loop over a value whose type is known only at run time uses the
+## Iterable or Iterator implementation of the package that made the value.
+dynimport loops.{each}
+dynimport made.{counter, down, stream, listed, boxed, counters, channels, broken}
+
+fn attempt(label: String, run: () -> void) -> void {
+  do { run() } rescue { case e: Error => print(`${label}: ${e.message()}`) }
+}
+
+fn define() -> void {
+  dyn.def_package("made")!!.def("
+struct Counter { n: i32 }
+impl Iterable i32 for Counter {
+  fn iterator(self: Self) -> Iterator i32 { Iterator { gen => gen.yield(self.n)\n gen.yield(self.n + 1) } }
+}
+struct Down { n: i32 }
+impl Iterator i32 for Down {
+  fn next(self: Self) -> i32 | IteratorEnd {
+    if self.n == 0 { return IteratorEnd {} }
+    self.n = self.n - 1
+    self.n
+  }
+  fn close(self: Self) -> void { print(\"down closed\") }
+}
+struct Broken { n: i32 }
+impl Iterator i32 for Broken {
+  fn next(self: Self) -> i32 | IteratorEnd { raise DivisionByZeroError {} }
+  fn close(self: Self) -> void { print(\"broken closed\") }
+}
+struct Box T { value: T }
+impl Iterable T for Box T { fn iterator(self: Self) -> Iterator T { Iterator { gen => gen.yield(self.value) } } }
+
+fn counter(n: i32) -> Counter { Counter { n: n } }
+fn down() -> Down { Down { n: 3 } }
+fn broken() -> Broken { Broken { n: 0 } }
+fn stream() -> Iterator String { Iterator { gen => gen.yield(\"s1\")\n gen.yield(\"s2\") } }
+fn listed() -> Iterable i32 { counter(20) }
+fn boxed() -> Box String { Box { value: \"boxed\" } }
+fn counters() -> Array Counter { [counter(1), counter(5)] }
+fn channels() {
+  c := Channel.new(2)
+  c.send(dyn.eval(\"[1, 2]\")!!)
+  c.send(dyn.eval(\"[3]\")!!)
+  t := 0
+  for x in c.receive()! { t = t + x }
+  second := c.receive()
+  for x in second { t = t + x }
+  t
+}
+")!!
+  dyn.def_package("loops")!!.def("
+fn each(v) { for x in v { print(x) } }
+")!!
+}
+
+fn main() {
+  define()
+  for x in dyn.eval("[4, 5]")!! { print(x) }
+  for x in dyn.eval("3..1")!! { print(x) }
+  for x in dyn.eval("254_u8..255_u8")!! { print(x) }
+  for _ in dyn.eval("1...1")!! { print("empty") }
+  for row in dyn.eval("[[1], [2]]")!! { for x in row { print(x) } }
+  for entry in dyn.eval("#{\"k\": 2}")!! { print(entry.key) }
+  for x in counter(7) { print(x) }
+  for x in stream() { print(x) }
+  for x in listed() { print(x) }
+  for x in boxed() { print(x) }
+  for {n} in counters() { print(n) }
+  for x: i32 in dyn.eval("[9]")!! { print(x + 1) }
+  for x in down() {
+    print(x)
+    if x == 1 { break }
+  }
+  print(channels())
+
+  ## The same values in code of a package that sees none of the implementations.
+  each(dyn.eval("[6]")!!)
+  each(1..2)
+  each(counter(8))
+  each(stream())
+
+  attempt("raised", { => for x in broken() { print(x) } })
+  attempt("integer", { => for x in dyn.eval("5")!! { print(x) } })
+  attempt("in dynamic code", { => each(5) })
+  attempt("element type", { => for x: String in dyn.eval("[1]")!! { print(x) } })
+}

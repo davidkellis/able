@@ -1,0 +1,22 @@
+{
+  "description": "A pending literal binding takes the type of its first compound assignment's value, in closures, loops, clauses and lambdas",
+  "expect": {
+    "stdout": [
+      "3 u8",
+      "3 u8",
+      "3 u8",
+      "3 u8",
+      "3 i64",
+      "3 u8",
+      "5 i64",
+      "4 u8",
+      "3.5 f64",
+      "2 i128",
+      "3.5 f64",
+      "3 i32",
+      "8 i32",
+      "overflow"
+    ],
+    "exit": 0
+  }
+}

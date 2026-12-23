@@ -87,8 +87,8 @@ func (g *gen) methodValueSignature(scope *globalScope, id *ast.Identifier) (*fnS
 	if scope == nil || len(scope.methodNames[id.Name]) == 0 {
 		return nil, false, nil
 	}
-	if g.hinted && g.hint.kind == kindFunc {
-		shape := functionShape(g.hint)
+	if context, known := g.callableHint(); known {
+		shape := functionShape(context)
 		saved, hint, hinted := g.overlay, g.hint, g.hinted
 		defer func() { g.overlay, g.hint, g.hinted = saved, hint, hinted }()
 		call := &ast.FunctionCall{Callee: id}
@@ -97,7 +97,7 @@ func (g *gen) methodValueSignature(scope *globalScope, id *ast.Identifier) (*fnS
 			g.overlay = g.withOverlay(name, binding{typ: typ})
 			call.Arguments = append(call.Arguments, ast.ID(name))
 		}
-		g.hint, g.hinted = shape.ret, true
+		g.hint, g.hinted = shape.ret, !g.openResultHint
 		return g.methodFunctionSig(scope, id.Name, call)
 	}
 	methods := methodValueTargets(scope, id.Name)
@@ -105,7 +105,7 @@ func (g *gen) methodValueSignature(scope *globalScope, id *ast.Identifier) (*fnS
 		return nil, true, g.fail(id, "method %s is not available", id.Name)
 	}
 	if len(methods) != 1 {
-		return nil, true, g.fail(id, "overloaded method %s needs a complete callable context", id.Name)
+		return nil, true, &overloadContextError{g.fail(id, "overloaded method %s needs a complete callable context", id.Name)}
 	}
 	m := methods[0]
 	if m.fn.IsPrivate && scope != activeGlobals {

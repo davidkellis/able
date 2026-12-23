@@ -82,6 +82,12 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		}
 	}
 
+	if !positionalAccess && c.isTypeNamespaceReceiver(env, expr) {
+		if fnType, ok := c.lookupTypeQualifiedSelfMethod(objectType, memberName); ok {
+			return diags, c.finalizeMemberAccessType(expr, wrapType, fnType)
+		}
+	}
+
 	switch ty := objectType.(type) {
 	case StructType:
 		if positionalAccess {
@@ -114,12 +120,6 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			candidates  []FunctionType
 			methodFound bool
 		)
-		if c.isTypeNamespaceReceiver(env, expr) {
-			if fnType, ok := c.lookupTypeQualifiedSelfMethod(objectType, memberName); ok {
-				final := c.finalizeMemberAccessType(expr, wrapType, fnType)
-				return diags, final
-			}
-		}
 		if fnType, ok, detail := c.lookupMethod(objectType, memberName, true, c.isTypeNamespaceReceiver(env, expr)); ok {
 			candidates = append(candidates, fnType)
 			methodFound = true
@@ -307,9 +307,6 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			})
 			break
 		}
-		if fnType, ok := c.primitiveQualifiedSelfMethod(env, expr, objectType, memberName); ok {
-			return diags, c.finalizeMemberAccessType(expr, wrapType, fnType)
-		}
 		var (
 			candidates  []FunctionType
 			methodFound bool
@@ -362,9 +359,6 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				Node:    expr,
 			})
 			break
-		}
-		if fnType, ok := c.primitiveQualifiedSelfMethod(env, expr, objectType, memberName); ok {
-			return diags, c.finalizeMemberAccessType(expr, wrapType, fnType)
 		}
 		if ty.Kind == PrimitiveString {
 			var (

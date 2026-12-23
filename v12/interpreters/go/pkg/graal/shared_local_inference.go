@@ -21,6 +21,10 @@ func (p *sharedStorageInference) storage(name string, initial valType) (valType,
 	p.types[name] = initial
 	p.visiting[name] = true
 	defer delete(p.visiting, name)
+	if typ, ok := p.literalOperandType(name); ok {
+		initial = typ
+		p.types[name] = typ
+	}
 	variants := []valType{initial}
 	changed, differingNumeric, untyped := false, false, false
 	initialLeaves := sharedStorageAlternatives([]valType{initial})

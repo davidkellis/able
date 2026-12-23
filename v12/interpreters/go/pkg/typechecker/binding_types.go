@@ -113,18 +113,33 @@ func (e *Environment) takeLiteralInit(name string) (ast.Expression, bool) {
 // adoptLiteralInit reports whether a pending literal binding takes value's
 // type; the pending state ends either way.
 func (c *Checker) adoptLiteralInit(env *Environment, name string, value Type) bool {
+	if value == nil || isUnknownType(value) {
+		return false // A value not inferred yet decides nothing.
+	}
 	init, ok := env.takeLiteralInit(name)
-	if !ok || value == nil || isUnknownType(value) {
+	if !ok {
 		return false
 	}
 	target, numeric := primitiveNumericTarget(value)
 	if !numeric {
 		return false
 	}
-	if node, _ := untypedLiteralFit(init, target); node != nil {
+	if node, _ := untypedLiteralFit(init, target); node != nil || floatLiteralInit(init) && isIntegerType(target) {
 		return false
 	}
 	return env.Assign(name, target)
+}
+
+// floatLiteralInit reports a literal-only expression holding a float literal,
+// which adopts no integer type.
+func floatLiteralInit(init ast.Expression) bool {
+	found := false
+	ast.Walk(init, func(node ast.Node) bool {
+		_, float := node.(*ast.FloatLiteral)
+		found = found || float
+		return !found
+	})
+	return found
 }
 
 // literalInitAccepts reports whether name is a pending literal binding whose
@@ -137,7 +152,7 @@ func (e *Environment) literalInitAccepts(name string, value Type) bool {
 				return false
 			}
 			target, numeric := primitiveNumericTarget(value)
-			if !numeric {
+			if !numeric || floatLiteralInit(init) && isIntegerType(target) {
 				return false
 			}
 			node, _ := untypedLiteralFit(init, target)
@@ -158,11 +173,34 @@ func (c *Checker) compoundLiteralPending(env *Environment, s *ast.AssignmentExpr
 	if !ok {
 		return false
 	}
+	if operand, ok := c.pendingLiteralOperand(env, s, name, value); ok {
+		target = operand
+	} else if literalOperandDecides(s) {
+		return false // The literal does not fit: the binding keeps its default type.
+	}
 	result := untypedBinaryResult(op, target, value)
 	if result == nil || isUnknownType(result) {
 		result = value
 	}
 	return env.literalInitAccepts(name, result)
+}
+
+// pendingLiteralOperand is the type a pending literal binding takes as the left
+// operand of `n OP= v`: like a literal in `1 OP v` it adopts v's type when it
+// fits (spec 5.1.3, 6.1.1). A shift count decides nothing.
+func (c *Checker) pendingLiteralOperand(env *Environment, s *ast.AssignmentExpression, name string, value Type) (Type, bool) {
+	if !literalOperandDecides(s) {
+		return nil, false
+	}
+	target, numeric := primitiveNumericTarget(value)
+	if !numeric || !env.literalInitAccepts(name, value) {
+		return nil, false
+	}
+	return target, true
+}
+
+func literalOperandDecides(s *ast.AssignmentExpression) bool {
+	return s.Operator != ast.AssignmentShiftL && s.Operator != ast.AssignmentShiftR && !untypedNumericExpression(s.Right)
 }
 
 func lookupLiteralInit(env *Environment, name string) (ast.Expression, bool) {

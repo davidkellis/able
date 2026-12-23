@@ -1,0 +1,12 @@
+{
+  "description": "Mismatch messages of unchecked code name function, union, array and iterator types as Able source does",
+  "expect": {
+    "stdout": [
+      "Typed pattern mismatch in assignment: expected (i32, Box String) -> ?i32, got i32",
+      "Typed pattern mismatch in assignment: expected String | i32 | Array bool, got char",
+      "Typed pattern mismatch in assignment: expected Iterator (Box i32), got i32",
+      "Typed pattern mismatch in assignment: expected Array ((i32) -> bool), got String"
+    ],
+    "exit": 0
+  }
+}

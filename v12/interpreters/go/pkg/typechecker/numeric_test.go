@@ -332,7 +332,9 @@ func TestDivModTypes(t *testing.T) {
 	}
 }
 
-func TestRatioArithmeticAccepted(t *testing.T) {
+// Ratio's arithmetic is the standard library's implementations (spec 14.1.4);
+// the kernel type alone has none, and mixed operands need their own (6.12.3).
+func TestRatioArithmeticNeedsImplementation(t *testing.T) {
 	checker := New()
 	ratio := ast.Call("__able_ratio_from_float", ast.Flt(0.5))
 	expr := ast.Bin("+", ratio, ratio)
@@ -343,12 +345,12 @@ func TestRatioArithmeticAccepted(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 0 {
-		t.Fatalf("expected no diagnostics for Ratio arithmetic, got %v", diags)
+	if len(diags) != 1 || !strings.Contains(diags[0].Message, "'+' has no implementation for Ratio and Ratio") {
+		t.Fatalf("expected a missing implementation, got %v", diags)
 	}
 }
 
-func TestRatioMixesWithIntegers(t *testing.T) {
+func TestRatioDoesNotMixWithIntegers(t *testing.T) {
 	checker := New()
 	ratio := ast.Call("__able_ratio_from_float", ast.Flt(0.5))
 	expr := ast.Bin("-", ratio, ast.Int(1))
@@ -359,8 +361,8 @@ func TestRatioMixesWithIntegers(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 0 {
-		t.Fatalf("expected no diagnostics, got %v", diags)
+	if len(diags) != 1 || !strings.Contains(diags[0].Message, "'-' has no implementation for Ratio and i32") {
+		t.Fatalf("expected a missing implementation, got %v", diags)
 	}
 }
 
