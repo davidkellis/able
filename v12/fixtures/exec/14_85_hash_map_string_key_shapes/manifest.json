@@ -1,0 +1,39 @@
+{
+  "description": "HashMap String keys compare by content for every length and character range: the empty string, equal prefixes, 15 and 16 bytes, equal JVM hash codes, non-ASCII text; order survives updates and removals",
+  "expect": {
+    "stdout": [
+      "12",
+      "1",
+      "5",
+      "6",
+      "7",
+      "12",
+      "nil",
+      "8",
+      "9",
+      "10",
+      "nil",
+      "3",
+      "nil",
+      "11",
+      "nil",
+      "4",
+      "0:1",
+      "1:20",
+      "2:3",
+      "8:5",
+      "9:6",
+      "9:7",
+      "15:8",
+      "16:9",
+      "18:10",
+      "9:12",
+      "3:40",
+      "0.5",
+      "nil",
+      "false",
+      "nil"
+    ],
+    "exit": 0
+  }
+}

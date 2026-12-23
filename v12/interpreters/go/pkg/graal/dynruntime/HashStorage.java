@@ -226,10 +226,15 @@ public final class HashStorage {
         private int capacity() {return nums.length/stride;}
         /** The entry index of key, or -1. */
         int find(Ops ops,Object key,long hash) {
+            // The Ops are constant where a lookup is compiled, which leaves
+            // one of the two small enough to inline.
+            if (ops==STRING_KEYS && keys!=null) return findText(key,hash);
+            return findOther(ops,key,hash);
+        }
+        private int findOther(Ops ops,Object key,long hash) {
             if (entryMode) return findEntry(ops,key,hash);
             found=-1;
             if (ops!=only) return -1;
-            if (keys!=null) return findText(key,hash);
             int[] table=slots;
             long[] n=nums;
             if (table==null) {
@@ -247,13 +252,9 @@ public final class HashStorage {
         private int findText(Object key,long hash) {
             long tail=indexTail(key);
             int[] table=slots;
+            if (table==null) return scanText(key,hash,tail);
             long[] n=nums;
-            if (table==null) {
-                for (int i=0,count=size;i<count;i++) {
-                    if (n[4*i]==hash && n[4*i+3]==tail && n[4*i+2]>=0 && (tail!=0 || keys[i].equals(key))) return i;
-                }
-                return -1;
-            }
+            found=-1;
             int code=slotCode(hash,tail),m=mask;
             for (int slot=code&m;;slot=(slot+1)&m) {
                 int ref=table[2*slot+1];
@@ -262,6 +263,13 @@ public final class HashStorage {
                 int at=4*(ref-1);
                 if (n[at]==hash && n[at+3]==tail && (tail!=0 || keys[ref-1].equals(key))) {found=slot;return ref-1;}
             }
+        }
+        private int scanText(Object key,long hash,long tail) {
+            long[] n=nums;
+            for (int i=0,count=size;i<count;i++) {
+                if (n[4*i]==hash && n[4*i+3]==tail && n[4*i+2]>=0 && (tail!=0 || keys[i].equals(key))) return i;
+            }
+            return -1;
         }
         private int findEntry(Ops ops,Object key,long hash) {
             Entry[] heads=bucketHeads;
@@ -477,6 +485,10 @@ public final class HashStorage {
             refs[index]=value;
         }
         void setWord(int index,int kind,long word) {
+            if (!entryMode && mode==kind) nums[stride*index+1]=word;
+            else convertWord(index,kind,word);
+        }
+        private void convertWord(int index,int kind,long word) {
             if (entryMode) {Entry entry=entries[index];entry.value=null;entry.word=word;entry.valueKind=kind;return;}
             if (mode!=kind) {
                 if (mode!=UNSET) {
@@ -501,6 +513,9 @@ public final class HashStorage {
             if (entryMode) return entries[index].boxed();
             return mode==REF?refs[index]:boxWord(mode,nums[stride*index+1]);
         }
+        /** True when every value is a word of this kind in nums. */
+        boolean holdsWords(int kind) {return !entryMode && mode==kind;}
+        long wordAt(int index) {return nums[stride*index+1];}
         boolean isHole(int index) {return entryMode?entries[index].removed:nums[stride*index+2]<0;}
         Object keyAt(int index) {
             if (entryMode) return entries[index].key;
@@ -680,6 +695,24 @@ public final class HashStorage {
     public static Object getValue(long handle,Data cached,Ops ops,Object key) {
         Data data=data(handle,cached);int index=data.find(ops,key,indexHash(ops,key));
         return index<0?MISSING:data.value(index);
+    }
+    /**
+     * A lookup in steps, for values that are JVM primitives: the map of a
+     * handle, the entry's index or -1, then its value, never boxed.
+     */
+    public static Data require(long handle,Data cached) {return data(handle,cached);}
+    public static int locate(Data data,Ops ops,Object key) {return data.find(ops,key,indexHash(ops,key));}
+    public static long longAt(Data data,int index) {
+        return data.holdsWords(LONG)?data.wordAt(index):(Long)data.value(index);
+    }
+    public static float floatAt(Data data,int index) {
+        return data.holdsWords(FLOAT)?Float.intBitsToFloat((int)data.wordAt(index)):(Float)data.value(index);
+    }
+    public static double doubleAt(Data data,int index) {
+        return data.holdsWords(DOUBLE)?Double.longBitsToDouble(data.wordAt(index)):(Double)data.value(index);
+    }
+    public static boolean boolAt(Data data,int index) {
+        return data.holdsWords(BOOL)?data.wordAt(index)!=0:(Boolean)data.value(index);
     }
     public static boolean contains(long handle,Ops ops,Object key) {return contains(handle,null,ops,key);}
     public static boolean contains(long handle,Data cached,Ops ops,Object key) {

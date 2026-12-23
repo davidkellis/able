@@ -901,5 +901,6 @@
   {"id": "exec/10_24_named_impl_and_base_calls", "status": "seeded", "spec_sections": ["10.1", "10.2", "10.3"], "focus": "named implementation defaults, base interface receivers, interface self variables"},
   {"id": "exec/10_24_named_impl_and_base_calls_diag", "status": "seeded", "spec_sections": ["10.1", "10.3"], "focus": "wrong receivers of named implementations and derived interfaces"},
   {"id": "exec/04_06_01_union_member_order", "status": "seeded", "spec_sections": ["4.6", "6.10"], "focus": "union member order and widening"},
-  {"id": "exec/04_06_06_union_type_arguments", "status": "seeded", "spec_sections": ["4.6.1"], "focus": "union spellings as type arguments"}
+  {"id": "exec/04_06_06_union_type_arguments", "status": "seeded", "spec_sections": ["4.6.1"], "focus": "union spellings as type arguments"},
+  {"id": "exec/14_85_hash_map_string_key_shapes", "status": "seeded", "spec_sections": ["6.12", "14.1"], "focus": "String keys of every shape in the kernel HashMap"}
 ]
