@@ -8,11 +8,11 @@ fn interface_text(value:Error)->String {` + "`interface: ${value}`" + `}
 fn nominal_text(value:Attempt)->String {` + "`nominal: ${value}`" + `}
 fn outcome_text(value:!i32)->String {` + "`outcome: ${value}`" + `}
 fn main() {
- print(OverflowError {})
- print(interface_text(OverflowError {}))
- print(nominal_text(OverflowError {}))
+ print(OverflowError { operation: "integer overflow" })
+ print(interface_text(OverflowError { operation: "integer overflow" }))
+ print(nominal_text(OverflowError { operation: "integer overflow" }))
  print(nominal_text(7_i32))
- print(outcome_text(OverflowError {}))
+ print(outcome_text(OverflowError { operation: "integer overflow" }))
  print(outcome_text(9_i32))
 }`
 	want := "integer overflow\ninterface: integer overflow\nnominal: integer overflow\nnominal: 7\noutcome: integer overflow\noutcome: 9\n"
