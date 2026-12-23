@@ -1,0 +1,21 @@
+package exec_10_24_named_impl_and_base_calls_diag
+
+## Spec 10.1, 10.3: a named implementation takes its own self type, and a base
+## interface value does not satisfy an interface derived from it.
+
+interface Named {
+  fn name(self: Self) -> String
+  fn title(self: Self) -> String { self.name() }
+}
+interface Loud for Self : Named { fn shout(self: Self) -> String }
+
+struct Cat {}
+impl Named for Cat { fn name(self: Self) -> String { "cat" } }
+Formal = impl Named for Cat { fn name(self: Self) -> String { "Cat" } }
+
+fn main() {
+  print(Formal.title(3))
+  print(Formal.missing(Cat {}))
+  base: Named := Cat {}
+  print(Loud.shout(base))
+}

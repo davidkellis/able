@@ -1,0 +1,25 @@
+package exec_05_17_unnamed_open_patterns
+
+## Spec 5.2.4, 5.2.8: an unnamed struct pattern tests for the named fields, so
+## a union with an open (interface) member may match through that member.
+
+struct Quote { amount: i32 }
+struct Refusal { amount: String }
+impl Error for Refusal {
+  fn message(self: Self) -> String { self.amount }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn result(value: !Quote) -> String {
+  value match { case { amount } => `${amount}`, case _ => "none" }
+}
+fn option(value: ?Error) -> String {
+  value match { case { amount } => `${amount}`, case _ => "none" }
+}
+
+fn main() {
+  print(result(Quote { amount: 3 }))
+  print(result(Refusal { amount: "refused" }))
+  print(option(nil))
+  print(option(Refusal { amount: "late" }))
+}

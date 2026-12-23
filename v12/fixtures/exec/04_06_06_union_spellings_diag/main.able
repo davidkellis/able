@@ -1,0 +1,15 @@
+package exec_04_06_06_union_spellings_diag
+
+## Spec 4.6, 4.7: spelling a union differently does not add members to it.
+
+struct Plain { text: String }
+
+fn optional(value: ?i32) -> void { void }
+fn either(value: ?(!i32)) -> void { void }
+fn success(value: String | i32) -> !(?i32) { value }
+
+fn main() {
+  outcome: ?(!i32) := nil
+  optional(outcome)
+  either(Plain { text: "x" })
+}

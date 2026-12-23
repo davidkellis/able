@@ -1,0 +1,8 @@
+{
+  "description": "future_yield() directly in the program's main is a compile-time error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/12_19_yield_in_main_diag/main.able:6:3 typechecker: future_yield() may only be called from within an asynchronous task"
+    ]
+  }
+}

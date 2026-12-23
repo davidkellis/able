@@ -1,0 +1,11 @@
+{
+  "description": "future_yield() in functions and lambdas that a task calls",
+  "expect": {
+    "stdout": [
+      "one",
+      "two",
+      "3"
+    ],
+    "exit": 0
+  }
+}

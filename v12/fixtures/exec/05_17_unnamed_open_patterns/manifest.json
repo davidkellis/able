@@ -1,0 +1,12 @@
+{
+  "description": "unnamed struct patterns match through a union's interface member",
+  "expect": {
+    "stdout": [
+      "3",
+      "refused",
+      "none",
+      "late"
+    ],
+    "exit": 0
+  }
+}

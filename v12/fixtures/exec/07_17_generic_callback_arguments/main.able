@@ -1,0 +1,28 @@
+package exec_07_17_generic_callback_arguments
+
+## Spec 7.1.4: the other arguments fix the parameter types that instantiate a
+## generic function passed as a callback, wherever they stand in the call.
+
+import able.collections.array.*
+
+fn id<T>(x: T) -> T { x }
+fn twice<A>(x: A) -> Array A { [x, x] }
+fn describe<T>(x: T) -> String { "described" }
+
+fn apply<T>(f: T -> T, x: T) -> T { f(x) }
+fn optional<T, U>(x: T, f: T -> U) -> ?U { f(x) }
+fn chain<T, U, V>(f: T -> U, g: U -> V, x: T) -> V { g(f(x)) }
+
+fn main() {
+  print(apply(id, 4))
+  print(apply(id, "s"))
+  local := fn<T>(x: T) -> T { x }
+  print(apply(local, true))
+  print(optional(5, id) or { 0 })
+  print([1, 2].map(id))
+  print(chain(twice, describe, 3))
+  print(chain(id, twice, "q"))
+  print(chain({ x => x * 2 }, { y => `<${y}>` }, 3))
+  wide: i64 := chain({ x => x as i64 }, { y => y + 1 }, 3)
+  print(wide)
+}

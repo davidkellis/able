@@ -1,0 +1,7 @@
+package exec_12_19_yield_in_main_diag
+
+## Spec 12.2: no task runs the body of the program's main.
+
+fn main() {
+  future_yield()
+}
