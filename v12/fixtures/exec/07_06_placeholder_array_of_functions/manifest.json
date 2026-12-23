@@ -1,0 +1,28 @@
+{
+  "description": "Placeholders in an array literal whose elements are functions of a generic parameter type are lambdas of their own.",
+  "expect": {
+    "stdout": [
+      "6",
+      "2",
+      "40",
+      "9",
+      "19",
+      "8",
+      "[2, 4]",
+      "[5, 1]",
+      "<a>",
+      "5",
+      "6",
+      "2",
+      "40",
+      "9",
+      "19",
+      "8",
+      "[2, 4]",
+      "[5, 1]",
+      "<a>",
+      "5"
+    ],
+    "exit": 0
+  }
+}

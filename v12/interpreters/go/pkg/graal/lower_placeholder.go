@@ -35,7 +35,7 @@ func (g *gen) placeholderLambda(expr ast.Expression) (*ast.LambdaExpression, boo
 	}
 	original := expr
 	var err error
-	expr, err = g.bindNestedPlaceholderArguments(expr)
+	expr, err = g.bindNestedPlaceholderArguments(expr, g.placeholderRootContext())
 	if err != nil {
 		return nil, true, err
 	}
@@ -326,6 +326,13 @@ func rewriteNamedPlaceholder(expr ast.Expression, prefix string) ast.Expression 
 		rewrite := func(part ast.Expression) ast.Expression { return rewriteNamedPlaceholder(part, prefix) }
 		return mapPlaceholderOperands(expr, rewrite, rewrite)
 	}
+}
+
+func (g *gen) placeholderRootContext() valType {
+	if g.hinted && g.hint.kind != kindFunc {
+		return g.hint
+	}
+	return valType{}
 }
 
 func (g *gen) ownsPlaceholder(expr ast.Expression) bool {

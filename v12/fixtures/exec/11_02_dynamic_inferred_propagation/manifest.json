@@ -1,0 +1,42 @@
+{
+  "description": "A failure propagated from functions with an inferred result, in static and runtime-defined code.",
+  "expect": {
+    "stdout": [
+      "10",
+      "bad",
+      "v1",
+      "bad",
+      "11",
+      "bad",
+      "bad",
+      "4",
+      "40",
+      "6",
+      "bad",
+      "2",
+      "bad",
+      "bad",
+      "bad",
+      "said",
+      "ok",
+      "10",
+      "bad",
+      "v1",
+      "bad",
+      "11",
+      "bad",
+      "bad",
+      "4",
+      "40",
+      "6",
+      "bad",
+      "2",
+      "bad",
+      "bad",
+      "bad",
+      "said",
+      "ok"
+    ],
+    "exit": 0
+  }
+}

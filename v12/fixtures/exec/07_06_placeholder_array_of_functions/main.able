@@ -1,0 +1,53 @@
+## Placeholders in an array of functions passed to a generic function: each
+## element is its own lambda (spec 7.6.3), also in runtime-defined code.
+import able.collections.array
+struct Box T { v: T }
+struct Steps T { fs: Array (T -> T), name: String }
+struct Plain { fs: Array (i32 -> i32) }
+fn ap<A>(v: A, fs: Array (A -> A)) -> A { for f in fs { v = f(v) }; v }
+fn ap2<A, B>(v: A, w: B, fs: Array ((A, B) -> A)) -> A { for f in fs { v = f(v, w) }; v }
+fn opt<A>(v: A, fs: ?Array (A -> A)) -> A { fs match { case nil => v, case g: Array (A -> A) => ap(v, g) } }
+fn grid<A>(v: A, fs: Array (Array (A -> A))) -> A { for row in fs { v = ap(v, row) }; v }
+fn unbox<A>(v: A, b: Box (A -> A)) -> A { (b.v)(v) }
+fn count<T>(xs: Array T) -> i32 { xs.len() }
+methods Box T { fn #each(fs: Array (T -> T)) -> T { ap(#v, fs) } }
+fn main() -> void {
+  all()
+  dyn.def_package("steps")!!.def("import able.collections.array
+struct Box T { v: T }
+struct Steps T { fs: Array (T -> T), name: String }
+struct Plain { fs: Array (i32 -> i32) }
+fn ap<A>(v: A, fs: Array (A -> A)) -> A { for f in fs { v = f(v) }; v }
+fn ap2<A, B>(v: A, w: B, fs: Array ((A, B) -> A)) -> A { for f in fs { v = f(v, w) }; v }
+fn opt<A>(v: A, fs: ?Array (A -> A)) -> A { fs match { case nil => v, case g: Array (A -> A) => ap(v, g) } }
+fn grid<A>(v: A, fs: Array (Array (A -> A))) -> A { for row in fs { v = ap(v, row) }; v }
+fn unbox<A>(v: A, b: Box (A -> A)) -> A { (b.v)(v) }
+fn count<T>(xs: Array T) -> i32 { xs.len() }
+methods Box T { fn #each(fs: Array (T -> T)) -> T { ap(#v, fs) } }
+fn all() -> void {
+  print(ap(3, [@ * 2]))
+  print(ap(3, [@ * 2, @ + 1, { x: i32 => x - 5 }]))
+  print(ap2(3, 10, [@1 * @2, @1 + @2]))
+  print(opt(3, [@ * 3]))
+  print(grid(1, [[@ + 1, @ * 10], [@ - 1]]))
+  print(Box { v: 4 }.each([@ * 2]))
+  print([1, 2].map(ap(@, [@ * 2])))
+  f := [@, 1]; print(f(5))
+  print(ap(\"a\", [`<${@}>`]))
+  print(Plain { fs: [@ + 1] }.fs[0]!!(4))
+}
+")!!
+  dyn.package("steps")!!.eval("all()")!!
+}
+fn all() -> void {
+  print(ap(3, [@ * 2]))
+  print(ap(3, [@ * 2, @ + 1, { x: i32 => x - 5 }]))
+  print(ap2(3, 10, [@1 * @2, @1 + @2]))
+  print(opt(3, [@ * 3]))
+  print(grid(1, [[@ + 1, @ * 10], [@ - 1]]))
+  print(Box { v: 4 }.each([@ * 2]))
+  print([1, 2].map(ap(@, [@ * 2])))
+  f := [@, 1]; print(f(5))
+  print(ap("a", [`<${@}>`]))
+  print(Plain { fs: [@ + 1] }.fs[0]!!(4))
+}
