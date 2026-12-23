@@ -1,0 +1,10 @@
+{
+  "description": "an impossible typed declaration in a condition is an error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_02_impossible_condition_pattern_diag/main.able:6:6 typechecker: a value of type i32 can never have type String (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/05_02_impossible_condition_pattern_diag/main.able:7:9 typechecker: a value of type i32 can never have type String (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/05_02_impossible_condition_pattern_diag/main.able:8:3 typechecker: pattern can never match a value of type i32"
+    ]
+  }
+}

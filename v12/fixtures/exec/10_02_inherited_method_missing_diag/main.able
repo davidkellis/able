@@ -1,0 +1,9 @@
+interface Named for T { fn name(self: Self) -> String; fn short(self: Self) -> String { self.name() } }
+interface Staff for T : Named { fn pay(self: Self) -> i32 }
+interface Guest for T : Named { fn visits(self: Self) -> i32 }
+struct D { n: i32 }
+struct E { n: i32 }
+impl Staff for D { fn pay(self: Self) -> i32 { 1 } }
+impl Guest for D { fn visits(self: Self) -> i32 { 3 } }
+impl Staff for E { fn pay(self: Self) -> i32 { 1 } }
+fn main() -> void { print(D { n: 1 }.pay()); print(E { n: 1 }.pay()) }

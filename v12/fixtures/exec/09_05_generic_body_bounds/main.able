@@ -1,0 +1,47 @@
+## A generic body may call what its own bounds, or implementations they meet, provide.
+interface Disp for T { fn disp(self: Self) -> String }
+interface Loud for T : Disp { fn loud(self: Self) -> String { `${self.disp()}!` } }
+interface Both for T = Disp + Loud
+struct W T { v: T }
+impl Disp for i32 { fn disp(self: Self) -> String { `i${self}` } }
+impl Disp for W T where T: Disp { fn disp(self: Self) -> String { `W(${self.v.disp()})` } }
+impl Loud for bool { fn disp(self: Self) -> String { `b${self}` } }
+impl<T: Loud> Disp for Array T { fn disp(self: Self) -> String { "loud list" } }
+
+fn need<T: Disp>(x: T) -> String { x.disp() }
+fn need_eq<T: Eq>(x: T, y: T) -> bool { x == y }
+
+fn direct<T: Disp>(x: T) -> String { need(x) }
+fn through_base<T: Loud>(x: T) -> String { need(x) }
+fn where_bound<T>(x: T) -> String where T: Disp { need(x) }
+fn wrapped<T: Disp>(x: T) -> String { need(W { v: x }) }
+fn twice<T: Disp>(x: T) -> String { need(W { v: W { v: x } }) }
+fn listed<T: Loud>(x: T) -> String { need([x]) }
+fn arrays<T: Eq>(x: T) -> bool { need_eq([x], [x]) }
+fn optional<T: Eq>(x: ?T) -> bool { need_eq<?T>(x, nil) }
+fn concrete<T>(x: T) -> String { need(3) }
+fn lambda<T: Disp>(x: T) -> String { f := { y: T => need(y) }; f(x) }
+fn renamed<U: Disp>(x: U) -> String { need(x) }
+
+methods W T where T: Disp {
+  fn show(self: Self) -> String { need(self.v) }
+  fn make(v: T) -> W T { W { v } }
+}
+fn shown<T: Disp>(x: T) -> String { W { v: x }.show() }
+fn held<T: Disp>(x: T) -> String { w := W { v: x }; f := w.show; f() }
+
+fn main() -> void {
+  print(direct(1))
+  print(through_base(true))
+  print(where_bound(2))
+  print(wrapped(3))
+  print(twice(4))
+  print(listed(true))
+  print(arrays("a"))
+  print(optional(1))
+  print(concrete("x"))
+  print(lambda(5))
+  print(renamed(6))
+  print(shown(7))
+  print(held(8))
+}

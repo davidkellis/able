@@ -1,0 +1,27 @@
+struct Red;
+fn show<T: Eq>(x: T, y: T) -> bool { x == y }
+fn main() -> !void {
+  p := dyn.def_package("scratch")!
+  p.def("import able.collections.hash_map.{HashMap}
+struct Hot;
+struct Cold;
+union Tap = Hot | Cold
+derive Hash for Tap
+struct Two { a: Tap, b: Hot }
+derive Eq for Two
+fn same_value<T: Eq>(x: T, y: T) -> bool { x == y }
+fn run() -> String {
+  t: Tap := Hot
+  m: HashMap Tap i32 := HashMap.new()
+  m.set(Hot, 1); m.set(Cold, 2)
+  `${same_value(Hot, Hot)} ${same_value<Tap>(t, Cold)} ${m.get(Cold)} ${Two { a: Cold, b: Hot } == Two { a: t, b: Hot }}`
+}")!
+  p.def("struct Late;
+fn again() -> bool { same_value(Late, Late) && same_value(Hot, Hot) }")!
+  p.def("struct Hot; fn third() -> bool { same_value(Hot, Hot) }")!
+  dynimport scratch.{run, again, third}
+  print(run())
+  print(again())
+  print(third())
+  print(show(Red, Red))
+}

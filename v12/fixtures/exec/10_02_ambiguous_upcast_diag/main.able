@@ -1,0 +1,19 @@
+interface I1 for T { fn a(self: Self) -> i32 }
+interface I2 for T { fn b(self: Self) -> i32 }
+interface Sh for T { fn s(self: Self) -> i32 }
+impl<T: I1> Sh for T { fn s(self: Self) -> i32 { 1 } }
+impl<T: I2> Sh for T { fn s(self: Self) -> i32 { 2 } }
+struct A1;
+impl I1 for A1 { fn a(self: Self) -> i32 { 1 } }
+impl I2 for A1 { fn b(self: Self) -> i32 { 1 } }
+fn f(xs: Array Sh) -> void {}
+fn g(x: Sh) -> void {}
+fn r() -> Array Sh { [A1] }
+fn main() -> void {
+  xs: Array Sh := [A1]
+  if y: Array Sh := [A1] {}
+  if z: Sh := A1 {}
+  w: Sh := A1 else { return }
+  f([A1])
+  g(A1)
+}

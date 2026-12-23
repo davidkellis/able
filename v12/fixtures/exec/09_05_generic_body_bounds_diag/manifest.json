@@ -1,0 +1,14 @@
+{
+  "description": "calls whose bounds a generic body's own bounds do not prove",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/09_05_generic_body_bounds_diag/main.able:11:31 typechecker: fn need constraint on T is not satisfied: T does not implement Disp",
+      "typechecker: v12/fixtures/exec/09_05_generic_body_bounds_diag/main.able:12:35 typechecker: fn need constraint on T is not satisfied: T does not implement Disp",
+      "typechecker: v12/fixtures/exec/09_05_generic_body_bounds_diag/main.able:13:33 typechecker: fn need constraint on T is not satisfied: W T does not implement Disp",
+      "typechecker: v12/fixtures/exec/09_05_generic_body_bounds_diag/main.able:14:30 typechecker: fn need_eq constraint on T is not satisfied: Array T does not implement Eq",
+      "typechecker: v12/fixtures/exec/09_05_generic_body_bounds_diag/main.able:15:36 typechecker: methods for W T::show constraint on T is not satisfied: T does not implement Disp",
+      "typechecker: v12/fixtures/exec/09_05_generic_body_bounds_diag/main.able:16:46 typechecker: methods for W T::show constraint on T is not satisfied: T does not implement Disp",
+      "typechecker: v12/fixtures/exec/09_05_generic_body_bounds_diag/main.able:17:31 typechecker: methods for W::make constraint on T is not satisfied: T does not implement Disp"
+    ]
+  }
+}

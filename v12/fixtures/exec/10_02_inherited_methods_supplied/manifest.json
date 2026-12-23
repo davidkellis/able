@@ -1,0 +1,11 @@
+{
+  "description": "a base interface's methods come from any implementation of the base",
+  "expect": {
+    "stdout": [
+      "a",
+      "b",
+      "extra"
+    ],
+    "exit": 0
+  }
+}

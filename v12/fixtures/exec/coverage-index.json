@@ -960,5 +960,21 @@
   {"id": "exec/11_02_unwrap_and_propagation_operands", "status": "seeded", "spec_sections": ["11.2.2", "11.2.3", "12.2.2"], "focus": "! returns and !! raises the failure of every form of operand in every kind of body"},
   {"id": "exec/11_02_generic_error_implementations", "status": "seeded", "spec_sections": ["10.2.1", "14.1.6", "11.2.1"], "focus": "impl Error for generic structs: implicit and declared parameters, bounds, applications and specificity"},
   {"id": "exec/11_02_generic_error_bound_across_packages", "status": "seeded", "spec_sections": ["10.2.1", "13.5"], "focus": "a generic Error implementation whose bound another package's implementation meets"},
-  {"id": "exec/12_02_unreachable_final_expression", "status": "seeded", "spec_sections": ["7.1.1", "12.2.2"], "focus": "a body that raises before its final expression keeps that expression's type"}
+  {"id": "exec/12_02_unreachable_final_expression", "status": "seeded", "spec_sections": ["7.1.1", "12.2.2"], "focus": "a body that raises before its final expression keeps that expression's type"},
+  {"id": "exec/08_02_loop_value_types_diag", "status": "seeded", "spec_sections": ["8.2.1", "8.2.2"], "focus": "uses of a loop's value that its break and void types rule out"},
+  {"id": "exec/09_05_generic_body_bounds_diag", "status": "seeded", "spec_sections": ["9.5", "10.2.5"], "focus": "calls whose bounds a generic body's own bounds do not prove"},
+  {"id": "exec/12_02_future_value_result_diag", "status": "seeded", "spec_sections": ["12.2.3", "8.1.2"], "focus": "matches and uses of a Future's value that leave out Error"},
+  {"id": "exec/10_02_method_parameter_mismatch_diag", "status": "seeded", "spec_sections": ["10.2.1"], "focus": "a type parameter in the wrong place of an implementation's signature"},
+  {"id": "exec/10_02_inherited_method_missing_diag", "status": "seeded", "spec_sections": ["10.2.2"], "focus": "an implementation without a method its base interface requires"},
+  {"id": "exec/05_02_impossible_condition_pattern_diag", "status": "seeded", "spec_sections": ["5.2.8", "5.4"], "focus": "an impossible typed declaration in a condition is an error"},
+  {"id": "exec/10_02_ambiguous_upcast_diag", "status": "seeded", "spec_sections": ["10.2.5"], "focus": "an ambiguous upcast names its candidates wherever it happens"},
+  {"id": "exec/08_02_loop_value_types", "status": "seeded", "spec_sections": ["8.2.1", "8.2.2", "8.2.5"], "focus": "a while or for has the type of its break values and void"},
+  {"id": "exec/09_05_generic_body_bounds", "status": "seeded", "spec_sections": ["9.5", "10.2.5"], "focus": "a generic body calls what its own bounds prove"},
+  {"id": "exec/14_01_05_singleton_eq_hash", "status": "seeded", "spec_sections": ["14.1.5", "10.2.6"], "focus": "singleton structs implement Eq and Hash in bounds, derives and map keys"},
+  {"id": "exec/14_01_05_singleton_eq_hash_dynamic", "status": "seeded", "spec_sections": ["14.1.5", "6.10.1"], "focus": "singleton structs of runtime-defined code implement Eq and Hash"},
+  {"id": "exec/12_02_future_value_result", "status": "seeded", "spec_sections": ["12.2.3", "12.3.1"], "focus": "Future.value() is !T, and or reads the value of a Future"},
+  {"id": "exec/10_01_default_method_bound_by_own_interface", "status": "seeded", "spec_sections": ["10.1.2"], "focus": "a default method's where clause may name its own interface"},
+  {"id": "exec/10_02_method_parameter_names", "status": "seeded", "spec_sections": ["10.2.1"], "focus": "an implementation's method may rename its type parameters"},
+  {"id": "exec/10_02_inherited_methods_supplied", "status": "seeded", "spec_sections": ["10.2.2"], "focus": "a base interface's methods come from any implementation of the base"},
+  {"id": "exec/05_02_literal_against_interface", "status": "seeded", "spec_sections": ["5.2.8"], "focus": "a literal pattern tests the value an interface component holds"}
 ]

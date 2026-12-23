@@ -1,0 +1,20 @@
+{
+  "description": "Future.value() is !T, and or reads the value of a Future",
+  "expect": {
+    "stdout": [
+      "x",
+      "future error",
+      "4",
+      "10",
+      "low -3",
+      "ran",
+      "done",
+      "25",
+      "low -5",
+      "0",
+      "handled",
+      "36"
+    ],
+    "exit": 0
+  }
+}
