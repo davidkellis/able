@@ -1,0 +1,18 @@
+package main
+interface Show for T { fn show(self: Self) -> String }
+struct Pr A { a: A }
+struct Nn { n: i32 }
+struct Hold { s: Show }
+impl Show for Pr A where A: Show { fn show(self: Self) -> String { "x" } }
+fn r() -> Show { Pr { a: 1 } }
+fn d1() { x: Show := Pr { a: 1 } }
+fn d2() { x: Show := Nn { n: 1 } }
+fn d3() { p := Pr { a: 1 }
+ x: Show := p }
+fn d4() { h := Hold { s: Pr { a: 1 } } }
+fn d5() { x: ?Show := Pr { a: 1 } }
+fn d6() { x: Array Show := [Pr { a: 1 }] }
+fn d7(y: Show) { y = Pr { a: 1 } }
+fn d8() { x: Show = Pr { a: 1 } }
+fn d9() { x: Show := if true { Pr { a: 1 } } else { Pr { a: 2 } } }
+fn main() { }

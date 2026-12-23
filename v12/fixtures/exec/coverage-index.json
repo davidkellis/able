@@ -812,5 +812,8 @@
   {"id": "exec/14_18_structural_equality_bounds", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "unions, optionals and arrays as Eq-bounded type arguments, across packages and in derives"},
   {"id": "exec/10_84_function_type_implementations", "status": "seeded", "spec_sections": ["10.2", "10.2.5"], "focus": "implementations for function types, concrete and generic, called directly, through bounds and as interface values"},
   {"id": "exec/10_85_blanket_methods_through_bounds", "status": "seeded", "spec_sections": ["10.2.5", "10.3"], "focus": "a blanket implementation's methods on a bounded type parameter, with inherited defaults and a using selection"},
-  {"id": "exec/10_85_blanket_methods_through_bounds_diag", "status": "seeded", "spec_sections": ["10.2.5", "10.3"], "focus": "bounds that do not prove a blanket implementation do not give its methods"}
+  {"id": "exec/10_85_blanket_methods_through_bounds_diag", "status": "seeded", "spec_sections": ["10.2.5", "10.3"], "focus": "bounds that do not prove a blanket implementation do not give its methods"},
+  {"id": "exec/10_86_conditional_upcast_diag", "status": "seeded", "spec_sections": ["10.2.2", "10.3.4"], "focus": "an implementation whose bounds a type does not meet gives no upcast"},
+  {"id": "exec/10_87_ambiguous_candidates_diag", "status": "seeded", "spec_sections": ["10.2.5"], "focus": "ambiguity diagnostics list each candidate with its bounds and line"},
+  {"id": "exec/10_88_union_bounds_diag", "status": "seeded", "spec_sections": ["10.2.6", "14.1.5"], "focus": "a union's members give it equality only, for bounds and derived fields"}
 ]

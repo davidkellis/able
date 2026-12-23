@@ -202,7 +202,7 @@ func (c *Checker) obligationSatisfied(ob ConstraintObligation, res interfaceReso
 		}
 		return true, ""
 	}
-	ok, detail := c.typeImplementsInterface(subject, res.iface, res.args)
+	ok, detail := c.typeProvesBound(subject, res.iface, res.args)
 	if !ok {
 		return false, detail
 	}

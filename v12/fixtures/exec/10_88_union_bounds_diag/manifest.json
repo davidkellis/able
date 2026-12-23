@@ -1,0 +1,12 @@
+{
+  "description": "A union does not take its members' implementations; a derive names the field",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_88_union_bounds_diag/main.able:8:1 typechecker: cannot derive Hash for N: field 'o' of type ?P does not implement Hash",
+      "typechecker: v12/fixtures/exec/10_88_union_bounds_diag/main.able:10:1 typechecker: cannot derive Hash for N2: field 'c' of type Array ?P does not implement Hash",
+      "typechecker: v12/fixtures/exec/10_88_union_bounds_diag/main.able:12:1 typechecker: cannot derive Hash for N3 T: field 'o' of type ?T does not implement Hash",
+      "typechecker: v12/fixtures/exec/10_88_union_bounds_diag/main.able:15:3 typechecker: fn g constraint on T is not satisfied: ?P does not implement Sh",
+      "typechecker: v12/fixtures/exec/10_88_union_bounds_diag/main.able:17:3 typechecker: fn g constraint on T is not satisfied: P | i32 does not implement Sh"
+    ]
+  }
+}

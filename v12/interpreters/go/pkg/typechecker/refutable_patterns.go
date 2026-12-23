@@ -385,7 +385,8 @@ func (c *Checker) typedPatternMissesOpenAnnotation(typed *ast.TypedPattern, subj
 		if !isInterface {
 			return false // a type parameter or unknown member makes no claim
 		}
-		if implemented, _ := c.typeImplementsInterface(subject, iface, args); implemented || c.mayImplementInterface(subject, iface.InterfaceName) {
+		if implemented, detail := c.typeImplementsInterface(subject, iface, args); implemented || isAmbiguousImplementationDetail(detail) ||
+			(!knownInterfaceQuery(subject, args) && c.mayImplementInterface(subject, iface.InterfaceName)) {
 			return false // the value may upcast to that interface
 		}
 		open = true
@@ -418,6 +419,18 @@ func (c *Checker) arrayLiteralElementMisfits(value, annotation Type) bool {
 		}
 	}
 	return false
+}
+
+// knownInterfaceQuery reports a question about implementations that has a
+// definite answer: a concrete subject and concrete interface arguments. An
+// implementation whose bounds the subject fails then gives nothing (§10.2.2).
+func knownInterfaceQuery(subject Type, args []Type) bool {
+	for _, typ := range append([]Type{subject}, args...) {
+		if typ == nil || containsUnknownType(typ) || implementationTargetUsesTypeParams(typ) {
+			return false
+		}
+	}
+	return true
 }
 
 // mayImplementInterface reports any implementation of the named interface

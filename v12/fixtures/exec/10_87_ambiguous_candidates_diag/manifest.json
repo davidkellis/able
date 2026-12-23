@@ -1,0 +1,10 @@
+{
+  "description": "An ambiguity diagnostic lists the candidates and how to choose",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_87_ambiguous_candidates_diag/main.able:12:9 typechecker: ambiguous implementations of Show for Y: impl Show for T where T: A1 (line 8), impl Show for T where T: B1 (line 9); name an implementation, select one with `using`, or hide an import",
+      "typechecker: v12/fixtures/exec/10_87_ambiguous_candidates_diag/main.able:13:14 typechecker: ambiguous implementations of Show for Y: impl Show for Y where T: A1 (line 8), impl Show for Y where T: B1 (line 9); name an implementation, select one with `using`, or hide an import",
+      "typechecker: v12/fixtures/exec/10_87_ambiguous_candidates_diag/main.able:14:9 typechecker: fn f constraint on T is not satisfied: Y does not implement Show: ambiguous implementations of Show for Y: impl Show for Y where T: A1 (line 8), impl Show for Y where T: B1 (line 9); name an implementation, select one with `using`, or hide an import"
+    ]
+  }
+}

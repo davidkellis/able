@@ -1,0 +1,18 @@
+package main
+interface Sh for T { fn sh(self: Self) -> String }
+struct P { x: i32 }
+derive Eq, Hash for P
+impl Sh for P { fn sh(self: Self) -> String { "p" } }
+fn g<T: Sh>(x: T) -> String { x.sh() }
+struct N { o: ?P }
+derive Hash for N
+struct N2 { b: Array i32, c: Array ?P }
+derive Hash for N2
+struct N3 T { o: ?T }
+derive Hash for N3 T
+fn main() {
+  a: ?P := P { x: 1 }
+  g(a)
+  b: P | i32 := 1
+  g(b)
+}

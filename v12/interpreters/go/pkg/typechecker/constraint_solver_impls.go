@@ -324,6 +324,8 @@ func formatImplementationCandidateLabel(spec ImplementationSpec, subject Type, s
 	return fmt.Sprintf("impl %s%s for %s", interfaceName, argSuffix, name)
 }
 
+// formatImplementationCandidateLabelForAmbiguity names one candidate as it is
+// declared, with its bounds and position, so candidates stay distinguishable.
 func formatImplementationCandidateLabelForAmbiguity(spec ImplementationSpec, subject Type, subst map[string]Type) string {
 	target := spec.Target
 	if len(subst) > 0 {
@@ -343,7 +345,36 @@ func formatImplementationCandidateLabelForAmbiguity(spec ImplementationSpec, sub
 	if interfaceName == "" {
 		interfaceName = "<unknown>"
 	}
-	return fmt.Sprintf("impl %s for %s", interfaceName, name)
+	return fmt.Sprintf("impl %s for %s%s%s", interfaceName, name, implementationBoundsLabel(spec), implementationPositionLabel(spec))
+}
+
+func implementationBoundsLabel(spec ImplementationSpec) string {
+	var bounds []string
+	for _, obligation := range spec.Obligations {
+		if obligation.TypeParam != "" && obligation.TypeParam != "Self" && obligation.Constraint != nil {
+			bounds = append(bounds, obligation.TypeParam+": "+formatType(obligation.Constraint))
+		}
+	}
+	if len(bounds) == 0 {
+		return ""
+	}
+	return " where " + strings.Join(uniqueSortedStrings(bounds), ", ")
+}
+
+func implementationPositionLabel(spec ImplementationSpec) string {
+	line := 0
+	if spec.Definition != nil {
+		line = spec.Definition.Span().Start.Line
+	}
+	switch {
+	case spec.Package != "" && line > 0:
+		return fmt.Sprintf(" (%s:%d)", spec.Package, line)
+	case spec.Package != "":
+		return " (" + spec.Package + ")"
+	case line > 0:
+		return fmt.Sprintf(" (line %d)", line)
+	}
+	return ""
 }
 
 func (c *Checker) selectMostSpecificImplementationMatch(matches []implementationMatch, iface InterfaceType, subject Type) (bool, string) {
@@ -502,7 +533,7 @@ func formatAmbiguousImplementationDetail(iface InterfaceType, subject Type, matc
 		labels = append(labels, label)
 	}
 	unique := uniqueSortedStrings(labels)
-	return fmt.Sprintf("ambiguous implementations of %s for %s: %s", interfaceLabel, typeLabel, strings.Join(unique, ", "))
+	return fmt.Sprintf("ambiguous implementations of %s for %s: %s; name an implementation, select one with `using`, or hide an import", interfaceLabel, typeLabel, strings.Join(unique, ", "))
 }
 
 func uniqueSortedStrings(values []string) []string {
