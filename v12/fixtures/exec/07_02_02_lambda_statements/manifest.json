@@ -1,0 +1,18 @@
+{
+  "description": "A lambda on its own line or after `;` is a statement, never a trailing lambda of the statement before it",
+  "expect": {
+    "stdout": [
+      "7",
+      "8",
+      "called",
+      "2",
+      "tested",
+      "8",
+      "11",
+      "12",
+      "9",
+      "9",
+      "10"
+    ]
+  }
+}

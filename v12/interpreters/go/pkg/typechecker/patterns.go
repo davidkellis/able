@@ -282,7 +282,7 @@ func (c *Checker) resolveTypeReferenceWithOptions(expr ast.TypeExpression, skipA
 		return c.resolveLocalTypeReference(nil, expr)
 	case *ast.NullableTypeExpression:
 		inner := c.resolveTypeReference(t.InnerType)
-		return NullableType{Inner: inner}
+		return nullableOf(inner)
 	default:
 		return UnknownType{}
 	}

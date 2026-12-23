@@ -1,0 +1,87 @@
+import able.collections.hash_map.{HashMap}
+import able.text.regex.{Regex, RegexOptions, RegexError, RegexSet, Match, InvalidPattern, UnsupportedFeature, Literal, Function, Replacement, regex_is_match}
+import able.core.iteration.{IteratorEnd}
+
+fn graphemes() -> RegexOptions {
+  options := RegexOptions.default()
+  options.grapheme_mode = true
+  options
+}
+
+fn compiled(pattern: String, options: RegexOptions) -> Regex {
+  Regex.compile(pattern, options) match {
+    case regex: Regex => regex,
+    case error: Error => { raise error }
+  }
+}
+
+fn found(pattern: String, text: String) -> String {
+  compiled(pattern, graphemes()).match(text) match {
+    case nil => "none",
+    case found: Match => `${found.span.start}..${found.span.end}`
+  }
+}
+
+fn main() -> !void {
+  ## The compile and regex_is_match forms that take options.
+  folded := RegexOptions.default()
+  folded.case_insensitive = true
+  print(`${compiled("AB", folded).is_match("xab")} ${regex_is_match("AB", "xab", folded)!} ${regex_is_match("AB", "xab")!}`)
+  Regex.compile("a(") match {
+    case InvalidPattern { message } => print(message),
+    case _ => print("no error")
+  }
+  Regex.compile("(a)\\1", folded) match {
+    case _: UnsupportedFeature => print("unsupported"),
+    case _ => print("other")
+  }
+  swap: Replacement := Literal { value: "<$0>" }
+  print(compiled("b", folded).replace("abc", swap)!)
+  upper: Replacement := Function { callback: { m: Match => m.matched.to_upper() } }
+  print(compiled("b", folded).replace("abc", upper)!)
+
+  ## "." takes a whole cluster: e + acute is 3 bytes, the family 18, a flag 8.
+  print(Regex.compile("^.$") match { case r: Regex => `${r.is_match("e\u{301}")}`, case _ => "error" })
+  print(`${found("^.$", "e\u{301}")} ${found("^.$", "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}")} ${found(".", "\u{1F1E6}\u{1F1E7}\u{1F1E8}")}`)
+  ## Neither does "." take U+000A within a cluster.
+  print(`${found(".", "\r\n")} ${found("\\r\\n", "\r\n")} ${found("\\n", "\r\n")} ${found("\\s", "\r\n")}`)
+  ## Quantifiers count clusters, in the text and in the pattern.
+  print(`${found("^.{2}$", "e\u{301}a")} ${found("e\u{301}+", "xe\u{301}e\u{301}e")} ${found("(?i)E\u{301}", "e\u{301}")}`)
+  ## A literal is a whole cluster; a class needs all of a cluster's scalars.
+  print(`${found("e", "e\u{301}")} ${found("e", "e\u{301}e")} ${found("\u{301}", "e\u{301}")}`)
+  print(`${found("[a-z]", "e\u{301}")} ${found("[^a-z]", "e\u{301}")} ${found("\\w+", "e\u{301}a b")} ${found("\\W", "e\u{301} ")}`)
+  print(`${found("a*", "\u{301}a")} ${found("(a|b)*?$", "e\u{301}ab")} ${found("\\bb", "e\u{301} b")}`)
+
+  accents := "e\u{301}o\u{308}"
+  print(compiled(".", graphemes()).replace(accents, Literal { value: "[$0]" })! == "[e\u{301}][o\u{308}]")
+  print(compiled("", graphemes()).replace(accents, Literal { value: "-" })! == "-e\u{301}-o\u{308}-")
+  print(compiled("", graphemes()).split(accents).len())
+  print(compiled("(.)(?P<last>.)", graphemes()).match(accents) match {
+    case m: Match => m.named_groups.get("last") match { case nil => "none", case g => g.span match { case nil => "nil", case s => `${s.start}..${s.end}` } },
+    case nil => "none"
+  })
+
+  RegexSet.compile_with_options(["^.$", "e", "o"], graphemes()) match {
+    case set: RegexSet => {
+      print(set.matches("e\u{301}"))
+      for hit in set.iter("e\u{301}oe") { print(`${hit.pattern_index} ${hit.span.start}..${hit.span.end}`) }
+    },
+    case error: Error => print(error.message())
+  }
+
+  ## A cluster split between chunks is still one cluster.
+  scanner := compiled(".", graphemes()).scan("ae")
+  scanner.feed("\u{301}")
+  scanner.feed("\u{1F1E6}")
+  scanner.feed("\u{1F1E7}\u{1F1E8}")
+  scanner.flush()
+  loop {
+    scanner.next() match {
+      case _: IteratorEnd => { break },
+      case m: Match => print(`${m.span.start}..${m.span.end}`)
+    }
+  }
+
+  nfa := compiled("a.", graphemes()).to_program().nfa_snapshot()
+  print(`${nfa.matches("ae\u{301}")} ${nfa.matches("aee")} ${nfa.matches("a\u{301}e")}`)
+}

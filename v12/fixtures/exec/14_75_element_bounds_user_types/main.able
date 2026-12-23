@@ -1,0 +1,82 @@
+import bounds.lib.{double_all, best}
+import able.core.interfaces.{Ord, Eq, Hash, Display, Add, Sub, Mul, Numeric, Ordering, Default, Extend}
+import able.collections.array
+import able.collections.hash_set.{HashSet}
+
+struct P { x: i32, tag: String }
+impl Eq for P { fn eq(self: Self, o: P) -> bool { self.x == o.x } }
+impl Ord for P { fn cmp(self: Self, o: P) -> Ordering { self.x.cmp(o.x) } fn partial_cmp(self: Self, o: P) -> Ordering { self.x.cmp(o.x) } }
+impl Hash for P { fn hash(self: Self, h: Hasher) -> void { self.x.hash(h) } }
+impl Display for P { fn to_string(self: Self) -> String { `${self.tag}${self.x}` } }
+
+struct Box T { v: T }
+derive Eq, Ord, Hash for Box T
+
+struct Ring { xs: Array P }
+impl Iterable P for Ring { fn each(self: Self, visit: P -> void) -> void { for p in self.xs { visit(p) } } }
+
+struct Bag { n: i32, last: String }
+impl Default for Bag { fn default() -> Bag { Bag { n: 0, last: "" } } }
+impl Extend P for Bag { fn extend(self: Self, p: P) -> Bag { Bag { n: self.n + 1, last: p.to_string() } } }
+
+struct M { n: i64 }
+impl Add M M for M { fn add(self: Self, r: M) -> M { M { n: self.n + r.n } } }
+impl Sub M M for M { fn sub(self: Self, r: M) -> M { M { n: self.n - r.n } } }
+impl Mul M M for M { fn mul(self: Self, r: M) -> M { M { n: self.n * r.n } } }
+impl Numeric for M { fn zero() -> M { M { n: 0 } } fn one() -> M { M { n: 1 } } }
+
+fn p(x: i32, t: String) -> P { P { x: x, tag: t } }
+fn show(xs: Array P) -> String { xs.join(" ") }
+
+fn main() {
+  xs := [p(3, "a"), p(1, "b"), p(3, "c"), p(2, "d")]
+  print(show(xs))
+  print(xs.max()!!)
+  print(xs.min()!!)
+  print(show(xs.distinct()))
+  print(xs.lazy().distinct().join(","))
+  print(xs.lazy().filter({ q => q.x > 1 }).min()!!)
+  print(xs.min_by({ q => Box { v: q } })!!)
+  print(xs.group_by({ q => q })[p(3, "z")]!!.len())
+  ys := [p(3, "a"), p(1, "b"), p(2, "d")]
+  ys.sort()
+  print(show(ys))
+  print(ys.is_sorted())
+  print(ys.binary_search(p(2, "q"))!!)
+  bs := [Box { v: p(5, "m") }, Box { v: p(4, "n") }]
+  bs.sort()
+  print(bs[0]!!.v)
+  print(bs.max()!!.v)
+  r := Ring { xs: xs }
+  print(r.max()!!)
+  print(r.join("-"))
+  b: Bag := r.collect()
+  print(b.n)
+  print(b.last)
+  s: HashSet P := r.collect()
+  print(s.len())
+  ms := [M { n: 3 }, M { n: 4 }]
+  print(ms.sum().n)
+  print(ms.lazy().product().n)
+  print(double_all(ms).n)
+  print(best(xs)!!)
+  pk := dyn.def_package("t.dyn")!!
+  pk.def("
+import able.core.interfaces.{Eq, Ord, Hash, Add, Sub, Mul, Numeric}
+import able.collections.array
+struct Q { x: i32 }
+derive Eq, Ord, Hash for Q
+struct M { n: i64 }
+impl Add M M for M { fn add(self: Self, r: M) -> M { M { n: self.n + r.n } } }
+impl Sub M M for M { fn sub(self: Self, r: M) -> M { M { n: self.n - r.n } } }
+impl Mul M M for M { fn mul(self: Self, r: M) -> M { M { n: self.n * r.n } } }
+impl Numeric for M { fn zero() -> M { M { n: 0 } } fn one() -> M { M { n: 1 } } }
+fn go() -> String {
+  xs := [Q { x: 3 }, Q { x: 1 }, Q { x: 3 }]
+  xs.sort()
+  `${xs[0]!!.x} ${xs.max()!!.x} ${xs.distinct().len()} ${[M { n: 3 }, M { n: 4 }].sum().n}`
+}
+") match { case e: Error => print(`DEF ${e.message()}`), case _: void => print("defd") }
+  dynimport t.dyn.{go}
+  print(go())
+}

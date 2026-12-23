@@ -190,10 +190,8 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 				bound := method
 				receiver := methodReceiverType(value, method)
 				params := append([]valType{receiver}, method.method.params...)
-				ret := method.method.ret
-				if method.method.selfRet {
-					ret = methodSelfResult(value, method)
-				} else {
+				ret := methodResultType(value, method)
+				if !method.method.selfRet && carriesNamed(value) {
 					ret = selfEvidenceResult(value, method)
 				}
 				shapes, generic := g.implementationCallableShapes(method, params)

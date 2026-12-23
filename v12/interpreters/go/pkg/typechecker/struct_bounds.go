@@ -200,15 +200,17 @@ func structBoundFailureKey(ob ConstraintObligation) string {
 }
 
 func typeHasTypeParameter(t Type) bool {
-	found := false
+	return len(typeParameterNames(t)) != 0
+}
+
+// typeParameterNames lists the type parameters named in t.
+func typeParameterNames(t Type) []string {
+	var names []string
 	var walk func(Type)
 	walk = func(t Type) {
-		if found {
-			return
-		}
 		switch v := t.(type) {
 		case TypeParameterType:
-			found = true
+			names = append(names, v.ParameterName)
 		case AppliedType:
 			walk(v.Base)
 			for _, arg := range v.Arguments {
@@ -219,6 +221,12 @@ func typeHasTypeParameter(t Type) bool {
 		case UnionLiteralType:
 			for _, member := range v.Members {
 				walk(member)
+			}
+		case UnionType:
+			if len(v.TypeParams) == 0 { // an instantiated generic union, or a plain one
+				for _, member := range v.Variants {
+					walk(member)
+				}
 			}
 		case FunctionType:
 			for _, param := range v.Params {
@@ -243,5 +251,5 @@ func typeHasTypeParameter(t Type) bool {
 		}
 	}
 	walk(t)
-	return found
+	return names
 }

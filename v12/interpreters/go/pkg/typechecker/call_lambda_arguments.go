@@ -68,17 +68,3 @@ func functionMentionsParameters(inst FunctionType, names map[string]bool) bool {
 	}
 	return false
 }
-
-// callableContext is the function type an expected type gives a lambda. An
-// `Apply Args Result` value is callable as `Args -> Result` (spec 7.4.4).
-func callableContext(expected Type) (FunctionType, bool) {
-	switch t := expected.(type) {
-	case FunctionType:
-		return t, true
-	case AppliedType:
-		if iface, ok := t.Base.(InterfaceType); ok && iface.InterfaceName == "Apply" && len(t.Arguments) == 2 {
-			return FunctionType{Params: []Type{t.Arguments[0]}, Return: t.Arguments[1]}, true
-		}
-	}
-	return FunctionType{}, false
-}

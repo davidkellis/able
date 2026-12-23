@@ -1,0 +1,30 @@
+struct Circle { radius: i32 }
+struct Square { side: i32 }
+union Shape = Circle | Square
+
+fn size(s: Shape) -> i32 {
+  if Circle { radius } := s { radius } elsif Square { side } := s { side * 10 } else { 0 }
+}
+fn sign(n: i64) -> String {
+  n match { case -1 => "minus", case 0 => "zero", case -9223372036854775808 => "least", case _ => "other" }
+}
+fn main() {
+  print(size(Circle { radius: 3 }))
+  print(size(Square { side: 4 }))
+  s: Shape := Circle { radius: 5 }
+  n := 0
+  while Circle { radius } := s { n += radius; s = Square { side: 1 } }
+  print(n)
+  print(sign(-1))
+  print(sign(1))
+  print(sign(-9223372036854775808))
+  print((-1.5) match { case -1.5 => "half", case _ => "none" })
+  [-2, 7] match { case [-2, x] => print(x), case _ => print("no") }
+  b: i8 := -128
+  print(b match { case -128 => "least i8", case _ => "none" })
+  p := dyn.def_package("negative_patterns")!!
+  p.def("struct N { v: i32 }\nfn run(n: N) -> i32 { if N { v } := n { v match { case -3 => 1, case _ => 2 } } else { 0 } }")!!
+  p.def("fn go() -> i32 { run(N { v: -3 }) }")!!
+  dynimport negative_patterns.{go}
+  print(go())
+}

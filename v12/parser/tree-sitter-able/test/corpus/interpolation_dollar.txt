@@ -1,0 +1,62 @@
+==================
+A dollar without a brace is text
+==================
+
+fn f() { `$5 $${x} $` }
+
+---
+
+(source_file
+  (function_definition
+    (identifier)
+    (parameter_list)
+    (block
+      (expression_statement
+        (low_precedence_pipe_expression
+          (assignment_expression
+            (pipe_expression
+              (matchable_expression
+                (pipe_operand_base
+                  (range_expression
+                    (logical_or_expression
+                      (logical_and_expression
+                        (bitwise_or_expression
+                          (bitwise_xor_expression
+                            (bitwise_and_expression
+                              (equality_expression
+                                (comparison_expression
+                                  (shift_expression
+                                    (additive_expression
+                                      (multiplicative_expression
+                                        (unary_expression
+                                          (exponent_expression
+                                            (postfix_expression
+                                              (primary_expression
+                                                (interpolated_string
+                                                  (interpolation_text)
+                                                  (interpolation_text)
+                                                  (interpolation_text)
+                                                  (string_interpolation
+                                                    (low_precedence_pipe_expression
+                                                      (assignment_expression
+                                                        (pipe_expression
+                                                          (matchable_expression
+                                                            (pipe_operand_base
+                                                              (range_expression
+                                                                (logical_or_expression
+                                                                  (logical_and_expression
+                                                                    (bitwise_or_expression
+                                                                      (bitwise_xor_expression
+                                                                        (bitwise_and_expression
+                                                                          (equality_expression
+                                                                            (comparison_expression
+                                                                              (shift_expression
+                                                                                (additive_expression
+                                                                                  (multiplicative_expression
+                                                                                    (unary_expression
+                                                                                      (exponent_expression
+                                                                                        (postfix_expression
+                                                                                          (primary_expression
+                                                                                            (identifier))))))))))))))))))))))
+                                                  (interpolation_text)
+                                                  (interpolation_text))))))))))))))))))))))))))

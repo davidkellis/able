@@ -1,0 +1,3 @@
+## Neither package knows the element type's implementations: they arrive with T.
+fn double_all<T: Numeric>(xs: Array T) -> T { t := T.zero(); for x in xs { t = t + x + x }; t }
+fn best<T: Ord>(xs: Array T) -> ?T { xs.max() }

@@ -143,7 +143,7 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 		}
 		if !opts.allowTypeConstructors && c.genericApplicationHasExpectedArity(baseName, base, len(args)) {
 			for _, arg := range t.Arguments {
-				if c.typeArgumentIsBareConstructor(arg) {
+				if c.typeArgumentIsBareConstructor(arg, typeParams) {
 					c.diags = append(c.diags, c.bareConstructorTypeArgumentDiagnostic(arg))
 				}
 			}
@@ -164,7 +164,7 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 		if baseName == "Self" && c.hktSelfConstructor != nil {
 			// Keep the application form the interface's `Self B` substitutes
 			// to, so implementation signatures compare equal.
-			return AppliedType{Base: base, Arguments: args}
+			return applyInterfaceArgsToTargetType(base, args)
 		}
 		if unionBase, ok := base.(UnionType); ok {
 			return c.instantiateUnionType(unionBase, args)
@@ -180,7 +180,7 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 		}
 		return FunctionType{Params: params, Return: c.resolveTypeExpressionWithOptions(t.ReturnType, typeParams, opts)}
 	case *ast.NullableTypeExpression:
-		return NullableType{Inner: c.resolveTypeExpressionWithOptions(t.InnerType, typeParams, opts)}
+		return nullableOf(c.resolveTypeExpressionWithOptions(t.InnerType, typeParams, opts))
 	case *ast.ResultTypeExpression:
 		inner := c.resolveTypeExpressionWithOptions(t.InnerType, typeParams, opts)
 		if decl, ok := c.env.Lookup("Result"); ok {
@@ -223,12 +223,15 @@ func (c *declarationCollector) genericApplicationHasExpectedArity(baseName strin
 	return !ok || expected == actual
 }
 
-func (c *declarationCollector) typeArgumentIsBareConstructor(expr ast.TypeExpression) bool {
+func (c *declarationCollector) typeArgumentIsBareConstructor(expr ast.TypeExpression, typeParams map[string]Type) bool {
 	simple, ok := expr.(*ast.SimpleTypeExpression)
 	if !ok || simple == nil || simple.Name == nil {
 		return false
 	}
 	name := simple.Name.Name
+	if _, bound := typeParams[name]; bound {
+		return false
+	}
 	if decl, ok := lookupTypeNameIn(c.env, name); ok {
 		if alias, ok := decl.(AliasType); ok {
 			return typeExpressionContainsUnboundParameter(alias.Definition.TargetType)

@@ -364,7 +364,7 @@ func resolveTypeEnv(t ast.TypeExpression, structs map[string]*structLayout, ifac
 		if err != nil {
 			return valType{}, err
 		}
-		return outcomeType(kindOption, valueType(elem)), nil
+		return nullableTypeOf(valueType(elem)), nil
 	}
 	if unionExpr, ok := t.(*ast.UnionTypeExpression); ok {
 		return resolveInlineUnion(unionExpr, structs, ifaces, subst)
@@ -804,7 +804,7 @@ func resolveAlias(name string, structs map[string]*structLayout, ifaces map[stri
 		name = home.full + ":" + name
 	}
 	if aliasResolving[name] {
-		return valType{}, true, aliasCycleError(name)
+		return valType{}, true, aliasTerminationError(name)
 	}
 	if aliasResolving == nil {
 		aliasResolving = map[string]bool{}
@@ -848,7 +848,7 @@ func resolveAppliedAlias(generic *ast.GenericTypeExpression, structs map[string]
 	// same alias again. Only expansion of the alias body is a recursion edge.
 	key := fmt.Sprintf("alias:%p", tmpl)
 	if aliasResolving[key] {
-		return valType{}, true, aliasCycleError(name)
+		return valType{}, true, aliasTerminationError(name)
 	}
 	if aliasResolving == nil {
 		aliasResolving = map[string]bool{}
@@ -899,4 +899,10 @@ func ifaceNamed(name string, ifaces map[string]*ifaceLayout, structs map[string]
 func unsupportedTypeError(t ast.TypeExpression) error {
 	encoded, _ := json.Marshal(t)
 	return fmt.Errorf("this type is not lowered yet: %s", encoded)
+}
+
+// aliasTerminationError reports an alias, or the qualified key of an imported
+// one, that expands to itself (§4.7.5).
+func aliasTerminationError(name string) error {
+	return fmt.Errorf("Type alias expansion does not terminate: '%s' refers to itself", lexicalSourceName(name[strings.LastIndexByte(name, ':')+1:]))
 }

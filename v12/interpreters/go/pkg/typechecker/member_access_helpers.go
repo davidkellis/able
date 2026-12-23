@@ -27,7 +27,7 @@ func safeAccessValueType(typ Type) Type {
 	if typeCanBeNil(typ) {
 		return typ
 	}
-	return NullableType{Inner: typ}
+	return nullableOf(typ)
 }
 
 func (c *Checker) checkMemberCallTarget(env *Environment, member *ast.MemberAccessExpression) ([]Diagnostic, Type) {
@@ -222,7 +222,7 @@ func (c *Checker) isTypeNamespaceReceiver(env *Environment, expr *ast.MemberAcce
 		return found && isPackage && pkg.TypeNamespaces[member.Name]
 	}
 	ident, ok := expr.Object.(*ast.Identifier)
-	return ok && ident != nil && env.isTypeNamespace(ident.Name)
+	return ok && ident != nil && (ident.TypeReceiver != nil || env.isTypeNamespace(ident.Name))
 }
 
 // lookupTypeQualifiedSelfMethod resolves Type.m(receiver, ...) for a method

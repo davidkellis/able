@@ -141,6 +141,14 @@ static bool scan_type_application_sep(TSLexer *lexer, const bool *valid_symbols)
     return false;
   }
 
+  // `x as i32 != y` and `(a != b)`: an operator, not the type `!T`.
+  if (lexer->lookahead == '!') {
+    lexer->advance(lexer, false);
+    if (lexer->lookahead == '=') {
+      return false;
+    }
+  }
+
   if (isalpha(lexer->lookahead) || lexer->lookahead == '_') {
     char ident[16];
     scan_identifier(lexer, ident, sizeof(ident));

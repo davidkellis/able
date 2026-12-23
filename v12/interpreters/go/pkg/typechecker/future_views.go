@@ -91,22 +91,9 @@ func (c *Checker) awaitArmResult(arm Type) (Type, bool) {
 		}
 		return buildUnionType(results...), len(results) > 0
 	}
-	resolved := c.awaitableInterface()
-	if resolved == nil {
-		return UnknownType{}, false
-	}
-	expected := AppliedType{Base: *resolved, Arguments: []Type{TypeParameterType{ParameterName: "Output"}}}
-	if _, args, ok := c.implementedInterfaceArguments(expected, arm); ok && len(args) == 1 {
-		return args[0], true
+	// commit yields the arm's Output.
+	if candidates := c.protocolCandidates(arm, "Awaitable", "commit"); len(candidates) == 1 {
+		return candidates[0].method.Return, true
 	}
 	return UnknownType{}, false
-}
-
-// awaitableInterface finds the kernel's Awaitable even where the module does
-// not import its name: the implementations in scope name it.
-func (c *Checker) awaitableInterface() *InterfaceType {
-	if resolved := c.interfaceFromName("Awaitable"); resolved.err == "" {
-		return &resolved.iface
-	}
-	return nil
 }

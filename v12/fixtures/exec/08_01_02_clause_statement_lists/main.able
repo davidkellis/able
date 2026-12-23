@@ -1,0 +1,50 @@
+struct Boom { code: i32 }
+impl Error for Boom {
+  fn message(self: Self) -> String { `boom ${self.code}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+fn first_big(limit: i32) -> i32 {
+  n := 0
+  loop {
+    n += 1
+    n match { case v if v > limit => break n, case _ => continue }
+  }
+}
+fn name(n: i32) -> String {
+  n match {
+    case 0 => return "early"
+    case -1 => raise Boom { code: 4 }
+    case v =>
+      doubled := v * 2
+      doubled = doubled + 1
+      `got ${doubled}`
+  }
+}
+fn labelled(n: i32) -> i32 {
+  breakpoint 'out {
+    n match { case 1 => break 'out 100, case _ => print("other"); n }
+  }
+}
+fn rescued(n: i32) -> String {
+  name(n) rescue {
+    case b: Boom => print("rescuing"); suffix := "!"; b.message() + suffix
+    case e: Error => raise e
+  }
+}
+fn main() {
+  print(first_big(3))
+  print(name(0))
+  print(name(5))
+  print(labelled(1))
+  print(labelled(2))
+  print(rescued(-1))
+  for i in 1..4 {
+    i match { case 2 => continue, case 4 => break, case _ => {} }
+    print(i)
+  }
+  p := dyn.def_package("clause_lists")!!
+  p.def("fn run(n: i32) -> i32 { n match { case 1 => return 10\n case v => w := v + 1; w * 2 } }")!!
+  dynimport clause_lists.{run}
+  print(run(1))
+  print(run(2))
+}

@@ -15,6 +15,8 @@ type parseContext struct {
 	source       []byte
 	structKinds  map[string]ast.StructKind
 	elseBindings int // temporaries of desugared declaration `else`
+	// staticImports notes an `import pkg.{Type.fn}` selector.
+	staticImports bool
 }
 
 func newParseContext(source []byte) *parseContext {
@@ -79,19 +81,6 @@ func firstNamedChild(node *sitter.Node) *sitter.Node {
 	return nil
 }
 
-func nextNamedSibling(parent *sitter.Node, currentIndex uint) *sitter.Node {
-	if parent == nil {
-		return nil
-	}
-	for j := currentIndex + 1; j < parent.NamedChildCount(); j++ {
-		sibling := parent.NamedChild(j)
-		if sibling != nil && sibling.IsNamed() && !isIgnorableNode(sibling) {
-			return sibling
-		}
-	}
-	return nil
-}
-
 func findIdentifier(node *sitter.Node, source []byte) (*ast.Identifier, bool) {
 	if node == nil {
 		return nil, false
@@ -134,39 +123,6 @@ func (ctx *parseContext) resolveStructKind(id *ast.Identifier) (ast.StructKind, 
 		}
 	}
 	return "", false
-}
-
-func findNamedChildIndex(parent, target *sitter.Node) int {
-	if parent == nil || target == nil {
-		return -1
-	}
-	for idx := uint(0); idx < parent.NamedChildCount(); idx++ {
-		child := parent.NamedChild(idx)
-		if child == nil || !child.IsNamed() || isIgnorableNode(child) {
-			continue
-		}
-		if sameNode(child, target) {
-			return int(idx)
-		}
-	}
-	return -1
-}
-
-func hasSemicolonBetween(source []byte, left, right *sitter.Node) bool {
-	if left == nil || right == nil {
-		return false
-	}
-	start := int(left.EndByte())
-	end := int(right.StartByte())
-	if start < 0 || end < start || end > len(source) {
-		return false
-	}
-	for i := start; i < end; i++ {
-		if source[i] == ';' {
-			return true
-		}
-	}
-	return false
 }
 
 func hasLegacyImportAlias(node *sitter.Node, source []byte) bool {

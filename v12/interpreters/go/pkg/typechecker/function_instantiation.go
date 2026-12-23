@@ -91,6 +91,7 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 		diags = append(diags, c.inferTypeArguments(fnType.Params[i], actual, subst, argNode, i)...)
 	}
 
+	c.inferQualifiedInterfaceArguments(fnType, subst)
 	if expectedReturn != nil && !isUnknownType(expectedReturn) && len(fnType.TypeParams) > 0 {
 		needsInference := false
 		for _, param := range fnType.TypeParams {
@@ -183,6 +184,9 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 			result = append(result, c.inferTypeArguments(exp.Variants[i], act.Variants[i], subst, node, index)...)
 		}
 		return result
+	}
+	if members, ok := unionInferenceMembers(expected); ok {
+		return c.inferUnionArguments(members, actual, subst, node, index)
 	}
 	switch exp := expected.(type) {
 	case TypeParameterType:

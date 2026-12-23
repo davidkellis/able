@@ -19,7 +19,7 @@ func patternTypeLabel(typ valType) string {
 	case kindStruct:
 		if layout := allStructs[typ.class]; layout != nil {
 			if layout.template == nil || layout.template.erased {
-				return layout.name
+				return lexicalSourceName(layout.name)
 			}
 			args := make([]valType, 0, len(layout.template.typeParams))
 			for _, param := range layout.template.typeParams {
@@ -33,6 +33,8 @@ func patternTypeLabel(typ valType) string {
 		if iface := allIfaces[typ.class]; iface != nil {
 			return appliedTypeLabel(iface.name, iface.args)
 		}
+	case kindFuture:
+		return appliedTypeLabel("Future", []valType{typ.futureResult()})
 	case kindOption:
 		return "?" + patternLabelOperand(patternTypeLabel(*typ.elem), " | ")
 	case kindResult:
@@ -48,6 +50,7 @@ func patternTypeLabel(typ valType) string {
 }
 
 func appliedTypeLabel(name string, args []valType) string {
+	name = lexicalSourceName(name)
 	for _, arg := range args {
 		name += " " + patternLabelOperand(patternTypeLabel(arg), " ")
 	}

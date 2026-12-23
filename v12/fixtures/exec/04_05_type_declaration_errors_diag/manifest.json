@@ -1,0 +1,14 @@
+{
+  "description": "duplicate fields, applied type parameters and non-terminating aliases are rejected at the declaration",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/04_05_type_declaration_errors_diag/main.able:8:1 typechecker: Type alias expansion does not terminate: 'Itself' refers to itself",
+      "typechecker: v12/fixtures/exec/04_05_type_declaration_errors_diag/main.able:9:1 typechecker: Type alias expansion does not terminate: 'Left' refers to itself",
+      "typechecker: v12/fixtures/exec/04_05_type_declaration_errors_diag/main.able:10:1 typechecker: Type alias expansion does not terminate: 'Right' refers to itself",
+      "typechecker: v12/fixtures/exec/04_05_type_declaration_errors_diag/main.able:4:32 typechecker: struct 'Twice' declares field 'x' more than once",
+      "typechecker: v12/fixtures/exec/04_05_type_declaration_errors_diag/main.able:5:23 typechecker: ordinary generic parameters cannot be applied as type constructors; higher-kinded parameters are limited to interface self patterns such as 'for F _'",
+      "typechecker: v12/fixtures/exec/04_05_type_declaration_errors_diag/main.able:6:18 typechecker: ordinary generic parameters cannot be applied as type constructors; higher-kinded parameters are limited to interface self patterns such as 'for F _'",
+      "typechecker: v12/fixtures/exec/04_05_type_declaration_errors_diag/main.able:7:22 typechecker: ordinary generic parameters cannot be applied as type constructors; higher-kinded parameters are limited to interface self patterns such as 'for F _'"
+    ]
+  }
+}

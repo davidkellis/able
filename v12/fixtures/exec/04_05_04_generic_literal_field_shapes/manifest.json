@@ -1,0 +1,22 @@
+{
+  "description": "generic struct literals infer arguments from every field shape",
+  "expect": {
+    "stdout": [
+      "6",
+      "7",
+      "17",
+      "8",
+      "b",
+      "2",
+      "9",
+      "k7",
+      "5",
+      "3",
+      "4",
+      "0",
+      "21",
+      "22"
+    ],
+    "exit": 0
+  }
+}

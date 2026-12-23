@@ -1,0 +1,11 @@
+package lib
+
+type Path = String
+fn Path(s: String) -> Path { `<${s}>` }
+
+struct Point { x: i32 }
+methods Point { fn origin() -> Point { Point { x: 0 } } }
+type Dot = Point
+fn Dot(x: i32) -> Dot { Dot { x: x } }
+
+type Count = i32

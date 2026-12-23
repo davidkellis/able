@@ -68,8 +68,8 @@ func matchMethodTarget(object Type, target Type, params []GenericParamSpec) (map
 	}
 	if targetFn, ok := target.(FunctionType); ok {
 		subst := make(map[string]Type)
-		ok, score := matchTypeArgument(object, targetFn, subst)
-		if !ok || object == nil || isUnknownType(object) {
+		ok, score := matchFunctionArgument(object, targetFn, subst)
+		if !ok {
 			return nil, 0, false
 		}
 		return finalizeMatchResult(subst, params, score)
@@ -179,21 +179,7 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 		}
 		return true, 0
 	case FunctionType:
-		// A generic function has no single signature to match.
-		av, ok := actual.(FunctionType)
-		if !ok || len(av.Params) != len(p.Params) || len(av.TypeParams) != 0 {
-			return false, 0
-		}
-		score := 1
-		for i := range p.Params {
-			ok, s := matchTypeArgument(av.Params[i], p.Params[i], subst)
-			if !ok {
-				return false, 0
-			}
-			score += s
-		}
-		ok, s := matchTypeArgument(av.Return, p.Return, subst)
-		return ok, score + s
+		return matchFunctionArgument(actual, p, subst)
 	case UnionLiteralType:
 		if actualUnion, ok := actual.(UnionLiteralType); ok {
 			if len(actualUnion.Members) != len(p.Members) {
@@ -214,6 +200,25 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 		return true, 0
 	}
 	return false, 0
+}
+
+// matchFunctionArgument matches a function type against a pattern such as
+// `A -> R` (`impl<A, R> Apply A R for (A -> R)`).
+func matchFunctionArgument(actual Type, pattern FunctionType, subst map[string]Type) (bool, int) {
+	fn, ok := actual.(FunctionType)
+	if !ok || len(fn.Params) != len(pattern.Params) || len(fn.TypeParams) != 0 {
+		return false, 0
+	}
+	score := 1
+	for i, param := range pattern.Params {
+		ok, s := matchTypeArgument(fn.Params[i], param, subst)
+		if !ok {
+			return false, 0
+		}
+		score += s
+	}
+	ok, s := matchTypeArgument(fn.Return, pattern.Return, subst)
+	return ok, score + s
 }
 
 func matchUnionLiteralTarget(object Type, target UnionLiteralType, params []GenericParamSpec) (map[string]Type, int, bool) {
@@ -334,7 +339,7 @@ func structInfoFromType(t Type) (structInfo, bool) {
 	case IteratorType:
 		return structInfo{name: "Iterator", args: []Type{v.Element}}, true
 	case RangeType:
-		return structInfo{name: "Range", args: []Type{v.Element}}, true
+		return structInfo{name: rangeStructName(v), args: []Type{v.Element}}, true
 	case FutureType:
 		return structInfo{name: "Future", args: []Type{v.Result}}, true
 	case MapType:

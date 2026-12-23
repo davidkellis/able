@@ -1,0 +1,19 @@
+package exec_04_05_01_type_name_as_value_diag
+
+## Spec 4.5.1: only a singleton struct's name is also its value.
+struct Point { x: i32 }
+struct Origin
+union Place = Point | Origin
+type Spot = Point
+methods Point { fn zero() -> Point { Point { x: 0 } } }
+
+fn take(p: Place) -> void {}
+
+fn main() -> void {
+  ok: Place := Origin
+  take(Point.zero())
+  a: Place := Point
+  b := Spot
+  take(Point)
+  c := [Place]
+}

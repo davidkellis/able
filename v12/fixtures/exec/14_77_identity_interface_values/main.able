@@ -1,0 +1,63 @@
+interface Named for Self { fn name(self: Self) -> String }
+interface Loud for Self : Named { fn shout(self: Self) -> String { `${self.name()}!` } }
+struct Cat { n: String }
+impl Named for Cat { fn name(self: Self) -> String { self.n } }
+impl Loud for Cat {}
+struct Zero {}
+impl Named for Zero { fn name(self: Self) -> String { "zero" } }
+impl Named for i32 { fn name(self: Self) -> String { `${self}` } }
+impl Named for String { fn name(self: Self) -> String { self } }
+union Pet = Cat | Zero
+struct Boom { m: String }
+impl Error for Boom { fn message(self: Self) -> String { self.m } fn cause(self: Self) -> ?Error { nil } }
+
+fn both(a: Named, b: Named) -> bool { same(a, b) }
+fn any<T>(a: T, b: T) -> bool { same(a, b) }
+
+fn main() {
+  c := Cat { n: "tom" }
+  d := Cat { n: "tom" }
+  x: Named := c
+  y: Named := c
+  print(same(x, y))
+  print(both(c, d))
+  print(both(x, c))
+  l: Loud := c
+  up: Named := l
+  print(both(l, x))
+  print(both(up, l))
+  print(both(Zero, Zero))
+  print(both(3, 3))
+  print(both(3, 4))
+  print(both("a", "a"))
+  print(both(3, c))
+  xs: Array Named := [c, c, d]
+  print(same(xs[0]!!, xs[1]!!))
+  print(same(xs[0]!!, xs[2]!!))
+  i1: Named | String := c
+  i2: Named | String := c
+  print(same(i1, i2))
+  p1: Pet := c
+  p2: Pet := c
+  print(same(p1, p2))
+  o1: ?Named := c
+  o2: ?Named := c
+  print(same(o1, o2))
+  n1: ?Cat := c
+  n2: ?Cat := c
+  print(same(n1, n2))
+  n1 = nil
+  print(same(n1, n2))
+  n2 = nil
+  print(same(n1, n2))
+  r1: !Cat := c
+  r2: !Cat := c
+  print(same(r1, r2))
+  print(any(x, y))
+  b := Boom { m: "m" }
+  e1: Error := b
+  e2: Error := b
+  e3: Error := Boom { m: "m" }
+  print(same(e1, e2))
+  print(same(e1, e3))
+}

@@ -132,8 +132,8 @@ const arrayHashHelperSource = `private fn __able_array_hash<T>(items: Array T, h
 
 // supplyArrayHashHelper adds the array hash helper to a package that names
 // Hash (a derive, a bound or a qualified call) or calls a hash method.
-func supplyArrayHashHelper(full string, module *ast.Module, kernelLoaded bool) error {
-	if full == kernelPackage || !kernelLoaded || module == nil || !moduleNamesHash(module) {
+func supplyArrayHashHelper(module *ast.Module, kernelLoaded bool) error {
+	if !kernelLoaded || module == nil || !moduleNamesHash(module) {
 		return nil
 	}
 	p, err := parser.NewModuleParser()

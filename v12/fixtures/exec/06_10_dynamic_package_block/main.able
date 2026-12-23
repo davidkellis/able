@@ -1,0 +1,14 @@
+fn main() -> !void {
+  p := dyn.def_package("Qux")!
+  p.def {
+    package Foo;
+    fn bar() -> i32 { 3 }
+  }!
+  p.def {
+    package Foo
+    fn baz() -> i32 { bar() + 1 }
+  }!
+  dynimport Qux.Foo.{bar, baz}
+  print(bar())
+  print(baz())
+}

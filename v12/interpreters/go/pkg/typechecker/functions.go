@@ -308,7 +308,9 @@ func (c *Checker) checkLambdaExpressionWithExpectedType(
 	expected *FunctionType,
 ) ([]Diagnostic, Type) {
 	mark := len(c.pendingLocals)
+	c.deferredDepth++
 	diags, typ := c.checkLambdaBodyWithExpectedType(env, expr, expected)
+	c.deferredDepth--
 	return append(diags, c.undeterminedLocalDiagnostics(mark)...), typ
 }
 

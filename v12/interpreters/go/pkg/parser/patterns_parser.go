@@ -2,6 +2,7 @@ package parser
 
 import (
 	"fmt"
+	"math/big"
 	"strings"
 	"unicode"
 
@@ -114,6 +115,9 @@ func (ctx *parseContext) parseLiteralPattern(node *sitter.Node) (ast.Pattern, er
 		return nil, err
 	}
 
+	if node.ChildCount() > 1 && nodeKind(node.Child(0)) == "-" {
+		litExpr = negativeLiteral(litExpr)
+	}
 	literal, ok := litExpr.(ast.Literal)
 	if !ok {
 		return nil, fmt.Errorf("parser: literal pattern must contain literal, found %T", litExpr)
@@ -122,6 +126,18 @@ func (ctx *parseContext) parseLiteralPattern(node *sitter.Node) (ast.Pattern, er
 	pattern := ast.NewLiteralPattern(literal)
 	annotateSpan(pattern, node)
 	return pattern, nil
+}
+
+// negativeLiteral returns the literal denoted by `-` directly before a number
+// (spec 6.1.1).
+func negativeLiteral(expr ast.Expression) ast.Expression {
+	switch lit := expr.(type) {
+	case *ast.IntegerLiteral:
+		lit.Value = new(big.Int).Neg(lit.Value)
+	case *ast.FloatLiteral:
+		lit.Value = -lit.Value
+	}
+	return expr
 }
 
 func (ctx *parseContext) parseStructPattern(node *sitter.Node) (ast.Pattern, error) {

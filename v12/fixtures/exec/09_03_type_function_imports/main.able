@@ -1,0 +1,25 @@
+import type_function_imports.shapes.{plain, Widget.make::mkw, Widget.pick, Widget.pick::choose, Box.of}
+
+struct Holder { mkw: i32 }
+
+fn shadowed(mkw: i32) -> i32 { mkw + 1 }
+fn in_block() -> i32 {
+  import type_function_imports.shapes.{Widget.make::build}
+  build(70).value
+}
+fn main() {
+  print(mkw(6).value)
+  print(Widget.pick(7))
+  print(choose(8, "x"))
+  print(Box.of("boxed").item)
+  print(plain())
+  print(shadowed(1))
+  print(Holder { mkw: 3 }.mkw)
+  print((4 |> mkw).value)
+  g: (i32 -> String) := { v => choose(v) }
+  print(g(9))
+  print(in_block())
+  5 match { case choose: i32 => print(choose) }
+  mkw := { x: i32 => x * 100 }
+  print(mkw(2))
+}

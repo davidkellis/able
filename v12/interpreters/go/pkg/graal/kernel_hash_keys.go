@@ -4,7 +4,6 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
-	"sort"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -46,22 +45,43 @@ func kernelKeyDictionary(key valType, want *ifaceLayout, structs map[string]*str
 			}
 		}
 	}
-	names := make([]string, 0, len(homes))
-	for name := range homes {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	if len(names) == 0 {
+	if len(homes) == 0 {
 		return nil, missingKernelKeyInterface(want.name)
 	}
+	keyComponentHomes(key, structs, homes)
 	scope := &pkgScope{}
-	for _, name := range names {
+	for _, name := range sortedKeys(homes) {
 		scope.imports = append(scope.imports, homes[name])
 	}
 	previous := activeGlobals
 	activeGlobals = &globalScope{home: scope}
 	defer func() { activeGlobals = previous }()
 	return selectTypeInterfaceImplementation(key, want, structs)
+}
+
+// keyComponentHomes adds the packages that implement interfaces for the types
+// a generic key is built from. `impl Hash for HashMap K V where K: Hash` is
+// the kernel's, but the implementation for K belongs to K's package.
+func keyComponentHomes(key valType, structs map[string]*structLayout, homes map[string]*pkgScope) {
+	parts := patternAlternatives(key)
+	if layout := structs[key.class]; key.kind == kindStruct && layout != nil {
+		parts = nominalArguments(key, layout)
+	} else if key.kind == kindArray && key.elem != nil {
+		parts = []valType{*key.elem}
+	} else if !comparisonOutcome(key) {
+		return
+	}
+	for _, part := range parts {
+		for _, layout := range implementationLayoutsFor(part, structs) {
+			for _, method := range layout.methodImpls {
+				impl := method.iface.implementation
+				if impl != nil && !impl.private && impl.name == "" && impl.site != nil && impl.site.home != nil {
+					homes[impl.site.home.full] = impl.site.home
+				}
+			}
+		}
+		keyComponentHomes(part, structs, homes)
+	}
 }
 
 // unionKeyEquality reports whether a union key compares by its members

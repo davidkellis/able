@@ -1,0 +1,30 @@
+{
+  "description": "same compares the values that interface, union, optional and result values hold, however often one object was upcast",
+  "expect": {
+    "stdout": [
+      "true",
+      "false",
+      "true",
+      "true",
+      "true",
+      "true",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "true",
+      "true",
+      "true",
+      "false",
+      "true",
+      "true",
+      "true",
+      "true",
+      "false"
+    ],
+    "exit": 0
+  }
+}

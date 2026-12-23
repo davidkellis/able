@@ -156,56 +156,8 @@ func (p *ModuleParser) ParseModule(source []byte) (*ast.Module, error) {
 			}
 			body = append(body, impls...)
 		case "elsif_clause_statement", "else_clause_statement":
-			if len(body) == 0 {
-				return nil, wrapParseError(node, fmt.Errorf("parser: %s without preceding if expression", nodeKind(node)))
-			}
-			target := findIfExpressionTarget(body[len(body)-1])
-			if target == nil {
-				return nil, wrapParseError(node, fmt.Errorf("parser: %s without preceding if expression", nodeKind(node)))
-			}
-			switch nodeKind(node) {
-			case "elsif_clause_statement":
-				if target.ElseBody != nil {
-					return nil, wrapParseError(node, fmt.Errorf("parser: elsif clause after else"))
-				}
-				clause, err := ctx.parseElseIfClause(node)
-				if err != nil {
-					return nil, wrapParseError(node, err)
-				}
-				target.ElseIfClauses = append(target.ElseIfClauses, clause)
-				extendExpressionToNode(target, node)
-				if elseClause := childByFieldName(node, "else_clause"); elseClause != nil {
-					if target.ElseBody != nil {
-						return nil, wrapParseError(elseClause, fmt.Errorf("parser: duplicate else clause"))
-					}
-					bodyNode := childByFieldName(elseClause, "alternative")
-					if bodyNode == nil {
-						bodyNode = firstNamedChild(elseClause)
-					}
-					if bodyNode == nil {
-						return nil, wrapParseError(elseClause, fmt.Errorf("parser: else clause missing body"))
-					}
-					body, err := ctx.parseBlock(bodyNode)
-					if err != nil {
-						return nil, wrapParseError(bodyNode, err)
-					}
-					target.ElseBody = body
-					extendExpressionToNode(target, elseClause)
-				}
-			case "else_clause_statement":
-				if target.ElseBody != nil {
-					return nil, wrapParseError(node, fmt.Errorf("parser: duplicate else clause"))
-				}
-				bodyNode := childByFieldName(node, "alternative")
-				if bodyNode == nil {
-					return nil, wrapParseError(node, fmt.Errorf("parser: else clause missing body"))
-				}
-				body, err := ctx.parseBlock(bodyNode)
-				if err != nil {
-					return nil, wrapParseError(bodyNode, err)
-				}
-				target.ElseBody = body
-				extendExpressionToNode(target, node)
+			if err := ctx.attachConditionalClause(body, node); err != nil {
+				return nil, err
 			}
 			continue
 		default:
@@ -219,43 +171,17 @@ func (p *ModuleParser) ParseModule(source []byte) (*ast.Module, error) {
 			if stmt == nil {
 				return nil, fmt.Errorf("parser: unsupported top-level node %q", nodeKind(node))
 			}
-			if stmt != nil {
-				if lambda, ok := stmt.(*ast.LambdaExpression); ok && len(body) > 0 {
-					switch prev := body[len(body)-1].(type) {
-					case *ast.AssignmentExpression:
-						switch rhs := prev.Right.(type) {
-						case *ast.FunctionCall:
-							if len(rhs.Arguments) == 0 || rhs.Arguments[len(rhs.Arguments)-1] != lambda {
-								rhs.Arguments = append(rhs.Arguments, lambda)
-							}
-							rhs.IsTrailingLambda = true
-							continue
-						case ast.Expression:
-							call := ast.NewFunctionCall(rhs, nil, nil, true)
-							call.Arguments = []ast.Expression{lambda}
-							prev.Right = call
-							continue
-						}
-					case *ast.FunctionCall:
-						if len(prev.Arguments) == 0 || prev.Arguments[len(prev.Arguments)-1] != lambda {
-							prev.Arguments = append(prev.Arguments, lambda)
-						}
-						prev.IsTrailingLambda = true
-						continue
-					case ast.Expression:
-						call := ast.NewFunctionCall(prev, nil, nil, true)
-						call.Arguments = []ast.Expression{lambda}
-						body[len(body)-1] = call
-						continue
-					}
-				}
-				body = append(body, stmt)
-			}
+			body = append(body, stmt)
 		}
 	}
 
 	module := ast.NewModuleWithExports(body, imports, exports, modulePackage)
 	module.Body = repairTypeAliasTargets(module.Body, source)
+	if ctx.staticImports {
+		if err := resolveStaticImports(module); err != nil {
+			return nil, wrapParseError(root, err)
+		}
+	}
 	annotateSpan(module, root)
 	return module, nil
 }
@@ -448,6 +374,7 @@ func (ctx *parseContext) parseImportClause(node *sitter.Node) (bool, []*ast.Impo
 			if err != nil {
 				return false, nil, err
 			}
+			ctx.staticImports = ctx.staticImports || selector.Member != nil
 			selectors = append(selectors, selector)
 		case "import_wildcard_clause":
 			isWildcard = true
@@ -511,24 +438,24 @@ func parseImportSelector(node *sitter.Node, source []byte) (*ast.ImportSelector,
 		return nil, fmt.Errorf("parser: expected import_selector node")
 	}
 
-	if node.NamedChildCount() == 0 {
-		return nil, fmt.Errorf("parser: empty import selector")
-	}
-
-	name, err := parseIdentifier(node.NamedChild(0), source)
+	name, err := parseIdentifier(childByFieldName(node, "name"), source)
 	if err != nil {
 		return nil, err
 	}
-
-	var alias *ast.Identifier
-	if node.NamedChildCount() > 1 {
-		alias, err = parseIdentifier(node.NamedChild(1), source)
-		if err != nil {
+	var member, alias *ast.Identifier
+	if memberNode := childByFieldName(node, "member"); memberNode != nil {
+		if member, err = parseIdentifier(memberNode, source); err != nil {
+			return nil, err
+		}
+	}
+	if aliasNode := childByFieldName(node, "alias"); aliasNode != nil {
+		if alias, err = parseIdentifier(aliasNode, source); err != nil {
 			return nil, err
 		}
 	}
 
 	selector := ast.NewImportSelector(name, alias)
+	selector.Member = member
 	annotateSpan(selector, node)
 	return selector, nil
 }

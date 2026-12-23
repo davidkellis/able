@@ -1,0 +1,29 @@
+package exec_11_02_nullable_result_equivalence
+
+## Semantics (spec 11.2.1): `?(!T)` and `!(?T)` both denote `nil | Error | T`.
+
+struct Bad { m: String }
+impl Error for Bad {
+  fn message(self: Self) -> String { self.m }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn code(x: ?(!i32)) -> i32 { x match { case nil => 0, case _: Error => 1, case n: i32 => n } }
+fn code2(x: !(?i32)) -> i32 { code(x) }
+fn turn(x: ?(!i32)) -> !(?i32) { x }
+fn some<T>(x: ?T) -> ?T { x }
+fn attempt(ok: bool) -> !i32 { if ok { 7 } else { Bad { m: "no" } } }
+
+fn main() -> void {
+  print(code(Bad { m: "a" }))
+  print(code2(nil))
+  print(code2(9))
+  print(code(turn(4)))
+  print(code(some(attempt(true))))
+  print(code(some(attempt(false))))
+  xs: Array (?(!i32)) := [nil, 3, Bad { m: "b" }]
+  ys: Array (!(?i32)) := xs
+  total := 0
+  for y in ys { total = total * 10 + code(y) }
+  print(total)
+}

@@ -1,0 +1,11 @@
+{
+  "description": "A `$` that does not start `${` is ordinary text in an interpolated string",
+  "expect": {
+    "stdout": [
+      "price $5",
+      "$5 and $ alone",
+      "end $",
+      "$$ ${n} 5$"
+    ]
+  }
+}

@@ -91,6 +91,7 @@ type InterfaceType struct {
 	Where           []WhereConstraintSpec
 	Methods         map[string]FunctionType
 	DefaultMethods  map[string]bool
+	ownMethods      map[string]bool // Declared here rather than by a base.
 	SelfTypePattern ast.TypeExpression
 	Composite       bool // only constituents, no methods of its own (§10.1.5)
 }

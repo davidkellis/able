@@ -9,6 +9,18 @@ func outcomeType(kind kindTag, elem valType) valType {
 	return valType{kind: kind, class: outcomeClass, elem: &copied}
 }
 
+// nullableTypeOf is a written `?T`. `?(!T)` and `!(?T)` denote one union,
+// `nil | Error | T` (§11.2.1), so they share the latter's representation.
+func nullableTypeOf(elem valType) valType {
+	if elem.kind == kindResult && elem.elem != nil {
+		if elem.elem.kind == kindOption {
+			return elem
+		}
+		return outcomeType(kindResult, outcomeType(kindOption, *elem.elem))
+	}
+	return outcomeType(kindOption, elem)
+}
+
 func nilType() valType { return valType{kind: kindNil, class: "java/lang/Object"} }
 
 func emitOutcomeClass() ([]byte, error) {

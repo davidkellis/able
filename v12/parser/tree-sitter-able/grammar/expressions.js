@@ -98,7 +98,10 @@ module.exports = {
     field("pattern", $.pattern),
     optional(field("guard", $.match_guard)),
     "=>",
-    field("body", choice($.block, $.expression)),
+    optional($._line_breaks),
+    // An unbraced body is an expression list (spec 8.1.2, 11.3.2) that ends at
+    // the next `case`, a comma or the closing brace.
+    field("body", choice($.block, $.expression_list)),
     optional($._comma_sep),
   ),
 
@@ -469,7 +472,6 @@ module.exports = {
       seq(
         optional($._line_breaks),
         sep1($, $.expression, $._comma_sep),
-        optional($._comma_sep),
         optional($._line_breaks),
         ")",
       ),
@@ -509,7 +511,7 @@ module.exports = {
     PREC.member,
     seq(
       field("operator", choice(".", "?.", lineOp("."), lineOp("?."))),
-      field("member", choice($.identifier, $.keyword_identifier, $.numeric_member)),
+      field("member", choice(reserved("callable_names", $.identifier), $.keyword_identifier, $.numeric_member)),
     ),
   ),
 
@@ -518,6 +520,7 @@ module.exports = {
     $.identifier,
     $.placeholder_expression,
     $.implicit_member_expression,
+    $.type_receiver,
     $.if_expression,
     $.loop_expression,
     $.while_expression,
@@ -528,6 +531,11 @@ module.exports = {
     $.lambda_expression,
     $.parenthesized_expression,
   ),
+
+  // A type that qualifies a call: `(Array f64).zero()` (spec 10.3.2) and
+  // `Self.make()`. The AST mapping requires a member access after it. A
+  // parenthesized name reads as an expression.
+  type_receiver: $ => prec.dynamic(-10, choice("Self", $.parenthesized_type)),
 
   verbose_lambda_expression: $ => seq(
     "fn",

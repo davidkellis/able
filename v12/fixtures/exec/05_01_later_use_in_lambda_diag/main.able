@@ -1,0 +1,20 @@
+package exec_05_01_later_use_in_lambda_diag
+
+import able.collections.array.{Array}
+
+## Spec 5.1.2: uses inside lambdas and spawn bodies do not decide a type.
+## Spec 5.1.3: an unsuffixed literal's binding has the type its first
+## assignment gave it.
+fn main() -> void {
+  a := Array.new()
+  add := { => a.push(3) }
+  b := []
+  task := spawn { b.push(3) }
+  c := []
+  later := { => c.push(3) }
+  c.push(1)
+  inner := { => d := []; d.push(1); d.len() }
+  n := 0
+  n += 7_i64
+  n = "x"
+}

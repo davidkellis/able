@@ -1,0 +1,21 @@
+import able.kernel.{Array}
+import able.core.iteration.{Enumerable}
+
+## Each default of `each` and `iterator` is written in terms of the other.
+struct Neither { n: i32 }
+impl Iterable i32 for Neither {}
+
+struct Bag T { items: Array T }
+impl Enumerable T for Bag {}
+
+## Either one is enough.
+struct ByEach { n: i32 }
+impl Iterable i32 for ByEach { fn each(self: Self, visit: i32 -> void) -> void { visit(self.n) } }
+struct Sack T { items: Array T }
+impl Iterable T for Sack T { fn iterator(self: Self) -> (Iterator T) { self.items.iterator() } }
+impl Enumerable T for Sack {}
+
+fn main() { print("unreachable") }
+interface Walk T for Self : Iterable T { fn name(self: Self) -> String { "w" } }
+struct K { n: i32 }
+impl Walk i32 for K {}

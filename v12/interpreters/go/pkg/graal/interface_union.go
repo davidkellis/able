@@ -135,6 +135,25 @@ func methodReceiverType(value valType, method boundMethod) valType {
 	return value
 }
 
+// methodResultType is a method's result as the caller of value's method sees
+// it. A result of value's own type keeps the implementations chosen for it:
+// with `T: Add T T`, `a + b` is a T again and `a + b + c` adds once more.
+func methodResultType(value valType, method boundMethod) valType {
+	if method.method.selfRet {
+		return methodSelfResult(value, method)
+	}
+	ret := method.method.ret
+	if len(value.dictionaries) == 0 {
+		return ret
+	}
+	if (ret.kind == kindOption || ret.kind == kindResult) && ret.elem != nil {
+		elem := mergeTypeEvidence(*ret.elem, value)
+		ret.elem = &elem
+		return ret
+	}
+	return mergeTypeEvidence(ret, value)
+}
+
 func methodSelfResult(value valType, method boundMethod) valType {
 	target := implementationTarget(method.iface)
 	if target.kind == kindUnion {

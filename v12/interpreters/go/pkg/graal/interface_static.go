@@ -8,6 +8,8 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 	if typeErr == nil {
 		typ = g.designatedValue(at, typ)
 		layout = implementationLayout(typ, g.structs)
+	} else if self, ok := g.hintedStaticOwner(typeName); ok {
+		typ, typeErr, layout = self, nil, implementationLayout(self, g.structs)
 	} else {
 		layout = g.namedStruct(typeName)
 	}
@@ -17,10 +19,25 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 	if layout == nil {
 		return nil, false, nil
 	}
+	// In a default body, Self is known through the interface: its own static
+	// methods come before a same-named one of another interface.
+	own := func(bound boundMethod) bool { return true }
+	if typeName == "Self" && g.fn != nil && g.fn.defaultIface != nil {
+		provided := func(bound boundMethod) bool {
+			return bound.iface != nil && interfaceProvides(g.fn.defaultIface, bound.iface.className)
+		}
+		for _, bound := range layout.methodImpls {
+			if bound.method.name == name && bound.method.static && provided(bound) {
+				own = provided
+				break
+			}
+		}
+	}
 	var selected *fnSig
 	var result valType
+	var method ifaceMethod
 	for _, bound := range layout.methodImpls {
-		if bound.method.name != name || !bound.method.static || !dictionaryAllows(typ, bound.iface) || g.outsideParameterBounds(typ, bound.iface) {
+		if bound.method.name != name || !bound.method.static || !own(bound) || !dictionaryAllows(typ, bound.iface) || g.outsideParameterBounds(typ, bound.iface) {
 			continue
 		}
 		if len(typeArgs) != 0 {
@@ -38,7 +55,7 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 			}
 			return nil, true, g.fail(at, "static method %s is ambiguous", name)
 		}
-		selected, result = bound.sig, selfEvidenceResult(typ, bound)
+		selected, result, method = bound.sig, selfEvidenceResult(typ, bound), bound.method
 	}
 	if selected == nil {
 		return nil, false, nil
@@ -48,7 +65,23 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 		evident.ret = result
 		return &evident, true, nil
 	}
-	return selected, true, nil
+	return g.staticSelfEvidence(selected, method, typ), true, nil
+}
+
+// staticSelfEvidence types a static method's result with the implementations
+// its caller chose for Self, so `T.zero() + x` finds T's Add even where only
+// the type argument's own package can see it.
+func (g *gen) staticSelfEvidence(sig *fnSig, method ifaceMethod, self valType) *fnSig {
+	if len(self.dictionaries) == 0 {
+		return sig
+	}
+	concrete, err := concreteInterfaceMethod(method, self, g.structs, g.ifaces, sig.subst)
+	if err != nil || !concrete.ret.same(sig.ret) {
+		return sig
+	}
+	typed := *sig
+	typed.ret = concrete.ret
+	return &typed
 }
 
 // selfEvidenceResult is a bound method's result with the receiver type's
@@ -91,4 +124,60 @@ func (g *gen) constructorStaticTarget(typeName string, typ valType, layout *stru
 		return typ, layout
 	}
 	return g.hint, expected
+}
+
+// hintedStaticOwner completes a generic qualifier written without arguments
+// from the expected type: in `p: Pair i32 String := Pair.default()`, `Pair` is
+// `Pair i32 String`.
+func (g *gen) hintedStaticOwner(owner string) (valType, bool) {
+	if !g.hinted {
+		return valType{}, false
+	}
+	names := factoryQualifierParameters(owner)
+	structs, ifaces := g.structs, g.ifaces
+	if definition, copied := g.definitionFactoryTarget(owner); copied {
+		// An imported type is known here by its value; its own package names it.
+		var home *pkgScope
+		if names = definition.parameters(); definition.structure != nil {
+			owner, home = definition.structure.name, definition.structure.home
+		} else {
+			owner, home = definition.union.name, definition.union.home
+		}
+		if home != nil {
+			previous := currentTypes()
+			defer previous.activate()
+			home.types.activate()
+			structs, ifaces = home.structs, home.ifaces
+		}
+	}
+	if len(names) == 0 {
+		return valType{}, false
+	}
+	args, params := make([]ast.TypeExpression, len(names)), map[string]bool{}
+	for i, name := range names {
+		args[i], params[name] = ast.Ty(name), true
+	}
+	pattern := &ast.GenericTypeExpression{Base: ast.Ty(owner), Arguments: args}
+	matches := func(value valType) bool {
+		return bindTypeExpr(pattern, value, map[string]valType{}, params, structs, ifaces, nil) == nil
+	}
+	hint := g.staticHint()
+	if matches(hint) {
+		return hint, true
+	}
+	if !comparisonOutcome(hint) {
+		return valType{}, false
+	}
+	var self valType
+	found := false
+	for _, member := range patternAlternatives(hint) {
+		if member.kind == kindNil || !matches(member) {
+			continue
+		}
+		if found {
+			return valType{}, false
+		}
+		self, found = member, true
+	}
+	return self, found
 }

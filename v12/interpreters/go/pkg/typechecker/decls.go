@@ -103,7 +103,42 @@ func (c *Checker) collectDeclarations(module *ast.Module) []Diagnostic {
 	for name := range c.localTypeNames {
 		collector.env.typeNamespaces[name] = true
 	}
-	return collector.diags
+	// A declaration may take a name the prelude had bound, such as the
+	// standard library's `type Add Rhs Output = KernelAdd Rhs Output`.
+	for _, stmt := range module.Body {
+		if name := declaredTypeName(stmt); name != "" {
+			collector.env.typeNamespaces[name] = true
+		}
+	}
+	return append(collector.diags, c.declarationDiagnostics(module)...)
+}
+
+func declaredMethodNames(def *ast.InterfaceDefinition) map[string]bool {
+	names := make(map[string]bool, len(def.Signatures))
+	for _, sig := range def.Signatures {
+		if sig != nil && sig.Name != nil {
+			names[sig.Name.Name] = true
+		}
+	}
+	return names
+}
+
+func declaredTypeName(stmt ast.Statement) string {
+	var id *ast.Identifier
+	switch def := stmt.(type) {
+	case *ast.StructDefinition:
+		id = def.ID
+	case *ast.UnionDefinition:
+		id = def.ID
+	case *ast.InterfaceDefinition:
+		id = def.ID
+	case *ast.TypeAliasDefinition:
+		id = def.ID
+	}
+	if id == nil {
+		return ""
+	}
+	return id.Name
 }
 
 // refreshTypeDeclarations resolves fields and variants once every local type
@@ -277,6 +312,7 @@ func (c *declarationCollector) registerTypeDeclaration(stmt ast.Statement) {
 				Where:           where,
 				Methods:         methods,
 				DefaultMethods:  defaults,
+				ownMethods:      declaredMethodNames(s),
 				SelfTypePattern: s.SelfTypePattern,
 				Composite:       len(s.Signatures) == 0 && len(s.BaseInterfaces) > 0,
 			}

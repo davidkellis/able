@@ -1,0 +1,23 @@
+{
+  "description": "a package's own and imported types shadow the kernel's",
+  "expect": {
+    "stdout": [
+      "13",
+      "5",
+      "add 4",
+      "true",
+      "3",
+      "Add { a: 3 }",
+      "s",
+      "range 2",
+      "less",
+      "more 3",
+      "6",
+      "3",
+      "true",
+      "7",
+      "Add { a: 8 }"
+    ],
+    "exit": 0
+  }
+}

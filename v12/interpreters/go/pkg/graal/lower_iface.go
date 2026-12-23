@@ -26,7 +26,8 @@ type ifaceMethod struct {
 	specialization  string
 	// callerEvidence lists implementations that satisfy the method's where
 	// clauses only in the implementing package; its default body may use them.
-	callerEvidence []*ifaceLayout
+	callerEvidence   []*ifaceLayout
+	callerParameters map[string]valType // the type parameters they prove
 }
 
 type genericImpl struct {
@@ -42,6 +43,8 @@ type specializedMethod struct {
 	tmpl     ifaceMethod
 	bound    map[string]valType
 	concrete ifaceMethod
+	scope    typeScope // of the call that required it
+	evidence []*ifaceLayout
 }
 
 type ifaceLayout struct {
@@ -459,7 +462,7 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 	return fns, iface, nil
 }
 
-func implMethodSig(filename string, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, layout *structLayout, iface *ifaceLayout, fn *ast.FunctionDefinition, method ifaceMethod, subst map[string]valType) (*fnSig, error) {
+func implMethodSig(filename string, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, layout *structLayout, iface *ifaceLayout, fn *ast.FunctionDefinition, method ifaceMethod, subst map[string]valType, callers ...typeScope) (*fnSig, error) {
 	self := layoutSelfType(layout)
 	if target := implementationTarget(iface); target.same(self) {
 		self = target
@@ -469,7 +472,7 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 	// enters the interface's own types itself and falls back to this scope for
 	// where-clause obligations only the implementing package can prove, as a
 	// default body's `where C A: Default` on a collection declared beside its impl.
-	concrete, err := concreteInterfaceMethod(method, self, structs, ifaces, subst)
+	concrete, err := concreteInterfaceMethod(method, self, structs, ifaces, subst, callers...)
 	if err != nil {
 		return nil, err
 	}
@@ -498,9 +501,12 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 				}
 			}
 		}
-		concrete, err = concreteInterfaceMethod(method, self, structs, ifaces, originalSubst)
+		concrete, err = concreteInterfaceMethod(method, self, structs, ifaces, originalSubst, callers...)
 		if err != nil {
 			return nil, err
+		}
+		for name, proven := range concrete.callerParameters {
+			subst[name] = proven
 		}
 	}
 	if method.sig != nil && fn.Body == method.sig.DefaultImpl {
@@ -916,63 +922,4 @@ func methodResult(obj valType, name string, structs map[string]*structLayout, if
 		}
 	}
 	return valType{}, false
-}
-
-func implementsErrorType(typ valType, structs map[string]*structLayout) bool {
-	if typ.kind == kindInterface && typ.class == errorClass {
-		return true
-	}
-	layout := layoutByClassName(structs, typ.class)
-	return typ.kind == kindStruct && layout != nil && layout.implementsError
-}
-
-func typeImplementsClass(got valType, class string, structs map[string]*structLayout) bool {
-	for _, dictionary := range got.dictionaries {
-		if interfaceProvides(dictionary, class) {
-			return true
-		}
-	}
-	if got.kind == kindInterface && (got.class == class || ifaceExtends(got.class, class)) {
-		return true
-	}
-	defer seekImplementation(got, class)()
-	// Reject unrelated interfaces before checking package visibility and captured evidence.
-	for _, layout := range implementationLayoutsFor(got, structs) {
-		if class == errorClass && layout.implementsError {
-			return true
-		}
-		for _, bound := range layout.methodImpls {
-			if interfaceProvides(bound.iface, class) && dictionaryAllows(got, bound.iface) {
-				return true
-			}
-		}
-		for _, impl := range layout.genericImpls {
-			via := impl.via
-			if via == nil {
-				via = impl.method.owner
-			}
-			if via != nil && interfaceProvides(via, class) && dictionaryAllows(got, via) {
-				return true
-			}
-		}
-	}
-	if iface := allIfaces[class]; iface != nil && (iface.composite || iface.template != nil) {
-		_, err := selectTypeInterfaceImplementation(got, iface, structs)
-		if err == nil {
-			return true
-		}
-		if iface.composite {
-			return false
-		}
-	}
-	return outcomeHasStructuralEquality(got, class, structs)
-}
-
-func layoutByClassName(structs map[string]*structLayout, class string) *structLayout {
-	for _, layout := range structs {
-		if layout.className == class {
-			return layout
-		}
-	}
-	return allStructs[class]
 }

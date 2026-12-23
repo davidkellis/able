@@ -190,9 +190,14 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 	case *ast.UnwrapExpression:
 		return c.checkUnwrapExpression(env, e)
 	case *ast.Identifier:
+		if e.TypeReceiver != nil {
+			typ := c.resolveTypeReference(e.TypeReceiver)
+			c.infer.set(e, typ)
+			return c.unknownTypeNameDiagnostics(env, e.TypeReceiver), typ
+		}
 		if typ, ok := env.Lookup(e.Name); ok {
 			c.infer.set(e, typ)
-			return nil, typ
+			return c.typeNameValueDiagnostics(env, e, typ), typ
 		}
 		if c.typeParamInScope(e.Name) {
 			typ := TypeParameterType{ParameterName: e.Name}
@@ -499,7 +504,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			})
 		}
 	} else {
-		calleeDiags, inferred := c.checkExpression(env, e.Callee)
+		calleeDiags, inferred := c.checkTypeNamePosition(env, e.Callee)
 		diags = append(diags, calleeDiags...)
 		calleeType = inferred
 	}
@@ -706,7 +711,21 @@ func (c *Checker) checkFunctionCallExpression(env *Environment, e *ast.FunctionC
 
 func (c *Checker) resolveApplyCall(calleeType Type, argTypes []Type, call *ast.FunctionCall) (Type, []Diagnostic, bool) {
 	var diags []Diagnostic
-	if fnType, ok, detail := c.lookupMethod(calleeType, "apply", true, true); ok {
+	fnType, ok, detail := FunctionType{}, false, ""
+	if candidates := c.protocolCandidates(calleeType, "Apply", "apply"); len(candidates) != 0 {
+		if fnType, ok = c.protocolMethod(calleeType, "Apply", "apply", argTypes); !ok {
+			return UnknownType{}, []Diagnostic{{
+				Message: fmt.Sprintf("typechecker: no Apply implementation of %s accepts these arguments", typeName(calleeType)),
+				Node:    call,
+			}}, true
+		}
+		if fnType.Params == nil {
+			return UnknownType{}, nil, true
+		}
+	} else {
+		fnType, ok, detail = c.lookupMethod(calleeType, "apply", true, true)
+	}
+	if ok {
 		params := fnType.Params
 		optionalLast := len(params) > 0
 		if optionalLast {

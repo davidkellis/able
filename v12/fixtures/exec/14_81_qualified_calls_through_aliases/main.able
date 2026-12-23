@@ -1,0 +1,46 @@
+import able.core.interfaces.{Add, Display, Hash, Less, Mul, Ord, Shl}
+import able.kernel.{KernelHasher, Mul::KernelMul}
+import able.core.interfaces
+dynimport calls.{run}
+
+type Times Rhs Output = KernelMul Rhs Output
+
+struct V { x: i64 }
+impl Mul V i64 for V { fn mul(self: Self, r: V) -> i64 { self.x * r.x } }
+impl Mul i64 V for V { fn mul(self: Self, r: i64) -> V { V { x: self.x * r } } }
+impl Add V V for V { fn add(self: Self, r: V) -> V { V { x: self.x + r.x } } }
+
+fn product<T>(a: T, b: T) -> T where T: Mul T T { Mul.mul(a, b) }
+
+fn main() -> !void {
+  print(Add.add(3_i32, 4_i32))                 ## 7
+  print(Shl.shl(1_i32, 3_i32))                 ## 8
+  v := V { x: 3 }
+  print(Mul.mul(v, 2_i64).x)                   ## 6
+  print(Mul.mul(v, v))                         ## 9
+  print(Times.mul(v, 5_i64).x)                 ## 15
+  print(Add.add(v, v).x)                       ## 6
+  print(interfaces.Add.add(1.5, 2.0))          ## 3.5
+  print(product(6_i64, 7_i64))                 ## 42
+  print(Display.to_string(3))                  ## 3
+  print(Ord.cmp(1, 2) match { case Less => "less", case _ => "other" }) ## less
+  a := KernelHasher.new()
+  b := KernelHasher.new()
+  Hash.hash("k", a)
+  "k".hash(b)
+  print(a.finish() == b.finish())              ## true
+
+  dyn.def_package("calls")!.def(`
+import able.core.interfaces.{Mul, Display}
+struct W { n: i64 }
+impl Mul W i64 for W { fn mul(self: Self, r: W) -> i64 { self.n * r.n } }
+impl Mul i64 W for W { fn mul(self: Self, r: i64) -> W { W { n: self.n * r } } }
+fn run() -> void {
+  w := W { n: 4_i64 }
+  print(Mul.mul(w, w))
+  print(Mul.mul(w, 2_i64).n)
+  print(Display.to_string(5_i64))
+}
+`)!
+  run()
+}

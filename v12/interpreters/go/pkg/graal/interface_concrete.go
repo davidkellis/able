@@ -2,12 +2,13 @@ package graal
 
 // Preserve the source signature until a concrete receiver is known. Self is
 // substituted recursively by the ordinary type resolver, never erased into an
-// interface view for concrete/constrained calls.
-func concreteInterfaceMethod(method ifaceMethod, self valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType) (ifaceMethod, error) {
+// interface view for concrete/constrained calls. callers are scopes besides the
+// current one whose implementations may prove the method's where clauses.
+func concreteInterfaceMethod(method ifaceMethod, self valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType, callers ...typeScope) (ifaceMethod, error) {
 	if method.sig == nil {
 		return method, nil
 	}
-	caller := currentTypes()
+	callers = append([]typeScope{currentTypes()}, callers...)
 	structs, ifaces, leave := enterInterfaceTypes(method.owner, structs, ifaces)
 	defer leave()
 	bound := interfaceSelfBindings(method.owner, self, method.ifaceSubst)
@@ -22,12 +23,12 @@ func concreteInterfaceMethod(method ifaceMethod, self valType, structs map[strin
 			}
 		}
 	}
-	chosen, err := checkConstructorWhere(method, bound, structs, ifaces, caller)
+	chosen, parameters, err := checkConstructorWhere(method, bound, structs, ifaces, callers...)
 	if err != nil {
 		return ifaceMethod{}, err
 	}
 	concrete := method
-	concrete.callerEvidence = chosen
+	concrete.callerEvidence, concrete.callerParameters = chosen, parameters
 	concrete.params = nil
 	offset := 1
 	if method.static {

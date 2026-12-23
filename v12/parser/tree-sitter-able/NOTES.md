@@ -6,13 +6,23 @@ source of truth.
 
 ## Reserved keywords
 
-`fn`, `struct`, `union`, `interface`, `impl`, `methods`, `type`, `package`,
-`import`, `dynimport`, `extern`, `prelude`, `private`, `Self`, `do`, `return`,
-`if`, `or`, `else`, `while`, `for`, `in`, `match`, `case`, `breakpoint`,
-`break`, `continue`, `raise`, `rescue`, `ensure`, `rethrow`, `spawn`,
-`as`, `nil`, `void`, `true`, `false`, `where`.
+The spec (§2) reserves `fn`, `struct`, `union`, `interface`, `impl`, `derive`,
+`methods`, `type`, `package`, `import`, `dynimport`, `using`, `extern`,
+`prelude`, `private`, `Self`, `do`, `return`, `if`, `elsif`, `else`, `or`,
+`while`, `for`, `in`, `match`, `case`, `as`, `breakpoint`, `break`, `raise`,
+`rescue`, `ensure`, `rethrow`, `spawn`, `nil`, `void`, `true`, `false`.
 
-The grammar should treat these as reserved tokens when parsing identifiers.
+`RESERVED_WORDS` in `grammar/helpers.js` rejects them as identifiers. Function,
+member and package names use the smaller `callable_names` set, because the
+stdlib defines methods such as `match`, `union`, `or` and `spawn`. `fn` is not
+in the set because function types read it as a type name.
+
+## Regenerating
+
+`tree-sitter generate` with CLI 0.25.10 (`node_modules/tree-sitter-cli`)
+reproduces `src/` byte for byte. Then put the SHA-256 of `src/parser.c`
+followed by `src/scanner.c` (`cat src/parser.c src/scanner.c | sha256sum`) in
+`v12/interpreters/go/pkg/parser/language/language.go`, so that Go relinks it.
 
 ## Operator precedence (v12)
 

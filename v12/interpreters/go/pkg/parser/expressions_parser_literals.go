@@ -57,9 +57,18 @@ func (ctx *parseContext) parseInterpolatedString(node *sitter.Node) (ast.Express
 			if err != nil {
 				return nil, fmt.Errorf("parser: invalid interpolated string text: %w", err)
 			}
-			if text != "" {
-				parts = append(parts, annotateExpression(ast.Str(text), child))
+			if text == "" {
+				continue
 			}
+			// A `$` that is ordinary text is its own token.
+			if len(parts) > 0 && i > 0 && nodeKind(node.Child(i-1)) == "interpolation_text" {
+				if prev, ok := parts[len(parts)-1].(*ast.StringLiteral); ok {
+					prev.Value += text
+					extendExpressionToNode(prev, child)
+					continue
+				}
+			}
+			parts = append(parts, annotateExpression(ast.Str(text), child))
 		case "string_interpolation":
 			exprNode := childByFieldName(child, "expression")
 			if exprNode == nil {

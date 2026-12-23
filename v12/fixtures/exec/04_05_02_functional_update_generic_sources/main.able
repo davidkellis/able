@@ -1,0 +1,20 @@
+package exec_04_05_02_functional_update_generic_sources
+
+## Semantics (spec 4.5.2, functional update): the literal and its sources have
+## the same type arguments, however the source's type is written.
+
+struct Point T { x: T, y: T }
+type IntPoint = Point i32
+
+fn ints() -> IntPoint { Point { x: 1, y: 2 } }
+fn of<T>(a: T, b: T) -> Point T { Point { x: a, y: b } }
+fn with_x<T>(p: Point T, v: T) -> Point T { Point { ...p, x: v } }
+
+fn main() -> void {
+  p := Point { ...ints(), x: 10 }
+  print(p.x + p.y)
+  q := Point { ...of("a", "b"), ...of("c", "d"), y: "e" }
+  print(`${q.x}${q.y}`)
+  print(Point i32 { ...p, y: 7 }.y)
+  print(with_x(q, "z").x)
+}

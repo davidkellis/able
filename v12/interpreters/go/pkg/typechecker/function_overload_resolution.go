@@ -470,6 +470,9 @@ func (c *Checker) checkOverloadedFunctionCall(
 		})
 	}
 	if len(candidates) > 0 {
+		if exact := c.exactInterfaceArguments(call, candidates, argTypes); len(exact) != 0 {
+			candidates = exact
+		}
 		best, ambiguous := c.selectBestOverload(candidates)
 		if ambiguous {
 			return []Diagnostic{{

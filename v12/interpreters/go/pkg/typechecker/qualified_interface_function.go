@@ -20,7 +20,7 @@ func (c *Checker) qualifiedInterfaceFunction(iface InterfaceType, args []Type, m
 	arguments := make([]Type, len(iface.TypeParams))
 	for i, parameter := range iface.TypeParams {
 		var argument Type = TypeParameterType{ParameterName: namespaceInterfaceParameterPrefix + parameter.Name}
-		if i < len(args) && args[i] != nil {
+		if i < len(args) && args[i] != nil && !isUnknownType(args[i]) {
 			argument = args[i]
 		} else {
 			inferred = append(inferred, GenericParamSpec{Name: namespaceInterfaceParameterPrefix + parameter.Name})
@@ -70,4 +70,44 @@ func interfaceSelfReceiver(typ Type) bool {
 		return interfaceSelfReceiver(value.Base)
 	}
 	return false
+}
+
+// inferQualifiedInterfaceArguments completes the interface arguments that a
+// call such as `Mul.mul(v, 2_i64)` does not mention, here Output, from the
+// one implementation for the receiver that agrees with the known ones.
+func (c *Checker) inferQualifiedInterfaceArguments(fn FunctionType, subst map[string]Type) {
+	receiver := subst[fn.receiverParam]
+	if fn.receiverParam == "" || receiver == nil || isUnknownType(receiver) {
+		return
+	}
+	for _, obligation := range fn.Obligations {
+		parameter, ok := obligation.Subject.(TypeParameterType)
+		if !ok || parameter.ParameterName != fn.receiverParam {
+			continue
+		}
+		iface, declared, ok := interfaceFromType(obligation.Constraint)
+		if !ok || len(declared) == 0 {
+			continue
+		}
+		known := make([]Type, len(declared))
+		open := false
+		for i, argument := range declared {
+			known[i] = substituteType(argument, subst)
+			if name, ok := argument.(TypeParameterType); ok && (subst[name.ParameterName] == nil || isPendingIntegerLiteral(subst[name.ParameterName])) {
+				known[i], open = UnknownType{}, true
+			}
+		}
+		if !open {
+			continue
+		}
+		matches, _ := c.collectImplementationMatches(typeWithoutLiteralMetadata(receiver), iface, known)
+		if len(matches) != 1 {
+			continue
+		}
+		for i, argument := range declared {
+			if name, ok := argument.(TypeParameterType); ok && isUnknownType(known[i]) && i < len(matches[0].actualArgs) {
+				subst[name.ParameterName] = matches[0].actualArgs[i]
+			}
+		}
+	}
 }

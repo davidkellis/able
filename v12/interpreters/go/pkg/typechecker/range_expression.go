@@ -97,6 +97,15 @@ func kernelRangeField(t RangeType, name string) (Type, bool) {
 	return nil, false
 }
 
+// rangeStructName is the kernel struct a range value is: Range holds i32
+// bounds, IntegerRange those of every other integer type.
+func rangeStructName(typ RangeType) string {
+	if suffix, ok := integerSuffixForType(normalizeSpecialType(typ.Element)); ok && suffix != "i32" {
+		return "IntegerRange"
+	}
+	return "Range"
+}
+
 // mixedIntegerRange reports range bounds of two different integer
 // types where neither bound is an unsuffixed literal expression.
 func (c *Checker) mixedIntegerRange(expr *ast.RangeExpression, startType, endType Type) bool {

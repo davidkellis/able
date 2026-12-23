@@ -1,0 +1,17 @@
+{
+  "description": "One-field struct patterns in if, elsif and while conditions, and negative literal patterns",
+  "expect": {
+    "stdout": [
+      "3",
+      "40",
+      "5",
+      "minus",
+      "other",
+      "least",
+      "half",
+      "7",
+      "least i8",
+      "1"
+    ]
+  }
+}
