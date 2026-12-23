@@ -514,7 +514,7 @@ func resolveNumericBinaryTypeConcrete(left, right Type) (Type, string) {
 		if !isNumericType(left) || !isNumericType(right) {
 			return UnknownType{}, fmt.Sprintf("requires numeric operands (got %s and %s)", typeName(left), typeName(right))
 		}
-		return StructType{StructName: "Ratio"}, ""
+		return ratioStructType(), ""
 	}
 	if isFloatType(left) || isFloatType(right) {
 		if !isNumericType(left) || !isNumericType(right) {
@@ -543,7 +543,7 @@ func resolveDivisionBinaryTypeConcrete(left, right Type) (Type, string) {
 		if !isNumericType(left) || !isNumericType(right) {
 			return UnknownType{}, fmt.Sprintf("requires numeric operands (got %s and %s)", typeName(left), typeName(right))
 		}
-		return StructType{StructName: "Ratio"}, ""
+		return ratioStructType(), ""
 	}
 	if isFloatType(left) || isFloatType(right) {
 		if !isNumericType(left) || !isNumericType(right) {

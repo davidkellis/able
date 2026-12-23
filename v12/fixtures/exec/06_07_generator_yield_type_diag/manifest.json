@@ -1,0 +1,10 @@
+{
+  "description": "a value a generator yields must have the generator's element type, written or taken from the context",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_07_generator_yield_type_diag/main.able:4:54 typechecker: generator yields i32, got String",
+      "typechecker: v12/fixtures/exec/06_07_generator_yield_type_diag/main.able:5:41 typechecker: generator yields u8, got String",
+      "typechecker: v12/fixtures/exec/06_07_generator_yield_type_diag/main.able:6:13 typechecker: literal 300 does not fit in u8"
+    ]
+  }
+}

@@ -232,14 +232,22 @@ func isPrimitiveInt(t Type) bool {
 func isRatioType(t Type) bool {
 	switch v := t.(type) {
 	case StructType:
-		return v.StructName == "Ratio"
+		return v.StructName == "Ratio" && ratioFields(v.Fields)
 	case StructInstanceType:
-		return v.StructName == "Ratio"
-	case AppliedType:
-		return isRatioType(v.Base)
+		return v.StructName == "Ratio" && ratioFields(v.Fields)
 	default:
 		return false
 	}
+}
+
+// ratioFields tells the kernel's Ratio from a program's own struct of that name.
+func ratioFields(fields map[string]Type) bool {
+	return fields == nil || len(fields) == 2 && fields["num"] != nil && fields["den"] != nil
+}
+
+func ratioStructType() StructType {
+	i64 := IntegerType{Suffix: "i64"}
+	return StructType{StructName: "Ratio", Fields: map[string]Type{"num": i64, "den": i64}}
 }
 
 func isResultType(t Type) bool {

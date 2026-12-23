@@ -1,0 +1,7 @@
+## Each value a generator yields has its element type (spec 6.7), written or
+## taken from the context.
+
+fn a() -> Iterator i32 { Iterator { gen => gen.yield("s") } }
+fn b() { Iterator u8 { gen => gen.yield("x")
+  gen.yield(300) } }
+fn main() -> void { }

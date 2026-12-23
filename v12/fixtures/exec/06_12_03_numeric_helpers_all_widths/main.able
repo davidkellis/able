@@ -1,0 +1,37 @@
+## Every integer type has the flooring helpers and `to_r`; a float `to_r`
+## returns its failures; Ratio arithmetic results have fields (spec 6.12.3).
+import able.core.numeric.*
+fn pair(q: i64, r: i64) -> String { `${q} ${r}` }
+fn show(r: !Ratio) -> String { r match { case e: Error => `error ${e.message()}`, case v: Ratio => `${v.num}/${v.den}` } }
+fn over(f: () -> Ratio) -> String { do { `${f().num}` } rescue { case OverflowError { operation } => operation } }
+fn main() -> void {
+  a: i8 := -7
+  print(`${a.div_floor(2)} ${a.mod_floor(2)} ${mod_floor(a, -2_i8)}`)
+  b: i16 := 7
+  d := b.div_mod_floor(-2)
+  print(`${d.quotient} ${d.remainder}`)
+  c: u8 := 200
+  print(`${c.div_floor(7)} ${c.mod_floor(7)}`)
+  e: u16 := 60000
+  print(`${div_floor(e, 7_u16)} ${mod_floor(e, 7_u16)}`)
+  f := 170_141_183_460_469_231_731_687_303_715_884_105_727_i128
+  print(`${f.div_floor(-10)} ${f.mod_floor(-10)}`)
+  g := 340_282_366_920_938_463_463_374_607_431_768_211_455_u128
+  print(`${g.div_floor(10)} ${g.mod_floor(10)}`)
+  (do { print(a.div_floor(0)) } rescue { case _: DivisionByZeroError => print("division") })
+  print(`${a.to_r().num} ${b.to_r().num} ${c.to_r().num} ${e.to_r().num} ${(7_i128).to_r().den} ${(8_u128).to_r().num}`)
+  print(over(fn() -> Ratio { f.to_r() }))
+  print(over(fn() -> Ratio { g.to_r() }))
+  print(show(0.75.to_r()))
+  print(show((-0.5_f32).to_r()))
+  print(show((0.0 / 0.0).to_r()))
+  print(show((1.0 / 0.0).to_r()))
+  print(show((-1.0 / 0.0).to_r()))
+  print(show(1e30.to_r()))
+  print(show(1e-30.to_r()))
+  h := Ratio.new(1, 2)
+  q := h * h
+  print(`${q.num}/${q.den}`)
+  print((h + h).num)
+  print((h / Ratio.new(1, 3)).num)
+}

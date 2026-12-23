@@ -801,5 +801,8 @@
   {"id": "exec/06_12_kernel_range_struct", "status": "seeded", "spec_sections": ["6.12.0", "8.2.5"], "focus": "Range as parameter, field, result, union member and array element type"},
   {"id": "exec/06_12_kernel_scope_every_name", "status": "seeded", "spec_sections": ["6.12.0", "13.4"], "focus": "kernel types, markers, aliases and functions without imports, shadowing, and runtime-defined code"},
   {"id": "exec/13_64_dynimport_variables", "status": "seeded", "spec_sections": ["6.10.3", "13.4"], "focus": "variables of runtime-defined and source packages through selectors and aliases, rebinding, a name changing between variable and function"},
-  {"id": "exec/06_10_dynimport_struct_literal", "status": "seeded", "spec_sections": ["6.10.5", "4.5"], "focus": "named, positional, generic and updated literals of dynimported structs, redefinition and construction errors"}
+  {"id": "exec/06_10_dynimport_struct_literal", "status": "seeded", "spec_sections": ["6.10.5", "4.5"], "focus": "named, positional, generic and updated literals of dynimported structs, redefinition and construction errors"},
+  {"id": "exec/06_07_generator_return", "status": "seeded", "spec_sections": ["6.7"], "focus": "return in generator bodies, ensure on termination, element type from an optional or Result context"},
+  {"id": "exec/06_12_03_numeric_helpers_all_widths", "status": "seeded", "spec_sections": ["6.12.3"], "focus": "div_floor, mod_floor, div_mod_floor and to_r on i8..u128, returned to_r errors for NaN, infinities and overflow, fields of Ratio arithmetic results"},
+  {"id": "exec/06_07_generator_yield_type_diag", "status": "seeded", "spec_sections": ["6.7"], "focus": "element type mismatches of generator yields"}
 ]

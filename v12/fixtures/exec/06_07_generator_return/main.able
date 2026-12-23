@@ -1,0 +1,32 @@
+## `return` in a generator body ends the generator, whatever the enclosing
+## function returns, and runs its `ensure` blocks (spec 6.7).
+
+fn mk(stop: bool) -> Iterator i32 { Iterator i32 { gen =>
+  do {
+    gen.yield(1)
+    if stop { return }
+    i := 0
+    while true { i = i + 1
+      if i == 3 { return }
+      gen.yield(i * 10) }
+  } ensure { print("cleanup") }
+} }
+fn main() -> void {
+  for x in mk(true) { print(x) }
+  for x in mk(false) { print(x) }
+  for x in Iterator i32 { gen => gen.yield(5)
+    if true { return }
+    gen.yield(6) } { print(x) }
+  for x in evens([2, 3, 4, 9, 6]) { print(x) }
+  res() match { case e: Error => print(e.message()), case it: Iterator i64 => { for x in it { print(x) } } }
+  opt(1) match { case nil => print("nil"), case it: Iterator u8 => { for x in it { print(x) } } }
+  opt(2) match { case nil => print("nil"), case it: Iterator u8 => { for x in it { print(x) } } }
+  print("end")
+}
+fn evens(xs: Array i32) { Iterator i32 { gen => for x in xs {
+  if x == 9 { return }
+  if x % 2 == 0 { gen.yield(x) } } } }
+fn res() -> !(Iterator i64) { Iterator { gen => gen.yield(1); gen.yield(2_i64) } }
+fn opt(n: i32) -> ?(Iterator u8) { if n == 0 { nil } else { Iterator { gen => gen.yield(200)
+ if n > 1 { return }
+ gen.yield(7) } } }
