@@ -36,10 +36,17 @@ import java.util.concurrent.*;
 import java.util.concurrent.locks.LockSupport;
 
 public final class ChannelWaiterCheck {
-  static final java.lang.reflect.Field senders=queue("senders"), receivers=queue("receivers");
-  static java.lang.reflect.Field queue(String name) {
+  /** Parked senders and receivers of either kind of channel. */
+  static int parked(Chan channel) {
     try {
-      var field=Chan.class.getDeclaredField(name);field.setAccessible(true);return field;
+      var field=Chan.class.getDeclaredField("buffered");field.setAccessible(true);
+      Object owner=field.get(channel)==null ? channel : field.get(channel);
+      int count=0;
+      for (String name:new String[]{"senders","receivers"}) {
+        var queue=owner.getClass().getDeclaredField(name);queue.setAccessible(true);
+        count+=((Collection<?>)queue.get(owner)).size();
+      }
+      return count;
     } catch (ReflectiveOperationException failure) {throw new AssertionError(failure);}
   }
   static void check(boolean value, String message) {
@@ -50,10 +57,7 @@ public final class ChannelWaiterCheck {
     while (System.nanoTime()<end) {
       channel.lock.lock();
       try {
-        int queued=channel.capacity==0
-          ? ((Collection<?>)senders.get(channel)).size()+((Collection<?>)receivers.get(channel)).size()
-          : channel.lock.getWaitQueueLength(channel.changed);
-        if (queued==count) return;
+        if (parked(channel)==count) return;
       }
       finally {channel.lock.unlock();}
       LockSupport.parkNanos(100000);

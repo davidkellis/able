@@ -1,95 +1,100 @@
 package able.prog;
 
-import java.util.ArrayDeque;
+/**
+ * Payload slots of a buffered channel; BufferedChannel owns the positions and
+ * the synchronization. A sender writes a free slot before it publishes the new
+ * count, and a receiver clears a slot before it publishes that the slot is free,
+ * so the two never touch one slot at the same time. `resize` runs with both
+ * sides excluded.
+ */
+abstract class ChannelBuffer {
+    /** Slots now allocated: storage starts small and grows up to the capacity. */
+    int length;
 
-/** Payload storage only; all access is protected by the channel state lock. */
-interface ChannelBuffer {
-    int size();
-    boolean isEmpty();
-    void add(Object value);
-    Object remove();
+    ChannelBuffer(int capacity) { length = Math.min(capacity, 16); }
+
+    abstract void put(int slot, Object value);
+    abstract Object take(int slot);
+    /** Moves the `size` values from slot `head` on to the start of `next` slots. */
+    abstract void resize(int head, int size, int next);
+
+    final void copyRing(Object source, Object target, int head, int size) {
+        int first = Math.min(size, length - head);
+        System.arraycopy(source, head, target, 0, first);
+        System.arraycopy(source, 0, target, first, size - first);
+    }
 
     static ChannelBuffer create(int capacity, boolean integers) {
         return integers ? new Longs(capacity) : new Refs(capacity);
     }
 
-    final class Refs implements ChannelBuffer {
-        private static final Object nilPayload = new Object();
-        private final ArrayDeque<Object> values;
-        Refs(int capacity) { values = new ArrayDeque<>(Math.min(capacity, 16)); }
-        public int size() { return values.size(); }
-        public boolean isEmpty() { return values.isEmpty(); }
-        public void add(Object value) { values.addLast(value == null ? nilPayload : value); }
-        public Object remove() {
-            Object value = values.removeFirst();
-            return value == nilPayload ? null : value;
+    static final class Refs extends ChannelBuffer {
+        private Object[] values;
+        Refs(int capacity) {
+            super(capacity);
+            values = new Object[length];
+        }
+        void put(int slot, Object value) { values[slot] = value; }
+        Object take(int slot) {
+            Object value = values[slot];
+            values[slot] = null;
+            return value;
+        }
+        void resize(int head, int size, int next) {
+            Object[] grown = new Object[next];
+            copyRing(values, grown, head, size);
+            values = grown;
+            length = next;
         }
     }
 
     // Profile the first closed primitive shape, retaining general semantic
     // values in the same FIFO when widths, types or captured proofs differ.
-    // All state is accessed under Chan.lock; no payload ownership is copied.
-    final class Fields implements ChannelBuffer {
-        private final int limit;
+    // Only senders create the shape, before publishing the first slot using it.
+    static final class Fields extends ChannelBuffer {
         private Object[] values;
         private long[] numbers;
         private boolean[] truths;
         private Scalar scalar;
-        private int head, size;
 
         Fields(int capacity) {
-            limit = capacity;
-            values = new Object[Math.min(capacity, 16)];
+            super(capacity);
+            values = new Object[length];
         }
-        public int size() { return size; }
-        public boolean isEmpty() { return size == 0; }
-        public void add(Object value) {
+        void put(int slot, Object value) {
             FieldValue leaf = (FieldValue) value;
-            if (size == values.length) grow();
             if (scalar == null && Scalar.eligible(leaf)) {
+                numbers = new long[length];
+                truths = new boolean[length];
                 scalar = new Scalar(leaf);
-                numbers = new long[values.length];
-                truths = new boolean[values.length];
             }
-            int remainder = values.length - head;
-            int tail = size < remainder ? head + size : size - remainder;
             if (scalar != null && scalar.accepts(leaf)) {
-                numbers[tail] = scalar.bits(leaf.value);
-                truths[tail] = leaf.truth;
-                values[tail] = null;
+                numbers[slot] = scalar.bits(leaf.value);
+                truths[slot] = leaf.truth;
+                values[slot] = null;
             } else {
-                values[tail] = leaf;
+                values[slot] = leaf;
             }
-            size++;
         }
-        public Object remove() {
-            FieldValue result = (FieldValue) values[head];
-            if (result == null) result = scalar.value(numbers[head], truths[head]);
-            values[head] = null;
-            if (++head == values.length) head = 0;
-            size--;
+        Object take(int slot) {
+            FieldValue result = (FieldValue) values[slot];
+            if (result == null) return scalar.value(numbers[slot], truths[slot]);
+            values[slot] = null;
             return result;
         }
-        private void copyRing(Object source, Object target) {
-            int first = Math.min(size, values.length - head);
-            System.arraycopy(source, head, target, 0, first);
-            System.arraycopy(source, 0, target, first, size - first);
-        }
-        private void grow() {
-            int capacity = (int) Math.min(limit, 2L * values.length);
-            if (capacity <= values.length) throw new IllegalStateException("channel buffer is full");
-            Object[] next = new Object[capacity];
-            copyRing(values, next);
-            if (numbers != null) {
-                long[] numeric = new long[capacity];
-                boolean[] truth = new boolean[capacity];
-                copyRing(numbers, numeric);
-                copyRing(truths, truth);
+        void resize(int head, int size, int next) {
+            Object[] grown = new Object[next];
+            copyRing(values, grown, head, size);
+            if (scalar != null) {
+                long[] numeric = new long[next];
+                boolean[] truth = new boolean[next];
+                copyRing(numbers, numeric, head, size);
+                copyRing(truths, truth, head, size);
                 numbers = numeric;
                 truths = truth;
             }
-            values = next;
-            head = 0;
+            values = grown;
+            length = next;
         }
 
         private static final class Scalar {
@@ -138,39 +143,19 @@ interface ChannelBuffer {
     // All <=64-bit integer and char primitives share the JVM long carrier.
     // Nominal values and optional/result payloads retain ordinary reference
     // storage. Boxes at the method boundary can disappear after JIT inlining.
-    final class Longs implements ChannelBuffer {
-        private final int limit;
+    static final class Longs extends ChannelBuffer {
         private long[] values;
-        private int head, size;
         Longs(int capacity) {
-            limit = capacity;
-            values = new long[Math.min(capacity, 16)];
+            super(capacity);
+            values = new long[length];
         }
-        public int size() { return size; }
-        public boolean isEmpty() { return size == 0; }
-        public void add(Object value) {
-            long primitive = (Long) value;
-            if (size == values.length) grow();
-            int remainder = values.length - head;
-            int tail = size < remainder ? head + size : size - remainder;
-            values[tail] = primitive;
-            size++;
-        }
-        public Object remove() {
-            long value = values[head];
-            if (++head == values.length) head = 0;
-            size--;
-            return Long.valueOf(value);
-        }
-        private void grow() {
-            int capacity = (int) Math.min(limit, 2L * values.length);
-            if (capacity <= values.length) throw new IllegalStateException("channel buffer is full");
-            long[] next = new long[capacity];
-            int first = Math.min(size, values.length - head);
-            System.arraycopy(values, head, next, 0, first);
-            System.arraycopy(values, 0, next, first, size - first);
-            values = next;
-            head = 0;
+        void put(int slot, Object value) { values[slot] = (Long) value; }
+        Object take(int slot) { return Long.valueOf(values[slot]); }
+        void resize(int head, int size, int next) {
+            long[] grown = new long[next];
+            copyRing(values, grown, head, size);
+            values = grown;
+            length = next;
         }
     }
 }
