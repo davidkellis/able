@@ -1,0 +1,15 @@
+{
+  "description": "Where clauses on Self pattern variables and anchored constraint cycles",
+  "expect": {
+    "stdout": [
+      "2",
+      "bbq!",
+      "3",
+      "21",
+      "2",
+      "bbq!",
+      "3",
+      "21"
+    ]
+  }
+}

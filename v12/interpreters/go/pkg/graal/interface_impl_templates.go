@@ -380,6 +380,9 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 			fn.home = template.home
 		}
 	}
+	if len(impl.GenericParams) != 0 {
+		noteSelfConstraints(template, dictionary, target)
+	}
 	if contractKey == "" {
 		noteImplCaptureRoutes(template, previous, value, target, want, dictionary, fns)
 	}

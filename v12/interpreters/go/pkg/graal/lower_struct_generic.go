@@ -117,6 +117,7 @@ func resetCompileState() {
 	blanketImpls = nil
 	errorBlankets = nil
 	blanketPending = nil
+	pendingSelfConstraints = nil
 	typeAliases = map[string]ast.TypeExpression{}
 	aliasTemplates = map[string]*aliasTemplate{}
 	aliasResolving = map[string]bool{}

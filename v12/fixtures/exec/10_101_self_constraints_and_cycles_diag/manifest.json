@@ -1,0 +1,13 @@
+{
+  "description": "Constraint cycles without an implementation and unproven constraints on Self",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_101_self_constraints_and_cycles_diag/main.able:8:32 typechecker: impl First for S interface requirements constraint on T is not satisfied: S does not implement Second",
+      "typechecker: v12/fixtures/exec/10_101_self_constraints_and_cycles_diag/main.able:10:32 typechecker: impl Third for S interface requirements constraint on T is not satisfied: S does not implement First: impl First for S: S does not implement Second",
+      "typechecker: v12/fixtures/exec/10_101_self_constraints_and_cycles_diag/main.able:19:9 typechecker: impl First for S: S does not implement Second",
+      "typechecker: v12/fixtures/exec/10_101_self_constraints_and_cycles_diag/main.able:20:9 typechecker: impl Loud for Box S: Box S does not implement Shown",
+      "typechecker: v12/fixtures/exec/10_101_self_constraints_and_cycles_diag/main.able:8:32 typechecker: impl First for S interface requirements constraint on T is not satisfied: S does not implement Second",
+      "typechecker: v12/fixtures/exec/10_101_self_constraints_and_cycles_diag/main.able:10:32 typechecker: impl Third for S interface requirements constraint on T is not satisfied: S does not implement First: impl First for S: S does not implement Second"
+    ]
+  }
+}

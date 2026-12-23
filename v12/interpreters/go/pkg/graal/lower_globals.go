@@ -22,6 +22,7 @@ type globalField struct {
 
 type globalScope struct {
 	namedImpls    map[string]*namedImplementation
+	designations  []*designationScope // of its `using` statements
 	functionNames map[string]bool
 	bridgeNames   map[string]string
 	methodNames   map[string][]*methodTarget
@@ -86,8 +87,7 @@ func globalPatternNames(target ast.AssignmentTarget) []*ast.Identifier {
 }
 
 func prepareModuleGlobals(file string, module *ast.Module, units map[string]*pkgScope) error {
-	noteDesignationRegions(module)
-	scope := &globalScope{byName: map[string]*globalField{}, byID: map[string]*globalField{},
+	scope := &globalScope{designations: noteDesignationRegions(module), byName: map[string]*globalField{}, byID: map[string]*globalField{},
 		groups: map[*ast.AssignmentExpression][]*globalField{}, inferring: map[*ast.AssignmentExpression]bool{}}
 	activeGlobals = scope
 	scope.functionNames = map[string]bool{}

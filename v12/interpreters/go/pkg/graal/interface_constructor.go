@@ -210,7 +210,7 @@ func resolveSelfConstructor(expr *ast.GenericTypeExpression, structs map[string]
 
 // The implementation header supplies a constructor, while matching and ordinary
 // implementation collection need its fully applied receiver pattern.
-func constructorImplementation(impl *ast.ImplementationDefinition, iface *ifaceLayout) (*ast.ImplementationDefinition, error) {
+func constructorImplementation(impl *ast.ImplementationDefinition, iface *ifaceLayout, structs map[string]*structLayout) (*ast.ImplementationDefinition, error) {
 	_, arity := interfaceConstructor(iface)
 	if arity == 0 {
 		return impl, nil
@@ -219,6 +219,9 @@ func constructorImplementation(impl *ast.ImplementationDefinition, iface *ifaceL
 		return nil, fmt.Errorf("constructor implementation needs %d interface arguments", arity)
 	}
 	target := impl.TargetType
+	if name, ok := typeNameOf(target); ok && structs[name] != nil && structs[name].template == nil && structTemplates[name] == nil {
+		return nil, fmt.Errorf("impl %s for %s must match interface self type '%s'", iface.name, name, ast.TypeLabel(iface.selfPattern))
+	}
 	var args []ast.TypeExpression
 	if applied, ok := target.(*ast.GenericTypeExpression); ok {
 		target = applied.Base

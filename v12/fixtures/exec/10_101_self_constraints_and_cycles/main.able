@@ -1,0 +1,66 @@
+package main
+
+## A where clause may constrain the self type or a variable of its pattern
+## (spec 10.1.2), and mutually recursive constraints hold when every interface
+## of the cycle has an implementation (spec 10.1.3).
+
+interface Shown for T { fn show(self: Self) -> String }
+interface Each for Array A where A: Shown { fn each(self: Self) -> i32 }
+interface Loud for T where T: Shown { fn loud(self: Self) -> String { self.show() + "!" } }
+interface First for T where T: Second { fn first(self: Self) -> i32 }
+interface Second for T where T: First { fn second(self: Self) -> i32 { self.first() + 1 } }
+
+struct Q {}
+struct Box T { v: T }
+impl Shown for Q { fn show(self: Self) -> String { "q" } }
+impl<T> Shown for Box T where T: Shown { fn show(self: Self) -> String { "b" + self.v.show() } }
+impl Each for Array Q { fn each(self: Self) -> i32 { self.len() } }
+impl<T> Loud for Box T where T: Shown {}
+impl First for Q { fn first(self: Self) -> i32 { 1 } }
+impl Second for Q {}
+impl<T> First for Box T { fn first(self: Self) -> i32 { 10 } }
+impl<T> Second for Box T {}
+
+fn sum<T: First + Second>(x: T) -> i32 { x.first() + x.second() }
+
+fn compiled() {
+  print([Q {}, Q {}].each())
+  print(Box { v: Box { v: Q {} } }.loud())
+  print(sum(Q {}))
+  print(sum(Box { v: 1 }))
+}
+
+fn main() {
+  compiled()
+  ## The same program as runtime-defined code.
+  p := dyn.def_package("rules.rt") or { e => raise e }
+  p.def("
+interface Shown for T { fn show(self: Self) -> String }
+interface Each for Array A where A: Shown { fn each(self: Self) -> i32 }
+interface Loud for T where T: Shown { fn loud(self: Self) -> String { self.show() + \"!\" } }
+interface First for T where T: Second { fn first(self: Self) -> i32 }
+interface Second for T where T: First { fn second(self: Self) -> i32 { self.first() + 1 } }
+
+struct Q {}
+struct Box T { v: T }
+impl Shown for Q { fn show(self: Self) -> String { \"q\" } }
+impl<T> Shown for Box T where T: Shown { fn show(self: Self) -> String { \"b\" + self.v.show() } }
+impl Each for Array Q { fn each(self: Self) -> i32 { self.len() } }
+impl<T> Loud for Box T where T: Shown {}
+impl First for Q { fn first(self: Self) -> i32 { 1 } }
+impl Second for Q {}
+impl<T> First for Box T { fn first(self: Self) -> i32 { 10 } }
+impl<T> Second for Box T {}
+
+fn sum<T: First + Second>(x: T) -> i32 { x.first() + x.second() }
+
+fn run() {
+  print([Q {}, Q {}].each())
+  print(Box { v: Box { v: Q {} } }.loud())
+  print(sum(Q {}))
+  print(sum(Box { v: 1 }))
+}
+") or { e => raise e }
+  dynimport rules.rt.{run}
+  run()
+}

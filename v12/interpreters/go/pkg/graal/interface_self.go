@@ -47,17 +47,67 @@ func interfaceSelfVariable(def *ast.InterfaceDefinition, module *ast.Module, ifa
 	return name
 }
 
-// parameterConstraints leaves out the clauses on the self type itself
-// (`interface Loud for T where T: Display`): the checker proves them for each
-// implementing type, and a default body sees that concrete type.
-func parameterConstraints(iface *ifaceLayout) []*ast.WhereClauseConstraint {
-	var kept []*ast.WhereClauseConstraint
+// splitConstraints separates the clauses on the interface's parameters from
+// those on the self type or a variable of its pattern (`for T where T: Display`,
+// `for Array A where A: Display`). The latter are proven for each implementing
+// type, and a default body sees that concrete type.
+func splitConstraints(iface *ifaceLayout) (parameters, self []*ast.WhereClauseConstraint) {
+	variables := map[string]bool{}
+	if iface.selfPattern != nil && iface.selfName == "" {
+		ast.Walk(iface.selfPattern, func(node ast.Node) bool {
+			if typ, ok := node.(*ast.SimpleTypeExpression); ok && typ.Name != nil {
+				variables[typ.Name.Name] = true
+			}
+			return true
+		})
+	}
+	for _, name := range iface.typeParams {
+		delete(variables, name)
+	}
 	for _, clause := range iface.where {
-		if clause == nil || !interfaceSelfType(clause.TypeParam, iface) {
-			kept = append(kept, clause)
+		if clause == nil {
+			continue
+		}
+		if name, _ := typeNameOf(clause.TypeParam); variables[name] || interfaceSelfType(clause.TypeParam, iface) {
+			self = append(self, clause)
+		} else {
+			parameters = append(parameters, clause)
 		}
 	}
-	return kept
+	return parameters, self
+}
+
+// selfConstraintError checks those self clauses for one implementing type.
+func selfConstraintError(iface *ifaceLayout, self valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) error {
+	declared := iface
+	if iface.template != nil {
+		declared = iface.template
+	}
+	if len(declared.selfWhere) == 0 {
+		return nil
+	}
+	bound, err := selfPatternBindings(iface, self, structs, ifaces)
+	if err != nil {
+		return err
+	}
+	localStructs, localIfaces, leave := enterInterfaceTypes(iface, structs, ifaces)
+	defer leave()
+	for _, clause := range declared.selfWhere {
+		subject, err := resolveTypeEnv(clause.TypeParam, localStructs, localIfaces, bound)
+		if err != nil {
+			return err
+		}
+		for _, constraint := range clause.Constraints {
+			class, err := constraintClass(constraint, localStructs, localIfaces, bound)
+			if err != nil {
+				return err
+			}
+			if !typeImplementsClass(subject, class, structs) {
+				return fmt.Errorf("%s does not implement %s, which %s requires", subject, interfaceLabel(class), declared.name)
+			}
+		}
+	}
+	return nil
 }
 
 func interfaceSelfType(expr ast.TypeExpression, iface *ifaceLayout) bool {
@@ -134,9 +184,19 @@ func validateInterfaceTarget(iface *ifaceLayout, self valType, structs map[strin
 	if iface.selfPattern == nil || interfaceSelfType(iface.selfPattern, iface) {
 		return nil
 	}
+	_, err := selfPatternBindings(iface, self, structs, ifaces)
+	return err
+}
+
+// selfPatternBindings binds Self, the interface's parameters and the variables
+// of its self pattern for one implementing type.
+func selfPatternBindings(iface *ifaceLayout, self valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) (map[string]valType, error) {
 	structs, ifaces, leave := enterInterfaceTypes(iface, structs, ifaces)
 	defer leave()
 	bound := interfaceSelfBindings(iface, self, nil)
+	if _, arity := interfaceConstructor(iface); arity != 0 || iface.selfPattern == nil || interfaceSelfType(iface.selfPattern, iface) {
+		return bound, nil
+	}
 	params := map[string]bool{}
 	ast.Walk(iface.selfPattern, func(node ast.Node) bool {
 		if typ, ok := node.(*ast.SimpleTypeExpression); ok && typ.Name != nil {
@@ -147,5 +207,57 @@ func validateInterfaceTarget(iface *ifaceLayout, self valType, structs map[strin
 		}
 		return true
 	})
-	return bindTypeExpr(iface.selfPattern, self, bound, params, structs, ifaces, nil)
+	return bound, bindTypeExpr(iface.selfPattern, self, bound, params, structs, ifaces, nil)
+}
+
+func declaredSelfConstraintError(impl *ast.ImplementationDefinition, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) error {
+	iface, err := implementationAliasInterface(impl, structs, ifaces, nil)
+	if err != nil || iface == nil {
+		return err
+	}
+	target, err := resolveTypeEnv(impl.TargetType, structs, ifaces, nil)
+	if err != nil {
+		return err
+	}
+	return selfConstraintError(iface, valueType(target), structs, ifaces)
+}
+
+// pendingSelfConstraints holds the generic implementations applied to a type
+// whose self clauses are still to be proven: they may be proven through each
+// other, so only once all of them are published (§10.1.3).
+var pendingSelfConstraints []func() error
+
+func noteSelfConstraints(template *interfaceImplTemplate, dictionary *ifaceLayout, target valType) {
+	declared := dictionary
+	if declared.template != nil {
+		declared = declared.template
+	}
+	if len(declared.selfWhere) == 0 {
+		return
+	}
+	home := template.home
+	pendingSelfConstraints = append(pendingSelfConstraints, func() error {
+		previous := currentTypes()
+		defer previous.activate()
+		structs, ifaces := template.structs, template.ifaces
+		if home != nil {
+			home.types.activate()
+			structs, ifaces = home.structs, home.ifaces
+		}
+		if err := selfConstraintError(dictionary, target, structs, ifaces); err != nil {
+			return fmt.Errorf("%s:%d: %w", template.filename, lineOf(template.definition), err)
+		}
+		return nil
+	})
+}
+
+func checkPendingSelfConstraints() error {
+	for len(pendingSelfConstraints) != 0 && len(implementationGuards) == 0 {
+		check := pendingSelfConstraints[0]
+		pendingSelfConstraints = pendingSelfConstraints[1:]
+		if err := check(); err != nil {
+			return err
+		}
+	}
+	return nil
 }

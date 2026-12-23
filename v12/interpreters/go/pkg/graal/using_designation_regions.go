@@ -19,10 +19,12 @@ var designationRegionOf = map[ast.Node]*designationScope{}
 // removes its `using` statements, which have no runtime effect. A top-level
 // designation covers its whole source file; a block-level one covers the
 // rest of its block, nested blocks, lambdas and spawned bodies included.
-func noteDesignationRegions(module *ast.Module) {
+// It returns the scopes, to be checked once the implementations are known.
+func noteDesignationRegions(module *ast.Module) []*designationScope {
 	if module == nil || !moduleHasUsingDeclaration(module) {
-		return
+		return nil
 	}
+	var scopes []*designationScope
 	byFile := map[string]*designationScope{}
 	body := module.Body[:0:0]
 	for _, statement := range module.Body {
@@ -36,13 +38,15 @@ func noteDesignationRegions(module *ast.Module) {
 		if scope == nil {
 			scope = &designationScope{}
 			byFile[file] = scope
+			scopes = append(scopes, scope)
 		}
 		scope.names = append(scope.names, decl.Implementations...)
 	}
 	module.Body = body
 	for _, statement := range module.Body {
-		markDesignationRegion(statement, byFile[sourceOrigins[statement]])
+		scopes = append(scopes, markDesignationRegion(statement, byFile[sourceOrigins[statement]])...)
 	}
+	return scopes
 }
 
 func moduleHasUsingDeclaration(module *ast.Module) bool {
@@ -56,7 +60,8 @@ func moduleHasUsingDeclaration(module *ast.Module) bool {
 	return found
 }
 
-func markDesignationRegion(root ast.Node, scope *designationScope) {
+func markDesignationRegion(root ast.Node, scope *designationScope) []*designationScope {
+	var scopes []*designationScope
 	ast.Walk(root, func(node ast.Node) bool {
 		block, ok := node.(*ast.BlockExpression)
 		if !ok || block == nil {
@@ -73,14 +78,16 @@ func markDesignationRegion(root ast.Node, scope *designationScope) {
 		for _, statement := range block.Body {
 			if decl, ok := statement.(*ast.UsingDeclaration); ok && decl != nil {
 				current = &designationScope{parent: current, names: decl.Implementations}
+				scopes = append(scopes, current)
 				continue
 			}
 			body = append(body, statement)
-			markDesignationRegion(statement, current)
+			scopes = append(scopes, markDesignationRegion(statement, current)...)
 		}
 		block.Body = body
 		return false
 	})
+	return scopes
 }
 
 // inheritDesignationRegion keeps a lowering copy of a node in its region.

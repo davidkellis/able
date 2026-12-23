@@ -77,6 +77,7 @@ type ifaceLayout struct {
 	selfPattern         ast.TypeExpression
 	selfName            string
 	selfBases           []ast.TypeExpression
+	selfWhere           []*ast.WhereClauseConstraint // interface_self.go
 	concreteBases       []string
 	concreteBaseLayouts []*ifaceLayout
 	origin              *ifaceLayout
@@ -159,7 +160,7 @@ func declareInterfaces(filename string, module *ast.Module, prefix string, seeds
 			layout.home = activeGlobals.home
 		}
 		layout.selfName = interfaceSelfVariable(def, module, ifaces)
-		layout.where = parameterConstraints(layout)
+		layout.where, layout.selfWhere = splitConstraints(layout)
 		if len(typeParams) == 0 {
 			className := "able/prog/I_" + def.ID.Name
 			if prefix != "" {
@@ -297,7 +298,7 @@ func collectUserImpls(filename string, module *ast.Module, structs map[string]*s
 			return nil, fmt.Errorf("%s:%d: unknown interface %s", filename, lineOf(impl), impl.InterfaceName.Name)
 		}
 		var err error
-		normalized, err := constructorImplementation(impl, iface)
+		normalized, err := constructorImplementation(impl, iface, structs)
 		if err != nil {
 			return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
 		}
@@ -308,6 +309,9 @@ func collectUserImpls(filename string, module *ast.Module, structs map[string]*s
 		}
 		if err := noteInterfaceImpl(filename, impl, iface, index, structs, ifaces); err != nil {
 			return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
+		}
+		if name := missingImplementationMethod(impl, iface); name != "" {
+			return nil, fmt.Errorf("%s:%d: impl %s for %s is missing %s", filename, lineOf(impl), iface.name, ast.TypeLabel(impl.TargetType), name)
 		}
 		if len(impl.GenericParams) == 0 && interfaceImplTarget(impl.TargetType, ifaces) == nil {
 			concrete = append(concrete, impl)
@@ -325,9 +329,45 @@ func collectUserImpls(filename string, module *ast.Module, structs map[string]*s
 			return nil, err
 		}
 	}
+	for _, impl := range concrete {
+		if err := declaredSelfConstraintError(impl, structs, ifaces); err != nil {
+			return nil, fmt.Errorf("%s:%d: %w", filename, lineOf(impl), err)
+		}
+	}
 	fns := append([]*fnSig(nil), blanketPending[start:]...)
 	blanketPending = blanketPending[:start]
 	return fns, nil
+}
+
+// missingImplementationMethod names a method the interface declares without a
+// default and a generic implementation leaves out. An implementation for a
+// concrete type is checked as it is collected.
+func missingImplementationMethod(impl *ast.ImplementationDefinition, iface *ifaceLayout) string {
+	if iface == nil || len(impl.GenericParams) == 0 {
+		return ""
+	}
+	defined := map[string]bool{}
+	for _, def := range impl.Definitions {
+		if def != nil && def.ID != nil {
+			defined[def.ID.Name] = true
+		}
+	}
+	signatures := iface.sigs
+	if signatures == nil {
+		for _, methods := range [][]ifaceMethod{iface.methods, iface.genericMethods} {
+			for _, method := range methods {
+				if method.owner == iface && method.sig != nil {
+					signatures = append(signatures, method.sig)
+				}
+			}
+		}
+	}
+	for _, sig := range signatures {
+		if sig != nil && sig.Name != nil && sig.DefaultImpl == nil && !defined[sig.Name.Name] {
+			return sig.Name.Name
+		}
+	}
+	return ""
 }
 
 func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, iface *ifaceLayout, index int, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType, contractKey string) ([]*fnSig, *ifaceLayout, error) {

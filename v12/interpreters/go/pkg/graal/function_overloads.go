@@ -229,7 +229,7 @@ func (g *gen) selectFunction(concrete, template *fnSig, call *ast.FunctionCall) 
 	}
 	if len(call.Using) != 0 {
 		if !selected.generic {
-			return nil, call, g.fail(call.Using[0], "%s matches no bound of this call", call.Using[0].Name)
+			return nil, call, g.fail(call.Using[0], "%s matches no bound of this call", g.designationImplementation(call.Using[0]).label(call.Using[0].Name))
 		}
 		if group := functionGroup(concrete, template); len(group) > 1 {
 			for _, declaration := range group {

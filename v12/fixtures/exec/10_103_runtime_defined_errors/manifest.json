@@ -1,0 +1,19 @@
+{
+  "description": "Runtime-defined code reports wrong implementations, derives and using selections",
+  "expect": {
+    "stdout": [
+      "ok",
+      "ok",
+      "ok",
+      "ok",
+      "ok",
+      "ok",
+      "ok",
+      "ok",
+      "ok",
+      "ok",
+      "ok",
+      "ok"
+    ]
+  }
+}

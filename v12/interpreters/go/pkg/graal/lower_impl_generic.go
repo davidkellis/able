@@ -272,7 +272,13 @@ func applyBlanketImpls(layout *structLayout, tmpl *structTemplate, args []valTyp
 }
 
 func emitQueuedImpls(filename string, pool *constPool, byName map[string]*fnSig, spawns *[]spawnSite, structs map[string]*structLayout, arrays map[string]valType, ifaces map[string]*ifaceLayout, generics map[string]*fnSig, specs map[string]*fnSig, methods *[]methodInfo) error {
-	for len(blanketPending) > 0 {
+	for {
+		if err := checkPendingSelfConstraints(); err != nil {
+			return err
+		}
+		if len(blanketPending) == 0 {
+			return nil
+		}
 		sig := blanketPending[0]
 		blanketPending = blanketPending[1:]
 		if !activeDeadCode.lowers(sig) {
@@ -284,5 +290,4 @@ func emitQueuedImpls(filename string, pool *constPool, byName map[string]*fnSig,
 		}
 		*methods = append(*methods, method)
 	}
-	return nil
 }

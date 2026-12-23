@@ -195,6 +195,9 @@ func compilePackage(full string, module *ast.Module, prefix string, units map[st
 	if err != nil {
 		return nil, err
 	}
+	if err := checkDesignations(full, scope.aliases, structs, ifaces); err != nil {
+		return nil, err
+	}
 	scope.fns = fns
 	for _, fn := range fns {
 		if fn.home == nil {

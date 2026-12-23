@@ -286,6 +286,9 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	if err != nil {
 		return nil, err
 	}
+	if err := checkDesignations(filename, nil, structs, ifaces); err != nil {
+		return nil, err
+	}
 	home := &pkgScope{types: currentTypes(), full: filename, ast: module, structs: structs, ifaces: ifaces,
 		fns: fns, fnByName: map[string]*fnSig{}, generics: generics, specs: map[string]*fnSig{}}
 	for _, fn := range fns {

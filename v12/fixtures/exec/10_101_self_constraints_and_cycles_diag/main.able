@@ -1,0 +1,21 @@
+package main
+
+## A cycle of constraints with an interface that has no implementation is not
+## proven, nor is a constraint on Self that only some arguments meet (spec 10.1.3).
+
+interface Shown for T { fn show(self: Self) -> String }
+interface Loud for T where T: Shown { fn loud(self: Self) -> String { "loud" } }
+interface First for T where T: Second { fn first(self: Self) -> i32 }
+interface Second for T where T: Third { fn second(self: Self) -> i32 }
+interface Third for T where T: First { fn third(self: Self) -> i32 }
+
+struct S {}
+struct Box T { v: T }
+impl First for S { fn first(self: Self) -> i32 { 1 } }
+impl Third for S { fn third(self: Self) -> i32 { 3 } }
+impl<T> Loud for Box T {}
+
+fn main() {
+  print(S {}.first())
+  print(Box { v: S {} }.loud())
+}

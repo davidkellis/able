@@ -102,7 +102,7 @@ func bindCallDictionaries(tmpl *fnSig, explicit []ast.TypeExpression, argTypes [
 func checkUnusedCallUsing(selections []callUsingSelection) error {
 	for _, selection := range selections {
 		if !selection.used {
-			return fmt.Errorf("%s matches no bound of this call", selection.name.Name)
+			return fmt.Errorf("%s matches no bound of this call", selection.impl.label(selection.name.Name))
 		}
 	}
 	if len(selections) == 0 || selections[0].pairs == nil {
