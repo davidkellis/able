@@ -63,10 +63,6 @@ func (g *gen) sequenceBreakTypes(body *ast.BlockExpression) []valType {
 	return types
 }
 
-func (g *gen) patternErrorType() valType {
-	return valType{kind: kindStruct, class: g.structs["PatternMismatchError"].className}
-}
-
 func (g *gen) renewLocalCell(bound binding) {
 	if cell, ok := g.cellSlot(bound.slot); ok {
 		g.pushCell(bound.typ)
@@ -124,7 +120,7 @@ func (g *gen) emitForPatternMismatch(pattern ast.Pattern, element ast.Expression
 func (g *gen) emitForPatternMismatchOf(pattern ast.Pattern, subject binding) error {
 	if typed, ok := pattern.(*ast.TypedPattern); ok {
 		if converted, ok := g.typedConversions[typed]; ok {
-			return g.emitTypedMatchError(patternTypeLabel(converted.typ), subject)
+			return g.emitTypedMatchError(converted.typ, subject)
 		}
 	}
 	return g.emitPatternMatchError(ast.PatternShape(pattern), subject)

@@ -34,7 +34,9 @@ fn main() {
 	}
 }
 
-func TestDestructuringReturnsRHSOrError(t *testing.T) {
+// Spec 5.3: a destructuring yields its right-hand side; a failed match raises
+// at its statement, or fails its condition, and changes no binding.
+func TestDestructuringReturnsRHSOrRaises(t *testing.T) {
 	source := `
 fn main() {
   xs := [3,4]
@@ -44,15 +46,14 @@ fn main() {
   selected match {case value:Array i32 => {value[0]=9;print((value[0] or {err=>raise err}))},case _=>print("bad")}
   print((xs[0] or {err=>raise err}))
   print(a)
-  bad := ([a,b] = [7])
-  print(!bad)
+  print(do {[a,b] = [7];"matched"} rescue {case _:Error=>"raised"})
   print(a)
   print(b)
-  [a,b] = [8]
+  if [a,b] = [8] {print("matched")}
   print(a)
   print(b)
 }`
-	want := "9\n9\n3\ntrue\n3\n4\n3\n4\n"
+	want := "9\n9\n3\nraised\n3\n4\n3\n4\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "destructure_value.able", source)); got != want {
 		t.Fatalf("destructuring output %q, want %q", got, want)
 	}

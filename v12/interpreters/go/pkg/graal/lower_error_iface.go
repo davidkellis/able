@@ -277,8 +277,6 @@ func emitBuiltinMessage(pool *constPool, layout *structLayout) (methodInfo, erro
 	switch layout.name {
 	case "DivisionByZeroError":
 		text = "division by zero"
-	case "PatternMismatchError":
-		text = "pattern assignment mismatch"
 	case "NegativeExponentError":
 		text = "Negative integer exponent is not supported"
 	case "UnwrapError":

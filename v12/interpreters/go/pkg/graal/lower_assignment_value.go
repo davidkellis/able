@@ -10,7 +10,7 @@ func (g *gen) assignmentType(expr *ast.AssignmentExpression) (valType, error) {
 		return g.inferType(expr.Right)
 	}
 	if _, planned := g.patternSubjects[expr]; planned {
-		return g.patternAssignmentType(expr)
+		return g.assignedPatternValue(expr).typ, nil
 	}
 	switch left := expr.Left.(type) {
 	case *ast.Identifier:
@@ -72,8 +72,6 @@ func (g *gen) assignmentType(expr *ast.AssignmentExpression) (valType, error) {
 			return outcomeType(kindResult, rhs.typ), nil
 		}
 		return g.inferType(left)
-	case *ast.ArrayPattern, *ast.StructPattern:
-		return g.patternAssignmentType(expr)
 	}
 	return valType{}, g.fail(expr, "assignment target has no value type")
 }

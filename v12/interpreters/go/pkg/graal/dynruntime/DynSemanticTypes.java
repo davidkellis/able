@@ -10,7 +10,7 @@ import java.util.zip.ZipFile;
 /** Compiler-owned type descriptions for semantic values crossing open calls. */
 public final class DynSemanticTypes {
     private DynSemanticTypes() {}
-    private record TypeRecord(String description, String label) {}
+    private record TypeRecord(String description, String label, String origin) {}
 
     private static final ClassValue<Map<String,TypeRecord>> types = new ClassValue<>() {
         protected Map<String,TypeRecord> computeValue(Class<?> owner) {
@@ -27,10 +27,11 @@ public final class DynSemanticTypes {
                 for (String line : text.substring(header.length()).split("\n")) {
                     if (line.isEmpty()) continue;
                     String[] row = line.split("\t", -1);
-                    if (row.length != 2 && row.length != 3) throw new IllegalStateException("invalid semantic type record");
+                    if (row.length < 2 || row.length > 4) throw new IllegalStateException("invalid semantic type record");
                     Base64.getDecoder().decode(row[1]);
-                    String label = row.length == 3 ? row[2] : row[0];
-                    if (result.putIfAbsent(row[0], new TypeRecord(row[1], label)) != null)
+                    String label = row.length >= 3 ? row[2] : row[0];
+                    String origin = row.length == 4 ? row[3] : "";
+                    if (result.putIfAbsent(row[0], new TypeRecord(row[1], label, origin)) != null)
                         throw new IllegalStateException("duplicate semantic type record");
                 }
                 return Map.copyOf(result);
@@ -57,6 +58,14 @@ public final class DynSemanticTypes {
     public static String label(FieldValue value) {
         TypeRecord type = types.get(owner(value)).get(value.identity);
         return type == null ? value.identity : type.label();
+    }
+
+    /** Labels a value of a type other than the expected one, which may have the same name. */
+    public static String rejectedLabel(FieldValue value, String expected) {
+        TypeRecord type = types.get(owner(value)).get(value.identity);
+        if (type == null) return value.identity;
+        if (type.origin().isEmpty() || !type.label().equals(expected)) return type.label();
+        return type.label() + " (declared in " + type.origin() + ")";
     }
 
     /** Labels a value rejected by a boundary expecting an Array of user-defined elements. */

@@ -254,7 +254,23 @@ func compositePattern(pat ast.Pattern) bool {
 	}
 }
 
+// destructureUse says what a pattern assignment leaves on the stack.
+type destructureUse int
+
+const (
+	destructureStatement destructureUse = iota // nothing
+	destructureValue                           // the assigned value
+	destructureCondition                       // whether it matched and is truthy
+)
+
 func (g *gen) emitDestructure(expr *ast.AssignmentExpression, asValue bool) error {
+	if asValue {
+		return g.emitDestructureAs(expr, destructureValue)
+	}
+	return g.emitDestructureAs(expr, destructureStatement)
+}
+
+func (g *gen) emitDestructureAs(expr *ast.AssignmentExpression, use destructureUse) error {
 	previousExpected := g.dynamicGenericExpected
 	defer func() { g.dynamicGenericExpected = previousExpected }()
 	if pattern, ok := expr.Left.(*ast.TypedPattern); ok {
@@ -291,10 +307,6 @@ func (g *gen) emitDestructure(expr *ast.AssignmentExpression, asValue bool) erro
 	g.store(subject.slot, subject.typ)
 	g.initializeTypedAssertion(expr)
 	g.initializePatternBindings(expr)
-	result, err := g.assignmentType(expr)
-	if err != nil {
-		return err
-	}
 	prefix := append([]vinfo(nil), g.a.stack...)
 	miss, done := g.fresh("pmiss"), g.fresh("pend")
 	g.patternDoomed = false
@@ -312,64 +324,56 @@ func (g *gen) emitDestructure(expr *ast.AssignmentExpression, asValue bool) erro
 	if staged != nil {
 		return staged
 	}
-	if !g.patternDoomed {
+	base := append([]vinfo(nil), g.a.locals...)
+	joined := append([]vinfo(nil), prefix...)
+	doomed := g.patternDoomed
+	if !doomed {
 		if err := g.commitPattern(pattern, subject); err != nil {
 			return err
 		}
-		assigned := subject
-		if typed, ok := pattern.(*ast.TypedPattern); ok {
-			if id, ok := typed.Pattern.(*ast.Identifier); ok {
-				assigned, _ = g.lookupBinding(id.Name)
+		if use != destructureStatement {
+			assigned := g.assignedPatternValue(expr)
+			g.load(assigned.slot, assigned.typ)
+			if use == destructureCondition {
+				if err := g.emitTruthValue(assigned.typ, expr); err != nil {
+					return err
+				}
 			}
 		}
-		g.load(assigned.slot, assigned.typ)
-		if err := g.coerce(assigned.typ, result, expr); err != nil {
-			return err
-		}
-		matched := append([]vinfo(nil), g.a.stack...)
 		g.a.gotoLabel(done)
-		if g.checkedPatternAssignment(expr) {
-			g.a.setStack(prefix)
-			g.a.label(miss)
-			emitStateThrow(g.a, "a pattern known to match failed")
-			g.a.setStack(matched)
-			g.a.label(done)
-			if !asValue {
-				g.discard(result)
-			}
-			return nil
-		}
+	}
+	switch use {
+	case destructureValue:
+		joined = append(joined, g.assignedPatternValue(expr).typ.vinfo())
+	case destructureCondition:
+		joined = append(joined, boolType().vinfo())
 	}
 	g.a.setStack(prefix)
+	g.a.locals = append([]vinfo(nil), base...)
 	g.a.label(miss)
-	if g.patternAssignmentRaises(expr) {
-		raise := g.emitPatternMatchError
-		expected := ast.PatternShape(pattern)
-		if typed, ok := pattern.(*ast.TypedPattern); ok {
-			raise, expected = g.emitTypedMatchError, patternTypeLabel(g.typedConversions[typed].typ)
-		}
-		if err := raise(expected, subject); err != nil {
+	switch {
+	case g.checkedPatternAssignment(expr) && !doomed:
+		emitStateThrow(g.a, "a pattern known to match failed")
+	case use == destructureCondition:
+		g.a.iconst(0)
+	default:
+		if err := g.emitAssignmentMismatch(pattern, subject); err != nil {
 			return err
 		}
-		g.a.setStack(append(prefix, result.vinfo()))
-		g.a.label(done)
-		if !asValue {
-			g.discard(result)
-		}
-		return nil
 	}
-	failure := g.structs["PatternMismatchError"]
-	g.a.newObject(failure.className)
-	g.a.dup()
-	g.a.invoke(0xb7, failure.className, "<init>", "()V", true)
-	if err := g.coerce(valType{kind: kindStruct, class: failure.className}, result, expr); err != nil {
-		return err
-	}
+	g.a.setStack(joined)
+	g.a.locals = base
 	g.a.label(done)
-	if !asValue {
-		g.discard(result)
-	}
 	return nil
+}
+
+// emitAssignmentMismatch raises the error of a failed declaration or
+// assignment (spec 5.3).
+func (g *gen) emitAssignmentMismatch(pattern ast.Pattern, subject binding) error {
+	if typed, ok := pattern.(*ast.TypedPattern); ok {
+		return g.emitTypedMatchError(g.typedConversions[typed].typ, subject)
+	}
+	return g.emitPatternMatchError(ast.PatternShape(pattern), subject)
 }
 
 func (g *gen) stagePattern(pat ast.Pattern, src binding, miss string) error {

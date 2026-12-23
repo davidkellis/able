@@ -18,8 +18,9 @@ type dynamicSemanticType struct {
 }
 
 type semanticTypeRecord struct {
-	body  string
-	label string
+	body   string
+	label  string
+	origin string
 }
 
 var dynamicSemanticTypes map[string]semanticTypeRecord
@@ -37,7 +38,7 @@ func recordDynamicSemanticType(typ valType) {
 	if dynamicSemanticTypes == nil {
 		dynamicSemanticTypes = map[string]semanticTypeRecord{}
 	}
-	dynamicSemanticTypes[typeIdentity(typ)] = semanticTypeRecord{body: string(body), label: patternTypeLabel(typ)}
+	dynamicSemanticTypes[typeIdentity(typ)] = semanticTypeRecord{body: string(body), label: patternTypeLabel(typ), origin: typeOrigin(typ)}
 }
 
 func dynamicSemanticTypeMetadata(images ...map[string][]byte) []byte {
@@ -54,7 +55,7 @@ func dynamicSemanticTypeMetadata(images ...map[string][]byte) []byte {
 		if len(images) != 0 {
 			body = dynamicSemanticImages(body, images[0])
 		}
-		fmt.Fprintf(&out, "%s\t%s\t%s\n", key, base64.RawStdEncoding.EncodeToString([]byte(body)), record.label)
+		fmt.Fprintf(&out, "%s\t%s\t%s\t%s\n", key, base64.RawStdEncoding.EncodeToString([]byte(body)), record.label, record.origin)
 	}
 	return []byte(out.String())
 }

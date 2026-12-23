@@ -35,12 +35,11 @@ fn main() {
  i32|bool
  >{}
  print(emptyUnion.raw_size())
- mismatch:=(wrong:HashMap String i64:=#<String,u8>{"a":1})
- print(!mismatch)
+ do {wrong:HashMap String i64:=#<String,u8>{"a":1}} rescue {case e:Error=>print(e.message())}
  secrets:=#<Secret,u8>{Secret {value:1_i64}:251};print(read_private<Secret>(secrets,Secret {value:1_i64}))
  self_map:=(Secret {value:1_i64}).singleton();print(self_map.raw_size())
 }`
-	if got := runJar(t, graalJava(t), hashKernelJar(t, source)); got != "254\n7\n0\n9\n253\n252\n0\ntrue\n251\n1\n" {
+	if got := runJar(t, graalJava(t), hashKernelJar(t, source)); got != "254\n7\n0\n9\n253\n252\n0\nTyped pattern mismatch in assignment: expected HashMap String i64, got HashMap String u8\n251\n1\n" {
 		t.Fatalf("explicit map semantics: %q", got)
 	}
 }

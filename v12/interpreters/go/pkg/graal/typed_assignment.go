@@ -117,18 +117,17 @@ func (g *gen) stageOpenTypedAssignment(pattern *ast.TypedPattern, source binding
 	return g.emitPatternOn(pattern.Pattern, converted.typ, miss, func() { g.load(converted.slot, converted.typ) })
 }
 
-func (g *gen) patternAssignmentType(expr *ast.AssignmentExpression) (valType, error) {
-	subject := g.patternSubjects[expr]
+// assignedPatternValue is the storage a pattern assignment yields: the typed
+// name's, after conversion, or the destructured right-hand side.
+func (g *gen) assignedPatternValue(expr *ast.AssignmentExpression) binding {
 	if typed, ok := expr.Left.(*ast.TypedPattern); ok {
 		if id, ok := typed.Pattern.(*ast.Identifier); ok {
-			subject, _ = g.lookupBinding(id.Name)
+			if bound, ok := g.lookupBinding(id.Name); ok {
+				return bound
+			}
 		}
 	}
-	if g.patternAssignmentRaises(expr) || g.checkedPatternAssignment(expr) {
-		return subject.typ, nil
-	}
-	failure := valType{kind: kindStruct, class: g.structs["PatternMismatchError"].className}
-	return g.unionOf([]valType{subject.typ, failure})
+	return g.patternSubjects[expr]
 }
 
 func (g *gen) storePatternBinding(source valType, destination binding, at ast.Node) error {
@@ -159,8 +158,4 @@ func (g *gen) checkedPatternAssignment(expr *ast.AssignmentExpression) bool {
 	}
 	pattern, _ := expr.Left.(ast.Pattern)
 	return expr.PatternChecked && (g.patternAssignments == nil || !g.patternAssignments.impossible[pattern])
-}
-
-func (g *gen) patternAssignmentRaises(expr *ast.AssignmentExpression) bool {
-	return expr != g.conditionAssignment
 }

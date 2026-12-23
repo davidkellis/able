@@ -43,11 +43,11 @@ func TestFailedPatternWriteKeepsContextualLiteralTypes(t *testing.T) {
 	source := `
 struct Pair {i32,i32}
 fn wide()->i64 {
-  Pair{first,second,third}:=Pair{1,2}
+  (Pair{first,second,third}:=Pair{1,2}) rescue {case _:Error=>nil}
   third=4294967296
 }
 fn single()->f32 {
-  Pair{first,second,third}:=Pair{1,2}
+  (Pair{first,second,third}:=Pair{1,2}) rescue {case _:Error=>nil}
   third=1
 }
 fn ordinary_wide()->i64 {third=4294967296}
@@ -95,7 +95,7 @@ fn main() {
   index:=0
   while index < 3 {
     input:=if index == 1 {[index]} else {[index,index+10]}
-    [first,second]:=input
+    ([first,second]:=input) rescue {case _:Error=>input}
     callbacks.push(fn(unused:i32)->i32 {second})
     index=index + 1
   }

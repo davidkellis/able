@@ -15,17 +15,16 @@ fn main() {
   read:=fn()->i32 {number}
   print(read())
   value="wrong"
-  result:=(number:i32 = event(value))
-  print(!result)
+  result:=(do {number:i32 = event(value);"matched"} rescue {case _:Error=>"mismatch"})
   print(read())
   value=9
   if number:i32 = event(value) {print(read())} else {print("bad")}
-  result match {case _:Error=>print("mismatch"),case _=>print("bad")}
+  print(result)
   optional:?i32:=11
   from_optional:i32:=optional
   print(from_optional)
   optional=nil
-  print(!(from_optional:i32=optional))
+  if from_optional:i32=optional {print("bad")} else {print("absent")}
   print(from_optional)
   outcome:!i32:=13
   from_outcome:i32:=outcome
@@ -38,7 +37,7 @@ fn main() {
   print(fresh)
   returned match {case n:i32=>print(n),case _=>print("bad")}
 }`
-	want := "7\nrhs\ntrue\n7\nrhs\n9\nmismatch\n11\ntrue\n11\n13\n17\n19\n19\n"
+	want := "7\nrhs\n7\nrhs\n9\nmismatch\n11\nabsent\n11\n13\n17\n19\n19\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "typed_assignment.able", source)); got != want {
 		t.Fatalf("typed assignment output %q, want %q", got, want)
 	}
@@ -107,7 +106,7 @@ fn main() {
   index:=0
   while index < 3 {
     value:Value:=if index==1 {"wrong"} else {index}
-    number:i32:=value
+    (number:i32:=value) rescue {case _:Error=>0}
     callbacks.push(fn(unused:i32)->i32 {number})
     index=index+1
   }

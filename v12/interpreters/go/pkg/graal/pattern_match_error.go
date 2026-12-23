@@ -18,11 +18,20 @@ func patternTypeLabel(typ valType) string {
 		return "Array"
 	case kindStruct:
 		if layout := allStructs[typ.class]; layout != nil {
-			return layout.name
+			if layout.template == nil || layout.template.erased {
+				return layout.name
+			}
+			args := make([]valType, 0, len(layout.template.typeParams))
+			for _, param := range layout.template.typeParams {
+				if arg, ok := layout.subst[param]; ok {
+					args = append(args, arg)
+				}
+			}
+			return appliedTypeLabel(layout.name, args)
 		}
 	case kindInterface:
 		if iface := allIfaces[typ.class]; iface != nil {
-			return iface.name
+			return appliedTypeLabel(iface.name, iface.args)
 		}
 	case kindOption:
 		return "?" + patternLabelOperand(patternTypeLabel(*typ.elem), " | ")
@@ -38,6 +47,33 @@ func patternTypeLabel(typ valType) string {
 	return variantKey(typ)
 }
 
+func appliedTypeLabel(name string, args []valType) string {
+	for _, arg := range args {
+		name += " " + patternLabelOperand(patternTypeLabel(arg), " ")
+	}
+	return name
+}
+
+// typeOrigin is where the nominal type a label names is declared. A mismatch
+// between two types of the same name reports it.
+func typeOrigin(typ valType) string {
+	switch typ.kind {
+	case kindStruct:
+		if layout := allStructs[typ.class]; layout != nil {
+			return layout.declaration
+		}
+	case kindInterface:
+		if iface := allIfaces[typ.class]; iface != nil {
+			return iface.declaration
+		}
+	case kindArray, kindOption, kindResult:
+		if typ.elem != nil {
+			return typeOrigin(*typ.elem)
+		}
+	}
+	return ""
+}
+
 // patternLabelOperand parenthesizes a nested label as ast.TypeLabel does
 // (`Array (i32 | String)`), so Go and JVM messages name types alike.
 func patternLabelOperand(label, separator string) string {
@@ -48,26 +84,34 @@ func patternLabelOperand(label, separator string) string {
 }
 
 func (g *gen) emitPatternMatchError(expected string, subject binding) error {
-	return g.emitMismatchRaise("Pattern mismatch in assignment: expected "+expected+", got ", subject)
+	return g.emitMismatchRaise("Pattern mismatch in assignment: expected ", expected, subject)
 }
 
 // emitTypedMatchError raises the MatchError of a value that does not fit a
 // typed binding, field or element.
-func (g *gen) emitTypedMatchError(expected string, subject binding) error {
-	return g.emitMismatchRaise("Typed pattern mismatch in assignment: expected "+expected+", got ", subject)
+func (g *gen) emitTypedMatchError(want valType, subject binding) error {
+	return g.emitMismatchRaise("Typed pattern mismatch in assignment: expected ", patternTypeLabel(want), subject)
 }
 
-func (g *gen) emitMismatchRaise(prefix string, subject binding) error {
-	g.a.ldcString(prefix)
+func (g *gen) emitMismatchRaise(prefix, expected string, subject binding) error {
+	g.a.ldcString(prefix + expected + ", got ")
 	switch subject.typ.kind {
 	case kindFieldValue, kindInterface, kindUnion, kindOption, kindResult:
+		if subject.typ.kind == kindInterface {
+			recordImplementorTypes(subject.typ.class, g.structs)
+		}
 		g.load(subject.slot, subject.typ)
 		if err := g.emitSemanticValue(subject.typ); err != nil {
 			return err
 		}
-		g.a.invoke(0xb8, "able/prog/DynSemanticTypes", "label", "(Lable/prog/FieldValue;)Ljava/lang/String;", false)
+		g.a.ldcString(expected)
+		g.a.invoke(0xb8, "able/prog/DynSemanticTypes", "rejectedLabel", "(Lable/prog/FieldValue;Ljava/lang/String;)Ljava/lang/String;", false)
 	default:
-		g.a.ldcString(patternTypeLabel(subject.typ))
+		got := patternTypeLabel(subject.typ)
+		if origin := typeOrigin(subject.typ); got == expected && origin != "" {
+			got += " (declared in " + origin + ")"
+		}
+		g.a.ldcString(got)
 	}
 	g.a.invoke(0xb6, "java/lang/String", "concat", "(Ljava/lang/String;)Ljava/lang/String;", true)
 	g.emitMatchRaise()
@@ -120,7 +164,8 @@ func (g *gen) emitBoundaryConversion(want valType, prefix string) error {
 		g.a.invoke(0xb8, "able/prog/DynSemanticTypes", "userArrayLabel", "(Ljava/lang/String;Lable/prog/FieldValue;)Ljava/lang/String;", false)
 	} else {
 		g.load(subject.slot, subject.typ)
-		g.a.invoke(0xb8, "able/prog/DynSemanticTypes", "label", "(Lable/prog/FieldValue;)Ljava/lang/String;", false)
+		g.a.ldcString(patternTypeLabel(want))
+		g.a.invoke(0xb8, "able/prog/DynSemanticTypes", "rejectedLabel", "(Lable/prog/FieldValue;Ljava/lang/String;)Ljava/lang/String;", false)
 	}
 	g.a.invoke(0xb6, "java/lang/String", "concat", "(Ljava/lang/String;)Ljava/lang/String;", true)
 	g.emitMatchRaise()

@@ -26,7 +26,6 @@ func builtinErrorLayouts() []*structLayout {
 		{name: "FutureError", className: futureErrorClass, implementsError: true, fields: []structField{{name: "details", typ: stringType()}}},
 		{name: "DivisionByZeroError", className: "able/prog/DivisionByZeroError", implementsError: true},
 		{name: "MatchError", className: matchErrorClass, implementsError: true, fields: []structField{{name: "message", typ: stringType()}}},
-		{name: "PatternMismatchError", className: "able/prog/PatternMismatchError", implementsError: true},
 		{name: "ShiftOutOfRangeError", className: "able/prog/ShiftOutOfRangeError", implementsError: true, fields: []structField{{name: "shift", typ: integerType(32, false)}}},
 		{name: "OverflowError", className: "able/prog/OverflowError", implementsError: true, fields: []structField{{name: "operation", typ: stringType()}}},
 		{name: "NegativeExponentError", className: "able/prog/NegativeExponentError", implementsError: true},

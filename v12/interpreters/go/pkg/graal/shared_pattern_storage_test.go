@@ -24,7 +24,7 @@ func TestSharedPatternStorage(t *testing.T) {
 		{"failed_write", `struct Stop {};impl Error for Stop {fn message(self:Self)->String{"stop"};fn cause(self:Self)->?Error{nil}};fn main(){[a,b]:=[0_i32,0_i32];read:=fn()->i64{(a+b) as i64};if [a,b]=[9_i64]{print("wrong")}else{print("miss")};print(read())}`, "miss\n0\n"},
 		{"mixed_declaration", `struct Stop {};impl Error for Stop {fn message(self:Self)->String{"stop"};fn cause(self:Self)->?Error{nil}};fn main(){[a]:=[Stop {}];read:=fn()->bool{!a};print(read());[a,b]:=[11_i64,12_i64];print(read());print(b)}`, "true\nfalse\n12\n"},
 		{"raised_pattern_rhs", `struct Stop {};impl Error for Stop {fn message(self:Self)->String{"stop"};fn cause(self:Self)->?Error{nil}};fn make()->Array i64{raise "failed"};fn main(){[x]:=[Stop {}];read:=fn()->bool{!x};do{[x]=make()} rescue{case _=>print("caught")};print(read())}`, "caught\ntrue\n"},
-		{"undefined_pattern", `struct Stop {};impl Error for Stop {fn message(self:Self)->String{"stop"};fn cause(self:Self)->?Error{nil}};fn empty()->Array i32{[]};fn main(){[x]:=empty();read:=fn()->i64{x match{case n:i32=>n as i64,case n:i64=>n}};do{print(read())}rescue{case _=>print("unbound")};x=11_i64;print(read())}`, "unbound\n11\n"},
+		{"undefined_pattern", `struct Stop {};impl Error for Stop {fn message(self:Self)->String{"stop"};fn cause(self:Self)->?Error{nil}};fn empty()->Array i32{[]};fn main(){([x]:=empty()) rescue{case _:Error=>[0_i32]};read:=fn()->i64{x match{case n:i32=>n as i64,case n:i64=>n}};do{print(read())}rescue{case _=>print("unbound")};x=11_i64;print(read())}`, "unbound\n11\n"},
 		{"rest_alias", `struct Stop {};impl Error for Stop {fn message(self:Self)->String{"stop"};fn cause(self:Self)->?Error{nil}};struct Box{value:i32};fn main(){second:=Box{value:2};src:=[Box{value:1},second];[head,...tail]:=src;read:=fn()->i32{tail match{case xs:Array Box=>(xs[0] or {Box{value:0}}).value,case _=>-1}};print(read());second.value=7;print(read());tail="done";print(read())}`, "2\n7\n-1\n"},
 		{"stack_prefix", `struct Stop {};impl Error for Stop {fn message(self:Self)->String{"stop"};fn cause(self:Self)->?Error{nil}};fn use(prefix:i64,tail:Array i32)->i64{prefix+((tail[0] or {0_i32}) as i64)};fn main(){print(use(100_i64,do{[head,...rest]:=[1_i32,2_i32];rest}))}`, "102\n"},
 		{"option_pattern", `struct Stop {};impl Error for Stop {fn message(self:Self)->String{"stop"};fn cause(self:Self)->?Error{nil}};fn make(present:bool)->?i32{if present{7_i32}else{nil}};fn run_case(present:bool){x:=make(present);read:=fn()->String{x match{case nil=>"nil",case n:i32=>` + "`" + `n${n}` + "`" + `,case s:String=>s,case _=>"wrong"}};print(read());x="now";print(read())};fn main(){run_case(false);run_case(true)}`, "nil\nnow\nn7\nnow\n"},
@@ -47,9 +47,6 @@ func TestSharedPatternStorage(t *testing.T) {
 				if static, ok := staticSharedPatternWants[test.name]; ok && !dynamic {
 					want = static
 				}
-				if raised, ok := dynamicSharedPatternWants[test.name]; ok && dynamic {
-					want = raised
-				}
 				if got := runJar(t, graalJava(t), compileJar(t, "shared_pattern.able", source)); got != want {
 					t.Fatalf("got %q, want %q", got, want)
 				}
@@ -63,12 +60,6 @@ func TestSharedPatternStorage(t *testing.T) {
 var staticSharedPatternWants = map[string]string{
 	"option_width": "i64\ni64\n",
 	"union_width":  "i64\ni64\n",
-}
-
-// Dynamic code raises at an unconditional declaration whose pattern fails
-// (spec 5.3), so these cases stop at that statement.
-var dynamicSharedPatternWants = map[string]string{
-	"undefined_pattern": "raised\n",
 }
 
 func TestSharedPatternStorageFixture(t *testing.T) {

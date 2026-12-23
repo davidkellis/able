@@ -124,7 +124,7 @@ func inferStructFreeGenerics(def *ast.StructDefinition, declared map[string]bool
 // addBuiltinErrors and its helpers declare after a module's own structs.
 var languageTypeNames = map[string]bool{
 	"FutureStatus": true, "FutureError": true, "DivisionByZeroError": true, "MatchError": true,
-	"PatternMismatchError": true, "ShiftOutOfRangeError": true, "OverflowError": true,
+	"ShiftOutOfRangeError": true, "OverflowError": true,
 	"NegativeExponentError": true, "UnwrapError": true, "DivMod": true, "IndexError": true,
 	"RangeError": true, "ParseError": true, "Span": true,
 }

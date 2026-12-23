@@ -62,8 +62,14 @@ func (g *gen) emitCondition(expr ast.Expression) error {
 			return err
 		}
 	}
+	assignment, _ := expr.(*ast.AssignmentExpression)
+	if assignment != nil {
+		if _, planned := g.patternSubjects[assignment]; planned {
+			return g.emitDestructureAs(assignment, destructureCondition)
+		}
+	}
 	previous := g.conditionAssignment
-	g.conditionAssignment, _ = expr.(*ast.AssignmentExpression)
+	g.conditionAssignment = assignment
 	defer func() { g.conditionAssignment = previous }()
 	typ, err := g.emitExpr(expr)
 	if err == nil {
