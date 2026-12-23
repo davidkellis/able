@@ -1,0 +1,47 @@
+## A type-qualified name used as a value is a function: a method takes its
+## receiver first, and a generic type makes it generic.
+import able.collections.array
+struct S { v: i32 }
+methods S { fn m(self: Self, n: i32) -> i32 { self.v + n } fn make(v: i32) -> S { S { v: v } } fn g(self: Self) -> i32 { self.v } private fn hid(self: Self) -> i32 { self.v * 2 } fn over(self: Self, s: String) -> String { s } fn over(self: Self, n: i32) -> i32 { n } }
+struct Bx T { v: T }
+methods Bx T { fn get(self: Self) -> T { self.v } fn of(v: T) -> Bx T { Bx { v: v } } fn swap<U>(self: Self, u: U) -> Bx U { Bx { v: u } } }
+struct A {}
+struct B {}
+union Lev = A | B
+methods Lev { fn name(self: Self) -> String { self match { case A => "a", case B => "b" } } fn first() -> Lev { A {} } }
+fn ap(f: S -> i32, s: S) -> i32 { f(s) }
+fn gen<T>(x: T, f: T -> i32) -> i32 { f(x) }
+fn main() -> void {
+  f := S.m
+  print(f(S { v: 1 }, 2))
+  k := S.make
+  print(k(4).v)
+  print(ap(S.g, S { v: 8 }))
+  print([S{v:1}, S{v:2}].map(S.g))
+  print([1, 2].map(S.make).map(S.hid))
+  h: (S, i32) -> i32 = S.m
+  print(h(S{v:5}, 5))
+  o: (S, String) -> String = S.over
+  print(o(S{v:5}, "ov"))
+  bg: Bx i32 -> i32 = Bx.get
+  print(bg(Bx { v: 11 }))
+  bf := Bx.get
+  print(bf(Bx { v: "p" }))
+  mk: String -> Bx String = Bx.of
+  print(mk("q").v)
+  mo := Bx.of
+  print(mo(3).v)
+  print([1, 2].map(Bx.of).map(Bx.get))
+  n := Lev.name
+  print(n(B {}))
+  z := Lev.first
+  print(z().name())
+  print(gen(S { v: 3 }, S.g))
+  tbl: Array (S -> i32) = [S.g, S.hid]
+  for t in tbl { print(t(S { v: 6 })) }
+  p := dyn.def_package("dd.six")!!
+  p.def("import able.collections.array\nstruct S { v: i32 }\nmethods S { fn m(self: Self, n: i32) -> i32 { self.v + n }\n fn make(v: i32) -> S { S { v: v } }\n fn g(self: Self) -> i32 { self.v } }\nfn t() { f := S.m\n k := S.make\n f(k(3), 4) }\nfn u() { [1, 2].map(S.make).map(S.g) }")!!
+  dynimport dd.six.{t, u}
+  print(t())
+  print(u())
+}

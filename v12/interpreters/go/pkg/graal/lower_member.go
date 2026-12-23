@@ -21,6 +21,18 @@ func (g *gen) emitMember(expr *ast.MemberAccessExpression) (valType, error) {
 		}
 		return g.emitFunctionValue(sig)
 	}
+	if plan, found, err := g.typeGenericMethodValue(expr); found || err != nil {
+		if err != nil {
+			return valType{}, err
+		}
+		return g.emitNamedGenericValue(plan)
+	}
+	if sig, found, err := g.typeMethodValue(expr); found || err != nil {
+		if err != nil {
+			return valType{}, err
+		}
+		return g.emitFunctionValue(sig)
+	}
 	if field, found, err := g.packageGlobal(expr); found || err != nil {
 		if err != nil {
 			return valType{}, err

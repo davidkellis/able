@@ -22,7 +22,7 @@ func methodValueTargets(scope *globalScope, name string) []*methodTarget {
 	var targets []*methodTarget
 	if scope != nil {
 		for _, method := range scope.methodNames[name] {
-			if !method.static && (!method.fn.IsPrivate || scope == activeGlobals) {
+			if !method.static && (!method.fn.IsPrivate || scope == activeGlobals || scope.qualified) {
 				targets = append(targets, method)
 			}
 		}
@@ -37,7 +37,10 @@ func (g *gen) unboundMethodValue(scope *globalScope, name string) (*genericLambd
 	if g.hinted && g.hint.kind == kindFunc {
 		return nil, false, nil
 	}
-	targets := methodValueTargets(scope, name)
+	return g.unboundMethodTarget(methodValueTargets(scope, name))
+}
+
+func (g *gen) unboundMethodTarget(targets []*methodTarget) (*genericLambdaPlan, bool, error) {
 	if len(targets) != 1 {
 		return nil, false, nil // Overloads require a concrete callable context.
 	}

@@ -52,6 +52,7 @@ type Checker struct {
 	lastMethodSelection    MethodSelection
 	// typeQualifiedSelfLookup selects Self methods unbound for Type.m(receiver).
 	typeQualifiedSelfLookup bool
+	typeQualifiedSelfValue  bool // The method is a value, not the callee of a call.
 	// expectedWideningSuppressed is non-zero while overload candidates are
 	// instantiated; widening to the expected type applies only to the selected
 	// candidate (§7.1.4, §7.7).

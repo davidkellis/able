@@ -731,6 +731,18 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 			}
 			return funcType(sig.params, sig.ret), nil
 		}
+		if plan, found, err := g.typeGenericMethodValue(n); found || err != nil {
+			if err != nil {
+				return valType{}, err
+			}
+			return plan.typ, nil
+		}
+		if sig, found, err := g.typeMethodValue(n); found || err != nil {
+			if err != nil {
+				return valType{}, err
+			}
+			return funcType(sig.params, sig.ret), nil
+		}
 		if field, found, err := g.packageGlobal(n); found || err != nil {
 			if err != nil {
 				return valType{}, err

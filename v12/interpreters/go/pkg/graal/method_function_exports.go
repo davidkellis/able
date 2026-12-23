@@ -69,10 +69,10 @@ func (g *gen) methodFunctionCandidates(scope *globalScope, name string, call *as
 	var candidates []*callableCandidate
 	var failure error
 	for _, method := range scope.methodNames[name] {
-		if g.fn != nil && g.fn.exportedEntry && method.site != scope {
+		if g.fn != nil && g.fn.exportedEntry && method.site != scope && !scope.qualified {
 			continue
 		}
-		if method.fn.IsPrivate && (scope != activeGlobals || g.fn != nil && g.fn.exportedEntry) {
+		if method.fn.IsPrivate && !scope.qualified && (scope != activeGlobals || g.fn != nil && g.fn.exportedEntry) {
 			continue
 		}
 		self := value

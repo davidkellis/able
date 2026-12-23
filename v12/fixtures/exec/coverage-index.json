@@ -932,5 +932,6 @@
   {"id": "exec/06_02_discarded_generic_call", "status": "seeded", "spec_sections": ["6.2", "7.1.4"], "focus": "a block result type does not reach its discarded calls"},
   {"id": "exec/11_02_nested_union_members", "status": "seeded", "spec_sections": ["4.6", "11.2"], "focus": "Unions with named union members keep the declared union and its methods through !, !!, or and match narrowing"},
   {"id": "exec/06_10_open_receiver_methods", "status": "seeded", "spec_sections": ["6.10", "9.4"], "focus": "Members of a receiver known only at run time come from the package declaring its type; private methods and free functions are excluded"},
-  {"id": "exec/06_10_dynamic_library_values", "status": "seeded", "spec_sections": ["6.10", "9.4", "10.2"], "focus": "Stdlib and user values keep identity, methods and implementations in runtime-defined functions with unannotated parameters"}
+  {"id": "exec/06_10_dynamic_library_values", "status": "seeded", "spec_sections": ["6.10", "9.4", "10.2"], "focus": "Stdlib and user values keep identity, methods and implementations in runtime-defined functions with unannotated parameters"},
+  {"id": "exec/09_04_type_method_values", "status": "seeded", "spec_sections": ["9.2", "9.4", "7.7"], "focus": "Type.method as a value: instance and type-qualified functions, generic owners, overloads selected by context, unions and runtime-defined code"}
 ]
