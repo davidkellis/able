@@ -39,13 +39,13 @@ def log(message):
     print(message, file=sys.stderr, flush=True)
 
 
-def run(cmd, cwd, timeout):
+def run(cmd, cwd, timeout, stdout=subprocess.PIPE):
     """Wall seconds, the process result, and its CPU seconds (user + system,
     including waited-for descendants such as the JVM behind a launcher). CPU
     time moves far less than wall time with other load on a shared host."""
     before = resource.getrusage(resource.RUSAGE_CHILDREN)
     started = time.perf_counter()
-    proc = subprocess.run(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
+    proc = subprocess.run(cmd, cwd=cwd, stdout=stdout, stderr=subprocess.PIPE, timeout=timeout)
     elapsed = time.perf_counter() - started
     after = resource.getrusage(resource.RUSAGE_CHILDREN)
     proc.cpu_seconds = (after.ru_utime - before.ru_utime) + (after.ru_stime - before.ru_stime)
@@ -215,6 +215,14 @@ def warm_driver(work):
     return out
 
 
+def repeats(path, expected, times):
+    """Whether the file holds expected exactly times times, read a run at a time."""
+    if os.path.getsize(path) != len(expected) * times:
+        return False
+    with open(path, "rb") as f:
+        return all(f.read(len(expected)) == expected for _ in range(times))
+
+
 def measure_warm(bench, go_bin, able_bin, args):
     cwd = os.path.join(V12, bench.get("cwd", os.path.dirname(bench["able"])))
     generated = prepare_input(bench, args)
@@ -233,11 +241,16 @@ def measure_warm(bench, go_bin, able_bin, args):
         expected = proc.stdout
         go_times.append(elapsed)
     load = os.getloadavg()[0]
-    _, proc = run(java + argv, cwd, args.timeout * total)
+    # To a file: fourteen copies of a large output do not fit in memory.
+    printed = os.path.join(args.warm_dir, "stdout")
+    with open(printed, "wb") as f:
+        _, proc = run(java + argv, cwd, args.timeout * total, stdout=f)
     report = [line for line in proc.stderr.decode(errors="replace").splitlines() if line.startswith("able-warm ")]
     if proc.returncode != 0 or not report:
         return {"status": "ERROR", "detail": f"exit able={proc.returncode}: " + proc.stderr.decode(errors="replace")[-300:]}
-    if proc.stdout != expected * total:
+    same = repeats(printed, expected, total)
+    os.remove(printed)
+    if not same:
         return {"status": "MISMATCH", "detail": "a repeated run printed something else than the Go program"}
     able = [int(t) / 1e9 for t in report[-1].split()[1:]]
     go_times, judged = go_times[1:], able[args.warm_discard:]
