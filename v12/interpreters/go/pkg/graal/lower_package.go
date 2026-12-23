@@ -2,11 +2,13 @@ package graal
 
 import (
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
+	"able/interpreter-go/pkg/shadow"
 )
 
 type pkgScope struct {
@@ -36,7 +38,14 @@ func aliasesOf(fn *fnSig) map[string]*pkgScope {
 	return fn.home.aliases
 }
 
-func compileLoadedProgram(path string, program *driver.Program, dynamicSource ...bool) ([]byte, error) {
+func compileLoadedProgram(path string, program *driver.Program, dynamicSource ...bool) (body []byte, err error) {
+	defer func() {
+		if err != nil {
+			if text := err.Error(); shadow.SourceName(text) != text {
+				err = errors.New(shadow.SourceName(text))
+			}
+		}
+	}()
 	if program.Entry == nil || program.Entry.AST == nil {
 		return nil, fmt.Errorf("%s: package has no entry", path)
 	}

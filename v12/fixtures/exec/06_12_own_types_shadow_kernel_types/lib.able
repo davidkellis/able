@@ -1,0 +1,8 @@
+package lib
+
+struct Range { lo: i32 }
+struct Hash T { seed: T }
+union Ordering = Less | More
+struct Less
+struct More { by: i32 }
+fn compare(a: i32, b: i32) -> Ordering { if a < b { Less } else { More { by: a - b } } }

@@ -1,0 +1,56 @@
+package exec_04_07_04_constructor_alias_impl_targets
+
+## Semantics (spec 4.1.4, 4.7.4, 10.2.3): a constructor implementation may
+## target a partially applied constructor or an alias of one; `Pair String`
+## and `Pair String _` are the same constructor.
+
+struct Box T { v: T }
+struct Entry K V { k: K, v: V }
+union Maybe T = nil | T
+
+type B1 = Box
+type B2 = Box _
+type Named = Entry String _
+type Named2 = Named
+type M = Maybe
+type Row = Array
+
+interface Take A for F _ {
+  fn take(self: Self A) -> A
+  fn change<B>(self: Self A, f: A -> B) -> Self B
+}
+interface Size A for F _ { fn size_of(self: Self A) -> i32 }
+interface Tag A for F _ { fn tag(self: Self A) -> String }
+interface Mark A for F _ { fn mark(self: Self A) -> String }
+
+impl Take A for Entry String {
+  fn take(self: Self A) -> A { self.v }
+  fn change<B>(self: Self A, f: A -> B) -> Self B { Entry { k: self.k, v: f(self.v) } }
+}
+impl Size A for B1 { fn size_of(self: Self A) -> i32 { 1 } }
+impl Tag A for B2 { fn tag(self: Self A) -> String { "box" } }
+impl Size A for Named2 { fn size_of(self: Self A) -> i32 { 2 } }
+impl Mark A for M { fn mark(self: Self A) -> String { "maybe" } }
+impl Tag A for Row { fn tag(self: Self A) -> String { "row" } }
+impl Tag A for Entry String _ { fn tag(self: Self A) -> String { `entry ${self.k}` } }
+
+fn main() -> void {
+  e := Entry { k: "a", v: 3 }
+  print(e.take())
+  print(e.change({ x => `<${x}>` }).take())
+  print(e.size_of())
+  print(e.tag())
+  print(Box { v: 1 }.size_of())
+  print(Box { v: 1 }.tag())
+  m: Maybe i32 := 4
+  print(m.mark())
+  print([1, 2].tag())
+  dynamic() or { err => print(err.message()) }
+}
+
+fn dynamic() -> !void {
+  p := dyn.def_package("constructor.targets")!
+  p.def("struct Entry K V { k: K, v: V }\ntype Named = Entry String _\ninterface Take A for F _ { fn take(self: Self A) -> A }\nimpl Take A for Named { fn take(self: Self A) -> A { self.v } }\nfn go() -> i32 { Entry { k: \"a\", v: 6 }.take() }")!
+  dynimport constructor.targets.{go}
+  print(go())
+}

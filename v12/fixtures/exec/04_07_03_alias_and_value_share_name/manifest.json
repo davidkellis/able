@@ -1,0 +1,15 @@
+{
+  "description": "a type alias and a function share a name",
+  "expect": {
+    "stdout": [
+      "<a>",
+      "3",
+      "4",
+      "0",
+      "<z>",
+      "5",
+      "runtime"
+    ],
+    "exit": 0
+  }
+}
