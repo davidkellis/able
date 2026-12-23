@@ -18,7 +18,7 @@ func functionTypeLabel(name string, fn FunctionType) string {
 	if fn.Definition != nil && fn.Definition.ID != nil {
 		return ast.FunctionLabel(fn.Definition)
 	}
-	return name + formatTypeForReturnDiagnostic(fn)
+	return name + formatType(fn)
 }
 
 func functionTypeLabels(name string, fns []FunctionType) []string {

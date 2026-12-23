@@ -88,11 +88,8 @@ func resultText(inner formattedType) formattedType {
 	return formattedType{text: "!" + inner.prefixOperand(), prec: precPrefix}
 }
 
-// typePrinter renders checker types; hideTypeParams prints type parameters
-// as Unknown, except inside struct instances and alias targets.
-type typePrinter struct {
-	hideTypeParams bool
-}
+// typePrinter renders checker types.
+type typePrinter struct{}
 
 func (p typePrinter) list(types []Type) []formattedType {
 	out := make([]formattedType, len(types))
@@ -122,7 +119,7 @@ func (p typePrinter) format(t Type) formattedType {
 		}
 		return atomText("float")
 	case TypeParameterType:
-		if val.ParameterName == "" || p.hideTypeParams {
+		if val.ParameterName == "" {
 			return atomText("Unknown")
 		}
 		return atomText(namespaceParameterLabel(val.ParameterName))
@@ -239,10 +236,6 @@ func typeName(t Type) string {
 
 func formatType(t Type) string {
 	return typePrinter{}.format(t).text
-}
-
-func formatTypeForReturnDiagnostic(t Type) string {
-	return typePrinter{hideTypeParams: true}.format(t).text
 }
 
 // formatTypeExpressionNode renders a type expression in source spelling.

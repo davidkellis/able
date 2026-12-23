@@ -1,0 +1,4 @@
+{
+  "description": "An interface and its implementation may use one name for different type parameters",
+  "expect": { "stdout": ["1 2", "42"] }
+}

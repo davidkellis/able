@@ -59,7 +59,7 @@ func instantiateLiteralFields(info StructType, args []Type, fields map[string]Ty
 
 func instantiatedFieldType(declared, current Type, subst map[string]Type) Type {
 	typ := substituteType(declared, subst)
-	if containsUnknownType(typ) && current != nil && !isUnknownType(current) {
+	if containsUnknownType(typ) && current != nil && !isUnknownType(current) && !exactTypeEquivalent(current, declared) {
 		return current
 	}
 	return typ

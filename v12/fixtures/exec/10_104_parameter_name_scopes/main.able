@@ -1,0 +1,32 @@
+package exec_10_104_parameter_name_scopes
+
+## An interface and its implementation name their type parameters
+## independently (10.1, 10.2): the same letter in both means two things.
+
+interface Copy for T { fn copy(self: Self) -> Self }
+interface Source T for S {
+  fn get(self: Self) -> T
+  fn twice(self: Self) -> Array T { [self.get(), self.get()] }
+}
+
+struct Bag T { value: T }
+
+methods Bag T {
+  fn put(self: Self, value: T) -> void { self.value = value }
+  fn replaced(self: Self, value: T) -> Bag T {
+    result := self.copy()
+    result.put(value)
+    result
+  }
+}
+
+impl Copy for Bag T { fn copy(self: Self) -> Self { Bag T { value: self.value } } }
+impl Source (Array T) for Bag T { fn get(self: Self) -> Array T { [self.value] } }
+
+fn main() -> !void {
+  one := Bag { value: 1 }
+  two := one.replaced(2)
+  print(`${one.value} ${two.value}`)
+  pairs: Array (Array i32) := two.twice()
+  print(pairs[1]![0]! + 40)
+}

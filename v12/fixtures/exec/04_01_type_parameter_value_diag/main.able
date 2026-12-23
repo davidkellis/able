@@ -1,0 +1,16 @@
+package exec_04_01_type_parameter_value_diag
+
+## Callers choose T, so a value of type T fits no concrete type.
+
+struct Box T { value: T }
+
+fn next(n: i32) -> i32 { n + 1 }
+fn returned<T>(x: T) -> i32 { x }
+fn passed<T>(x: T) -> i32 { next(x) }
+fn bound<T>(box: Box T) -> String {
+  text: String := box.value
+  text
+}
+fn optional<T>(x: T) -> ?i32 { x }
+
+fn main() -> void { print(passed(1)) }

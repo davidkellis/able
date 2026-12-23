@@ -38,7 +38,21 @@ func typeFits(from, to Type) bool {
 		return true
 	}
 	if isTypeParameter(from) {
-		return true
+		// A value of a type parameter's type may be anything its caller picks,
+		// so it fits no concrete type; its bounds decide about interfaces.
+		switch target := to.(type) {
+		case InterfaceType, IteratorType:
+			return true
+		case AppliedType:
+			if _, isInterface := target.Base.(InterfaceType); isInterface {
+				return true
+			}
+			return false
+		case NullableType, UnionLiteralType, UnionType:
+		default:
+			success, isResult := resultSuccessType(to)
+			return isResult && typeFits(from, success)
+		}
 	}
 	// A Result is the union of its success type and Error in every value
 	// context, including arguments and bindings as well as function returns.

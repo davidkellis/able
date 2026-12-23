@@ -1,0 +1,11 @@
+{
+  "description": "A value of a type parameter's type fits no concrete type",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/04_01_type_parameter_value_diag/main.able:8:29 typechecker: function 'returned' body returns T, expected i32",
+      "typechecker: v12/fixtures/exec/04_01_type_parameter_value_diag/main.able:9:34 typechecker: argument 1 has type T, expected i32",
+      "typechecker: v12/fixtures/exec/04_01_type_parameter_value_diag/main.able:11:3 typechecker: this pattern does not match every value of type T; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)",
+      "typechecker: v12/fixtures/exec/04_01_type_parameter_value_diag/main.able:14:30 typechecker: function 'optional' body returns T, expected ?i32"
+    ]
+  }
+}

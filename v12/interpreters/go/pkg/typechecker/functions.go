@@ -191,8 +191,8 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 						fmt.Sprintf(
 							"typechecker: function '%s' body returns %s, expected %s",
 							defName(def),
-							formatTypeForReturnDiagnostic(bodyType),
-							formatTypeForReturnDiagnostic(expectedReturn),
+							formatType(bodyType),
+							formatType(expectedReturn),
 						),
 						def.Body,
 						bodyType,

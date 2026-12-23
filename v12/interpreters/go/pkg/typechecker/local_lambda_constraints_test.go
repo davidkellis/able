@@ -68,7 +68,7 @@ func TestLocalLambdaCompatibleCallableConstraintsInferOneSignature(t *testing.T)
 		Return: IntegerType{Suffix: "i32"},
 	}
 	if !exactTypeEquivalent(inferred, want) {
-		t.Fatalf("expected (i32) -> i32, got %s", formatTypeForReturnDiagnostic(inferred))
+		t.Fatalf("expected (i32) -> i32, got %s", formatType(inferred))
 	}
 }
 
@@ -87,7 +87,7 @@ func TestLocalLambdaImplicitDeclarationUsesCallableConstraint(t *testing.T) {
 	if !ok {
 		t.Fatal("expected inferred implicitly declared lambda signature")
 	}
-	if got := formatTypeForReturnDiagnostic(inferred); got != "(i64) -> i64" {
+	if got := formatType(inferred); got != "(i64) -> i64" {
 		t.Fatalf("expected (i64) -> i64, got %s", got)
 	}
 }
@@ -134,7 +134,7 @@ func TestLocalLambdaDirectInvocationInfersCompleteSignature(t *testing.T) {
 	if !ok {
 		t.Fatal("expected inferred direct-invocation signature")
 	}
-	if got := formatTypeForReturnDiagnostic(inferred); got != "(i32) -> i32" {
+	if got := formatType(inferred); got != "(i32) -> i32" {
 		t.Fatalf("expected (i32) -> i32, got %s", got)
 	}
 }
@@ -159,12 +159,12 @@ func TestLocalLambdaTypedBindingUsesCallableContext(t *testing.T) {
 	if !ok {
 		t.Fatal("expected typed binding to infer the lambda signature")
 	}
-	if got := formatTypeForReturnDiagnostic(inferred); got != "(i64) -> i64" {
+	if got := formatType(inferred); got != "(i64) -> i64" {
 		bindingType, _ := checker.infer.get(binding)
 		t.Fatalf(
 			"expected (i64) -> i64, got %s (binding %s)",
 			got,
-			formatTypeForReturnDiagnostic(bindingType),
+			formatType(bindingType),
 		)
 	}
 }
@@ -186,11 +186,11 @@ func TestLocalCallableAnnotationUsesLexicalRenamedType(t *testing.T) {
 	)
 	callable, ok := resolved.(FunctionType)
 	if !ok {
-		t.Fatalf("expected callable type, got %s", formatTypeForReturnDiagnostic(resolved))
+		t.Fatalf("expected callable type, got %s", formatType(resolved))
 	}
 	result, ok := callable.Return.(StructType)
 	if !ok {
-		t.Fatalf("expected renamed struct result, got %s", formatTypeForReturnDiagnostic(callable.Return))
+		t.Fatalf("expected renamed struct result, got %s", formatType(callable.Return))
 	}
 	if _, ok := result.Fields["remote"]; !ok {
 		t.Fatalf("expected lexical RemoteThing type, got %#v", result)
@@ -225,7 +225,7 @@ func TestLocalLambdaReturnContextConstrainsBinding(t *testing.T) {
 	if !ok {
 		t.Fatal("expected return context to infer the local lambda signature")
 	}
-	if got := formatTypeForReturnDiagnostic(inferred); got != "(i64) -> i64" {
+	if got := formatType(inferred); got != "(i64) -> i64" {
 		t.Fatalf("expected (i64) -> i64, got %s", got)
 	}
 }
@@ -255,7 +255,7 @@ func TestLocalLambdaExplicitDynamicUseRemainsUnconstrained(t *testing.T) {
 		t.Fatal("expected initial erased lambda inference")
 	}
 	if complete, ok := inferred.(FunctionType); !ok || completeMonomorphicFunctionType(complete) {
-		t.Fatalf("expected unresolved callable signature, got %s", formatTypeForReturnDiagnostic(inferred))
+		t.Fatalf("expected unresolved callable signature, got %s", formatType(inferred))
 	}
 }
 
@@ -277,11 +277,11 @@ func TestLocalLambdaConstraintsRespectLexicalShadowing(t *testing.T) {
 		t.Fatalf("expected shadowed lambdas to constrain independently, got %v", diags)
 	}
 	if got, ok := checker.infer.get(outer); !ok ||
-		formatTypeForReturnDiagnostic(got) != "(i32) -> i32" {
+		formatType(got) != "(i32) -> i32" {
 		t.Fatalf("expected outer i32 signature, got %v", got)
 	}
 	if got, ok := checker.infer.get(inner); !ok ||
-		formatTypeForReturnDiagnostic(got) != "(i64) -> i64" {
+		formatType(got) != "(i64) -> i64" {
 		t.Fatalf("expected inner i64 signature, got %v", got)
 	}
 }

@@ -301,6 +301,7 @@ func (c *Checker) buildImplementationMethodCandidate(spec ImplementationSpec, ob
 		}
 	}
 	method, ok := spec.Methods[name]
+	written := ok
 	if !ok {
 		if iface.InterfaceName != "" && iface.DefaultMethods != nil && iface.DefaultMethods[name] {
 			if ifaceMethod, found := iface.Methods[name]; found {
@@ -345,6 +346,8 @@ func (c *Checker) buildImplementationMethodCandidate(spec ImplementationSpec, ob
 			substitution[param.Name] = UnknownType{}
 		}
 	}
+	interfaceScope := cloneTypeMap(substitution)
+	restoreImplementationParams(substitution, spec, subst)
 	actualArgs := make([]Type, len(spec.InterfaceArgs))
 	for i, arg := range spec.InterfaceArgs {
 		actualArgs[i] = substituteType(arg, substitution)
@@ -358,8 +361,11 @@ func (c *Checker) buildImplementationMethodCandidate(spec ImplementationSpec, ob
 			return implementationMethodBuild{}, 0, false, annotated
 		}
 	}
-	if len(substitution) > 0 {
+	if written {
 		method = substituteFunctionScope(method, substitution)
+	} else {
+		bindInterfaceParams(interfaceScope, iface, actualArgs)
+		method = substituteFunctionScope(method, interfaceScope)
 	}
 	if len(substitutedObligations) > 0 {
 		method.Obligations = append(method.Obligations, substitutedObligations...)

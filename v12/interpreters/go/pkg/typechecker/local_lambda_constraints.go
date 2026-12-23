@@ -101,8 +101,8 @@ func (c *Checker) constrainLocalLambdaBinding(
 			Message: fmt.Sprintf(
 				"typechecker: local lambda '%s' has conflicting callable constraints %s and %s",
 				name,
-				formatTypeForReturnDiagnostic(*binding.signature),
-				formatTypeForReturnDiagnostic(expected),
+				formatType(*binding.signature),
+				formatType(expected),
 			),
 			Node: node,
 		}

@@ -24,7 +24,7 @@ func (c *Checker) contextualFunctionValue(expr ast.Expression, actual Type, expe
 			return nil, best
 		}
 		message = fmt.Sprintf("typechecker: callable value has type %s, expected %s",
-			formatTypeForReturnDiagnostic(best), formatTypeForReturnDiagnostic(expected))
+			formatType(best), formatType(expected))
 	}
 	return []Diagnostic{{Severity: SeverityError, Code: DiagnosticCodeCallableSignatureMismatch,
 		Message: message, Node: expr}}, expected
