@@ -99,14 +99,17 @@
               "name": "x"
             },
             "pattern": {
-              "type": "Identifier",
-              "name": "head"
-            },
-            "typeAnnotation": {
-              "type": "SimpleTypeExpression",
-              "name": {
+              "type": "TypedPattern",
+              "pattern": {
                 "type": "Identifier",
-                "name": "i32"
+                "name": "head"
+              },
+              "typeAnnotation": {
+                "type": "SimpleTypeExpression",
+                "name": {
+                  "type": "Identifier",
+                  "name": "i32"
+                }
               }
             }
           },

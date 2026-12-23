@@ -58,7 +58,10 @@ type StructLiteral struct {
 	Fields                  []*StructFieldInitializer `json:"fields"`
 	IsPositional            bool                      `json:"isPositional"`
 	FunctionalUpdateSources []Expression              `json:"functionalUpdateSources,omitempty"`
-	TypeArguments           []TypeExpression          `json:"typeArguments,omitempty"`
+	// UpdateOffsets[i] counts the Fields written before the i-th spread; nil
+	// when every spread comes first. See Entries.
+	UpdateOffsets []int            `json:"updateOffsets,omitempty"`
+	TypeArguments []TypeExpression `json:"typeArguments,omitempty"`
 }
 
 func NewStructLiteral(fields []*StructFieldInitializer, isPositional bool, structType *Identifier, functionalUpdateSources []Expression, typeArgs []TypeExpression) *StructLiteral {

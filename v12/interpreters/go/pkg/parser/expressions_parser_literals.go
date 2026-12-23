@@ -191,6 +191,8 @@ func (ctx *parseContext) parseStructLiteral(node *sitter.Node) (ast.Expression, 
 
 	fields := make([]*ast.StructFieldInitializer, 0)
 	var functionalUpdates []ast.Expression
+	var updateOffsets []int
+	spreadsFirst := true
 
 	for i := uint(0); i < node.NamedChildCount(); i++ {
 		child := node.NamedChild(i)
@@ -255,6 +257,8 @@ func (ctx *parseContext) parseStructLiteral(node *sitter.Node) (ast.Expression, 
 				return nil, err
 			}
 			functionalUpdates = append(functionalUpdates, expr)
+			updateOffsets = append(updateOffsets, len(fields))
+			spreadsFirst = spreadsFirst && len(fields) == 0
 		default:
 			expr, err := ctx.parseExpression(elem)
 			if err != nil {
@@ -274,7 +278,11 @@ func (ctx *parseContext) parseStructLiteral(node *sitter.Node) (ast.Expression, 
 		}
 	}
 
-	return annotateExpression(ast.NewStructLiteral(fields, positional, structType, functionalUpdates, typeArgs), node), nil
+	literal := ast.NewStructLiteral(fields, positional, structType, functionalUpdates, typeArgs)
+	if !spreadsFirst {
+		literal.UpdateOffsets = updateOffsets
+	}
+	return annotateExpression(literal, node), nil
 }
 
 func (ctx *parseContext) parseMapLiteral(node *sitter.Node) (ast.Expression, error) {
