@@ -24,10 +24,14 @@ func (g *gen) scanStmts(stmts []ast.Statement) error {
 }
 
 func (g *gen) scanStmt(stmt ast.Statement) (err error) {
+	defer func() { g.locateFailure(err, stmt) }()
 	if g.scannedStmts[stmt] {
 		return nil
 	}
 	g.scannedStmts[stmt] = true
+	if _, failed := g.evaluationFailureOf(stmt); failed {
+		return g.scanEvaluationFailure(stmt)
+	}
 	defer g.inRegion(stmt)()
 	defer func() {
 		if err != nil {
@@ -218,9 +222,12 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 }
 
 func (g *gen) scanExpr(expr ast.Expression) (err error) {
-	defer func() { locateAmbiguity(err, expr) }()
+	defer func() { g.locateFailure(err, expr) }()
 	if expr == nil {
 		return nil
+	}
+	if _, failed := g.evaluationFailureOf(expr); failed {
+		return g.scanEvaluationFailure(expr)
 	}
 	defer g.inRegion(expr)()
 	if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {

@@ -126,7 +126,8 @@ func eraseTypeEvidence(value valType) valType {
 		}
 	}
 	value.variants = eraseUnionVariants(value.variants)
-	value.groups = nil
+	// `T | End` for a named union T: the layout belongs to that T.
+	value.groups = eraseUnionVariants(value.groups)
 	return value
 }
 

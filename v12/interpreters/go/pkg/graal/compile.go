@@ -423,6 +423,9 @@ func (g *gen) emitFunctionBody(block *ast.BlockExpression) (bool, error) {
 			} else {
 				typ, err = g.emitStatementValue(stmt)
 			}
+			if err == transferredOperand || err == nil && typ.kind == kindNever {
+				return true, nil // `[1, fail()]` never has a value to return.
+			}
 			if err != nil {
 				return false, err
 			}
@@ -452,6 +455,7 @@ func (g *gen) emitStmtList(stmts []ast.Statement) (bool, error) {
 
 func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 	defer func() {
+		g.locateFailure(err, stmt)
 		if err == transferredOperand {
 			terminated, err = true, nil
 		}
@@ -463,6 +467,10 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 	hint, hinted := g.hint, g.hinted
 	g.hinted = false
 	defer func() { g.hint, g.hinted = hint, hinted }()
+	if message, failed := g.evaluationFailureOf(stmt); failed {
+		_, err := g.emitEvaluationFailure(stmt, message)
+		return true, err
+	}
 	if expr, ok := stmt.(ast.Expression); ok {
 		if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {
 			if err != nil {
@@ -691,7 +699,7 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 }
 
 func (g *gen) emitRawExpr(expr ast.Expression) (_ valType, err error) {
-	defer func() { locateAmbiguity(err, expr) }()
+	defer func() { g.locateFailure(err, expr) }()
 	if binding, found := g.importedCallableValue(expr); found {
 		g.emitDynamicConsumer(binding, "()"+fieldValueType().descriptor(), "reference")
 		return dynamicValueType(), nil

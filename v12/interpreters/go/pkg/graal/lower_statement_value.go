@@ -48,7 +48,11 @@ func (g *gen) emitStatementValue(stmt ast.Statement) (valType, error) {
 		if g.flowNever(expr) {
 			return g.emitTransferExpr(expr)
 		}
-		return g.emitHandle(expr)
+		typ, err := g.emitHandle(expr)
+		if err == transferredOperand {
+			return valType{kind: kindNever}, nil // `[raise_it(), 1]`: no value to use.
+		}
+		return typ, err
 	}
 	terminated, err := g.emitStmt(stmt)
 	if err != nil {

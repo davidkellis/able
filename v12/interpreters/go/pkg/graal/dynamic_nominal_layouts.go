@@ -42,8 +42,15 @@ type dynamicNominalField struct {
 func dynamicNominalPrefix(prefix, file string, node ast.Node) string {
 	origin := dynamicNominalOrigin(file, node)
 	context := compilingDynamicGlobals
+	name := "\x00" + strings.TrimPrefix(dynamicDeclarationKey(node), "type:")
 	if origin == "" {
-		if context == nil || !context.files[filepath.Clean(file)] && !context.files[filepath.Clean(sourceOrigins[node])] {
+		if context == nil {
+			return prefix
+		}
+		if known, found := context.prefixes[foreignNominalDeclaration(file, node)+name]; found {
+			return known
+		}
+		if !context.files[filepath.Clean(file)] && !context.files[filepath.Clean(sourceOrigins[node])] {
 			return prefix
 		}
 		origin = foreignNominalDeclaration(file, node)
@@ -51,7 +58,7 @@ func dynamicNominalPrefix(prefix, file string, node ast.Node) string {
 		prefix = fmt.Sprintf("%sd%x", prefix, sha256.Sum256([]byte(origin)))
 	}
 	if context != nil {
-		key := origin + "\x00" + strings.TrimPrefix(dynamicDeclarationKey(node), "type:")
+		key := origin + name
 		if known, found := context.prefixes[key]; found {
 			return known
 		}

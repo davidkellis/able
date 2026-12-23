@@ -340,5 +340,8 @@ func (g *gen) emitValueMethod(obj valType, name string, args []ast.Expression, t
 			}
 		}
 	}
+	if g.inDynamicRealm() {
+		return valType{}, g.failCall(at, args, "missing field '%s'", name)
+	}
 	return valType{}, g.failCall(at, args, "method %s on %s is not supported here", name, obj)
 }

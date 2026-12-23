@@ -934,5 +934,9 @@
   {"id": "exec/06_10_open_receiver_methods", "status": "seeded", "spec_sections": ["6.10", "9.4"], "focus": "Members of a receiver known only at run time come from the package declaring its type; private methods and free functions are excluded"},
   {"id": "exec/06_10_dynamic_library_values", "status": "seeded", "spec_sections": ["6.10", "9.4", "10.2"], "focus": "Stdlib and user values keep identity, methods and implementations in runtime-defined functions with unannotated parameters"},
   {"id": "exec/09_04_type_method_values", "status": "seeded", "spec_sections": ["9.2", "9.4", "7.7"], "focus": "Type.method as a value: instance and type-qualified functions, generic owners, overloads selected by context, unions and runtime-defined code"},
-  {"id": "exec/10_01_composite_self_arguments", "status": "seeded", "spec_sections": ["10.1.5", "10.2"], "focus": "Composite interfaces whose constituents take the self type as an argument, as bounds over primitives and user types"}
+  {"id": "exec/10_01_composite_self_arguments", "status": "seeded", "spec_sections": ["10.1.5", "10.2"], "focus": "Composite interfaces whose constituents take the self type as an argument, as bounds over primitives and user types"},
+  {"id": "exec/06_10_dynamic_operator_errors", "status": "seeded", "spec_sections": ["6.10"], "focus": "Operations without an applicable declaration in runtime-defined code raise when they are evaluated."},
+  {"id": "exec/06_10_dynamic_broad_program", "status": "seeded", "spec_sections": ["6.10"], "focus": "A runtime-defined package using most of the language and the standard library."},
+  {"id": "exec/10_01_union_type_arguments", "status": "seeded", "spec_sections": ["4.6", "10.1"], "focus": "A named union given as a type argument keeps its methods through `T | End`."},
+  {"id": "exec/11_03_raising_operand_result", "status": "seeded", "spec_sections": ["11.3"], "focus": "An operand that raises ends the enclosing expression of a value-returning function."}
 ]

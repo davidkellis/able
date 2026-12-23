@@ -1,0 +1,64 @@
+## Code defined at run time is not checked beforehand (spec 6.10): an operation
+## without an applicable declaration raises an Error when it is evaluated, after
+## its operands. The rest of the definition works.
+struct Host { h: i32 }
+
+fn attempt(f: () -> void) -> void {
+  do { f() } rescue { case _: Error => print("raised") }
+}
+
+fn main() -> void {
+  p := dyn.def_package("demo.ops")!!
+  p.def {
+    struct N { v: i32 }
+    struct Box T { v: T }
+    methods Box T { fn squared(self: Self) -> T { print("squared"); self.v * self.v } }
+
+    fn say(n: i32) -> N { print(`say ${n}`); N { v: n } }
+    fn square(x) { print("square"); x * x }
+    fn twice<T>(x: T) -> T { print("twice"); x + x }
+    fn both() { say(1) + say(2) }
+    fn branch(b: bool) -> i32 { if b { say(3) * 2; 1 } else { 7 } }
+    fn less() { say(4) < say(5) }
+    fn minus() { -say(6) }
+    fn read() { say(7)[0] }
+    fn write() { n := say(8); n[0] = 3 }
+    fn compound() { n := say(9); n += 2; n }
+    fn text() -> String { `<${say(10) + 1}>` }
+    fn elements() { [say(11) + 1, say(12)] }
+    fn closure() { f := { n: N => n - n }; f(say(13)) }
+    fn method() { say(14).nope(1) }
+    fn cleanup() { do { say(15) + 1 } ensure { print("cleanup") } }
+    fn inside() -> String { do { both(); "none" } rescue { case _: Error => "rescued" } }
+    fn task() { t := spawn { say(16) + 1 }; t.value() match { case _: Error => "failed task", case _ => "ok" } }
+    fn boxed(x) { Box { v: x } }
+  }!!
+  dynimport demo.ops.{square, twice, both, branch, less, minus, read, write, compound}
+  dynimport demo.ops.{text, elements, closure, method, cleanup, inside, task, boxed}
+  print(square(3))
+  print(square(1.5))
+  attempt({ => print(square(Host { h: 1 })) })
+  print(twice(5))
+  attempt({ => print(twice(Host { h: 1 })) })
+  attempt({ => print(both()) })
+  print(branch(false))
+  attempt({ => print(branch(true)) })
+  attempt({ => print(less()) })
+  attempt({ => print(minus()) })
+  attempt({ => print(read()) })
+  attempt({ => write() })
+  attempt({ => print(compound()) })
+  attempt({ => print(text()) })
+  attempt({ => print(elements()) })
+  attempt({ => print(closure()) })
+  attempt({ => print(method()) })
+  attempt({ => print(cleanup()) })
+  print(inside())
+  print(task())
+  print(boxed(4).squared())
+  attempt({ => print(boxed("s").squared()) })
+  ## A later implementation makes the same source work.
+  p.def("impl Add N N for N { fn add(self: Self, o: N) -> N { N { v: self.v + o.v } } }")!!
+  print(both().v)
+  dyn.eval("struct K {}\nK {} + K {}") match { case _: Error => print("eval failed"), case _ => print("value") }
+}

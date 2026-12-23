@@ -1,0 +1,15 @@
+{
+  "description": "A named union given as a type argument keeps its methods through `T | End`.",
+  "expect": {
+    "stdout": [
+      "2.0",
+      "0.0",
+      "2.0",
+      "1.5",
+      "0.0",
+      "4.0",
+      "6"
+    ],
+    "exit": 0
+  }
+}

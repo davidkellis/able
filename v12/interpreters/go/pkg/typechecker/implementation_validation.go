@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -648,6 +649,29 @@ func formatTypeForMessage(t Type) string {
 	return formatType(t)
 }
 
+// literalUnionMembers flattens `T | End` for a `T` that is itself written as a
+// union. The order of the members is not significant (spec 4.6.1).
+func literalUnionMembers(union UnionLiteralType) []Type {
+	var members []Type
+	for _, member := range union.Members {
+		if nested, ok := member.(UnionLiteralType); ok {
+			members = append(members, literalUnionMembers(nested)...)
+		} else {
+			members = append(members, member)
+		}
+	}
+	return members
+}
+
+func signatureMembersWithin(members, others []Type) bool {
+	for _, member := range members {
+		if !slices.ContainsFunc(others, func(other Type) bool { return typesEquivalentForSignature(member, other) }) {
+			return false
+		}
+	}
+	return true
+}
+
 func typesEquivalentForSignature(a, b Type) bool {
 	if a == nil || b == nil {
 		return isUnknownType(a) || isUnknownType(b)
@@ -712,15 +736,8 @@ func typesEquivalentForSignature(a, b Type) bool {
 		}
 	case UnionLiteralType:
 		if bv, ok := b.(UnionLiteralType); ok {
-			if len(av.Members) != len(bv.Members) {
-				return false
-			}
-			for i := range av.Members {
-				if !typesEquivalentForSignature(av.Members[i], bv.Members[i]) {
-					return false
-				}
-			}
-			return true
+			left, right := literalUnionMembers(av), literalUnionMembers(bv)
+			return signatureMembersWithin(left, right) && signatureMembersWithin(right, left)
 		}
 	case FunctionType:
 		bv, ok := b.(FunctionType)
