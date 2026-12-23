@@ -14,7 +14,7 @@ fn main() -> void {
   whole := 7_i64.to_r()
   print(`whole ${whole.numerator()} ${whole.denominator()}`)
 
-  half := 0.5.to_r()
+  half := 0.5.to_r()!!
   print(`half ${half.numerator()} ${half.denominator()}`)
 
   sum := half + Ratio.new(1, 4)

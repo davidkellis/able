@@ -120,9 +120,26 @@ func (g *gen) generatorCandidate(value valType, name string, args []ast.Expressi
 		return nil, false, nil
 	}
 	if len(explicit) != 0 || !g.callableArgumentsMatch(sig.params[1:], args) {
-		return nil, true, g.fail(nil, "generator %s arguments do not match", name)
+		return nil, true, g.generatorArgumentError(sig, name, args)
 	}
 	return &callableCandidate{sig: sig, params: sig.params, ret: sig.ret, arguments: args}, true, nil
+}
+
+func (g *gen) generatorArgumentError(sig *fnSig, name string, args []ast.Expression) error {
+	if name == "$put" { // The direct plan's name for yield.
+		name = "yield"
+	}
+	if len(args) != len(sig.params)-1 {
+		return g.fail(nil, "generator %s expects %d arguments, got %d", name, len(sig.params)-1, len(args))
+	}
+	if len(args) == 0 {
+		return g.fail(nil, "generator %s takes no type arguments", name)
+	}
+	got := "another type"
+	if typ, err := g.inferHandleType(args[0]); err == nil {
+		got = typ.String()
+	}
+	return g.fail(args[0], "generator yields %s, got %s", sig.params[1].String(), got)
 }
 
 func (g *gen) generatorPartial(mem *ast.MemberAccessExpression, value valType, args []ast.Expression, explicit []ast.TypeExpression, access bool) (*partialPlan, bool, error) {

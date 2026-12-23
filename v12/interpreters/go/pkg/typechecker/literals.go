@@ -313,6 +313,18 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 			}
 		}
 	}
+	if _, callable := expected.(FunctionType); callable {
+		// A placeholder lambda (`@ + x` returned as `i32 -> i32`) takes the
+		// expected function type of its arity (spec 7.6.3).
+		if _, lambda := c.placeholderLambdaPlan(env, expr); lambda {
+			return c.checkPlaceholderArgument(env, expr, expected)
+		}
+	}
+	if literal, ok := expr.(*ast.IteratorLiteral); ok && literal != nil {
+		diags, typ := c.checkIteratorLiteral(env, literal, expected)
+		c.infer.set(literal, typ)
+		return diags, typ
+	}
 	if literal, ok := expr.(*ast.MapLiteral); ok {
 		return c.checkMapLiteral(env, literal, expected)
 	}
@@ -327,9 +339,6 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	}
 	if call, ok := expr.(*ast.FunctionCall); ok && call != nil {
 		if _, lambda := c.placeholderLambdaPlan(env, call); lambda {
-			if _, callable := expected.(FunctionType); callable {
-				return c.checkPlaceholderArgument(env, call, expected)
-			}
 			return c.checkExpression(env, call)
 		}
 		return c.checkFunctionCallExpressionWithExpectedReturn(env, call, expected)
@@ -339,13 +348,6 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	}
 	if match, ok := expr.(*ast.MatchExpression); ok && match != nil {
 		return c.checkMatchExpressionWithExpectedType(env, match, expected)
-	}
-	if _, callable := expected.(FunctionType); callable {
-		// A placeholder lambda (`@ + x` returned as `i32 -> i32`) takes the
-		// expected function type of its arity (spec 7.6.3).
-		if _, lambda := c.placeholderLambdaPlan(env, expr); lambda {
-			return c.checkPlaceholderArgument(env, expr, expected)
-		}
 	}
 	diags, actual := c.checkExpression(env, expr)
 	if callable, ok := expected.(FunctionType); ok && completeMonomorphicFunctionType(callable) {
@@ -357,7 +359,7 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	if adopted, ok := c.adoptNumericLiteralContext(expr, actual, expected); ok {
 		return diags, adopted
 	}
-	return diags, actual
+	return append(diags, c.unboundedLiteralDiagnostics(expr, expected)...), actual
 }
 
 func (c *Checker) checkBlockExpressionWithExpectedType(env *Environment, e *ast.BlockExpression, expected Type) ([]Diagnostic, Type) {
@@ -428,6 +430,9 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 	if ident, ok := e.Callee.(*ast.Identifier); ok && ident != nil {
 		builtinName = ident.Name
 	}
+	if yieldDiags, yielded := c.checkGeneratorYieldCall(env, e); yielded {
+		return yieldDiags, StructType{StructName: "void"}
+	}
 	argTypes := make([]Type, len(e.Arguments))
 	calleeType := Type(UnknownType{})
 	calleeExpr := e.Callee
@@ -487,6 +492,11 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			c.narrowLocalFromExpected(env, arg, fn.Params[i])
 		}
 		expected := c.callArgumentExpectedType(calleeType, e, i, argTypes, arg)
+		if _, open := expected.(TypeParameterType); open {
+			// The callee's own parameter, or the caller's of the same name;
+			// the instantiated signature decides below.
+			expected = nil
+		}
 		if expected == nil && overloadedFunctionArgument(env, arg) {
 			if want, ok := c.argumentExpectedType(calleeType, e, i, argTypes).(FunctionType); ok {
 				expected = want
@@ -494,6 +504,8 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		}
 		if expected != nil {
 			argDiags, argType = c.checkExpressionWithExpectedType(env, arg, expected)
+		} else if want := argumentParameter(calleeType, i); e.PlaceholderCallableArgument(i) && c.literalBoundsPlaceholders(arg, want) {
+			argDiags, argType = c.checkExpressionWithExpectedType(env, arg, want)
 		} else if e.PlaceholderCallableArgument(i) {
 			argDiags, argType = c.checkPlaceholderArgument(env, arg, c.argumentExpectedType(calleeType, e, i, argTypes))
 		} else {
@@ -570,6 +582,8 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			}
 			if adopted, ok := c.adoptNumericLiteralContext(argument, argTypesForCheck[i], expectedParams[i]); ok {
 				argTypesForCheck[i] = adopted
+			} else if param, ok := normalizeSpecialType(expectedParams[i]).(TypeParameterType); ok && !ownParams[param.ParameterName] {
+				diags = append(diags, c.unboundedLiteralDiagnostics(argument, param)...)
 			}
 		}
 		optionalLast := false
@@ -667,93 +681,6 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 
 func (c *Checker) checkFunctionCallExpression(env *Environment, e *ast.FunctionCall) ([]Diagnostic, Type) {
 	return c.checkFunctionCallExpressionWithExpectedReturn(env, e, UnknownType{})
-}
-
-func (c *Checker) checkIteratorLiteral(env *Environment, lit *ast.IteratorLiteral) ([]Diagnostic, Type) {
-	if lit == nil {
-		return nil, IteratorType{Element: UnknownType{}}
-	}
-	c.taskBodyDepth++
-	defer func() { c.taskBodyDepth-- }()
-	var expected Type = UnknownType{}
-	if lit.ElementType != nil {
-		expected = c.resolveTypeReference(lit.ElementType)
-		if expected == nil {
-			expected = UnknownType{}
-		}
-	}
-	bodyEnv := env
-	if bodyEnv == nil {
-		bodyEnv = c.global.Extend()
-	} else {
-		bodyEnv = env.Extend()
-	}
-	if lit.Binding != nil && lit.Binding.Name != "" {
-		bodyEnv.Define(lit.Binding.Name, UnknownType{})
-	}
-	bodyEnv.Define("gen", UnknownType{})
-	var inferred Type = UnknownType{}
-	var diags []Diagnostic
-	for _, stmt := range lit.Body {
-		if stmt == nil {
-			continue
-		}
-		if yieldStmt, ok := stmt.(*ast.YieldStatement); ok {
-			yieldDiags, yieldType := c.checkIteratorYield(bodyEnv, yieldStmt, expected)
-			diags = append(diags, yieldDiags...)
-			inferred = mergeIteratorElementType(inferred, yieldType)
-			continue
-		}
-		diags = append(diags, c.checkStatement(bodyEnv, stmt)...)
-	}
-	elementType := expected
-	if elementType == nil || isUnknownType(elementType) {
-		elementType = inferred
-	}
-	if elementType == nil {
-		elementType = UnknownType{}
-	}
-	return diags, IteratorType{Element: elementType}
-}
-
-func (c *Checker) checkIteratorYield(env *Environment, stmt *ast.YieldStatement, expected Type) ([]Diagnostic, Type) {
-	var diags []Diagnostic
-	valueType := Type(PrimitiveType{Kind: PrimitiveNil})
-	if stmt.Expression != nil {
-		exprDiags, exprType := c.checkExpression(env, stmt.Expression)
-		diags = append(diags, exprDiags...)
-		if exprType != nil {
-			valueType = exprType
-		} else {
-			valueType = UnknownType{}
-		}
-	}
-	if expected == nil || isUnknownType(expected) {
-		return diags, valueType
-	}
-	if adopted, ok := c.adoptNumericLiteralContext(stmt.Expression, valueType, expected); ok {
-		valueType = adopted
-	}
-	if typeAssignable(valueType, expected) {
-		return diags, valueType
-	}
-	actual := typeName(valueType)
-	if actual == "" {
-		actual = "unknown"
-	}
-	message := fmt.Sprintf(
-		"typechecker: iterator annotation expects elements of type %s, got %s",
-		typeName(expected),
-		actual,
-	)
-	if msg, ok := literalMismatchMessage(valueType, expected); ok {
-		message = fmt.Sprintf("typechecker: %s", msg)
-	}
-	diags = append(diags, Diagnostic{
-		Message: message,
-		Node:    stmt,
-	})
-	return diags, valueType
 }
 
 func (c *Checker) resolveApplyCall(calleeType Type, argTypes []Type, call *ast.FunctionCall) (Type, []Diagnostic, bool) {

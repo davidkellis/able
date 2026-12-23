@@ -3,8 +3,6 @@ package graal
 import (
 	"fmt"
 	"strings"
-
-	"able/interpreter-go/pkg/ast"
 )
 
 const entryTaskClass = "able/prog/Entry"
@@ -51,15 +49,26 @@ func emitEntryTaskClass(main *fnSig) ([]byte, error) {
 		pool: pool, methods: []methodInfo{init, run}}).bytes(), nil
 }
 
+// mainResultType is the outcome main returns when its type is a declared union
+// of Error and the exit value, such as an imported `Result i32`.
+func mainResultType(ret valType) valType {
+	layout := allUnions[ret.class]
+	if ret.kind != kindUnion || layout == nil || len(layout.variants) != 2 {
+		return ret
+	}
+	for i, variant := range layout.variants {
+		if variant.kind == kindInterface && variant.class == errorClass {
+			return outcomeType(kindResult, layout.variants[1-i])
+		}
+	}
+	return ret
+}
+
 // mainReturnTypeAllowed reports whether main's declared result is permitted by
 // spec §15.2: omitted, void, i32, !void or !i32.
-func mainReturnTypeAllowed(expr ast.TypeExpression) bool {
-	if expr == nil {
-		return true
+func mainReturnTypeAllowed(ret valType) bool {
+	if ret.kind == kindResult && ret.elem != nil {
+		ret = *ret.elem
 	}
-	if result, ok := expr.(*ast.ResultTypeExpression); ok && result != nil {
-		expr = result.InnerType
-	}
-	simple, ok := expr.(*ast.SimpleTypeExpression)
-	return ok && simple != nil && simple.Name != nil && (simple.Name.Name == "void" || simple.Name.Name == "i32")
+	return ret.kind == kindVoid || ret.kind == kindUnit || ret.same(integerType(32, false))
 }

@@ -119,6 +119,13 @@ func compileSourcePackage(name, contextEntry string) ([]byte, error) {
 			}
 		}
 	}
+	if source := dynamicVariableReaders(entry.AST); source != "" {
+		readers, err := mp.ParseModule([]byte(source))
+		if err != nil {
+			return nil, err
+		}
+		entry.AST.Body = append(entry.AST.Body, readers.Body...)
+	}
 	if err := rejectDynamicPackageExterns(program, name); err != nil {
 		return nil, err
 	}

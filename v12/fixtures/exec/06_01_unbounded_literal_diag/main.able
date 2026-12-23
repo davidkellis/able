@@ -1,0 +1,28 @@
+## An unsuffixed literal is a `T` only where `T` is bounded by Numeric
+## (spec 6.1.1 rule 4).
+
+fn a<T>(x: T) -> T { 5 }
+fn b<T>(x: T) -> T { y: T := 5
+ y }
+fn c<T>(x: T) -> T where T: Numeric { 5 }
+fn d<T>(x: T) -> T { return 5 }
+fn e<T>(x: T, n: i32) -> T { if n > 0 { x } else { 1 + 2 } }
+fn f<T>(x: T) -> ?T { 5 }
+fn g<T>(x: T) -> Array T { [5] }
+fn h<T>(x: T) -> i32 { id(5) }
+fn id<T>(x: T) -> T { x }
+fn k<T>(x: T) -> void { v := x
+ v = 6 }
+struct Box T { value: T }
+methods Box T { fn zero(self: Self) -> void { self.value = 0 }
+ fn mk() -> Box T { Box { value: 0 } } }
+fn m<T>(x: T, xs: Array T) -> void { xs.push(5) }
+fn n<T>(x: T) -> T where T: Add T T { x + 1 }
+fn o<T>(x: T) -> i32 { b2 := Box { value: 5 }
+ b2.value }
+fn main() -> void {  }
+fn p1<T>(x: T) -> bool where T: PartialEq T { x == 5 }
+fn q<T>(x: T) -> bool where T: PartialOrd T { 5 < x }
+fn r<T>(x: T) -> T where T: Add i32 T { x + 1 }
+fn s<T>(x: T, f: T -> i32) -> i32 { f(5) }
+fn t<T>(x: T) -> i32 where T: Numeric { id(5) + 1 }

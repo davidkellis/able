@@ -27,6 +27,7 @@ type pkgScope struct {
 	private             map[string]bool
 	errorExports        map[string]bool
 	exports             *pkgScope
+	kernelNames         map[string]bool // bound by the kernel scope, not by an import
 }
 
 func aliasesOf(fn *fnSig) map[string]*pkgScope {
@@ -141,7 +142,7 @@ func compilePackage(full string, module *ast.Module, prefix string, units map[st
 	scope := &pkgScope{types: currentTypes(), full: full, ast: module,
 		structs: map[string]*structLayout{}, ifaces: map[string]*ifaceLayout{},
 		fnByName: map[string]*fnSig{}, generics: map[string]*fnSig{}, specs: map[string]*fnSig{},
-		aliases: map[string]*pkgScope{}, private: privateNames(module), errorExports: map[string]bool{}}
+		aliases: map[string]*pkgScope{}, private: privateNames(module), errorExports: map[string]bool{}, kernelNames: map[string]bool{}}
 	for _, stmt := range module.Body {
 		if def, ok := stmt.(*ast.InterfaceDefinition); ok && def.ID != nil && def.ID.Name == "Error" {
 			scope.errorExports["Error"] = true
@@ -318,15 +319,7 @@ func linkImports(scope *pkgScope, units map[string]*pkgScope) error {
 			}
 		}
 	}
-	return linkKernelResidentInterfaces(scope, units)
-}
-
-// kernelResidentInterfaces are always in scope (spec 6.12.0).
-var kernelResidentInterfaces = []string{
-	"Display", "Clone", "Default", "PartialEq", "Eq", "PartialOrd", "Ord",
-	"Hasher", "Hash", "Awaitable", "Add", "Sub", "Mul", "Div", "Rem", "Neg",
-	"Not", "BitAnd", "BitOr", "BitXor", "Shl", "Shr", "Numeric",
-	"Iterator", "Iterable", "Extend",
+	return linkKernelScope(scope, units)
 }
 
 func joinPath(parts []*ast.Identifier) string {

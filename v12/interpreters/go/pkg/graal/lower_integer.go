@@ -130,10 +130,10 @@ func (g *gen) inferNumericOperands(expr *ast.BinaryExpression) (valType, valType
 	if err != nil {
 		return valType{}, valType{}, err
 	}
-	shift := expr.Operator == ".<<" || expr.Operator == ".>>"
+	count := countOperator(expr.Operator)
 	previous, hinted := g.hint, g.hinted
-	if shift {
-		// A shift count takes its type from its own context (spec §6.1.1).
+	if count {
+		// A count takes its type from its own context (spec §6.1.1).
 		g.hinted = false
 	}
 	right, err := g.inferComparedOperand(expr, left)
@@ -142,7 +142,7 @@ func (g *gen) inferNumericOperands(expr *ast.BinaryExpression) (valType, valType
 		return valType{}, valType{}, err
 	}
 	left, right = g.dynamicOperatorType(left), g.dynamicOperatorType(right)
-	if shift {
+	if count {
 		return left, right, nil
 	}
 	if left.integer() && right.integer() {
@@ -283,6 +283,9 @@ func (g *gen) emitIntegerBinary(expr *ast.BinaryExpression, left, right valType)
 	if (left.character || right.character) && (!left.same(right) || !isComparison(expr.Operator)) {
 		return valType{}, g.fail(expr, "char values support comparison, not integer arithmetic")
 	}
+	if expr.Operator == "^" {
+		return g.emitIntegerPower(expr, left, right)
+	}
 	typ := numericPromotion(left, right, expr.Operator)
 	if result, handled, err := g.emitLoopRemainder(expr, left, right, typ); handled || err != nil {
 		return result, err
@@ -291,8 +294,7 @@ func (g *gen) emitIntegerBinary(expr *ast.BinaryExpression, left, right valType)
 		return result, err
 	}
 	if typ.kind == kindWide || left.kind == kindWide || right.kind == kindWide ||
-		(expr.Operator == "/%" && !typ.same(longType())) ||
-		(typ.unsigned && typ.bits() == 64 && expr.Operator == "^") {
+		(expr.Operator == "/%" && !typ.same(longType())) {
 		return g.emitWideBinary(expr, left, right, typ)
 	}
 	if typ.bits() > 64 {
@@ -374,12 +376,6 @@ func (g *gen) emitLoadedInteger(op string, typ valType, at ast.Node) (valType, e
 		if mode == euclidQuot {
 			g.checkIntegerRange(typ)
 		}
-	case "^":
-		if typ.unsigned && typ.bits() == 64 {
-			return valType{}, g.fail(at, "unsigned 64-bit exponentiation is not lowered yet")
-		}
-		g.emitPow()
-		g.checkIntegerRange(typ)
 	case ".&", ".|", ".^":
 		if err := g.emitBitwise(op); err != nil {
 			return valType{}, err

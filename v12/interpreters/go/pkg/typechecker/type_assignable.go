@@ -565,6 +565,10 @@ func convertSpecialAppliedType(name string, args []Type) (Type, bool) {
 	case "Iterator":
 		return IteratorType{Element: argumentOrUnknown(args, 0)}, true
 	case "Range":
+		if len(args) == 0 {
+			// The kernel's `Range` struct has i32 bounds.
+			return RangeType{Element: IntegerType{Suffix: "i32"}}, true
+		}
 		return RangeType{Element: argumentOrUnknown(args, 0)}, true
 	case "Map":
 		return MapType{Key: argumentOrUnknown(args, 0), Value: argumentOrUnknown(args, 1)}, true

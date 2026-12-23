@@ -6,6 +6,28 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
+// checkDynamicStructLiteral checks the values of a literal of a dynimported
+// struct, whose declaration exists only at run time.
+func (c *Checker) checkDynamicStructLiteral(env *Environment, expr *ast.StructLiteral) ([]Diagnostic, Type) {
+	var diags []Diagnostic
+	for _, source := range expr.FunctionalUpdateSources {
+		sourceDiags, _ := c.checkExpression(env, source)
+		diags = append(diags, sourceDiags...)
+	}
+	for _, field := range expr.Fields {
+		if field == nil {
+			continue
+		}
+		value := field.Value
+		if value == nil && field.IsShorthand && field.Name != nil {
+			value = field.Name
+		}
+		fieldDiags, _ := c.checkExpression(env, value)
+		diags = append(diags, fieldDiags...)
+	}
+	return diags, UnknownType{}
+}
+
 func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, expectedType ...Type) ([]Diagnostic, Type) {
 	var diags []Diagnostic
 	if expr == nil {
@@ -58,6 +80,9 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 			}
 		}
 		if !hasInfo {
+			if imported, ok := env.Lookup(structName); ok && isUnknownType(imported) {
+				return c.checkDynamicStructLiteral(env, expr)
+			}
 			diags = append(diags, Diagnostic{
 				Message: fmt.Sprintf("typechecker: unknown struct '%s'", structName),
 				Node:    expr,

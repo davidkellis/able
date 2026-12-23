@@ -267,6 +267,9 @@ func assignableType(got, want valType, structs map[string]*structLayout) bool {
 	if got.same(want) {
 		return true
 	}
+	if structForm, ok := rangeStructType(got); ok && structForm.same(want) {
+		return true
+	}
 	if got.kind == kindFunc && want.kind == kindFunc {
 		return equivalentFunctionCarrier(got, want, structs)
 	}

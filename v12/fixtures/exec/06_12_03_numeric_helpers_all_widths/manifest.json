@@ -1,0 +1,28 @@
+{
+  "description": "flooring helpers and to_r for every numeric type, and Ratio results' fields",
+  "expect": {
+    "stdout": [
+      "-4 1 -1",
+      "-4 -1",
+      "28 4",
+      "8571 3",
+      "-17014118346046923173168730371588410573 -3",
+      "34028236692093846346337460743176821145 5",
+      "division",
+      "-7 7 200 60000 1 8",
+      "ratio numerator overflow",
+      "ratio numerator overflow",
+      "3/4",
+      "-1/2",
+      "error cannot convert a non-finite float to Ratio",
+      "error cannot convert a non-finite float to Ratio",
+      "error cannot convert a non-finite float to Ratio",
+      "error value out of range for Ratio",
+      "error value out of range for Ratio",
+      "1/4",
+      "1",
+      "3"
+    ],
+    "exit": 0
+  }
+}

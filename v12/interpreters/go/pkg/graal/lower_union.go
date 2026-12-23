@@ -302,6 +302,9 @@ func unionVariantTag(union, variant valType, structs map[string]*structLayout) i
 			return i
 		}
 	}
+	if structForm, ok := rangeStructType(variant); ok {
+		return unionVariantTag(union, structForm, structs)
+	}
 	for i, candidate := range layout.variants {
 		if candidate.kind == kindFunc && variant.kind == kindFunc && equivalentFunctionCarrier(variant, candidate, structs) {
 			return i

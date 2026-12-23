@@ -1,0 +1,29 @@
+{
+  "description": "a literal of a dynimported struct constructs the package's current type",
+  "expect": {
+    "stdout": [
+      "12",
+      "82",
+      "n5",
+      "5",
+      "true",
+      "Pair { 4, four }",
+      "Pair { 4, w }",
+      "[1, 2]",
+      "Box { value: s }",
+      "99",
+      "blah",
+      "10",
+      "3",
+      "field: error",
+      "missing: error",
+      "type: error",
+      "Point { a: 1 }",
+      "changed: error",
+      "Point { a: 7, b: 8 }",
+      "nope: error",
+      "lost: error"
+    ],
+    "exit": 0
+  }
+}

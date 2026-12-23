@@ -31,7 +31,11 @@ func (g *gen) planGenerator(literal *ast.IteratorLiteral) (*generatorPlan, error
 	if literal.ElementType != nil {
 		elem, err = g.typeOf(literal.ElementType)
 	} else if g.hinted {
-		elem, resolved = iteratorElement(g.hint)
+		context := g.hint
+		for (context.kind == kindOption || context.kind == kindResult) && context.elem != nil {
+			context = *context.elem
+		}
+		elem, resolved = iteratorElement(context)
 	}
 	if err != nil {
 		return nil, err

@@ -82,6 +82,21 @@ func (c *Checker) checkRangeExpression(env *Environment, expr *ast.RangeExpressi
 	return diags, rangeType
 }
 
+// kernelRangeField types a field of the kernel's Range struct, which an i32
+// range is a value of.
+func kernelRangeField(t RangeType, name string) (Type, bool) {
+	if suffix, ok := integerSuffixForType(normalizeSpecialType(t.Element)); !ok || suffix != "i32" {
+		return nil, false
+	}
+	switch name {
+	case "start", "end":
+		return IntegerType{Suffix: "i32"}, true
+	case "inclusive":
+		return PrimitiveType{Kind: PrimitiveBool}, true
+	}
+	return nil, false
+}
+
 // mixedIntegerRange reports range bounds of two different integer
 // types where neither bound is an unsuffixed literal expression.
 func (c *Checker) mixedIntegerRange(expr *ast.RangeExpression, startType, endType Type) bool {

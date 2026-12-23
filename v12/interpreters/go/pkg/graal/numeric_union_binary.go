@@ -5,7 +5,7 @@ import "able/interpreter-go/pkg/ast"
 // A uniform operator promotion can project numeric alternatives into the same
 // native carrier. Other unions retain their ordinary dispatch/error path.
 func (g *gen) numericUnionBinaryType(left, right valType, op string) (valType, bool) {
-	if !arithmetic(op) || op == "/%" || op == ".<<" || op == ".>>" {
+	if !arithmetic(op) || op == "/%" || countOperator(op) {
 		return valType{}, false
 	}
 	if left.kind != kindUnion && right.kind != kindUnion {

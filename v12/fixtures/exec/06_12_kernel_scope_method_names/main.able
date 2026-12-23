@@ -1,0 +1,16 @@
+## A kernel method is reached through its receiver: its name is not a kernel
+## scope name (spec 6.12.0), so `=` still declares a local of that name.
+fn main() -> void {
+ first: i32 = 0
+ last = 3
+ print(first + last)
+ size: String = "s"
+ get = 1
+ push = 2
+ print(size)
+ print(get + push)
+ p := dyn.def_package("kn.a")!!
+ p.def("fn run() -> i32 { first: i32 = 4\n len = 5\n first + len }")!!
+ dynimport kn.a.{run}
+ print(run())
+}

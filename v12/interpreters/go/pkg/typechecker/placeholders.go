@@ -20,6 +20,9 @@ func placeholderFunctionPlan(expr ast.Expression) (placeholderPlan, bool) {
 // placeholders all sit in those arguments is an ordinary call. The record on
 // the call is what the Go runtimes follow.
 func (c *Checker) placeholderLambdaPlan(env *Environment, expr ast.Expression) (placeholderPlan, bool) {
+	if literal, ok := expr.(*ast.StructLiteral); ok && c.literalBoundsPlaceholders(literal, nil) {
+		return placeholderPlan{}, false
+	}
 	call, isCall := expr.(*ast.FunctionCall)
 	// A call on a placeholder receiver (`@.filter(@ > 2)`) is marked from the
 	// lambda's expected type (markPlaceholderReceiverCall); keep that record.
@@ -40,7 +43,8 @@ func (c *Checker) markPlaceholderCallableArguments(env *Environment, call *ast.F
 	callee := c.placeholderCalleeType(env, call)
 	var marks []bool
 	for index, arg := range call.Arguments {
-		if !ast.ContainsPlaceholder(arg) || !argumentExpectsFunction(callee, len(call.Arguments), index) {
+		if !ast.ContainsPlaceholder(arg) || !argumentExpectsFunction(callee, len(call.Arguments), index) &&
+			!c.literalBoundsPlaceholders(arg, argumentParameter(callee, index)) {
 			continue
 		}
 		if marks == nil {
@@ -69,6 +73,75 @@ func (c *Checker) placeholderCalleeType(env *Environment, call *ast.FunctionCall
 		return typ
 	}
 	return UnknownType{}
+}
+
+// literalBoundsPlaceholders reports an array or struct literal all of whose
+// placeholders sit in elements or fields that expect a function: each of those
+// is its own lambda (spec 7.6.3), so the literal is an ordinary value.
+func (c *Checker) literalBoundsPlaceholders(expr ast.Expression, expected Type) bool {
+	bounded := func(value ast.Expression, want Type) bool {
+		return !ast.ContainsPlaceholder(value) || want != nil && isFunctionParameterType(want) ||
+			c.literalBoundsPlaceholders(value, want)
+	}
+	switch literal := expr.(type) {
+	case *ast.ArrayLiteral:
+		if expected == nil {
+			return false
+		}
+		element, ok := arrayElementType(expected)
+		if !ok {
+			return false
+		}
+		for _, value := range literal.Elements {
+			if !bounded(value, element) {
+				return false
+			}
+		}
+		return true
+	case *ast.StructLiteral:
+		if literal.StructType == nil || len(literal.FunctionalUpdateSources) != 0 {
+			return false
+		}
+		info, ok := c.lookupStructType(literal.StructType.Name)
+		if !ok {
+			return false
+		}
+		arguments := map[string]Type{}
+		if expected != nil {
+			for i, argument := range expectedStructArguments(info, expected) {
+				if i < len(info.TypeParams) && argument != nil {
+					arguments[info.TypeParams[i].Name] = argument
+				}
+			}
+		}
+		for i, field := range literal.Fields {
+			if field == nil {
+				continue
+			}
+			var want Type
+			if field.Name != nil {
+				want = info.Fields[field.Name.Name]
+			} else if i < len(info.Positional) {
+				want = info.Positional[i]
+			}
+			if want != nil && len(arguments) != 0 {
+				want = substituteType(want, arguments)
+			}
+			if !bounded(field.Value, want) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
+}
+
+// argumentParameter is the parameter type of a callee without overloads.
+func argumentParameter(callee Type, index int) Type {
+	if fn, ok := callee.(FunctionType); ok && index < len(fn.Params) {
+		return fn.Params[index]
+	}
+	return nil
 }
 
 // argumentExpectsFunction reports a function-typed parameter at index. An

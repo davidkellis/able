@@ -19,6 +19,7 @@ type Checker struct {
 	returnTypeStack        []Type
 	propagatedFailureStack []failureFrame // context.go
 	taskBodyDepth          int            // spawn and iterator bodies
+	generatorFrame         int            // len(returnTypeStack)+1 directly inside a generator body
 	functionGenericStack   []functionGenericContext
 	rescueDepth            int
 	loopDepth              int
@@ -226,6 +227,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.returnTypeStack = nil
 	c.propagatedFailureStack = nil
 	c.taskBodyDepth = 0
+	c.generatorFrame = 0
 	c.functionGenericStack = nil
 	c.rescueDepth = 0
 	c.loopDepth = 0
@@ -305,7 +307,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	}
 	c.designations = nil
 
-	diagnostics = append(diagnostics, checkMainSignatures(module)...)
+	diagnostics = append(diagnostics, c.checkMainSignatures(module)...)
 	diagnostics = append(diagnostics, packageLevelPropagation(module)...)
 
 	constraintDiags := c.resolveObligations()

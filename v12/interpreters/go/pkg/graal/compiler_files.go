@@ -63,7 +63,7 @@ func compileFileUnit(path, contextEntry string, dynamicSource ...bool) ([]byte, 
 func compileFileBody(path string, source []byte, module *ast.Module, searchPaths []driver.SearchPath, dynamicSource ...bool) ([]byte, error) {
 	var body []byte
 	var err error
-	if module.Package == nil && len(module.Imports) == 0 && !referencesKernelResidentInterface(module) && (!compilerIncludeTests || runtimeSourceFlag(dynamicSource)) {
+	if module.Package == nil && len(module.Imports) == 0 && !referencesKernelScope(module) && (!compilerIncludeTests || runtimeSourceFlag(dynamicSource)) {
 		body, err = compileSource(path, source, dynamicSource...)
 		// The single-file path compiles without the kernel; a program that
 		// needs it (for example `==` through the kernel's Array or Eq

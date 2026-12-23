@@ -1,0 +1,43 @@
+## The errors the language raises are the kernel's types, with their fields,
+## in every package without an import (spec 6.12.0, 11.3.2).
+
+fn rem_of<T>(a: T, b: T) -> T where T: Rem T T { a.rem(b) }
+
+fn kind(f: () -> i32) -> String {
+  do { `${f()}` } rescue {
+    case _: DivisionByZeroError => "division",
+    case OverflowError { operation } => `overflow ${operation}`,
+    case ShiftOutOfRangeError { shift } => `shift ${shift}`,
+    case e => `other ${e.message()}`
+  }
+}
+
+fn fail(e: Error) -> i32 { raise e }
+
+fn main() -> void {
+  z := 0
+  print(kind(fn() -> i32 { 1.rem(z) }))
+  print(kind(fn() -> i32 { 1 % z }))
+  print(kind(fn() -> i32 { 1 // z }))
+  print(kind(fn() -> i32 { rem_of(7, z) }))
+  print(kind(fn() -> i32 { rem_of(7, 4) }))
+  print(kind(fn() -> i32 { 2147483647.add(1) }))
+  print(kind(fn() -> i32 { 1 .<< 40 }))
+  print(kind(fn() -> i32 { fail(OverflowError { operation: "mine" }) }))
+  print(ShiftOutOfRangeError { shift: 3 }.message())
+  (do { 1 .<< 40 } rescue { case e => print(e.message()) })
+  made := OverflowError { operation: "sum" }
+  print(made.operation)
+  p := dyn.def_package("errdyn")!!
+  p.def("fn d(z: i32) -> i32 { 5 % z }
+fn m(z: i32) -> i32 { 5.rem(z) }
+fn s(z: i32) -> i32 { 5 .<< z }
+fn o() -> String { do { 2147483647 + 1; \"no\" } rescue { case OverflowError { operation } => operation } }
+fn made() -> String { OverflowError { operation: \"dyn\" }.message() }")!!
+  dynimport errdyn.{d, m, s, o, made::dyn_made}
+  print(kind(fn() -> i32 { d(0) as i32 }))
+  print(kind(fn() -> i32 { m(0) as i32 }))
+  print(kind(fn() -> i32 { s(50) as i32 }))
+  print(o())
+  print(dyn_made())
+}

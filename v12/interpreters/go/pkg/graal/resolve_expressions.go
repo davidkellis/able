@@ -103,6 +103,9 @@ func (r *bindingResolver) expression(expression *ast.Expression) error {
 				return err
 			}
 		}
+		if call := r.dynamicStructLiteral(n); call != nil {
+			*expression = call
+		}
 	case *ast.MemberAccessExpression:
 		if name, ok := n.Member.(*ast.Identifier); ok {
 			if local := r.lookup(name.Name); local != "" {

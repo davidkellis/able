@@ -16,7 +16,7 @@ fn main() -> void {
   ratio := 7_i64.to_r()
   print(`ratio_whole ${ratio.numerator()}/${ratio.denominator()}`)
 
-  half := 0.5.to_r()
+  half := 0.5.to_r()!!
   print(`ratio_half ${half.numerator()}/${half.denominator()}`)
 
   int_ok := Ratio.new(9, 3).to_i32()

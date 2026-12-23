@@ -952,6 +952,7 @@ func combinePackageWithObserver(packageName string, files []*fileModule, observe
 	}
 
 	module := ast.NewModuleWithExports(body, importNodes, exportNodes, pkgStmt)
+	ast.ResolveOutcomeNames(module)
 	primaryPath := ""
 	if len(filePaths) > 0 {
 		primaryPath = filePaths[0]

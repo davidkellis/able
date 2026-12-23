@@ -1,0 +1,26 @@
+{
+  "description": "placeholder lambdas as array elements and struct fields of function type",
+  "expect": {
+    "stdout": [
+      "8",
+      "5",
+      "3",
+      "15",
+      "36",
+      "8",
+      "70",
+      "101",
+      "2",
+      "5",
+      "false",
+      "true",
+      "25",
+      "3",
+      "11",
+      "[5, 1]",
+      "8",
+      "14"
+    ],
+    "exit": 0
+  }
+}

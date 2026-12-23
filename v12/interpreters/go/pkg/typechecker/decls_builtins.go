@@ -216,7 +216,7 @@ func registerBuiltins(env *Environment) {
 	})
 	env.Define("__able_ratio_from_float", FunctionType{
 		Params: []Type{FloatType{Suffix: "f64"}},
-		Return: StructType{StructName: "Ratio"},
+		Return: ratioStructType(),
 	})
 	env.Define("__able_f32_bits", FunctionType{
 		Params: []Type{FloatType{Suffix: "f32"}},
@@ -351,15 +351,8 @@ func registerBuiltins(env *Environment) {
 	}
 	env.Define("Iterator", iteratorIface)
 
-	ratioFields := map[string]Type{
-		"num": i64Type,
-		"den": i64Type,
-	}
 	env.Define("DivMod", builtinDivModType())
-	env.Define("Ratio", StructType{
-		StructName: "Ratio",
-		Fields:     ratioFields,
-	})
+	env.Define("Ratio", ratioStructType())
 	futureErrorFields := map[string]Type{
 		"details": stringType,
 	}

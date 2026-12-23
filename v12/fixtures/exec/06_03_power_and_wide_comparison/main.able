@@ -1,0 +1,55 @@
+## `^` keeps the base's type whatever the exponent's (spec 6.3.2), and two
+## integers compare by value whatever their types.
+
+fn attempt(label: String, f: () -> String) -> void {
+  text := do { f() } rescue {
+    case OverflowError { operation } => operation,
+    case e => `error: ${e.message()}`
+  }
+  print(`${label}: ${text}`)
+}
+
+fn kind_of(v: u8 | i32 | i64 | i128 | f32 | f64) -> String {
+  v match {
+    case _: u8 => "u8", case _: i32 => "i32", case _: i64 => "i64",
+    case _: i128 => "i128", case _: f32 => "f32", case _: f64 => "f64"
+  }
+}
+
+fn main() -> void {
+  a: u8 := 2
+  b: i64 := 3
+  narrow: u8 := a ^ b
+  print(narrow)
+  print(kind_of(a ^ b))
+  print(kind_of(2 ^ b))
+  print(kind_of(2_i64 ^ a))
+  f: f32 := 1.5
+  print(kind_of(f ^ 2.0_f64))
+  print(f ^ 2.0_f64)
+  print(2.0 ^ -1)
+  attempt("u8", fn() -> String { `${a ^ 10_i64}` })
+  attempt("u64", fn() -> String { `${2_u64 ^ 63}` })
+  attempt("u64 overflow", fn() -> String { `${2_u64 ^ 64}` })
+  huge := 18_446_744_073_709_551_615_u64
+  attempt("one", fn() -> String { `${1 ^ huge}` })
+  attempt("minus one", fn() -> String { `${(-1) ^ huge}` })
+  attempt("two", fn() -> String { `${2 ^ huge}` })
+  attempt("i128", fn() -> String { `${3_i128 ^ 70_u128}` })
+  attempt("wide exponent", fn() -> String { `${3 ^ 4_i128}` })
+  least := -170_141_183_460_469_231_731_687_303_715_884_105_728_i128
+  most := 340_282_366_920_938_463_463_374_607_431_768_211_455_u128
+  print(least < most)
+  print(most < least)
+  print(-1_i128 == most)
+  print(-1_i32 < most)
+  print(5_u128 >= 5_i8)
+  print(most != -1_i64)
+  p := dyn.def_package("powdyn")!!
+  p.def("fn pow(a, b) { a ^ b }\nfn less(a, b) { a < b }\nfn local() -> bool { x := -1_i128; y := 5_u128; x < y }")!!
+  dynimport powdyn.{pow, less, local}
+  print(pow(a, b))
+  print(kind_of(pow(a, b) as u8))
+  print(less(least, most))
+  print(local())
+}

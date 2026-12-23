@@ -79,11 +79,6 @@ func (g *gen) emitWideBinary(expr *ast.BinaryExpression, left, right, typ valTyp
 	if err != nil {
 		return valType{}, err
 	}
-	if typ.kind == kindLong && result.kind == kindWide {
-		g.a.getfield(wideClass, "low", "J")
-		g.checkIntegerRange(typ)
-		return typ, nil
-	}
 	return result, nil
 }
 
@@ -99,10 +94,6 @@ func (g *gen) emitLoadedWide(op string, typ valType, at ast.Node) (valType, erro
 	}
 	return g.emitNumericOperation(func() (valType, error) {
 		g.a.iconst(boolInt(typ.unsigned))
-		if op == "^" {
-			g.a.invoke(0xb8, wideClass, "pow", "("+wideDesc+wideDesc+"Z)"+wideDesc, false)
-			return typ, nil
-		}
 		if op != "//" && op != "%" && op != "/%" {
 			return valType{}, g.fail(at, "unsupported wide integer operator %s", op)
 		}
@@ -116,7 +107,17 @@ func (g *gen) emitLoadedWide(op string, typ valType, at ast.Node) (valType, erro
 	})
 }
 
+// Integers compare by mathematical value, so u128 against a signed operand
+// needs no wider type (spec 6.3.2).
 func (g *gen) emitWideComparison(expr *ast.BinaryExpression, left, right, typ valType) error {
+	if typ.bits() > 128 {
+		if err := g.emitWideOperands(expr, left, right, integerType(128, false)); err != nil {
+			return err
+		}
+		g.a.iconst(boolInt(left.unsigned))
+		g.a.invoke(0xb8, wideClass, "compareMixed", "("+wideDesc+wideDesc+"Z)I", false)
+		return g.emitBoolFromBranch(longTrueBranch[expr.Operator])
+	}
 	if err := g.emitWideOperands(expr, left, right, typ); err != nil {
 		return err
 	}

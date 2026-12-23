@@ -111,7 +111,7 @@ func publicDynamicFunctionGroup(scope *pkgScope, name string) bool {
 }
 
 func (g *gen) dynamicGenericCallRequest(call *ast.FunctionCall, name string, args []valType) (string, error) {
-	request := dynamicGenericRequest{Version: 1, Name: name}
+	request := dynamicGenericRequest{Version: 1, Name: dynamicEntryName(name)}
 	for _, arg := range args {
 		request.Args = append(request.Args, describeDynamicGlobalType(arg))
 	}

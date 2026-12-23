@@ -88,6 +88,7 @@ func testCompilerEnvironment(t *testing.T) []string {
 // compiler to the interpreter (PLAN.md tracks them). Each entry must keep
 // differing; one that starts to match fails until it is removed.
 var knownInterpreterDivergences = map[string]string{
+	"bitwise":            "interpreter: ShiftOutOfRangeError message omits the shift",
 	"choiceunwrap":       "interpreter prints an empty line and nil for missing ?T payloads",
 	"resultok":           "interpreter: member access on an integer success value",
 	"resultunwrap":       "interpreter prints the Missing struct instead of its message",

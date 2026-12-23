@@ -4,15 +4,15 @@ import "able/interpreter-go/pkg/ast"
 
 // checkMainSignatures enforces spec §15.2: a top-level public `main` takes no
 // parameters and is not generic, and its return type is omitted, `void`,
-// `i32`, `!void` or `!i32`.
-func checkMainSignatures(module *ast.Module) []Diagnostic {
+// `i32`, `!void` or `!i32`, however they are spelled (an alias, `Result i32`).
+func (c *Checker) checkMainSignatures(module *ast.Module) []Diagnostic {
 	var diags []Diagnostic
 	for _, stmt := range module.Body {
 		fn, ok := stmt.(*ast.FunctionDefinition)
 		if !ok || !isEntryMain(fn) {
 			continue
 		}
-		if len(fn.Params) != 0 || len(fn.GenericParams) != 0 || !mainReturnTypeAllowed(fn.ReturnType) {
+		if len(fn.Params) != 0 || len(fn.GenericParams) != 0 || !c.mainReturnTypeAllowed(fn.ReturnType) {
 			diags = append(diags, Diagnostic{
 				Message: "typechecker: main must take no parameters, have no type parameters, and return void, i32, !void or !i32",
 				Node:    fn,
@@ -27,18 +27,16 @@ func isEntryMain(fn *ast.FunctionDefinition) bool {
 	return fn != nil && fn.ID != nil && fn.ID.Name == "main" && !fn.IsPrivate
 }
 
-func mainReturnTypeAllowed(expr ast.TypeExpression) bool {
+func (c *Checker) mainReturnTypeAllowed(expr ast.TypeExpression) bool {
 	if expr == nil {
 		return true
 	}
-	if result, ok := expr.(*ast.ResultTypeExpression); ok && result != nil {
-		expr = result.InnerType
+	typ := expandAliasForUnion(c.resolveTypeReference(expr))
+	if success, ok := resultSuccessType(typ); ok {
+		typ = expandAliasForUnion(success)
 	}
-	simple, ok := expr.(*ast.SimpleTypeExpression)
-	if !ok || simple == nil || simple.Name == nil {
-		return false
-	}
-	return simple.Name.Name == "void" || simple.Name.Name == "i32"
+	suffix, integer := integerSuffixForType(normalizeSpecialType(typ))
+	return isVoidType(typ) || integer && suffix == "i32"
 }
 
 // MainDeclaresResult reports whether main's declared return type gives its

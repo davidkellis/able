@@ -70,6 +70,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 					})
 				}
 			}
+			diags = append(diags, c.unboundedLiteralDiagnostics(s.Right, memberType)...)
 			c.infer.set(s, assignmentValueType(rhsType, memberType))
 			return diags
 		}

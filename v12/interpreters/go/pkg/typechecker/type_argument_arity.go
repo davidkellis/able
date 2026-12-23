@@ -18,6 +18,10 @@ var builtinTypeArgumentArity = map[string]int{
 }
 
 func expectedTypeArgumentCount(name string, base Type) (int, bool) {
+	if kernelRangeStruct(base) {
+		// `Range` is the kernel struct and `Range T` the type of `a..b` over T.
+		return 0, false
+	}
 	if expected, ok := expectedTypeArgumentCountFromBase(base); ok {
 		return expected, true
 	}
@@ -25,6 +29,11 @@ func expectedTypeArgumentCount(name string, base Type) (int, bool) {
 		return builtin, true
 	}
 	return 0, false
+}
+
+func kernelRangeStruct(t Type) bool {
+	def, ok := t.(StructType)
+	return ok && def.StructName == "Range" && len(def.TypeParams) == 0 && def.Fields["inclusive"] != nil
 }
 
 func expectedTypeArgumentCountFromBase(base Type) (int, bool) {

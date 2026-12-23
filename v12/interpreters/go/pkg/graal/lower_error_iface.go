@@ -233,7 +233,7 @@ func emitBuiltinMessage(pool *constPool, layout *structLayout) (methodInfo, erro
 		return a.finish(0x0001, "message", "()Ljava/lang/String;")
 	}
 	for _, field := range layout.fields {
-		if (field.name == "message" || field.name == "details") && field.typ.kind == kindString {
+		if (field.name == "message" || field.name == "details" || field.name == "operation") && field.typ.kind == kindString {
 			a := newAssembler(pool)
 			a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
 			a.aload(0)
@@ -261,6 +261,15 @@ func emitBuiltinMessage(pool *constPool, layout *structLayout) (methodInfo, erro
 	if layout.name == "IndexError" {
 		return emitIndexMessage(pool, layout)
 	}
+	if layout.name == "ShiftOutOfRangeError" {
+		a := newAssembler(pool)
+		a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
+		a.aload(0)
+		a.getfield(layout.className, "shift", "J")
+		a.invoke(0xb8, "able/prog/Numerics", "shiftErrorMessage", "(J)Ljava/lang/String;", false)
+		a.areturn()
+		return a.finish(0x0001, "message", "()Ljava/lang/String;")
+	}
 	if layout.name == "RangeError" {
 		return emitRangeMessage(pool)
 	}
@@ -270,10 +279,6 @@ func emitBuiltinMessage(pool *constPool, layout *structLayout) (methodInfo, erro
 		text = "division by zero"
 	case "PatternMismatchError":
 		text = "pattern assignment mismatch"
-	case "ShiftOutOfRangeError":
-		text = "shift out of range"
-	case "OverflowError":
-		text = "integer overflow"
 	case "NegativeExponentError":
 		text = "Negative integer exponent is not supported"
 	case "UnwrapError":

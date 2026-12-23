@@ -1,0 +1,40 @@
+## An array element or struct field that expects a function bounds its own
+## placeholder lambda; elsewhere the literal joins the enclosing one (spec 7.6.3).
+
+struct S { f: i32 -> i32, n: i32 }
+struct G T { f: T -> T, v: T }
+struct Two { (i32, i32) -> i32, String }
+struct Box T { value: T }
+fn run_all(fs: Array (i32 -> i32), x: i32) -> void { for f in fs { print(f(x)) } }
+fn use_s(s: S) -> i32 { (s.f)(s.n) }
+fn mk() -> S { S { f: @ + 100, n: 1 } }
+fn table() -> Array (i32 -> bool) { [@ > 2, @ < 2] }
+fn main() -> void {
+  fs: Array (i32 -> i32) := [@ * 2, fn(x: i32) -> i32 { x + 1 }, (@ - 1)]
+  for f in fs { print(f(4)) }
+  s := S { f: @ * 3, n: 5 }
+  print((s.f)(s.n))
+  print(use_s(S { f: @ * @, n: 6 }))
+  run_all([@ + 1, @ * 10], 7)
+  print((mk().f)(1))
+  g := G { f: @ + 1, v: 1 }
+  print((g.f)(g.v))
+  t := Two { @1 - @2, "t" }
+  op := t.0
+  print(op(9, 4))
+  for p in table() { print(p(1)) }
+  b: Box (i32 -> i32) := Box { value: @ * 5 }
+  print((b.value)(5))
+  nested: Array S := [S { f: @ + 2, n: 0 }]
+  print((nested[0]!!.f)(1))
+  k := 10
+  cs: Array (i32 -> i32) := [@ + k]
+  print((cs[0]!!)(1))
+  pair := [@, 1]
+  print(pair(5))
+  wrap := S { f: @ + 1, n: 2 }
+  mkn: i32 -> S := S { f: fn(x: i32) -> i32 { x }, n: @ }
+  print(mkn(8).n)
+  opt: ?(Array (i32 -> i32)) := [@ * 7]
+  opt match { case nil => print("nil"), case xs: Array (i32 -> i32) => print((xs[0]!!)(2)) }
+}

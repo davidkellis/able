@@ -1,0 +1,33 @@
+{
+  "description": "a dynimported package variable reads as its current value",
+  "expect": {
+    "stdout": [
+      "10",
+      "able",
+      "[1, 2, 3]",
+      "5",
+      "1.5",
+      "nil",
+      "2",
+      "1",
+      "2",
+      "11",
+      "12",
+      "8",
+      "12",
+      "11",
+      "77",
+      "11",
+      "8",
+      "8",
+      "3",
+      "q",
+      "three",
+      "2",
+      "3",
+      "20",
+      "10"
+    ],
+    "exit": 0
+  }
+}

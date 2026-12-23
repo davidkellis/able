@@ -15,6 +15,23 @@ func (g *gen) bindNestedPlaceholderArguments(expr ast.Expression) (ast.Expressio
 		return result
 	}
 	switch n := expr.(type) {
+	case *ast.StructLiteral:
+		copy := *n
+		copy.Fields = append([]*ast.StructFieldInitializer(nil), n.Fields...)
+		contexts := g.literalPartContexts(n, valType{})
+		for i, field := range n.Fields {
+			if field == nil || err != nil {
+				continue
+			}
+			bound := *field
+			if i < len(contexts) && contexts[i].kind == kindFunc {
+				bound.Value, err = g.bindPlaceholderBoundary(field.Value, contexts[i])
+			} else {
+				bound.Value = visit(field.Value)
+			}
+			copy.Fields[i] = &bound
+		}
+		expr = &copy
 	case *ast.FunctionCall:
 		copy := *n
 		copy.Callee = visit(n.Callee)
@@ -72,6 +89,23 @@ func (g *gen) bindNestedPlaceholderArguments(expr ast.Expression) (ast.Expressio
 		expr = &copy
 	}
 	return expr, err
+}
+
+// bindPlaceholderBoundary makes a value in a position that expects a function
+// an explicit lambda when it holds its own placeholders.
+func (g *gen) bindPlaceholderBoundary(value ast.Expression, want valType) (ast.Expression, error) {
+	saved, hinted := g.hint, g.hinted
+	_, typed := knownFunctionShape(want)
+	g.hint, g.hinted = want, typed
+	lambda, owned, err := g.placeholderLambda(value)
+	g.hint, g.hinted = saved, hinted
+	if err != nil {
+		return nil, err
+	}
+	if owned {
+		return lambda, nil
+	}
+	return g.bindNestedPlaceholderArguments(value)
 }
 
 func placeholderReceiver(call *ast.FunctionCall) bool {

@@ -21,6 +21,9 @@ func (g *gen) emitDynImport(stmt *ast.DynImportStatement) error {
 func (g *gen) dynFunctionBinding(callee ast.Expression) (dynBinding, bool) {
 	switch target := callee.(type) {
 	case *ast.Identifier:
+		if binding, found := g.dynamicConstructorBinding(target.Name); found {
+			return binding, true
+		}
 		binding, found := g.dynNames[target.Name]
 		if !found {
 			if fn := g.fns[target.Name]; fn != nil && fn.importedProducer != nil {

@@ -443,6 +443,10 @@ func (c *Checker) checkReturnStatement(env *Environment, stmt *ast.ReturnStateme
 	}
 
 	expected, ok := c.currentReturnType()
+	if c.generatorFrame == len(c.returnTypeStack)+1 {
+		// `return` in a generator body ends the generator (spec 6.7).
+		expected, ok = StructType{StructName: "void"}, true
+	}
 	var diags []Diagnostic
 	if !ok {
 		diags = append(diags, Diagnostic{

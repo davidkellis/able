@@ -87,7 +87,8 @@ func collectFunctions(filename string, module *ast.Module, structs map[string]*s
 		}
 		if name == "main" && prefix == "" {
 			hasMain = true
-			if len(fn.Params) != 0 || !mainReturnTypeAllowed(fn.ReturnType) {
+			ret = mainResultType(ret)
+			if len(fn.Params) != 0 || !mainReturnTypeAllowed(ret) {
 				return nil, nil, fmt.Errorf("%s:%d: main must take no parameters and return void, i32, !void or !i32", filename, lineOf(fn))
 			}
 		}

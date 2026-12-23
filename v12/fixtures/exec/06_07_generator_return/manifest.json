@@ -1,0 +1,23 @@
+{
+  "description": "return ends a generator in functions of any result type",
+  "expect": {
+    "stdout": [
+      "1",
+      "cleanup",
+      "1",
+      "10",
+      "20",
+      "cleanup",
+      "5",
+      "2",
+      "4",
+      "1",
+      "2",
+      "200",
+      "7",
+      "200",
+      "end"
+    ],
+    "exit": 0
+  }
+}

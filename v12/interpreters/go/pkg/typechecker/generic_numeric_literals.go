@@ -57,6 +57,65 @@ func (c *Checker) numericTypeParameter(t Type) (TypeParameterType, bool) {
 	return TypeParameterType{}, false
 }
 
+// unboundedLiteralDiagnostics rejects a literal where a `T` without a Numeric
+// bound is expected: `T` may be any type, so the literal is not a `T`.
+func (c *Checker) unboundedLiteralDiagnostics(expr ast.Expression, expected Type) []Diagnostic {
+	if success, ok := resultSuccessType(expandAliasForUnion(expected)); ok {
+		expected = success
+	}
+	if nullable, ok := expected.(NullableType); ok {
+		expected = nullable.Inner
+	}
+	param, ok := normalizeSpecialType(expected).(TypeParameterType)
+	if !ok || !c.typeParamInScope(param.ParameterName) || !untypedNumericExpression(expr) {
+		return nil
+	}
+	if _, numeric := c.numericTypeParameter(param); numeric {
+		return nil
+	}
+	return []Diagnostic{{
+		Message: fmt.Sprintf("typechecker: a numeric literal is not a %s; bound %s by Numeric to write one", param.ParameterName, param.ParameterName),
+		Node:    expr,
+	}}
+}
+
+// unboundedLiteralOperand applies the same rule to a literal operand next to
+// a `T`: only an interface bound that takes a number (`T: Add i32 T`) admits it.
+func (c *Checker) unboundedLiteralOperand(expr *ast.BinaryExpression, leftType, rightType Type) []Diagnostic {
+	literal, generic := expr.Right, leftType
+	if untypedNumericExpression(expr.Left) {
+		literal, generic = expr.Left, rightType
+	}
+	param, ok := normalizeSpecialType(generic).(TypeParameterType)
+	if !ok || !untypedNumericExpression(literal) {
+		return nil
+	}
+	names := map[string]bool{operatorImplInterfaces[expr.Operator]: true}
+	switch expr.Operator {
+	case "==", "!=":
+		names = map[string]bool{"PartialEq": true, "Eq": true}
+	case "<", "<=", ">", ">=":
+		names = map[string]bool{"PartialOrd": true, "Ord": true}
+	}
+	bounded := false
+	for _, bound := range c.typeParamConstraints(param.ParameterName) {
+		iface, args, ok := resolveInterfaceDecl(bound, nil)
+		if !ok || !names[iface.InterfaceName] {
+			continue
+		}
+		bounded = true
+		if len(args) != 0 {
+			if _, numeric := primitiveNumericTarget(args[0]); numeric {
+				return nil
+			}
+		}
+	}
+	if !bounded {
+		return nil // The missing operator bound is reported instead.
+	}
+	return c.unboundedLiteralDiagnostics(literal, param)
+}
+
 // adoptGenericLiteral lets every literal in a literal-only expression adopt
 // the numeric type parameter `param` and records the fit obligations for the
 // enclosing generic function.

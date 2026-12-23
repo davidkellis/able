@@ -2,6 +2,7 @@ package graal
 
 import (
 	"fmt"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -24,21 +25,26 @@ func canonicalRuntimeErrorClass(full, name string, module *ast.Module) string {
 	if !canonicalRuntimeErrorProvider(name, module) {
 		return ""
 	}
-	switch name {
-	case "IndexError":
-		return indexErrorClass
-	case "RangeError":
-		return rangeErrorClass
-	case "ParseError":
-		return parseErrorClass
-	case "MatchError":
-		return matchErrorClass
-	}
-	return ""
+	return "able/prog/" + name
+}
+
+// runtimeErrorMessages gives the message of each error the runtime raises:
+// literal text, and `.field` for a field of the error. The runtime classes
+// compute the same text without calling the kernel's source bodies.
+var runtimeErrorMessages = map[string][]string{
+	"DivisionByZeroError":  {"division by zero"},
+	"IndexError":           {"index ", ".index", " out of bounds for length ", ".length"},
+	"MatchError":           {".message"},
+	"OverflowError":        {".operation"},
+	"ParseError":           {".message"},
+	"RangeError":           {".message"},
+	"ShiftOutOfRangeError": {"shift ", ".shift", " out of range"},
+	"UnwrapError":          {"unwrapped nil"},
 }
 
 func canonicalRuntimeErrorProvider(name string, module *ast.Module) bool {
-	if name != "IndexError" && name != "RangeError" && name != "ParseError" && name != "MatchError" {
+	want := runtimeErrorMessages[name]
+	if want == nil {
 		return false
 	}
 	for _, statement := range module.Body {
@@ -59,58 +65,70 @@ func canonicalRuntimeErrorProvider(name string, module *ast.Module) bool {
 			if returned, ok := value.(*ast.ReturnStatement); ok {
 				value = returned.Argument
 			}
-			if fn.ID.Name == "cause" {
+			switch fn.ID.Name {
+			case "cause":
 				_, cause = value.(*ast.NilLiteral)
-				continue
+			case "message":
+				got, ok := errorMessageParts(value, selfParameterName(fn.Params[0]))
+				message = ok && slices.Equal(got, want)
 			}
-			if fn.ID.Name != "message" {
-				continue
-			}
-			self := ""
-			switch param := fn.Params[0].Name.(type) {
-			case *ast.Identifier:
-				self = param.Name
-			case *ast.TypedPattern:
-				if id, ok := param.Pattern.(*ast.Identifier); ok {
-					self = id.Name
-				}
-			}
-			member := func(value ast.Node, field string) bool {
-				access, ok := value.(*ast.MemberAccessExpression)
-				if !ok || access.Safe {
-					return false
-				}
-				owner, ok := access.Object.(*ast.Identifier)
-				id, named := access.Member.(*ast.Identifier)
-				return ok && named && owner.Name == self && id.Name == field
-			}
-			if name == "RangeError" || name == "ParseError" || name == "MatchError" {
-				message = member(value, "message")
-				continue
-			}
-			text, ok := value.(*ast.StringInterpolation)
-			if !ok {
-				continue
-			}
-			var parts []ast.Expression
-			for _, part := range text.Parts {
-				if literal, ok := part.(*ast.StringLiteral); ok && literal.Value == "" {
-					continue
-				}
-				parts = append(parts, part)
-			}
-			if len(parts) != 4 {
-				continue
-			}
-			prefix, prefixOK := parts[0].(*ast.StringLiteral)
-			middle, middleOK := parts[2].(*ast.StringLiteral)
-			message = prefixOK && middleOK && prefix.Value == "index " && middle.Value == " out of bounds for length " && member(parts[1], "index") && member(parts[3], "length")
 		}
 		if message && cause {
 			return true
 		}
 	}
 	return false
+}
+
+func selfParameterName(param *ast.FunctionParameter) string {
+	switch pattern := param.Name.(type) {
+	case *ast.Identifier:
+		return pattern.Name
+	case *ast.TypedPattern:
+		if id, ok := pattern.Pattern.(*ast.Identifier); ok {
+			return id.Name
+		}
+	}
+	return ""
+}
+
+// errorMessageParts reads a message body in the notation of
+// runtimeErrorMessages; other expressions have none.
+func errorMessageParts(value ast.Node, self string) ([]string, bool) {
+	switch node := value.(type) {
+	case *ast.StringLiteral:
+		return []string{node.Value}, true
+	case *ast.MemberAccessExpression:
+		owner, ok := node.Object.(*ast.Identifier)
+		field, named := node.Member.(*ast.Identifier)
+		if !ok || !named || node.Safe || owner.Name != self {
+			return nil, false
+		}
+		return []string{"." + field.Name}, true
+	case *ast.StringInterpolation:
+		var parts []string
+		for _, part := range node.Parts {
+			if literal, ok := part.(*ast.StringLiteral); ok && literal.Value == "" {
+				continue
+			}
+			more, ok := errorMessageParts(part, self)
+			if !ok {
+				return nil, false
+			}
+			parts = append(parts, more...)
+		}
+		return parts, true
+	}
+	return nil, false
+}
+
+// languageErrorLayout is the class the language raises for one of the
+// standard errors, whatever the name means in the current package.
+func (g *gen) languageErrorLayout(name string) *structLayout {
+	if layout := allStructs["able/prog/"+name]; layout != nil {
+		return layout
+	}
+	return g.structs[name]
 }
 
 func validateRuntimeErrorBoundary(layout *structLayout) error {
@@ -144,10 +162,30 @@ func validateRuntimeErrorBoundary(layout *structLayout) error {
 				return nil
 			}
 		}
-	} else if (layout.className == rangeErrorClass || layout.className == matchErrorClass) && len(layout.fields) == 1 && layout.fields[0].name == "message" && layout.fields[0].typ.kind == kindString {
+	} else if ambientRuntimeErrorFields(layout) {
 		return nil
 	}
 	return fmt.Errorf("canonical %s does not match its language runtime boundary", layout.name)
+}
+
+// ambientRuntimeErrorFields checks a declaration against the fields the
+// runtime fills in.
+func ambientRuntimeErrorFields(layout *structLayout) bool {
+	for _, builtin := range builtinErrorLayouts() {
+		if builtin.className != layout.className {
+			continue
+		}
+		if len(builtin.fields) != len(layout.fields) {
+			return false
+		}
+		for i, field := range builtin.fields {
+			if layout.fields[i].name != field.name || !layout.fields[i].typ.same(field.typ) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
 }
 
 func preferredRuntimeErrorLayout(layout *structLayout) *structLayout {

@@ -17,13 +17,14 @@ type bindingResolver struct {
 	singletons       map[string]bool
 	singletonGlobals map[string]string
 	receiver         *ast.Identifier
+	dynamicNames     map[string]bool // Resolved names a dynimport binds.
 }
 
 func resolveModuleBindings(file string, module *ast.Module) error {
 	if err := inferLambdaParameters(file, module); err != nil {
 		return err
 	}
-	r := &bindingResolver{file: file, singletons: map[string]bool{"IteratorEnd": true}}
+	r := &bindingResolver{file: file, singletons: map[string]bool{"IteratorEnd": true}, dynamicNames: map[string]bool{}}
 	r.push()
 	if dynamicGlobalModule(file, module) {
 		for name := range compilingDynamicGlobals.unavailable {
@@ -233,6 +234,7 @@ func (r *bindingResolver) statements(body []ast.Statement) error {
 						local = selector.Name
 					}
 					selector.Alias = r.bind(local, true)
+					r.dynamicNames[selector.Alias.Name] = true
 				}
 			}
 		case *ast.FunctionDefinition:
