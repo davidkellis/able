@@ -1,0 +1,49 @@
+## A named union given as a type argument stays that union where the generic
+## declaration writes `T | End` (spec 4.6): removing End leaves the union with
+## its methods. `for` over an array uses `Iterator T` in the same way.
+import able.core.iteration.*
+
+struct Circle { r: f64 }
+struct Empty
+union Shape = Circle | Empty
+methods Shape {
+  fn size(self: Self) -> f64 { self match { case c: Circle => c.r, case Empty => 0.0 } }
+}
+
+struct End {}
+struct Bad {}
+struct Holder T { v: T | End, f: () -> (T | End) }
+struct Source {}
+interface Next U for T { fn next_of(self: Self) -> U | End }
+impl Next (Bad | Shape) for Source { fn next_of(self: Self) -> Bad | Shape | End { Circle { r: 4.0 } } }
+
+fn show(h: Holder Shape) -> void {
+  h.v match { case _: End => print("end"), case s => print(s.size()) }
+  f := h.f
+  f() match { case _: End => print("end"), case s => print(s.size()) }
+}
+
+fn main() -> void {
+  shapes: Array Shape = [Circle { r: 2.0 }, Empty]
+  for s in shapes { print(s.size()) }
+  it := shapes.iterator()
+  it.next() match { case _: IteratorEnd => print("end"), case s => print(s.size()) }
+  h: Holder Shape = Holder Shape { v: Circle { r: 1.5 }, f: { => Empty } }
+  show(h)
+  Source {}.next_of() match { case _: End => print("end"), case _: Bad => print("bad"), case s => print(s.size()) }
+  p := dyn.def_package("demo.unions")!!
+  p.def {
+    import able.core.iteration.*
+    struct Dot
+    struct Line { n: i32 }
+    union Mark = Dot | Line
+    methods Mark { fn width(self: Self) -> i32 { self match { case Dot => 1, case l: Line => l.n } } }
+    fn total() -> i32 {
+      marks: Array Mark = [Dot, Line { n: 5 }]
+      sum := 0
+      for m in marks { sum += m.width() }
+      sum
+    }
+  }!!
+  print(p.eval("total()")!!)
+}

@@ -228,19 +228,50 @@ func (c *Checker) isTypeNamespaceReceiver(env *Environment, expr *ast.MemberAcce
 // lookupTypeQualifiedSelfMethod resolves Type.m(receiver, ...) for a method
 // whose first parameter is Self. Only Type's visible method sets participate
 // (§7.4.3); the receiver stays an explicit first parameter.
-func (c *Checker) lookupTypeQualifiedSelfMethod(object Type, name string) (FunctionType, bool) {
-	previous := c.typeQualifiedSelfLookup
-	c.typeQualifiedSelfLookup = true
-	defer func() { c.typeQualifiedSelfLookup = previous }()
+// As a value, a method of a generic type is a generic function, and the
+// context selects one of several overloads.
+func (c *Checker) lookupTypeQualifiedSelfMethod(object Type, name string, value bool) (FunctionType, bool) {
+	previous, previousValue := c.typeQualifiedSelfLookup, c.typeQualifiedSelfValue
+	c.typeQualifiedSelfLookup, c.typeQualifiedSelfValue = true, value
+	defer func() { c.typeQualifiedSelfLookup, c.typeQualifiedSelfValue = previous, previousValue }()
 	c.lastMethodSelection = MethodSelection{}
 	fn, _, found, _ := c.lookupMethodInMethodSets(object, name, true, true)
-	if !found || len(fn.Params) == 0 {
+	if !found || len(fn.Params) == 0 && !(value && len(c.lastMethodSelection.Overloads) > 1) {
 		c.lastMethodSelection = MethodSelection{}
 		return FunctionType{}, false
 	}
 	c.recordActiveMethodSelection(c.lastMethodSelection)
 	c.lastMethodSelection = MethodSelection{}
 	return fn, true
+}
+
+// quantifyMethodOwner makes the owner's type parameters that the qualifier does
+// not fix parameters of the function: `Box.get` is `fn<T>(Box T) -> T`.
+func quantifyMethodOwner(fn FunctionType, spec MethodSetSpec, known map[string]Type) FunctionType {
+	var open []GenericParamSpec
+	for _, param := range spec.TypeParams {
+		if param.Name == "" {
+			continue
+		}
+		if typ := known[param.Name]; typ != nil && !isUnknownType(typ) {
+			continue
+		}
+		for _, own := range fn.TypeParams {
+			if own.Name == param.Name {
+				return fn
+			}
+		}
+		open = append(open, param)
+	}
+	if len(open) == 0 {
+		return fn
+	}
+	for _, param := range open {
+		delete(known, param.Name)
+	}
+	known["Self"] = spec.Target
+	fn.TypeParams = append(open, fn.TypeParams...)
+	return fn
 }
 
 // missingMemberMessage names a type-qualified function (spec 9.3) that

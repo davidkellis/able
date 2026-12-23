@@ -64,6 +64,7 @@ type valType struct {
 	dictionaries []*ifaceLayout
 	arguments    []valType
 	variants     []valType
+	groups       []valType          // Named unions written as members; variants holds their alternatives.
 	constructor  *selfConstructor   // Compile-time binding from an explicit HKT self pattern.
 	polySource   *genericLambdaPlan // Static binder rules; the shared JVM family is only an ABI.
 	openValue    bool               // Explicit dynamically typed API result, without a static receiver contract.
@@ -197,6 +198,8 @@ type structLayout struct {
 	name                 string
 	className            string
 	ambient              bool
+	retained             bool // Restored for a value of another program; its methods are not here.
+	captures             bool // Restored with the implementations a bounded struct keeps (§10.3.6).
 	fields               []structField
 	positional           bool
 	singleton            bool

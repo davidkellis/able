@@ -13,6 +13,7 @@ type openMemberCallPlan struct {
 	variants     []*openMemberVariant
 	hasFallback  bool
 	scoped       bool
+	imported     bool // An in-scope dynimport name takes the receiver.
 }
 
 // Keep the ordinary statically representable UFCS pool available when an open
@@ -60,9 +61,14 @@ func (g *gen) openMemberCall(expr ast.Expression) (*openMemberCallPlan, error) {
 		imported = false
 	}
 
+	foreign := false
 	if !g.directDynamicResult(member.Object) {
 		value, err := g.memberObjectType(member)
-		if err != nil || !g.openFieldReceiver(value) {
+		if err != nil {
+			return nil, nil
+		}
+		foreign = g.foreignReceiver(g.dynamicOperatorType(value), name.Name)
+		if !foreign && !g.openFieldReceiver(value) {
 			return nil, nil
 		}
 	}
@@ -86,7 +92,7 @@ func (g *gen) openMemberCall(expr ast.Expression) (*openMemberCallPlan, error) {
 		g.memberFallbacks[&derived] = true
 	}
 	if imported {
-		plan.hasFallback = true
+		plan.hasFallback, plan.imported = true, true
 		if call == nil {
 			plan.boundDynamic = callableName
 		}
@@ -103,16 +109,17 @@ func (g *gen) openMemberCall(expr ast.Expression) (*openMemberCallPlan, error) {
 		_, matched, err = g.memberCallable(fieldValueType(), name.Name, call.Arguments, call.TypeArguments, &access)
 	}
 	leave()
+	plan.hasFallback = err == nil && matched
 	plan.scoped = g.scopedMemberAvailable(plan, name.Name)
 	plan.variants = g.closedMemberVariants(plan, name.Name)
-	if err != nil && !plan.scoped && len(plan.variants) == 0 {
+	if err != nil && !plan.scoped && len(plan.variants) == 0 && !foreign {
 		return nil, nil
 	}
 	if err != nil {
 		matched = false // The reified receiver must select the scoped pool.
 	}
 	plan.hasFallback = matched
-	if !matched && len(plan.variants) == 0 && !plan.scoped {
+	if !matched && len(plan.variants) == 0 && !plan.scoped && !foreign {
 		return nil, nil
 	}
 	if g.openMemberCalls == nil {
@@ -158,8 +165,15 @@ func (g *gen) scanOpenMemberCall(plan *openMemberCallPlan) error {
 }
 
 func (g *gen) emitOpenMemberCall(plan *openMemberCallPlan) (valType, error) {
-	if err := g.scanOpenMemberCall(plan); err != nil {
-		return valType{}, err
+	if !plan.scanned {
+		// Code emitted since the scan can make a candidate apply that did not
+		// then. Its slots follow the reserved block and every live local.
+		g.nextSlot = max(g.totalSlots, g.nextSlot, len(g.a.locals))
+		if err := g.scanOpenMemberCall(plan); err != nil {
+			return valType{}, err
+		}
+		g.totalSlots = g.nextSlot
+		g.a.growLocals(g.totalSlots)
 	}
 	value, err := g.emitExpectedRaw(plan.member.Object, fieldValueType())
 	if err != nil {
@@ -187,6 +201,11 @@ func (g *gen) emitOpenMemberCall(plan *openMemberCallPlan) (valType, error) {
 	produced, err := g.emitClosedMemberVariants(plan, done)
 	if err != nil {
 		return valType{}, err
+	}
+	if (plan.scoped || plan.hasFallback) && plan.boundDynamic == "" && !plan.imported {
+		if err := g.emitForeignMember(plan, present); err != nil {
+			return valType{}, err
+		}
 	}
 	leave := g.openMemberCallScope(plan)
 	if plan.scoped {

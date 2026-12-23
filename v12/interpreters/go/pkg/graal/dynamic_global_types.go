@@ -120,6 +120,15 @@ func (wire dynamicGlobalType) restoreChildren(scope *pkgScope, restore func(dyna
 			}
 		}
 		if layout == nil {
+			if template := loadedStructTemplate(wire, scope); template != nil {
+				structs, ifaces := captureTemplateScope(template)
+				var err error
+				if layout, err = instantiateStruct(template, value.arguments, structs, ifaces); err != nil {
+					return valType{}, err
+				}
+			}
+		}
+		if layout == nil {
 			var err error
 			layout, err = restoreDynamicNominal(wire, value.arguments, scope)
 			if err != nil {

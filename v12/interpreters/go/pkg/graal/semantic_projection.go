@@ -58,7 +58,9 @@ func (g *gen) projectSemanticMode(want valType, at ast.Node, mode semanticProjec
 		found = found || known.name == class
 	}
 	if !found {
-		body, err := g.semanticProjector(class, want, at, mode)
+		context := *g
+		context.nominalClass = ""
+		body, err := context.semanticProjector(class, want, at, mode)
 		if err != nil {
 			return err
 		}
@@ -68,7 +70,12 @@ func (g *gen) projectSemanticMode(want valType, at ast.Node, mode semanticProjec
 	if mode == projectionAssignmentOutcome {
 		result = outcomeType(kindResult, want)
 	}
-	g.a.invoke(0xb8, class, "project", methodDesc([]valType{fieldValueType()}, result), false)
+	desc := methodDesc([]valType{fieldValueType()}, result)
+	if g.nominalClass != "" {
+		g.a.linkGenerated("$project", desc, g.nameNominalView("project", want, class))
+		return nil
+	}
+	g.a.invoke(0xb8, class, "project", desc, false)
 	return nil
 }
 

@@ -11,13 +11,15 @@ func (g *gen) outcomeSuccessType(typ valType) (valType, error) {
 		switch value.kind {
 		case kindOption, kindResult:
 			visit(*value.elem)
+		case kindFieldValue:
+			successes = append(successes, dynamicValueType())
 		case kindUnion:
 			if !g.unionCanFail(value) {
 				successes = append(successes, value)
 				return
 			}
-			for _, variant := range unionValueLayout(value).variants {
-				visit(variant)
+			for _, member := range unionMembers(value) {
+				visit(member)
 			}
 		default:
 			if value.kind != kindNil && !implementsErrorType(value, g.structs) {

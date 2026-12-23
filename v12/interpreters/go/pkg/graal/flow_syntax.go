@@ -26,6 +26,9 @@ func (g *gen) walkFlowSyntax(node ast.Node, visit func(ast.Node) bool) {
 }
 
 func (g *gen) flowNever(expr ast.Expression) bool {
+	if _, failed := g.evaluationFailureOf(expr); failed {
+		return true
+	}
 	switch n := expr.(type) {
 	case *ast.FunctionCall:
 		// Placeholder-owned expressions run in the constructed callable.

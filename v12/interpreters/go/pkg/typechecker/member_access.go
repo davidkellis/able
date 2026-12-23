@@ -83,7 +83,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 	}
 
 	if !positionalAccess && c.isTypeNamespaceReceiver(env, expr) {
-		if fnType, ok := c.lookupTypeQualifiedSelfMethod(objectType, memberName); ok {
+		if fnType, ok := c.lookupTypeQualifiedSelfMethod(objectType, memberName, c.activeMemberCall != expr); ok {
 			return diags, c.finalizeMemberAccessType(expr, wrapType, fnType)
 		}
 	}

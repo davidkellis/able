@@ -24,7 +24,7 @@ func (g *gen) specializeMethodValue(plan *genericLambdaPlan, bound map[string]va
 		params[i] = typ
 	}
 	leave()
-	if receiver := bound[methodValueReceiver]; receiver.kind != kindVoid {
+	if receiver := bound[methodValueReceiver]; !m.static && receiver.kind != kindVoid {
 		if !receiver.same(params[0]) {
 			return nil, g.fail(m.fn, "method value receiver does not match its callable scheme")
 		}
@@ -37,16 +37,28 @@ func (g *gen) specializeMethodValue(plan *genericLambdaPlan, bound map[string]va
 	for original, normalized := range p.methods {
 		methods[original] = bound[normalized]
 	}
-	owners["Self"] = params[0]
+	self, values := valType{}, params
+	if m.static {
+		structs, ifaces, leave := m.enter()
+		var err error
+		self, err = resolveTypeEnv(m.target, structs, ifaces, owners)
+		leave()
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		self, values = params[0], params[1:]
+	}
+	owners["Self"] = self
 	saved := g.overlay
 	defer func() { g.overlay = saved }()
-	args := make([]ast.Expression, len(params)-1)
-	for i, typ := range params[1:] {
+	args := make([]ast.Expression, len(values))
+	for i, typ := range values {
 		name := fmt.Sprintf("$unbound_argument_%d", i)
 		g.overlay = g.withOverlay(name, binding{typ: typ})
 		args[i] = ast.ID(name)
 	}
-	actual, err := g.bindMethodTarget(m, params[0], owners, args, nil, methods)
+	actual, err := g.bindMethodTarget(m, self, owners, args, nil, methods)
 	if err != nil {
 		return nil, err
 	}
@@ -108,24 +120,13 @@ func (g *gen) methodValueSignature(scope *globalScope, id *ast.Identifier) (*fnS
 		return nil, true, &overloadContextError{g.fail(id, "overloaded method %s needs a complete callable context", id.Name)}
 	}
 	m := methods[0]
-	if m.fn.IsPrivate && scope != activeGlobals {
+	if m.fn.IsPrivate && scope != activeGlobals && !scope.qualified {
 		return nil, true, g.fail(id, "method %s is private", id.Name)
 	}
-	structs, ifaces, leave := m.enter()
-	self, err := resolveTypeEnv(m.target, structs, ifaces, nil)
+	params, err := m.declaredParameters()
 	if err != nil {
-		leave()
 		return nil, true, err
 	}
-	params := make([]valType, len(m.fn.Params))
-	for i, parameter := range m.fn.Params {
-		_, params[i], err = paramType(parameter, structs, self, ifaces, nil)
-		if err != nil {
-			leave()
-			return nil, true, err
-		}
-	}
-	leave()
 	saved := g.overlay
 	defer func() { g.overlay = saved }()
 	call := &ast.FunctionCall{Callee: id}

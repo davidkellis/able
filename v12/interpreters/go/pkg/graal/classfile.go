@@ -308,6 +308,13 @@ func (a *assembler) noteLocal(slot int, v vinfo) {
 	for len(a.locals) < need {
 		a.locals = append(a.locals, vinfo{kind: vtTop})
 	}
+	// Writing one half of a wide value leaves the other half unusable.
+	if a.locals[slot].kind == vtPad && slot > 0 {
+		a.locals[slot-1] = vinfo{kind: vtTop}
+	}
+	if need < len(a.locals) && a.locals[need].kind == vtPad {
+		a.locals[need] = vinfo{kind: vtTop}
+	}
 	a.locals[slot] = v
 	if v.kind == vtLong || v.kind == vtDouble {
 		a.locals[slot+1] = vinfo{kind: vtPad}

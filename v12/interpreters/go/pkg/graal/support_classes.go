@@ -23,12 +23,20 @@ func drainSupportClasses(classes map[string][]byte, arrays map[string]valType, s
 		}
 		for _, layout := range append(append([]*structLayout(nil), structs...), pendingStructs...) {
 			if layout.primitiveType == nil {
+				if layout.retained {
+					for _, field := range layout.fields {
+						noteArrayType(arrays, field.typ)
+					}
+				}
 				if err := add(layout.className, func() ([]byte, error) { return emitStructClass(layout) }); err != nil {
 					return err
 				}
 			}
 		}
 		for _, union := range allUnions {
+			for _, variant := range union.variants {
+				noteArrayType(arrays, variant) // its factory's descriptor names the class
+			}
 			if err := add(union.className, func() ([]byte, error) { return emitUnionClass(union) }); err != nil {
 				return err
 			}

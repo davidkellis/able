@@ -77,7 +77,7 @@ func (g *gen) emitBinary(expr *ast.BinaryExpression) (valType, error) {
 		return stringType(), nil
 	}
 	if left.kind != kindLong || right.kind != kindLong || !arithmetic(expr.Operator) {
-		return valType{}, g.fail(expr, "operator %s is not lowered for these operands", expr.Operator)
+		return valType{}, g.fail(expr, "operator %s does not apply to these operands", expr.Operator)
 	}
 	if expr.Operator == ".&" || expr.Operator == ".|" || expr.Operator == ".^" || expr.Operator == ".<<" || expr.Operator == ".>>" {
 		if err := g.emitBitwise(expr.Operator); err != nil {
@@ -222,7 +222,7 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 		g.a.invoke(0xb8, "able/prog/UnicodeOrder", "compare", "(Ljava/lang/String;Ljava/lang/String;)I", false)
 		return g.emitBoolFromBranch(longTrueBranch[expr.Operator])
 	default:
-		return g.fail(expr, "operator %s is not lowered for these operands", expr.Operator)
+		return g.fail(expr, "operator %s does not apply to these operands", expr.Operator)
 	}
 }
 
@@ -346,7 +346,7 @@ func (g *gen) layoutByClass(class string) *structLayout {
 }
 
 func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
-	defer func() { locateAmbiguity(err, expr) }()
+	defer func() { g.locateFailure(err, expr) }()
 	if _, found := g.importedCallableValue(expr); found {
 		return dynamicValueType(), nil
 	}
@@ -494,7 +494,7 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 				return typ, err
 			}
 			if !left.integer() || !right.integer() {
-				return valType{}, g.fail(n, "/% requires integers")
+				return valType{}, g.fail(n, "/%% requires integers")
 			}
 			typ := integerPromotion(left, right)
 			if typ.bits() > 128 {
@@ -637,6 +637,9 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 					return typ, nil
 				}
 			}
+			if ok && g.inDynamicRealm() {
+				return valType{}, g.failCall(n, n.Arguments, "missing field '%s'", id.Name)
+			}
 			return valType{}, g.failCall(n, n.Arguments, "this method call is not lowered yet")
 		}
 		id, ok := n.Callee.(*ast.Identifier)
@@ -731,6 +734,18 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 			}
 			return funcType(sig.params, sig.ret), nil
 		}
+		if plan, found, err := g.typeGenericMethodValue(n); found || err != nil {
+			if err != nil {
+				return valType{}, err
+			}
+			return plan.typ, nil
+		}
+		if sig, found, err := g.typeMethodValue(n); found || err != nil {
+			if err != nil {
+				return valType{}, err
+			}
+			return funcType(sig.params, sig.ret), nil
+		}
 		if field, found, err := g.packageGlobal(n); found || err != nil {
 			if err != nil {
 				return valType{}, err
@@ -800,7 +815,7 @@ func emitStructClass(layout *structLayout) ([]byte, error) {
 		// A status() error's raised value, until message() reports it.
 		fields = append(fields, fieldInfo{access: 0x0001, name: futureErrorPendingField, desc: "Ljava/lang/Object;"})
 	}
-	if layoutCaptureBounds(layout) != nil {
+	if keepsImplementations(layout) {
 		fields = append(fields, fieldInfo{access: 0x0001, name: captureField, desc: captureFieldDesc})
 	}
 	init, err := emitStructInit(pool, layout)

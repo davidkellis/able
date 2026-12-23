@@ -21,7 +21,7 @@ func (g *gen) closedMemberVariants(plan *openMemberCallPlan, name string) []*ope
 	types := map[string]valType{}
 	add := func(value valType) {
 		switch value.kind {
-		case kindArray, kindStruct, kindFuture, kindChannel, kindMutex:
+		case kindArray, kindStruct, kindFuture, kindChannel, kindMutex, kindUnion:
 			types[typeIdentity(value)] = value
 		}
 	}
@@ -83,7 +83,14 @@ func (g *gen) closedMemberVariants(plan *openMemberCallPlan, name string) []*ope
 	for key := range types {
 		keys = append(keys, key)
 	}
-	sort.Strings(keys)
+	// A method of one of the union's members is the more specific one.
+	members := func(key string) int { return len(patternAlternatives(types[key])) }
+	sort.Slice(keys, func(i, j int) bool {
+		if a, b := members(keys[i]), members(keys[j]); a != b {
+			return a < b
+		}
+		return keys[i] < keys[j]
+	})
 	var variants []*openMemberVariant
 	for _, key := range keys {
 		variant := &openMemberVariant{receiver: binding{typ: types[key]}}
@@ -142,16 +149,27 @@ func (g *gen) scanClosedMemberVariants(plan *openMemberCallPlan) error {
 }
 
 func (g *gen) emitClosedMemberGuard(plan *openMemberCallPlan, variant *openMemberVariant, miss string) error {
-	g.load(plan.receiver.slot, fieldValueType())
-	if variant.receiver.typ.kind == kindStruct {
-		g.a.getfield(fieldValueClass, "value", "Ljava/lang/Object;")
-		g.a.instanceof(variant.receiver.typ.class)
-	} else {
-		g.a.getfield(fieldValueClass, "identity", "Ljava/lang/String;")
-		g.a.ldcString(typeIdentity(variant.receiver.typ))
-		g.a.invoke(0xb6, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", true)
+	members := patternAlternatives(variant.receiver.typ)
+	hit := g.fresh("open_member_closed_hit")
+	for i, member := range members {
+		g.load(plan.receiver.slot, fieldValueType())
+		if member.kind == kindStruct || member.kind == kindInterface {
+			g.a.getfield(fieldValueClass, "value", "Ljava/lang/Object;")
+			g.a.instanceof(member.class)
+		} else {
+			g.a.getfield(fieldValueClass, "identity", "Ljava/lang/String;")
+			g.a.ldcString(typeIdentity(member))
+			g.a.invoke(0xb6, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", true)
+		}
+		if i == len(members)-1 {
+			g.a.ifBranch(0x99, miss)
+		} else {
+			g.a.ifBranch(0x9a, hit)
+		}
 	}
-	g.a.ifBranch(0x99, miss)
+	if len(members) > 1 {
+		g.a.label(hit)
+	}
 	if variant.failure != nil {
 		return nil
 	}

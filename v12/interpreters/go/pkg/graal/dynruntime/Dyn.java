@@ -265,6 +265,30 @@ public final class Dyn {
 		return symbols.computeIfAbsent(pkg + "." + name, Symbol::new).link(type, mode, caller.lookupClass(), DynGenerics.request(caller.lookupClass(), request));
 	}
 
+	/**
+	 * A public method of the package that declares the value's type: its method
+	 * set is visible wherever the value is (spec 9.4), whether or not the
+	 * calling code could name it when it was compiled.
+	 */
+	static FieldValue declaredMethod(Object value, String name) {
+		Class<?> type = value.getClass();
+		var known = declaredMethods.get(type);
+		FieldValue method = known.get(name);
+		if (method != null) return method;
+		String pkg = NominalClasses.packageOf(type);
+		if (pkg == null) return null;
+		try { DynSource.load(type, pkg); }
+		catch (IllegalStateException unavailable) { return null; }
+		Symbol symbol = symbols.get(pkg + "." + name);
+		method = symbol == null ? null : symbol.method(type);
+		if (method == null) return null; // A later definition can add it.
+		FieldValue first = known.putIfAbsent(name, method);
+		return first == null ? method : first;
+	}
+	private static final ClassValue<ConcurrentHashMap<String, FieldValue>> declaredMethods = new ClassValue<>() {
+		protected ConcurrentHashMap<String, FieldValue> computeValue(Class<?> type) { return new ConcurrentHashMap<>(); }
+	};
+
 	private static Object unavailable(String message) {
 		throw new IllegalStateException(message);
 	}
@@ -500,6 +524,12 @@ public final class Dyn {
 			return DynReferences.reference(callee, capture, caller);
 		}
 
+		private FieldValue method(Class<?> caller) {
+			synchronized (this) { if (template == null || !template.method) return null; }
+			var capture = link(MethodType.methodType(DynSpawns.Target.class), "capture", caller).dynamicInvoker();
+			return DynReferences.reference(this, capture, caller);
+		}
+
 		// A name that only a function of its package can call: a variable's
 		// value, or a member of a type.
 		private boolean called() { return reader != null || name.contains(MEMBER); }
@@ -691,7 +721,7 @@ public final class Dyn {
 	private static Class<?> register(String pkg, Path jar, DynDeclarations.Snapshot snapshot, List<Class<?>> owners, Class<?> sourceOwner, String constructor) throws Exception {
 		try (var transaction = DynGlobals.begin()) {
 		HashMap<String, String> ambiguous = readABI(jar);
-		Set<String> generics = DynGenerics.exports(jar);
+		Map<String, Boolean> generics = DynGenerics.exports(jar);
 		Class<?> program = load(jar, pkg, owners, sourceOwner);
 		HashMap<String, MethodHandle> targets = new HashMap<>();
 		for (Method method : ProgramParts.declaredMethods(program)) {
@@ -714,7 +744,7 @@ public final class Dyn {
 			if (entry.getKey().startsWith(pkg + "." + CONSTRUCTOR)) entry.getValue().update(null, null, program);
 		if (snapshot != null) {
 			for (String name : snapshot.functions()) {
-				if (name.equals("main") || targets.containsKey(name) || generics.contains(name)) continue;
+				if (name.equals("main") || targets.containsKey(name) || generics.containsKey(name)) continue;
 				Symbol previous = symbols.get(pkg + "." + name);
 				if (previous != null) previous.update(null, null, program);
 			}
@@ -727,8 +757,9 @@ public final class Dyn {
 			if (name.startsWith(READER))
 				symbols.computeIfAbsent(pkg + "." + name.substring(READER.length()), Symbol::new).updateVariable(symbol);
 		}
-		for (String name : generics) {
+		for (String name : generics.keySet()) {
 			var template = new DynGenerics.Template(pkg, name, snapshot, program, owners);
+			template.method = generics.get(name);
 			symbols.computeIfAbsent(pkg + "." + exported(name, constructor), Symbol::new).updateGeneric(template);
 		}
 		ForeignInterfaces.publish(pkg, program);

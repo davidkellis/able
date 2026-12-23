@@ -1,6 +1,7 @@
 package graal
 
 import (
+	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -20,8 +21,13 @@ func withSourceContext(body []byte, entry string) ([]byte, error) {
 		return nil, err
 	}
 	profile := ""
+	if programEntry != nil {
+		profile = "package " + programEntry.full + "\n"
+	} else if name, err := driver.FilePackage(abs); err == nil && name != "" {
+		profile = "package " + name + "\n"
+	}
 	if compilerIncludeTests {
-		profile = "with-tests\n"
+		profile += "with-tests\n"
 	}
 	return withJarMetadata(body, sourceContextPath, []byte("ABLE-JVM-SOURCE-CONTEXT-1\n"+abs+"\n"+profile))
 }
@@ -35,10 +41,21 @@ func compileSourcePackage(name, contextEntry string) ([]byte, error) {
 		return nil, err
 	}
 	defer mp.Close()
+	// The program's own package may have a name that no import can spell: a
+	// folder named `06_demo`. The loader takes that name from the options.
+	options := compilerLoadOptions()
 	source := []byte("import " + name + "\nfn main() {}\n")
+	own, err := programPackage(mp, contextEntry)
+	if err != nil {
+		return nil, err
+	}
+	if own == name {
+		source = []byte("fn main() {}\n")
+		options.IncludePackages = append(options.IncludePackages, name)
+	}
 	wrapper, err := mp.ParseModule(source)
-	if err != nil || len(wrapper.Imports) != 1 || joinPath(wrapper.Imports[0].PackagePath) != name ||
-		strings.ContainsAny(name, "\r\n\t ") {
+	if err != nil || own != name && (len(wrapper.Imports) != 1 || joinPath(wrapper.Imports[0].PackagePath) != name ||
+		strings.ContainsAny(name, "\r\n\t ")) {
 		return nil, fmt.Errorf("invalid dynamic package name %q", name)
 	}
 	functions := 0
@@ -75,7 +92,7 @@ func compileSourcePackage(name, contextEntry string) ([]byte, error) {
 		return nil, err
 	}
 	defer loader.Close()
-	program, err := loader.LoadWithOptions(path, compilerLoadOptions())
+	program, err := loader.LoadWithOptions(path, options)
 	if err != nil {
 		return nil, err
 	}
@@ -132,6 +149,9 @@ func compileSourcePackage(name, contextEntry string) ([]byte, error) {
 	previousGlobals := compilingDynamicGlobals
 	compilingDynamicGlobals = newDynamicGlobalContext(entry.Files, entry.AST, nil, entry.Files[0], entry.NodeOrigins)
 	defer func() { compilingDynamicGlobals = previousGlobals }()
+	if own != name {
+		noteNominalPrefixes(entry, packageNominalPrefix(name))
+	}
 	body, err := compileLoadedProgram(path, program, true)
 	if err != nil {
 		return nil, err
@@ -152,4 +172,40 @@ func compileSourcePackage(name, contextEntry string) ([]byte, error) {
 		return nil, err
 	}
 	return withSourceContext(body, contextEntry)
+}
+
+// programPackage names the package of the program started from contextEntry.
+func programPackage(mp *parser.ModuleParser, contextEntry string) (string, error) {
+	source, err := os.ReadFile(contextEntry)
+	if err != nil {
+		return "", err
+	}
+	module, err := mp.ParseModule(source)
+	if err != nil {
+		return "", err
+	}
+	var declared []string
+	if module.Package != nil {
+		for _, part := range module.Package.NamePath {
+			declared = append(declared, part.Name)
+		}
+	}
+	return driver.FilePackage(contextEntry, declared...)
+}
+
+func packageNominalPrefix(name string) string { return "p" + hex.EncodeToString([]byte(name)) }
+
+// noteNominalPrefixes gives the classes of an imported package the names they
+// have in the program: a package loaded from source shares the program's
+// values. The program's entry package has no prefix.
+func noteNominalPrefixes(module *driver.Module, prefix string) {
+	prefixes := map[string]string{}
+	for _, node := range module.AST.Body {
+		switch node.(type) {
+		case *ast.StructDefinition, *ast.UnionDefinition:
+			key := declarationPath(module.NodeOrigins[node]) + "\x00" + strings.TrimPrefix(dynamicDeclarationKey(node), "type:")
+			prefixes[key] = prefix
+		}
+	}
+	compilingDynamicGlobals.prefixes = prefixes
 }

@@ -1,0 +1,13 @@
+## An operand that raises ends the whole expression, also at the end of a
+## function with a declared result (spec 11.3).
+struct Stop {}
+impl Error for Stop {
+  fn message(self: Self) -> String { "stop" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+fn text() -> String { `<${do { print("text"); raise Stop {} }}>` }
+fn items() -> Array i32 { [1, do { print("items"); raise Stop {} }] }
+fn main() -> void {
+  do { print(text()) } rescue { case e: Error => print(e.message()) }
+  do { print(items()) } rescue { case e: Error => print(e.message()) }
+}

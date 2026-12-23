@@ -22,6 +22,10 @@ func (g *gen) emitExpr(expr ast.Expression) (valType, error) {
 }
 
 func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
+	if message, failed := g.evaluationFailureOf(expr); failed {
+		defer g.source(expr)()
+		return g.emitEvaluationFailure(expr, message)
+	}
 	if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {
 		if err != nil {
 			return valType{}, err
@@ -88,6 +92,9 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 }
 
 func (g *gen) inferType(expr ast.Expression) (valType, error) {
+	if _, failed := g.evaluationFailureOf(expr); failed {
+		return valType{kind: kindNever}, nil
+	}
 	if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {
 		if err != nil {
 			return valType{}, err

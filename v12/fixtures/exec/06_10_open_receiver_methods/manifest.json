@@ -1,0 +1,25 @@
+{
+  "description": "Members of a receiver known only at run time come from the package declaring its type; private methods and free functions are excluded",
+  "expect": {
+    "stdout": [
+      "3",
+      "5",
+      "4",
+      "14",
+      "24",
+      "gs",
+      "4",
+      "8",
+      "missing field 'hid'",
+      "missing field 'free'",
+      "missing field 'nope'",
+      "9",
+      "10",
+      "g",
+      "missing field 'hid'",
+      "7",
+      "400"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "description": "Stdlib and user values keep identity, methods and implementations in runtime-defined functions with unannotated parameters",
+  "expect": {
+    "stdout": [
+      "1",
+      "1",
+      "2",
+      "1",
+      "3",
+      "9",
+      "2",
+      "2",
+      "2",
+      "1",
+      "<5>",
+      "5",
+      "<6>",
+      "<7>",
+      "4",
+      "0",
+      "77",
+      "In1"
+    ],
+    "exit": 0
+  }
+}

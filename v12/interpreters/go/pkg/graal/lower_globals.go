@@ -26,6 +26,7 @@ type globalScope struct {
 	functionNames map[string]bool
 	bridgeNames   map[string]string
 	methodNames   map[string][]*methodTarget
+	qualified     bool // Holds the methods that a `Type.name` value names.
 	byName        map[string]*globalField
 	byID          map[string]*globalField
 	reassigned    map[*globalField]bool

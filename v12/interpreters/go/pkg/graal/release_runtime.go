@@ -92,3 +92,25 @@ var releaseDeclarationPath = func() func(string) string {
 		return identity
 	}
 }()
+
+// sourceDirectory is where a retained program was first compiled; "" means the
+// current directory.
+var sourceDirectory string
+
+func currentSourceDirectory() string {
+	if sourceDirectory != "" {
+		return sourceDirectory
+	}
+	directory, _ := os.Getwd()
+	return directory
+}
+
+// declarationPath is the path that identifies a declaration's file. It does not
+// depend on how the command line spelled the path: a package loaded from source
+// at run time declares the same types as the program.
+func declarationPath(path string) string {
+	if path != "" && !filepath.IsAbs(path) {
+		path = filepath.Join(currentSourceDirectory(), path)
+	}
+	return releaseDeclarationPath(path)
+}

@@ -69,17 +69,25 @@ func (g *gen) methodFunctionCandidates(scope *globalScope, name string, call *as
 	var candidates []*callableCandidate
 	var failure error
 	for _, method := range scope.methodNames[name] {
-		if g.fn != nil && g.fn.exportedEntry && method.site != scope {
+		if g.fn != nil && g.fn.exportedEntry && method.site != scope && !scope.qualified {
 			continue
 		}
-		if method.fn.IsPrivate && (scope != activeGlobals || g.fn != nil && g.fn.exportedEntry) {
+		if method.fn.IsPrivate && !scope.qualified && (scope != activeGlobals || g.fn != nil && g.fn.exportedEntry) {
 			continue
 		}
-		bound, ok := method.receiverBindings(value)
+		self := value
+		bound, ok := method.receiverBindings(self)
 		if !ok {
-			continue
+			// `name(A {})` for a method of `Lev = A | B`: the argument is
+			// converted to the parameter's type, as for any function.
+			if self, ok = g.methodUnion(method, value); !ok {
+				continue
+			}
+			if bound, ok = method.receiverBindings(self); !ok {
+				continue
+			}
 		}
-		sig, err := g.bindMethodTarget(method, value, bound, call.Arguments[1:], call.TypeArguments)
+		sig, err := g.bindMethodTarget(method, self, bound, call.Arguments[1:], call.TypeArguments)
 		if err != nil {
 			failure = err
 			continue
@@ -111,4 +119,15 @@ func (g *gen) methodFunctionSig(scope *globalScope, name string, call *ast.Funct
 		return nil, true, err
 	}
 	return selected.sig, true, nil
+}
+
+// methodUnion is the union a method belongs to when value is one of its members.
+func (g *gen) methodUnion(method *methodTarget, value valType) (valType, bool) {
+	if len(method.ownerParams) != 0 || value.kind == kindUnion {
+		return valType{}, false
+	}
+	structs, ifaces, leave := method.enter()
+	defer leave()
+	target, err := resolveTypeEnv(method.target, structs, ifaces, nil)
+	return target, err == nil && target.kind == kindUnion && g.variantTag(target, value) >= 0
 }

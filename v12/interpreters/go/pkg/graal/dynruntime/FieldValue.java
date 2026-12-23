@@ -89,9 +89,9 @@ public final class FieldValue {
         return new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, outcome, typeOwner);
     }
 
-    // A nominal class names its field views instead of linking them: a view
-    // calls its Program, and a class that links one cannot be shared with a
-    // dynamic package. The view resolves in the class's own loader, once.
+    // A nominal class names its field views by key instead of linking them: a
+    // view calls its Program, and a class that links one cannot be shared with
+    // a dynamic package. The view resolves in the class's own loader, once.
     private static final ClassValue<java.util.concurrent.ConcurrentHashMap<String, ValueView>> namedViews =
         new ClassValue<>() {
             protected java.util.concurrent.ConcurrentHashMap<String, ValueView> computeValue(Class<?> owner) {
@@ -99,15 +99,19 @@ public final class FieldValue {
             }
         };
 
+    private static final ValueView NO_VIEW = value -> { throw new AssertionError("no field view"); };
+
     public FieldValue withNamedView(String name) {
         ValueView named = namedViews.get(typeOwner).computeIfAbsent(name, key -> {
+            String view = SemanticTextLinker.nominalView(typeOwner, key);
+            if (view == null) return NO_VIEW; // The type has no capabilities in that program.
             try {
-                return (ValueView) Class.forName(key, true, typeOwner.getClassLoader()).getField("INSTANCE").get(null);
-            } catch (ReflectiveOperationException missing) {
-                throw new IllegalStateException("missing field view " + key, missing);
+                return (ValueView) Class.forName(view, true, typeOwner.getClassLoader()).getField("INSTANCE").get(null);
+            } catch (ReflectiveOperationException broken) {
+                throw new IllegalStateException("missing field view " + view, broken);
             }
         });
-        return withValueView(named);
+        return named == NO_VIEW ? this : withValueView(named);
     }
 
     public FieldValue asOutcome() {
@@ -131,6 +135,7 @@ public final class FieldValue {
         while (!result.nonObserving && result.view != null && result.view.observes()) result = result.view.observe(result.value);
         return result;
     }
+    boolean observing() { return !nonObserving && view != null && view.observes(); }
     // A required type first gets a chance to accept the raw handle. Observe
     // one layer on a miss so a nested Future can still match the next retry.
     public FieldValue observedLayer() {
@@ -218,6 +223,7 @@ public final class FieldValue {
             throw new KernelFailure("FieldError", "field access requires a struct");
         }
         FieldValue result = fields.$field(name);
+        if (result == null) result = DynReferences.declaredMethod(receiver, name);
         if (result == null)
             throw new KernelFailure("FieldError", "missing field '" + name + "'");
         return safe ? result.asOutcome() : result;

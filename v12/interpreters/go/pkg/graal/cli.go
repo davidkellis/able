@@ -115,6 +115,9 @@ func Run(args []string) int {
 		if err == nil {
 			jar, err = compileScopedProgram(incomingScopedProgram)
 		}
+		if err == nil && *contextEntry != "" {
+			jar, err = withSourceContext(jar, anchor) // The helper can load packages too.
+		}
 	} else if *dynamicRoute != "" {
 		var name string
 		name, err = dynamicPackageRoute(path, *dynamicRoute)

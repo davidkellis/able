@@ -17,13 +17,18 @@ import java.util.zip.ZipFile;
 public final class DynSource {
     private static final ConcurrentHashMap<Class<?>, Optional<Context>> contexts = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, Load> loads = new ConcurrentHashMap<>();
-    private record Context(String entry, boolean withTests) {}
+    private record Context(String entry, String pkg, boolean withTests) {}
     private record Load(Thread owner, CompletableFuture<Void> done) {}
     private DynSource() {}
 
     public static String context(Class<?> caller) {
         Context context = sourceContext(caller);
         return context == null ? null : context.entry();
+    }
+
+    static String entryPackage(Class<?> caller) {
+        Context context = sourceContext(caller);
+        return context == null ? null : context.pkg();
     }
 
     private static Context sourceContext(Class<?> caller) {
@@ -51,10 +56,14 @@ public final class DynSource {
                     String path = reader.readLine();
                     if ("@able-release-repl".equals(path)) path = System.getProperty("able.repl.entry");
                     if (path == null || path.isEmpty()) throw new IllegalStateException("missing dynamic source context");
-                    String profile = reader.readLine();
+                    String profile = reader.readLine(), pkg = null;
+                    if (profile != null && profile.startsWith("package ")) {
+                        pkg = profile.substring("package ".length());
+                        profile = reader.readLine();
+                    }
                     if (profile != null && !profile.equals("with-tests"))
                         throw new IllegalStateException("invalid dynamic source profile");
-                    return new Context(path, "with-tests".equals(profile));
+                    return new Context(path, pkg, "with-tests".equals(profile));
                 }
             }
         } catch (IllegalStateException exc) {

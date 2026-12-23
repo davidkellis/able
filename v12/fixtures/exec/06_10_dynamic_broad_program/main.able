@@ -1,0 +1,174 @@
+struct Item { name: String, price: f64 }
+methods Item { fn label(self: Self) -> String { `${self.name}:${self.price}` } }
+
+fn main() -> void {
+  p := dyn.def_package("shop.sim")!!
+  p.def {
+    import able.collections.array.*
+    import able.collections.hash_map.{HashMap}
+    import able.collections.linked_list.{LinkedList}
+    import able.core.iteration.*
+    import able.text.string
+    import able.concurrency.*
+
+    struct Circle { r: f64 }
+    struct Rect { w: f64, h: f64 }
+    struct Empty
+    union Shape = Circle | Rect | Empty
+    struct Bad { why: String, code: i32 }
+    impl Error for Bad {
+      fn message(self: Self) -> String { `bad ${self.why}` }
+      fn cause(self: Self) -> ?Error { nil }
+    }
+
+    interface Area for T {
+      fn area(self: Self) -> f64
+      fn describe(self: Self) -> String { `area ${self.area()}` }
+      fn bigger<U: Area>(self: Self, other: U) -> bool { self.area() > other.area() }
+    }
+    impl Area for Circle { fn area(self: Self) -> f64 { 3.0 * self.r * self.r } }
+    impl Area for Rect {
+      fn area(self: Self) -> f64 { self.w * self.h }
+      fn describe(self: Self) -> String { `rect ${self.w}x${self.h}` }
+    }
+    impl Area for Empty { fn area(self: Self) -> f64 { 0.0 } }
+
+    methods Shape {
+      fn size(self: Self) -> f64 {
+        self match {
+          case c: Circle => c.area(),
+          case Rect { w, h } => w * h,
+          case Empty => 0.0
+        }
+      }
+    }
+
+    struct Stack T { items: Array T }
+    methods Stack T {
+      fn make() -> Stack T { Stack { items: [] } }
+      fn push(self: Self, x: T) -> Self { self.items.push(x); self }
+      fn top(self: Self) -> ?T { self.items.last() }
+      fn count(self: Self) -> i32 { self.items.len() }
+      fn mapped<U>(self: Self, f: T -> U) -> Stack U { Stack { items: self.items.map(f) } }
+    }
+
+    struct Vec2 { x: i32, y: i32 }
+    impl Add Vec2 Vec2 for Vec2 { fn add(self: Self, o: Vec2) -> Vec2 { Vec2 { x: self.x + o.x, y: self.y + o.y } } }
+    impl Display for Vec2 { fn to_string(self: Self) -> String { `(${self.x}, ${self.y})` } }
+
+    fn sum_all<T: Add T T>(xs: Array T, zero: T) -> T {
+      total := zero
+      for x in xs { total = total + x }
+      total
+    }
+
+    fn counter() {
+      n := 0
+      { => n += 1; n }
+    }
+
+    fn parse(text: String) -> !i32 {
+      if text == "one" { 1 } else { if text == "two" { 2 } else { Bad { why: text, code: 7 } } }
+    }
+    fn add_texts(a: String, b: String) -> !i32 { parse(a)! + parse(b)! }
+
+    fn squares(limit: i32) -> Iterator i32 {
+      Iterator i32 { gen =>
+        i := 1
+        while i <= limit { gen.yield(i * i); i += 1 }
+      }
+    }
+
+    fn word_counts(words: Array String) -> HashMap String i32 {
+      counts: HashMap String i32 = HashMap.new()
+      for w in words { counts.set(w, (counts.get(w) or { 0 }) + 1) }
+      counts
+    }
+
+    fn classify(n: i32) -> String {
+      n match {
+        case 0 => "zero",
+        case x if x < 0 => "negative",
+        case x if x % 2 == 0 => `even ${x}`,
+        case _ => "odd"
+      }
+    }
+
+    fn guarded(n: i32, log: Array String) -> String {
+      do {
+        do {
+          if n > 2 { raise Bad { why: "big", code: n } }
+          `fine ${n}`
+        } ensure { log.push(`done ${n}`) }
+      } rescue {
+        case b: Bad => `${b.message()} ${b.code}`
+      }
+    }
+
+    fn pipeline(n: i32) -> i32 {
+      ch: Channel i32 = Channel.new(2)
+      worker := spawn {
+        for i in 1..n { ch.send(i * 10) }
+        ch.close()
+        "sent"
+      }
+      total := 0
+      for v in ch { total += v }
+      worker.value()!!
+      total
+    }
+
+    fn fib(n) { if n < 2 { n } else { fib(n - 1) + fib(n - 2) } }
+    fn labels(items) { items.map({ x => x.label() }) }
+    fn first_pair(xs: Array i32) -> i32 { [a, b, ...rest] := xs else { return -1 }
+      a * 100 + b * 10 + rest.len() }
+
+    fn run() -> void {
+      shapes: Array Shape = [Circle { r: 2.0 }, Rect { w: 2.0, h: 5.0 }, Empty]
+      for s in shapes { print(s.size()) }
+      areas: Array Area = [Circle { r: 1.0 }, Rect { w: 1.0, h: 2.0 }]
+      for a in areas { print(a.describe()) }
+      print(Circle { r: 1.0 }.bigger(Empty))
+      st := Stack.make().push(1).push(2).push(3)
+      print(st.top() or { -1 })
+      print(st.mapped({ x => `n${x}` }).top() or { "none" })
+      print(st.count())
+      print(sum_all([Vec2 { x: 1, y: 2 }, Vec2 { x: 3, y: 4 }], Vec2 { x: 0, y: 0 }))
+      print(sum_all([1.5, 2.5], 0.0))
+      c := counter()
+      c()
+      print(c())
+      print(add_texts("one", "two") or { e => 0 })
+      print(add_texts("one", "six") match { case n: i32 => `${n}`, case e: Error => e.message() })
+      print(squares(4).map({ x => x + 1 }).filter({ x => x > 2 }).collect<Array i32>())
+      print([1, 2, 3].iterator().map({ x => x * 2 }).fold(0, { a, b => a + b }))
+      wc := word_counts(["a", "b", "a", "c", "a"])
+      print(wc.get("a") or { 0 })
+      print(wc.len())
+      for n in [0, -3, 4, 5] { print(classify(n)) }
+      log: Array String = []
+      print(guarded(1, log))
+      print(guarded(3, log))
+      print(log)
+      print(pipeline(4))
+      print(fib(10))
+      print(first_pair([4, 5, 6, 7]))
+      l: LinkedList i32 = LinkedList.new()
+      l.push_back(5)
+      l.push_back(6)
+      print(l.len())
+      total := 0
+      for v in l { total += v }
+      print(total)
+      print("a,b".split(","))
+      o := Vec2 { x: 9, y: 9 }
+      q := Vec2 { ...o, y: 1 }
+      print(`${q}!`)
+    }
+  }!!
+  dynimport shop.sim.{run, labels, classify, Stack, squares}
+  run()
+  print(labels([Item { name: "pen", price: 1.5 }, Item { name: "cup", price: 4.0 }]))
+  print(classify(8))
+  for s in squares(3) { print(s) }
+}

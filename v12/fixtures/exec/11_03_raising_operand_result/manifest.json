@@ -1,0 +1,12 @@
+{
+  "description": "An operand that raises ends the enclosing expression of a value-returning function.",
+  "expect": {
+    "stdout": [
+      "text",
+      "stop",
+      "items",
+      "stop"
+    ],
+    "exit": 0
+  }
+}

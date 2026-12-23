@@ -94,6 +94,9 @@ func (c *Checker) lookupMethodInMethodSets(object Type, name string, allowMethod
 				}
 			}
 			current := overload.Function
+			if c.typeQualifiedSelfValue && !overload.TypeQualified {
+				current = quantifyMethodOwner(current, spec, currentSubstitution)
+			}
 			if len(currentSubstitution) > 0 {
 				current = substituteFunctionScope(current, currentSubstitution)
 			}

@@ -74,6 +74,7 @@ func (g *gen) ensureSemanticPacker(typ valType) (string, error) {
 
 func (g *gen) emitSemanticPacker(class string, typ valType) ([]byte, error) {
 	g = g.semanticSourceContext()
+	g.nominalClass = ""
 	pool := newConstPool()
 	a := newAssembler(pool)
 	a.noteLocal(0, typ.vinfo())

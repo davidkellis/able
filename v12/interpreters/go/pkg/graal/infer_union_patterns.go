@@ -66,7 +66,10 @@ func bindUnionTypePattern(pattern *ast.UnionTypeExpression, got valType, bound m
 	}
 	typ := remaining[0]
 	if len(remaining) > 1 {
-		typ = internInlineUnion(remaining)
+		grouped := groupAlternatives(got, remaining)
+		if typ = grouped[0]; len(grouped) > 1 {
+			typ = withUnionGroups(internInlineUnion(remaining), grouped)
+		}
 	}
 	return bindTypeExpr(variables[0], typ, bound, params, structs, ifaces, subst)
 }

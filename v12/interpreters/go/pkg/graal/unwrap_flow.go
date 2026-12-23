@@ -44,7 +44,7 @@ func (g *gen) emitUnwrap(expr *ast.UnwrapExpression) (valType, error) {
 // outcomeOperandSuccessType is the static type of `x!` or `x!!`.
 func (g *gen) outcomeOperandSuccessType(operand ast.Expression) (valType, error) {
 	if g.directDynamicResult(operand) {
-		return fieldValueType(), nil
+		return dynamicValueType(), nil
 	}
 	if typ, ok := g.nativeIndexPayload(operand); ok {
 		return g.outcomeSuccessType(typ)

@@ -47,9 +47,17 @@ func compileFileUnit(path, contextEntry string, dynamicSource ...bool) ([]byte, 
 	if err != nil {
 		return nil, err
 	}
-	body, err := withDeadCodeFallback(func() ([]byte, error) {
-		return compileFileBody(path, source, module, searchPaths, dynamicSource...)
-	})
+	compile := func() ([]byte, error) {
+		return withDeadCodeFallback(func() ([]byte, error) {
+			return compileFileBody(path, source, module, searchPaths, dynamicSource...)
+		})
+	}
+	var body []byte
+	if runtimeSourceFlag(dynamicSource) {
+		body, err = withEvaluationFailures(compile)
+	} else {
+		body, err = compile()
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -72,6 +80,8 @@ func compileFileBody(path string, source []byte, module *ast.Module, searchPaths
 		if err != nil {
 			if loaded, loadedErr := compileLoaded(path, searchPaths, dynamicSource...); loadedErr == nil {
 				body, err = loaded, nil
+			} else if runtimeSourceFlag(dynamicSource) {
+				err = kernelEvaluationFailure(err, loadedErr)
 			}
 		} else if kernelRequired {
 			body, err = compileLoaded(path, searchPaths, dynamicSource...)

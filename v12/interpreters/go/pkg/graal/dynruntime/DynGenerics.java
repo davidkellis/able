@@ -84,25 +84,27 @@ public final class DynGenerics {
         return body.substring(0,start)+"\""+name+"\""+body.substring(end+1);
     }
 
-    static Set<String> exports(Path jar) throws IOException {
+    /** Exported pool names; true for one that a public method shares. */
+    static java.util.Map<String,Boolean> exports(Path jar) throws IOException {
         try (var archive = new ZipFile(jar.toFile())) {
             var entry = archive.getEntry("META-INF/able-jvm-generic-exports");
-            if (entry == null) return Set.of();
+            if (entry == null) return java.util.Map.of();
             String text;
             try (var input = archive.getInputStream(entry)) {
                 text = new String(input.readAllBytes(), StandardCharsets.UTF_8);
             }
             String header = "ABLE-JVM-GENERIC-EXPORTS-1\n";
             if (!text.startsWith(header)) throw new IOException("invalid dynamic generic exports");
-            var names = new LinkedHashSet<String>();
+            var names = new java.util.TreeMap<String,Boolean>();
             for (String name : text.substring(header.length()).split("\n"))
-                if (!name.isEmpty()) names.add(name);
-            return Set.copyOf(names);
+                if (!name.isEmpty()) names.put(name.split("\t")[0], name.endsWith("\tmethod"));
+            return names;
         }
     }
 
     static final class Template implements DynGenericProfiles.Specializer {
         final String pkg, name;
+        boolean method;
         final DynDeclarations.Snapshot snapshot;
         final Class<?> source;
         final List<Class<?>> owners;

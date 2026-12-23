@@ -8,8 +8,11 @@ import (
 
 func (g *gen) scopedMemberAvailable(plan *openMemberCallPlan, name string) bool {
 	home := g.scopedMemberHome()
-	if home == nil || lexicalUFCSName([]ast.Node{plan.member}) != "" || home.dynamicSource {
+	if home == nil || lexicalUFCSName([]ast.Node{plan.member}) != "" {
 		return false
+	}
+	if home.dynamicSource {
+		return !plan.hasFallback && genericImplementationMethod(home, name)
 	}
 	for method := range methodTargetsNamed(name) {
 		if !method.static && g.methodSetVisible(method) && len(method.ownerParams) != 0 {
@@ -29,6 +32,55 @@ func (g *gen) scopedMemberAvailable(plan *openMemberCallPlan, name string) bool 
 			unrestricted = unrestricted || simple && first == parameter
 		}
 		if !unrestricted {
+			return true
+		}
+	}
+	return !plan.hasFallback && genericImplementationMethod(home, name)
+}
+
+// genericImplementationMethod reports an implementation for a family of types
+// (`impl Map K V for HashMap K V`) in home's scope with a method of this name.
+// Its receiver type is known only when the code runs, so the call is resolved
+// then.
+func genericImplementationMethod(home *pkgScope, name string) bool {
+	for _, template := range interfaceImplTemplates {
+		definition := template.definition
+		if definition.ImplName != nil || len(definition.GenericParams) == 0 || template.iface == nil || template.home == nil {
+			continue
+		}
+		if template.home != home && (definition.IsPrivate || !packageDependsOn(home, template.home.full)) {
+			continue
+		}
+		if interfaceDeclares(template.iface, name, map[*ifaceLayout]bool{}) {
+			return true
+		}
+	}
+	return false
+}
+
+func interfaceDeclares(layout *ifaceLayout, name string, seen map[*ifaceLayout]bool) bool {
+	if layout == nil || seen[layout] {
+		return false
+	}
+	seen[layout] = true
+	for _, sig := range layout.sigs {
+		if sig.Name != nil && sig.Name.Name == name {
+			return true
+		}
+	}
+	for _, base := range layout.bases {
+		if interfaceDeclares(base, name, seen) {
+			return true
+		}
+	}
+	if layout.home == nil {
+		return false
+	}
+	for _, expr := range append(append([]ast.TypeExpression(nil), layout.baseExprs...), layout.selfBases...) {
+		if applied, ok := expr.(*ast.GenericTypeExpression); ok {
+			expr = applied.Base
+		}
+		if base, ok := typeNameOf(expr); ok && interfaceDeclares(layout.home.ifaces[base], name, seen) {
 			return true
 		}
 	}

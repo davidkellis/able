@@ -27,6 +27,7 @@ type unionLayout struct {
 	name        string
 	className   string
 	variants    []valType
+	groups      []valType
 	template    string
 	declaration *unionTemplate
 	subst       map[string]valType
@@ -143,7 +144,9 @@ func instantiateUnion(tmpl *unionTemplate, args []valType, structs map[string]*s
 	semantic := union.variants
 	union.subst = eraseNominalBindings(bound)
 	union.variants = eraseUnionVariants(semantic)
-	return unionValueType(union, args, semantic), nil
+	value := unionValueType(union, args, semantic)
+	value.groups = union.groups
+	return value, nil
 }
 
 func checkUnionBounds(tmpl *unionTemplate, args []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) error {
@@ -160,11 +163,13 @@ func resolveInlineUnion(expr *ast.UnionTypeExpression, structs map[string]*struc
 		return valType{}, fmt.Errorf("union type needs a variant")
 	}
 	variants := make([]valType, 0, len(members))
+	var written []valType
 	for _, member := range members {
 		typ, err := resolveTypeEnv(member, structs, ifaces, subst)
 		if err != nil {
 			return valType{}, err
 		}
+		written = append(written, typ)
 		variants, err = appendUnionVariants(variants, typ, structs, ifaces)
 		if err != nil {
 			return valType{}, err
@@ -174,9 +179,9 @@ func resolveInlineUnion(expr *ast.UnionTypeExpression, structs map[string]*struc
 		compileUnions = map[string]*unionLayout{}
 	}
 	if unionTargets[expr] {
-		return internInlineUnion(variants), nil
+		return withUnionGroups(internInlineUnion(variants), written), nil
 	}
-	return writtenUnionType(variants), nil
+	return writtenUnionType(variants, written), nil
 }
 
 // unionTargets holds the unions that implementations are written for. They
@@ -194,17 +199,27 @@ func noteUnionTarget(target ast.TypeExpression) {
 }
 
 // writtenUnionType gives `Error | T` the type of its shorthand `!T` (§11.2.1).
-func writtenUnionType(variants []valType) valType {
-	var successes []valType
-	for _, variant := range variants {
-		if !variant.same(errorType()) {
-			successes = append(successes, variant)
+// The success type is the member as written: `Error | Lev` is `!Lev`.
+func writtenUnionType(variants, written []valType) valType {
+	successes := withoutType(variants, errorType())
+	if len(successes) == 0 || len(successes) == len(variants) {
+		return withUnionGroups(internInlineUnion(variants), written)
+	}
+	named := withoutType(written, errorType())
+	if len(named) == 1 && len(named) < len(written) {
+		return outcomeType(kindResult, named[0])
+	}
+	return outcomeType(kindResult, withUnionGroups(internInlineUnionOrMember(successes), named))
+}
+
+func withoutType(types []valType, removed valType) []valType {
+	var kept []valType
+	for _, typ := range types {
+		if !typ.same(removed) {
+			kept = append(kept, typ)
 		}
 	}
-	if len(successes) == 0 || len(successes) == len(variants) {
-		return internInlineUnion(variants)
-	}
-	return outcomeType(kindResult, internInlineUnionOrMember(successes))
+	return kept
 }
 
 func internInlineUnionOrMember(variants []valType) valType {
@@ -418,6 +433,9 @@ func (g *gen) unifyTypes(types []valType, at ast.Node) (valType, error) {
 			joined = commonTypeEvidence(joined, value)
 		}
 		return joined, nil
+	}
+	if whole, found := containingUnion(types); found {
+		return whole, nil
 	}
 	if union := exactUnionFor(types); union != nil {
 		return unionType(union), nil

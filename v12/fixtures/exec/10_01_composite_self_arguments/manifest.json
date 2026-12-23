@@ -1,0 +1,16 @@
+{
+  "description": "Composite interfaces whose constituents take the self type as an argument, as bounds over primitives and user types",
+  "expect": {
+    "stdout": [
+      "7",
+      "<12>",
+      "<3.75>",
+      "11.0",
+      "5",
+      "20",
+      "3.75",
+      "12"
+    ],
+    "exit": 0
+  }
+}

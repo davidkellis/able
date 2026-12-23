@@ -38,8 +38,12 @@ func (c *Checker) checkMatchExpressionWithExpectedType(env *Environment, expr *a
 		clauseProblems = clauseProblems || len(reachDiags) != 0
 		clauseEnv := env.Extend()
 		patternSubject := subjectType
-		if knownAlternatives && len(remaining) == 1 && c.patternUniversallyIrrefutable(env, clause.Pattern) {
-			patternSubject = remaining[0]
+		if knownAlternatives && c.patternUniversallyIrrefutable(env, clause.Pattern) {
+			if len(remaining) == 1 {
+				patternSubject = remaining[0]
+			} else if member, found := c.remainingMember(subjectType, remaining); found {
+				patternSubject = member
+			}
 		}
 		if clause.Pattern != nil {
 			if target, ok := clause.Pattern.(ast.AssignmentTarget); ok {

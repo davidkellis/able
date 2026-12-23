@@ -1,0 +1,27 @@
+{
+  "description": "Type.method as a value: instance and type-qualified functions, generic owners, overloads selected by context, unions and runtime-defined code",
+  "expect": {
+    "stdout": [
+      "3",
+      "4",
+      "8",
+      "[1, 2]",
+      "[2, 4]",
+      "10",
+      "ov",
+      "11",
+      "p",
+      "q",
+      "3",
+      "[1, 2]",
+      "b",
+      "a",
+      "3",
+      "6",
+      "12",
+      "7",
+      "[1, 2]"
+    ],
+    "exit": 0
+  }
+}

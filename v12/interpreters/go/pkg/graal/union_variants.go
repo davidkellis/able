@@ -13,18 +13,20 @@ func resolveUnionVariants(layout *unionLayout, structs map[string]*structLayout,
 	}
 	layout.resolving = true
 	defer func() { layout.resolving = false }()
-	var variants []valType
+	var variants, written []valType
 	for _, expr := range layout.pending {
 		typ, err := resolveTypeEnv(expr, structs, ifaces, layout.subst)
 		if err != nil {
 			return err
 		}
+		written = append(written, typ)
 		variants, err = appendUnionVariants(variants, typ, structs, ifaces)
 		if err != nil {
 			return err
 		}
 	}
 	layout.variants, layout.pending = variants, nil
+	layout.groups = unionGroups(written)
 	return nil
 }
 

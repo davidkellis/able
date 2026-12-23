@@ -24,6 +24,7 @@ type dynamicNominalLayout struct {
 	Positional bool                  `json:"positional,omitempty"`
 	Singleton  bool                  `json:"singleton,omitempty"`
 	Error      bool                  `json:"error,omitempty"`
+	Captures   bool                  `json:"captures,omitempty"`
 	Image      string                `json:"image,omitempty"`
 	Union      bool                  `json:"union,omitempty"`
 	LayoutName string                `json:"layout_name,omitempty"`
@@ -31,8 +32,9 @@ type dynamicNominalLayout struct {
 }
 
 type dynamicNominalField struct {
-	Name string            `json:"name"`
-	Type dynamicGlobalType `json:"type"`
+	Name       string            `json:"name"`
+	Type       dynamicGlobalType `json:"type"`
+	HashHandle bool              `json:"hash_handle,omitempty"` // The class owns this field's kernel storage.
 }
 
 // Distinct generations may coexist in one compilation. Spelling alone cannot
@@ -40,8 +42,15 @@ type dynamicNominalField struct {
 func dynamicNominalPrefix(prefix, file string, node ast.Node) string {
 	origin := dynamicNominalOrigin(file, node)
 	context := compilingDynamicGlobals
+	name := "\x00" + strings.TrimPrefix(dynamicDeclarationKey(node), "type:")
 	if origin == "" {
-		if context == nil || !context.files[filepath.Clean(file)] && !context.files[filepath.Clean(sourceOrigins[node])] {
+		if context == nil {
+			return prefix
+		}
+		if known, found := context.prefixes[foreignNominalDeclaration(file, node)+name]; found {
+			return known
+		}
+		if !context.files[filepath.Clean(file)] && !context.files[filepath.Clean(sourceOrigins[node])] {
 			return prefix
 		}
 		origin = foreignNominalDeclaration(file, node)
@@ -49,7 +58,7 @@ func dynamicNominalPrefix(prefix, file string, node ast.Node) string {
 		prefix = fmt.Sprintf("%sd%x", prefix, sha256.Sum256([]byte(origin)))
 	}
 	if context != nil {
-		key := origin + "\x00" + strings.TrimPrefix(dynamicDeclarationKey(node), "type:")
+		key := origin + name
 		if known, found := context.prefixes[key]; found {
 			return known
 		}
@@ -167,7 +176,7 @@ func saveDynamicNominals(globals map[string]dynamicGlobal) map[string]dynamicNom
 			record = describeDynamicUnion(allUnions[value.Class])
 		} else if layout := allStructs[value.Class]; value.Kind == kindStruct && layout != nil && layout.declaration == value.Origin {
 			record = dynamicNominalLayout{Name: layout.name, Origin: layout.declaration, Prefix: layout.idPrefix,
-				Positional: layout.positional, Singleton: layout.singleton, Error: layout.implementsError, Image: layout.foreignImage}
+				Positional: layout.positional, Singleton: layout.singleton, Error: layout.implementsError, Captures: keepsImplementations(layout), Image: layout.foreignImage}
 			if layout.template != nil {
 				record.Parameters = append([]string(nil), layout.template.typeParams...)
 				for _, argument := range nominalArguments(valType{}, layout) {
@@ -175,7 +184,7 @@ func saveDynamicNominals(globals map[string]dynamicGlobal) map[string]dynamicNom
 				}
 			}
 			for _, field := range layout.fields {
-				record.Fields = append(record.Fields, dynamicNominalField{Name: field.name, Type: describeDynamicGlobalType(field.typ)})
+				record.Fields = append(record.Fields, dynamicNominalField{Name: field.name, Type: describeDynamicGlobalType(field.typ), HashHandle: kernelHashHandleFields[layout.className][field.name]})
 			}
 		} else {
 			var found bool
@@ -205,6 +214,37 @@ func saveDynamicNominals(globals map[string]dynamicGlobal) map[string]dynamicNom
 	return result
 }
 
+// loadedStructTemplate finds the declaration of a retained generic struct in a
+// package that this compilation loads. A type made from it has its methods and
+// implementations; a restored layout has only fields.
+func loadedStructTemplate(wire dynamicGlobalType, scope *pkgScope) *structTemplate {
+	if len(wire.Args) == 0 || compilingDynamicGlobals == nil {
+		return nil
+	}
+	record, found := compilingDynamicGlobals.nominals[wire.Class]
+	if !found || record.Union || record.Origin != wire.Origin {
+		return nil
+	}
+	seen := map[*pkgScope]bool{}
+	var find func(*pkgScope) *structTemplate
+	find = func(scope *pkgScope) *structTemplate {
+		if scope == nil || seen[scope] {
+			return nil
+		}
+		seen[scope] = true
+		if template := scope.types.structTemplates[wire.Name]; template != nil && template.declaration == wire.Origin && template.prefix == record.Prefix {
+			return template
+		}
+		for _, dependency := range scope.imports {
+			if template := find(dependency); template != nil {
+				return template
+			}
+		}
+		return nil
+	}
+	return find(scope)
+}
+
 func restoreDynamicNominal(wire dynamicGlobalType, args []valType, scope *pkgScope) (*structLayout, error) {
 	if compilingDynamicGlobals == nil {
 		return nil, fmt.Errorf("retained global nominal declaration %s is unavailable", wire.Name)
@@ -222,8 +262,8 @@ func restoreDynamicNominal(wire dynamicGlobalType, args []valType, scope *pkgSco
 	if len(record.Parameters) != len(args) || len(record.Arguments) != len(args) {
 		return nil, fmt.Errorf("retained global nominal arguments changed for %s", wire.Name)
 	}
-	layout := &structLayout{name: record.Name, declaration: record.Origin, className: wire.Class,
-		idPrefix: record.Prefix, positional: record.Positional, singleton: record.Singleton, implementsError: record.Error}
+	layout := &structLayout{retained: true, name: record.Name, declaration: record.Origin, className: wire.Class,
+		idPrefix: record.Prefix, positional: record.Positional, singleton: record.Singleton, implementsError: record.Error, captures: record.Captures}
 	if record.Error {
 		layout.foreignImage = record.Image
 	}
@@ -252,6 +292,15 @@ func restoreDynamicNominal(wire dynamicGlobalType, args []valType, scope *pkgSco
 			return nil, err
 		}
 		layout.fields = append(layout.fields, structField{name: field.Name, typ: typ})
+		if field.HashHandle {
+			if kernelHashHandleFields == nil {
+				kernelHashHandleFields = map[string]map[string]bool{}
+			}
+			if kernelHashHandleFields[layout.className] == nil {
+				kernelHashHandleFields[layout.className] = map[string]bool{}
+			}
+			kernelHashHandleFields[layout.className][field.Name] = true
+		}
 	}
 	if layout.foreignImage == "" {
 		pendingStructs = append(pendingStructs, layout)

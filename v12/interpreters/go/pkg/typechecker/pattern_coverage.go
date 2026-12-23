@@ -303,6 +303,38 @@ func (c *Checker) patternCoverageComponents(typ Type) ([]Type, bool) {
 	return components, len(components) > 0
 }
 
+// remainingMember finds the member of a union subject that is itself a union
+// with exactly the remaining alternatives: after `case b: Bad`, a catch-all of
+// `Bad | Lev` binds a Lev.
+func (c *Checker) remainingMember(subject Type, remaining []Type) (Type, bool) {
+	var members []Type
+	switch value := unwrapPatternCoverageAlias(subject).(type) {
+	case UnionLiteralType:
+		members = value.Members
+	case UnionType:
+		members = value.Variants
+	case NullableType:
+		members = []Type{value.Inner}
+	case AppliedType:
+		if success, ok := resultSuccessType(value); ok {
+			members = []Type{success}
+		}
+	}
+	for _, member := range members {
+		parts, known := c.patternCoverageComponents(member)
+		if !known || len(parts) < 2 {
+			continue
+		}
+		if len(parts) == len(remaining) && len(appendPatternCoverageComponents(remaining[:len(remaining):len(remaining)], parts...)) == len(remaining) {
+			return member, true
+		}
+		if nested, found := c.remainingMember(member, remaining); found {
+			return nested, true
+		}
+	}
+	return nil, false
+}
+
 func appendPatternCoverageComponents(existing []Type, additions ...Type) []Type {
 	for _, addition := range additions {
 		if addition == nil || isUnknownType(addition) {

@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 
 	"able/interpreter-go/pkg/ast"
@@ -27,6 +28,8 @@ type scopedProgramSource struct {
 	Context  *scopedCompilerContext        `json:"context,omitempty"`
 	Version  int                           `json:"version"`
 	Entry    string                        `json:"entry"`
+	Dir      string                        `json:"dir,omitempty"`
+	Prefixes map[string]string             `json:"prefixes,omitempty"` // of a package loaded from source
 	Dynamic  bool                          `json:"dynamic,omitempty"`
 	Single   bool                          `json:"single,omitempty"`
 	Modules  []scopedModuleSource          `json:"modules"`
@@ -45,7 +48,7 @@ func captureScopedProgram(program *driver.Program, dynamicSource ...bool) error 
 	if len(incomingScopedProgram) != 0 {
 		return restoreScopedProgramMetadata()
 	}
-	state := &scopedProgramSource{Version: 1, Entry: program.Entry.Package, Dynamic: runtimeSourceFlag(dynamicSource)}
+	state := &scopedProgramSource{Version: 1, Entry: program.Entry.Package, Dir: currentSourceDirectory(), Dynamic: runtimeSourceFlag(dynamicSource)}
 	for _, module := range program.Modules {
 		if module == nil || module.AST == nil {
 			continue
@@ -64,6 +67,9 @@ func captureScopedProgram(program *driver.Program, dynamicSource ...bool) error 
 		state.Modules = append(state.Modules, record)
 	}
 	state.Context = captureScopedCompilerContext()
+	if state.Context == nil && compilingDynamicGlobals != nil {
+		state.Prefixes = maps.Clone(compilingDynamicGlobals.prefixes)
+	}
 	scopedProgram = state
 	return nil
 }
@@ -79,8 +85,11 @@ func compileScopedProgram(body []byte) ([]byte, error) {
 		return nil, fmt.Errorf("invalid scoped program request")
 	}
 	resetCompileState()
+	previousDirectory := sourceDirectory
+	sourceDirectory = state.Dir
+	defer func() { sourceDirectory = previousDirectory }()
 	previousGlobals := compilingDynamicGlobals
-	compilingDynamicGlobals = &dynamicGlobalContext{nominals: incomingDynamicGeneric.Nominals}
+	compilingDynamicGlobals = &dynamicGlobalContext{nominals: incomingDynamicGeneric.Nominals, prefixes: state.Prefixes}
 	defer func() { compilingDynamicGlobals = previousGlobals }()
 	leave, err := restoreScopedCompilerContext(state.Context)
 	if err != nil {

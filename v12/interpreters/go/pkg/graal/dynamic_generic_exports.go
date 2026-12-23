@@ -65,7 +65,7 @@ func readDynamicGenericRequest(path string) (*dynamicGenericRequest, error) {
 }
 
 func dynamicGenericExportMetadata(functions []*fnSig, entry string) []byte {
-	names := map[string]bool{}
+	names := map[string]string{}
 	seen := map[*pkgScope]bool{}
 	for _, fn := range functions {
 		if fn.home == nil || fn.home.full != entry || seen[fn.home] {
@@ -75,24 +75,24 @@ func dynamicGenericExportMetadata(functions []*fnSig, entry string) []byte {
 		if fn.home.types.globals != nil {
 			for name := range fn.home.types.globals.methodNames {
 				if dynamicMethodExport(fn.home, name) {
-					names[name] = true
+					names[name] = "\tmethod" // a method set can offer it to any holder of a value
 				}
 			}
 		}
 		for name, template := range fn.home.generics {
 			if template.home == fn.home && publicDynamicFunctionGroup(fn.home, name) {
-				names[name] = true
+				names[name] += ""
 			}
 		}
 		for name, declaration := range fn.home.fnByName {
 			if declaration != nil && declaration.home == fn.home && len(functionGroup(declaration, nil)) > 1 && publicDynamicFunctionGroup(fn.home, name) {
-				names[name] = true
+				names[name] += ""
 			}
 		}
 	}
 	var ordered []string
-	for name := range names {
-		ordered = append(ordered, name)
+	for name, role := range names {
+		ordered = append(ordered, name+role)
 	}
 	sort.Strings(ordered)
 	return []byte("ABLE-JVM-GENERIC-EXPORTS-1\n" + strings.Join(ordered, "\n") + "\n")
@@ -192,6 +192,12 @@ func applyDynamicGenericRequest(filename string, functions []*fnSig) ([]*fnSig, 
 	var types []valType
 	for index, wire := range request.Args {
 		typ, err := wire.restore(scope)
+		if err != nil && wire.Kind == kindStruct && request.Polymorphic == nil {
+			// The layout names a declaration of the caller's program that this
+			// package cannot see (a field of interface type). The value stays
+			// open: its fields and methods are found when they are used.
+			typ, err = dynamicValueType(), nil
+		}
 		if err != nil {
 			return nil, err
 		}
