@@ -2,7 +2,7 @@ package exec_12_12_future_result_protocol
 
 import able.kernel.{Channel}
 
-fn fail()->i64 {raise "boom"}
+fn fail()->i64 {raise RaisedText { message: "boom" }}
 fn result(good:bool)->!String {
   if good {"ready"} else {FutureError {details:"returned"}}
 }
@@ -19,4 +19,10 @@ fn main()->void {
   blocked:=spawn {gate.send("blocked"); 1_i64}
   blocked.cancel()
   print(blocked.value() match {case e:Error=>true,case _=>false})
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

@@ -5,11 +5,17 @@ package exec_11_03_rescue_ensure
 fn main() -> void {
   result := ""
   do {
-    raise "boom"
+    raise RaisedText { message: "boom" }
   } rescue {
     case err => { result = `rescued: ${err.message()}` }
   } ensure {
     print(result)
     print("ensured")
   }
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

@@ -7,6 +7,7 @@ func (c *Checker) checkPropagationExpression(env *Environment, expr *ast.Propaga
 	var diags []Diagnostic
 	diags = append(diags, bodyDiags...)
 	bodyType = futureValueView(bodyType)
+	diags = append(diags, c.checkFailureOperand(expr, "'!'", bodyType)...)
 	diags = append(diags, c.checkPropagationReturn(expr, bodyType)...)
 	success := stripOptionOrResultType(c, bodyType)
 	c.infer.set(expr, success)
@@ -18,7 +19,9 @@ func (c *Checker) checkPropagationExpression(env *Environment, expr *ast.Propaga
 // type, because failures are raised rather than returned.
 func (c *Checker) checkUnwrapExpression(env *Environment, expr *ast.UnwrapExpression) ([]Diagnostic, Type) {
 	diags, operand := c.checkExpression(env, expr.Expression)
-	success := stripOptionOrResultType(c, futureValueView(operand))
+	operand = futureValueView(operand)
+	diags = append(diags, c.checkFailureOperand(expr, "'!!'", operand)...)
+	success := stripOptionOrResultType(c, operand)
 	c.infer.set(expr, success)
 	return diags, success
 }
@@ -108,7 +111,8 @@ func (c *Checker) checkRaiseStatement(env *Environment, stmt *ast.RaiseStatement
 			Node:    stmt,
 		}}
 	}
-	diags, _ := c.checkExpression(env, stmt.Expression)
+	diags, raised := c.checkExpression(env, stmt.Expression)
+	diags = append(diags, c.checkRaisedType(stmt, raised)...)
 	c.infer.set(stmt, PrimitiveType{Kind: PrimitiveNil})
 	return diags
 }
@@ -147,6 +151,9 @@ func (c *Checker) checkRescueExpression(env *Environment, expr *ast.RescueExpres
 		c.popRescueContext()
 	}
 
+	if isUnknownType(monitoredType) {
+		resultType = monitoredType // the handlers do not say what dynamic code returns
+	}
 	c.recordPatternCoverage(env, expr, errorType, expr.Clauses)
 	c.infer.set(expr, resultType)
 	return diags, resultType
@@ -160,6 +167,7 @@ func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpres
 	var diags []Diagnostic
 	exprDiags, exprType := c.checkExpression(env, expr.Expression)
 	diags = append(diags, exprDiags...)
+	diags = append(diags, c.checkFailureOperand(expr, "'or'", futureValueView(exprType))...)
 
 	successType := stripOptionOrResultType(c, exprType)
 

@@ -89,7 +89,7 @@ fn compile_regex(pattern: String) -> Regex {
 fn group_value(found: Match, index: i32) -> String {
   found.groups.read_slot(index).value match {
     case value: String => value,
-    case nil => { raise "required policy capture did not participate" }
+    case nil => { raise RaisedText { message: "required policy capture did not participate" } }
   }
 }
 
@@ -199,4 +199,10 @@ fn main() -> void {
   }
 
   print(`${sequence}:${accepted}:${rejected}:${lookup(counts, 0)},${lookup(counts, 1)},${lookup(counts, 2)},${lookup(counts, 3)}:${total}:${checksum}`)
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

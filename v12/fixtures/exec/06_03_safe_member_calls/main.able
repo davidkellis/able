@@ -54,7 +54,7 @@ fn main() {
   print(inspect(absent?.read(true)))
   print(prefix(7_i64, 100.0, present?.select<i64>(3_i64)))
   print(prefix(11_i64, 100.0, absent?.select<i64>(5_i64)))
-  print(value?.combine(3_i64) or { 0_i64 })
+  print(value?.combine(3_i64))
   print(present?.use({ x => x + 1_i64 }) or { 0_i64 })
   print(absent?.use({ x => x + 1_i64 }) or { 0_i64 })
   values: Array i64 := [7_i64]

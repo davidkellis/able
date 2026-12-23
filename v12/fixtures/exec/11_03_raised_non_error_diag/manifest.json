@@ -1,0 +1,15 @@
+{
+  "description": "raise requires a value that implements Error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/11_03_raised_non_error_diag/main.able:6:26 typechecker: raise requires a value implementing Error, got String",
+      "typechecker: v12/fixtures/exec/11_03_raised_non_error_diag/main.able:7:26 typechecker: raise requires a value implementing Error, got Plain",
+      "typechecker: v12/fixtures/exec/11_03_raised_non_error_diag/main.able:8:33 typechecker: raise requires a value implementing Error, got ?A",
+      "typechecker: v12/fixtures/exec/11_03_raised_non_error_diag/main.able:9:40 typechecker: raise requires a value implementing Error, got A | String",
+      "typechecker: v12/fixtures/exec/11_03_raised_non_error_diag/main.able:10:34 typechecker: raise requires a value implementing Error, got T",
+      "typechecker: v12/fixtures/exec/11_03_raised_non_error_diag/main.able:11:40 typechecker: raise requires a value implementing Error, got T",
+      "typechecker: v12/fixtures/exec/11_03_raised_non_error_diag/main.able:12:36 typechecker: raise requires a value implementing Error, got Named",
+      "typechecker: v12/fixtures/exec/11_03_raised_non_error_diag/main.able:13:27 typechecker: raise requires a value implementing Error, got i32"
+    ]
+  }
+}

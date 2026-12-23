@@ -20,7 +20,13 @@ fn main()->void {
   untouched:!i32:=wrapped
   print(untouched match {case problem:Problem=>problem.code,case _=>-1})
   gate:Channel i32:=Channel.new(1)
-  cancelled:Future i32:=spawn {gate.receive() or {raise("receive failed")}}
+  cancelled:Future i32:=spawn {gate.receive() or {raise(RaisedText { message: "receive failed" })}}
   cancelled.cancel()
   print(do {value:i32:=cancelled;"bad"} rescue {case error:FutureError=>"cancelled",case _=>"bad type"})
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

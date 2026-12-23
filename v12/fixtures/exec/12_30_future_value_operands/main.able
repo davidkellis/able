@@ -5,7 +5,7 @@ struct Point { x: i32 }
 fn square(n: i32) -> i32 { n * n }
 fn point(x: i32) -> Point { Point { x } }
 fn result(ok: bool) -> !i32 { if ok { 4 } else { FutureError { details: "bad result" } } }
-fn failing() -> i32 { raise "boom" }
+fn failing() -> i32 { raise RaisedText { message: "boom" } }
 
 ## `T` is inferred through the handle; the result is a plain `T`.
 fn finish<T>(task: Future T) -> T { task }
@@ -33,4 +33,10 @@ fn main() -> void {
   print(show(add_one(false)))
   failed := spawn failing()
   print(do { `${failed + 1}` } rescue { case e: Error => "failed" })
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

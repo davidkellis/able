@@ -8,11 +8,17 @@ fn calculate(seed:i32)->i64 {
   }
 }
 fn step(count:i64)->i64 {
-  if count < 0_i64 || count > 1000000_i64 {raise "count out of range"}
+  if count < 0_i64 || count > 1000000_i64 {raise RaisedText { message: "count out of range" }}
   index:=0_i64;total:=0_i64
   while index < count {
     total+=calculate((index%1021_i64) as i32)
     index+=1_i64
   }
   total
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

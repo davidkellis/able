@@ -16,7 +16,7 @@ fn compile_regex(pattern: String) -> Regex {
 fn group_value(found: Match, index: i32) -> String {
   found.groups.read_slot(index).value match {
     case value: String => value,
-    case nil => { raise "required configuration capture did not participate" }
+    case nil => { raise RaisedText { message: "required configuration capture did not participate" } }
   }
 }
 
@@ -90,4 +90,10 @@ fn main() -> void {
 
   total := (lines.len() as i64) * (rounds as i64)
   print(`${total}:${accepted}:${rejected.read_slot(0)},${rejected.read_slot(1)},${rejected.read_slot(2)},${rejected.read_slot(3)},${rejected.read_slot(4)}:${checksum}`)
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

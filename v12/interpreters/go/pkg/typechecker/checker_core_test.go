@@ -709,8 +709,8 @@ func TestPropagationRequiresFutureErrorUnion(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 0 {
-		t.Fatalf("expected no diagnostics for propagation on non-union type, got %v", diags)
+	if len(diags) != 1 || !strings.Contains(diags[0].Message, "'!' requires an Option or Result value") {
+		t.Fatalf("expected a diagnostic for propagation on non-union type, got %v", diags)
 	}
 }
 

@@ -6,13 +6,19 @@ fn value()->i32{print("value");13}
 fn main()->void{
  a:Array i32:=[7,11];alias:=a
  read:=a.read_slot;write:=a.write_slot
- write(0_i8,9)or{raise "wrong"};print(read(0))
+ write(0_i8,9)or{raise RaisedText { message: "wrong" }};print(read(0))
  partial:=write(1);partial(17);print(alias.read_slot(1))
  do{receiver(a).write_slot(index(),value())}or{print("wrong")}rescue{case e:Error=>print(e.message())}
  do{read(-1)}rescue{case e:Error=>print(e.message())}
  print(alias.length);print(alias.read_slot(0));print(alias.read_slot(1))
  nullable:Array ?bool:=[false];set:=nullable.write_slot
- set(0,nil)or{raise "wrong"};print("after nil");print(nullable.read_slot(0)==nil)
- set(0,false)or{raise "wrong"};print(nullable.read_slot(0))
+ set(0,nil)or{raise RaisedText { message: "wrong" }};print("after nil");print(nullable.read_slot(0)==nil)
+ set(0,false)or{raise RaisedText { message: "wrong" }};print(nullable.read_slot(0))
  print(a[0]=19);print(read(0))
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

@@ -31,9 +31,9 @@ fn main() -> void {
   print(values.get(0) or { 0_i64 })
 
   flags: Array ?bool := [true]
-  set(flags, 0, nil) or { raise "unexpected write failure" }
+  set(flags, 0, nil) or { raise RaisedText { message: "unexpected write failure" } }
   print(flags.get(0) == nil)
-  set(flags, 0, false) or { raise "unexpected write failure" }
+  set(flags, 0, false) or { raise RaisedText { message: "unexpected write failure" } }
   print(flags.get(0) or { true })
 
   issue := Problem { code: 19_i64 }
@@ -47,7 +47,7 @@ fn main() -> void {
   failure: !void := set(flags, 9, nil)
   failure or { err => err match {
     case index: IndexError => { print(index.index); print(index.length) },
-    case _ => { raise "wrong error" }
+    case _ => { raise RaisedText { message: "wrong error" } }
   } }
 
   gate: Channel i32 := Channel.new(1)
@@ -58,4 +58,10 @@ fn main() -> void {
   gate.send(1)
   saved: Future i64 := handles.get(0) or { err => raise err }
   print(saved.value() or { err => raise err })
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

@@ -7,7 +7,7 @@ fn main() -> void {
   do {
     do {
       log = log + "try;"
-      raise("boom")
+      raise(RaisedText { message: "boom" })
       "ok"
     } rescue {
       case _ => do {
@@ -31,4 +31,10 @@ fn main() -> void {
     log = log + "success-ensure;"
   }
   print(log)
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

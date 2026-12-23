@@ -1,0 +1,15 @@
+{
+  "description": "Any type whose every value implements Error can be raised",
+  "expect": {
+    "stdout": [
+      "A1",
+      "B2",
+      "B3",
+      "A5",
+      "5",
+      "6",
+      "A7"
+    ],
+    "exit": 0
+  }
+}

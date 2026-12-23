@@ -1,0 +1,10 @@
+package main
+struct A { n: i32 }
+union Num = i32 | f64
+fn one(x: i32) -> i32 { x! }
+fn two(x: String) -> String { x!! }
+fn three(x: A) -> A { x or { A { n: 1 } } }
+fn four(x: Num) -> Num { x or { 1 } }
+fn five(xs: Array i32) -> i32 { xs!!.len() }
+fn six() -> !i32 { 3! }
+fn main() -> void {}

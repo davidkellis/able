@@ -1,5 +1,11 @@
 package defs
 interface Lens {
  fn read(self:Self)->i64
- fn step<U>(self:Self,tag:U,amount:i64)->i64 {raise "wrong-default"}
+ fn step<U>(self:Self,tag:U,amount:i64)->i64 {raise RaisedText { message: "wrong-default" }}
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }
