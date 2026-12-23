@@ -78,6 +78,13 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - `1__0`: 6.1.1 allows it, 6.9 ("between digits") does not. Now: rejected.
 - Does an operator widen its right operand to the implementation's type
   (`money * n` with `Mul i64` and an `i32`)? Now: no.
+- Are implementations visible through indirect imports? 13.5 suggests no, 10.2.2
+  yes. Now: visible.
+- 17.2 lists test exit codes 0, 1 and 2; a selection that matches no test exits
+  with 3.
+- Do names from two wildcard imports conflict with each other or with local
+  definitions? Now: no diagnostic.
+- May a manifest name be dotted (`bench.x`)? Now: yes.
 - A discarded `!T` in statement position: accepted silently today. Should the
   checker warn, with `or {}` as the way to say it is meant? A trial lint over the
   stdlib found one real defect (zip extraction ignored a failed close).
