@@ -230,8 +230,8 @@ func (g *gen) emitScalarIndexError(site scalarArrayIndex, at ast.Node) error {
 		g.packFailure()
 		return nil
 	}
-	if site.propagate && g.fn.ret.kind != kindVoid && g.assignable(errorType(), g.fn.ret) {
-		return g.adaptReturn(errorType(), at)
+	if site.propagate {
+		return g.emitPropagatedFailure(errorType(), outcomeType(kindResult, site.array.elem), at)
 	}
 	g.wrapRaised()
 	return nil

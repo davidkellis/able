@@ -1,0 +1,33 @@
+fn tell(v: Error | i32 | nil) -> String { v match { case n: i32 => `ok ${n}`, case nil => "nil", case e: Error => `err ${e.message()}` } }
+fn use(f: i32 -> !i32) -> String { tell(f(7)) }
+fn usev<R>(f: () -> R) -> R { f() }
+fn outer(xs: Array i32) { inner := { i => xs[i]! }; inner(9)!; 3 }
+fn main() -> void {
+  xs := [1]
+  f := { i: i32 => xs[i]! }
+  print(tell(f(0))); print(tell(f(4)))
+  print(use({ i => xs[i]! }))
+  print(tell(usev({ => xs[3]! })))
+  print(tell(outer(xs)))
+  fn loc(i: i32) { xs[i]! }
+  print(tell(loc(8)))
+  h := fn(i: i32) { xs[i]! + 1 }
+  print(tell(h(8)))
+  t := spawn do { xs[5]! }
+  print(t.value() match { case n: i32 => `ok ${n}`, case e: Error => e.message() })
+  print(t.status() match { case Failed { error } => "failed", case _ => "other" })
+  t2 := spawn do { xs[5]!; f(0) }
+  print(t2.value() match { case n: i32 => `ok ${n}`, case e: Error => e.message() })
+  print(t2.status() match { case Failed { error } => "failed", case _ => "other" })
+  t3 := spawn loc(5)
+  r3 := t3.value()
+  print(r3 match { case n: i32 => `ok ${n}`, case e: Error => e.message() })
+  print(t3.status() match { case Resolved => "resolved", case _ => "other" })
+
+  pkg := dyn.def_package("dynp")!!
+  pkg.def("\nfn pick(xs: Array i32) { xs[7]! }\nfn lam(xs: Array i32) { f := { i: i32 => xs[i]! }; f(7) match { case e: Error => \"err\", case n: i32 => \"ok\" } }\nstruct B { xs: Array i32 }\nmethods B { fn #m(i: i64) { self.xs[i]! + 1 } }\nfn meth() { B { xs: [1] }.m(4) match { case e: Error => \"err\", case n: i32 => \"ok\" } }\nfn meth2() { B { xs: [1] }.m(0) match { case e: Error => \"err\", case n: i32 => n } }\nfn call() { pick([1]) match { case e: Error => \"err\", case n: i32 => \"ok\" } }\nfn task() { t := spawn do { xs := [1]; xs[7]! }; t.value() match { case e: Error => \"err\", case n: i32 => \"ok\" } }\nfn task2() { t := spawn do { xs := [1]; xs[7]!; pick([1]) }; t.status(); t.value(); t.status() match { case Failed { error } => \"failed\", case _ => \"other\" } }")!!
+  dynimport dynp.{call, lam, meth, meth2, task, task2, pick}
+  print(call()); print(lam([1])); print(meth()); print(meth2()); print(task()); print(task2())
+  r := pick([1])
+  print(r match { case e: Error => e.message(), case _ => "ok" })
+}

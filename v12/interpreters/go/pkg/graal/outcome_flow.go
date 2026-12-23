@@ -189,69 +189,75 @@ func (g *gen) emitPropagate(expr *ast.PropagationExpression) (valType, error) {
 		g.a.gotoLabel(done)
 		return nil
 	}, func(failed valType) error {
-		if g.fn.name == spawnBlockName {
-			// A spawn block is its own propagation context: an Error fails
-			// the task's Future, and nil is the task's result (§12.2.2).
-			if failed.kind == kindNil {
-				if g.fn.ret.kind == kindVoid {
-					g.discard(failed)
-					g.a.retV()
-					return nil
-				}
-				if g.fn.ret.kind == kindFieldValue || g.propagationFailureFits(failed, g.fn.ret, map[string]bool{}) {
-					return g.adaptReturn(failed, expr)
-				}
-			} else if !g.inDynamicRealm() {
-				g.wrapRaised()
-				return nil
-			}
-		}
-		if g.fn.ret.kind == kindVoid || g.fn.ret.kind == kindUnit {
-			if g.hasExplicitSourceReturnContract() && !g.inDynamicRealm() && inner.kind != kindFieldValue && !g.dynamicOutcomeFailure {
-				return g.fail(expr, "the enclosing function must accept propagated %s", failed.String())
-			}
-			if failed.kind == kindNil {
-				g.discard(failed)
-				emitStateThrow(g.a, "dynamic failure")
-			} else {
-				g.wrapRaised()
-			}
-			return nil
-		}
-		accepts := g.assignable(failed, g.fn.ret)
-		if g.hasExplicitSourceReturnContract() {
-			accepts = g.propagationFailureFits(failed, g.fn.ret, map[string]bool{})
-		}
-		if !accepts {
-			if g.inDynamicRealm() || inner.kind == kindFieldValue || g.dynamicOutcomeFailure {
-				if failed.kind == kindNil {
-					g.discard(failed)
-					g.a.newObject("able/prog/MessageError")
-					g.a.dup()
-					g.a.invoke(0xb7, "able/prog/MessageError", "<init>", "()V", true)
-					g.a.dup()
-					g.a.ldcString("return type does not accept propagated nil")
-					g.a.putfield("able/prog/MessageError", "message", "Ljava/lang/String;")
-					g.wrapRaised()
-					return nil
-				}
-				// An explicit dynamic boundary checks the actual failure variant
-				// against the consumer's return contract when it is encountered.
-				if err := g.emitDynamicProjection(failed, g.fn.ret, expr); err != nil {
-					return err
-				}
-				returnPartialValue(g.a, g.fn.ret)
-				return nil
-			}
-			return g.fail(expr, "the enclosing function must accept propagated %s", failed.String())
-		}
-		return g.adaptReturn(failed, expr)
+		return g.emitPropagatedFailure(failed, inner, expr)
 	})
 	if err == nil && result.kind != kindNever {
 		g.a.setStack(append(prefix, result.vinfo()))
 		g.a.label(done)
 	}
 	return result, err
+}
+
+// emitPropagatedFailure leaves the current function with the failure on the
+// stack, which `!` found in an operand of type inner.
+func (g *gen) emitPropagatedFailure(failed, inner valType, at ast.Node) error {
+	if g.fn.name == spawnBlockName {
+		// A spawn block is its own propagation context: an Error fails
+		// the task's Future, and nil is the task's result (§12.2.2).
+		if failed.kind == kindNil {
+			if g.fn.ret.kind == kindVoid {
+				g.discard(failed)
+				g.a.retV()
+				return nil
+			}
+			if g.fn.ret.kind == kindFieldValue || g.propagationFailureFits(failed, g.fn.ret, map[string]bool{}) {
+				return g.adaptReturn(failed, at)
+			}
+		} else {
+			g.wrapRaised()
+			return nil
+		}
+	}
+	if g.fn.ret.kind == kindVoid || g.fn.ret.kind == kindUnit {
+		if g.hasExplicitSourceReturnContract() && !g.inDynamicRealm() && inner.kind != kindFieldValue && !g.dynamicOutcomeFailure {
+			return g.fail(at, "the enclosing function must accept propagated %s", failed.String())
+		}
+		if failed.kind == kindNil {
+			g.discard(failed)
+			emitStateThrow(g.a, "dynamic failure")
+		} else {
+			g.wrapRaised()
+		}
+		return nil
+	}
+	accepts := g.assignable(failed, g.fn.ret)
+	if g.hasExplicitSourceReturnContract() {
+		accepts = g.propagationFailureFits(failed, g.fn.ret, map[string]bool{})
+	}
+	if !accepts {
+		if g.inDynamicRealm() || inner.kind == kindFieldValue || g.dynamicOutcomeFailure {
+			if failed.kind == kindNil {
+				g.discard(failed)
+				g.a.newObject("able/prog/MessageError")
+				g.a.dup()
+				g.a.invoke(0xb7, "able/prog/MessageError", "<init>", "()V", true)
+				g.a.dup()
+				g.a.ldcString("return type does not accept propagated nil")
+				g.a.putfield("able/prog/MessageError", "message", "Ljava/lang/String;")
+				g.wrapRaised()
+				return nil
+			}
+			// An explicit dynamic boundary checks the actual failure variant
+			// against the consumer's return contract when it is encountered.
+			if err := g.emitDynamicProjection(failed, g.fn.ret, at); err != nil {
+				return err
+			}
+			returnPartialValue(g.a, g.fn.ret)
+			return nil
+		}
+		return g.fail(at, "the enclosing function must accept propagated %s", failed.String())
+	}
+	return g.adaptReturn(failed, at)
 }
 
 func (g *gen) orValueType(expr *ast.OrElseExpression) (valType, error) {

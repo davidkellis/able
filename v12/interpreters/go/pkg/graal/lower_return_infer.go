@@ -149,8 +149,11 @@ func (g *gen) propagatedFailureTypes(operand ast.Expression) ([]valType, error) 
 	if g.directDynamicResult(operand) {
 		return nil, nil
 	}
+	var failed []valType
 	inner, ok := g.nativeIndexPayload(operand)
-	if !ok {
+	if ok {
+		failed = append(failed, errorType()) // an index out of bounds
+	} else {
 		var err error
 		if inner, err = g.inferHandleType(operand); err != nil {
 			return nil, err
@@ -159,7 +162,6 @@ func (g *gen) propagatedFailureTypes(operand ast.Expression) ([]valType, error) 
 			inner = inner.futureResult()
 		}
 	}
-	var failed []valType
 	var visit func(valType)
 	visit = func(value valType) {
 		switch value.kind {
