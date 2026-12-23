@@ -99,7 +99,6 @@ var knownInterpreterDivergences = map[string]string{
 	"genericalias":       "interpreter: generic struct alias undefined at run time",
 	"aliaswhere":         "interpreter: generic struct alias undefined at run time",
 	"implinferred":       "checker: impl method where-clause count",
-	"selfwhere":          "interpreter: Display through a where-bounded wrapper",
 	"unionstatic":        "checker: static member on a union type",
 	"arraybulk":          "checker requires import able.collections.array for push_all",
 	"arrayset":           "checker requires import able.collections.array for set",
@@ -109,7 +108,6 @@ var knownInterpreterDivergences = map[string]string{
 	"arraylen":           "checker: Array not in scope without import",
 	"strlen":             "checker requires import able.text.string for len_bytes",
 	"genericiface":       "checker: ambiguous generic interface implementation",
-	"await":              "checker: await on Future | Awaitable union",
 }
 
 // referenceInterpreterOutput runs source on the interpreter, returning its
