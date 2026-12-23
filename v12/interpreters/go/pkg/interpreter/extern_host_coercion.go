@@ -860,7 +860,7 @@ func (i *Interpreter) coerceStringValue(value runtime.Value) (string, error) {
 		}
 		var bytesVal runtime.Value
 		if v.Fields != nil {
-			bytesVal = v.Fields["bytes"]
+			bytesVal = v.Fields["utf8"]
 		}
 		if bytesVal == nil && len(v.Positional) > 0 {
 			bytesVal = v.Positional[0]

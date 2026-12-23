@@ -28,7 +28,7 @@ func (i *Interpreter) arrayMember(arr *runtime.ArrayValue, member ast.Expression
 		return runtime.NewSmallInt(handle, runtime.IntegerI64), nil
 	case "length":
 		return arrayLengthMemberValue(arr)
-	case "capacity":
+	case "capacity", "allocated":
 		return arrayCapacityMemberValue(arr)
 	case "iterator":
 		fn := runtime.NativeFunctionValue{
@@ -132,7 +132,7 @@ func arrayCapacityMemberValue(arr *runtime.ArrayValue) (runtime.Value, error) {
 
 func isDirectArrayMemberName(name string) bool {
 	switch name {
-	case "storage_handle", "length", "capacity", "iterator":
+	case "storage_handle", "length", "capacity", "allocated", "iterator":
 		return true
 	default:
 		return false

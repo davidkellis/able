@@ -197,7 +197,7 @@ func isArrayStructInstance(inst *runtime.StructInstanceValue) bool {
 	}
 	_, hasHandle := inst.Fields["storage_handle"]
 	_, hasLength := inst.Fields["length"]
-	_, hasCapacity := inst.Fields["capacity"]
+	_, hasCapacity := inst.Fields["allocated"]
 	return hasHandle && hasLength && hasCapacity
 }
 

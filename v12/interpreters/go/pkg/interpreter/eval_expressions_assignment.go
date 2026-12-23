@@ -159,7 +159,7 @@ func (i *Interpreter) evaluateAssignment(assign *ast.AssignmentExpression, env *
 					setArrayLength(state, newLen)
 					i.syncArrayHandleLength(arrayVal.Handle, state)
 					return value, nil
-				case "capacity":
+				case "capacity", "allocated":
 					state, err := i.ensureArrayStateForMetadata(arrayVal, 0)
 					if err != nil {
 						return nil, err

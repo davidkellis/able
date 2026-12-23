@@ -391,7 +391,7 @@ func (i *Interpreter) MemberAssign(obj runtime.Value, member runtime.Value, valu
 				setArrayLength(state, newLen)
 				i.syncArrayHandleLength(inst.Handle, state)
 				return value, nil
-			case "capacity":
+			case "capacity", "allocated":
 				state, err := i.ensureArrayStateForMetadata(inst, 0)
 				if err != nil {
 					return nil, err

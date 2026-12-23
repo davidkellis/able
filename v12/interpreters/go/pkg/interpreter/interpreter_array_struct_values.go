@@ -25,7 +25,7 @@ func arrayStructMetadataFromFields(fields map[string]runtime.Value) (int64, int,
 				length = l
 			}
 		}
-		if cv, ok := fields["capacity"]; ok {
+		if cv, ok := fields["allocated"]; ok {
 			if c, err := arrayIndexFromValue(cv); err == nil {
 				capacity = c
 			}
@@ -56,7 +56,7 @@ func arrayStructMetadataFromFieldValues(fields []*ast.StructFieldDefinition, val
 			if l, err := arrayIndexFromValue(values[idx]); err == nil {
 				length = l
 			}
-		case "capacity":
+		case "capacity", "allocated":
 			if c, err := arrayIndexFromValue(values[idx]); err == nil {
 				capacity = c
 			}
