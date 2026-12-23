@@ -1,0 +1,31 @@
+package exec_10_24_named_impl_and_base_calls
+
+## Spec 10.1, 10.2: a named implementation offers its interface's defaults; an
+## interface value satisfies its own interface and its bases; `for T` names the
+## self type in signatures.
+
+interface Named {
+  fn name(self: Self) -> String
+  fn title(self: Self) -> String { `<${self.name()}>` }
+}
+interface Loud for Self : Named { fn shout(self: Self) -> String }
+interface Copyable for T { fn copy(self: T) -> T }
+
+struct Dog { age: i32 }
+struct Cat {}
+impl Named for Dog { fn name(self: Self) -> String { "dog" } }
+impl Loud for Dog { fn shout(self: Self) -> String { "WOOF" } }
+impl Copyable for Dog { fn copy(self: Self) -> Self { Dog { age: self.age + 1 } } }
+Formal = impl Named for Cat { fn name(self: Self) -> String { "cat" } }
+
+fn label<T: Named>(value: T) -> String { value.title() }
+
+fn main() {
+  print(Formal.name(Cat {}))
+  print(Formal.title(Cat {}))
+  loud: Loud := Dog { age: 1 }
+  print(loud.shout())
+  print(loud.title())
+  print(label(loud))
+  print(Dog { age: 1 }.copy().age)
+}

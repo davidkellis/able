@@ -1,6 +1,6 @@
 package exec_07_18_polymorphic_closure_values
 
-fn use<F>(callback:F)->i32 {callback(9_i32)}
+fn use(callback:i32->i32)->i32 {callback(9_i32)}
 
 fn main() {
   count:=0

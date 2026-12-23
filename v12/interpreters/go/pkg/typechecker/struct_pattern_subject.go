@@ -13,6 +13,9 @@ func (c *Checker) patternSubjectStruct(subject Type, pat *ast.StructPattern) (St
 		return StructType{}, false
 	}
 	named := pat.StructType != nil && pat.StructType.Name != ""
+	if !named && c.mayHoldAnyStruct(subject) {
+		return StructType{}, false
+	}
 	var first, result StructType
 	matched, structs := 0, 0
 	for _, component := range components {
@@ -36,6 +39,21 @@ func (c *Checker) patternSubjectStruct(subject Type, pat *ast.StructPattern) (St
 		return first, structs > 0
 	}
 	return result, true
+}
+
+// mayHoldAnyStruct reports a type with an open member (an interface or type
+// parameter): no struct pattern is impossible against it (spec 5.2.8).
+func (c *Checker) mayHoldAnyStruct(typ Type) bool {
+	components, known := c.patternCoverageComponents(typ)
+	if !known {
+		return false
+	}
+	for _, component := range components {
+		if openPatternComponent(component) {
+			return true
+		}
+	}
+	return false
 }
 
 // structPatternNames reports whether the pattern's type name, possibly an

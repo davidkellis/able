@@ -1,0 +1,10 @@
+{
+  "description": "shifts of a union of integers keep the alternative's type",
+  "expect": {
+    "stdout": [
+      "i32 48",
+      "i64 1099511627776"
+    ],
+    "exit": 0
+  }
+}

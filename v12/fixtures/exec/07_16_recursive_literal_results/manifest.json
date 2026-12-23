@@ -1,0 +1,10 @@
+{
+  "description": "literal base cases adopt the recursive result's type",
+  "expect": {
+    "stdout": [
+      "1307674368000",
+      "205891132094649"
+    ],
+    "exit": 0
+  }
+}

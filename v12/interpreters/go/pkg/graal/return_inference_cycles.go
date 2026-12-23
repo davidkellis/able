@@ -28,6 +28,10 @@ type returnInference struct {
 	guesses     map[*fnSig]valType
 	assumptions map[*fnSig]valType
 	seeding     bool
+	// While one function is seeded: whether some result has a type of its own,
+	// and the typed operands that recursive results are combined with.
+	typedSeed bool
+	partners  []valType
 }
 
 func (s *returnInference) remember(fn *fnSig) {

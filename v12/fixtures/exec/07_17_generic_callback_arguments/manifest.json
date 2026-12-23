@@ -1,0 +1,17 @@
+{
+  "description": "generic functions and lambdas passed as callbacks are instantiated by the other arguments",
+  "expect": {
+    "stdout": [
+      "4",
+      "s",
+      "true",
+      "5",
+      "[1, 2]",
+      "described",
+      "[q, q]",
+      "<6>",
+      "4"
+    ],
+    "exit": 0
+  }
+}

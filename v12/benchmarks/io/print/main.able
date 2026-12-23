@@ -50,7 +50,7 @@ fn print_strings(count: i32) -> void {
   words := ["alpha", "beta", "gamma", "delta epsilon", "zeta", "eta theta iota", "kappa", "lambda mu"]
   i := 0
   while i < count {
-    print(words[i % 8]!)
+    print(words[i % 8]!!)
     i = i + 1
   }
 }

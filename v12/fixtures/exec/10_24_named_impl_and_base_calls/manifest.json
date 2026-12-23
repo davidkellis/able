@@ -1,0 +1,14 @@
+{
+  "description": "named implementation defaults, base interface receivers and interface self variables",
+  "expect": {
+    "stdout": [
+      "cat",
+      "<cat>",
+      "WOOF",
+      "<dog>",
+      "<dog>",
+      "2"
+    ],
+    "exit": 0
+  }
+}

@@ -13,8 +13,9 @@ fn main() -> Exit {
   print(seven() or { 0 })
   print(positive(3) or { 0 })
   print(positive(-3) or { 0 })
-  inner := held(Box { v: 4 })!!
+  inner := held(Box { v: 4 })
   print(inner or { 1 })
+  print(held(Box { v: 6 })!!)
   print(call({ i => nil }))
   p := dyn.def_package("spellings.dynamic")!
   p.def("fn made() -> Result i32 { 11 }")!

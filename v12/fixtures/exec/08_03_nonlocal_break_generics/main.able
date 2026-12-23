@@ -35,7 +35,7 @@ fn ret() -> i32 {
 }
 fn raise_out() -> String {
   do {
-    breakpoint 'r { run({ => if false { break 'r } }); raise "boom" }
+    breakpoint 'r { run({ => if false { break 'r } }); raise RaisedText { message: "boom" } }
     "no"
   } rescue { case e: Error => e.message() }
 }
@@ -66,4 +66,10 @@ fn main() {
   p.def("fn ea(xs: Array i32, f: i32 -> void) -> void { for x in xs { f(x) } }\nfn go() -> i32 { breakpoint 'o { ea([1, 2, 3], { x => if x > 1 { break 'o x } }); -1 } }")!!
   dynimport nonlocal_break_dyn.{go}
   print(go())
+}
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
 }

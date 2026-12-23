@@ -586,13 +586,20 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		instantiated, instDiags := c.instantiateFunctionCall(fnType, e, argTypesForCheck, expectedReturn)
 		ownParams := functionTypeParameterNames(fnType)
 		lambdaDiags, retyped := c.checkCallableArguments(env, argsForCheck, argTypesForCheck, instantiated.Params, ownParams)
-		if retyped && functionMentionsParameters(instantiated, ownParams) {
-			// A lambda typed from its parameter (`{ x => x * 2 }` for
-			// `T -> U`) now has a result type: infer the call's remaining
-			// type arguments from it (§7.1.4).
+		// A callback typed from its parameter (`{ x => x * 2 }` for `T -> U`)
+		// now has a result type: infer the call's remaining type arguments
+		// from it (§7.1.4), as long as each round settles another one.
+		remaining := mentionedParameterCount(instantiated, ownParams)
+		for retyped && remaining > 0 {
 			e.TypeArguments = explicitTypeArgs
 			instantiated, instDiags = c.instantiateFunctionCall(fnType, e, argTypesForCheck, expectedReturn)
-			lambdaDiags, _ = c.checkCallableArguments(env, argsForCheck, argTypesForCheck, instantiated.Params, nil)
+			open := ownParams
+			next := mentionedParameterCount(instantiated, ownParams)
+			if next == 0 || next >= remaining {
+				open, next = nil, 0
+			}
+			lambdaDiags, _ = c.checkCallableArguments(env, argsForCheck, argTypesForCheck, instantiated.Params, open)
+			remaining = next
 		}
 		diags = append(diags, instDiags...)
 		c.recordCallableSelection(e, instantiated.Definition)

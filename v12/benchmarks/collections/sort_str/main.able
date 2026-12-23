@@ -1,6 +1,7 @@
 ## Array.sort on 2 * 10^5 pseudo-random strings (8 to 15 letters), 10
 ## rounds; prints each round's sort time and a checksum.
 import able.collections.array.{Array}
+import able.text.string
 
 extern java fn bench_now_ns() -> i64 { return System.nanoTime(); }
 

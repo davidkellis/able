@@ -9,7 +9,7 @@ func (c *Checker) checkBuiltinCallContext(name string, call *ast.FunctionCall) [
 
 	switch name {
 	case "future_yield":
-		if !c.inAsyncContext() {
+		if c.certainlyOutsideTask() {
 			return []Diagnostic{{
 				Message: "typechecker: future_yield() may only be called from within an asynchronous task",
 				Node:    call,

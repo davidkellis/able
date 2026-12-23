@@ -7,9 +7,25 @@ import (
 )
 
 func (g *gen) genericLambdaForShape(typ, want valType, at ast.Node) (*fnSig, error) {
-	plan := genericLambdaPlanForType(typ)
 	shape, known := knownFunctionShape(want)
-	if plan == nil || !known || len(shape.params) != len(plan.template.fn.Params) {
+	if !known {
+		return nil, g.fail(at, "generic closure does not match callable context")
+	}
+	sig, err := g.genericLambdaForInputs(typ, shape.params, &shape.ret, at)
+	if err != nil {
+		return nil, err
+	}
+	if !equivalentCallableMember(valueType(sig.ret), valueType(shape.ret), g.structs) {
+		return nil, g.fail(at, "generic closure result does not match callable context")
+	}
+	return sig, nil
+}
+
+// genericLambdaForInputs instantiates a generic closure for its parameter
+// types; a nil ret leaves the result to the instantiation.
+func (g *gen) genericLambdaForInputs(typ valType, params []valType, ret *valType, at ast.Node) (*fnSig, error) {
+	plan := genericLambdaPlanForType(typ)
+	if plan == nil || len(params) != len(plan.template.fn.Params) {
 		return nil, g.fail(at, "generic closure does not match callable context")
 	}
 	// Reuse call inference so the result can bind a parameter absent from the
@@ -17,12 +33,15 @@ func (g *gen) genericLambdaForShape(typ, want valType, at ast.Node) (*fnSig, err
 	saved, hint, hinted := g.overlay, g.hint, g.hinted
 	defer func() { g.overlay, g.hint, g.hinted = saved, hint, hinted }()
 	call := &ast.FunctionCall{}
-	for i, typ := range shape.params {
+	for i, typ := range params {
 		name := fmt.Sprintf("$poly_argument_%d", i)
 		g.overlay = g.withOverlay(name, binding{typ: typ})
 		call.Arguments = append(call.Arguments, ast.ID(name))
 	}
-	g.hint, g.hinted = shape.ret, true
+	g.hinted = ret != nil
+	if ret != nil {
+		g.hint = *ret
+	}
 	types, bound, err := g.specializationArgumentTypes(plan.template, call, plan.ambient)
 	if err == nil {
 		bound, err = bindCall(plan.template, nil, types, g.structs, g.ifaces, plan.ambient, bound)
@@ -38,12 +57,9 @@ func (g *gen) genericLambdaForShape(typ, want valType, at ast.Node) (*fnSig, err
 		return nil, err
 	}
 	for i, parameter := range sig.params {
-		if !equivalentCallableMember(parameter, shape.params[i], g.structs) {
+		if !equivalentCallableMember(parameter, params[i], g.structs) {
 			return nil, g.fail(at, "generic closure parameter does not match invariant callable context")
 		}
-	}
-	if !equivalentCallableMember(valueType(sig.ret), valueType(shape.ret), g.structs) {
-		return nil, g.fail(at, "generic closure result does not match callable context")
 	}
 	return sig, nil
 }

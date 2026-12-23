@@ -425,13 +425,19 @@ func resultSuccessType(t Type) (Type, bool) {
 		return applied.Arguments[0], true
 	}
 	if union, ok := t.(UnionType); ok && union.UnionName == "Result" {
-		for _, variant := range union.Variants {
-			if isResultErrorVariant(variant) {
-				continue
-			}
-			return variant, true
+		if len(union.Variants) == 0 {
+			return UnknownType{}, true
 		}
-		return UnknownType{}, true
+		var successes []Type
+		for _, variant := range union.Variants {
+			if !isResultErrorVariant(variant) {
+				successes = append(successes, variant)
+			}
+		}
+		if len(successes) == len(union.Variants) {
+			return nil, false // a program's own union that happens to be named Result
+		}
+		return buildUnionType(successes...), true
 	}
 	return nil, false
 }

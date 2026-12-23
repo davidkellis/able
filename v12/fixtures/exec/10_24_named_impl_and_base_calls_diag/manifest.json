@@ -1,0 +1,10 @@
+{
+  "description": "wrong receivers of named implementations and derived interfaces are compile-time errors",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_24_named_impl_and_base_calls_diag/main.able:17:22 typechecker: argument 1 has type i32, expected Cat",
+      "typechecker: v12/fixtures/exec/10_24_named_impl_and_base_calls_diag/main.able:18:9 typechecker: implementation 'Formal' has no method 'missing'",
+      "typechecker: v12/fixtures/exec/10_24_named_impl_and_base_calls_diag/main.able:20:14 typechecker: Loud receiver constraint on Self is not satisfied: Named does not implement Loud"
+    ]
+  }
+}

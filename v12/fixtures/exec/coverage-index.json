@@ -888,5 +888,16 @@
   {"id": "exec/14_81_qualified_calls_through_aliases", "status": "seeded", "spec_sections": ["10.3.3", "14.1.4"], "focus": "Interface.method(value, ...) through aliases and re-exports of kernel interfaces, choosing among several implementations by the arguments"},
   {"id": "exec/14_83_iterable_without_iteration_diag", "status": "seeded", "spec_sections": ["14.1.2"], "focus": "an implementation of Iterable, or of an interface extending it, must supply each or iterator"},
   {"id": "exec/14_82_iterator_values_iterate", "status": "seeded", "spec_sections": ["14.1.2", "9.4"], "focus": "A concrete iterator has the methods that implementations for the Iterator interface provide, including runtime-defined iterators; its own methods win"},
-  {"id": "exec/14_84_regex_options_and_grapheme_mode", "status": "seeded", "spec_sections": ["14.2.1", "14.2.2", "14.2.3", "14.2.4"], "focus": "Regex.compile and regex_is_match with options, the spec's variant names, and grapheme_mode: atoms, quantifiers, captures, sets and streams work on whole clusters"}
+  {"id": "exec/14_84_regex_options_and_grapheme_mode", "status": "seeded", "spec_sections": ["14.2.1", "14.2.2", "14.2.3", "14.2.4"], "focus": "Regex.compile and regex_is_match with options, the spec's variant names, and grapheme_mode: atoms, quantifiers, captures, sets and streams work on whole clusters"},
+  {"id": "exec/05_17_unnamed_open_patterns", "status": "seeded", "spec_sections": ["5.2.4", "5.2.8"], "focus": "unnamed struct patterns on unions with an interface member"},
+  {"id": "exec/04_06_06_union_spellings", "status": "seeded", "spec_sections": ["4.6", "4.7"], "focus": "nested, reordered and duplicated union spellings are one type; user type named Result"},
+  {"id": "exec/04_06_06_union_spellings_diag", "status": "seeded", "spec_sections": ["4.6", "4.7"], "focus": "values outside a differently spelled union are rejected"},
+  {"id": "exec/07_17_generic_callback_arguments", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "generic functions passed as callbacks are instantiated by the other arguments"},
+  {"id": "exec/07_17_generic_callback_mismatch_diag", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "generic callbacks that cannot fit are rejected"},
+  {"id": "exec/07_16_recursive_literal_results", "status": "seeded", "spec_sections": ["6.1.1", "7.1.1"], "focus": "literal base cases adopt a recursive result's type"},
+  {"id": "exec/12_19_yield_in_helpers", "status": "seeded", "spec_sections": ["12.2"], "focus": "future_yield in functions and lambdas called by a task"},
+  {"id": "exec/12_19_yield_in_main_diag", "status": "seeded", "spec_sections": ["12.2"], "focus": "future_yield directly in main is rejected"},
+  {"id": "exec/06_03_alternative_shift_power", "status": "seeded", "spec_sections": ["6.3.2"], "focus": "shift of a union of integers"},
+  {"id": "exec/10_24_named_impl_and_base_calls", "status": "seeded", "spec_sections": ["10.1", "10.2", "10.3"], "focus": "named implementation defaults, base interface receivers, interface self variables"},
+  {"id": "exec/10_24_named_impl_and_base_calls_diag", "status": "seeded", "spec_sections": ["10.1", "10.3"], "focus": "wrong receivers of named implementations and derived interfaces"}
 ]

@@ -142,6 +142,13 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 		return matchTypeArgument(av.Inner, p.Inner, subst)
 	case AppliedType:
 		av, ok := actual.(AppliedType)
+		if instance, literal := actual.(StructInstanceType); literal {
+			// `Box i32 { ... }`, whose type arguments may still be open.
+			av, ok = AppliedType{Base: StructType{StructName: instance.StructName}, Arguments: instance.TypeArgs}, true
+			if len(av.Arguments) == 0 {
+				av.Arguments = make([]Type, len(p.Arguments))
+			}
+		}
 		if !ok {
 			return false, 0
 		}

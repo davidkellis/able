@@ -207,7 +207,28 @@ func (c *Checker) structFieldPatternIrrefutable(env *Environment, field *ast.Str
 	return true
 }
 
+// appliedStructDeclaration is an applied struct, or a literal's instance, whose
+// fields are known. A kernel type such as `HashMap K V` has them where its declaration is
+// in scope; normalizeSpecialType would drop them.
+func appliedStructDeclaration(typ Type) (StructType, bool) {
+	if instance, ok := typ.(StructInstanceType); ok && len(instance.Fields) > 0 {
+		return StructType{StructName: instance.StructName, Fields: instance.Fields}, true
+	}
+	applied, ok := typ.(AppliedType)
+	if !ok {
+		return StructType{}, false
+	}
+	base, ok := unwrapPatternCoverageAlias(applied.Base).(StructType)
+	if !ok || len(base.Fields) == 0 {
+		return StructType{}, false
+	}
+	return instantiateStructFields(base, applied.Arguments), true
+}
+
 func patternCoverageStruct(typ Type) (StructType, bool) {
+	if info, ok := appliedStructDeclaration(unwrapPatternCoverageAlias(typ)); ok {
+		return info, true
+	}
 	switch value := normalizeSpecialType(unwrapPatternCoverageAlias(typ)).(type) {
 	case StructType:
 		return value, true
@@ -229,7 +250,10 @@ func (c *Checker) patternCoverageComponents(typ Type) ([]Type, bool) {
 	if typ == nil || isUnknownType(typ) {
 		return nil, false
 	}
-	typ = normalizeSpecialType(unwrapPatternCoverageAlias(typ))
+	typ = unwrapPatternCoverageAlias(typ)
+	if _, declared := appliedStructDeclaration(typ); !declared {
+		typ = normalizeSpecialType(typ)
+	}
 	var components []Type
 	switch value := typ.(type) {
 	case UnionLiteralType:

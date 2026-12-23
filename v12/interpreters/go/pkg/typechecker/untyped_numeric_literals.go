@@ -210,6 +210,11 @@ func untypedBinaryResult(op string, left, right Type) Type {
 // type of the other operand. It reports a diagnostic when a literal does not
 // fit, and returns the operand's (possibly new) type.
 func (c *Checker) adoptUntypedOperand(operand ast.Expression, operandType Type, other ast.Expression, otherType Type) (Type, []Diagnostic) {
+	if _, call := operand.(*ast.FunctionCall); call && untypedLiteralResult(operandType) {
+		if target, ok := primitiveNumericTarget(otherType); ok {
+			return target, nil // a recursive result still being inferred
+		}
+	}
 	if !untypedNumericExpression(operand) || untypedNumericExpression(other) {
 		return operandType, nil
 	}

@@ -1,0 +1,12 @@
+{
+  "description": "differently spelled unions are one type; a user type may be named Result",
+  "expect": {
+    "stdout": [
+      "int 4",
+      "text a",
+      "nil",
+      "7"
+    ],
+    "exit": 0
+  }
+}

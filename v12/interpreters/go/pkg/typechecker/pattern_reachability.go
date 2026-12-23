@@ -106,6 +106,7 @@ func (c *Checker) patternMayMatch(env *Environment, pattern ast.Pattern, compone
 	if pattern == nil || openPatternComponent(component) {
 		return true
 	}
+	declared := component
 	component = normalizeSpecialType(unwrapPatternCoverageAlias(component))
 	switch pat := pattern.(type) {
 	case *ast.WildcardPattern:
@@ -137,7 +138,7 @@ func (c *Checker) patternMayMatch(env *Environment, pattern ast.Pattern, compone
 		if pat == nil {
 			return true
 		}
-		info, ok := patternCoverageStruct(component)
+		info, ok := patternCoverageStruct(declared)
 		if !ok {
 			return false
 		}

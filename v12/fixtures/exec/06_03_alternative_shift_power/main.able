@@ -1,0 +1,14 @@
+package exec_06_03_alternative_shift_power
+
+## Spec 6.3.2: a shift takes the left operand's type and `^` its base's type,
+## for each alternative of a union operand.
+
+fn shift(value: i32 | i64, count: u8) -> i32 | i64 { value .<< count }
+fn describe(value: i32 | i64) -> String {
+  value match { case n: i32 => `i32 ${n}`, case n: i64 => `i64 ${n}` }
+}
+
+fn main() {
+  print(describe(shift(3, 4_u8)))
+  print(describe(shift(1_i64, 40_u8)))
+}

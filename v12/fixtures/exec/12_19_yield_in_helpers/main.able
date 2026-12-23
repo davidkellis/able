@@ -1,0 +1,19 @@
+package exec_12_19_yield_in_helpers
+
+## Spec 12.2: a function called from a task may yield; whether a call is inside
+## one is known only at run time.
+
+fn step(label: String) -> void {
+  print(label)
+  future_yield()
+}
+
+fn main() {
+  helper := { label => step(label) }
+  task := spawn {
+    helper("one")
+    step("two")
+    3
+  }
+  print(task.value() or { 0 })
+}

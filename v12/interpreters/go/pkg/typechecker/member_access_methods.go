@@ -462,6 +462,9 @@ func (c *Checker) lookupImplementationNamespaceMethod(ns ImplementationNamespace
 	}
 	method, ok := ns.Impl.Methods[name]
 	if !ok {
+		method, ok = c.namedImplementationDefault(ns.Impl, name)
+	}
+	if !ok {
 		label := "implementation"
 		if ns.Impl.ImplName != "" {
 			label = fmt.Sprintf("implementation '%s'", ns.Impl.ImplName)

@@ -1,6 +1,8 @@
 package graal
 
 import (
+	"errors"
+
 	"able/interpreter-go/pkg/ast"
 )
 
@@ -87,20 +89,35 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 			bound = candidate
 		}
 	}
-	for i, arg := range call.Arguments {
-		if done[i] {
-			continue
-		}
-		typ, err := g.inferGenericArgument(tmpl, arg, i, bound, fixed)
-		if err != nil {
-			return nil, nil, err
-		}
-		if i < len(tmpl.fn.Params) {
-			if err := g.bindCallArgumentPattern(tmpl, i, typ, bound, params); err != nil {
+	// A generic closure waits for the arguments that fix its parameter types,
+	// wherever they stand (`apply(identity, 4)`).
+	for waiting := true; waiting; {
+		var pending error
+		progress := false
+		for i, arg := range call.Arguments {
+			if done[i] {
+				continue
+			}
+			typ, err := g.inferGenericArgument(tmpl, arg, i, bound, fixed)
+			var open *pendingTypeArgument
+			if errors.As(err, &open) {
+				pending = err
+				continue
+			}
+			if err != nil {
 				return nil, nil, err
 			}
+			if i < len(tmpl.fn.Params) {
+				if err := g.bindCallArgumentPattern(tmpl, i, typ, bound, params); err != nil {
+					return nil, nil, err
+				}
+			}
+			types[i], done[i], progress = typ, true, true
 		}
-		types[i] = typ
+		if pending != nil && !progress {
+			return nil, nil, pending
+		}
+		waiting = pending != nil
 	}
 	if widened, converted, ok := g.widenToExpected(tmpl, types, seed, bound, params); ok {
 		return converted, widened, nil
@@ -209,6 +226,13 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 	}
 	if err == nil && typ.kind == kindPolyFunc && index < len(tmpl.fn.Params) {
 		if _, callable := paramTypeExpr(tmpl.fn.Params[index]).(*ast.FunctionTypeExpression); callable {
+			if inputs, found := g.formalCallbackInputs(tmpl, index, bound); found {
+				sig, err := g.genericLambdaForInputs(typ, inputs, nil, arg)
+				if err != nil {
+					return valType{}, err
+				}
+				return funcType(sig.params, sig.ret), nil
+			}
 			return valType{}, &pendingTypeArgument{name: "generic callable context"}
 		}
 	}

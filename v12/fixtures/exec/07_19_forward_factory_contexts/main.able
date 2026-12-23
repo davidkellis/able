@@ -9,7 +9,7 @@ methods Pair A B {
 type Swapped A B = Pair B A
 fn build()->String {
  left:?i32:=nil;right:?String:=nil
- value:=Pair.empty()
+ value:Pair i32 String:=Pair.empty()
  left=value.left
  right=value.right
  print("projected")

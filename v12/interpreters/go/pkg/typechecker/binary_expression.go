@@ -745,6 +745,10 @@ func comparisonOperandType(left, right Type) (Type, string) {
 // powerResultType types `base ^ exponent`: the exponent is a count, so the
 // result has the base's type (spec 6.3.2).
 func powerResultType(left, right Type) (Type, string) {
+	return resolveUnionAwareBinaryType(left, right, powerResultTypeConcrete)
+}
+
+func powerResultTypeConcrete(left, right Type) (Type, string) {
 	if isUnknownType(left) || isUnknownType(right) || isTypeParameter(left) || isTypeParameter(right) {
 		return UnknownType{}, ""
 	}
@@ -764,6 +768,10 @@ func powerResultType(left, right Type) (Type, string) {
 // result has the shifted operand's type; neither operand is promoted (spec
 // 6.3.2).
 func shiftResultType(left, right Type) (Type, string) {
+	return resolveUnionAwareBinaryType(left, right, shiftResultTypeConcrete)
+}
+
+func shiftResultTypeConcrete(left, right Type) (Type, string) {
 	if isUnknownType(left) || isUnknownType(right) || isTypeParameter(left) || isTypeParameter(right) {
 		return UnknownType{}, ""
 	}

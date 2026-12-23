@@ -1,0 +1,8 @@
+{
+  "description": "a generic callback that cannot fit its parameter is a compile-time error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_17_generic_callback_mismatch_diag/main.able:11:15 typechecker: callable value has type (i64) -> String, expected (i64) -> i64"
+    ]
+  }
+}

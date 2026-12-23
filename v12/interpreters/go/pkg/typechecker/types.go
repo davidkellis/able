@@ -222,6 +222,14 @@ func isNamedImplementationNamespaceType(typ Type) bool {
 	return ok && namespace.Impl != nil && namespace.Impl.ImplName != ""
 }
 
+// sameNamedImplementation reports two bindings of one named implementation,
+// as when it is imported directly and through a re-export.
+func sameNamedImplementation(a, b Type) bool {
+	left, ok := a.(ImplementationNamespaceType)
+	right, both := b.(ImplementationNamespaceType)
+	return ok && both && left.Impl != nil && right.Impl != nil && left.Impl.Definition != nil && left.Impl.Definition == right.Impl.Definition
+}
+
 type MethodSetSpec struct {
 	TypeParams    []GenericParamSpec
 	Target        Type

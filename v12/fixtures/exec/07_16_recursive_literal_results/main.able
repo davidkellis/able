@@ -1,0 +1,14 @@
+package exec_07_16_recursive_literal_results
+
+## Spec 6.1.1, 7.1.1: a literal branch of a recursive function with an omitted
+## return type adopts the recursive branch's type.
+
+fn factorial(n: i64) { if n <= 1 { 1 } else { n * factorial(n - 1) } }
+
+fn main() {
+  package_level: i64 := factorial(15)
+  print(package_level)
+  fn power(base: u64, n: i32) { if n == 0 { 1 } else { base * power(base, n - 1) } }
+  local: u64 := power(3_u64, 30)
+  print(local)
+}

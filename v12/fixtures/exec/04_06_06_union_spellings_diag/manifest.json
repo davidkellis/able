@@ -1,0 +1,10 @@
+{
+  "description": "spelling a union differently does not make other values assignable to it",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/04_06_06_union_spellings_diag/main.able:9:44 typechecker: function 'success' body returns String | i32, expected !(?i32)",
+      "typechecker: v12/fixtures/exec/04_06_06_union_spellings_diag/main.able:13:12 typechecker: argument 1 has type ?(!i32), expected ?i32",
+      "typechecker: v12/fixtures/exec/04_06_06_union_spellings_diag/main.able:14:10 typechecker: argument 1 has type Plain, expected ?(!i32)"
+    ]
+  }
+}

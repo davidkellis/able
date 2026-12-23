@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
 )
 
 func waitingForReturn(err error) bool {
@@ -14,6 +15,7 @@ func waitingForReturn(err error) bool {
 func (g *gen) functionReturnSeed(fn *fnSig) (valType, bool, error) {
 	defer enterFunctionTypes(fn)()
 	probe := g.inferenceContext(fn)
+	probe.returnInference.typedSeed, probe.returnInference.partners = false, nil
 	if err := probe.prescan(fn.fn); err != nil && !waitingForReturn(err) {
 		return valType{}, false, err
 	}
@@ -47,6 +49,9 @@ func (g *gen) functionReturnSeed(fn *fnSig) (valType, bool, error) {
 	types = append(types, tail...)
 	if len(types) == 0 {
 		return valType{}, false, nil
+	}
+	if partner, found := probe.returnInference.literalSeed(); found {
+		return partner, true, nil
 	}
 	typ, err := probe.unifyTypes(types, fn.fn.Body)
 	if typ.kind == kindUnit {
@@ -88,12 +93,17 @@ func (g *gen) returnSeedExpression(expr ast.Expression) ([]valType, error) {
 		if typ.kind == kindNever {
 			return nil, nil
 		}
+		if !typechecker.UntypedNumericExpression(expr) {
+			g.returnInference.typedSeed = true
+		}
 		return []valType{typ}, nil
 	}
 	if !waitingForReturn(err) {
 		return nil, err
 	}
 	switch node := expr.(type) {
+	case *ast.BinaryExpression:
+		g.recordRecursivePartners(node)
 	case *ast.BlockExpression:
 		return g.returnSeedBlock(node)
 	case *ast.IfExpression:
@@ -120,6 +130,42 @@ func (g *gen) returnSeedExpression(expr ast.Expression) ([]valType, error) {
 		return g.matchReturnSeed(node)
 	}
 	return nil, nil
+}
+
+// recordRecursivePartners notes the typed operands of an arithmetic result
+// that waits on a recursive call: `base` in `base * power(base, n - 1)`.
+func (g *gen) recordRecursivePartners(expr *ast.BinaryExpression) {
+	switch expr.Operator {
+	case "+", "-", "*", "/", "//", "%":
+	default:
+		return
+	}
+	for _, operand := range []ast.Expression{expr.Left, expr.Right} {
+		if typechecker.UntypedNumericExpression(operand) {
+			continue
+		}
+		typ, err := g.inferHandleType(operand)
+		if err == nil {
+			g.returnInference.partners = append(g.returnInference.partners, typ)
+		} else if inner, ok := operand.(*ast.BinaryExpression); ok && waitingForReturn(err) {
+			g.recordRecursivePartners(inner)
+		}
+	}
+}
+
+// literalSeed is the type untyped literal base cases adopt from the operand
+// their recursive results are combined with (§6.1.1), when there is just one.
+func (s *returnInference) literalSeed() (valType, bool) {
+	if s.typedSeed || len(s.partners) == 0 {
+		return valType{}, false
+	}
+	partner := s.partners[0]
+	for _, typ := range s.partners {
+		if !typ.numeric() || !typ.same(partner) {
+			return valType{}, false
+		}
+	}
+	return partner, true
 }
 
 // matchReturnSeed collects the arms a match produces without waiting on a

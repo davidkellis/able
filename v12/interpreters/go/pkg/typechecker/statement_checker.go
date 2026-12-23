@@ -9,7 +9,7 @@ import (
 func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnostic {
 	switch s := stmt.(type) {
 	case *ast.AssignmentExpression:
-		defer markTypeNamespaceAlias(env, s)
+		defer markTypeNamespaceAlias(env, s, assignsTypeName(env, s))
 		if idx, ok := s.Left.(*ast.IndexExpression); ok {
 			c.infer.set(s, UnknownType{})
 			var diags []Diagnostic
@@ -364,13 +364,24 @@ func collectAssignmentTargetIdentifiers(target ast.AssignmentTarget, into map[st
 	}
 }
 
+// assignsTypeName reports a value binding whose name is already a type: `type Maker = Factory` beside `Maker := Factory`.
+func assignsTypeName(env *Environment, s *ast.AssignmentExpression) bool {
+	left, ok := s.Left.(*ast.Identifier)
+	return ok && left != nil && env.isTypeNamespace(left.Name)
+}
+
 // markTypeNamespaceAlias keeps `HashMap := KernelHashMap` a type namespace:
 // the binding names the type, so `HashMap.new()` stays type-qualified.
-func markTypeNamespaceAlias(env *Environment, s *ast.AssignmentExpression) {
+func markTypeNamespaceAlias(env *Environment, s *ast.AssignmentExpression, wasType bool) {
 	left, ok := s.Left.(*ast.Identifier)
 	right, rightOK := s.Right.(*ast.Identifier)
 	if !ok || !rightOK || left == nil || right == nil || s.Operator != ast.AssignmentDeclare || !env.isTypeNamespace(right.Name) {
 		return
+	}
+	if typ, ok := env.Lookup(right.Name); ok && !wasType {
+		if info, isStruct := typ.(StructType); isStruct && len(info.Fields) == 0 && len(info.Positional) == 0 && len(info.TypeParams) == 0 {
+			return // `thing := Thing` binds the singleton value only
+		}
 	}
 	for scope := env; scope != nil; scope = scope.parent {
 		if _, found := scope.symbols[left.Name]; found {

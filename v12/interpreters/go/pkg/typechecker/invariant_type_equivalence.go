@@ -92,16 +92,22 @@ func typesEquivalent(a, b Type, allowUnknown bool) bool {
 		if instance, ok := b.(StructInstanceType); ok {
 			return appliedStructEquivalent(actual, instance, allowUnknown)
 		}
-		expected, ok := b.(AppliedType)
-		return ok &&
+		if expected, ok := b.(AppliedType); ok &&
 			typesEquivalent(actual.Base, expected.Base, allowUnknown) &&
-			invariantTypeArgumentsEquivalentWithUnknown(actual.Arguments, expected.Arguments, allowUnknown)
+			invariantTypeArgumentsEquivalentWithUnknown(actual.Arguments, expected.Arguments, allowUnknown) {
+			return true
+		}
+		return flatUnionsEquivalent(a, b, allowUnknown)
 	case NullableType:
-		expected, ok := b.(NullableType)
-		return ok && typesEquivalent(actual.Inner, expected.Inner, allowUnknown)
+		if expected, ok := b.(NullableType); ok && typesEquivalent(actual.Inner, expected.Inner, allowUnknown) {
+			return true
+		}
+		return flatUnionsEquivalent(a, b, allowUnknown)
 	case UnionLiteralType:
-		expected, ok := b.(UnionLiteralType)
-		return ok && unorderedTypesEquivalent(actual.Members, expected.Members, allowUnknown)
+		if expected, ok := b.(UnionLiteralType); ok && unorderedTypesEquivalent(actual.Members, expected.Members, allowUnknown) {
+			return true
+		}
+		return flatUnionsEquivalent(a, b, allowUnknown)
 	case ArrayType:
 		expected, ok := b.(ArrayType)
 		return ok && typesEquivalent(actual.Element, expected.Element, allowUnknown)
@@ -261,4 +267,47 @@ func appliedStructEquivalent(applied AppliedType, instance StructInstanceType, a
 		return allowUnknown || len(applied.Arguments) == 0
 	}
 	return invariantTypeArgumentsEquivalentWithUnknown(applied.Arguments, instance.TypeArgs, allowUnknown)
+}
+
+// flatUnionsEquivalent compares unions by their members: `?(A | B)`,
+// `nil | A | B` and, for errors, `?(!T)` and `!(?T)` are spellings of one type
+// (spec 4.6.2, 11.2.1).
+func flatUnionsEquivalent(a, b Type, allowUnknown bool) bool {
+	left, leftUnion := flatUnionMembers(a, 0)
+	right, rightUnion := flatUnionMembers(b, 0)
+	return leftUnion && rightUnion && unorderedTypesEquivalent(left, right, allowUnknown)
+}
+
+// flatUnionMembers lists the distinct members of an anonymous union, option
+// or result; a named union is one member.
+func flatUnionMembers(typ Type, depth int) ([]Type, bool) {
+	typ = normalizeSpecialType(expandAliasForUnion(typ))
+	var parts []Type
+	if success, ok := resultSuccessType(typ); ok {
+		parts = []Type{InterfaceType{InterfaceName: "Error"}, success}
+	} else if nullable, ok := typ.(NullableType); ok {
+		parts = []Type{PrimitiveType{Kind: PrimitiveNil}, nullable.Inner}
+	} else if union, ok := typ.(UnionLiteralType); ok {
+		parts = union.Members
+	}
+	if parts == nil || depth > 16 {
+		return []Type{typ}, false
+	}
+	var members []Type
+	for _, part := range parts {
+		if part == nil {
+			continue
+		}
+		nested, _ := flatUnionMembers(part, depth+1)
+		for _, member := range nested {
+			duplicate := false
+			for _, seen := range members {
+				duplicate = duplicate || exactTypeEquivalent(seen, member)
+			}
+			if !duplicate {
+				members = append(members, member)
+			}
+		}
+	}
+	return members, true
 }

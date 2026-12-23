@@ -1,0 +1,12 @@
+package exec_07_17_generic_callback_mismatch_diag
+
+## Spec 7.1.4: a generic callback still has to fit the parameter once the other
+## arguments fix its type arguments.
+
+fn apply<T>(callback: T -> T, value: T) -> T { callback(value) }
+fn describe<U>(value: U) -> String { "described" }
+
+fn main() {
+  print(apply(describe, "text"))
+  print(apply(describe, 3_i64))
+}

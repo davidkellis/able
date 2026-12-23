@@ -21,8 +21,8 @@ import (
 // ablegraal binary (one process per fixture, as a user would) and compares
 // stdout and the exit code with the fixture manifest, the same expectations
 // the Go interpreters are held to. Stderr text is runtime-specific and is only
-// logged. Fixtures that expect typecheck diagnostics must fail to compile under
-// -typecheck strict.
+// logged. Programs are checked strictly, as `able run` does: a fixture either
+// runs or declares the diagnostics it is rejected with.
 //
 // It takes several minutes, so it runs only with ABLE_GRAAL_FIXTURE_SWEEP=1.
 // ABLE_GRAAL_FIXTURE_FILTER limits it to fixture names containing a substring.
@@ -127,12 +127,8 @@ func runGraalExecFixture(t *testing.T, compiler, java, dir string) {
 		env = append(env, key+"="+value)
 	}
 	jar := filepath.Join(t.TempDir(), "fixture.jar")
-	args := []string{"-o", jar}
 	expectDiagnostics := len(manifest.Expect.TypecheckDiagnostics) > 0
-	if expectDiagnostics {
-		args = append(args, "-typecheck", "strict")
-	}
-	compile := exec.Command(compiler, append(args, "main.able")...)
+	compile := exec.Command(compiler, "-o", jar, "-typecheck", "strict", "main.able")
 	compile.Dir, compile.Env = dir, env
 	compileOutput, compileErr := compile.CombinedOutput()
 	if expectDiagnostics {
@@ -142,14 +138,6 @@ func runGraalExecFixture(t *testing.T, compiler, java, dir string) {
 		return
 	}
 	if compileErr != nil {
-		// Some fixtures exercise the interpreters' runtime checks on programs
-		// the static checker rejects (a bare return in an i32 function, an
-		// ambiguous call). A compiler correctly refuses those.
-		strict := exec.Command(compiler, "-o", jar, "-typecheck", "strict", "main.able")
-		strict.Dir, strict.Env = dir, env
-		if output, err := strict.CombinedOutput(); err != nil && strings.Contains(string(output), "typechecker:") {
-			t.Skipf("statically ill-typed; the runtime check applies to interpreters only:\n%s", firstLines(string(output), 2))
-		}
 		t.Fatalf("compile: %v\n%s", compileErr, firstLines(string(compileOutput), 5))
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)

@@ -67,3 +67,14 @@ func interfaceDeclInheritsFrom(derived InterfaceType, base string, seen map[stri
 	}
 	return false
 }
+
+// namedImplementationDefault finds a method a named implementation takes from
+// its interface's default (`Fancy.describe(value)`).
+func (c *Checker) namedImplementationDefault(impl *ImplementationSpec, name string) (FunctionType, bool) {
+	iface := impl.Interface
+	if iface.InterfaceName == "" {
+		iface = c.interfaceFromName(impl.InterfaceName).iface
+	}
+	method, declared := iface.Methods[name]
+	return method, declared && iface.DefaultMethods[name]
+}

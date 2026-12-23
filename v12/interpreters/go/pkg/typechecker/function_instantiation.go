@@ -178,6 +178,9 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 		}
 		return result
 	}
+	if exp, act, ok := c.resultInferenceView(expected, actual); ok {
+		return c.inferTypeArguments(exp, act, subst, node, index)
+	}
 	if exp, act, ok := sameUnionApplications(expected, actual); ok {
 		var result []Diagnostic
 		for i := range exp.Variants {
@@ -225,6 +228,11 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 				return c.inferTypeArguments(future.Result, act.Result, subst, node, index)
 			}
 		case AppliedType:
+			expName, expNamed := structName(exp.Base)
+			actName, actNamed := structName(act.Base)
+			if expNamed && actNamed && expName != actName {
+				return nil // arguments of different types do not correspond
+			}
 			var result []Diagnostic
 			result = append(result, c.inferTypeArguments(exp.Base, act.Base, subst, node, index)...)
 			limit := len(exp.Arguments)
@@ -263,6 +271,9 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 		}
 	case FunctionType:
 		if fn, ok := actual.(FunctionType); ok {
+			if len(fn.TypeParams) > 0 {
+				return nil // the generic value is instantiated by the context instead
+			}
 			var result []Diagnostic
 			limit := len(exp.Params)
 			if len(fn.Params) < limit {
@@ -284,6 +295,27 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 		}
 	}
 	return nil
+}
+
+// resultInferenceView pairs a Result with a type that is not one through the
+// success type: `result: !Channel i32 := Channel.new(1)` infers from
+// `Channel i32`. An Error says nothing about the success type.
+func (c *Checker) resultInferenceView(expected, actual Type) (Type, Type, bool) {
+	expSuccess, expResult := resultSuccessType(normalizeSpecialType(expandAliasForUnion(expected)))
+	actSuccess, actResult := resultSuccessType(normalizeSpecialType(expandAliasForUnion(actual)))
+	switch {
+	case expResult && !actResult:
+		if isFailureType(c, actual) {
+			return UnknownType{}, actual, true
+		}
+		return expSuccess, actual, true
+	case actResult && !expResult:
+		switch expected.(type) {
+		case AppliedType, ArrayType, FutureType, RangeType, FunctionType:
+			return expected, actSuccess, true
+		}
+	}
+	return nil, nil, false
 }
 
 // sameUnionApplications pairs two applications of one generic union, member
