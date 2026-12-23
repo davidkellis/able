@@ -35,7 +35,7 @@ fn main() -> void {
 
   to_u32_status := "to_u32 ok"
   do {
-    (-1).to_u32()
+    (-1).to_u32()!!
   } rescue {
     case _: Error => { to_u32_status = "to_u32 err" }
   }
@@ -43,7 +43,7 @@ fn main() -> void {
 
   f64_to_i32_status := "f64_to_i32 ok"
   do {
-    1.5.to_i32()
+    1.5.to_i32()!!
   } rescue {
     case _: Error => { f64_to_i32_status = "f64_to_i32 err" }
   }

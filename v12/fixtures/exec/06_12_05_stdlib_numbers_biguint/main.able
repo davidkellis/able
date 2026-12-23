@@ -54,7 +54,7 @@ fn main() -> void {
 
   to_i64_status := "to_i64 ok"
   do {
-    maxu.to_i64()
+    maxu.to_i64()!!
   } rescue {
     case _: Error => { to_i64_status = "to_i64 err" }
   }

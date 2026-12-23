@@ -32,7 +32,7 @@ fn main() -> void {
 
   to_i32_status := "to_i32 ok"
   do {
-    Rational.new(1, 2).to_i32()
+    Rational.new(1, 2).to_i32()!!
   } rescue {
     case _: Error => { to_i32_status = "to_i32 err" }
   }
@@ -40,7 +40,7 @@ fn main() -> void {
 
   to_u32_status := "to_u32 ok"
   do {
-    Rational.new(-1, 2).to_u32()
+    Rational.new(-1, 2).to_u32()!!
   } rescue {
     case _: Error => { to_u32_status = "to_u32 err" }
   }
