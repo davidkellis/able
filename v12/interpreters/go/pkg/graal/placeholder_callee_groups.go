@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // groupArgumentContexts covers free-function callees that declaredArgumentContexts
 // leaves open: overload groups and generic functions. A position whose
@@ -138,6 +142,17 @@ func arityAccepts(params []*ast.FunctionParameter, args int) bool {
 // callableParameterContexts marks the argument positions (parameters offset by
 // skip) written as the same function type in every parameter list.
 func callableParameterContexts(lists [][]*ast.FunctionParameter, args, skip int) []valType {
+	return labelledParameterContexts(lists, args, skip, func(fn *ast.FunctionTypeExpression) string { return ast.TypeLabel(fn) })
+}
+
+// openCallableContexts marks the positions written as a function type of the
+// same arity in every list. The lists come from unrelated types, whose
+// parameters may name their own type arguments differently.
+func openCallableContexts(lists [][]*ast.FunctionParameter, args int) []valType {
+	return labelledParameterContexts(lists, args, 0, func(fn *ast.FunctionTypeExpression) string { return fmt.Sprint(len(fn.ParamTypes)) })
+}
+
+func labelledParameterContexts(lists [][]*ast.FunctionParameter, args, skip int, labelOf func(*ast.FunctionTypeExpression) string) []valType {
 	if len(lists) == 0 {
 		return nil
 	}
@@ -152,7 +167,7 @@ func callableParameterContexts(lists [][]*ast.FunctionParameter, args, skip int)
 			}
 			text := ""
 			if ok {
-				text = ast.TypeLabel(fnType)
+				text = labelOf(fnType)
 			}
 			if !ok || label != "" && text != label {
 				label = ""

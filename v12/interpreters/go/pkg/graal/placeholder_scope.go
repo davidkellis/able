@@ -131,5 +131,5 @@ func (g *gen) receiverPlaceholderContexts(name string, args int) []valType {
 			declared = append(declared, method.sig.Params[1:])
 		}
 	}
-	return callableParameterContexts(declared, args, 0)
+	return openCallableContexts(declared, args)
 }
