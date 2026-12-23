@@ -33,12 +33,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - A future keeps the original error: `value()` returns the `Error` its body
   propagated (12.2.2). `FutureError` remains for failures of the future itself.
   12.2.3 needs the same change (`Failed.error`).
-- Implementations are visible only where imported (13.5): those of the module, of
-  the packages it imports, and of the packages that declare the interface or the
-  type. No fallback to others in the program; the error names a package to import.
-- A field and an inherent method of one type may not share a name. A field and an
-  interface method may: `e.message` is the field, `e.message()` the method, also
-  when the field is not callable (9.4(1) changes).
 - `4.add(5)` with a free `add` and an imported `Add` is an ambiguity (9.4); the
   example in 7.4.3 needs a note.
 
