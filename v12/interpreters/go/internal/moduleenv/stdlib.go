@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 
 	"able/interpreter-go/internal/releaseassets"
@@ -50,6 +51,32 @@ func InstalledStdlib() (string, error) {
 		return "", fmt.Errorf("stdlib source %s is not a directory", src)
 	}
 	return src, nil
+}
+
+// EnvironmentStdlib returns the stdlib source directory named by
+// ABLE_MODULE_PATHS, ABLE_PATH or ABLE_STDLIB_ROOT, or "" when none is. Two
+// different ones are a collision (spec 13.6.4).
+func EnvironmentStdlib() (string, error) {
+	entries := append(SplitPathListEnv(os.Getenv("ABLE_MODULE_PATHS")), SplitPathListEnv(os.Getenv("ABLE_PATH"))...)
+	entries = append(entries, strings.TrimSpace(os.Getenv("ABLE_STDLIB_ROOT")))
+	var roots []driver.SearchPath
+	for _, entry := range entries {
+		if info, err := os.Stat(entry); entry == "" || err != nil || !info.IsDir() {
+			continue
+		}
+		manifest, err := LoadManifestFrom(entry)
+		if err != nil || manifest.Name != "able" {
+			continue
+		}
+		roots = append(roots, driver.SearchPath{Path: entry, Kind: driver.RootStdlib, StdlibSource: driver.StdlibSourceEnv})
+	}
+	if len(roots) == 0 {
+		return "", nil
+	}
+	if _, err := driver.ResolveCanonicalStdlibSearchPaths(roots, true); err != nil {
+		return "", err
+	}
+	return driver.CanonicalizeStdlibCandidateRoot(roots[0].Path)
 }
 
 func ensureCachedStdlib(fetch func(string, string, *driver.DependencySpec) (string, string, error)) (string, error) {

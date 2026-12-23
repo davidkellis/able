@@ -1,0 +1,256 @@
+package driver
+
+import (
+	"bufio"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+// reservedWords cannot name a package segment (spec 2, 13.1).
+var reservedWords = func() map[string]bool {
+	words := map[string]bool{}
+	for _, word := range strings.Fields(`fn struct union interface impl derive methods type package import dynimport
+		using extern prelude private Self do return if elsif else or while for in match case as breakpoint break
+		raise rescue ensure rethrow spawn nil void true false _`) {
+		words[word] = true
+	}
+	return words
+}()
+
+var identifierPattern = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*$`)
+
+// packageSegmentIssue says why a manifest or directory name cannot be a
+// package segment ("" when it can). Hyphens stand for underscores (§13.1).
+func packageSegmentIssue(name string) string {
+	segment := sanitizeSegment(name)
+	switch {
+	case reservedWords[segment]:
+		return fmt.Sprintf("%q is a reserved word and cannot name a package", name)
+	case !identifierPattern.MatchString(segment):
+		return fmt.Sprintf("%q cannot name a package: use letters, digits, '_' and '-', not starting with a digit", name)
+	}
+	return ""
+}
+
+// packageNameIssue checks a manifest's name, which may itself be a path of
+// segments (`name: bench.sorting`).
+func packageNameIssue(name string) string {
+	for _, segment := range strings.Split(name, ".") {
+		if issue := packageSegmentIssue(segment); issue != "" {
+			return issue
+		}
+	}
+	return ""
+}
+
+func isPackageRoot(dir string) bool {
+	info, err := os.Stat(filepath.Join(dir, "package.yml"))
+	return err == nil && !info.IsDir()
+}
+
+// checkDirectorySegments checks the directories between a project's root and
+// a source file in it. Hidden directories hold no importable packages, and a
+// nested project's names are its own.
+func checkDirectorySegments(rootDir, path string) error {
+	rel, err := filepath.Rel(rootDir, filepath.Dir(path))
+	if err != nil || rel == "." {
+		return nil
+	}
+	dir := rootDir
+	var bad error
+	for _, name := range strings.Split(filepath.ToSlash(rel), "/") {
+		dir = filepath.Join(dir, name)
+		if strings.HasPrefix(name, ".") || isPackageRoot(dir) {
+			return nil
+		}
+		if issue := packageSegmentIssue(name); issue != "" && bad == nil {
+			bad = fmt.Errorf("loader: directory %s: %s", dir, issue)
+		}
+	}
+	return bad
+}
+
+func indexSourceFiles(rootDir, rootPackage string, kind RootKind, includeTests bool) (map[string][]string, map[string]string, error) {
+	packages := make(map[string][]string)
+	fileToPackage := make(map[string]string)
+	project := kind != RootStdlib && isPackageRoot(rootDir)
+	err := filepath.WalkDir(rootDir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			if d.Name() == "quarantine" {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		if filepath.Ext(path) != ".able" {
+			return nil
+		}
+		if !includeTests && isTestModulePath(path) {
+			return nil
+		}
+		if project {
+			if err := checkDirectorySegments(rootDir, path); err != nil {
+				return err
+			}
+		}
+		declared, err := scanPackageDeclaration(path)
+		if err != nil {
+			return err
+		}
+		segments, err := resolvePackageSegments(rootDir, rootPackage, path, declared, kind)
+		if err != nil {
+			return err
+		}
+		pkgName := strings.Join(segments, ".")
+		packages[pkgName] = append(packages[pkgName], path)
+		fileToPackage[path] = pkgName
+		return nil
+	})
+	if err != nil {
+		if located := (*os.PathError)(nil); !errors.As(err, &located) {
+			return nil, nil, err // it names its file
+		}
+		return nil, nil, fmt.Errorf("loader: traverse %s: %w", rootDir, err)
+	}
+	for pkg, files := range packages {
+		sort.Strings(files)
+		packages[pkg] = files
+	}
+	return packages, fileToPackage, nil
+}
+
+func isTestModulePath(path string) bool {
+	base := filepath.Base(path)
+	return strings.HasSuffix(base, ".test.able") || strings.HasSuffix(base, ".spec.able")
+}
+
+func scanPackageDeclaration(path string) ([]string, error) {
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, fmt.Errorf("loader: open %s: %w", path, err)
+	}
+	defer file.Close()
+
+	reader := bufio.NewReader(file)
+	lineNumber := 0
+	for {
+		line, err := reader.ReadString('\n')
+		lineNumber++
+		if err != nil && err != io.EOF {
+			return nil, fmt.Errorf("loader: read %s: %w", path, err)
+		}
+		if line == "" && err == io.EOF {
+			return nil, nil
+		}
+		trimmed := strings.TrimSpace(line)
+		if idx := strings.Index(trimmed, "##"); idx >= 0 {
+			trimmed = strings.TrimSpace(trimmed[:idx])
+		}
+		if trimmed == "" {
+			continue
+		}
+		if strings.HasPrefix(trimmed, "private ") {
+			trimmed = strings.TrimSpace(strings.TrimPrefix(trimmed, "private"))
+		}
+		if !strings.HasPrefix(trimmed, "package ") {
+			// The package statement comes first; a later one belongs to a
+			// `p.def { package Foo; ... }` block or a string.
+			return nil, nil
+		}
+		rest := strings.TrimSpace(strings.TrimPrefix(trimmed, "package"))
+		// A semicolon ends the header even when declarations follow on this line.
+		rest = strings.SplitN(rest, ";", 2)[0]
+		rest = strings.TrimSuffix(rest, ";")
+		rest = strings.TrimSpace(rest)
+		if rest == "" {
+			return nil, nil
+		}
+		parts := strings.Split(rest, ".")
+		if len(parts) > 1 {
+			return nil, fmt.Errorf("loader: %s:%d:%d a package declaration names one segment, not '%s'; directories express nesting", path, lineNumber, strings.Index(line, rest)+1, rest)
+		}
+		segments := make([]string, 0, len(parts))
+		for _, part := range parts {
+			part = strings.TrimSpace(part)
+			if part == "" {
+				continue
+			}
+			segments = append(segments, part)
+		}
+		return segments, nil
+	}
+}
+
+func buildPackageSegments(rootDir, rootPackage, filePath string, declared []string) ([]string, error) {
+	return buildPackageSegmentsWithBase([]string{sanitizeSegment(rootPackage)}, rootDir, filePath, declared)
+}
+
+func buildPackageSegmentsWithBase(base []string, rootDir, filePath string, declared []string) ([]string, error) {
+	rel, err := filepath.Rel(rootDir, filePath)
+	if err != nil {
+		return nil, fmt.Errorf("loader: compute relative path for %s: %w", filePath, err)
+	}
+	rel = filepath.ToSlash(rel)
+	relDir := filepath.Dir(rel)
+
+	segments := append([]string{}, base...)
+	if relDir != "." && relDir != "/" {
+		for _, part := range strings.Split(relDir, "/") {
+			part = strings.TrimSpace(part)
+			if part == "" || part == "." {
+				continue
+			}
+			segments = append(segments, sanitizeSegment(part))
+		}
+	}
+	for _, part := range declared {
+		clean := sanitizeSegment(part)
+		if clean == "" {
+			continue
+		}
+		segments = append(segments, clean)
+	}
+	return segments, nil
+}
+
+func computePackageSegments(rootDir, rootPackage, filePath string, module *ast.Module, kind RootKind) ([]string, bool, error) {
+	var declared []string
+	isPrivate := false
+	if module.Package != nil {
+		isPrivate = module.Package.IsPrivate
+		for _, part := range module.Package.NamePath {
+			if part == nil || part.Name == "" {
+				continue
+			}
+			declared = append(declared, part.Name)
+		}
+	}
+	segments, err := resolvePackageSegments(rootDir, rootPackage, filePath, declared, kind)
+	if err != nil {
+		return nil, false, err
+	}
+	return segments, isPrivate, nil
+}
+
+func resolvePackageSegments(rootDir, rootPackage, filePath string, declared []string, kind RootKind) ([]string, error) {
+	if rootPackage == "kernel" || looksLikeKernelPath(rootDir) {
+		return buildPackageSegmentsWithBase(
+			[]string{sanitizeSegment("able"), sanitizeSegment("kernel")},
+			rootDir,
+			filePath,
+			declared,
+		)
+	}
+	return buildPackageSegments(rootDir, rootPackage, filePath, declared)
+}

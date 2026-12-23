@@ -125,7 +125,7 @@ dependencies:
 	msg := err.Error()
 	wantFragments := []string{
 		"name must be provided",
-		"dependencies.util: must specify version, git, or path",
+		"dependencies.util: must specify version, github, git, or path",
 	}
 	for _, fragment := range wantFragments {
 		if !strings.Contains(msg, fragment) {

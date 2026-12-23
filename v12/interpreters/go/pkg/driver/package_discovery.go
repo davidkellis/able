@@ -80,3 +80,23 @@ func FilePackage(path string, declared ...string) (string, error) {
 	segments, err := buildPackageSegments(root, name, path, declared)
 	return strings.Join(segments, "."), err
 }
+
+// SourcePackage names the package of a source file, reading its header.
+func SourcePackage(path string) (string, error) {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return "", err
+	}
+	declared, err := scanPackageDeclaration(abs)
+	if err != nil {
+		return "", err
+	}
+	return FilePackage(abs, declared...)
+}
+
+// SourceRoot returns the root directory of the package tree a source file
+// belongs to: that of the nearest package.yml, else the file's directory.
+func SourceRoot(path string) (string, error) {
+	root, _, err := (&Loader{}).discoverRoot(path)
+	return root, err
+}

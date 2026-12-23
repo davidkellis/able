@@ -1,14 +1,12 @@
 package driver
 
 import (
-	"bufio"
 	"crypto/sha256"
 	"errors"
 	"fmt"
-	"io"
-	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -200,23 +198,29 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 
 	loaded := make(map[string]*Module, len(pkgIndex))
 	inProgress := make(map[string]bool)
+	var importing []string
+	dynamicFrom := 0 // packages of importing before this one were left through a dynimport
 	var ordered []*Module
 
 	var parsed map[string]parsedFile
 	var loadPackage func(string) (*Module, error)
 	loadPackage = func(name string) (*Module, error) {
+		if inProgress[name] && slices.Index(importing, name) >= dynamicFrom {
+			return nil, importCycleError(append(importing, name), loaded)
+		}
 		if mod, ok := loaded[name]; ok {
 			return mod, nil
-		}
-		if inProgress[name] {
-			return nil, fmt.Errorf("loader: import cycle detected at package %s", name)
 		}
 		loc, ok := pkgIndex[name]
 		if !ok || loc == nil || len(loc.files) == 0 {
 			return nil, &PackageNotFoundError{Package: name}
 		}
 		inProgress[name] = true
-		defer delete(inProgress, name)
+		importing = append(importing, name)
+		defer func() {
+			delete(inProgress, name)
+			importing = importing[:len(importing)-1]
+		}()
 
 		fileMods := make([]*fileModule, 0, len(loc.files))
 		for _, path := range loc.files {
@@ -246,7 +250,7 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 				continue
 			}
 			if _, ok := pkgIndex[dep]; !ok {
-				return nil, &PackageNotFoundError{Package: dep, Importer: name}
+				return nil, &PackageNotFoundError{Package: dep, Importer: name, Location: importLocation(mod, dep)}
 			}
 			if _, err := loadPackage(dep); err != nil {
 				return nil, err
@@ -256,13 +260,17 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 			if options.ResolveDynamicAtUse {
 				break
 			}
-			if dep == name {
+			if dep == name || inProgress[dep] { // bound when the statement runs
 				continue
 			}
 			if _, ok := pkgIndex[dep]; !ok {
 				continue
 			}
-			if _, err := loadPackage(dep); err != nil {
+			outer := dynamicFrom
+			dynamicFrom = len(importing)
+			_, err := loadPackage(dep)
+			dynamicFrom = outer
+			if err != nil {
 				return nil, err
 			}
 		}
@@ -636,183 +644,26 @@ func readPackageName(path string) (string, error) {
 		return "", fmt.Errorf("loader: read package.yml %s: %w", path, err)
 	}
 	lines := strings.Split(string(data), "\n")
-	for _, line := range lines {
+	for i, line := range lines {
 		line = strings.TrimSpace(line)
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
 		if strings.HasPrefix(line, "name:") {
 			value := strings.TrimSpace(strings.TrimPrefix(line, "name:"))
+			if comment := strings.Index(value, " #"); comment >= 0 {
+				value = strings.TrimSpace(value[:comment])
+			}
 			value = strings.Trim(value, "\"'")
+			if value != "" {
+				if issue := packageNameIssue(value); issue != "" {
+					return "", fmt.Errorf("loader: %s:%d name: %s", path, i+1, issue)
+				}
+			}
 			return value, nil
 		}
 	}
 	return "", nil
-}
-
-func indexSourceFiles(rootDir, rootPackage string, kind RootKind, includeTests bool) (map[string][]string, map[string]string, error) {
-	packages := make(map[string][]string)
-	fileToPackage := make(map[string]string)
-	err := filepath.WalkDir(rootDir, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if d.IsDir() {
-			if d.Name() == "quarantine" {
-				return fs.SkipDir
-			}
-			return nil
-		}
-		if filepath.Ext(path) != ".able" {
-			return nil
-		}
-		if !includeTests && isTestModulePath(path) {
-			return nil
-		}
-		declared, err := scanPackageDeclaration(path)
-		if err != nil {
-			return err
-		}
-		segments, err := resolvePackageSegments(rootDir, rootPackage, path, declared, kind)
-		if err != nil {
-			return err
-		}
-		pkgName := strings.Join(segments, ".")
-		packages[pkgName] = append(packages[pkgName], path)
-		fileToPackage[path] = pkgName
-		return nil
-	})
-	if err != nil {
-		return nil, nil, fmt.Errorf("loader: traverse %s: %w", rootDir, err)
-	}
-	for pkg, files := range packages {
-		sort.Strings(files)
-		packages[pkg] = files
-	}
-	return packages, fileToPackage, nil
-}
-
-func isTestModulePath(path string) bool {
-	base := filepath.Base(path)
-	return strings.HasSuffix(base, ".test.able") || strings.HasSuffix(base, ".spec.able")
-}
-
-func scanPackageDeclaration(path string) ([]string, error) {
-	file, err := os.Open(path)
-	if err != nil {
-		return nil, fmt.Errorf("loader: open %s: %w", path, err)
-	}
-	defer file.Close()
-
-	reader := bufio.NewReader(file)
-	for {
-		line, err := reader.ReadString('\n')
-		if err != nil && err != io.EOF {
-			return nil, fmt.Errorf("loader: read %s: %w", path, err)
-		}
-		if line == "" && err == io.EOF {
-			return nil, nil
-		}
-		trimmed := strings.TrimSpace(line)
-		if idx := strings.Index(trimmed, "##"); idx >= 0 {
-			trimmed = strings.TrimSpace(trimmed[:idx])
-		}
-		if trimmed == "" {
-			continue
-		}
-		if strings.HasPrefix(trimmed, "private ") {
-			trimmed = strings.TrimSpace(strings.TrimPrefix(trimmed, "private"))
-		}
-		if !strings.HasPrefix(trimmed, "package ") {
-			// The package statement comes first; a later one belongs to a
-			// `p.def { package Foo; ... }` block or a string.
-			return nil, nil
-		}
-		rest := strings.TrimSpace(strings.TrimPrefix(trimmed, "package"))
-		// A semicolon ends the header even when declarations follow on this line.
-		rest = strings.SplitN(rest, ";", 2)[0]
-		rest = strings.TrimSuffix(rest, ";")
-		rest = strings.TrimSpace(rest)
-		if rest == "" {
-			return nil, nil
-		}
-		parts := strings.Split(rest, ".")
-		if len(parts) > 1 {
-			return nil, fmt.Errorf("loader: package declaration must be unqualified in %s", path)
-		}
-		segments := make([]string, 0, len(parts))
-		for _, part := range parts {
-			part = strings.TrimSpace(part)
-			if part == "" {
-				continue
-			}
-			segments = append(segments, part)
-		}
-		return segments, nil
-	}
-}
-
-func buildPackageSegments(rootDir, rootPackage, filePath string, declared []string) ([]string, error) {
-	return buildPackageSegmentsWithBase([]string{sanitizeSegment(rootPackage)}, rootDir, filePath, declared)
-}
-
-func buildPackageSegmentsWithBase(base []string, rootDir, filePath string, declared []string) ([]string, error) {
-	rel, err := filepath.Rel(rootDir, filePath)
-	if err != nil {
-		return nil, fmt.Errorf("loader: compute relative path for %s: %w", filePath, err)
-	}
-	rel = filepath.ToSlash(rel)
-	relDir := filepath.Dir(rel)
-
-	segments := append([]string{}, base...)
-	if relDir != "." && relDir != "/" {
-		for _, part := range strings.Split(relDir, "/") {
-			part = strings.TrimSpace(part)
-			if part == "" || part == "." {
-				continue
-			}
-			segments = append(segments, sanitizeSegment(part))
-		}
-	}
-	for _, part := range declared {
-		clean := sanitizeSegment(part)
-		if clean == "" {
-			continue
-		}
-		segments = append(segments, clean)
-	}
-	return segments, nil
-}
-
-func computePackageSegments(rootDir, rootPackage, filePath string, module *ast.Module, kind RootKind) ([]string, bool, error) {
-	var declared []string
-	isPrivate := false
-	if module.Package != nil {
-		isPrivate = module.Package.IsPrivate
-		for _, part := range module.Package.NamePath {
-			if part == nil || part.Name == "" {
-				continue
-			}
-			declared = append(declared, part.Name)
-		}
-	}
-	segments, err := resolvePackageSegments(rootDir, rootPackage, filePath, declared, kind)
-	if err != nil {
-		return nil, false, err
-	}
-	return segments, isPrivate, nil
-}
-
-func resolvePackageSegments(rootDir, rootPackage, filePath string, declared []string, kind RootKind) ([]string, error) {
-	if rootPackage == "kernel" || looksLikeKernelPath(rootDir) {
-		return buildPackageSegmentsWithBase(
-			[]string{sanitizeSegment("able"), sanitizeSegment("kernel")},
-			rootDir,
-			filePath,
-			declared,
-		)
-	}
-	return buildPackageSegments(rootDir, rootPackage, filePath, declared)
 }
 
 func discoverRootForPath(path string) (string, string, error) {

@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -110,6 +111,8 @@ func (m *Manifest) validate() error {
 	var errs ValidationError
 	if m.Name == "" {
 		errs.Issues = append(errs.Issues, "name must be provided")
+	} else if issue := packageNameIssue(m.Name); issue != "" {
+		errs.Issues = append(errs.Issues, "name: "+issue)
 	}
 	for i, author := range m.Authors {
 		if author == "" {
@@ -234,8 +237,8 @@ func (d *DependencySpec) validate(requireSource bool) []string {
 	if d.Path != "" && (d.Version != "" || d.Git != "") {
 		errs = append(errs, "path overrides cannot specify version or git source")
 	}
-	if d.Git != "" && d.Version != "" {
-		errs = append(errs, "git dependencies cannot also specify version")
+	if d.Git != "" && d.Version != "" && d.Rev+d.Tag+d.Branch != "" {
+		errs = append(errs, "git dependencies take a version constraint or a rev, tag or branch, not both")
 	}
 	if d.Registry != "" && (d.Git != "" || d.Path != "") {
 		errs = append(errs, "registry overrides apply only to registry-based version dependencies")
@@ -243,7 +246,7 @@ func (d *DependencySpec) validate(requireSource bool) []string {
 
 	hasSource := d.Version != "" || d.Git != "" || d.Path != ""
 	if requireSource && !hasSource {
-		errs = append(errs, "must specify version, git, or path")
+		errs = append(errs, "must specify version, github, git, or path")
 	}
 
 	if d.Version != "" && !isValidVersionConstraint(d.Version) {
@@ -526,6 +529,19 @@ func (dm *dependencyMap) UnmarshalYAML(value *yaml.Node) error {
 	return nil
 }
 
+var gitHubRepoPattern = regexp.MustCompile(`^[0-9A-Za-z][0-9A-Za-z-]*/[0-9A-Za-z._-]+$`)
+
+// rejectUnknownKeys reports a misspelled or unsupported key; yaml.Node's
+// Decode does not carry the decoder's KnownFields setting.
+func rejectUnknownKeys(value *yaml.Node, known ...string) error {
+	for i := 0; i < len(value.Content); i += 2 {
+		if key := value.Content[i]; !slices.Contains(known, key.Value) {
+			return fmt.Errorf("line %d: unknown key %q", key.Line, key.Value)
+		}
+	}
+	return nil
+}
+
 func (d *DependencySpec) unmarshalYAML(value *yaml.Node) error {
 	switch value.Kind {
 	case yaml.ScalarNode:
@@ -539,6 +555,7 @@ func (d *DependencySpec) unmarshalYAML(value *yaml.Node) error {
 		var raw struct {
 			Version  string     `yaml:"version"`
 			Git      string     `yaml:"git"`
+			GitHub   string     `yaml:"github"`
 			Rev      string     `yaml:"rev"`
 			Tag      string     `yaml:"tag"`
 			Branch   string     `yaml:"branch"`
@@ -547,8 +564,20 @@ func (d *DependencySpec) unmarshalYAML(value *yaml.Node) error {
 			Features stringList `yaml:"features"`
 			Optional bool       `yaml:"optional"`
 		}
+		if err := rejectUnknownKeys(value, "version", "git", "github", "rev", "tag", "branch", "path", "registry", "features", "optional"); err != nil {
+			return err
+		}
 		if err := value.Decode(&raw); err != nil {
 			return err
+		}
+		if repo := strings.TrimSpace(raw.GitHub); repo != "" {
+			if strings.TrimSpace(raw.Git) != "" {
+				return errors.New("specify github or git, not both")
+			}
+			if !gitHubRepoPattern.MatchString(repo) {
+				return fmt.Errorf("github: %q is not of the form owner/repository", repo)
+			}
+			raw.Git = "https://github.com/" + strings.TrimSuffix(repo, ".git") + ".git"
 		}
 		*d = DependencySpec{
 			Version:  strings.TrimSpace(raw.Version),
