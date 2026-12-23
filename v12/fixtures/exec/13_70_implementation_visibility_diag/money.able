@@ -1,0 +1,5 @@
+package money
+
+struct Money { cents: i64 }
+struct Box T { value: T }
+interface Label for Self { fn label(self: Self) -> String }

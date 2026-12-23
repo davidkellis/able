@@ -1,0 +1,28 @@
+{
+  "description": "Fields and interface methods of one name: reads give the field, calls the method unless the field is callable",
+  "expect": {
+    "stdout": [
+      "a",
+      "Oops: a",
+      "4",
+      "true",
+      "field",
+      "2",
+      "7",
+      "method",
+      "s",
+      "3",
+      "3",
+      "5",
+      "6",
+      "[6, 9]",
+      "6",
+      "5",
+      "6",
+      "4",
+      "field_names.bad is rejected",
+      "field late"
+    ],
+    "exit": 0
+  }
+}

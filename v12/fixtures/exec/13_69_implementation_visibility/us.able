@@ -1,0 +1,8 @@
+package us
+
+import visibility.money.{Money}
+
+impl Display for Money { fn to_string(self: Self) -> String { `USD ${self.cents}` } }
+impl Eq for Money { fn eq(self: Self, other: Self) -> bool { self.cents == other.cents } }
+impl Hash for Money { fn hash(self: Self, hasher: Hasher) -> void { hasher.write_i64(self.cents) } }
+impl Add Money Money for Money { fn add(self: Self, other: Money) -> Money { Money { cents: self.cents + other.cents } } }

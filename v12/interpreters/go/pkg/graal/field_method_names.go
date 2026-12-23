@@ -15,7 +15,7 @@ func checkFieldMethodNames(filename string, module *ast.Module, structs map[stri
 		if !ok || block == nil {
 			continue
 		}
-		name, fields := targetStructFields(block.TargetType, structs)
+		name, fields := targetStructFields(module, block.TargetType, structs)
 		if len(fields) == 0 {
 			continue
 		}
@@ -30,7 +30,7 @@ func checkFieldMethodNames(filename string, module *ast.Module, structs map[stri
 
 // targetStructFields lists the named fields of the struct a methods target
 // denotes, directly or through aliases.
-func targetStructFields(target ast.TypeExpression, structs map[string]*structLayout) (string, map[string]bool) {
+func targetStructFields(module *ast.Module, target ast.TypeExpression, structs map[string]*structLayout) (string, map[string]bool) {
 	for depth := 0; depth < 64; depth++ {
 		if generic, ok := target.(*ast.GenericTypeExpression); ok && generic != nil {
 			target = generic.Base
@@ -40,6 +40,17 @@ func targetStructFields(target ast.TypeExpression, structs map[string]*structLay
 			return "", nil
 		}
 		fields := map[string]bool{}
+		// The module's own layouts have no fields yet.
+		for _, stmt := range module.Body {
+			if def, ok := stmt.(*ast.StructDefinition); ok && def.ID != nil && def.ID.Name == name {
+				for _, field := range def.Fields {
+					if field != nil && field.Name != nil {
+						fields[field.Name.Name] = true
+					}
+				}
+				return name, fields
+			}
+		}
 		if template := structTemplates[name]; template != nil {
 			if !template.positional {
 				for _, field := range template.fields {

@@ -1,0 +1,34 @@
+{
+  "description": "Each module uses the implementations it imports; captured and home implementations need no import",
+  "expect": {
+    "stdout": [
+      "USD 11",
+      "<USD 11|USD 11>",
+      "23",
+      "23",
+      "false",
+      "2",
+      "<EUR 11|EUR 11>",
+      "1023",
+      "1023",
+      "true",
+      "1",
+      "EUR 11",
+      "EUR 11",
+      "<EUR 11|EUR 11>",
+      "<EUR 11|EUR 11>",
+      "<USD 11|USD 11>",
+      "1",
+      "2",
+      "USD 11",
+      "[x]",
+      "USD 11",
+      "EUR 11",
+      "USD 11 USD 11 EUR 11",
+      "visibility.plugin_none is rejected",
+      "EUR 11",
+      "USD 11"
+    ],
+    "exit": 0
+  }
+}

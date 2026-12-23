@@ -1,0 +1,10 @@
+package tag
+
+import visibility.money.{Box}
+
+struct Tag { name: String }
+
+## At home with Tag, although Box is another package's.
+impl Display for Box Tag { fn to_string(self: Self) -> String { `[${self.value.name}]` } }
+
+fn boxed(name: String) -> Box Tag { Box { value: Tag { name } } }
