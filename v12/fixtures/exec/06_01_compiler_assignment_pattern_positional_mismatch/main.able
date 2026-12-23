@@ -1,12 +1,13 @@
 package exec_06_01_compiler_assignment_pattern_positional_mismatch
 
-## Semantics: positional struct mismatches yield an Error value (falsy).
+## Semantics: a positional pattern for another member of a union does not match.
 
 struct Pair { i32, i32 }
+struct Triple { i32, i32, i32 }
 
 fn main() -> void {
-  value := Pair { 1, 2 }
-  if Pair { first, second, third } := value {
+  value: Pair | Triple := Pair { 1, 2 }
+  if Triple { first, second, third } := value {
     print("ok")
   } else {
     print("error")

@@ -8,7 +8,7 @@ fn choose(value:?(!i32))->()->String {
  error="changed"
  callback
 }
-fn deferred()->()->String {nil or {error=>fn()->String {error.message()}}}
+fn deferred()->()->String {absent:?(()->String):=nil;absent or {error=>fn()->String {error.message()}}}
 fn fallback()->String {"function"}
 fn global_fallback()->String {nil or {fallback=>fallback()}}
 fn handler_jumps() {

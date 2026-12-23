@@ -6,7 +6,7 @@ package exec_04_05_02_struct_update_order
 struct A { x: i32, y: i32, z: ?String }
 struct G T { v: T, w: i32 }
 fn bump(a: A) -> i32 { a.x = 100; a.x }
-fn bad() -> !i32 { raise "no" }
+fn bad() -> !i32 { raise RaisedText { message: "no" } }
 fn main() -> !void {
   p := A { x: 1, y: 2, z: "p" }
   q := A { ...p, y: bump(p) }
@@ -23,3 +23,9 @@ fn main() -> !void {
   print(k.y); void
 }
 
+
+struct RaisedText { message: String }
+impl Error for RaisedText {
+  fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil }
+}
