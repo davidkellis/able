@@ -3,15 +3,15 @@
   "expect": {
     "typecheckDiagnostics": [
       "typechecker: v12/fixtures/exec/10_86_conditional_upcast_diag/main.able:7:16 typechecker: function 'r' body returns Pr i32, expected Show",
-      "typechecker: v12/fixtures/exec/10_86_conditional_upcast_diag/main.able:8:11 typechecker: this pattern does not match every value of type Pr i32; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)",
-      "typechecker: v12/fixtures/exec/10_86_conditional_upcast_diag/main.able:9:11 typechecker: this pattern does not match every value of type Nn; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)",
-      "typechecker: v12/fixtures/exec/10_86_conditional_upcast_diag/main.able:11:2 typechecker: this pattern does not match every value of type Pr i32; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)",
+      "typechecker: v12/fixtures/exec/10_86_conditional_upcast_diag/main.able:8:11 typechecker: Pr i32 does not implement Show here: no implementation that applies to it is in scope (spec 13.5)",
+      "typechecker: v12/fixtures/exec/10_86_conditional_upcast_diag/main.able:9:11 typechecker: Nn does not implement Show here: no implementation that applies to it is in scope (spec 13.5)",
+      "typechecker: v12/fixtures/exec/10_86_conditional_upcast_diag/main.able:11:2 typechecker: Pr i32 does not implement Show here: no implementation that applies to it is in scope (spec 13.5)",
       "typechecker: v12/fixtures/exec/10_86_conditional_upcast_diag/main.able:12:26 typechecker: struct field 's' expects Show, got Pr i32",
       "typechecker: v12/fixtures/exec/10_86_conditional_upcast_diag/main.able:13:11 typechecker: this pattern does not match every value of type Pr i32; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)",
       "typechecker: v12/fixtures/exec/10_86_conditional_upcast_diag/main.able:14:11 typechecker: a value of type Array (Pr i32) can never have type Array Show (spec 5.2.8)",
       "typechecker: v12/fixtures/exec/10_86_conditional_upcast_diag/main.able:15:18 typechecker: cannot assign Pr i32 to 'y' of type Show (a binding keeps the type it was declared with; annotate a union to hold both)",
-      "typechecker: v12/fixtures/exec/10_86_conditional_upcast_diag/main.able:16:11 typechecker: this pattern does not match every value of type Pr i32; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)",
-      "typechecker: v12/fixtures/exec/10_86_conditional_upcast_diag/main.able:17:11 typechecker: this pattern does not match every value of type Pr i32; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)"
+      "typechecker: v12/fixtures/exec/10_86_conditional_upcast_diag/main.able:16:11 typechecker: Pr i32 does not implement Show here: no implementation that applies to it is in scope (spec 13.5)",
+      "typechecker: v12/fixtures/exec/10_86_conditional_upcast_diag/main.able:17:11 typechecker: Pr i32 does not implement Show here: no implementation that applies to it is in scope (spec 13.5)"
     ]
   }
 }

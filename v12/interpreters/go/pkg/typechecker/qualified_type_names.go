@@ -82,7 +82,7 @@ func (c *Checker) missingImplementationMessage(pattern ast.Pattern, value Type) 
 	if _, _, ok := interfaceFromType(annotation); !ok {
 		return ""
 	}
-	return fmt.Sprintf("typechecker: no implementation of %s for %s is in scope here; an implementation must be public and its package imported (spec 13.5)", typeName(annotation), typeName(value))
+	return fmt.Sprintf("typechecker: %s does not implement %s here: no implementation that applies to it is in scope (spec 13.5)", typeName(value), typeName(annotation))
 }
 
 func missingPackageSymbol(pkg PackageType, name, kind string) string {
