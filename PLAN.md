@@ -47,13 +47,15 @@ and warm-up included) ranged from 0.77 (sudoku) to 3.09 (channel_rollup).
 
 ## Work, in order
 
-1. Close the leftovers of the audits (branches `fix-left1`, `fix-left2`).
+1. Close the leftovers of the audits and the defects found while writing stdlib
+   modules (branches `fix-left2`, `fix-left3`).
 2. Settle the spec questions in `spec/TODO_v12.md` with the maintainer.
 3. Performance: a warmed run of the whole suite on an idle host, then profile
    and fix each ratio above 1.02 with general compiler or runtime changes.
 4. Standard library, by the style guide: gaps against the spec's required API,
    then CLI (options, logging), data formats, networking, hashing, SQL.
-5. Startup: a training-run AOT cache; reuse the jar when sources are unchanged.
+5. Startup: a training-run AOT cache for built programs. (`able run` already
+   reuses the jar of unchanged sources.) Compile time: 2 s with the usual stdlib.
 6. A native-executable target for programs that use dynamic code sparingly.
 
 ## Cleanup backlog

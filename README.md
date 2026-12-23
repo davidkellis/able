@@ -144,6 +144,9 @@ Explore more [tutorial programs](v12/examples/tutorial/) or read the
   selects it). `--exec-mode=treewalker` or `--exec-mode=bytecode` runs a Go
   interpreter instead. The interpreters are no longer maintained and lack
   newer features such as `HashMap` iteration.
+  `able run` keeps compiled programs in the user cache directory and compiles
+  again only when a source file, option or the compiler changed
+  (`ABLE_RUN_CACHE=off` disables this).
 - **Use a local stdlib checkout** for examples that depend on unreleased
   APIs. Point Able to the matching checkout with
   `./able override add https://github.com/davidkellis/able-stdlib.git ../able-stdlib`.
