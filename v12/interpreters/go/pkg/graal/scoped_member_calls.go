@@ -48,7 +48,7 @@ func genericImplementationMethod(home *pkgScope, name string) bool {
 		if definition.ImplName != nil || len(definition.GenericParams) == 0 || template.iface == nil || template.home == nil {
 			continue
 		}
-		if template.home != home && (definition.IsPrivate || !home.seesImplementation(template.home.types.globals, definition)) {
+		if template.home != home && (definition.IsPrivate || !home.seesImplementation(template.home.types.globals, definition, template.iface.home)) {
 			continue
 		}
 		if interfaceDeclares(template.iface, name, map[*ifaceLayout]bool{}) {

@@ -198,7 +198,9 @@ type packageExports struct {
 	symbols    map[string]Type
 	private    map[string]Type
 	imports    []string
-	impls      []ImplementationSpec
+	// dependencies also lists the imports inside blocks and the re-exports.
+	dependencies []string
+	impls        []ImplementationSpec
 	// exposed caches exposedImplementations.
 	exposed        []ImplementationSpec
 	methodSets     []MethodSetSpec

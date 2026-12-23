@@ -83,10 +83,11 @@ func currentImportRegion() *importRegion {
 	return nil
 }
 
-func (region *importRegion) seesImplementation(site *globalScope, definition *ast.ImplementationDefinition) bool {
+func (region *importRegion) seesImplementation(site *globalScope, definition *ast.ImplementationDefinition, contract *pkgScope) bool {
 	for current := region; current != nil; current = current.parent {
 		query := &exposureQuery{site: site, definition: definition, seen: map[*pkgScope]bool{}}
-		if slices.ContainsFunc(current.imports, query.exposedBy) {
+		if slices.ContainsFunc(current.imports, query.exposedBy) ||
+			homeImplementation(site.home, definition) && dependsOnInterface(current.imports, nil, contract) {
 			return true
 		}
 	}

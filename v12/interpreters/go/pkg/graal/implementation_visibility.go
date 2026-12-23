@@ -9,26 +9,28 @@ import (
 
 // Implementation visibility (§13.5). A package uses an unnamed implementation
 // that it declares, that a package it imports provides, or that is declared at
-// home (with the interface or a type of its target). There is no fallback to
-// implementations elsewhere in the program: a dependency never picks one for
-// its importer. Generic code receives the implementations its caller chose as
-// evidence (bodyEvidence and the dictionaries of its type arguments).
+// home (with the interface or a type of its target) of an interface among its
+// dependencies. There is no fallback to implementations elsewhere in the
+// program: a dependency never picks one for its importer, and a program's own
+// interfaces do not reach into the code of its dependencies. Generic code
+// receives the implementations its caller chose as evidence (bodyEvidence and
+// the dictionaries of its type arguments).
 
 type visibleImplementation struct {
 	imports int // of the asking package when asked; linking adds more
 	visible bool
 }
 
-// seesImplementation reports a public implementation declared in site that
-// code of scope uses.
-func (scope *pkgScope) seesImplementation(site *globalScope, definition *ast.ImplementationDefinition) bool {
+// seesImplementation reports a public implementation, declared in site for an
+// interface of the package contract, that code of scope uses.
+func (scope *pkgScope) seesImplementation(site *globalScope, definition *ast.ImplementationDefinition, contract *pkgScope) bool {
 	if scope == nil || site == nil || site.home == nil || definition == nil {
 		return false
 	}
 	if known, ok := scope.implementations[definition]; ok && known.imports == len(scope.imports) {
 		return known.visible
 	}
-	visible := homeImplementation(site.home, definition)
+	visible := homeImplementation(site.home, definition) && dependsOnInterface(scope.moduleImports(), scope, contract)
 	if !visible {
 		query := &exposureQuery{site: site, definition: definition, seen: map[*pkgScope]bool{}}
 		visible = slices.ContainsFunc(scope.moduleImports(), query.exposedBy)
@@ -38,6 +40,13 @@ func (scope *pkgScope) seesImplementation(site *globalScope, definition *ast.Imp
 	}
 	scope.implementations[definition] = visibleImplementation{len(scope.imports), visible}
 	return visible
+}
+
+// dependsOnInterface reports an interface package that scope is, or that is
+// among the direct and indirect imports given. Kernel interfaces always are.
+func dependsOnInterface(imports []*pkgScope, scope, contract *pkgScope) bool {
+	return contract == nil || contract == scope || contract.full == kernelPackage ||
+		slices.ContainsFunc(imports, func(imported *pkgScope) bool { return packageReaches(imported, contract) })
 }
 
 // moduleImports lists the imports in effect in the whole package.

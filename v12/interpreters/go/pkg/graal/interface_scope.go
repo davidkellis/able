@@ -69,7 +69,7 @@ func implementationVisible(iface *ifaceLayout) bool {
 	if impl.private || activeGlobals == nil || activeGlobals.home == nil || impl.site == nil || impl.site.home == nil {
 		return false
 	}
-	return activeGlobals.home.seesImplementation(impl.site, impl.definition) || currentImportRegion().seesImplementation(impl.site, impl.definition)
+	return activeGlobals.home.seesImplementation(impl.site, impl.definition, iface.home) || currentImportRegion().seesImplementation(impl.site, impl.definition, iface.home)
 }
 
 // programEntry is the package whose main the program runs.

@@ -70,18 +70,77 @@ func (pc *ProgramChecker) reexportedTypes(pkg string) map[string]bool {
 	return types
 }
 
-// homeImplementations returns every loaded implementation that is visible
-// without an import.
-func (pc *ProgramChecker) homeImplementations() []ImplementationSpec {
+// homeImplementations returns every loaded implementation that a module with
+// these imports sees without importing its package: those at home, for the
+// interfaces of its direct and indirect dependencies.
+func (pc *ProgramChecker) homeImplementations(imports []*ast.ImportStatement) []ImplementationSpec {
+	reached := map[string]bool{kernelPackageName: true, "": true}
+	var reach func(string)
+	reach = func(name string) {
+		if reached[name] {
+			return
+		}
+		reached[name] = true
+		if export := pc.exports[name]; export != nil {
+			for _, next := range export.dependencies {
+				reach(next)
+			}
+		}
+	}
+	for _, imp := range imports {
+		if imp != nil {
+			reach(joinImportPath(imp.PackagePath))
+		}
+	}
 	var out []ImplementationSpec
 	for _, name := range pc.packageNames() {
 		for _, spec := range pc.exports[name].impls {
-			if spec.HomePackage {
+			if spec.HomePackage && reached[pc.interfacePackage(name, spec)] {
 				out = append(out, spec)
 			}
 		}
 	}
 	return out
+}
+
+// interfacePackage is the package that declares the interface of an
+// implementation in pkg ("" when only the prelude names it).
+func (pc *ProgramChecker) interfacePackage(pkg string, spec ImplementationSpec) string {
+	if spec.Definition == nil || spec.Definition.InterfaceName == nil || pc.exports[pkg] == nil {
+		return ""
+	}
+	module := pc.exports[pkg].module
+	written := explicitImport{pkg, spec.Definition.InterfaceName.Name}
+	if dot := strings.LastIndex(written.symbol, "."); dot > 0 {
+		written = explicitImport{importedPackage(module, written.symbol[:dot]), written.symbol[dot+1:]}
+	} else if _, own := pc.exports[pkg].nominals[written.symbol]; !own {
+		written = pc.importedSource(module, written)
+		if written.pkg == pkg {
+			return ""
+		}
+	}
+	return pc.definitionOf(written, nil).pkg
+}
+
+// moduleDependencies lists the packages a module imports anywhere or
+// re-exports.
+func moduleDependencies(module *ast.Module) []string {
+	var names []string
+	if module == nil {
+		return nil
+	}
+	for _, exported := range module.Exports {
+		if exported != nil && len(exported.PackagePath) != 0 {
+			names = append(names, joinImportPath(exported.PackagePath))
+		}
+	}
+	ast.Walk(module, func(node ast.Node) bool {
+		if imp, ok := node.(*ast.ImportStatement); ok && imp != nil {
+			names = append(names, joinImportPath(imp.PackagePath))
+		}
+		return true
+	})
+	return uniqueSortedStrings(names)
 }
 
 func (pc *ProgramChecker) packageNames() []string {

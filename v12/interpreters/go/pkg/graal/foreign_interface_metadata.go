@@ -140,7 +140,7 @@ func (scope *pkgScope) implementationPackages() []string {
 		if name := foreignScopeName(current); !names[name] && current.ast != nil {
 			for _, statement := range current.ast.Body {
 				definition, ok := statement.(*ast.ImplementationDefinition)
-				if ok && !definition.IsPrivate && !homeImplementation(current, definition) && scope.seesImplementation(current.types.globals, definition) {
+				if ok && !definition.IsPrivate && !homeImplementation(current, definition) && scope.seesImplementation(current.types.globals, definition, nil) {
 					names[name] = true
 					break
 				}

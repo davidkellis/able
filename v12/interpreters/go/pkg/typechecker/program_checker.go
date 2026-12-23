@@ -523,7 +523,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		}
 	}
 
-	impls = dedupeImplementations(append(impls, pc.homeImplementations()...))
+	impls = dedupeImplementations(append(impls, pc.homeImplementations(imports)...))
 	methods = append(methods, pc.homeMethodSets(currentPackage)...)
 	methods = dedupeMethodSets(methods)
 
@@ -571,6 +571,7 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 		name:           mod.Package,
 		module:         mod.AST,
 		origins:        mod.NodeOrigins,
+		dependencies:   moduleDependencies(mod.AST),
 		visibility:     visibility,
 		symbols:        make(map[string]Type),
 		private:        make(map[string]Type),
