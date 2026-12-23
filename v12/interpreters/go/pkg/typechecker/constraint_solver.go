@@ -190,6 +190,9 @@ func (c *Checker) obligationSatisfied(ob ConstraintObligation, res interfaceReso
 	if subject == nil || isUnknownType(subject) {
 		return true, ""
 	}
+	if parameter, ok := subject.(TypeParameterType); ok && c.provingParameters > 0 {
+		return c.parameterImplements(parameter, res.iface, res.args), ""
+	}
 	if isTypeParameter(subject) || implementationTargetUsesTypeParams(subject) {
 		if c.callUsing != nil {
 			if handled, ok, detail := c.selectedCallImplementation(subject, res.iface, res.args); handled {

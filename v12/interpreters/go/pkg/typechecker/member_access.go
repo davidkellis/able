@@ -812,6 +812,17 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			final := c.finalizeMemberAccessType(expr, wrapType, fnType)
 			return diags, final
 		}
+		// A blanket implementation whose own bounds T's bounds prove
+		// (`impl<T: A> Show for T`) supplies its methods too.
+		fnType, ok, detail := c.lookupParameterBlanketMethod(ty, memberName)
+		if ok {
+			final := c.finalizeMemberAccessType(expr, wrapType, fnType)
+			return diags, final
+		}
+		if isAmbiguousImplementationDetail(detail) {
+			diags = append(diags, Diagnostic{Message: "typechecker: " + detail, Node: expr})
+			break
+		}
 		diags = append(diags, Diagnostic{
 			Message: fmt.Sprintf("typechecker: cannot access member '%s' on type parameter %s", memberName, ty.ParameterName),
 			Node:    expr,

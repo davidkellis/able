@@ -1,0 +1,13 @@
+{
+  "description": "Bounds that prove a blanket implementation's bounds give its methods",
+  "expect": {
+    "stdout": [
+      "a1a1a1",
+      "12",
+      "a1a1a1",
+      "a1",
+      "a9a9a9"
+    ],
+    "exit": 0
+  }
+}

@@ -55,6 +55,14 @@ func matchMethodTarget(object Type, target Type, params []GenericParamSpec) (map
 	if targetUnion, ok := target.(UnionLiteralType); ok {
 		return matchUnionLiteralTarget(object, targetUnion, params)
 	}
+	if targetFn, ok := target.(FunctionType); ok {
+		subst := make(map[string]Type)
+		ok, score := matchTypeArgument(object, targetFn, subst)
+		if !ok || object == nil || isUnknownType(object) {
+			return nil, 0, false
+		}
+		return finalizeMatchResult(subst, params, score)
+	}
 	objInfo, ok := structInfoFromType(object)
 	if !ok {
 		return nil, 0, false
@@ -174,6 +182,21 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 			}
 			return true, score
 		}
+	case FunctionType:
+		av, ok := actual.(FunctionType)
+		if !ok || len(av.Params) != len(p.Params) {
+			return false, 0
+		}
+		score := 0
+		for i := range p.Params {
+			ok, s := matchTypeArgument(av.Params[i], p.Params[i], subst)
+			if !ok {
+				return false, 0
+			}
+			score += s
+		}
+		ok, s := matchTypeArgument(av.Return, p.Return, subst)
+		return ok, score + s
 	}
 	if typesEquivalentForSignature(actual, pattern) {
 		return true, 0

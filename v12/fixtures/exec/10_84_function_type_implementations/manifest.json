@@ -1,0 +1,18 @@
+{
+  "description": "A function type can be an implementation target",
+  "expect": {
+    "stdout": [
+      "fn7",
+      "fn7",
+      "fn7",
+      "fn2",
+      "fn2",
+      "fn7",
+      "two3",
+      "none",
+      "fn7",
+      "two3"
+    ],
+    "exit": 0
+  }
+}

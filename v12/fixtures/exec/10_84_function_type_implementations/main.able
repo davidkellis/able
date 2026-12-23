@@ -1,0 +1,20 @@
+package main
+
+interface Show for T { fn show(self: Self) -> String }
+impl Show for (i32 -> i32) { fn show(self: Self) -> String { `fn${self(1)}` } }
+impl Show for (i32, i32) -> i32 { fn show(self: Self) -> String { `two${self(1, 2)}` } }
+impl Show for (() -> String) { fn show(self: Self) -> String { self() } }
+fn g<T: Show>(x: T) -> String { x.show() }
+fn inc(x: i32) -> i32 { x + 1 }
+fn main() {
+  f := { x: i32 => x + 6 }
+  print(g(f)); print(Show.show(f)); print(f.show())
+  print(g(inc)); print(inc.show())
+  s: Show := f
+  print(s.show())
+  add := { a: i32, b: i32 => a + b }
+  print(g(add))
+  print(g({ => "none" }))
+  xs: Array Show := [f, add]
+  for x in xs { print(x.show()) }
+}

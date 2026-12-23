@@ -377,7 +377,26 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 // Match captured physical arguments without re-instantiating the interface.
 // Its argument proofs belong to the captured dictionary, not this caller.
 func (template *interfaceImplTemplate) capturedImplementationMatches(dictionary *ifaceLayout, bound map[string]valType, parameters map[string]bool) bool {
+	if template.iface != nil && !dictionaryProvidesDeclared(dictionary, template.iface) {
+		return false // Another interface, even one whose values would convert to this one.
+	}
 	expression := implementationInterfaceType(template.definition)
 	value := valType{kind: kindInterface, class: dictionary.className, arguments: dictionary.args}
 	return bindTypeExpr(expression, value, mergeSubst(nil, bound), parameters, template.structs, template.ifaces, nil) == nil
+}
+
+// dictionaryProvidesDeclared reports whether the dictionary is of the declared
+// interface, any instance of it, or an interface built on it.
+func dictionaryProvidesDeclared(dictionary, declared *ifaceLayout) bool {
+	if interfaceProvides(dictionary, declared.className) || dictionary.template != nil && dictionary.template == declared {
+		return true
+	}
+	for _, bases := range [][]*ifaceLayout{dictionary.bases, dictionary.concreteBaseLayouts} {
+		for _, base := range bases {
+			if base != nil && base != dictionary && dictionaryProvidesDeclared(base, declared) {
+				return true
+			}
+		}
+	}
+	return false
 }
