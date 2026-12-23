@@ -28,7 +28,7 @@ public final class FieldValue {
         default FieldValue get(FieldValue receiver, FieldValue key) {
             throw new KernelFailure("IndexError", "indexing requires an applicable Index implementation");
         }
-        default FieldValue set(FieldValue receiver, FieldValue key, FieldValue value, boolean raiseMismatch) {
+        default FieldValue set(FieldValue receiver, FieldValue key, FieldValue value) {
             throw new KernelFailure("IndexError", "indexed mutation requires an applicable IndexMut implementation");
         }
         default FieldValue binary(String op, FieldValue receiver, FieldValue rhs) { return null; }
@@ -149,11 +149,11 @@ public final class FieldValue {
         return receiver.view.get(receiver, key);
     }
 
-    public static FieldValue assign(FieldValue value, FieldValue raw, FieldValue key, boolean raiseMismatch) {
+    public static FieldValue assign(FieldValue value, FieldValue raw, FieldValue key) {
         FieldValue receiver = raw.valueView();
         if (receiver.view == null)
             throw new KernelFailure("IndexError", "indexed mutation requires an applicable IndexMut implementation");
-        return receiver.view.set(receiver, key, value, raiseMismatch);
+        return receiver.view.set(receiver, key, value);
     }
 
     public static FieldValue binary(FieldValue raw, FieldValue rhs, String op) {
@@ -223,13 +223,13 @@ public final class FieldValue {
         return safe ? result.asOutcome() : result;
     }
 
-    public static FieldValue assignField(FieldValue value, FieldValue raw, String name, boolean raiseMismatch) {
+    public static FieldValue assignField(FieldValue value, FieldValue raw, String name) {
         FieldValue receiver = raw.valueView();
         FieldValue assigned = receiver.view == null ? null : receiver.view.assignField(receiver, name, value);
         if (assigned != null) return assigned;
         if (!(receiver.value instanceof NominalFields fields))
             throw new KernelFailure("FieldError", "field assignment requires a struct");
-        assigned = fields.$assignField(name, value, raiseMismatch);
+        assigned = fields.$assignField(name, value);
         if (assigned == null)
             throw new KernelFailure("FieldError", "missing field '" + name + "'");
         return assigned;

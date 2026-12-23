@@ -20,7 +20,6 @@ func (g *gen) semanticArrayMetadata(pool *constPool, class string, owner valType
 		a.ldcString("")
 		a.astore(context.scratchRef, "java/lang/String")
 		locals := append([]vinfo(nil), a.locals...)
-		failed := context.fresh("metadata_mismatch")
 		for _, name := range []string{"length", "capacity"} {
 			next := context.fresh("metadata_next")
 			a.aload(2)
@@ -30,7 +29,7 @@ func (g *gen) semanticArrayMetadata(pool *constPool, class string, owner valType
 			target := integerType(32, false)
 			var value binding
 			if write {
-				start, end := context.fresh("metadata_convert"), context.fresh("metadata_converted")
+				start, end, failed := context.fresh("metadata_convert"), context.fresh("metadata_converted"), context.fresh("metadata_mismatch")
 				a.label(start)
 				a.aload(3)
 				context.adoptBoundaryIntegerWith(target, "assign")
@@ -38,7 +37,20 @@ func (g *gen) semanticArrayMetadata(pool *constPool, class string, owner valType
 					return nil, err
 				}
 				a.label(end)
-				a.handlers = append(a.handlers, exRange{start: start, end: end, handler: failed, catch: assignmentMismatchClass})
+				a.catchRange(start, end, failed, assignmentMismatchClass)
+				converted := append([]vinfo(nil), a.stack...)
+				stored := context.fresh("metadata_store")
+				a.gotoLabel(stored)
+				a.setStack([]vinfo{{kind: vtObject, class: assignmentMismatchClass}})
+				a.locals = append([]vinfo(nil), locals...)
+				a.label(failed)
+				a.popCat1()
+				if err := context.emitTypedMatchError(target, binding{slot: 3, typ: fieldValueType()}); err != nil {
+					return nil, err
+				}
+				a.setStack(converted)
+				a.locals = append([]vinfo(nil), locals...)
+				a.label(stored)
 				value = context.allocDynamicCallStage(target)
 				context.store(value.slot, target)
 			}
@@ -66,21 +78,6 @@ func (g *gen) semanticArrayMetadata(pool *constPool, class string, owner valType
 		params := []valType{fieldValueType(), stringType()}
 		method := "field"
 		if write {
-			a.setStack([]vinfo{{kind: vtObject, class: assignmentMismatchClass}})
-			a.locals = append([]vinfo(nil), locals...)
-			a.label(failed)
-			a.invoke(0xb6, "java/lang/Throwable", "getMessage", "()Ljava/lang/String;", true)
-			a.astore(context.scratchRef, "java/lang/String")
-			a.newObject("able/prog/MessageError")
-			a.dup()
-			a.invoke(0xb7, "able/prog/MessageError", "<init>", "()V", true)
-			a.dup()
-			a.aload(context.scratchRef)
-			a.putfield("able/prog/MessageError", "message", "Ljava/lang/String;")
-			if err := context.emitFieldValue(errorType()); err != nil {
-				return nil, err
-			}
-			a.areturn()
 			method = "assignField"
 			params = append(params, fieldValueType())
 		}
