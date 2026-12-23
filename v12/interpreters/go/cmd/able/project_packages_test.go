@@ -44,7 +44,7 @@ func TestCheckProjectAndDirectories(t *testing.T) {
 	writeFile(t, filepath.Join(dir, "tools", "count.able"), "package count\nfn broken() -> i32 { missing_one }\n")
 	writeFile(t, filepath.Join(dir, "inner", "main.able"), "fn broken() -> i32 { missing_two }\n")
 	_, _, stderr := runCLIExpectFailure(t, "check", ".")
-	assertTextContainsAll(t, stderr, "count.able:2:24", "missing_one", "main.able:1:22", "missing_two")
+	assertTextContainsAll(t, stderr, "count.able:2:22", "missing_one", "main.able:1:22", "missing_two")
 	if strings.Contains(stderr, "exports:") {
 		t.Errorf("unrequested export summary: %s", stderr)
 	}
