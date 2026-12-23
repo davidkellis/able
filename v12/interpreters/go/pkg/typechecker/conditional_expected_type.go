@@ -74,6 +74,41 @@ func (c *Checker) checkIfExpressionWithExpectedType(
 }
 
 func (c *Checker) typeAssignableInExpectedContext(actual, expected Type) bool {
+	return c.typeAssignableAsWhole(actual, expected) || c.unionMembersAssignable(actual, expected)
+}
+
+// unionMembersAssignable reports whether each member of actual converts into
+// some member of expected, however the two unions are nested or spelled. Only
+// void itself fits a void member.
+func (c *Checker) unionMembersAssignable(actual, expected Type) bool {
+	sources, known := c.patternCoverageComponents(actual)
+	if !known {
+		return false
+	}
+	targets, known := c.patternCoverageComponents(expected)
+	if !known || len(sources) == 1 && len(targets) == 1 {
+		return false
+	}
+	for _, source := range sources {
+		fits := false
+		for _, target := range targets {
+			if isVoidType(source) || isVoidType(target) || isNilType(source) || isNilType(target) {
+				fits = sameType(source, target)
+			} else {
+				fits = typeFits(source, target) || c.typeAssignableToExpectedInterfaceMember(source, target)
+			}
+			if fits {
+				break
+			}
+		}
+		if !fits {
+			return false
+		}
+	}
+	return true
+}
+
+func (c *Checker) typeAssignableAsWhole(actual, expected Type) bool {
 	if actual == nil || isUnknownType(actual) {
 		return true
 	}
