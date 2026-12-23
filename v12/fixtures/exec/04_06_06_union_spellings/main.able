@@ -1,6 +1,6 @@
 package exec_04_06_06_union_spellings
 
-## Spec 4.6: nested and flat spellings are one union, also
+## Spec 4.6: nested, reordered and flat spellings are one union, also
 ## where a type argument must be equal. A user union may be named Result.
 
 struct Result T { value: T }
@@ -9,7 +9,7 @@ struct Cell T { item: T }
 fn show(value: String | i32 | nil) -> String {
   value match { case s: String => `text ${s}`, case n: i32 => `int ${n}`, case nil => "nil" }
 }
-fn cell(value: Cell (String | nil | i32)) -> String { show(value.item) }
+fn cell(value: Cell (i32 | String | nil)) -> String { show(value.item) }
 fn widen(value: i32 | String) -> ?(String | i32) { value }
 fn wrap(n: i32) -> Result i32 { Result i32 { value: n } }
 

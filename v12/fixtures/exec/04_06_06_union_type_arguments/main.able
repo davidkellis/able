@@ -1,0 +1,22 @@
+## However a union is spelled, it is the same type argument (spec 4.6.1):
+## member order, duplicates, and `nil` as a member or as `?`.
+struct Cell T { v: T }
+fn show(c: Cell (i32 | String)) -> String { c.v match { case n: i32 => `int ${n}`, case s: String => s } }
+fn maybe(c: Cell (?(i32 | String))) -> String {
+  c.v match { case nil => "nil", case n: i32 => `int ${n}`, case s: String => s }
+}
+fn apply(f: (i32 | nil | String) -> String) -> String { f(nil) }
+
+fn main() {
+  a: Cell (String | i32) := Cell { v: 4 }
+  print(show(a))
+  b: Cell (i32 | nil | String) := Cell { v: "text" }
+  print(maybe(b))
+  c: ?i32 | String := nil
+  print(maybe(Cell { v: c }))
+  xs: Array (String | i32 | String) := ["a", 1]
+  ys: Array (i32 | String) := xs
+  ys.push(2)
+  print(xs.len())
+  print(apply(fn(v: ?(String | i32)) -> String { maybe(Cell { v: v }) }))
+}

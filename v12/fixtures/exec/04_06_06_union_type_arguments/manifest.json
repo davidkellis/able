@@ -1,0 +1,7 @@
+{
+  "description": "Differently spelled unions are one type as type arguments, elements and parameters (spec 4.6.1).",
+  "expect": {
+    "stdout": ["int 4", "text", "nil", "3", "nil"],
+    "exit": 0
+  }
+}

@@ -108,10 +108,13 @@ func TestCallableABIContainerConversionsRetainProofGuards(t *testing.T) {
 	if _, err := compileSource("callback_proof_shapes.able", []byte(`fn main(){a:=fn(x:i64|void)->i64{0_i64};b:=fn(x:void|i64)->i64{0_i64}}`)); err != nil {
 		t.Fatal(err)
 	}
-	first, second := allUnions["able/prog/Ui_i64_or_void"], allUnions["able/prog/Ui_void_or_i64"]
-	if first == nil || second == nil {
-		t.Fatal("missing semantic union layouts")
+	first := allUnions["able/prog/Ui_i64_or_void"]
+	if first == nil || allUnions["able/prog/Ui_void_or_i64"] != nil {
+		t.Fatal("both spellings of a union share one layout")
 	}
+	// Inferred unions can still have a layout of their own for the same members.
+	second := &unionLayout{name: "reordered", className: "able/prog/Ui_reordered", variants: []valType{first.variants[1], first.variants[0]}}
+	registerUnion(second.name, second)
 	a := funcType([]valType{unionType(first)}, longType())
 	b := funcType([]valType{unionType(second)}, longType())
 	if a.same(b) || !equivalentFunctionCarrier(a, b, nil) {

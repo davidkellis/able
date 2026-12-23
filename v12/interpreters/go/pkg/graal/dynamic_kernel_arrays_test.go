@@ -50,7 +50,7 @@ fn main() {
 		}
 	}
 	t.Log(inventory)
-	for _, want := range []string{"able.prog.Ui_i64_or_String\t", "able.prog.Array_Ui_i64_or_String\t", "able.prog.Array_Array_", "able.prog.Array_Ui_f64_or_String\t"} {
+	for _, want := range []string{"able.prog.Ui_String_or_i64\t", "able.prog.Array_Ui_String_or_i64\t", "able.prog.Array_Array_", "able.prog.Array_Ui_String_or_f64\t"} {
 		if !strings.Contains(inventory, want) {
 			t.Fatalf("kernel inventory lacks %q:\n%s", want, inventory)
 		}

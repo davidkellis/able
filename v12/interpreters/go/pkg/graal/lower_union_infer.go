@@ -93,13 +93,12 @@ func (g *gen) unionOf(types []valType) (valType, error) {
 	if len(variants) == 1 {
 		return variants[0], nil
 	}
-	if len(variants) == 2 {
-		if variants[0].kind == kindNil {
-			return nullableTypeOf(variants[1]), nil
+	if members, nullable := splitNilMember(variants); nullable && len(members) > 0 {
+		inner, err := g.unionOf(members)
+		if err != nil {
+			return valType{}, err
 		}
-		if variants[1].kind == kindNil {
-			return nullableTypeOf(variants[0]), nil
-		}
+		return nullableTypeOf(inner), nil
 	}
 	sort.Slice(variants, func(i, j int) bool { return typeIdentity(variants[i]) < typeIdentity(variants[j]) })
 	keys := make([]string, len(variants))
