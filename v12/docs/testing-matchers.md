@@ -74,7 +74,7 @@ describe("options") { suite =>
 
 | Matcher | Description |
 |---------|-------------|
-| `eq(expected)` | Structural equality using `==`. |
+| `eq(expected)` | Structural equality using `==`; a failure shows both values. |
 | `eq_string(expected)` | String comparison with diff-friendly details. |
 | `start_with(prefix)` / `end_with(suffix)` | String prefix/suffix checks. |
 | `include_substring(substring)` | Ensures substring appears somewhere in the string. |

@@ -4,10 +4,15 @@ import (
 	testclipkg "able/interpreter-go/pkg/testcli"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 )
 
 func runTest(args []string, execMode interpreterMode) int {
+	if slices.Contains(args, "--help") || slices.Contains(args, "-h") {
+		fmt.Print(testclipkg.Usage)
+		return 0
+	}
 	config, err := parseTestArguments(args)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "able test: %v\n", err)

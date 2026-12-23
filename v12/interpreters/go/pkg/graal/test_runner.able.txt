@@ -1,6 +1,7 @@
 import able.kernel.{Array}
 import able.collections.array
 import able.test.harness.{discover_all,run_plan}
+import able.test.registry.{enter_test_file}
 import able.test.protocol.{DiscoveryRequest,RunOptions,TestPlan,TestDescriptor,MetadataEntry,SourceLocation,Failure,Reporter,TestEvent,case_started,case_passed,case_failed,case_skipped,framework_error}
 import able.test.reporters.{DocReporter,ProgressReporter}
 
@@ -45,16 +46,26 @@ extern java fn test_cli_audit_lost(keys:String,files:String,pkg:String)->bool {
  return true;
 }
 
+## Tells the registry which test file's top-level code runs next.
+fn test_cli_enter_file(path:String)->void {enter_test_file(path)}
+
+extern java fn test_cli_warn(text:String)->void {System.err.println(text);}
+
 fn main()->void {
  test_cli_run() rescue {case err:Error=>{test_cli_framework_error(err.message());test_cli_complete(2)}}
 }
 
 fn test_cli_run()->void {
+ enter_test_file("")
  request:=__REQUEST__
  options:=__OPTIONS__
  discover_all(request) match {
   case err:Failure=>{test_cli_framework_error(err.message);test_cli_complete(2)},
   case descriptors:Array TestDescriptor=>{
+   if descriptors.len()==0 && __SELECTIVE__ {
+    if __LIST_ONLY__ {if __FORMAT__ == "json" {print("[]")}} else {if __FORMAT__ == "tap" {print("TAP version 13");print("1..0 # SKIP no tests match the filters")}}
+    test_cli_warn(__EMPTY_SELECTION__);test_cli_complete(__EMPTY_STATUS__)
+   }
    if __LIST_ONLY__ {
     if __FORMAT__ == "json" {print(test_cli_descriptors(descriptors))} else {
      for descriptor in descriptors {print(`${descriptor.module_path}::${descriptor.display_name}`)}

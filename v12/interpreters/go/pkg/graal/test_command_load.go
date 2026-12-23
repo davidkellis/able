@@ -38,6 +38,8 @@ func compileTestCommand(config testcli.Config, files []string, dir string) ([]by
 		selected[filepath.Clean(file)] = true
 	}
 	found := map[string]bool{}
+	reported := map[string]string{}
+	narrowed := false
 	audited := map[string]string{}
 	var include []string
 	names := map[string]bool{}
@@ -48,8 +50,15 @@ func compileTestCommand(config testcli.Config, files []string, dir string) ([]by
 				include = append(include, pkg.Name)
 				audited[pkg.Name] = testAuditFiles(pkg.Files, selected)
 				for _, member := range pkg.Files {
-					if selected[filepath.Clean(member)] {
-						found[filepath.Clean(member)] = true
+					if !testcli.IsTestFile(member) {
+						continue
+					}
+					member = filepath.Clean(member)
+					reported[member] = testcli.DisplayPath(member)
+					if selected[member] {
+						found[member] = true
+					} else {
+						narrowed = true
 					}
 				}
 				break
@@ -65,6 +74,13 @@ func compileTestCommand(config testcli.Config, files []string, dir string) ([]by
 		return nil, nil, fmt.Errorf("test target packages were not discovered")
 	}
 	sort.Strings(include)
+	if narrowed {
+		// These packages also hold test files that were not selected.
+		config.Filters.IncludePaths = nil
+		for _, file := range files {
+			config.Filters.IncludePaths = append(config.Filters.IncludePaths, testcli.DisplayPath(file))
+		}
+	}
 	root := "able_graal_tests_" + strings.ReplaceAll(filepath.Base(dir), "-", "_")
 	for names[root] {
 		root += "_"
@@ -91,7 +107,7 @@ func compileTestCommand(config testcli.Config, files []string, dir string) ([]by
 	if err != nil {
 		return nil, nil, err
 	}
-	result, err := typechecker.NewProgramChecker().Check(checked)
+	result, err := jvmProgramChecker().Check(checked)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -102,7 +118,7 @@ func compileTestCommand(config testcli.Config, files []string, dir string) ([]by
 		return nil, nil, fmt.Errorf("test source checking failed with %d diagnostic(s)", len(result.Diagnostics))
 	}
 	defer useCheckedLaterUse(result)()
-	defer useTestAudit(root, audited)()
+	defer useTestAudit(root, audited, reported)()
 	jar, err := withDeadCodeFallback(func() ([]byte, error) {
 		// Lower a separate AST: checker inference must not mutate emitted source.
 		program, err := load()
