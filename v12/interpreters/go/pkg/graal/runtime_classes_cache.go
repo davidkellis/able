@@ -14,7 +14,7 @@ import (
 	"strings"
 )
 
-const runtimeCacheFormat = "able-graal-runtime-v3:-source=21:-target=21:-proc:none"
+const runtimeCacheFormat = "able-graal-runtime-v4:-source=21:-target=21:-proc:none"
 
 func compileDynClasses() (map[string][]byte, error) {
 	javac := findJavac()
@@ -122,6 +122,7 @@ func readRuntimeClassesCache(path, key string) (map[string][]byte, error) {
 	defer archive.Close()
 	classes := map[string][]byte{}
 	matched := false
+	var inventory []string
 	for _, entry := range archive.File {
 		if entry.UncompressedSize64 > 16<<20 {
 			return nil, fmt.Errorf("oversized runtime cache entry")
@@ -136,7 +137,9 @@ func readRuntimeClassesCache(path, key string) (map[string][]byte, error) {
 			return nil, fmt.Errorf("invalid runtime cache data")
 		}
 		if entry.Name == "META-INF/able-runtime.key" {
-			matched = string(body) == key
+			identity, names, _ := strings.Cut(string(body), "\n")
+			matched = identity == key
+			inventory = strings.Fields(names)
 			continue
 		}
 		if !runtimeJavaClass(entry.Name) || !bytes.HasPrefix(body, []byte{0xca, 0xfe, 0xba, 0xbe}) {
@@ -147,8 +150,12 @@ func readRuntimeClassesCache(path, key string) (map[string][]byte, error) {
 	if !matched {
 		return nil, fmt.Errorf("runtime cache identity mismatch")
 	}
-	for _, name := range []string{"ErrorMembers$Bound.class", "ErrorMembers$Calls.class", "ErrorMembers$Task.class", "OpenSpawn$Site.class", "OpenSpawn$Prepared.class", "OpenSpawn$PureFunction.class", "OpenSpawn$PurePrepared.class", "OpenSpawn$1.class", "ProcessState$ResolvedPath.class", "NativeOS$Failure.class", "FileSystem$CopyTree.class", "FileSystem$Removal.class", "ProcessIO$Identity.class", "Dyn.class", "DynSource.class", "DynRouting.class", "DynSource$Load.class", "DynFormatting.class", "DynScalars.class", "Dyn$Symbol$Site.class", "DynPackage.class", "Dyn$ChildFirst.class", "Dyn$Symbol.class", "Numerics.class", "UnicodeFold.class", "UnicodeFoldData.class", "WideInteger.class", "WideDivision.class", "Diagnostics.class", "Futures.class", "Futures$Task.class", "Futures$Failure.class", "Futures$Observed.class", "GeneratorRuntime.class", "GeneratorRuntime$Stop.class", "BreakTarget.class", "KernelFailure.class", "Chan.class", "Chan$Received.class", "Chan$Sender.class", "Chan$Receiver.class", "Mutex.class", "HashStorage.class", "HashStorage$Ops.class", "HashStorage$Primitive.class", "HashStorage$Lookup.class", "HashStorage$Data.class", "HashStorage$Entry.class", "HashStorage$Cursor.class", "HashStorage$1.class", "AwaitProtocol.class", "AwaitProtocol$Arm.class", "AwaitProtocol$Choice.class", "AwaitProtocol$WakeBridge.class", "AwaitProtocol$Signal.class", "AwaitProtocol$Signal$1.class", "AwaitProtocol$Retry.class", "AwaitBuiltins.class", "AwaitBuiltins$Default.class", "AwaitBuiltins$Sleep.class", "AwaitNativeSupport.class", "ChannelAwait.class", "ChannelAwait$Token.class", "ChannelBuffer$Fields.class", "ChannelBuffer$Fields$Scalar.class", "ChannelBuffer$Refs.class", "ChannelBuffer$Longs.class"} {
-		if _, ok := classes["able/prog/"+name]; !ok {
+	// The writer lists every class it stored, nested ones included.
+	if len(inventory) != len(classes) {
+		return nil, fmt.Errorf("incomplete runtime cache")
+	}
+	for _, name := range inventory {
+		if _, ok := classes[name]; !ok {
 			return nil, fmt.Errorf("incomplete runtime cache")
 		}
 	}
@@ -175,12 +182,13 @@ func writeRuntimeClassesCache(path, key string, classes map[string][]byte) error
 	for name := range classes {
 		names = append(names, name)
 	}
-	names = append(names, "META-INF/able-runtime.key")
 	sort.Strings(names)
+	manifest := key + "\n" + strings.Join(names, "\n")
+	names = append(names, "META-INF/able-runtime.key")
 	for _, name := range names {
 		body := classes[name]
 		if name == "META-INF/able-runtime.key" {
-			body = []byte(key)
+			body = []byte(manifest)
 		}
 		entry, err := archive.Create(name)
 		if err != nil {

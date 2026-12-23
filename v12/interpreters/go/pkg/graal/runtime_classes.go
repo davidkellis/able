@@ -26,6 +26,7 @@ var (
 		"Chan.java",
 		"ChannelAwait.java",
 		"ChannelBuffer.java",
+		"ChannelState.java",
 		"Console.java",
 		"DeepStacks.java",
 		"Diagnostics.java",
@@ -188,7 +189,12 @@ func compileDynClassesUncached(javac string) (map[string][]byte, error) {
 		if rel == filepath.FromSlash(errorClass+".class") || rel == filepath.FromSlash(outcomeClass+".class") || rel == filepath.FromSlash(interfaceViewClass+".class") {
 			return nil // These compile-only declarations never replace Go-emitted ABIs.
 		}
-		classes[filepath.ToSlash(rel)] = body
+		name := filepath.ToSlash(rel)
+		if !runtimeJavaClass(name) {
+			// The cache refuses such a class, so it would never be used.
+			return fmt.Errorf("runtime class %s is not named after its source file", name)
+		}
+		classes[name] = body
 		return nil
 	})
 	if err != nil {
