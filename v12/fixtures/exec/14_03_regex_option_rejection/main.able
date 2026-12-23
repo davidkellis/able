@@ -3,7 +3,7 @@ package exec_14_03_regex_option_rejection
 import able.text.regex.{Regex, RegexOptions, Match}
 
 ## Semantics: unicode=false makes \w ASCII-only; regex options without an
-## implemented engine semantic reject at compile time.
+## implemented engine semantic reject at compile time. grapheme_mode has one.
 
 fn main() -> void {
   ascii := RegexOptions.default()

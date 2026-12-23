@@ -1,0 +1,32 @@
+{
+  "description": "Regex.compile and regex_is_match with options, the spec's variant names, and grapheme_mode: atoms, quantifiers, captures, sets and streams work on whole clusters",
+  "expect": {
+    "stdout": [
+      "true true false",
+      "unterminated capture group",
+      "unsupported",
+      "a<b>c",
+      "aBc",
+      "false",
+      "0..3 0..18 0..8",
+      "none 0..2 none 0..2",
+      "0..4 1..7 0..3",
+      "none 3..4 none",
+      "none 0..3 0..4 3..4",
+      "0..0 3..5 4..5",
+      "true",
+      "true",
+      "4",
+      "3..6",
+      "[0]",
+      "2 3..4",
+      "1 4..5",
+      "0..1",
+      "1..4",
+      "4..12",
+      "12..16",
+      "true false false"
+    ],
+    "exit": 0
+  }
+}
