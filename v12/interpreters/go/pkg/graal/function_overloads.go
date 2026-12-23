@@ -161,7 +161,7 @@ func (g *gen) functionCandidates(concrete, template *fnSig, call *ast.FunctionCa
 		if len(group) == 1 && failure != nil {
 			return nil, nil, failure
 		}
-		return nil, nil, g.fail(call, "no overloads match call to %s", group[0].name)
+		return nil, nil, g.failCall(call, call.Arguments, "no overloads match call to %s", group[0].name)
 	}
 	return candidates, actuals, nil
 }
@@ -198,6 +198,7 @@ func (g *gen) namedFunction(concrete, template *fnSig, call *ast.FunctionCall) (
 
 // Parameter contexts do not require evaluating the selected function's body.
 func (g *gen) selectFunction(concrete, template *fnSig, call *ast.FunctionCall) (*fnSig, *ast.FunctionCall, error) {
+	g.forgetArgumentCauses(call.Arguments)
 	candidates, actuals, err := g.functionCandidates(concrete, template, call)
 	if id, named := call.Callee.(*ast.Identifier); named && g.fn != nil && g.fn.exportedEntry && dynamicMethodExport(g.fn.home, id.Name) {
 		applicable := candidates[:0]

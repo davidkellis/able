@@ -138,6 +138,7 @@ type gen struct {
 	updateSlots            map[*ast.StructLiteral]map[string]binding
 	channelElem            *valType
 	channelNews            map[*ast.MemberAccessExpression]valType
+	causes                 argumentCauses
 	awaitCollections       map[*ast.AwaitExpression]*ast.BlockExpression
 	dynNames               map[string]dynBinding
 	arrays                 map[string]valType

@@ -340,5 +340,5 @@ func (g *gen) emitValueMethod(obj valType, name string, args []ast.Expression, t
 			}
 		}
 	}
-	return valType{}, g.fail(at, "method %s on %s is not supported here", name, obj)
+	return valType{}, g.failCall(at, args, "method %s on %s is not supported here", name, obj)
 }
