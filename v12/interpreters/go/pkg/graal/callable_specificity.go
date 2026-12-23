@@ -202,6 +202,10 @@ func callableShapeContains(a, b callableShape, structs map[string]*structLayout)
 	if a.wild {
 		return false
 	}
+	if b.concrete != nil && b.concrete.kind == kindVoid {
+		// A void parameter discards an argument of any type.
+		return true
+	}
 	if a.concrete != nil && b.concrete != nil {
 		return assignableType(*a.concrete, *b.concrete, structs)
 	}

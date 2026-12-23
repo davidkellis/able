@@ -27,6 +27,11 @@ struct Vec { x: f64 }
 impl Mul f64 Vec for Vec { fn mul(self: Self, o: f64) -> Vec { Vec { x: self.x * o } } }
 impl Mul Vec f64 for Vec { fn mul(self: Self, o: Vec) -> f64 { self.x * o.x } }
 
+## A void argument type discards any value, so another match is preferred.
+struct Meter { n: i32 }
+impl Apply void i32 for Meter { fn apply(self: Self, _: void) -> i32 { self.n } }
+impl Apply At i32 for Meter { fn apply(self: Self, at: At) -> i32 { self.n + at.x } }
+
 fn main() -> !void {
   add := fn(x: i64) -> i64 { x + 10_i64 }
   print(add.apply(1_i64))                       ## 11
@@ -53,6 +58,9 @@ fn main() -> !void {
   print(v.mul(0.5).x)                           ## 1.0
   print(1_i32.shl(3_i32))                       ## 8
   print(1_i32.shl(4_u8))                        ## 16
+  meter := Meter { n: 40 }
+  print(meter(At { x: 2, y: 0 }))               ## 42
+  print(meter(void))                            ## 40
 
   dyn.def_package("calc")!.def(`
 import able.core.interfaces.{Apply, Index, Mul}
