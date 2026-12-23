@@ -684,37 +684,6 @@ func emitIndexValue(a *assembler, arrayClass string) {
 	a.putfield(indexErrorClass, "length", "J")
 }
 
-func (g *gen) emitArrayLiteral(expr *ast.ArrayLiteral) (valType, error) {
-	array, err := g.arrayLiteralType(expr)
-	if err != nil {
-		return valType{}, err
-	}
-	if array.kind == kindNever {
-		return g.emitExpr(expr.Elements[0])
-	}
-	elem := *array.elem
-	g.a.newObject(array.class)
-	g.a.dup()
-	g.a.iconst(len(expr.Elements))
-	g.a.invoke(0xb7, array.class, "<init>", "(I)V", true)
-	if chunked, err := g.emitChunkedArrayLiteral(expr, array); chunked || err != nil {
-		return array, err
-	}
-	for i, element := range expr.Elements {
-		g.a.dup()
-		g.a.lconst(int64(i))
-		got, err := g.emitExpected(element, elem)
-		if err != nil {
-			return valType{}, err
-		}
-		if err := g.coerce(got, elem, element); err != nil {
-			return valType{}, err
-		}
-		g.a.invoke(0xb6, array.class, "set", "(J"+elem.descriptor()+")V", true)
-	}
-	return array, nil
-}
-
 func (g *gen) emitIndex(expr *ast.IndexExpression) (valType, error) {
 	defer g.withoutValueContext()()
 	if g.openIndexReceiver(expr) {
