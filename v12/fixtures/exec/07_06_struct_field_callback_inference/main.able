@@ -1,0 +1,17 @@
+package exec_07_06_struct_field_callback_inference
+
+## A lambda or placeholder in a generic struct field takes its parameter types from
+## the other fields; its body may then determine a remaining type (7.1.4, 7.6.3).
+
+struct G T { f: T -> T, v: T }
+struct M A B { f: A -> B, v: A }
+struct N A B { A -> B, A }
+fn main() {
+  g := G { f: @ + 1, v: 1 }; print((g.f)(g.v))
+  h := G { f: { x => x * 2 }, v: 2.5 }; print((h.f)(h.v))
+  s := G { f: @ + "!", v: "a" }; print((s.f)(s.v))
+  m := M { f: { x => `<${x}>` }, v: 3 }; r: String := (m.f)(m.v); print(r)
+  p := M { f: @ > 2, v: 3 }; q: bool := (p.f)(p.v); print(q)
+  n := N { { x => x + 0.5 }, 1.0 }; nf := n.0; print(nf(n.1))
+  w: G i64 := G { f: @ + 1, v: 1 }; print((w.f)(5_000_000_000))
+}

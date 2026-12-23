@@ -57,13 +57,19 @@ func (g *gen) inferStructLiteral(expr *ast.StructLiteral, template *structTempla
 	for _, name := range template.typeParams {
 		params[name] = true
 	}
-	// Infer from concrete operands before contextual integer/nil literals.
+	// Infer from concrete operands before contextual integer/nil literals, and
+	// from both before lambdas that take their parameter types from the field.
 	var order []int
-	for pass := 0; pass < 2; pass++ {
+	for pass := 0; pass < 3; pass++ {
 		for i, value := range values {
 			_, nilLiteral := value.(*ast.NilLiteral)
-			deferred := untypedInteger(value) || nilLiteral
-			if deferred == (pass == 1) {
+			rank := 0
+			if untypedInteger(value) || nilLiteral {
+				rank = 1
+			} else if _, callable := template.fields[i].typ.(*ast.FunctionTypeExpression); callable && untypedCallback(value) {
+				rank = 2
+			}
+			if rank == pass {
 				order = append(order, i)
 			}
 		}
@@ -100,7 +106,13 @@ func (g *gen) inferStructLiteral(expr *ast.StructLiteral, template *structTempla
 				return nil, err
 			}
 		}
-		actual, err := g.inferHandleType(value)
+		actual, handled, err := valType{}, false, error(nil)
+		if wantErr != nil {
+			actual, handled, err = g.inferFieldCallback(template, i, value, bound)
+		}
+		if !handled {
+			actual, err = g.inferHandleType(value)
+		}
 		g.hint, g.hinted = hint, had
 		if err != nil {
 			return nil, err
@@ -153,4 +165,46 @@ func (g *gen) inferStructLiteral(expr *ast.StructLiteral, template *structTempla
 	}
 	g.noteStructLiteralType(expr, valType{kind: kindStruct, class: layout.className, arguments: args})
 	return layout, nil
+}
+
+// untypedCallback reports a lambda or placeholder expression that takes its
+// parameter types from the position it fills.
+func untypedCallback(value ast.Expression) bool {
+	if lambda, ok := value.(*ast.LambdaExpression); ok {
+		return needsExpectedLambda(lambda)
+	}
+	return value != nil && containsPlaceholder(value)
+}
+
+// inferFieldCallback types a callback for `f: A -> B` when the other fields
+// bind A but only the callback's body determines B.
+func (g *gen) inferFieldCallback(template *structTemplate, index int, value ast.Expression, bound map[string]valType) (valType, bool, error) {
+	field, ok := template.fields[index].typ.(*ast.FunctionTypeExpression)
+	if !ok || !untypedCallback(value) {
+		return valType{}, false, nil
+	}
+	previous := currentTypes()
+	structs, ifaces := g.structs, g.ifaces
+	if template.home != nil {
+		template.home.types.activate()
+		structs, ifaces = template.home.structs, template.home.ifaces
+	}
+	inputs := make([]valType, len(field.ParamTypes))
+	for i, param := range field.ParamTypes {
+		typ, err := resolveTypeEnv(param, structs, ifaces, bound)
+		if err != nil {
+			previous.activate()
+			return valType{}, false, nil
+		}
+		inputs[i] = typ
+	}
+	previous.activate()
+	if lambda, ok := value.(*ast.LambdaExpression); ok {
+		if !hasUntypedParameters(lambda.Params) || len(lambda.Params) != len(inputs) {
+			return valType{}, false, nil
+		}
+		typ, err := g.callbackWithInputTypes(value, inputs, "field callback")
+		return typ, true, err
+	}
+	return g.placeholderWithInputs(value, inputs)
 }

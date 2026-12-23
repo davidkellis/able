@@ -834,5 +834,6 @@
   {"id": "exec/07_06_method_shorthand_placement_diag", "status": "seeded", "spec_sections": ["7.6.2"], "focus": "fn #name is only allowed in methods and impl blocks"},
   {"id": "exec/08_03_break_across_task_diag", "status": "seeded", "spec_sections": ["8.3.3"], "focus": "a break cannot name a breakpoint outside its spawned task"},
   {"id": "exec/07_06_placeholder_arity_diag", "status": "seeded", "spec_sections": ["7.6.3"], "focus": "a placeholder lambda with more parameters than the callback type is rejected in generic and plain methods"},
-  {"id": "exec/09_40_overloads_across_method_sets", "status": "seeded", "spec_sections": ["7.7", "9.4"], "focus": "overloads from different visible method sets"}
+  {"id": "exec/09_40_overloads_across_method_sets", "status": "seeded", "spec_sections": ["7.7", "9.4"], "focus": "overloads from different visible method sets"},
+  {"id": "exec/07_06_struct_field_callback_inference", "status": "seeded", "spec_sections": ["7.1.4", "7.6.3"], "focus": "callbacks in generic struct fields take their types from the other fields"}
 ]
