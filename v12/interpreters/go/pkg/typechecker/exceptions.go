@@ -60,35 +60,41 @@ func stripOptionOrResultType(c *Checker, t Type) Type {
 			return stripOptionOrResultType(c, v.Arguments[0])
 		}
 		if unionBase, ok := v.Base.(UnionType); ok {
-			inst := instantiateUnionTypeArgs(unionBase, v.Arguments)
-			return stripOptionOrResultType(c, inst)
+			if stripped, changed := stripFailureMembers(c, instantiateUnionTypeArgs(unionBase, v.Arguments).Variants); changed {
+				return stripped
+			}
 		}
 	case UnionLiteralType:
-		var members []Type
-		for _, member := range v.Members {
-			if member == nil || isUnknownType(member) {
-				continue
-			}
-			if isFailureType(c, member) {
-				continue
-			}
-			members = append(members, stripOptionOrResultType(c, member))
+		if stripped, changed := stripFailureMembers(c, v.Members); changed {
+			return stripped
 		}
-		return buildUnionType(members...)
 	case UnionType:
-		var members []Type
-		for _, member := range v.Variants {
-			if member == nil || isUnknownType(member) {
-				continue
-			}
-			if isFailureType(c, member) {
-				continue
-			}
-			members = append(members, stripOptionOrResultType(c, member))
+		if stripped, changed := stripFailureMembers(c, v.Variants); changed {
+			return stripped
 		}
-		return buildUnionType(members...)
 	}
 	return t
+}
+
+// stripFailureMembers is the union of the members that are successes. A union
+// without a failure member is unchanged: it keeps its name, and with it the
+// methods declared for it.
+func stripFailureMembers(c *Checker, variants []Type) (Type, bool) {
+	var members []Type
+	changed := false
+	for _, member := range variants {
+		if member == nil || isUnknownType(member) {
+			continue
+		}
+		if isFailureType(c, member) {
+			changed = true
+			continue
+		}
+		stripped := stripOptionOrResultType(c, member)
+		changed = changed || !sameType(stripped, member)
+		members = append(members, stripped)
+	}
+	return buildUnionType(members...), changed
 }
 
 func (c *Checker) lookupErrorType() Type {

@@ -1,0 +1,15 @@
+## `!`, `!!` and `or` keep a named union without failure members whole, with
+## the methods of its package (spec 9.4, 11.2).
+import exec_11_02_unwrap_named_union.levels.{Lev, opt, three, pick, prop, make}
+
+fn main() -> void {
+  print(make().name())
+  print(Lev.read("a")!!.name())
+  print(prop()!!)
+  print((opt(1) or { opt(2)!! }).name())
+  print(pick(7)!!.show())
+  three(0)!! match { case l: Lev => print(l.name()), case n: i32 => print(n) }
+  three(7)!! match { case l: Lev => print(l.name()), case n: i32 => print(n) }
+  print(opt(0) match { case nil => "none", case l: Lev => l.name() })
+  print(`${opt(0) == nil} ${opt(1) == nil}`)
+}

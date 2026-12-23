@@ -924,5 +924,6 @@
   {"id": "exec/13_05_private_extern", "status": "seeded", "spec_sections": ["13.5", "16.1.2"], "focus": "private extern functions"},
   {"id": "exec/13_05_private_extern_import_diag", "status": "seeded", "spec_sections": ["13.5", "16.1.2"], "focus": "private extern functions cannot be imported"},
   {"id": "exec/07_21_result_from_lambda_union", "status": "seeded", "spec_sections": ["7.1.4", "11.2.1"], "focus": "Error members of a union do not bind T of !T"},
-  {"id": "exec/07_07_overload_arity_lambda_context", "status": "seeded", "spec_sections": ["7.7", "7.1.4"], "focus": "arity filtering gives a lambda argument its parameter types"}
+  {"id": "exec/07_07_overload_arity_lambda_context", "status": "seeded", "spec_sections": ["7.7", "7.1.4"], "focus": "arity filtering gives a lambda argument its parameter types"},
+  {"id": "exec/11_02_unwrap_named_union", "status": "seeded", "spec_sections": ["9.4", "11.2"], "focus": "success unions keep their name and methods across packages"}
 ]

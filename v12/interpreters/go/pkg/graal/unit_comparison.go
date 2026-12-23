@@ -28,7 +28,7 @@ func (g *gen) emitUnitComparison(expr *ast.BinaryExpression, left, right valType
 		g.a.gotoLabel(done)
 		return nil
 	}
-	if err := g.dispatchOutcome(value, emit, emit); err != nil {
+	if err := g.dispatchLeaves(value, emit, emit); err != nil {
 		return true, err
 	}
 	g.a.setStack(append(prefix, vinfo{kind: vtInt}))
