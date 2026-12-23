@@ -97,6 +97,7 @@ var knownInterpreterDivergences = map[string]string{
 	"resultmap":          "interpreter: arithmetic on a mapped !T value",
 	"structalias":        "interpreter: struct alias undefined at run time",
 	"ifacealias":         "interpreter: interface alias unknown in constraints",
+	"await":              "interpreter: the stdlib's `impl Apply for (A -> R)` is an unsupported target",
 	"genericalias":       "interpreter: generic struct alias undefined at run time",
 	"aliaswhere":         "interpreter: generic struct alias undefined at run time",
 	"implinferred":       "checker: impl method where-clause count",
