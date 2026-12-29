@@ -1,0 +1,73 @@
+package exec_06_10_dynamic_linked_libraries
+
+## Definitions that import one library package share its types, whichever
+## definition was compiled first and also when tasks define concurrently
+## (spec 6.10): a value one definition creates is accepted by the others.
+fn define_table(name: String) -> String {
+  p := dyn.def_package(name)!!
+  p.def {
+    import able.collections.tree_map.{TreeMap}
+    fn table(key: String, value: i32) -> TreeMap String i32 {
+      map: TreeMap String i32 = TreeMap.new()
+      map.set(key, value)
+      map
+    }
+  }!!
+  name
+}
+
+fn main() -> void {
+  maker := dyn.def_package("libs.maker")!!
+  maker.def {
+    import able.collections.linked_list.{LinkedList}
+    fn make(n: i32) -> LinkedList i32 {
+      list: LinkedList i32 = LinkedList.new()
+      for i in 1..n { list.push_back(i) }
+      list
+    }
+  }!!
+  user := dyn.def_package("libs.user")!!
+  user.def {
+    import able.collections.linked_list.{LinkedList}
+    fn sum(list: LinkedList i32) -> i32 {
+      total := 0
+      for value in list { total += value }
+      total
+    }
+    fn first(value) -> String {
+      value match { case l: LinkedList i32 => `list of ${l.len()}`, case _ => "other" }
+    }
+    fn grow(list: LinkedList i32) -> void { list.push_front(100) }
+  }!!
+  dynimport libs.maker.{make}
+  dynimport libs.user.{sum, first, grow}
+  list := make(4)
+  print(sum(list))
+  print(first(list))
+  grow(list)
+  print(sum(list))
+  print(first("text"))
+
+  ## Two tasks define at the same time; a third definition uses both results.
+  left := spawn { define_table("libs.left") }
+  right := spawn { define_table("libs.right") }
+  print(left.value()!!)
+  print(right.value()!!)
+  both := dyn.def_package("libs.both")!!
+  both.def {
+    import able.collections.tree_map.{TreeMap}
+    fn read(map: TreeMap String i32, key: String) -> i32 { map.get(key) or { -1 } }
+  }!!
+  dynimport libs.left.{table}
+  dynimport libs.right.{table::right_table}
+  dynimport libs.both.{read}
+  print(read(table("a", 1), "a"))
+  print(read(right_table("b", 2), "b"))
+  print(read(right_table("b", 2), "a"))
+
+  ## A later definition replaces the function and still accepts the old values.
+  user.def {
+    fn sum(list: LinkedList i32) -> i32 { list.len() }
+  }!!
+  print(sum(list))
+}

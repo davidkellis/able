@@ -169,7 +169,13 @@ public final class Dyn {
 				String retainedSource = context.snapshot == null ? context.source() : "";
 				String unit = retainedSource.isEmpty() ? source : source + "\n" + retainedSource;
 				var typeImports = DynDeclarationImports.capture(declarationOwners, context.snapshot, context.typeOwners);
-				Path jar = compile(unit, caller, context.snapshot, evaluate, null, null, typeImports);
+				Path jar;
+				try { jar = compile(unit, caller, context.snapshot, evaluate, null, null, typeImports); }
+				catch (DynParseFailure failure) {
+					// Its position must not count the retained imports.
+					if (unit != source) DynRouting.parse(pkg.name, source);
+					throw failure;
+				}
 				List<String> retained = readImports(jar);
 				DynDeclarations.Snapshot next = DynDeclarations.read(jar);
 				var selectedTypes = typeImports.select(next);
@@ -673,7 +679,6 @@ public final class Dyn {
 				Files.writeString(prior, snapshot.source(), StandardCharsets.UTF_8);
 				args.addAll(List.of("-dynamic-state", prior.toString()));
 			}
-			LinkedLibraries.arguments(args, caller, jar);
 			DynSource.arguments(args, caller);
 			String anchor = DynSource.context(caller);
 			if (anchor != null) args.addAll(List.of("-context-entry", anchor));
@@ -683,7 +688,7 @@ public final class Dyn {
 			}
 			catch (Exception exc) { throw new IOException("interface method requests: " + exc.getMessage(), exc); }
 			args.add(src.toString());
-			DynCompiler.Result compiled = DynCompiler.run(args);
+			DynCompiler.Result compiled = LinkedLibraries.compile(args, caller, jar);
 			byte[] output = compiled.output();
 			int code = compiled.exit();
 			if (code != 0) {
@@ -818,9 +823,8 @@ public final class Dyn {
 	}
 	private static Class<?> load(Path jar, String pkg, List<Class<?>> owners, MethodHandles.Lookup nativeOwner, Class<?> sourceOwner, Class<?> classes) throws Exception {
 		URL url = jar.toUri().toURL();
-		List<Class<?>> libraries = LinkedLibraries.claim(jar);
-		Class<?> program = new ChildFirst(url, Dyn.class.getClassLoader(), pkg, owners, libraries, classes).loadClass("able.prog.Program");
-		LinkedLibraries.bind(program,libraries);
+		Class<?> program = LinkedLibraries.load(jar, libraries ->
+			new ChildFirst(url, Dyn.class.getClassLoader(), pkg, owners, libraries, classes).loadClass("able.prog.Program"));
 		if (nativeOwner != null) ScopedGlobals.bind(program,nativeOwner);
         if (sourceOwner != null) NativeModules.bind(program,sourceOwner);
 		Diagnostics.register(program);
@@ -831,7 +835,6 @@ public final class Dyn {
             if (cause instanceof java.lang.Error fatal) throw fatal;
             throw failure;
         }
-		if (sourceOwner != null) NativeModules.libraries(program).publish(program,libraries);
 		return program;
 	}
 	private static final java.util.concurrent.atomic.AtomicLong loaderIDs = new java.util.concurrent.atomic.AtomicLong();
@@ -845,7 +848,7 @@ public final class Dyn {
         private volatile boolean published;
 		private final Class<?> generated; // the program whose generated classes this one uses
 		private final Set<String> generatedNames;
-		private final List<NominalClasses> globalNominals = new ArrayList<>();
+		private final List<NominalClasses> globalNominals = new ArrayList<>(), linkedNominals = new ArrayList<>();
 		private final Map<String, Class<?>> globalClasses = new HashMap<>();
 
 		ChildFirst(URL url, ClassLoader parent, String pkg, List<Class<?>> owners, List<Class<?>> libraries, Class<?> generated) throws IOException {
@@ -858,9 +861,8 @@ public final class Dyn {
 			this.generated = generated;
 			this.generatedNames = generated == null ? Set.of() : generatedNames(generated);
             this.declarationOwners = List.copyOf(owners);
-			var sources = new LinkedHashSet<>(libraries);
-			sources.addAll(owners);
-			for (Class<?> owner : sources) globalNominals.add(new NominalClasses(url, owner, owner.getClassLoader(), shared, sharedArrays, libraries.contains(owner)));
+			for (Class<?> owner : owners) globalNominals.add(new NominalClasses(url, owner, owner.getClassLoader(), shared, sharedArrays));
+			for (Class<?> library : libraries) linkedNominals.add(new NominalClasses(url, library, library.getClassLoader(), shared, sharedArrays, true));
 		}
 		public String ablePackage() { return pkg; }
 
@@ -919,7 +921,7 @@ public final class Dyn {
 				synchronized (globalClasses) {
 					Class<?> known = globalClasses.get(name);
 					if (known != null) return known;
-					for (NominalClasses source : globalNominals) {
+					for (NominalClasses source : NominalClasses.inOrder(name, globalNominals, linkedNominals)) {
 						Map<String, Class<?>> graph = source.sharedGraph(name);
 						if (graph == null) continue;
 						boolean conflict = false;

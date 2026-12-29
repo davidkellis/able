@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.ZipFile;
@@ -22,41 +23,55 @@ final class LinkedLibraries {
     private LinkedLibraries() {}
     private static final String path = "META-INF/able-jvm-library";
 
-    /** The programs, oldest first. A program keeps those it was compiled against. */
+    /**
+     * The programs, oldest first. Every program is compiled against all earlier
+     * ones, so their library classes agree. A program is published, and seen by
+     * the next one, before any of its code runs.
+     */
     static final class Registry {
+        private static final long patience = 30_000; // a holder that failed without loading its program
         private final List<WeakReference<Class<?>>> programs = new ArrayList<>();
-        Registry(Class<?> root) { add(root); }
-        private void add(Class<?> program) { programs.add(new WeakReference<>(program)); }
+        private Object holder; // the jar that is about to be published
+        Registry(Class<?> root) { programs.add(new WeakReference<>(root)); }
         synchronized List<Class<?>> live() {
             var result = new ArrayList<Class<?>>();
             for (var iterator = programs.iterator(); iterator.hasNext();) {
                 Class<?> program = iterator.next().get();
                 if (program == null) iterator.remove();
-                else if (!functions.get(program).isEmpty()) result.add(program);
+                else if (offers(program)) result.add(program);
             }
             return result;
         }
-        // A program that missed another one, being compiled at the same time,
-        // may have its own copies of that program's classes. A third one could
-        // not use both.
-        synchronized void publish(Class<?> program, List<Class<?>> linked) {
-            if (!functions.get(program).isEmpty() && linked.containsAll(live())) add(program);
+        /** Waits for the jars before this one; false when it was compiled without one of them. */
+        synchronized boolean hold(Path jar, List<Class<?>> linked) throws InterruptedException {
+            long limit = System.nanoTime() + patience * 1_000_000;
+            while (holder != null) {
+                long left = (limit - System.nanoTime()) / 1_000_000;
+                if (left <= 0) break;
+                wait(left);
+            }
+            holder = jar;
+            return linked.containsAll(live());
+        }
+        synchronized void release(Path jar, Class<?> program) {
+            if (program != null && offers(program)) programs.add(new WeakReference<>(program));
+            if (jar.equals(holder)) { holder = null; notifyAll(); }
         }
     }
 
-    private static final ClassValue<Set<String>> functions = new ClassValue<>() {
-        protected Set<String> computeValue(Class<?> program) {
+    private static final ClassValue<Optional<Set<String>>> functions = new ClassValue<>() {
+        protected Optional<Set<String>> computeValue(Class<?> program) {
             try (var archive = new ZipFile(jar(program).toFile())) {
                 var entry = archive.getEntry(path);
-                if (entry == null) return Set.of();
+                if (entry == null) return Optional.empty();
                 var names = new HashSet<String>();
                 try (var input = archive.getInputStream(entry)) {
                     for (String line : new String(input.readAllBytes(),StandardCharsets.UTF_8).split("\n"))
                         if (line.startsWith("F\t")) names.add(line.substring(2,line.indexOf('\t',2)));
                 }
-                return names;
+                return Optional.of(names);
             } catch (java.io.IOException | java.net.URISyntaxException | RuntimeException unavailable) {
-                return Set.of(); // Nothing links to it.
+                return Optional.empty(); // Nothing links to it.
             }
         }
     };
@@ -65,39 +80,66 @@ final class LinkedLibraries {
         return Path.of(program.getProtectionDomain().getCodeSource().getLocation().toURI());
     }
 
-    // The programs a jar was compiled against, until it is loaded.
-    private static final Map<Path,List<Class<?>>> compiled = new ConcurrentHashMap<>();
+    static boolean offers(Class<?> program) { return functions.get(program).isPresent(); }
+
+    private record Build(List<Class<?>> programs, Registry registry) {}
+    // What a jar was compiled against, until it is loaded.
+    private static final Map<Path,Build> builds = new ConcurrentHashMap<>();
     private static final ClassValue<List<Class<?>>[]> linked = new ClassValue<>() {
         @SuppressWarnings({"unchecked","rawtypes"})
         protected List<Class<?>>[] computeValue(Class<?> program) { return new List[] {List.of()}; }
     };
 
-    /** Adds the compiler arguments for a jar that source's execution will load. */
-    static void arguments(List<String> command, Class<?> source, Path output) {
-        if (source != null) arguments(command,NativeModules.libraries(source).live(),output);
-    }
-    /** The same for a helper that uses the classes of a program: that program and those it links to. */
-    static void helperArguments(List<String> command, Class<?> classes, Path output) {
-        var programs = new ArrayList<>(linked.get(classes)[0]);
-        if (!functions.get(classes).isEmpty() && !programs.contains(classes)) programs.add(classes);
-        arguments(command,programs,output);
-    }
-    private static void arguments(List<String> command, List<Class<?>> programs, Path output) {
+    /**
+     * Compiles a jar that source's execution loads next. A jar compiled while
+     * another one was published is compiled again, once: it then holds up others.
+     */
+    static DynCompiler.Result compile(List<String> command, Class<?> source, Path jar) throws java.io.IOException, InterruptedException {
+        if (source == null) return DynCompiler.run(command);
+        Registry registry = NativeModules.libraries(source);
+        List<Class<?>> programs = registry.live();
+        DynCompiler.Result result = DynCompiler.run(command(command,programs));
+        if (result.exit() != 0) return result;
+        boolean held = false;
         try {
-            for (Class<?> program : programs) command.addAll(List.of("-linked-library",jar(program).toString()));
+            boolean current = registry.hold(jar,programs);
+            held = true;
+            if (!current) {
+                programs = registry.live();
+                result = DynCompiler.run(command(command,programs));
+                if (result.exit() != 0) return result;
+            }
+            builds.put(jar,new Build(programs,registry));
+            held = false;
+            return result;
+        } finally { if (held) registry.release(jar,null); }
+    }
+    private static List<String> command(List<String> command, List<Class<?>> programs) {
+        var result = new ArrayList<>(command.subList(0,1));
+        try {
+            for (Class<?> program : programs) result.addAll(List.of("-linked-library",jar(program).toString()));
         } catch (java.net.URISyntaxException impossible) { throw new IllegalStateException(impossible); }
-        compiled.put(output,programs);
+        result.addAll(command.subList(1,command.size()));
+        return result;
     }
-    static List<Class<?>> claim(Path jar) {
-        List<Class<?>> programs = compiled.remove(jar);
-        return programs == null ? List.of() : programs;
+
+    interface Loader { Class<?> load(List<Class<?>> libraries) throws Exception; }
+    /** Loads the classes of a compiled jar and publishes the program. */
+    static Class<?> load(Path jar, Loader loader) throws Exception {
+        Build build = builds.remove(jar);
+        if (build == null) return loader.load(List.of());
+        Class<?> program = null;
+        try {
+            program = loader.load(build.programs());
+            linked.get(program)[0] = build.programs();
+            return program;
+        } finally { build.registry().release(jar,program); }
     }
-    static void bind(Class<?> program, List<Class<?>> programs) { linked.get(program)[0] = programs; }
 
     /** The loaded body of a function, or null when it has another representation there. */
     static MethodHandle find(Class<?> program, String name, MethodType type) {
         for (Class<?> library : linked.get(program)[0]) {
-            if (!functions.get(library).contains(name)) continue;
+            if (!functions.get(library).orElse(Set.of()).contains(name)) continue;
             try { return MethodHandles.publicLookup().findStatic(library,name,type); }
             catch (ReflectiveOperationException | LinkageError different) { }
         }

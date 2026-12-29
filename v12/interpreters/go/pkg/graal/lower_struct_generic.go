@@ -42,6 +42,7 @@ func resetCompileState() {
 	kernelRequired = false
 	breakResults = map[string]*valType{}
 	scopedProgram, scopedCallsNeeded = nil, false
+	libraryHashes = nil
 	dynamicGenericRequests = nil
 	dynamicSemanticTypes = nil
 	nominalViews = nil

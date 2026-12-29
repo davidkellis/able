@@ -1,0 +1,17 @@
+{
+  "description": "runtime definitions that import one library package share its types and functions",
+  "expect": {
+    "stdout": [
+      "10",
+      "list of 4",
+      "110",
+      "other",
+      "libs.left",
+      "libs.right",
+      "1",
+      "2",
+      "-1",
+      "5"
+    ]
+  }
+}

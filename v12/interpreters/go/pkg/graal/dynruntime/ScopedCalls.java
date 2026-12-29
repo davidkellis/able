@@ -149,13 +149,12 @@ public final class ScopedCalls {
                 Files.writeString(arguments,argumentTypes,StandardCharsets.UTF_8);
                 command.addAll(List.of("-dynamic-generic-arguments",arguments.toString()));
             }
-            if (classes == null) LinkedLibraries.arguments(command,owner.lookupClass(),jar);
-            else LinkedLibraries.helperArguments(command,classes,jar);
             DynSource.arguments(command,owner.lookupClass());
             String anchor = DynSource.context(owner.lookupClass());
             if (anchor != null) command.addAll(List.of("-context-entry",anchor));
             command.addAll(List.of("-o",jar.toString(),snapshot.toString()));
-            DynCompiler.Result compiled = DynCompiler.run(command);
+            DynCompiler.Result compiled = classes == null || LinkedLibraries.offers(classes)
+                ? LinkedLibraries.compile(command,owner.lookupClass(),jar) : DynCompiler.run(command);
             if (compiled.exit() != 0)
                 throw new KernelFailure("CallError",DynCompiler.message(compiled.output()));
             var carriers = new ArrayList<>(owners);

@@ -118,6 +118,19 @@ public final class NominalClasses {
         this.sharedArrays = sharedArrays;
     }
 
+    /**
+     * Where to look for a class: a library's in the linked programs first,
+     * whose code uses them; another in the owners of the values at hand.
+     */
+    static java.util.List<NominalClasses> inOrder(String name, java.util.List<NominalClasses> owners, java.util.List<NominalClasses> libraries) {
+        if (libraries.isEmpty()) return owners;
+        boolean library = libraryName.matcher(name).lookingAt();
+        var result = new java.util.ArrayList<>(library ? libraries : owners);
+        result.addAll(library ? owners : libraries);
+        return result;
+    }
+    private static final Pattern libraryName = Pattern.compile("able\\.prog\\.[SIU]_p61626c652e");
+
     public synchronized Class<?> sharedClass(String name) {
         Map<String, Class<?>> graph = sharedGraph(name);
         return graph == null ? null : graph.get(name);
@@ -127,6 +140,7 @@ public final class NominalClasses {
         if (!local.candidates.containsKey(name) || rejected.contains(name)) return null;
         try {
             if (requiresOriginal(name)) {
+                if (linked) return null; // equal images can belong to different definitions
                 var graph = new HashMap<String,Class<?>>();
                 Class<?> original = Class.forName(name, false, parent);
                 if (!originalGraph(original, graph)) { rejected.add(name); return null; }

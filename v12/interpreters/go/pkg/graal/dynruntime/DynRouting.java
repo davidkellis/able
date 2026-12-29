@@ -12,6 +12,12 @@ public final class DynRouting {
     private DynRouting() {}
 
     public static String resolve(String base, String source) throws IOException, InterruptedException {
+        // Only a package declaration names another package.
+        return source.contains("package") ? parse(base, source) : base;
+    }
+
+    /** Parses the source alone, reporting its errors. */
+    static String parse(String base, String source) throws IOException, InterruptedException {
         String compiler = ProcessState.environment("ABLEGRAAL");
         if (compiler == null || compiler.isEmpty()) throw new IllegalStateException(DynCompiler.missing());
         Path directory = DynArtifacts.directory("route-");

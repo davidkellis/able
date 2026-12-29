@@ -253,9 +253,11 @@ func libraryType(typ valType, seen map[string]bool) bool {
 	return true
 }
 
-// linkedLibraryMetadata lists what later programs can link to.
+// linkedLibraryMetadata lists what later programs can link to. A program
+// without library functions still has library classes they must share; one
+// compiled without the kernel has neither.
 func linkedLibraryMetadata(classes map[string][]byte) error {
-	if !activeDeadCode.keepsEntries() || linkingDisabled {
+	if !activeDeadCode.keepsEntries() || linkingDisabled || len(libraryHashes) == 0 {
 		return nil
 	}
 	var rows []string
@@ -265,9 +267,6 @@ func linkedLibraryMetadata(classes map[string][]byte) error {
 			packages[fn.home.full] = true
 			rows = append(rows, "F\t"+fn.jvm+"\t"+fn.desc)
 		}
-	}
-	if len(rows) == 0 {
-		return nil
 	}
 	compiler, err := compilerHash()
 	if err != nil {

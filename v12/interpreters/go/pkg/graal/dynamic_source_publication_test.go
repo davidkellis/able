@@ -45,8 +45,8 @@ func TestDynamicSourcePackageRetryAndConcurrentPublication(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := strings.Count(string(count), "route\n"); got != 1 {
-		t.Fatalf("routing executions=%d, want one parser preflight", got)
+	if got := strings.Count(string(count), "route\n"); got != 0 {
+		t.Fatalf("routing executions=%d, want none for a source without a package declaration", got)
 	}
 	if got := strings.Count(string(count), "call\n"); got != 4 {
 		t.Fatalf("compiler executions=%d, want two failed loads, one concurrent load, one explicit definition", got)

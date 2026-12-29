@@ -104,11 +104,10 @@ public final class DynSource {
                 Path jar = dir.resolve("package.jar");
                 List<String> command = new ArrayList<>(List.of(compiler, "-dynamic-package", name,
                     "-o", jar.toString()));
-                LinkedLibraries.arguments(command, caller, jar);
                 arguments(command, caller);
                 InterfaceDemands.arguments(command, caller, dir);
                 command.add(anchor);
-                DynCompiler.Result compiled = DynCompiler.run(command);
+                DynCompiler.Result compiled = LinkedLibraries.compile(command, caller, jar);
                 byte[] output = compiled.output();
                 int status = compiled.exit();
                 if (status == 3) {
