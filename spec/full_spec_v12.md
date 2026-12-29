@@ -265,10 +265,10 @@ A type expression is the syntactic representation used in the Able source code t
 
     ```able
     ## VALID (generic binds the element type)
-    fn len<T>(xs: Array T) -> u64 { ... }
+    fn len<T>(xs: Array T) -> i64 { ... }
 
     ## INVALID (unbound element type in value position)
-    # fn bad(x: Array) -> u64 { ... }
+    # fn bad(x: Array) -> i64 { ... }
 
     ## VALID (map with generic value type)
     fn keys<V>(m: Map String V) -> Array String { ... }
@@ -1734,8 +1734,8 @@ name = user?.profile?.display_name or { "Guest" }
 
 timeout_ms = config?.network?.timeouts?.connect or { 1_000 }
 
-fn maybe_length(s: ?String) -> ?u64 {
-  s?.len()
+fn maybe_length(s: ?String) -> ?i64 {
+  s?.len_bytes()
 }
 
 log(user?.session()?.token or { "no session" })
@@ -1945,8 +1945,23 @@ arr.set(i, v) -> !void     ## void on success; IndexError if out of bounds
 
 Length/capacity:
 ```able
-arr.size()     -> u64
+arr.size()     -> i64
 ```
+
+Every size, count, capacity, index and offset of something held in memory is an
+`i64`: Arrays, Strings (bytes, chars and graphemes), maps, sets, queues and
+`Span`s. An `i32` or `u32` index widens to it (§6.3.2). A `u64` does not. There
+is no implicit narrowing: a program that keeps a length in an `i32` converts it
+(`arr.size().to_i32()!`).
+
+Size limit: an implementation may bound the number of elements of one Array and
+the length of one String. An operation that needs more (`push`, `push_all`,
+`with_capacity`, `reserve`, a write to `length` or `allocated`, `write_slot`,
+String concatenation and repetition) raises an `Error` that names the size asked
+for and the limit; elements already stored are unchanged. It never wraps the size. On
+the JVM the limit is 2^31 - 8 elements for an Array. A String holds at most
+2^31 - 8 UTF-16 code units, or 2^30 - 1 when it has a char above U+00FF.
+A read at any `i64` index outside the Array is simply out of bounds.
 
 Push/pop:
 ```able
@@ -1962,7 +1977,7 @@ for x in arr { ... }
 
 Slicing:
 ```able
-arr.slice(start: u64, end: u64) -> !Array T
+arr.slice(start: i64, end: i64) -> !Array T
 ```
 
 `end` is exclusive. A call is valid exactly when
@@ -2334,7 +2349,7 @@ contract between an Able implementation and the kernel library.
 
 ```able
 m: HashMap f64 i32 := HashMap.new()            ## error: f64 does not implement Hash
-fn count_keys<K, V>(m: HashMap K V) -> i32 {   ## K: Hash + Eq is implied
+fn count_keys<K, V>(m: HashMap K V) -> i64 {   ## K: Hash + Eq is implied
   m.size()
 }
 ```
@@ -2395,40 +2410,40 @@ type MutexHandle = i64
 - `future_yield() -> void`
 - `future_cancelled() -> bool`
 - `future_flush() -> void`
-- `future_pending_tasks() -> i32`
+- `future_pending_tasks() -> i64`
 
 **Array buffer hooks (host-provided):**
 - `__able_array_new() -> ArrayHandle`
-- `__able_array_with_capacity(capacity: i32) -> ArrayHandle`
-- `__able_array_size(handle: ArrayHandle) -> i32`
-- `__able_array_capacity(handle: ArrayHandle) -> i32`
-- `__able_array_set_len(handle: ArrayHandle, length: i32) -> void`
-- `__able_array_read(handle: ArrayHandle, idx: i32) -> _`
-- `__able_array_write(handle: ArrayHandle, idx: i32, value: _) -> void`
-- `__able_array_reserve(handle: ArrayHandle, capacity: i32) -> ArrayHandle`
+- `__able_array_with_capacity(capacity: i64) -> ArrayHandle`
+- `__able_array_size(handle: ArrayHandle) -> i64`
+- `__able_array_capacity(handle: ArrayHandle) -> i64`
+- `__able_array_set_len(handle: ArrayHandle, length: i64) -> void`
+- `__able_array_read(handle: ArrayHandle, idx: i64) -> _`
+- `__able_array_write(handle: ArrayHandle, idx: i64, value: _) -> void`
+- `__able_array_reserve(handle: ArrayHandle, capacity: i64) -> ArrayHandle`
 - `__able_array_clone(handle: ArrayHandle) -> ArrayHandle`
 
-Kernel `read_slot` and `write_slot` use signed `i32` indices. A negative index
+Kernel `read_slot` and `write_slot` use signed `i64` indices. A negative index
 violates the buffer contract and raises an `Error`; a rejected write leaves
 storage unchanged. This low-level contract is distinct from the user-facing
 `get`/`set` and `Index`/`IndexMut` results in §§6.8 and 14.1.1.
 
 **HashMap hooks (host-provided):**
 - `__able_hash_map_new() -> HashMapHandle`
-- `__able_hash_map_with_capacity(capacity: i32) -> HashMapHandle`
+- `__able_hash_map_with_capacity(capacity: i64) -> HashMapHandle`
 - `__able_hash_map_get(handle: HashMapHandle, key: _) -> ?_`
 - `__able_hash_map_set(handle: HashMapHandle, key: _, value: _) -> void`
 - `__able_hash_map_remove(handle: HashMapHandle, key: _) -> ?_`
 - `__able_hash_map_contains(handle: HashMapHandle, key: _) -> bool`
-- `__able_hash_map_size(handle: HashMapHandle) -> i32`
+- `__able_hash_map_size(handle: HashMapHandle) -> i64`
 - `__able_hash_map_clear(handle: HashMapHandle) -> void`
 - `__able_hash_map_for_each(handle: HashMapHandle, visit: (_, _) -> void) -> void`
 - `__able_hash_map_clone(handle: HashMapHandle) -> HashMapHandle`
 - `__able_hash_map_stamp(handle: HashMapHandle) -> i64`
-- `__able_hash_map_next_slot(handle: HashMapHandle, slot: i32, after: i64, limit: i64) -> i32`
-- `__able_hash_map_slot_seq(handle: HashMapHandle, slot: i32) -> i64`
-- `__able_hash_map_slot_key(handle: HashMapHandle, slot: i32) -> _`
-- `__able_hash_map_slot_value(handle: HashMapHandle, slot: i32) -> _`
+- `__able_hash_map_next_slot(handle: HashMapHandle, slot: i64, after: i64, limit: i64) -> i64`
+- `__able_hash_map_slot_seq(handle: HashMapHandle, slot: i64) -> i64`
+- `__able_hash_map_slot_key(handle: HashMapHandle, slot: i64) -> _`
+- `__able_hash_map_slot_value(handle: HashMapHandle, slot: i64) -> _`
 
 **Provisional JVM cursor behavior.** At creation, an iterator records
 `limit = map.raw_stamp()`, the sequence number of the next insertion.
@@ -2450,7 +2465,7 @@ keys removed and inserted again.
 - `__able_char_to_codepoint(value: char) -> i32`
 
 **Concurrency bridges (host-provided):**
-- `__able_channel_new(capacity: i32) -> ChannelHandle`
+- `__able_channel_new(capacity: i64) -> ChannelHandle`
 - `__able_channel_send(handle: ChannelHandle, value: _) -> void`
 - `__able_channel_receive(handle: ChannelHandle) -> ?_`
 - `__able_channel_try_send(handle: ChannelHandle, value: _) -> bool`
@@ -2488,16 +2503,16 @@ All user-facing array and string helpers in §§6.12.1–6.12.2 live in the Able
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `len_bytes()` | `fn len_bytes(self: Self) -> u64` | Delegates to `bytes().size()`; returns the number of UTF-8 bytes in the string. |
-| `len_chars()` | `fn len_chars(self: Self) -> u64` | Delegates to `chars().size()`; counts Unicode code points. |
-| `len_graphemes()` | `fn len_graphemes(self: Self) -> u64` | Delegates to `graphemes().size()`; counts user-perceived characters. |
-| `index_of_bytes(needle)` | `fn index_of_bytes(self: Self, needle: String) -> ?u64` | First occurrence of `needle`; returns the number of UTF-8 bytes before it, or `nil`. An empty needle is found at 0. |
-| `index_of_chars(needle)` | `fn index_of_chars(self: Self, needle: String) -> ?u64` | As `index_of_bytes`, but returns the number of code points (`char`s) before the match. |
-| `index_of_graphemes(needle)` | `fn index_of_graphemes(self: Self, needle: String) -> ?u64` | First occurrence of `needle` that starts and ends on grapheme-cluster boundaries; returns the number of graphemes before it, or `nil`. |
+| `len_bytes()` | `fn len_bytes(self: Self) -> i64` | Delegates to `bytes().size()`; returns the number of UTF-8 bytes in the string. |
+| `len_chars()` | `fn len_chars(self: Self) -> i64` | Delegates to `chars().size()`; counts Unicode code points. |
+| `len_graphemes()` | `fn len_graphemes(self: Self) -> i64` | Delegates to `graphemes().size()`; counts user-perceived characters. |
+| `index_of_bytes(needle)` | `fn index_of_bytes(self: Self, needle: String) -> ?i64` | First occurrence of `needle`; returns the number of UTF-8 bytes before it, or `nil`. An empty needle is found at 0. |
+| `index_of_chars(needle)` | `fn index_of_chars(self: Self, needle: String) -> ?i64` | As `index_of_bytes`, but returns the number of code points (`char`s) before the match. |
+| `index_of_graphemes(needle)` | `fn index_of_graphemes(self: Self, needle: String) -> ?i64` | First occurrence of `needle` that starts and ends on grapheme-cluster boundaries; returns the number of graphemes before it, or `nil`. |
 | `last_index_of_bytes/_chars/_graphemes(needle)` | as above | The last such occurrence, counted the same way. |
-| `substring_bytes(start, length?)` | `fn substring_bytes(self: Self, start: u64, length: ?u64 = nil) -> !String` | `start`/`length` in UTF-8 bytes; `length` `nil` means to the end. Returns `RangeError` when out of bounds or when a boundary would split a code point. |
-| `substring_chars(start, length?)` | `fn substring_chars(self: Self, start: u64, length: ?u64 = nil) -> !String` | `start`/`length` in code points; `RangeError` when out of bounds. |
-| `substring_graphemes(start, length?)` | `fn substring_graphemes(self: Self, start: u64, length: ?u64 = nil) -> !String` | `start`/`length` in graphemes; `RangeError` when out of bounds. |
+| `substring_bytes(start, length?)` | `fn substring_bytes(self: Self, start: i64, length: ?i64 = nil) -> !String` | `start`/`length` in UTF-8 bytes; `length` `nil` means to the end. Returns `RangeError` when out of bounds or when a boundary would split a code point. |
+| `substring_chars(start, length?)` | `fn substring_chars(self: Self, start: i64, length: ?i64 = nil) -> !String` | `start`/`length` in code points; `RangeError` when out of bounds. |
+| `substring_graphemes(start, length?)` | `fn substring_graphemes(self: Self, start: i64, length: ?i64 = nil) -> !String` | `start`/`length` in graphemes; `RangeError` when out of bounds. |
 | `split(delimiter)` | `fn split(self: Self, delimiter: String) -> Array String` | Splits by the delimiter (matched by code points). An empty delimiter splits into grapheme clusters. |
 | `replace(old, new)` | `fn replace(self: Self, old: String, new: String) -> String` | Returns a new `String` with all non-overlapping occurrences of `old` replaced by `new`. |
 | `starts_with(prefix)` | `fn starts_with(self: Self, prefix: String) -> bool` | Tests byte-prefix equality (`prefix.len_bytes()` must fit wholly inside the receiver). |
@@ -2514,11 +2529,11 @@ Implementations may surface richer helpers (`to_lower`, `to_upper`, normalizatio
 | `bytes()` | `fn bytes(self: Self) -> (Iterator u8)` | Iterates raw UTF-8 bytes from left to right without allocating (direct view over the internal `Array u8`). |
 | `chars()` | `fn chars(self: Self) -> (Iterator char)` | Yields Unicode code points. Invalid sequences raise `StringEncodingError` (implements `Error`). |
 | `graphemes()` | `fn graphemes(self: Self) -> (Iterator Grapheme)` | Yields extended grapheme clusters computed from scalar values. |
-| `Grapheme.len_bytes()` | `fn len_bytes(self: Self) -> u64` | Returns the byte width of the cluster. |
+| `Grapheme.len_bytes()` | `fn len_bytes(self: Self) -> i64` | Returns the byte width of the cluster. |
 | `Grapheme.bytes()` | `fn bytes(self: Self) -> Array u8` | Clones the underlying byte span for low-level processing. |
 | `Grapheme.as_string()` | `fn as_string(self: Self) -> String` | Materialises the grapheme as its own `String`. |
 
-The iterator types (`StringBytesIter`, `StringCharsIter`, `StringGraphemesIter`) implement `Iterator` so they compose with the rest of the collection API (`map`, `take`, etc.). Each iterator also implements `fn size(self: Self) -> u64` (returning the number of elements remaining); the `len_*` helpers are defined in terms of these `size()` calls, ensuring a single source of truth for length calculations. Grapheme segmentation adopts the Unicode rules; runtimes MAY ship simplified tables as long as they agree across interpreters.
+The iterator types (`StringBytesIter`, `StringCharsIter`, `StringGraphemesIter`) implement `Iterator` so they compose with the rest of the collection API (`map`, `take`, etc.). Each iterator also implements `fn size(self: Self) -> i64` (returning the number of elements remaining); the `len_*` helpers are defined in terms of these `size()` calls, ensuring a single source of truth for length calculations. Grapheme segmentation adopts the Unicode rules; runtimes MAY ship simplified tables as long as they agree across interpreters.
 
 **Position units**
 
@@ -2529,7 +2544,7 @@ The iterator types (`StringBytesIter`, `StringCharsIter`, `StringGraphemesIter`)
 
 **Errors and builders**
 
-Invalid UTF-8 detected during decoding or iteration produces `StringEncodingError`, an `Error` with the offending byte offset. Indexing mistakes (negative offsets, out-of-bounds slices, or attempts to split a code point) raise `RangeError` (or a more specific subtype such as `StringIndexError`). Because `String` values are immutable, construction and concatenation flow through `StringBuilder`, which offers `push_char`, `push_bytes`, `push_string`, and `finish() -> Result String`.
+Invalid UTF-8 detected during decoding or iteration produces `StringEncodingError`, an `Error` with the offending byte offset. Indexing mistakes (negative offsets or lengths, out-of-bounds slices, or attempts to split a code point) raise `RangeError` (or a more specific subtype such as `StringIndexError`). Because `String` values are immutable, construction and concatenation flow through `StringBuilder`, which offers `push_char`, `push_bytes`, `push_string`, and `finish() -> Result String`.
 
 Implementation note: these helpers live in the Able stdlib built atop the kernel string/char bridges. Any temporary native implementations in a runtime are compatibility shims and not part of the kernel contract.
 
@@ -2539,12 +2554,12 @@ Implementation note: these helpers live in the Able stdlib built atop the kernel
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `size()` | `fn size(self: Self) -> u64` | Returns the current element count. |
+| `size()` | `fn size(self: Self) -> i64` | Returns the current element count. |
 | `push(value)` | `fn push(self: Self, value: T) -> void` | Appends `value`, growing the buffer as needed. |
 | `pop()` | `fn pop(self: Self) -> ?T` | Removes and returns the last element, or `nil` if empty. |
-| `get(index)` | `fn get(self: Self, index: u64) -> ?T` | Returns the element at `index` or `nil` if out of bounds. |
-| `set(index, value)` | `fn set(self: Self, index: u64, value: T) -> !void` | Writes to `index` and returns actual `void`, regardless of the stored value; returns `IndexError` (implements `Error`) when out of bounds. |
-| `slice(start, end)` | `fn slice(self: Self, start: i32, end: i32) -> !Array T` | Returns an independently-backed shallow copy of `[start, end)`. Bounds require `0 <= start <= end <= len()`; invalid bounds return `IndexError`; result capacity exactly equals its length. |
+| `get(index)` | `fn get(self: Self, index: i64) -> ?T` | Returns the element at `index` or `nil` if out of bounds. |
+| `set(index, value)` | `fn set(self: Self, index: i64, value: T) -> !void` | Writes to `index` and returns actual `void`, regardless of the stored value; returns `IndexError` (implements `Error`) when out of bounds. |
+| `slice(start, end)` | `fn slice(self: Self, start: i64, end: i64) -> !Array T` | Returns an independently-backed shallow copy of `[start, end)`. Bounds require `0 <= start <= end <= len()`; invalid bounds return `IndexError`; result capacity exactly equals its length. |
 | `clear()` | `fn clear(self: Self) -> void` | Removes all elements (capacity may be retained). |
 
 Out-of-range `set` returns an `IndexError` value; `get` returns `nil`, and
@@ -4696,7 +4711,7 @@ struct IndexError { index: i64, length: i64 }
 impl Error for IndexError { fn message(self: Self) -> String { `index ${self.index} out of bounds for length ${self.length}` } fn cause(self: Self) -> ?Error { nil } }
 
 ## Parsing
-struct Span { start: u64, end: u64 }
+struct Span { start: i64, end: i64 }
 struct ParseError { message: String, span: Span, is_incomplete: bool }
 impl Error for ParseError { fn message(self: Self) -> String { self.message } fn cause(self: Self) -> ?Error { nil } }
 ```
@@ -4964,7 +4979,7 @@ Able exposes a small set of helper functions for coordinating asynchronous work.
     all remaining tasks are blocked on external work. Programs MUST NOT rely on
     a particular scheduling order or use this helper for functional
     synchronization.
--   **`future_pending_tasks()`** - Returns an `i32` count of runnable tasks currently queued on the executor. Cooperative runtimes MUST surface their queue length so fixtures/tests can assert that drains complete. Pre-emptive runtimes MAY return `0` (or a best-effort approximation of outstanding work) when their host scheduler does not expose per-queue metrics. The helper is diagnostic-only; programs MUST NOT rely on its value for functional correctness.
+-   **`future_pending_tasks()`** - Returns an `i64` count of runnable tasks currently queued on the executor. Cooperative runtimes MUST surface their queue length so fixtures/tests can assert that drains complete. Pre-emptive runtimes MAY return `0` (or a best-effort approximation of outstanding work) when their host scheduler does not expose per-queue metrics. The helper is diagnostic-only; programs MUST NOT rely on its value for functional correctness.
 
 The helpers rely on the executor contract:
 
@@ -4974,7 +4989,7 @@ interface Executor {
   fn schedule(task: () -> void) -> void
   fn ensure_tick() -> void
   fn flush() -> void
-  fn pending_tasks() -> i32 ## optional / best-effort for diagnostic helpers
+  fn pending_tasks() -> i64 ## optional / best-effort for diagnostic helpers
 }
 ```
 
@@ -5636,12 +5651,12 @@ Example:
 ```able
 struct Foo { items: Array i64 }
 
-impl Index u64 i64 for Foo {
-  fn get(self: Self, idx: u64) -> !i64 { self.items[idx] }
+impl Index i64 i64 for Foo {
+  fn get(self: Self, idx: i64) -> !i64 { self.items[idx] }
 }
 
-impl IndexMut u64 i64 for Foo {
-  fn set(self: Self, idx: u64, value: i64) -> !void {
+impl IndexMut i64 i64 for Foo {
+  fn set(self: Self, idx: i64, value: i64) -> !void {
     self.items.set(idx, value)!
     void
   }
@@ -6083,13 +6098,13 @@ interface Awaitable Output for SelfType {
     -   Defaults: `case_insensitive=false`, `multiline=false`, `dot_matches_newline=false`, `unicode=true`, `anchored=false`, `unicode_case=false`, `grapheme_mode=false`.
     -   `grapheme_mode` toggles cluster-aware iteration; when true, quantifiers and the `.` atom advance using `String.graphemes()` rather than raw code points.
 -   `struct RegexError = InvalidPattern { message: String, span: Span } | UnsupportedFeature { message: String, hint: ?String } | CompileFailure { message: String }`
--   `struct Span { start: u64, end: u64 }` — byte offsets into the haystack (`start` inclusive, `end` exclusive). Offsets are measured in UTF-8 bytes and never exceed `String.len_bytes()`.
+-   `struct Span { start: i64, end: i64 }` — byte offsets into the haystack (`start` inclusive, `end` exclusive). Offsets are measured in UTF-8 bytes and never exceed `String.len_bytes()`.
 -   `struct Match { matched: String, span: Span, groups: Array Group, named_groups: Map String Group }`
 -   `struct Group { name: ?String, value: ?String, span: ?Span }` — `span=nil` when the group did not participate in the match.
 -   `struct Replacement = Literal(String) | Function(fn (match: Match) -> String)`
 -   `struct RegexIter` implements `(Iterator Match)` and yields successive matches against a haystack.
 -   `struct RegexSet` stores multiple compiled patterns and exposes aggregate matching APIs.
--   `struct RegexSetMatch { pattern_index: u64, span: Span }` identifies one pattern accepted at an iterator-selected span.
+-   `struct RegexSetMatch { pattern_index: i64, span: Span }` identifies one pattern accepted at an iterator-selected span.
 -   `struct RegexSetIter` implements `(Iterator RegexSetMatch)`.
 -   `struct RegexScanner` represents a stateful, streaming matcher that supports chunked input (e.g., sockets/files) without re-scanning from the beginning.
 -   `struct RegexScannerClosed { message: String }` is raised if input is fed after scanner finalization.
@@ -6112,7 +6127,7 @@ All structs are shareable across threads/procs; compiled programs are immutable 
 | `Regex.match` | `fn match(self: Regex, haystack: String) -> ?Match` | Returns the first match (if any). |
 | `Regex.find_all` | `fn find_all(self: Regex, haystack: String) -> RegexIter` | Returns an iterator over non-overlapping matches. The iterator captures a reference to the haystack to keep spans valid. |
 | `Regex.replace` | `fn replace(self: Regex, haystack: String, replacement: Replacement) -> Result String RegexError` | Applies either a literal replacement (`$1`/`\k<name>` substitutions follow the RE2 rules) or a synchronous callback. The callback receives one fully populated `Match` per non-overlapping match, in search order. |
-| `Regex.split` | `fn split(self: Regex, haystack: String, limit: ?u64 = nil) -> Array String` | Splits on non-overlapping matches, preserving empty edge segments. `limit` is the maximum number of delimiter matches to consume; `nil` is unlimited. |
+| `Regex.split` | `fn split(self: Regex, haystack: String, limit: ?i64 = nil) -> Array String` | Splits on non-overlapping matches, preserving empty edge segments. `limit` is the maximum number of delimiter matches to consume; `nil` is unlimited. |
 | `Regex.scan` | `fn scan(self: Regex, haystack: String) -> RegexScanner` | Produces a stateful scanner when chunked processing is required. |
 | `Regex.from_builder` | `fn from_builder(builder: RegexBuilder, options: RegexOptions) -> Result Regex RegexError` | Compiles the already-validated builder expression with the same options and NFA semantics as textual compilation. |
 | `Regex.to_program` | `fn to_program(self: Regex) -> RegexProgram` | Returns a deep snapshot for tooling; it cannot mutate the regex's execution program. |
@@ -6204,7 +6219,7 @@ execute the expression.
 
 -   `RegexSet.compile(patterns: Array String) -> RegexSet | Error` and `RegexSet.compile_with_options(patterns: Array String, options: RegexOptions) -> RegexSet | Error` compile every pattern into one combined NFA. Matching APIs include:
     -   `fn is_match(self: RegexSet, haystack: String) -> bool`
-    -   `fn matches(self: RegexSet, haystack: String) -> Array u64` (each matching source-pattern index exactly once, in ascending source order)
+    -   `fn matches(self: RegexSet, haystack: String) -> Array i64` (each matching source-pattern index exactly once, in ascending source order)
     -   `fn iter(self: RegexSet, haystack: String) -> RegexSetIter`, where `RegexSetIter` implements `(Iterator RegexSetMatch)`.
 -   `RegexScanner` exposes `fn feed(self: RegexScanner, chunk: String) -> void`, `fn flush(self: RegexScanner) -> void`, and `fn next(self: RegexScanner) -> Match | IteratorEnd`. `scan(haystack)` starts an open stream containing `haystack`; callers invoke `flush()` when no more chunks will arrive. Before then, `IteratorEnd` means no match is currently decidable, not necessarily permanent exhaustion. `flush()` is idempotent; feeding a flushed scanner raises an error.
 -   Regex-set matching and iteration scan through the combined NFA rather than once per pattern. Its tagged accept states retain source-pattern identity, so equal or overlapping patterns still yield deterministic results. `iter` selects the leftmost match start; at that start each pattern's preferred match follows §14.2.3 (leftmost-first), and the span of the lowest-numbered pattern matching there is selected; every pattern whose preferred match is that span is yielded once in ascending source-pattern order. It resumes after that span, so shorter same-start and overlapping-later candidates are skipped. A zero-width selected span advances one Unicode scalar before continuing. Every supplied pattern receives the same `RegexOptions`; an invalid pattern or unsupported option fails compilation for the whole set.
