@@ -56,6 +56,20 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - `a.eq(b)` on a type with separate `Eq` and `PartialEq` implementations.
   Now: the one of `Eq`.
 - Does `match` on a `Future T` use the value view (12.3.2)? Now: no.
+- A field of type `?(A -> B)` and a function in scope of the same name, called as
+  `value.name(x)` (9.4 step 1 asks whether the field's value is callable). Now:
+  static code goes by the declared type and calls the function, even when the
+  field holds one; code defined at run time goes by the value.
+- `xs.group_by(f)[key]` needs `import able.collections.hash_map`, since the
+  kernel declares `HashMap` but its `Index` and its methods live there (13.5).
+  Should that package count as the home of `HashMap`, or the implementations
+  move to the kernel? Now: the import is needed and the error asks for an
+  implementation, naming the package only when the program loads it.
+- An implementation at home is visible only if the interface's package is among
+  the module's dependencies (13.5). Is that condition wanted, or should a home
+  implementation always be visible?
+- May a type-qualified function (`Type.name(...)`) share its name with a field?
+  Now: yes, since receiver syntax never finds it (9.4).
 - Does an empty `[]` argument take its element type from another argument's
   annotated lambda (6.1.7, 7.1.4)? Now: it needs an annotation.
 - `v := x or { e => ... e ... }` where `x` may be nil and `e` is then unbound
