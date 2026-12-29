@@ -673,6 +673,7 @@ public final class Dyn {
 				Files.writeString(prior, snapshot.source(), StandardCharsets.UTF_8);
 				args.addAll(List.of("-dynamic-state", prior.toString()));
 			}
+			LinkedLibraries.arguments(args, caller, jar);
 			DynSource.arguments(args, caller);
 			String anchor = DynSource.context(caller);
 			if (anchor != null) args.addAll(List.of("-context-entry", anchor));
@@ -817,7 +818,9 @@ public final class Dyn {
 	}
 	private static Class<?> load(Path jar, String pkg, List<Class<?>> owners, MethodHandles.Lookup nativeOwner, Class<?> sourceOwner, Class<?> classes) throws Exception {
 		URL url = jar.toUri().toURL();
-		Class<?> program = new ChildFirst(url, Dyn.class.getClassLoader(), pkg, owners, classes).loadClass("able.prog.Program");
+		List<Class<?>> libraries = LinkedLibraries.claim(jar);
+		Class<?> program = new ChildFirst(url, Dyn.class.getClassLoader(), pkg, owners, libraries, classes).loadClass("able.prog.Program");
+		LinkedLibraries.bind(program,libraries);
 		if (nativeOwner != null) ScopedGlobals.bind(program,nativeOwner);
         if (sourceOwner != null) NativeModules.bind(program,sourceOwner);
 		Diagnostics.register(program);
@@ -828,6 +831,7 @@ public final class Dyn {
             if (cause instanceof java.lang.Error fatal) throw fatal;
             throw failure;
         }
+		if (sourceOwner != null) NativeModules.libraries(program).publish(program,libraries);
 		return program;
 	}
 	private static final java.util.concurrent.atomic.AtomicLong loaderIDs = new java.util.concurrent.atomic.AtomicLong();
@@ -844,7 +848,7 @@ public final class Dyn {
 		private final List<NominalClasses> globalNominals = new ArrayList<>();
 		private final Map<String, Class<?>> globalClasses = new HashMap<>();
 
-		ChildFirst(URL url, ClassLoader parent, String pkg, List<Class<?>> owners, Class<?> generated) throws IOException {
+		ChildFirst(URL url, ClassLoader parent, String pkg, List<Class<?>> owners, List<Class<?>> libraries, Class<?> generated) throws IOException {
 			super("able-dynamic-" + loaderIDs.incrementAndGet(), new URL[] {url}, parent);
 			var runtime = RuntimeABI.shared(url);
 			shared = runtime.classes();
@@ -854,7 +858,9 @@ public final class Dyn {
 			this.generated = generated;
 			this.generatedNames = generated == null ? Set.of() : generatedNames(generated);
             this.declarationOwners = List.copyOf(owners);
-			for (Class<?> owner : owners) globalNominals.add(new NominalClasses(url, owner, owner.getClassLoader(), shared, sharedArrays));
+			var sources = new LinkedHashSet<>(libraries);
+			sources.addAll(owners);
+			for (Class<?> owner : sources) globalNominals.add(new NominalClasses(url, owner, owner.getClassLoader(), shared, sharedArrays, libraries.contains(owner)));
 		}
 		public String ablePackage() { return pkg; }
 

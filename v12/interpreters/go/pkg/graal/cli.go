@@ -35,7 +35,11 @@ func Run(args []string) int {
 	dynamicGeneric := fs.String("dynamic-generic", "", "producer-owned dynamic generic specialization request")
 	dynamicGenericArguments := fs.String("dynamic-generic-arguments", "", "reified dynamic generic argument types")
 	scopedSource := fs.String("scoped-program", "", "retained program for an owner-scoped specialization")
-	var demandPaths []string
+	var demandPaths, libraryPaths []string
+	fs.Func("linked-library", "jar of a loaded program whose library functions are linked, not compiled again (repeatable)", func(path string) error {
+		libraryPaths = append(libraryPaths, path)
+		return nil
+	})
 	fs.Func("interface-demands", "consumer native generic interface method requests (repeatable)", func(path string) error {
 		demandPaths = append(demandPaths, path)
 		return nil
@@ -85,6 +89,13 @@ func Run(args []string) int {
 		}
 		incomingInterfaceDemands = append(incomingInterfaceDemands, demands...)
 	}
+	previousLibraries := linkedLibraries
+	defer func() { linkedLibraries = previousLibraries }()
+	linkedLibraries, genericErr = readLinkedLibraries(libraryPaths)
+	if genericErr != nil {
+		fmt.Fprintln(os.Stderr, genericErr)
+		return 1
+	}
 	path := fs.Arg(0)
 	previousTypeImports := incomingDynamicTypeImports
 	defer func() { incomingDynamicTypeImports = previousTypeImports }()
@@ -113,7 +124,9 @@ func Run(args []string) int {
 	if *scopedSource != "" {
 		incomingScopedProgram, err = os.ReadFile(*scopedSource)
 		if err == nil {
-			jar, err = compileScopedProgram(incomingScopedProgram)
+			jar, err = withEvaluationFailures(func() ([]byte, error) {
+				return withDeadCodeFallback(func() ([]byte, error) { return compileScopedProgram(incomingScopedProgram) })
+			})
 		}
 		if err == nil && *contextEntry != "" {
 			jar, err = withSourceContext(jar, anchor) // The helper can load packages too.

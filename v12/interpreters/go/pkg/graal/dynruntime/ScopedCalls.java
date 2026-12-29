@@ -149,6 +149,8 @@ public final class ScopedCalls {
                 Files.writeString(arguments,argumentTypes,StandardCharsets.UTF_8);
                 command.addAll(List.of("-dynamic-generic-arguments",arguments.toString()));
             }
+            if (classes == null) LinkedLibraries.arguments(command,owner.lookupClass(),jar);
+            else LinkedLibraries.helperArguments(command,classes,jar);
             DynSource.arguments(command,owner.lookupClass());
             String anchor = DynSource.context(owner.lookupClass());
             if (anchor != null) command.addAll(List.of("-context-entry",anchor));

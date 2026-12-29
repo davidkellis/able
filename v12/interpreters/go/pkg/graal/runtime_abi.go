@@ -17,6 +17,7 @@ func runtimeABIMetadata(classes map[string][]byte, structs map[string]*structLay
 	names[kernelErrorWrapperClass] = true
 	names[parseSpanClass] = true
 	names[rangeClass] = true
+	names[graphemeClass] = true
 	for _, name := range []string{truthClass, interfaceViewClass, semanticOwnerClass, semanticErrorViewClass,
 		cellLongClass, cellFloatClass, cellDoubleClass, cellBoolClass, cellRefClass, globalErrorClass} {
 		names[name] = true

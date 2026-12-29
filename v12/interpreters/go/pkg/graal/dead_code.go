@@ -80,6 +80,7 @@ type deadCodePlan struct {
 	program   *constPool
 	whole     map[string]bool // packages whose bodies are all lowered
 	late      *lateBodies     // entries of pruned functions; nil without dynamic code
+	libraries []*linkedLibrary
 }
 
 func (p *deadCodePlan) noteReference(pool *constPool, name string) {
@@ -115,6 +116,16 @@ func deadCodeDebug() bool { return os.Getenv("ABLE_GRAAL_PRUNE_DEBUG") != "" }
 // references a body it dropped, it compiles again lowering everything.
 func withDeadCodeFallback(compile func() ([]byte, error)) ([]byte, error) {
 	body, err := compile()
+	var differs *linkedClassError
+	if errors.As(err, &differs) {
+		if deadCodeDebug() {
+			fmt.Fprintf(os.Stderr, "ablegraal: not linking: %v\n", differs)
+		}
+		previous := linkingDisabled
+		linkingDisabled = true
+		defer func() { linkingDisabled = previous }()
+		body, err = compile()
+	}
 	var miss *deadCodeMissError
 	if !errors.As(err, &miss) {
 		return body, err
@@ -417,6 +428,7 @@ func planDeadCode(modules []deadCodeModule, seed *deadCodePlan) *deadCodePlan {
 	}
 	if dynamic || mode == "late" || seed != nil && seed.late != nil {
 		plan.late = &lateBodies{}
+		plan.libraries = activeLinkedLibraries()
 	}
 	return plan
 }
@@ -483,13 +495,29 @@ func compilingDynamicRuntimeCode() bool {
 
 // lowers reports whether fn's body is emitted.
 func (p *deadCodePlan) lowers(fn *fnSig) bool {
+	lowers := p.selects(fn)
+	if lowers && p.keepsEntries() {
+		p.late.lowered = append(p.late.lowered, fn)
+	}
+	return lowers
+}
+
+func (p *deadCodePlan) selects(fn *fnSig) bool {
 	if p == nil || fn == nil || fn.fn == nil || fn.fn.ID == nil {
 		return true
 	}
 	if fn.jvm == "able_main" || fn.exportedEntry || fn.home == nil || p.whole[fn.home.full] {
 		return true
 	}
-	if p.late != nil && (fn.extern != nil || lateTarget(fn)) {
+	if p.keepsEntries() && lateTarget(fn) {
+		return true
+	}
+	if p.links(fn) {
+		p.pruned[fn.jvm] = true
+		p.late.add(fn)
+		return false
+	}
+	if p.keepsEntries() && fn.extern != nil {
 		return true // host code keeps its state in one class
 	}
 	name := fn.fn.ID.Name

@@ -33,6 +33,8 @@ public final class NominalClasses {
         final Map<String, Candidate> candidates = new HashMap<>();
         final Map<String, byte[]> images = new HashMap<>();
         String codeContext;
+        final Set<String> libraryCallers = new HashSet<>(); // classes that call only library functions of Program
+        String library = "";
         Artifact(URL source) {
             this.source = source;
             try (ZipFile archive = open()) {
@@ -40,6 +42,12 @@ public final class NominalClasses {
                 if (context != null) {
                     String text = new String(archive.getInputStream(context).readAllBytes(), StandardCharsets.UTF_8);
                     if (text.matches("ABLE-JVM-CODE-CONTEXT-1\n[0-9a-f]{64}\n")) codeContext = text;
+                }
+                var functions = archive.getEntry("META-INF/able-jvm-library");
+                if (functions != null) {
+                    String[] rows = new String(archive.getInputStream(functions).readAllBytes(), StandardCharsets.UTF_8).split("\n");
+                    library = rows[1]; // the compiler
+                    for (String row : rows) if (row.startsWith("C\t")) libraryCallers.add(row.substring(2).replace('/', '.'));
                 }
                 var entry = archive.getEntry(metadata);
                 if (entry == null) return;
@@ -88,6 +96,7 @@ public final class NominalClasses {
 
     private final Artifact local;
     private final Artifact inherited;
+    private final boolean linked; // the anchor is a program local links to
     private final ClassLoader parent;
     private final Set<String> runtime;
     private final Map<String, Class<?>> sharedArrays;
@@ -96,6 +105,12 @@ public final class NominalClasses {
 
     public NominalClasses(URL source, Class<?> anchor, ClassLoader parent, Set<String> runtime,
             Map<String, Class<?>> sharedArrays) {
+        this(source, anchor, parent, runtime, sharedArrays, false);
+    }
+
+    NominalClasses(URL source, Class<?> anchor, ClassLoader parent, Set<String> runtime,
+            Map<String, Class<?>> sharedArrays, boolean linked) {
+        this.linked = linked;
         local = new Artifact(source);
         inherited = parents.get(anchor);
         this.parent = parent;
@@ -209,7 +224,13 @@ public final class NominalClasses {
         byte[] bytes = local.image(name);
         if (!digest(bytes).equals(mine.digest()) || !digest(ancestor.image(name)).equals(mine.digest())) return false;
         pending.add(name);
-        for (String dependency : dependencies(bytes)) if (!verify(dependency, pending, ancestor)) return false;
+        // Equal library functions run the same in either Program.
+        boolean library = linked && local.library.equals(ancestor.library)
+            && local.libraryCallers.contains(name) && ancestor.libraryCallers.contains(name);
+        for (String dependency : dependencies(bytes)) {
+            if (library && (dependency.equals("able.prog.Program") || dependency.startsWith("able.prog.Program$"))) continue;
+            if (!verify(dependency, pending, ancestor)) return false;
+        }
         return true;
     }
 

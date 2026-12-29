@@ -34,21 +34,25 @@ public final class NativeModules {
     }
     private static final class Universe {
         final ConcurrentHashMap<String,Entry> modules = new ConcurrentHashMap<>();
+        final LinkedLibraries.Registry libraries;
+        Universe(Class<?> root) { libraries = new LinkedLibraries.Registry(root); }
     }
     private static final class Ownership {
-        Universe universe = new Universe();
+        Universe universe;
         boolean bound;
+        Ownership(Class<?> program) { universe = new Universe(program); }
     }
     // Execution identity is an actual capability. Equal paths or class images
     // do not merge two independently loaded Program roots. ClassValue avoids a
     // process-global strong map that keeps retired executable roots alive.
     private static final ClassValue<Ownership> ownership = new ClassValue<>() {
-        protected Ownership computeValue(Class<?> program) { return new Ownership(); }
+        protected Ownership computeValue(Class<?> program) { return new Ownership(program); }
     };
     private static Universe universe(Class<?> program) {
         Ownership owner = ownership.get(program);
         synchronized(owner) { return owner.universe; }
     }
+    static LinkedLibraries.Registry libraries(Class<?> program) { return universe(program).libraries; }
     static void bind(Class<?> program, Class<?> source) {
         Universe inherited = universe(source);
         Ownership owner = ownership.get(program);

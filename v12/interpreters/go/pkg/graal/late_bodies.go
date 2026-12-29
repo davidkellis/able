@@ -27,6 +27,7 @@ type lateBodies struct {
 	functions []*fnSig
 	entries   map[string]bool // emitted entries by JVM name
 	seen      map[string]bool
+	lowered   []*fnSig // functions whose bodies Program has
 }
 
 func (l *lateBodies) add(fn *fnSig) {
@@ -69,6 +70,9 @@ func requestedNames() []string {
 	if request := incomingDynamicGeneric; request != nil {
 		names = append(names, request.Name)
 		names = append(names, request.LateNames...)
+		for _, nominal := range request.Nominals {
+			names = append(names, nominal.Name)
+		}
 	}
 	return names
 }
@@ -145,7 +149,7 @@ func (p *constPool) lateBodyIndex(name, desc string) int {
 }
 
 // lateBodiesMetadata tells the runtime how to ask for each body: its source
-// name and the type that owns it.
+// name, the type that owns it, and whether a loaded program has it already.
 func lateBodiesMetadata(classes map[string][]byte) error {
 	if !activeDeadCode.keepsEntries() || len(activeDeadCode.late.entries) == 0 {
 		return nil
@@ -165,7 +169,11 @@ func lateBodiesMetadata(classes map[string][]byte) error {
 				owner = deadCodeStructName(layout)
 			}
 		}
-		rows = append(rows, fmt.Sprintf("%s\t%s\t%s", fn.jvm, fn.fn.ID.Name, owner))
+		linked := ""
+		if activeDeadCode.links(fn) {
+			linked = "linked"
+		}
+		rows = append(rows, fmt.Sprintf("%s\t%s\t%s\t%s", fn.jvm, fn.fn.ID.Name, owner, linked))
 	}
 	sort.Strings(rows)
 	classes[lateBodiesPath] = []byte("ABLE-JVM-LATE-BODIES-1\n" + strings.Join(rows, "\n") + "\n")

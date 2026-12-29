@@ -102,6 +102,9 @@ func withEvaluationFailures(compile func() ([]byte, error)) ([]byte, error) {
 	defer func() { evaluationFailures = previous }()
 	for {
 		body, err := compile()
+		if errors.Is(err, errEvaluationFailuresNoted) {
+			continue
+		}
 		var failure *evaluationFailure
 		if !errors.As(err, &failure) {
 			return body, err
@@ -113,12 +116,48 @@ func withEvaluationFailures(compile func() ([]byte, error)) ([]byte, error) {
 	}
 }
 
+// errEvaluationFailuresNoted asks withEvaluationFailures to compile again.
+var errEvaluationFailuresNoted = errors.New("evaluation failures noted")
+
+// compilingWithoutKernel is set while a unit is tried without the kernel, whose
+// failures count only when it fails with the kernel too.
+var compilingWithoutKernel bool
+
+// evaluationFailureNotes lets a pass over functions go on past an operation
+// that cannot apply, so that one compilation finds those of all functions.
+type evaluationFailureNotes struct{ any bool }
+
+// pass returns nil when the pass can go on. Once a failure is noted, another
+// error can be its consequence: only the next compilation decides.
+func (notes *evaluationFailureNotes) pass(err error) error {
+	if err == nil || evaluationFailures == nil || compilingWithoutKernel {
+		return err
+	}
+	var failure *evaluationFailure
+	if errors.As(err, &failure) && failure.key != "" && evaluationFailures[failure.key] == "" {
+		evaluationFailures[failure.key] = failure.message
+		notes.any = true
+		return nil
+	}
+	if notes.any {
+		return errEvaluationFailuresNoted
+	}
+	return err
+}
+
+func (notes *evaluationFailureNotes) finish() error {
+	if notes.any {
+		return errEvaluationFailuresNoted
+	}
+	return nil
+}
+
 // kernelEvaluationFailure chooses the error of a unit that compiles neither
 // without the kernel nor with it. An operation that needs the kernel's
 // implementations fails without them, so only the second failure is noted.
 func kernelEvaluationFailure(alone, loaded error) error {
 	var failure *evaluationFailure
-	if errors.As(loaded, &failure) {
+	if errors.As(loaded, &failure) || errors.Is(loaded, errEvaluationFailuresNoted) {
 		return loaded
 	}
 	if errors.As(alone, &failure) {

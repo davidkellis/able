@@ -61,6 +61,7 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 			modules[mod.Package] = mod.AST
 		}
 	}
+	setLibraryHashes(program)
 	sourcePlan := planProgramDeadCode(program, dynamicSource...)
 	var order []*pkgScope
 	for _, mod := range driver.KernelFirst(program.Modules) {
@@ -422,6 +423,7 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 			specs[fn.jvm] = fn
 		}
 	}
+	var notes evaluationFailureNotes
 	for _, fn := range fns {
 		if fn.generic {
 			continue
@@ -429,7 +431,10 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		context := &gen{file: filename, fns: byName, spawns: &spawns, structs: structs,
 			arrays: arrays, ifaces: ifaces, generics: generics, specs: specs}
 		if _, err := context.functionReturn(fn); err != nil {
-			return nil, err
+			if err := notes.pass(err); err != nil {
+				return nil, err
+			}
+			continue
 		}
 		noteArrayType(arrays, fn.ret)
 	}
@@ -439,10 +444,13 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 			continue
 		}
 		method, err := emitFunction(filename, pool, fn, byName, &spawns, structs, arrays, ifaces, generics, specs)
-		if err != nil {
+		if err := notes.pass(err); err != nil {
 			return nil, err
 		}
 		methods = append(methods, method)
+	}
+	if err := notes.finish(); err != nil {
+		return nil, err
 	}
 	if err := emitQueuedImpls(filename, pool, byName, &spawns, structs, arrays, ifaces, generics, specs, &methods); err != nil {
 		return nil, err
@@ -791,6 +799,12 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	} else if len(body) != 0 {
 		classes[scopedProgramPath] = body
+	}
+	if err := activeDeadCode.checkLinkedClasses(classes); err != nil {
+		return nil, err
+	}
+	if err := linkedLibraryMetadata(classes); err != nil {
+		return nil, err
 	}
 	if err := activeDeadCode.check(pool); err != nil {
 		return nil, err

@@ -85,6 +85,9 @@ func compileScopedProgram(body []byte) ([]byte, error) {
 		return nil, fmt.Errorf("invalid scoped program request")
 	}
 	resetCompileState()
+	if state.Dynamic {
+		defer compilingDynamicCode()()
+	}
 	previousDirectory := sourceDirectory
 	sourceDirectory = state.Dir
 	defer func() { sourceDirectory = previousDirectory }()
@@ -135,6 +138,8 @@ func compileScopedProgram(body []byte) ([]byte, error) {
 			exports = append(exports, parsed.Exports...)
 			statements = append(statements, parsed.Body...)
 			mod.Files = append(mod.Files, file.Path)
+			mod.SourceFiles = append(mod.SourceFiles, driver.SourceFileSnapshot{Path: file.Path,
+				SHA256: sha256.Sum256([]byte(file.Source)), Bytes: int64(len(file.Source))})
 		}
 		mod.AST = ast.NewModuleWithExports(statements, imports, exports, packageStatement)
 		program.Modules = append(program.Modules, mod)

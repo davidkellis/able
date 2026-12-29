@@ -73,7 +73,9 @@ func compileFileBody(path string, source []byte, module *ast.Module, searchPaths
 	var body []byte
 	var err error
 	if module.Package == nil && len(module.Imports) == 0 && !referencesKernelScope(module) && (!compilerIncludeTests || runtimeSourceFlag(dynamicSource)) {
+		compilingWithoutKernel = true
 		body, err = compileSource(path, source, dynamicSource...)
+		compilingWithoutKernel = false
 		// The single-file path compiles without the kernel; a program that
 		// needs it (for example `==` through the kernel's Array or Eq
 		// implementations) compiles through the loader instead. Its error

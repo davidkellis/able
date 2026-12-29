@@ -29,9 +29,8 @@ func codeContextFileHash(path string) (string, error) {
 	return fmt.Sprintf("%x", hash.Sum(nil)), nil
 }
 
-// Equal source is sufficient only with the same compiler, imported inputs and
-// live storage contracts. Generated entry wrappers do not change that graph.
-func dynamicCodeContext(state dynamicDeclarationState) ([]byte, error) {
+// compilerHash identifies the running compiler.
+func compilerHash() (string, error) {
 	codeCompilerOnce.Do(func() {
 		path, err := os.Executable()
 		if err != nil {
@@ -40,8 +39,14 @@ func dynamicCodeContext(state dynamicDeclarationState) ([]byte, error) {
 		}
 		codeCompilerHash, codeCompilerError = codeContextFileHash(path)
 	})
-	if codeCompilerError != nil {
-		return nil, codeCompilerError
+	return codeCompilerHash, codeCompilerError
+}
+
+// Equal source is sufficient only with the same compiler, imported inputs and
+// live storage contracts. Generated entry wrappers do not change that graph.
+func dynamicCodeContext(state dynamicDeclarationState) ([]byte, error) {
+	if _, err := compilerHash(); err != nil {
+		return nil, err
 	}
 	records := mergeDynamicDeclarations(state.declarations, state.templates)
 	sort.Slice(records, func(i, j int) bool {

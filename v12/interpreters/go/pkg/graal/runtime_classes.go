@@ -77,7 +77,7 @@ var (
 		"InterfaceDemands.java",
 		"InterfaceProofSites.java",
 		"KernelFailure.java",
-		"LateBodies.java",
+		"LateBodies.java", "LinkedLibraries.java",
 		"Mutex.java",
 		"NativeMembers.java",
 		"NativeModules.java",

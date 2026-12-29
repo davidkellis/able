@@ -25,7 +25,7 @@ public final class LateBodies {
     private static final String path = "META-INF/able-jvm-late-bodies";
     private static final String requestPath = "META-INF/able-jvm-late-request";
     private static final String header = "ABLE-JVM-LATE-BODIES-1\n";
-    private record Entry(String name, String owner) {}
+    private record Entry(String name, String owner, boolean linked) {}
 
     /** The late functions of one Program and the helpers that hold their bodies. */
     private static final class Bodies {
@@ -47,8 +47,8 @@ public final class LateBodies {
                 for (String line : text.substring(header.length()).split("\n")) {
                     if (line.isEmpty()) continue;
                     String[] row = line.split("\t",-1);
-                    if (row.length != 3) throw new IllegalStateException("invalid late function");
-                    result.put(row[0],new Entry(row[1],row[2]));
+                    if (row.length != 4) throw new IllegalStateException("invalid late function");
+                    result.put(row[0],new Entry(row[1],row[2],row[3].equals("linked")));
                 }
                 var base = archive.getEntry(requestPath);
                 String request = "{\"version\":1,\"name\":\"$late\"}";
@@ -88,6 +88,10 @@ public final class LateBodies {
 
     private static MethodHandle body(MethodHandles.Lookup caller, String name, MethodType type) {
         Bodies bodies = programs.get(caller.lookupClass());
+        if (entry(bodies,name).linked()) {
+            MethodHandle loaded = LinkedLibraries.find(caller.lookupClass(),name,type);
+            if (loaded != null) return loaded;
+        }
         Class<?> helper = bodies.compiled.get(name);
         if (helper == null) helper = compile(caller,bodies,name);
         try { return MethodHandles.publicLookup().findStatic(helper,name,type); }
