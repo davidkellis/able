@@ -52,10 +52,12 @@ func lateTarget(fn *fnSig) bool {
 }
 
 // narrowRequest reports a request for functions of a program that is already
-// compiled: it lowers only what they reach.
+// compiled: it lowers only what they reach. A request for late bodies repeats
+// the compilation that left them out, whose code may be what instantiates
+// them.
 func narrowRequest() bool {
 	request := incomingDynamicGeneric
-	return request != nil && request.Captured == nil && request.Polymorphic == nil
+	return request != nil && request.Name != lateRequest && request.Captured == nil && request.Polymorphic == nil
 }
 
 // requestedNames are the functions and types a run-time request names.
