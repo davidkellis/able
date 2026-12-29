@@ -44,6 +44,7 @@ func TestLinkedLibrariesSharePackageVariables(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("ABLE_STDLIB_ROOT", library)
+	t.Setenv("ABLE_HOME", t.TempDir()) // no override that names another copy
 
 	const define = `
   dyn.def_package("first")!!.def {
