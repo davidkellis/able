@@ -305,18 +305,10 @@ func emitStringClass() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	var limits []methodInfo
-	for _, emit := range []func(*constPool) (methodInfo, error){emitArrayRoom, emitArrayCapacityCheck, emitStringConcat} {
-		method, err := emit(pool)
-		if err != nil {
-			return nil, err
-		}
-		limits = append(limits, method)
-	}
 	image := &classImage{
 		name:    stringClass,
 		super:   "java/lang/Object",
-		methods: append(limits, lenBytes, split, splitDelim, splitChars, replace, replaceEmpty, end, exact, okValue, rangeFail, nextByte),
+		methods: []methodInfo{lenBytes, split, splitDelim, splitChars, replace, replaceEmpty, end, exact, okValue, rangeFail, nextByte},
 		pool:    pool,
 	}
 	return image.bytes(), nil

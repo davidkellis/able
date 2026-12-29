@@ -359,6 +359,9 @@ func (g *gen) emitLoadedInteger(op string, typ valType, at ast.Node) (valType, e
 				}
 				return typ, nil
 			}
+			if g.emitSmallSum(op, at) {
+				return typ, nil
+			}
 			name := map[string]string{"+": "addExact", "-": "subtractExact", "*": "multiplyExact"}[op]
 			g.a.invoke(0xb8, "java/lang/Math", name, "(JJ)J", false)
 		} else {

@@ -8,7 +8,7 @@ func emitArrayMetadataCapacity(pool *constPool, layout arrayLayout) (methodInfo,
 	a.noteLocal(1, vinfo{kind: vtLong})
 	emitArrayMetadataNonnegative(a, "capacity")
 	a.lload(1)
-	a.invoke(0xb8, stringClass, "arrayCapacity", "(J)I", false)
+	a.invoke(0xb8, limitsClass, "arrayCapacity", "(J)I", false)
 	a.popInt()
 	a.aload(0)
 	a.getfield(layout.className, "data", layout.dataDesc)

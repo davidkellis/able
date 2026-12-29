@@ -47,7 +47,7 @@ func (g *gen) emitBinary(expr *ast.BinaryExpression) (valType, error) {
 				return valType{}, err
 			}
 		}
-		g.a.invoke(0xb8, stringClass, "concat", stringPairDesc, false)
+		g.a.invoke(0xb8, limitsClass, "concat", stringPairDesc, false)
 		return stringType(), nil
 	}
 	if leftType.numeric() && rightType.numeric() && (leftType.floating() || rightType.floating() || expr.Operator == "/") {
@@ -65,7 +65,7 @@ func (g *gen) emitBinary(expr *ast.BinaryExpression) (valType, error) {
 		return valType{}, err
 	}
 	if expr.Operator == "+" && left.kind == kindString && right.kind == kindString {
-		g.a.invoke(0xb8, stringClass, "concat", stringPairDesc, false)
+		g.a.invoke(0xb8, limitsClass, "concat", stringPairDesc, false)
 		return stringType(), nil
 	}
 	if left.kind != kindLong || right.kind != kindLong || !arithmetic(expr.Operator) {

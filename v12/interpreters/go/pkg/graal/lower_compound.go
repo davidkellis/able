@@ -336,7 +336,7 @@ func (g *gen) emitFieldCompound(mem *ast.MemberAccessExpression, rhs ast.Express
 
 func (g *gen) emitCompoundOp(op string, typ valType, at ast.Node) error {
 	if typ.kind == kindString && op == "+" {
-		g.a.invoke(0xb8, stringClass, "concat", stringPairDesc, false)
+		g.a.invoke(0xb8, limitsClass, "concat", stringPairDesc, false)
 		return nil
 	}
 	if typ.kind == kindLong {
