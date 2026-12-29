@@ -81,7 +81,7 @@ func compileScopedProgram(body []byte) ([]byte, error) {
 	if err := json.Unmarshal(body, &state); err != nil {
 		return nil, err
 	}
-	if state.Version != 1 || len(state.Modules) == 0 || incomingDynamicGeneric == nil || incomingDynamicGeneric.Scope == "" && incomingDynamicGeneric.Captured == nil {
+	if state.Version != 1 || len(state.Modules) == 0 || incomingDynamicGeneric == nil || incomingDynamicGeneric.Scope == "" && len(incomingDynamicGeneric.Late) == 0 && incomingDynamicGeneric.Captured == nil {
 		return nil, fmt.Errorf("invalid scoped program request")
 	}
 	resetCompileState()

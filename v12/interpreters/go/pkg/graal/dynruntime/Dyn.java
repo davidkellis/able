@@ -801,23 +801,23 @@ public final class Dyn {
 		return load(jar, pkg, List.of());
 	}
 	static Class<?> load(Path jar, String pkg, List<Class<?>> owners) throws Exception {
-		return load(jar,pkg,owners,null,null);
+		return load(jar,pkg,owners,null,null,null);
 	}
 	static Class<?> load(Path jar, String pkg, List<Class<?>> owners, Class<?> sourceOwner) throws Exception {
-        return load(jar,pkg,owners,null,sourceOwner);
+        return load(jar,pkg,owners,null,sourceOwner,null);
     }
-	static Class<?> loadScoped(Path jar, List<Class<?>> owners, MethodHandles.Lookup owner, byte[] expectedSource) throws Exception {
+	static Class<?> loadScoped(Path jar, List<Class<?>> owners, MethodHandles.Lookup owner, byte[] expectedSource, Class<?> classes) throws Exception {
 		try (var archive = new ZipFile(jar.toFile())) {
 			var entry = archive.getEntry("META-INF/able-jvm-scoped-program");
 			if (entry == null || !java.util.Arrays.equals(expectedSource,archive.getInputStream(entry).readAllBytes()))
 				throw new IOException("scoped helper does not retain its owner's source");
 		}
 		String pkg = owner.lookupClass().getClassLoader() instanceof DynLocals.Context context ? context.ablePackage() : "";
-		return load(jar,pkg,owners,owner,owner.lookupClass());
+		return load(jar,pkg,owners,owner,owner.lookupClass(),classes);
 	}
-	private static Class<?> load(Path jar, String pkg, List<Class<?>> owners, MethodHandles.Lookup nativeOwner, Class<?> sourceOwner) throws Exception {
+	private static Class<?> load(Path jar, String pkg, List<Class<?>> owners, MethodHandles.Lookup nativeOwner, Class<?> sourceOwner, Class<?> classes) throws Exception {
 		URL url = jar.toUri().toURL();
-		Class<?> program = new ChildFirst(url, Dyn.class.getClassLoader(), pkg, owners).loadClass("able.prog.Program");
+		Class<?> program = new ChildFirst(url, Dyn.class.getClassLoader(), pkg, owners, classes).loadClass("able.prog.Program");
 		if (nativeOwner != null) ScopedGlobals.bind(program,nativeOwner);
         if (sourceOwner != null) NativeModules.bind(program,sourceOwner);
 		Diagnostics.register(program);
@@ -839,20 +839,37 @@ public final class Dyn {
 		private final String pkg;
         private final List<Class<?>> declarationOwners;
         private volatile boolean published;
+		private final Class<?> generated; // the program whose generated classes this one uses
+		private final Set<String> generatedNames;
 		private final List<NominalClasses> globalNominals = new ArrayList<>();
 		private final Map<String, Class<?>> globalClasses = new HashMap<>();
 
-		ChildFirst(URL url, ClassLoader parent, String pkg, List<Class<?>> owners) throws IOException {
+		ChildFirst(URL url, ClassLoader parent, String pkg, List<Class<?>> owners, Class<?> generated) throws IOException {
 			super("able-dynamic-" + loaderIDs.incrementAndGet(), new URL[] {url}, parent);
 			var runtime = RuntimeABI.shared(url);
 			shared = runtime.classes();
 			sharedArrays = runtime.arrays();
 			nominals = new NominalClasses(url, Dyn.class, parent, shared, sharedArrays);
 			this.pkg = pkg;
+			this.generated = generated;
+			this.generatedNames = generated == null ? Set.of() : generatedNames(generated);
             this.declarationOwners = List.copyOf(owners);
 			for (Class<?> owner : owners) globalNominals.add(new NominalClasses(url, owner, owner.getClassLoader(), shared, sharedArrays));
 		}
 		public String ablePackage() { return pkg; }
+
+		/** The generated classes of a program, except those named only by a serial number. */
+		private static Set<String> generatedNames(Class<?> program) throws IOException {
+			Set<String> names = new HashSet<>();
+			if (program.getClassLoader() instanceof ChildFirst helper) names.addAll(helper.generatedNames);
+			try (ZipFile archive = new ZipFile(Path.of(java.net.URI.create(program.getProtectionDomain().getCodeSource().getLocation().toExternalForm())).toFile())) {
+				archive.stream().map(entry -> entry.getName()).filter(name -> name.startsWith("able/prog/") && name.endsWith(".class"))
+					.map(name -> name.substring(0, name.length() - ".class".length()).replace('/', '.'))
+					.filter(name -> !ProgramParts.programClass(name) && !serial.matcher(name).matches()).forEach(names::add);
+			}
+			return names;
+		}
+		private static final java.util.regex.Pattern serial = java.util.regex.Pattern.compile("able\\.prog\\.[A-Za-z]+_?[0-9]{1,9}");
         public boolean published() { return published; }
         public void markPublished() { published = true; }
         public List<Class<?>> declarationOwners() { return declarationOwners; }
@@ -889,6 +906,7 @@ public final class Dyn {
 					|| name.equals("able.prog.Console") || name.startsWith("able.prog.Console$")) {
 				return super.loadClass(name, resolve);
 			}
+			if (generatedNames.contains(name)) return Class.forName(name, false, generated.getClassLoader());
 			if (name.startsWith("able.prog.")) {
 				Class<?> nominal = nominals.sharedClass(name);
 				if (nominal != null) return nominal;

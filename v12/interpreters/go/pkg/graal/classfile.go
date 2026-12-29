@@ -35,7 +35,9 @@ type constPool struct {
 	strs       map[string]int
 	dynamic    map[string]int
 	bootstraps []bootstrapMethod
-	slots      int
+	// lateBootstrap is one more than the index of the late bodies' bootstrap.
+	lateBootstrap int
+	slots         int
 }
 
 type cpItem struct {

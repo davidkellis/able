@@ -112,6 +112,23 @@ public final class ScopedCalls {
     }
 
     private static DynGenerics.Target compile(MethodHandles.Lookup owner, Key key) throws Exception {
+        Class<?> helper = helper(owner,null,key.request(),key.arguments(),key.owners());
+        String entry = "$dynamic_generic_entry";
+        String declaration = Dyn.readABI(Path.of(helper.getProtectionDomain().getCodeSource().getLocation().toURI())).get(entry);
+        if (declaration == null) throw new IOException("scoped helper lacks its native export");
+        for (var method : ProgramParts.declaredMethods(helper))
+            if (method.getName().equals(entry))
+                return new DynGenerics.Target(MethodHandles.publicLookup().unreflect(method),
+                    declaration.isEmpty() ? null : declaration,helper,entry);
+        throw new IOException("scoped helper lacks its native method");
+    }
+
+    /**
+     * Compiles a request in owner's program. With classes, the helper uses that
+     * program's own generated classes and defines only the ones it lacks.
+     */
+    static Class<?> helper(MethodHandles.Lookup owner, Class<?> classes, String requestBody, String argumentTypes,
+            List<Class<?>> owners) throws Exception {
         byte[] source;
         try (var archive = new ZipFile(Path.of(owner.lookupClass().getProtectionDomain().getCodeSource().getLocation().toURI()).toFile())) {
             var entry = archive.getEntry(sourcePath);
@@ -126,10 +143,10 @@ public final class ScopedCalls {
             Path snapshot = directory.resolve("program.json"), request = directory.resolve("request.json");
             Path arguments = directory.resolve("arguments.txt"), jar = directory.resolve("specialization.jar");
             Files.write(snapshot,source);
-            Files.writeString(request,key.request(),StandardCharsets.UTF_8);
+            Files.writeString(request,requestBody,StandardCharsets.UTF_8);
             var command = new ArrayList<>(List.of(compiler,"-scoped-program",snapshot.toString(),"-dynamic-generic",request.toString()));
-            if (!key.arguments().isEmpty()) {
-                Files.writeString(arguments,key.arguments(),StandardCharsets.UTF_8);
+            if (!argumentTypes.isEmpty()) {
+                Files.writeString(arguments,argumentTypes,StandardCharsets.UTF_8);
                 command.addAll(List.of("-dynamic-generic-arguments",arguments.toString()));
             }
             DynSource.arguments(command,owner.lookupClass());
@@ -139,21 +156,12 @@ public final class ScopedCalls {
             DynCompiler.Result compiled = DynCompiler.run(command);
             if (compiled.exit() != 0)
                 throw new KernelFailure("CallError",DynCompiler.message(compiled.output()));
-            var carriers = new ArrayList<>(key.owners());
+            var carriers = new ArrayList<>(owners);
             carriers.add(owner.lookupClass());
-            Class<?> helper = Dyn.loadScoped(jar,carriers,owner,source);
-            String entry = "$dynamic_generic_entry";
-            String declaration = Dyn.readABI(jar).get(entry);
-            if (declaration == null) throw new IOException("scoped helper lacks its native export");
-            for (var method : ProgramParts.declaredMethods(helper)) {
-                if (!method.getName().equals(entry)) continue;
-                var result = new DynGenerics.Target(MethodHandles.publicLookup().unreflect(method),
-                    declaration.isEmpty() ? null : declaration,helper,entry);
-                cleaner.register(helper.getClassLoader(),() -> remove(directory));
-                retained = true;
-                return result;
-            }
-            throw new IOException("scoped helper lacks its native method");
+            Class<?> helper = Dyn.loadScoped(jar,carriers,owner,source,classes);
+            cleaner.register(helper.getClassLoader(),() -> remove(directory));
+            retained = true;
+            return helper;
         } finally { if (!retained) remove(directory); }
     }
 

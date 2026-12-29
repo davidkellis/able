@@ -21,6 +21,9 @@ type dynamicGenericRequest struct {
 	Version     int                             `json:"version"`
 	Name        string                          `json:"name,omitempty"`
 	Scope       string                          `json:"scope,omitempty"`
+	Late        []string                        `json:"late,omitempty"` // pruned functions to compile (late_bodies.go)
+	LateNames   []string                        `json:"late_names,omitempty"`
+	MoreLate    []string                        `json:"more_late,omitempty"` // one more: the function, its source name, its type
 	MemberValue bool                            `json:"member_value,omitempty"`
 	Args        []dynamicGlobalType             `json:"args"`
 	Literals    []string                        `json:"literals,omitempty"`
@@ -45,6 +48,11 @@ func readDynamicGenericRequest(path string) (*dynamicGenericRequest, error) {
 	}
 	if request.Name == "" || request.Version != 1 && request.Version != 5 || (request.Version == 5) != (request.Polymorphic != nil) {
 		return nil, fmt.Errorf("invalid dynamic generic request header")
+	}
+	if len(request.MoreLate) == 3 {
+		request.Late = append(request.Late, request.MoreLate[0])
+		request.LateNames = append(request.LateNames, request.MoreLate[1:]...)
+		request.MoreLate = nil
 	}
 	if request.Polymorphic != nil {
 		if request.Nominals == nil {
@@ -156,7 +164,7 @@ func (g *gen) dynamicGenericCallRequest(call *ast.FunctionCall, name string, arg
 
 func applyDynamicGenericRequest(filename string, functions []*fnSig) ([]*fnSig, error) {
 	request := incomingDynamicGeneric
-	if request == nil {
+	if request == nil || request.Name == lateRequest {
 		return functions, nil
 	}
 	if request.Captured != nil {

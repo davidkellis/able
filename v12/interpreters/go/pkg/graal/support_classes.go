@@ -23,7 +23,7 @@ func drainSupportClasses(classes map[string][]byte, arrays map[string]valType, s
 		}
 		for _, layout := range append(append([]*structLayout(nil), structs...), pendingStructs...) {
 			if layout.primitiveType == nil {
-				if layout.retained {
+				if layout.retained || activeDeadCode.keepsEntries() {
 					for _, field := range layout.fields {
 						noteArrayType(arrays, field.typ)
 					}

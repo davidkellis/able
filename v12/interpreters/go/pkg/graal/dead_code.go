@@ -32,8 +32,10 @@ import (
 // kernel's and able.core's types (Range, String, Array, Ordering, IteratorEnd,
 // runtime errors) are constructed by the runtime and stay live.
 //
-// Programs that use dyn or dynimport, and compiles the runtime requests, lower
-// everything. A pruned body that lowered Program code still references is an
+// Code that other code can call at run time (runtime-defined code, the helpers
+// it requests, and programs that use dyn or dynimport) keeps an entry for every
+// pruned function; its body is compiled when it is first called (late_bodies.go).
+// In a program without dynamic code, a pruned body that lowered Program code still references is an
 // analysis miss: the compile then starts again without pruning, or fails
 // under ABLE_GRAAL_PRUNE=strict. Interface views and struct classes may keep
 // naming pruned bodies; they are reached only through a pruned name or a
@@ -41,7 +43,9 @@ import (
 //
 // ABLE_GRAAL_PRUNE=off lowers everything (for comparison and debugging);
 // ABLE_GRAAL_PRUNE=strict reports a miss as a compile error instead of
-// falling back; ABLE_GRAAL_PRUNE_DEBUG=1 prints what was pruned.
+// falling back; ABLE_GRAAL_PRUNE=late leaves out every library body, to test
+// that a body compiled at its first call behaves as one compiled in advance;
+// ABLE_GRAAL_PRUNE_DEBUG=1 prints what was pruned.
 
 // alwaysReachableNames are the methods the runtime or the lowering of
 // ordinary syntax calls without naming them in source: Display for printing
@@ -74,6 +78,8 @@ type deadCodePlan struct {
 	// Program (views, struct classes, lambdas, spawn tasks), for debugging.
 	elsewhere map[string]bool
 	program   *constPool
+	whole     map[string]bool // packages whose bodies are all lowered
+	late      *lateBodies     // entries of pruned functions; nil without dynamic code
 }
 
 func (p *deadCodePlan) noteReference(pool *constPool, name string) {
@@ -128,13 +134,11 @@ func withDeadCodeFallback(compile func() ([]byte, error)) ([]byte, error) {
 // planProgramDeadCode plans a loaded program from its parsed modules, before
 // lowering changes them.
 func planProgramDeadCode(program *driver.Program, dynamicSource ...bool) *deadCodePlan {
-	if runtimeSourceFlag(dynamicSource) {
-		return nil
-	}
 	var parsed []deadCodeModule
 	for _, mod := range program.Modules {
 		if mod != nil && mod.AST != nil {
-			parsed = append(parsed, deadCodeModule{full: mod.Package, ast: mod.AST})
+			parsed = append(parsed, deadCodeModule{full: mod.Package, ast: mod.AST,
+				dynamicEntry: runtimeSourceFlag(dynamicSource) && mod == program.Entry})
 		}
 	}
 	return planDeadCode(parsed, nil)
@@ -148,7 +152,7 @@ func activateDeadCode(source *deadCodePlan, order []*pkgScope) func() {
 	}
 	modules := make([]deadCodeModule, 0, len(order))
 	for _, scope := range order {
-		modules = append(modules, deadCodeModule{full: scope.full, ast: scope.ast})
+		modules = append(modules, deadCodeModule{full: scope.full, ast: scope.ast, dynamicEntry: scope.dynamicSource})
 	}
 	activeDeadCode = planDeadCode(modules, source)
 	return func() { activeDeadCode = nil }
@@ -176,8 +180,9 @@ func (p *deadCodePlan) programPool(pool *constPool) *constPool {
 
 // deadCodeModule is one package of the program being planned.
 type deadCodeModule struct {
-	full string
-	ast  *ast.Module
+	full         string
+	ast          *ast.Module
+	dynamicEntry bool // runtime-defined, or loaded by dynimport
 }
 
 type deadCodeDecl struct {
@@ -185,10 +190,11 @@ type deadCodeDecl struct {
 	owner string // the struct whose method this is; "" when not gated by a type
 }
 
-// libraryPackage reports the kernel and stdlib packages, the only ones whose
-// bodies are pruned. The program's own packages are lowered whole: lowering
-// reports their errors (ablegraal does not type-check by default) and host
-// code may link to their functions by name.
+// libraryPackage reports the kernel and stdlib packages. The program's own
+// packages are lowered whole: lowering reports their errors (ablegraal does
+// not type-check by default) and host code may link to their functions by
+// name. A request for one more function of a compiled program (narrowRequest)
+// needs neither.
 func libraryPackage(full string) bool {
 	return full == "able" || strings.HasPrefix(full, "able.")
 }
@@ -219,10 +225,16 @@ func planDeadCode(modules []deadCodeModule, seed *deadCodePlan) *deadCodePlan {
 	if deadCodeDisabled || mode == "off" || mode == "0" || mode == "false" {
 		return nil
 	}
-	if compilingDynamicRuntimeCode() {
-		return nil
+	dynamic := compilingDynamicRuntimeCode()
+	plan := &deadCodePlan{reachable: map[string]bool{}, pruned: map[string]bool{}, gated: map[string]bool{}, whole: map[string]bool{}}
+	for _, module := range modules {
+		if module.dynamicEntry {
+			dynamic = true
+		}
+		if !narrowRequest() && (module.dynamicEntry || !libraryPackage(module.full)) {
+			plan.whole[module.full] = true
+		}
 	}
-	plan := &deadCodePlan{reachable: map[string]bool{}, pruned: map[string]bool{}, gated: map[string]bool{}}
 	for _, module := range modules {
 		if module.ast == nil || alwaysLiveTypePackage(module.full) {
 			continue
@@ -250,7 +262,7 @@ func planDeadCode(modules []deadCodeModule, seed *deadCodePlan) *deadCodePlan {
 		if module.ast == nil {
 			continue
 		}
-		if !libraryPackage(module.full) {
+		if plan.whole[module.full] {
 			roots = append(roots, module.ast) // lowered whole
 		}
 		for _, imp := range module.ast.Imports {
@@ -262,7 +274,7 @@ func planDeadCode(modules []deadCodeModule, seed *deadCodePlan) *deadCodePlan {
 		for _, stmt := range module.ast.Body {
 			switch n := stmt.(type) {
 			case *ast.DynImportStatement:
-				return nil
+				dynamic = true
 			case *ast.FunctionDefinition:
 				if n.ID != nil && (strings.HasPrefix(n.ID.Name, "$") || strings.HasPrefix(n.ID.Name, "__able")) {
 					// Synthesized (package initialization) or lowering helpers:
@@ -320,7 +332,6 @@ func planDeadCode(modules []deadCodeModule, seed *deadCodePlan) *deadCodePlan {
 			pending = append(pending, name)
 		}
 	}
-	dynamic := false
 	scan := func(node ast.Node) {
 		ast.Walk(node, func(n ast.Node) bool {
 			switch v := n.(type) {
@@ -349,6 +360,10 @@ func planDeadCode(modules []deadCodeModule, seed *deadCodePlan) *deadCodePlan {
 	}
 	current = "(runtime)"
 	for _, name := range alwaysReachableNames {
+		mark(name)
+	}
+	current = "(request)"
+	for _, name := range requestedNames() {
 		mark(name)
 	}
 	if seed != nil {
@@ -400,8 +415,8 @@ func planDeadCode(modules []deadCodeModule, seed *deadCodePlan) *deadCodePlan {
 			fmt.Fprintf(os.Stderr, "ablegraal: reachable %s\n", strings.Join(chain, " <- "))
 		}
 	}
-	if dynamic {
-		return nil
+	if dynamic || mode == "late" || seed != nil && seed.late != nil {
+		plan.late = &lateBodies{}
 	}
 	return plan
 }
@@ -471,8 +486,11 @@ func (p *deadCodePlan) lowers(fn *fnSig) bool {
 	if p == nil || fn == nil || fn.fn == nil || fn.fn.ID == nil {
 		return true
 	}
-	if fn.jvm == "able_main" || fn.exportedEntry || fn.home == nil || !libraryPackage(fn.home.full) {
+	if fn.jvm == "able_main" || fn.exportedEntry || fn.home == nil || p.whole[fn.home.full] {
 		return true
+	}
+	if p.late != nil && (fn.extern != nil || lateTarget(fn)) {
+		return true // host code keeps its state in one class
 	}
 	name := fn.fn.ID.Name
 	if strings.HasPrefix(name, "$") || strings.HasPrefix(name, "__able") || strings.HasPrefix(fn.name, "$") {
@@ -484,10 +502,11 @@ func (p *deadCodePlan) lowers(fn *fnSig) bool {
 	if !p.declared[name] {
 		return true // synthesized by the lowering (adapters, explicit impl entries)
 	}
-	if p.reachable[name] && p.ownerReachable(fn) {
+	if p.reachable[name] && p.ownerReachable(fn) && !(p.keepsEntries() && deadCodeMode() == "late") {
 		return true
 	}
 	p.pruned[fn.jvm] = true
+	p.late.add(fn)
 	if os.Getenv("ABLE_GRAAL_PRUNE_DEBUG") == "3" {
 		fmt.Fprintf(os.Stderr, "ablegraal:   prune %s name=%s self=%v/%s reachable=%v\n", fn.jvm, name, fn.self.kind, fn.self.class, p.reachable[name])
 	}
@@ -534,8 +553,15 @@ func (p *deadCodePlan) check(pool *constPool) error {
 		if paren := strings.IndexByte(name, '('); paren >= 0 {
 			name = name[:paren]
 		}
-		if p.pruned[name] {
+		if p.pruned[name] && !p.late.has(name) {
 			missing = append(missing, name)
+		}
+	}
+	if p.late != nil {
+		for name := range p.elsewhere {
+			if p.pruned[name] && !p.late.has(name) {
+				missing = append(missing, name)
+			}
 		}
 	}
 	if len(missing) == 0 {

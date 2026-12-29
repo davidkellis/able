@@ -97,22 +97,6 @@ func TestDeadCodePruningKnobLowersEverything(t *testing.T) {
 	}
 }
 
-func TestDeadCodePlanKeepsDynamicProgramsWhole(t *testing.T) {
-	t.Setenv("ABLE_GRAAL_PRUNE", "strict")
-	jar := compileDeadCodeProgram(t, `
-import able.io
-fn main() -> !void {
-  print(io.string_to_bytes("ab").len())
-  value := dyn.eval("1 + 1")!
-  print(value)
-  void
-}
-`)
-	if !strings.Contains(string(programClassBytes(t, jar)), "string_split_fallback") {
-		t.Fatal("a program that uses dyn was pruned")
-	}
-}
-
 func TestDeadCodeMissFallsBackToFullLowering(t *testing.T) {
 	t.Setenv("ABLE_GRAAL_PRUNE", "")
 	var modes []bool

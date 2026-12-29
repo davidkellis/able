@@ -524,6 +524,9 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	methods = append(methods, fallback)
+	if err := context.emitLateEntries(&methods); err != nil {
+		return nil, err
+	}
 	program := &classImage{
 		name:    programClass,
 		super:   "java/lang/Object",
@@ -760,6 +763,9 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	appendLargeStrings(classes)
 	appendForeignNominalMetadata(classes, arrays)
 	if err := scopedNominalMetadata(classes); err != nil {
+		return nil, err
+	}
+	if err := lateBodiesMetadata(classes); err != nil {
 		return nil, err
 	}
 	classes[runtimeABIPath] = runtimeABIMetadata(classes, structs)
