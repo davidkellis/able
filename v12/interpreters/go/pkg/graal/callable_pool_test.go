@@ -7,7 +7,8 @@ import (
 
 func TestUnifiedCallablePoolAndFieldEvaluation(t *testing.T) {
 	source := `struct Callable {pick:i32->String}
-methods Callable {fn pick(self:Self,n:i32)->String {"method"}}
+interface Picker {fn pick(self:Self,n:i32)->String}
+impl Picker for Callable {fn pick(self:Self,n:i32)->String {"method"}}
 fn pick(value:Callable,n:i32)->String {"free"}
 fn receiver()->Callable {print("receiver");Callable {pick:fn(n:i32)->String {print(n);"field"}}}
 fn argument()->i32 {print("argument");7}
