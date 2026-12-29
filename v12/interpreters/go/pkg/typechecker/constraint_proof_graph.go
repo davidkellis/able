@@ -77,7 +77,13 @@ func (c *Checker) typeImplementsInterface(subject Type, iface InterfaceType, arg
 		proof.detail = detail
 	}()
 
-	return c.typeImplementsInterfaceUncached(subject, iface, args)
+	ok, detail = c.typeImplementsInterfaceUncached(subject, iface, args)
+	if !ok && !isAmbiguousImplementationDetail(detail) {
+		if hint := c.hiddenImplementationHint(subject, iface, args); hint != "" {
+			detail = hint
+		}
+	}
+	return ok, detail
 }
 
 func canonicalConstraintProofKey(subject Type, iface InterfaceType, args []Type) string {

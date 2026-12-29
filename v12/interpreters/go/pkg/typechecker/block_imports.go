@@ -13,7 +13,6 @@ type blockImportFrame struct {
 	methods map[*ast.MethodsDefinition]struct{}
 	// designations in effect when the block began; restored when it ends.
 	designations *designationSet
-	packages     []string
 	// names the block's imports bound; types among them resolve in annotations.
 	names []*Environment
 }
@@ -38,6 +37,7 @@ func (c *Checker) popBlockImportFrame() {
 			}
 		}
 		c.implementations = kept
+		c.constraintProofs = nil // proved with the block's implementations
 	}
 	if len(frame.methods) > 0 {
 		kept := c.methodSets[:0]
@@ -76,7 +76,6 @@ func (c *Checker) checkBlockImport(env *Environment, imp *ast.ImportStatement) [
 	}
 	frame := &c.blockImports[len(c.blockImports)-1]
 	frame.names = append(frame.names, bound)
-	frame.packages = append(frame.packages, joinImportPath(imp.PackagePath))
 	existingImpls := make(map[*ast.ImplementationDefinition]struct{}, len(c.implementations))
 	for _, impl := range c.implementations {
 		existingImpls[impl.Definition] = struct{}{}
@@ -94,6 +93,9 @@ func (c *Checker) checkBlockImport(env *Environment, imp *ast.ImportStatement) [
 		}
 		frame.impls[impl.Definition] = struct{}{}
 		c.implementations = append(c.implementations, impl)
+	}
+	if len(frame.impls) > 0 {
+		c.constraintProofs = nil // more implementations are in scope now
 	}
 	existingMethods := make(map[*ast.MethodsDefinition]struct{}, len(c.methodSets))
 	for _, spec := range c.methodSets {

@@ -1022,5 +1022,9 @@
   {"id": "exec/10_03_qualified_error_calls", "status": "seeded", "spec_sections": ["10.3.3"], "focus": "Error.message(value) and Error.cause(value)"},
   {"id": "exec/10_03_qualified_builtin_interface_calls", "status": "seeded", "spec_sections": ["10.3.3"], "focus": "qualified calls of built-in interfaces"},
   {"id": "exec/10_03_ambiguous_bound_method_diag", "status": "seeded", "spec_sections": ["10.3.3", "9.4"], "focus": "two bounds declaring one method are ambiguous"},
-  {"id": "exec/12_02_future_original_error", "status": "seeded", "spec_sections": ["12.2.2", "12.2.3"], "focus": "a future keeps the original error"}
+  {"id": "exec/12_02_future_original_error", "status": "seeded", "spec_sections": ["12.2.2", "12.2.3"], "focus": "a future keeps the original error"},
+  {"id": "exec/13_69_implementation_visibility", "status": "seeded", "spec_sections": ["13.5", "10.2.2", "10.2.5", "10.3.6"], "focus": "Implementations in scope per module, at home, through facades and block imports, captured by values, and in runtime code"},
+  {"id": "exec/13_70_implementation_visibility_diag", "status": "seeded", "spec_sections": ["13.5", "10.2.5"], "focus": "Errors for implementations nobody imported here name the packages to import"},
+  {"id": "exec/09_16_field_and_method_names", "status": "seeded", "spec_sections": ["9.4", "4.5"], "focus": "A field and an interface method of one name"},
+  {"id": "exec/09_17_field_and_method_names_diag", "status": "seeded", "spec_sections": ["9.4", "4.5"], "focus": "An inherent method named like a field of its struct"}
 ]

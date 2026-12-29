@@ -1,0 +1,153 @@
+package typechecker
+
+import (
+	"fmt"
+	"strings"
+)
+
+// An implementation in a package the module does not import is not used
+// (§13.5). These functions find it to say which import would provide it.
+
+// hiddenProviders returns the packages whose import would make provided true,
+// among those with a relevant implementation. When no single one does, all of
+// them together may.
+func (c *Checker) hiddenProviders(relevant func(ImplementationSpec) bool, provided func() bool) []string {
+	var packages []string
+	for _, spec := range c.hiddenImplementations {
+		if relevant(spec) {
+			packages = append(packages, spec.Package)
+		}
+	}
+	if packages = uniqueSortedStrings(packages); len(packages) == 0 {
+		return nil
+	}
+	implementations, hidden, using := c.implementations, c.hiddenImplementations, c.callUsing
+	proofs, stack, selection := c.constraintProofs, c.constraintProofStack, c.lastMethodSelection
+	defer func() {
+		c.implementations, c.hiddenImplementations, c.callUsing = implementations, hidden, using
+		c.constraintProofs, c.constraintProofStack, c.lastMethodSelection = proofs, stack, selection
+	}()
+	c.hiddenImplementations, c.callUsing = nil, nil
+	try := func(imported func(string) bool) bool {
+		c.constraintProofs, c.constraintProofStack = nil, nil
+		c.implementations = implementations[:len(implementations):len(implementations)]
+		for _, spec := range hidden {
+			if imported(spec.Package) {
+				c.implementations = append(c.implementations, spec)
+			}
+		}
+		return provided()
+	}
+	var providers []string
+	for _, pkg := range packages {
+		if try(func(name string) bool { return name == pkg }) {
+			providers = append(providers, pkg)
+		}
+	}
+	if len(providers) == 0 && try(func(string) bool { return true }) {
+		return packages
+	}
+	return providers
+}
+
+// hiddenImplementationHint names the packages that implement iface for subject.
+func (c *Checker) hiddenImplementationHint(subject Type, iface InterfaceType, args []Type) string {
+	if len(c.hiddenImplementations) == 0 || subject == nil || isUnknownType(subject) {
+		return ""
+	}
+	packages := c.hiddenProviders(func(spec ImplementationSpec) bool {
+		if spec.InterfaceName != iface.InterfaceName {
+			return false
+		}
+		_, _, matched := matchMethodTarget(subject, spec.Target, spec.TypeParams)
+		return matched
+	}, func() bool {
+		ok, detail := c.implementationProvidesInterface(subject, iface, args)
+		return ok || isAmbiguousImplementationDetail(detail)
+	})
+	if len(packages) == 0 {
+		return ""
+	}
+	return "no implementation is in scope here; " + importSuggestion(packages)
+}
+
+// hiddenNote is hiddenImplementationHint as an addition to a message about
+// subject, for the first of the interfaces that a package not imported
+// provides.
+func (c *Checker) hiddenNote(subject Type, args []Type, interfaces ...string) string {
+	for _, name := range interfaces {
+		for _, spec := range c.hiddenImplementations {
+			if spec.InterfaceName != name || spec.Interface.InterfaceName == "" {
+				continue
+			}
+			if hint := c.hiddenImplementationHint(subject, spec.Interface, args); hint != "" {
+				return "; " + formatType(subject) + " does not implement " + name + " here: " + hint
+			}
+			break
+		}
+	}
+	return ""
+}
+
+// hiddenAssignmentNote is hiddenNote for a value of type actual that does not
+// fit the interface type expected.
+func (c *Checker) hiddenAssignmentNote(actual, expected Type) string {
+	if nullable, ok := expected.(NullableType); ok {
+		expected = nullable.Inner
+	}
+	iface, args, ok := interfaceFromType(expected)
+	if !ok {
+		return ""
+	}
+	return c.hiddenNote(actual, args, iface.InterfaceName)
+}
+
+// hiddenOperatorNote is hiddenNote for the interface behind an operator.
+func (c *Checker) hiddenOperatorNote(operator string, left, right Type) string {
+	switch operator {
+	case "<", "<=", ">", ">=":
+		if note := c.hiddenNote(left, []Type{right}, "PartialOrd"); note != "" {
+			return note
+		}
+		return c.hiddenNote(left, nil, "Ord")
+	}
+	if iface, ok := operatorInterfaces[operator]; ok {
+		return c.hiddenNote(left, []Type{right, UnknownType{}}, iface[0])
+	}
+	return ""
+}
+
+// hiddenMethodHint explains a method that only implementations of packages
+// the module does not import declare for object.
+func (c *Checker) hiddenMethodHint(object Type, name string) string {
+	if len(c.hiddenImplementations) == 0 || object == nil || isUnknownType(object) {
+		return ""
+	}
+	var interfaces []string
+	packages := c.hiddenProviders(func(spec ImplementationSpec) bool {
+		if _, written := spec.Methods[name]; !written && !spec.Interface.DefaultMethods[name] {
+			return false
+		}
+		if _, _, matched := matchMethodTarget(object, spec.Target, spec.TypeParams); !matched {
+			return false
+		}
+		interfaces = append(interfaces, spec.InterfaceName)
+		return true
+	}, func() bool {
+		_, _, ok, detail := c.lookupMethodInImplementations(object, name, true)
+		return ok || isAmbiguousImplementationDetail(detail) || strings.HasPrefix(detail, "ambiguous method ")
+	})
+	if len(packages) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("%s does not implement %s here, which declares method '%s'; %s",
+		formatType(object), strings.Join(uniqueSortedStrings(interfaces), " or "), name, importSuggestion(packages))
+}
+
+func importSuggestion(packages []string) string {
+	imports := make([]string, len(packages))
+	for i, pkg := range packages {
+		imports[i] = "`import " + pkg + "`"
+	}
+	return "add " + strings.Join(imports, " or ")
+}

@@ -178,7 +178,7 @@ func (vm *bytecodeVM) bytecodeCanonicalStringBytesFast(value runtime.Value) (*ru
 	if !ok {
 		return nil, nil, false
 	}
-	arr, ok := bytecodeStructArrayField(inst, "bytes")
+	arr, ok := bytecodeStructArrayField(inst, "utf8")
 	if !ok {
 		return nil, nil, false
 	}

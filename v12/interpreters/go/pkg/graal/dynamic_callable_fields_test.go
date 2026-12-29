@@ -88,7 +88,7 @@ func TestStaticCallableFieldStillRequiresHandling(t *testing.T) {
 func TestWrappedCallableFieldPrefersStoredCallable(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	source := `fn main(){p:=dyn.def_package("checked.fields.collision")!;
-p.def("struct Holder {callback:?(i64->i64)};methods Holder {fn callback(self:Self,x:i64)->i64{99_i64}};fn run(present:bool)->i64 {callback:?(i64->i64):=if present{fn(x:i64)->i64{x}}else{nil};holder:=Holder{callback};holder.callback(7_i64)}")!
+p.def("struct Holder {callback:?(i64->i64)};interface Act20 for Self{fn callback(self:Self,x:i64)->i64};impl Act20 for Holder{fn callback(self:Self,x:i64)->i64{99_i64}};fn run(present:bool)->i64 {callback:?(i64->i64):=if present{fn(x:i64)->i64{x}}else{nil};holder:=Holder{callback};holder.callback(7_i64)}")!
 dynimport checked.fields.collision.{run};print(run(true));print(run(false))}`
 	if got := runJar(t, graalJava(t), compileJar(t, "wrapped_field_collision.able", source)); got != "7\n99\n" {
 		t.Fatalf("callable field priority %q", got)

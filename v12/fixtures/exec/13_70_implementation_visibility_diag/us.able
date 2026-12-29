@@ -1,0 +1,5 @@
+package us
+
+import visibility_diag.money.{Money}
+
+impl Display for Money { fn to_string(self: Self) -> String { "us" } }

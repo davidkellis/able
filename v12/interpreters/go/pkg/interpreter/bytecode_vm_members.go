@@ -493,7 +493,7 @@ func (vm *bytecodeVM) assignMemberValue(target runtime.Value, member ast.Express
 				setArrayLength(state, newLen)
 				vm.interp.syncArrayHandleLength(arrayVal.Handle, state)
 				return value, nil
-			case "capacity":
+			case "capacity", "allocated":
 				state, err := vm.interp.ensureArrayStateForMetadata(arrayVal, 0)
 				if err != nil {
 					return nil, err

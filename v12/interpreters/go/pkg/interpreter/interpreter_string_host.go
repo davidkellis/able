@@ -89,7 +89,7 @@ func (i *Interpreter) initStringHostBuiltins() {
 		}
 		var bytesVal runtime.Value
 		if inst.Fields != nil {
-			if field, ok := inst.Fields["bytes"]; ok {
+			if field, ok := inst.Fields["utf8"]; ok {
 				bytesVal = field
 			}
 		}

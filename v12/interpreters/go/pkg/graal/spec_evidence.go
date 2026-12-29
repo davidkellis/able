@@ -52,6 +52,7 @@ func (d *specDemand) key(name string, value valType) string {
 	previous := activeGlobals
 	activeGlobals = d.site
 	defer func() { activeGlobals = previous }()
+	defer outsideImportRegions()()
 	return typeKey(value) + dictionarySpecKey(observedEvidence(value, d.classes[name]))
 }
 

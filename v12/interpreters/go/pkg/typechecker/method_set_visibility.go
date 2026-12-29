@@ -4,7 +4,6 @@ package typechecker
 
 import (
 	"sort"
-	"strings"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -162,24 +161,7 @@ func (pc *ProgramChecker) reexportedMethodSets(pkg string) []MethodSetSpec {
 	if export == nil {
 		return nil
 	}
-	types := make(map[string]struct{})
-	for name, typ := range export.symbols {
-		if _, declared := export.nominals[name]; declared {
-			continue
-		}
-		switch typ.(type) {
-		case AliasType, StructType, UnionType, InterfaceType:
-			if base := nominalBaseName(typ); base != "" {
-				types[base] = struct{}{}
-			}
-		}
-	}
-	prefix := pkg + "."
-	for fq, target := range reexportedSymbols {
-		if strings.HasPrefix(fq, prefix) {
-			types[target[strings.LastIndex(target, ".")+1:]] = struct{}{}
-		}
-	}
+	types := pc.reexportedTypes(pkg)
 	if len(types) == 0 && len(export.wildcards) == 0 {
 		return nil
 	}
@@ -207,7 +189,7 @@ func (pc *ProgramChecker) reexportedMethodSets(pkg string) []MethodSetSpec {
 			return
 		}
 		for _, spec := range dep.methodSets {
-			if _, ok := types[nominalBaseName(spec.Target)]; ok || whole[name] {
+			if types[nominalBaseName(spec.Target)] || whole[name] {
 				out = append(out, spec)
 			}
 		}

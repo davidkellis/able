@@ -9,8 +9,8 @@ fn main()->void {
   alias:=values
   print(receiver(values).length=count())
   print(alias.length);print(alias.read_slot(0))
-  print(values.capacity=9);print(alias.capacity)
-  print(values.capacity=0);print(alias.capacity)
+  print(values.allocated=9);print(alias.allocated)
+  print(values.allocated=0);print(alias.allocated)
   for value in values {
     print(value)
     alias.length=3
@@ -19,10 +19,10 @@ fn main()->void {
   print(values.length);print(values.read_slot(1));print(values.read_slot(2))
   nullable:Array(?i32):=[19,23]
   nullable.length=0;nullable.length=3
-  print(nullable.length);print(nullable.capacity)
+  print(nullable.length);print(nullable.allocated)
   for value in nullable {print(value)};
   (values.length=-1) rescue {case e:Error=>print(e.message())}
   print(alias.length);
-  (values.capacity=-1) rescue {case e:Error=>print(e.message())}
-  print(alias.capacity)
+  (values.allocated=-1) rescue {case e:Error=>print(e.message())}
+  print(alias.allocated)
 }

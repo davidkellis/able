@@ -8,7 +8,7 @@ type MutexHandle = i64
 ## Core language structs. Stdlib layers richer APIs on top of these shapes.
 struct Array T {
   length: i32,
-  capacity: i32,
+  allocated: i32,
   storage_handle: ArrayHandle
 }
 
@@ -524,12 +524,12 @@ interface Awaitable Output for Self {
 methods Array T {
   fn new() -> Array T {
     handle := __able_array_new()
-    Array { length: 0, capacity: 0, storage_handle: handle }
+    Array { length: 0, allocated: 0, storage_handle: handle }
   }
 
   fn with_capacity(capacity: i32) -> Array T {
     handle := __able_array_with_capacity(capacity)
-    Array { length: 0, capacity: capacity, storage_handle: handle }
+    Array { length: 0, allocated: capacity, storage_handle: handle }
   }
 
   fn size(self: Self) -> u64 {
@@ -543,8 +543,8 @@ methods Array T {
   }
 
   fn capacity(self: Self) -> i32 {
-    self.capacity = __able_array_capacity(self.storage_handle)
-    self.capacity
+    self.allocated = __able_array_capacity(self.storage_handle)
+    self.allocated
   }
 
   fn is_empty(self: Self) -> bool { self.len() == 0 }
@@ -570,8 +570,8 @@ methods Array T {
     count := self.len()
     __able_array_write(self.storage_handle, count, value)
     self.length = count + 1
-    if self.capacity < self.length {
-      self.capacity = __able_array_capacity(self.storage_handle)
+    if self.allocated < self.length {
+      self.allocated = __able_array_capacity(self.storage_handle)
     }
   }
 
@@ -606,14 +606,14 @@ methods Array T {
 
   fn clone_shallow(self: Self) -> Array T {
     handle := __able_array_clone(self.storage_handle)
-    cloned := Array { length: self.length, capacity: self.capacity, storage_handle: handle }
+    cloned := Array { length: self.length, allocated: self.allocated, storage_handle: handle }
     cloned.refresh_metadata()
     cloned
   }
 
   fn refresh_metadata(self: Self) -> void {
     self.length = __able_array_size(self.storage_handle)
-    self.capacity = __able_array_capacity(self.storage_handle)
+    self.allocated = __able_array_capacity(self.storage_handle)
   }
 }
 

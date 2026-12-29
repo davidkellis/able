@@ -562,8 +562,8 @@ fn text(value: !String) -> String {
   }
 }
 fn main() {
-  print(show(word()?.len_bytes))
-  print(plain()?.len_bytes)
+  print(show(word()?.utf8_len))
+  print(plain()?.utf8_len)
   print(show(absent()?.wrapping_add(boom())))
   print(show(present()?.checked_add(three())))
   print(flag(missing()?.starts_with(needle())))

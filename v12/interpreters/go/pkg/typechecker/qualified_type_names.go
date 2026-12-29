@@ -79,10 +79,15 @@ func (c *Checker) missingImplementationMessage(pattern ast.Pattern, value Type) 
 		return ""
 	}
 	annotation := c.resolveTypeReference(typed.TypeAnnotation)
-	if _, _, ok := interfaceFromType(annotation); !ok {
+	iface, args, ok := interfaceFromType(annotation)
+	if !ok {
 		return ""
 	}
-	return fmt.Sprintf("typechecker: %s does not implement %s here: no implementation that applies to it is in scope (spec 13.5)", typeName(value), typeName(annotation))
+	advice := "no implementation that applies to it is in scope (spec 13.5)"
+	if hint := c.hiddenImplementationHint(value, iface, args); hint != "" {
+		advice = hint
+	}
+	return fmt.Sprintf("typechecker: %s does not implement %s here: %s", typeName(value), typeName(annotation), advice)
 }
 
 func missingPackageSymbol(pkg PackageType, name, kind string) string {

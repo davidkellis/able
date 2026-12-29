@@ -193,10 +193,10 @@ func (g *gen) utf8ConstructorCall(call *ast.FunctionCall) bool {
 			return false
 		}
 		switch field.Name.Name {
-		case "bytes":
+		case "utf8":
 			id, ok := field.Value.(*ast.Identifier)
 			bytes = ok && id.Name == parameter.Name
-		case "len_bytes":
+		case "utf8_len":
 			call, ok := field.Value.(*ast.FunctionCall)
 			if !ok || len(call.Arguments) != 0 || len(call.TypeArguments) != 0 {
 				return false

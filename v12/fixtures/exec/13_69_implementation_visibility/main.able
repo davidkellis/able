@@ -1,0 +1,58 @@
+package main
+
+## An unnamed implementation is used where it is declared, where its package
+## is imported, and everywhere when it is at home (spec 13.5). `report` uses
+## `eu` while this module uses `us`.
+
+import visibility.money.{Money}
+import visibility.us
+import visibility.generic.{text, later, total, distinct}
+import visibility.report
+import visibility.tags
+import visibility.blocks
+import able.collections.hash_map
+
+fn runtime(name: String, code: String) -> void {
+  target := dyn.def_package(name) or { e => raise e }
+  target.def(code) or { e => print(`${name} is rejected`) }
+}
+
+fn main() {
+  a := Money { cents: 11 }
+  b := Money { cents: 12 }
+
+  print(a.to_string())
+  print(text(a))
+  print(total(a, b).cents)
+  print((a + b).cents)
+  print(a == b)
+  print(distinct([a, b]))
+
+  report.run(a, b)
+  print(report.line(a))
+
+  ## Values keep the implementation they were made with.
+  print(report.view(a).to_string())
+  print(text(report.view(a)))
+  print(report.thunk(a)())
+  print(later(a)())
+  map := report.keyed(a, b)
+  print(map.len())
+  print(map.get(Money { cents: 19 }) or { 0 })
+  mine: Display := a
+  print(mine.to_string())
+
+  print(tags.make("x").to_string())
+
+  print(blocks.dollars(a))
+  print(blocks.euros(a))
+  print(blocks.both(a))
+
+  runtime("visibility.plugin_eu", "import visibility.money.{Money}\nimport visibility.eu\nfn plug_eu(m: Money) -> String { m.to_string() }")
+  runtime("visibility.plugin_us", "import visibility.money.{Money}\nimport visibility.whole\nfn plug_us(m: Money) -> String { m.to_string() }")
+  runtime("visibility.plugin_none", "import visibility.money.{Money}\nfn plug_none(m: Money) -> String { m.to_string() }")
+  dynimport visibility.plugin_eu.{plug_eu}
+  dynimport visibility.plugin_us.{plug_us}
+  print(plug_eu(a))
+  print(plug_us(a))
+}

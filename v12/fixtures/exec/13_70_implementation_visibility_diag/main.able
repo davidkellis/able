@@ -1,0 +1,24 @@
+package main
+
+## Implementations that only other modules import are not used here, and the
+## error names the packages to import (spec 13.5).
+
+import visibility_diag.money.{Money, Box}
+import visibility_diag.report.{text}
+
+fn needs(value: Display) -> String { value.to_string() }
+fn given(money: Money) -> Display { money }
+
+fn main() {
+  a := Money { cents: 1 }
+  print(a.to_string())
+  print(text(a))
+  print(a == a)
+  print((a + a).cents)
+  print(needs(a))
+  shown: Display := a
+  keys := #{ a: 1 }
+  copy := (Box { value: a }).clone()
+  do { import visibility_diag.us; print(a.to_string()) }
+  print(a.to_string())
+}

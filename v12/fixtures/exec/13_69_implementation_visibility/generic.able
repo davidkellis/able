@@ -1,0 +1,13 @@
+package generic
+
+## Imports no implementation of a caller's type: each call brings its own.
+import able.collections.hash_map
+
+fn text<T: Display>(value: T) -> String { `<${value.to_string()}|${value}>` }
+fn later<T: Display>(value: T) -> (() -> String) { { => text(value) } }
+fn total<T: Add T T>(first: T, second: T) -> T { first + second }
+fn distinct<K: Hash + Eq>(keys: Array K) -> i32 {
+  seen: HashMap K bool := HashMap.new()
+  for key in keys { seen.set(key, true) }
+  seen.len()
+}

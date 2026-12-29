@@ -115,8 +115,8 @@ func (vm *bytecodeVM) canonicalStringStructValue(bytes *runtime.ArrayValue, leng
 	return &runtime.StructInstanceValue{
 		Definition: def,
 		Fields: map[string]runtime.Value{
-			"bytes":     bytes,
-			"len_bytes": lengthValue,
+			"utf8":     bytes,
+			"utf8_len": lengthValue,
 		},
 	}, true
 }

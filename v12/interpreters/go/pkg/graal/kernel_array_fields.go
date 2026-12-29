@@ -2,15 +2,25 @@ package graal
 
 import "able/interpreter-go/pkg/ast"
 
+// arrayCapacityField names the kernel Array field behind its capacity method.
+const arrayCapacityField = "allocated"
+
 // The canonical kernel Array has i32 metadata fields. Its existing typed
 // carrier owns both counts; user-defined nominal types use ordinary fields.
 func arrayMetadataFieldName(expr *ast.MemberAccessExpression) string {
 	if expr != nil {
-		if id, ok := expr.Member.(*ast.Identifier); ok && (id.Name == "length" || id.Name == "capacity") {
+		if id, ok := expr.Member.(*ast.Identifier); ok && (id.Name == "length" || id.Name == arrayCapacityField) {
 			return id.Name
 		}
 	}
 	return ""
+}
+
+func arrayMetadataSetter(field string) string {
+	if field == arrayCapacityField {
+		return "$set_capacity"
+	}
+	return "$set_" + field
 }
 
 func (g *gen) arrayMetadataFieldType(expr *ast.MemberAccessExpression) (valType, error) {
@@ -71,6 +81,6 @@ func (g *gen) emitArrayMetadataAssignment(mem *ast.MemberAccessExpression, rhs a
 	}
 	g.a.dupX2()
 	g.a.popCat1()
-	g.a.invoke(0xb6, obj.class, "$set_"+arrayMetadataFieldName(mem), "(J)V", true)
+	g.a.invoke(0xb6, obj.class, arrayMetadataSetter(arrayMetadataFieldName(mem)), "(J)V", true)
 	return nil
 }

@@ -1,0 +1,24 @@
+package main
+
+## An inherent method named like a field of its struct is an error at the
+## method, also for another package's struct (spec 9.4).
+
+import names_diag.shapes
+import names_diag.shapes.{Point::Spot}
+
+struct Own { name: String }
+type Mine = Own
+
+methods Own { fn name(self: Self) -> String { self.name } }
+methods Mine { fn #name(suffix: String) -> String { suffix } }
+methods shapes.Box String { fn size(self: Self) -> i32 { 1 } }
+methods Spot {
+  fn step(self: Self, n: i32) -> i32 { n }
+  fn y(n: i32) -> i32 { n }
+}
+
+fn main() {
+  own := Own { name: "a" }
+  spot := Spot { x: 1, y: 2, step: { n => n } }
+  print(spot.x())
+}

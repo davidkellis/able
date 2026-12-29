@@ -730,7 +730,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		resultType = applyReturn
 	} else if !isUnknownType(calleeType) {
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: cannot call non-callable value %s (missing Apply implementation)", typeName(calleeType)),
+			Message: fmt.Sprintf("typechecker: cannot call non-callable value %s (missing Apply implementation)%s", typeName(calleeType), c.uncallableFieldNote(e.Callee)),
 			Node:    e.Callee,
 		})
 	}
@@ -796,7 +796,7 @@ func (c *Checker) resolveApplyCall(calleeType Type, argTypes []Type, call *ast.F
 					})
 				} else {
 					diags = append(diags, assignabilityDiagnostic(
-						fmt.Sprintf("typechecker: argument %d has type %s, expected %s", i+1, typeName(actual), typeName(expected)),
+						fmt.Sprintf("typechecker: argument %d has type %s, expected %s%s", i+1, typeName(actual), typeName(expected), c.ambiguityNote(actual, expected)),
 						call.Arguments[i],
 						actual,
 						expected,
@@ -838,7 +838,7 @@ func (c *Checker) resolveApplyCall(calleeType Type, argTypes []Type, call *ast.F
 				})
 			} else if len(t.Arguments) > 0 && t.Arguments[0] != nil && !isUnknownType(t.Arguments[0]) && !isUnknownType(argTypes[0]) && !typeAssignable(argTypes[0], t.Arguments[0]) {
 				diags = append(diags, assignabilityDiagnostic(
-					fmt.Sprintf("typechecker: argument 1 has type %s, expected %s", typeName(argTypes[0]), typeName(t.Arguments[0])),
+					fmt.Sprintf("typechecker: argument 1 has type %s, expected %s%s", typeName(argTypes[0]), typeName(t.Arguments[0]), c.ambiguityNote(argTypes[0], t.Arguments[0])),
 					call.Arguments[0],
 					argTypes[0],
 					t.Arguments[0],

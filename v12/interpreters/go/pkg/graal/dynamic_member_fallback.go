@@ -187,7 +187,11 @@ func (g *gen) emitOpenMemberCall(plan *openMemberCallPlan) (valType, error) {
 	if _, err := g.emitKernelOperation(func() (valType, error) {
 		g.load(plan.receiver.slot, fieldValueType())
 		g.a.ldcString(plan.member.Member.(*ast.Identifier).Name)
-		g.a.invoke(0xb6, fieldValueClass, "storedField", "(Ljava/lang/String;)"+fieldValueType().descriptor(), true)
+		if plan.call != nil {
+			g.a.invoke(0xb8, "able/prog/OpenCalls", "calledField", methodDesc([]valType{fieldValueType(), stringType()}, fieldValueType()), false)
+		} else {
+			g.a.invoke(0xb6, fieldValueClass, "storedField", "(Ljava/lang/String;)"+fieldValueType().descriptor(), true)
+		}
 		return fieldValueType(), nil
 	}); err != nil {
 		return valType{}, err

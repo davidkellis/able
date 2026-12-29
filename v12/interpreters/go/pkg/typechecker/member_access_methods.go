@@ -421,6 +421,9 @@ func (c *Checker) lookupMethodInImplementations(object Type, name string, allow 
 		})
 	}
 	if len(candidates) == 0 {
+		if hint := c.hiddenMethodHint(object, name); hint != "" {
+			bestDetail = hint
+		}
 		return FunctionType{}, -1, false, bestDetail
 	}
 	candidates = c.dropInheritedImplementationCopies(candidates, name)
@@ -444,7 +447,7 @@ func (c *Checker) lookupMethodInImplementations(object Type, name string, allow 
 		}
 		return FunctionType{Return: UnknownType{}}, best.score, true, ""
 	}
-	return c.selectImportedMethod(contenders, object, name)
+	return FunctionType{}, -1, false, c.ambiguousImplementationMethod(contenders, object, name)
 }
 
 func (c *Checker) lookupImplementationNamespaceMethod(ns ImplementationNamespaceType, name string) (FunctionType, string, bool) {

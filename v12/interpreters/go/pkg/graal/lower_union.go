@@ -549,6 +549,9 @@ func noteUnionMethods(filename string, module *ast.Module, structs map[string]*s
 	if module == nil {
 		return nil
 	}
+	if err := checkFieldMethodNames(filename, module, structs); err != nil {
+		return err
+	}
 	if err := noteMethodTargets(filename, module, structs, ifaces); err != nil {
 		return err
 	}

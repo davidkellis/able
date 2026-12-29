@@ -1,0 +1,20 @@
+package blocks
+
+## An import in a block brings its implementations for the rest of the block.
+import visibility.money.{Money}
+
+fn dollars(money: Money) -> String {
+  import visibility.us
+  money.to_string()
+}
+fn euros(money: Money) -> String {
+  import visibility.eu
+  show := { => money.to_string() }
+  show()
+}
+fn both(money: Money) -> String {
+  first := do { import visibility.us; money.to_string() }
+  second := do { import visibility.whole; `${money}` }
+  third := do { import visibility.eu; money.to_string() }
+  `${first} ${second} ${third}`
+}

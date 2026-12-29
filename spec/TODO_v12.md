@@ -31,12 +31,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - Array lengths and indexes are `i64` (6.12.2 says `u64`). Design:
   `v12/design/i64-sizes.md`, which applies it to every size and position. An array holds at most
   about 2^31 elements on the JVM for now; growing past that is a clear error.
-- Implementations are visible only where imported (13.5): those of the module, of
-  the packages it imports, and of the packages that declare the interface or the
-  type. No fallback to others in the program; the error names a package to import.
-- A field and an inherent method of one type may not share a name. A field and an
-  interface method may: `e.message` is the field, `e.message()` the method, also
-  when the field is not callable (9.4(1) changes).
 - `4.add(5)` with a free `add` and an imported `Add` is an ambiguity (9.4); the
   example in 7.4.3 needs a note.
 

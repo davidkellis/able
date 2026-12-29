@@ -65,7 +65,7 @@ func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop, expected Typ
 		if iterableType == nil || isUnknownType(iterableType) {
 			elementType = UnknownType{}
 		} else {
-			message := fmt.Sprintf("typechecker: for-loop iterable must be array, range, String, or iterator, got %s; no implementation of Iterable for it is declared or imported here", typeName(iterableType))
+			message := fmt.Sprintf("typechecker: for-loop iterable must be array, range, String, or iterator, got %s; no implementation of Iterable for it is declared or imported here%s", typeName(iterableType), c.hiddenNote(iterableType, []Type{UnknownType{}}, "Iterable", "Iterator"))
 			if iterableDetail != "" {
 				message = iterableDetail
 			}

@@ -28,6 +28,7 @@ type Checker struct {
 	breakTargets           []*breakTarget
 	asyncDepth             int
 	implementations        []ImplementationSpec
+	hiddenImplementations  []ImplementationSpec // loaded, but not visible in this module
 	packageName            string
 	genericLiterals        *genericLiteralRegistry
 	pendingGenericLiterals []pendingGenericLiteralCall
@@ -94,11 +95,10 @@ type Checker struct {
 	methodOwners    map[*ast.FunctionDefinition]ast.Statement
 	// implicitMembers holds the member access each `#name` stands for
 	// (implicit_members.go).
-	implicitMembers  map[*ast.ImplicitMemberExpression]*ast.MemberAccessExpression
-	bodyResults      map[*ast.FunctionDefinition]Type
-	entryModule      bool
-	importedPackages []string       // packages the module's own imports name
-	bodySelf         *bodySelfTypes // interface_default_bodies.go
+	implicitMembers map[*ast.ImplicitMemberExpression]*ast.MemberAccessExpression
+	bodyResults     map[*ast.FunctionDefinition]Type
+	entryModule     bool
+	bodySelf        *bodySelfTypes // interface_default_bodies.go
 }
 
 // DiagnosticSeverity conveys the diagnostic level.

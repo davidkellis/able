@@ -110,7 +110,7 @@ func (g *gen) emitOpenMemberSpawn(plan *openMemberSpawnPlan) error {
 	if _, err := g.emitKernelOperation(func() (valType, error) {
 		g.load(member.receiver.slot, member.receiver.typ)
 		g.a.ldcString(member.member.Member.(*ast.Identifier).Name)
-		g.a.invoke(0xb6, fieldValueClass, "storedField", "(Ljava/lang/String;)"+fieldValueType().descriptor(), true)
+		g.a.invoke(0xb8, "able/prog/OpenCalls", "calledField", methodDesc([]valType{fieldValueType(), stringType()}, fieldValueType()), false)
 		return fieldValueType(), nil
 	}); err != nil {
 		return err

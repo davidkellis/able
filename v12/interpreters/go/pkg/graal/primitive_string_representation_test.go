@@ -8,11 +8,11 @@ import (
 )
 
 const primitiveStringProvider = `package string
-struct String {bytes:Array u8,len_bytes:i32}
+struct String {utf8:Array u8,utf8_len:i32}
 methods String {
- fn empty()->String {String {bytes:Array.with_capacity(0),len_bytes:0}}
- fn from_bytes(bytes:Array u8)->String {String {len_bytes:bytes.len(),bytes:bytes}}
- fn is_empty(self:Self)->bool {self.len_bytes==0}
+ fn empty()->String {String {utf8:Array.with_capacity(0),utf8_len:0}}
+ fn from_bytes(bytes:Array u8)->String {String {utf8_len:bytes.len(),utf8:bytes}}
+ fn is_empty(self:Self)->bool {self.utf8_len==0}
 }`
 
 func primitiveStringEntry(t *testing.T, provider, source string) string {
@@ -51,8 +51,8 @@ fn bytes()->Array u8 {print("bytes");[97_u8,195_u8,169_u8]}
 fn size()->i32 {print("size");3}
 fn prefix(n:i64,text:String)->String {text}
 fn main() {
- text:Text:=Text {len_bytes:size(),bytes:bytes()};print(echo(text));print(text.is_empty())
- print(Text.empty().is_empty());print(prefix(7_i64,Text {bytes:[120_u8],len_bytes:1}))
+ text:Text:=Text {utf8_len:size(),utf8:bytes()};print(echo(text));print(text.is_empty())
+ print(Text.empty().is_empty());print(prefix(7_i64,Text {utf8:[120_u8],utf8_len:1}))
  original:=[97_u8];snapshot:=Text.from_bytes(original);original[0]=122_u8;print(snapshot)
  print("literal" match {case _:Text=>"same type",case _=>"different"})
 }`
@@ -72,9 +72,9 @@ fn main() {
 
 func TestCanonicalStringRepresentationRejectsInvalidABI(t *testing.T) {
 	for _, provider := range []string{
-		"package string\nstruct String {bytes:Array i64,len_bytes:i32}",
-		"package string\nstruct String {bytes:Array u8,len_bytes:i64}",
-		"package string\nstruct String {bytes:Array u8,len_bytes:i32,extra:bool}",
+		"package string\nstruct String {utf8:Array i64,utf8_len:i32}",
+		"package string\nstruct String {utf8:Array u8,utf8_len:i64}",
+		"package string\nstruct String {utf8:Array u8,utf8_len:i32,extra:bool}",
 	} {
 		entry := primitiveStringEntry(t, provider, "import able.text.string.*\nfn main() {}")
 		if _, err := compileFile(entry); err == nil || !strings.Contains(err.Error(), "primitive String representation") {
@@ -90,10 +90,10 @@ fn source(label:String,value:Text)->Text {print(label);value}
 fn replacement()->Array u8 {print("field");[120_u8,121_u8]}
 fn earlier(n:i64,value:Text)->Text {value}
 fn main() {
- original:Text:="ab";bytes:=original.bytes;bytes[0]=122_u8;print(original)
- changed:=Text {...source("first", "ab"),...source("last","cd"),bytes:replacement()}
+ original:Text:="ab";bytes:=original.utf8;bytes[0]=122_u8;print(original)
+ changed:=Text {...source("first", "ab"),...source("last","cd"),utf8:replacement()}
  print(changed);print(original);print(earlier(7_i64,Text {...changed}))
- Text {...original,len_bytes:1} rescue {case _:Error=>print("invalid length")}
+ Text {...original,utf8_len:1} rescue {case _:Error=>print("invalid length")}
 }`
 	entry := primitiveStringEntry(t, primitiveStringProvider, source)
 	body, err := compileFile(entry)
@@ -124,8 +124,8 @@ func TestPrimitiveStringRepresentationFailuresAreCatchable(t *testing.T) {
 	source := `package main
 import able.text.string.{String::Text}
 fn main() {
- Text {bytes:[128_u8],len_bytes:1} rescue {case _:Error=>print("invalid UTF-8")}
- Text {bytes:[97_u8],len_bytes:2} rescue {case _:Error=>print("invalid length")}
+ Text {utf8:[128_u8],utf8_len:1} rescue {case _:Error=>print("invalid UTF-8")}
+ Text {utf8:[97_u8],utf8_len:2} rescue {case _:Error=>print("invalid length")}
 }`
 	entry := primitiveStringEntry(t, primitiveStringProvider, source)
 	body, err := compileFile(entry)

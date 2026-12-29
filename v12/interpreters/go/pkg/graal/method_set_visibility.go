@@ -1,6 +1,7 @@
 package graal
 
 import (
+	"slices"
 	"strings"
 	"sync"
 
@@ -148,13 +149,22 @@ func packageReexportsNominal(scope *pkgScope, name string) bool {
 	if scope == nil || scope.ast == nil || name == "" || packageDeclaresNominal(scope, name) {
 		return false
 	}
+	return packageReexportsName(scope, name) || slices.ContainsFunc(scope.ast.Exports, func(export *ast.ExportStatement) bool { return export != nil && export.IsWildcard })
+}
+
+// packageReexportsName reports a nominal the package publishes by its name (a
+// public alias or an export statement) without declaring it.
+func packageReexportsName(scope *pkgScope, name string) bool {
+	if scope == nil || scope.ast == nil || name == "" || packageDeclaresNominal(scope, name) {
+		return false
+	}
 	for _, stmt := range scope.ast.Body {
 		if alias, ok := stmt.(*ast.TypeAliasDefinition); ok && alias.ID != nil && alias.ID.Name == name && !alias.IsPrivate {
 			return true
 		}
 	}
 	for _, export := range scope.ast.Exports {
-		if export != nil && (export.IsWildcard || export.Name != nil && export.Name.Name == name) {
+		if export != nil && !export.IsWildcard && export.Name != nil && export.Name.Name == name {
 			return true
 		}
 	}
@@ -173,6 +183,20 @@ func packageExposesNominal(scope *pkgScope, name string) bool {
 	}
 	_, ok := scope.types.structTemplates[name]
 	return ok
+}
+
+// packageReaches reports a package among scope's imports, directly or not.
+func packageReaches(scope, want *pkgScope) bool {
+	seen := map[*pkgScope]bool{}
+	var walk func(*pkgScope) bool
+	walk = func(current *pkgScope) bool {
+		if current == nil || seen[current] {
+			return false
+		}
+		seen[current] = true
+		return current == want || slices.ContainsFunc(current.imports, walk)
+	}
+	return walk(scope)
 }
 
 func packageDependsOn(scope *pkgScope, full string) bool {

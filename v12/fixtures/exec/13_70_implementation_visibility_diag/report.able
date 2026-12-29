@@ -1,0 +1,9 @@
+package report
+
+import visibility_diag.money.{Money}
+import visibility_diag.eu
+import visibility_diag.us::dollars
+
+## Both imports implement Display for Money.
+fn line(money: Money) -> String { money.to_string() }
+fn text<T: Display>(value: T) -> String { value.to_string() }

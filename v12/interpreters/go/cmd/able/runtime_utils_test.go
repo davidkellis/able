@@ -48,8 +48,8 @@ func TestFormatRuntimeValueFormatsStdlibStringStruct(t *testing.T) {
 			Node: ast.StructDef("String", nil, ast.StructKindNamed, nil, nil, false),
 		},
 		Fields: map[string]runtime.Value{
-			"bytes":     byteArray,
-			"len_bytes": runtime.NewSmallInt(2, runtime.IntegerI32),
+			"utf8":     byteArray,
+			"utf8_len": runtime.NewSmallInt(2, runtime.IntegerI32),
 		},
 	}
 

@@ -1,0 +1,19 @@
+{
+  "description": "Uses of implementations that only other modules import, and two imports that both provide one",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/report.able:8:35 typechecker: ambiguous implementations of Display for Money: impl Display for Money (visibility_diag.eu:5), impl Display for Money (visibility_diag.us:5); name an implementation, select one with `using`, or hide an import",
+      "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:10:35 typechecker: function 'given' body returns Money, expected Display; Money does not implement Display here: no implementation is in scope here; add `import visibility_diag.eu` or `import visibility_diag.us`",
+      "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:14:9 typechecker: Money does not implement Display here, which declares method 'to_string'; add `import visibility_diag.eu` or `import visibility_diag.us`",
+      "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:16:9 typechecker: '==' requires PartialEq: Money does not implement PartialEq (use same(a, b) to compare identity); Money does not implement Eq here: no implementation is in scope here; add `import visibility_diag.eu`",
+      "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:17:10 typechecker: '+' has no implementation for Money and Money; Money does not implement Add here: no implementation is in scope here; add `import visibility_diag.eu`",
+      "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:18:15 typechecker: argument 1 has type Money, expected Display; Money does not implement Display here: no implementation is in scope here; add `import visibility_diag.eu` or `import visibility_diag.us`",
+      "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:19:3 typechecker: Money does not implement Display here: no implementation is in scope here; add `import visibility_diag.eu` or `import visibility_diag.us`",
+      "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:20:11 typechecker: map literal key must implement Hash; Money does not implement Hash here: no implementation is in scope here; add `import visibility_diag.eu`",
+      "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:20:11 typechecker: map literal key must implement Eq; Money does not implement Eq here: no implementation is in scope here; add `import visibility_diag.eu`",
+      "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:21:11 typechecker: Box Money does not implement Clone here, which declares method 'clone'; add `import visibility_diag.eu`",
+      "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:23:9 typechecker: Money does not implement Display here, which declares method 'to_string'; add `import visibility_diag.eu` or `import visibility_diag.us`",
+      "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:15:9 typechecker: fn text constraint on T is not satisfied: Money does not implement Display: no implementation is in scope here; add `import visibility_diag.eu` or `import visibility_diag.us`"
+    ]
+  }
+}

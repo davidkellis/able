@@ -1,6 +1,7 @@
 package sudoku_masks
 
 import able.kernel.{Array}
+import able.collections.array
 import able.fs
 import able.io
 import able.os

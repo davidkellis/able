@@ -69,67 +69,11 @@ func implementationVisible(iface *ifaceLayout) bool {
 	if impl.private || activeGlobals == nil || activeGlobals.home == nil || impl.site == nil || impl.site.home == nil {
 		return false
 	}
-	want := impl.site.home
-	seen := map[*pkgScope]bool{}
-	var imported func(*pkgScope) bool
-	imported = func(scope *pkgScope) bool {
-		if scope == nil || seen[scope] {
-			return false
-		}
-		seen[scope] = true
-		if scope == want {
-			return true
-		}
-		for _, dependency := range scope.imports {
-			if imported(dependency) {
-				return true
-			}
-		}
-		return false
-	}
-	if imported(activeGlobals.home) {
-		return true
-	}
-	// Stdlib generic code (an Enumerable default in able.core.iteration) is
-	// compiled for types the program chose and needs the stdlib's own impls
-	// for them (`impl Default for Array T` in able.collections.array), which
-	// its package does not import. Those public stdlib impls count when the
-	// program reaches them from one of its roots (the entry package, or a test
-	// package the test runner loads without importing it). User packages keep
-	// strict scoping.
-	if !strings.HasPrefix(want.full, "able.") {
-		return false
-	}
-	for _, root := range programRoots {
-		if root != activeGlobals.home && imported(root) {
-			return true
-		}
-	}
-	return false
+	return activeGlobals.home.seesImplementation(impl.site, impl.definition, iface.home) || currentImportRegion().seesImplementation(impl.site, impl.definition, iface.home)
 }
 
 // programEntry is the package whose main the program runs.
 var programEntry *pkgScope
-
-// programRoots are the entry package and the loaded packages no other
-// package imports.
-var programRoots []*pkgScope
-
-func unimportedPackages(order []*pkgScope, entry *pkgScope) []*pkgScope {
-	importedBy := map[*pkgScope]bool{}
-	for _, scope := range order {
-		for _, dependency := range scope.imports {
-			importedBy[dependency] = true
-		}
-	}
-	roots := []*pkgScope{entry}
-	for _, scope := range order {
-		if scope != entry && !importedBy[scope] {
-			roots = append(roots, scope)
-		}
-	}
-	return roots
-}
 
 func implementationIdentity(iface *ifaceLayout) string {
 	if iface.isOpaqueProof {

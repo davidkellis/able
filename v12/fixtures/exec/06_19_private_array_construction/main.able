@@ -9,7 +9,7 @@ fn build(n:i64)->Array u8 {
 fn report(n:i64)->void {
  data:=build(n);alias:=data;sum:=0_i64
  for value in data {sum+=value as i64}
- print(data.length);print(data.capacity);print(sum)
+ print(data.length);print(data.allocated);print(sum)
  if data.length>0 {alias[0]=19_u8;print(data[0] or {e=>raise e})}
 }
 fn main()->void {

@@ -1,0 +1,75 @@
+package main
+
+## A field and an interface method may share a name (spec 9.4): reading gives
+## the field, and calling gives the method unless the field is callable.
+
+import able.collections.array
+
+struct Oops { message: String, cause: i32 }
+impl Error for Oops {
+  fn message(self: Self) -> String { `Oops: ${self.message}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+interface Run for Self {
+  fn go(self: Self) -> String
+  fn width(self: Self) -> i32 { 7 }
+}
+struct Runner { go: () -> String, width: i32 }
+impl Run for Runner { fn go(self: Self) -> String { "method" } }
+
+interface Sized for Self { fn size(self: Self) -> i32 }
+struct Crate T { size: T }
+impl Sized for Crate T { fn size(self: Self) -> i32 { 3 } }
+struct Count { size: i32 }
+impl Sized for Count { fn size(self: Self) -> i32 { self.size + 1 } }
+fn measure<T: Sized>(value: T) -> i32 { value.size() }
+
+## A function without a receiver is reached through the type's name only.
+struct Point { x: i32 }
+methods Point { fn x(value: i32) -> Point { Point { x: value } } }
+
+fn runtime(name: String, code: String) -> void {
+  target := dyn.def_package(name) or { e => raise e }
+  target.def(code) or { e => print(`${name} is rejected`) }
+}
+
+fn main() {
+  oops := Oops { message: "a", cause: 4 }
+  print(oops.message)
+  print(oops.message())
+  print(oops.cause)
+  print(oops.cause() == nil)
+
+  runner := Runner { go: { => "field" }, width: 2 }
+  print(runner.go())
+  print(runner.width)
+  print(runner.width())
+  view: Run := runner
+  print(view.go())
+
+  crate := Crate { size: "s" }
+  print(crate.size)
+  print(crate.size())
+  print(measure(crate))
+
+  count := Count { size: 5 }
+  print(count.size)
+  print(measure(count))
+  print([count, Count { size: 8 }].map { each => each.size() })
+  maybe: ?Count := count
+  print(maybe?.size())
+  print(maybe?.size)
+  either: Oops | Count := count
+  either match {
+    case found: Count => print(found.size()),
+    case _: Oops => {}
+  }
+
+  print(Point.x(4).x)
+
+  runtime("field_names.good", "struct Late { message: String }\nimpl Error for Late {\n  fn message(self: Self) -> String { \"late\" }\n  fn cause(self: Self) -> ?Error { nil }\n}\nfn both() -> String { late := Late { message: \"field\" }; late.message + \" \" + late.message() }")
+  runtime("field_names.bad", "struct Late { size: i32 }\nmethods Late { fn size(self: Self) -> i32 { 1 } }")
+  dynimport field_names.good.{both}
+  print(both())
+}
