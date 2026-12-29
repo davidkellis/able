@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 import java.util.zip.ZipFile;
 
 /**
@@ -26,7 +27,9 @@ final class LinkedLibraries {
     /**
      * The programs, oldest first. Every program is compiled against all earlier
      * ones, so their library classes agree. A program is published, and seen by
-     * the next one, before any of its code runs.
+     * the next one, before any of its code runs. One that has no library
+     * function or class of its own is left out: a program that keeps defining
+     * code would otherwise retain and read all its definitions.
      */
     static final class Registry {
         private static final long patience = 30_000; // a holder that failed without loading its program
@@ -54,20 +57,27 @@ final class LinkedLibraries {
             return linked.containsAll(live());
         }
         synchronized void release(Path jar, Class<?> program) {
-            if (program != null && offers(program)) programs.add(new WeakReference<>(program));
+            if (program != null && offers(program)) {
+                var own = new HashSet<>(contents.get(program).get());
+                for (Class<?> earlier : live()) own.removeAll(contents.get(earlier).get());
+                if (!own.isEmpty()) programs.add(new WeakReference<>(program));
+            }
             if (jar.equals(holder)) { holder = null; notifyAll(); }
         }
     }
 
-    private static final ClassValue<Optional<Set<String>>> functions = new ClassValue<>() {
+    private static final Pattern libraryClass = Pattern.compile("C\t(able\\.prog\\.[SIU]_p61626c652e[^\t]*)\t");
+    // The library functions a program lowered and its library classes.
+    private static final ClassValue<Optional<Set<String>>> contents = new ClassValue<>() {
         protected Optional<Set<String>> computeValue(Class<?> program) {
             try (var archive = new ZipFile(jar(program).toFile())) {
-                var entry = archive.getEntry(path);
-                if (entry == null) return Optional.empty();
+                if (archive.getEntry(path) == null) return Optional.empty();
                 var names = new HashSet<String>();
-                try (var input = archive.getInputStream(entry)) {
-                    for (String line : new String(input.readAllBytes(),StandardCharsets.UTF_8).split("\n"))
-                        if (line.startsWith("F\t")) names.add(line.substring(2,line.indexOf('\t',2)));
+                for (String line : lines(archive,path))
+                    if (line.startsWith("F\t")) names.add(line.substring(2,line.indexOf('\t',2)));
+                for (String line : lines(archive,"META-INF/able-jvm-interface-proofs")) {
+                    var row = libraryClass.matcher(line);
+                    if (row.lookingAt()) names.add(row.group(1));
                 }
                 return Optional.of(names);
             } catch (java.io.IOException | java.net.URISyntaxException | RuntimeException unavailable) {
@@ -75,12 +85,19 @@ final class LinkedLibraries {
             }
         }
     };
+    private static String[] lines(ZipFile archive, String name) throws java.io.IOException {
+        var entry = archive.getEntry(name);
+        if (entry == null) return new String[0];
+        try (var input = archive.getInputStream(entry)) {
+            return new String(input.readAllBytes(),StandardCharsets.UTF_8).split("\n");
+        }
+    }
 
     private static Path jar(Class<?> program) throws java.net.URISyntaxException {
         return Path.of(program.getProtectionDomain().getCodeSource().getLocation().toURI());
     }
 
-    static boolean offers(Class<?> program) { return functions.get(program).isPresent(); }
+    static boolean offers(Class<?> program) { return contents.get(program).isPresent(); }
 
     private record Build(List<Class<?>> programs, Registry registry) {}
     // What a jar was compiled against, until it is loaded.
@@ -139,7 +156,7 @@ final class LinkedLibraries {
     /** The loaded body of a function, or null when it has another representation there. */
     static MethodHandle find(Class<?> program, String name, MethodType type) {
         for (Class<?> library : linked.get(program)[0]) {
-            if (!functions.get(library).orElse(Set.of()).contains(name)) continue;
+            if (!contents.get(library).orElse(Set.of()).contains(name)) continue;
             try { return MethodHandles.publicLookup().findStatic(library,name,type); }
             catch (ReflectiveOperationException | LinkageError different) { }
         }
