@@ -2,11 +2,13 @@ package graal
 
 import (
 	"crypto/sha256"
+	"debug/elf"
 	"encoding/json"
 	"fmt"
 	"io"
 	"os"
 	"sort"
+	"strings"
 	"sync"
 )
 
@@ -37,9 +39,40 @@ func compilerHash() (string, error) {
 			codeCompilerError = err
 			return
 		}
-		codeCompilerHash, codeCompilerError = codeContextFileHash(path)
+		if codeCompilerHash = goBuildID(path); codeCompilerHash == "" {
+			codeCompilerHash, codeCompilerError = codeContextFileHash(path)
+		}
 	})
 	return codeCompilerHash, codeCompilerError
+}
+
+// goBuildID reads the linker's build ID, whose last part is a hash of the
+// binary's content; hashing the binary would take a third of a small compile.
+// It is empty for other formats and for a binary linked without one.
+func goBuildID(path string) string {
+	file, err := elf.Open(path)
+	if err != nil {
+		return ""
+	}
+	defer file.Close()
+	section := file.Section(".note.go.buildid")
+	if section == nil {
+		return ""
+	}
+	note, err := section.Data()
+	const header = 16 // sizes, type and the name "Go"
+	if err != nil || len(note) < header {
+		return ""
+	}
+	size := int(file.ByteOrder.Uint32(note[4:]))
+	if size > len(note)-header {
+		return ""
+	}
+	id := string(note[header : header+size])
+	if strings.Count(id, "/") != 3 {
+		return ""
+	}
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(id)))
 }
 
 // Equal source is sufficient only with the same compiler, imported inputs and
