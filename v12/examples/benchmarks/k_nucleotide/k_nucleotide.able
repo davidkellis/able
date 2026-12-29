@@ -52,7 +52,7 @@ fn read_target_sequence(path: String) -> Array u8 {
   bytes
 }
 
-fn encode_window(bytes: Array u8, start: i32, k: i32) -> u64 {
+fn encode_window(bytes: Array u8, start: i64, k: i64) -> u64 {
   value := 0_u64
   i := 0
   loop {
@@ -63,7 +63,7 @@ fn encode_window(bytes: Array u8, start: i32, k: i32) -> u64 {
   value
 }
 
-fn window_mask(k: i32) -> u64 {
+fn window_mask(k: i64) -> u64 {
   mask := 0_u64
   i := 0
   loop {
@@ -82,7 +82,7 @@ fn increment_count(counts: HashMap u64 i32, key: u64) -> void {
   counts.raw_set(key, current + 1)
 }
 
-fn count_windows(bytes: Array u8, k: i32) -> HashMap u64 i32 {
+fn count_windows(bytes: Array u8, k: i64) -> HashMap u64 i32 {
   counts: HashMap u64 i32 := HashMap.with_capacity(1024)
   total := bytes.len()
   if total < k { return counts }
@@ -100,10 +100,10 @@ fn count_windows(bytes: Array u8, k: i32) -> HashMap u64 i32 {
   counts
 }
 
-fn decode_key(key: u64, k: i32) -> String {
+fn decode_key(key: u64, k: i64) -> String {
   remaining := key
   bytes: Array u8 := Array.with_capacity(k)
-  i := 0
+  i: i64 := 0
   loop {
     if i >= k { break }
     bytes.push(65_u8)
@@ -155,14 +155,14 @@ fn pad_three(value: i32) -> String {
   `${value}`
 }
 
-fn format_percent(count: i32, total: i32) -> String {
+fn format_percent(count: i32, total: i64) -> String {
   scaled := math.round(((count as f64) * 100000.0) / (total as f64)) as i32
   whole := scaled // 1000
   fraction := scaled % 1000
   `${whole}.${pad_three(fraction)}`
 }
 
-fn print_frequency_table(bytes: Array u8, k: i32) -> void {
+fn print_frequency_table(bytes: Array u8, k: i64) -> void {
   counts := count_windows(bytes, k)
   entries := sorted_entries(counts)
   total := bytes.len() - k + 1

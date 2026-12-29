@@ -5,8 +5,8 @@ import able.fs
 import able.os
 
 fn parse_numbers(bytes: Array u8) -> Array i32 {
-  count: i32 := bytes.len()
-  nums: Array i32 := Array.with_capacity(((count / 2) as i32) + 1)
+  count: i64 := bytes.len()
+  nums: Array i32 := Array.with_capacity(((count / 2) as i64) + 1)
   value := 0
   negative := false
   in_number := false
@@ -36,15 +36,15 @@ fn parse_numbers(bytes: Array u8) -> Array i32 {
   nums
 }
 
-fn swap(arr: Array i32, a: i32, b: i32) {
+fn swap(arr: Array i32, a: i64, b: i64) {
   tmp: i32 := arr.read_slot(a)
   arr.write_slot(a, arr.read_slot(b))
   arr.write_slot(b, tmp)
 }
 
-fn quicksort(arr: Array i32, lo: i32, hi: i32) {
+fn quicksort(arr: Array i32, lo: i64, hi: i64) {
   if lo >= hi { return }
-  pivot := arr.read_slot(((lo + hi) / 2) as i32)
+  pivot := arr.read_slot(((lo + hi) / 2) as i64)
   i := lo
   j := hi
   loop {
@@ -74,7 +74,7 @@ fn main() {
 
   quicksort(nums, 0, nums.len() - 1)
 
-  i := 0
+  i: i64 := 0
   loop {
     if i >= 10 { break }
     print(nums.read_slot(i))

@@ -40,7 +40,7 @@ struct VisitReport {
 }
 
 methods GraphNode {
-  fn edge_count(self: Self) -> i32 {
+  fn edge_count(self: Self) -> i64 {
     self.edges.len()
   }
 

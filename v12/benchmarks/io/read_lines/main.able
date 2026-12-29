@@ -20,7 +20,7 @@ fn main() -> void {
   while round < iterations {
     start := now_nanos()
     lines := 0
-    bytes := 0_u64
+    bytes: i64 := 0
     for line in fs.lines(path) {
       lines = lines + 1
       bytes = bytes + line.len_bytes()

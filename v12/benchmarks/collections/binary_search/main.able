@@ -27,7 +27,7 @@ fn main() -> void {
       q = (q * 1103515245 + 12345) % 2147483648
       xs.binary_search(q % 2000000) match {
         case nil => {},
-        case index: i32 => { found = found + 1 + (index as i64) }
+        case index: i64 => { found = found + 1 + index }
       }
       j = j + 1
     }

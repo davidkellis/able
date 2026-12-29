@@ -16,7 +16,7 @@ MODULUS: i64 := 1_000_003_i64
 
 struct TransformTask {
   sequence: i64,
-  start: i32,
+  start: i64,
   gain: i64,
   mode: i32
 }

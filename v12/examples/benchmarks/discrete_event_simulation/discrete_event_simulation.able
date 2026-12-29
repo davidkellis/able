@@ -27,7 +27,7 @@ methods EventQueue T {
     EventQueue { items: Array.new() }
   }
 
-  fn len(self: Self) -> i32 {
+  fn len(self: Self) -> i64 {
     self.items.len()
   }
 
