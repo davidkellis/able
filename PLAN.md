@@ -46,6 +46,10 @@ The warmed run of 2026-12-23 (17 programs, most rows still noisy) met 1.02 on
 11. Above it: channel_rollup 1.26 (2.42 the day before), quicksort 1.20,
 nbody 1.13, word_frequency 1.05, unicode_scalar_pipeline 1.05 and
 binarytrees 1.05.
+Since then (2026-12-29, medians beside Go): channel_rollup 0.90 and
+word_frequency 0.88, after line reading stopped growing one large list and
+short Strings are cut without branching on their length. binarytrees and
+unicode_scalar_pipeline are at 1.02 or below in cycles.
 
 **Standard library.** Added on 2026-12-23: `cli`, `log`, `io.glob`,
 `encoding.csv`, `encoding.toml`, `compress` (gzip, zlib, deflate, zip),
