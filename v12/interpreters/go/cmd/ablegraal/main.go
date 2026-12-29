@@ -14,6 +14,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	graal.TradeMemoryForTime()
 	exitCode := graal.Run(os.Args[1:])
 	if stopProfile != nil {
 		if err := stopProfile(); err != nil {

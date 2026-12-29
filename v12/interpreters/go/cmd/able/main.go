@@ -52,9 +52,11 @@ func main() {
 // compilation; otherwise it is the `able` command.
 func runAs(argv []string) int {
 	if len(argv) > 0 && strings.TrimSuffix(filepath.Base(argv[0]), ".exe") == "ablegraal" {
+		graal.TradeMemoryForTime()
 		return graal.Run(argv[1:])
 	}
 	if len(argv) >= 2 && argv[1] == "__jvm-compile" {
+		graal.TradeMemoryForTime()
 		return graal.Run(argv[2:])
 	}
 	if len(argv) == 2 && argv[1] == "__release-root" {

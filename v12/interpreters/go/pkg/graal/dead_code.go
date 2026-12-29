@@ -371,7 +371,9 @@ func planDeadCode(modules []deadCodeModule, seed *deadCodePlan) *deadCodePlan {
 	}
 	current = "(runtime)"
 	for _, name := range alwaysReachableNames {
-		mark(name)
+		if name != "main" || !narrowRequest() {
+			mark(name)
+		}
 	}
 	current = "(request)"
 	for _, name := range requestedNames() {
@@ -506,7 +508,7 @@ func (p *deadCodePlan) selects(fn *fnSig) bool {
 	if p == nil || fn == nil || fn.fn == nil || fn.fn.ID == nil {
 		return true
 	}
-	if fn.jvm == "able_main" || fn.exportedEntry || fn.home == nil || p.whole[fn.home.full] {
+	if fn.jvm == "able_main" && !narrowRequest() || fn.exportedEntry || fn.home == nil || p.whole[fn.home.full] {
 		return true
 	}
 	if p.keepsEntries() && lateTarget(fn) {
