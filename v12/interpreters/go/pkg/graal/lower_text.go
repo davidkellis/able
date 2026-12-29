@@ -94,7 +94,7 @@ func (g *gen) emitInterpolationChain(expr *ast.StringInterpolation) (valType, er
 			}
 		}
 		if started {
-			g.a.invoke(0xb6, "java/lang/String", "concat", "(Ljava/lang/String;)Ljava/lang/String;", true)
+			g.a.invoke(0xb8, stringClass, "concat", stringPairDesc, false)
 		}
 		started = true
 	}

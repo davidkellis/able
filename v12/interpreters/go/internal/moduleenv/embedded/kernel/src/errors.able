@@ -21,7 +21,7 @@ struct ShiftOutOfRangeError { shift: i32 }
 struct RangeError { message: String }
 
 ## A byte range in source text: `start` inclusive, `end` exclusive (UTF-8).
-struct Span { start: u64, end: u64 }
+struct Span { start: i64, end: i64 }
 
 ## Raised by parsers; `is_incomplete` marks a missing token at end of input.
 struct ParseError { message: String, span: Span, is_incomplete: bool }

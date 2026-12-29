@@ -30,5 +30,5 @@ fn main() {
   head:Head i128:=[170141183460469231731687303715884105727_i128]
   print(head.same().head())
   print(Item String {value:"nominal"}.extract())
-  length:i32:=values.len();count:u64:=values.size();print(length);print(count)
+  length:i64:=values.len();count:i64:=values.size();print(length);print(count)
 }

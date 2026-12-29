@@ -36,7 +36,7 @@ fn run_4() -> void {
   e: ?i64 := (0..3).lazy().map({ k => k as i64 }).to_array().get(2); print(e or { 0 })
 }
 
-fn firsts<T>(xs: Iterable T) -> i32 { xs.count({ x => true }) }
+fn firsts<T>(xs: Iterable T) -> i64 { xs.count({ x => true }) }
 fn run_5() { it := "ab".chars(); print(firsts(it)) }
 
 fn m<T, U>(xs: Iterable T, f: T -> U) -> U { xs.lazy().map(f).to_array()[0]!! }

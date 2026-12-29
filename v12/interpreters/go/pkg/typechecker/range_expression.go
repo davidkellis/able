@@ -45,7 +45,9 @@ func (c *Checker) checkRangeExpression(env *Environment, expr *ast.RangeExpressi
 		})
 		elementType = startType
 	} else if isStartInteger && isEndInteger {
-		if typeAssignable(startType, endType) {
+		if untypedNumericExpression(expr.Start) && !untypedNumericExpression(expr.End) && typeAssignable(startType, endType) {
+			elementType = endType // the literal bound adopts the other's type
+		} else if typeAssignable(startType, endType) {
 			elementType = startType
 		} else if typeAssignable(endType, startType) {
 			elementType = endType

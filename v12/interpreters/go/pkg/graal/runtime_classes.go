@@ -97,6 +97,7 @@ var (
 		"RawSync.java",
 		"RuntimeABI.java",
 		"ScopedCalls.java",
+		"Sizes.java",
 		"ScopedGlobals.java",
 		"SemanticTextLinker.java",
 		"ShortBytes.java",

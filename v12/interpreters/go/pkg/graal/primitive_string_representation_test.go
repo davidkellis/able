@@ -8,7 +8,7 @@ import (
 )
 
 const primitiveStringProvider = `package string
-struct String {utf8:Array u8,utf8_len:i32}
+struct String {utf8:Array u8,utf8_len:i64}
 methods String {
  fn empty()->String {String {utf8:Array.with_capacity(0),utf8_len:0}}
  fn from_bytes(bytes:Array u8)->String {String {utf8_len:bytes.len(),utf8:bytes}}
@@ -48,7 +48,7 @@ func TestCanonicalStringDeclarationUsesPrimitiveIdentity(t *testing.T) {
 import able.text.string.{String::Text}
 fn echo<T>(value:T)->T {value}
 fn bytes()->Array u8 {print("bytes");[97_u8,195_u8,169_u8]}
-fn size()->i32 {print("size");3}
+fn size()->i64 {print("size");3}
 fn prefix(n:i64,text:String)->String {text}
 fn main() {
  text:Text:=Text {utf8_len:size(),utf8:bytes()};print(echo(text));print(text.is_empty())
@@ -72,9 +72,9 @@ fn main() {
 
 func TestCanonicalStringRepresentationRejectsInvalidABI(t *testing.T) {
 	for _, provider := range []string{
-		"package string\nstruct String {utf8:Array i64,utf8_len:i32}",
-		"package string\nstruct String {utf8:Array u8,utf8_len:i64}",
-		"package string\nstruct String {utf8:Array u8,utf8_len:i32,extra:bool}",
+		"package string\nstruct String {utf8:Array i64,utf8_len:i64}",
+		"package string\nstruct String {utf8:Array u8,utf8_len:i32}",
+		"package string\nstruct String {utf8:Array u8,utf8_len:i64,extra:bool}",
 	} {
 		entry := primitiveStringEntry(t, provider, "import able.text.string.*\nfn main() {}")
 		if _, err := compileFile(entry); err == nil || !strings.Contains(err.Error(), "primitive String representation") {

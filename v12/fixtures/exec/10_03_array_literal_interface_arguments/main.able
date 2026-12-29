@@ -27,7 +27,7 @@ fn main() {
 struct Canvas { name: String }
 methods Canvas {
   fn sum(self: Self, shapes: Array Shape) -> f64 { total(shapes) }
-  fn make(shapes: Array Shape) -> i32 { shapes.len() }
+  fn make(shapes: Array Shape) -> i64 { shapes.len() }
 }
 
 fn later() {

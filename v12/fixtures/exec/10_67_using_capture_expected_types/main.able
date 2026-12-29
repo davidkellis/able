@@ -16,7 +16,7 @@ ByEmailHash = impl Hash for User {
 
 struct Holder { set: HashSet User }
 
-fn fill(set: HashSet User) -> i32 {
+fn fill(set: HashSet User) -> i64 {
   set.add(User { name: "Alice", email: "a@x" })
   set.add(User { name: "Alice Smith", email: "a@x" })
   set.len()

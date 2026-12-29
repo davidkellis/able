@@ -104,21 +104,21 @@ func (g *gen) hashKernelBridge(call *ast.FunctionCall, qualified bool) (hashBrid
 	case "new":
 		bridge.params, bridge.ret = nil, integerType(64, false)
 	case "with_capacity":
-		bridge.params, bridge.ret = []valType{integerType(32, false)}, integerType(64, false)
+		bridge.params, bridge.ret = []valType{sizeType()}, integerType(64, false)
 	case "clone":
 		bridge.ret = integerType(64, false)
 	case "size":
-		bridge.ret = integerType(32, false)
+		bridge.ret = sizeType()
 	case "stamp":
 		bridge.ret = longType()
 	case "next_slot":
-		bridge.params = append(bridge.params, integerType(32, false), longType(), longType())
-		bridge.ret = integerType(32, false)
+		bridge.params = append(bridge.params, sizeType(), longType(), longType())
+		bridge.ret = sizeType()
 	case "slot_seq":
-		bridge.params = append(bridge.params, integerType(32, false))
+		bridge.params = append(bridge.params, sizeType())
 		bridge.ret = longType()
 	case "slot_key", "slot_value":
-		bridge.params = append(bridge.params, integerType(32, false))
+		bridge.params = append(bridge.params, sizeType())
 		want := g.hint
 		if !g.hinted && g.fn != nil {
 			want = g.fn.ret

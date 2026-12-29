@@ -13,7 +13,7 @@ const (
 func addParseErrorLayouts(structs map[string]*structLayout, order []*structLayout) []*structLayout {
 	layouts := []*structLayout{
 		{name: "Span", className: parseSpanClass, fields: []structField{
-			{name: "start", typ: integerType(64, true)}, {name: "end", typ: integerType(64, true)},
+			{name: "start", typ: longType()}, {name: "end", typ: longType()},
 		}},
 		{name: "ParseError", className: parseErrorClass, implementsError: true, fields: []structField{
 			{name: "message", typ: stringType()},
@@ -40,7 +40,7 @@ func validateParseErrorBoundary(layout *structLayout) error {
 	var required []structField
 	switch layout.className {
 	case parseSpanClass:
-		required = []structField{{name: "start", typ: integerType(64, true)}, {name: "end", typ: integerType(64, true)}}
+		required = []structField{{name: "start", typ: longType()}, {name: "end", typ: longType()}}
 	case parseErrorClass:
 		required = []structField{{name: "message", typ: stringType()},
 			{name: "span", typ: valType{kind: kindStruct, class: parseSpanClass}},

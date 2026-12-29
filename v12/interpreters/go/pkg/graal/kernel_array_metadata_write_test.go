@@ -6,7 +6,7 @@ import (
 )
 
 func TestKernelArrayMetadataWrites(t *testing.T) {
-	source := `fn width(v:i32)->String {"i32"}
+	source := `fn width(v:i64)->String {"i64"}
 fn width(v:i8)->String {"i8"}
 fn source(a:Array i32)->Array i32 {print("receiver");a}
 fn value()->i8 {print("rhs");3_i8}
@@ -20,7 +20,7 @@ fn main()->void {
  a.push(17);print(alias.read_slot(1));print(alias.length)
  a.length=0;print(alias.length);print(alias.allocated)
 }`
-	runScopedSource(t, source, "rhs\nreceiver\ni32\n3\n4\n13\n9\n16\n3\n1\n16\n3\n1\n1\n7\n17\n2\n0\n16\n", false)
+	runScopedSource(t, source, "rhs\nreceiver\ni64\n3\n4\n13\n9\n16\n3\n1\n16\n3\n1\n1\n7\n17\n2\n0\n16\n", false)
 }
 
 func TestKernelArrayMetadataNegativeWritesAreAtomic(t *testing.T) {
@@ -54,9 +54,9 @@ fn main()->void{a:=Array{length:"before",capacity:false};print(a.length="after")
 }
 
 func TestKernelArrayMetadataWriteRejectsNarrowing(t *testing.T) {
-	_, err := compileSource("metadata_narrow.able", []byte(`fn main()->void{a:=[1];n:=2_i64;a.length=n}`))
-	if err == nil || !strings.Contains(err.Error(), "i64") {
-		t.Fatalf("expected rejected implicit i64-to-i32 write: %v", err)
+	_, err := compileSource("metadata_narrow.able", []byte(`fn main()->void{a:=[1];n:=2_u64;a.length=n}`))
+	if err == nil || !strings.Contains(err.Error(), "u64") {
+		t.Fatalf("expected rejected implicit u64-to-i64 write: %v", err)
 	}
 }
 
@@ -76,7 +76,7 @@ func TestKernelArrayMetadataWriteCleanupAndPrefix(t *testing.T) {
 func TestKernelArrayMetadataWritesThroughDynamicArray(t *testing.T) {
 	source := `fn main()->void {
  p:=dyn.def_package("array.metadata.writes")or{e=>raise e}
- p.def("fn make()->Array i32{[7,11]};fn shrink(a:Array i32)->i32{a.length=1}")or{e=>raise e}
+ p.def("fn make()->Array i32{[7,11]};fn shrink(a:Array i32)->i64{a.length=1}")or{e=>raise e}
  dynimport array.metadata.writes.{make,shrink}
  a:=make();alias:=a
  print(a.allocated=9);print(alias.allocated)
@@ -96,10 +96,10 @@ func TestKernelArrayMetadataDynamicFailuresAndFuture(t *testing.T) {
  dynimport array.metadata.failures.{make}
  a:=make();alias:=a
  (a.length="wrong")rescue{case e:Error=>print(e.message())}
- (a.allocated=3_i64)rescue{case e:Error=>print(e.message())}
+ (a.allocated=3_u64)rescue{case e:Error=>print(e.message())}
  print(alias.length);print(alias.allocated);
  (a.length=-1)rescue{case e:Error=>print(e.message())}
  h:=spawn do{1};print(a.length=h);print(alias.length)
 }`
-	runScopedSource(t, source, "Typed pattern mismatch in assignment: expected i32, got String\nTyped pattern mismatch in assignment: expected i32, got i64\n2\n2\narray length must be a non-negative integer\n1\n1\n", false)
+	runScopedSource(t, source, "Typed pattern mismatch in assignment: expected i64, got String\nTyped pattern mismatch in assignment: expected i64, got u64\n2\n2\narray length must be a non-negative integer\n1\n1\n", false)
 }

@@ -4,8 +4,8 @@
 ## The iterator of an Array: a snapshot of its length when it was created.
 struct ArrayIterator T {
   array: Array T,
-  index: i32,
-  length: i32,
+  index: i64,
+  length: i64,
 }
 
 impl Iterable T for Array T {
@@ -128,7 +128,7 @@ impl Iterator T for IntegerRangeIterator T where T: Numeric + Ord {
 
 struct HashMapEntries K V where K: Hash + Eq {
   map: HashMap K V,
-  slot: i32,
+  slot: i64,
   after: i64,
   limit: i64
 }

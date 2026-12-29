@@ -10,7 +10,7 @@ import (
 func TestUTF8LiteralProofRetainsUserArrayLengthEffects(t *testing.T) {
 	provider := primitiveStringProvider + `
 calls:i64:=0
-fn len(bytes:Array u8)->i32 {calls=calls+1;bytes.size() as i32}
+fn len(bytes:Array u8)->i64 {calls=calls+1;bytes.size()}
 fn observed()->i64 {calls}
 `
 	source := `import able.text.string.{String::Text,observed}

@@ -26,7 +26,7 @@ func (g *gen) appendNativeCall(call *ast.FunctionCall, array, result valType) bo
 	if !candidate.ret.same(result) {
 		return false
 	}
-	return len(call.Arguments) == 0 || len(candidate.params) == 2 && candidate.params[1].same(integerType(32, false))
+	return len(call.Arguments) == 0 || len(candidate.params) == 2 && candidate.params[1].same(sizeType())
 }
 
 func (g *gen) appendGetter(call *ast.FunctionCall, array valType) bool {
@@ -47,7 +47,7 @@ func (g *gen) appendGetter(call *ast.FunctionCall, array valType) bool {
 	}
 	if candidate.closure != nil || candidate.field != nil || candidate.sig == nil || candidate.sig.kernelDelegate || candidate.sig.importedProducer != nil ||
 		candidate.sig.home != nil && candidate.sig.home.dynamicSource || candidate.ret.kind != kindOption || candidate.ret.elem == nil || !candidate.ret.elem.same(*array.elem) ||
-		len(candidate.params) != 2 || !candidate.params[0].same(array) || !candidate.params[1].same(integerType(32, false)) || len(candidate.arguments) != 1 {
+		len(candidate.params) != 2 || !candidate.params[0].same(array) || !candidate.params[1].same(sizeType()) || len(candidate.arguments) != 1 {
 		return false
 	}
 	return g.appendGetterBody(candidate.sig, array)
@@ -83,11 +83,11 @@ func (g *gen) appendGetterBody(sig *fnSig, array valType) bool {
 	body := sig.fn.Body.Body
 	alias, arr := appendDeclaration(body[0])
 	countDecl, count := appendDeclaration(body[1])
-	if alias == nil || !appendIdentifier(alias.Right, self.Name) || countDecl == nil || !context.appendPrivateI32(count) {
+	if alias == nil || !appendIdentifier(alias.Right, self.Name) || countDecl == nil || !context.appendPrivateCounter(count) {
 		return false
 	}
 	length, ok := countDecl.Right.(*ast.FunctionCall)
-	if !ok || !appendMember(length, arr, "len", 0) || !context.appendNativeCall(length, array, integerType(32, false)) {
+	if !ok || !appendMember(length, arr, "len", 0) || !context.appendNativeCall(length, array, sizeType()) {
 		return false
 	}
 	guard, ok := body[2].(*ast.IfExpression)

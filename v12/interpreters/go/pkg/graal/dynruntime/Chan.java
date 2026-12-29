@@ -54,8 +54,8 @@ public final class Chan {
         return create(capacity, integers, false);
     }
     private static Chan create(long capacity, boolean integers, boolean semantic) {
-        if (capacity < 0 || capacity > Integer.MAX_VALUE)
-            throw new KernelFailure("ChannelError", "channel capacity is out of range");
+        if (capacity < 0 || capacity > Sizes.LIMIT)
+            throw new KernelFailure("ChannelError", capacity < 0 ? "channel capacity is out of range" : Sizes.arrayMessage(capacity));
         return new Chan((int) capacity, integers, semantic);
     }
 

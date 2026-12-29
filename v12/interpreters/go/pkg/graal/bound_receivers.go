@@ -67,11 +67,7 @@ func (g *gen) boundReceiver(site []ast.Node, value valType) (typechecker.BoundRe
 	if len(checkedLaterUse.bound) == 0 {
 		return typechecker.BoundReceiver{}, false
 	}
-	file := sourceOrigins[id]
-	if file == "" {
-		file = g.file
-	}
-	fact, ok := checkedLaterUse.bound[boundReceiverKeyOf(id, file)]
+	fact, ok := checkedLaterUse.bound[g.checkedFactKey(id)]
 	return fact, ok
 }
 

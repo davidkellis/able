@@ -183,6 +183,7 @@ type CheckResult struct {
 	// Bound holds, per package, the bounds that supply members of values typed
 	// by type parameters (§9.4).
 	Bound    map[string]BoundReceiverMap
+	Literals map[string]LiteralTypeMap
 	Methods  map[string]MethodSelectionMap
 	Calls    map[string]CallableSelectionMap
 	Coverage map[string]PatternCoverageMap

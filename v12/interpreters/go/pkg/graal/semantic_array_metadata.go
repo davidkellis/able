@@ -26,7 +26,7 @@ func (g *gen) semanticArrayMetadata(pool *constPool, class string, owner valType
 			a.ldcString(name)
 			a.invoke(0xb6, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", true)
 			a.ifBranch(0x99, next)
-			target := integerType(32, false)
+			target := sizeType()
 			var value binding
 			if write {
 				start, end, failed := context.fresh("metadata_convert"), context.fresh("metadata_converted"), context.fresh("metadata_mismatch")

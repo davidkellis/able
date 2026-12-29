@@ -25,7 +25,7 @@ func (g *gen) futureHelperType(call *ast.FunctionCall) (valType, bool, error) {
 	case "future_cancelled":
 		typ = boolType()
 	case "future_pending_tasks":
-		typ = integerType(32, false)
+		typ = sizeType()
 	default:
 		return valType{}, false, nil
 	}

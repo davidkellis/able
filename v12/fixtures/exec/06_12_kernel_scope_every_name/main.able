@@ -9,7 +9,7 @@ type HashMapHandle = String
 
 fn ratio_from_float(x: i32) -> i32 { x + 1 }
 
-fn count_keys<K, V>(m: HashMap K V) -> i32 { m.raw_size() }
+fn count_keys<K, V>(m: HashMap K V) -> i64 { m.raw_size() }
 
 struct S { n: i32 }
 impl PartialEq S for S { fn eq(self: Self, o: S) -> bool { self.n == o.n } }
@@ -54,7 +54,7 @@ fn main() -> void {
   p := dyn.def_package("scopedyn")!!
   p.def("fn order(a: i32, b: i32) -> String { a.cmp(b) match { case Less => \"dyn less\", case Equal => \"dyn equal\", case Greater => \"dyn greater\" } }
 fn half() -> String { r := Ratio { num: 1, den: 2 }; `${r.num}/${r.den}` }
-fn fresh() -> i32 { m: HashMap String i32 := HashMap.new(); m.raw_set(\"k\", 2); m.raw_size() }")!!
+fn fresh() -> i64 { m: HashMap String i32 := HashMap.new(); m.raw_set(\"k\", 2); m.raw_size() }")!!
   dynimport scopedyn.{order::dyn_order, half, fresh}
   print(dyn_order(2, 1))
   print(half())

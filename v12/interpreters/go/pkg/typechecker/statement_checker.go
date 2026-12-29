@@ -192,7 +192,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 				c.pendingLocals[len(c.pendingLocals)-1].using = using
 			}
 			if ident, ok := s.Left.(*ast.Identifier); ok && ident != nil && untypedNumericExpression(s.Right) {
-				env.markLiteralInit(ident.Name, s.Right)
+				env.markLiteralInit(ident, s.Right)
 			}
 			ident, identifierBinding := s.Left.(*ast.Identifier)
 			lambda, lambdaBinding := s.Right.(*ast.LambdaExpression)
@@ -214,7 +214,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			diags = append(diags, c.bindPattern(env, s.Left, boundType, false, assignIntent)...)
 			if ident, ok := s.Left.(*ast.Identifier); ok && ident != nil {
 				if !reassignsExistingIdentifier && untypedNumericExpression(s.Right) {
-					env.markLiteralInit(ident.Name, s.Right)
+					env.markLiteralInit(ident, s.Right)
 				}
 				if reassignsExistingIdentifier {
 					env.clearLocalLambda(ident.Name)

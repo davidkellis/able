@@ -67,7 +67,7 @@ func (g *gen) emitScalarArrayMetadata(call *ast.FunctionCall) (valType, bool) {
 		return boolType(), true
 	}
 	g.a.lconst(int64(len(array.literal.Elements)))
-	return arrayCountType(name), true
+	return sizeType(), true
 }
 
 func (g *gen) emitScalarIndex(expr *ast.IndexExpression, value ast.Expression) (valType, bool, error) {

@@ -7,6 +7,9 @@ func emitArrayMetadataCapacity(pool *constPool, layout arrayLayout) (methodInfo,
 	a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
 	a.noteLocal(1, vinfo{kind: vtLong})
 	emitArrayMetadataNonnegative(a, "capacity")
+	a.lload(1)
+	a.invoke(0xb8, stringClass, "arrayCapacity", "(J)I", false)
+	a.popInt()
 	a.aload(0)
 	a.getfield(layout.className, "data", layout.dataDesc)
 	a.arraylength()
@@ -39,6 +42,8 @@ func emitArrayMetadataCapacity(pool *constPool, layout arrayLayout) (methodInfo,
 	a.iload(3)
 	a.iconst(1)
 	a.ishl()
+	a.iconst(arraySizeLimit)
+	a.invoke(0xb8, "java/lang/Math", "min", "(II)I", false)
 	a.istore(3)
 	a.gotoLabel("grow")
 	a.label("reserve")
@@ -97,15 +102,6 @@ func emitArrayMetadataNonnegative(a *assembler, name string) {
 }
 
 func emitArrayBufferError(a *assembler, message string) {
-	a.newObject("able/prog/MessageError")
-	a.dup()
-	a.invoke(0xb7, "able/prog/MessageError", "<init>", "()V", true)
-	a.dup()
 	a.ldcString(message)
-	a.putfield("able/prog/MessageError", "message", "Ljava/lang/String;")
-	a.newObject(raisedClass)
-	a.dupX1()
-	a.swap()
-	a.invoke(0xb7, raisedClass, "<init>", "(Ljava/lang/Object;)V", true)
-	a.athrow()
+	emitRaisedText(a)
 }

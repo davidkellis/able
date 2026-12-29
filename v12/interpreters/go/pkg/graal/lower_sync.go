@@ -278,7 +278,7 @@ func (g *gen) emitSyncCallCore(mem *ast.MemberAccessExpression, name string, arg
 		if len(args) != 1 {
 			return valType{}, true, g.fail(mem, "Channel.new expects a capacity")
 		}
-		typ, err := g.emitExpected(args[0], integerType(32, false))
+		typ, err := g.emitExpected(args[0], sizeType())
 		if err != nil {
 			return valType{}, true, err
 		}

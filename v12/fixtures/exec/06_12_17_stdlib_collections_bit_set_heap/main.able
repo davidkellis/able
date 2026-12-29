@@ -27,7 +27,7 @@ fn main() -> void {
   print(`bits_contains_65 ${bits.contains(65)}`)
 
   bit_sum := 0
-  bits.each(fn(bit: i32) -> void {
+  bits.each(fn(bit: i64) -> void {
     bit_sum = bit_sum + bit
   })
   print(`bits_each_sum ${bit_sum}`)
@@ -40,7 +40,7 @@ fn main() -> void {
 
   bits.clear()
   bits_after_clear_count := 0
-  bits.each(fn(_bit: i32) -> void {
+  bits.each(fn(_bit: i64) -> void {
     bits_after_clear_count = bits_after_clear_count + 1
   })
   print(`bits_after_clear_count ${bits_after_clear_count}`)

@@ -1,5 +1,7 @@
 package graal
 
+import "math"
+
 func emitArrayReserve(pool *constPool, layout arrayLayout) (methodInfo, error) {
 	a := newAssembler(pool)
 	a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
@@ -10,7 +12,7 @@ func emitArrayReserve(pool *constPool, layout arrayLayout) (methodInfo, error) {
 	a.iconst(0)
 	a.istore(4)
 	a.lload(1)
-	a.l2i()
+	a.invoke(0xb8, stringClass, "arrayCapacity", "(J)I", false)
 	a.istore(3)
 	a.aload(0)
 	a.getfield(layout.className, "data", layout.dataDesc)
@@ -178,7 +180,7 @@ func emitArrayWriteBeyond(pool *constPool, layout arrayLayout) (methodInfo, erro
 	} else {
 		a.noteLocal(3, layout.elem.vinfo())
 	}
-	for _, slot := range []int{5, 6, 7, 8, 9, 10} {
+	for _, slot := range []int{5, 6, 7, 8} {
 		a.iconst(0)
 		a.istore(slot)
 	}
@@ -188,6 +190,19 @@ func emitArrayWriteBeyond(pool *constPool, layout arrayLayout) (methodInfo, erro
 	a.ifBranch(0x9c, "wnonnegative")
 	emitArrayNegativeIndex(a)
 	a.label("wnonnegative")
+	a.lload(1)
+	a.lconst(arraySizeLimit)
+	a.lcmp()
+	a.ifBranch(0x9b, "wwithin")
+	a.lload(1)
+	a.lconst(math.MaxInt64 - 1)
+	a.invoke(0xb8, "java/lang/Math", "min", "(JJ)J", false)
+	a.lconst(1)
+	a.ladd()
+	a.iconst(0)
+	a.invoke(0xb8, stringClass, "arrayRoom", "(JI)I", false)
+	a.popInt()
+	a.label("wwithin")
 	a.lload(1)
 	a.l2i()
 	a.istore(5)
@@ -205,29 +220,13 @@ func emitArrayWriteBeyond(pool *constPool, layout arrayLayout) (methodInfo, erro
 	a.iload(8)
 	a.iload(5)
 	a.ifIcmp(0xa3, "wfit")
-	a.iload(5)
-	a.iconst(1)
-	a.iadd()
-	a.istore(9)
-	a.iload(8)
-	a.iconst(1)
-	a.ishl()
-	a.istore(10)
-	a.iload(10)
-	a.iconst(4)
-	a.ifIcmp(0xa2, "wwide")
-	a.iconst(4)
-	a.istore(10)
-	a.label("wwide")
-	a.iload(10)
-	a.iload(9)
-	a.ifIcmp(0xa2, "wuse")
-	a.iload(9)
-	a.istore(10)
-	a.label("wuse")
 	a.aload(0)
 	a.getfield(layout.className, "data", layout.dataDesc)
-	a.iload(10)
+	a.lload(1)
+	a.lconst(1)
+	a.ladd()
+	a.iload(8)
+	a.invoke(0xb8, stringClass, "arrayRoom", "(JI)I", false)
 	layout.newBacking(a)
 	a.dupX1()
 	a.iconst(0)
@@ -274,17 +273,7 @@ func emitArrayWriteBeyond(pool *constPool, layout arrayLayout) (methodInfo, erro
 // Kernel slots use a signed index. Reject it before truncating to a JVM array
 // offset; this is a host-contract failure, distinct from Index's returned Error.
 func emitArrayNegativeIndex(a *assembler) {
-	a.newObject("able/prog/MessageError")
-	a.dup()
-	a.invoke(0xb7, "able/prog/MessageError", "<init>", "()V", true)
-	a.dup()
-	a.ldcString("array index must be non-negative")
-	a.putfield("able/prog/MessageError", "message", "Ljava/lang/String;")
-	a.newObject(raisedClass)
-	a.dupX1()
-	a.swap()
-	a.invoke(0xb7, raisedClass, "<init>", "(Ljava/lang/Object;)V", true)
-	a.athrow()
+	emitArrayBufferError(a, "array index must be non-negative")
 }
 
 func (layout arrayLayout) pushZero(a *assembler) {

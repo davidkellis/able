@@ -1,5 +1,5 @@
 ## HashMap.size counts the entries (spec 6.12.0), here with implied bounds.
-fn count_keys<K, V>(m: HashMap K V) -> i32 { m.size() }
+fn count_keys<K, V>(m: HashMap K V) -> i64 { m.size() }
 
 fn main() -> void {
   m := #{ "a": 1, "b": 2 }

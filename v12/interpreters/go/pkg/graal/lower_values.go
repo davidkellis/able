@@ -47,7 +47,7 @@ func (g *gen) emitBinary(expr *ast.BinaryExpression) (valType, error) {
 				return valType{}, err
 			}
 		}
-		g.a.invoke(0xb6, "java/lang/String", "concat", "(Ljava/lang/String;)Ljava/lang/String;", true)
+		g.a.invoke(0xb8, stringClass, "concat", stringPairDesc, false)
 		return stringType(), nil
 	}
 	if leftType.numeric() && rightType.numeric() && (leftType.floating() || rightType.floating() || expr.Operator == "/") {
@@ -65,7 +65,7 @@ func (g *gen) emitBinary(expr *ast.BinaryExpression) (valType, error) {
 		return valType{}, err
 	}
 	if expr.Operator == "+" && left.kind == kindString && right.kind == kindString {
-		g.a.invoke(0xb6, "java/lang/String", "concat", "(Ljava/lang/String;)Ljava/lang/String;", true)
+		g.a.invoke(0xb8, stringClass, "concat", stringPairDesc, false)
 		return stringType(), nil
 	}
 	if left.kind != kindLong || right.kind != kindLong || !arithmetic(expr.Operator) {
@@ -616,7 +616,7 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 				return obj, nil
 			}
 			if ok && obj.kind == kindArray && (id.Name == "size" || id.Name == "len" || id.Name == "capacity") {
-				return arrayCountType(id.Name), nil
+				return sizeType(), nil
 			}
 			if ok && id.Name == "push" {
 				return valType{kind: kindVoid}, nil

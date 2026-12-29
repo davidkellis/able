@@ -11,7 +11,6 @@ func registerBuiltins(env *Environment) {
 	i32Type := IntegerType{Suffix: "i32"}
 	i64Type := IntegerType{Suffix: "i64"}
 	u8Type := IntegerType{Suffix: "u8"}
-	u64Type := IntegerType{Suffix: "u64"}
 	anyType := UnknownType{}
 	stringType := PrimitiveType{Kind: PrimitiveString}
 	charType := PrimitiveType{Kind: PrimitiveChar}
@@ -31,7 +30,7 @@ func registerBuiltins(env *Environment) {
 	}
 	procPendingTasks := FunctionType{
 		Params: nil,
-		Return: i32Type,
+		Return: i64Type,
 	}
 	printFn := FunctionType{
 		Params: []Type{UnknownType{}},
@@ -104,7 +103,7 @@ func registerBuiltins(env *Environment) {
 	})
 
 	env.Define("__able_channel_new", FunctionType{
-		Params: []Type{i32Type},
+		Params: []Type{i64Type},
 		Return: i64Type,
 	})
 	env.Define("__able_channel_send", FunctionType{
@@ -162,32 +161,32 @@ func registerBuiltins(env *Environment) {
 		Return: i64Type,
 	})
 	env.Define("__able_array_with_capacity", FunctionType{
-		Params: []Type{i32Type},
+		Params: []Type{i64Type},
 		Return: i64Type,
 	})
 	env.Define("__able_array_size", FunctionType{
 		Params: []Type{i64Type},
-		Return: u64Type,
+		Return: i64Type,
 	})
 	env.Define("__able_array_capacity", FunctionType{
 		Params: []Type{i64Type},
-		Return: u64Type,
+		Return: i64Type,
 	})
 	env.Define("__able_array_set_len", FunctionType{
-		Params: []Type{i64Type, i32Type},
+		Params: []Type{i64Type, i64Type},
 		Return: nilType,
 	})
 	env.Define("__able_array_read", FunctionType{
-		Params: []Type{i64Type, i32Type},
+		Params: []Type{i64Type, i64Type},
 		Return: anyType,
 	})
 	env.Define("__able_array_write", FunctionType{
-		Params: []Type{i64Type, i32Type, anyType},
+		Params: []Type{i64Type, i64Type, anyType},
 		Return: nilType,
 	})
 	env.Define("__able_array_reserve", FunctionType{
-		Params: []Type{i64Type, i32Type},
-		Return: u64Type,
+		Params: []Type{i64Type, i64Type},
+		Return: i64Type,
 	})
 	env.Define("__able_array_clone", FunctionType{
 		Params: []Type{i64Type},
