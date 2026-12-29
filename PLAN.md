@@ -48,8 +48,8 @@ nbody 1.13, word_frequency 1.05, unicode_scalar_pipeline 1.05 and
 binarytrees 1.05.
 Since then (2026-12-29, medians beside Go): channel_rollup 0.90 and
 word_frequency 0.88, after line reading stopped growing one large list and
-short Strings are cut without branching on their length. binarytrees and
-unicode_scalar_pipeline are at 1.02 or below in cycles.
+short Strings are cut without branching on their length. unicode_scalar_pipeline is
+at 1.01 in cycles. Still above the target: quicksort, nbody and binarytrees.
 
 **Standard library.** Added on 2026-12-23: `cli`, `log`, `io.glob`,
 `encoding.csv`, `encoding.toml`, `compress` (gzip, zlib, deflate, zip),
