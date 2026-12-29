@@ -1,6 +1,7 @@
 import bounds.lib.{double_all, best}
 import able.core.interfaces.{Ord, Eq, Hash, Display, Add, Sub, Mul, Numeric, Ordering, Default, Extend}
 import able.collections.array
+import able.collections.hash_map
 import able.collections.hash_set.{HashSet}
 
 struct P { x: i32, tag: String }

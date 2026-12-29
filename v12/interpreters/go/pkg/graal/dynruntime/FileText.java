@@ -14,6 +14,7 @@ import java.util.Arrays;
 /** UTF-8 and line operations at the core host boundary. */
 public final class FileText {
     private FileText() {}
+    private static final int LINE_BLOCK = 16384;
     public static String decode(byte[] data) throws IOException {
         return StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
             .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(data)).toString();
@@ -28,13 +29,31 @@ public final class FileText {
         // Open even for an empty prefix, matching missing-path behavior.
         try (var input = Files.newInputStream(path)) {
             Reader reader = new Reader(input, 65536);
-            var lines = new java.util.ArrayList<String>();
-            for (int number = 0; number < count; number++) {
+            // Lines gather in small blocks, copied once at the end. A growing
+            // list of a large file is copied many times and, being too large
+            // for the young generation, costs the collector a scan each time.
+            var full = new java.util.ArrayList<String[]>();
+            String[] block = new String[16];
+            int used = 0, total = 0;
+            while (total < count) {
                 String line = reader.next(false);
                 if (line == null) break;
-                lines.add(line);
+                if (used == block.length) {
+                    full.add(block);
+                    block = new String[Math.min(total, LINE_BLOCK)];
+                    used = 0;
+                }
+                block[used++] = line;
+                total++;
             }
-            return lines.toArray(String[]::new);
+            String[] lines = new String[total];
+            int at = 0;
+            for (String[] part : full) {
+                System.arraycopy(part, 0, lines, at, part.length);
+                at += part.length;
+            }
+            System.arraycopy(block, 0, lines, at, used);
+            return lines;
         }
     }
     public static String readPrefix(Path path, int count) throws IOException {
@@ -153,7 +172,7 @@ public final class FileText {
                     // fs reads retain them.
                     if (size == 0 && eof && (streaming || terminator < 0)) return null;
                     // ASCII needs only a byte copy; non-ASCII keeps strict UTF-8 decoding.
-                    if (!nonAscii) return new String(data, base, size, StandardCharsets.ISO_8859_1);
+                    if (!nonAscii) return StringStorage.latin1String(data, base, size);
                     try { return decoder.reset().decode(ByteBuffer.wrap(data, base, size)).toString(); }
                     catch (CharacterCodingException error) {
                         invalid = Arrays.copyOfRange(data, base, base + size);

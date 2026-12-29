@@ -21,4 +21,6 @@ fn main() {
   copy := (Box { value: a }).clone()
   do { import visibility_diag.us; print(a.to_string()) }
   print(a.to_string())
+  print(a[1]!!)
+  a[1] = 2
 }

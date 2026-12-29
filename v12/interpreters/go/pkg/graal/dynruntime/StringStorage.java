@@ -5,6 +5,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
 
 /**
  * UTF-8 measures of java.lang.String. A compact (Latin-1) String stores one
@@ -19,7 +20,7 @@ public final class StringStorage {
     private StringStorage() {}
 
     private static final VarHandle VALUE, CODER;
-    private static final MethodHandle COUNT_POSITIVES, INDEX_OF;
+    private static final MethodHandle COUNT_POSITIVES, INDEX_OF, ADOPT;
 
     static {
         VarHandle value = null, coder = null;
@@ -52,6 +53,18 @@ public final class StringStorage {
         }
         COUNT_POSITIVES = positives;
         INDEX_OF = indexOf;
+        MethodHandle adopt = null;
+        if (value != null && ShortBytes.available()) try {
+            // String(byte[] value, byte coder) keeps the array it is given.
+            adopt = MethodHandles.privateLookupIn(String.class, MethodHandles.lookup())
+                .findConstructor(String.class, MethodType.methodType(void.class, byte[].class, byte.class));
+            byte[] sample = {'a', (byte) 0xe9};
+            String text = (String) adopt.invokeExact(sample, (byte) 0);
+            if (!text.equals("a\u00e9") || (byte[]) value.get(text) != sample) adopt = null;
+        } catch (Throwable unavailable) {
+            adopt = null;
+        }
+        ADOPT = adopt;
     }
 
     /** True when the JDK byte scans below are available. */
@@ -83,6 +96,15 @@ public final class StringStorage {
 
     private static byte[] latin1(String value) {
         return isCompactLatin1(value) ? (byte[]) VALUE.get(value) : null;
+    }
+
+    /** The String of `count` Latin-1 chars from data[from]. */
+    static String latin1String(byte[] data, int from, int count) {
+        if (count == 0) return "";
+        if (ADOPT == null) return new String(data, from, count, StandardCharsets.ISO_8859_1);
+        java.util.Objects.checkFromIndexSize(from, count, data.length);
+        try { return (String) ADOPT.invokeExact(ShortBytes.copy(data, from, count), (byte) 0); }
+        catch (Throwable impossible) { throw new IllegalStateException(impossible); }
     }
 
     /** UTF-8 byte length. An unpaired surrogate counts three bytes. */
@@ -123,7 +145,7 @@ public final class StringStorage {
             System.arraycopy(bytes, 0, dst, at, bytes.length);
             return at + bytes.length;
         }
-        byte[] encoded = value.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] encoded = value.getBytes(StandardCharsets.UTF_8);
         if (encoded.length > dst.length - at) return -1;
         System.arraycopy(encoded, 0, dst, at, encoded.length);
         return at + encoded.length;
@@ -146,12 +168,14 @@ public final class StringStorage {
     private static long shortTail(byte[] bytes) {
         int count = bytes.length;
         long length = (long) (count + 1) << 56;
+        if (ShortBytes.available()) return length | ShortBytes.rest(bytes);
         return count <= 8 ? length : length | (long) LONGS.get(bytes, count - 8) >>> (128 - 8 * count);
     }
 
     static long shortHead(String value) { return shortHead(latin1(value)); }
 
     private static long shortHead(byte[] bytes) {
+        if (ShortBytes.available()) return ShortBytes.head(bytes);
         int count = bytes.length;
         if (count >= 8) return (long) LONGS.get(bytes, 0);
         if (count >= 4) {
@@ -192,16 +216,16 @@ public final class StringStorage {
         for (int at = 0; at < words; at += 8) {
             for (long hits = matches((long) LONGS.get(bytes, at), pattern); hits != 0; hits &= hits - 1) {
                 int hit = at + (Long.numberOfTrailingZeros(hits) >>> 3);
-                parts[next++] = value.substring(start, hit);
+                parts[next++] = latin1String(bytes, start, hit - start);
                 start = hit + 1;
             }
         }
         for (int at = words; at < length; at++) {
             if (bytes[at] != (byte) wanted) continue;
-            parts[next++] = value.substring(start, at);
+            parts[next++] = latin1String(bytes, start, at - start);
             start = at + 1;
         }
-        parts[next] = value.substring(start);
+        parts[next] = latin1String(bytes, start, length - start);
         return parts;
     }
 

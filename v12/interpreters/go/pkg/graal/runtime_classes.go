@@ -100,6 +100,7 @@ var (
 		"ScopedCalls.java",
 		"ScopedGlobals.java",
 		"SemanticTextLinker.java",
+		"ShortBytes.java",
 		"StringStorage.java",
 		"Terminal.java",
 		"UnicodeFold.java",

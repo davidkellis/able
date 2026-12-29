@@ -98,12 +98,12 @@ fn main() {
 func TestSelfNamedFirstParameterIsAnInstanceMethod(t *testing.T) {
 	runGapSource(t, `struct Options { enabled: bool }
 methods Options {
-  fn enabled(self: Options) -> Options { Options { enabled: true } }
+  fn enable(self: Options) -> Options { Options { enabled: true } }
   fn flip(self: Options) -> bool { !self.enabled }
 }
 fn options() -> Options { Options { enabled: false } }
 fn main() {
-  print(options().enabled().enabled)
+  print(options().enable().enabled)
   print(options().flip())
 }
 `, "true\ntrue\n")

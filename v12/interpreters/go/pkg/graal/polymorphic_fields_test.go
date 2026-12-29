@@ -5,7 +5,7 @@ import "testing"
 func TestPolymorphicFieldNamedDeclaration(t *testing.T) {
 	runDynamicMethodTests(t, []dynamicMethodTest{{
 		"polymorphic_field", "",
-		`struct Box F {echo:F}; methods Box F {fn echo<T>(self:Self,value:T)->String {"method"}}; fn identity<T>(value:T)->T {value}; fn make() {Box {echo:identity}}`,
+		`struct Box F {echo:F}; interface Echo {fn echo<T>(self:Self,value:T)->String}; impl<F> Echo for Box F {fn echo<T>(self:Self,value:T)->String {"method"}}; fn identity<T>(value:T)->T {value}; fn make() {Box {echo:identity}}`,
 		"make,echo", `print(box.echo<i64>(7));print(box.echo("text"));saved:=box.echo;print(saved<bool>(false));task:=spawn box.echo<i64>(9);print(task.value() or {e=>raise e})`,
 		"7\ntext\nfalse\n9\n",
 	}})
