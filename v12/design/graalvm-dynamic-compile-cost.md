@@ -43,8 +43,15 @@ A linked body uses the classes of its own program, so both programs must share
 every library class they have. The loader shares classes with equal images; the
 compiler checks this, and compiles again without links when a class differs
 (an interface can have additional generic slots in one of them). The registry
-of programs is ordered: a program that was compiled while another one was
-published is compiled again before it is published itself.
+of programs is ordered: one lock covers checking that a jar knows every program
+published so far, compiling it again if it does not, loading its classes and
+publishing it. No Able code runs under the lock.
+
+Package variables need no rule of their own. `NativeModules` already gives a
+statically imported package one set of variables per execution and runs its
+initializers once, so it does not matter whose function reads them. A package
+that is itself loaded with `dynimport` keeps its variables in cells of its own;
+its functions are not offered (`sharesPackageState`).
 
 ## Metadata of static programs
 

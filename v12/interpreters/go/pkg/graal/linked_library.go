@@ -186,7 +186,7 @@ func (p *deadCodePlan) links(fn *fnSig) bool {
 // every program with the same library source.
 func libraryFunction(fn *fnSig) bool {
 	if fn.home == nil || !libraryPackage(fn.home.full) || libraryHashes[fn.home.full] == "" || fn.exportedEntry ||
-		packageInitializer(fn) || !libraryNames(fn.jvm) || !libraryNames(strings.ReplaceAll(fn.desc, "/", "_")) {
+		packageInitializer(fn) || !sharesPackageState(fn.home) || !libraryNames(fn.jvm) || !libraryNames(strings.ReplaceAll(fn.desc, "/", "_")) {
 		return false
 	}
 	seen := map[string]bool{}
@@ -201,6 +201,14 @@ func libraryFunction(fn *fnSig) bool {
 		}
 	}
 	return true
+}
+
+// sharesPackageState reports a package whose variables all programs of an
+// execution share (NativeModules), so that it does not matter which program's
+// function reads them. A package that is itself loaded as runtime source keeps
+// its variables in cells of its own.
+func sharesPackageState(home *pkgScope) bool {
+	return home.types.globals == nil || nativeModuleKey(home.types.globals) != ""
 }
 
 func packageInitializer(fn *fnSig) bool {

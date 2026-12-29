@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.regex.Pattern;
 import java.util.zip.ZipFile;
 
@@ -32,9 +33,11 @@ final class LinkedLibraries {
      * code would otherwise retain and read all its definitions.
      */
     static final class Registry {
-        private static final long patience = 30_000; // a holder that failed without loading its program
+        // Held from the check that a jar knows every program until its own
+        // program is published. No Able code and no other lock's wait runs
+        // inside, so it cannot deadlock.
+        private final ReentrantLock publication = new ReentrantLock();
         private final List<WeakReference<Class<?>>> programs = new ArrayList<>();
-        private Object holder; // the jar that is about to be published
         Registry(Class<?> root) { programs.add(new WeakReference<>(root)); }
         synchronized List<Class<?>> live() {
             var result = new ArrayList<Class<?>>();
@@ -45,24 +48,11 @@ final class LinkedLibraries {
             }
             return result;
         }
-        /** Waits for the jars before this one; false when it was compiled without one of them. */
-        synchronized boolean hold(Path jar, List<Class<?>> linked) throws InterruptedException {
-            long limit = System.nanoTime() + patience * 1_000_000;
-            while (holder != null) {
-                long left = (limit - System.nanoTime()) / 1_000_000;
-                if (left <= 0) break;
-                wait(left);
-            }
-            holder = jar;
-            return linked.containsAll(live());
-        }
-        synchronized void release(Path jar, Class<?> program) {
-            if (program != null && offers(program)) {
-                var own = new HashSet<>(contents.get(program).get());
-                for (Class<?> earlier : live()) own.removeAll(contents.get(earlier).get());
-                if (!own.isEmpty()) programs.add(new WeakReference<>(program));
-            }
-            if (jar.equals(holder)) { holder = null; notifyAll(); }
+        synchronized void publish(Class<?> program) {
+            if (!offers(program)) return;
+            var own = new HashSet<>(contents.get(program).get());
+            for (Class<?> earlier : live()) own.removeAll(contents.get(earlier).get());
+            if (!own.isEmpty()) programs.add(new WeakReference<>(program));
         }
     }
 
@@ -99,37 +89,30 @@ final class LinkedLibraries {
 
     static boolean offers(Class<?> program) { return contents.get(program).isPresent(); }
 
-    private record Build(List<Class<?>> programs, Registry registry) {}
-    // What a jar was compiled against, until it is loaded.
+    /** What a jar was compiled against, until it is loaded; a jar that never is keeps no program alive. */
+    private record Build(List<String> command, List<WeakReference<Class<?>>> programs, Registry registry) {
+        /** The programs the jar knows, or null when one is gone or another was published since. */
+        List<Class<?>> current() {
+            var known = new ArrayList<Class<?>>();
+            for (var reference : programs) known.add(reference.get());
+            return !known.contains(null) && known.containsAll(registry.live()) ? known : null;
+        }
+    }
     private static final Map<Path,Build> builds = new ConcurrentHashMap<>();
     private static final ClassValue<List<Class<?>>[]> linked = new ClassValue<>() {
         @SuppressWarnings({"unchecked","rawtypes"})
         protected List<Class<?>>[] computeValue(Class<?> program) { return new List[] {List.of()}; }
     };
 
-    /**
-     * Compiles a jar that source's execution loads next. A jar compiled while
-     * another one was published is compiled again, once: it then holds up others.
-     */
+    /** Compiles a jar that source's execution loads next. */
     static DynCompiler.Result compile(List<String> command, Class<?> source, Path jar) throws java.io.IOException, InterruptedException {
         if (source == null) return DynCompiler.run(command);
         Registry registry = NativeModules.libraries(source);
         List<Class<?>> programs = registry.live();
         DynCompiler.Result result = DynCompiler.run(command(command,programs));
-        if (result.exit() != 0) return result;
-        boolean held = false;
-        try {
-            boolean current = registry.hold(jar,programs);
-            held = true;
-            if (!current) {
-                programs = registry.live();
-                result = DynCompiler.run(command(command,programs));
-                if (result.exit() != 0) return result;
-            }
-            builds.put(jar,new Build(programs,registry));
-            held = false;
-            return result;
-        } finally { if (held) registry.release(jar,null); }
+        if (result.exit() == 0) builds.put(jar,new Build(List.copyOf(command),
+            programs.stream().<WeakReference<Class<?>>>map(WeakReference::new).toList(),registry));
+        return result;
     }
     private static List<String> command(List<String> command, List<Class<?>> programs) {
         var result = new ArrayList<>(command.subList(0,1));
@@ -141,16 +124,32 @@ final class LinkedLibraries {
     }
 
     interface Loader { Class<?> load(List<Class<?>> libraries) throws Exception; }
-    /** Loads the classes of a compiled jar and publishes the program. */
+    /**
+     * Loads the classes of a compiled jar and publishes the program. A jar
+     * compiled while another program was published is compiled again first; only
+     * its links differ, so what callers read from it before stays true.
+     */
     static Class<?> load(Path jar, Loader loader) throws Exception {
         Build build = builds.remove(jar);
         if (build == null) return loader.load(List.of());
-        Class<?> program = null;
+        ReentrantLock publication = build.registry().publication;
+        try { publication.lockInterruptibly(); }
+        catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt(); // as DynCompiler leaves it
+            throw interrupted;
+        }
         try {
-            program = loader.load(build.programs());
-            linked.get(program)[0] = build.programs();
+            List<Class<?>> programs = build.current();
+            if (programs == null) {
+                programs = build.registry().live();
+                DynCompiler.Result result = DynCompiler.run(command(build.command(),programs));
+                if (result.exit() != 0) throw new IllegalStateException(DynCompiler.message(result.output()));
+            }
+            Class<?> program = loader.load(programs);
+            linked.get(program)[0] = programs;
+            build.registry().publish(program);
             return program;
-        } finally { build.registry().release(jar,program); }
+        } finally { publication.unlock(); }
     }
 
     /** The loaded body of a function, or null when it has another representation there. */
