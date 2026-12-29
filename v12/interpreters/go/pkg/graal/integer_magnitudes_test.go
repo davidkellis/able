@@ -19,3 +19,20 @@ fn main() {
 }`
 	runScopedSource(t, source, "2\n-1\noverflow\noverflow\noverflow\n", false)
 }
+
+// `loop { if i >= n { break } ... }` steps without a check, like `while i < n`,
+// but only where the exit test bounds the step.
+func TestLoopExitTestBoundsStep(t *testing.T) {
+	source := `fn caught(action:()->i64)->String {do {action();"no error"} rescue {case _:Error=>"overflow"}}
+fn up(from:i64,to:i64)->i64 {i:=from;n:=0_i64;loop {if i>=to {break};n+=i%7_i64;i=i+1};i}
+fn down(from:i64,to:i64)->i64 {i:=from;loop {if i<=to {return i};i=i-1};i}
+fn inclusive(from:i64,to:i64)->i64 {i:=from;loop {if i>to {break};i=i+1};i}
+fn twice(from:i64,to:i64)->i64 {i:=from;loop {if i>=to {break};i=i+1;i=i+1};i}
+fn main() {
+ top:=9223372036854775807_i64
+ print(up(top-3,top));print(down(3-top,-top))
+ print(caught(fn()->i64 {inclusive(top-3,top)}))
+ print(caught(fn()->i64 {twice(top-1,top)}))
+}`
+	runScopedSource(t, source, "9223372036854775807\n-9223372036854775807\noverflow\noverflow\n", false)
+}

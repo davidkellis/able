@@ -124,7 +124,7 @@ func keyHashSource(depth int) string {
 	var b strings.Builder
 	b.WriteString("state:=KernelHasher.new();l0:=key\n")
 	for level := 0; level < depth; level++ {
-		fmt.Fprintf(&b, "n%[1]d:=l%[1]d.len();state.write_i32(n%[1]d);i%[1]d:=0\nwhile i%[1]d<n%[1]d {\n", level)
+		fmt.Fprintf(&b, "n%[1]d:=l%[1]d.len();state.write_i32(n%[1]d as i32);i%[1]d:=0\nwhile i%[1]d<n%[1]d {\n", level)
 		if level+1 < depth {
 			fmt.Fprintf(&b, "l%d:=l%d.read_slot(i%d)\n", level+1, level, level)
 		} else {

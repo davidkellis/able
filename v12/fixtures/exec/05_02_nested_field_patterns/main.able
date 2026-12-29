@@ -58,7 +58,7 @@ fn main() -> !void {
   dyn.def_package("nested_fields")!.def(`
 struct Point { x: i32, y: i32 }
 struct Shape { point: Point, items: Array i32 }
-fn run() -> i128 {
+fn run() -> i64 {
   s := Shape { point: Point { x: 1, y: 2 }, items: [3, 4] }
   { point::q { x }, items::xs [a, _] } := s
   s match { case Shape { items [_, b], point: Point { y } } => q.y + x + xs.size() + a + b + y + point.x, case _ => 0 }

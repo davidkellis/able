@@ -7,7 +7,7 @@
       "index: Typed pattern mismatch in assignment: expected i32, got String",
       "element: Typed pattern mismatch in assignment: expected i32, got String",
       "element of a call: Typed pattern mismatch in assignment: expected i32, got String",
-      "length: Typed pattern mismatch in assignment: expected i32, got String",
+      "length: Typed pattern mismatch in assignment: expected i64, got String",
       "static receiver: open value does not match i32",
       "1 1 [1, 2] 1",
       "on_integer: indexed mutation requires an applicable IndexMut implementation",

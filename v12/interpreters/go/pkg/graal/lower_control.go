@@ -317,6 +317,7 @@ func (g *gen) emitLoop(loop *ast.LoopExpression, asValue bool) (valType, error) 
 	if g.canEmitWideEuclid(info.euclid) {
 		return g.emitWideEuclid(loop, asValue, info)
 	}
+	defer g.enterLoopStepProof(loop)()
 	return g.emitPlainLoop(loop, asValue, info)
 }
 

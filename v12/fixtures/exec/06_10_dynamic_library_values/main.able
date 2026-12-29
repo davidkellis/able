@@ -15,7 +15,7 @@ impl Index i32 i32 for In { fn get(self: Self, i: i32) -> !i32 { self.a + i } }
 methods In { fn shw(self: Self) -> String { `<${self.a}>` } }
 fn main() -> void {
   p := dyn.def_package("dd.two")!!
-  p.def("import able.collections.hash_map.{HashMap}\nfn show(x) { print(x.len()) }\nfn both(x, y) { print(x.len() + y.len()) }\nfn keep(x) { x }\nfn add(l) { l.push_back(9)\n for v in l { print(v) } }\nfn putm(h) { h.set(\"b\", 2) }\nfn typed(h: HashMap String i32) -> i32 { h.len() }")!!
+  p.def("import able.collections.hash_map.{HashMap}\nfn show(x) { print(x.len()) }\nfn both(x, y) { print(x.len() + y.len()) }\nfn keep(x) { x }\nfn add(l) { l.push_back(9)\n for v in l { print(v) } }\nfn putm(h) { h.set(\"b\", 2) }\nfn typed(h: HashMap String i32) -> i64 { h.len() }")!!
   dynimport dd.two.{show, both, keep, add, putm, typed}
   l: LinkedList i32 = LinkedList.new()
   l.push_back(3)
