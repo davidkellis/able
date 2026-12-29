@@ -10,6 +10,8 @@ public final class Numerics {
             // enter this function only from a signed carrier operation.
             return value;
         }
+        // A range comparison: testing value != (int) value instead looks
+        // cheaper, but made sudoku execute 30% more instructions.
         long min = unsigned ? 0 : -(1L << (bits - 1));
         long max = unsigned ? (1L << bits) - 1 : (1L << (bits - 1)) - 1;
         if (value < min || value > max) throw new ArithmeticException("integer overflow");
@@ -46,13 +48,16 @@ public final class Numerics {
         return wrapping(value, 0, bits, unsigned, 0);
     }
 
+    // Operands of fewer than 64 bits lie within their type's range, so their
+    // sum, difference and signed product fit the carrier: only the result
+    // needs a check.
     public static long add(long a, long b, int bits, boolean unsigned) {
         if (bits == 64 && unsigned) {
             long value = a + b;
             if (Long.compareUnsigned(value, a) < 0) throw new ArithmeticException("integer overflow");
             return value;
         }
-        return check(Math.addExact(a, b), bits, unsigned);
+        return bits == 64 ? Math.addExact(a, b) : check(a + b, bits, unsigned);
     }
 
     public static long subtract(long a, long b, int bits, boolean unsigned) {
@@ -60,7 +65,7 @@ public final class Numerics {
             if (Long.compareUnsigned(a, b) < 0) throw new ArithmeticException("integer overflow");
             return a - b;
         }
-        return check(Math.subtractExact(a, b), bits, unsigned);
+        return bits == 64 ? Math.subtractExact(a, b) : check(a - b, bits, unsigned);
     }
 
     public static long multiply(long a, long b, int bits, boolean unsigned) {
@@ -68,7 +73,7 @@ public final class Numerics {
             if (Math.unsignedMultiplyHigh(a, b) != 0) throw new ArithmeticException("integer overflow");
             return a * b;
         }
-        return check(Math.multiplyExact(a, b), bits, unsigned);
+        return bits == 64 || unsigned ? check(Math.multiplyExact(a, b), bits, unsigned) : check(a * b, bits, false);
     }
 
     public static long negate(long value, int bits, boolean unsigned) {
