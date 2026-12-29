@@ -1,11 +1,14 @@
 package eu
 
 import visibility_diag.money.{Money, Box, Label}
+import able.core.interfaces.{Index, IndexMut}
 
 impl Display for Money { fn to_string(self: Self) -> String { "eu" } }
 impl Eq for Money { fn eq(self: Self, other: Self) -> bool { self.cents == other.cents } }
 impl Hash for Money { fn hash(self: Self, hasher: Hasher) -> void { hasher.write_i64(self.cents) } }
 impl Add Money Money for Money { fn add(self: Self, other: Money) -> Money { other } }
+impl Index i32 i64 for Money { fn get(self: Self, index: i32) -> !i64 { self.cents } }
+impl IndexMut i32 i64 for Money { fn set(self: Self, index: i32, value: i64) -> !void { void } }
 
 ## Neither String's home nor the interface's.
 impl Add String String for Box String { fn add(self: Self, other: String) -> String { other } }

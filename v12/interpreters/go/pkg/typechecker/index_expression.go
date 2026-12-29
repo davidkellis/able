@@ -71,12 +71,6 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 			c.infer.set(expr, result)
 			return diags, result
 		}
-		if ty.StructName == "HashMap" && len(ty.TypeArgs) >= 2 {
-			val := ty.TypeArgs[1]
-			result := wrapResult(val)
-			c.infer.set(expr, result)
-			return diags, result
-		}
 	case StructType:
 		if ty.StructName == "Array" && len(ty.Positional) > 0 {
 			elem := ty.Positional[0]
@@ -87,12 +81,6 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 				})
 			}
 			result := wrapResult(elem)
-			c.infer.set(expr, result)
-			return diags, result
-		}
-		if ty.StructName == "HashMap" && len(ty.Positional) >= 2 {
-			val := ty.Positional[1]
-			result := wrapResult(val)
 			c.infer.set(expr, result)
 			return diags, result
 		}
@@ -108,12 +96,6 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 				elem = UnknownType{}
 			}
 			result := wrapResult(elem)
-			c.infer.set(expr, result)
-			return diags, result
-		}
-		if name, ok := structName(ty.Base); ok && name == "HashMap" && len(ty.Arguments) >= 2 {
-			val := ty.Arguments[1]
-			result := wrapResult(val)
 			c.infer.set(expr, result)
 			return diags, result
 		}
@@ -162,8 +144,12 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 	}
 
 	if !isUnknownType(objectType) {
+		note := c.hiddenNote(objectType, []Type{UnknownType{}, UnknownType{}}, "Index")
+		if note == "" {
+			note = ": no Index implementation is in scope"
+		}
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: cannot index into type %s", typeName(objectType)),
+			Message: fmt.Sprintf("typechecker: cannot index into type %s%s", typeName(objectType), note),
 			Node:    expr.Object,
 		})
 	}
@@ -277,52 +263,16 @@ func (c *Checker) checkIndexTarget(
 			checkValueAssignable(ty.Positional[0])
 			return diags
 		}
-		if ty.StructName == "HashMap" && len(ty.TypeArgs) >= 2 {
-			keyType := ty.TypeArgs[0]
-			valType := ty.TypeArgs[1]
-			if keyType != nil && indexType != nil && !isUnknownType(keyType) && !isUnknownType(indexType) && !typeAssignable(indexType, keyType) {
-				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: index expects type %s, got %s", typeName(keyType), typeName(indexType)),
-					Node:    expr.Index,
-				})
-			}
-			checkValueAssignable(valType)
-			return diags
-		}
 	case StructType:
 		if ty.StructName == "Array" && len(ty.Positional) > 0 {
 			requireIntegerIndex()
 			checkValueAssignable(ty.Positional[0])
 			return diags
 		}
-		if ty.StructName == "HashMap" && len(ty.Positional) >= 2 {
-			keyType := ty.Positional[0]
-			valType := ty.Positional[1]
-			if keyType != nil && indexType != nil && !isUnknownType(keyType) && !isUnknownType(indexType) && !typeAssignable(indexType, keyType) {
-				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: index expects type %s, got %s", typeName(keyType), typeName(indexType)),
-					Node:    expr.Index,
-				})
-			}
-			checkValueAssignable(valType)
-			return diags
-		}
 	case AppliedType:
 		if elem, ok := arrayElementType(ty); ok {
 			requireIntegerIndex()
 			checkValueAssignable(elem)
-			return diags
-		}
-		if name, ok := structName(ty.Base); ok && name == "HashMap" && len(ty.Arguments) >= 2 {
-			keyType := ty.Arguments[0]
-			valType := ty.Arguments[1]
-			if keyType != nil && indexType != nil && !isUnknownType(keyType) && !isUnknownType(indexType) && !typeAssignable(indexType, keyType) {
-				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: index expects type %s, got %s", typeName(keyType), typeName(indexType)),
-					Node:    expr.Index,
-				})
-			}
-			checkValueAssignable(valType)
 			return diags
 		}
 		if iface, ok := ty.Base.(InterfaceType); ok && iface.InterfaceName == "IndexMut" {
@@ -412,7 +362,7 @@ func (c *Checker) checkIndexTarget(
 
 	if !isUnknownType(objectType) {
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: cannot assign via [] without IndexMut implementation on type %s", typeName(objectType)),
+			Message: fmt.Sprintf("typechecker: cannot assign via [] without IndexMut implementation on type %s%s", typeName(objectType), c.hiddenNote(objectType, []Type{UnknownType{}, UnknownType{}}, "IndexMut")),
 			Node:    expr,
 		})
 	}

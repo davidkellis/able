@@ -13,6 +13,8 @@
       "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:20:11 typechecker: map literal key must implement Eq; Money does not implement Eq here: no implementation is in scope here; add `import visibility_diag.eu`",
       "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:21:11 typechecker: Box Money does not implement Clone here, which declares method 'clone'; add `import visibility_diag.eu`",
       "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:23:9 typechecker: Money does not implement Display here, which declares method 'to_string'; add `import visibility_diag.eu` or `import visibility_diag.us`",
+      "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:24:9 typechecker: cannot index into type Money; Money does not implement Index here: no implementation is in scope here; add `import visibility_diag.eu`",
+      "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:25:3 typechecker: cannot assign via [] without IndexMut implementation on type Money; Money does not implement IndexMut here: no implementation is in scope here; add `import visibility_diag.eu`",
       "typechecker: v12/fixtures/exec/13_70_implementation_visibility_diag/main.able:15:9 typechecker: fn text constraint on T is not satisfied: Money does not implement Display: no implementation is in scope here; add `import visibility_diag.eu` or `import visibility_diag.us`"
     ]
   }
