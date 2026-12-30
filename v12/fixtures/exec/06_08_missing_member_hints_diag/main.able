@@ -1,0 +1,1 @@
+fn main() { print("a".to_upper()); print("a".nope()); ys := ["a"]; print(ys.nope()); print(ys.mapx(@)); print(ys.first()) }
