@@ -156,8 +156,19 @@ fn main() {print(a());print(b());plain:=Envelope {payload:Leaf {value:Key {value
 			t.Fatal(err)
 		}
 		writeImplementationVariant(t, entry, "contracts.able", strings.Replace(string(body), `struct Envelope T where T:Score {payload:Value T}`, `struct Envelope T {payload:Value T}`, 1))
-		if _, err := compileFile(entry); err == nil {
-			t.Fatalf("private proof escaped through cached implementation: %s", operation)
+		var diagnostics strings.Builder
+		if err := checkCompilerSource(entry, entry, "strict", &diagnostics); err == nil || !strings.Contains(diagnostics.String(), "epack") {
+			t.Fatalf("private proof escaped through cached implementation: %s\n%s", operation, &diagnostics)
+		}
+		// The checker accepts the package without the operation.
+		clean, err := os.ReadFile(entry)
+		if err != nil {
+			t.Fatal(err)
+		}
+		writeImplementationVariant(t, entry, "main.able", strings.Replace(string(clean), operation, "", 1))
+		diagnostics.Reset()
+		if err := checkCompilerSource(entry, entry, "strict", &diagnostics); err != nil {
+			t.Fatalf("%v\n%s", err, &diagnostics)
 		}
 	}
 }
