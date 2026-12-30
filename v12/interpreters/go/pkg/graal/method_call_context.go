@@ -107,11 +107,8 @@ func (g *gen) forProbeElement(iterable ast.Expression) (valType, bool) {
 		if typ.elem != nil {
 			return *typ.elem, true
 		}
-	case kindRange:
-		if typ.elem != nil {
-			return *typ.elem, true
-		}
-		return longType(), true
+	case kindStruct:
+		return rangeElement(typ)
 	}
 	return valType{}, false
 }

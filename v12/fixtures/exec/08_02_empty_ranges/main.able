@@ -1,0 +1,86 @@
+## A range whose end is below its start has no elements (spec 8.2.5): in loops,
+## iterators and methods, for every integer type, in run-time code as well.
+import able.collections.array
+dynimport empties.{visits, typed, held}
+
+fn count(lo: i64, hi: i64) -> i64 {
+  n := 0_i64
+  for _ in lo..hi { n += 1 }
+  for _ in lo...hi { n += 100 }
+  n
+}
+
+fn over(r: Range i64) -> Array i64 {
+  seen: Array i64 := []
+  for i in r { seen.push(i) }
+  seen
+}
+
+fn each_of(items: Iterable i32) -> i64 { n := 0_i64
+  for _ in items { n += 1 }
+  n }
+
+fn pairs(xs: Array i32) -> i64 {
+  n := 0_i64
+  for i in 0..(xs.len() - 1) { for j in (i + 1)..(xs.len() - 1) { n += 1 } }
+  n
+}
+
+fn main() -> void {
+  for i in 3..1 { print(i) }
+  for i in 0..-1 { print(i) }
+  for i in 0...-3 { print(i) }
+  for i in 2...2 { print(i) }
+  for i in 2..2 { print(i) }
+  print(`${count(4, 1)} ${count(4, 4)} ${count(4, 5)}`)
+  print(`${pairs([])} ${pairs([1])} ${pairs([1, 2, 3])}`)
+
+  print(`${(3..1).len()} ${(3...1).len()} ${(3...3).len()} ${(3..3).len()} ${(3..5).len()} ${(3...5).len()}`)
+  print(`${(3..1).is_empty()} ${(3..3).is_empty()} ${(3...3).is_empty()}`)
+  print(`${(3..1).contains(2)} ${(3..1).contains(3)} ${(1..3).contains(3)} ${(1...3).contains(3)} ${(1..3).contains(0)}`)
+  print((3..1).to_array())
+  print((3..1).lazy().map({ x => x * 2 }).to_array())
+  print((3..1).iterator().next() match { case IteratorEnd => "end", case x: i32 => `${x}` })
+  print(`${(3..1).sum()} ${(3..1).fold(7, { a, b => a + b })} ${(3..1).min() or { 0 }}`)
+  print(over(5_i64..2))
+  print(over(5_i64..6))
+  print(each_of(5..2))
+  r := 9..2
+  for i in r { print(i) }
+
+  ## Every width, signed and unsigned.
+  print(`${(1_i8..-1_i8).len()} ${(2_u8..1_u8).len()} ${(1_i16..0_i16).len()} ${(2_u16..1_u16).len()} ${(2_u32..1_u32).len()}`)
+  print(`${(1_i64..0_i64).len()} ${(18446744073709551615_u64..0_u64).len()} ${(1_i128..0_i128).len()} ${(2_u128..1_u128).len()}`)
+  for i in 200_u8..100 { print(i) }
+  for i in 18446744073709551615_u64..0_u64 { print(i) }
+  for i in 5_i128..-5_i128 { print(i) }
+
+  ## A loop ends at the largest and smallest value of its type.
+  top: i64 := 9223372036854775807
+  for i in (top - 1)..top { print(i) }
+  for i in (top - 1)...top { print(i) }
+  for i in top...top { print(i) }
+  for i in 254_u8..255 { print(i) }
+  for i in 126_i8..127 { print(i) }
+  for i in 18446744073709551614_u64..18446744073709551615 { print(i) }
+  print((2147483646..2147483647).to_array())
+  print((top - 1..top).to_array())
+  print(`${(-top - 1..top).contains(top)} ${(0..top).len() rescue { case e: OverflowError => e.message() }} ${(1..top).len()}`)
+
+  unit := dyn.def_package("empties")!!
+  unit.def("
+import able.collections.array
+fn visits(lo, hi) { n := 0
+  for i in lo..hi { n = n + 1 }
+  for i in lo...hi { n = n + 100 }
+  n }
+fn typed(lo: u8, hi: u8) -> String { `${(lo..hi).len()} ${(lo..hi).to_array()} ${(lo...hi).contains(lo)} ${(lo..hi).lazy().map({ x => x }).to_array()}` }
+fn held(v) { n := 0
+  for i in v { n = n + 1 }
+  n }
+")!!
+  print(`${visits(3, 1)} ${visits(3, 3)} ${visits(3_i64, 5_i64)}`)
+  print(typed(4, 2))
+  print(typed(4, 5))
+  print(`${held(3..1)} ${held(1_i64...1)} ${held(1..3)}`)
+}

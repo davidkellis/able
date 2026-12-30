@@ -690,7 +690,7 @@ fn main() {
   }
   print(outer)
   skipped: i64 := 0
-  for n in 5..1 {
+  for n in 5.down_to(1) {
     if n == 3 { continue }
     if n == 2 { break }
     skipped = skipped + n
@@ -730,10 +730,10 @@ fn main() {
   for n in 1...3 {
     print(n)
   }
-  for n in 3..1 {
+  for n in 3.down_to(1) {
     print(n)
   }
-  for n in 3...1 {
+  for n in 3.down_to(2) {
     print(n)
   }
   for n in 2..2 {

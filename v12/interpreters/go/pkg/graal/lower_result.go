@@ -170,14 +170,6 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 		g.a.numericConvert(got, want)
 		return nil
 	}
-	if want.kind == kindInterface || want.kind == kindStruct {
-		if structForm, ok := rangeStructType(got); ok && assignableType(structForm, want, g.structs) {
-			if _, err := g.emitRangeStruct(got, at); err != nil {
-				return err
-			}
-			return g.coerce(structForm, want, at)
-		}
-	}
 	if want.kind == kindInterface && want.class == errorClass && extendsError(got) {
 		g.emitErrorOfView()
 		return nil

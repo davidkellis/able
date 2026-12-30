@@ -33,7 +33,7 @@ fn main() -> void {
   print(s.contains(6))
   t := HashSet.from(1...4)
   print(t.len())
-  print(Tally.from(10..1).n)
+  print(Tally.from(10.down_to(1)).n)
   r := 2..6
   print(count(r))
 }

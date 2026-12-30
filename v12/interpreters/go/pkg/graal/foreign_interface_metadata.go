@@ -80,7 +80,7 @@ func foreignValueRepresentable(value valType) bool {
 	switch value.kind {
 	case kindVoid, kindUnit, kindLong, kindFloat, kindDouble, kindBool, kindString, kindNil, kindWide, kindFieldValue, kindHostHandle, kindMutex, kindDyn:
 		return true
-	case kindStruct, kindInterface, kindUnion, kindFunc, kindArray, kindRange, kindIter:
+	case kindStruct, kindInterface, kindUnion, kindFunc, kindArray, kindIter:
 		return true // The linked slot must prove every actual nested Class identity.
 	case kindOption, kindResult, kindChannel, kindFuture:
 		return value.elem != nil && foreignValueRepresentable(*value.elem)

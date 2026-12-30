@@ -1,0 +1,297 @@
+## Ranges of integers (spec 8.2.5): `a..b`, `a...b`, `a.up_to(b)`,
+## `a.down_to(b)` and `range.step_by(n)`. One representation serves all of
+## them: the bounds and a signed step, so whatever takes a range takes one that
+## counts down as well. Range holds i32 bounds, IntegerRange those of every
+## other integer type; the functions below are shared by both.
+
+## A range of any integer type but i32 (`0_i64..n`), which Range holds. Range
+## expressions create it; it has no public name.
+private struct IntegerRange T {
+  start: T,
+  end: T,
+  inclusive: bool,
+  step: i64
+}
+
+## How far `high` is above `low`. Exact for every integer type: the difference
+## of two values of a type has at most the bits of the type.
+private fn range_distance<T>(low: T, high: T) -> u128 {
+  (high as i128).wrapping_sub(low as i128) as u128
+}
+
+private fn range_is_empty<T>(start: T, end: T, inclusive: bool, step: i64) -> bool where T: Ord {
+  if step > 0 { return if inclusive { end < start } else { !(start < end) } }
+  if step < 0 { return if inclusive { start < end } else { !(end < start) } }
+  true
+}
+
+## The distance from the first element of a range with elements to its last.
+private fn range_reach<T>(start: T, end: T, inclusive: bool, step: i64) -> u128 {
+  distance := if step > 0 { range_distance(start, end) } else { range_distance(end, start) }
+  if !inclusive { distance = distance - 1 }
+  if step == 1 || step == -1 { return distance }
+  distance - distance % range_stride(step)
+}
+
+private fn range_stride(step: i64) -> u128 { (if step < 0 { -(step as i128) } else { step as i128 }) as u128 }
+
+## The last element of a range that has elements.
+private fn range_last<T>(start: T, end: T, inclusive: bool, step: i64) -> T {
+  if inclusive && (step == 1 || step == -1) { return end }
+  reach := range_reach(start, end, inclusive, step) as i128
+  if step > 0 { (start as i128).wrapping_add(reach) as T } else { (start as i128).wrapping_sub(reach) as T }
+}
+
+private fn range_len<T>(start: T, end: T, inclusive: bool, step: i64) -> i64 where T: Ord {
+  if range_is_empty(start, end, inclusive, step) { return 0 }
+  steps := range_reach(start, end, inclusive, step) // range_stride(step)
+  if steps >= 9223372036854775807 { raise OverflowError { operation: "integer overflow" } }
+  (steps as i64) + 1
+}
+
+private fn range_contains<T>(start: T, end: T, inclusive: bool, step: i64, value: T) -> bool where T: Ord {
+  if step > 0 {
+    if value < start || end < value || (!inclusive && !(value < end)) { return false }
+    step == 1 || range_distance(start, value) % range_stride(step) == 0
+  } else {
+    if step == 0 || start < value || value < end || (!inclusive && !(end < value)) { return false }
+    step == -1 || range_distance(value, start) % range_stride(step) == 0
+  }
+}
+
+private fn range_step(step: i64, factor: i64) -> i64 {
+  if factor <= 0 { raise RangeError { message: "step_by: step must be positive" } }
+  step * factor
+}
+
+## A range as source text: `1..5`, `1...5`, `5.down_to(1)`,
+## `(0..10).step_by(5)`.
+private fn range_text<T>(start: T, end: T, inclusive: bool, step: i64) -> String where T: Numeric + Ord {
+  first := if start < T.zero() && step < 0 { `(${start})` } else { `${start}` }
+  if step < 0 {
+    down := `${first}.down_to(${end})`
+    return if step == -1 { down } else { `${down}.step_by(${range_stride(step)})` }
+  }
+  up := `${first}${if inclusive { ".." } else { "..." }}${end}`
+  if step == 1 { up } else { `(${up}).step_by(${step})` }
+}
+
+methods RangeFactory {
+  fn inclusive_range(start: i32, finish: i32) -> Range {
+    Range { start: start, end: finish, inclusive: true, step: 1 }
+  }
+
+  fn exclusive_range(start: i32, finish: i32) -> Range {
+    Range { start: start, end: finish, inclusive: false, step: 1 }
+  }
+}
+
+methods Range {
+  fn is_inclusive(self: Self) -> bool { self.inclusive }
+
+  ## The number of elements. O(1).
+  fn len(self: Self) -> i64 { range_len(self.start, self.end, self.inclusive, self.step) }
+
+  fn is_empty(self: Self) -> bool { range_is_empty(self.start, self.end, self.inclusive, self.step) }
+
+  ## Whether `value` is one of the elements. O(1).
+  fn contains(self: Self, value: i32) -> bool {
+    range_contains(self.start, self.end, self.inclusive, self.step, value)
+  }
+
+  ## The first element and every `step`-th one after it, as a range:
+  ## `(0..10).step_by(5)` holds 0, 5 and 10. Raises if `step` is not positive.
+  fn step_by(self: Self, step: i64) -> Range {
+    Range { start: self.start, end: self.end, inclusive: self.inclusive, step: range_step(self.step, step) }
+  }
+}
+
+methods IntegerRange T {
+  fn is_inclusive(self: Self) -> bool { self.inclusive }
+
+  ## The number of elements. O(1). Raises if it exceeds i64.
+  fn len(self: Self) -> i64 where T: Ord { range_len(self.start, self.end, self.inclusive, self.step) }
+
+  fn is_empty(self: Self) -> bool where T: Ord {
+    range_is_empty(self.start, self.end, self.inclusive, self.step)
+  }
+
+  ## Whether `value` is one of the elements. O(1).
+  fn contains(self: Self, value: T) -> bool where T: Ord {
+    range_contains(self.start, self.end, self.inclusive, self.step, value)
+  }
+
+  ## The first element and every `step`-th one after it, as a range. Raises if
+  ## `step` is not positive.
+  fn step_by(self: Self, step: i64) -> Range T {
+    IntegerRange { start: self.start, end: self.end, inclusive: self.inclusive, step: range_step(self.step, step) }
+  }
+}
+
+## Two ranges are equal when their bounds, kind and step are.
+impl Eq for Range {
+  fn eq(self: Self, other: Self) -> bool {
+    self.start == other.start && self.end == other.end && self.inclusive == other.inclusive && self.step == other.step
+  }
+}
+
+impl Eq for IntegerRange T where T: Eq {
+  fn eq(self: Self, other: Self) -> bool {
+    self.start == other.start && self.end == other.end && self.inclusive == other.inclusive && self.step == other.step
+  }
+}
+
+impl Hash for Range {
+  fn hash(self: Self, hasher: Hasher) -> void {
+    self.start.hash(hasher)
+    self.end.hash(hasher)
+    self.inclusive.hash(hasher)
+    self.step.hash(hasher)
+  }
+}
+
+impl Hash for IntegerRange T where T: Hash {
+  fn hash(self: Self, hasher: Hasher) -> void {
+    self.start.hash(hasher)
+    self.end.hash(hasher)
+    self.inclusive.hash(hasher)
+    self.step.hash(hasher)
+  }
+}
+
+impl Display for Range {
+  fn to_string(self: Self) -> String { range_text(self.start, self.end, self.inclusive, self.step) }
+}
+
+impl Display for IntegerRange T where T: Numeric + Ord {
+  fn to_string(self: Self) -> String { range_text(self.start, self.end, self.inclusive, self.step) }
+}
+
+impl Iterable i32 for Range {
+  fn iterator(self: Self) -> (Iterator i32) {
+    done := self.is_empty()
+    last := if done { self.end } else { range_last(self.start, self.end, self.inclusive, self.step) }
+    I32RangeIterator { current: self.start, last: last, step: self.step, done: done }
+  }
+}
+
+## The iterator of an i32 range. It stops on the last element rather than
+## behind it, so a range can end at the type's largest or smallest value.
+struct I32RangeIterator { current: i32, last: i32, step: i64, done: bool }
+
+impl Iterator i32 for I32RangeIterator {
+  fn next(self: Self) -> i32 | IteratorEnd {
+    if self.done { return IteratorEnd {} }
+    current := self.current
+    if current == self.last {
+      self.done = true
+    } else {
+      self.current = (current + self.step) as i32
+    }
+    current
+  }
+
+  fn each_remaining(self: Self, visit: i32 -> void) -> void {
+    if self.done { return }
+    if self.step != 1 { return self.each_stepped(visit) }
+    current := self.current
+    last := self.last
+    do {
+      while current < last {
+        value := current
+        current = value + 1
+        visit(value)
+      }
+      self.done = true
+      visit(last)
+    } ensure {
+      self.current = current
+    }
+  }
+}
+
+methods I32RangeIterator {
+  private fn each_stepped(self: Self, visit: i32 -> void) -> void {
+    current := self.current
+    last := self.last
+    step := self.step
+    do {
+      while current != last {
+        value := current
+        current = (value + step) as i32
+        visit(value)
+      }
+      self.done = true
+      visit(last)
+    } ensure {
+      self.current = current
+    }
+  }
+}
+
+impl Iterable T for IntegerRange T where T: Numeric + Ord + Eq {
+  fn iterator(self: Self) -> (Iterator T) {
+    done := self.is_empty()
+    last := if done { self.end } else { range_last(self.start, self.end, self.inclusive, self.step) }
+    IntegerRangeIterator { current: self.start, last: last, step: self.step, done: done }
+  }
+}
+
+private struct IntegerRangeIterator T { current: T, last: T, step: i64, done: bool }
+
+private fn range_next<T>(value: T, step: i64) -> T where T: Numeric {
+  if step == 1 { return value + T.one() }
+  if step == -1 { return value - T.one() }
+  (value as i128).wrapping_add(step as i128) as T
+}
+
+impl Iterator T for IntegerRangeIterator T where T: Numeric + Ord + Eq {
+  fn next(self: Self) -> T | IteratorEnd {
+    if self.done { return IteratorEnd {} }
+    current := self.current
+    if current == self.last {
+      self.done = true
+    } else {
+      self.current = range_next(current, self.step)
+    }
+    current
+  }
+
+  fn each_remaining(self: Self, visit: T -> void) -> void {
+    if self.done { return }
+    if self.step != 1 { return self.each_stepped(visit) }
+    current := self.current
+    last := self.last
+    one := T.one()
+    do {
+      while current < last {
+        value := current
+        current = value + one
+        visit(value)
+      }
+      self.done = true
+      visit(last)
+    } ensure {
+      self.current = current
+    }
+  }
+}
+
+methods IntegerRangeIterator T {
+  private fn each_stepped(self: Self, visit: T -> void) -> void where T: Numeric + Ord + Eq {
+    current := self.current
+    last := self.last
+    step := self.step
+    do {
+      while current != last {
+        value := current
+        current = range_next(value, step)
+        visit(value)
+      }
+      self.done = true
+      visit(last)
+    } ensure {
+      self.current = current
+    }
+  }
+}

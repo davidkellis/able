@@ -495,6 +495,9 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 	if yieldDiags, yielded := c.checkGeneratorYieldCall(env, e); yielded {
 		return yieldDiags, StructType{StructName: "void"}
 	}
+	if rangeDiags, rangeType, isRange := c.checkRangeCall(env, e); isRange {
+		return rangeDiags, rangeType
+	}
 	argTypes := make([]Type, len(e.Arguments))
 	calleeType := Type(UnknownType{})
 	calleeExpr := e.Callee

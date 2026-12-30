@@ -533,6 +533,9 @@ type RangeExpression struct {
 	Start     Expression `json:"start"`
 	End       Expression `json:"end"`
 	Inclusive bool       `json:"inclusive"`
+	// Descending marks `a.down_to(b)`. The parser reads that as a method call;
+	// the checker and the compiler build this node from it (RangeCall).
+	Descending bool `json:"-"`
 }
 
 func NewRangeExpression(start, end Expression, inclusive bool) *RangeExpression {

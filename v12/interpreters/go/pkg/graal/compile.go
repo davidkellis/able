@@ -196,42 +196,42 @@ type gen struct {
 	hashTraversals         map[ast.Expression]hashTraversal
 	hashHandleScratch      *binding
 	patternDoomed          bool
-	rangeParts             map[*ast.RangeExpression]rangeParts
-	rescues                map[*ast.RescueExpression]rescueState
-	ensures                map[*ast.EnsureExpression]ensureState
-	ensureStack            []*ensureScope
-	returnLocal            binding
-	handler                binding
-	handling               bool
-	rawFuture              bool
-	successOperand         ast.Expression // The operand of `or` whose hint is only what it gives on success.
-	futureExpected         *valType
-	spawnFns               map[*ast.SpawnExpression]*fnSig
-	spawnOrder             map[*ast.SpawnExpression]int // when noteSpawnFn first had it
-	immediateJoins         map[*ast.SpawnExpression]bool
-	spawnArgs              map[*ast.SpawnExpression][]binding
-	partials               map[ast.Expression]*partialPlan
-	safeMemberCalls        map[ast.Expression]*safeMemberCallPlan
-	wrappedFieldCalls      map[*ast.FunctionCall]*wrappedFieldCallPlan
-	openMemberCalls        map[ast.Expression]*openMemberCallPlan
-	memberFallbacks        map[ast.Expression]bool
-	openArgumentSearch     bool // see openArguments
-	liveMatchClauses       map[*ast.MatchExpression][]*ast.MatchClause
-	comparedLiterals       map[ast.Expression]valType // see typeComparedLiteral
-	pipes                  map[*ast.BinaryExpression]*pipePlan
-	generators             map[*ast.IteratorLiteral]*generatorPlan
-	generatorFusions       map[*ast.IteratorLiteral]*ast.ForLoop
-	loopStack              []loopTarget
-	loops                  map[*ast.LoopExpression]loopInfo
-	bpStack                []bpTarget
-	leavesBreakpoints      bool // a nested function leaves one of this frame's breakpoints
-	bps                    map[*ast.BreakpointExpression]bpInfo
-	breakTypes             map[*ast.BreakStatement]valType
-	numericUnions          map[*ast.BinaryExpression]*numericUnionPlan
-	numericUnaryUnions     map[*ast.UnaryExpression]*numericUnaryUnionPlan
-	scalarArrays           *scalarArrayState
-	utf8Snapshots          *utf8SnapshotState
-	scannedStmts           map[ast.Statement]bool
+	rangeState
+	rescues            map[*ast.RescueExpression]rescueState
+	ensures            map[*ast.EnsureExpression]ensureState
+	ensureStack        []*ensureScope
+	returnLocal        binding
+	handler            binding
+	handling           bool
+	rawFuture          bool
+	successOperand     ast.Expression // The operand of `or` whose hint is only what it gives on success.
+	futureExpected     *valType
+	spawnFns           map[*ast.SpawnExpression]*fnSig
+	spawnOrder         map[*ast.SpawnExpression]int // when noteSpawnFn first had it
+	immediateJoins     map[*ast.SpawnExpression]bool
+	spawnArgs          map[*ast.SpawnExpression][]binding
+	partials           map[ast.Expression]*partialPlan
+	safeMemberCalls    map[ast.Expression]*safeMemberCallPlan
+	wrappedFieldCalls  map[*ast.FunctionCall]*wrappedFieldCallPlan
+	openMemberCalls    map[ast.Expression]*openMemberCallPlan
+	memberFallbacks    map[ast.Expression]bool
+	openArgumentSearch bool // see openArguments
+	liveMatchClauses   map[*ast.MatchExpression][]*ast.MatchClause
+	comparedLiterals   map[ast.Expression]valType // see typeComparedLiteral
+	pipes              map[*ast.BinaryExpression]*pipePlan
+	generators         map[*ast.IteratorLiteral]*generatorPlan
+	generatorFusions   map[*ast.IteratorLiteral]*ast.ForLoop
+	loopStack          []loopTarget
+	loops              map[*ast.LoopExpression]loopInfo
+	bpStack            []bpTarget
+	leavesBreakpoints  bool // a nested function leaves one of this frame's breakpoints
+	bps                map[*ast.BreakpointExpression]bpInfo
+	breakTypes         map[*ast.BreakStatement]valType
+	numericUnions      map[*ast.BinaryExpression]*numericUnionPlan
+	numericUnaryUnions map[*ast.UnaryExpression]*numericUnaryUnionPlan
+	scalarArrays       *scalarArrayState
+	utf8Snapshots      *utf8SnapshotState
+	scannedStmts       map[ast.Statement]bool
 	indexState
 	contextualLambdas           map[*ast.LambdaExpression]*ast.LambdaExpression
 	structLiteralTypes          map[*ast.StructLiteral]valType
@@ -592,7 +592,7 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 			}
 			return false, err
 		}
-		if member, ok := n.Callee.(*ast.MemberAccessExpression); ok && member.Safe {
+		if member, ok := n.Callee.(*ast.MemberAccessExpression); ok && (member.Safe || g.rangeCall(n) != nil) {
 			typ, err := g.emitExpr(n)
 			if err == nil {
 				g.discard(typ)

@@ -66,7 +66,7 @@ func (g *gen) initScanState(fn *ast.FunctionDefinition) {
 	g.boundedAdditions = nil
 	g.openIntegerSteps = nil
 	g.openLoopBounds = map[*ast.WhileLoop]binding{}
-	g.rangeParts = map[*ast.RangeExpression]rangeParts{}
+	g.rangeState = rangeState{rangeParts: map[*ast.RangeExpression]rangeParts{}, rangeCalls: map[*ast.FunctionCall]*ast.RangeExpression{}}
 	g.loops = map[*ast.LoopExpression]loopInfo{}
 	g.bps = map[*ast.BreakpointExpression]bpInfo{}
 	g.breakTypes = map[*ast.BreakStatement]valType{}

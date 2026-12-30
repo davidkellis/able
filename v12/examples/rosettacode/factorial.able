@@ -43,7 +43,6 @@ fn factorial_iterative_range_each(n: i32) -> i64 {
 
 fn factorial_range_inject(n: i32) -> i64 {
   result: i64 := 1
-  if n <= 0 { return result }
   for factor in 1..n {
     result = result * factor
   }
@@ -51,7 +50,6 @@ fn factorial_range_inject(n: i32) -> i64 {
 }
 
 fn factorial_range_reduce(n: i32) -> i64 {
-  if n <= 1 { return 1 }
   result: i64 := 1
   for factor in 2..n {
     result = result * factor
@@ -68,7 +66,6 @@ fn factorial_recursive_match(n: i32) -> i64 {
 
 fn factorial_range_product(n: i32) -> i64 {
   result: i64 := 1
-  if n <= 0 { return result }
   for factor in 1..n {
     result = result * factor
   }
