@@ -284,10 +284,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 			resultType = UnknownType{}
 			break
 		}
-		resultType = AppliedType{
-			Base:      builtinDivModType(),
-			Arguments: []Type{intType},
-		}
+		resultType = divModOf(intType)
 	case ">", "<", ">=", "<=":
 		if isUnknownType(leftType) || isUnknownType(rightType) {
 			resultType = boolType
@@ -771,4 +768,18 @@ func shiftResultTypeConcrete(left, right Type) (Type, string) {
 		return UnknownType{}, fmt.Sprintf("requires integer operands (got %s and %s)", typeName(left), typeName(right))
 	}
 	return IntegerType{Suffix: leftSuffix}, ""
+}
+
+// divModOf is the type of `/%` for a promoted operand type. A union operand
+// promotes member by member, and so does its result (spec 6.3.2).
+func divModOf(integer Type) Type {
+	union, ok := normalizeSpecialType(expandAliasForUnion(integer)).(UnionLiteralType)
+	if !ok {
+		return AppliedType{Base: builtinDivModType(), Arguments: []Type{integer}}
+	}
+	members := make([]Type, len(union.Members))
+	for i, member := range union.Members {
+		members[i] = divModOf(member)
+	}
+	return buildUnionType(members...)
 }

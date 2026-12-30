@@ -66,7 +66,7 @@ func (g *gen) typeQualifiedSelfCall(mem *ast.MemberAccessExpression, call *ast.F
 // typeQualifier matches the methods of the type a name denotes, which an import
 // may have renamed (`import shapes.{Widget::W}`).
 func (g *gen) typeQualifier(name string) func(*methodTarget) bool {
-	if kind := g.kernelConstructorKind(name); kind != kindVoid {
+	if kind := g.kernelConstructorKind(name); kind == kindArray || kind == kindChannel || kind == kindMutex {
 		return func(method *methodTarget) bool { return method.kernelNativeKind() == kind }
 	}
 	if owner, copied := g.definitionFactoryTarget(name); copied {
