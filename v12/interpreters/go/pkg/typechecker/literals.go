@@ -665,7 +665,11 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 				optionalLast = true
 			}
 		}
-		argMatches := c.typeAssignableInExpectedContext
+		openParams := openCallParameters(fnType)
+		if len(explicitTypeArgs) > 0 {
+			openParams = nil // written arguments leave nothing to infer
+		}
+		argMatches := c.argumentFits(openParams)
 		argCount := len(argTypesForCheck)
 		paramCount := len(expectedParams)
 		minArgs := paramCount

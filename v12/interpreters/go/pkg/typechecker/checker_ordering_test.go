@@ -14,7 +14,7 @@ func TestStringCmpReturnsOrdering(t *testing.T) {
 		[]ast.Statement{
 			ast.Block(call),
 		},
-		ast.Ty("Ordering"),
+		nil, // Ordering is not a type here without the kernel
 		nil,
 		nil,
 		false,
@@ -47,7 +47,7 @@ func TestOrdConstraintAllowsCmp(t *testing.T) {
 		[]ast.Statement{
 			ast.Block(ast.CallExpr(ast.Member(ast.ID("left"), "cmp"), ast.ID("right"))),
 		},
-		ast.Ty("Ordering"),
+		nil, // Ordering is not a type here without the kernel
 		[]*ast.GenericParameter{generic},
 		nil,
 		false,

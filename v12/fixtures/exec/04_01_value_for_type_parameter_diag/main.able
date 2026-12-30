@@ -1,0 +1,21 @@
+package exec_04_01_value_for_type_parameter_diag
+
+## Inside a generic declaration a type parameter is whatever the caller picks,
+## so no other type's value fits it (spec 4.1.5).
+
+struct Box T { v: T }
+methods Box T {
+  fn #set() -> void { #v = "a" }
+  fn #wrong() -> Box T { Box { v: "a" } }
+}
+fn result<T>(x: T, y: i32) -> T { y }
+fn other<T, U>(x: T) -> U { x }
+fn failing<T>(xs: Array T) -> T { xs[0] }
+fn nullable<T>(x: ?T) -> T { x }
+fn branch<T>(x: T, c: bool) -> T { if c { x } else { "a" } }
+fn early<T>(x: T, c: bool) -> T { if c { return "a" }; x }
+fn binding<T>(x: T) -> void { y := x; y = "a" }
+fn argument<T>(xs: Array T) -> void { xs.push("a") }
+fn element<T>(x: T) -> Array T { ["a"] }
+fn thunk<T>(x: T) -> (() -> T) { { => "a" } }
+fn main() { print(1) }

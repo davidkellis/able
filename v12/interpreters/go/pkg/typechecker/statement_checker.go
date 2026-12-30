@@ -64,7 +64,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 					})
 				} else {
 					diags = append(diags, Diagnostic{
-						Message: fmt.Sprintf("typechecker: cannot assign %s to member (expected %s)", typeName(rhsType), typeName(memberType)),
+						Message: fmt.Sprintf("typechecker: cannot assign %s to member (expected %s)%s", typeName(rhsType), typeName(memberType), c.ambiguityNote(rhsType, memberType)),
 						Node:    s,
 					})
 				}

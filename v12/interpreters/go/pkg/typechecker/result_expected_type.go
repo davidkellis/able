@@ -5,7 +5,7 @@ package typechecker
 func (c *Checker) resultMemberAssignable(actual, success Type) bool {
 	actual = normalizeSpecialType(expandAliasForUnion(actual))
 	if inner, wrapped := resultSuccessType(actual); wrapped {
-		return c.typeAssignableInExpectedContext(inner, success)
+		return c.convertsInExpectedContext(inner, success)
 	}
 	switch source := actual.(type) {
 	case UnionLiteralType:
@@ -37,7 +37,7 @@ func (c *Checker) resultMemberAssignable(actual, success Type) bool {
 		if typeFits(actual, success) || isResultErrorVariant(actual) {
 			return true
 		}
-	} else if c.typeAssignableInExpectedContext(actual, success) || isResultErrorVariant(actual) {
+	} else if c.convertsInExpectedContext(actual, success) || isResultErrorVariant(actual) {
 		return true
 	}
 	implemented, _ := c.typeImplementsInterface(actual, InterfaceType{InterfaceName: "Error"}, nil)

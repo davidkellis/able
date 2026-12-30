@@ -1,6 +1,9 @@
 package typechecker
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+)
 
 func isAmbiguousImplementationDetail(detail string) bool {
 	return strings.HasPrefix(strings.TrimSpace(detail), "ambiguous implementations of ")
@@ -58,5 +61,26 @@ func (c *Checker) ambiguityNote(actual, expected Type) string {
 	if detail := c.staticInterfaceUpcastAmbiguity(actual, expected); detail != "" {
 		return ": " + detail
 	}
+	if note := c.sameSpellingNote(actual, expected); note != "" {
+		return note
+	}
 	return c.hiddenAssignmentNote(actual, expected)
+}
+
+// sameSpellingNote tells two different types with one name apart: a name that
+// no visible type has is a type parameter (§7.1.5), and a program may declare a
+// type named String.
+func (c *Checker) sameSpellingNote(actual, expected Type) string {
+	if typeName(actual) != typeName(expected) {
+		return ""
+	}
+	for _, name := range typeParameterNames(expected) {
+		if c.typeParamInScope(name) {
+			return fmt.Sprintf(" (here %s is a type parameter, since no type of that name is visible)", name)
+		}
+	}
+	if isPrimitiveStringType(actual) != isPrimitiveStringType(expected) {
+		return " (one of them is this program's own type String, the other the built-in one)"
+	}
+	return ""
 }

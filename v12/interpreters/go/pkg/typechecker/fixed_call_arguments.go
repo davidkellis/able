@@ -109,7 +109,7 @@ func (c *Checker) callArgumentInjectionFits(actual, expected Type, active map[st
 	if isNilType(actual) || isVoidType(actual) {
 		return false
 	}
-	return c.typeAssignableInExpectedContext(actual, expected)
+	return c.convertsInExpectedContext(actual, expected)
 }
 
 func callArgumentMembers(c *Checker, typ Type) ([]Type, bool) {

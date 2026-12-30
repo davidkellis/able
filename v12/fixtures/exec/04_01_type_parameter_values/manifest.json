@@ -1,0 +1,30 @@
+{
+  "description": "values of a type parameter through generic calls, literals and lambdas with parameters of the same name",
+  "expect": {
+    "stdout": [
+      "7",
+      "8",
+      "7",
+      "3",
+      "q",
+      "7",
+      "[7]",
+      "9",
+      "8",
+      "h1",
+      "4",
+      "3",
+      "5",
+      "9",
+      "3.0",
+      "1",
+      "r",
+      "5",
+      "6",
+      "8",
+      "4",
+      "0"
+    ],
+    "exit": 0
+  }
+}
