@@ -1,0 +1,3 @@
+struct A { xs: Array i32 }
+fn f(a: A) -> i32 { a match { case A { xs } if xs == [] => 1, case _ => 2 } }
+fn main() { print(f(A { xs: [] })); a := A { xs: [2] }; print(a.xs == []); print([] == a.xs) }

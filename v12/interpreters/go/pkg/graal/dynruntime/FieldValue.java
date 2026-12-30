@@ -179,6 +179,10 @@ public final class FieldValue {
         return result == 2 ? ForeignOperators.compare(op, receiver, rhs) : result;
     }
 
+    /** The number of elements of an Array, or -1. */
+    long arrayLength() { return view == null ? -1 : view.count(this); }
+    FieldValue arrayElement(long index) { return view.element(this, index); }
+
     public String text() {
         if (value instanceof java.util.concurrent.FutureTask<?>) return "[future]";
         if (formatter instanceof FieldText text) return text.$fieldText();

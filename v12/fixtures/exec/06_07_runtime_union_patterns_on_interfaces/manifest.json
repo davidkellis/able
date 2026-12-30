@@ -1,0 +1,10 @@
+{
+  "description": "the same in runtime-defined code",
+  "expect": {
+    "stdout": [
+      "a1",
+      "no"
+    ],
+    "exit": 0
+  }
+}

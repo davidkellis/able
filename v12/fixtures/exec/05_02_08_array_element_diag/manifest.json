@@ -1,0 +1,9 @@
+{
+  "description": "an array pattern with an element that can never match",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_02_08_array_element_diag/main.able:1:45 typechecker: pattern can never match a value of type Array i32",
+      "typechecker: v12/fixtures/exec/05_02_08_array_element_diag/main.able:2:27 typechecker: pattern can never match a value of type Array i32 (spec 5.2.8)"
+    ]
+  }
+}

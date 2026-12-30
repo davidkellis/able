@@ -234,6 +234,9 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 		return g.scanEvaluationFailure(expr)
 	}
 	defer g.inRegion(expr)()
+	if receiver := g.nilSafeReceiver(expr); receiver != nil {
+		return g.scanExpr(receiver)
+	}
 	if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {
 		if err != nil {
 			return err
@@ -246,7 +249,7 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 		}
 		return g.scanCallArgs(plan.call.Arguments, plan.sig.params)
 	}
-	if plan, err := g.safeMemberCall(expr); plan != nil || err != nil {
+	if plan, err := g.evaluatedSafeMemberCall(expr); plan != nil || err != nil {
 		if err != nil {
 			return err
 		}
@@ -288,6 +291,7 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 		if len(g.abruptOperationOperands(n)) != 0 {
 			return g.scanAbruptOperation(n)
 		}
+		g.typeComparedLiterals(n)
 		if err := g.scanExpr(n.Left); err != nil {
 			return err
 		}

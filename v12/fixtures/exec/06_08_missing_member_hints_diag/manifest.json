@@ -1,0 +1,10 @@
+{
+  "description": "missing String and Array members name the import that has them, if any",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_08_missing_member_hints_diag/main.able:1:19 typechecker: String has no member 'to_upper'; add `import able.text.string` for the method",
+      "typechecker: v12/fixtures/exec/06_08_missing_member_hints_diag/main.able:1:42 typechecker: String has no member 'nope'",
+      "typechecker: v12/fixtures/exec/06_08_missing_member_hints_diag/main.able:1:74 typechecker: Array has no member 'nope'"
+    ]
+  }
+}

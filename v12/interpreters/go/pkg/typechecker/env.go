@@ -88,6 +88,10 @@ func (e *Environment) defineLocalLambda(name string, expression *ast.LambdaExpre
 	if e == nil || name == "" || expression == nil {
 		return
 	}
+	if len(expression.GenericParams) != 0 {
+		delete(e.localLambdas, name) // Each use instantiates it, none constrains it.
+		return
+	}
 	e.localLambdas[name] = &localLambdaBinding{
 		expression:     expression,
 		declarationEnv: e,

@@ -426,8 +426,8 @@ func (g *gen) emitStructMethod(obj valType, name string, args []ast.Expression, 
 		if err != nil {
 			return valType{}, true, err
 		}
-		if !g.assignable(typ, want) {
-			return valType{}, true, g.fail(arg, "argument %d has the wrong type", i+1)
+		if err := g.fitArgument(typ, want, arg, i); err != nil {
+			return valType{}, true, err
 		}
 	}
 	g.a.invoke(0xb8, programClass, spec.jvm, spec.desc, false)
@@ -560,8 +560,8 @@ func (g *gen) emitStaticStructCall(mem *ast.MemberAccessExpression, name string,
 		if err != nil {
 			return valType{}, true, err
 		}
-		if !g.assignable(typ, spec.params[i]) {
-			return valType{}, true, g.fail(arg, "argument %d has the wrong type", i+1)
+		if err := g.fitArgument(typ, spec.params[i], arg, i); err != nil {
+			return valType{}, true, err
 		}
 	}
 	g.a.invoke(0xb8, programClass, spec.jvm, spec.desc, false)
@@ -620,8 +620,8 @@ func (g *gen) emitGenericStaticCall(mem *ast.MemberAccessExpression, structName,
 		if err != nil {
 			return valType{}, true, err
 		}
-		if !g.assignable(typ, spec.params[i]) {
-			return valType{}, true, g.fail(arg, "argument %d has the wrong type", i+1)
+		if err := g.fitArgument(typ, spec.params[i], arg, i); err != nil {
+			return valType{}, true, err
 		}
 	}
 	g.a.invoke(0xb8, programClass, spec.jvm, spec.desc, false)

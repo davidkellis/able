@@ -1,0 +1,15 @@
+{
+  "description": "derived Clone and Hash for unions of generic structs",
+  "expect": {
+    "stdout": [
+      "true",
+      "false",
+      "true",
+      "true",
+      "2",
+      "true",
+      "true"
+    ],
+    "exit": 0
+  }
+}

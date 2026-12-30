@@ -310,6 +310,7 @@ func (c *Checker) bindStructPatternFields(env *Environment, pat *ast.StructPatte
 	var diags []Diagnostic
 	var structInfo StructType
 	hasInfo := false
+	subject := valueType // the view drops type arguments
 	valueType = c.structPatternView(valueType)
 
 	if isUnknownType(valueType) {
@@ -363,7 +364,11 @@ func (c *Checker) bindStructPatternFields(env *Environment, pat *ast.StructPatte
 		}
 	}
 
-	if info, ok := c.patternSubjectStruct(valueType, pat); ok {
+	info, ok := c.patternSubjectStruct(subject, pat)
+	if !ok {
+		info, ok = c.patternSubjectStruct(valueType, pat)
+	}
+	if ok {
 		structInfo = info
 		hasInfo = true
 		if nullable, ok := valueType.(NullableType); ok {

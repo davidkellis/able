@@ -1,0 +1,19 @@
+{
+  "description": "literal and shape patterns on untyped values of runtime-defined code",
+  "expect": {
+    "stdout": [
+      "A",
+      "B",
+      "q",
+      "e",
+      "one2",
+      "five",
+      "k",
+      "o",
+      "hit",
+      "3",
+      "miss"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,22 @@
+package exec_07_06_placeholder_body_diag
+
+## The body of a placeholder lambda is checked against the parameter types the
+## context gives (spec 7.6.3).
+
+import able.collections.array
+
+struct P { a: i32 }
+fn text(x: String) -> i32 { 1 }
+fn apply(g: i32 -> String) -> String { g(1) }
+
+fn main() {
+  print([P { a: 1 }].map(@.missing()))
+  print([P { a: 1 }].map(@.absent))
+  g: String -> i32 := @.missing()
+  print(apply(@ + 1))
+  h: i32 -> i32 := text(@)
+  ys := [1].map(@ + 1)
+  ys.push("a")
+  zs: Array String := [1].map(@ + 1)
+  print([1].map(@ + "x"))
+}

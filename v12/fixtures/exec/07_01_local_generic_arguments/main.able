@@ -1,0 +1,24 @@
+import able.collections.array
+## A local generic function or lambda, with its captures, is an argument whose
+## parameters and result the call infers.
+fn ap<A, B>(f: A -> B, a: A) -> B { f(a) }
+fn later<A, B>(a: A, f: A -> B) -> B { f(a) }
+
+fn main() {
+  k := 3
+  fn tag<T: Display>(x: T) -> String { `${x}${k}` }
+  print(ap(tag, 2))
+  print(ap(tag, "s"))
+  print([1, 2].lazy().map(tag).to_array())
+  calls := [0]
+  fn pair<T>(x: T) -> Array T { calls.push(1); [x, x] }
+  print(later(2, pair))
+  print(later("s", pair))
+  print(calls.len())
+  same := fn<T>(x: T) -> T { x }
+  print(ap(same, 2))
+  print(later("t", same))
+  shown := fn<T: Display>(x: T) -> String { `<${x}>` }
+  g: i32 -> String := shown
+  print(g(1) + ap(shown, true))
+}

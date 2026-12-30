@@ -1,0 +1,124 @@
+package typechecker
+
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+// checkPlaceholderBody checks the body of a placeholder lambda whose parameter
+// types want gives, as the explicit lambda it stands for (spec 7.6.3), and
+// returns the function type with the body's result. The check is speculative:
+// the lowering rewrites the lambda itself, so nothing is recorded on the nodes.
+func (c *Checker) checkPlaceholderBody(env *Environment, expr ast.Expression, want FunctionType) ([]Diagnostic, FunctionType) {
+	switch expr.(type) {
+	case *ast.OrElseExpression, *ast.IfExpression, *ast.MatchExpression, *ast.RescueExpression,
+		*ast.EnsureExpression, *ast.BlockExpression, *ast.LoopExpression:
+		// A branch in the position of a function may be the lambda instead
+		// (`maybe or { @ + 1 }`), which the lowering decides.
+		return nil, want
+	}
+	for _, param := range want.Params {
+		if !c.closedType(param) {
+			return nil, want
+		}
+	}
+	owned := map[*ast.PlaceholderExpression]Type{}
+	for placeholder, typ := range c.placeholderTypes {
+		owned[placeholder] = typ
+	}
+	for _, placeholder := range ast.VisiblePlaceholders(expr) {
+		index := 1
+		if placeholder.Index != nil {
+			index = *placeholder.Index
+		}
+		if index < 1 || index > len(want.Params) {
+			return nil, want
+		}
+		owned[placeholder] = want.Params[index-1]
+	}
+	spec := c.speculativeChecker()
+	spec.placeholderTypes = owned
+	saved := saveCallAnnotations(expr)
+	defer saved.restore()
+
+	params := make([]*ast.FunctionParameter, len(want.Params))
+	for i := range params {
+		params[i] = ast.NewFunctionParameter(ast.NewIdentifier(fmt.Sprintf("__placeholder_%d", i+1)), nil)
+	}
+	expected := want
+	if !c.closedType(want.Return) {
+		expected.Return = UnknownType{}
+	}
+	lambda := ast.NewLambdaExpression(params, expr, nil, nil, nil, false)
+	pending := len(spec.pendingDiagnostics)
+	diags, typ := spec.checkLambdaExpressionWithExpectedType(env, lambda, &expected)
+	diags = append(diags, spec.pendingDiagnostics[pending:]...)
+	if got, ok := typ.(FunctionType); ok && len(diags) == 0 && c.closedType(got.Return) {
+		want.Return = got.Return
+	}
+	return diags, want
+}
+
+// closedType reports a type without unknown parts and without parameters of
+// other declarations, which a call has yet to infer.
+func (c *Checker) closedType(t Type) bool {
+	if t == nil || containsUnknownType(t) {
+		return false
+	}
+	for _, name := range typeParameterNames(t) {
+		if !c.typeParamInScope(name) {
+			return false
+		}
+	}
+	return true
+}
+
+// placeholderOwned reports an expression inside a placeholder lambda under
+// check whose placeholders are that lambda's parameters.
+func (c *Checker) placeholderOwned(expr ast.Expression) bool {
+	if len(c.placeholderTypes) == 0 {
+		return false
+	}
+	for _, placeholder := range ast.VisiblePlaceholders(expr) {
+		if _, ok := c.placeholderTypes[placeholder]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+func (c *Checker) isPlaceholderLambda(env *Environment, expr ast.Expression) bool {
+	if isLambda(expr) || !ast.ContainsPlaceholder(expr) {
+		return false
+	}
+	_, ok := c.placeholderLambdaPlan(env, expr)
+	return ok
+}
+
+type receiverCheck struct {
+	env   *Environment
+	diags []Diagnostic
+	typ   Type
+}
+
+// keepReceiverCheck checks the receiver of a method call and keeps the result
+// for the check of the call itself. Without it each link of a chain
+// `xs.map(@ + 1).map(@ * 2)` would check all links before it twice.
+func (c *Checker) keepReceiverCheck(env *Environment, receiver ast.Expression) {
+	if kept, ok := c.receiverChecks[receiver]; ok && kept.env == env {
+		return
+	}
+	diags, typ := c.checkTypeNamePosition(env, receiver)
+	if c.receiverChecks == nil {
+		c.receiverChecks = map[ast.Expression]receiverCheck{}
+	}
+	c.receiverChecks[receiver] = receiverCheck{env: env, diags: diags, typ: typ}
+}
+
+func (c *Checker) checkMemberReceiver(env *Environment, receiver ast.Expression) ([]Diagnostic, Type) {
+	if kept, ok := c.receiverChecks[receiver]; ok && kept.env == env {
+		return kept.diags, kept.typ
+	}
+	return c.checkTypeNamePosition(env, receiver)
+}

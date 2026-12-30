@@ -1,0 +1,3 @@
+p := dyn.def_package("lib")!!
+p.def("struct A { m: i32 }\nstruct B { n: i32 }\nunion AB = A | B\ninterface Sh for T { fn n(self: Self) -> String }\nimpl Sh for A { fn n(self: Self) -> String { \"A\" } }\nimpl Sh for B { fn n(self: Self) -> String { \"B\" } }\nimpl Sh for i32 { fn n(self: Self) -> String { \"i\" } }\nfn f(s: Sh) -> String { s match { case x: AB => (x match { case A { m } => `a${m}`, case B { n } => `b${n}` }), case _ => \"no\" } }\nfn a() -> String { f(A { m: 1 }) }\nfn b() -> String { f(2) }")!!
+fn main() { dynimport lib.{a, b}; print(a()); print(b()) }

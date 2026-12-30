@@ -181,7 +181,7 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 				})
 				return diags
 			}
-			if coerced, ok := normalizeResultReturn(bodyType, expectedReturn); ok {
+			if coerced, ok := c.resultReturn(bodyType, expectedReturn); ok {
 				bodyType = coerced
 			} else {
 				assignable := c.typeAssignableInExpectedContext(bodyType, expectedReturn)
@@ -444,7 +444,7 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 				c.infer.set(expr, fnType)
 				return diags, fnType
 			}
-			if coerced, ok := normalizeResultReturn(bodyType, expectedReturn); ok {
+			if coerced, ok := c.resultReturn(bodyType, expectedReturn); ok {
 				bodyType = coerced
 			} else if !c.typeAssignableInExpectedContext(bodyType, expectedReturn) &&
 				!c.typeAssignableToExpectedInterfaceMember(bodyType, expectedReturn) {
@@ -528,7 +528,7 @@ func (c *Checker) checkReturnStatement(env *Environment, stmt *ast.ReturnStateme
 				})
 				return diags
 			}
-			if coerced, ok := normalizeResultReturn(returnType, expected); ok {
+			if coerced, ok := c.resultReturn(returnType, expected); ok {
 				returnType = coerced
 			} else {
 				assignable := c.typeAssignableInExpectedContext(returnType, expected)
@@ -643,7 +643,7 @@ func (c *Checker) typeAssignableToExpectedInterfaceMember(actual, expected Type)
 			}
 		}
 	case UnionType:
-		for _, member := range target.Variants {
+		for _, member := range target.complete().Variants {
 			if c.typeAssignableToExpectedInterfaceMember(actual, member) {
 				return true
 			}

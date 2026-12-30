@@ -1,0 +1,13 @@
+{
+  "description": "an array literal without a type of its own takes that of the value it is compared with",
+  "expect": {
+    "stdout": [
+      "true",
+      "true",
+      "true",
+      "true",
+      "false"
+    ],
+    "exit": 0
+  }
+}

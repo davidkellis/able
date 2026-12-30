@@ -12,6 +12,12 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		c.infer.set(expr, UnknownType{})
 		return nil, UnknownType{}
 	}
+	if placeholder, ok := expr.(*ast.PlaceholderExpression); ok {
+		if typ, ok := c.placeholderTypes[placeholder]; ok {
+			c.infer.set(expr, typ)
+			return nil, typ
+		}
+	}
 	if plan, ok := c.placeholderLambdaPlan(env, expr); ok {
 		var diags []Diagnostic
 		if call, ok := expr.(*ast.FunctionCall); ok && len(call.Using) != 0 && placeholderArgumentsOnly(call) {
@@ -501,6 +507,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 	}
 	if member, ok := calleeExpr.(*ast.MemberAccessExpression); ok && member != nil {
 		calleeDiags, inferred := c.checkMemberCallTarget(env, member)
+		delete(c.receiverChecks, member.Object)
 		diags = append(diags, calleeDiags...)
 		calleeType = inferred
 		receiver, _ := c.infer.get(member.Object)
@@ -665,7 +672,11 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 				optionalLast = true
 			}
 		}
-		argMatches := c.typeAssignableInExpectedContext
+		openParams := openCallParameters(fnType)
+		if len(explicitTypeArgs) > 0 {
+			openParams = nil // written arguments leave nothing to infer
+		}
+		argMatches := c.argumentFits(openParams)
 		argCount := len(argTypesForCheck)
 		paramCount := len(expectedParams)
 		minArgs := paramCount

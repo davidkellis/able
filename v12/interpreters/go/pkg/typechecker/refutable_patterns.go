@@ -326,6 +326,9 @@ func containsUntypedNumericLiteral(expr ast.Expression) bool {
 		if call, ok := node.(*ast.FunctionCall); ok && call != nil {
 			return false
 		}
+		if pair, ok := node.(*ast.BinaryExpression); ok && pair != nil && pair.Operator == "/%" {
+			return false // the operands alone type its DivMod
+		}
 		if numeric, ok := node.(ast.Expression); ok && untypedNumericExpression(numeric) {
 			found = true
 		}

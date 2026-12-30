@@ -1,0 +1,31 @@
+package exec_10_81_using_partial_open_parameters
+
+## `using` on a partial application whose placeholders alone fix the type
+## parameters (spec 7.5, 10.3.5): the bounds are those of the lambda's context.
+
+import able.collections.array
+
+struct P { x: i32, y: i32 }
+derive Eq, Ord for P
+ByY = impl Ord for P {
+  fn partial_cmp(self: Self, o: Self) -> Ordering { self.y.cmp(o.y) }
+  fn cmp(self: Self, o: Self) -> Ordering { self.y.cmp(o.y) }
+}
+
+fn best<T: Ord>(a: T, b: T) -> T { if a > b { a } else { b } }
+fn apply(f: (P, P) -> P) -> i32 { f(P { x: 1, y: 9 }, P { x: 2, y: 3 }).x }
+fn picker<T: Ord>() -> ((T, T) -> T) { { a, b => best(a, b) } }
+
+fn main() {
+  p := P { x: 1, y: 9 }
+  q := P { x: 2, y: 3 }
+  h: (P, P) -> P := best(@1, @2) using ByY
+  print(h(p, q).x)
+  print(apply(best(@1, @2) using ByY))
+  print(apply(best(@1, @2)))
+  print([p, q].map(best(@, q) using ByY).map(@.x))
+  f := picker<P>() using ByY
+  g := picker<P>()
+  print(f(p, q).x)
+  print(g(p, q).x)
+}

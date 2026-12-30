@@ -1,0 +1,30 @@
+package exec_06_12_values_named_like_kernel_types
+
+## A program's function or named implementation may have the name of a kernel
+## type (spec 6.12.0); in type positions the name still means the type.
+
+struct V { a: i32 }
+impl Mul V V for V { fn mul(self: Self, o: V) -> V { V { a: self.a * o.a } } }
+
+interface Monoid for T { fn op(self: Self, o: Self) -> Self }
+Mul = impl Monoid for i32 { fn op(self: Self, o: Self) -> Self { self * o } }
+Add = impl Monoid for i32 { fn op(self: Self, o: Self) -> Self { self + o } }
+fn Pair(a: i32) -> i32 { a + 1 }
+
+fn twice<T: Monoid>(x: T) -> T { x.op(x) }
+fn square<T: Mul T T>(x: T) -> T { x * x }
+
+fn main() {
+  print((V { a: 3 } * V { a: 4 }).a)
+  print(Mul.op(3, 4))
+  print(3 |> Add.op(4))
+  r := twice(5) using Mul
+  print(r)
+  print(square(6))
+  print(Pair(3))
+  f := Pair
+  print(f(8))
+  p: Pair i32 String := Pair { first: 1, second: "two" }
+  print(p.second)
+  do { using Mul; print(4.op(4)) }
+}

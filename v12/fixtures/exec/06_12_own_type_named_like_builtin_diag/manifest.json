@@ -1,0 +1,9 @@
+{
+  "description": "a mix-up of a program's own type and the built-in type of that name says so",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_12_own_type_named_like_builtin_diag/main.able:10:14 06_12_own_type_named_like_builtin_diag.exec_06_12_own_type_named_like_builtin_diag: typechecker: argument 1 has type String, expected String (a type this program declares and a built-in type have the same name)",
+      "typechecker: v12/fixtures/exec/06_12_own_type_named_like_builtin_diag/main.able:11:3 06_12_own_type_named_like_builtin_diag.exec_06_12_own_type_named_like_builtin_diag: typechecker: a value of type String can never have type String (spec 5.2.8)"
+    ]
+  }
+}

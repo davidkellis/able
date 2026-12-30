@@ -1,0 +1,12 @@
+{
+  "description": "map literals typed by the union or value they meet",
+  "expect": {
+    "stdout": [
+      "3",
+      "true",
+      "false",
+      "h"
+    ],
+    "exit": 0
+  }
+}

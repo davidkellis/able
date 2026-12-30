@@ -1,0 +1,40 @@
+package exec_04_01_type_parameter_values
+
+## Values of a type parameter through calls, literals, lambdas and unions whose
+## own parameters have the same names (spec 4.1.5, 7.1.4).
+
+fn id<T>(x: T) -> T { x }
+fn ap<T, U>(x: T, f: T -> U) -> U { f(x) }
+fn mk<T>() -> Array T { [] }
+struct Bx T { v: T }
+methods Bx T {
+  fn #get() -> T { #v }
+  fn #with(v: T) -> Bx T { Bx { v } }
+  fn #via<U>(f: T -> U) -> Bx U { Bx { v: f(#v) } }
+  fn #num() -> i32 { ap(#v, { x => 3 }) }
+  fn #strs() -> Bx String { b: Bx String := Bx { v: "s" }; b.with("q") }
+  fn #nest() -> Bx (Bx T) { Bx { v: self } }
+  fn #arr() -> Array T { r := []; r.push(#v); r }
+  fn #ho() -> i32 { id(4) + id<i32>(5) }
+}
+fn f<T>(x: T) -> i32 { a: Array i32 := mk(); a.push(1); b := ap(2, { y => y + 1 }); c: Bx i32 := Bx { v: 3 }; a[0]!! + b + c.get() + id(1) }
+fn g<T, U>(x: T, d: U, h: T -> U) -> U { r := d; r = h(x); if false { d } else { r } }
+fn opt<T>(x: ?T, d: T) -> T { x or { d } }
+fn opt2<T>(x: ?T, d: T) -> T { x match { case nil => d, case v => v } }
+fn tk<T>(xs: Array T, d: T) -> T { for x in xs { return x }; loop { break d } }
+fn pick<T>(xs: Array T) -> !T { v := xs[0]!; v }
+fn sm<T>(xs: Array T) -> T where T: Numeric { t: T := 0; for x in xs { t = t + x }; t * 2 }
+fn u1<T>(x: T, n: bool) -> T | String { if n { x } else { "s" } }
+fn rec<T>(x: T, n: i32) -> T { if n == 0 { x } else { rec(x, n - 1) } }
+fn rs<T>(x: T, e: Error) -> T { if false { raise e }; x }
+fn sp<T>(x: T) -> T { h := spawn { x }; h }
+fn nn<T>(x: ?T) -> T { x!! }
+fn cl<T>(x: T) -> (() -> T) { { => x } }
+fn cst<T>(x: Error | T) -> ?T { x match { case e: Error => nil, case v => v } }
+fn dflt<T>() -> T where T: Default { T.default() }
+fn main() {
+  b := Bx { v: 7 }
+  print(b.get()); print(b.with(8).v); print(b.via({ x => `${x}` }).v); print(b.num()); print(b.strs().v); print(b.nest().v.v); print(b.arr()); print(b.ho())
+  print(f("a")); print(g(1, "d", { x => `h${x}` })); print(opt(nil, 4)); print(opt2(3, 4)); print(tk([5], 6)); print(pick([9])); print(sm([1.5]))
+  print(u1(1, true)); print(rec("r", 3)); print(sp(5)); print(nn(6)); print(cl(8)()); print(cst(4)); z: i32 := dflt(); print(z)
+}

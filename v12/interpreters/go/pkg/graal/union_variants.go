@@ -6,7 +6,7 @@ import "fmt"
 // only needs that identity; transparent union edges need the actual alternatives.
 func resolveUnionVariants(layout *unionLayout, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) error {
 	if layout.resolving {
-		return fmt.Errorf("transparent recursive union %s is not lowered yet; recursion needs a struct boundary", layout.name)
+		return fmt.Errorf("union %s contains itself directly; recursion must pass through another type, such as a struct or an Array", lexicalSourceName(layout.name))
 	}
 	if layout.pending == nil {
 		return nil

@@ -1,0 +1,10 @@
+struct Pt T { a: T }
+struct Q { a: i32 }
+fn f(x: Pt i32 | Pt String | Q | nil) -> String { x match { case Pt { a: i32 } => `i${a}`, case Pt { a::v } => `p${v}`, case { a } => `q${a}`, case nil => "n" } }
+fn h(x: Pt i32 | Pt String) -> String { x match { case Pt { a } if a match { case n: i32 => n > 3, case _ => false } => "big", case Pt { a::b } => `${b}` } }
+fn main() {
+  print(f(Pt { a: 1 })); print(f(Pt { a: "z" })); print(f(Q { a: 2 })); print(f(nil)); print(h(Pt { a: 4 })); print(h(Pt { a: 2 }))
+  u: Pt i32 | Pt String := Pt { a: 7 }; Pt { a } := u; print(a); { a::c } := u; print(c)
+  xs: Array (Pt i32 | Pt String) := [Pt { a: 1 }, Pt { a: "s" }]; for Pt { a::q } in xs { print(q) }
+  w: Q | Pt i32 := Q { a: 3 }; { a::e } := w; print(e)
+}

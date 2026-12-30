@@ -151,6 +151,7 @@ type gen struct {
 	patternSubjects        map[*ast.AssignmentExpression]binding
 	nestedSlots            map[ast.Pattern]binding
 	narrowedSlots          map[ast.Pattern]binding
+	unionFields            map[*ast.StructPattern]*unionFieldPlan
 	matchSubject           map[*ast.MatchExpression]binding
 	matchSeen              map[*ast.MatchExpression]bool
 	patternSlots           []binding
@@ -208,6 +209,9 @@ type gen struct {
 	wrappedFieldCalls      map[*ast.FunctionCall]*wrappedFieldCallPlan
 	openMemberCalls        map[ast.Expression]*openMemberCallPlan
 	memberFallbacks        map[ast.Expression]bool
+	openArgumentSearch     bool // see openArguments
+	liveMatchClauses       map[*ast.MatchExpression][]*ast.MatchClause
+	comparedLiterals       map[ast.Expression]valType // see typeComparedLiteral
 	pipes                  map[*ast.BinaryExpression]*pipePlan
 	generators             map[*ast.IteratorLiteral]*generatorPlan
 	generatorFusions       map[*ast.IteratorLiteral]*ast.ForLoop
@@ -373,7 +377,7 @@ func paramType(param *ast.FunctionParameter, structs map[string]*structLayout, s
 	switch name := param.Name.(type) {
 	case *ast.Identifier:
 		if param.ParamType == nil {
-			return "", valType{}, fmt.Errorf("parameter %s needs a type", name.Name)
+			return "", valType{}, fmt.Errorf("parameter %s needs a type", sourceVariableName(name.Name))
 		}
 		typ, err := resolveParamType(param.ParamType, structs, self, ifaces, subst)
 		if err != nil {

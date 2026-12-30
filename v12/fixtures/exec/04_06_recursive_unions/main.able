@@ -1,0 +1,65 @@
+## A union may contain itself inside another type: literals take their types from
+## it, `match` reaches every level and values compare by their members.
+union Json = nil | bool | f64 | String | Array Json | HashMap String Json
+union Tree T = T | Array (Tree T)
+struct Leaf { n: i32 }
+union Expr = Leaf | (Expr -> i32) | Array Expr
+
+fn enc(j: Json) -> String {
+  j match {
+    case nil => "null",
+    case b: bool => `${b}`,
+    case n: f64 => `${n}`,
+    case s: String => s,
+    case a: Array Json => {
+      out := "["
+      for x in a { out = out + enc(x) + ";" }
+      out + "]"
+    },
+    case m: HashMap String Json => {
+      out := "{"
+      for e in m { out = out + e.key + ":" + enc(e.value) }
+      out + "}"
+    }
+  }
+}
+
+fn sum(t: Tree i32) -> i32 {
+  t match {
+    case n: i32 => n,
+    case xs: Array (Tree i32) => { s := 0; for x in xs { s += sum(x) }; s }
+  }
+}
+
+fn depth<T>(t: Tree T) -> i32 {
+  t match {
+    case xs: Array (Tree T) => { d := 0; for x in xs { k := depth(x); if k > d { d = k } }; d + 1 },
+    case _ => 0
+  }
+}
+
+fn eval(e: Expr) -> i32 {
+  e match {
+    case l: Leaf => l.n,
+    case f: (Expr -> i32) => f(Leaf { n: 5 }),
+    case xs: Array Expr => { s := 0; for x in xs { s += eval(x) }; s }
+  }
+}
+
+fn main() {
+  print(enc([1.5, "a", nil, [true], #{ "k": ["v", #{ "z": nil }] }]))
+  m: Json := #{ "a": 1.0 }
+  print(enc(m))
+  print(m == #{ "a": 1.0 })
+  print(m == #{ "a": 2.0 })
+  js: Array Json := ["x", ["y"]]
+  js.push([nil])
+  print(js)
+  print(js[1] == ["y"])
+  t: Tree i32 := [1, [2, 3], [[4]]]
+  print(sum(t))
+  print(depth(t))
+  print(t == [1, [2, 3], [[4]]])
+  double: Expr -> i32 := { e => eval(e) * 2 }
+  print(eval([Leaf { n: 1 }, [Leaf { n: 2 }], double]))
+}

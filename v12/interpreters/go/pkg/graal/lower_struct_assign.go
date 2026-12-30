@@ -112,7 +112,7 @@ func (g *gen) declareName(name string, typ valType, at ast.Node, seen map[string
 		return 0, nil
 	}
 	if seen[name] {
-		return 0, g.fail(at, "name %s is bound twice in one pattern", name)
+		return 0, g.fail(at, "name %s is bound twice in one pattern", sourceVariableName(name))
 	}
 	seen[name] = true
 	if g.pendingPatternBinding(name) != nil {
@@ -157,6 +157,12 @@ func (g *gen) declarePattern(pat ast.Pattern, typ valType, seen map[string]bool)
 	case *ast.Identifier:
 		return g.declareName(p.Name, typ, p, seen)
 	case *ast.StructPattern:
+		if plan, err := g.planUnionFields(p, typ); plan != nil || err != nil {
+			if err != nil {
+				return 0, err
+			}
+			return g.declareUnionFields(p, plan, seen)
+		}
 		if added, narrowed, err := g.declareNarrowedPattern(p, typ, seen); narrowed || err != nil {
 			return added, err
 		}
@@ -392,6 +398,9 @@ func (g *gen) stagePattern(pat ast.Pattern, src binding, miss string) error {
 		}
 		return nil
 	case *ast.StructPattern:
+		if plan := g.unionFields[p]; plan != nil {
+			return g.stageUnionFields(p, plan, src, miss)
+		}
 		src, err := g.stageNarrowedSubject(p, src, miss)
 		if err != nil {
 			return err
@@ -417,6 +426,18 @@ func (g *gen) stageStruct(pattern *ast.StructPattern, src binding, miss string) 
 	if err != nil {
 		return err
 	}
+	return g.stageFields(fields, g.structFieldLoader(layout, src), miss)
+}
+
+// structFieldLoader pushes a field of the struct src holds.
+func (g *gen) structFieldLoader(layout *structLayout, src binding) func(structBind) {
+	return func(field structBind) {
+		g.load(src.slot, src.typ)
+		g.getStructField(layout.className, field.jvm, field.typ)
+	}
+}
+
+func (g *gen) stageFields(fields []structBind, load func(structBind), miss string) error {
 	for _, field := range fields {
 		if field.fail {
 			g.patternDoomed = true
@@ -424,20 +445,17 @@ func (g *gen) stageStruct(pattern *ast.StructPattern, src binding, miss string) 
 			return nil
 		}
 		if field.check {
-			g.load(src.slot, src.typ)
-			g.getStructField(layout.className, field.jvm, field.typ)
+			load(field)
 			if err := g.emitNarrowTest(field.typ, field.narrow, miss); err != nil {
 				return err
 			}
 		}
 		if field.lit != nil {
-			if !literalMatches(field.lit.Literal, field.typ) {
-				return g.fail(field.lit, "pattern type does not match the subject")
-			}
-			g.load(src.slot, src.typ)
-			g.getStructField(layout.className, field.jvm, field.typ)
-			if err := g.emitLiteralTest(field.lit.Literal, miss, field.typ); err != nil {
+			if err := g.stageLiteral(field.lit, field.typ, miss, func() { load(field) }); err != nil {
 				return err
+			}
+			if g.patternDoomed {
+				return nil
 			}
 			continue
 		}
@@ -448,8 +466,7 @@ func (g *gen) stageStruct(pattern *ast.StructPattern, src binding, miss string) 
 		if !ok {
 			return g.fail(field.at, "missing pattern subject")
 		}
-		g.load(src.slot, src.typ)
-		g.getStructField(layout.className, field.jvm, field.typ)
+		load(field)
 		g.store(slot.slot, slot.typ)
 		if err := g.stagePattern(field.nested, slot, miss); err != nil {
 			return err
@@ -463,6 +480,9 @@ func (g *gen) commitPattern(pat ast.Pattern, src binding) error {
 	case *ast.TypedPattern:
 		return g.commitTypedAssertion(p)
 	case *ast.StructPattern:
+		if plan := g.unionFields[p]; plan != nil {
+			return g.commitUnionFields(plan)
+		}
 		return g.commitStruct(p, g.narrowedSubject(p, src))
 	case *ast.ArrayPattern:
 		return g.commitArray(p, g.narrowedSubject(p, src))
@@ -492,6 +512,10 @@ func (g *gen) commitStruct(pattern *ast.StructPattern, src binding) error {
 	if err != nil {
 		return err
 	}
+	return g.commitFields(fields, g.structFieldLoader(layout, src))
+}
+
+func (g *gen) commitFields(fields []structBind, load func(structBind)) error {
 	for _, field := range fields {
 		if field.nested != nil {
 			slot, ok := g.nestedSlots[field.nested]
@@ -508,8 +532,7 @@ func (g *gen) commitStruct(pattern *ast.StructPattern, src binding) error {
 			if !ok {
 				return g.fail(field.at, "unknown name %s", field.name)
 			}
-			g.load(src.slot, src.typ)
-			g.getStructField(layout.className, field.jvm, field.typ)
+			load(field)
 			if err := g.emitNarrowValue(field.typ, field.narrow); err != nil {
 				return err
 			}
@@ -525,8 +548,7 @@ func (g *gen) commitStruct(pattern *ast.StructPattern, src binding) error {
 		if !ok {
 			return g.fail(field.at, "unknown name %s", field.name)
 		}
-		g.load(src.slot, src.typ)
-		g.getStructField(layout.className, field.jvm, field.typ)
+		load(field)
 		if err := g.storePatternBinding(field.typ, b, field.at); err != nil {
 			return err
 		}
@@ -557,10 +579,16 @@ func (g *gen) canNarrow(expect, annotated valType) bool {
 	if expect.kind == kindUnion && g.variantTag(expect, annotated) >= 0 {
 		return true
 	}
-	if (expect.kind == kindOption || expect.kind == kindResult) && expect.elem != nil && annotated.same(*expect.elem) {
+	if (expect.kind == kindOption || expect.kind == kindResult) && expect.elem != nil && (annotated.same(*expect.elem) || g.outcomeOfUnion(expect) && g.canNarrow(*expect.elem, annotated)) {
 		return true
 	}
 	return expect.kind == kindInterface && typeImplementsClass(g.regionEvidence(annotated, expect), expect.class, g.structs)
+}
+
+// outcomeOfUnion reports `?U` or `!U` of a union U, whose members a pattern
+// names directly.
+func (g *gen) outcomeOfUnion(typ valType) bool {
+	return (typ.kind == kindOption || typ.kind == kindResult) && typ.elem != nil && typ.elem.kind == kindUnion
 }
 
 func (g *gen) emitNarrowTest(expect, annotated valType, miss string) error {
@@ -583,6 +611,20 @@ func (g *gen) emitNarrowTest(expect, annotated valType, miss string) error {
 		g.a.iconst(tag)
 		g.a.ifIcmp(0xa0, miss)
 		return nil
+	}
+	if g.outcomeOfUnion(expect) && !annotated.same(*expect.elem) {
+		payload := g.fresh("narrow_payload")
+		g.a.dup()
+		g.a.getfield(outcomeClass, "ok", "Z")
+		g.a.ifBranch(0x9a, payload)
+		below := append([]vinfo(nil), g.a.stack...)
+		g.a.popCat1()
+		g.a.gotoLabel(miss)
+		g.a.setStack(below)
+		g.a.label(payload)
+		g.a.getfield(outcomeClass, "value", "Ljava/lang/Object;")
+		g.unbox(*expect.elem)
+		return g.emitNarrowTest(*expect.elem, annotated, miss)
 	}
 	if expect.kind == kindOption || expect.kind == kindResult {
 		g.a.getfield(outcomeClass, "ok", "Z")
@@ -612,6 +654,10 @@ func (g *gen) emitNarrowValue(expect, annotated valType) error {
 	}
 	if expect.kind == kindOption || expect.kind == kindResult {
 		g.a.getfield(outcomeClass, "value", "Ljava/lang/Object;")
+		if g.outcomeOfUnion(expect) && !annotated.same(*expect.elem) {
+			g.unbox(*expect.elem)
+			return g.emitNarrowValue(*expect.elem, annotated)
+		}
 		g.unbox(annotated)
 		return nil
 	}

@@ -1,0 +1,11 @@
+struct Pt T { a: T, n: i32 }
+struct Q { a: bool, n: i32 }
+union U = Pt i32 | Pt String | Q
+fn mk(k: i32) -> ?U { if k == 0 { Pt { a: 1, n: 10 } } elsif k == 1 { Pt { a: "s", n: 11 } } elsif k == 2 { Q { a: true, n: 12 } } else { nil } }
+fn f(k: i32) -> String { { a, n } := mk(k) else { return "none" }; `${a}/${n}` }
+fn g(k: i32) -> String { Pt { a::x: String, n } := mk(k) else { return "none" }; x + `${n}` }
+fn h(k: i32) -> String { if Pt { a, n: i32 } := mk(k) { `P${a}${n}` } elsif Q { n } := mk(k) { `Q${n}` } else { "-" } }
+fn main() {
+  for k in 0..3 { print(f(k)); print(g(k)); print(h(k)) }
+  x := 0; u: Pt i32 | Pt String := Pt { a: 7, n: 5 }; { n::x } = u; print(x)
+}

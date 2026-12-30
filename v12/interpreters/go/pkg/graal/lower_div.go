@@ -4,7 +4,7 @@ const (
 	euclidQuot = iota
 	euclidRem
 	euclidPair
-	divModClass = "able/prog/DivMod_i64"
+	divModClass = "able/prog/S_kernel_DivMod_i64" // structClassName of its layout
 )
 
 func divModType() valType {

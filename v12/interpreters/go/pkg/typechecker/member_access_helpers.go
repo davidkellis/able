@@ -289,8 +289,8 @@ func (c *Checker) missingMemberMessage(object Type, owner, name string) string {
 	return fmt.Sprintf("typechecker: struct '%s' has no member '%s'%s", owner, name, c.hiddenMemberNote(object, name))
 }
 
-func arrayMissingMemberMessage(memberName string) string {
-	return fmt.Sprintf("typechecker: array has no member '%s' (import able.collections.array for stdlib helpers)", memberName)
+func (c *Checker) arrayMissingMemberMessage(object Type, name string) string {
+	return fmt.Sprintf("typechecker: Array has no member '%s'%s", name, c.hiddenMemberNote(object, name))
 }
 
 // isBareArrayApplication reports an `Array T` whose base is the builtin array

@@ -102,8 +102,7 @@ func (g *gen) emitDynScalarCall(call *ast.FunctionCall, mode string) (valType, b
 		if local != nil && index < len(local.params) {
 			parameter := local.params[index]
 			_, structure := arg.(*ast.StructLiteral)
-			_, array := arg.(*ast.ArrayLiteral)
-			if parameter.kind == kindFunc || structure && parameter.kind == kindStruct || array && parameter.kind == kindArray {
+			if parameter.kind == kindFunc || structure && parameter.kind == kindStruct || g.typesLiteral(parameter, arg) {
 				want = parameter // Construct literals in their declared context; filters still check after all arguments.
 			}
 		}

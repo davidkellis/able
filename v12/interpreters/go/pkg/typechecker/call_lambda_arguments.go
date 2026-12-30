@@ -29,6 +29,25 @@ func (c *Checker) checkCallableArguments(env *Environment, args []ast.Expression
 			retyped = true
 			continue
 		}
+		if untyped, ok := argTypes[i].(FunctionType); ok && c.isPlaceholderLambda(env, argument) {
+			if len(untyped.Params) != len(expectedCallable.Params) {
+				continue
+			}
+			for _, param := range expectedCallable.Params {
+				ok = ok && !typeMentionsParameters(param, open)
+			}
+			if ok {
+				if typeMentionsParameters(expectedCallable.Return, open) {
+					expectedCallable.Return = UnknownType{}
+				}
+				bodyDiags, typed := c.checkPlaceholderBody(env, argument, expectedCallable)
+				diags = append(diags, bodyDiags...)
+				argTypes[i] = typed
+				c.infer.set(argument, typed)
+				retyped = true
+			}
+			continue
+		}
 		if overloads, ok := argTypes[i].(FunctionOverloadType); ok {
 			if selected, valueDiags, ok := c.overloadedArgument(argument, overloads, expectedCallable, open); ok {
 				diags = append(diags, valueDiags...)

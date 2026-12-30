@@ -102,7 +102,7 @@ func (c *Checker) scoreCompatibility(params []Type, argTypes []Type, allowUnknow
 			return -1
 		}
 		if !typeAssignable(actual, expected) {
-			if c.typeAssignableInExpectedContext(actual, expected) {
+			if c.convertsInExpectedContext(actual, expected) {
 				score += 1
 				continue
 			}
@@ -383,7 +383,7 @@ func (c *Checker) applyFunctionCallSignature(
 ) ([]Diagnostic, Type) {
 	expectedParams := fn.Params
 	optionalLast := hasOptionalLastParam(expectedParams)
-	argMatches := c.typeAssignableInExpectedContext
+	argMatches := c.argumentFits(openCallParameters(fn))
 	argCount := len(argTypes)
 	paramCount := len(expectedParams)
 	minArgs := paramCount

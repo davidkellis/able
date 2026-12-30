@@ -1,0 +1,11 @@
+struct Pt T { a: T }
+type IP = Pt i32
+fn f(x: Pt i32 | Pt String) -> i32 { x match { case IP { a } => a, case _ => 0 } }
+fn g(d: ?(DivMod i32)) -> i32 { d match { case DivMod { quotient, remainder::r } => quotient * 10 + r, case nil => 0 } }
+fn h<T>(d: DivMod T) -> T { DivMod { quotient } := d; quotient }
+fn dv<T: Numeric>(d: DivMod T) -> T { d.quotient + d.remainder }
+fn main() {
+  print(f(Pt { a: 3 })); print(f(Pt { a: "x" })); print(g(9 /% 4)); print(h(9_u8 /% 4_u8)); print(h(-9_i128 /% 4_i128)); print(dv(7 /% 2))
+  d := DivMod { quotient: 1, remainder: 2 }; print(d.quotient); u: DivMod i64 := DivMod { quotient: 1, remainder: 2 }; print(u.remainder)
+  z := 18_446_744_073_709_551_615_u64 /% 10_u64; print(z.quotient); print(z.remainder); print(7 /% 2)
+}

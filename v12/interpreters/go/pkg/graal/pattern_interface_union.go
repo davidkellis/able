@@ -1,0 +1,62 @@
+package graal
+
+import "able/interpreter-go/pkg/ast"
+
+// emitInterfaceUnionPattern matches an interface value against a union, `?T`
+// or `!T` pattern type: it holds a value of one of the union's members.
+func (g *gen) emitInterfaceUnionPattern(p *ast.TypedPattern, subject, union valType, miss string, load func()) error {
+	converted, planned := g.typedConversions[p]
+	if !planned {
+		return g.fail(p, "typed pattern conversion was not planned")
+	}
+	base := append([]vinfo(nil), g.a.stack...)
+	done := g.fresh("interface_union_match")
+	for _, member := range patternAlternatives(union) {
+		if subject.class == errorClass && member.kind != kindStruct && member.kind != kindInterface {
+			continue // An error value is a struct or a view.
+		}
+		next := g.fresh("interface_union_next")
+		if err := g.emitInterfaceMemberValue(p, subject, member, next, load); err != nil {
+			return err
+		}
+		if err := g.coerce(member, union, p); err != nil {
+			return err
+		}
+		g.store(converted.slot, union)
+		g.a.setStack(base)
+		g.a.gotoLabel(done)
+		g.a.setStack(base)
+		g.a.label(next)
+	}
+	g.a.gotoLabel(miss)
+	g.a.setStack(base)
+	g.a.label(done)
+	return g.emitPatternOn(p.Pattern, union, miss, func() { g.load(converted.slot, union) })
+}
+
+// emitInterfaceMemberValue leaves the value subject holds, as a member, or
+// jumps to miss when it holds another.
+func (g *gen) emitInterfaceMemberValue(p *ast.TypedPattern, subject, member valType, miss string, load func()) error {
+	switch {
+	case member.same(subject):
+		load()
+	case member.kind == kindInterface:
+		return g.emitInterfacePatternValue(subject, member, p, miss, load)
+	case subject.class == errorClass:
+		load()
+		g.a.instanceof(member.class)
+		g.a.ifBranch(0x99, miss)
+		load()
+		g.a.checkcast(member.class)
+	default:
+		load()
+		g.a.invokeInterface(interfaceViewClass, "$typeIdentity", "()Ljava/lang/String;")
+		g.a.ldcString(typeIdentity(member))
+		g.a.invoke(0xb6, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", true)
+		g.a.ifBranch(0x99, miss)
+		load()
+		g.a.invokeInterface(interfaceViewClass, "$payload", "()Ljava/lang/Object;")
+		g.unbox(member)
+	}
+	return nil
+}

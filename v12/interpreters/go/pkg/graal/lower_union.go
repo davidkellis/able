@@ -23,16 +23,17 @@ type unionTemplate struct {
 }
 
 type unionLayout struct {
-	source      string
-	name        string
-	className   string
-	variants    []valType
-	groups      []valType
-	template    string
-	declaration *unionTemplate
-	subst       map[string]valType
-	pending     []ast.TypeExpression
-	resolving   bool
+	source       string
+	name         string
+	className    string
+	variants     []valType
+	groups       []valType
+	template     string
+	declaration  *unionTemplate
+	subst        map[string]valType
+	pending      []ast.TypeExpression
+	resolving    bool
+	specializing bool
 }
 
 func flattenUnionVariants(variants []ast.TypeExpression) []ast.TypeExpression {
@@ -792,8 +793,8 @@ func (g *gen) emitUnionMethod(obj valType, name string, args []ast.Expression, t
 		if err != nil {
 			return valType{}, err
 		}
-		if !g.assignable(typ, want) {
-			return valType{}, g.fail(arg, "argument %d has the wrong type", i+1)
+		if err := g.fitArgument(typ, want, arg, i); err != nil {
+			return valType{}, err
 		}
 	}
 	g.a.invoke(0xb8, programClass, spec.jvm, spec.desc, false)
@@ -911,8 +912,8 @@ func (g *gen) emitPreparedUnionCall(layout *unionLayout, method unionMethodTempl
 		if err != nil {
 			return valType{}, true, err
 		}
-		if !g.assignable(typ, spec.params[i]) {
-			return valType{}, true, g.fail(arg, "argument %d has the wrong type", i+1)
+		if err := g.fitArgument(typ, spec.params[i], arg, i); err != nil {
+			return valType{}, true, err
 		}
 	}
 	g.a.invoke(0xb8, programClass, spec.jvm, spec.desc, false)

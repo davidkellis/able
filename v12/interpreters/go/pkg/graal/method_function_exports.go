@@ -87,37 +87,43 @@ func (g *gen) methodFunctionMatches(scope *globalScope, name string, call *ast.F
 	}
 	var candidates []*callableCandidate
 	var failure error
-	for _, method := range scope.methodNames[name] {
-		if g.fn != nil && g.fn.exportedEntry && method.site != scope && !scope.qualified {
-			continue
-		}
-		if method.fn.IsPrivate && !scope.qualified && (scope != activeGlobals || g.fn != nil && g.fn.exportedEntry) {
-			continue
-		}
-		self := value
-		bound, ok := method.receiverBindings(self)
-		if !ok {
-			// `name(A {})` for a method of `Lev = A | B`: the argument is
-			// converted to the parameter's type, as for any function.
-			if self, ok = g.methodUnion(method, value); !ok {
+	addMethods := func(member bool) {
+		for _, method := range scope.methodNames[name] {
+			if g.fn != nil && g.fn.exportedEntry && method.site != scope && !scope.qualified {
 				continue
 			}
-			if bound, ok = method.receiverBindings(self); !ok {
+			if method.fn.IsPrivate && !scope.qualified && (scope != activeGlobals || g.fn != nil && g.fn.exportedEntry) {
 				continue
 			}
+			self := value
+			bound, ok := method.receiverBindings(self)
+			if ok == member {
+				continue
+			}
+			if !ok {
+				// `name(A {})` for a method of `Lev = A | B`: the argument is
+				// converted to the parameter's type, as for any function.
+				if self, bound, ok = g.memberReceiverView(method, value); !ok {
+					continue
+				}
+			}
+			sig, err := g.bindMethodTarget(method, self, bound, call.Arguments[1:], call.TypeArguments)
+			if err != nil {
+				failure = err
+				continue
+			}
+			if !g.callableArgumentsMatch(sig.params, completeCallArguments(sig.params, call.Arguments), open) {
+				continue
+			}
+			structs, ifaces, leave := method.enter()
+			patterns, generic := methodCallableShapes(method, sig.subst, structs, ifaces)
+			leave()
+			candidates = append(candidates, &callableCandidate{sig: sig, params: sig.params, ret: sig.ret, generic: generic, patterns: patterns})
 		}
-		sig, err := g.bindMethodTarget(method, self, bound, call.Arguments[1:], call.TypeArguments)
-		if err != nil {
-			failure = err
-			continue
-		}
-		if !g.callableArgumentsMatch(sig.params, completeCallArguments(sig.params, call.Arguments), open) {
-			continue
-		}
-		structs, ifaces, leave := method.enter()
-		patterns, generic := methodCallableShapes(method, sig.subst, structs, ifaces)
-		leave()
-		candidates = append(candidates, &callableCandidate{sig: sig, params: sig.params, ret: sig.ret, generic: generic, patterns: patterns})
+	}
+	addMethods(false)
+	if len(candidates) == 0 {
+		addMethods(true)
 	}
 	if len(candidates) == 0 {
 		if failure != nil {
@@ -138,15 +144,4 @@ func (g *gen) methodFunctionSig(scope *globalScope, name string, call *ast.Funct
 		return nil, true, err
 	}
 	return selected.sig, true, nil
-}
-
-// methodUnion is the union a method belongs to when value is one of its members.
-func (g *gen) methodUnion(method *methodTarget, value valType) (valType, bool) {
-	if len(method.ownerParams) != 0 || value.kind == kindUnion {
-		return valType{}, false
-	}
-	structs, ifaces, leave := method.enter()
-	defer leave()
-	target, err := resolveTypeEnv(method.target, structs, ifaces, nil)
-	return target, err == nil && target.kind == kindUnion && g.variantTag(target, value) >= 0
 }

@@ -59,3 +59,32 @@ func (g *gen) emitDynamicProjection(got, want valType, at ast.Node) error {
 	}
 	return g.projectSemanticValue(want, at)
 }
+
+// fitArgument checks the type of an emitted argument. Runtime-defined code is
+// not checked statically: there the value is tested and a misfit raises a
+// MatchError at the call (spec 5.1).
+func (g *gen) fitArgument(got, want valType, arg ast.Expression, index int) error {
+	if g.assignable(got, want) {
+		return nil
+	}
+	if g.inDynamicRealm() {
+		return g.emitDynamicProjection(got, want, arg)
+	}
+	return g.fail(arg, "argument %d has the wrong type", index+1)
+}
+
+// openArguments repeats a search for a member call in runtime-defined code,
+// where no candidate fits the static types of the arguments, for a candidate
+// that the values may fit.
+func (g *gen) openArguments(search func() (*callableCandidate, bool, error)) (*callableCandidate, bool, error) {
+	candidate, found, err := search()
+	if candidate != nil || !g.inDynamicRealm() || g.openArgumentSearch {
+		return candidate, found, err
+	}
+	g.openArgumentSearch = true
+	defer func() { g.openArgumentSearch = false }()
+	if open, _, failure := search(); failure == nil && open != nil {
+		return open, true, nil
+	}
+	return candidate, found, err
+}

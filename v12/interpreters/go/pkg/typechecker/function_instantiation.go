@@ -70,6 +70,7 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 		}
 	}
 
+	c.keepRigidParameters(fnType, subst)
 	for _, receiver := range fnType.boundReceivers {
 		diags = append(diags, c.inferTypeArguments(receiver.parameter, receiver.value, subst, call, -1)...)
 	}
@@ -353,6 +354,9 @@ func bindTypeParameter(name string, actual Type, subst map[string]Type, node ast
 		return nil
 	}
 	if existing, ok := subst[name]; ok {
+		if rigid, ok := existing.(TypeParameterType); ok && rigid.ParameterName == name {
+			return nil // the caller's own parameter; the argument check compares
+		}
 		if isPendingIntegerLiteral(existing) && literalAssignableTo(existing, actual) {
 			subst[name] = typeWithoutLiteralMetadata(actual)
 			return nil

@@ -18,7 +18,7 @@ func ensureDivModTemplate(structs map[string]*structLayout) {
 		structTemplates["DivMod"] = primitiveDivModTemplate
 	}
 	if layout := structs["DivMod"]; layout != nil && layout.className == divModClass {
-		layout.subst = map[string]valType{"T": longType()}
+		layout.subst, layout.template = map[string]valType{"T": longType()}, primitiveDivModTemplate
 		primitiveDivModTemplate.specs[structClassName(primitiveDivModTemplate, []valType{longType()})] = layout
 	}
 }

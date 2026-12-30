@@ -20,14 +20,19 @@ type structPatternPlan struct {
 // Closed unions can have several nominal alternatives with the requested
 // shape. Join the field types, rather than choosing one nominal layout.
 func (g *gen) scanUnionStructPattern(p *ast.StructPattern, expect valType) (bool, error) {
-	if p.StructType != nil || expect.kind == kindStruct {
+	if expect.kind == kindStruct {
 		return false, nil
 	}
+	// A type name matches every instance of a generic struct (spec 5.2.3).
+	named := p.StructType != nil && p.StructType.Name != ""
 	if g.structPatterns[p] != nil {
 		return true, nil
 	}
 	for _, typ := range patternAlternatives(expect) {
 		if typ.kind == kindInterface || typ.kind == kindFieldValue {
+			if named {
+				return false, nil
+			}
 			return true, g.scanOpenStructPattern(p)
 		}
 	}
@@ -42,7 +47,7 @@ func (g *gen) scanUnionStructPattern(p *ast.StructPattern, expect valType) (bool
 			continue
 		}
 		layout := g.layoutByClass(typ.class)
-		if layout == nil || !structPatternShapeFits(p, layout) {
+		if layout == nil || named && !g.patternNominalMatches(p.StructType.Name, layout) || !structPatternShapeFits(p, layout) {
 			continue
 		}
 		layout, err := g.valueStructLayout(typ, layout)

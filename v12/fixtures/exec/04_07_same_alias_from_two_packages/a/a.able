@@ -1,0 +1,4 @@
+import app.c.{Box}
+type Id = i32
+type Bx = Box
+fn mk() -> Bx { Box { v: 3 } }

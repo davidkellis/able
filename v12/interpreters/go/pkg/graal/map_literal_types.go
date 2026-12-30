@@ -57,6 +57,43 @@ func (g *gen) mapValueArgs(typ valType) ([]valType, bool) {
 	return nil, false
 }
 
+// mapLiteralContext is the one map among the alternatives of want.
+func (g *gen) mapLiteralContext(want valType) valType {
+	if !comparisonOutcome(want) {
+		return want
+	}
+	var found valType
+	for _, member := range patternAlternatives(want) {
+		if member.kind == kindOption || member.kind == kindResult {
+			member = g.mapLiteralContext(member)
+		}
+		if member.kind != kindStruct && member.kind != kindInterface || member.class == errorClass {
+			continue
+		}
+		if _, ok := g.mapValueArgs(member); !ok {
+			continue
+		}
+		if found.kind != kindVoid {
+			return valType{}
+		}
+		found = member
+	}
+	return found
+}
+
+// typesLiteral reports an array or map literal that want gives its type.
+func (g *gen) typesLiteral(want valType, literal ast.Expression) bool {
+	switch literal.(type) {
+	case *ast.ArrayLiteral:
+		_, ok := arrayLiteralContext(want)
+		return ok
+	case *ast.MapLiteral:
+		_, ok := g.mapValueArgs(g.mapLiteralContext(want))
+		return ok
+	}
+	return false
+}
+
 func (g *gen) mapLiteralType(literal *ast.MapLiteral) (valType, error) {
 	if plan := g.mapLiterals[literal]; plan != nil {
 		return plan.typ, nil
@@ -82,11 +119,12 @@ func (g *gen) mapLiteralType(literal *ast.MapLiteral) (valType, error) {
 			return valType{}, g.fail(literal, "map value type: %v", err)
 		}
 	} else if hinted {
-		context := previous
-		for (context.kind == kindOption || context.kind == kindResult) && context.elem != nil {
-			context = *context.elem
-		}
+		context := g.mapLiteralContext(previous)
 		if args, ok := g.mapValueArgs(context); ok {
+			key, value = args[0], args[1]
+		}
+	} else if compared, ok := g.comparedLiterals[literal]; ok {
+		if args, ok := g.mapValueArgs(compared); ok {
 			key, value = args[0], args[1]
 		}
 	}

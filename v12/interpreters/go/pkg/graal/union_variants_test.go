@@ -32,12 +32,12 @@ fn main() {
 	}
 }
 
-func TestTransparentUnionCyclesReportUnsupported(t *testing.T) {
+func TestTransparentUnionCyclesAreRejected(t *testing.T) {
 	for _, source := range []string{
 		`union A = B | i64;union B = A | String;fn main() {}`,
 		`union Cycle T = T | Cycle T;fn main() {value:Cycle i64:=1_i64}`,
 	} {
-		if _, err := compileSource("union_cycle.able", []byte(source)); err == nil || !strings.Contains(err.Error(), "needs a struct boundary") {
+		if _, err := compileSource("union_cycle.able", []byte(source)); err == nil || !strings.Contains(err.Error(), "contains itself") {
 			t.Fatalf("transparent cycle: %v", err)
 		}
 	}

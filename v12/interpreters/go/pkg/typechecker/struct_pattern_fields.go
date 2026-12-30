@@ -102,14 +102,14 @@ func (c *Checker) patternMayMatchType(env *Environment, pattern ast.Pattern, typ
 	return false
 }
 
-// impossiblePattern reports a struct pattern on the left of a
-// declaration, assignment or condition with a field pattern no value of the
-// field's type can match, and a discard that no value passes. A discard does
+// impossiblePattern reports a struct or array pattern on the left of a
+// declaration, assignment or condition with a field or element pattern no value
+// of that type can match, and a discard that no value passes. A discard does
 // not convert: `_: void` tests for void.
 func (c *Checker) impossiblePattern(env *Environment, s *ast.AssignmentExpression, value Type) []Diagnostic {
 	pattern, ok := s.Left.(ast.Pattern)
 	switch left := s.Left.(type) {
-	case *ast.StructPattern:
+	case *ast.StructPattern, *ast.ArrayPattern:
 	case *ast.TypedPattern:
 		_, ok = left.Pattern.(*ast.WildcardPattern)
 	default:

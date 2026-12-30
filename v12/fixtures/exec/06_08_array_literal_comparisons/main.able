@@ -1,0 +1,3 @@
+import able.collections.array
+fn main() { xs: Array i64 := [1, 2]; print(xs == [1, 2]); o: ?(Array i32) := []; print(o == []); z: Array (Array i32) := [[]]; print(z == [[]]); print(xs.filter({ x => x > 5 }) == []); print(same_(xs, [])) }
+fn same_<T: Eq>(a: Array T, b: Array T) -> bool { a == b && b != [] }

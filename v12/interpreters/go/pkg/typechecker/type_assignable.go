@@ -139,7 +139,9 @@ func typeFits(from, to Type) bool {
 	case UnionLiteralType:
 		return unionAssignable(from, target)
 	case UnionType:
+		target = target.complete()
 		if union, ok := from.(UnionType); ok {
+			union = union.complete()
 			if union.UnionName != "" && target.UnionName != "" && union.UnionName == target.UnionName {
 				return invariantTypeEquivalent(union, target)
 			}
@@ -226,6 +228,7 @@ func typeFits(from, to Type) bool {
 		}
 		return true
 	case UnionType:
+		source = source.complete()
 		if targetNamed, ok := to.(UnionType); ok {
 			if source.UnionName != "" && targetNamed.UnionName != "" {
 				return source.UnionName == targetNamed.UnionName &&
@@ -630,8 +633,8 @@ func memberAssignableToAny(from Type, targets []Type) bool {
 }
 
 func unionAssignable(from Type, to UnionLiteralType) bool {
-	if union, ok := from.(UnionType); ok && len(union.Variants) != 0 && !typeAssignableToAny(from, to.Members) {
-		from = UnionLiteralType{Members: union.Variants}
+	if union, ok := from.(UnionType); ok && len(union.complete().Variants) != 0 && !typeAssignableToAny(from, to.Members) {
+		from = UnionLiteralType{Members: union.complete().Variants}
 	}
 	if union, ok := from.(UnionLiteralType); ok {
 		for _, member := range union.Members {
@@ -645,6 +648,7 @@ func unionAssignable(from Type, to UnionLiteralType) bool {
 }
 
 func unionLiteralAssignableToNamed(source UnionLiteralType, target UnionType) bool {
+	target = target.complete()
 	if len(target.Variants) == 0 {
 		return true
 	}

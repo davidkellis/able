@@ -8,7 +8,7 @@ import "able/interpreter-go/pkg/ast"
 func (g *gen) noteMatchArmContexts(expr *ast.MatchExpression) {
 	var known []valType
 	var pending []*ast.MatchClause
-	for _, clause := range expr.Clauses {
+	for _, clause := range g.liveClauses(expr) {
 		boundValue := false
 		switch body := clause.Body.(type) {
 		case *ast.Identifier:

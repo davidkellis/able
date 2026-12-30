@@ -1,0 +1,11 @@
+{
+  "description": "an empty array literal as either operand of ==, also in a guard",
+  "expect": {
+    "stdout": [
+      "1",
+      "false",
+      "false"
+    ],
+    "exit": 0
+  }
+}

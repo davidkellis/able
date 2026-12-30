@@ -1,0 +1,10 @@
+{
+  "description": "a recursive union declared by runtime-defined code",
+  "expect": {
+    "stdout": [
+      "[anull[b]{k:[v]}]",
+      "true"
+    ],
+    "exit": 0
+  }
+}

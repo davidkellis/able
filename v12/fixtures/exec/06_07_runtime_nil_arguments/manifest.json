@@ -1,0 +1,18 @@
+{
+  "description": "nil given to untyped parameters of runtime-defined code",
+  "expect": {
+    "stdout": [
+      "2",
+      "nil",
+      "10",
+      "nil",
+      "8",
+      "nil",
+      "nil",
+      "false",
+      "true",
+      "somenonefalsetrue"
+    ],
+    "exit": 0
+  }
+}

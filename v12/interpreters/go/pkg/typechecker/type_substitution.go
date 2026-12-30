@@ -88,6 +88,8 @@ func substituteType(t Type, subst map[string]Type) Type {
 			TypeParams: params,
 			Where:      where,
 			Variants:   variants,
+			declared:   v.declared,
+			arguments:  substituteTypes(v.arguments, subst),
 		}
 	case AppliedType:
 		base := substituteType(v.Base, subst)
@@ -173,6 +175,9 @@ func substituteObligations(obligations []ConstraintObligation, subst map[string]
 
 func instantiateUnionTypeArgs(union UnionType, args []Type) UnionType {
 	if len(union.TypeParams) == 0 {
+		if len(union.Variants) == 0 && union.declared != nil && len(union.arguments) == 0 {
+			union.arguments = args
+		}
 		return union
 	}
 	subst := make(map[string]Type, len(union.TypeParams))
@@ -190,6 +195,7 @@ func instantiateUnionTypeArgs(union UnionType, args []Type) UnionType {
 	if resolved, ok := inst.(UnionType); ok {
 		if len(args) >= len(union.TypeParams) {
 			resolved.TypeParams = nil
+			resolved.arguments = args
 		}
 		return resolved
 	}

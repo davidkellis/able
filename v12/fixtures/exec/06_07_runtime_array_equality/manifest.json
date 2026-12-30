@@ -1,0 +1,17 @@
+{
+  "description": "arrays of host values compared in runtime-defined code",
+  "expect": {
+    "stdout": [
+      "eq",
+      "true",
+      "eq",
+      "false",
+      "eq",
+      "true",
+      "false",
+      "true",
+      "incompatible dynamic comparison operands"
+    ],
+    "exit": 0
+  }
+}

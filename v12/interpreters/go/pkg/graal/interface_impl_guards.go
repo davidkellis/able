@@ -25,6 +25,7 @@ func resetImplementationGuards() {
 	implementationGuards = map[string]int{}
 	guardedImplementationPasses = map[string]bool{}
 	currentImplementationGoal = nil
+	applyingImplementations, unscannedImplementations = 0, false
 }
 
 func guardedPassDone(key string) bool {

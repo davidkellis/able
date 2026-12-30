@@ -77,6 +77,14 @@ func HasVisiblePlaceholder(expr Expression) bool {
 	return analyzer.hasPlaceholder
 }
 
+// VisiblePlaceholders lists the placeholders that belong to expr when expr is
+// a placeholder lambda; those of nested calls belong to the nested lambdas.
+func VisiblePlaceholders(expr Expression) []*PlaceholderExpression {
+	analyzer := placeholderAnalyzer{}
+	_ = analyzer.visitExpression(expr, true)
+	return analyzer.found
+}
+
 func placeholderCalleeOnly(call *FunctionCall) bool {
 	if call == nil || !ContainsPlaceholder(call.Callee) || PlaceholderReceiver(call.Callee) {
 		return false
@@ -213,6 +221,7 @@ func statementContainsPlaceholder(stmt Statement) bool {
 type placeholderAnalyzer struct {
 	highest        int
 	hasPlaceholder bool
+	found          []*PlaceholderExpression
 }
 
 func (p *placeholderAnalyzer) visitExpression(expr Expression, root bool) error {
@@ -222,6 +231,7 @@ func (p *placeholderAnalyzer) visitExpression(expr Expression, root bool) error 
 	switch e := expr.(type) {
 	case *PlaceholderExpression:
 		p.hasPlaceholder = true
+		p.found = append(p.found, e)
 		index := 1
 		if e.Index != nil {
 			index = *e.Index

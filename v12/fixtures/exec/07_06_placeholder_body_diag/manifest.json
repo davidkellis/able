@@ -1,0 +1,15 @@
+{
+  "description": "a placeholder lambda's body is checked against its parameter types",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_06_placeholder_body_diag/main.able:13:26 07_06_placeholder_body_diag.exec_07_06_placeholder_body_diag: typechecker: struct 'P' has no member 'missing'",
+      "typechecker: v12/fixtures/exec/07_06_placeholder_body_diag/main.able:14:26 07_06_placeholder_body_diag.exec_07_06_placeholder_body_diag: typechecker: struct 'P' has no member 'absent'",
+      "typechecker: v12/fixtures/exec/07_06_placeholder_body_diag/main.able:15:23 07_06_placeholder_body_diag.exec_07_06_placeholder_body_diag: typechecker: String has no member 'missing'",
+      "typechecker: v12/fixtures/exec/07_06_placeholder_body_diag/main.able:16:15 07_06_placeholder_body_diag.exec_07_06_placeholder_body_diag: typechecker: lambda body returns i32, expected String",
+      "typechecker: v12/fixtures/exec/07_06_placeholder_body_diag/main.able:17:25 07_06_placeholder_body_diag.exec_07_06_placeholder_body_diag: typechecker: argument 1 has type i32, expected String",
+      "typechecker: v12/fixtures/exec/07_06_placeholder_body_diag/main.able:19:11 07_06_placeholder_body_diag.exec_07_06_placeholder_body_diag: typechecker: argument 1 has type String, expected i32",
+      "typechecker: v12/fixtures/exec/07_06_placeholder_body_diag/main.able:20:31 07_06_placeholder_body_diag.exec_07_06_placeholder_body_diag: typechecker: lambda body returns i32, expected String",
+      "typechecker: v12/fixtures/exec/07_06_placeholder_body_diag/main.able:21:17 07_06_placeholder_body_diag.exec_07_06_placeholder_body_diag: typechecker: '+' has no implementation for i32 and String"
+    ]
+  }
+}

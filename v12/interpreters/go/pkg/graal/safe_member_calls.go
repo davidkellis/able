@@ -17,6 +17,35 @@ type safeMemberCallPlan struct {
 	scanned  bool
 }
 
+// evaluatedSafeMemberCall is safeMemberCall for a call that is evaluated where it
+// stands: `p?.f(@)` is a function whose body is the call.
+func (g *gen) evaluatedSafeMemberCall(expr ast.Expression) (*safeMemberCallPlan, error) {
+	if call, ok := expr.(*ast.FunctionCall); ok && containsPlaceholder(call) {
+		return nil, nil
+	}
+	return g.safeMemberCall(expr)
+}
+
+// nilSafeReceiver is the receiver of a `?.` whose static type is nil, which is
+// then its result: a parameter without a type, given nil by the caller of
+// runtime-defined code.
+func (g *gen) nilSafeReceiver(expr ast.Expression) ast.Expression {
+	if !g.inDynamicRealm() {
+		return nil
+	}
+	member, ok := expr.(*ast.MemberAccessExpression)
+	if call, called := expr.(*ast.FunctionCall); called && !containsPlaceholder(call) {
+		member, ok = call.Callee.(*ast.MemberAccessExpression)
+	}
+	if !ok || !member.Safe {
+		return nil
+	}
+	if typ, err := g.inferType(member.Object); err != nil || typ.kind != kindNil {
+		return nil
+	}
+	return member.Object
+}
+
 // Reuse ordinary call and bound-member planning after the nil check. The same
 // derived expression owns inference, contextual arguments, captures and invocation.
 func (g *gen) safeMemberCall(expr ast.Expression) (*safeMemberCallPlan, error) {

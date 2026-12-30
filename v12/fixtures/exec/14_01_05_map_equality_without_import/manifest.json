@@ -1,0 +1,13 @@
+{
+  "description": "maps compared in a package that does not name their type",
+  "expect": {
+    "stdout": [
+      "true",
+      "true",
+      "false",
+      "true",
+      "true"
+    ],
+    "exit": 0
+  }
+}

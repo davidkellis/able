@@ -1,0 +1,12 @@
+{
+  "description": "a generic static method of a constructor interface, called through Self and an expected type",
+  "expect": {
+    "stdout": [
+      "n2",
+      "[s, t]",
+      "1.5",
+      "7"
+    ],
+    "exit": 0
+  }
+}

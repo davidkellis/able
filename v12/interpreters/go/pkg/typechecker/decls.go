@@ -158,7 +158,7 @@ func (c *declarationCollector) refreshTypeDeclarations(stmts []ast.Statement) {
 	c.refreshingTypes = false
 	// The first pass already reports declaration diagnostics. Refreshing only
 	// hydrates type references, so it must not duplicate those diagnostics.
-	c.diags = c.diags[:diagnosticCount]
+	c.diags = append(c.diags[:diagnosticCount], recursiveUnionDiagnostics(c.env, stmts)...)
 }
 
 func (c *declarationCollector) predeclareTypeNames(stmts []ast.Statement) {
@@ -177,7 +177,7 @@ func (c *declarationCollector) predeclareTypeNames(stmts []ast.Statement) {
 			if def.ID == nil || def.ID.Name == "" || !c.predeclares(def.ID.Name) {
 				continue
 			}
-			c.env.Define(def.ID.Name, UnionType{UnionName: def.ID.Name})
+			c.env.Define(def.ID.Name, UnionType{UnionName: def.ID.Name, declared: &UnionType{}})
 		case *ast.InterfaceDefinition:
 			if def.ID == nil || def.ID.Name == "" || !c.predeclares(def.ID.Name) {
 				continue
@@ -290,6 +290,12 @@ func (c *declarationCollector) registerTypeDeclaration(stmt ast.Statement) {
 					warnRedundant: c.warnRedundantUnionMember,
 				})
 				unionType.Variants = unionVariantsFromType(normalized)
+			}
+			if known, ok := c.env.Lookup(s.ID.Name); ok {
+				if union, ok := known.(UnionType); ok && union.UnionName == s.ID.Name && union.declared != nil {
+					unionType.declared = union.declared
+					*union.declared = unionType
+				}
 			}
 			c.declare(s.ID.Name, unionType, s)
 		}

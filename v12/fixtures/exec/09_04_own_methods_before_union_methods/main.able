@@ -1,0 +1,5 @@
+import able.collections.array
+import able.core.options.*
+struct Bx T { v: T }
+methods Bx T { fn #map<U>(f: T -> U) -> Bx U { Bx { v: f(#v) } } fn #unwrap_or(d: T) -> T { #v } }
+fn main() { b := Bx { v: 2 }; print(b.map({ x => x + 1 }).v); print(b.map(@ * 2).v); print(b.unwrap_or(9)); it := [1, 2].lazy().map({ x => x + 1 }); print(it.to_array()); }

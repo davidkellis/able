@@ -203,3 +203,53 @@ func futureHandleMethod(name string) bool {
 	}
 	return false
 }
+
+// typeComparedLiteral gives an array or map literal the type of the value it is
+// compared with, if it fits or has no type alone (`xs == []`).
+func (g *gen) typeComparedLiteral(operand ast.Expression, other valType) {
+	var context valType
+	empty := false
+	switch literal := operand.(type) {
+	case *ast.ArrayLiteral:
+		array, ok := arrayLiteralContext(other)
+		if !ok {
+			return
+		}
+		context, empty = array, len(literal.Elements) == 0
+	case *ast.MapLiteral:
+		context, empty = g.mapLiteralContext(other), len(literal.Elements) == 0
+		if _, ok := g.mapValueArgs(context); !ok {
+			return
+		}
+	default:
+		return
+	}
+	if !empty {
+		// `json == ["a"]` compares two values of `Array Json`.
+		if typ, err := g.inferReceiverExpected(operand, context); err != nil || !typ.same(context) {
+			if _, err := g.inferType(operand); err == nil {
+				return
+			}
+		}
+	}
+	if g.comparedLiterals == nil {
+		g.comparedLiterals = map[ast.Expression]valType{}
+	}
+	g.comparedLiterals[operand] = context
+}
+
+// typeComparedLiterals does so for either operand of a comparison.
+func (g *gen) typeComparedLiterals(expr *ast.BinaryExpression) {
+	if !isComparison(expr.Operator) {
+		return
+	}
+	operands := [2]ast.Expression{expr.Left, expr.Right}
+	for i, operand := range operands {
+		switch operand.(type) {
+		case *ast.ArrayLiteral, *ast.MapLiteral:
+			if other, err := g.inferType(operands[1-i]); err == nil {
+				g.typeComparedLiteral(operand, other)
+			}
+		}
+	}
+}

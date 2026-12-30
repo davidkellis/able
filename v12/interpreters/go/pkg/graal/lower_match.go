@@ -28,7 +28,7 @@ func (g *gen) scanMatch(expr *ast.MatchExpression) error {
 	saved := g.overlay
 	defer func() { g.overlay = saved }()
 	remaining := patternAlternatives(subj)
-	for _, clause := range expr.Clauses {
+	for _, clause := range g.liveClauses(expr) {
 		if clause == nil {
 			return g.fail(expr, "match clause is missing")
 		}
@@ -47,7 +47,7 @@ func (g *gen) scanMatch(expr *ast.MatchExpression) error {
 		}
 	}
 	g.noteMatchArmContexts(expr)
-	for _, clause := range expr.Clauses {
+	for _, clause := range g.liveClauses(expr) {
 		g.overlay = saved
 		overlay, err := g.overlayOf(clause.Pattern)
 		if err != nil {
@@ -88,10 +88,7 @@ func (g *gen) scanPattern(pat ast.Pattern, expect valType) error {
 		}
 		return nil
 	case *ast.LiteralPattern:
-		if !literalMayMatch(p.Literal, expect) {
-			return g.fail(p, "pattern type does not match the subject")
-		}
-		return nil
+		return nil // One that cannot match is an error of the checker, or a miss for this type argument.
 	case *ast.TypedPattern:
 		typ, err := g.typeOf(p.TypeAnnotation)
 		typ = valueType(typ)
@@ -239,7 +236,7 @@ func (g *gen) collectOverlay(pat ast.Pattern, dst map[string]binding) error {
 			return g.fail(p, "missing pattern binding")
 		}
 		if _, exists := dst[p.Name]; exists {
-			return g.fail(p, "name %s is bound twice in one pattern", p.Name)
+			return g.fail(p, "name %s is bound twice in one pattern", sourceVariableName(p.Name))
 		}
 		dst[p.Name] = b
 	case *ast.TypedPattern:
@@ -292,7 +289,7 @@ func (g *gen) emitMatch(expr *ast.MatchExpression) (valType, error) {
 	}
 	var result valType
 	haveResult := false
-	for _, clause := range expr.Clauses {
+	for _, clause := range g.liveClauses(expr) {
 		leaveArm := g.enterMatchArm(expr, clause)
 		nextLabel := g.fresh("mnext")
 		g.renewPatternCells(clause.Pattern)
@@ -398,7 +395,7 @@ func (g *gen) emitMatchStmt(expr *ast.MatchExpression) (bool, error) {
 	joinLocals := append([]vinfo(nil), g.a.locals...)
 	endLabel := g.fresh("mend")
 	falls := false
-	for _, clause := range expr.Clauses {
+	for _, clause := range g.liveClauses(expr) {
 		if clause == nil || clause.Body == nil {
 			return false, g.fail(expr, "match clause is missing")
 		}
@@ -561,6 +558,9 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		}
 		if typ.same(expect) {
 			return g.emitPatternOn(p.Pattern, typ, next, load)
+		}
+		if expect.kind == kindInterface && (typ.kind == kindUnion || typ.kind == kindOption || typ.kind == kindResult) {
+			return g.emitInterfaceUnionPattern(p, expect, typ, next, load)
 		}
 		if expect.kind == kindInterface && expect.class != errorClass && typ.kind != kindInterface {
 			load()
@@ -778,7 +778,7 @@ func emitThrowMessage(a *assembler, className, message string) {
 func (g *gen) matchValueType(expr *ast.MatchExpression) (valType, error) {
 	armTypes := make([]valType, 0, len(expr.Clauses))
 	armResults := make([]ast.Expression, 0, len(expr.Clauses))
-	for _, clause := range expr.Clauses {
+	for _, clause := range g.liveClauses(expr) {
 		if clause == nil || clause.Body == nil {
 			return valType{}, g.fail(expr, "match clause is missing")
 		}

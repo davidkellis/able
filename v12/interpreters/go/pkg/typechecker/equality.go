@@ -13,8 +13,19 @@ import (
 // singleton structs need no written implementation.
 
 func (c *Checker) equalityDiagnostics(expr *ast.BinaryExpression, leftType, rightType Type) []Diagnostic {
-	if isNilType(leftType) || isNilType(rightType) || isUnknownType(leftType) || isUnknownType(rightType) {
+	if isUnknownType(leftType) || isUnknownType(rightType) {
 		return nil
+	}
+	if left, right := isNilType(leftType), isNilType(rightType); left || right {
+		_, leftParameter := leftType.(TypeParameterType)
+		_, rightParameter := rightType.(TypeParameterType)
+		if left == right || leftParameter || rightParameter || isVoidType(leftType) || isVoidType(rightType) || !c.unrelatedEquality(leftType, rightType) {
+			return nil
+		}
+		return []Diagnostic{{
+			Message: fmt.Sprintf("typechecker: '%s' %s: the value is never nil", expr.Operator, noImplementationMessage(leftType, rightType)),
+			Node:    binaryDiagnosticNode(expr),
+		}}
 	}
 	if c.memberComparison(leftType, rightType) || c.memberComparison(rightType, leftType) {
 		return nil
@@ -32,6 +43,29 @@ func (c *Checker) equalityDiagnostics(expr *ast.BinaryExpression, leftType, righ
 		}}
 	}
 	return nil
+}
+
+// comparedLiteralType types an array or map literal by the value it is compared
+// with, if it fits: the `["a"]` in `json == ["a"]` is an `Array Json`.
+func (c *Checker) comparedLiteralType(env *Environment, expr *ast.BinaryExpression, literal ast.Expression, other Type) (Type, bool) {
+	if expr.Operator != "==" && expr.Operator != "!=" || other == nil || isUnknownType(other) {
+		return nil, false
+	}
+	switch literal.(type) {
+	case *ast.ArrayLiteral, *ast.MapLiteral:
+	default:
+		return nil, false
+	}
+	plain, known := c.infer.get(literal)
+	diags, typ := c.checkExpressionWithExpectedType(env, literal, other)
+	if len(diags) == 0 && typeAssignable(typ, other) {
+		return typ, true
+	}
+	if known {
+		c.checkExpression(env, literal) // restores the facts of its elements
+		c.infer.set(literal, plain)
+	}
+	return nil, false
 }
 
 // unrelatedEquality reports operands of two different kinds of types, each with
@@ -167,7 +201,7 @@ func equalityUnionMembers(t Type) []Type {
 	case UnionLiteralType:
 		return v.Members
 	case UnionType:
-		return v.Variants
+		return v.complete().Variants
 	}
 	return nil
 }

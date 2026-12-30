@@ -65,9 +65,7 @@ fn change()->void{read=replacement}`,
 		"main.able": `import collisions.api.*
 fn main(){change();print(Box{value:7}.read())}`,
 	})
-	if _, err := compileFile(entry); err == nil || !strings.Contains(err.Error(), "ambiguous") {
-		t.Fatalf("reassigned alias must remain distinct from the method, got %v", err)
-	}
+	runImplementationEntry(t, entry, "0\n") // the variable read, not the method (spec 9.4)
 }
 
 func TestLexicalUFCSSharedFixtures(t *testing.T) {
@@ -81,11 +79,24 @@ func TestLexicalUFCSSharedFixtures(t *testing.T) {
 	}
 }
 
+// A name bound at the call site wins the tie with a method of the same
+// signature (spec 9.4 step 3).
+func TestLexicalUFCSPrefersTheBoundName(t *testing.T) {
+	for _, tc := range []struct{ name, source, want string }{
+		{"function", `struct Box{};methods Box{fn name(self:Self)->String{"method"}};fn main(){fn name(value:Box)->String{"local"};print(Box{}.name())}`, "local\n"},
+		{"implicit", `struct Box{value:i32};methods Box{fn #read()->i32{#value}};fn main(){read:=fn(item:Box)->i32{#value*2};change:(Box,i32)->i32:={item,n=>#value+=n;#read()};print(change(Box{value:7},3))}`, "20\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := runJar(t, graalJava(t), compileJar(t, tc.name+".able", tc.source)); got != tc.want {
+				t.Fatalf("got %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestLexicalUFCSRejectsInvalidCandidates(t *testing.T) {
 	cases := []struct{ name, source, diagnostic string }{
 		{"shadow", `fn combine(a:i32,b:i32)->i32{a+b};fn main(){combine:=4;print(3.combine(4))}`, "combine"},
-		{"ambiguity", `struct Box{};methods Box{fn name(self:Self)->String{"method"}};fn main(){fn name(value:Box)->String{"local"};print(Box{}.name())}`, "ambiguous"},
-		{"implicit_ambiguity", `struct Box{value:i32};methods Box{fn #read()->i32{#value}};fn main(){read:=fn(item:Box)->i32{#value};change:(Box,i32)->i32:={item,n=>#value+=n;#read()};print(change(Box{value:7},3))}`, "ambiguous"},
 		{"bound", `interface Mark{fn mark(self:Self)->String};impl Mark for i32{fn mark(self:Self)->String{"marked"}};fn main(){fn render<T:Mark>(value:T)->String{value.mark()};print("bad".render())}`, "does not implement"},
 	}
 	for _, tc := range cases {

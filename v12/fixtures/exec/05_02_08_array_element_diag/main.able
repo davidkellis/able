@@ -1,0 +1,2 @@
+fn one() { xs := [3]; print(xs match { case ["a"] => 1, case _ => 2 }) }
+fn main() { xs := [3]; if ["a"] := xs { print(1) } }

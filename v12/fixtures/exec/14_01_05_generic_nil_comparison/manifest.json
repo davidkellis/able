@@ -1,0 +1,12 @@
+{
+  "description": "comparing a value of a type parameter with nil",
+  "expect": {
+    "stdout": [
+      "1",
+      "2",
+      "1",
+      "false"
+    ],
+    "exit": 0
+  }
+}

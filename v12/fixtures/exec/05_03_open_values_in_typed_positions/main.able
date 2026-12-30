@@ -1,0 +1,28 @@
+fn main() -> !void {
+  p := dyn.def_package("d.m")!
+  p.def(`fn pick(k: i32) { if k == 1 { 5 } elsif k == 2 { "s" } else { nil } }
+struct S { n: i32 }
+methods S { fn #add(k: i32) -> i32 { #n + k } }
+interface Ad for T { fn ad(self: Self, k: i32) -> i32 }
+impl Ad for S { fn ad(self: Self, k: i32) -> i32 { self.n * k } }
+fn run() -> void {
+  s := S { n: 2 }; print(s.add(pick(1))); print(s.ad(pick(1))); a: Ad := s; print(a.ad(pick(1)))
+  do { print(s.add(pick(2))) } rescue { case e: MatchError => print("mismatch") }
+  f := { k: i32 => k + 1 }; print(f(pick(1)))
+  do { print(f(pick(2))) } rescue { case e: MatchError => print("mismatch") }
+  t := S { n: pick(1) }; print(t.n)
+  do { S { n: pick(2) } } rescue { case e: MatchError => print("mismatch") }
+  ys: Array i32 := [pick(1), 2]; print(ys)
+}
+fn run2() -> void {
+  ch: Channel i32 := Channel.new(2); ch.send(pick(1)); print(ch.receive())
+  do { ch.send(pick(2)) } rescue { case e: MatchError => print("mismatch") }
+}
+fn run3() -> void {
+  xs: Array i32 := []; xs.push(pick(1)); print(xs)
+  do { xs.push(pick(2)) } rescue { case e: MatchError => print("mismatch") }
+}
+`)!
+  dynimport d.m.{run, run2, run3}
+  run(); run2(); run3(); void
+}

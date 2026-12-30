@@ -25,7 +25,7 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 	objDiags, objectType := c.checkExpression(env, expr.Object)
 	diags = append(diags, objDiags...)
 
-	indexDiags, indexType := c.checkExpression(env, expr.Index)
+	indexDiags, indexType := c.checkExpressionWithExpectedType(env, expr.Index, c.indexKeyContext(objectType))
 	diags = append(diags, indexDiags...)
 	c.recordProtocolImplementation(expr, objectType, "Index")
 
@@ -173,7 +173,7 @@ func (c *Checker) checkIndexTarget(
 	objDiags, objectType := c.checkExpression(env, expr.Object)
 	diags = append(diags, objDiags...)
 
-	indexDiags, indexType := c.checkExpression(env, expr.Index)
+	indexDiags, indexType := c.checkExpressionWithExpectedType(env, expr.Index, c.indexKeyContext(objectType))
 	diags = append(diags, indexDiags...)
 	c.recordProtocolImplementation(expr, objectType, "Index")
 	c.recordProtocolImplementation(assignment, objectType, "IndexMut")
@@ -342,6 +342,22 @@ func (c *Checker) checkIndexTarget(
 		})
 	}
 	return diags
+}
+
+// indexKeyContext is the key type every index of objectType has, the expected
+// type of the index as an argument of `Index.get` (spec 14.1.1, 7.1.4).
+func (c *Checker) indexKeyContext(objectType Type) Type {
+	if mapping, ok := objectType.(MapType); ok {
+		return mapping.Key
+	}
+	if _, array := arrayElementType(objectType); array {
+		return nil
+	}
+	candidates := c.protocolCandidates(objectType, "Index", "get")
+	if len(candidates) != 1 || len(candidates[0].method.Params) == 0 || !c.closedType(candidates[0].method.Params[0]) {
+		return nil
+	}
+	return candidates[0].method.Params[0]
 }
 
 // indexProtocolMethod selects the Index or IndexMut method for an index of

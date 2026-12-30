@@ -20,7 +20,7 @@ func (c *Checker) patternSubjectStruct(subject Type, pat *ast.StructPattern) (St
 	matched, structs := 0, 0
 	for _, component := range components {
 		info, ok := patternCoverageStruct(component)
-		if !ok || named && !c.structPatternNames(pat, info) {
+		if !ok || named && !c.structPatternMayName(pat, component, info) {
 			continue
 		}
 		if structs++; structs == 1 {
@@ -28,6 +28,13 @@ func (c *Checker) patternSubjectStruct(subject Type, pat *ast.StructPattern) (St
 		}
 		if !named && !structPatternShapeMatches(pat, info) {
 			continue
+		}
+		if named && !c.structPatternNames(pat, component, info) {
+			// Only some values of the component match: those of the alias's type.
+			decl, _ := c.lookupTypeName(pat.StructType.Name)
+			if narrowed, ok := patternCoverageStruct(decl); ok {
+				info = narrowed
+			}
 		}
 		if matched++; matched == 1 {
 			result = info
@@ -56,14 +63,65 @@ func (c *Checker) mayHoldAnyStruct(typ Type) bool {
 	return false
 }
 
-// structPatternNames reports whether the pattern's type name, possibly an
-// alias, denotes info.
-func (c *Checker) structPatternNames(pat *ast.StructPattern, info StructType) bool {
+// structPatternNames reports whether the pattern's type name denotes info,
+// the struct of component, for every value of component. The name may be an
+// alias, whose fixed type arguments count (`type IntBox = Box i32`).
+func (c *Checker) structPatternNames(pat *ast.StructPattern, component Type, info StructType) bool {
+	_, always := c.structPatternNaming(pat, component, info)
+	return always
+}
+
+// structPatternMayName is structPatternNames for some value of component.
+func (c *Checker) structPatternMayName(pat *ast.StructPattern, component Type, info StructType) bool {
+	some, _ := c.structPatternNaming(pat, component, info)
+	return some
+}
+
+func (c *Checker) structPatternNaming(pat *ast.StructPattern, component Type, info StructType) (some, always bool) {
 	name := pat.StructType.Name
 	if named, ok := c.lookupStructType(name); ok && named.StructName != "" {
 		name = named.StructName // through an alias such as `type Present T = Some T`
 	}
-	return unqualifiedName(name) == unqualifiedName(info.StructName)
+	if unqualifiedName(name) != unqualifiedName(info.StructName) {
+		return false, false
+	}
+	decl, _ := c.lookupTypeName(pat.StructType.Name)
+	alias, ok := decl.(AliasType)
+	if !ok {
+		return true, true
+	}
+	want, have := structArguments(alias), structArguments(component)
+	if len(want) != len(have) {
+		return true, true
+	}
+	subst := map[string]Type{}
+	always = true
+	for i := range want {
+		if len(typeParameterNames(have[i])) == 0 {
+			if fits, _ := matchTypeArgument(have[i], want[i], subst); !fits {
+				return false, false
+			}
+			continue
+		}
+		if parameter, ok := want[i].(TypeParameterType); ok && subst[parameter.ParameterName] == nil {
+			subst[parameter.ParameterName] = have[i]
+			continue
+		}
+		always = false // `Box T` is a `Box i32` for some T
+	}
+	return true, always
+}
+
+// structArguments returns the type arguments of an applied or literal struct
+// type behind any aliases.
+func structArguments(typ Type) []Type {
+	switch value := unwrapPatternCoverageAlias(typ).(type) {
+	case AppliedType:
+		return value.Arguments
+	case StructInstanceType:
+		return value.TypeArgs
+	}
+	return nil
 }
 
 // structPatternShapeMatches reports whether info has every field a pattern

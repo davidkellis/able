@@ -22,7 +22,7 @@ func (g *gen) fieldCallableType(receiver valType, member *ast.MemberAccessExpres
 	}
 	for _, method := range methodTargetsNamed(name.Name) {
 		if !method.static && g.methodSetVisible(method) {
-			if _, _, matches := method.instanceBindings(receiver); matches {
+			if _, _, matches := g.receiverView(method, receiver, name.Name); matches {
 				return field
 			}
 		}

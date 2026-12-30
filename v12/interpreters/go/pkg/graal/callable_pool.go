@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 type callableCandidate struct {
 	declaration   *methodTarget
@@ -20,6 +24,12 @@ type callableCandidate struct {
 // Selection and emission share one pool. A candidate's category supplies its
 // calling convention, never a priority over another applicable signature.
 func (g *gen) memberCallable(value valType, name string, args []ast.Expression, explicit []ast.TypeExpression, site ...ast.Node) (*callableCandidate, bool, error) {
+	return g.openArguments(func() (*callableCandidate, bool, error) {
+		return g.memberCandidate(value, name, args, explicit, site...)
+	})
+}
+
+func (g *gen) memberCandidate(value valType, name string, args []ast.Expression, explicit []ast.TypeExpression, site ...ast.Node) (*callableCandidate, bool, error) {
 	// Only generated export bodies bypass source lookup. Public kernel calls
 	// compete with the same inherent, interface and UFCS candidates as any type.
 	if g.fn != nil && g.fn.kernelDelegate {
@@ -75,34 +85,43 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 	if bounded || owner == "" && g.defaultBodyUsesInterface(value, name) {
 		methods = nil
 	}
-	for _, method := range methods {
-		if method.static || !g.methodSetVisible(method) || owner != "" && targetBaseName(method.target) != owner {
-			continue
+	addMethods := func(member bool) {
+		for _, method := range methods {
+			if method.static || !g.methodSetVisible(method) || owner != "" && targetBaseName(method.target) != owner {
+				continue
+			}
+			if _, _, direct := method.instanceBindings(value); direct == member {
+				continue
+			}
+			value, bound, matches := g.poolReceiver(method, value, name, owner, site)
+			if !matches {
+				continue
+			}
+			var sig *fnSig
+			var binding *methodCallBinding
+			var err error
+			if using != nil {
+				sig, binding, err = g.inferUsingMethodCandidate(method, value, bound, using)
+			} else {
+				sig, err = g.bindMethodTarget(method, value, bound, args, explicit)
+			}
+			if err != nil {
+				failure = err
+				continue
+			}
+			actuals := completeCallArguments(sig.params[1:], args)
+			if !g.callableArgumentsMatch(sig.params[1:], actuals) {
+				continue
+			}
+			structs, ifaces, leave := method.enter()
+			shapes, generic := methodCallableShapes(method, sig.subst, structs, ifaces)
+			leave()
+			candidates = append(candidates, &callableCandidate{declaration: method, methodBinding: binding, sig: sig, params: sig.params, ret: sig.ret, generic: generic, patterns: shapes, arguments: actuals, inherent: true})
 		}
-		value, bound, matches := method.instanceBindings(value)
-		if !matches {
-			continue
-		}
-		var sig *fnSig
-		var binding *methodCallBinding
-		var err error
-		if using != nil {
-			sig, binding, err = g.inferUsingMethodCandidate(method, value, bound, using)
-		} else {
-			sig, err = g.bindMethodTarget(method, value, bound, args, explicit)
-		}
-		if err != nil {
-			failure = err
-			continue
-		}
-		actuals := completeCallArguments(sig.params[1:], args)
-		if !g.callableArgumentsMatch(sig.params[1:], actuals) {
-			continue
-		}
-		structs, ifaces, leave := method.enter()
-		shapes, generic := methodCallableShapes(method, sig.subst, structs, ifaces)
-		leave()
-		candidates = append(candidates, &callableCandidate{declaration: method, methodBinding: binding, sig: sig, params: sig.params, ret: sig.ret, generic: generic, patterns: shapes, arguments: actuals, inherent: true})
+	}
+	addMethods(false)
+	if owner != "" && len(candidates) == 0 {
+		addMethods(true)
 	}
 	if owner != "" {
 		if len(candidates) == 0 {
@@ -210,6 +229,9 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 			}
 		}
 	}
+	if !slices.ContainsFunc(candidates, func(c *callableCandidate) bool { return c.declaration != nil || c.bound != nil }) {
+		addMethods(true) // of the unions value is a member of: less specific than its own
+	}
 	if len(candidates) == 0 {
 		if opaqueMethodObligation(value, name) {
 			return nil, true, g.fail(nil, "method %s needs runtime dispatch for conflicting captured interface implementations", name)
@@ -218,6 +240,19 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 	}
 	selected, err := g.selectCallable(candidates, name)
 	return selected, true, err
+}
+
+// poolReceiver leaves out the unions of methods whose name a local function
+// hides. `Shape.area(x)` names its method without the scope.
+func (g *gen) poolReceiver(method *methodTarget, value valType, name, owner string, site []ast.Node) (valType, map[string]valType, bool) {
+	if owner == "" && lexicalUFCSName(site) == "" {
+		return g.anyReceiverView(method, value, name)
+	}
+	view, bound, matches := method.instanceBindings(value)
+	if !matches && owner != "" {
+		return g.memberReceiverView(method, value)
+	}
+	return view, bound, matches
 }
 
 // candidateFailure prefers an error inside an argument to the failure of a
@@ -265,6 +300,10 @@ func (g *gen) callableArgumentsMatch(params []valType, args []ast.Expression, al
 		g.pipes[expr] = plan
 	}
 	defer func() { g.partials, g.pipes, g.generators = savedPlans, savedPipes, savedGenerators }()
+	search := g.openArgumentSearch
+	open := search || len(allowOpen) != 0 && allowOpen[0]
+	g.openArgumentSearch = false // calls inside the arguments search for themselves
+	defer func() { g.openArgumentSearch = search }()
 	var cause error
 	var blamed ast.Expression
 	for i, arg := range args {
@@ -302,7 +341,7 @@ func (g *gen) callableArgumentsMatch(params []valType, args []ast.Expression, al
 			cause, blamed = err, arg
 			continue
 		}
-		if len(allowOpen) != 0 && allowOpen[0] && (typ.kind == kindFieldValue || openFunctionFits(typ, params[i])) {
+		if open && (typ.kind == kindFieldValue || openFunctionFits(typ, params[i]) || search && typ.kind != kindFunc) {
 			continue // The chosen contract emits a checked semantic projection.
 		}
 		if typ.kind == kindFuture && params[i].kind != kindFuture {

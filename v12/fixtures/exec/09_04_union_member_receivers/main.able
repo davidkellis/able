@@ -1,0 +1,44 @@
+package exec_09_04_union_member_receivers
+
+## A method of a union whose name is in scope is also a function (spec 9.3), so
+## a member of the union converts to its receiver in every call form (spec 9.4).
+
+import able.collections.array
+
+struct Circle { r: f64 }
+struct Square { s: f64 }
+union Shape = Circle | Square
+
+struct Leaf {}
+struct Node T { l: Tree T, v: T, r: Tree T }
+union Tree T = Leaf | Node T
+
+interface Named for T { fn label(self: Self) -> String }
+impl Named for Square { fn label(self: Self) -> String { "square's own" } }
+
+methods Shape {
+  fn #area() -> f64 { self match { case Circle { r } => r * r * 3.0, case Square { s } => s * s } }
+  fn #label() -> String { "a shape" }
+  fn #side() -> String { "union" }
+}
+methods Square { fn #side() -> String { "member" } }
+methods Tree T {
+  fn #size() -> i32 { self match { case Leaf => 0, case Node { l, v, r } => size(l) + 1 + r.size() } }
+}
+methods ?T { fn #missing() -> bool { self match { case nil => true, case _ => false } } }
+
+fn main() {
+  sq := Square { s: 3.0 }
+  print(sq.area()); print(area(sq)); print(Shape.area(sq)); print([sq].map(@.area()))
+  shape: Shape := sq
+  print(sq.label()); print(shape.label()); print(Circle { r: 1.0 }.label())
+  print(sq.side()); print(shape.side())
+  n := Node { l: Leaf {}, v: 1, r: Leaf {} }
+  print(n.size()); print(size(n)); print(Tree.size(n))
+  k := 4
+  print(k.missing()); print(missing(k))
+  ## A local function wins the tie with a method of the same signature.
+  do { area := { s: Square => 7.0 }; print(sq.area()) }
+  do { fn area(s: Square) -> f64 { 8.0 }; print(sq.area()) }
+  print(sq.area())
+}

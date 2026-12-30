@@ -1,0 +1,12 @@
+struct Pt T { a: T }
+struct Pr A B { a: A, b: B }
+type IP = Pt i32
+type PI T = Pr T i32
+type J = IP
+fn f<T>(x: Pt T) -> i32 { x match { case IP { a } => a, case _ => 0 } }
+fn g<T>(x: Pr T i32 | Pr T String) -> i32 { x match { case PI { b } => b, case Pr { b } => 9 } }
+fn main() {
+  print(f(Pt { a: 5 })); print(f(Pt { a: "x" })); print(g(Pr { a: true, b: 4 })); print(g(Pr { a: true, b: "s" }))
+  IP { a } := Pt { a: 7 }; print(a); PI { a::k } := Pr { a: "k", b: 1 }; print(k)
+  j: ?J := Pt { a: 1 }; if J { a::z } := j { print(z) }
+}

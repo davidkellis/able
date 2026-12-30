@@ -1,0 +1,9 @@
+{
+  "description": "a union that is a member of itself",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/04_06_recursive_union_direct_diag/main.able:1:1 typechecker: union A contains itself directly; recursion must pass through another type, such as a struct or an Array",
+      "typechecker: v12/fixtures/exec/04_06_recursive_union_direct_diag/main.able:2:1 typechecker: union B contains itself directly; recursion must pass through another type, such as a struct or an Array"
+    ]
+  }
+}

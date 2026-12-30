@@ -1,0 +1,11 @@
+struct P { n: i32 }
+p := dyn.def_package("lib")!!
+fn main() -> !void {
+  p.def("struct Q { s: String }\nfn sumn(x) { t := 0; for v in x { t += v.n }; t }\nfn qs() { Iterator Q { gen.yield(Q { s: \"a\" }); gen.yield(Q { s: \"b\" }) } }\nfn pairs(n) { Iterator (Array i32) { for i in 0...n { gen.yield([i, n]) } } }\nfn deep() { Iterator (Iterator i32) { gen.yield(Iterator i32 { gen.yield(1); gen.yield(2) }) } }\nfn lazy_map(x) { x.map({ v => v * 2 }) }")!
+  dynimport lib.{sumn, qs, pairs, deep, lazy_map}
+  print(sumn(Iterator P { gen.yield(P { n: 4 }); gen.yield(P { n: 5 }) }))
+  for q in qs() { print(q.s) }
+  for r in pairs(2) { print(r) }
+  for i in deep() { for v in i { print(v) } }
+  void
+}

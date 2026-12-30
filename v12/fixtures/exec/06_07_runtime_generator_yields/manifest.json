@@ -1,0 +1,18 @@
+{
+  "description": "gen.yield in runtime-defined code tests an open value against the element type",
+  "expect": {
+    "stdout": [
+      "5",
+      "mismatch",
+      "nil",
+      "5",
+      "s",
+      "1",
+      "5",
+      "mismatch",
+      "[5]",
+      "mismatch"
+    ],
+    "exit": 0
+  }
+}

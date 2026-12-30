@@ -1,0 +1,9 @@
+p := dyn.def_package("lib")!!
+fn main() -> !void {
+  p.def("fn one() { Iterator i32 { gen.yield(1); gen.yield(2); gen.yield(3) } }\nfn hold() { [one(), one()] }\nfn first(x) { x.next() match { case v: i32 => v, case IteratorEnd => -1 } }\nfn tail() { it := one(); it.next(); out: Array i32 := []; for v in it { out.push(v) }; out }\nfn kind(x) { x match { case _: Iterator i32 => \"it\", case _ => \"no\" } }")!
+  dynimport lib.{one, hold, first, tail, kind}
+  for h in hold() { print(first(h)) }
+  print(tail()); print(kind(one())); print(kind(3)); print(first(Iterator i32 {}))
+  x := one(); x.close(); for v in x { print(v) }
+  void
+}

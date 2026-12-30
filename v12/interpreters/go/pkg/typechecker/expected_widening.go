@@ -23,7 +23,7 @@ func (c *Checker) widenToExpectedReturn(fn FunctionType, argTypes []Type, fixed,
 		}
 	}
 	result := substituteType(fn.Return, subst)
-	if typeMentionsParameters(result, names) || typeMentionsUnknown(result) || c.typeAssignableInExpectedContext(result, expected) {
+	if typeMentionsParameters(result, names) || typeMentionsUnknown(result) || c.convertsInExpectedContext(result, expected) {
 		return nil, false
 	}
 	trial := make(map[string]Type, len(names))
@@ -66,7 +66,7 @@ func (c *Checker) widenToExpectedReturn(fn FunctionType, argTypes []Type, fixed,
 		return nil, false
 	}
 	widened := substituteType(fn.Return, trial)
-	if typeMentionsParameters(widened, names) || !c.typeAssignableInExpectedContext(widened, expected) {
+	if typeMentionsParameters(widened, names) || !c.convertsInExpectedContext(widened, expected) {
 		return nil, false
 	}
 	for i := 0; i < limit; i++ {
@@ -87,7 +87,7 @@ func (c *Checker) argumentConvertsTo(actual, param Type) bool {
 			return true
 		}
 	}
-	return c.typeAssignableInExpectedContext(actual, param)
+	return c.convertsInExpectedContext(actual, param)
 }
 
 // instantiateSelectedOverload repeats instantiation for the candidate that

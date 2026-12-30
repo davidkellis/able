@@ -1,0 +1,18 @@
+{
+  "description": "generic static interface methods: inferred and written type arguments, defaults, type parameters",
+  "expect": {
+    "stdout": [
+      "<3>",
+      "<k>",
+      "<true>",
+      "1",
+      "<8>",
+      "1",
+      "1/x",
+      "len 2.5",
+      "1/q",
+      "len q"
+    ],
+    "exit": 0
+  }
+}

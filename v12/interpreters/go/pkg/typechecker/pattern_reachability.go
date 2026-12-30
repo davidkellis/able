@@ -145,9 +145,19 @@ func (c *Checker) patternMayMatch(env *Environment, pattern ast.Pattern, compone
 		if pat.StructType == nil || pat.StructType.Name == "" {
 			return structPatternShapeMatches(pat, info) && c.structFieldsMayMatch(env, pat, info)
 		}
-		return c.structPatternNames(pat, info) && c.structFieldsMayMatch(env, pat, info)
+		return c.structPatternMayName(pat, declared, info) && c.structFieldsMayMatch(env, pat, info)
 	case *ast.ArrayPattern:
-		return arrayLikeComponent(component)
+		if !arrayLikeComponent(component) {
+			return false
+		}
+		if element, ok := arrayElementType(component); ok && pat != nil {
+			for _, nested := range pat.Elements {
+				if !c.patternMayMatchType(env, nested, element) {
+					return false
+				}
+			}
+		}
+		return true
 	}
 	return true
 }
@@ -203,6 +213,9 @@ func annotationCoversComponent(annotation, component Type) bool {
 	if _, isParameter := normalizeSpecialType(unwrapPatternCoverageAlias(annotation)).(TypeParameterType); isParameter {
 		return sameType(annotation, component)
 	}
+	if !argumentsCoverParameters(annotation, component) {
+		return false
+	}
 	switch component.(type) {
 	case nil, UnknownType:
 		return false
@@ -230,7 +243,7 @@ func annotationMemberCovers(annotation, component Type) bool {
 		}
 		return false
 	case UnionType:
-		for _, member := range value.Variants {
+		for _, member := range value.complete().Variants {
 			if annotationMemberCovers(member, component) {
 				return true
 			}
@@ -287,4 +300,20 @@ func unqualifiedName(name string) string {
 		}
 	}
 	return name
+}
+
+// argumentsCoverParameters is false where a type parameter in component's
+// arguments meets another argument in annotation: `Box i32` covers `Box T`
+// for some T only.
+func argumentsCoverParameters(annotation, component Type) bool {
+	want, have := structArguments(annotation), structArguments(component)
+	if len(want) != len(have) {
+		return true
+	}
+	for i := range have {
+		if len(typeParameterNames(have[i])) != 0 && !containsUnknownType(want[i]) && !sameType(have[i], want[i]) {
+			return false
+		}
+	}
+	return true
 }

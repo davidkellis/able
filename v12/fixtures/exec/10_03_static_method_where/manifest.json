@@ -1,0 +1,12 @@
+{
+  "description": "static interface methods with a where clause",
+  "expect": {
+    "stdout": [
+      "4",
+      "4",
+      "s",
+      "[]"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "generic implementations whose bounds need each other, behind a method's own bound",
+  "expect": {
+    "stdout": [
+      "1.5",
+      "1.5"
+    ],
+    "exit": 0
+  }
+}

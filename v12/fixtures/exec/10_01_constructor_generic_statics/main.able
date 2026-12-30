@@ -1,0 +1,4 @@
+interface Mon A for M _ { fn pure<B>(b: B) -> Self B; fn bind<B>(self: Self A, f: A -> Self B) -> Self B; fn mapm<B>(self: Self A, f: A -> B) -> Self B { self.bind({ a: A => Self.pure(f(a)) }) } }
+struct Wr T { v: T, log: Array String }
+impl Mon A for Wr { fn pure<B>(b: B) -> Wr B { Wr { v: b, log: [] } } fn bind<B>(self: Wr A, f: A -> Wr B) -> Wr B { r := f(self.v); Wr { v: r.v, log: self.log.lazy().chain(r.log.lazy()).to_array() } } }
+fn main() { w := Wr { v: 2, log: ["s"] }.bind({ x => Wr { v: `n${x}`, log: ["t"] } }); print(w.v); print(w.log); print(w.mapm({ s => 1.5 }).v); u: Wr i32 := Wr.pure(7); print(u.v) }

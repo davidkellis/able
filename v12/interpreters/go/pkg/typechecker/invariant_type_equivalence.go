@@ -67,6 +67,16 @@ func typesEquivalent(a, b Type, allowUnknown bool) bool {
 		if !ok || actual.UnionName != expected.UnionName {
 			return false
 		}
+		if actual.declared != nil && actual.declared == expected.declared && len(actual.arguments) == len(actual.declared.TypeParams) &&
+			len(actual.arguments) == len(expected.arguments) && len(actual.TypeParams) == 0 && len(expected.TypeParams) == 0 {
+			same := true
+			for i, argument := range actual.arguments {
+				same = same && typesEquivalent(argument, expected.arguments[i], allowUnknown)
+			}
+			if same || len(actual.Variants) == 0 || len(expected.Variants) == 0 {
+				return same
+			}
+		}
 		if allowUnknown && (len(actual.Variants) == 0 || len(expected.Variants) == 0) {
 			return true
 		}

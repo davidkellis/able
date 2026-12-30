@@ -10,7 +10,7 @@ func (g *gen) inferInterfaceMemberArguments(method ifaceMethod, args []ast.Expre
 	if len(explicit) != 0 && len(explicit) != len(method.typeParams) {
 		return nil, fmt.Errorf("method %s expects %d type arguments", method.name, len(method.typeParams))
 	}
-	definition := &ast.FunctionDefinition{ID: method.sig.Name, Params: method.sig.Params[1:], ReturnType: method.sig.ReturnType, GenericParams: method.sig.GenericParams}
+	definition := &ast.FunctionDefinition{ID: method.sig.Name, Params: method.argumentParams(), ReturnType: method.sig.ReturnType, GenericParams: method.sig.GenericParams}
 	template := method.boundsTemplate()
 	template.name, template.fn, template.generic, template.home = method.name, definition, true, method.owner.home
 	call := &ast.FunctionCall{Arguments: inferenceArguments(args), TypeArguments: explicit}

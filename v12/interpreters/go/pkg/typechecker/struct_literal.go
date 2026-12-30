@@ -154,6 +154,15 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 		}
 	}
 
+	// Unless written, the struct's own type parameters are still to be inferred.
+	open := make(map[string]bool)
+	if len(structSubst) == 0 {
+		for _, param := range structInfo.TypeParams {
+			open[param.Name] = true
+		}
+	}
+	fieldFits := c.argumentFits(open)
+
 	valueTypes := make([]Type, len(expr.Fields))
 	seen := make(map[string]struct{})
 	var positional []Type
@@ -290,7 +299,7 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 					Message: fmt.Sprintf("typechecker: %s", msg),
 					Node:    field.Value,
 				})
-			} else if !c.typeAssignableInExpectedContext(valueType, expected) {
+			} else if !fieldFits(valueType, expected) {
 				label := name
 				if label == "" {
 					label = fmt.Sprintf("#%d", idx)

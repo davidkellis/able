@@ -1,0 +1,15 @@
+{
+  "description": "generators cross between compiled and runtime-defined code as iterators of their element type",
+  "expect": {
+    "stdout": [
+      "9",
+      "a",
+      "b",
+      "[0, 2]",
+      "[1, 2]",
+      "1",
+      "2"
+    ],
+    "exit": 0
+  }
+}

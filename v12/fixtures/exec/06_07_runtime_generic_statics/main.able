@@ -1,0 +1,7 @@
+p := dyn.def_package("lib")!!
+fn main() -> !void {
+  p.def("interface Mk for T { fn mk<I>(x: I) -> Self }\nstruct Q { s: String }\nimpl Mk for Q { fn mk<I>(x: I) -> Q { Q { s: `a${x}` } } }\nfn go(x) { Q.mk(x).s }")!
+  dynimport lib.{go}
+  print(go(1)); print(go("w"))
+  void
+}

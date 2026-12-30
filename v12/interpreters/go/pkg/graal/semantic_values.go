@@ -3,6 +3,8 @@ package graal
 import (
 	"crypto/sha256"
 	"fmt"
+
+	"able/interpreter-go/pkg/ast"
 )
 
 const semanticOwnerClass = "able/prog/SemanticValueOwner"
@@ -50,6 +52,27 @@ func (g *gen) emitSemanticValue(typ valType) error {
 	}
 	g.a.invoke(0xb8, class, "pack", methodDesc([]valType{typ}, fieldValueType()), false)
 	return nil
+}
+
+// generatorInterface is the `Iterator T` of a generator. Without the kernel
+// there is no such interface, and the generator keeps its own type.
+func (g *gen) generatorInterface(typ valType) (valType, error) {
+	if compilingWithoutKernel {
+		kernelRequired = true
+	}
+	element, ok := typeExprOf(*typ.elem)
+	if !ok {
+		return typ, nil
+	}
+	context := *g
+	if context.ifaces["Iterator"] == nil && kernelHashScope != nil {
+		context.structs, context.ifaces = kernelHashScope.structs, kernelHashScope.ifaces
+	}
+	// The generator of another compilation unit has no implementation here yet.
+	if err := context.bindGeneratorProtocol(generatorFamilyFor(typ)); err != nil {
+		return valType{}, err
+	}
+	return resolveTypeEnv(ast.Gen(ast.Ty("Iterator"), element), context.structs, context.ifaces, nil)
 }
 
 func (g *gen) ensureSemanticPacker(typ valType) (string, error) {

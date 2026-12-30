@@ -1,0 +1,8 @@
+{
+  "description": "DivMod i32 is never DivMod i64",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_12_divmod_width_diag/main.able:1:25 typechecker: a value of type DivMod i32 can never have type DivMod i64 (spec 5.2.8)"
+    ]
+  }
+}

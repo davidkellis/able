@@ -111,6 +111,9 @@ func implementationTarget(iface *ifaceLayout) valType {
 }
 
 func implementationMoreSpecific(a, b *ifaceLayout) bool {
+	if derived := derivedUnionImplementation(a); derived != derivedUnionImplementation(b) {
+		return !derived
+	}
 	if a != nil && b != nil && a.implementation != nil && b.implementation != nil &&
 		a.implementation.pattern != nil && b.implementation.pattern != nil {
 		x, y := a.implementation, b.implementation
@@ -126,6 +129,14 @@ func implementationMoreSpecific(a, b *ifaceLayout) bool {
 	}
 	x, y := implementationTarget(a), implementationTarget(b)
 	return unionTargetContains(y, x) && !unionTargetContains(x, y)
+}
+
+// derivedUnionImplementation reports a derived implementation for a union. It
+// does what the held member's own does (spec 10.2.6), and calls it: for a
+// member value it yields to that one.
+func derivedUnionImplementation(iface *ifaceLayout) bool {
+	return iface != nil && iface.implementation != nil && iface.implementation.definition != nil && iface.implementation.definition.Derived &&
+		implementationTarget(iface).kind == kindUnion
 }
 
 func methodReceiverType(value valType, method boundMethod) valType {

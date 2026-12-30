@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -48,6 +49,9 @@ func (c *Checker) checkCallObligations(env *Environment, call *ast.FunctionCall,
 	if len(diags) != 0 {
 		return diags
 	}
+	if c.partialCallOpen(call, fn.Obligations) {
+		return nil
+	}
 	previous, cache, stack := c.callUsing, c.constraintProofs, c.constraintProofStack
 	c.callUsing, c.constraintProofs, c.constraintProofStack = ctx, nil, nil
 	defer func() {
@@ -57,6 +61,18 @@ func (c *Checker) checkCallObligations(env *Environment, call *ast.FunctionCall,
 		return diags
 	}
 	return ctx.validateProofs(call)
+}
+
+// partialCallOpen reports a partial application whose placeholders leave the
+// subject of a bound unknown (`best(@1, @2) using ByY`). The bounds are checked
+// with the lambda's body, once its parameters have types.
+func (c *Checker) partialCallOpen(call *ast.FunctionCall, obligations []ConstraintObligation) bool {
+	partial := false
+	for _, arg := range call.Arguments {
+		placeholder, ok := arg.(*ast.PlaceholderExpression)
+		partial = partial || ok && c.placeholderArguments[placeholder] && c.placeholderTypes[placeholder] == nil
+	}
+	return partial && slices.ContainsFunc(obligations, func(ob ConstraintObligation) bool { return !c.closedType(ob.Subject) })
 }
 
 func lookupUsingImplementation(env *Environment, name string) *ImplementationSpec {

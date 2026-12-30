@@ -1,6 +1,10 @@
 package graal
 
-import "fmt"
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 var allFunctionSpecs map[string]*fnSig
 
@@ -38,7 +42,9 @@ func setTemplateHomes(scope *pkgScope) {
 
 func exportAlias(dst, src *pkgScope, name, local string) (bool, error) {
 	if target := src.types.aliases[name]; target != nil {
-		if prior := dst.types.aliases[local]; prior != nil && prior != target || dst.types.aliasTemplates[local] != nil {
+		if prior := dst.types.aliases[local]; prior != nil && sameAliasDeclaration(dst, local, src, name) {
+			return true, nil
+		} else if prior != nil && prior != target || dst.types.aliasTemplates[local] != nil {
 			return true, fmt.Errorf("%s: imported type alias %s conflicts with an existing name", dst.full, local)
 		}
 		dst.types.aliases[local] = target
@@ -53,4 +59,51 @@ func exportAlias(dst, src *pkgScope, name, local string) (bool, error) {
 		return true, nil
 	}
 	return false, nil
+}
+
+// sameAliasDeclaration reports aliases of two packages that stand for one
+// declaration: `type Numeric = KernelNumeric` of two libraries (spec 4.7).
+func sameAliasDeclaration(left *pkgScope, leftName string, right *pkgScope, rightName string) bool {
+	a, b := aliasedDeclaration(left, leftName), aliasedDeclaration(right, rightName)
+	return a != nil && a == b
+}
+
+func aliasedDeclaration(scope *pkgScope, name string) any {
+	for depth := 0; scope != nil && depth < 32; depth++ {
+		target := scope.types.aliases[name]
+		if target == nil {
+			return namedDeclaration(scope, name)
+		}
+		simple, ok := target.(*ast.SimpleTypeExpression)
+		if !ok || simple.Name == nil {
+			return nil
+		}
+		if home := scope.types.aliasHomes[name]; home != nil {
+			scope = home
+		}
+		if simple.Name.Name == name {
+			return namedDeclaration(scope, name)
+		}
+		name = simple.Name.Name
+	}
+	return nil
+}
+
+func namedDeclaration(scope *pkgScope, name string) any {
+	if iface := scope.ifaces[name]; iface != nil {
+		return iface
+	}
+	if layout := scope.structs[name]; layout != nil {
+		return layout
+	}
+	if template := scope.types.structTemplates[name]; template != nil {
+		return template
+	}
+	if template := scope.types.unionTemplates[name]; template != nil {
+		return template
+	}
+	if union := scope.types.unions[name]; union != nil {
+		return union.className
+	}
+	return name // a built-in type
 }

@@ -1,0 +1,14 @@
+{
+  "description": "placeholders in a safe member call",
+  "expect": {
+    "stdout": [
+      "11",
+      "-1",
+      "21",
+      "[2, 4]",
+      "6",
+      "3"
+    ],
+    "exit": 0
+  }
+}

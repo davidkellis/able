@@ -70,6 +70,8 @@ func (r *renamer) identifier(id *ast.Identifier, scope names) {
 	}
 	if marked, ok := scope[id.Name]; ok {
 		id.Name = marked
+	} else if marked, ok := scope[valueKey(id.Name)]; ok {
+		id.Name = marked
 	}
 }
 
@@ -119,11 +121,11 @@ func (r *renamer) node(node ast.Node, scope names) {
 		r.importStatement(n, scope)
 		return
 	case *ast.SimpleTypeExpression:
-		r.typePosition(n.Name, scope)
+		r.typeName(n.Name, scope)
 	case *ast.StructLiteral:
-		r.typePosition(n.StructType, scope)
+		r.typeName(n.StructType, scope)
 	case *ast.StructPattern:
-		r.typePosition(n.StructType, scope)
+		r.typeName(n.StructType, scope)
 	case *ast.DynImportStatement:
 		return
 	case *ast.BlockExpression:
@@ -147,6 +149,7 @@ func (r *renamer) node(node ast.Node, scope names) {
 		}
 	case *ast.ImplementationDefinition:
 		scope = r.parameters(n.GenericParams, scope)
+		r.typeName(n.InterfaceName, scope)
 		r.keepMethodNames(n.Definitions)
 	case *ast.MethodsDefinition:
 		scope = r.parameters(n.GenericParams, scope)

@@ -81,6 +81,9 @@ type Checker struct {
 	constraintProofStack []string
 	callUsing            *callUsingContext
 	placeholderArguments map[*ast.PlaceholderExpression]bool
+	// placeholderTypes has the placeholders of the lambda bodies under check.
+	placeholderTypes map[*ast.PlaceholderExpression]Type
+	receiverChecks   map[ast.Expression]receiverCheck
 	// designations holds the `using` designations in effect (§10.3.5).
 	designations       *designationSet
 	provingParameters  int // depth of the proof that a type parameter's bounds imply others

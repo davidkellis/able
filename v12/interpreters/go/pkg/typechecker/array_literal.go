@@ -15,10 +15,49 @@ func (c *Checker) checkArrayLiteralWithExpectedType(env *Environment, expr *ast.
 	if !ok {
 		element, ok = c.arrayElementThroughExpectedInterface(expected)
 	}
+	if !ok {
+		element, ok = soleArrayMember(expected)
+	}
 	if !ok || element == nil || c.typeUndetermined(element) {
 		return c.checkArrayLiteral(env, expr)
 	}
 	return c.checkArrayLiteralWithElement(env, expr, element)
+}
+
+// expectedMembers are the members of an expected union, option or result,
+// including those of a union that is a member.
+func expectedMembers(expected Type) []Type {
+	expected = expandAliasForUnion(expected)
+	members, ok := unionInferenceMembers(expected)
+	if !ok {
+		if members = unionVariantsFromType(expected); len(members) < 2 {
+			return nil
+		}
+	}
+	var flat []Type
+	for _, member := range members {
+		if nested := expectedMembers(member); nested != nil {
+			flat = append(flat, nested...)
+		} else {
+			flat = append(flat, member)
+		}
+	}
+	return flat
+}
+
+// soleArrayMember is the element type of the one array type among a union's
+// members: `Json = nil | String | Array Json` types `[nil, "a"]`.
+func soleArrayMember(expected Type) (Type, bool) {
+	var found Type
+	for _, member := range expectedMembers(expected) {
+		if element, ok := arrayElementType(member); ok {
+			if found != nil {
+				return nil, false
+			}
+			found = element
+		}
+	}
+	return found, found != nil
 }
 
 func (c *Checker) checkArrayLiteralWithElement(env *Environment, expr *ast.ArrayLiteral, expectedElement Type) ([]Diagnostic, Type) {
@@ -51,8 +90,8 @@ func (c *Checker) checkArrayLiteralWithElement(env *Environment, expr *ast.Array
 		if elemType == nil || isUnknownType(elemType) {
 			continue
 		}
-		if allFit && !typeAssignable(elemType, expectedElement) &&
-			!c.typeAssignableToExpectedInterfaceMember(elemType, expectedElement) {
+		if allFit && (c.rejectsParameterValue(elemType, expectedElement, nil) || !typeAssignable(elemType, expectedElement) &&
+			!c.typeAssignableToExpectedInterfaceMember(elemType, expectedElement)) {
 			allFit = false
 		}
 		if isUnknownType(elementType) {

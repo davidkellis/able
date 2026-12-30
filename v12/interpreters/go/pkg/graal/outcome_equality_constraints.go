@@ -1,5 +1,7 @@
 package graal
 
+import "strings"
+
 // Nullable, result and union types compare member by member (`==` lowers
 // through emitOutcomeEquality), and arrays element by element, so they
 // satisfy the kernel's PartialEq/Eq bound against themselves when every
@@ -29,8 +31,15 @@ func outcomeHasStructuralEquality(got valType, class string, structs map[string]
 			return false
 		}
 	}
+	// `union Json = String | Array Json` compares if its members do, given that
+	// it does itself.
+	goal := equalityGoal{typeKey(got), iface.name}
+	if assumedEqualities[goal] {
+		return true
+	}
+	defer assumeEquality(goal)()
 	for _, member := range members {
-		if member.kind == kindNil {
+		if member.kind == kindNil || provingEquality(member, iface.name) {
 			continue
 		}
 		applied := memberInterface(iface, member, structs)
@@ -39,6 +48,44 @@ func outcomeHasStructuralEquality(got valType, class string, structs map[string]
 		}
 	}
 	return true
+}
+
+type equalityGoal struct{ typ, iface string }
+
+// assumedEqualities are the goals being proven by outcomeHasStructuralEquality
+// and bound by bindStructuralEquality.
+var assumedEqualities map[equalityGoal]bool
+
+func assumeEquality(goal equalityGoal) (forget func()) {
+	if assumedEqualities == nil {
+		assumedEqualities = map[equalityGoal]bool{}
+	}
+	assumedEqualities[goal] = true
+	return func() { delete(assumedEqualities, goal) }
+}
+
+// provingEquality reports that value's own implementation is being applied: a
+// recursive union has a member, such as `HashMap String Json`, whose bounds ask
+// for the union in turn.
+func provingEquality(value valType, iface string) bool {
+	if value.kind != kindStruct {
+		return false
+	}
+	typ := typeKey(value)
+	for _, template := range interfaceImplTemplates {
+		if template.iface == nil || template.iface.name != iface || len(template.definition.GenericParams) == 0 {
+			continue
+		}
+		for key := range template.resolving {
+			// The guard names the type and then the evidence it carries.
+			rest, found := strings.CutPrefix(strings.TrimPrefix(key, "target:"), typ)
+			if found && (rest == "" || strings.HasPrefix(rest, "_dict_") || strings.HasPrefix(rest, ":")) {
+				implementationTransients++
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // memberInterface applies a kernel comparison interface to a union member or
@@ -63,12 +110,17 @@ func memberInterface(iface *ifaceLayout, member valType, structs map[string]*str
 // iface compares, the implementations visible where the bound is satisfied.
 // The specialized code may belong to a package that does not see them.
 func bindStructuralEquality(value valType, iface *ifaceLayout, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) (valType, error) {
+	goal := equalityGoal{typeKey(value), "bind " + iface.className}
+	if assumedEqualities[goal] {
+		return value, nil // A recursive union's evidence is that of its outer level.
+	}
+	defer assumeEquality(goal)()
 	bind := func(member valType) (valType, error) {
 		if member.kind != kindStruct && member.kind != kindArray && !comparisonOutcome(member) {
 			return member, nil // The kernel's primitive implementations are visible everywhere.
 		}
 		applied := memberInterface(iface, member, structs)
-		if applied == nil {
+		if applied == nil || provingEquality(member, iface.name) {
 			return member, nil
 		}
 		return bindConstraintDictionaries(member, []string{applied.className}, structs, ifaces)

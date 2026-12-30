@@ -22,6 +22,8 @@ func argumentNeedsExpectedType(arg ast.Expression) bool {
 		return v != nil
 	case *ast.StructLiteral:
 		return v != nil
+	case *ast.MapLiteral:
+		return v != nil
 	}
 	return false
 }

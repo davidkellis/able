@@ -74,6 +74,12 @@ func (c *Checker) checkIfExpressionWithExpectedType(
 }
 
 func (c *Checker) typeAssignableInExpectedContext(actual, expected Type) bool {
+	return !c.rejectsParameterValue(actual, expected, nil) && c.convertsInExpectedContext(actual, expected)
+}
+
+// convertsInExpectedContext is typeAssignableInExpectedContext where a type
+// parameter in expected may be one that a call still has to infer.
+func (c *Checker) convertsInExpectedContext(actual, expected Type) bool {
 	return c.typeAssignableAsWhole(actual, expected) || c.unionMembersAssignable(actual, expected)
 }
 

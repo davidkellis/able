@@ -1,0 +1,21 @@
+{
+  "description": "struct patterns over optional unions in declarations with else and in conditions",
+  "expect": {
+    "stdout": [
+      "1/10",
+      "none",
+      "P110",
+      "s/11",
+      "s11",
+      "Ps11",
+      "true/12",
+      "none",
+      "Q12",
+      "none",
+      "none",
+      "-",
+      "5"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,3 @@
+fn f(m: i32 | HashMap String i64) -> i64 { m match { case n: i32 => 0, case h: HashMap String i64 => { s := 0_i64; for e in h { s += e.value }; s } } }
+fn g(m: ?HashMap String i64) -> bool { m == #{ "a": 1 } }
+fn main() { print(f(#{ "a": 3 })); print(g(#{ "a": 1 })); print(g(nil)); r: !(HashMap String (?i32)) := #{ "z": nil }; print(r match { case _: Error => "e", case h: HashMap String (?i32) => "h" }) }

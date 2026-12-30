@@ -1,0 +1,10 @@
+{
+  "description": "a generic static method of named implementations",
+  "expect": {
+    "stdout": [
+      "a1",
+      "bz"
+    ],
+    "exit": 0
+  }
+}

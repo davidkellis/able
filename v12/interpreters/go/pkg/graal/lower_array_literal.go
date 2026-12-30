@@ -9,6 +9,8 @@ func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 		if context, found := arrayLiteralContext(g.hint); found {
 			expectedElement = context.elem
 		}
+	} else if compared, ok := g.comparedLiterals[literal]; ok {
+		expectedElement = compared.elem
 	}
 	if expectedElement != nil {
 		elem = *expectedElement
@@ -62,7 +64,7 @@ func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 		if err != nil {
 			return valType{}, err
 		}
-		if !g.assignable(got, elem) && !checkedOnArrival(got) {
+		if !g.assignable(got, elem) && !checkedOnArrival(got) && !(expectedElement != nil && g.inDynamicRealm()) {
 			return valType{}, g.fail(expression, "array elements must share one type")
 		}
 	}

@@ -1,0 +1,11 @@
+struct T3 { i32, String, ?i32 }
+struct Bx { a: Array i32, s: T3 }
+p := dyn.def_package("lib")!!
+fn main() -> !void {
+  p.def("fn cl(v) { v match { case { 1, \"a\", nil } => \"A\", case { 2, _, 3 } => \"B\", case { _, x, _ } => x } }\nfn ar(v) { v match { case [] => \"e\", case [1, ...r] => `one${r.len()}`, case [_, 5] => \"five\", case [x] => `${x}`, case _ => \"o\" } }\nfn nest(v) { v match { case { a [1, _], s { 1, \"q\", _ } } => \"hit\", case { a [x, ..._] } => `${x}`, case _ => \"miss\" } }")!
+  dynimport lib.{cl, ar, nest}
+  print(cl(T3 { 1, "a", nil })); print(cl(T3 { 2, "z", 3 })); print(cl(T3 { 1, "q", 3 }))
+  e: Array i32 := []; print(ar(e)); print(ar([1, 2, 3])); print(ar([4, 5])); print(ar(["k"])); print(ar([7, 8]))
+  print(nest(Bx { a: [1, 2], s: T3 { 1, "q", nil } })); print(nest(Bx { a: [3], s: T3 { 1, "q", nil } })); print(nest(4))
+  void
+}
