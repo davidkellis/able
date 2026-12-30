@@ -1,0 +1,10 @@
+{
+  "description": "braces in strings and comments of host code",
+  "expect": {
+    "stdout": [
+      "}{ \" {{{",
+      "17"
+    ],
+    "exit": 0
+  }
+}

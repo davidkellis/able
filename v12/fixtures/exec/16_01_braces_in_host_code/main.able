@@ -1,0 +1,11 @@
+## A brace in a string or comment of host code does not end the block (spec 16.1).
+prelude java {
+  // an open { brace in a comment, and it's fine
+  /* another } } */
+  final class H { static String s = "}{ \" {"; static char c = '{'; static String t = """
+    { text " block {
+    """; }
+}
+extern java fn f() -> String { /* } */ return H.s + H.c + "{"; }
+extern java fn g() -> i32 { return H.t.length(); }
+fn main() -> void { print(f()); print(g()) }

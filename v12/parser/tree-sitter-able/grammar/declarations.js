@@ -3,6 +3,22 @@
 
 const { PREC, sep1, lineKeyword, renameOperator } = require("./helpers");
 
+const SLASH_COMMENTS = [/\/\/[^\n]*/, /\/\*[^*]*\*+([^\/*][^*]*\*+)*\//];
+const TRIPLE_DOUBLE = /"""([^"\\]|\\(.|\n)|"[^"\\]|""[^"\\]|""?\\(.|\n))*"""/;
+const TRIPLE_SINGLE = /'''([^'\\]|\\(.|\n)|'[^'\\]|''[^'\\]|''?\\(.|\n))*'''/;
+
+const hostLanguages = $ => [
+  [alias($._host_language_go, $.host_language), $.host_code_block],
+  [alias($._host_language_slash, $.host_language), alias($._host_slash_block, $.host_code_block)],
+  [alias($._host_language_hash, $.host_language), alias($._host_hash_block, $.host_code_block)],
+];
+
+const hostBlock = ($, nested, chunk) => seq("{", repeat(choice(nested, alias(chunk, $.host_code_chunk))), "}");
+
+const hostChunk = (...forms) => token(prec(-1, choice(
+  ...forms, /"([^"\\\n]|\\(.|\n))*"/, /'([^'\\\n]|\\(.|\n))*'/,
+)));
+
 module.exports = {
   source_file: $ => seq(
     optional(seq(
@@ -385,27 +401,36 @@ module.exports = {
 
   prelude_statement: $ => seq(
     "prelude",
-    field("target", $.host_language),
-    field("body", $.host_code_block),
+    choice(...hostLanguages($).map(([target, body]) => seq(
+      field("target", target),
+      field("body", body),
+    ))),
   ),
 
   extern_function: $ => seq(
     optional("private"),
     "extern",
-    field("target", $.host_language),
-    field("signature", $.function_signature),
-    field("body", $.host_code_block),
+    choice(...hostLanguages($).map(([target, body]) => seq(
+      field("target", target),
+      field("signature", $.function_signature),
+      field("body", body),
+    ))),
   ),
 
-  host_language: _ => choice("go", "crystal", "typescript", "python", "ruby", "java"),
+  // A brace in a string or comment of the host language does not count, so
+  // a block is read with the strings and comments of its language. A quote or
+  // slash that starts neither is a character like any other.
+  _host_language_go: _ => "go",
+  _host_language_slash: _ => choice("typescript", "java"),
+  _host_language_hash: _ => choice("crystal", "python", "ruby"),
 
-  host_code_block: $ => seq(
-    "{",
-    repeat(choice($.host_code_block, $.host_code_chunk)),
-    "}",
-  ),
+  host_code_block: $ => hostBlock($, $.host_code_block, $._host_go_chunk),
+  _host_slash_block: $ => hostBlock($, alias($._host_slash_block, $.host_code_block), $._host_slash_chunk),
+  _host_hash_block: $ => hostBlock($, alias($._host_hash_block, $.host_code_block), $._host_hash_chunk),
 
-  host_code_chunk: _ => token(prec(-1, /[^{}]+/)),
+  _host_go_chunk: _ => hostChunk(/[^{}"'`\/]+/, /["'`\/]/, ...SLASH_COMMENTS, /`[^`]*`/),
+  _host_slash_chunk: _ => hostChunk(/[^{}"'`\/]+/, /["'`\/]/, ...SLASH_COMMENTS, /`([^`\\]|\\(.|\n))*`/, TRIPLE_DOUBLE),
+  _host_hash_chunk: _ => hostChunk(/[^{}"'#]+/, /["'#]/, /#[^\n]*/, TRIPLE_DOUBLE, TRIPLE_SINGLE),
 
   return_statement: $ => choice(
     prec.left(PREC.return_stmt, seq(
