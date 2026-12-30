@@ -40,3 +40,20 @@ fixture whose program is closed.
   pruning defect.
 - `ABLE_PARSE_CACHE=off` ignores the stored syntax trees of library files, which are kept by the
   hash of source and compiler and checked with a checksum.
+
+## What the compiler remembers
+
+Lowering asks the same questions about types and implementations many times. Answers are kept only
+under keys that name everything the answer depends on:
+
+- An implementation whose target names another type is never tried for a value again
+  (`interface_impl_candidates.go`). An unmet bound does not exclude one: a later implementation can
+  meet it.
+- A pass over a receiver's implementations that found nothing is not repeated until an
+  implementation is added or materialized (`interface_impl_saturation.go`).
+- A call's receiver and method are found once while the call is planned, typed and emitted
+  (`member_receiver_reuse.go`).
+
+`ABLE_GRAAL_IMPL_MEMO` and `ABLE_GRAAL_RECEIVER_REUSE` control this: `off` remembers nothing, and
+`verify` asks again and panics at another answer. Every setting must give the same class files, and so
+must repeated builds: no order may come from a Go map. New state belongs in `compiler_state.go`.
