@@ -231,3 +231,50 @@ public final class Futures {
   System.out.println("polls preserved");
  }`, map[string]string{"able/prog/Futures.java": futures}, "polls preserved\n")
 }
+
+// Loops around a bulk copy enter, repeat and leave it without having set the
+// local it uses.
+func TestPrimitiveAppendRangeInsideLoops(t *testing.T) {
+	source := `fn joined(parts: Array (Array i64), skip: i64) -> Array i64 {
+  out: Array i64 := Array.new()
+  p := 0
+  while p < parts.len() {
+    part := parts.read_slot(p)
+    p = p + 1
+    if part.len() == skip { continue }
+    i := 0
+    while i < part.len() { out.push(part.read_slot(i)); i = i + 1 }
+  }
+  loop {
+    if p <= 0 { break }
+    p = p - 1
+    part := parts.read_slot(p)
+    j := 1
+    do {
+      loop {
+        if j >= part.len() { break }
+        out.push(part.read_slot(j))
+        j = j + 1
+      }
+      if part.len() == 2 { raise "two" }
+    } rescue { case _ => out.push(-1) }
+  }
+  for part in parts {
+    k := 0
+    while k < 2 { out.push(part.read_slot(k)); k = k + 1 }
+  }
+  out
+}
+fn main() {
+  print(joined([[1, 2, 3], [4], [5, 6], [7, 8, 9]], 1))
+  print(joined([], 0))
+}`
+	jar := compileJar(t, "append_nested.able", source)
+	want := "[1, 2, 3, 5, 6, 7, 8, 9, 8, 9, 6, -1, 2, 3, 1, 2, 4, 0, 5, 6, 7, 8]\n[]\n"
+	if got := runJar(t, graalJava(t), jar); got != want {
+		t.Fatalf("nested appends: %q, want %q", got, want)
+	}
+	if !appendUsesBulkCopy(t, jar, "joined") {
+		t.Fatal("no bulk copy was emitted")
+	}
+}

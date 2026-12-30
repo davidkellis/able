@@ -129,10 +129,11 @@ func (g *gen) emitPrimitiveAppend(plan primitiveAppendPlan, chunk binding, head 
 }
 
 // appendChunkSlot is the int local the bulk step uses. It is set before the
-// loop head, so every path into the head agrees on its type.
-func (g *gen) appendChunkSlot() binding {
-	chunk := g.fieldTransportSlot(boolType(), true)
+// loop head, so every path into the head agrees on its type. The caller calls
+// release behind the loop: an enclosing loop leaves without having set it.
+func (g *gen) appendChunkSlot() (chunk binding, release func()) {
+	chunk = g.fieldTransportSlot(boolType(), true)
 	g.a.iconst(0)
 	g.a.istore(chunk.slot)
-	return chunk
+	return chunk, func() { g.a.locals[chunk.slot] = vinfo{kind: vtTop} }
 }

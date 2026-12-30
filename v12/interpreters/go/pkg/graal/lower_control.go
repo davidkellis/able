@@ -325,8 +325,10 @@ func (g *gen) emitPlainLoop(loop *ast.LoopExpression, asValue bool, info loopInf
 	head := g.fresh("loop")
 	end := g.fresh("lend")
 	base := append([]vinfo(nil), g.a.stack...)
+	release := func() {}
 	if plan, ok := g.loopAppendProof(loop); ok {
-		chunk := g.appendChunkSlot()
+		var chunk binding
+		chunk, release = g.appendChunkSlot()
 		g.a.label(head)
 		g.emitPrimitiveAppend(plan, chunk, head)
 	} else {
@@ -352,6 +354,7 @@ func (g *gen) emitPlainLoop(loop *ast.LoopExpression, asValue bool, info loopInf
 	}
 	g.a.setStack(base)
 	g.a.label(end)
+	release()
 	if !asValue {
 		return valType{kind: kindVoid}, nil
 	}
