@@ -1,0 +1,25 @@
+{
+  "description": "a union's methods called on its members, and local functions against methods",
+  "expect": {
+    "stdout": [
+      "9.0",
+      "9.0",
+      "9.0",
+      "[9.0]",
+      "square's own",
+      "a shape",
+      "a shape",
+      "member",
+      "union",
+      "1",
+      "1",
+      "1",
+      "false",
+      "false",
+      "7.0",
+      "8.0",
+      "9.0"
+    ],
+    "exit": 0
+  }
+}

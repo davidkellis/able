@@ -79,7 +79,7 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 		if method.static || !g.methodSetVisible(method) || owner != "" && targetBaseName(method.target) != owner {
 			continue
 		}
-		value, bound, matches := method.instanceBindings(value)
+		value, bound, matches := g.poolReceiver(method, value, name, owner, site)
 		if !matches {
 			continue
 		}
@@ -218,6 +218,19 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 	}
 	selected, err := g.selectCallable(candidates, name)
 	return selected, true, err
+}
+
+// poolReceiver leaves out the unions of methods whose name a local function
+// hides. `Shape.area(x)` names its method without the scope.
+func (g *gen) poolReceiver(method *methodTarget, value valType, name, owner string, site []ast.Node) (valType, map[string]valType, bool) {
+	if owner == "" && lexicalUFCSName(site) == "" {
+		return g.receiverView(method, value, name)
+	}
+	view, bound, matches := method.instanceBindings(value)
+	if !matches && owner != "" {
+		return g.memberReceiverView(method, value)
+	}
+	return view, bound, matches
 }
 
 // candidateFailure prefers an error inside an argument to the failure of a

@@ -27,6 +27,8 @@ func (g *gen) namedFunctionTieWinner(candidates []*callableCandidate, name strin
 			if methodNameBound(name, candidate.declaration) {
 				bound = append(bound, candidate)
 			}
+		case candidate.closure != nil:
+			free = append(free, candidate) // a local function or lambda
 		case candidate.bound != nil || candidate.field != nil || candidate.sig == nil:
 			return nil
 		default:

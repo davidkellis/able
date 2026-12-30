@@ -1,0 +1,12 @@
+package exec_06_12_own_type_named_like_builtin_diag
+
+## A program's own type hides the built-in type of that name (spec 6.12.0). The
+## message for a mix-up tells the two apart.
+
+struct String { a: i32 }
+fn read(s: String) -> i32 { s.a }
+
+fn main() {
+  print(read("literal"))
+  x: String := "literal"
+}

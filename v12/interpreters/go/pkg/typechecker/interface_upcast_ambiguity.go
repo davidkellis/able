@@ -3,6 +3,8 @@ package typechecker
 import (
 	"fmt"
 	"strings"
+
+	"able/interpreter-go/pkg/shadow"
 )
 
 func isAmbiguousImplementationDetail(detail string) bool {
@@ -67,20 +69,21 @@ func (c *Checker) ambiguityNote(actual, expected Type) string {
 	return c.hiddenAssignmentNote(actual, expected)
 }
 
-// sameSpellingNote tells two different types with one name apart: a name that
-// no visible type has is a type parameter (§7.1.5), and a program may declare a
-// type named String.
+// sameSpellingNote tells two different types with one spelling apart: a name
+// that no visible type has is a type parameter (§7.1.5), and a program may
+// declare a type with the name of a built-in one (§6.12.0).
 func (c *Checker) sameSpellingNote(actual, expected Type) string {
-	if typeName(actual) != typeName(expected) {
+	from, to := typeName(actual), typeName(expected)
+	if from != to {
+		if shadow.SourceName(from) == shadow.SourceName(to) {
+			return " (a type this program declares and a built-in type have the same name)"
+		}
 		return ""
 	}
 	for _, name := range typeParameterNames(expected) {
 		if c.typeParamInScope(name) {
 			return fmt.Sprintf(" (here %s is a type parameter, since no type of that name is visible)", name)
 		}
-	}
-	if isPrimitiveStringType(actual) != isPrimitiveStringType(expected) {
-		return " (one of them is this program's own type String, the other the built-in one)"
 	}
 	return ""
 }
