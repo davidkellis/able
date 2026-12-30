@@ -16,6 +16,9 @@ import (
 const sourceContextPath = "META-INF/able-jvm-source-context"
 
 func withSourceContext(body []byte, entry string) ([]byte, error) {
+	if closedJar {
+		return body, nil // nothing reads it
+	}
 	abs, err := filepath.Abs(entry)
 	if err != nil {
 		return nil, err

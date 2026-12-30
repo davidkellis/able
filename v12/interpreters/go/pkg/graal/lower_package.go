@@ -493,13 +493,21 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	context := &gen{file: filename, a: newAssembler(pool), fns: byName, spawns: &spawns, structs: structs, arrays: arrays, ifaces: ifaces, generics: generics, specs: specs}
+	build := &programBuild{gen: context, pool: pool, methods: methods, structOrder: structOrder}
+	for _, sig := range fns {
+		if sig.jvm == "able_main" {
+			build.main = sig
+		}
+	}
+	if jar, closed, err := closedProgram(build, fns); closed || err != nil {
+		return jar, err
+	}
+	lowered = activeDeadCode.lowered(fns)
 	emitRoutes := func() error {
-		if err := specializeCaptureRoutes(context, func() error {
-			return emitQueuedImpls(filename, pool, byName, &spawns, structs, arrays, ifaces, generics, specs, &methods)
-		}); err != nil {
+		if err := specializeCaptureRoutes(context, build.lowerQueued); err != nil {
 			return err
 		}
-		return emitCaptureRouteMethods(pool, &methods)
+		return build.emitCaptureRouteMethods()
 	}
 	if err := emitRoutes(); err != nil {
 		return nil, err
@@ -518,78 +526,29 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	if err != nil {
 		return nil, err
 	}
-	if err := context.drainFormattingEntries(&methods); err != nil {
+	if err := build.collect(); err != nil {
 		return nil, err
 	}
-	lambdaCount, unionCount, structCount := len(lambdaInfos), len(unionMethodInfos), len(structMethodInfos)
-	methods = append(methods, unionMethodInfos...)
-	methods = append(methods, structMethodInfos...)
-	methods = append(methods, lambdaInfos...)
-	generatorMethods, generatorClasses, err := emitGeneratorHelpers(pool, structs, ifaces)
-	if err != nil {
-		return nil, err
-	}
-	methods = append(methods, generatorMethods...)
-	lambdaClasses = append(lambdaClasses, generatorClasses...)
-	if err := context.drainFormattingEntries(&methods); err != nil {
-		return nil, err
-	}
-	methods = append(methods, lambdaInfos[lambdaCount:]...)
-	methods = append(methods, unionMethodInfos[unionCount:]...)
-	methods = append(methods, structMethodInfos[structCount:]...)
 	if err := emitGenericLambdaClasses(); err != nil {
 		return nil, err
-	}
-	if len(genericLambdaFamilyOrder) != 0 {
-		owner, err := polymorphicOwnerMethod(pool)
-		if err != nil {
-			return nil, err
-		}
-		methods = append(methods, owner)
-	}
-	if kernelUTF8EncodeNeeded {
-		method, err := emitKernelUTF8Encode(pool)
-		if err != nil {
-			return nil, err
-		}
-		methods = append(methods, method)
-	}
-	if kernelUTF8DecodeNeeded {
-		method, err := emitKernelUTF8Decode(pool)
-		if err != nil {
-			return nil, err
-		}
-		methods = append(methods, method)
 	}
 	if err := emitRoutes(); err != nil {
 		return nil, err
 	}
-	entry, err := emitEntry(pool)
-	if err != nil {
+	if err := build.collect(); err != nil {
 		return nil, err
 	}
-	methods = append(methods, entry)
-	initMethods, globalClassFields, err := emitModuleInitialization(pool)
-	if err != nil {
+	if err := build.start(); err != nil {
 		return nil, err
 	}
-	methods = append(methods, initMethods...)
-	for _, fallback := range awaitFallbacks {
-		methods = append(methods, fallback.method)
-	}
-	fallback, err := emitAwaitFallback(pool)
-	if err != nil {
-		return nil, err
-	}
-	methods = append(methods, fallback)
-	if err := context.emitLateEntries(&methods); err != nil {
+	if err := context.emitLateEntries(&build.methods); err != nil {
 		return nil, err
 	}
 	program := &classImage{
 		name:    programClass,
 		super:   "java/lang/Object",
-		methods: methods,
-		fields:  globalClassFields,
+		methods: build.methods,
+		fields:  build.fields,
 		pool:    pool,
 	}
 	classes, err := programClassImages(program)
@@ -603,30 +562,16 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	classes[dynamicGenericExportsPath] = dynamicGenericExportMetadata(lowered, filename)
 	classes[dynamicResultsPath] = resultMetadata
 	classes[dynamicArgumentsPath] = argumentMetadata
-	var mainSig *fnSig
-	for _, sig := range fns {
-		if sig.jvm == "able_main" {
-			mainSig = sig
-		}
-	}
-	entryTask, err := emitEntryTaskClass(mainSig)
-	if err != nil {
-		return nil, err
-	}
-	classes[entryTaskClass+".class"] = entryTask
 	classes["META-INF/able-entry-executor"] = []byte("virtual\n")
-	globalError, err := emitStructClass(&structLayout{name: "$UninitializedBindingError", className: globalErrorClass,
-		implementsError: true, fields: []structField{{name: "message", typ: stringType()}}})
-	if err != nil {
-		return nil, err
+	fixed := fixedClasses(build.main)
+	delete(fixed, exitStatusTableClass) // needs all views
+	for class, emit := range fixed {
+		body, err := emit()
+		if err != nil {
+			return nil, err
+		}
+		classes[class+".class"] = body
 	}
-	classes[globalErrorClass+".class"] = globalError
-	futureError, err := emitStructClass(&structLayout{name: "FutureError", className: futureErrorClass, implementsError: true,
-		fields: []structField{{name: "details", typ: stringType()}}})
-	if err != nil {
-		return nil, err
-	}
-	classes[futureErrorClass+".class"] = futureError
 	if len(sourceSites) > 65535 {
 		return nil, fmt.Errorf("%s: program exceeds JVM source site limit", filename)
 	}
@@ -638,74 +583,6 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		}
 		classes[site.className+".class"] = body
 	}
-	raised, err := emitRaisedClass()
-	if err != nil {
-		return nil, err
-	}
-	classes[raisedClass+".class"] = raised
-	if err := addCellClasses(classes); err != nil {
-		return nil, err
-	}
-	outcome, err := emitOutcomeClass()
-	if err != nil {
-		return nil, err
-	}
-	classes[outcomeClass+".class"] = outcome
-	errFace, err := emitErrorInterface()
-	if err != nil {
-		return nil, err
-	}
-	classes[errorClass+".class"] = errFace
-	chanBody, err := emitChanClass()
-	if err != nil {
-		return nil, err
-	}
-	classes[chanClass+".class"] = chanBody
-	mutexBody, err := emitMutexClass()
-	if err != nil {
-		return nil, err
-	}
-	classes[mutexClass+".class"] = mutexBody
-	awaitBody, err := emitAwaitClass()
-	if err != nil {
-		return nil, err
-	}
-	classes[awaitClass+".class"] = awaitBody
-	armBody, err := emitArmClass()
-	if err != nil {
-		return nil, err
-	}
-	classes[armClass+".class"] = armBody
-	stringBody, err := emitStringClass()
-	if err != nil {
-		return nil, err
-	}
-	classes[stringClass+".class"] = stringBody
-	limitsBody, err := emitLimitsClass()
-	if err != nil {
-		return nil, err
-	}
-	classes[limitsClass+".class"] = limitsBody
-	charsBody, err := emitStrCharsClass()
-	if err != nil {
-		return nil, err
-	}
-	classes[charsClass+".class"] = charsBody
-	bytesBody, err := emitStrBytesClass()
-	if err != nil {
-		return nil, err
-	}
-	classes[bytesClass+".class"] = bytesBody
-	graphemeBody, err := emitGraphemeClass()
-	if err != nil {
-		return nil, err
-	}
-	classes[graphemeClass+".class"] = graphemeBody
-	graphemesBody, err := emitStrGraphemesClass()
-	if err != nil {
-		return nil, err
-	}
-	classes[graphemesClass+".class"] = graphemesBody
 	if err := context.appendOpenArraysClass(arrays); err != nil {
 		return nil, err
 	}
@@ -749,11 +626,6 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	classes[exitStatusTableClass+".class"] = exitStatusTable
-	viewMarker, err := emitInterfaceViewMarker()
-	if err != nil {
-		return nil, err
-	}
-	classes[interfaceViewClass+".class"] = viewMarker
 	dynClasses, err := ensureDynClasses()
 	if err != nil {
 		return nil, err
@@ -795,16 +667,6 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		}
 		classes[layout.className+".class"] = body
 	}
-	unit, err := emitUnitClass()
-	if err != nil {
-		return nil, err
-	}
-	classes[unitClass+".class"] = unit
-	truth, err := emitTruthClass()
-	if err != nil {
-		return nil, err
-	}
-	classes[truthClass+".class"] = truth
 	for class := range definitionValues {
 		body, err := emitDefinitionClass(class)
 		if err != nil {

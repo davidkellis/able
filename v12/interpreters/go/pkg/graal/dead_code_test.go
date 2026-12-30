@@ -72,13 +72,15 @@ func TestDeadCodePruningLowersOnlyReachableBodies(t *testing.T) {
 	t.Setenv("ABLE_GRAAL_PRUNE", "strict")
 	jar := compileDeadCodeProgram(t, deadCodeSource)
 	program := string(programClassBytes(t, jar))
-	for _, kept := range []string{"helper_never_called_dce", "string_to_bytes", "Point_to_string"} {
+	for _, kept := range []string{"string_to_bytes", "Point_to_string"} {
 		if !strings.Contains(program, kept) {
 			t.Errorf("Program lost %s", kept)
 		}
 	}
-	if strings.Contains(program, "string_split_fallback") {
-		t.Error("Program still lowers the unreachable string_split_fallback")
+	for _, unused := range []string{"string_split_fallback", "helper_never_called_dce"} {
+		if strings.Contains(program, unused) {
+			t.Errorf("Program holds the unreachable %s", unused)
+		}
 	}
 	path := filepath.Join(t.TempDir(), "dce.jar")
 	if err := os.WriteFile(path, jar, 0o644); err != nil {

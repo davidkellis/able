@@ -1,0 +1,14 @@
+import unused_package_initializers.quiet
+import able.collections.deque.{Deque}
+
+## Nothing outside this file uses a name of it, and its effects still happen
+## once, after those of the package that it imports.
+queue := Deque.new<String>()
+queue.push_back("setup")
+announced := announce(queue)
+
+fn announce(queue: Deque String) -> i32 {
+  print(`initialize ${queue.pop_front() or { "nothing" }}`)
+  1
+}
+fn unused(count: i32) -> i32 { if count == 0 { announced } else { unused(count - 1) } }

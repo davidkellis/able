@@ -1,16 +1,9 @@
 package graal
 
-import "sort"
-
-func emitGeneratorHelpers(pool *constPool, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) ([]methodInfo, []namedBytes, error) {
+func emitGeneratorHelpers(pool *constPool, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, done map[string]bool) ([]methodInfo, []namedBytes, error) {
 	var methods []methodInfo
 	var classes []namedBytes
-	keys := make([]string, 0, len(generatorFamilies))
-	for class := range generatorFamilies {
-		keys = append(keys, class)
-	}
-	sort.Strings(keys)
-	for _, class := range keys {
+	for _, class := range sortedNew(generatorFamilies, done) {
 		family := generatorFamilies[class]
 		image, err := emitGeneratorClass(family, structs, ifaces)
 		if err != nil {
@@ -25,12 +18,7 @@ func emitGeneratorHelpers(pool *constPool, structs map[string]*structLayout, ifa
 			methods = append(methods, method)
 		}
 	}
-	keys = keys[:0]
-	for class := range iteratorCloseBridges {
-		keys = append(keys, class)
-	}
-	sort.Strings(keys)
-	for _, class := range keys {
+	for _, class := range sortedNew(iteratorCloseBridges, done) {
 		method, err := emitGeneratorOperation(pool, iteratorCloseBridges[class], structs, ifaces, true)
 		if err != nil {
 			return nil, nil, err

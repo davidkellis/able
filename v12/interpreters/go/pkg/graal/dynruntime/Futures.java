@@ -69,7 +69,7 @@ public final class Futures {
     }
 
     public static <T> FutureTask<T> start(Callable<T> body) {
-        if (OpenSpawn.pure(body)) return startInline(body);
+        if (body instanceof OpenSpawn.PureCallable) return startInline(body);
         enablePolling();
         Task<T> task = new Task<>(body,false,true);
         Thread thread = Thread.ofVirtual().unstarted(task);

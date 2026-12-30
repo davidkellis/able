@@ -1,0 +1,16 @@
+import able.math
+import able.std
+
+## Only code defined at run time uses these functions.
+
+fn twice(value: i64) -> i64 { value * 2 }
+struct Pair { left: i64, right: i64 }
+methods Pair { fn #sum() -> i64 { #left + #right } }
+
+fn main() -> !void {
+  own := dyn.def_package("later")!!
+  own.def("import able.math.{gcd}\nimport able.std\nimport dynamic_uses_unused_library.{Pair, twice}\nfn answer() -> i64 { twice(gcd(12, 18)) + Pair { left: 1, right: 2 }.sum() }\nfn words() -> String { \"b a\".split(\" \").sorted().join(\"-\") }")!
+  dynimport later.{answer, words}
+  print(answer())
+  print(words())
+}

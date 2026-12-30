@@ -114,8 +114,6 @@ public final class OpenSpawn {
         return source instanceof PureFunction ? new PurePrepared(thunk,target) : new Prepared(thunk,target);
     }
 
-    static boolean pure(Callable<?> body) { return body instanceof PureCallable; }
-
     private static final class PurePrepared extends Prepared implements PureCallable {
         PurePrepared(FieldValue value, MethodHandle target) { super(value,target); }
     }

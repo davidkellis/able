@@ -25,22 +25,15 @@ func (g *gen) drainFormattingEntries(methods *[]methodInfo) error {
 			}
 			fields := !leavesOutOpenFields()
 			openTextPrepared[layout] = fields
-			previous := currentTypes()
-			if layout.owner != nil && layout.owner.home != nil {
-				layout.owner.home.types.activate()
-			}
-			if layout.template != nil && layout.template.home != nil {
-				layout.template.home.types.activate()
-			}
-			var err error
-			if fields {
-				_, err = emitNominalFields(newConstPool(), layout)
-			}
-			if err == nil {
-				_, _, err = emitErrorPayload(newConstPool(), layout)
-			}
-			previous.activate()
-			if err != nil {
+			if err := withLayoutTypes(layout, func() (err error) {
+				if fields {
+					_, err = emitNominalFields(newConstPool(), layout)
+				}
+				if err == nil {
+					_, _, err = emitErrorPayload(newConstPool(), layout)
+				}
+				return err
+			}); err != nil {
 				return err
 			}
 		}
@@ -58,6 +51,19 @@ func (g *gen) drainFormattingEntries(methods *[]methodInfo) error {
 			return nil
 		}
 	}
+}
+
+// withLayoutTypes runs emit with the types that the declaration of layout sees.
+func withLayoutTypes(layout *structLayout, emit func() error) error {
+	previous := currentTypes()
+	defer previous.activate()
+	if layout.owner != nil && layout.owner.home != nil {
+		layout.owner.home.types.activate()
+	}
+	if layout.template != nil && layout.template.home != nil {
+		layout.template.home.types.activate()
+	}
+	return emit()
 }
 
 func allFormattingLayouts() []*structLayout {

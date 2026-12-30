@@ -32,7 +32,7 @@ type captureRoute struct {
 	owners  []string // the methods block's parameter for each struct parameter
 	key     string
 	targets map[string]*fnSig
-	emitted bool
+	emitted int // one more than the number of targets its method was written with
 	// impl is set for a method of an `impl I for S T` materialization.
 	impl *implCaptureRoute
 }
@@ -520,12 +520,13 @@ func (route *captureRoute) specialize(base *gen, combo captureCombo) (*fnSig, er
 }
 
 // emitCaptureRouteMethods writes each routed specialization's dispatcher.
-func emitCaptureRouteMethods(pool *constPool, methods *[]methodInfo) error {
+func (b *programBuild) emitCaptureRouteMethods() error {
+	pool := b.pool
 	for _, route := range captureRoutes {
-		if route.emitted {
+		if route.emitted > len(route.targets) {
 			continue
 		}
-		route.emitted = true
+		route.emitted = 1 + len(route.targets)
 		a := newAssembler(pool)
 		slot := 0
 		for _, typ := range route.sig.params {
@@ -565,7 +566,7 @@ func emitCaptureRouteMethods(pool *constPool, methods *[]methodInfo) error {
 		if err != nil {
 			return err
 		}
-		*methods = append(*methods, method)
+		b.put(method)
 	}
 	return nil
 }

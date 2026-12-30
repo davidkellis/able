@@ -45,7 +45,8 @@ import (
 // ABLE_GRAAL_PRUNE=strict reports a miss as a compile error instead of
 // falling back; ABLE_GRAAL_PRUNE=late leaves out every library body, to test
 // that a body compiled at its first call behaves as one compiled in advance;
-// ABLE_GRAAL_PRUNE_DEBUG=1 prints what was pruned.
+// ABLE_GRAAL_PRUNE=open does not close a program (closed_program.go), so that
+// its jar keeps what nothing calls; ABLE_GRAAL_PRUNE_DEBUG=1 prints what was pruned.
 
 // alwaysReachableNames are the methods the runtime or the lowering of
 // ordinary syntax calls without naming them in source: Display for printing
@@ -82,6 +83,7 @@ type deadCodePlan struct {
 	late      *lateBodies     // entries of pruned functions; nil without dynamic code
 	libraries []*linkedLibrary
 	open      openFieldUse
+	demand    demandPlan
 }
 
 func (p *deadCodePlan) noteReference(pool *constPool, name string) {
@@ -534,6 +536,10 @@ func (p *deadCodePlan) selects(fn *fnSig) bool {
 		return true // synthesized by the lowering (adapters, explicit impl entries)
 	}
 	if p.reachable[name] && p.ownerReachable(fn) && !(p.keepsEntries() && deadCodeMode() == "late") {
+		return p.keepsEntries() || !p.demand.hold(fn, true)
+	}
+	if !p.keepsEntries() && !p.demand.hold(fn, false) {
+		delete(p.pruned, fn.jvm)
 		return true
 	}
 	p.pruned[fn.jvm] = true

@@ -1,0 +1,42 @@
+import able.collections.hash_map
+import able.numbers.bigint.{BigInt}
+import able.numbers.rational.{Rational}
+import able.time.{Duration}
+
+## Implementations and methods that no code names: the program reaches them
+## through an interface value, a bound, derived code or the members of a union.
+
+fn shown(value: Display) -> String { value.to_string() }
+
+fn largest<T: Ord>(first: T, values: Array T) -> T {
+  best := first
+  for value in values { if value > best { best = value } }
+  best
+}
+
+struct Price { amount: BigInt, currency: String }
+derive Eq, Hash for Price
+
+union Quantity = BigInt | Duration
+
+interface Describe for T {
+  fn describe(self: Self) -> String { `<${self.name()}>` }
+  fn name(self: Self) -> String
+}
+impl Describe for BigInt { fn name(self: Self) -> String { `big ${self}` } }
+impl Describe for Price { fn name(self: Self) -> String { `price ${self.amount}` } }
+
+fn main() -> !void {
+  print(shown(Duration.from_millis(1500)))
+  print(largest(Rational.new(1, 3), [Rational.new(1, 2), Rational.new(2, 5)]))
+
+  prices: HashMap Price i32 := HashMap.new()
+  prices[Price { amount: BigInt.from_i64(7), currency: "EUR" }] = 4
+  print(prices[Price { amount: BigInt.from_i64(7), currency: "EUR" }]!)
+
+  quantities: Array Quantity := [BigInt.from_i64(12), Duration.from_millis(20)]
+  for quantity in quantities { print(quantity) }
+
+  things: Array Describe := [BigInt.from_i64(5), Price { amount: BigInt.from_i64(8), currency: "SEK" }]
+  for thing in things { print(thing.describe()) }
+}

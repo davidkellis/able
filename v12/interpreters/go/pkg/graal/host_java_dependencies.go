@@ -12,13 +12,36 @@ import (
 
 const hostJavaPackage = "able/prog/"
 
+// hostClasspath is what javac may see: the class files of the program and the
+// names of its other entries.
+type hostClasspath struct {
+	names []string
+	entry func(name string) ([]byte, error) // nil for a name not in names
+}
+
+func mapClasspath(files map[string][]byte) hostClasspath {
+	return hostClasspath{sortedKeys(files), func(name string) ([]byte, error) { return files[name], nil }}
+}
+
+func (c hostClasspath) all() (map[string][]byte, error) {
+	files := map[string][]byte{}
+	for _, name := range c.names {
+		body, err := c.entry(name)
+		if err != nil {
+			return nil, err
+		}
+		files[name] = body
+	}
+	return files, nil
+}
+
 // hostJavaDependencies returns the classpath entries javac can observe while
 // compiling sources: entries a source name can resolve to, closed over class
 // file references, member classes and enclosing classes. Entries outside the
 // generated package are always included.
-func hostJavaDependencies(classes map[string][]byte, sources map[string][]byte) (map[string][]byte, error) {
-	names := make([]string, 0, len(classes))
-	for name := range classes {
+func hostJavaDependencies(classes hostClasspath, sources map[string][]byte) (map[string][]byte, error) {
+	names := make([]string, 0, len(classes.names))
+	for _, name := range classes.names {
 		upper := strings.ToUpper(name)
 		// Archive metadata can change how the classpath is read.
 		if upper == "META-INF/MANIFEST.MF" || strings.HasPrefix(upper, "META-INF/VERSIONS/") {
@@ -32,11 +55,19 @@ func hostJavaDependencies(classes map[string][]byte, sources map[string][]byte) 
 	tokens := javaSourceTokens(sources)
 	deps := map[string][]byte{}
 	var queue []string
+	var failure error
 	include := func(name string) {
 		if _, done := deps[name]; done {
 			return
 		}
-		if body, ok := classes[name]; ok && strings.HasSuffix(name, ".class") {
+		if !strings.HasSuffix(name, ".class") {
+			return
+		}
+		body, err := classes.entry(name)
+		if err != nil && failure == nil {
+			failure = err
+		}
+		if body != nil {
 			deps[name] = body
 			queue = append(queue, name)
 		}
@@ -80,7 +111,7 @@ func hostJavaDependencies(classes map[string][]byte, sources map[string][]byte) 
 			}
 		}
 	}
-	return deps, nil
+	return deps, failure
 }
 
 // classReferences finds generated-package binary names in a constant. Generic

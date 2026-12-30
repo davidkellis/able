@@ -35,7 +35,7 @@ type hostJavaCompiler struct {
 	options []string
 }
 
-func compileHostJava(classes map[string][]byte, sources map[string][]byte) (map[string][]byte, error) {
+func compileHostJava(classes hostClasspath, sources map[string][]byte) (map[string][]byte, error) {
 	command, options, err := javaExternCompiler()
 	if err != nil {
 		return nil, err
@@ -52,7 +52,11 @@ func compileHostJava(classes map[string][]byte, sources map[string][]byte) (map[
 			return output, nil
 		}
 	}
-	return compiler.compile(classes, sources)
+	all, err := classes.all()
+	if err != nil {
+		return nil, err
+	}
+	return compiler.compile(all, sources)
 }
 
 func (compiler hostJavaCompiler) compile(classes map[string][]byte, sources map[string][]byte) (map[string][]byte, error) {
@@ -112,7 +116,7 @@ func sortedKeys[V any](values map[string]V) []string {
 	return keys
 }
 
-func hostJavaCachePath(compiler hostJavaCompiler, classes map[string][]byte, sources map[string][]byte) (string, string, map[string][]byte, error) {
+func hostJavaCachePath(compiler hostJavaCompiler, classes hostClasspath, sources map[string][]byte) (string, string, map[string][]byte, error) {
 	deps, err := hostJavaDependencies(classes, sources)
 	if err != nil {
 		return "", "", nil, err

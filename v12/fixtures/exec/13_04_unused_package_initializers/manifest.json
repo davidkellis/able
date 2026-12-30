@@ -1,0 +1,11 @@
+{
+  "description": "The initializers of imported packages run in order although nothing uses the packages",
+  "expect": {
+    "stdout": [
+      "initialize quiet",
+      "initialize setup",
+      "initialize main",
+      "main 7"
+    ]
+  }
+}

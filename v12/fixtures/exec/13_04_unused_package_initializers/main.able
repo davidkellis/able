@@ -1,0 +1,8 @@
+import able.std
+import unused_package_initializers.setup
+
+fn never_called() -> i64 { [3, 1, 2].sorted().len() }
+
+own := do { print("initialize main"); 7 }
+
+fn main() -> void { print(`main ${own}`) }

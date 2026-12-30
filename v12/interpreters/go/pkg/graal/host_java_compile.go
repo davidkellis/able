@@ -129,28 +129,13 @@ func javaHostClass(owner string, externs []*javaExtern) (string, error) {
 // observe; see compileHostJava). Generated adapters use direct typed access;
 // neither discovery nor conversion requires reflective hot calls.
 func addJavaExternClasses(classes map[string][]byte, fns []*fnSig) error {
-	groups := map[string][]*javaExtern{}
+	var externs []*javaExtern
 	for _, sig := range fns {
 		if sig.extern != nil {
-			groups[sig.extern.owner] = append(groups[sig.extern.owner], sig.extern)
+			externs = append(externs, sig.extern)
 		}
 	}
-	if len(groups) == 0 {
-		return nil
-	}
-	support, err := dynSources.ReadFile("dynruntime/HostSupport.java")
-	if err != nil {
-		return err
-	}
-	sources := map[string][]byte{"HostSupport.java": support}
-	for _, owner := range sortedKeys(groups) {
-		body, err := javaHostClass(owner, groups[owner])
-		if err != nil {
-			return err
-		}
-		sources[strings.TrimPrefix(owner, "able/prog/")+".java"] = []byte(body)
-	}
-	compiled, err := compileHostJava(classes, sources)
+	compiled, err := javaExternClasses(mapClasspath(classes), externs)
 	if err != nil {
 		return err
 	}
@@ -161,6 +146,29 @@ func addJavaExternClasses(classes map[string][]byte, fns []*fnSig) error {
 		classes[name] = compiled[name]
 	}
 	return nil
+}
+
+func javaExternClasses(classes hostClasspath, externs []*javaExtern) (map[string][]byte, error) {
+	if len(externs) == 0 {
+		return nil, nil
+	}
+	groups := map[string][]*javaExtern{}
+	for _, external := range externs {
+		groups[external.owner] = append(groups[external.owner], external)
+	}
+	support, err := dynSources.ReadFile("dynruntime/HostSupport.java")
+	if err != nil {
+		return nil, err
+	}
+	sources := map[string][]byte{"HostSupport.java": support}
+	for _, owner := range sortedKeys(groups) {
+		body, err := javaHostClass(owner, groups[owner])
+		if err != nil {
+			return nil, err
+		}
+		sources[strings.TrimPrefix(owner, "able/prog/")+".java"] = []byte(body)
+	}
+	return compileHostJava(classes, sources)
 }
 
 func javaExternCompiler() (string, []string, error) {

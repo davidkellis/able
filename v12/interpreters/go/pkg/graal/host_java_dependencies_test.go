@@ -44,7 +44,7 @@ public final class Host_x { static Outcome run(HostHandles.IoHandle handle, Stri
 }
 
 func TestHostJavaDependenciesObservableClasspath(t *testing.T) {
-	deps, err := hostJavaDependencies(hostJavaTestClasspath(), hostJavaTestSources())
+	deps, err := hostJavaDependencies(mapClasspath(hostJavaTestClasspath()), hostJavaTestSources())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +58,7 @@ func TestHostJavaDependenciesObservableClasspath(t *testing.T) {
 		t.Fatalf("dependencies %v, want %v", got, want)
 	}
 	escaped := map[string][]byte{"Host_y.java": []byte(`class Host_y { Unrelated u; }`)}
-	deps, err = hostJavaDependencies(hostJavaTestClasspath(), escaped)
+	deps, err = hostJavaDependencies(mapClasspath(hostJavaTestClasspath()), escaped)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,7 +67,7 @@ func TestHostJavaDependenciesObservableClasspath(t *testing.T) {
 	}
 	manifest := hostJavaTestClasspath()
 	manifest["META-INF/MANIFEST.MF"] = []byte("Class-Path: elsewhere.jar\n")
-	if _, err := hostJavaDependencies(manifest, hostJavaTestSources()); err == nil {
+	if _, err := hostJavaDependencies(mapClasspath(manifest), hostJavaTestSources()); err == nil {
 		t.Fatal("archive metadata must bypass the cache")
 	}
 }
@@ -81,7 +81,7 @@ func TestHostJavaCacheKeyFollowsObservableInputs(t *testing.T) {
 	compiler := hostJavaCompiler{command: javac, options: []string{"--release", "21"}}
 	key := func(classes map[string][]byte, sources map[string][]byte, compiler hostJavaCompiler) string {
 		t.Helper()
-		_, key, _, err := hostJavaCachePath(compiler, classes, sources)
+		_, key, _, err := hostJavaCachePath(compiler, mapClasspath(classes), sources)
 		if err != nil {
 			t.Fatal(err)
 		}

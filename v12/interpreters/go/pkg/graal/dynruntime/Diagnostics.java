@@ -153,7 +153,7 @@ public final class Diagnostics {
     }
 
     private static String errorMessage(Object value) {
-        if (value == null || !implementsInterface(value.getClass(), "Error")) return null;
+        if (value == null || !isError(value.getClass())) return null;
         try {
             return (String) value.getClass().getMethod("message").invoke(value);
         } catch (ReflectiveOperationException unavailable) {
@@ -161,15 +161,12 @@ public final class Diagnostics {
         }
     }
 
-    // Able interfaces compile to JVM interfaces named able.prog.<Name> or
-    // able.prog.I_<package>_<Name>.
-    private static boolean implementsInterface(Class<?> type, String name) {
+    // Able's Error compiles to able.prog.Error or able.prog.I_<package>_Error.
+    private static boolean isError(Class<?> type) {
         for (Class<?> current = type; current != null; current = current.getSuperclass()) {
-            for (Class<?> iface : current.getInterfaces()) {
-                String full = iface.getName();
-                if (full.equals("able.prog." + name) || full.endsWith("_" + name) || implementsInterface(iface, name)) {
-                    return true;
-                }
+            for (Class<?> face : current.getInterfaces()) {
+                String name = face.getName();
+                if (name.equals("able.prog.Error") || name.endsWith("_Error") || isError(face)) return true;
             }
         }
         return false;

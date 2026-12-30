@@ -1,0 +1,4 @@
+{
+  "description": "Library implementations reached only through interface values, bounds, derived code and union members",
+  "expect": { "stdout": ["1.5s", "1/2", "4", "12", "20ms", "<big 5>", "<price 8>"] }
+}

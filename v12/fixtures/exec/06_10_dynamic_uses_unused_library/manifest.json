@@ -1,0 +1,4 @@
+{
+  "description": "Code defined at run time calls functions that the compiled program never uses",
+  "expect": { "stdout": ["15", "a-b"] }
+}

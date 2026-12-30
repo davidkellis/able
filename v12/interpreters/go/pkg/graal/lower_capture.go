@@ -409,22 +409,8 @@ func noteBoundPattern(pattern ast.Pattern, bound map[string]bool) {
 	})
 }
 
-func addCellClasses(classes map[string][]byte) error {
-	for _, spec := range []struct{ class, field string }{
-		{cellLongClass, "J"},
-		{cellFloatClass, "F"},
-		{cellDoubleClass, "D"},
-		{cellBoolClass, "Z"},
-		{cellRefClass, "Ljava/lang/Object;"},
-	} {
-		body, err := emitCellClass(spec.class, spec.field)
-		if err != nil {
-			return err
-		}
-		classes[spec.class+".class"] = body
-	}
-	return nil
-}
+var cellFields = map[string]string{cellLongClass: "J", cellFloatClass: "F", cellDoubleClass: "D", cellBoolClass: "Z",
+	cellRefClass: "Ljava/lang/Object;"}
 
 func emitCellClass(class, field string) ([]byte, error) {
 	pool := newConstPool()
