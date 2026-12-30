@@ -669,6 +669,7 @@
   {"id": "exec/14_03_equality_identity","status": "seeded","spec_sections": ["14.1.5"],"focus": "== through Eq/PartialEq for arrays, maps, member comparisons and singletons, the Eq identity shortcut, and same() identity"},
   {"id": "exec/14_03_equality_requires_eq_diag","status": "seeded","spec_sections": ["14.1.5"],"focus": "== on a struct without PartialEq/Eq is a compile-time error"},
   {"id": "exec/14_03_optional_char_equality","status": "seeded","spec_sections": ["14.1.4"],"focus": "== on optional, fallible and union chars"},
+  {"id": "exec/14_03_ord_from_cmp","status": "seeded","spec_sections": ["14.1.5","10.2.2"],"focus": "partial_cmp follows from cmp in an Ord implementation"},
   {"id": "exec/14_03_ordering_equality","status": "seeded","focus": "ordinary equality and inequality of Ordering markers","spec_sections": ["14.1.5","10.2.2"]},
   {"id": "exec/14_03_regex_option_rejection","status": "seeded","spec_sections": ["14.2"],"focus": "unicode=false makes \\w ASCII-only; unicode_case and grapheme_mode reject at compile time rather than silently changing matching semantics"},
   {"id": "exec/14_04_hash_kernel_values","status": "seeded","spec_sections": ["14.1.5","4.4","4.6"],"focus": "kernel hash storage preserves aliases, clone independence, nil values and primitive keys"},

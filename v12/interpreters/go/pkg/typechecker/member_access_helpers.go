@@ -297,6 +297,9 @@ func (c *Checker) missingMemberMessage(object Type, owner, name string) string {
 	if found {
 		return fmt.Sprintf("typechecker: %s is a type-qualified function; call %s.%s(...)", name, owner, name)
 	}
+	if owner == "void" {
+		return fmt.Sprintf("typechecker: cannot access member '%s': the expression before it has no value (void)", name)
+	}
 	return fmt.Sprintf("typechecker: struct '%s' has no member '%s'%s", owner, name, c.hiddenMemberNote(object, name))
 }
 

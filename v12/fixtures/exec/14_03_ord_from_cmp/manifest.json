@@ -1,0 +1,13 @@
+{
+  "description": "an Ord implementation from cmp alone",
+  "expect": {
+    "stdout": [
+      "true",
+      "false",
+      "9",
+      "10",
+      "true"
+    ],
+    "exit": 0
+  }
+}
