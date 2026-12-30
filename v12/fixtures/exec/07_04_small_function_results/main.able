@@ -1,0 +1,150 @@
+import able.collections.array.*
+
+struct Refused { why: String }
+impl Error for Refused {
+  fn message(self: Self) -> String { self.why }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+struct Cell T { value: T }
+
+methods Cell T {
+  fn read(self: Self, wanted: bool) -> ?T {
+    if !wanted { return nil }
+    self.value
+  }
+  fn swap(self: Self, next: T) -> T {
+    old := self.value
+    self.value = next
+    old
+  }
+}
+
+fn note(log: Array String, name: String, value: i64) -> i64 {
+  log.push(name)
+  value
+}
+
+fn weigh(a: i64, b: i64, c: i64) -> i64 {
+  if a > b { return a - c }
+  if b > c { return b * 10 + a }
+  c * 100 + b * 10 + a
+}
+
+fn half(n: i64) -> !i64 {
+  if n < 0 { return Refused { why: `negative ${n}` } }
+  if (n .& 1) == 1 { return Refused { why: `odd ${n}` } }
+  n // 2
+}
+
+fn quarter(n: i64) -> !i64 { half(half(n)!) }
+
+fn positive(n: i64) -> ?i64 { if n > 0 { n } else { nil } }
+
+fn first_positive(a: i64, b: i64) -> ?i64 {
+  positive(a) match {
+    case nil => positive(b),
+    case n: i64 => n
+  }
+}
+
+fn keep<T>(value: ?T, other: T) -> T { value or { other } }
+
+fn pick<T>(flag: bool, value: T) -> ?T {
+  if flag { return value }
+  nil
+}
+
+fn depth(n: i64) -> i64 {
+  if n <= 0 { return 0 }
+  1 + depth(n - 1)
+}
+
+fn even(n: i64) -> bool { if n == 0 { true } else { odd(n - 1) } }
+fn odd(n: i64) -> bool { if n == 0 { false } else { even(n - 1) } }
+
+fn describe(n: i64) -> String {
+  quarter(n) match {
+    case e: Error => e.message(),
+    case v: i64 if v > 10 => `large ${v}`,
+    case 1 => "one",
+    case v: i64 => `small ${v}`
+  }
+}
+
+fn bound(n: i64) -> String {
+  if v: i64 = positive(n) { return `bound ${v}` }
+  "unbound"
+}
+
+fn total(xs: Array i64) -> !i64 {
+  sum := 0
+  i := 0
+  while i < 4 {
+    sum = sum + xs[i]!
+    i = i + 1
+  }
+  sum
+}
+
+fn grade(n: i64) -> ?i64 {
+  p := positive(n)!
+  if p > 5 { 1 } else { 0 }
+}
+
+fn both(xs: Array i64, i: i64, j: i64) -> ?i64 { xs.get(i)! + xs.get(j)! }
+
+fn main() -> void {
+  log: Array String := Array.new()
+  print(weigh(note(log, "a", 3), note(log, "b", 2), note(log, "c", 1)))
+  print(1000 + weigh(note(log, "d", 1), note(log, "e", 3), note(log, "f", 2)) * 2)
+  print(weigh(note(log, "g", 1), weigh(note(log, "h", 1), note(log, "i", 1), note(log, "j", 1)), 500))
+  print(log.len())
+  i := 0
+  while i < log.len() {
+    print(log.get(i) or { "?" })
+    i = i + 1
+  }
+
+  for n in [8, 6, 5, -4, 80, 4, 12] { print(describe(n)) }
+  for n in [3, 0, -3] { print(bound(n)) }
+
+  print(first_positive(0, 5) or { -1 })
+  print(first_positive(4, 5) or { -1 })
+  print(first_positive(0, 0) or { -1 })
+  print(100 + (half(7) or { 1 }) + (half(8) or { 1 }))
+
+  cell := Cell { value: "x" }
+  print(cell.read(true) or { "none" })
+  print(cell.read(false) or { "none" })
+  print(cell.swap("y"))
+  print(cell.value)
+  number := Cell { value: 1.5 }
+  print(number.swap(2.5) + (number.read(true) or { 0.0 }))
+
+  print(keep(pick(true, 7), 9))
+  print(keep(pick(false, 7), 9))
+  print(keep(pick(true, "s"), "t"))
+  print(keep(pick(false, "s"), "t"))
+
+  stored := half(3)
+  print(stored match { case e: Error => e.message(), case v: i64 => `${v}` })
+  kept := positive(9)
+  print(kept or { 0 })
+
+  xs: Array i64 := [1, 2, 3, 4]
+  print(total(xs) or { -1 })
+  print(total([1, 2]) match { case e: IndexError => `index ${e.index} of ${e.length}`, case _ => "no error" })
+  xs.set(1, 20)
+  xs.set(9, 20)
+  print(xs.set(-1, 0) match { case e: IndexError => `index ${e.index} of ${e.length}`, case _ => "stored" })
+  print(xs.get(1) or { 0 })
+
+  print(both(xs, 0, 1) or { -1 })
+  print(both(xs, 0, 7) or { -1 })
+
+  for n in [9, 2, -1] { print(grade(n) match { case g: i64 => g, case nil => -1 }) }
+
+  print(depth(50))
+  print(even(11))
+}

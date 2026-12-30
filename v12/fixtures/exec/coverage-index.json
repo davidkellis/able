@@ -1155,5 +1155,7 @@
   {"id": "exec/08_02_empty_ranges", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "ranges that end below their start are empty; loops end at extreme values; run-time code"},
   {"id": "exec/08_02_descending_ranges", "status": "seeded", "spec_sections": ["8.2.5", "6.3.2"], "focus": "up_to and down_to in loops, methods, equality, printing, fields and run-time code"},
   {"id": "exec/08_02_range_steps", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "step_by of ranges: both directions, wide steps, len, contains, errors, run-time code"},
-  {"id": "exec/08_02_range_calls_diag", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "diagnostics of up_to and down_to"}
+  {"id": "exec/08_02_range_calls_diag", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "diagnostics of up_to and down_to"},
+  {"id": "exec/07_04_small_function_results", "status": "seeded", "spec_sections": ["7.4", "11.2", "8.1"], "focus": "argument order, early return, nil and error results, nesting, generics and recursion of small functions"},
+  {"id": "exec/06_10_dynamic_redefined_small_function", "status": "seeded", "spec_sections": ["6.10"], "focus": "redefining a small run-time function"}
 ]

@@ -1,0 +1,15 @@
+## A small function defined at run time may be replaced: every call sees the
+## definition of that moment, also from a small function that calls it.
+fn twice(n: i64) -> i64 { n * 2 }
+
+fn main() -> void {
+  p := dyn.def_package("redefined.small")!!
+  p.def("fn step(n: i64) -> i64 { n + 1 }\nfn through(n: i64) -> i64 { step(n) }")!!
+  dynimport redefined.small.{step, through}
+  print(step(1))
+  print(through(1))
+  p.def("fn step(n: i64) -> i64 { n + 100 }")!!
+  print(step(1))
+  print(through(1))
+  print(twice(4))
+}
