@@ -23,11 +23,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - **10.2.6** derives for a struct without fields, which 4.5.1 makes a singleton.
 - **13.6** describes installing the stdlib on first use, 13.6.3 an error.
 
-## Decided 2026-12-23, to implement
-
-- `4.add(5)` with a free `add` and an imported `Add` is an ambiguity (9.4); the
-  example in 7.4.3 needs a note.
-
 ## Silent or ambiguous
 
 - A value several members of a union could hold (`i16` into `i32 | i64`).

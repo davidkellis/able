@@ -2935,6 +2935,9 @@ Notes:
 ```able
 fn add(a: i32, b: i32) -> i32 { a + b }
 res = 4.add(5) ## Resolved via Method Call Syntax to add(4, 5) -> 9
+## With `Add` imported as well (`import able.core.interfaces.{Add}`), `4.add(5)`
+## is ambiguous (§9.4): the method `Add.add` of `i32` fits equally well. Write
+## `4 + 5`, `add(4, 5)` or `Add.add(4, 5)`.
 
 ## Inherent instance methods are also callable via UFCS:
 methods Point {
