@@ -1,0 +1,10 @@
+interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { deco(`${self}`) } }
+private fn deco(s: String) -> String { `<${s}>` }
+derive rule Show for struct T {
+  fn show(self: Self) -> String {
+    s := ""
+    each f in T { s = `${s}${f.name}${deco(f.value.show())}` }
+    s
+  }
+}

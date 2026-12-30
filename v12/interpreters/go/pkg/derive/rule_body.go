@@ -427,7 +427,7 @@ func (b *ruleBody) statements(body []ast.Statement, scope *ruleScope) []ast.Stat
 			out = append(out, copied)
 		}
 		if i == len(body)-1 {
-			out = append(out, ast.ID("void")) // `each` has no value
+			out = append(out, ast.NewBlockExpression(nil)) // void: `each` has no value
 		}
 	}
 	return out

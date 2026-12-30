@@ -1,0 +1,4 @@
+struct Point { x: i64, y: i64 }
+derive Eq for Point                   ## comes with Point
+private derive Clone for Point        ## for this package
+fn twice(p: Point) -> Array Point { [p, p.clone()] }

@@ -1,0 +1,104 @@
+package exec_10_02_derive_rule_errors
+
+import able.text.string.{contains}
+
+## check defines a wrong package at run time and looks for the message.
+fn check(label: String, code: String, message: String) -> void {
+  p := dyn.def_package("wrong") match { case e: Error => { raise e }, case p => p }
+  p.def(code) match {
+    case e: Error => {
+      if e.message().contains(message) { print(label) } else { print(`${label}: ${e.message()}`) }
+    },
+    case void => print(`${label}: accepted`)
+  }
+}
+
+fn main() {
+  check("field", "struct P { x: i64 }
+interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { \"i\" } }
+derive rule Show for struct T { fn show(self: Self) -> String { each field in T { print(field.value.show()) }
+ \"\" } }
+struct Q { p: P }
+derive Show for Q", "cannot derive Show for Q: field 'p' of type P does not implement Show")
+  check("bound", "struct P { x: i64 }
+interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { \"i\" } }
+derive rule Show for struct T where each field: Show + Eq { fn show(self: Self) -> String { each field in T { print(field.value.show()) }
+ \"\" } }
+struct Q { p: P }
+impl Show for P { fn show(self: Self) -> String { \"p\" } }
+derive Show for Q", "cannot derive Show for Q: field 'p' of type P does not implement Eq")
+  check("no rule", "struct P { x: i64 }
+interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { \"i\" } }
+derive Show for P", "Show is not derivable: this package, which declares it, has no `derive rule Show`")
+  check("union", "struct P { x: i64 }
+union U = P | i64
+interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { \"i\" } }
+derive rule Show for struct T { fn show(self: Self) -> String { each field in T { print(field.value.show()) }
+ \"\" } }
+derive Show for U", "cannot derive Show for U: it is a union, and `derive rule Show` is for structs; write `impl Show for U`")
+  check("primitive", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { \"i\" } }
+derive rule Show for struct T { fn show(self: Self) -> String { each field in T { print(field.value.show()) }
+ \"\" } }
+derive Show for bool", "derive needs a struct type: bool")
+  check("positional", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { \"i\" } }
+derive rule Show for struct T { fn show(self: Self) -> String { each field in T { print(field.name) }
+ \"\" } }
+struct Q { i64, i64 }
+derive Show for Q", "cannot derive Show for Q: its fields have no names, and the rule uses field.name")
+  check("arguments", "struct P { x: i64 }
+interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { \"i\" } }
+derive rule Show for struct T { fn show(self: Self) -> String { each field in T { print(field.value.show()) }
+ \"\" } }
+derive Show i64 for P", "Show has 0 type arguments, and this derive gives 1")
+  check("foreign", "derive rule Display for struct T { fn to_string(self: Self) -> String { \"\" } }", "a derive rule stands in the package that declares its interface, and this one declares no interface Display")
+  check("two rules", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { \"i\" } }
+derive rule Show for struct T { fn show(self: Self) -> String { each field in T { print(field.value.show()) }
+ \"\" } }
+derive rule Show for struct T { fn show(self: Self) -> String { 
+ \"\" } }
+", "Show has two derive rules")
+  check("extra method", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { \"i\" } }
+derive rule Show for struct T { fn show(self: Self) -> String { \"\" }
+ fn more(self: Self) -> i64 { 1 } }", "more is not a method of Show")
+  check("rule arguments", "interface Conv A for T { fn conv(self: Self) -> A }
+derive rule Conv i64 for struct T { fn conv(self: Self) -> i64 { 1 } }", "so i64 stands for one with a new name: `derive rule Conv A for struct T`")
+  check("argument count", "interface Conv A for T { fn conv(self: Self) -> A }
+derive rule Conv for struct T { fn conv(self: Self) -> i64 { 1 } }", "the derive rule names 0 type arguments of Conv, which has 1")
+  check("bare field", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { \"i\" } }
+derive rule Show for struct T { fn show(self: Self) -> String { each field in T { print(field) }
+ \"\" } }
+", "'field' stands for a field: use field.name, field.value or field.Type")
+  check("member", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { \"i\" } }
+derive rule Show for struct T { fn show(self: Self) -> String { each field in T { print(field.kind) }
+ \"\" } }
+", "a field has no 'kind' in a derive rule: use field.name, field.value or field.Type")
+  check("other type", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { \"i\" } }
+derive rule Show for struct T { fn show(self: Self) -> String { each field in U { print(field.name) }
+ \"\" } }
+", "`each field in U`: a rule can go through the fields of T only")
+  check("no self", "interface Make for T { fn make() -> i64 }
+derive rule Make for struct T { fn make() -> i64 { each field in T { print(field.value) }
+ 1 } }", "field.value is the field of a value, and this method has no `self`")
+  check("literal", "interface Make for T { fn make() -> Self }
+derive rule Make for struct T { fn make() -> Self { T { each field => field.Type.make(), id: 1 } } }", "`each` gives every field of the literal, so nothing can stand beside it")
+  check("known fields", "interface Make for T { fn make() -> Self }
+derive rule Make for struct T { fn make() -> Self { T { id: 1 } } }", "write `T { each field => value }`: a rule does not know the fields of T")
+  check("declaration", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { \"i\" } }
+derive rule Show for struct T { fn show(self: Self) -> String { struct Inner {}
+ \"\" } }
+", "cannot stand in a method of a derive rule: write it beside the rule")
+  check("outside", "fn f() { each field in T { print(1) } }", "`each` stands for the fields of the struct in a `derive rule` only")
+}

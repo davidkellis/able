@@ -107,7 +107,11 @@ func programHasDerives(program *driver.Program) bool {
 }
 
 func moduleHasDerives(module *driver.Module) bool {
-	for _, statement := range module.AST.Body {
+	return bodyHasDerives(module.AST.Body)
+}
+
+func bodyHasDerives(body []ast.Statement) bool {
+	for _, statement := range body {
 		if declaration, ok := statement.(*ast.ImplementationDefinition); ok && declaration.Derived {
 			return true
 		}

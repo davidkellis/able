@@ -1,0 +1,44 @@
+import exec_10_02_derive_rule_names.words
+import exec_10_02_derive_rule_names.words.{wrap, note, Note, banner}
+
+interface Show for T { fn show(self: Self) -> String }
+interface Names for T { fn names() -> Array String }
+interface Conv A for T { fn conv(self: Self, seed: A) -> Array A }
+interface Has X for T { fn give(self: Self, x: X) -> X }
+
+private struct Out { text: String }
+private fn join(out: Out, piece: String) -> Out { Out { text: `${out.text}${piece};` } }
+private count := 0
+private fn tick() -> i64 { count = count + 1; count }
+
+impl Show for i64 { fn show(self: Self) -> String { `${self}` } }
+impl Show for String { fn show(self: Self) -> String { self.shout() } }
+impl Show for ?T where T: Show {
+  fn show(self: Self) -> String { self match { case nil => "none", case x: T => x.show() } }
+}
+
+derive rule Show for struct T {
+  fn show(self: Self) -> String {
+    out := Out { text: "" }
+    each f in T {
+      text := f.value.show()
+      out = join(out, `${f.name}=${text.shout()}`)
+      out = out.join("|".banner())
+      n: Note := note("n")
+      out = join(out, wrap(n.text))
+    }
+    `${out.text}${tick() > 0}`
+  }
+}
+derive rule Names for struct T {
+  fn names() -> Array String {
+    list: Array String := []
+    each x in T { list.push(x.name) }
+    list
+  }
+}
+derive rule Has X for struct T where each f: Show {
+  fn give(self: Self, x: X) -> X { each f in T { print(f.value.show()) }; x }
+}
+struct Local { a: i64 }
+derive Show, Names for Local

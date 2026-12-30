@@ -1,0 +1,12 @@
+{
+  "description": "The example of the specification: where each field, interface parameters and rules over names only",
+  "expect": {
+    "stdout": [
+      "7",
+      "yes",
+      "[id, open]",
+      "[channel]"
+    ],
+    "exit": 0
+  }
+}

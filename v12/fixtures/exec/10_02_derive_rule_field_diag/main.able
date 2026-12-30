@@ -1,0 +1,10 @@
+package exec_10_02_derive_rule_field_diag
+
+interface Show for T { fn show(self: Self) -> String }
+interface Conv A for T { fn conv(self: Self) -> Array A }
+impl Show for i64 { fn show(self: Self) -> String { `${self}` } }
+struct Sock {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := ""; each field in T { s = `${s}${field.name}${field.value.show()}` }; s } }
+struct User { id: i64, socket: Sock }
+derive Show for User
+fn main() { print("x") }

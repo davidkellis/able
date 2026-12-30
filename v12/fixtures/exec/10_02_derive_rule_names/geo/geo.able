@@ -1,0 +1,4 @@
+import exec_10_02_derive_rule_names.show.{Show}
+struct Vec { x: i64, y: ?i64 }
+derive Show for Vec
+struct Line { from: Vec, to: Vec }

@@ -1,0 +1,16 @@
+{
+  "description": "The example of the specification: derive for structs: Eq, Hash, Clone, Default, Ord, PartialEq, PartialOrd; positional fields",
+  "expect": {
+    "stdout": [
+      "true",
+      "false",
+      "true",
+      "b",
+      "0,0",
+      "true",
+      "true",
+      "true"
+    ],
+    "exit": 0
+  }
+}

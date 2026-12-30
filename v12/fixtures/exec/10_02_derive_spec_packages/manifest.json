@@ -1,0 +1,11 @@
+{
+  "description": "The example of the specification: visibility of derived implementations across packages",
+  "expect": {
+    "stdout": [
+      "true",
+      "true",
+      "true"
+    ],
+    "exit": 0
+  }
+}

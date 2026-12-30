@@ -24,6 +24,8 @@ type ProgramChecker struct {
 	// notLoaded holds packages that are checked only so that messages can name
 	// them: the program does not load them, so it does not see their methods.
 	notLoaded map[string]bool
+	// brokenRules has the notes of derive rules with a mistake in them.
+	brokenRules []string
 }
 
 // NewProgramChecker constructs a session that can typecheck entire programs.
@@ -123,7 +125,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		}
 		diagnostics = append(diagnostics, pc.checkDeriveRules(mod, packages)...)
 	}
-	diagnostics = withoutRuleEchoes(diagnostics, packages)
+	diagnostics = pc.withoutRuleEchoes(diagnostics)
 	for i := range diagnostics {
 		diagnostics[i].Diagnostic.Message = shadow.SourceName(diagnostics[i].Diagnostic.Message)
 	}

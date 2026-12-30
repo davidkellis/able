@@ -1,0 +1,12 @@
+import exec_10_02_derive_spec_rule.show.{Show}
+
+struct User { id: i64, email: String }
+struct Pair A B { first: A, second: B }
+derive Show for User
+derive Show for Pair A B              ## where A: Show, B: Show
+
+fn main() {
+  user := User { id: 1, email: "a@b.org" }
+  print(user.show())                                ## id=1;email='a@b.org';
+  print(Pair { first: user, second: 2_i64 }.show()) ## first=id=1;email='a@b.org';;second=2;
+}

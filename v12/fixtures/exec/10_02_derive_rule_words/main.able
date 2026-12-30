@@ -1,0 +1,5 @@
+package exec_10_02_derive_rule_words
+
+rule := 1
+each := [1, 2]
+fn main() { print(rule + 1); for x in each { print(x) }; each.push(3); print(each) }

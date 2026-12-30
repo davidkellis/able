@@ -1,0 +1,13 @@
+{
+  "description": "The example of the specification: derive for generic structs: inferred constraints, where, one instance",
+  "expect": {
+    "stdout": [
+      "true",
+      "true",
+      "true",
+      "false",
+      "true"
+    ],
+    "exit": 0
+  }
+}

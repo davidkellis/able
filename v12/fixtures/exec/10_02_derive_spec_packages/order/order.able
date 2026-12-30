@@ -1,0 +1,2 @@
+import exec_10_02_derive_spec_packages.geo.{Point}
+derive Ord for Point                  ## order's own; `import exec_10_02_derive_spec_packages.order` brings it

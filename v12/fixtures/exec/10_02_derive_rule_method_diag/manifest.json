@@ -1,0 +1,8 @@
+{
+  "description": "a derive rule must define the methods without a default",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_derive_rule_method_diag/main.able:4:1 typechecker: impl Two for T missing method 'two'"
+    ]
+  }
+}
