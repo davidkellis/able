@@ -1181,5 +1181,6 @@
   {"id": "exec/08_02_descending_ranges", "status": "seeded", "spec_sections": ["8.2.5", "6.3.2"], "focus": "up_to and down_to in loops, methods, equality, printing, fields and run-time code"},
   {"id": "exec/08_02_range_steps", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "step_by of ranges: both directions, wide steps, len, contains, errors, run-time code"},
   {"id": "exec/08_02_range_calls_diag", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "diagnostics of up_to and down_to"},
-  {"id": "exec/10_02_07_union_members_generic_results", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "A generic method whose type parameter occurs only in the result, called on a union through its members."}
+  {"id": "exec/10_02_07_union_members_generic_results", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "A generic method whose type parameter occurs only in the result, called on a union through its members."},
+  {"id": "exec/10_02_07_union_members_scopes", "status": "seeded", "spec_sections": ["10.2.7", "13.5"], "focus": "Two packages with their own implementations for a member each use their own through the union."}
 ]

@@ -1,0 +1,6 @@
+interface Area for T { fn area(self: Self) -> f64 }
+struct Odd;
+impl Area for i64 { fn area(self: Self) -> f64 { 0.5 } }
+union Mixed = Odd | i64
+fn odd() -> Mixed { Odd }
+fn measure<T: Area>(x: T) -> f64 { x.area() }

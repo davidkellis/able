@@ -110,6 +110,9 @@ func followUnionMembers(value valType, want *ifaceLayout, structs map[string]*st
 		return false, nil
 	}
 	key := implementationEligibilityKey(value) + implementationContractKey(want)
+	if structBoundCheck > 0 {
+		key += ":bound" // sees every implementation
+	}
 	if followedUnions[key] != nil {
 		return true, nil
 	}
