@@ -1149,5 +1149,6 @@
   {"id": "exec/05_02_array_pattern_over_array_union", "status": "seeded", "spec_sections": ["5.2.5"], "focus": "array pattern in a declaration over a union of array types"},
   {"id": "exec/07_01_array_literal_adopts_expected_result", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "array literal argument adopts the element type of the call's expected result"},
   {"id": "exec/08_01_empty_array_in_branch", "status": "seeded", "spec_sections": ["8.1.1", "8.1.2", "11.3.2"], "focus": "empty array literal takes the array type of the other branches"},
-  {"id": "exec/11_03_future_through_ensure_and_rescue", "status": "seeded", "spec_sections": ["11.3.2", "12.2.3"], "focus": "a Future passes through ensure and rescue unjoined"}
+  {"id": "exec/11_03_future_through_ensure_and_rescue", "status": "seeded", "spec_sections": ["11.3.2", "12.2.3"], "focus": "a Future passes through ensure and rescue unjoined"},
+  {"id": "exec/14_01_05_optional_union_equality", "status": "seeded", "spec_sections": ["14.1.5", "4.6"], "focus": "an optional union and a Result of a union compare with a member by the value held"}
 ]

@@ -1,0 +1,16 @@
+{
+  "description": "an optional or failed union equals the member it holds, also for same(a, b) and in generic code",
+  "expect": {
+    "stdout": [
+      "true false false true",
+      "true false true",
+      "true false",
+      "true true",
+      "true false true true false",
+      "true true false",
+      "true false",
+      "true false true"
+    ],
+    "exit": 0
+  }
+}

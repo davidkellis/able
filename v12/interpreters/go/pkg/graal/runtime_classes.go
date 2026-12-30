@@ -110,6 +110,7 @@ var (
 		"UnicodeFold.java",
 		"UnicodeFoldData.java",
 		"UnicodeOrder.java",
+		"UnionView.java",
 		"WideDivision.java",
 		"WideInteger.java",
 	}
