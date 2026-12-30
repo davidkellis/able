@@ -39,7 +39,7 @@ func (g *gen) sourceAwaitArms(expr *ast.AwaitExpression) ([]sourceAwaitArm, valT
 		return []sourceAwaitArm{plan}, plan.result, true, nil
 	}
 	if len(list.Elements) == 0 {
-		return nil, valType{kind: kindUnit}, true, nil
+		return nil, unitType(), true, nil
 	}
 	var plans []sourceAwaitArm
 	var results []valType

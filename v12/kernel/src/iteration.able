@@ -529,7 +529,9 @@ interface Iterable T for Self {
   ## keys keep their order: `ages.sorted_by { entry => entry.key }`. Negate a
   ## number to sort from large to small. O(n log n).
   fn sorted_by<Key>(self: Self, key: T -> Key) -> Array T where Key: Ord {
-    self.sorted_with { a, b => key(a).cmp(key(b)) }
+    result := self.to_array()
+    __able_sort_by(result, key)
+    result
   }
 
   ## The elements in a new array in the order `compare` gives; elements it

@@ -6,7 +6,7 @@ const unitClass = "able/prog/Unit"
 
 func unitType() valType { return valType{kind: kindUnit, class: unitClass} }
 func valueType(typ valType) valType {
-	if typ.kind == kindVoid {
+	if typ.kind == kindVoid || typ.kind == kindUnit && typ.class == "" {
 		return unitType()
 	}
 	return typ

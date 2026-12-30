@@ -208,7 +208,7 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 		// `convert(2, show)`: the bound parameter types select an overload of
 		// `show`, whose result then binds the open result.
 		if inputs, found := g.formalCallbackInputs(tmpl, index, bound); found {
-			g.hint, g.hinted = funcType(inputs, valType{kind: kindUnit}), true
+			g.hint, g.hinted = funcType(inputs, unitType()), true
 			previous := g.openResultHint
 			g.openResultHint = true
 			defer func() { g.openResultHint = previous }()
