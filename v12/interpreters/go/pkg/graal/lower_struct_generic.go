@@ -323,7 +323,7 @@ func specializeStructArgs(tmpl *structTemplate, args []valType, structs map[stri
 			erasePolymorphicStructs(tmpl)
 			return nil, fmt.Errorf("struct %s names itself with growing type arguments", tmpl.name)
 		}
-		return nil, fmt.Errorf("expanding recursive generic layout for %s is not lowered yet", tmpl.name)
+		return nil, fmt.Errorf("struct %s contains itself with ever larger type arguments, which is not supported", tmpl.name)
 	}
 	bound := make(map[string]valType, len(tmpl.typeParams))
 	for i, name := range tmpl.typeParams {

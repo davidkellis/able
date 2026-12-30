@@ -153,7 +153,7 @@ func TestBinaryExpressionPromotesChainedNumericUnionSubtraction(t *testing.T) {
 	}
 }
 
-func TestBinaryExpressionFallsBackToUnsignedForU128(t *testing.T) {
+func TestBinaryExpressionReportsU128WithSignedOperand(t *testing.T) {
 	checker := New()
 	u128 := ast.IntegerTypeU128
 	i32 := ast.IntegerTypeI32
@@ -165,15 +165,8 @@ func TestBinaryExpressionFallsBackToUnsignedForU128(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 0 {
-		t.Fatalf("expected no diagnostics, got %v", diags)
-	}
-	typ, ok := checker.infer[expr]
-	if !ok {
-		t.Fatalf("expected inferred type for expression")
-	}
-	if name := typeName(typ); name != "u128" {
-		t.Fatalf("expected promoted type u128, got %s", name)
+	if len(diags) != 1 || !strings.Contains(diags[0].Message, "has no result type for u128 and i32") {
+		t.Fatalf("expected one promotion diagnostic, got %v", diags)
 	}
 }
 

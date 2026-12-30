@@ -1,0 +1,8 @@
+{
+  "description": "a block declares each function name once",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_07_local_overload_diag/main.able:6:3 typechecker: function 'twice' is already declared in this block; only top-level functions and methods can be overloaded (spec 7.7)"
+    ]
+  }
+}

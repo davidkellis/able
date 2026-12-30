@@ -1,0 +1,8 @@
+## Only top-level functions and methods are overloaded (spec 7.7): a block
+## declares each function name once.
+
+fn main() -> void {
+  fn twice(x: i32) -> i32 { x * 2 }
+  fn twice(x: String) -> String { x + x }
+  print(twice(4))
+}

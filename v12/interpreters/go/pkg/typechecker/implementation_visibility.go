@@ -73,7 +73,7 @@ func (pc *ProgramChecker) reexportedTypes(pkg string) map[string]bool {
 // homeImplementations returns every loaded implementation that a module with
 // these imports sees without importing its package: those at home, for the
 // interfaces of its direct and indirect dependencies.
-func (pc *ProgramChecker) homeImplementations(imports []*ast.ImportStatement) []ImplementationSpec {
+func (pc *ProgramChecker) homeImplementations(imports []*ast.ImportStatement, currentPackage string) []ImplementationSpec {
 	reached := map[string]bool{kernelPackageName: true, "": true}
 	var reach func(string)
 	reach = func(name string) {
@@ -94,6 +94,9 @@ func (pc *ProgramChecker) homeImplementations(imports []*ast.ImportStatement) []
 	}
 	var out []ImplementationSpec
 	for _, name := range pc.packageNames() {
+		if pc.outsideProgram(name, currentPackage) {
+			continue
+		}
 		for _, spec := range pc.exports[name].impls {
 			if spec.HomePackage && reached[pc.interfacePackage(name, spec)] {
 				out = append(out, spec)

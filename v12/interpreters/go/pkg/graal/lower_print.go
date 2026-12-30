@@ -12,7 +12,7 @@ func (g *gen) emitPrint(call *ast.FunctionCall) error {
 	if err != nil {
 		return err
 	}
-	if typ.kind == kindArray || typ.kind == kindHostHandle || typ.kind == kindFieldValue || typ.kind == kindStruct || typ.kind == kindInterface || typ.kind == kindWide || typ.kind == kindUnion || typ.kind == kindOption || typ.kind == kindResult || typ.kind == kindUnit || typ.kind == kindNil || (typ.kind == kindLong && (typ.unsigned || typ.character)) {
+	if !printsUnformatted(typ) {
 		if err := g.stringify(call, typ); err != nil {
 			return err
 		}
@@ -29,16 +29,17 @@ func (g *gen) emitPrint(call *ast.FunctionCall) error {
 		g.a.invoke(0xb8, consoleClass, "println", "("+typ.descriptor()+")V", false)
 	case kindString:
 		g.a.invoke(0xb8, consoleClass, "println", "(Ljava/lang/String;)V", false)
-	case kindPolyFunc, kindFunc, kindFuture:
-		g.a.popCat1()
-		if typ.kind == kindFuture {
-			g.a.ldcString("[future]")
-		} else {
-			g.a.ldcString("<function>")
-		}
-		g.a.invoke(0xb8, consoleClass, "println", "(Ljava/lang/String;)V", false)
-	default:
-		return g.fail(call, "print does not accept this value yet")
 	}
 	return nil
+}
+
+// printsUnformatted reports a value that Console prints without a String.
+func printsUnformatted(typ valType) bool {
+	switch typ.kind {
+	case kindLong:
+		return !typ.unsigned && !typ.character
+	case kindBool, kindFloat, kindDouble, kindString:
+		return true
+	}
+	return false
 }

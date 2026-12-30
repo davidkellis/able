@@ -1952,7 +1952,7 @@ Every size, count, capacity, index and offset of something held in memory is an
 `i64`: Arrays, Strings (bytes, chars and graphemes), maps, sets, queues and
 `Span`s. An `i32` or `u32` index widens to it (§6.3.2). A `u64` does not. There
 is no implicit narrowing: a program that keeps a length in an `i32` converts it
-(`arr.size().to_i32()!`).
+(`arr.size().to_i32()!`; the method needs `import able.core.numeric`).
 
 Size limit: an implementation may bound the number of elements of one Array and
 the length of one String. An operation that needs more (`push`, `push_all`,

@@ -34,13 +34,13 @@ public final class DynReferences {
         }
         public boolean observes() { return false; }
         public FieldValue observe(Object value) { throw new AssertionError("reference is not a Future"); }
-        public String $fieldText() { return "[function]"; }
+        public String $fieldText() { return "<function>"; }
     }
     private static final class Snapshot implements FieldValue.ValueView, FieldText {
         static final Snapshot INSTANCE=new Snapshot();
         public boolean observes() { return false; }
         public FieldValue observe(Object value) { throw new AssertionError("snapshot is not a Future"); }
-        public String $fieldText() { return "[function]"; }
+        public String $fieldText() { return "<function>"; }
     }
     private record Bound(FieldValue source, FieldValue receiver, String shape) {}
     private record BoundKey(Object source, String shape) {}
@@ -64,7 +64,7 @@ public final class DynReferences {
         static final BoundView INSTANCE=new BoundView();
         public boolean observes() { return false; }
         public FieldValue observe(Object value) { throw new AssertionError("bound reference is not a Future"); }
-        public String $fieldText() { return "[function]"; }
+        public String $fieldText() { return "<function>"; }
     }
     private static FieldValue bound(Bound value) {
         return new FieldValue(value,"dynamic-bound-reference",0,false,true,null,BoundView.INSTANCE)

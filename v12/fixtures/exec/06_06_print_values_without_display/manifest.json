@@ -1,0 +1,31 @@
+{
+  "description": "print and interpolation of values without Display",
+  "expect": {
+    "stdout": [
+      "<interface Named>",
+      "<interface Named>",
+      "shown 2",
+      "<interface Named>",
+      "[<interface Named>, <interface Named>]",
+      "Holder { line: <Channel>, lock: <Mutex>, named: <interface Named>, range: Range { end: 3, inclusive: true, start: 1 } }",
+      "Range { end: 3, inclusive: true, start: 1 }",
+      "IntegerRange { end: 3, inclusive: false, start: 1 }",
+      "<interface Iterator>",
+      "<Channel>",
+      "<Mutex>",
+      "<function>",
+      "<function>",
+      "<Package>",
+      "<Channel>",
+      "Range { end: 3, inclusive: true, start: 1 }",
+      "<interface Iterator>",
+      "<function>",
+      "Range { end: 3, inclusive: true, start: 1 }",
+      "<Channel>",
+      "<function>",
+      "shown 2",
+      "<interface Iterator>"
+    ],
+    "exit": 0
+  }
+}

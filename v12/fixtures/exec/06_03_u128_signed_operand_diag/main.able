@@ -1,0 +1,12 @@
+## No built-in type holds the values of both `u128` and a signed type (spec
+## 6.3.2), so the operands need a cast. A literal adopts `u128`.
+
+fn main() -> void {
+  wide := 5_u128
+  narrow := 3_i32
+  print(wide + 1)
+  print(narrow < wide)
+  print(wide + (narrow as u128))
+  print(wide + narrow)
+  for x in narrow..wide { print(x) }
+}

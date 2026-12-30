@@ -1039,5 +1039,9 @@
   {"id": "exec/07_04_type_qualified_callbacks", "status": "seeded", "spec_sections": ["7.4.3", "9.2", "9.4"], "focus": "type-qualified and interface-qualified functions, also of kernel types, are values that a generic call accepts"},
   {"id": "exec/05_02_invariant_arguments_impossible_diag", "status": "seeded", "spec_sections": ["4.1.7", "5.2.8"], "focus": "a declaration, a match clause and a condition cannot give a value other type arguments than its type has"},
   {"id": "exec/06_08_string_size_limit", "status": "seeded", "spec_sections": ["6.8", "6.6"], "focus": "a String above the size limit is a catchable Error that names the size, from interpolation as from +"},
-  {"id": "exec/13_05_language_type_names_are_free", "status": "seeded", "spec_sections": ["13.5", "11.3.3", "6.3.2"], "focus": "a program may use the names of the errors and structs that the language itself makes for types of its own"}
+  {"id": "exec/13_05_language_type_names_are_free", "status": "seeded", "spec_sections": ["13.5", "11.3.3", "6.3.2"], "focus": "a program may use the names of the errors and structs that the language itself makes for types of its own"},
+  {"id": "exec/13_05_import_hints_diag", "status": "seeded", "spec_sections": ["13.5", "6.8"], "focus": "messages name the import of a library package that is not loaded"},
+  {"id": "exec/07_07_local_overload_diag", "status": "seeded", "spec_sections": ["7.7"], "focus": "a block declares each function name once"},
+  {"id": "exec/06_03_u128_signed_operand_diag", "status": "seeded", "spec_sections": ["6.3.2"], "focus": "u128 has no common type with a signed integer"},
+  {"id": "exec/06_06_print_values_without_display", "status": "seeded", "spec_sections": ["6.6", "6.12"], "focus": "print and interpolation of values without Display"}
 ]

@@ -202,7 +202,7 @@ func TestForLoopIterableInterfaceTypedPatternMismatch(t *testing.T) {
 	}
 }
 
-func TestForLoopStringIterableElementType(t *testing.T) {
+func TestForLoopStringNeedsIterableImplementation(t *testing.T) {
 	checker := New()
 	loop := ast.ForLoopPattern(
 		ast.TypedP(ast.PatternFrom(ast.ID("b")), ast.Ty("u8")),
@@ -215,8 +215,8 @@ func TestForLoopStringIterableElementType(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 0 {
-		t.Fatalf("expected no diagnostics, got %v", diags)
+	if len(diags) != 1 || !strings.Contains(diags[0].Message, "no implementation of Iterable") {
+		t.Fatalf("expected one diagnostic about Iterable, got %v", diags)
 	}
 }
 

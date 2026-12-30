@@ -107,7 +107,11 @@ func compileTestCommand(config testcli.Config, files []string, dir string) ([]by
 	if err != nil {
 		return nil, nil, err
 	}
-	result, err := jvmProgramChecker().Check(checked)
+	result, err := typechecker.CheckWithLibraryHints(jvmProgramChecker, checked, func() (*driver.Program, error) {
+		options.IncludeLibrary = true
+		defer func() { options.IncludeLibrary = false }()
+		return load()
+	})
 	if err != nil {
 		return nil, nil, err
 	}

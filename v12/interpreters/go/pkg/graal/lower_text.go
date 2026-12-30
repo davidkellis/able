@@ -160,14 +160,16 @@ func (g *gen) stringify(at ast.Node, typ valType) error {
 	switch typ.kind {
 	case kindArray:
 		return g.stringifyComposite(at, typ)
-	case kindFunc, kindPolyFunc, kindFuture:
+	case kindFunc, kindPolyFunc, kindFuture, kindChannel, kindMutex, kindIter, kindDyn:
 		g.discard(typ)
-		text := "<function>"
-		if typ.kind == kindFuture {
-			text = "[future]"
-		}
-		g.a.ldcString(text)
+		g.a.ldcString(opaqueText[typ.kind])
 		return nil
+	case kindRange:
+		object, err := g.emitRangeStruct(typ, at)
+		if err != nil {
+			return err
+		}
+		return g.stringify(at, object)
 	case kindHostHandle:
 		g.a.invoke(0xb6, typ.class, "toString", "()Ljava/lang/String;", true)
 		return nil
@@ -225,11 +227,31 @@ func (g *gen) stringify(at ast.Node, typ valType) error {
 		if !ok && typ.kind == kindStruct {
 			return g.stringifyComposite(at, typ)
 		}
-		if !ok || ret.kind != kindString {
-			return g.fail(at, "this value cannot be interpolated yet")
+		if !ok {
+			g.discard(typ)
+			g.a.ldcString(opaqueInterfaceText(typ))
+			return nil
+		}
+		if ret.kind != kindString {
+			return g.fail(at, "to_string must return a String")
 		}
 		return nil
 	default:
-		return g.fail(at, "this value cannot be interpolated yet")
+		return g.fail(at, "this value has no text")
 	}
+}
+
+// opaqueText is the text of values that show no internal state (spec 6.12.1).
+var opaqueText = map[kindTag]string{
+	kindFunc: "<function>", kindPolyFunc: "<function>", kindFuture: "[future]",
+	kindChannel: "<Channel>", kindMutex: "<Mutex>", kindIter: "<interface Iterator>", kindDyn: "<Package>",
+}
+
+// opaqueInterfaceText is the text of an interface value without to_string.
+func opaqueInterfaceText(typ valType) string {
+	name := typ.class
+	if layout := allIfaces[typ.class]; layout != nil {
+		name = lexicalSourceName(layout.name)
+	}
+	return "<interface " + name + ">"
 }

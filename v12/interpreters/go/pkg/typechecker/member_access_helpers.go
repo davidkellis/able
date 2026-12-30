@@ -286,7 +286,7 @@ func (c *Checker) missingMemberMessage(object Type, owner, name string) string {
 	if found {
 		return fmt.Sprintf("typechecker: %s is a type-qualified function; call %s.%s(...)", name, owner, name)
 	}
-	return fmt.Sprintf("typechecker: struct '%s' has no member '%s'", owner, name)
+	return fmt.Sprintf("typechecker: struct '%s' has no member '%s'%s", owner, name, c.hiddenMemberNote(object, name))
 }
 
 func arrayMissingMemberMessage(memberName string) string {

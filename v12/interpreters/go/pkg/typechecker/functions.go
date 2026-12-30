@@ -209,6 +209,26 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 	return diags
 }
 
+// defineLocalFunctions brings a block's named functions into scope before its
+// statements run. Only top-level functions and methods are overloaded (spec
+// 7.7), so a block declares each name once.
+func (c *Checker) defineLocalFunctions(env *Environment, block *ast.BlockExpression) {
+	for _, stmt := range block.Body {
+		def, ok := stmt.(*ast.FunctionDefinition)
+		if !ok || def == nil || def.ID == nil {
+			continue
+		}
+		if env.HasInCurrentScope(def.ID.Name) {
+			c.addDiagnostic(Diagnostic{
+				Message: fmt.Sprintf("typechecker: function '%s' is already declared in this block; only top-level functions and methods can be overloaded (spec 7.7)", def.ID.Name),
+				Node:    def,
+			})
+			continue
+		}
+		env.Define(def.ID.Name, c.localFunctionSignature(def))
+	}
+}
+
 func (c *Checker) localFunctionSignature(def *ast.FunctionDefinition) FunctionType {
 	if def == nil {
 		return FunctionType{}

@@ -112,7 +112,7 @@ func instantiateUnion(tmpl *unionTemplate, args []valType, structs map[string]*s
 		return specializedUnionType(union, args, structs, ifaces)
 	}
 	if len(tmpl.resolving) > 0 {
-		return valType{}, fmt.Errorf("expanding recursive generic union %s is not lowered yet", tmpl.name)
+		return valType{}, fmt.Errorf("union %s contains itself with ever larger type arguments, which is not supported", tmpl.name)
 	}
 	if compileUnions == nil {
 		compileUnions = map[string]*unionLayout{}

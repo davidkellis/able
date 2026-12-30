@@ -1,0 +1,12 @@
+{
+  "description": "messages name the import of a library package that is not loaded",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/13_05_import_hints_diag/main.able:4:49 typechecker: cannot index into type HashMap String i32; HashMap String i32 does not implement Index here: no implementation is in scope here; add `import able.collections.hash_map`",
+      "typechecker: v12/fixtures/exec/13_05_import_hints_diag/main.able:8:16 typechecker: i64 has no method 'to_i32' here; add `import able.core.numeric` or `import able.numbers.primitives`",
+      "typechecker: v12/fixtures/exec/13_05_import_hints_diag/main.able:10:15 typechecker: for-loop iterable must be array, range, String, or iterator, got String; no implementation of Iterable for it is declared or imported here; String does not implement Iterable here: no implementation is in scope here; add `import able.text.string`",
+      "typechecker: v12/fixtures/exec/13_05_import_hints_diag/main.able:11:9 typechecker: cannot access member 'is_digit' on type char; add `import able.text.string` for the method",
+      "typechecker: v12/fixtures/exec/13_05_import_hints_diag/main.able:12:9 typechecker: struct 'HashMap' has no member 'map_values'; add `import able.collections.hash_map` for the method"
+    ]
+  }
+}

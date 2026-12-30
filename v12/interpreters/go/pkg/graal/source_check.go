@@ -42,7 +42,11 @@ func checkCompilerProgram(path, contextEntry, mode string, output io.Writer) (ty
 	if err != nil {
 		return typechecker.CheckResult{}, err
 	}
-	result, err := jvmProgramChecker().Check(program)
+	result, err := typechecker.CheckWithLibraryHints(jvmProgramChecker, program, func() (*driver.Program, error) {
+		options := compilerLoadOptions()
+		options.IncludeLibrary = true
+		return loader.LoadWithOptions(path, options)
+	})
 	if err != nil {
 		return typechecker.CheckResult{}, err
 	}

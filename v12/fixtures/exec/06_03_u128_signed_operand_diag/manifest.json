@@ -1,0 +1,9 @@
+{
+  "description": "u128 has no common type with a signed integer",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_03_u128_signed_operand_diag/main.able:10:9 typechecker: '+' has no result type for u128 and i32: it needs 129 bits; cast an operand with `as` (spec 6.3.2)",
+      "typechecker: v12/fixtures/exec/06_03_u128_signed_operand_diag/main.able:11:12 typechecker: range has no result type for i32 and u128: it needs 129 bits; cast an operand with `as` (spec 6.3.2)"
+    ]
+  }
+}

@@ -22,6 +22,9 @@ type ProgramChecker struct {
 	HostTarget ast.HostTarget
 
 	exports map[string]*packageExports
+	// notLoaded holds packages that are checked only so that messages can name
+	// them: the program does not load them, so it does not see their methods.
+	notLoaded map[string]bool
 }
 
 // NewProgramChecker constructs a session that can typecheck entire programs.
@@ -60,6 +63,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		checker := New()
 		checker.SetPrelude(env, impls, methods)
 		checker.hiddenImplementations = pc.hiddenImplementations(impls)
+		checker.hiddenMethodSets = pc.hiddenMethodSets(methods)
 		checker.importBinder = pc.blockImportBinder(mod.Package, localTypes)
 		checker.SetNodeOrigins(mod.NodeOrigins)
 		checker.packageName = mod.Package
@@ -526,7 +530,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		}
 	}
 
-	impls = dedupeImplementations(append(impls, pc.homeImplementations(imports)...))
+	impls = dedupeImplementations(append(impls, pc.homeImplementations(imports, currentPackage)...))
 	methods = append(methods, pc.homeMethodSets(currentPackage)...)
 	methods = dedupeMethodSets(methods)
 

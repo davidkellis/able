@@ -694,22 +694,7 @@ func promoteIntegerSuffixes(left, right string) (string, string) {
 	if suffix, ok := smallestSignedFor(needed); ok {
 		return suffix, ""
 	}
-	var unsignedCandidate *intBounds
-	var unsignedName string
-	if !leftInfo.signed {
-		unsignedCandidate = &leftInfo
-		unsignedName = left
-	}
-	if !rightInfo.signed && (unsignedCandidate == nil || rightInfo.bits > unsignedCandidate.bits) {
-		unsignedCandidate = &rightInfo
-		unsignedName = right
-	}
-	if leftInfo.signed && leftInfo.bits == 128 || rightInfo.signed && rightInfo.bits == 128 {
-		unsignedCandidate = nil // neither type subsumes the other's range
-	}
-	if unsignedCandidate != nil && unsignedCandidate.bits >= max(leftInfo.bits, rightInfo.bits) {
-		return unsignedName, ""
-	}
+	// The unsigned type is no answer: it does not hold the negative values.
 	return "", fmt.Sprintf("has no result type for %s and %s: it needs %d bits; cast an operand with `as` (spec 6.3.2)", left, right, needed)
 }
 
