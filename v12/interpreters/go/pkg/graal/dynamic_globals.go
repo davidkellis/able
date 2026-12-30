@@ -29,6 +29,7 @@ type dynamicGlobalContext struct {
 	fields      []*globalField
 	nominals    map[string]dynamicNominalLayout
 	prefixes    map[string]string
+	program     string // the running program's own package
 }
 
 var compilingDynamicGlobals *dynamicGlobalContext

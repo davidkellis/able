@@ -1,0 +1,15 @@
+## The type of a spawn and `Future T` written in an annotation are one type,
+## also as the element that selects an implementation (spec 10.2.5, 12.2).
+import able.collections.array
+interface Sink T for S { fn take(self: Self, value: T) -> String }
+struct Tasks { name: String }
+impl Sink (Future i64) for Tasks { fn take(self: Self, value: Future i64) -> String { `${self.name} ${value.value() or { -1 }}` } }
+fn give<T, S>(to: S, value: T) -> String where S: Sink T { to.take(value) }
+
+fn main() -> void {
+  tasks: Array (Future i64) := (1_i64..3_i64).iterator().map { i => spawn { i * 2 } }.collect()
+  print(tasks.map { t => t.value() or { -1 } })
+  more := (1_i64..3_i64).iterator().map { i => spawn { i * 3 } }.collect<Array (Future i64)>()
+  print(more.map { t => t.value() or { -1 } })
+  print(give(Tasks { name: "t" }, spawn { 5_i64 }))
+}

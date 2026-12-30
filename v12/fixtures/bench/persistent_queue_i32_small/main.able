@@ -22,7 +22,7 @@ fn cycle(initial: PersistentQueue i32, steps: i32) -> i64 {
     peeked := values.peek()
     value: i32 := peeked or { 0 }
     total = total + (value as i64)
-    values = values.dequeue()
+    values = values.dequeue()!!.rest
     values = values.enqueue((value + (i * 5) + 3) % 65_521)
     i = i + 1
   }

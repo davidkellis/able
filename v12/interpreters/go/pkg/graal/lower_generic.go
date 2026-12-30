@@ -1,7 +1,6 @@
 package graal
 
 import (
-	"errors"
 	"fmt"
 	"strings"
 
@@ -447,7 +446,7 @@ func (w *specState) walkExpr(expr ast.Expression, env map[string]valType) error 
 		}
 		argTypes := make([]valType, len(n.Arguments))
 		for i, arg := range n.Arguments {
-			if untypedInteger(arg) || contextualCallArgument(arg) {
+			if untypedNumber(arg) || contextualCallArgument(arg) {
 				return nil
 			}
 			typ, err := w.exprType(arg, env)
@@ -463,12 +462,10 @@ func (w *specState) walkExpr(expr ast.Expression, env map[string]valType) error 
 			}
 			argTypes[i] = typ
 		}
-		_, err := w.demand(tmpl, n.TypeArguments, argTypes, n)
-		var pending *pendingTypeArgument
-		if errors.As(err, &pending) {
-			return nil
-		}
-		return err
+		// `check(count, equal_to(2))`: without its context the argument's type
+		// is a guess, so a mismatch here says nothing about the call.
+		_, _ = w.demand(tmpl, n.TypeArguments, argTypes, n)
+		return nil
 	case *ast.StructLiteral:
 		for _, field := range n.Fields {
 			if field != nil {

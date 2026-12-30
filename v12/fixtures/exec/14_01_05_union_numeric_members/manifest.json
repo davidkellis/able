@@ -1,0 +1,32 @@
+{
+  "description": "two numbers held by different members of a union are unequal",
+  "expect": {
+    "stdout": [
+      "false",
+      "true",
+      "true",
+      "false",
+      "true",
+      "false",
+      "false",
+      "false",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "true",
+      "false",
+      "true",
+      "true",
+      "true",
+      "2",
+      "false",
+      "false",
+      "true",
+      "false"
+    ],
+    "exit": 0
+  }
+}

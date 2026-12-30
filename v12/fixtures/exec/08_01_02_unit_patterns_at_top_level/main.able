@@ -1,0 +1,16 @@
+import able.collections.array
+struct Null;
+struct Gone;
+union Slot = Null | Gone | i64
+fn get(found: bool) -> ?(Null | i64) { if found { 5_i64 } else { nil } }
+fn slot(n: i64) -> Slot { if n == 0 { Null } elsif n == 1 { Gone } else { n } }
+fn run(body: i64 -> void) -> void { body(1) }
+
+run { _n =>
+  print(get(false) match { case Null => "null", case nil => "missing", case _ => "other" })
+  print(get(true) match { case Null => "null", case nil => "missing", case _ => "other" })
+}
+names := [0_i64, 1, 2].map { n => slot(n) match { case Null => "null", case Gone => "gone", case i: i64 => `${i}` } }
+first := slot(1) match { case Gone => "gone", case _ => "other" }
+for n in [0_i64, 1] { print(slot(n) match { case Null => "null", case Gone => "gone", case _ => "?" }) }
+fn main() -> void { print(names); print(first) }

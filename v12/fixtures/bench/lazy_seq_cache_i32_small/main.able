@@ -36,7 +36,7 @@ fn score(values: Array i32) -> i64 {
     idx := 0
     loop {
       if idx >= points.len() { break }
-      probe := points[idx]!
+      probe := points[idx]!!
       total = total + (value_or_zero(seq, probe) as i64)
       total = total + (value_or_zero(seq, probe) as i64)
       idx = idx + 1

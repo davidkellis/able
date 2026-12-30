@@ -1,0 +1,46 @@
+## An array pattern matches every array member of a union subject: elements
+## have the union of the element types (spec 5.2.5).
+import able.collections.array
+
+struct Point { x: i32, y: i32 }
+
+fn show(v: Array i32 | Array String | nil) -> String {
+  v match {
+    case nil => "nothing",
+    case [] => "empty",
+    case [x] => `one ${x}`,
+    case [a, b] => `${a} then ${b}`,
+    case [a, ...rest] => `${a} and ${rest match { case r: Array i32 => r.len(), case r: Array String => r.len() * 100 }}`,
+    case [...] => "never"
+  }
+}
+fn first(v: !(Array i64 | Array Point | Array (Array i64))) -> i64 {
+  v match {
+    case [n: i64, ...] => n,
+    case [Point { x, y }, ...] if y == 2 => x as i64,
+    case [[a, b], ...] => a * b,
+    case [...] => -1,
+    case _: Error => -2
+  }
+}
+fn twice(v: String | Array i64) -> i64 { v match { case [x] => x * 2, case _ => 0 } }
+
+fn main() -> void {
+  ints: Array i32 := [1]
+  print(show(ints))
+  words: Array String := ["p", "q"]
+  print(show(words))
+  many: Array String := ["p", "q", "r"]
+  print(show(many))
+  print(show([4, 5, 6]))
+  print(show(nil))
+  none: Array i32 := []
+  print(show(none))
+  print(first([7_i64, 8]))
+  points: Array Point := [Point { x: 5, y: 2 }]
+  print(first(points))
+  print(first([Point { x: 5, y: 3 }]))
+  rows: Array (Array i64) := [[6, 7], [1]]
+  print(first(rows))
+  print(twice([21_i64]))
+}

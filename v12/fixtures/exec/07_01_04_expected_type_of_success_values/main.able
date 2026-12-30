@@ -1,0 +1,60 @@
+## The expected type of `call()!`, `call()!!` and `call() or {..}` is that of
+## the call's success value, so it takes part in inference (spec 7.1.4).
+interface Make for T { fn make(text: String) -> !Self }
+struct Bad { text: String }
+impl Error for Bad { fn message(self: Self) -> String { `bad ${self.text}` } fn cause(self: Self) -> ?Error { nil } }
+impl Make for i64 { fn make(text: String) -> !i64 { if text == "" { Bad { text: "empty" } } else { 7 } } }
+impl Make for String { fn make(text: String) -> !String { text } }
+impl Make for Array T where T: Make { fn make(text: String) -> !Array T { [T.make(text)!] } }
+
+fn read<V: Make>(text: String) -> !V { V.make(text) }
+fn find<V: Make>(text: String) -> ?V { read<V>(text) match { case bad: Error => nil, case value => value } }
+fn given<V>(value: V) -> !V { value }
+fn perhaps<V>(value: V) -> ?V { value }
+union Outcome T = T | Bad
+fn tried<V: Make>(text: String) -> Outcome V { read<V>(text) match { case e: Error => Bad { text: e.message() }, case value => value } }
+
+struct Made { count: i64, text: String, all: Array i64 }
+struct Reader { text: String }
+methods Reader {
+  fn #next<V: Make>() -> !V { read(#text) }
+}
+
+fn make() -> !Made {
+  count: i64 := read("a")!
+  Made { count, text: read("text")!, all: read("b")! }
+}
+fn last() -> !i64 { read("z")! }
+fn maybe() -> ?i64 { find("z")! }
+fn wide() -> !(?i64) { read("z")! }
+fn given_back() -> !i64 { return given(8080)! }
+fn double(n: i64) -> i64 { n * 2 }
+fn strings(all: Array String) -> i64 { all.len() as i64 }
+
+fn main() -> !void {
+  made := make()!
+  print(`${made.count} ${made.text} ${made.all.len()}`)
+  print(last()!)
+  print(maybe() or { 0 })
+  print(wide() or { 0 })
+  print(given_back()!)
+  a: i64 := read("x")!!
+  b: i64 := find("") or { 5 }
+  c: i64 := read("") or { error => read("x")!! }
+  d: String := tried("ok")!
+  e: i64 := tried("") or { bad => 9 }
+  f: Array i64 := given([1_i64, 2])!
+  g: u8 := perhaps(200) or { 1 }
+  h: f32 := given(2)!
+  i: Array i64 := read("x") or { [] }
+  j: ?i64 := given(3)!
+  print(`${a} ${b} ${c} ${d} ${e} ${f.len()} ${g} ${h} ${i.len()} ${j}`)
+  print(double(read("x")!))
+  print(double(given(21)!!))
+  print(strings(read("x")!))
+  reader := Reader { text: "r" }
+  k: String := reader.next()!
+  l: i64 := reader.next()!
+  m: f64 := if true { given(4)! } else { 1 }
+  print(`${k} ${l} ${m}`)
+}

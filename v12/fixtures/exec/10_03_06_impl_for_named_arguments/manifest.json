@@ -1,0 +1,21 @@
+{
+  "description": "an implementation for a bounded struct with a named type argument",
+  "expect": {
+    "stdout": [
+      "3",
+      "3",
+      "5",
+      "5",
+      "true",
+      "false",
+      "5",
+      "3",
+      "3",
+      "3",
+      "3",
+      "true",
+      "false"
+    ],
+    "exit": 0
+  }
+}

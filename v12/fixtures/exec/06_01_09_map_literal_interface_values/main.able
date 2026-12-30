@@ -1,0 +1,22 @@
+## Keys and values of a map literal convert into the literal's types, also into
+## an interface (spec 4.1.7, 6.1.9).
+import able.collections.hash_map
+interface Shape for T { fn area(self: Self) -> i64 }
+struct Square { side: i64 }
+struct Strip { length: i64 }
+impl Shape for Square { fn area(self: Self) -> i64 { self.side * self.side } }
+impl Shape for Strip { fn area(self: Self) -> i64 { self.length } }
+
+fn total(shapes: HashMap String Shape) -> i64 {
+  sum: i64 := 0
+  for { value } in shapes { sum = sum + value.area() }
+  sum
+}
+
+fn main() -> void {
+  shown: HashMap String Display := #{ "x": 1, "y": "a" }
+  for { value } in shown { print(value) }
+  print(total(#{ "a": Square { side: 3 }, "b": Strip { length: 4 } }))
+  maybe: HashMap String ?Shape := #{ "a": nil, "b": Strip { length: 4 } }
+  print(maybe.len())
+}

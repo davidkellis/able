@@ -187,7 +187,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 	case *ast.RescueExpression:
 		return c.checkRescueExpression(env, e)
 	case *ast.OrElseExpression:
-		return c.checkOrElseExpression(env, e)
+		return c.checkOrElseExpression(env, e, nil)
 	case *ast.EnsureExpression:
 		return c.checkEnsureExpression(env, e)
 	case *ast.BreakpointExpression:
@@ -199,9 +199,9 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 	case *ast.AwaitExpression:
 		return c.checkAwaitExpression(env, e)
 	case *ast.PropagationExpression:
-		return c.checkPropagationExpression(env, e)
+		return c.checkPropagationExpression(env, e, nil)
 	case *ast.UnwrapExpression:
-		return c.checkUnwrapExpression(env, e)
+		return c.checkUnwrapExpression(env, e, nil)
 	case *ast.Identifier:
 		if e.TypeReceiver != nil {
 			typ := c.resolveTypeReference(e.TypeReceiver)
@@ -397,6 +397,10 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 		return c.checkBreakpointExpression(env, target, expected)
 	case *ast.LoopExpression:
 		return c.checkLoopExpression(env, target, expected)
+	case *ast.PropagationExpression, *ast.UnwrapExpression, *ast.OrElseExpression:
+		if _, lambda := c.placeholderLambdaPlan(env, expr); !lambda {
+			return c.checkOutcomeWithExpectedType(env, expr, expected)
+		}
 	}
 	if match, ok := expr.(*ast.MatchExpression); ok && match != nil && !ast.HasVisiblePlaceholder(match.Subject) {
 		return c.checkMatchExpressionWithExpectedType(env, match, expected)
@@ -495,7 +499,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 	calleeType := Type(UnknownType{})
 	calleeExpr := e.Callee
 	if lambda, ok := calleeExpr.(*ast.LambdaExpression); ok && untypedLambdaParameters(lambda, len(e.Arguments)) {
-		diags, resultType = c.checkLambdaCall(env, e, lambda, expectedReturn)
+		diags, resultType = c.checkLambdaCall(env, e, lambda, c.outcomeExpectation(expectedReturn, FunctionType{}))
 		c.infer.set(e, resultType)
 		return diags, resultType
 	}
@@ -549,6 +553,11 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 
 	if overloads, ok := calleeType.(FunctionOverloadType); ok {
 		calleeType = arityEligibleCallee(overloads, e)
+	}
+	if fn, ok := calleeType.(FunctionType); ok {
+		expectedReturn = c.outcomeExpectation(expectedReturn, fn)
+	} else if _, overloaded := calleeType.(FunctionOverloadType); !overloaded {
+		expectedReturn = c.outcomeExpectation(expectedReturn, FunctionType{})
 	}
 
 	// Arguments are checked after the callee so a generic call argument can be

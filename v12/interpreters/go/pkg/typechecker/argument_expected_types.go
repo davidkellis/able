@@ -24,6 +24,12 @@ func argumentNeedsExpectedType(arg ast.Expression) bool {
 		return v != nil
 	case *ast.MapLiteral:
 		return v != nil
+	case *ast.PropagationExpression:
+		return argumentNeedsExpectedType(v.Expression)
+	case *ast.UnwrapExpression:
+		return argumentNeedsExpectedType(v.Expression)
+	case *ast.OrElseExpression:
+		return true
 	}
 	return false
 }

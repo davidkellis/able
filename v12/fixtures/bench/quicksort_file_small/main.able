@@ -5,7 +5,7 @@ import able.fs
 import able.os
 
 fn parse_numbers(bytes: Array u8) -> Array i32 {
-  count: i32 := bytes.len()
+  count := bytes.len() as i32
   nums: Array i32 := Array.with_capacity(((count / 2) as i32) + 1)
   value := 0
   negative := false
@@ -69,10 +69,10 @@ fn quicksort(arr: Array i32, lo: i32, hi: i32) {
 
 fn main() {
   args := os.args()
-  path := if args.len() > 0 { args.get(0)! } else { "numbers.txt" }
+  path := if args.len() > 0 { args.get(0)!! } else { "numbers.txt" }
   nums := parse_numbers(fs.read_bytes(path)!!)
 
-  quicksort(nums, 0, nums.len() - 1)
+  quicksort(nums, 0, (nums.len() as i32) - 1)
 
   i := 0
   loop {
@@ -80,7 +80,7 @@ fn main() {
     print(nums.read_slot(i))
     i = i + 1
   }
-  i = nums.len() - 10
+  i = (nums.len() as i32) - 10
   loop {
     if i >= nums.len() { break }
     print(nums.read_slot(i))

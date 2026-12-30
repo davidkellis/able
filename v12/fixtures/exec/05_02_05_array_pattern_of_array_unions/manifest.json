@@ -1,0 +1,19 @@
+{
+  "description": "an array pattern matches every array member of a union",
+  "expect": {
+    "stdout": [
+      "one 1",
+      "p then q",
+      "p and 200",
+      "4 and 2",
+      "nothing",
+      "empty",
+      "7",
+      "5",
+      "-1",
+      "42",
+      "42"
+    ],
+    "exit": 0
+  }
+}

@@ -22,6 +22,7 @@ func substituteFunctionScope(fn FunctionType, ambient map[string]Type) FunctionT
 			delete(subst, parameter.Name)
 		}
 	}
+	fn = separateBinders(fn, subst)
 	resolved := substituteFunctionType(fn, subst)
 	resolved.TypeParams = append([]GenericParamSpec(nil), resolved.TypeParams...)
 	for index, parameter := range resolved.TypeParams {

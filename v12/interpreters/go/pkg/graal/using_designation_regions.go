@@ -8,6 +8,9 @@ import "able/interpreter-go/pkg/ast"
 type designationScope struct {
 	parent *designationScope
 	names  []*ast.Identifier
+	// call marks the `using` clause of one call: what its implementations
+	// require themselves comes from the designations around the call.
+	call bool
 }
 
 // designationRegionOf maps every node written inside a designation region to

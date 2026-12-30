@@ -31,7 +31,7 @@ fn score(initial: Vector i32, size: i32) -> i64 {
       i = i + 1
     }
     values = values.push(round)
-    values = values.pop()
+    values = values.pop()!!.rest
     round = round + 1
   }
   total + (values.len() as i64)

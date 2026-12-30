@@ -139,6 +139,13 @@ func (p typePrinter) format(t Type) formattedType {
 		if inner, ok := resultUnionSuccess(val); ok {
 			return resultText(p.format(inner))
 		}
+		if len(val.arguments) != 0 && len(val.TypeParams) == 0 {
+			arguments := make([]formattedType, len(val.arguments))
+			for i, argument := range val.arguments {
+				arguments[i] = p.format(argument)
+			}
+			return applicationText(val.UnionName, arguments)
+		}
 		return atomText(val.UnionName)
 	case ArrayType:
 		return applicationText("Array", []formattedType{p.format(val.Element)})

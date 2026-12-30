@@ -149,6 +149,7 @@ func compileSourcePackage(name, contextEntry string) ([]byte, error) {
 	previousGlobals := compilingDynamicGlobals
 	compilingDynamicGlobals = newDynamicGlobalContext(entry.Files, entry.AST, nil, entry.Files[0], entry.NodeOrigins)
 	defer func() { compilingDynamicGlobals = previousGlobals }()
+	compilingDynamicGlobals.program = own
 	if own != name {
 		noteNominalPrefixes(entry, packageNominalPrefix(name))
 	}
@@ -199,13 +200,14 @@ func packageNominalPrefix(name string) string { return "p" + hex.EncodeToString(
 // have in the program: a package loaded from source shares the program's
 // values. The program's entry package has no prefix.
 func noteNominalPrefixes(module *driver.Module, prefix string) {
-	prefixes := map[string]string{}
+	if compilingDynamicGlobals.prefixes == nil {
+		compilingDynamicGlobals.prefixes = map[string]string{}
+	}
 	for _, node := range module.AST.Body {
 		switch node.(type) {
 		case *ast.StructDefinition, *ast.UnionDefinition:
 			key := declarationPath(module.NodeOrigins[node]) + "\x00" + strings.TrimPrefix(dynamicDeclarationKey(node), "type:")
-			prefixes[key] = prefix
+			compilingDynamicGlobals.prefixes[key] = prefix
 		}
 	}
-	compilingDynamicGlobals.prefixes = prefixes
 }

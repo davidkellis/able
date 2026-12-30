@@ -1,0 +1,25 @@
+## An argument widens to the parameter's type also where that type is bounded
+## by the methods block, the implementation or the function (spec 6.3.2).
+import able.collections.hash_map
+struct Cache K V { values: HashMap K V, compute: K -> V }
+methods Cache K V where K: Hash + Eq {
+  fn new(compute: K -> V) -> Cache K V { Cache { values: HashMap.new(), compute } }
+  fn at(self: Self, key: K) -> V { (self.compute)(key) }
+  fn pick<U>(self: Self, key: K, other: U) -> bool where U: Eq { other == other && key == key }
+}
+interface Store K for T { fn has(self: Self, key: K) -> bool }
+impl Store K for Cache K V where K: Hash + Eq { fn has(self: Self, key: K) -> bool { self.values.contains(key) } }
+struct Half T { value: T }
+methods Half T where T: Ord { fn above(self: Self, other: T) -> bool { self.value.cmp(other) == Greater } }
+
+fn main() -> void {
+  squares := Cache.new { n: i64 => n * n }
+  for n in [3, 4] { print(squares.at(n)) }
+  small: u8 := 7
+  print(squares.at(small))
+  print(squares.pick(small, "x"))
+  print(squares.has(small))
+  half := Half { value: 5_i64 }
+  narrow: i16 := 3
+  print(half.above(narrow))
+}

@@ -1,0 +1,12 @@
+{
+  "description": "map literal values convert into an interface value type",
+  "expect": {
+    "stdout": [
+      "1",
+      "a",
+      "13",
+      "2"
+    ],
+    "exit": 0
+  }
+}

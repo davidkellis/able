@@ -1,0 +1,35 @@
+## Types of the program's own entry package are the same types in packages
+## defined at run time (spec 6.10, 13.5): values cross both ways and keep
+## their identity.
+struct Dog { name: String }
+struct Cell T { value: T }
+struct Quiet
+union Res = i64 | Dog | Quiet
+interface Speak for T { fn speak(self: Self) -> String }
+impl Speak for Dog { fn speak(self: Self) -> String { `${self.name}!` } }
+methods Dog { fn #rename(name: String) -> void { self.name = name } }
+
+fn show(r: Res) -> String { r match { case n: i64 => `n${n}`, case d: Dog => d.name, case Quiet => "quiet" } }
+
+fn main() -> void {
+  p := dyn.def_package("entry_types")!!
+  p.def("import entrytypes.{Dog, Cell, Quiet, Res, Speak, show}\nstruct Cat { lives: i64 }\nimpl Speak for Cat { fn speak(self: Self) -> String { `cat ${self.lives}` } }\nfn dog(name: String) -> Dog { Dog { name } }\nfn cell() -> Cell i64 { Cell { value: 5 } }\nfn quiet() -> Quiet { Quiet }\nfn res(n: i64) -> Res { if n == 0 { Dog { name: \"zero\" } } elsif n == 1 { Quiet } else { n } }\nfn call(d: Dog) -> String { d.rename(\"called\"); show(d) }\nfn cat() -> Cat { Cat { lives: 9 } }")!!
+  dynimport entry_types.{dog, cell, quiet, res, call, cat}
+
+  print(dog("rex") match { case d: Dog => show(d), case _ => "not a Dog" })
+  print(cell() match { case c: Cell i64 => c.value + 1, case _ => -1 })
+  print(quiet() match { case Quiet => "Quiet", case _ => "not Quiet" })
+  for n in 0_i64..2 { print(res(n) match { case r: Res => show(r), case _ => "not a Res" }) }
+
+  d := Dog { name: "own" }
+  print(call(d))
+  print(d.name)
+  same := dog("own2") as Dog
+  same.rename("changed")
+  print(same.name)
+  print((dog("s") as Speak).speak())
+  print((cat() as Speak).speak())
+
+  p.def("fn res(n: i64) -> Res { Dog { name: `new ${n}` } }")!!
+  print(show(res(1) as Res))
+}

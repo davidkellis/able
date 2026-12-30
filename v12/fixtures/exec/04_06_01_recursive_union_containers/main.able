@@ -1,0 +1,45 @@
+## Unions that contain arrays, maps or functions of themselves, also below
+## another generic type and in method results (spec 4.6.1).
+import able.collections.array
+import able.collections.hash_map
+
+union Tree = i64 | Array Tree
+union Nest T = T | Array (Nest T)
+union Doc = nil | String | HashMap String Doc | Array Doc
+
+methods Tree {
+  fn #get(index: i64) -> ?Tree {
+    self match { case _: i64 => nil, case items: Array Tree => items.get(index) }
+  }
+  fn #sum() -> i64 {
+    self match {
+      case n: i64 => n,
+      case items: Array Tree => { total := 0_i64; for item in items { total = total + item.sum() }; total }
+    }
+  }
+}
+fn depth<T>(nest: Nest T) -> i64 {
+  nest match {
+    case items: Array (Nest T) => { most := 0_i64; for item in items { d := depth(item); if d > most { most = d } }; most + 1 },
+    case _ => 0
+  }
+}
+fn first<T>(xs: Array T) -> ?T { xs.get(0) match { case _: Error => nil, case x => x } }
+fn keep<T>(value: T) -> T { value }
+
+fn main() -> void {
+  leaves: Array Tree := [1, 2]
+  tree: Tree := leaves
+  print(tree.get(1) match { case n: i64 => n, case _ => 0 })
+  both: Array Tree := [tree, 5]
+  outer: Tree := both
+  print(outer.sum())
+  print(first(both) match { case nil => "none", case t: Array Tree => `array of ${t.len()}`, case _: i64 => "leaf" })
+  inner: Array (Nest String) := ["a"]
+  nest: Array (Nest String) := [inner, "b"]
+  n: Nest String := nest
+  print(depth(n))
+  fields: HashMap String Doc := #{ "a": "x", "b": nil }
+  doc: Doc := [fields, "y"]
+  print(keep(doc) match { case items: Array Doc => items.len(), case _ => 0 })
+}

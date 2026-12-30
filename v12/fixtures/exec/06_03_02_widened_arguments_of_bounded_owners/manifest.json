@@ -1,0 +1,14 @@
+{
+  "description": "an argument widens to a parameter type that the owner bounds",
+  "expect": {
+    "stdout": [
+      "9",
+      "16",
+      "49",
+      "true",
+      "false",
+      "true"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "description": "diagnostics print a generic union with its arguments",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/04_06_generic_union_names_diag/main.able:7:8 typechecker: argument 1 has type Tree String, expected Tree i32",
+      "typechecker: v12/fixtures/exec/04_06_generic_union_names_diag/main.able:8:3 typechecker: a value of type Tree String can never have type i32 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/04_06_generic_union_names_diag/main.able:9:3 typechecker: cannot access member 'nothing' on type Tree String",
+      "typechecker: v12/fixtures/exec/04_06_generic_union_names_diag/main.able:10:3 typechecker: '+' has no implementation for Tree String and i32"
+    ]
+  }
+}

@@ -42,23 +42,23 @@ fn distance(left: String, right: String) -> i32 {
     col := 1
     loop {
       if col > b.len() { break }
-      cost := if a[row - 1]! == b[col - 1]! { 0 } else { 1 }
-      deletion := prev[col]! + 1
-      insertion := curr[col - 1]! + 1
-      replacement := prev[col - 1]! + cost
+      cost := if a[row - 1]!! == b[col - 1]!! { 0 } else { 1 }
+      deletion := prev[col]!! + 1
+      insertion := curr[col - 1]!! + 1
+      replacement := prev[col - 1]!! + cost
       curr[col] = min3(deletion, insertion, replacement)
       col = col + 1
     }
     col = 0
     loop {
       if col > b.len() { break }
-      prev[col] = curr[col]!
+      prev[col] = curr[col]!!
       col = col + 1
     }
     row = row + 1
   }
 
-  prev[b.len()]!
+  prev[b.len()]!!
 }
 
 fn build_words() -> Array String {
@@ -87,7 +87,7 @@ fn main() -> void {
     right := left + 1
     loop {
       if right >= words.len() { break }
-      total = total + (distance(words[left]!, words[right]!) as i64)
+      total = total + (distance(words[left]!!, words[right]!!) as i64)
       right = right + 2
     }
     left = left + 1

@@ -5,7 +5,7 @@ import able.core.iteration.{IteratorEnd}
 import able.text.ascii
 import able.text.string.{String, StringBuilder}
 
-fn finish(builder: StringBuilder) -> String {
+fn finished(builder: StringBuilder) -> String {
   builder.finish() match {
     case value: String => value,
     case err: Error => { raise err }
@@ -20,7 +20,7 @@ fn build_text(parts: i32) -> String {
     builder.push_string(`AbC${i}xYz${(i * 13) % 97}!`)
     i = i + 1
   }
-  finish(builder)
+  finished(builder)
 }
 
 fn score(text: String) -> i64 {

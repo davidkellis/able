@@ -19,7 +19,7 @@ fn checksum(values: Array u32) -> u64 {
   length := values.len()
   loop {
     if i >= length { break }
-    total = total + (values[i]! as u64)
+    total = total + (values[i]!! as u64)
     i = i + 1
   }
   total
@@ -32,7 +32,7 @@ fn main() -> void {
   loop {
     if rounds >= 3 { break }
     total = total + checksum(values)
-    values[rounds] = values[rounds]! + 1_u32
+    values[rounds] = values[rounds]!! + 1_u32
     rounds = rounds + 1
   }
   print(total)

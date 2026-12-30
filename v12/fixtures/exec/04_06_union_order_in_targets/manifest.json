@@ -1,0 +1,16 @@
+{
+  "description": "implementations and parameters match a union written in another order",
+  "expect": {
+    "stdout": [
+      "2",
+      "3",
+      "2",
+      "1",
+      "array or bool",
+      "value 5",
+      "3",
+      "true"
+    ],
+    "exit": 0
+  }
+}

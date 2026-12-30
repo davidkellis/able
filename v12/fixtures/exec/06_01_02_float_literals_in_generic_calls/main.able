@@ -1,0 +1,32 @@
+## An unsuffixed float literal in a generic call waits for its type like an
+## integer literal does (spec 6.1.1 rule 4, 6.1.2, 7.1.4).
+struct Box T { value: T }
+methods Box T { fn or_this(self: Self, other: T) -> T { other } }
+interface Scale for T { fn scaled(self: Self, by: Self) -> Self }
+impl Scale for f32 { fn scaled(self: Self, by: f32) -> f32 { self * by } }
+
+fn identity<T>(x: T) -> T { x }
+fn second<T>(x: T, y: T) -> T { y }
+fn first<T>(x: T, y: ?T) -> T { x }
+fn boxed<T>(value: T) -> Box T { Box { value } }
+fn tried<T>(value: T) -> !T { value }
+fn scale<T: Scale>(x: T, by: T) -> T { x.scaled(by) }
+
+fn main() -> !void {
+  x: f32 := identity(1.1)
+  half: f32 := 0.5
+  print(x)
+  print(second(half, 1.1))
+  print(second(1.1, half))
+  print(second(half, -1.1))
+  print(first(half, 1.1))
+  print(scale(half, 0.1))
+  b: Box f32 := boxed(1.1)
+  print(b.value)
+  print(b.or_this(2.1))
+  t: f32 := tried(1.1)!
+  print(t)
+  print(identity(1.1))
+  wide: f64 := identity(1.1)
+  print(wide as f32)
+}

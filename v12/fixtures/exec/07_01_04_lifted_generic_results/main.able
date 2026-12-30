@@ -1,0 +1,29 @@
+## A generic result that must become an outcome (`!C`, `?C`) and whose bounds
+## only the success type meets is inferred as that type and then lifted
+## (spec 6.12, 7.1.4).
+import able.collections.array
+import able.collections.hash_set.{HashSet}
+interface Empty for T { fn empty() -> Self }
+impl Empty for i64 { fn empty() -> i64 { 0 } }
+impl Empty for String { fn empty() -> String { "none" } }
+fn nothing<T: Empty>() -> T { T.empty() }
+fn same_type<T>(value: T) -> T { value }
+
+struct Bad {}
+impl Error for Bad { fn message(self: Self) -> String { "bad" } fn cause(self: Self) -> ?Error { nil } }
+
+fn distinct(items: Array i64) -> !HashSet i64 { items.collect() }
+fn found(items: Array i64) -> ?(Array i64) { return items.collect() }
+fn zero() -> !i64 { nothing() }
+fn none() -> ?String { nothing() }
+fn either() -> i64 | Bad { nothing() }
+fn kept(n: ?i64) -> !(?i64) { same_type(n) }
+
+fn main() -> !void {
+  print(distinct([1_i64, 2, 1])!.len())
+  print(found([5, 6]) match { case nil => -1, case all => all.len() })
+  print(zero()!)
+  print(none() or { "nil" })
+  print(either() match { case n: i64 => n, case _: Bad => -1 })
+  print(kept(nil) or { 9 })
+}

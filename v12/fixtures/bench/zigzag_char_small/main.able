@@ -13,7 +13,7 @@ fn build_input(length: i32) -> Array char {
   i := 0
   loop {
     if i >= length { break }
-    out.push(pattern[(i % pattern_len) as i32]!)
+    out.push(pattern[(i % pattern_len) as i32]!!)
     i = i + 1
   }
   out
@@ -81,7 +81,7 @@ fn main() -> void {
   iter := 0
   loop {
     if iter >= 2000 { break }
-    current = zigzag(current, 7)!
+    current = zigzag(current, 7)!!
     total = total + current.len()
     iter = iter + 1
   }

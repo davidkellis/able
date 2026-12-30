@@ -1,0 +1,40 @@
+import able.collections.hash_map
+import able.text.string
+interface Size for T { fn total(self: Self) -> i64; fn has(self: Self, k: String) -> bool { false } }
+impl Size for i64 { fn total(self: Self) -> i64 { self } }
+impl Size for HashMap String T where T: Size {
+  fn total(self: Self) -> i64 { n := 0_i64; for { value } in self { n = n + value.total() }; n }
+  fn has(self: Self, k: String) -> bool { self.contains(k) }
+}
+FoldEq = impl Eq for String { fn eq(self: Self, other: String) -> bool { self.len_bytes() == other.len_bytes() } }
+FoldHash = impl Hash for String { fn hash(self: Self, h: Hasher) -> void { self.len_bytes().hash(h) } }
+struct Two A B where A: Ord, B: Ord { a: A, b: B }
+impl Size for Two String B where B: Ord + Size {
+  fn total(self: Self) -> i64 { if self.b < self.b { 1 } else { self.b.total() } }
+  fn has(self: Self, k: String) -> bool { less(self.a, k) }
+}
+fn less<T: Ord>(a: T, b: T) -> bool { a < b }
+Desc = impl<T> Ord for T where T: Ord {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+}
+fn two<A: Ord, B: Ord>(a: A, b: B) -> Two A B { Two { a, b } }
+fn show<T: Size>(value: T) -> i64 { value.total() }
+fn main() -> void {
+  m: HashMap String i64 := #{ "a": 1, "b": 2 }
+  print(m.total())
+  print(show(m))
+  f: HashMap String i64 := HashMap.new() using FoldEq, FoldHash
+  f["ab"] = 4
+  f["cd"] = 5
+  print(f.total())
+  print(show(f))
+  print(f.has("zz"))
+  print(m.has("z"))
+  s: Size := f
+  print(s.total())
+  t := two("a", 3_i64)
+  u := two("a", 3_i64) using Desc
+  print(t.total()); print(show(t)); print(u.total()); print(show(u))
+  print(t.has("b")); print(u.has("b"))
+}

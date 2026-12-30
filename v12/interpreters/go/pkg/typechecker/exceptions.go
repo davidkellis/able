@@ -2,8 +2,8 @@ package typechecker
 
 import "able/interpreter-go/pkg/ast"
 
-func (c *Checker) checkPropagationExpression(env *Environment, expr *ast.PropagationExpression) ([]Diagnostic, Type) {
-	bodyDiags, bodyType := c.checkExpression(env, expr.Expression)
+func (c *Checker) checkPropagationExpression(env *Environment, expr *ast.PropagationExpression, expected Type) ([]Diagnostic, Type) {
+	bodyDiags, bodyType := c.checkOutcomeOperand(env, expr.Expression, expected)
 	var diags []Diagnostic
 	diags = append(diags, bodyDiags...)
 	bodyType = futureValueView(bodyType)
@@ -17,8 +17,8 @@ func (c *Checker) checkPropagationExpression(env *Environment, expr *ast.Propaga
 // checkUnwrapExpression types postfix `!!` (spec §11.2.3): the operand's
 // success type. Unlike `!`, it places no requirement on the enclosing return
 // type, because failures are raised rather than returned.
-func (c *Checker) checkUnwrapExpression(env *Environment, expr *ast.UnwrapExpression) ([]Diagnostic, Type) {
-	diags, operand := c.checkExpression(env, expr.Expression)
+func (c *Checker) checkUnwrapExpression(env *Environment, expr *ast.UnwrapExpression, expected Type) ([]Diagnostic, Type) {
+	diags, operand := c.checkOutcomeOperand(env, expr.Expression, expected)
 	operand = futureValueView(operand)
 	diags = append(diags, c.checkFailureOperand(expr, "'!!'", operand)...)
 	success := stripOptionOrResultType(c, operand)
@@ -147,13 +147,13 @@ func (c *Checker) checkRescueExpression(env *Environment, expr *ast.RescueExpres
 	return diags, resultType
 }
 
-func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpression) ([]Diagnostic, Type) {
+func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpression, expected Type) ([]Diagnostic, Type) {
 	if expr == nil {
 		return nil, UnknownType{}
 	}
 
 	var diags []Diagnostic
-	exprDiags, exprType := c.checkExpression(env, expr.Expression)
+	exprDiags, exprType := c.checkOutcomeOperand(env, expr.Expression, expected)
 	diags = append(diags, exprDiags...)
 	exprType = futureValueView(exprType)
 	diags = append(diags, c.checkFailureOperand(expr, "'or'", exprType)...)
@@ -171,7 +171,7 @@ func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpres
 		if expr.ErrorBinding != nil && !alwaysNil { // nil binds no error
 			handlerEnv.Define(expr.ErrorBinding.Name, c.lookupErrorType())
 		}
-		handlerDiags, inferredHandlerType := c.checkExpression(handlerEnv, expr.Handler)
+		handlerDiags, inferredHandlerType := c.checkExpressionWithExpectedType(handlerEnv, expr.Handler, expected)
 		diags = append(diags, handlerDiags...)
 		handlerType = inferredHandlerType
 		for _, stmt := range expr.Handler.Body {

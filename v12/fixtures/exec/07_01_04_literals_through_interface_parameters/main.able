@@ -1,0 +1,33 @@
+## An unsuffixed literal in a generic call that is an argument takes its type
+## from the enclosing parameter, also through an interface (spec 6.1.1, 7.1.4).
+interface Check T for Self { fn accepts(self: Self, value: T) -> bool }
+struct EqualTo T { expected: T }
+impl<T> Check T for EqualTo T where T: PartialEq T { fn accepts(self: Self, value: T) -> bool { value == self.expected } }
+struct Between T { low: T, high: T }
+impl<T> Check T for Between T where T: Ord { fn accepts(self: Self, value: T) -> bool { self.low <= value && value <= self.high } }
+fn equal_to<T>(expected: T) -> EqualTo T { EqualTo { expected } }
+fn between<T>(low: T, high: T) -> Between T { Between { low, high } }
+
+fn check<T>(value: T, by: Check T) -> bool { by.accepts(value) }
+fn same_kind<T>(value: T, by: EqualTo T) -> bool where T: PartialEq T { by.accepts(value) }
+struct Expect T { value: T }
+methods Expect T {
+  fn to(self: Self, by: Check T) -> bool { by.accepts(self.value) }
+  fn also<U>(self: Self, other: U, by: Check U) -> bool { by.accepts(other) }
+}
+interface Subject for T {
+  fn holds<U>(self: Self, other: U, by: Check U) -> bool { by.accepts(other) }
+}
+impl Subject for bool {}
+
+fn main() -> void {
+  count: i64 := 2
+  small: u8 := 200
+  print(check(count, equal_to(2)))
+  print(check(small, between(100, 220)))
+  print(same_kind(count, equal_to(2)))
+  print(Expect { value: count }.to(equal_to(2)))
+  print(Expect { value: true }.also(count, equal_to(3)))
+  print(true.holds(count, between(1, 2)))
+  print(check([count], equal_to([2_i64])))
+}

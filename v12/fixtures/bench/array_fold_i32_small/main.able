@@ -23,7 +23,7 @@ fn main() -> void {
     idx := 0
     loop {
       if idx >= values.len() { break }
-      total = total + ((values[idx]! * 13) as i64)
+      total = total + ((values[idx]!! * 13) as i64)
       idx = idx + 1
     }
     rounds = rounds + 1

@@ -1,0 +1,14 @@
+{
+  "description": "a generic result whose bounds only the success type meets is lifted into the outcome",
+  "expect": {
+    "stdout": [
+      "2",
+      "2",
+      "0",
+      "none",
+      "0",
+      "9"
+    ],
+    "exit": 0
+  }
+}

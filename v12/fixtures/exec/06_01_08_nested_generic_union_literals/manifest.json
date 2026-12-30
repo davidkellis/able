@@ -1,0 +1,9 @@
+{
+  "description": "inferred type arguments of literals name generic unions with their arguments",
+  "expect": {
+    "stdout": [
+      "deep"
+    ],
+    "exit": 0
+  }
+}

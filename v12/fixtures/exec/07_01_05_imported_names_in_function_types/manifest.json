@@ -1,0 +1,11 @@
+{
+  "description": "names of imported and kernel types in function types are not type parameters",
+  "expect": {
+    "stdout": [
+      "less",
+      "3",
+      "2"
+    ],
+    "exit": 0
+  }
+}

@@ -15,6 +15,9 @@ import (
 const captureField = "$impls"
 const captureFieldDesc = "Ljava/lang/Object;"
 
+// captureRequest starts the key of an implementation applied for one choice.
+const captureRequest = "capture:"
+
 type captureCombo struct {
 	key  string
 	args []valType // the struct's type arguments, carrying the chosen dictionaries
@@ -353,6 +356,9 @@ func resolveImplCaptureRoute(sig *fnSig) {
 	if layoutCaptureBounds(layout) == nil {
 		return
 	}
+	if pending.impl.template.fixesStructBounds(layout) {
+		return // No choice reaches the body; the methods it calls on self check their own.
+	}
 	args := structArguments(pending.target, layout)
 	for _, arg := range args {
 		if arg.kind == kindInterface || arg.kind == kindDyn {
@@ -368,10 +374,35 @@ func resolveImplCaptureRoute(sig *fnSig) {
 	captureRoutes = append(captureRoutes, route)
 }
 
+// fixesStructBounds reports an implementation target such as `HashMap String T`
+// that names a type for every bounded parameter of the struct.
+func (template *interfaceImplTemplate) fixesStructBounds(layout *structLayout) bool {
+	target, ok := template.definition.TargetType.(*ast.GenericTypeExpression)
+	if !ok || len(target.Arguments) != len(layout.template.typeParams) {
+		return false
+	}
+	bounds := layoutCaptureBounds(layout)
+	for i, name := range layout.template.typeParams {
+		if len(bounds[name]) == 0 {
+			continue
+		}
+		argument, ok := typeNameOf(target.Arguments[i])
+		if !ok {
+			return false
+		}
+		for _, parameter := range implParameterNames(template.definition) {
+			if parameter == argument {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 func (route *implCaptureRoute) specialize(sig *fnSig, combo captureCombo) (*fnSig, error) {
 	value := route.value
 	value.arguments = combo.args
-	requestKey := "capture:" + typeKey(value) + dictionarySpecKey(value) + ":" + combo.key
+	requestKey := captureRequest + typeKey(value) + dictionarySpecKey(value) + ":" + combo.key
 	previous := currentTypes()
 	defer previous.activate()
 	route.scope.activate()

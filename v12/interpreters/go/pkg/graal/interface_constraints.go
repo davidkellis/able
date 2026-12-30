@@ -26,6 +26,9 @@ func bindConstraintDictionaries(value valType, classes []string, structs map[str
 		if err != nil {
 			return valType{}, err
 		}
+		if servesOnlyWholeUnion(value, selected) {
+			return valType{}, fmt.Errorf("%s does not implement %s: the static methods of the implementation for %s give that union", value, interfaceLabel(class), implementationTarget(selected))
+		}
 		seen := false
 		for _, dictionary := range value.dictionaries {
 			seen = seen || dictionary == selected
@@ -37,6 +40,24 @@ func bindConstraintDictionaries(value valType, classes []string, structs map[str
 	return value, nil
 }
 
+// servesOnlyWholeUnion reports an implementation for a union that has static
+// methods. A value of a member converts into the receiver of the others, but
+// `T.make()` of a bounded T has no value: its Self must be T itself.
+func servesOnlyWholeUnion(value valType, iface *ifaceLayout) bool {
+	target := implementationTarget(iface)
+	if target.kind != kindUnion || target.same(value) {
+		return false
+	}
+	for _, methods := range [][]ifaceMethod{iface.methods, iface.genericMethods} {
+		for _, method := range methods {
+			if method.static {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func argumentDictionariesMatch(got, want valType, structs map[string]*structLayout) bool {
 	if want.kind == kindUnion && len(want.dictionaries) != 0 && (got.kind != kindUnion || got.class != want.class) {
 		// A member value becomes a union value at the call; the proofs belong
@@ -44,13 +65,16 @@ func argumentDictionariesMatch(got, want valType, structs map[string]*structLayo
 		got = want
 		got.dictionaries = nil
 	}
+	if got.numeric() && want.numeric() && !got.same(want) {
+		return true // The argument widens; the proofs are those of the parameter's type.
+	}
 	for _, dictionary := range want.dictionaries {
 		if carriesDictionary(got, dictionary) || namedDictionary(dictionary) {
 			continue // The proof was chosen where the parameter was bound.
 		}
 		selected, err := selectTypeInterfaceImplementation(got, dictionary, structs)
-		if err != nil && len(got.dictionaries) == 0 && got.kind == kindStruct {
-			// A struct value carries no proof, and no implementation visible
+		if err != nil && len(got.dictionaries) == 0 && got.kind != kindInterface {
+			// The value carries no proof, and no implementation visible
 			// here contradicts the one chosen where its parameter was bound.
 			continue
 		}

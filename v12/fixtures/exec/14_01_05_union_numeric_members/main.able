@@ -1,0 +1,46 @@
+import able.collections.array
+import able.collections.hash_map
+union Number = i64 | f64
+union Whole = i32 | i64
+derive Hash for Whole
+fn eq_of<T: PartialEq T>(a: T, b: T) -> bool { a == b }
+fn wide(n: i64) -> Whole { n }
+fn main() -> void {
+  one: Number := 1
+  float: Number := 1.0
+  print(one == float)
+  print(one != float)
+  print(one == 1)
+  print(one == 1.0)
+  print(float == 1.0)
+  print(float == 1)
+  print(1.0 == one)
+  print(eq_of(one, float))
+  xs: Array Number := [1, 2.0]
+  ys: Array Number := [1.0, 2.0]
+  zs: Array Number := [1, 2.0]
+  print(xs == ys)
+  print(xs == zs)
+  a: Whole := 5_i32
+  b := wide(5)
+  print(a == b)
+  print(a == 5_i32)
+  print(b == 5_i32)
+  print(b == 5_i64)
+  print(a == 5_u8)
+  print(b == 5_u8)
+  small: ?i32 := 5
+  big: ?i64 := 5
+  print(small == 5_i64)
+  print(big == 5_i32)
+  print(big == 5_u8)
+  m: HashMap Whole String := #{}
+  m[a] = "i32"
+  m[b] = "i64"
+  print(m.size())
+  print(a.eq(b))
+  mb: ?Number := 1
+  print(mb == 1.0)
+  print(mb == 1)
+  print(mb == float)
+}

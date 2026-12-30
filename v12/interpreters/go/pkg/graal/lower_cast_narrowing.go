@@ -7,8 +7,8 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
-// Spec 6.3.5 C1 rule 5: `v as T` narrows a union, nullable, result or
-// interface value to a member, raising when the value has another type. It
+// Spec 6.3.5 C1 rule 5: `v as T` narrows a union, nullable, result,
+// interface or dynamic value to a member, raising when the value has another type. It
 // lowers as `v match { case $cast: T => $cast, case _ => raise ... }`, planned
 // while scanning so the binding has a slot.
 //
@@ -23,7 +23,11 @@ func (g *gen) planNarrowingCast(expr *ast.TypeCastExpression) ast.Expression {
 	if err != nil {
 		return nil // reported when the cast is emitted
 	}
+	// The operand has no expected type (spec 6.1.1).
+	hint, hinted := g.hint, g.hinted
+	g.hinted = false
 	got, err := g.inferType(expr.Expression)
+	g.hint, g.hinted = hint, hinted
 	if err != nil {
 		return nil
 	}
@@ -63,6 +67,9 @@ func (g *gen) planNarrowingCast(expr *ast.TypeCastExpression) ast.Expression {
 func (g *gen) narrowingCast(got, target valType) bool {
 	switch got.kind {
 	case kindUnion, kindOption, kindResult, kindInterface:
+	case kindFieldValue:
+		// A dynamic value of unknown type; a number converts instead (N2).
+		return target.kind != kindFieldValue && (!target.numeric() || target.character)
 	default:
 		return false
 	}

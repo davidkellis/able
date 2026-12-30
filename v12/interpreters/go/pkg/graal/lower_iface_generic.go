@@ -537,7 +537,7 @@ func (w *specState) noteGenericMethod(call *ast.FunctionCall, obj valType, name 
 	}
 	argTypes := make([]valType, len(call.Arguments))
 	for i, arg := range call.Arguments {
-		if contextualCallArgument(arg) || untypedInteger(arg) {
+		if contextualCallArgument(arg) || untypedNumber(arg) {
 			return nil
 		}
 		if _, lambda := arg.(*ast.LambdaExpression); lambda {
@@ -549,8 +549,8 @@ func (w *specState) noteGenericMethod(call *ast.FunctionCall, obj valType, name 
 		}
 		argTypes[i] = typ
 	}
-	_, err = w.demandGenericMethod(templates, call.TypeArguments, argTypes, call, obj)
-	return err
+	_, _ = w.demandGenericMethod(templates, call.TypeArguments, argTypes, call, obj)
+	return nil // A guessed argument type may not fit; the typed pass decides.
 }
 
 func (w *specState) demandGenericMethod(templates []ifaceMethod, explicit []ast.TypeExpression, argTypes []valType, at ast.Node, receiver valType) (ifaceMethod, error) {

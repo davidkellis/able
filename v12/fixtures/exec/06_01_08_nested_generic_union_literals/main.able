@@ -1,0 +1,19 @@
+## A literal whose expected type applies a generic union to another one builds
+## the instance the checker inferred (spec 4.6, 6.1.8).
+struct Ok T { value: T }
+struct Err E { reason: E }
+union Outcome T E = Ok T | Err E
+methods Outcome T E {
+  fn map<U>(self: Self, f: T -> U) -> Outcome U E {
+    self match { case Ok { value } => Ok { value: f(value) }, case Err { reason } => Err { reason } }
+  }
+}
+fn check(n: i64) -> Outcome i64 i64 { if n > 2 { Err { reason: n } } else { Ok { value: n } } }
+fn main() -> void {
+  check(1).map { s => s }
+  nested: Outcome (Outcome i64 String) i64 := Ok { value: Err { reason: "deep" } }
+  nested match {
+    case Ok { value Err { reason } } => print(reason),
+    case _ => print("other")
+  }
+}

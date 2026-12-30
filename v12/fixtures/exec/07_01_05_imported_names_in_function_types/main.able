@@ -1,0 +1,20 @@
+## A callable field and a constructor whose function types name types of other
+## packages: those names are not type parameters (spec 7.1.5).
+import able.collections.hash_set.{HashSet}
+import able.collections.hash_set.{HashSet::Bag}
+struct Box T { compare: (T, T) -> Ordering }
+fn make<T>(compare: (T, T) -> Ordering) -> Box T { Box { compare } }
+struct Gather T { all: Array T -> HashSet T, less: T -> Bag T }
+fn gather<T>(all: Array T -> HashSet T, less: T -> Bag T) -> Gather T { Gather { all, less } }
+fn largest(xs: Array i64, compare: (i64, i64) -> Ordering) -> i64 {
+  best := xs[0]!!
+  for x in xs { if compare(x, best) == Greater { best = x } }
+  best
+}
+fn main() -> void {
+  box: Box i64 := make { a, b => a.cmp(b) }
+  print((box.compare)(1, 2) match { case Less => "less", case _ => "no" })
+  g := gather({ all: Array i64 => { s: HashSet i64 := HashSet.new(); for x in all { s.add(x) }; s } }, { x: i64 => { s: HashSet i64 := HashSet.new(); s.add(x); s } })
+  print((g.all)([1, 1, 2]).len() + (g.less)(4).len())
+  print(largest([4, 9, 2]) { a, b => b.cmp(a) })
+}

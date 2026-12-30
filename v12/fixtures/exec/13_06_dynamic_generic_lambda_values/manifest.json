@@ -1,0 +1,13 @@
+{
+  "description": "a package-level generic lambda of a dynamic package serves later definitions",
+  "expect": {
+    "stdout": [
+      "1",
+      "7",
+      "1/xtrue/2.5",
+      "[3, 4]",
+      "10"
+    ],
+    "exit": 0
+  }
+}

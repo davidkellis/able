@@ -20,7 +20,7 @@ fn build_text(parts: i32) -> String {
     if i >= parts { break }
     builder.push_string(`seg${i}`)
     builder.push_char('-')
-    builder.push_char(letters[i % letters.len()]!)
+    builder.push_char(letters[i % letters.len()]!!)
     builder.push_char(':')
     builder.push_string(`value${(i * 7) % 101}`)
     builder.push_char('|')

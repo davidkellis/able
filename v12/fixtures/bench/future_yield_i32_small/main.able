@@ -3,7 +3,7 @@ package bench_future_yield_i32_small
 import able.kernel.{Array}
 
 fn main() {
-  handles = Array.new()
+  handles := Array.new()
 
   i := 0
   loop {
@@ -30,7 +30,7 @@ fn main() {
   j := 0
   loop {
     if j >= count { break }
-    total = total + (handles[j].value()! as i32)
+    total = total + (handles[j]!!.value()!! as i32)
     j = j + 1
   }
 

@@ -487,12 +487,7 @@ func isUnionLike(t Type) bool {
 
 func (c *Checker) bindArrayPattern(env *Environment, pat *ast.ArrayPattern, valueType Type, allowDefine bool, intent *patternIntent) []Diagnostic {
 	var diags []Diagnostic
-	elemType := Type(UnknownType{})
-	if elem, ok := arrayElementType(valueType); ok {
-		if elem != nil {
-			elemType = elem
-		}
-	}
+	elemType, restType := c.arrayPatternTypes(valueType)
 	for _, elem := range pat.Elements {
 		if elem == nil {
 			continue
@@ -510,11 +505,37 @@ func (c *Checker) bindArrayPattern(env *Environment, pat *ast.ArrayPattern, valu
 	}
 	if pat.RestPattern != nil {
 		if target, ok := pat.RestPattern.(ast.AssignmentTarget); ok {
-			diags = append(diags, c.bindPattern(env, target, ArrayType{Element: elemType}, allowDefine, intent)...)
+			diags = append(diags, c.bindPattern(env, target, restType, allowDefine, intent)...)
 		}
 	}
 	c.infer.set(pat, valueType)
 	return diags
+}
+
+// arrayPatternTypes returns the types of the elements and of the rest that an
+// array pattern binds. Of a union it matches every array member.
+func (c *Checker) arrayPatternTypes(subject Type) (element, rest Type) {
+	element = UnknownType{}
+	if elem, ok := arrayElementType(subject); ok {
+		if elem != nil {
+			element = elem
+		}
+		return element, ArrayType{Element: element}
+	}
+	members, _ := c.patternCoverageComponents(subject)
+	var elements, arrays []Type
+	for _, member := range members {
+		if elem, ok := arrayElementType(member); ok {
+			if elem == nil || isUnknownType(elem) {
+				return element, ArrayType{Element: element}
+			}
+			elements, arrays = append(elements, elem), append(arrays, member)
+		}
+	}
+	if len(arrays) == 0 {
+		return element, ArrayType{Element: element}
+	}
+	return buildUnionType(elements...), buildUnionType(arrays...)
 }
 
 func (c *Checker) literalPatternType(lit ast.Literal) Type {

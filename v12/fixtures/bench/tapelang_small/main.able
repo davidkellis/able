@@ -89,14 +89,14 @@ fn parse_program(code: Array u8) -> Program {
     } elsif byte == 111_u8 {
       emit_op(kinds, values, jumps, OP_PRINT, 0, -1)
     } elsif byte == 91_u8 {
-      start := kinds.len()
+      start := kinds.len() as i32
       emit_op(kinds, values, jumps, OP_LOOP_START, 0, -1)
       stack.push(start)
     } elsif byte == 93_u8 {
       stack.pop() match {
         case nil => {},
         case start: i32 => {
-          finish := kinds.len()
+          finish := kinds.len() as i32
           emit_op(kinds, values, jumps, OP_LOOP_END, 0, start)
           jumps.write_slot(start, finish)
         }
@@ -174,6 +174,6 @@ fn checksum(bytes: Array u8) -> i64 {
 
 fn main() -> void {
   args := os.args()
-  path := if args.len() > 0 { args.get(0)! } else { default_program_path() }
+  path := if args.len() > 0 { args.get(0)!! } else { default_program_path() }
   print(checksum(run_code(fs.read_bytes(path)!!)))
 }

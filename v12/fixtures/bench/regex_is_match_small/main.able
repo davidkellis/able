@@ -8,7 +8,7 @@ import able.text.string.{String, StringBuilder}
 
 fn input_count() -> i32 {
   args := os.args()
-  if args.len() > 0 && args.get(0)! == "--profile" { return 128 }
+  if args.len() > 0 && args.get(0)!! == "--profile" { return 128 }
   10_000
 }
 
@@ -47,7 +47,7 @@ fn score(regex: Regex, inputs: Array String) -> i64 {
   idx := 0
   loop {
     if idx >= inputs.len() { break }
-    if regex.is_match(inputs[idx]!) {
+    if regex.is_match(inputs[idx]!!) {
       total = total + (idx as i64)
     }
     idx = idx + 1

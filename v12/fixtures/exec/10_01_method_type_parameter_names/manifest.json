@@ -1,0 +1,22 @@
+{
+  "description": "a method's type parameters are its own, whatever its type or interface calls theirs",
+  "expect": {
+    "stdout": [
+      "7",
+      "k",
+      "true",
+      "k 7 true",
+      "8",
+      "8",
+      "7",
+      "k",
+      "7",
+      "v",
+      "true",
+      "7",
+      "3",
+      "c"
+    ],
+    "exit": 0
+  }
+}

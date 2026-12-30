@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/parser"
 )
 
@@ -144,6 +145,7 @@ type gen struct {
 	arrays                 map[string]valType
 	patBind                map[ast.Pattern]binding
 	structPatterns         map[*ast.StructPattern]*structPatternPlan
+	arrayUnionPatterns     map[*ast.ArrayPattern]*arrayUnionPattern
 	wholePatterns          map[*ast.StructPatternField]*ast.TypedPattern
 	singletonPatterns      map[*ast.Identifier]*ast.TypedPattern
 	typedConversions       map[*ast.TypedPattern]binding
@@ -163,6 +165,7 @@ type gen struct {
 	undefinedSlots         map[int]string
 	forLoops               map[*ast.ForLoop]forState
 	castMatches            map[*ast.TypeCastExpression]ast.Expression // narrowing casts (lower_cast_narrowing.go)
+	divergingLambdas       map[*ast.LambdaExpression]bool             // inferred to never return
 	castFailures           map[*ast.StringLiteral]castFailure
 	handleMatches          map[*ast.MatchExpression]bool  // Desugared matches whose subject stays a future handle.
 	forPatternMismatches   map[ast.Expression]ast.Pattern // Protocol for-loop elements raised as a failed loop pattern.
@@ -253,6 +256,11 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	resetCompileState()
 	scopedProgram = &scopedProgramSource{Version: 1, Entry: filename, Dir: currentSourceDirectory(), Single: true, Dynamic: runtimeSourceFlag(dynamicSource), Context: captureScopedCompilerContext(),
 		Modules: []scopedModuleSource{{Name: filename, Files: []scopedSourceFile{{Path: filename, Source: string(source)}}}}}
+	if !runtimeSourceFlag(dynamicSource) {
+		if name, err := driver.FilePackage(filename); err == nil {
+			scopedProgram.packageName = name
+		}
+	}
 	if len(incomingScopedProgram) != 0 {
 		if err := restoreScopedProgramMetadata(); err != nil {
 			return nil, err

@@ -19,7 +19,7 @@ fn sum(values: Array i32) -> i64 {
   i := 0
   loop {
     if i >= values.len() { break }
-    total = total + (values[i]! as i64)
+    total = total + (values[i]!! as i64)
     i = i + 1
   }
   total

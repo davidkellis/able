@@ -1,0 +1,14 @@
+{
+  "description": "static methods of an implementation for a union belong to the union, not to a member or subset",
+  "expect": {
+    "stdout": [
+      "2",
+      "true",
+      "whole",
+      "each",
+      "made",
+      "made"
+    ],
+    "exit": 0
+  }
+}

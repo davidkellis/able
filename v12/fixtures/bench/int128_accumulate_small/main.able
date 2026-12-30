@@ -16,9 +16,9 @@ fn main() -> void {
   i := 0
   loop {
     if i >= 200_000 { break }
-    delta := Int128.from_i64(steps[i % steps.len()]!)
+    delta := Int128.from_i64(steps[i % steps.len()]!!)
     acc = acc.add(delta).mul(mult).add(step).rem(modulus)
     i = i + 1
   }
-  print(acc.to_i64()!)
+  print(acc.to_i64()!!)
 }

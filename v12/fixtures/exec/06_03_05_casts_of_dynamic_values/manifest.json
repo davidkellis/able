@@ -1,0 +1,24 @@
+{
+  "description": "as and as? narrow values of run-time packages to any type",
+  "expect": {
+    "stdout": [
+      "1",
+      "2",
+      "rex",
+      "true",
+      "c",
+      "-1",
+      "i4",
+      "t",
+      "5",
+      "cannot cast i64 to String",
+      "cannot cast String to bool",
+      "cannot cast Cat to Dog",
+      "cannot cast Cat to Res",
+      "no string",
+      "t",
+      "4.0"
+    ],
+    "exit": 0
+  }
+}

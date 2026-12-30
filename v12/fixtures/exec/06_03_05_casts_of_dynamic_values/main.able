@@ -1,0 +1,39 @@
+## A value of a run-time package has no static type; `as` and `as?` narrow it
+## to any type and raise, or yield nil, when it has another one (spec 6.3.5,
+## 13.5).
+import able.text.string
+struct Dog { name: String }
+union Res = i64 | String | Dog
+
+fn attempt<T>(f: () -> T) -> String { do { `${f()}` } rescue { case e: Error => e.message() } }
+
+fn main() -> void {
+  p := dyn.def_package("casts")!!
+  p.def("struct Cat { lives: i64 }\nfn int() -> i64 { 4 }\nfn text() -> String { \"t\" }\nfn list() -> Array i64 { [1, 2] }\nfn none() -> ?i64 { nil }\nfn cat() -> Cat { Cat { lives: 9 } }\nfn same<T>(x: T) -> T { x }\nfn flag() -> bool { true }\nfn letter() -> char { 'c' }")!!
+  dynimport casts.{int, text, list, none, cat, same, flag, letter}
+
+  print((text() as String).len_bytes())
+  xs: Array i64 := list() as Array i64
+  print(xs[1]!!)
+  print((same(Dog { name: "rex" }) as Dog).name)
+  print(flag() as bool)
+  print(letter() as char)
+  n: ?i64 := none() as ?i64
+  print(n or { -1 })
+  r := int() as Res
+  print(r match { case i: i64 => `i${i}`, case s: String => s, case d: Dog => d.name })
+  r = text() as Res
+  print(r match { case i: i64 => `i${i}`, case s: String => s, case d: Dog => d.name })
+  print((int() as i64 | String) match { case i: i64 => i + 1, case _ => 0 })
+
+  ## Another type raises.
+  print(attempt { => int() as String })
+  print(attempt { => text() as bool })
+  print(attempt { => (cat() as Dog).name })
+  print(attempt { => cat() as Res })
+
+  ## `as?` yields nil instead; numbers still convert.
+  print((int() as? String) or { "no string" })
+  print((text() as? String) or { "no string" })
+  print(int() as f64)
+}

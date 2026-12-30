@@ -1,0 +1,6 @@
+interface Make for T { fn make(text: String) -> Self; fn name(self: Self) -> String { "x" } }
+struct A {}
+struct B {}
+impl Make for A | B { fn make(text: String) -> Self { A {} } }
+fn make_it<T: Make>(text: String) -> T { T.make(text) }
+fn main() -> void { print(make_it<B>("a").name()) }

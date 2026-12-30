@@ -68,7 +68,8 @@ type Checker struct {
 	laterUseTypes  InferenceMap
 	declaredCall   *ast.FunctionCall // later_use_using.go
 	callUsingLater *deferredUsing
-	importsMissing bool // open_call_parameters.go
+	importsMissing bool                   // open_call_parameters.go
+	importedName   func(name string) bool // with importsMissing
 	// boundReceivers says which bounds supply members of type parameters.
 	boundReceivers BoundReceiverMap
 	literalTypes   LiteralTypeMap // binding_types.go

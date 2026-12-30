@@ -43,7 +43,7 @@ fn build_text(words: Array String, count: i32) -> String {
       builder.push_char(' ')
     }
     word_idx := ((idx * 13) + (idx // 7)) % words.len()
-    builder.push_string(words[word_idx]!)
+    builder.push_string(words[word_idx]!!)
     idx = idx + 1
   }
   finish_builder(builder)
@@ -66,7 +66,7 @@ fn count_words(text: String, words: Array String) -> i64 {
   idx := 0
   loop {
     if idx >= parts.len() { break }
-    word := parts[idx]!
+    word := parts[idx]!!
     if word.len_bytes() > 0 {
       current := count_lookup(counts, word)
       count_store(counts, word, current + 1)
@@ -78,7 +78,7 @@ fn count_words(text: String, words: Array String) -> i64 {
   idx = 0
   loop {
     if idx >= words.len() { break }
-    word := words[idx]!
+    word := words[idx]!!
     current := count_lookup(counts, word)
     total = total + ((current as i64) * ((word.len_bytes() as i64) + 1_i64))
     idx = idx + 1
