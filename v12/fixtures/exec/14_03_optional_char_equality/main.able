@@ -1,0 +1,20 @@
+## `==` on a char that may be missing, that comes with an error, or that is
+## one member of a union (spec 14.1.4): like for every other primitive.
+union Mark = char | i64
+
+fn bracket(found: bool) -> ?char { if found { '(' } else { nil } }
+fn read() -> !char { '(' }
+
+fn main() -> void {
+  print(bracket(true) == '(')
+  print(bracket(true) != ')')
+  print(bracket(false) == '(')
+  print('(' == bracket(true))
+  print(bracket(true) == bracket(false))
+  print(read() == '(')
+  letter: Mark := 'a'
+  number: Mark := 97_i64
+  print(letter == 'a')
+  print(number == 'a')
+  print(number == 97_i64)
+}

@@ -1,0 +1,17 @@
+{
+  "description": "equality of ?char, !char and unions with char",
+  "expect": {
+    "stdout": [
+      "true",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "true",
+      "false",
+      "true"
+    ],
+    "exit": 0
+  }
+}

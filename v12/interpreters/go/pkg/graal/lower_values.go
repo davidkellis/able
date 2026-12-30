@@ -160,7 +160,7 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 		}
 		return nil
 	}
-	if (leftType.character || rightType.character) && !leftType.same(rightType) {
+	if (leftType.character && rightType.numeric() || rightType.character && leftType.numeric()) && !leftType.same(rightType) {
 		return g.fail(expr, "char comparisons require char operands")
 	}
 	if (leftType.integer() && rightType.integer()) || (leftType.kind == kindLong && rightType.kind == kindLong) {
