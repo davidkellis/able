@@ -14,10 +14,12 @@ func typeKey(name string) string { return "type " + name }
 // (`Mul = impl Monoid for i32`) leaves the type itself to type positions.
 func valueKey(name string) string { return "value " + name }
 
-// markValues adds a package's values named like a language type to its scope.
+// markValues adds a package's values named like a language type to its scope,
+// except beside an alias of the name, which carries the mark (already renamed
+// when a module is marked again).
 func markValues(module *ast.Module, declared map[string]bool, scope names) {
 	for name := range declaredValues(module) {
-		if _, alias := scope[typeKey(name)]; !alias && isLanguageName(name) && !declared[name] {
+		if _, alias := scope[typeKey(name)]; !alias && isLanguageName(name) && !declared[name] && !declared[Marked(name)] {
 			scope[valueKey(name)] = Marked(name)
 		}
 	}

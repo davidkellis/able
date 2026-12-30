@@ -376,7 +376,7 @@ func paramType(param *ast.FunctionParameter, structs map[string]*structLayout, s
 	switch name := param.Name.(type) {
 	case *ast.Identifier:
 		if param.ParamType == nil {
-			return "", valType{}, fmt.Errorf("parameter %s needs a type", name.Name)
+			return "", valType{}, fmt.Errorf("parameter %s needs a type", sourceVariableName(name.Name))
 		}
 		typ, err := resolveParamType(param.ParamType, structs, self, ifaces, subst)
 		if err != nil {
