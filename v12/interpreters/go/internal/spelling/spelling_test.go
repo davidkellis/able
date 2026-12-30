@@ -1,8 +1,8 @@
-package typechecker
+package spelling
 
 import "testing"
 
-func TestSimilarNames(t *testing.T) {
+func TestSimilar(t *testing.T) {
 	for _, test := range []struct {
 		written, member string
 		similar         bool
@@ -18,8 +18,8 @@ func TestSimilarNames(t *testing.T) {
 		{"push", "push", false},
 		{"entries", "keys", false},
 	} {
-		if got := similarNames(test.written, test.member); got != test.similar {
-			t.Errorf("similarNames(%q, %q) = %v", test.written, test.member, got)
+		if got := Similar(test.written, test.member); got != test.similar {
+			t.Errorf("Similar(%q, %q) = %v", test.written, test.member, got)
 		}
 	}
 }

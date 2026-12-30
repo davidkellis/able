@@ -249,7 +249,7 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 			if found, err := finder.find(dep); err != nil {
 				return nil, err
 			} else if found == nil {
-				return nil, &PackageNotFoundError{Package: dep, Importer: name, Location: importLocation(mod, dep)}
+				return nil, &PackageNotFoundError{Package: dep, Importer: name, Location: importLocation(mod, dep), Similar: finder.similar(dep)}
 			}
 			if _, err := loadPackage(dep); err != nil {
 				return nil, err

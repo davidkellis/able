@@ -13,11 +13,16 @@ type PackageNotFoundError struct {
 	Package  string
 	Importer string
 	Location DiagnosticLocation // of the import, when known
+	Similar  []string           // packages that may have been meant
 }
 
 func (e *PackageNotFoundError) Error() string {
 	if e.Importer != "" {
-		return fmt.Sprintf("loader: %spackage %s imports unknown package %s", locationPrefix(e.Location), e.Importer, e.Package)
+		message := fmt.Sprintf("loader: %spackage %s imports unknown package %s", locationPrefix(e.Location), e.Importer, e.Package)
+		if len(e.Similar) != 0 {
+			message += "; did you mean " + strings.Join(e.Similar, ", ") + "?"
+		}
+		return message
 	}
 	return fmt.Sprintf("loader: package %s not found", e.Package)
 }
