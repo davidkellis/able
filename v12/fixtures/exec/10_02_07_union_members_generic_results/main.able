@@ -1,0 +1,21 @@
+package exec_10_02_07_union_members_generic_results
+
+interface From for T { fn from_it(x: i64) -> Self }
+impl From for i64 { fn from_it(x: i64) -> i64 { x + 1 } }
+struct A;
+struct B;
+union U = A | B
+interface Access for Self {
+  fn raw(self: Self) -> i64
+  fn read<V>(self: Self, at: i64) -> V where V: From { V.from_it(self.raw() + at) }
+  fn num(self: Self, at: i64) -> i64 { self.read<i64>(at) }
+}
+impl Access for A { fn raw(self: Self) -> i64 { 1 } }
+impl Access for B { fn raw(self: Self) -> i64 { 1 } }
+fn u() -> U { A }
+fn main() -> void {
+  print(u().num(5))
+  print(u().read<i64>(5))
+  x: i64 := u().read(6)
+  print(x)
+}

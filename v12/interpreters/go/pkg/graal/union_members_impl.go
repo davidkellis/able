@@ -349,6 +349,9 @@ func followingMethod(method ifaceMethod, members int, subst map[string]valType) 
 	for i := range members {
 		member := fmt.Sprintf("$member_%d", i)
 		call := ast.CallExpr(ast.Member(ast.ID("$Interface"), method.name), append([]ast.Expression{ast.ID(member)}, arguments...)...)
+		for _, parameter := range method.sig.GenericParams {
+			call.TypeArguments = append(call.TypeArguments, ast.Ty(parameter.Name.Name))
+		}
 		clauses = append(clauses, ast.Mc(ast.TypedP(ast.ID(member), ast.Ty(fmt.Sprintf("$Member_%d", i))), call))
 	}
 	return ast.NewFunctionDefinition(ast.ID(method.name), params, ast.Block(ast.Match(ast.ID("$self"), clauses...)), result,
