@@ -94,6 +94,7 @@ func TestSemanticErrorMembersRuntimeBoundaryOwnership(t *testing.T) {
 			t.Fatalf("missing shared runtime helper %s", name)
 		}
 	}
+	t.Setenv("ABLE_GRAAL_PRUNE", "off") // neither program reads fields by name
 	first := compileJar(t, "error_ownership_one.able", `struct Box{value:i64,failure:Error};fn main(){}`)
 	second := compileJar(t, "error_ownership_two.able", `struct Other{message:String,failure:Error};fn main(){}`)
 	view := errorClassBytes(t, first, semanticErrorViewClass)

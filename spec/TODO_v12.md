@@ -133,3 +133,17 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
   again inside its own text (added 2026-12-29 without review).
 - Does a union implement an interface that all its members implement? The spec
   says so only for `Eq`.
+- A type and a union it belongs to both implement an interface (10.2.5). Now: the
+  type's own implementation wins.
+- Does a member of a named union have the union's methods and implementations
+  (`impl N for U`, then `"text".name()`)? Now: no.
+- `!`, `!!` and `or` pass the expected type on to their operand
+  (`port: u16 := parse(8080)!`); 7.1.4 does not say so. Now: they do.
+- `using ByLast` around a call with `using Desc`, where `Desc` itself needs an
+  `Ord`: which one does it build on (10.3.5)? Now: the unnamed one inside a scope,
+  `ByLast` when both stand at one call.
+- Does `name = Array.new()` to a field or variable without a known element type
+  infer from later uses, as `:=` does? Now: no.
+- An interface method called on a value of the interface's own type, beside a free
+  function of the same name and parameter (9.4 step 3 prefers names in scope over
+  inherent methods only). Now: an ambiguity error.
