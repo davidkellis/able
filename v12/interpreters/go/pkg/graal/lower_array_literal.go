@@ -9,6 +9,8 @@ func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 		if context, found := arrayLiteralContext(g.hint); found {
 			expectedElement = context.elem
 		}
+	} else if compared, ok := g.comparedLiterals[literal]; ok {
+		expectedElement = compared.elem
 	}
 	if expectedElement != nil {
 		elem = *expectedElement

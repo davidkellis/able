@@ -112,7 +112,7 @@ func (g *gen) declareName(name string, typ valType, at ast.Node, seen map[string
 		return 0, nil
 	}
 	if seen[name] {
-		return 0, g.fail(at, "name %s is bound twice in one pattern", name)
+		return 0, g.fail(at, "name %s is bound twice in one pattern", sourceVariableName(name))
 	}
 	seen[name] = true
 	if g.pendingPatternBinding(name) != nil {

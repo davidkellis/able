@@ -239,7 +239,7 @@ func (g *gen) collectOverlay(pat ast.Pattern, dst map[string]binding) error {
 			return g.fail(p, "missing pattern binding")
 		}
 		if _, exists := dst[p.Name]; exists {
-			return g.fail(p, "name %s is bound twice in one pattern", p.Name)
+			return g.fail(p, "name %s is bound twice in one pattern", sourceVariableName(p.Name))
 		}
 		dst[p.Name] = b
 	case *ast.TypedPattern:

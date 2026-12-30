@@ -187,7 +187,7 @@ func (g *gen) declareFailedPattern(expr *ast.AssignmentExpression, pat ast.Patte
 			}
 		}
 		if seen[p.Name] {
-			return 0, g.fail(p, "name %s is bound twice in one pattern", p.Name)
+			return 0, g.fail(p, "name %s is bound twice in one pattern", sourceVariableName(p.Name))
 		}
 		seen[p.Name] = true
 		if _, exists := g.lookupBinding(p.Name); exists || g.pendingPatternBinding(p.Name) != nil {

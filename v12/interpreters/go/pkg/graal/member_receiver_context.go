@@ -203,3 +203,40 @@ func futureHandleMethod(name string) bool {
 	}
 	return false
 }
+
+// typeComparedLiteral gives an array literal that has no type alone (`[]`,
+// `[[]]`) the array type of the value it is compared with (`xs == []`).
+func (g *gen) typeComparedLiteral(operand ast.Expression, other valType) {
+	literal, ok := operand.(*ast.ArrayLiteral)
+	if !ok {
+		return
+	}
+	array, ok := arrayLiteralContext(other)
+	if !ok {
+		return
+	}
+	if len(literal.Elements) != 0 {
+		if _, err := g.inferType(literal); err == nil {
+			return
+		}
+	}
+	if g.comparedLiterals == nil {
+		g.comparedLiterals = map[*ast.ArrayLiteral]valType{}
+	}
+	g.comparedLiterals[literal] = array
+}
+
+// typeComparedLiterals does so for either operand of a comparison.
+func (g *gen) typeComparedLiterals(expr *ast.BinaryExpression) {
+	if !isComparison(expr.Operator) {
+		return
+	}
+	operands := [2]ast.Expression{expr.Left, expr.Right}
+	for i, operand := range operands {
+		if _, literal := operand.(*ast.ArrayLiteral); literal {
+			if other, err := g.inferType(operands[1-i]); err == nil {
+				g.typeComparedLiteral(operand, other)
+			}
+		}
+	}
+}

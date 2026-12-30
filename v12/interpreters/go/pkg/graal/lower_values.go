@@ -103,6 +103,7 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 	if handled, err := g.emitDynamicComparison(expr); handled {
 		return err
 	}
+	g.typeComparedLiterals(expr)
 	leftType, err := g.inferType(expr.Left)
 	if err != nil {
 		return err

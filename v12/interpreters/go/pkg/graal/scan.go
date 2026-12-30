@@ -288,6 +288,7 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 		if len(g.abruptOperationOperands(n)) != 0 {
 			return g.scanAbruptOperation(n)
 		}
+		g.typeComparedLiterals(n)
 		if err := g.scanExpr(n.Left); err != nil {
 			return err
 		}

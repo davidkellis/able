@@ -1065,5 +1065,7 @@
   {"id": "exec/05_02_alias_struct_patterns", "status": "seeded", "spec_sections": ["5.2.3", "4.7"], "focus": "a pattern named by an alias matches only the alias's instance"},
   {"id": "exec/05_02_result_union_patterns", "status": "seeded", "spec_sections": ["5.2.3", "11.2"], "focus": "struct patterns name members and errors of a Result over a union"},
   {"id": "exec/06_12_divmod_values_and_patterns", "status": "seeded", "spec_sections": ["6.12.3", "5.2.3"], "focus": "DivMod is an ordinary generic struct in literals, patterns and signatures"},
-  {"id": "exec/06_12_divmod_width_diag", "status": "seeded", "spec_sections": ["6.12.3", "5.2.8"], "focus": "DivMod i32 is never DivMod i64"}
+  {"id": "exec/06_12_divmod_width_diag", "status": "seeded", "spec_sections": ["6.12.3", "5.2.8"], "focus": "DivMod i32 is never DivMod i64"},
+  {"id": "exec/06_08_array_literal_comparisons", "status": "seeded", "spec_sections": ["6.8", "7.1.4"], "focus": "an array literal without a type of its own takes that of the value it is compared with"},
+  {"id": "exec/06_08_empty_literal_operands", "status": "seeded", "spec_sections": ["6.8", "8.1.2"], "focus": "an empty array literal as either operand of ==, also in a guard"}
 ]
