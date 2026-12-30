@@ -88,10 +88,10 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 			return g.fail(n, "declaration target must be a name")
 		}
 		if g.pendingPatternBinding(id.Name) != nil {
-			return g.fail(n, "%s is already declared", id.Name)
+			return g.fail(n, "%s is already declared", sourceVariableName(id.Name))
 		}
 		if _, exists := g.bindings[id.Name]; exists {
-			return g.fail(n, "%s is already declared", id.Name)
+			return g.fail(n, "%s is already declared", sourceVariableName(id.Name))
 		}
 		if lambda, ok := n.Right.(*ast.LambdaExpression); ok && len(lambda.GenericParams) == 0 && hasUntypedParameters(lambda.Params) {
 			if err := g.noteStoredCallbackInputs(id.Name, lambda, g.followingStmts); err != nil {
@@ -100,7 +100,7 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 		}
 		if g.overlay != nil {
 			if _, exists := g.overlay[id.Name]; exists {
-				return g.fail(n, "%s is already declared", id.Name)
+				return g.fail(n, "%s is already declared", sourceVariableName(id.Name))
 			}
 		}
 		if elem, mem, ok, err := g.channelElemFor(id.Name, n.Right); err != nil {

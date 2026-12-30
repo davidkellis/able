@@ -73,6 +73,19 @@ func (e *Environment) ForEach(fn func(string, Type)) {
 	}
 }
 
+// exposeShadowed removes the bindings of names that an outer scope has too: the
+// value of `name := f(name)` still reads the outer one.
+func (e *Environment) exposeShadowed(names map[string]struct{}) {
+	for name := range names {
+		if e.parent == nil {
+			return
+		}
+		if _, outer := e.parent.Lookup(name); outer {
+			delete(e.symbols, name)
+		}
+	}
+}
+
 // Lookup searches for a name in the current scope chain.
 func (e *Environment) Lookup(name string) (Type, bool) {
 	if typ, ok := e.symbols[name]; ok {

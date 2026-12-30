@@ -89,9 +89,6 @@ func (r *bindingResolver) expression(expression *ast.Expression) error {
 			}
 		}
 		r.receiver = firstParameterID(n.Params)
-		if body, ok := n.Body.(*ast.BlockExpression); ok {
-			return r.statements(body.Body)
-		}
 		return r.expression(&n.Body)
 	case *ast.StructLiteral:
 		for i := range n.FunctionalUpdateSources {
