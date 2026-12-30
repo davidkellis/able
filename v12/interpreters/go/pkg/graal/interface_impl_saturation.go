@@ -3,6 +3,7 @@ package graal
 import (
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 )
 
@@ -45,6 +46,7 @@ func resetImplementationSaturation() {
 	saturatedImplementations = map[string]implementationSaturation{}
 	resetImplementationGuards()
 	resetImplementationCandidates()
+	genericImplClasses = nil
 	bridgedGenericImpls = map[genericImplKey]genericImplProgress{}
 }
 
@@ -116,6 +118,47 @@ type genericImplProgress struct {
 
 var bridgedGenericImpls map[genericImplKey]genericImplProgress
 
+// genericImplClasses are the classes of the layouts with generic methods, sorted.
+var genericImplClasses []string
+
+func (layout *structLayout) addGenericImpls(impls ...genericImpl) {
+	layout.genericImpls = append(layout.genericImpls, impls...)
+	if len(layout.genericImpls) == 0 {
+		return
+	}
+	if at, found := slices.BinarySearch(genericImplClasses, layout.className); !found {
+		genericImplClasses = slices.Insert(genericImplClasses, at, layout.className)
+	}
+}
+
+// genericImplLayouts are those of allImplementationLayouts with generic methods.
+func genericImplLayouts(structs map[string]*structLayout) []*structLayout {
+	copies := map[string]*structLayout{}
+	for _, layout := range structs {
+		if layout.ambient {
+			copies[layout.className] = layout
+		}
+	}
+	layouts := make([]*structLayout, 0, len(genericImplClasses))
+	for _, class := range genericImplClasses {
+		layout := copies[class]
+		if layout == nil {
+			layout = allStructs[class]
+		}
+		if layout == nil {
+			layout = nativeImplLayout(class)
+		}
+		if layout != nil {
+			layouts = append(layouts, layout)
+		}
+	}
+	return layouts
+}
+
+func nativeImplLayout(class string) *structLayout {
+	return primitiveImplLayouts[strings.TrimPrefix(class, "able/native/")]
+}
+
 func genericImplProgressFor(layout *structLayout, index, ownerLength int) *genericImplProgress {
 	key := genericImplKey{layout: layout, index: index}
 	progress := bridgedGenericImpls[key]
@@ -133,6 +176,11 @@ func (p *genericImplProgress) bridged(position int) bool {
 		return position < p.owner
 	}
 	return position-p.ownerLength < p.extra
+}
+
+// complete reports that nothing was added since the last pass.
+func (p *genericImplProgress) complete(extra int) bool {
+	return implementationMemo != "verify" && p.owner == p.ownerLength && p.extra == extra
 }
 
 // finish records a completed pass over length entries.

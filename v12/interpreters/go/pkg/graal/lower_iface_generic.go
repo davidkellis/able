@@ -466,7 +466,7 @@ func adoptGenericImpl(filename string, layout *structLayout, via *ifaceLayout, m
 	if _, arity := interfaceConstructor(method.owner); arity > 0 {
 		method.context = via
 	}
-	layout.genericImpls = append(layout.genericImpls, genericImpl{layout: layout, method: method, fn: fn, via: via, subst: subst})
+	layout.addGenericImpls(genericImpl{layout: layout, method: method, fn: fn, via: via, subst: subst})
 	return nil
 }
 
@@ -894,22 +894,24 @@ func (spec specializedMethod) build(filename string, impl genericImpl, structs m
 
 func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) ([]*fnSig, error) {
 	var fresh []*fnSig
-	seen := map[string]bool{}
-	for _, layout := range allImplementationLayouts(structs) {
-		if layout == nil || seen[layout.className] {
-			continue
-		}
-		seen[layout.className] = true
+	for _, layout := range genericImplLayouts(structs) {
 		for index, impl := range layout.genericImpls {
 			owner := impl.method.owner
 			if owner == nil {
 				continue
 			}
-			specializations := owner.specialized
+			var constructed []specializedMethod
 			if concreteConstructorContext(impl.method) {
-				specializations = append(append([]specializedMethod(nil), specializations...), impl.method.context.specialized...)
+				constructed = impl.method.context.specialized
 			}
 			progress := genericImplProgressFor(layout, index, len(owner.specialized))
+			if progress.complete(len(constructed)) {
+				continue
+			}
+			specializations := owner.specialized
+			if len(constructed) != 0 {
+				specializations = append(append([]specializedMethod(nil), specializations...), constructed...)
+			}
 			for position, spec := range specializations {
 				if spec.tmpl.name != impl.method.name || spec.tmpl.owner != impl.method.owner {
 					continue

@@ -17,12 +17,16 @@ func (g *gen) erasePolymorphicRecursion(tmpl *fnSig, bound map[string]valType) m
 	if tmpl == nil {
 		return bound
 	}
-	return g.eraseRecursiveBindings(tmpl.fn, tmpl.typeParams, bound)
+	if erased := g.eraseRecursiveBindings(tmpl.fn, tmpl.typeParams, bound); erased != nil {
+		return erased
+	}
+	return bound
 }
 
+// eraseRecursiveBindings returns nil when nothing grew.
 func (g *gen) eraseRecursiveBindings(fn *ast.FunctionDefinition, names []string, bound map[string]valType) map[string]valType {
 	if g.fn == nil || fn == nil || g.fn.fn != fn || len(g.fn.subst) == 0 {
-		return bound
+		return nil
 	}
 	var erased map[string]valType
 	for _, name := range names {
@@ -43,9 +47,6 @@ func (g *gen) eraseRecursiveBindings(fn *ast.FunctionDefinition, names []string,
 			}
 		}
 		erased[name] = fieldValueType()
-	}
-	if erased == nil {
-		return bound
 	}
 	return erased
 }
@@ -84,17 +85,5 @@ func (g *gen) eraseRecursiveMethodBindings(m *methodTarget, bound map[string]val
 	for _, parameter := range m.fn.GenericParams {
 		names = append(names, parameter.Name.Name)
 	}
-	erased := g.eraseRecursiveBindings(m.fn, names, bound)
-	if len(erased) == len(bound) {
-		same := true
-		for name, typ := range erased {
-			if typeKey(typ) != typeKey(bound[name]) {
-				same = false
-			}
-		}
-		if same {
-			return nil
-		}
-	}
-	return erased
+	return g.eraseRecursiveBindings(m.fn, names, bound)
 }

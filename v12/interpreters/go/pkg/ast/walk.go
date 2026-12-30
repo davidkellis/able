@@ -14,26 +14,30 @@ func Walk(root Node, visit func(Node) bool) {
 		return
 	}
 	if _, whole := root.(*Module); !whole {
-		w := walker{visit: visit, visited: make(map[Node]struct{})}
+		w := walker{visit: visit, visited: new(nodeSet)}
 		w.node(root)
 		return
 	}
-	visited := moduleSets.Get().(map[Node]struct{})
+	visited := moduleSets.Get().(*nodeSet)
 	w := walker{visit: visit, visited: visited}
 	w.node(root)
-	clear(visited)
+	visited.clear()
 	moduleSets.Put(visited)
 }
 
 // moduleSets has cleared sets that are large enough for a module. A compiler
-// walks each module some thirty times, and growing a set took half of a walk.
-var moduleSets = sync.Pool{New: func() any { return make(map[Node]struct{}) }}
+// walks each module some thirty times.
+var moduleSets = sync.Pool{New: func() any {
+	set := new(nodeSet)
+	set.grow(1024)
+	return set
+}}
 
 // walker traverses through the generated children method. Fields of open type,
 // and node types unknown to it, are read by reflection.
 type walker struct {
 	visit   func(Node) bool
-	visited map[Node]struct{}
+	visited *nodeSet
 	reflect bool // use reflection throughout; the generated code is tested against it
 }
 
@@ -44,11 +48,7 @@ func (w *walker) node(node Node) {
 	if value := reflect.ValueOf(node); value.Kind() == reflect.Pointer && value.IsNil() {
 		return
 	}
-	if _, ok := w.visited[node]; ok {
-		return
-	}
-	w.visited[node] = struct{}{}
-	if !w.visit(node) {
+	if !w.visited.add(node) || !w.visit(node) {
 		return
 	}
 	if !w.reflect && w.children(node) {

@@ -11,14 +11,14 @@ func TestGeneratedWalkMatchesReflection(t *testing.T) {
 	for _, sample := range walkNodeTypes() {
 		fill(reflect.ValueOf(sample).Elem(), 2)
 		var generated, reflective []Node
-		w := walker{visit: func(n Node) bool { generated = append(generated, n); return true }, visited: map[Node]struct{}{}}
+		w := walker{visit: func(n Node) bool { generated = append(generated, n); return true }, visited: new(nodeSet)}
 		w.node(sample)
-		r := walker{visit: func(n Node) bool { reflective = append(reflective, n); return true }, visited: map[Node]struct{}{}, reflect: true}
+		r := walker{visit: func(n Node) bool { reflective = append(reflective, n); return true }, visited: new(nodeSet), reflect: true}
 		r.node(sample)
 		if !reflect.DeepEqual(generated, reflective) {
 			t.Errorf("%T: generated walk visits %d nodes, reflection %d; run go generate ./pkg/ast", sample, len(generated), len(reflective))
 		}
-		if !(&walker{visit: func(Node) bool { return true }, visited: map[Node]struct{}{}}).children(sample) {
+		if !(&walker{visit: func(Node) bool { return true }, visited: new(nodeSet)}).children(sample) {
 			t.Errorf("%T is unknown to the generated walk; run go generate ./pkg/ast", sample)
 		}
 	}
