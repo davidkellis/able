@@ -19,19 +19,19 @@ var semanticArrayMethodNames = []string{
 func semanticArrayMethodShape(receiver valType, name string) funcShape {
 	switch name {
 	case "size", "len":
-		return funcShape{ret: arrayCountType(name)}
+		return funcShape{ret: sizeType()}
 	case "push":
 		return funcShape{params: []valType{*receiver.elem}, ret: valType{kind: kindVoid}}
 	case "read_slot":
-		return funcShape{params: []valType{integerType(32, false)}, ret: *receiver.elem}
+		return funcShape{params: []valType{sizeType()}, ret: *receiver.elem}
 	case "write_slot":
-		return funcShape{params: []valType{integerType(32, false), *receiver.elem}, ret: valType{kind: kindVoid}}
+		return funcShape{params: []valType{sizeType(), *receiver.elem}, ret: valType{kind: kindVoid}}
 	case "reserve":
-		return funcShape{params: []valType{integerType(32, false)}, ret: valType{kind: kindVoid}}
+		return funcShape{params: []valType{sizeType()}, ret: valType{kind: kindVoid}}
 	case "pop", "first", "last":
 		return funcShape{ret: outcomeType(kindOption, *receiver.elem)}
 	case "get":
-		return funcShape{params: []valType{integerType(32, false)}, ret: outcomeType(kindOption, *receiver.elem)}
+		return funcShape{params: []valType{sizeType()}, ret: outcomeType(kindOption, *receiver.elem)}
 	case "is_empty":
 		return funcShape{ret: boolType()}
 	case "clone_shallow":

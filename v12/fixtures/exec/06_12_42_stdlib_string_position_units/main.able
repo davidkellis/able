@@ -8,10 +8,10 @@ import able.core.errors.{RangeError}
 ## extended grapheme clusters; `_graphemes` searches only report matches that
 ## start and end on cluster boundaries.
 
-fn show(found: ?u64) -> String {
+fn show(found: ?i64) -> String {
   found match {
     case nil => "nil",
-    case at: u64 => `${at}`
+    case at: i64 => `${at}`
   }
 }
 

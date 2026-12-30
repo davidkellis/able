@@ -1,0 +1,22 @@
+{
+  "description": "Array sizes are i64 and a size above 2^31 - 8 raises an Error that names the size and the limit (spec 6.8)",
+  "expect": {
+    "stdout": [
+      "array size 3000000000 is above the limit of 2147483640",
+      "array size 4294967297 is above the limit of 2147483640",
+      "capacity must be a non-negative integer",
+      "array size 3000000000 is above the limit of 2147483640",
+      "array size 3000000000 is above the limit of 2147483640",
+      "array size 4294967297 is above the limit of 2147483640",
+      "array size 2147483641 is above the limit of 2147483640",
+      "array size 4294967298 is above the limit of 2147483640",
+      "array size 4294967297 is above the limit of 2147483640",
+      "array size 9223372036854775807 is above the limit of 2147483640",
+      "array capacity must be a non-negative integer",
+      "3 1 nil 0",
+      "index 4294967296 out of bounds for length 3",
+      "array size 3000000000 is above the limit of 2147483640"
+    ],
+    "exit": 0
+  }
+}

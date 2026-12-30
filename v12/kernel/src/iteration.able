@@ -9,7 +9,7 @@ struct IteratorEnd {}
 
 ## An element and its zero-based position, produced by `enumerate`.
 struct Indexed T {
-  index: i32,
+  index: i64,
   value: T
 }
 
@@ -86,12 +86,12 @@ interface Iterator T for Self {
   }
 
   ## Lazily yields at most the first `count` elements.
-  fn take(self: Self, count: i32) -> Iterator T {
+  fn take(self: Self, count: i64) -> Iterator T {
     TakeAdapter { source: self, remaining: count }
   }
 
   ## Lazily skips the first `count` elements.
-  fn drop(self: Self, count: i32) -> Iterator T {
+  fn drop(self: Self, count: i64) -> Iterator T {
     DropAdapter { source: self, pending: count }
   }
 
@@ -117,7 +117,7 @@ interface Iterator T for Self {
 
   ## Lazily groups elements into arrays of `size`; the last may be shorter.
   ## Raises if `size` is not positive.
-  fn chunks(self: Self, size: i32) -> Iterator (Array T) {
+  fn chunks(self: Self, size: i64) -> Iterator (Array T) {
     if size <= 0 { raise RangeError { message: "chunks: size must be positive" } }
     Iterator (Array T) { gen =>
       iter := self
@@ -142,7 +142,7 @@ interface Iterator T for Self {
 
   ## Lazily yields each run of `size` consecutive elements, as fresh arrays.
   ## Raises if `size` is not positive.
-  fn windows(self: Self, size: i32) -> Iterator (Array T) {
+  fn windows(self: Self, size: i64) -> Iterator (Array T) {
     if size <= 0 { raise RangeError { message: "windows: size must be positive" } }
     Iterator (Array T) { gen =>
       iter := self
@@ -182,7 +182,7 @@ interface Iterator T for Self {
   ## Lazily yields the first element and then every `step`-th one after it
   ## (`step_by(2)` keeps positions 0, 2, 4, ...). Raises if `step` is not
   ## positive.
-  fn step_by(self: Self, step: i32) -> Iterator T {
+  fn step_by(self: Self, step: i64) -> Iterator T {
     if step <= 0 { raise RangeError { message: "step_by: step must be positive" } }
     StepByAdapter { source: self, step: step, started: false }
   }
@@ -331,8 +331,8 @@ interface Iterable T for Self {
   }
 
   ## The number of elements for which `predicate` is true.
-  fn count(self: Self, predicate: T -> bool) -> i32 {
-    total := 0
+  fn count(self: Self, predicate: T -> bool) -> i64 {
+    total: i64 := 0
     self.each(fn(value: T) -> void {
       if predicate(value) { total = total + 1 }
     })
@@ -384,9 +384,9 @@ interface Iterable T for Self {
 
   ## The zero-based position of the first element for which `predicate` is
   ## true; nil when there is none. Stops at the first match.
-  fn position(self: Self, predicate: T -> bool) -> ?i32 {
-    result: ?i32 := nil
-    index := 0
+  fn position(self: Self, predicate: T -> bool) -> ?i64 {
+    result: ?i64 := nil
+    index: i64 := 0
     for value in self {
       if predicate(value) {
         result = index

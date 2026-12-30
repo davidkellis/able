@@ -1,0 +1,42 @@
+package exec_06_08_size_widths
+
+import able.kernel.{Array, HashMap}
+
+## Sizes are i64, and an i8..i32, u8..u32 or literal index widens to one
+## (spec 6.8), in compiled code and in code defined at run time.
+
+fn width(_: i32) -> String { "i32" }
+fn width(_: i64) -> String { "i64" }
+fn width(_: u64) -> String { "u64" }
+
+fn total(xs: Array i32) -> i32 {
+  sum := 0
+  i := 0
+  while i < xs.len() { sum = sum + xs[i]!!; i = i + 1 }
+  sum
+}
+
+fn total_range(xs: Array i32) -> i32 {
+  sum := 0
+  for i in 0...xs.len() { sum = sum + xs[i]!! }
+  sum
+}
+
+fn main() -> void {
+  xs := [7, 11, 13]
+  m: HashMap String i32 := HashMap.new()
+  m.raw_set("a", 1)
+  print(`${width(xs.len())} ${width(xs.size())} ${width(xs.capacity())} ${width(xs.length)} ${width(m.raw_size())}`)
+  small: i8 := 1
+  wide: u32 := 2
+  print(`${xs[small]!!} ${xs[wide]!!} ${xs.get(small) or { 0 }} ${xs.read_slot(wide)}`)
+  print(`${total(xs)} ${total_range(xs)}`)
+  for i in 0...xs.len() { if i == 0 { print(width(i)) } }
+  before := xs.len() - 4
+  print(`${before} ${xs.get(before) or { "nil" }}`)
+  dyn.eval("fn late(xs: Array i32) -> i64 { n: i32 := 2; xs[n]!!; i := 0; while i < xs.len() { i = i + 1 }; xs.len() + 4294967296 }\nlate([1, 2, 3])") match {
+    case n: i64 => print(n),
+    case error: Error => print(`failed ${error.message()}`),
+    case _ => print("other")
+  }
+}

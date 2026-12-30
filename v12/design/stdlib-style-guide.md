@@ -37,13 +37,13 @@ The kind of outcome decides the type:
 
 ## 2. Names
 
-**Counts and emptiness.** `len() -> i32` on every collection, `is_empty() ->
+**Counts and emptiness.** `len() -> i64` on every collection, `is_empty() ->
 bool` on every collection. No `size`/`count`/`length` synonyms (`Map` and
 `Set` interfaces change from `size` to `len`). `count(pred)` counts
-matching elements. Kernel `Array.size() -> u64` stays because the spec lists it.
+matching elements. Kernel `Array.size() -> i64` stays because the spec lists it.
 
-**Integers.** Indexes, counts and capacities are `i32`. Byte offsets and
-sizes that can exceed 2 GiB (files, streams) are `i64`. `u64` only for
+**Integers.** Sizes, counts, capacities, indexes and offsets are `i64` (i64-sizes.md).
+Years, ports, radixes, bit counts and code points stay `i32`. `u64` only for
 hashes, bit patterns and unsigned protocol fields.
 
 **Constructors.** Every collection has `new()` and implements `Default`;
@@ -196,4 +196,4 @@ callers updated (v12 is pre-release, so no deprecation aliases):
 1. Persistent collections use `new()`, like every other collection.
 2. Parsing is `Type.parse(text) -> !Type` on the target type.
 3. Maps iterate entries with `.key` and `.value`.
-4. Counts, indexes and capacities are `i32`.
+4. Counts, indexes and capacities are `i64` (`i32` until 2026-12-23).

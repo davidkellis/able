@@ -14,7 +14,7 @@ fn g_filter<T>(xs: Array T, keep: T -> bool) -> Array T { xs.filter(keep) }
 fn g_any<T>(xs: Array T, test: T -> bool) -> bool { xs.any(test) }
 fn g_all<T>(xs: Array T, test: T -> bool) -> bool { xs.all(test) }
 fn g_find<T>(xs: Array T, test: T -> bool) -> ?T { xs.find(test) }
-fn g_count<T>(xs: Array T, test: T -> bool) -> i32 { xs.count(test) }
+fn g_count<T>(xs: Array T, test: T -> bool) -> i64 { xs.count(test) }
 fn g_each<T>(xs: Array T) -> i32 {
   seen := 0
   xs.each { _ => seen = seen + 1 }

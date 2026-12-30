@@ -7,18 +7,18 @@ import (
 
 func TestKernelArraySlotIndexContract(t *testing.T) {
 	for _, method := range []string{"read_slot", "write_slot"} {
-		for _, index := range []string{"0_i64", "0_u32", "2147483648"} {
+		for _, index := range []string{"0_u64", "0_i128", "9223372036854775808"} {
 			args := index
 			if method == "write_slot" {
 				args += ",7"
 			}
 			_, err := compileSource("slot_index.able", []byte(`fn main()->void{a:=[7];a.`+method+`(`+args+`)}`))
 			if err == nil || strings.Contains(err.Error(), "parser:") {
-				t.Fatalf("%s accepted invalid signed i32 index %s: %v", method, index, err)
+				t.Fatalf("%s accepted invalid i64 index %s: %v", method, index, err)
 			}
 		}
 	}
-	runScopedSource(t, `fn main()->void{a:=[7];print(a.read_slot(0_i8));a.write_slot(0_i16,9);print(a.read_slot(0))}`, "7\n9\n", false)
+	runScopedSource(t, `fn main()->void{a:=[7];print(a.read_slot(0_u32));a.write_slot(0_i16,9);print(a.read_slot(0))}`, "7\n9\n", false)
 }
 
 func TestKernelArraySlotDynamicCallables(t *testing.T) {
@@ -35,7 +35,7 @@ func TestKernelArraySlotDynamicFailures(t *testing.T) {
 	runDynamicArrayTests(t, []dynamicArrayTest{
 		{"order", "", "", `source:=fn(){print("receiver");a};do{source().write_slot(do{print("index");-1},do{print("value");9_i64})}or{print("wrong")}rescue{case e:Error=>print(e.message())};print(a.read_slot(0));print(a.len())`, "receiver\nindex\nvalue\narray index must be non-negative\n7\n1\n"},
 		{"bound_failures", "", "", `read:=a.read_slot;write:=a.write_slot(-1);do{read(-1)}rescue{case e:Error=>print(e.message())};do{write(9_i64)}rescue{case e:Error=>print(e.message())};print(a.read_slot(0));print(a.len())`, "array index must be non-negative\narray index must be non-negative\n7\n1\n"},
-		{"width", "", "", `read:=a.read_slot;write:=a.write_slot;do{read(0_i64);print("wrong")}rescue{case _:Error=>print("read width")};do{write(0_u32,9_i64);print("wrong")}rescue{case _:Error=>print("write width")};print(a.read_slot(0))`, "read width\nwrite width\n7\n"},
+		{"width", "", "", `read:=a.read_slot;write:=a.write_slot;do{read(0_u64);print("wrong")}rescue{case _:Error=>print("read width")};do{write(0_u64,9_i64);print("wrong")}rescue{case _:Error=>print("write width")};print(a.read_slot(0))`, "read width\nwrite width\n7\n"},
 	})
 }
 

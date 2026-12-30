@@ -70,6 +70,7 @@ type Checker struct {
 	importsMissing bool // open_call_parameters.go
 	// boundReceivers says which bounds supply members of type parameters.
 	boundReceivers BoundReceiverMap
+	literalTypes   LiteralTypeMap // binding_types.go
 	// blockImports records method sets and impls added by imports inside the
 	// block currently being checked, so they can be removed when it ends.
 	blockImports []blockImportFrame
@@ -227,6 +228,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.infer = make(InferenceMap)
 	c.laterUseTypes = make(InferenceMap)
 	c.boundReceivers = make(BoundReceiverMap)
+	c.literalTypes = make(LiteralTypeMap)
 	c.methodSelections = make(MethodSelectionMap)
 	c.callableSelections = make(CallableSelectionMap)
 	c.patternCoverage = make(PatternCoverageMap)

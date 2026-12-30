@@ -4,12 +4,9 @@ import "able/interpreter-go/pkg/ast"
 
 var kernelStructLayouts map[string]*structLayout
 
-func arrayCountType(name string) valType {
-	if name == "size" {
-		return integerType(64, true)
-	}
-	return integerType(32, false)
-}
+// sizeType is the type of every size, count, capacity, index and offset of
+// something held in memory: i64 (v12/design/i64-sizes.md).
+func sizeType() valType { return longType() }
 
 // These are existing language/kernel carrier boundaries, identified at the
 // canonical kernel declaration. A user type or stdlib container with the same

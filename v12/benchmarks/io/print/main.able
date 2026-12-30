@@ -29,7 +29,7 @@ fn print_floats(count: i32) -> void {
 }
 
 fn format_floats(count: i32) -> void {
-  total := 0_u64
+  total: i64 := 0
   i := 0
   while i < count {
     total = total + ((i as f64 + 0.5) * scale(i % 4)).to_string().len_bytes()

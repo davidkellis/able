@@ -121,7 +121,7 @@ const arrayHashHelperName = "__able_array_hash"
 // The kernel's `impl Hash for Array T` body.
 const arrayHashHelperSource = `private fn __able_array_hash<T>(items: Array T, hasher: Hasher) -> void where T: Hash {
   count := items.len()
-  hasher.write_i32(count)
+  hasher.write_i32(count as i32)
   idx := 0
   while idx < count {
     items.read_slot(idx).hash(hasher)

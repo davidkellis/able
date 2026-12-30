@@ -92,7 +92,7 @@ impl Iterator U for FilterMapAdapter T U {
 }
 
 ## Returned by `Iterator.take`.
-struct TakeAdapter T { source: Iterator T, remaining: i32 }
+struct TakeAdapter T { source: Iterator T, remaining: i64 }
 
 impl Iterator T for TakeAdapter T {
   fn next(self: Self) -> T | IteratorEnd {
@@ -115,7 +115,7 @@ impl Iterator T for TakeAdapter T {
 }
 
 ## Returned by `Iterator.drop`.
-struct DropAdapter T { source: Iterator T, pending: i32 }
+struct DropAdapter T { source: Iterator T, pending: i64 }
 
 impl Iterator T for DropAdapter T {
   fn next(self: Self) -> T | IteratorEnd {
@@ -218,7 +218,7 @@ impl Iterator (Pair T U) for ZipAdapter T U {
 }
 
 ## Returned by `Iterator.enumerate`.
-struct EnumerateAdapter T { source: Iterator T, index: i32 }
+struct EnumerateAdapter T { source: Iterator T, index: i64 }
 
 impl Iterator (Indexed T) for EnumerateAdapter T {
   fn next(self: Self) -> (Indexed T) | IteratorEnd {
@@ -272,7 +272,7 @@ impl Iterator T for ChainAdapter T {
 }
 
 ## Returned by `Iterator.step_by`.
-struct StepByAdapter T { source: Iterator T, step: i32, started: bool }
+struct StepByAdapter T { source: Iterator T, step: i64, started: bool }
 
 impl Iterator T for StepByAdapter T {
   fn next(self: Self) -> T | IteratorEnd {

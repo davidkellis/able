@@ -18,7 +18,7 @@ func (g *gen) stringFieldType(expr *ast.MemberAccessExpression) (valType, error)
 		}
 		return valType{}, g.fail(expr, "string has no field %s", name)
 	}
-	return integerType(32, false), nil
+	return sizeType(), nil
 }
 
 func (g *gen) emitStringField(expr *ast.MemberAccessExpression) (valType, error) {
@@ -32,7 +32,7 @@ func (g *gen) emitStringField(expr *ast.MemberAccessExpression) (valType, error)
 		return typ, nil
 	}
 	g.a.invoke(0xb8, stringClass, "lenBytes", "(Ljava/lang/String;)J", false)
-	return integerType(32, false), nil
+	return sizeType(), nil
 }
 
 func (g *gen) stringMethodType(name string, call *ast.FunctionCall) (valType, error) {

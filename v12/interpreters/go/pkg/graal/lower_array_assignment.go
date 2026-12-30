@@ -110,12 +110,8 @@ func (g *gen) emitIndexAssignmentStore(target *ast.IndexExpression, value ast.Ex
 	if obj.kind != kindArray || obj.elem == nil {
 		return g.fail(target, "indexing requires an array")
 	}
-	index, err := g.emitExpr(target.Index)
-	if err != nil {
+	if err := g.emitKernelArrayCount(target.Index); err != nil {
 		return err
-	}
-	if index.kind != kindLong {
-		return g.fail(target.Index, "an array index must be i64")
 	}
 	stored := g.indexStoredRHS[target]
 	g.load(stored.slot, stored.typ)

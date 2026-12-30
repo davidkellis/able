@@ -1027,5 +1027,9 @@
   {"id": "exec/13_70_implementation_visibility_diag", "status": "seeded", "spec_sections": ["13.5", "10.2.5"], "focus": "Errors for implementations nobody imported here name the packages to import"},
   {"id": "exec/09_16_field_and_method_names", "status": "seeded", "spec_sections": ["9.4", "4.5"], "focus": "A field and an interface method of one name"},
   {"id": "exec/09_17_field_and_method_names_diag", "status": "seeded", "spec_sections": ["9.4", "4.5"], "focus": "An inherent method named like a field of its struct"},
-  {"id": "exec/06_10_dynamic_linked_libraries", "status": "seeded", "spec_sections": ["6.10"], "focus": "library types shared by separate runtime definitions, defined in turn and concurrently; redefinition"}
+  {"id": "exec/06_10_dynamic_linked_libraries", "status": "seeded", "spec_sections": ["6.10"], "focus": "library types shared by separate runtime definitions, defined in turn and concurrently; redefinition"},
+  {"id": "exec/05_01_literal_binding_clause_writes", "status": "seeded", "spec_sections": ["5.1.3", "6.1.1"], "focus": "first numeric assignment inside match clauses and branches fixes a literal binding's type"},
+  {"id": "exec/06_08_array_size_limit", "status": "seeded", "spec_sections": ["6.8", "6.12"], "focus": "i64 sizes and the array size limit"},
+  {"id": "exec/06_08_index_type_diag", "status": "seeded", "spec_sections": ["6.8"], "focus": "a u64 Array index is rejected"},
+  {"id": "exec/06_08_size_widths", "status": "seeded", "spec_sections": ["6.8", "6.12"], "focus": "i64 sizes and widening indexes"}
 ]

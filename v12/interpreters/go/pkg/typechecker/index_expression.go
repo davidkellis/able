@@ -35,12 +35,7 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 		if elem == nil {
 			elem = UnknownType{}
 		}
-		if indexType != nil && !isUnknownType(indexType) && !isIntegerType(indexType) {
-			diags = append(diags, Diagnostic{
-				Message: "typechecker: index must be an integer",
-				Node:    expr.Index,
-			})
-		}
+		diags = append(diags, arrayIndexDiagnostics(expr.Index, indexType)...)
 		result := wrapResult(elem)
 		c.infer.set(expr, result)
 		return diags, result
@@ -61,12 +56,7 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 	case StructInstanceType:
 		if ty.StructName == "Array" && len(ty.Positional) > 0 {
 			elem := ty.Positional[0]
-			if indexType != nil && !isUnknownType(indexType) && !isIntegerType(indexType) {
-				diags = append(diags, Diagnostic{
-					Message: "typechecker: index must be an integer",
-					Node:    expr.Index,
-				})
-			}
+			diags = append(diags, arrayIndexDiagnostics(expr.Index, indexType)...)
 			result := wrapResult(elem)
 			c.infer.set(expr, result)
 			return diags, result
@@ -74,24 +64,14 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 	case StructType:
 		if ty.StructName == "Array" && len(ty.Positional) > 0 {
 			elem := ty.Positional[0]
-			if indexType != nil && !isUnknownType(indexType) && !isIntegerType(indexType) {
-				diags = append(diags, Diagnostic{
-					Message: "typechecker: index must be an integer",
-					Node:    expr.Index,
-				})
-			}
+			diags = append(diags, arrayIndexDiagnostics(expr.Index, indexType)...)
 			result := wrapResult(elem)
 			c.infer.set(expr, result)
 			return diags, result
 		}
 	case AppliedType:
 		if elem, ok := arrayElementType(ty); ok {
-			if indexType != nil && !isUnknownType(indexType) && !isIntegerType(indexType) {
-				diags = append(diags, Diagnostic{
-					Message: "typechecker: index must be an integer",
-					Node:    expr.Index,
-				})
-			}
+			diags = append(diags, arrayIndexDiagnostics(expr.Index, indexType)...)
 			if elem == nil {
 				elem = UnknownType{}
 			}
@@ -206,12 +186,7 @@ func (c *Checker) checkIndexTarget(
 	}
 
 	requireIntegerIndex := func() {
-		if indexType != nil && !isUnknownType(indexType) && !isIntegerType(indexType) {
-			diags = append(diags, Diagnostic{
-				Message: "typechecker: index must be an integer",
-				Node:    expr.Index,
-			})
-		}
+		diags = append(diags, arrayIndexDiagnostics(expr.Index, indexType)...)
 	}
 	checkValueAssignable := func(expected Type) {
 		if expected == nil {
@@ -385,4 +360,19 @@ func (c *Checker) indexProtocolMethod(objectType Type, iface, name string, expr 
 		return FunctionType{}, []Diagnostic{{Message: message, Node: expr.Index}}, true
 	}
 	return method, nil, true
+}
+
+// arrayIndexDiagnostics checks an Array index: an integer that widens to i64
+// (spec 6.8).
+func arrayIndexDiagnostics(index ast.Expression, typ Type) []Diagnostic {
+	if typ == nil || isUnknownType(typ) {
+		return nil
+	}
+	if !isIntegerType(typ) {
+		return []Diagnostic{{Message: "typechecker: index must be an integer", Node: index}}
+	}
+	if !typeAssignable(typ, IntegerType{Suffix: "i64"}) {
+		return []Diagnostic{{Message: fmt.Sprintf("typechecker: an array index is an i64, got %s; convert it with `as i64`", typeName(typ)), Node: index}}
+	}
+	return nil
 }

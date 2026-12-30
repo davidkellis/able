@@ -5,7 +5,7 @@ import "able/interpreter-go/pkg/ast"
 // arrayCapacityField names the kernel Array field behind its capacity method.
 const arrayCapacityField = "allocated"
 
-// The canonical kernel Array has i32 metadata fields. Its existing typed
+// The canonical kernel Array has i64 metadata fields. Its existing typed
 // carrier owns both counts; user-defined nominal types use ordinary fields.
 func arrayMetadataFieldName(expr *ast.MemberAccessExpression) string {
 	if expr != nil {
@@ -27,7 +27,7 @@ func (g *gen) arrayMetadataFieldType(expr *ast.MemberAccessExpression) (valType,
 	if arrayMetadataFieldName(expr) == "" {
 		return valType{}, g.fail(expr, "this kernel Array field is not lowered yet")
 	}
-	return integerType(32, false), nil
+	return sizeType(), nil
 }
 
 func (g *gen) emitArrayMetadataField(expr *ast.MemberAccessExpression, obj valType) (valType, error) {
@@ -74,7 +74,7 @@ func (g *gen) emitArrayMetadataAssignment(mem *ast.MemberAccessExpression, rhs a
 	if wantValue {
 		g.duplicate(target)
 	}
-	// Conversion precedes the receiver; retain the assigned i32 value below
+	// Conversion precedes the receiver; retain the assigned value below
 	// the setter operands when this assignment is used as an expression.
 	if _, err := g.emitExpr(mem.Object); err != nil {
 		return err

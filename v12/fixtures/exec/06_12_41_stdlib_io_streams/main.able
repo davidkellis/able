@@ -16,7 +16,7 @@ import able.process.{ProcessSpec}
 struct OneByte { inner: BytesReader }
 
 impl Reader for OneByte {
-  fn read(self: Self, into: Array u8, max: i32) -> !i32 {
+  fn read(self: Self, into: Array u8, max: i64) -> !i64 {
     self.inner.read(into, if max < 1 { max } else { 1 })
   }
 }

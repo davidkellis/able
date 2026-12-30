@@ -70,7 +70,11 @@ func TestWhileStepProofBoundaries(t *testing.T) {
 			if row.captured {
 				g.boxed = map[int]int{0: 4}
 			}
-			node, op := g.proveWhileStep(loop)
+			condition, ok := loop.Condition.(*ast.BinaryExpression)
+			if !ok {
+				t.Fatal("condition is not a comparison")
+			}
+			node, op := g.proveConditionStep(loop.Body, condition, condition.Operator)
 			if row.want == "" && node != nil || row.want != "" && (node == nil || op != row.want) {
 				t.Fatalf("proof=%T %s; want %q", node, op, row.want)
 			}

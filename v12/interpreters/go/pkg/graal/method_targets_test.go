@@ -52,7 +52,7 @@ func TestArrayConstructorsKeepDeclarationIdentity(t *testing.T) {
 methods Array {fn new()->Self {Array {value:7}}}
 fn main() {print(Array.new().value)}`,
 		"alias": `type Numbers = Array i32
-fn main() {xs:=Numbers.new();xs.push(7);n:i32:=xs.len();s:u64:=xs.size();print(n);print(s)}`,
+fn main() {xs:=Numbers.new();xs.push(7);n:i64:=xs.len();s:i64:=xs.size();print(n);print(s)}`,
 		"explicit": `fn main() {xs:=Array.new<i32>();xs.push(7);print(xs[0])}`,
 		"definition": `struct Item {value:i32}
 methods Item {fn make(value:i32)->Self {Item {value:value}}}

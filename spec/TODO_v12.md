@@ -28,9 +28,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 
 ## Decided 2026-12-23, to implement
 
-- Array lengths and indexes are `i64` (6.12.2 says `u64`). Design:
-  `v12/design/i64-sizes.md`, which applies it to every size and position. An array holds at most
-  about 2^31 elements on the JVM for now; growing past that is a clear error.
 - `4.add(5)` with a free `add` and an imported `Add` is an ambiguity (9.4); the
   example in 7.4.3 needs a note.
 

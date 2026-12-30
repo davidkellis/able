@@ -180,12 +180,8 @@ func (g *gen) emitIndexCompound(target *ast.IndexExpression, rhs ast.Expression,
 	if obj.kind != kindArray || obj.elem == nil {
 		return g.fail(target, "indexing requires an array")
 	}
-	index, err := g.emitExpr(target.Index)
-	if err != nil {
+	if err := g.emitKernelArrayCount(target.Index); err != nil {
 		return err
-	}
-	if index.kind != kindLong {
-		return g.fail(target.Index, "an array index must be i64")
 	}
 	ref, num, rhsNum, rhsRef := g.holdSlots()
 	extra := g.holdExtra()
@@ -340,7 +336,7 @@ func (g *gen) emitFieldCompound(mem *ast.MemberAccessExpression, rhs ast.Express
 
 func (g *gen) emitCompoundOp(op string, typ valType, at ast.Node) error {
 	if typ.kind == kindString && op == "+" {
-		g.a.invoke(0xb6, "java/lang/String", "concat", "(Ljava/lang/String;)Ljava/lang/String;", true)
+		g.a.invoke(0xb8, limitsClass, "concat", stringPairDesc, false)
 		return nil
 	}
 	if typ.kind == kindLong {

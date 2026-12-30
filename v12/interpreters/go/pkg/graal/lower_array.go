@@ -342,14 +342,13 @@ func emitArrayGrow(pool *constPool, layout arrayLayout) (methodInfo, error) {
 	a.aload(0)
 	a.getfield(layout.className, "data", layout.dataDesc)
 	a.arraylength()
-	a.iconst(1)
-	a.ishl()
-	a.dup()
-	a.iconst(4)
-	a.ifIcmp(0xa2, "wide")
-	a.popInt()
-	a.iconst(4)
-	a.label("wide")
+	a.istore(1)
+	a.iload(1)
+	a.i2l()
+	a.lconst(1)
+	a.ladd()
+	a.iload(1)
+	a.invoke(0xb8, limitsClass, "arrayRoom", "(JI)I", false)
 	layout.newBacking(a)
 	a.dupX1()
 	a.iconst(0)
@@ -532,44 +531,28 @@ func emitArrayPushAll(pool *constPool, layout arrayLayout) (methodInfo, error) {
 	a.istore(3)
 	a.iconst(0)
 	a.istore(4)
-	a.iconst(0)
-	a.istore(5)
-	a.iconst(0)
-	a.istore(6)
 	a.iload(3)
 	a.ifBranch(0x99, "empty")
 	a.aload(0)
-	a.getfield(layout.className, "size", "I")
-	a.iload(3)
-	a.iadd()
-	a.istore(4)
-	a.aload(0)
 	a.getfield(layout.className, "data", layout.dataDesc)
 	a.arraylength()
-	a.istore(5)
-	a.iload(5)
+	a.istore(4)
 	a.iload(4)
+	a.aload(0)
+	a.getfield(layout.className, "size", "I")
+	a.isub()
+	a.iload(3)
 	a.ifIcmp(0xa2, "fit")
-	a.iload(5)
-	a.iconst(1)
-	a.ishl()
-	a.istore(6)
-	a.iload(6)
-	a.iconst(4)
-	a.ifIcmp(0xa2, "wide")
-	a.iconst(4)
-	a.istore(6)
-	a.label("wide")
-	a.iload(6)
-	a.iload(4)
-	a.ifIcmp(0xa2, "copyold")
-	a.iload(4)
-	a.istore(6)
-	a.label("copyold")
-	a.iload(6)
 	a.aload(0)
 	a.getfield(layout.className, "data", layout.dataDesc)
-	a.swap()
+	a.aload(0)
+	a.getfield(layout.className, "size", "I")
+	a.i2l()
+	a.iload(3)
+	a.i2l()
+	a.ladd()
+	a.iload(4)
+	a.invoke(0xb8, limitsClass, "arrayRoom", "(JI)I", false)
 	layout.newBacking(a)
 	a.dupX1()
 	a.iconst(0)
@@ -749,13 +732,13 @@ func (g *gen) emitArrayMethod(obj valType, name string, args []ast.Expression, m
 			return valType{}, g.fail(mem, "%s expects no arguments", name)
 		}
 		g.a.invoke(0xb6, obj.class, name, "()J", true)
-		return arrayCountType(name), nil
+		return sizeType(), nil
 	case "capacity":
 		if len(args) != 0 {
 			return valType{}, g.fail(mem, "capacity expects no arguments")
 		}
 		g.a.invoke(0xb6, obj.class, "capacity", "()J", true)
-		return arrayCountType(name), nil
+		return sizeType(), nil
 	case "push":
 		if len(args) != 1 {
 			return valType{}, g.fail(mem, "push expects one argument")
@@ -779,12 +762,8 @@ func (g *gen) emitArrayMethod(obj valType, name string, args []ast.Expression, m
 		if len(args) != 1 {
 			return valType{}, g.fail(mem, "get expects one argument")
 		}
-		index, err := g.emitExpr(args[0])
-		if err != nil {
+		if err := g.emitKernelArrayCount(args[0]); err != nil {
 			return valType{}, err
-		}
-		if index.kind != kindLong {
-			return valType{}, g.fail(args[0], "an array index must be i64")
 		}
 		g.a.invoke(0xb6, obj.class, "get_option", "(J)L"+outcomeClass+";", true)
 		return outcomeType(kindOption, *obj.elem), nil
@@ -838,12 +817,8 @@ func (g *gen) emitArrayMethod(obj valType, name string, args []ast.Expression, m
 		if len(args) != 2 {
 			return valType{}, g.fail(mem, "set expects an index and a value")
 		}
-		index, err := g.emitExpected(args[0], integerType(32, false))
-		if err != nil {
+		if err := g.emitKernelArrayCount(args[0]); err != nil {
 			return valType{}, err
-		}
-		if index.kind != kindLong {
-			return valType{}, g.fail(args[0], "an array index must be i64")
 		}
 		got, err := g.emitExpected(args[1], *obj.elem)
 		if err != nil {
@@ -858,19 +833,11 @@ func (g *gen) emitArrayMethod(obj valType, name string, args []ast.Expression, m
 		if len(args) != 2 {
 			return valType{}, g.fail(mem, "slice expects a start and an end")
 		}
-		start, err := g.emitExpr(args[0])
-		if err != nil {
+		if err := g.emitKernelArrayCount(args[0]); err != nil {
 			return valType{}, err
 		}
-		if start.kind != kindLong {
-			return valType{}, g.fail(args[0], "an array index must be i64")
-		}
-		end, err := g.emitExpr(args[1])
-		if err != nil {
+		if err := g.emitKernelArrayCount(args[1]); err != nil {
 			return valType{}, err
-		}
-		if end.kind != kindLong {
-			return valType{}, g.fail(args[1], "an array index must be i64")
 		}
 		g.a.invoke(0xb6, obj.class, "slice", "(JJ)L"+obj.class+";", true)
 		return obj, nil

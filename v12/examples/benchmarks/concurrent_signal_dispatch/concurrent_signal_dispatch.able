@@ -15,7 +15,7 @@ MODULUS: i64 := 1_000_003_i64
 
 struct SignalTask {
   sequence: i64,
-  start: i32,
+  start: i64,
   gain: i64,
   kernel: i32
 }

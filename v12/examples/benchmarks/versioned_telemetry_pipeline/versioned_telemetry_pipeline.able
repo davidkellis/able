@@ -47,7 +47,7 @@ impl CalibrationPolicy for AdaptivePolicy {
 struct TelemetryWindowIterator T {
   window: TelemetryWindow T,
   index: i32,
-  length: i32
+  length: i64
 }
 
 struct TelemetryWindow T {
@@ -56,7 +56,7 @@ struct TelemetryWindow T {
 }
 
 interface ReadableWindow T for Self {
-  fn length(self: Self) -> i32
+  fn length(self: Self) -> i64
   fn read(self: Self, index: i32) -> ?T
 }
 
@@ -68,7 +68,7 @@ methods TelemetryWindow T {
     }
   }
 
-  fn len(self: Self) -> i32 { self.slots.len() }
+  fn len(self: Self) -> i64 { self.slots.len() }
   fn push(self: Self, value: T) -> void { self.slots.push(value) }
   fn get(self: Self, index: i32) -> ?T { self.slots.get(index) }
 
@@ -81,7 +81,7 @@ methods TelemetryWindow T {
 }
 
 impl ReadableWindow T for TelemetryWindow T {
-  fn length(self: Self) -> i32 { self.len() }
+  fn length(self: Self) -> i64 { self.len() }
   fn read(self: Self, index: i32) -> ?T { self.get(index) }
 }
 

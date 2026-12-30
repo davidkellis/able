@@ -16,7 +16,7 @@ struct Slot T {
 struct VersionedBufferIterator T {
   buffer: VersionedBuffer T,
   index: i32,
-  length: i32
+  length: i64
 }
 
 struct VersionedBuffer T {
@@ -25,7 +25,7 @@ struct VersionedBuffer T {
 }
 
 interface ReadableBuffer T for Self {
-  fn length(self: Self) -> i32
+  fn length(self: Self) -> i64
   fn read(self: Self, index: i32) -> ?T
 }
 
@@ -37,7 +37,7 @@ methods VersionedBuffer T {
     }
   }
 
-  fn len(self: Self) -> i32 { self.slots.len() }
+  fn len(self: Self) -> i64 { self.slots.len() }
 
   fn push(self: Self, value: T) -> void {
     self.slots.push(Slot { value, generation: 0_i64 })
@@ -72,7 +72,7 @@ methods VersionedBuffer T {
 }
 
 impl ReadableBuffer T for VersionedBuffer T {
-  fn length(self: Self) -> i32 { self.len() }
+  fn length(self: Self) -> i64 { self.len() }
   fn read(self: Self, index: i32) -> ?T { self.get(index) }
 }
 

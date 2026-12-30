@@ -422,9 +422,6 @@ fn main() {
 fn zero() -> i64 { 0 }
 fn ten() -> i64 { 10 }
 fn data() -> ?(Array i64) { [ten()] }
-fn show_len(value: ?i32) -> i64 {
-  value match { case n: i32 => n as i64, case nil => 0 }
-}
 fn show(value: ?i64) -> i64 {
   value match {
     case n: i64 => n,
@@ -432,7 +429,7 @@ fn show(value: ?i64) -> i64 {
   }
 }
 fn main() {
-  print(show_len(data()?.len()))
+  print(show(data()?.len()))
   print(show(data()?.get(zero())))
 }
 `,

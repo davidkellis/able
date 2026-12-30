@@ -5,7 +5,7 @@ import able.kernel.{Array}
 ## Semantics: a range endpoint held in a local typed from Array.len() iterates
 ## like any other i32 endpoint, for exclusive and inclusive ranges.
 
-fn sum_positions(groups: Array i32) -> i32 {
+fn sum_positions(groups: Array i32) -> i64 {
   count := groups.len()
   total := 0
   for position in 0...count { total = total + position }

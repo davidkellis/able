@@ -45,7 +45,7 @@ func (g *gen) primitiveAppendProof() (primitiveAppendPlan, bool) {
 		return primitiveAppendPlan{}, false
 	}
 	source, ok := member.Object.(*ast.Identifier)
-	if !ok || !appendMember(length, source.Name, "len", 0) || !g.appendPrivateI32(count) || !g.appendPrivateI32(index) {
+	if !ok || !appendMember(length, source.Name, "len", 0) || !g.appendPrivateCounter(count) || !g.appendPrivateCounter(index) {
 		return primitiveAppendPlan{}, false
 	}
 	params := [2]string{}
@@ -119,15 +119,15 @@ func (g *gen) primitiveAppendProof() (primitiveAppendPlan, bool) {
 	if _, cell := g.cellSlot(dst.slot); cell {
 		return primitiveAppendPlan{}, false
 	}
-	if !g.appendNativeCall(length, array, integerType(32, false)) || !g.appendNativeCall(push, array, valType{kind: kindVoid}) || !g.appendGetter(get, array) {
+	if !g.appendNativeCall(length, array, sizeType()) || !g.appendNativeCall(push, array, valType{kind: kindVoid}) || !g.appendGetter(get, array) {
 		return primitiveAppendPlan{}, false
 	}
 	return primitiveAppendPlan{source: src, target: dst}, true
 }
 
-func (g *gen) appendPrivateI32(name string) bool {
+func (g *gen) appendPrivateCounter(name string) bool {
 	b, found := g.lookupBinding(name)
-	if !found || b.slot < 0 || !b.typ.same(integerType(32, false)) || g.undefinedSlots[b.slot] != "" {
+	if !found || b.slot < 0 || !b.typ.same(integerType(32, false)) && !b.typ.same(sizeType()) || g.undefinedSlots[b.slot] != "" {
 		return false
 	}
 	_, captured := g.cellSlot(b.slot)

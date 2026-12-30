@@ -33,6 +33,10 @@ var checkedLaterUse struct {
 	// checks the program the first time a body needs it.
 	bound     map[boundReceiverKey]typechecker.BoundReceiver
 	loadBound func() (typechecker.CheckResult, error)
+	// literals has the types later assignments gave bindings declared from an
+	// unsuffixed literal (literal_types.go).
+	literals     map[boundReceiverKey]ast.TypeExpression
+	loadLiterals func() (typechecker.CheckResult, error)
 }
 
 func laterUseKeyOf(id *ast.Identifier) laterUseKey {
@@ -46,6 +50,7 @@ func useCheckedLaterUse(result typechecker.CheckResult) func() {
 	previous := checkedLaterUse
 	checkedLaterUse.table, checkedLaterUse.load, checkedLaterUse.program = laterUseTable(result), nil, &result
 	checkedLaterUse.bound, checkedLaterUse.loadBound = boundReceiverTable(result), nil
+	checkedLaterUse.literals, checkedLaterUse.loadLiterals = literalTypeTable(result), nil
 	return func() { checkedLaterUse = previous }
 }
 
@@ -71,7 +76,7 @@ func checkLaterUseOnDemand(path string, searchPaths []driver.SearchPath, runtime
 	})
 	checkedLaterUse.loadBound = load
 	if !runtimeSource {
-		checkedLaterUse.load = load
+		checkedLaterUse.load, checkedLaterUse.loadLiterals = load, load
 	}
 	return func() { checkedLaterUse = previous }
 }

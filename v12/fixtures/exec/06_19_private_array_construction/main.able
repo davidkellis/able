@@ -2,7 +2,7 @@ package exec_06_19_private_array_construction
 fn build(n:i64)->Array u8 {
  data:Array u8:=[];i:=0_i64
  while i<n {data.push((i%251_i64) as u8);i+=1_i64}
- inspect:=fn()->i32 {data.length}
+ inspect:=fn()->i64 {data.length}
  if inspect()!=data.length {raise RaisedText { message: "capture" }}
  data
 }

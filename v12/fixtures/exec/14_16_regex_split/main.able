@@ -12,8 +12,8 @@ fn main() -> void {
   Regex.compile(":") match {
     case regex: Regex => {
       show_parts("basic", regex.split(":a::b:", nil))
-      show_parts("limit", regex.split("a:b:c:d", 2_u64))
-      show_parts("limit-zero", regex.split("a:b", 0_u64))
+      show_parts("limit", regex.split("a:b:c:d", 2))
+      show_parts("limit-zero", regex.split("a:b", 0))
     },
     case _ => print("colon compile error")
   }

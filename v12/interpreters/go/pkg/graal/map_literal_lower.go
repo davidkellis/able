@@ -27,12 +27,12 @@ func (g *gen) mapSyntaxHelpers(typ, key, value valType, at ast.Node) [2]*fnSig {
 			ast.Block(ast.Call("__able_hash_map_set", ast.Member(ast.ID("map"), "handle"), ast.ID("key"), ast.ID("value"))),
 		}
 		parameters := [][]*ast.FunctionParameter{
-			{ast.NewFunctionParameter(ast.ID("capacity"), ast.Ty("i32"))},
+			{ast.NewFunctionParameter(ast.ID("capacity"), ast.Ty("i64"))},
 			{ast.NewFunctionParameter(ast.ID("map"), ast.Ty("SyntaxMap")), ast.NewFunctionParameter(ast.ID("key"), ast.Ty("SyntaxKey")), ast.NewFunctionParameter(ast.ID("value"), ast.Ty("SyntaxValue"))},
 		}
 		for i := range helpers {
 			name := fmt.Sprintf("$map$%x$%d", digest[:16], i)
-			params, ret := []valType{integerType(32, true)}, typ
+			params, ret := []valType{sizeType()}, typ
 			if i == 1 {
 				params, ret = []valType{typ, key, value}, valType{kind: kindVoid}
 			}

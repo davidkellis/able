@@ -112,21 +112,7 @@ func (g *gen) emitArrayFactory(call *ast.FunctionCall) (valType, bool, error) {
 		if err := g.emitKernelArrayCount(args[0]); err != nil {
 			return valType{}, true, err
 		}
-		g.a.dup2()
-		g.a.lconst(0)
-		g.a.lcmp()
-		bad := g.fresh("capbad")
-		okLabel := g.fresh("capok")
-		g.a.ifBranch(0x9b, bad)
-		g.a.gotoLabel(okLabel)
-		kept := append([]vinfo(nil), g.a.stack...)
-		g.a.setStack(kept)
-		g.a.label(bad)
-		g.a.popLong()
-		emitArrayBufferError(g.a, "capacity must be a non-negative integer")
-		g.a.setStack(kept)
-		g.a.label(okLabel)
-		g.a.l2i()
+		g.a.invoke(0xb8, limitsClass, "arrayCapacity", "(J)I", false)
 		g.a.istore(g.scratchInt)
 		g.a.newObject(typ.class)
 		g.a.dup()

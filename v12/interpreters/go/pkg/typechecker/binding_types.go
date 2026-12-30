@@ -88,16 +88,36 @@ func genericFunctionType(typ Type) bool {
 // constrained later"): the first numeric assignment the literal fits fixes
 // the binding's type; until then it is pending.
 
-func (e *Environment) markLiteralInit(name string, init ast.Expression) {
+type literalInit struct {
+	name  *ast.Identifier // where the binding is declared
+	value ast.Expression
+}
+
+// LiteralType is the type that the first numeric assignment gave a binding
+// declared from an unsuffixed literal, and the file of the declaration.
+type LiteralType struct {
+	File string
+	Type Type
+}
+
+// LiteralTypeMap is keyed by the declared identifier. A binding that keeps
+// its default type has no entry.
+type LiteralTypeMap map[ast.Node]LiteralType
+
+// LiteralTypes exposes the facts of the last checked module, for compilers
+// lowering the source.
+func (c *Checker) LiteralTypes() LiteralTypeMap { return c.literalTypes }
+
+func (e *Environment) markLiteralInit(ident *ast.Identifier, value ast.Expression) {
 	if e.literalInits == nil {
-		e.literalInits = map[string]ast.Expression{}
+		e.literalInits = map[string]literalInit{}
 	}
-	e.literalInits[name] = init
+	e.literalInits[ident.Name] = literalInit{name: ident, value: value}
 }
 
 // takeLiteralInit returns and clears the pending literal initializer of the
 // binding that name resolves to.
-func (e *Environment) takeLiteralInit(name string) (ast.Expression, bool) {
+func (e *Environment) takeLiteralInit(name string) (literalInit, bool) {
 	for owner := e; owner != nil; owner = owner.parent {
 		if _, exists := owner.symbols[name]; exists {
 			init, ok := owner.literalInits[name]
@@ -107,7 +127,7 @@ func (e *Environment) takeLiteralInit(name string) (ast.Expression, bool) {
 			return init, ok
 		}
 	}
-	return nil, false
+	return literalInit{}, false
 }
 
 // adoptLiteralInit reports whether a pending literal binding takes value's
@@ -124,10 +144,16 @@ func (c *Checker) adoptLiteralInit(env *Environment, name string, value Type) bo
 	if !numeric {
 		return false
 	}
-	if node, _ := untypedLiteralFit(init, target); node != nil || floatLiteralInit(init) && isIntegerType(target) {
+	if node, _ := untypedLiteralFit(init.value, target); node != nil || floatLiteralInit(init.value) && isIntegerType(target) {
 		return false
 	}
-	return env.Assign(name, target)
+	if !env.Assign(name, target) {
+		return false
+	}
+	if c.literalTypes != nil {
+		c.literalTypes[init.name] = LiteralType{File: c.nodeOrigins[init.name], Type: target}
+	}
+	return true
 }
 
 // floatLiteralInit reports a literal-only expression holding a float literal,
@@ -152,10 +178,10 @@ func (e *Environment) literalInitAccepts(name string, value Type) bool {
 				return false
 			}
 			target, numeric := primitiveNumericTarget(value)
-			if !numeric || floatLiteralInit(init) && isIntegerType(target) {
+			if !numeric || floatLiteralInit(init.value) && isIntegerType(target) {
 				return false
 			}
-			node, _ := untypedLiteralFit(init, target)
+			node, _ := untypedLiteralFit(init.value, target)
 			return node == nil
 		}
 	}
@@ -203,12 +229,12 @@ func literalOperandDecides(s *ast.AssignmentExpression) bool {
 	return s.Operator != ast.AssignmentShiftL && s.Operator != ast.AssignmentShiftR && !untypedNumericExpression(s.Right)
 }
 
-func lookupLiteralInit(env *Environment, name string) (ast.Expression, bool) {
+func lookupLiteralInit(env *Environment, name string) (literalInit, bool) {
 	for owner := env; owner != nil; owner = owner.parent {
 		if _, exists := owner.symbols[name]; exists {
 			init, ok := owner.literalInits[name]
 			return init, ok
 		}
 	}
-	return nil, false
+	return literalInit{}, false
 }

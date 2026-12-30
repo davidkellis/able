@@ -15,7 +15,7 @@ OP_LOOP_END: i32 := 6
 struct Program {
   kinds: Array i32,
   values: Array i32,
-  jumps: Array i32
+  jumps: Array i64
 }
 
 struct Tape {
@@ -60,7 +60,7 @@ fn default_program_path() -> String {
   "benchmark.tape"
 }
 
-fn emit_op(kinds: Array i32, values: Array i32, jumps: Array i32, kind: i32, value: i32, jump: i32) -> void {
+fn emit_op(kinds: Array i32, values: Array i32, jumps: Array i64, kind: i32, value: i32, jump: i64) -> void {
   kinds.push(kind)
   values.push(value)
   jumps.push(jump)
@@ -69,8 +69,8 @@ fn emit_op(kinds: Array i32, values: Array i32, jumps: Array i32, kind: i32, val
 fn parse_program(code: Array u8) -> Program {
   kinds: Array i32 := Array.with_capacity(code.len())
   values: Array i32 := Array.with_capacity(code.len())
-  jumps: Array i32 := Array.with_capacity(code.len())
-  stack: Array i32 := Array.with_capacity(32)
+  jumps: Array i64 := Array.with_capacity(code.len())
+  stack: Array i64 := Array.with_capacity(32)
 
   idx := 0
   loop {
@@ -95,7 +95,7 @@ fn parse_program(code: Array u8) -> Program {
     } elsif byte == 93_u8 {
       stack.pop() match {
         case nil => {},
-        case start: i32 => {
+        case start: i64 => {
           finish := kinds.len()
           emit_op(kinds, values, jumps, OP_LOOP_END, 0, start)
           jumps.write_slot(start, finish)
@@ -121,7 +121,7 @@ fn read_input_byte() -> i32 {
 fn execute(program: Program) -> Array u8 {
   tape := Tape.new()
   output: Array u8 := Array.with_capacity(32)
-  ip := 0
+  ip: i64 := 0
   program_len := program.kinds.len()
 
   loop {

@@ -48,7 +48,7 @@ fn main() -> void {
       fn make() -> Stack T { Stack { items: [] } }
       fn push(self: Self, x: T) -> Self { self.items.push(x); self }
       fn top(self: Self) -> ?T { self.items.last() }
-      fn count(self: Self) -> i32 { self.items.len() }
+      fn count(self: Self) -> i64 { self.items.len() }
       fn mapped<U>(self: Self, f: T -> U) -> Stack U { Stack { items: self.items.map(f) } }
     }
 
@@ -120,7 +120,7 @@ fn main() -> void {
 
     fn fib(n) { if n < 2 { n } else { fib(n - 1) + fib(n - 2) } }
     fn labels(items) { items.map({ x => x.label() }) }
-    fn first_pair(xs: Array i32) -> i32 { [a, b, ...rest] := xs else { return -1 }
+    fn first_pair(xs: Array i32) -> i64 { [a, b, ...rest] := xs else { return -1 }
       a * 100 + b * 10 + rest.len() }
 
     fn run() -> void {

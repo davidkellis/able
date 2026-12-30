@@ -301,7 +301,7 @@ public final class HashStorage {
                 } else {
                     boolean text=ops==STRING_KEYS;
                     stride=text?4:3;
-                    if (capacity()<capacityHint) nums=new long[Math.multiplyExact(capacityHint,stride)];
+                    if (capacity()<capacityHint) nums=new long[sized(capacityHint,stride)];
                     keys=text?new Object[capacity()]:null;
                     if (capacityHint>8 && slots==null) newIndex(indexCapacity(capacityHint));
                 }
@@ -335,7 +335,7 @@ public final class HashStorage {
             if (bucketHeads==null) {
                 if (size==8) newBuckets(16);
             } else if (live+1>bucketHeads.length-bucketHeads.length/4) {
-                newBuckets(Math.multiplyExact(bucketHeads.length,2));
+                newBuckets(sized(bucketHeads.length,2));
             }
             Entry entry=new Entry(ops,key,hash,nextSeq++,size);
             entries[size++]=entry;live++;mods++;
@@ -344,7 +344,7 @@ public final class HashStorage {
         }
         private static int bucketCapacity(int entries) {
             int capacity=16;
-            while (capacity-capacity/4<entries) capacity=Math.multiplyExact(capacity,2);
+            while (capacity-capacity/4<entries) capacity=sized(capacity,2);
             return capacity;
         }
         /** Turns a flat map into the entry layout: a key with another Ops arrived. */
@@ -374,12 +374,12 @@ public final class HashStorage {
         /** Copies the flat entries into arrays of capacity, dropping the holes when compact is set. */
         private void resize(int capacity,boolean compact) {
             if (!compact) {
-                nums=Arrays.copyOf(nums,Math.multiplyExact(capacity,stride));
+                nums=Arrays.copyOf(nums,sized(capacity,stride));
                 if (keys!=null) keys=Arrays.copyOf(keys,capacity);
                 if (mode==REF) refs=Arrays.copyOf(refs,capacity);
                 return;
             }
-            long[] n=new long[Math.multiplyExact(capacity,stride)];
+            long[] n=new long[sized(capacity,stride)];
             Object[] k=keys==null?null:new Object[capacity];
             Object[] r=mode==REF?new Object[capacity]:NO_REFS;
             int next=0;
@@ -406,11 +406,11 @@ public final class HashStorage {
         }
         private static int indexCapacity(int entries) {
             int capacity=16;
-            while (3L*capacity<4L*entries) capacity=Math.multiplyExact(capacity,2);
+            while (3L*capacity<4L*entries) capacity=sized(capacity,2);
             return capacity;
         }
         private void newIndex(int capacity) {
-            slots=new int[Math.multiplyExact(capacity,2)];
+            slots=new int[sized(capacity,2)];
             mask=capacity-1;
             for (int i=0;i<size;i++) if (nums[stride*i+2]>=0) insertSlot(i);
             found=-1;
@@ -423,8 +423,8 @@ public final class HashStorage {
          */
         private void growIndex() {
             int[] old=slots;
-            int capacity=Math.multiplyExact(mask+1,2),m=capacity-1;
-            int[] table=new int[Math.multiplyExact(capacity,2)];
+            int capacity=sized(mask+1,2),m=capacity-1;
+            int[] table=new int[sized(capacity,2)];
             for (int s=0;s<old.length;s+=2) {
                 int ref=old[s+1];
                 if (ref==0) continue;
@@ -631,12 +631,12 @@ public final class HashStorage {
     private static final AtomicLong NEXT=new AtomicLong();
     private static final ConcurrentHashMap<Long,Data> STORE=new ConcurrentHashMap<>();
     public static long create(long capacity) {
-        if (capacity<0 || capacity>Integer.MAX_VALUE) throw failure("capacity must be a non-negative integer");
+        checkCapacity(capacity);
         long handle=NEXT.incrementAndGet(); STORE.put(handle,new Data(handle,(int)capacity)); return handle;
     }
     /** No registry root is needed until Able exposes the integer handle. */
     public static Data createOwned(long capacity) {
-        if (capacity<0 || capacity>Integer.MAX_VALUE) throw failure("capacity must be a non-negative integer");
+        checkCapacity(capacity);
         return new Data(0,(int)capacity);
     }
     private static boolean matches(long handle,Data cached) {
@@ -795,5 +795,15 @@ public final class HashStorage {
     }
     public static Cursor cursor(long handle) {return new Cursor(data(handle));}
     public static Cursor cursor(long handle,Data cached) {return new Cursor(data(handle,cached));}
+    private static void checkCapacity(long capacity) {
+        if (capacity<0) throw failure("capacity must be a non-negative integer");
+        if (capacity>Sizes.LIMIT) throw failure(Sizes.arrayMessage(capacity));
+    }
+    /** The length of an array of `count` groups of `each` slots. */
+    private static int sized(int count,int each) {
+        long length=(long)count*each;
+        if (length>Sizes.LIMIT) throw failure(Sizes.arrayMessage(length));
+        return (int)length;
+    }
     private static KernelFailure failure(String message) {return new KernelFailure("HashMapError",message);}
 }

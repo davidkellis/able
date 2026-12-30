@@ -10,7 +10,7 @@ impl Iterator i32 for Down {
     self.n + 1
   }
 }
-struct Cycle T { items: Array T, at: i32, left: i32 }
+struct Cycle T { items: Array T, at: i64, left: i32 }
 impl Iterator T for Cycle T {
   fn next(self: Self) -> T | IteratorEnd {
     if self.left == 0 { return IteratorEnd }

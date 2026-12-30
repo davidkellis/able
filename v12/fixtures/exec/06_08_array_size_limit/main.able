@@ -1,0 +1,39 @@
+package exec_06_08_array_size_limit
+
+import able.kernel.{Array, HashMap}
+
+## Sizes and indexes are i64 (spec 6.8). An array holds at most 2^31 - 8
+## elements: asking for more raises an Error that names the size asked for and
+## the limit, whichever operation asks, and leaves the array as it was. A size
+## is never cut to 32 bits: 2^32 + 1 is not 1.
+
+fn message(action: () -> void) -> String {
+  do { action(); "no error" } rescue { case error: Error => error.message() }
+}
+
+fn check(xs: Array i64) -> void {
+  print(message(fn() -> void { xs.reserve(3000000000) }))
+  print(message(fn() -> void { xs.reserve(4294967297) }))
+  print(message(fn() -> void { xs.length = 2147483641 }))
+  print(message(fn() -> void { xs.allocated = 4294967298 }))
+  print(message(fn() -> void { xs.write_slot(4294967296, 7) }))
+  print(message(fn() -> void { xs.write_slot(9223372036854775807, 7) }))
+  print(message(fn() -> void { xs.reserve(-1) }))
+  print(`${xs.len()} ${xs[0]!!} ${xs.get(4294967296) or { "nil" }} ${xs.read_slot(4294967296)}`)
+  print((xs[4294967296] = 5) match { case error: Error => error.message(), case _ => "stored" })
+}
+
+fn main() -> void {
+  print(message(fn() -> void { xs: Array u8 := Array.with_capacity(3000000000); xs.push(1) }))
+  print(message(fn() -> void { xs: Array String := Array.with_capacity(4294967297); xs.push("a") }))
+  print(message(fn() -> void { xs: Array u8 := Array.with_capacity(-1); xs.push(1) }))
+  asked: i64 := 3000000000
+  print(message(fn() -> void { m: HashMap String i32 := HashMap.with_capacity(asked); m.raw_set("a", 1) }))
+  check([1, 2, 3])
+
+  dyn.eval("fn late_message(size: i64) -> String { do { xs: Array i64 := Array.with_capacity(size); xs.push(1); \"no error\" } rescue { case error: Error => error.message() } }\nlate_message(3000000000)") match {
+    case text: String => print(text),
+    case error: Error => print(`failed ${error.message()}`),
+    case _ => print("other")
+  }
+}

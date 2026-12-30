@@ -2,7 +2,7 @@ package graal
 
 import "able/interpreter-go/pkg/ast"
 
-// Kernel slots use signed i32, including when reached through a bound callable.
+// Kernel slots use signed i64, including when reached through a bound callable.
 // The buffer checks the index after ordinary argument evaluation/conversion.
 func (g *gen) emitArraySlotMethod(obj valType, name string, args []ast.Expression, mem *ast.MemberAccessExpression) (valType, error) {
 	count := 1

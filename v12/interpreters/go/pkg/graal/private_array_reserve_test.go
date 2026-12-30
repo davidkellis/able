@@ -40,7 +40,7 @@ func TestPrivateArrayReserveGrowthAndLaterCapture(t *testing.T) {
 	source := `fn build(n:i64)->Array u8 {
  data:Array u8:=[];i:=0_i64
  while i<n {data.push((i%251_i64) as u8);i+=1_i64}
- inspect:=fn()->i32 {data.length}
+ inspect:=fn()->i64 {data.length}
  if inspect()!=data.length {raise "capture"}
  data
 }
@@ -95,7 +95,7 @@ fn main(){run(5_i64)}`
 
 func TestPrivateArrayReservePreservesSourcePush(t *testing.T) {
 	source := `fn push(self:Array u8,value:u8)->void {print(value)}
-fn run(n:i64)->i32 {a:Array u8:=[];i:=0_i64;while i<n {a.push(i as u8);i+=1_i64};a.length}
+fn run(n:i64)->i64 {a:Array u8:=[];i:=0_i64;while i<n {a.push(i as u8);i+=1_i64};a.length}
 fn main(){print(run(3_i64))}`
 	if got := runJar(t, graalJava(t), compileJar(t, "private_array_source_push.able", source)); got != "0\n1\n2\n0\n" {
 		t.Fatalf("selected source push was bypassed: %q", got)
@@ -123,7 +123,7 @@ extern java fn peer()->bool {Gate.entered.countDown();Gate.release.await();retur
 extern java fn entered()->void {Gate.entered.await();}
 extern java fn begin()->void {Gate.release.countDown();}
 extern java fn finish()->void {Gate.finished=true;}
-fn fill(n:i64)->i32 {
+fn fill(n:i64)->i64 {
  data:Array u8:=[];i:=0_i64
  while i<n {data.push(7_u8);i+=1_i64};data.length
 }

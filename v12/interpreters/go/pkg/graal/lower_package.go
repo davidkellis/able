@@ -649,6 +649,11 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	classes[stringClass+".class"] = stringBody
+	limitsBody, err := emitLimitsClass()
+	if err != nil {
+		return nil, err
+	}
+	classes[limitsClass+".class"] = limitsBody
 	charsBody, err := emitStrCharsClass()
 	if err != nil {
 		return nil, err

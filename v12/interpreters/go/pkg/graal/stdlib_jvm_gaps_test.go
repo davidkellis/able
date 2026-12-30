@@ -118,7 +118,7 @@ func TestTestPackagesReachStdlibImplementations(t *testing.T) {
 	source := `package gap_visibility
 import able.spec.*
 import able.collections.list.{List}
-fn helper() -> i32 { List.from([1, 2, 3]).drop(1).len() }
+fn helper() -> i64 { List.from([1, 2, 3]).drop(1).len() }
 describe("d") { suite =>
   suite.it("t") { _ctx => expect(helper()).to(eq(2)) }
 }

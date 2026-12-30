@@ -36,7 +36,7 @@ func TestDynamicArrayMembers(t *testing.T) {
 		{"direct", "", "", `print(a.size());a.push(8);print(a.pop()or{e=>raise e});print(a.is_empty());a.clear();print(a.is_empty());print(a.pop()or{"empty"})`, "1\n8\nfalse\ntrue\nempty\n"},
 		{"bound", "", "", `count:=a.size;append:=a.push;take:=a.pop;print(count());append(8);print(count());print(take()or{e=>raise e})`, "1\n2\n8\n"},
 		{"aliases", "", "", `same:=a;copy:=a.clone_shallow();a.push(8);print(same.size());print(copy.size());copy[0]=9_i64;print(a[0]or{e=>raise e});print(copy[0]or{e=>raise e})`, "2\n1\n7\n9\n"},
-		{"widths", "", "", `print(a.size()match{case _:u64=>true,case _=>false});print(a.len()match{case _:i32=>true,case _=>false})`, "true\ntrue\n"},
+		{"widths", "", "", `print(a.size()match{case _:i64=>true,case _=>false});print(a.len()match{case _:i64=>true,case _=>false})`, "true\ntrue\n"},
 	})
 }
 
@@ -90,7 +90,7 @@ func TestDynamicArrayOriginGuards(t *testing.T) {
 	runDynamicArrayTests(t, []dynamicArrayTest{
 		{"callback", "", "", `count:=a.size;for unused in [true]{count=fn()->i64{99_i64}};print(count())`, "99\n"},
 		{"other_receiver", "", "", `count:=a.size;other:=a.clone_shallow();other.push(8);for unused in [true]{count=other.size};print(count())`, "2\n"},
-		{"other_method", "", "", `count:=a.size;for unused in [true]{count=a.len};print(count()match{case _:i32=>true,case _=>false})`, "true\n"},
+		{"other_method", "", "", `count:=a.size;for unused in [true]{count=a.len};print(count()match{case _:i64=>true,case _=>false})`, "true\n"},
 		{"receiver_once", "", "", `seen:=0_i64;source:=fn(){seen+=1_i64;a};count:=source().size;print(seen);print(count());print(seen)`, "1\n1\n1\n"},
 		{"argument_replaces_callee", "", "", `append:=a.push;append(do{append=fn(value:i64)->void{print("callback")};8});print(a.size());append(9);print(a.size())`, "2\ncallback\n2\n"},
 		{"nested_capture", "", "", `count:=a.size;callback:=fn(){count()};print(callback());a.push(8);print(callback())`, "1\n2\n"},

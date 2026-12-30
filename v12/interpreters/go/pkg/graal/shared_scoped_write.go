@@ -169,8 +169,9 @@ func (p *sharedStorageInference) literalOperandType(name string) (valType, bool)
 
 // pendingLiteralStorage types a binding declared from an unsuffixed numeric
 // literal: its first numeric write that the literal fits fixes the type, and
-// later writes see that type (spec 5.1.3). It reports false when a write
-// cannot be inferred or does not fit, leaving the general join to decide.
+// later writes see that type (spec 5.1.3). The checker's type stands in for a
+// write that cannot be inferred by looking ahead. It reports false when there
+// is none or a write does not fit, leaving the general join to decide.
 func (p *sharedStorageInference) pendingLiteralStorage(name string, initial valType) (valType, bool) {
 	g := p.owner
 	literal := g.sharedLocals.declarations[name].Right
@@ -178,7 +179,8 @@ func (p *sharedStorageInference) pendingLiteralStorage(name string, initial valT
 	for _, write := range g.sharedLocals.writes[name] {
 		typ, err := p.writeType(write)
 		if err != nil {
-			return valType{}, false
+			checked, ok := g.checkedLiteralType(name)
+			return checked, ok && storageNumeric(checked) && checked.kind != kindWide
 		}
 		if typ.kind == kindVoid || typ.kind == kindNever {
 			continue

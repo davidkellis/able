@@ -1,0 +1,14 @@
+{
+  "description": "Sizes are i64 and narrower index types widen, in compiled and runtime code (spec 6.8)",
+  "expect": {
+    "stdout": [
+      "i64 i64 i64 i64 i64",
+      "11 13 11 13",
+      "31 31",
+      "i64",
+      "-1 nil",
+      "4294967299"
+    ],
+    "exit": 0
+  }
+}

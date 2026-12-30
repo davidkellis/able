@@ -9,26 +9,62 @@ func (g *gen) enterWhileStepProof(loop *ast.WhileLoop) func() {
 	previous := g.provenIntegerSteps
 	previousOpen := g.openIntegerSteps
 	g.enterOpenWhileStep(loop)
-	if node, op := g.proveWhileStep(loop); node != nil {
-		g.provenIntegerSteps = make(map[ast.Node]string, len(previous)+1)
-		for node, op := range previous {
-			g.provenIntegerSteps[node] = op
-		}
-		g.provenIntegerSteps[node] = op
+	if condition, ok := loop.Condition.(*ast.BinaryExpression); ok && loop.Body != nil {
+		g.addStepProof(loop.Body, condition, condition.Operator)
 	}
 	return func() { g.provenIntegerSteps = previous; g.openIntegerSteps = previousOpen }
 }
 
-func (g *gen) proveWhileStep(loop *ast.WhileLoop) (ast.Node, string) {
-	condition, ok := loop.Condition.(*ast.BinaryExpression)
-	if !ok || loop.Body == nil || condition.Operator != "<" && condition.Operator != ">" {
+// enterLoopStepProof is the same proof for a loop that starts by leaving when
+// the counter reaches its bound: `loop { if i >= n { break } ... }` runs the
+// rest of its body under the condition of `while i < n`.
+func (g *gen) enterLoopStepProof(loop *ast.LoopExpression) func() {
+	previous := g.provenIntegerSteps
+	if len(loop.Body.Body) != 0 {
+		if exit, ok := loop.Body.Body[0].(*ast.IfExpression); ok && len(exit.ElseIfClauses) == 0 && exit.ElseBody == nil && leavesLoop(exit.IfBody) {
+			if condition, ok := exit.IfCondition.(*ast.BinaryExpression); ok {
+				g.addStepProof(loop.Body, condition, map[string]string{">=": "<", "<=": ">"}[condition.Operator])
+			}
+		}
+	}
+	return func() { g.provenIntegerSteps = previous }
+}
+
+// leavesLoop reports a block that ends by leaving the innermost loop.
+func leavesLoop(body *ast.BlockExpression) bool {
+	if body == nil || len(body.Body) == 0 {
+		return false
+	}
+	switch body.Body[len(body.Body)-1].(type) {
+	case *ast.BreakStatement, *ast.ReturnStatement:
+		return true
+	}
+	return false
+}
+
+func (g *gen) addStepProof(body *ast.BlockExpression, condition *ast.BinaryExpression, operator string) {
+	node, op := g.proveConditionStep(body, condition, operator)
+	if node == nil {
+		return
+	}
+	previous := g.provenIntegerSteps
+	g.provenIntegerSteps = make(map[ast.Node]string, len(previous)+1)
+	for node, op := range previous {
+		g.provenIntegerSteps[node] = op
+	}
+	g.provenIntegerSteps[node] = op
+}
+
+// proveConditionStep finds the step that `left operator right` bounds.
+func (g *gen) proveConditionStep(body *ast.BlockExpression, condition *ast.BinaryExpression, operator string) (ast.Node, string) {
+	if operator != "<" && operator != ">" {
 		return nil, ""
 	}
 	op := "+"
-	if condition.Operator == ">" {
+	if operator == ">" {
 		op = "-"
 	}
-	if node := g.proveBoundedStep(loop.Body, condition.Left, condition.Right, op); node != nil {
+	if node := g.proveBoundedStep(body, condition.Left, condition.Right, op); node != nil {
 		return node, op
 	}
 	if op == "+" {
@@ -36,7 +72,7 @@ func (g *gen) proveWhileStep(loop *ast.WhileLoop) (ast.Node, string) {
 	} else {
 		op = "+"
 	}
-	return g.proveBoundedStep(loop.Body, condition.Right, condition.Left, op), op
+	return g.proveBoundedStep(body, condition.Right, condition.Left, op), op
 }
 
 func (g *gen) proveBoundedStep(body *ast.BlockExpression, counter, bound ast.Expression, op string) ast.Node {

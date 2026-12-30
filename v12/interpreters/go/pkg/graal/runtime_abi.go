@@ -15,6 +15,7 @@ const kernelArrayABIPath = "META-INF/able-jvm-kernel-arrays"
 func runtimeABIMetadata(classes map[string][]byte, structs map[string]*structLayout) []byte {
 	names := map[string]bool{"able/prog/NativeProcess": true, "able/prog/Terminal": true, "able/prog/NativeOS": true, "able/prog/NativeOS$Failure": true, "able/prog/FileHandle": true, "able/prog/FileSystem": true, "able/prog/FileSystem$Removal": true, "able/prog/FileSystem$CopyTree": true, "able/prog/FileText": true, "able/prog/ProcessIO": true, "able/prog/ProcessIO$Identity": true, processStateClass: true, processStateClass + "$ResolvedPath": true, rawSyncClass: true, hostHandlesClass: true, hostHandlesClass + "$Handle": true, hostHandlesClass + "$IoHandle": true, hostHandlesClass + "$ProcHandle": true, raisedClass: true, errorClass: true, outcomeClass: true, unitClass: true, nominalFieldsClass: true, fieldValueClass: true, fieldTextClass: true}
 	names[kernelErrorWrapperClass] = true
+	names[limitsClass], names[sizesClass] = true, true
 	names[parseSpanClass] = true
 	names[rangeClass] = true
 	names[graphemeClass] = true

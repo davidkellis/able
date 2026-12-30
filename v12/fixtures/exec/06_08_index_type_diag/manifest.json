@@ -1,0 +1,8 @@
+{
+  "description": "An Array index of a type that does not widen to i64 is rejected (spec 6.8)",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_08_index_type_diag/main.able:7:12 typechecker: an array index is an i64, got u64; convert it with `as i64`"
+    ]
+  }
+}

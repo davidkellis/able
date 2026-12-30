@@ -4,7 +4,7 @@ import "testing"
 
 func TestKernelArrayMetadataFieldsPreserveWidthsAliasesAndMethods(t *testing.T) {
 	source := `
-fn width(value:i32)->i32 {value}
+fn width(value:i64)->i64 {value}
 fn length(value:Array i32)->i32 {99}
 fn source()->Array i32 {print("source");[7,11]}
 fn main() {
@@ -31,7 +31,7 @@ func TestSafeMetadataAndFieldsPreserveOperandStack(t *testing.T) {
 	source := `
 struct Point {x:i32}
 struct Box {items:?Array i32}
-fn combine(left:i32,right:?i32)->i32 {left+(right or {0})}
+fn combine(left:i64,right:?i64)->i64 {left+(right or {0})}
 fn main() {
   values:?Array i32:=[3,5]
   print(combine(7,values?.length))

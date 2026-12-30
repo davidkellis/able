@@ -10,7 +10,7 @@ fn show(x: i32) -> String { "i32" }
 fn show(x: String) -> String { "String" }
 fn pair(x: i32, y: i32) -> i32 { x + y }
 fn pair(x: String, y: i32) -> i32 { y }
-fn many(xs: Array i32) -> i32 { xs.len() }
+fn many(xs: Array i32) -> i64 { xs.len() }
 fn many(xs: Array String) -> String { "s" }
 fn ap(f: i32 -> String) -> String { f(1) }
 fn g<T>(x: T, h: T -> String) -> String { h(x) }

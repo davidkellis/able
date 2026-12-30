@@ -15,6 +15,6 @@ fn main() -> void {
   task := spawn values.inspect(17_i64)
   print(task.value() or { err => raise err })
   print(count)
-  measure := fn<T>(array: Array T) -> u64 { array.size() }
+  measure := fn<T>(array: Array T) -> i64 { array.size() }
   print(values.measure<i64>())
 }

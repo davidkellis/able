@@ -69,7 +69,7 @@ impl Map String i64 for Source {
  fn set(self:Self,key:String,value:i64)->void {self.data.raw_set(key,value)}
  fn remove(self:Self,key:String)->?i64 {self.data.raw_remove(key)}
  fn contains(self:Self,key:String)->bool {self.data.raw_contains(key)}
- fn len(self:Self)->i32 {self.data.raw_size()}
+ fn len(self:Self)->i64 {self.data.raw_size()}
 }
 
 impl Iterable (MapEntry String i64) for Source {
