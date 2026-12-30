@@ -225,7 +225,17 @@ func (g *gen) stringify(at ast.Node, typ valType) error {
 			return nil
 		}
 		if !ok && typ.kind == kindStruct {
-			return g.stringifyComposite(at, typ)
+			if !g.foreignStruct(typ) {
+				return g.stringifyComposite(at, typ)
+			}
+			locals := append([]vinfo(nil), g.a.locals...)
+			defer func() { g.a.locals = locals }()
+			value := g.fieldTransportSlot(typ, true)
+			g.store(value.slot, typ)
+			return g.emitForeignText(typ, value.slot, func() error {
+				g.load(value.slot, typ)
+				return g.stringifyComposite(at, typ)
+			})
 		}
 		if !ok {
 			g.discard(typ)

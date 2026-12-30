@@ -1,0 +1,32 @@
+## Code defined at run time prints a value of a type it does not import with the
+## Display that the declaring package has.
+struct Plain { x: i32 }
+struct Named { v: i32 }
+impl Display for Named { fn to_string(self: Self) -> String { `named ${self.v}` } }
+struct Box T { v: T }
+impl Display for Box T where T: Display { fn to_string(self: Self) -> String { `box of ${self.v}` } }
+struct Holder { named: Named, plain: Plain }
+struct Broken { v: i32 }
+impl Error for Broken {
+  fn message(self: Self) -> String { `broken ${self.v}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn main() -> void {
+  unit := dyn.def_package("foreign_display")!!
+  unit.def("
+fn show(value) { print(value)
+  print(`<${value}>`)
+  print([value, 1]) }
+fn same_value(value) { value }
+")!!
+  dynimport foreign_display.{show, same_value}
+  show(Plain { x: 1 })
+  show(Named { v: 2 })
+  boxed: Box i32 := Box { v: 3 }
+  show(boxed)
+  show(Holder { named: Named { v: 4 }, plain: Plain { x: 5 } })
+  show([Named { v: 6 }])
+  show(Broken { v: 7 })
+  print(same_value(Named { v: 8 }))
+}

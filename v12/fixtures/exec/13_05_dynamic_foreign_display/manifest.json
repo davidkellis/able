@@ -1,0 +1,27 @@
+{
+  "description": "run-time code prints values of types it does not import with their Display",
+  "expect": {
+    "stdout": [
+      "Plain { x: 1 }",
+      "<Plain { x: 1 }>",
+      "[Plain { x: 1 }, 1]",
+      "named 2",
+      "<named 2>",
+      "[named 2, 1]",
+      "box of 3",
+      "<box of 3>",
+      "[box of 3, 1]",
+      "Holder { named: named 4, plain: Plain { x: 5 } }",
+      "<Holder { named: named 4, plain: Plain { x: 5 } }>",
+      "[Holder { named: named 4, plain: Plain { x: 5 } }, 1]",
+      "[named 6]",
+      "<[named 6]>",
+      "[[named 6], 1]",
+      "broken 7",
+      "<broken 7>",
+      "[broken 7, 1]",
+      "named 8"
+    ],
+    "exit": 0
+  }
+}

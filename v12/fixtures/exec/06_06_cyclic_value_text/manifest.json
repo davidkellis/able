@@ -1,0 +1,26 @@
+{
+  "description": "the default text of values that contain themselves",
+  "expect": {
+    "stdout": [
+      "Node { next: Node { ... }, v: 1 }",
+      "Node { next: Node { ... }, v: 1 }",
+      "[Node { next: Node { ... }, v: 1 }]",
+      "Pair { a: Node { next: Node { ... }, v: 1 }, b: Node { next: Node { ... }, v: 1 } }",
+      "Tree { children: [Tree { ... }, Tree { children: [] }] }",
+      "[Tree { children: [...] }, Tree { children: [] }]",
+      "Pet { owner: owner of Pet { owner: owner of Pet { ... } } }",
+      "group",
+      "hidden",
+      "Holder { link: Holder { ... }, secret: shown }",
+      "Node { next: Node { ... }, v: 1 }",
+      "[Node { next: Node { ... }, v: 1 }, 1]",
+      "Link { next: Link { ... }, v: 2 }",
+      "Link { next: Link { ... }, v: 2 }",
+      "[]",
+      "[3, 4]",
+      "[3, 4]",
+      "[[3, 4], 1]"
+    ],
+    "exit": 0
+  }
+}

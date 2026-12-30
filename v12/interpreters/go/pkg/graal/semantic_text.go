@@ -34,7 +34,7 @@ func (g *gen) addSemanticText(image *classImage, typ valType) error {
 	g2.prepareSemanticTextMethod()
 	a.invoke(0xb8, futuresClass, "poll", "()V", false)
 	if typ.kind == kindArray {
-		if err := g2.emitSemanticArrayText(typ, 2); err != nil {
+		if err := g2.emitGuardedText(typ, 2, g2.repeatedText(typ), func() error { return g2.emitSemanticArrayText(typ, 2) }); err != nil {
 			return err
 		}
 	} else if typ.class == iterEndEmitClass {
@@ -56,7 +56,9 @@ func (g *gen) addSemanticText(image *classImage, typ valType) error {
 			a.invokeInterface(errorClass, "message", "()Ljava/lang/String;")
 		} else if !found {
 			a.popCat1()
-			if err := g2.emitSemanticNominalText(typ, 2); err != nil {
+			if err := g2.emitForeignText(typ, 2, func() error {
+				return g2.emitGuardedText(typ, 2, g2.repeatedText(typ), func() error { return g2.emitSemanticNominalText(typ, 2) })
+			}); err != nil {
 				return g2.semanticTextFailure(image, err.Error())
 			}
 		}

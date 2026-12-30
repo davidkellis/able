@@ -2404,6 +2404,7 @@ type MutexHandle = i64
   - `nil`: `nil`
   - Arrays: `[el1, el2, el3]` with recursive formatting of elements
   - Structs: if the struct implements `Display` (has `to_string() -> string`), call it; otherwise `Name { field1: val1, field2: val2 }` with fields sorted alphabetically
+  - A struct or array reached again while its own default text is being built (`n.next = n`) is written as `Name { ... }` or `[...]` there
   - Errors: the error message string
   - Functions/interfaces: `<function>`, `<interface Name>`, etc.
 - `same(a: T, b: T) -> bool` — identity: whether both operands are the same object (§14.1.5).

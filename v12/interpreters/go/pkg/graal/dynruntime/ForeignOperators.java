@@ -6,10 +6,10 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Operators of a struct whose implementations the running package does not
+ * Operators and Display of a struct whose implementations the running package does not
  * see: they come from the package that declares the struct (spec 13.5).
  */
-final class ForeignOperators {
+public final class ForeignOperators {
     private ForeignOperators() {}
     private static final Map<String, String> METHODS = Map.ofEntries(
         Map.entry("+", "add"), Map.entry("-", "sub"), Map.entry("*", "mul"), Map.entry("/", "div"), Map.entry("%", "rem"),
@@ -39,6 +39,12 @@ final class ForeignOperators {
             case "<" -> name.equals("Less"); case "<=" -> !name.equals("Greater");
             case ">" -> name.equals("Greater"); default -> !name.equals("Less");
         } ? 1 : 0;
+    }
+
+    /** The text its Display gives the receiver, or null when its package has none. */
+    public static String text(FieldValue receiver) {
+        FieldValue text = call("to_string", receiver);
+        return text != null && text.valueView().value instanceof String string ? string : null;
     }
 
     private static FieldValue call(String name, FieldValue receiver, FieldValue... rhs) {

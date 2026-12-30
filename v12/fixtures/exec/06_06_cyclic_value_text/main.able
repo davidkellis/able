@@ -1,0 +1,84 @@
+## A value that contains itself has a finite default text: the place where it
+## comes up again holds `Name { ... }` or `[...]`. A value that merely occurs
+## twice is written out twice.
+import able.collections.linked_list.{LinkedList}
+
+struct Node { v: i32, next: ?Node }
+struct Tree { children: Array Tree }
+struct Pair { a: Node, b: Node }
+
+## A cycle through a type with its own Display.
+struct Owner { pet: ?Pet }
+struct Pet { owner: Owner }
+impl Display for Owner { fn to_string(self: Self) -> String { `owner of ${self.pet}` } }
+
+## A cycle through an interface value.
+interface Shape for T { fn sides(self: Self) -> i32 }
+impl Shape for i32 { fn sides(self: Self) -> i32 { self } }
+struct Group { shape: Shape }
+impl Shape for Group { fn sides(self: Self) -> i32 { 0 } }
+impl Display for Group { fn to_string(self: Self) -> String { "group" } }
+
+struct Refused { reason: String }
+impl Error for Refused {
+  fn message(self: Self) -> String { self.reason }
+  fn cause(self: Self) -> ?Error { nil }
+}
+struct Secret { hidden: bool }
+impl Display for Secret {
+  fn to_string(self: Self) -> String {
+    if self.hidden { raise Refused { reason: "hidden" } }
+    "shown"
+  }
+}
+struct Holder { link: ?Holder, secret: Secret }
+
+fn main() -> void {
+  node := Node { v: 1, next: nil }
+  node.next = node
+  print(node)
+  print(`${node}`)
+  print([node])
+  print(Pair { a: node, b: node })
+
+  tree := Tree { children: [] }
+  tree.children.push(tree)
+  tree.children.push(Tree { children: [] })
+  print(tree)
+  print(tree.children)
+
+  owner := Owner { pet: nil }
+  owner.pet = Pet { owner: owner }
+  print(Pet { owner: owner })
+  group := Group { shape: 3 }
+  group.shape = group
+  print(group)
+
+  ## A failure while the text is built leaves nothing behind.
+  holder := Holder { link: nil, secret: Secret { hidden: true } }
+  holder.link = holder
+  print(holder) rescue { case e: Error => print(e.message()) }
+  holder.secret.hidden = false
+  print(holder)
+
+  unit := dyn.def_package("cyclic_text")!!
+  unit.def("
+struct Link { v: i32, next: ?Link }
+fn show(value) { print(value)
+  print([value, 1]) }
+fn local() { link := Link { v: 2, next: nil }
+  link.next = link
+  print(link)
+  link }
+")!!
+  dynimport cyclic_text.{show, local}
+  show(node)
+  print(local())
+
+  list: LinkedList i32 := LinkedList.new()
+  print(list)
+  list.push_back(3)
+  list.push_back(4)
+  print(list)
+  show(list)
+}

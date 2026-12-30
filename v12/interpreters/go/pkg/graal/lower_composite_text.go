@@ -53,13 +53,13 @@ func (g *gen) stringifyComposite(at ast.Node, typ valType) error {
 func (g *gen) emitFormattingBody(plan *formattingPlan) (methodInfo, error) {
 	g.formatters = plan.formatters
 	g.a.invoke(0xb8, futuresClass, "poll", "()V", false)
-	g.load(0, plan.typ)
-	var err error
-	if plan.typ.kind == kindArray {
-		err = g.stringifyArray(g.fn.fn, plan.typ)
-	} else {
-		err = g.stringifyStructFields(g.fn.fn, plan.typ)
-	}
+	err := g.emitGuardedText(plan.typ, 0, g.repeatedText(plan.typ), func() error {
+		g.load(0, plan.typ)
+		if plan.typ.kind == kindArray {
+			return g.stringifyArray(g.fn.fn, plan.typ)
+		}
+		return g.stringifyStructFields(g.fn.fn, plan.typ)
+	})
 	if err != nil {
 		return methodInfo{}, err
 	}
