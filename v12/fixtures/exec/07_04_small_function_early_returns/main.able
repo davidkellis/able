@@ -1,0 +1,50 @@
+package exec_07_04_small_function_early_returns
+
+## Small functions that leave early, in every place that takes a result apart.
+import able.collections.array
+struct Fail { why: String }
+impl Error for Fail { fn message(self: Self) -> String { self.why } fn cause(self: Self) -> ?Error { nil } }
+fn say<T>(name: String, v: T) -> T { print(name); v }
+fn half(n: i64) -> !i64 { if n % 2 != 0 { return Fail { why: `odd ${n}` } }; n // 2 }
+fn quarter(n: i64) -> !i64 { half(half(n)!) }
+fn find(xs: Array i64, want: i64) -> ?i64 { if xs.len() > 2 { nil } else { want } }
+fn change(n: i64) -> ?i64 { n = n + 1; n := n * 2; if n > 10 { nil } else { n } }
+fn even(n: i64) -> !i64 { if n == 0 { 1 } else { odd(n - 1) } }
+fn odd(n: i64) -> !i64 { if n == 0 { Fail { why: "end" } } else { even(n - 1) } }
+fn pair(a: i64, b: i64) -> !i64 { if a > b { Fail { why: "a>b" } } else { b - a } }
+fn wide(a: f64, b: i64, c: String) -> ?(i64 | String) { if a > 1.0 { b } elsif a > 0.0 { c } else { nil } }
+fn boom(n: i64) -> !i64 { 10 // n }
+fn checked(n: i64) -> !i64 { if n < 0 { return Fail { why: "negative" } } else { n } }
+fn chain(n: i64) -> !void { if n > 5 { return Fail { why: "over five" } } elsif n > 3 { print("four or five") } }
+fn inner(n: i64) -> ?i64 { m := if n > 5 { return nil } else { n + 1 }; m * 2 }
+fn chosen(n: i64) -> !i64 { n match { case 0 => { return Fail { why: "zero" } }, case 1 => { if n == 1 { return 10 } else { 11 } }, case k => k } }
+fn nested(n: i64) -> !(?i64) { if n == 0 { nil } elsif n == 1 { Fail { why: "one" } } else { n } }
+fn use1(n: i64) -> !i64 { a := half(n)!; b := pair(say("a", a), say("b", 9))!; a + b }
+fn vd(n: i64) -> !void { if n > 3 { return Fail { why: "big" } } }
+fn main() -> !void {
+  print(quarter(12)!); print(quarter(6) or { e => print(e.message()); -1 }); print(quarter(5) or { -2 })
+  print(find([1, 2], 7) or { 0 }); print(find([1, 2, 3], 7) or { 0 })
+  n := 3; print(change(n) or { 99 }); print(n); print(change(8) or { 99 })
+  print(even(10)!); print(even(7) or { e => print(e.message()); -3 })
+  print(use1(8)!)
+  for x in [2.0, 0.5, -1.0] { wide(x, 5, "s") match { case i: i64 if i > 5 => print("big"), case i: i64 => print(i + 1), case s: String => print(s + "!"), case nil => print("nil") } }
+  for x in 0..3 { nested(x) match { case nil => print("nil"), case e: Error => print(e.message()), case v: i64 => print(v) } }
+  if v: i64 := half(10) { print(v) } else { print("no") }
+  if v: i64 := half(11) { print(v) } else { print("no") }
+  k := 0; while h: i64 := half(k) { print(h); k = if k == 4 { 5 } else { k + 2 } }
+  vd(1)!; vd(9) or { e => print(e.message()) }
+  fs := [1, 2, 3].map { i => { => half(i) or { i * 100 } } }
+  fs.each { f => print(f()) }
+  t := spawn { half(20)! + half(22)! }; print(t.value()!)
+  print(1 + (half(say("x", 4)) or { 0 }) * (half(say("y", 7)) or { 5 }))
+  print(quarter(say("q", 40))!)
+  for n in [-1, 4, 7] {
+    print(checked(n) or { e => print(e.message()); 0 })
+    chain(n) or { e => print(e.message()) }
+    print(inner(n) or { -7 })
+  }
+  for n in 0..3 { print(chosen(n) or { e => print(e.message()); -9 }) }
+  vd(9) match { case e: Error => print(e.message()), case _ => print("fine") }
+  vd(1) match { case e: Error => print(e.message()), case _ => print("fine") }
+  print(boom(5)!); print(boom(1)!)
+}

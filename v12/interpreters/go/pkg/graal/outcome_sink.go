@@ -230,8 +230,10 @@ func (g *gen) watchTail() func() bool {
 
 func (g *gen) emitIfValue(expr *ast.IfExpression) (valType, error) {
 	watched := g.watchTail()
-	_, err := g.emitIf(expr, true)
-	delivered := watched()
+	left, err := g.emitIf(expr, true)
+	// A `return` in one branch of an expanded body uses the sink too, while
+	// the other branches still have a value.
+	delivered := watched() && left
 	if err != nil {
 		return valType{}, err
 	}
