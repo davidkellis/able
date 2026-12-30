@@ -69,6 +69,7 @@ func resetCompileState() {
 	methodTargets = nil
 	methodTargetNames = methodNameIndex{}
 	callableKeys = nil
+	writtenSourceFiles = map[string]string{}
 	definitionValues = map[string]string{}
 	definitionKinds = map[string]kindTag{}
 	definitionTypes = map[string]valType{}

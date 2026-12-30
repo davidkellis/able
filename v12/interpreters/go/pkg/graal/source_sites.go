@@ -22,14 +22,26 @@ func sourceFile(node ast.Node, fallback string) string {
 	if path := sourceOrigins[node]; path != "" {
 		fallback = path
 	}
-	if filepath.IsAbs(fallback) {
+	written, known := writtenSourceFiles[fallback]
+	if !known {
+		written = writtenSourceFile(fallback)
+		writtenSourceFiles[fallback] = written
+	}
+	return written
+}
+
+// writtenSourceFiles has the paths as positions name them.
+var writtenSourceFiles = map[string]string{}
+
+func writtenSourceFile(path string) string {
+	if filepath.IsAbs(path) {
 		if cwd, err := os.Getwd(); err == nil {
-			if rel, err := filepath.Rel(cwd, fallback); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-				fallback = rel
+			if rel, err := filepath.Rel(cwd, path); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+				path = rel
 			}
 		}
 	}
-	return filepath.ToSlash(fallback)
+	return filepath.ToSlash(path)
 }
 
 func (g *gen) source(node ast.Node) func() {

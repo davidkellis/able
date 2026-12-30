@@ -161,6 +161,7 @@ func applyInterfaceImpls(value valType, structs map[string]*structLayout, reques
 		return nil
 	}
 	startGeneration, startTransients := implementationPassStart()
+	startSelections := knownSelections
 	var passGeneration, passTransients uint64
 	var needsContract bool
 	for progress := true; progress; {
@@ -195,7 +196,7 @@ func applyInterfaceImpls(value valType, structs map[string]*structLayout, reques
 			}
 			if err != nil {
 				interfaceImplErrors[key] = err
-				verifyImplementationPass(key, startGeneration, hit, err)
+				verifyImplementationPass(key, startGeneration, startSelections, hit, err)
 				return err
 			}
 			if applied {
@@ -205,7 +206,7 @@ func applyInterfaceImpls(value valType, structs map[string]*structLayout, reques
 		}
 		candidates.exclude(unfit)
 	}
-	verifyImplementationPass(key, startGeneration, hit, nil)
+	verifyImplementationPass(key, startGeneration, startSelections, hit, nil)
 	if goal == nil {
 		noteImplementationPass(key, passGeneration, passTransients, needsContract)
 	}
@@ -236,10 +237,13 @@ func ensureNamedImplementation(impl *namedImplementation, value valType, structs
 func (template *interfaceImplTemplate) apply(value valType, receiverKey string, want *ifaceLayout, needsContract *bool) (applied bool, err error) {
 	applyingImplementations++
 	template.unfit = false
+	known := false
 	defer func() {
 		applyingImplementations--
-		if applied {
-			implementationGeneration++ // a new selection or materialization
+		if applied && known {
+			knownSelections++
+		} else if applied {
+			implementationGeneration++
 		}
 		if err == nil {
 			err = template.materializeDemandedSlots()
@@ -374,10 +378,12 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 	// bounds could be read as when it was first materialized.
 	fullKey := "full:" + typeKey(target) + dictionarySpecKey(target) + materializationContract
 	if dictionary := template.materializations[key]; dictionary != nil {
+		known = true
 		template.selections[requestKey] = dictionary
 		return true, nil
 	}
 	if dictionary := template.materializations[fullKey]; dictionary != nil {
+		known = true
 		template.materializations[key] = dictionary
 		template.selections[requestKey] = dictionary
 		return true, nil

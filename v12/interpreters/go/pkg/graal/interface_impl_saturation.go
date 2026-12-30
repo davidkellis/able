@@ -15,8 +15,9 @@ import (
 // does not bind, so the repeated passes find nothing new.
 //
 // The evidence a pass reads changes only when a template is added or one is
-// applied (a new materialization or selection). implementationGeneration
-// counts those changes. A pass that made no change at generation g, without
+// materialized. implementationGeneration counts those changes. (That a further
+// receiver selects a dictionary that exists already is evidence about that
+// receiver only, and whoever needs it runs the receiver's own pass.) A pass that made no change at generation g, without
 // meeting a recursion guard that rejects for the moment only, is recorded as
 // saturated; asking again at generation g returns at once.
 //
@@ -24,6 +25,9 @@ import (
 // too and panics if one would have changed anything.
 
 var implementationGeneration uint64
+
+// knownSelections counts the selections of dictionaries that existed.
+var knownSelections uint64
 
 // implementationTransients counts rejections that hold only while some
 // resolution is in progress (recursion guards, deferred base impls).
@@ -87,11 +91,11 @@ func noteImplementationPass(key string, generation, transients uint64, needsCont
 
 // verifyImplementationPass panics when a pass that the memo would have
 // skipped changed implementation evidence.
-func verifyImplementationPass(key string, generation uint64, hit bool, err error) {
+func verifyImplementationPass(key string, generation, selections uint64, hit bool, err error) {
 	if implementationMemo != "verify" {
 		return
 	}
-	if hit && (err != nil || implementationGeneration != generation) {
+	if hit && (err != nil || implementationGeneration != generation || knownSelections != selections) {
 		panic(fmt.Sprintf("ablegraal: saturated implementation request %q changed on a repeated pass (err=%v)", key, err))
 	}
 }
