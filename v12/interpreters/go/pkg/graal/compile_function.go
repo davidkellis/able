@@ -81,12 +81,6 @@ func emitFunctionOnce(filename string, pool *constPool, fn *fnSig, fns map[strin
 	if fn.formatting != nil {
 		return g.emitFormattingBody(fn.formatting)
 	}
-	if handled, err := g.emitPrimitiveAppendFunction(); handled || err != nil {
-		if err != nil {
-			return methodInfo{}, err
-		}
-		return g.a.finish(0x0009, fn.jvm, fn.desc)
-	}
 	guard := g.beginStackOverflowGuard()
 	terminated, err := g.emitFunctionBody(fn.fn.Body)
 	if err != nil {

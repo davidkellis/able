@@ -86,8 +86,9 @@ fn main() {
 	}
 }
 
-// i32 sums and products are checked by the 32-bit exact operations, other
-// widths by a range comparison: both raise at the edges of their type only.
+// i32 products are checked by the 32-bit exact operation, i32 sums and
+// differences and the other widths by a range comparison: both raise at the
+// edges of their type only.
 func TestNarrowArithmeticEdges(t *testing.T) {
 	source := `fn rem8(a: i8, b: i8) -> i8 { a % b }
 fn rem16(a: u16, b: u16) -> u16 { a % b }
