@@ -30,6 +30,7 @@ type interfaceImplTemplate struct {
 	contract         uint8           // contractFree's answer once known: 1 yes, 2 no
 	concrete         bool            // interfaceTargetBlanket: for values other than views
 	unfit            bool            // the last apply found that the types differ
+	targetName       *targetName     // declaredTarget's answer, once asked
 }
 
 var interfaceImplTemplates []*interfaceImplTemplate

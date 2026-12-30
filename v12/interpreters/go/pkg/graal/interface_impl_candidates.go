@@ -29,6 +29,9 @@ var evidenceReads uint64
 func resetImplementationCandidates() {
 	candidatesByType = map[string]*implementationCandidates{}
 	visibleMethods = map[methodUse]bool{}
+	for _, template := range interfaceImplTemplates {
+		template.targetName = nil
+	}
 }
 
 // candidatesFor returns the templates to try for value, in declaration order.

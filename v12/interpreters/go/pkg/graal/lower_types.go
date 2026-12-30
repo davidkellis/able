@@ -209,6 +209,7 @@ type structLayout struct {
 	errorCauseJVM        string
 	methodImpls          []boundMethod
 	genericImpls         []genericImpl
+	bridged              genericImplProgress // see missingGenericImpls
 	idPrefix             string
 	subst                map[string]valType
 	primitiveType        *valType

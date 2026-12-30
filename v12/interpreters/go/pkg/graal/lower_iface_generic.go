@@ -743,6 +743,7 @@ func (w *specState) materializeMethod(tmpl ifaceMethod, bound map[string]valType
 	for name, typ := range bound {
 		copied[name] = typ
 	}
+	specializedSlots++
 	slots.specialized = append(slots.specialized, specializedMethod{tmpl: tmpl, bound: copied, concrete: concrete, scope: currentTypes(), evidence: bodyEvidence})
 	seen := map[string]bool{}
 	for _, layout := range allImplementationLayouts(w.structs) {
@@ -892,9 +893,17 @@ func (spec specializedMethod) build(filename string, impl genericImpl, structs m
 	return buildImplSpec(filename, impl, spec.concrete, spec.bound, structs, ifaces)
 }
 
+// specializedSlots counts the specializations of all interfaces, so that a
+// layout is looked at again only after a new one.
+var specializedSlots int
+
 func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) ([]*fnSig, error) {
 	var fresh []*fnSig
 	for _, layout := range genericImplLayouts(structs) {
+		done := genericImplProgress{specializedSlots, len(layout.genericImpls)}
+		if layout.bridged == done && implementationMemo == "" {
+			continue
+		}
 		for index := range layout.genericImpls {
 			impl := &layout.genericImpls[index]
 			owner := impl.method.owner
@@ -960,6 +969,7 @@ func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[s
 			}
 			layout.genericImpls[index].bridged = now
 		}
+		layout.bridged = done
 	}
 	return fresh, nil
 }

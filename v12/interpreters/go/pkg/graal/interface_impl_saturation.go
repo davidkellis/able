@@ -106,7 +106,8 @@ func verifyImplementationPass(key string, generation uint64, selected, hit bool,
 // ABLE_GRAAL_IMPL_MEMO governs this memo too.
 
 // genericImplProgress has how many specializations of the owner and of the
-// constructor context are bridged.
+// constructor context are bridged; for a layout, how many there were in all and
+// how many generic methods it had, when all were.
 type genericImplProgress struct{ owner, extra int }
 
 // genericImplClasses are the classes of the layouts with generic methods, sorted.

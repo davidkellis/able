@@ -14,42 +14,56 @@ import "able/interpreter-go/pkg/ast"
 //
 // Call with the template's type scope active.
 func structTargetCannotMatch(target ast.TypeExpression, value valType, parameters map[string]bool, structs map[string]*structLayout) bool {
-	return structTargetCannotMatchIn(currentTypes(), target, value, func(name string) bool { return parameters[name] }, structs)
+	return declaredTarget(currentTypes(), target, func(name string) bool { return parameters[name] }, structs).cannotMatch(value)
 }
 
-// structTargetCannotMatchIn reads the names of scope as activating it would.
-func structTargetCannotMatchIn(scope typeScope, target ast.TypeExpression, value valType, parameter func(string) bool, structs map[string]*structLayout) bool {
-	if !neverCarriesStruct(value) && value.kind != kindStruct {
-		return false
-	}
+// targetName is the name of an implementation's target, when only values of
+// one struct or primitive type can match it.
+type targetName struct {
+	declared   string // a struct
+	undeclared string // perhaps a primitive type
+}
+
+// declaredTarget reads the names of scope as activating it would.
+func declaredTarget(scope typeScope, target ast.TypeExpression, parameter func(string) bool, structs map[string]*structLayout) targetName {
 	if applied, ok := target.(*ast.GenericTypeExpression); ok {
 		target = applied.Base
 	}
 	name, ok := typeNameOf(target)
 	if !ok || parameter(name) || scope.aliases[name] != nil || scope.aliasTemplates[name] != nil ||
 		scope.unionTemplates[name] != nil || scope.unions[name] != nil {
-		return false
+		return targetName{}
 	}
 	declaration, declared := "", ""
 	if template := scope.structTemplates[name]; template != nil {
 		if template.kernelKind != kindVoid {
-			return false
+			return targetName{}
 		}
 		declaration, declared = template.declaration, template.name
 	} else if layout := structs[name]; layout != nil {
 		if layout.primitiveType != nil {
-			return false
+			return targetName{}
 		}
 		declaration, declared = layout.declaration, layout.name
 	}
 	if declaration == "" {
-		return (value.kind == kindStruct || value.kind == kindArray || value.kind == kindInterface) && primitiveTargetName(name, value)
+		return targetName{undeclared: name}
 	}
-	if declared == "Array" || declared == "String" && value.kind == kindString {
+	if declared == "Array" {
+		return targetName{}
+	}
+	return targetName{declared: declared}
+}
+
+func (target targetName) cannotMatch(value valType) bool {
+	if target.undeclared != "" {
+		return (value.kind == kindStruct || value.kind == kindArray || value.kind == kindInterface) && primitiveTargetName(target.undeclared, value)
+	}
+	if target.declared == "" || target.declared == "String" && value.kind == kindString {
 		return false
 	}
 	if value.kind != kindStruct {
-		return true
+		return neverCarriesStruct(value)
 	}
 	actual := allStructs[value.class]
 	if actual == nil || actual.declaration == "" {
@@ -60,7 +74,7 @@ func structTargetCannotMatchIn(scope typeScope, target ast.TypeExpression, value
 		actualName = actual.template.name
 	}
 	// The declaration can be a file, so it does not tell its structs apart.
-	return declared != actualName
+	return target.declared != actualName
 }
 
 // neverCarriesStruct reports the values that no declared struct is lowered to.
@@ -130,9 +144,14 @@ func (template *interfaceImplTemplate) staticallyRejects(value valType) bool {
 	if template.primitiveTarget.kind != kindVoid {
 		return !template.primitiveTarget.same(value)
 	}
-	if !neverCarriesStruct(value) && value.kind != kindStruct {
-		return false
+	if template.targetName == nil {
+		name := template.declaredTarget()
+		template.targetName = &name
 	}
+	return template.targetName.cannotMatch(value)
+}
+
+func (template *interfaceImplTemplate) declaredTarget() targetName {
 	scope, structs, home := template.types, template.structs, template.home
 	if home == nil && scope.globals != nil {
 		home = scope.globals.home // the home apply would adopt now
@@ -149,5 +168,5 @@ func (template *interfaceImplTemplate) staticallyRejects(value valType) bool {
 		}
 		return false
 	}
-	return structTargetCannotMatchIn(scope, impl.TargetType, value, parameter, structs)
+	return declaredTarget(scope, impl.TargetType, parameter, structs)
 }
