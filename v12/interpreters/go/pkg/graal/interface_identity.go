@@ -18,10 +18,16 @@ func interfaceMethodJVM(method ifaceMethod) string {
 }
 
 func interfaceLayoutForClass(ifaces map[string]*ifaceLayout, class string) *ifaceLayout {
+	if iface := allIfaces[class]; iface != nil { // of all but the built-in Error
+		if own := ifaces[iface.name]; own != nil && own.className == class {
+			return own
+		}
+		return iface
+	}
 	for _, iface := range ifaces {
 		if iface.className == class {
 			return iface
 		}
 	}
-	return allIfaces[class]
+	return nil
 }

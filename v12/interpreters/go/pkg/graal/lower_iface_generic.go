@@ -905,8 +905,10 @@ func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[s
 			if concreteConstructorContext(impl.method) {
 				constructed = impl.method.context.specialized
 			}
-			progress := genericImplProgressFor(layout, index, len(owner.specialized))
-			if progress.complete(len(constructed)) {
+			now, before := genericImplProgress{len(owner.specialized), len(constructed)}, impl.bridged
+			if implementationMemo == "off" {
+				before = genericImplProgress{}
+			} else if now == before && implementationMemo != "verify" {
 				continue
 			}
 			specializations := owner.specialized
@@ -917,7 +919,10 @@ func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[s
 				if spec.tmpl.name != impl.method.name || spec.tmpl.owner != impl.method.owner {
 					continue
 				}
-				bridged := progress.bridged(position)
+				bridged := position < before.owner
+				if position >= now.owner {
+					bridged = position-now.owner < before.extra
+				}
 				if bridged && implementationMemo != "verify" {
 					continue
 				}
@@ -953,7 +958,7 @@ func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[s
 				stored = implementationMethodSignature(stored, sig)
 				layout.methodImpls = append(layout.methodImpls, boundMethod{iface: via, method: stored, jvm: sig.jvm, sig: sig})
 			}
-			progress.finish(len(specializations))
+			layout.genericImpls[index].bridged = now
 		}
 	}
 	return fresh, nil

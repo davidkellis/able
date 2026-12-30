@@ -893,12 +893,24 @@ func specJVM(name string, params []string, bound map[string]valType, demand *spe
 	return b.String()
 }
 
+// classKeys has the names of classes as a part of others.
+var classKeys = map[string]string{}
+
+func classKey(class string) string {
+	key, known := classKeys[class]
+	if !known {
+		key = strings.ReplaceAll(class, "/", "_")
+		classKeys[class] = key
+	}
+	return key
+}
+
 func typeKey(t valType) string {
 	switch t.kind {
 	case kindFunc:
 		return callableSpecializationKey(t)
 	case kindFuture:
-		return strings.ReplaceAll(t.class, "/", "_") + "_" + typeKey(futurePayloadABI(t.futureResult()))
+		return classKey(t.class) + "_" + typeKey(futurePayloadABI(t.futureResult()))
 	case kindLong, kindWide:
 		return t.integerName()
 	case kindFloat:
@@ -912,7 +924,7 @@ func typeKey(t valType) string {
 	case kindVoid:
 		return "void"
 	default:
-		name := strings.ReplaceAll(t.class, "/", "_")
+		name := classKey(t.class)
 		if t.kind == kindResult {
 			name += "_result" // `!T` shares its class with `?T`
 		}

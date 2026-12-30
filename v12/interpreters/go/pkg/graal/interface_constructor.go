@@ -25,8 +25,11 @@ func constructorHole(expr ast.TypeExpression) bool {
 }
 
 func concreteConstructorContext(method ifaceMethod) bool {
+	if method.context == nil || method.context.implementation == nil {
+		return false
+	}
 	_, arity := interfaceConstructor(method.owner)
-	return arity > 0 && method.context != nil && method.context.implementation != nil
+	return arity > 0
 }
 
 func validateConstructorFamily(iface *ifaceLayout, self valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) error {

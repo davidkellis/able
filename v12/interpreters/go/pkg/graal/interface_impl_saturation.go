@@ -48,7 +48,6 @@ func resetImplementationSaturation() {
 	resetImplementationGuards()
 	resetImplementationCandidates()
 	genericImplClasses = nil
-	bridgedGenericImpls = map[genericImplKey]genericImplProgress{}
 }
 
 // A receiver-only pass also covers concrete interface requests unless an
@@ -106,24 +105,18 @@ func verifyImplementationPass(key string, generation uint64, selected, hit bool,
 // owner's (and constructor context's) specializations are already bridged.
 // ABLE_GRAAL_IMPL_MEMO governs this memo too.
 
-type genericImplKey struct {
-	layout *structLayout
-	index  int
-}
-
-type genericImplProgress struct {
-	key          genericImplKey
-	ownerLength  int // specializations of the owner in this pass
-	owner, extra int // bridged owner and constructor context entries
-}
-
-var bridgedGenericImpls map[genericImplKey]genericImplProgress
+// genericImplProgress has how many specializations of the owner and of the
+// constructor context are bridged.
+type genericImplProgress struct{ owner, extra int }
 
 // genericImplClasses are the classes of the layouts with generic methods, sorted.
 var genericImplClasses []string
 
 func (layout *structLayout) addGenericImpls(impls ...genericImpl) {
-	layout.genericImpls = append(layout.genericImpls, impls...)
+	for _, impl := range impls {
+		impl.bridged = genericImplProgress{}
+		layout.genericImpls = append(layout.genericImpls, impl)
+	}
 	if len(layout.genericImpls) == 0 {
 		return
 	}
@@ -158,36 +151,4 @@ func genericImplLayouts(structs map[string]*structLayout) []*structLayout {
 
 func nativeImplLayout(class string) *structLayout {
 	return primitiveImplLayouts[strings.TrimPrefix(class, "able/native/")]
-}
-
-func genericImplProgressFor(layout *structLayout, index, ownerLength int) *genericImplProgress {
-	key := genericImplKey{layout: layout, index: index}
-	progress := bridgedGenericImpls[key]
-	if implementationMemo == "off" {
-		progress = genericImplProgress{}
-	}
-	progress.key, progress.ownerLength = key, ownerLength
-	return &progress
-}
-
-// bridged reports whether the specialization at position of this pass's
-// list (owner entries first, then constructor context entries) was bridged.
-func (p *genericImplProgress) bridged(position int) bool {
-	if position < p.ownerLength {
-		return position < p.owner
-	}
-	return position-p.ownerLength < p.extra
-}
-
-// complete reports that nothing was added since the last pass.
-func (p *genericImplProgress) complete(extra int) bool {
-	return implementationMemo != "verify" && p.owner == p.ownerLength && p.extra == extra
-}
-
-// finish records a completed pass over length entries.
-func (p *genericImplProgress) finish(length int) {
-	if bridgedGenericImpls == nil {
-		bridgedGenericImpls = map[genericImplKey]genericImplProgress{}
-	}
-	bridgedGenericImpls[p.key] = genericImplProgress{owner: p.ownerLength, extra: length - p.ownerLength}
 }

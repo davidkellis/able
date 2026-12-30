@@ -37,6 +37,8 @@ type genericImpl struct {
 	via    *ifaceLayout
 	source *ifaceLayout
 	subst  map[string]valType
+
+	bridged genericImplProgress // see missingGenericImpls
 }
 
 type specializedMethod struct {
