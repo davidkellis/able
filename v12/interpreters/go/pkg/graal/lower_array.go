@@ -289,9 +289,10 @@ func emitArrayCapacity(pool *constPool, layout arrayLayout) (methodInfo, error) 
 	return a.finish(0x0001, "capacity", "()J")
 }
 
-// emitArrayPush reads its fields more often than it needs to, but it is small.
-// A version that reads them once took 10 bytes more, which kept callers with
-// two appends from being inlined and cost sudoku 14% more cycles.
+// emitArrayPush is inlined everywhere, so its size counts against its callers'
+// inlining budget: a version with separate store paths (68 bytes, now 44) kept
+// sudoku in a slower compilation in every JVM, and reading the fields only
+// once (54 bytes) gained nothing measurable.
 func emitArrayPush(pool *constPool, layout arrayLayout) (methodInfo, error) {
 	a := newAssembler(pool)
 	a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
