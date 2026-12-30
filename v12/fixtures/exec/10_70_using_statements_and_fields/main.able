@@ -1,0 +1,71 @@
+package main
+
+## A selection made with `using` holds when the call is a statement, and in a
+## lambda without annotations that becomes a field.
+
+import able.collections.array
+
+Desc = impl<T> Ord for T where T: Ord {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+}
+
+struct Two T { first: T, second: T }
+struct Rule T { before: (T, T) -> bool }
+struct Slot T { (T, T) -> bool, T }
+struct Maybe T { before: ?((T, T) -> bool) }
+
+methods Two T {
+  fn order(self: Self) -> void where T: Ord {
+    if self.second < self.first { x := self.first; self.first = self.second; self.second = x }
+  }
+  fn ordered(self: Self) -> Two T where T: Ord { self.order(); self }
+  fn show_least(first: T, second: T) -> void where T: Ord + Display {
+    print(if first < second { first } else { second })
+  }
+}
+methods Rule T {
+  fn natural() -> Rule T where T: Ord { Rule T { before: { a, b => a < b } } }
+}
+
+fn inferred<T>() -> Rule T where T: Ord { Rule { before: { a, b => a < b } } }
+fn slot<T>(value: T) -> Slot T where T: Ord { Slot T { { a, b => a < b }, value } }
+fn maybe<T>() -> Maybe T where T: Ord { Maybe T { before: { a, b => a < b } } }
+fn updated<T>(old: Rule T) -> Rule T where T: Ord { Rule T { ...old, before: { a, b => a < b } } }
+
+fn statements() -> void {
+  items := [3, 1, 2]
+  items.sort() using Desc
+  print(items)
+  items.sort()
+  print(items)
+  words := ["b", "c", "a"]
+  words.sort_by { word => word } using Desc
+  print(words)
+  two := Two { first: 1, second: 2 }
+  two.order() using Desc
+  print(`${two.first} ${two.second}`)
+  two.ordered()
+  print(`${two.first} ${two.second}`)
+  if two.first == 1 { two.ordered() using Desc }
+  print(`${two.first} ${two.second}`)
+  Two.show_least(1, 2) using Desc
+}
+
+fn last(items: Array i32) -> void { items.sort() using Desc }
+
+fn main() -> void {
+  statements()
+  tail := [1, 3, 2]
+  last(tail)
+  print(tail)
+
+  plain: Rule i32 := Rule.natural()
+  a: Rule i32 := Rule.natural() using Desc
+  b: Rule i32 := inferred() using Desc
+  c := slot(3) using Desc
+  d := updated(plain) using Desc
+  print(`${(plain.before)(1, 2)} ${(a.before)(1, 2)} ${(b.before)(1, 2)} ${(c.0)(1, 2)} ${(d.before)(1, 2)}`)
+  e: Maybe i32 := maybe() using Desc
+  print(e.before match { case before: ((i32, i32) -> bool) => before(1, 2), case nil => true })
+}

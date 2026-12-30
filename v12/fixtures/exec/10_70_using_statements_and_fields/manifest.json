@@ -1,0 +1,7 @@
+{
+  "description": "A using selection holds when the method call is a statement, and in unannotated lambdas stored in struct fields",
+  "expect": {
+    "stdout": ["[3, 2, 1]", "[1, 2, 3]", "[c, b, a]", "2 1", "1 2", "2 1", "2", "[3, 2, 1]", "true false false false false", "false"],
+    "exit": 0
+  }
+}

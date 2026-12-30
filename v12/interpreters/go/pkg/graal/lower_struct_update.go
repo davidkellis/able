@@ -23,11 +23,20 @@ func (g *gen) scanStructLiteral(expr *ast.StructLiteral) error {
 	if layoutErr == nil && layout.foreignImage != "" {
 		return g.fail(expr, "foreign Error construction requires its original constructor capabilities")
 	}
+	fields := layout
+	if layoutErr == nil {
+		// A lambda in a field takes its parameter types with the evidence of
+		// this value's type arguments, which the shared layout leaves out.
+		var err error
+		if fields, err = g.valueStructLayout(g.structLiteralType(expr, layout), layout); err != nil {
+			return err
+		}
+	}
 	for i, field := range expr.Fields {
 		previous, hinted := g.hint, g.hinted
 		value := literalFieldValue(field)
 		if layoutErr == nil {
-			for j, declaration := range layout.fields {
+			for j, declaration := range fields.fields {
 				if layout.positional && i == j || !layout.positional && field != nil && field.Name != nil && field.Name.Name == declaration.name {
 					g.hint, g.hinted = declaration.typ, true
 					if err := g.noteExpectedLambda(value, declaration.typ); err != nil {

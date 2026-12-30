@@ -474,6 +474,9 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 			}
 			return g.emitStmt(native)
 		}
+		if done, err := g.emitUsingMethodStatement(expr); done || err != nil {
+			return false, err
+		}
 		if plan, err := g.wrappedFieldCall(expr); plan != nil || err != nil {
 			if err != nil {
 				return false, err

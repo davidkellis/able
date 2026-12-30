@@ -154,6 +154,20 @@ func (g *gen) emitUsingMethodCall(plan *usingMethodPlan) (valType, error) {
 	return plan.sig.ret, nil
 }
 
+// emitUsingMethodStatement emits a method call with a using clause whose value
+// is discarded (`items.sort() using Desc`).
+func (g *gen) emitUsingMethodStatement(expr ast.Expression) (bool, error) {
+	plan, err := g.prepareUsingMethodCall(expr)
+	if plan == nil || err != nil {
+		return false, err
+	}
+	typ, err := g.emitUsingMethodCall(plan)
+	if err == nil {
+		g.discard(typ)
+	}
+	return true, err
+}
+
 // ufcsFunctionCandidate reports a member-call candidate that is the free
 // function of that name called with the receiver first.
 func (g *gen) ufcsFunctionCandidate(name string, candidate *callableCandidate) bool {
