@@ -88,15 +88,12 @@ func indexSourceFiles(rootDir, rootPackage string, kind RootKind, includeTests b
 			return err
 		}
 		if d.IsDir() {
-			if d.Name() == "quarantine" {
+			if d.Name() == quarantineDirectory {
 				return fs.SkipDir
 			}
 			return nil
 		}
-		if filepath.Ext(path) != ".able" {
-			return nil
-		}
-		if !includeTests && isTestModulePath(path) {
+		if !isSourceFile(path, includeTests) {
 			return nil
 		}
 		if project {
@@ -104,15 +101,10 @@ func indexSourceFiles(rootDir, rootPackage string, kind RootKind, includeTests b
 				return err
 			}
 		}
-		declared, err := scanPackageDeclaration(path)
+		pkgName, err := sourceFilePackage(rootDir, rootPackage, path, kind)
 		if err != nil {
 			return err
 		}
-		segments, err := resolvePackageSegments(rootDir, rootPackage, path, declared, kind)
-		if err != nil {
-			return err
-		}
-		pkgName := strings.Join(segments, ".")
 		packages[pkgName] = append(packages[pkgName], path)
 		fileToPackage[path] = pkgName
 		return nil
@@ -128,6 +120,23 @@ func indexSourceFiles(rootDir, rootPackage string, kind RootKind, includeTests b
 		packages[pkg] = files
 	}
 	return packages, fileToPackage, nil
+}
+
+// quarantineDirectory names directories whose sources are left out.
+const quarantineDirectory = "quarantine"
+
+func isSourceFile(path string, includeTests bool) bool {
+	return filepath.Ext(path) == ".able" && (includeTests || !isTestModulePath(path))
+}
+
+// sourceFilePackage names the package of a file, reading its header.
+func sourceFilePackage(rootDir, rootPackage, path string, kind RootKind) (string, error) {
+	declared, err := scanPackageDeclaration(path)
+	if err != nil {
+		return "", err
+	}
+	segments, err := resolvePackageSegments(rootDir, rootPackage, path, declared, kind)
+	return strings.Join(segments, "."), err
 }
 
 func isTestModulePath(path string) bool {

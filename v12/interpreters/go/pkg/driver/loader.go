@@ -180,27 +180,16 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 		return nil, fmt.Errorf("loader: package namespace 'able.*' is reserved for the standard library (path: %s)", entryRoot.rootDir)
 	}
 
-	entryPackages, fileIndex, err := indexSourceFiles(rootDir, rootName, entryKind, options.IncludeTests)
+	finder := newPackageFinder()
+	entryPackage, err := finder.addEntryRoot(entryRoot, entryPath, options.IncludeTests)
 	if err != nil {
 		return nil, err
 	}
-	entryPackage, ok := fileIndex[entryPath]
-	if !ok {
-		return nil, fmt.Errorf("loader: failed to resolve package for entry file %s", entryPath)
-	}
-
-	pkgIndex := make(map[string]*packageLocation, len(entryPackages))
-	origins := make(map[string]packageOrigin)
-	if err := registerPackages(pkgIndex, entryPackages, entryRoot, origins); err != nil {
+	if err := l.indexAdditionalRoots(finder, entryRoot, options.IncludeTests); err != nil {
 		return nil, err
 	}
 
-	if err := l.indexAdditionalRoots(pkgIndex, origins, entryRoot, options.IncludeTests); err != nil {
-		return nil, err
-	}
-	directoryInventories := snapshotDirectoryInventories(pkgIndex)
-
-	loaded := make(map[string]*Module, len(pkgIndex))
+	loaded := make(map[string]*Module)
 	inProgress := make(map[string]bool)
 	var importing []string
 	dynamicFrom := 0 // packages of importing before this one were left through a dynimport
@@ -215,8 +204,11 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 		if mod, ok := loaded[name]; ok {
 			return mod, nil
 		}
-		loc, ok := pkgIndex[name]
-		if !ok || loc == nil || len(loc.files) == 0 {
+		loc, err := finder.find(name)
+		if err != nil {
+			return nil, err
+		}
+		if loc == nil || len(loc.files) == 0 {
 			return nil, &PackageNotFoundError{Package: name}
 		}
 		inProgress[name] = true
@@ -254,7 +246,9 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 			if dep == name {
 				continue
 			}
-			if _, ok := pkgIndex[dep]; !ok {
+			if found, err := finder.find(dep); err != nil {
+				return nil, err
+			} else if found == nil {
 				return nil, &PackageNotFoundError{Package: dep, Importer: name, Location: importLocation(mod, dep)}
 			}
 			if _, err := loadPackage(dep); err != nil {
@@ -268,7 +262,9 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 			if dep == name || inProgress[dep] { // bound when the statement runs
 				continue
 			}
-			if _, ok := pkgIndex[dep]; !ok {
+			if found, err := finder.find(dep); err != nil {
+				return nil, err
+			} else if found == nil {
 				continue
 			}
 			outer := dynamicFrom
@@ -292,12 +288,12 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 		include[name] = struct{}{}
 	}
 	if !options.KernelProvided {
-		for _, name := range collectKernelPackages(origins) {
+		for _, name := range collectKernelPackages(finder.origins) {
 			include[name] = struct{}{}
 		}
 	}
 	if options.IncludeLibrary {
-		for name, loc := range pkgIndex {
+		for name, loc := range finder.index {
 			if loc.kind == RootStdlib {
 				include[name] = struct{}{}
 			}
@@ -313,10 +309,10 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 	// Every package depends on the kernel without importing it, so kernel
 	// packages load (and so evaluate) first, whatever the other names are.
 	sort.SliceStable(includeNames, func(i, j int) bool {
-		return isKernelOrigin(origins[includeNames[i]]) && !isKernelOrigin(origins[includeNames[j]])
+		return isKernelOrigin(finder.origins[includeNames[i]]) && !isKernelOrigin(finder.origins[includeNames[j]])
 	})
 	if l.phaseObserver == nil {
-		parsed = parseAhead(includeNames, pkgIndex, !options.ResolveDynamicAtUse)
+		parsed = parseAhead(includeNames, finder, !options.ResolveDynamicAtUse)
 	}
 	for _, name := range includeNames {
 		if _, err := loadPackage(name); err != nil {
@@ -332,7 +328,7 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 	program := &Program{
 		Entry:                entryModule,
 		Modules:              ordered,
-		DirectoryInventories: directoryInventories,
+		DirectoryInventories: finder.directoryInventories(),
 	}
 	if err := ExpandDerivedImplementations(program); err != nil {
 		return nil, err
@@ -350,7 +346,7 @@ type fileModule struct {
 	dynImports  []string
 }
 
-func (l *Loader) indexAdditionalRoots(pkgIndex map[string]*packageLocation, origins map[string]packageOrigin, entryRoot rootInfo, includeTests bool) error {
+func (l *Loader) indexAdditionalRoots(finder *packageFinder, entryRoot rootInfo, includeTests bool) error {
 	if len(l.searchPaths) == 0 {
 		return nil
 	}
@@ -397,6 +393,10 @@ func (l *Loader) indexAdditionalRoots(pkgIndex map[string]*packageLocation, orig
 		} else if !ok {
 			continue
 		}
+		if isBareRoot(info) {
+			finder.bare = append(finder.bare, &bareRoot{rootInfo: info, includeTests: includeTests})
+			continue
+		}
 		packages, _, err := indexSourceFiles(abs, rootName, kind, includeTests)
 		if err != nil {
 			return err
@@ -404,7 +404,7 @@ func (l *Loader) indexAdditionalRoots(pkgIndex map[string]*packageLocation, orig
 		if len(packages) == 0 {
 			continue
 		}
-		if err := registerPackages(pkgIndex, packages, info, origins); err != nil {
+		if err := registerPackages(finder.index, packages, info, finder.origins); err != nil {
 			return err
 		}
 	}

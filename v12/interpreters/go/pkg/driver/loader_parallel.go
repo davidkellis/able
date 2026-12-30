@@ -15,7 +15,7 @@ type parsedFile struct {
 // parseAhead parses the files of the named packages and of every package they
 // reach, several at a time. The load that follows takes its files from the
 // result in its own order, so it reports the same first error as a serial one.
-func parseAhead(names []string, index map[string]*packageLocation, dynamic bool) map[string]parsedFile {
+func parseAhead(names []string, finder *packageFinder, dynamic bool) map[string]parsedFile {
 	parsed := map[string]parsedFile{}
 	workers := min(runtime.GOMAXPROCS(0), 8)
 	if workers < 2 {
@@ -33,11 +33,14 @@ func parseAhead(names []string, index map[string]*packageLocation, dynamic bool)
 	seen := map[string]bool{}
 	add := func(names []string) {
 		for _, name := range names {
-			loc := index[name]
-			if seen[name] || loc == nil {
+			if seen[name] {
 				continue
 			}
 			seen[name] = true
+			loc, err := finder.find(name)
+			if err != nil || loc == nil {
+				continue // the serial load reports it
+			}
 			for _, path := range loc.files {
 				queue = append(queue, job{path, loc})
 			}

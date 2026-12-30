@@ -18,6 +18,40 @@ type PackageSource struct {
 // parsing or evaluating their source. It uses the same package-name resolution
 // as Loader, so callers can safely pass the returned names to LoadOptions.
 func DiscoverPackages(searchPaths []SearchPath, includeTests bool) ([]PackageSource, error) {
+	return discoverPackages(searchPaths, func(root rootInfo) (map[string][]string, error) {
+		packages, _, err := indexSourceFiles(root.rootDir, root.rootName, root.kind, includeTests)
+		return packages, err
+	})
+}
+
+// DiscoverPackagesOf is DiscoverPackages for a caller interested in the given
+// files: of a root without a package.yml, which can be any directory, it
+// returns only the packages these files belong to.
+func DiscoverPackagesOf(files []string, searchPaths []SearchPath, includeTests bool) ([]PackageSource, error) {
+	return discoverPackages(searchPaths, func(root rootInfo) (map[string][]string, error) {
+		if !isBareRoot(root) {
+			packages, _, err := indexSourceFiles(root.rootDir, root.rootName, root.kind, includeTests)
+			return packages, err
+		}
+		bare := &bareRoot{rootInfo: root, includeTests: includeTests}
+		packages := map[string][]string{}
+		for _, file := range files {
+			if !containsPathPrefix(root.rootDir, filepath.Clean(file)) {
+				continue
+			}
+			name, err := sourceFilePackage(root.rootDir, root.rootName, file, root.kind)
+			if err != nil {
+				return nil, err
+			}
+			if packages[name], err = bare.files(name); err != nil {
+				return nil, err
+			}
+		}
+		return packages, nil
+	})
+}
+
+func discoverPackages(searchPaths []SearchPath, index func(rootInfo) (map[string][]string, error)) ([]PackageSource, error) {
 	byName := make(map[string]PackageSource)
 	seenRoots := make(map[string]RootKind)
 	for _, searchPath := range searchPaths {
@@ -42,7 +76,7 @@ func DiscoverPackages(searchPaths []SearchPath, includeTests bool) ([]PackageSou
 			continue
 		}
 		seenRoots[rootDir] = kind
-		packages, _, err := indexSourceFiles(rootDir, rootName, kind, includeTests)
+		packages, err := index(rootInfo{rootDir: rootDir, rootName: rootName, kind: kind})
 		if err != nil {
 			return nil, err
 		}

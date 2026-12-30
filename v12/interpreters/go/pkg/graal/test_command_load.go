@@ -29,7 +29,7 @@ func compileTestCommand(config testcli.Config, files []string, dir string) ([]by
 			}
 		}
 	}
-	packages, err := driver.DiscoverPackages(paths, true)
+	packages, err := driver.DiscoverPackagesOf(files, paths, true)
 	if err != nil {
 		return nil, nil, err
 	}
