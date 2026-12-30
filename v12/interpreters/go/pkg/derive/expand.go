@@ -17,12 +17,29 @@ func Expand(module *ast.Module, outer Lookup, origins map[ast.Node]string) error
 	if outer != nil {
 		kernel = func(name string) (ast.Statement, Lookup) { return outer("able.kernel." + name) }
 	}
-	return expand(module, outer, kernel, origins, nil, map[string]bool{})
-}
-
-func expand(module *ast.Module, outer, kernel Lookup, origins map[ast.Node]string, importedConstructor func(*ast.StructDefinition) string, kernelNames map[string]bool) error {
 	if module == nil {
 		return nil
+	}
+	return expand(newPackageSet(module, nil), outer, kernel, origins, nil, map[string]bool{})
+}
+
+func expand(set *packageSet, outer, kernel Lookup, origins map[ast.Node]string, importedConstructor func(*ast.StructDefinition) string, kernelNames map[string]bool) error {
+	module := set.module
+	located := func(node ast.Node, err error) error {
+		if path := origins[node]; path != "" {
+			start := node.Span().Start
+			return fmt.Errorf("typechecker: %s:%d:%d %w", path, start.Line, start.Column, err)
+		}
+		return err
+	}
+	if rule, err := checkRules(module); err != nil {
+		return located(rule, err)
+	}
+	if place, err := set.tryRules(); err != nil {
+		if origins[place] == "" && len(moduleRules(module)) != 0 {
+			origins = map[ast.Node]string{place: origins[moduleRules(module)[0]]}
+		}
+		return located(place, err)
 	}
 	if len(kernelNames) == 0 && !hasDerives(module) {
 		return nil
@@ -32,7 +49,7 @@ func expand(module *ast.Module, outer, kernel Lookup, origins map[ast.Node]strin
 	defaultHelperAdded := false
 	for _, statement := range module.Body {
 		impl, ok := statement.(*ast.ImplementationDefinition)
-		if !ok || !impl.Derived || len(impl.Definitions) != 0 {
+		if !ok || !undone(impl) {
 			body = append(body, statement)
 			continue
 		}
@@ -41,14 +58,23 @@ func expand(module *ast.Module, outer, kernel Lookup, origins map[ast.Node]strin
 		}
 		expanded := *impl
 		recipe := findRecipe(impl.InterfaceName.Name, lookup, kernel)
-		skip, err := expandOne(&expanded, recipe, module.Body, lookup, importedConstructor)
-		if err != nil {
-			path := origins[impl]
-			if path != "" {
-				start := impl.Span().Start
-				return fmt.Errorf("typechecker: %s:%d:%d %w", path, start.Line, start.Column, err)
+		if iface := derivedInterface(impl.InterfaceName.Name, lookup); recipe == "" && iface != nil {
+			if err := set.applyRule(&expanded, iface, lookup, importedConstructor); err != nil {
+				return located(impl, err)
 			}
-			return err
+			markGenerated(&expanded, origins[impl], origins, func(ast.Node) ast.Span {
+				// Facts of the checker are found by position: each node has its own.
+				set.written++
+				span := impl.Span()
+				span.End.Column += set.written
+				return span
+			})
+			body = append(body, &expanded)
+			continue
+		}
+		skip, err := set.expandOne(&expanded, recipe, module.Body, lookup, importedConstructor)
+		if err != nil {
+			return located(impl, err)
 		}
 		if skip {
 			continue
@@ -90,13 +116,35 @@ func expand(module *ast.Module, outer, kernel Lookup, origins map[ast.Node]strin
 	return nil
 }
 
+// markGenerated says where the code a rule wrote stands in the source.
+func markGenerated(written *ast.ImplementationDefinition, path string, origins map[ast.Node]string, place func(ast.Node) ast.Span) {
+	note := func(node ast.Node) {
+		if origins != nil && path != "" {
+			origins[node] = path
+		}
+	}
+	note(written)
+	for _, method := range written.Definitions {
+		ast.Walk(method, func(node ast.Node) bool {
+			ast.SetSpan(node, place(node))
+			note(node)
+			return true
+		})
+	}
+}
+
 func hasDerives(module *ast.Module) bool {
 	for _, statement := range module.Body {
-		if impl, ok := statement.(*ast.ImplementationDefinition); ok && impl.Derived && len(impl.Definitions) == 0 {
+		if impl, ok := statement.(*ast.ImplementationDefinition); ok && undone(impl) {
 			return true
 		}
 	}
 	return false
+}
+
+// undone reports a derive that still has to be expanded.
+func undone(impl *ast.ImplementationDefinition) bool {
+	return impl.Derived && len(impl.Definitions) == 0 && impl.DerivedRule == ""
 }
 
 // IsGeneratedDeclaration identifies helpers rebuilt from the derive source.
@@ -107,6 +155,9 @@ func IsGeneratedDeclaration(node ast.Node) bool {
 	case *ast.ImplementationDefinition:
 		return declaration.InterfaceName != nil && strings.HasPrefix(declaration.InterfaceName.Name, "$derive")
 	case *ast.ImportStatement:
+		if declaration.ForRule {
+			return true
+		}
 		return len(declaration.Selectors) > 0 && declaration.Selectors[0].Alias != nil &&
 			strings.HasPrefix(declaration.Selectors[0].Alias.Name, "$derive")
 	default:
@@ -146,12 +197,15 @@ func typeDeclaration(stmt ast.Statement) (*ast.Identifier, bool) {
 	}
 }
 
-func expandOne(impl *ast.ImplementationDefinition, recipe string, statements []ast.Statement, lookup Lookup, importedConstructor func(*ast.StructDefinition) string) (bool, error) {
+func (set *packageSet) expandOne(impl *ast.ImplementationDefinition, recipe string, statements []ast.Statement, lookup Lookup, importedConstructor func(*ast.StructDefinition) string) (bool, error) {
 	name := impl.InterfaceName.Name
 	switch recipe {
 	case "PartialEq", "Eq", "Hash", "Clone", "Default", "PartialOrd", "Ord":
 	default:
-		return false, fmt.Errorf("%s is not derivable (derivable: PartialEq, Eq, Hash, Clone, Default, PartialOrd, Ord)", name)
+		return false, noRuleError(name, nil, "")
+	}
+	if len(impl.InterfaceArgs) != 0 {
+		return false, fmt.Errorf("derive %s takes no type arguments", name)
 	}
 	target, targetArgs, err := resolveTarget(impl.TargetType, lookup, nil)
 	if err != nil {
@@ -170,12 +224,12 @@ func expandOne(impl *ast.ImplementationDefinition, recipe string, statements []a
 		if decl.Kind == ast.StructKindSingleton && impl.ImplName == nil && (recipe == "PartialEq" || recipe == "Eq" || recipe == "Hash") {
 			return false, builtinDeriveError(label, recipe)
 		}
-		bindings, err := bindArguments(decl.GenericParams, targetArgs, label)
+		types, err := set.structFields(decl, targetArgs, label)
 		if err != nil {
 			return false, err
 		}
 		for index, field := range decl.Fields {
-			typ := substitute(field.FieldType, bindings)
+			typ := types[index]
 			uses = append(uses, typ)
 			name := fmt.Sprint(index)
 			if field.Name != nil {
@@ -201,8 +255,13 @@ func expandOne(impl *ast.ImplementationDefinition, recipe string, statements []a
 		if err != nil {
 			return false, err
 		}
+		keep := map[string]bool{}
+		for param := range bindings {
+			keep[param] = true
+		}
+		owner, home := set.owner(decl)
 		for _, member := range decl.Variants {
-			uses = appendUnionMembers(uses, substitute(member, bindings))
+			uses = appendUnionMembers(uses, substitute(set.typeOf(owner, home, member, keep), bindings))
 		}
 		for _, member := range uses {
 			name, _ := namedType(member)

@@ -24,7 +24,7 @@ func (c *Checker) otherValueMember(env *Environment, expr *ast.MemberAccessExpre
 		c.infer.set(expr, UnknownType{})
 		return diags, UnknownType{}
 	}
-	if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
+	if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, expr.FreeFunctionName(memberName)); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
 		if methodFound {
 			candidates = candidates[:0]
 			delete(c.methodSelections, expr)

@@ -305,6 +305,8 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		return c.checkFunctionDefinition(env, s.Signature)
 	case *ast.PreludeStatement:
 		return nil
+	case *ast.DeriveRuleDefinition:
+		return nil // checked with a probe (derive_rules.go)
 	case *ast.ReturnStatement:
 		return c.checkReturnStatement(env, s)
 	case ast.Expression:

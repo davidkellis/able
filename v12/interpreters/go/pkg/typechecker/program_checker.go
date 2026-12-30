@@ -51,6 +51,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 	patternCoverage := make(map[string]PatternCoverageMap)
 	seenAliases := make(map[string]aliasDeclInfo)
 	genericLiterals := newGenericLiteralRegistry()
+	packages := driver.PackageModules(program)
 	for _, mod := range driver.KernelFirst(program.Modules) {
 		if mod == nil || mod.AST == nil {
 			continue
@@ -120,7 +121,9 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 				Source:     pc.hintForNode(mod, diag.Node),
 			})
 		}
+		diagnostics = append(diagnostics, pc.checkDeriveRules(mod, packages)...)
 	}
+	diagnostics = withoutRuleEchoes(diagnostics, packages)
 	for i := range diagnostics {
 		diagnostics[i].Diagnostic.Message = shadow.SourceName(diagnostics[i].Diagnostic.Message)
 	}
@@ -401,15 +404,17 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		if export == nil {
 			continue
 		}
-		if export.visibility == "private" && pkgName != currentPackage {
+		if export.visibility == "private" && !imp.ForRule && pkgName != currentPackage {
 			diags = append(diags, Diagnostic{
 				Message: fmt.Sprintf("typechecker: package '%s' is private", pkgName),
 				Node:    imp,
 			})
 			continue
 		}
-		impls = append(impls, pc.exposedImplementations(pkgName)...)
-		if _, already := seen[pkgName]; !already {
+		if !imp.ForRule {
+			impls = append(impls, pc.exposedImplementations(pkgName)...)
+		}
+		if _, already := seen[pkgName]; !already && !imp.ForRule {
 			seen[pkgName] = struct{}{}
 			methods = appendVisibleMethodSets(methods, export.methodSets, currentPackage)
 			methods = appendVisibleMethodSets(methods, pc.reexportedMethodSets(pkgName), currentPackage)
@@ -445,7 +450,10 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 					continue
 				}
 				if export.private != nil {
-					if _, exists := export.private[sel.Name.Name]; exists {
+					if typ, exists := export.private[sel.Name.Name]; exists && imp.ForRule {
+						bindImport(alias, typ, sel, pc.exportTypeNamespace(pkgName, sel.Name.Name))
+						continue
+					} else if exists {
 						diags = append(diags, Diagnostic{
 							Message: fmt.Sprintf("typechecker: package '%s' symbol '%s' is private", pkgName, sel.Name.Name),
 							Node:    sel,

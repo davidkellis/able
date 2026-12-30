@@ -17,7 +17,7 @@ func ExpandPackage(module *ast.Module, packages map[string]*ast.Module, origins 
 	if owner := packages["able.kernel"]; owner != nil {
 		addSingletonImplementations(module, origins, kernelNames, owner == module)
 	}
-	if len(kernelNames) == 0 && !hasDerives(module) {
+	if len(kernelNames) == 0 && !hasDerives(module) && len(moduleRules(module)) == 0 {
 		return nil
 	}
 	constructors := map[*ast.StructDefinition]string{}
@@ -51,7 +51,8 @@ func ExpandPackage(module *ast.Module, packages map[string]*ast.Module, origins 
 	kernel := func(name string) (ast.Statement, Lookup) {
 		return lookup.exported(packages["able.kernel"], name, map[lookupKey]bool{})
 	}
-	if err := expand(module, lookup.importScope(module), kernel, origins, constructor, kernelNames); err != nil {
+	set := newPackageSet(module, packages)
+	if err := expand(set, lookup.importScope(module), kernel, origins, constructor, kernelNames); err != nil {
 		return err
 	}
 	module.Imports = append(module.Imports, imports...)

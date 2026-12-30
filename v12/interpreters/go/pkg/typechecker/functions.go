@@ -603,7 +603,13 @@ func (c *Checker) checkImplementationDefinition(env *Environment, def *ast.Imple
 		previousSelf := c.bodySelf
 		c.bodySelf = c.implementationBodySelf(spec)
 		defer func() { c.bodySelf = previousSelf }()
-		diags = append(diags, c.checkMethodBodies(env, def.Definitions, implementationMethodSignature(spec))...)
+		bodyDiags := c.checkMethodBodies(env, def.Definitions, implementationMethodSignature(spec))
+		if def.Derived && def.DerivedRule != "" {
+			for i := range bodyDiags {
+				bodyDiags[i].Message += derivedRuleNote(def.DerivedRule)
+			}
+		}
+		diags = append(diags, bodyDiags...)
 	}
 	return diags
 }

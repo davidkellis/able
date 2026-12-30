@@ -21,8 +21,23 @@ import (
 
 const marker = "$own"
 
-// SourceName is the text with every marked name as the program wrote it.
-func SourceName(text string) string { return strings.ReplaceAll(text, marker, "") }
+// SourceName is the text with every marked name as the program wrote it. It
+// also undoes the marks of names in code that a derive rule wrote.
+func SourceName(text string) string {
+	text = strings.ReplaceAll(text, marker, "")
+	const rule = "$rule"
+	for {
+		at := strings.Index(text, rule)
+		if at < 0 {
+			return text
+		}
+		end := at + len(rule)
+		for end < len(text) && text[end] >= '0' && text[end] <= '9' {
+			end++
+		}
+		text = text[:at] + text[end:]
+	}
+}
 
 // Marked is the identity of a user type called name.
 func Marked(name string) string { return name + marker }

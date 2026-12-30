@@ -1,0 +1,344 @@
+package derive
+
+import (
+	"fmt"
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
+
+// Derive rules (§10.2.7). `derive rule I for struct T { ... }` in the package
+// of the interface I says how a struct implements it. A derive of I writes the
+// rule's methods for its struct as ordinary code of the deriving package,
+// before the checker or a backend sees the program.
+
+// derivedInterface follows a name to the interface it means.
+func derivedInterface(name string, lookup Lookup) *ast.InterfaceDefinition {
+	visited := map[ast.Statement]bool{}
+	for name != "" && lookup != nil {
+		declaration, scope := lookup(name)
+		switch value := declaration.(type) {
+		case *ast.InterfaceDefinition:
+			return value
+		case *ast.TypeAliasDefinition:
+			if visited[value] {
+				return nil
+			}
+			visited[value] = true
+			name, _ = namedType(value.TargetType)
+			lookup = scope
+		default:
+			return nil
+		}
+	}
+	return nil
+}
+
+// DropRules removes the rules from a module whose derives are expanded: they
+// declare nothing that a backend needs.
+func DropRules(module *ast.Module) {
+	if module == nil || len(moduleRules(module)) == 0 {
+		return
+	}
+	var body []ast.Statement
+	for _, statement := range module.Body {
+		if _, ok := statement.(*ast.DeriveRuleDefinition); !ok {
+			body = append(body, statement)
+		}
+	}
+	module.Body = body
+}
+
+func moduleRules(module *ast.Module) []*ast.DeriveRuleDefinition {
+	var rules []*ast.DeriveRuleDefinition
+	for _, statement := range module.Body {
+		if rule, ok := statement.(*ast.DeriveRuleDefinition); ok {
+			rules = append(rules, rule)
+		}
+	}
+	return rules
+}
+
+// checkRules checks what can be said about the rules of a package without a
+// struct. The error belongs to the returned rule.
+func checkRules(module *ast.Module) (*ast.DeriveRuleDefinition, error) {
+	seen := map[string]bool{}
+	for _, rule := range moduleRules(module) {
+		name := rule.InterfaceName.Name
+		var iface *ast.InterfaceDefinition
+		for _, statement := range module.Body {
+			if def, ok := statement.(*ast.InterfaceDefinition); ok && def.ID != nil && def.ID.Name == name {
+				iface = def
+			}
+		}
+		if iface == nil {
+			return rule, fmt.Errorf("a derive rule stands in the package that declares its interface, and this one declares no interface %s", name)
+		}
+		if seen[name] {
+			return rule, fmt.Errorf("%s has two derive rules", name)
+		}
+		seen[name] = true
+		if len(rule.InterfaceArgs) != len(iface.GenericParams) {
+			return rule, fmt.Errorf("the derive rule names %d type arguments of %s, which has %d", len(rule.InterfaceArgs), name, len(iface.GenericParams))
+		}
+		for _, method := range rule.Definitions {
+			if !slices.ContainsFunc(iface.Signatures, func(signature *ast.FunctionSignature) bool {
+				return signature.Name != nil && method.ID != nil && signature.Name.Name == method.ID.Name
+			}) {
+				return rule, fmt.Errorf("%s is not a method of %s", method.ID.Name, name)
+			}
+		}
+		names := map[string]bool{rule.Parameter.Name: true}
+		for _, arg := range rule.InterfaceArgs {
+			argument, rest := namedType(arg)
+			if argument == "" || len(rest) != 0 || names[argument] || knownName(argument) || declaresName(module, argument) {
+				return rule, fmt.Errorf("a derive rule holds for every type argument of its interface, so %s stands for one with a new name: `derive rule %s A for struct %s`", ast.TypeLabel(arg), name, rule.Parameter.Name)
+			}
+			names[argument] = true
+		}
+	}
+	return nil, nil
+}
+
+// noRuleError explains why an interface cannot be derived.
+func noRuleError(name string, iface *ast.InterfaceDefinition, owner string) error {
+	const builtin = "PartialEq, Eq, Hash, Clone, Default, PartialOrd, Ord"
+	if iface == nil || owner == "able.kernel" {
+		return fmt.Errorf("%s is not derivable (derivable: %s)", name, builtin)
+	}
+	where := "this package"
+	if owner != "" {
+		where = "package " + owner
+	}
+	return fmt.Errorf("%s is not derivable: %s, which declares it, has no `derive rule %s`", name, where, iface.ID.Name)
+}
+
+// applyRule fills impl with the methods that a rule writes for its target.
+func (set *packageSet) applyRule(impl *ast.ImplementationDefinition, iface *ast.InterfaceDefinition, lookup Lookup, importedConstructor func(*ast.StructDefinition) string) error {
+	name := impl.InterfaceName.Name // may be an alias
+	owner, module := set.owner(iface)
+	if module == nil {
+		return noRuleError(name, nil, "")
+	}
+	var rule *ast.DeriveRuleDefinition
+	for _, candidate := range moduleRules(module) {
+		if candidate.InterfaceName.Name == iface.ID.Name {
+			rule = candidate
+		}
+	}
+	if rule == nil {
+		return noRuleError(name, iface, owner)
+	}
+	if len(impl.InterfaceArgs) != len(rule.InterfaceArgs) {
+		return fmt.Errorf("%s has %d type arguments, and this derive gives %d", name, len(rule.InterfaceArgs), len(impl.InterfaceArgs))
+	}
+	target, targetArgs, err := resolveTarget(impl.TargetType, lookup, nil)
+	if err != nil {
+		return err
+	}
+	label := ast.TypeLabel(impl.TargetType)
+	decl, ok := target.(*ast.StructDefinition)
+	if _, union := target.(*ast.UnionDefinition); union {
+		return fmt.Errorf("cannot derive %s for %s: it is a union, and `derive rule %s` is for structs; write `impl %s for %s`", name, label, iface.ID.Name, name, label)
+	}
+	if !ok || isPrimitiveType(decl.ID.Name) || decl.ID.Name == "Array" {
+		return fmt.Errorf("derive needs a struct type: %s", label)
+	}
+	fields, err := set.structFields(decl, targetArgs, label)
+	if err != nil {
+		return err
+	}
+	body := &ruleBody{set: set, owner: owner, module: module, rule: rule, target: impl.TargetType,
+		construct: structConstructor(impl.TargetType, decl, targetArgs, lookup, importedConstructor),
+		kind:      decl.Kind, arguments: map[string]ast.TypeExpression{}}
+	for index, field := range decl.Fields {
+		described := ruleField{index: index, typ: fields[index]}
+		if decl.Kind != ast.StructKindPositional && field.Name != nil {
+			described.name = field.Name.Name
+		}
+		body.fields = append(body.fields, described)
+	}
+	for index, arg := range rule.InterfaceArgs {
+		parameter, _ := namedType(arg)
+		body.arguments[parameter] = impl.InterfaceArgs[index]
+	}
+	if ruleReadsFields(rule) {
+		for index, field := range body.fields {
+			label := field.name
+			if label == "" {
+				label = fmt.Sprint(index)
+			}
+			impl.DerivedFields = append(impl.DerivedFields, ast.DerivedField{Name: label, Type: field.typ})
+		}
+		impl.DerivedBounds = []ast.TypeExpression{interfaceType(impl)}
+		if len(rule.FieldBounds) != 0 {
+			impl.DerivedBounds = nil
+			scope := (*ruleScope)(nil).inner()
+			for _, bound := range rule.FieldBounds {
+				bound = ast.Copy(bound)
+				body.visit(&bound, scope)
+				impl.DerivedBounds = append(impl.DerivedBounds, bound)
+			}
+		}
+	}
+	impl.Definitions = make([]*ast.FunctionDefinition, 0, len(rule.Definitions))
+	for _, method := range rule.Definitions {
+		written := body.method(method)
+		if written.Body != nil {
+			written.Body.Body = append(set.sharedImports(module, owner), written.Body.Body...)
+		}
+		impl.Definitions = append(impl.Definitions, written)
+	}
+	if body.err != nil {
+		return fmt.Errorf("cannot derive %s for %s: %w", name, label, body.err)
+	}
+	impl.DerivedRule = iface.ID.Name
+	if owner != "" {
+		impl.DerivedRule = owner + "." + iface.ID.Name
+	}
+	if len(impl.WhereClause) == 0 && len(impl.DerivedBounds) != 0 {
+		impl.WhereClause = inferRuleBounds(impl, fields, lookup)
+	}
+	return nil
+}
+
+// structFields gives the types of a struct's fields for the arguments of a
+// derive, in names that mean the same in this module as at the struct.
+func (set *packageSet) structFields(decl *ast.StructDefinition, args []ast.TypeExpression, label string) ([]ast.TypeExpression, error) {
+	bindings, err := bindArguments(decl.GenericParams, args, label)
+	if err != nil {
+		return nil, err
+	}
+	keep := map[string]bool{}
+	for name := range bindings {
+		keep[name] = true
+	}
+	owner, module := set.owner(decl)
+	fields := make([]ast.TypeExpression, len(decl.Fields))
+	for index, field := range decl.Fields {
+		fields[index] = substitute(set.typeOf(owner, module, field.FieldType, keep), bindings)
+	}
+	return fields, nil
+}
+
+func interfaceType(impl *ast.ImplementationDefinition) ast.TypeExpression {
+	base := ast.Ty(impl.InterfaceName.Name)
+	if len(impl.InterfaceArgs) == 0 {
+		return base
+	}
+	return ast.Gen(base, impl.InterfaceArgs...)
+}
+
+// ruleReadsFields reports a rule that uses the values or the types of the
+// fields. One that uses only their names asks nothing of them.
+func ruleReadsFields(rule *ast.DeriveRuleDefinition) bool {
+	if len(rule.FieldBounds) != 0 {
+		return true
+	}
+	found := false
+	for _, method := range rule.Definitions {
+		ast.Walk(method, func(node ast.Node) bool {
+			switch n := node.(type) {
+			case *ast.EachField:
+				found = found || readsField(n.Value, n.Binding.Name)
+			case *ast.EachStatement:
+				found = found || readsField(n.Body, n.Binding.Name)
+			}
+			return !found
+		})
+	}
+	return found
+}
+
+func readsField(body ast.Node, binding string) bool {
+	found := false
+	ast.Walk(body, func(node ast.Node) bool {
+		switch n := node.(type) {
+		case *ast.MemberAccessExpression:
+			object, _ := n.Object.(*ast.Identifier)
+			member, _ := n.Member.(*ast.Identifier)
+			found = found || object != nil && member != nil && object.Name == binding && member.Name != "name"
+		case *ast.SimpleTypeExpression:
+			found = found || n.Name != nil && n.Name.Name == binding+".Type"
+		}
+		return !found
+	})
+	return found
+}
+
+// inferRuleBounds constrains each type parameter in a field type by what the
+// rule needs of the fields.
+func inferRuleBounds(impl *ast.ImplementationDefinition, fields []ast.TypeExpression, lookup Lookup) []*ast.WhereClauseConstraint {
+	bounds := inferBounds(impl, "", fields, lookup)
+	for _, bound := range bounds {
+		bound.Constraints = nil
+		for _, needed := range impl.DerivedBounds {
+			bound.Constraints = append(bound.Constraints, ast.InterfaceConstr(ast.Copy(needed)))
+		}
+	}
+	return bounds
+}
+
+// sharedImports puts the implementations and methods that a rule's own package
+// sees in scope in one of its methods (§13.5), and only there. A package whose
+// implementations and methods all belong to its own types needs no import.
+func (set *packageSet) sharedImports(module *ast.Module, owner string) []ast.Statement {
+	if module == set.module {
+		return nil
+	}
+	imported := map[string]bool{"able.kernel": true}
+	for _, statement := range set.module.Imports {
+		if statement != nil && !statement.ForRule {
+			imported[pathName(statement.PackagePath)] = true
+		}
+	}
+	paths := []string{owner}
+	for _, statement := range module.Imports {
+		if statement != nil && !statement.ForRule {
+			paths = append(paths, pathName(statement.PackagePath))
+		}
+	}
+	var imports []ast.Statement
+	for _, path := range paths {
+		if imported[path] || !extendsOtherTypes(set.packages[path]) {
+			continue
+		}
+		imported[path] = true
+		imports = append(imports, ast.NewImportStatement(packagePath(path), false, nil, ast.ID(fmt.Sprintf("%s%d", ruleMark, len(imports)+1))))
+	}
+	return imports
+}
+
+// extendsOtherTypes reports a package with methods or implementations that
+// only an import brings into scope, or that passes on those of another.
+func extendsOtherTypes(module *ast.Module) bool {
+	if module == nil {
+		return false
+	}
+	if len(module.Exports) != 0 {
+		return true
+	}
+	declared := map[string]bool{}
+	for _, statement := range module.Body {
+		if id, _ := typeDeclaration(statement); id != nil {
+			if _, alias := statement.(*ast.TypeAliasDefinition); alias {
+				return true // it may pass on methods of what it names (§13.4)
+			}
+			declared[id.Name] = true
+		}
+	}
+	for _, statement := range module.Body {
+		switch n := statement.(type) {
+		case *ast.MethodsDefinition:
+			if target, _ := namedType(n.TargetType); !declared[target] {
+				return true
+			}
+		case *ast.ImplementationDefinition:
+			target, _ := namedType(n.TargetType)
+			if n.ImplName == nil && !n.IsPrivate && !declared[target] && !declared[n.InterfaceName.Name] {
+				return true
+			}
+		}
+	}
+	return false
+}
