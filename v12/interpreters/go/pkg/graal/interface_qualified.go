@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"strings"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 type explicitImplementation struct {
 	dictionary *ifaceLayout
@@ -179,3 +183,6 @@ func (g *gen) qualifiedViewMethod(iface *ifaceLayout, name string, target valTyp
 	}
 	return nil, true, g.fail(at, "interface %s has no method %s", iface.name, name)
 }
+
+// nameInPackage drops the package of a qualified name (`json.ToJson`).
+func nameInPackage(name string) string { return name[strings.LastIndexByte(name, '.')+1:] }

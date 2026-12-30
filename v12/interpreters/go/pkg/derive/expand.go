@@ -202,6 +202,9 @@ func (set *packageSet) expandOne(impl *ast.ImplementationDefinition, recipe stri
 	switch recipe {
 	case "PartialEq", "Eq", "Hash", "Clone", "Default", "PartialOrd", "Ord":
 	default:
+		if err := set.unknownQualified(name); err != nil {
+			return false, err
+		}
 		return false, noRuleError(name, nil, "")
 	}
 	if len(impl.InterfaceArgs) != 0 {
