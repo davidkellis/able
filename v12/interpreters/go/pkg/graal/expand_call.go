@@ -2,12 +2,16 @@ package graal
 
 import "able/interpreter-go/pkg/ast"
 
-// Expansion of small functions. A call of a small function that is known at
-// compile time is replaced by the function's body, lowered in the caller's
-// method by a generator of its own: the arguments are already on the stack
-// and become the body's parameters, `return` jumps behind the body, and where
-// the call's consumer has a sink (outcome_sink.go) the body's results go
-// straight to the consumer's code.
+// Expansion of small functions. Where a consumer takes the result of a call
+// apart (outcome_sink.go), a small function that is known at compile time is
+// lowered in the caller's method by a generator of its own: the arguments are
+// already on the stack and become the body's parameters, and each result goes
+// straight to the consumer's code, so no Outcome is built for it.
+//
+// Other calls stay calls. The JIT inlines small methods itself, and lowering
+// them in the caller only makes the methods larger: with every small call
+// expanded, reading quicksort's numbers took 11% more cycles and pidigits 10%
+// more until warm.
 //
 // The choice looks at the body's form and size only. A function on a call
 // cycle keeps its calls, as does one with a loop, a task, a cleanup, a handler
@@ -17,7 +21,7 @@ const (
 	// expansionNodes and expansionCode bound the syntax and the bytecode of an
 	// expanded body, with everything expanded inside it.
 	expansionNodes = 80
-	expansionCode  = 240
+	expansionCode  = 120
 	// A method the JIT compiles stays one it compiles (HugeMethodLimit).
 	hugeMethodCode = 8000
 	expandedMethod = 6000
@@ -26,8 +30,6 @@ const (
 // expansion is the state of a generator whose body is part of its host's.
 type expansion struct {
 	sink    *outcomeSink
-	prefix  []vinfo
-	end     string
 	callers string // source positions of the calls being expanded, innermost first
 	base    int
 	host    *gen
@@ -40,19 +42,16 @@ type expansionVerdict struct {
 
 var expansionVerdicts map[string]*expansionVerdict
 
-// callStatic calls sig with its arguments on the stack. The type is kindNever
-// when the result went to the current sink.
+// callStatic calls sig, whose result is that of the expression being lowered,
+// with its arguments on the stack. The type is kindNever when the result went
+// to the current sink.
 func (g *gen) callStatic(sig *fnSig) (valType, error) {
 	body := sig
 	if sig.shared != nil {
 		body = sig.shared // the caller's own types say nothing about the body
 	}
-	if g.expandable(body) {
-		typ, err := g.expandCall(body, dictionarySpecKey(body.ret) == dictionarySpecKey(sig.ret))
-		if err == nil && typ.kind != kindNever {
-			typ = sig.ret
-		}
-		return typ, err
+	if g.tail != nil && g.tail.want.same(body.ret) && dictionarySpecKey(body.ret) == dictionarySpecKey(sig.ret) && g.expandable(body) {
+		return valType{kind: kindNever}, g.expandCall(body)
 	}
 	return g.invokeStatic(sig)
 }
@@ -149,28 +148,20 @@ func (g *gen) probeExpansion(sig *fnSig) *expansionVerdict {
 	return verdict
 }
 
-// expandCall lowers sig's body in place of a call. Its results may go to the
-// caller's sink only where they have the types the caller sees.
-func (g *gen) expandCall(sig *fnSig, sameTypes bool) (_ valType, err error) {
+func (g *gen) expandCall(sig *fnSig) error {
 	leave := enterFunctionTypes(sig)
 	defer leave()
-	sink := g.tail
-	if sink != nil && (!sameTypes || !sig.ret.same(sink.want)) {
-		sink = nil
-	}
-	a := g.a
-	prefix := append([]vinfo(nil), a.stack[:len(a.stack)-len(sig.params)]...)
+	sink, a := g.tail, g.a
 	e := newFunctionGen(g.file, sig, g.fns, g.spawns, g.structs, g.arrays, g.ifaces, g.generics, g.specs)
-	e.expansion = &expansion{sink: sink, prefix: prefix, base: max(g.totalSlots, g.nextSlot, len(a.locals)), host: g}
+	e.expansion = &expansion{sink: sink, base: max(g.totalSlots, g.nextSlot, len(a.locals)), host: g}
 	if a.sourceSite > 0 {
 		e.expansion.callers = "\n" + sourceSites[a.sourceSite-1]
 	}
 	if err := e.prescan(sig.fn); err != nil {
-		return valType{}, err
+		return err
 	}
 	e.resetLocalVersions()
 	e.a, e.labelN = a, g.labelN
-	e.expansion.end = e.fresh("expanded")
 	locals := append([]vinfo(nil), a.locals...)
 	site := a.sourceSite
 	a.growLocals(e.totalSlots)
@@ -182,30 +173,16 @@ func (g *gen) expandCall(sig *fnSig, sameTypes bool) (_ valType, err error) {
 	e.zeroFrame()
 	terminated, err := e.emitFunctionBody(sig.fn.Body)
 	if err != nil {
-		return valType{}, e.placeFailure(err)
+		return e.placeFailure(err)
 	}
 	if !terminated {
-		if sig.ret.kind == kindUnit {
-			e.emitUnit()
-		} else if sig.ret.kind != kindVoid {
-			return valType{}, e.fail(sig.fn, "function %s must produce a value", sig.name)
-		}
-		e.rawReturn(sig.ret)
+		return e.fail(sig.fn, "function %s must produce a value", sig.name)
 	}
 	a.setSource(site)
 	g.labelN = e.labelN
 	a.locals = locals
-	if sink != nil {
-		sink.used = true
-		return valType{kind: kindNever}, nil
-	}
-	if sig.ret.kind == kindVoid {
-		a.setStack(prefix)
-	} else {
-		a.setStack(append(prefix, sig.ret.vinfo()))
-	}
-	a.label(e.expansion.end)
-	return sig.ret, nil
+	sink.used = true
+	return nil
 }
 
 // storeRaw stores into a parameter's own slot, before a captured parameter
@@ -238,22 +215,11 @@ func (g *gen) adoptHostScratch() {
 
 // leaveExpansion ends an expanded body with its result, if any, on the stack.
 func (g *gen) leaveExpansion(typ valType) error {
-	x := g.expansion
-	if x.sink != nil {
-		return g.deliver(x.sink, typ, g.fn.ret, nil)
-	}
-	g.trimBelow(x.prefix, typ)
-	g.a.gotoLabel(x.end)
-	g.a.stack = nil
-	return nil
+	return g.deliver(g.expansion.sink, typ, g.fn.ret, nil)
 }
 
 // trimBelow removes what lies between prefix and the value on the stack.
 func (g *gen) trimBelow(prefix []vinfo, typ valType) {
-	if typ.kind == kindVoid {
-		g.trimOperandStack(prefix)
-		return
-	}
 	if len(g.a.stack) == len(prefix)+1 {
 		return
 	}
@@ -269,7 +235,7 @@ func (g *gen) trimBelow(prefix []vinfo, typ valType) {
 // offerReturn offers the sink of an expanded call to the value the body
 // returns.
 func (g *gen) offerReturn(value ast.Node) func() {
-	if g.expansion == nil || g.expansion.sink == nil {
+	if g.expansion == nil {
 		return func() {}
 	}
 	return g.offerSink(g.expansion.sink, value)
