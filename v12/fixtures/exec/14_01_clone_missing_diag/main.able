@@ -1,0 +1,34 @@
+import able.std.*
+import able.collections.tree_map.{TreeMap}
+import able.collections.vector.{Vector}
+
+## A connection cannot be copied, so it has no Clone.
+struct Socket { id: i64 }
+
+struct Server { name: String, conns: Array Socket }
+derive Clone for Server
+
+struct Client { conn: ?Socket }
+derive Clone for Client
+
+struct Button { press: () -> void }
+derive Clone for Button
+
+fn twice<T>(items: Array T) -> Array (Array T) { [items, items.clone()] }
+
+fn main() {
+  sockets: Array Socket := [Socket { id: 1 }]
+  a := sockets.clone()
+  b := sockets.clone_shallow()
+  functions: Array (i64 -> i64) := []
+  c := functions.clone()
+  maybe: ?Socket := nil
+  d := maybe.clone()
+  tree: TreeMap String Socket := TreeMap.new()
+  e := tree.clone()
+  vector: Vector Socket := Vector.new()
+  f := vector.clone()
+  nested: HashMap String (Array Socket) := HashMap.new()
+  g := nested.clone()
+  i := Mutex.new().clone()
+}

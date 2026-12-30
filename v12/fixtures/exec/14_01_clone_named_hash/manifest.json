@@ -1,0 +1,13 @@
+{
+  "description": "a clone hashes and compares as its original does",
+  "expect": {
+    "stdout": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "2"
+    ],
+    "exit": 0
+  }
+}

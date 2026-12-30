@@ -1,0 +1,22 @@
+import able.std.*
+import able.collections.hash_set.{HashSet}
+import able.kernel.{Hasher}
+## Keys that only a named implementation compares: case does not count.
+struct Key { text: String, notes: Array String }
+derive Clone, Eq, Hash for Key
+Loose = impl Hash for Key { fn hash(self: Self, hasher: Hasher) -> void { self.text.to_lower().hash(hasher) } }
+LooseEq = impl Eq for Key { fn eq(self: Self, other: Key) -> bool { self.text.to_lower() == other.text.to_lower() } }
+fn main() {
+  map: HashMap Key i64 := HashMap.new() using LooseEq, Loose
+  map.set(Key { text: "A", notes: [] }, 1)
+  copy := map.clone()
+  set: HashSet Key := HashSet.new() using LooseEq, Loose
+  set.add(Key { text: "A", notes: [] })
+  more := set.clone()
+  more.add(Key { text: "a", notes: [] })
+  print(more.len())
+  copy.set(Key { text: "a", notes: [] }, 2)
+  print(copy.len()); print(map.len())
+  print(map.get(Key { text: "a", notes: [] }))
+  print(copy.get(Key { text: "A", notes: [] }))
+}

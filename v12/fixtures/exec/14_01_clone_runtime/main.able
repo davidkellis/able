@@ -1,0 +1,25 @@
+import able.std.*
+
+fn main() {
+  p := dyn.def_package("made") match { case e: Error => { raise e }, case p => p }
+  p.def("import able.std.*
+struct P { x: i64, tags: Array String }
+derive Clone for P
+union S = P | String
+fn change(items: Array P) -> String {
+  copy := items.clone()
+  copy.push(P { x: 2, tags: [] })
+  copy.get(0) match { case p: P => { p.x = 9; p.tags.push(\"b\") }, case _ => void }
+  maybe: ?(Array i64) := [1]
+  own := maybe.clone()
+  own match { case found: Array i64 => found.push(2), case nil => void }
+  s: S := P { x: 5, tags: [] }
+  t := s.clone()
+  t match { case p: P => { p.x = 6 }, case _ => void }
+  kept := s match { case p: P => p.x, case _ => 0 }
+  `${items.len()} ${items.map { p => p.x }} ${items.map { p => p.tags }} ${copy.map { p => p.x }} ${maybe} ${own} ${kept}`
+}
+fn made() -> String { change([P { x: 1, tags: [\"a\"] }]) }") match { case e: Error => print(e.message()), case _ => void }
+  dynimport made.{made}
+  print(made())
+}

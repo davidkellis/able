@@ -1,0 +1,10 @@
+{
+  "description": "impl of an unknown qualified interface",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_qualified_interface_diag/main.able:5:1 typechecker: package 'able.json' has no interface 'Nope'",
+      "typechecker: v12/fixtures/exec/10_02_qualified_interface_diag/main.able:6:1 typechecker: package 'able.json' has no interface 'Nope'",
+      "typechecker: v12/fixtures/exec/10_02_qualified_interface_diag/main.able:7:1 typechecker: unknown package 'nope' in nope.Show: import it first"
+    ]
+  }
+}

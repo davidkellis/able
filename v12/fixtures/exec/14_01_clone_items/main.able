@@ -1,0 +1,37 @@
+import able.kernel.{__able_clone_is_same::same_clone, Ordering}
+struct P { x: i64 }
+derive Clone for P
+struct Dot {}
+derive Clone for Dot
+struct Dash
+derive Clone for Dash
+union Mark = Dot | Dash
+derive Clone for Mark
+union Mixed = Dot | P
+derive Clone for Mixed
+struct Own {}
+impl Clone for Own { fn clone(self: Self) -> Own { print("own"); self } }
+Named = impl Clone for i64 { fn clone(self: Self) -> i64 { self + 1 } }
+fn generic<T>(x: T) -> bool where T: Clone { same_clone<T>() }
+fn copy<T>(x: Array T) -> Array T where T: Clone { x.clone() }
+struct Bag { items: Array i64, maybe: ?P, nested: Array (Array i64), map: HashMap String (Array i64) }
+derive Clone, Default for Bag
+fn main() {
+  print(`i64 ${same_clone<i64>()} String ${same_clone<String>()} bool ${same_clone<bool>()} f32 ${same_clone<f32>()} u128 ${same_clone<u128>()} char ${same_clone<char>()}`)
+  print(`?i64 ${same_clone<?i64>()} ?P ${same_clone<?P>()} Dot ${same_clone<Dot>()} Dash ${same_clone<Dash>()} Mark ${same_clone<Mark>()} ?Mark ${same_clone<?Mark>()}`)
+  print(`P ${same_clone<P>()} Mixed ${same_clone<Mixed>()} Own ${same_clone<Own>()} Array ${same_clone<Array i64>()}`)
+  print(generic(1_i64)); print(generic(P { x: 1 }))
+  [Own {}].clone()
+  print(copy<i64>([1, 2]) using Named)
+  print(copy<i64>([1, 2]))
+  b := Bag { items: [1], maybe: P { x: 1 }, nested: [[1], [2]], map: #{ "a": [1] } }
+  c := b.clone()
+  c.items.push(2); c.nested[0]!!.push(7); c.map.raw_get("a")!!.push(9)
+  if p: P = c.maybe { p.x = 8 }
+  print(b.items); print(b.nested); print(b.map.raw_get("a")!!)
+  if p: P = b.maybe { print(p.x) }
+  print(c.items); print(c.nested); print(c.map.raw_get("a")!!)
+  if p: P = c.maybe { print(p.x) }
+  d := Bag.default()
+  print(d.items); print(d.maybe == nil); print(d.map.raw_size())
+}

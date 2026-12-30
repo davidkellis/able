@@ -1,0 +1,27 @@
+{
+  "description": "clone and default of Array, HashMap and ?T, and which types clone to themselves",
+  "expect": {
+    "stdout": [
+      "i64 true String true bool true f32 true u128 true char true",
+      "?i64 true ?P false Dot true Dash true Mark true ?Mark true",
+      "P false Mixed false Own false Array false",
+      "true",
+      "false",
+      "own",
+      "[2, 3]",
+      "[1, 2]",
+      "[1]",
+      "[[1], [2]]",
+      "[1]",
+      "1",
+      "[1, 2]",
+      "[[1, 7], [2]]",
+      "[1, 9]",
+      "8",
+      "[]",
+      "true",
+      "0"
+    ],
+    "exit": 0
+  }
+}

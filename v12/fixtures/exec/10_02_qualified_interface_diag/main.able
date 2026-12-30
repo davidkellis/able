@@ -1,0 +1,9 @@
+import able.json
+import able.json::j
+
+struct User { id: i64 }
+impl json.Nope for User { fn show(self: Self) -> String { "" } }
+impl j.Nope for User { fn show(self: Self) -> String { "" } }
+impl nope.Show for User { fn show(self: Self) -> String { "" } }
+
+fn main() { print(1) }
