@@ -6,9 +6,8 @@ import (
 	"unsafe"
 )
 
-// nodeSet is a set of nodes that live as long as it does. A walk asks it
-// about every node of a tree, which a map of interfaces makes the largest
-// part of the walk.
+// nodeSet is a set of nodes. A walk asks it about every node of a tree, which a
+// map of interfaces makes the largest part of the walk.
 type nodeSet struct {
 	slots []nodeIdentity // open addressing; its length is a power of two
 	count int
@@ -16,8 +15,12 @@ type nodeSet struct {
 }
 
 // nodeIdentity is the type and the address of a node. A node and its first
-// field can share an address. The set does not keep a node alive.
-type nodeIdentity [2]uintptr
+// field can share an address. It keeps the node alive: a visitor can replace a
+// node, and a new one at the old address would count as visited.
+type nodeIdentity struct {
+	kind uintptr
+	node unsafe.Pointer
+}
 
 func (s *nodeSet) add(node Node) bool {
 	identity := *(*nodeIdentity)(unsafe.Pointer(&node))
@@ -40,7 +43,7 @@ func (s *nodeSet) add(node Node) bool {
 		old := s.slots
 		s.grow(len(old) * 4)
 		for _, known := range old {
-			if known[1] != 0 {
+			if known.node != nil {
 				s.slots[s.slot(known)] = known
 			}
 		}
@@ -103,9 +106,9 @@ func (p *slotPool) put(slots []nodeIdentity) {
 func (s *nodeSet) slot(identity nodeIdentity) int {
 	const spread = 0x9e3779b97f4a7c15
 	mask := uint64(len(s.slots) - 1)
-	hash := (uint64(identity[1])>>3 ^ uint64(identity[0])<<20) * spread
+	hash := (uint64(uintptr(identity.node))>>3 ^ uint64(identity.kind)<<20) * spread
 	at := (hash >> 32) & mask
-	for s.slots[at] != identity && s.slots[at][1] != 0 {
+	for s.slots[at] != identity && s.slots[at].node != nil {
 		at = (at + 1) & mask
 	}
 	return int(at)
