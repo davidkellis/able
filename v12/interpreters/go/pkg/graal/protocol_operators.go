@@ -129,7 +129,7 @@ func (g *gen) operatorExpectsCallable(expr ast.Expression) bool {
 	if !ok {
 		return false
 	}
-	value, err := g.inferType(binary.Left)
+	value, err := g.inferUnhinted(binary.Left)
 	if err != nil {
 		return false
 	}

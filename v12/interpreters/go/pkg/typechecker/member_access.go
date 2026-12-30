@@ -17,11 +17,11 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 	if expr == nil {
 		return nil, UnknownType{}
 	}
-	if ast.HasVisiblePlaceholder(expr.Object) {
+	if !c.placeholderOwned(expr.Object) && ast.HasVisiblePlaceholder(expr.Object) {
 		c.infer.set(expr, UnknownType{})
 		return nil, UnknownType{}
 	}
-	objectDiags, objectType := c.checkTypeNamePosition(env, expr.Object)
+	objectDiags, objectType := c.checkMemberReceiver(env, expr.Object)
 	diags = append(diags, objectDiags...)
 	wrapType := objectType
 	previousMemberAccess, previousEnv := c.activeMemberAccess, c.memberAccessEnv

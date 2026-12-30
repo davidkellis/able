@@ -58,7 +58,7 @@ func (g *gen) argumentContexts(call *ast.FunctionCall) []valType {
 			return nil
 		}
 	}
-	receiver, err := g.inferType(member.Object)
+	receiver, err := g.inferUnhinted(member.Object)
 	if err != nil || receiver.kind == 0 || receiver.kind == kindDyn {
 		return nil
 	}
@@ -99,6 +99,15 @@ func (g *gen) argumentContexts(call *ast.FunctionCall) []valType {
 		return contexts
 	}
 	return found
+}
+
+// inferUnhinted types an operand that does not have the type expected of the
+// whole expression, such as the receiver of a call.
+func (g *gen) inferUnhinted(expr ast.Expression) (valType, error) {
+	hinted := g.hinted
+	g.hinted = false
+	defer func() { g.hinted = hinted }()
+	return g.inferType(expr)
 }
 
 // methodArgumentParameters is the declared parameters of a method that the

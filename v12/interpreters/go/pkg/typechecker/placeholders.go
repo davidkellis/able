@@ -24,17 +24,20 @@ func placeholderFunctionPlan(expr ast.Expression) (placeholderPlan, bool) {
 // placeholders all sit in those arguments is an ordinary call. The record on
 // the call is what the Go runtimes follow.
 func (c *Checker) placeholderLambdaPlan(env *Environment, expr ast.Expression) (placeholderPlan, bool) {
+	if c.placeholderOwned(expr) {
+		return placeholderPlan{}, false
+	}
 	if literal, ok := expr.(*ast.StructLiteral); ok && c.literalBoundsPlaceholders(literal, nil) {
 		return placeholderPlan{}, false
 	}
 	call, isCall := expr.(*ast.FunctionCall)
 	// A call on a placeholder receiver (`@.filter(@ > 2)`) is marked from the
 	// lambda's expected type (markPlaceholderReceiverCall); keep that record.
-	if isCall && call != nil && call.PlaceholderCallableArgs != nil && !ast.ContainsPlaceholder(call.Callee) {
+	if isCall && call != nil && call.PlaceholderCallableArgs != nil && !ast.HasVisiblePlaceholder(call.Callee) {
 		call.PlaceholderCallableArgs = nil
 	}
 	plan, ok := placeholderFunctionPlan(expr)
-	if !ok || !isCall || call == nil || ast.ContainsPlaceholder(call.Callee) {
+	if !ok || !isCall || call == nil || ast.HasVisiblePlaceholder(call.Callee) {
 		return plan, ok
 	}
 	if !c.markPlaceholderCallableArguments(env, call) {
@@ -70,6 +73,9 @@ func (c *Checker) placeholderCalleeType(env *Environment, call *ast.FunctionCall
 			return typ
 		}
 	case *ast.MemberAccessExpression:
+		if ast.ContainsPlaceholder(callee.Object) {
+			c.keepReceiverCheck(env, callee.Object)
+		}
 		_, typ := c.checkMemberCallTarget(env, callee)
 		if selection, ok := c.methodSelections[callee]; ok && len(selection.Overloads) > 1 {
 			return FunctionOverloadType{Overloads: selection.Overloads}
@@ -178,7 +184,7 @@ func argumentExpectsFunction(callee Type, args, index int) bool {
 // checkPlaceholderArgument types an argument that is its own placeholder
 // lambda. With a known expected function type of the same arity (for an
 // overloaded callee, the type every candidate agrees on) the lambda takes that
-// type, as its body is not checked separately.
+// type, and its body is checked against it.
 func (c *Checker) checkPlaceholderArgument(env *Environment, arg ast.Expression, expected Type) ([]Diagnostic, Type) {
 	diags, typ := c.checkExpression(env, arg)
 	want, ok := callableContext(expected)
@@ -187,6 +193,8 @@ func (c *Checker) checkPlaceholderArgument(env *Environment, arg ast.Expression,
 	}
 	if got, isFunction := typ.(FunctionType); isFunction && len(got.Params) == len(want.Params) {
 		c.markPlaceholderReceiverCall(env, arg, want)
+		bodyDiags, want := c.checkPlaceholderBody(env, arg, want)
+		diags = append(diags, bodyDiags...)
 		c.infer.set(arg, want)
 		return diags, want
 	} else if isFunction && len(want.Params) != len(got.Params) {

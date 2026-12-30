@@ -1,0 +1,33 @@
+package exec_07_06_placeholder_lambda_result_types
+
+## The body of a placeholder lambda is checked like an explicit lambda's, so its
+## result types the call it is passed to (spec 7.1.4, 7.6.3).
+
+import able.collections.array
+
+struct P { a: i32, n: String }
+methods P { fn #dbl() -> i32 { #a * 2 } }
+fn twice(f: i32 -> i32) -> (i32 -> i32) { { x => f(f(x)) } }
+fn compose(f: A -> B, g: B -> C) -> (A -> C) { { x => g(f(x)) } }
+fn main() {
+  ps := [P { a: 1, n: "x" }, P { a: 5, n: "yy" }]
+  n := ps.map(@.a)
+  print(n.map({ x => x + 1 }))
+  m := ps.map(@.dbl()).filter(@ > 3).map(@ * 2)
+  print(m)
+  t: i32 := 0
+  for v in ps.map(@.a) { t += v }
+  print(t)
+  print(ps.map(@.n).map(@ + "!").map({ s => s + "?" }))
+  print(twice(@ * 3)(2))
+  h := compose({ x: i32 => x + 1 }, { x: i32 => `v${x}` }); print(h(4))
+  k := compose({ x: i32 => x + 1 }, @ * 2); print(k(4))
+  z: i32 -> i32 := compose(@ + 1, @ * 2); print(z(4))
+  w := ps.map(@.a)[0]!!; print(w + 1)
+  for p in ps { print(p.n) }
+  q := ps.fold(0, @1 + @2.a); print(q)
+  o := ps.map((if true { 1 } else { 2 }) + @.a); print(o)
+  l: Array (Array i32) := [1, 2].map([@]); print(l)
+  t2: Array String := [1, 2].map(`v${@}`); print(t2)
+  r := [1, 2].map([@, @ + 1]); print(r); s := r.map(@.len()); print(s)
+}
