@@ -115,3 +115,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - A raised error that leaves `main` prints `runtime: file:line:col message`;
   15.3 says it prints the message.
 - Preludes in dynamic packages (16.5 bans extern bodies only).
+- A library package that a program imports statically and also loads by
+  `dynimport` (16.x). Now: two copies, each with its own package variables and
+  its own initialization.
