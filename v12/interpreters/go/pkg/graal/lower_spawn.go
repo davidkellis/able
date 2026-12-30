@@ -79,7 +79,11 @@ func (g *gen) emitPreparedSpawnCall(expr *ast.SpawnExpression, sig *fnSig, resul
 }
 
 func (g *gen) emitSpawnBlock(sig *fnSig, block *ast.BlockExpression) error {
-	sig.jvm = g.fn.jvm + "_" + g.fresh("spawnblk")
+	kind := "spawnblk"
+	if g.fn.noExpansion {
+		kind = "spawnblk_plain" // the first lowering left methods of its own
+	}
+	sig.jvm = g.fn.jvm + "_" + g.fresh(kind)
 	caps := g.spawnCaptures(block)
 	sig.captureNames = captureNames(caps)
 	sig.captureTypes = captureTypes(caps)

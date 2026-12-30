@@ -10,6 +10,56 @@ func (g *gen) emitNativeArrayRead(array valType, at ast.Node, propagate bool) (v
 	g.a.astore(ref, "java/lang/Object")
 	prefix := append([]vinfo(nil), g.a.stack...)
 	bad, done := g.fresh("native_index_error"), g.fresh("native_index_value")
+	g.loadNativeElement(array, ref, index, bad)
+	resultType := *array.elem
+	var sink *outcomeSink
+	if !propagate {
+		resultType = outcomeType(kindResult, *array.elem)
+		sink = g.arraySink(array, resultType)
+	}
+	if sink != nil {
+		if err := g.deliver(sink, *array.elem, resultType, at); err != nil {
+			return valType{}, err
+		}
+	} else if !propagate {
+		if err := g.coerce(*array.elem, resultType, at); err != nil {
+			return valType{}, err
+		}
+	}
+	result := append([]vinfo(nil), g.a.stack...)
+	if sink == nil {
+		g.a.gotoLabel(done)
+	}
+	g.a.setStack(prefix)
+	g.a.label(bad)
+	g.a.newObject(indexErrorClass)
+	g.a.dup()
+	g.a.invoke(0xb7, indexErrorClass, "<init>", "()V", true)
+	g.a.dup()
+	g.a.lload(index)
+	g.a.putfield(indexErrorClass, "index", "J")
+	g.a.dup()
+	g.a.aload(ref)
+	g.a.checkcast(array.class)
+	g.emitArrayCount(array.class)
+	g.a.i2l()
+	g.a.putfield(indexErrorClass, "length", "J")
+	if sink != nil {
+		return valType{kind: kindNever}, g.deliver(sink, errorType(), resultType, at)
+	}
+	if !propagate {
+		g.packFailure()
+	} else if err := g.emitIndexFailure(*array.elem, at); err != nil {
+		return valType{}, err
+	}
+	g.a.setStack(result)
+	g.a.label(done)
+	return resultType, nil
+}
+
+// loadNativeElement pushes the element at the index in slot index of the array
+// in slot ref, or jumps to bad with nothing pushed.
+func (g *gen) loadNativeElement(array valType, ref, index int, bad string) {
 	layout := layoutArray(array.class, *array.elem)
 	if layout.refClass == "" {
 		g.loadArrayElement(layout, ref, index, bad)
@@ -37,37 +87,6 @@ func (g *gen) emitNativeArrayRead(array valType, at ast.Node, propagate bool) (v
 			layout.loadElem(g.a)
 		}
 	}
-	resultType := *array.elem
-	if !propagate {
-		resultType = outcomeType(kindResult, *array.elem)
-		if err := g.coerce(*array.elem, resultType, at); err != nil {
-			return valType{}, err
-		}
-	}
-	result := append([]vinfo(nil), g.a.stack...)
-	g.a.gotoLabel(done)
-	g.a.setStack(prefix)
-	g.a.label(bad)
-	g.a.newObject(indexErrorClass)
-	g.a.dup()
-	g.a.invoke(0xb7, indexErrorClass, "<init>", "()V", true)
-	g.a.dup()
-	g.a.lload(index)
-	g.a.putfield(indexErrorClass, "index", "J")
-	g.a.dup()
-	g.a.aload(ref)
-	g.a.checkcast(array.class)
-	g.emitArrayCount(array.class)
-	g.a.i2l()
-	g.a.putfield(indexErrorClass, "length", "J")
-	if !propagate {
-		g.packFailure()
-	} else if err := g.emitIndexFailure(*array.elem, at); err != nil {
-		return valType{}, err
-	}
-	g.a.setStack(result)
-	g.a.label(done)
-	return resultType, nil
 }
 
 func (g *gen) indexCompoundShape(index *ast.IndexExpression) (valType, valType, bool, error) {

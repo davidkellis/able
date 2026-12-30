@@ -276,14 +276,10 @@ func (g *gen) emitMatch(expr *ast.MatchExpression) (valType, error) {
 	}
 	subject := g.matchSubject[expr]
 	base := append([]vinfo(nil), g.a.stack...)
-	got, err := g.emitMatchInput(expr)
+	flow, err := g.emitMatchSubject(expr, subject)
 	if err != nil {
 		return valType{}, err
 	}
-	if !got.same(subject.typ) {
-		return valType{}, g.fail(expr.Subject, "match subject type changed")
-	}
-	g.store(subject.slot, subject.typ)
 	joinLocals := append([]vinfo(nil), g.a.locals...)
 	endLabel := g.fresh("mend")
 	unified, err := g.matchValueType(expr)
@@ -292,12 +288,21 @@ func (g *gen) emitMatch(expr *ast.MatchExpression) (valType, error) {
 	}
 	var result valType
 	haveResult := false
-	for _, clause := range g.liveClauses(expr) {
+	for index, clause := range g.liveClauses(expr) {
 		leaveArm := g.enterMatchArm(expr, clause)
 		nextLabel := g.fresh("mnext")
-		g.renewPatternCells(clause.Pattern)
-		if err := g.emitPattern(clause.Pattern, subject, nextLabel); err != nil {
+		endArm := func() {
+			g.a.setStack(base)
+			g.a.locals = append([]vinfo(nil), joinLocals...)
+			g.a.label(nextLabel)
+			g.passFailedGuard(flow, index, clause)
+			leaveArm()
+		}
+		if reached, err := g.emitClauseTest(flow, index, clause, subject, nextLabel, base); err != nil {
 			return valType{}, err
+		} else if !reached {
+			leaveArm()
+			continue
 		}
 		overlay, err := g.overlayOf(clause.Pattern)
 		if err != nil {
@@ -309,10 +314,7 @@ func (g *gen) emitMatch(expr *ast.MatchExpression) (valType, error) {
 			err := g.emitCondition(clause.Guard)
 			g.overlay = saved
 			if err == transferredOperand {
-				g.a.setStack(base)
-				g.a.locals = append([]vinfo(nil), joinLocals...)
-				g.a.label(nextLabel)
-				leaveArm()
+				endArm()
 				continue
 			}
 			if err != nil {
@@ -331,23 +333,25 @@ func (g *gen) emitMatch(expr *ast.MatchExpression) (valType, error) {
 			if !terminated {
 				return valType{}, g.fail(clause.Body, "raise must leave the match arm")
 			}
-			g.a.setStack(base)
-			g.a.locals = append([]vinfo(nil), joinLocals...)
-			g.a.label(nextLabel)
-			leaveArm()
+			endArm()
 			continue
 		}
 		context := unified
 		if expected, known := g.matchContexts[clause]; known {
 			context = expected
 		}
+		sink, leaveTail := g.offerTail(clause.Body, unified)
 		body, err := g.emitExpected(clause.Body, context)
+		leaveTail()
 		g.overlay = saved
+		if sink != nil && (err == nil || err == transferredOperand) {
+			if err := g.deliver(sink, body, unified, clause.Body); err != nil {
+				return valType{}, err
+			}
+			err = transferredOperand
+		}
 		if err == transferredOperand {
-			g.a.setStack(base)
-			g.a.locals = append([]vinfo(nil), joinLocals...)
-			g.a.label(nextLabel)
-			leaveArm()
+			endArm()
 			continue
 		}
 		if err != nil {
@@ -363,18 +367,19 @@ func (g *gen) emitMatch(expr *ast.MatchExpression) (valType, error) {
 			return valType{}, g.fail(clause.Body, "match clauses must produce the same type")
 		}
 		g.a.gotoLabel(endLabel)
-		g.a.setStack(base)
-		g.a.locals = append([]vinfo(nil), joinLocals...)
-		g.a.label(nextLabel)
-		leaveArm()
+		endArm()
 	}
+	g.emitUnmatched(flow, base, joinLocals)
 	g.a.label(g.fresh("mfail"))
 	g.raiseEmpty("MatchError")
+	g.closeMatchFlow(flow)
 	if !haveResult {
 		return valType{kind: kindNever}, nil
 	}
 	g.a.setStack(append(append([]vinfo(nil), base...), result.vinfo()))
-	g.a.locals = append([]vinfo(nil), joinLocals...)
+	if flow == nil {
+		g.a.locals = append([]vinfo(nil), joinLocals...)
+	}
 	g.a.label(endLabel)
 	return result, nil
 }
@@ -387,26 +392,31 @@ func (g *gen) emitMatchStmt(expr *ast.MatchExpression) (bool, error) {
 	}
 	subject := g.matchSubject[expr]
 	base := append([]vinfo(nil), g.a.stack...)
-	got, err := g.emitMatchInput(expr)
+	flow, err := g.emitMatchSubject(expr, subject)
 	if err != nil {
 		return false, err
 	}
-	if !got.same(subject.typ) {
-		return false, g.fail(expr.Subject, "match subject type changed")
-	}
-	g.store(subject.slot, subject.typ)
 	joinLocals := append([]vinfo(nil), g.a.locals...)
 	endLabel := g.fresh("mend")
 	falls := false
-	for _, clause := range g.liveClauses(expr) {
+	for index, clause := range g.liveClauses(expr) {
 		if clause == nil || clause.Body == nil {
 			return false, g.fail(expr, "match clause is missing")
 		}
 		leaveArm := g.enterMatchArm(expr, clause)
 		nextLabel := g.fresh("mnext")
-		g.renewPatternCells(clause.Pattern)
-		if err := g.emitPattern(clause.Pattern, subject, nextLabel); err != nil {
+		endArm := func() {
+			g.a.setStack(base)
+			g.a.locals = append([]vinfo(nil), joinLocals...)
+			g.a.label(nextLabel)
+			g.passFailedGuard(flow, index, clause)
+			leaveArm()
+		}
+		if reached, err := g.emitClauseTest(flow, index, clause, subject, nextLabel, base); err != nil {
 			return false, err
+		} else if !reached {
+			leaveArm()
+			continue
 		}
 		overlay, err := g.overlayOf(clause.Pattern)
 		if err != nil {
@@ -418,10 +428,7 @@ func (g *gen) emitMatchStmt(expr *ast.MatchExpression) (bool, error) {
 			err := g.emitCondition(clause.Guard)
 			g.overlay = saved
 			if err == transferredOperand {
-				g.a.setStack(base)
-				g.a.locals = append([]vinfo(nil), joinLocals...)
-				g.a.label(nextLabel)
-				leaveArm()
+				endArm()
 				continue
 			}
 			if err != nil {
@@ -444,17 +451,18 @@ func (g *gen) emitMatchStmt(expr *ast.MatchExpression) (bool, error) {
 			g.a.gotoLabel(endLabel)
 			falls = true
 		}
-		g.a.setStack(base)
-		g.a.locals = append([]vinfo(nil), joinLocals...)
-		g.a.label(nextLabel)
-		leaveArm()
+		endArm()
 	}
+	g.emitUnmatched(flow, base, joinLocals)
 	g.raiseEmpty("MatchError")
+	g.closeMatchFlow(flow)
 	if !falls {
 		return true, nil
 	}
 	g.a.setStack(base)
-	g.a.locals = append([]vinfo(nil), joinLocals...)
+	if flow == nil {
+		g.a.locals = append([]vinfo(nil), joinLocals...)
+	}
 	g.a.label(endLabel)
 	return false, nil
 }

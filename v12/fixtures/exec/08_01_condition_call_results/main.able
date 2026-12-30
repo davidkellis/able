@@ -1,0 +1,27 @@
+struct Bad { why: String }
+impl Error for Bad {
+  fn message(self: Self) -> String { self.why }
+  fn cause(self: Self) -> ?Error { nil }
+}
+fn flag(n: i64) -> ?bool {
+  if n < 0 { return nil }
+  n > 0
+}
+fn tried(n: i64) -> !bool {
+  if n < 0 { return Bad { why: "neg" } }
+  n > 0
+}
+fn small(n: i64) -> ?i32 { if n > 0 { 7 } else { nil } }
+fn main() -> void {
+  for n in [-1, 0, 1] {
+    if b: bool = flag(n) { print(`flag ${b}`) } else { print("no flag") }
+    if b: bool = tried(n) { print(`tried ${b}`) } else { print("no tried") }
+    if e: Error = tried(n) { print(e.message()) } else { print("no error") }
+    if v: i64 = small(n) { print(v + 5000000000) } else { print("no small") }
+    if v: ?i32 = small(n) { print("maybe") } else { print("not maybe") }
+    x: i32 := 1
+    if x: i32 = small(n) { print(x) } else { print(x) }
+    seen := { => x }
+    if x: i32 = small(n + 1) { print(seen()) } else { print(seen()) }
+  }
+}

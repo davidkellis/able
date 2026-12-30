@@ -618,7 +618,7 @@ func (g *gen) store(slot int, typ valType) {
 
 func (g *gen) discard(typ valType) {
 	switch typ.kind {
-	case kindVoid:
+	case kindVoid, kindNever:
 	case kindFloat, kindDouble:
 		g.a.floatPop(typ.vinfo())
 	case kindLong:
@@ -630,7 +630,10 @@ func (g *gen) discard(typ valType) {
 	}
 }
 
-func (g *gen) rawReturn(typ valType) {
+func (g *gen) rawReturn(typ valType) error {
+	if g.expansion != nil {
+		return g.leaveExpansion(typ)
+	}
 	switch typ.kind {
 	case kindVoid:
 		g.a.retV()
@@ -643,6 +646,7 @@ func (g *gen) rawReturn(typ valType) {
 	default:
 		g.a.areturn()
 	}
+	return nil
 }
 
 func (g *gen) zeroLocal(b binding) {

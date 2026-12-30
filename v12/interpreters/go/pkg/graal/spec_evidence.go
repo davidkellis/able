@@ -157,6 +157,7 @@ func sharedSpec(specs func(string) *fnSig, views map[string]*fnSig, key, full st
 		return specs(key), key, nil
 	}
 	view := *shared
+	view.shared = shared
 	view.params, view.ret, view.self, view.subst = mine.params, mine.ret, mine.self, mine.subst
 	views["view:"+full] = &view
 	return &view, "", nil

@@ -60,7 +60,9 @@ type fnSig struct {
 	lexicalReturns      *localReturnScope
 	formatting          *formattingPlan
 	captureRoute        *captureRoute
-	chunkLiterals       bool // lowering again after the method grew past the JVM limit
+	chunkLiterals       bool   // lowering again after the method grew past the JVM limit
+	noExpansion         bool   // see expand_call.go
+	shared              *fnSig // the specialization this signature is a caller's view of
 }
 
 type binding struct {
@@ -235,6 +237,7 @@ type gen struct {
 	utf8Snapshots      *utf8SnapshotState
 	scannedStmts       map[ast.Statement]bool
 	indexState
+	resultFlow
 	contextualLambdas           map[*ast.LambdaExpression]*ast.LambdaExpression
 	structLiteralTypes          map[*ast.StructLiteral]valType
 	structLiteralSlots          map[*ast.StructLiteral][]binding
@@ -341,6 +344,9 @@ func (g *gen) prescan(fn *ast.FunctionDefinition) error {
 	}
 	g.initScanState(fn)
 	slot := g.bindCaptureParams()
+	if g.expansion != nil {
+		slot = g.expansion.base
+	}
 	for _, param := range fn.Params {
 		name, typ, err := paramType(param, g.structs, g.fn.self, g.ifaces, g.subst)
 		if err != nil {
@@ -442,7 +448,9 @@ func (g *gen) emitFunctionBody(block *ast.BlockExpression) (bool, error) {
 				if err := g.noteExpectedLambda(expr, g.fn.ret); err != nil {
 					return false, err
 				}
+				leave := g.offerReturn(expr)
 				typ, err = g.emitExpected(expr, g.fn.ret)
+				leave()
 			} else {
 				typ, err = g.emitStatementValue(stmt)
 			}
@@ -477,6 +485,7 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 	}()
 	defer g.source(stmt)()
 	defer g.inRegion(stmt)()
+	defer g.enterTail(stmt)()
 	// A statement's value is discarded: what the enclosing block is expected to
 	// yield says nothing about it.
 	hint, hinted := g.hint, g.hinted
@@ -537,7 +546,9 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		if err := g.noteExpectedLambda(n.Argument, g.fn.ret); err != nil {
 			return false, err
 		}
+		leave := g.offerReturn(n.Argument)
 		typ, err := g.emitExpected(n.Argument, g.fn.ret)
+		leave()
 		if err != nil {
 			return false, err
 		}
@@ -579,6 +590,9 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 	case *ast.BlockExpression:
 		return g.emitPlannedBlock(n)
 	case *ast.FunctionCall:
+		if done, err := g.emitDiscardedCall(n); done || err != nil {
+			return false, err
+		}
 		if typ, found, err := g.emitArrayFactory(n); found || err != nil {
 			if err != nil {
 				return false, err
@@ -660,9 +674,7 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		if err != nil {
 			return false, err
 		}
-		g.a.invoke(0xb8, programClass, sig.jvm, sig.desc, false)
-		g.discard(sig.ret)
-		return false, nil
+		return false, g.callDiscarded(sig)
 	case *ast.SpawnExpression:
 		if err := g.emitSpawnRef(n); err != nil {
 			return false, err
@@ -879,16 +891,11 @@ func (g *gen) emitRawExpr(expr ast.Expression) (_ valType, err error) {
 		if err != nil {
 			return valType{}, err
 		}
-
-		g.a.invoke(0xb8, programClass, sig.jvm, sig.desc, false)
-		return sig.ret, nil
+		return g.callStatic(sig)
 	case *ast.IfExpression:
-		if _, err := g.emitIf(n, true); err != nil {
-			return valType{}, err
-		}
-		return g.inferHandleType(n)
+		return g.emitIfValue(n)
 	case *ast.BlockExpression:
-		return g.emitValueBlock(n)
+		return g.emitBlockValue(n)
 	case *ast.StructLiteral:
 		return g.emitStructLiteral(n)
 	case *ast.MapLiteral:
@@ -962,34 +969,4 @@ func (g *gen) prepareCall(call *ast.FunctionCall) (*fnSig, error) {
 		return nil, err
 	}
 	return sig, nil
-}
-
-func (g *gen) emitCallArguments(sig *fnSig, call *ast.FunctionCall) error {
-	args := completeCallArguments(sig.params, call.Arguments)
-	if len(args) != len(sig.params) {
-		return g.fail(call, "function %s expects %d arguments", sig.name, len(sig.params))
-	}
-	for i, arg := range args {
-		if err := g.noteExpectedLambda(arg, sig.params[i]); err != nil {
-			return err
-		}
-		prev, had := g.hint, g.hinted
-		if sig.params[i].kind == kindFunc || sig.params[i].kind == kindArray {
-			g.hint = sig.params[i]
-			g.hinted = true
-		}
-		typ, err := g.emitExpected(arg, sig.params[i])
-		g.hint, g.hinted = prev, had
-		if err != nil {
-			return err
-		}
-		typ, err = g.fitUnion(typ, sig.params[i])
-		if err != nil {
-			return err
-		}
-		if err := g.coerce(typ, sig.params[i], arg); err != nil {
-			return err
-		}
-	}
-	return nil
 }

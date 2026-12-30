@@ -62,6 +62,7 @@ fn main(){
 }
 
 func TestParseErrorCanonicalRuntimeClassABI(t *testing.T) {
+	t.Setenv("ABLE_GRAAL_PRUNE", "open")
 	bootstrap := compileJar(t, "parse_bootstrap.able", `fn main(){}`)
 	canonical := hashKernelJar(t, `import able.core.errors.{ParseError,Span};fn main(){}`)
 	for _, class := range []string{parseErrorClass, parseSpanClass} {

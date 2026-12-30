@@ -1209,5 +1209,8 @@
   {"id": "exec/10_02_08_union_members_bounded_library", "status": "seeded", "spec_sections": ["10.2.8"], "focus": "Library methods on arrays of a union whose implementation follows from its members."},
   {"id": "exec/13_04_unused_package_initializers", "status": "seeded", "spec_sections": ["13.4"], "focus": "initializers of packages that nothing uses run in order"},
   {"id": "exec/10_03_implementations_reached_indirectly", "status": "seeded", "spec_sections": ["10.3"], "focus": "library implementations reached only through interface values, bounds, derives and unions"},
-  {"id": "exec/06_10_dynamic_uses_unused_library", "status": "seeded", "spec_sections": ["6.10"], "focus": "runtime code calls functions the compiled program never uses"}
+  {"id": "exec/06_10_dynamic_uses_unused_library", "status": "seeded", "spec_sections": ["6.10"], "focus": "runtime code calls functions the compiled program never uses"},
+  {"id": "exec/07_04_small_function_results", "status": "seeded", "spec_sections": ["7.4", "11.2", "8.1"], "focus": "argument order, early return, nil and error results, nesting, generics and recursion of small functions"},
+  {"id": "exec/06_10_dynamic_redefined_small_function", "status": "seeded", "spec_sections": ["6.10"], "focus": "redefining a small run-time function"},
+  {"id": "exec/08_01_condition_call_results", "status": "seeded", "spec_sections": ["8.1", "5.2"], "focus": "conditions that bind the result of a call"}
 ]

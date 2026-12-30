@@ -6,14 +6,21 @@ import (
 )
 
 func emitFunction(filename string, pool *constPool, fn *fnSig, fns map[string]*fnSig, spawns *[]spawnSite, structs map[string]*structLayout, arrays map[string]valType, ifaces map[string]*ifaceLayout, generics map[string]*fnSig, specs map[string]*fnSig) (methodInfo, error) {
-	method, err := emitFunctionOnce(filename, pool, fn, fns, spawns, structs, arrays, ifaces, generics, specs)
+	method, result, err := lowerFunction(filename, pool, fn, fns, spawns, structs, arrays, ifaces, generics, specs)
 	var tooLarge *methodTooLargeError
+	if result.expanded && (result.code > hugeMethodCode || errors.As(err, &tooLarge)) {
+		// The calls expanded in it may be what made it too large.
+		copy := *fn
+		copy.noExpansion = true
+		fn = &copy
+		method, _, err = lowerFunction(filename, pool, fn, fns, spawns, structs, arrays, ifaces, generics, specs)
+	}
 	if errors.As(err, &tooLarge) && !fn.chunkLiterals {
 		// First fill large array literals from helper methods.
 		copy := *fn
 		copy.chunkLiterals = true
 		fn = &copy
-		method, err = emitFunctionOnce(filename, pool, fn, fns, spawns, structs, arrays, ifaces, generics, specs)
+		method, _, err = lowerFunction(filename, pool, fn, fns, spawns, structs, arrays, ifaces, generics, specs)
 	}
 	if split := splitOversizedFunction(fn, err); split != nil {
 		return emitFunction(filename, pool, split, fns, spawns, structs, arrays, ifaces, generics, specs)
@@ -21,15 +28,8 @@ func emitFunction(filename string, pool *constPool, fn *fnSig, fns map[string]*f
 	return method, err
 }
 
-func emitFunctionOnce(filename string, pool *constPool, fn *fnSig, fns map[string]*fnSig, spawns *[]spawnSite, structs map[string]*structLayout, arrays map[string]valType, ifaces map[string]*ifaceLayout, generics map[string]*fnSig, specs map[string]*fnSig) (method methodInfo, err error) {
-	defer enterFunctionTypes(fn)()
-	if fn.importedProducer != nil {
-		return methodInfo{}, fmt.Errorf("imported producer function must use its original dynamic scope")
-	}
-	if fn.extern != nil {
-		return emitJavaExternCall(pool, fn)
-	}
-	filename = sourceFile(fn.fn, filename)
+// newFunctionGen prepares the lowering of fn's body in its own scope.
+func newFunctionGen(filename string, fn *fnSig, fns map[string]*fnSig, spawns *[]spawnSite, structs map[string]*structLayout, arrays map[string]valType, ifaces map[string]*ifaceLayout, generics map[string]*fnSig, specs map[string]*fnSig) *gen {
 	if fn.home != nil {
 		fns = fn.home.fnByName
 		structs = fn.home.structs
@@ -37,11 +37,8 @@ func emitFunctionOnce(filename string, pool *constPool, fn *fnSig, fns map[strin
 		generics = fn.home.generics
 		specs = fn.home.specs
 	}
-	if fn.namedMethod != nil {
-		return emitNamedImplementationAdapter(pool, fn, structs, ifaces)
-	}
 	g := &gen{
-		file:          filename,
+		file:          sourceFile(fn.fn, filename),
 		fn:            fn,
 		fns:           fns,
 		bindings:      map[string]binding{},
@@ -55,12 +52,55 @@ func emitFunctionOnce(filename string, pool *constPool, fn *fnSig, fns map[strin
 		aliases:       aliasesOf(fn),
 		arrays:        arrays,
 	}
-	defer func() { err = g.placeFailure(err) }()
 	// Lambdas and specializations are not in the package's signature scan.
 	g.trackArray(fn.ret)
 	for _, param := range fn.params {
 		g.trackArray(param)
 	}
+	return g
+}
+
+// zeroFrame gives the body's locals their first values.
+func (g *gen) zeroFrame() {
+	g.zeroNamedLocals()
+	for _, b := range g.patternSlots {
+		g.zeroLocal(b)
+	}
+	g.zeroScalarArraySlots()
+	g.zeroUpdateSlots()
+}
+
+// lowered describes a method's code.
+type lowered struct {
+	code     int  // its size
+	expanded bool // it has expanded calls
+	handles  bool // it has exception handlers
+}
+
+func lowerFunction(filename string, pool *constPool, fn *fnSig, fns map[string]*fnSig, spawns *[]spawnSite, structs map[string]*structLayout, arrays map[string]valType, ifaces map[string]*ifaceLayout, generics map[string]*fnSig, specs map[string]*fnSig) (method methodInfo, result lowered, err error) {
+	defer enterFunctionTypes(fn)()
+	if fn.importedProducer != nil {
+		return methodInfo{}, result, fmt.Errorf("imported producer function must use its original dynamic scope")
+	}
+	if fn.extern != nil {
+		method, err = emitJavaExternCall(pool, fn)
+		return method, result, err
+	}
+	g := newFunctionGen(filename, fn, fns, spawns, structs, arrays, ifaces, generics, specs)
+	if fn.namedMethod != nil {
+		method, err = emitNamedImplementationAdapter(pool, fn, g.structs, g.ifaces)
+		return method, result, err
+	}
+	method, err = g.lowerBody(pool)
+	if g.a != nil {
+		result = lowered{code: len(g.a.code), expanded: g.expanded, handles: len(g.a.handlers) != 0}
+	}
+	return method, result, err
+}
+
+func (g *gen) lowerBody(pool *constPool) (method methodInfo, err error) {
+	fn := g.fn
+	defer func() { err = g.placeFailure(err) }()
 	if err := g.prescan(fn.fn); err != nil {
 		return methodInfo{}, err
 	}
@@ -71,12 +111,7 @@ func emitFunctionOnce(filename string, pool *constPool, fn *fnSig, fns map[strin
 	g.planScratchInitializers()
 	g.emitCaptureCheck()
 	g.initializeSchedulerBudget()
-	g.zeroNamedLocals()
-	for _, b := range g.patternSlots {
-		g.zeroLocal(b)
-	}
-	g.zeroScalarArraySlots()
-	g.zeroUpdateSlots()
+	g.zeroFrame()
 	g.emitPolymorphicCaptures()
 	if fn.formatting != nil {
 		return g.emitFormattingBody(fn.formatting)

@@ -42,6 +42,9 @@ func (g *gen) source(node ast.Node) func() {
 		span := caller.Span()
 		location += fmt.Sprintf("\n%s:%d:%d", sourceFile(caller, g.file), span.Start.Line, span.Start.Column)
 	}
+	if g.expansion != nil {
+		location += g.expansion.callers
+	}
 	id := sourceSiteIDs[location]
 	if id == 0 {
 		sourceSites = append(sourceSites, location)

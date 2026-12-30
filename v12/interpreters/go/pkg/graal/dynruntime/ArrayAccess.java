@@ -21,9 +21,14 @@ public final class ArrayAccess {
     }
     private ArrayAccess() {}
 
+    /** The number of elements: never negative, which the mask tells the JIT. */
+    public static long length(int size, int length) {
+        return Math.min(size & Integer.MAX_VALUE, length);
+    }
+
     /** Whether index is negative, or not below both size and length. */
     public static boolean outside(long index, int size, int length) {
-        return Long.compareUnsigned(index, Math.min(size, length)) >= 0;
+        return Long.compareUnsigned(index, length(size, length)) >= 0;
     }
 
     private static final long BASE_BYTE = UNSAFE == null ? 0 : UNSAFE.arrayBaseOffset(byte[].class);

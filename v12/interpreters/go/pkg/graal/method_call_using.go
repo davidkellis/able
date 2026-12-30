@@ -158,8 +158,7 @@ func (g *gen) emitUsingMethodCall(plan *usingMethodPlan) (valType, error) {
 	if err := g.emitCallArguments(plan.sig, plan.call); err != nil {
 		return valType{}, err
 	}
-	g.a.invoke(0xb8, programClass, plan.sig.jvm, plan.sig.desc, false)
-	return plan.sig.ret, nil
+	return g.callStatic(plan.sig)
 }
 
 // emitPlannedCallStatement emits the calls whose lowering is planned as a value

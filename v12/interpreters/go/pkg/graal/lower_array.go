@@ -261,9 +261,7 @@ func emitArraySet(pool *constPool, layout arrayLayout) (methodInfo, error) {
 func emitArraySize(pool *constPool, layout arrayLayout) (methodInfo, error) {
 	a := newAssembler(pool)
 	a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
-	a.aload(0)
-	a.getfield(layout.className, "size", "I")
-	a.i2l()
+	layout.emitLength(a)
 	a.lreturn()
 	return a.finish(0x0001, "size", "()J")
 }
@@ -271,9 +269,7 @@ func emitArraySize(pool *constPool, layout arrayLayout) (methodInfo, error) {
 func emitArrayLen(pool *constPool, layout arrayLayout) (methodInfo, error) {
 	a := newAssembler(pool)
 	a.noteLocal(0, vinfo{kind: vtObject, class: layout.className})
-	a.aload(0)
-	a.getfield(layout.className, "size", "I")
-	a.i2l()
+	layout.emitLength(a)
 	a.lreturn()
 	return a.finish(0x0001, "len", "()J")
 }
@@ -764,8 +760,7 @@ func (g *gen) emitArrayMethod(obj valType, name string, args []ast.Expression, m
 		if err := g.emitKernelArrayCount(args[0]); err != nil {
 			return valType{}, err
 		}
-		g.a.invoke(0xb6, obj.class, "get_option", "(J)L"+outcomeClass+";", true)
-		return outcomeType(kindOption, *obj.elem), nil
+		return g.emitArrayElement(obj, mem)
 	case "is_empty":
 		if len(args) != 0 {
 			return valType{}, g.fail(mem, "is_empty expects no arguments")

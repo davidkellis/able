@@ -1,0 +1,14 @@
+{
+  "description": "a call sees the small run-time function defined at that moment",
+  "expect": {
+    "stdout": [
+      "2",
+      "2",
+      "101",
+      "101",
+      "8"
+    ],
+    "stderr": [],
+    "exit": 0
+  }
+}

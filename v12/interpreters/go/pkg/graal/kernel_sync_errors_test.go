@@ -36,6 +36,7 @@ fn main() {do {__able_channel_close(0)} rescue {case error=>{
 }
 
 func TestCanonicalSyncRuntimeClassesAreContextIndependent(t *testing.T) {
+	t.Setenv("ABLE_GRAAL_PRUNE", "open")
 	first := hashKernelJar(t, `import able.concurrency.{ChannelNil}
 fn main() {}`)
 	second := hashKernelJar(t, `import able.concurrency.{MutexUnlocked}

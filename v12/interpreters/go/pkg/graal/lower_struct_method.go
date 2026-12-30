@@ -522,8 +522,8 @@ func (g *gen) emitStaticStructCall(mem *ast.MemberAccessExpression, name string,
 				return valType{}, true, err
 			}
 		}
-		g.a.invoke(0xb8, programClass, sig.jvm, sig.desc, false)
-		return sig.ret, true, nil
+		ret, err := g.callStatic(sig)
+		return ret, true, err
 	}
 	layout := g.namedStruct(id.Name)
 	if typ, found, err := g.emitStaticMethodTarget(id.Name, name, args, typeArgs); found || err != nil {

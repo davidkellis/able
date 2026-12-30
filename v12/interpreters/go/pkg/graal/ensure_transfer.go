@@ -21,8 +21,7 @@ type ensureScope struct {
 
 func (g *gen) returnValue(typ valType) error {
 	if len(g.ensureStack) == 0 {
-		g.rawReturn(typ)
-		return nil
+		return g.rawReturn(typ)
 	}
 	if typ.kind != kindVoid {
 		g.store(g.returnLocal.slot, typ)
@@ -52,7 +51,7 @@ func (g *gen) routeEnsureTransfer(next ensureTransfer) {
 		if g.fn.ret.kind != kindVoid {
 			g.load(g.returnLocal.slot, g.fn.ret)
 		}
-		g.rawReturn(g.fn.ret)
+		_ = g.rawReturn(g.fn.ret) // no expanded body has an ensure
 	} else {
 		g.a.gotoLabel(next.label)
 	}
