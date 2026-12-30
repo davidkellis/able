@@ -444,7 +444,7 @@ Semantics:
   details are exposed.
 - Ordering comparisons (`<`, `>`, `<=`, `>=`) are invalid and raise.
 - Handles are not serializable.
-- `Clone` returns the same handle; `Default` is not provided.
+- `Clone` and `Default` are not provided: a file or a process cannot be copied.
 
 ### 4.3. Type Expression Syntax Details
 
@@ -1940,7 +1940,7 @@ arr: Array i32 = []   ## Explicit type annotation
 
 -   The type `Array T` holds elements of type `T`.
 -   Arrays are mutable containers; element mutation uses indexing and requires `IndexMut` in scope.
--   Assignment copies/moves the array binding; elements are moved unless `Clone` is used.
+-   Assignment gives the same array a second name. `xs.clone()` is an array of its own with a clone of each element; `xs.clone_shallow()` is an array of its own with the same elements (§14.1.7).
 
 #### Core Operations
 
@@ -2389,7 +2389,7 @@ fn count_keys<K, V>(m: HashMap K V) -> i64 {   ## K: Hash + Eq is implied
 - `Array T`: `new`, `with_capacity`, `size`, `len`, `capacity`, `is_empty`, `push`,
   `pop`, `get`, `first`, `last`, `clear`, `read_slot`, `write_slot`, `reserve`,
   `clone_shallow`, `refresh_metadata`
-- `HashMap K V`: `new`, `with_capacity`, `raw_get`, `raw_set`, `raw_remove`,
+- `HashMap K V`: `new`, `with_capacity`, `clone_shallow`, `raw_get`, `raw_set`, `raw_remove`,
   `raw_contains`, `raw_size`, `raw_clear`, `raw_for_each`, `raw_clone`,
   and the provisional public cursor methods `raw_stamp`, `raw_next_slot`,
   `raw_slot_seq`, `raw_slot_key`, `raw_slot_value`
@@ -3851,6 +3851,7 @@ interface Display for T {
   fn to_string(self: Self) -> String;
 }
 
+## Clone gives an independent copy (§14.1.7).
 interface Clone for T {
   fn clone(self: Self) -> Self;
 }
@@ -4157,7 +4158,7 @@ Name = derive Interface [Args] for Target [where <ConstraintList>]
 
 -   For each listed interface the declaration is an implementation `impl Interface Args for Target where ...`. Every rule of §10.2, §10.3 and §13.5 applies to it: export and import, coherence, specificity, named implementations, capture by interface values.
 -   The interfaces that can be derived are the seven below, and any interface whose package declares a derive rule. The seven take no `Args`. For the others, a compound argument stands in parentheses: `derive Encode (Array u8) for Point`.
--   `Interface` and `Target` may be aliases (§4.7).
+-   `Interface` and `Target` may be aliases (§4.7). In a `derive` and in an `impl` the interface may be named with its package: `import able.json` allows `derive json.ToJson for User`, `import able.json::j` allows `derive j.ToJson for User`, and `impl show.Show for User` names `Show` of package `show`.
 -   A `derive` stands where an `impl` may: at the top level of a package, before or after the type, also in dynamic code (§6.10). It cannot stand in a function body.
 -   `Target` is a struct or a union, with its type arguments. Free type names in it are type parameters, as in an `impl` (§7.1.5).
 
@@ -4168,14 +4169,14 @@ Name = derive Interface [Args] for Target [where <ConstraintList>]
 | `PartialEq` | `eq` is true when each pair of fields is equal; it stops at the first that is not | not derivable: `==` follows from the members (§14.1.5) |
 | `Eq` | the same, and `PartialEq` too (§10.2.2) | the same as `PartialEq` |
 | `Hash` | `hash` gives each field to the hasher | hashes the held member; `nil` hashes as one fixed value |
-| `Clone` | `clone` makes a new struct from the `clone()` of each field | clones the held member |
+| `Clone` | `clone` makes a new struct from the `clone()` of each field | clones the held member, which it also does without a `derive` when every member has `Clone` (§10.2.8) |
 | `Default` | `default` makes a struct from the `default()` of each field type | not derivable |
 | `PartialOrd` | `partial_cmp` is the first field comparison that is not `Equal`, or `Equal` | not derivable |
 | `Ord` | the same with `cmp`, and `PartialOrd` too (§10.2.2) | not derivable |
 
 `Eq` does not follow from `Ord`, and `Hash` does not bring `Eq`: a key of a `HashMap` derives both `Eq` and `Hash`.
 
-A type without the interface cannot be a field of a derived struct. In particular `Array T` and `?T` implement neither `Clone` nor `Default`, so a struct with such a field gets these two by hand.
+A type without the interface cannot be a field of a derived struct. `?T`, `Array T`, `HashMap K V` and the collections of the standard library implement `Clone` when what they hold does, and `Default` whatever they hold: `nil` or an empty collection. So a struct with a field `?Socket` or `Array Socket`, where a `Socket` has no `Clone`, cannot derive `Clone`, but can derive `Default`.
 
 ```able
 import able.collections.hash_map.{HashMap}
@@ -4345,6 +4346,8 @@ fn main() {
 | missing type arguments of the target | `cannot derive for Cell: expected 1 type arguments, got 0` |
 | type arguments for one of the seven | `derive Eq takes no type arguments` |
 | a named `derive` with several interfaces | `a named derive must list exactly one interface` |
+| a package without that interface | `package 'able.json' has no public interface 'Nope'` |
+| a package that is not imported | `unknown package 'nope' in nope.ToJson: import it first` |
 | an interface without a rule | `Display is not derivable (derivable: PartialEq, Eq, Hash, Clone, Default, PartialOrd, Ord)` for one of the kernel or an unknown name; for one of another package ``Show is not derivable: package show, which declares it, has no `derive rule Show` `` |
 | a `derive` in a function body | a syntax error |
 
@@ -4561,10 +4564,10 @@ fn describe(shape: Shape, shapes: Array Shape) -> String {
 }
 ```
 
-**Interfaces.** A union implements an interface when every member implements it and each method of the interface, those of its base interfaces included, has `Self` as the type of its first parameter and nowhere else. Each method, also one with a default body, calls the method of the member that is held.
+**Interfaces.** A union implements an interface when every member implements it and each method of the interface, those of its base interfaces included, has `Self` as the type of its first parameter and otherwise at most as its whole result. Each method, also one with a default body, calls the method of the member that is held. A result `Self` is then a value of the union: `shape.clone()` is a `Shape`.
 
 -   The members must implement the interface with the same type arguments. `Array i64 | HashSet i64` is `Iterable i64`; a union of an `Iterable i64` and an `Iterable String` has no `Iterable` implementation.
--   An interface with a static method, or with `Self` in another parameter, in a result or in a constraint, does not follow from the members: `other: Self` could be another member, and a static method has no value that chooses one. Such a union needs an implementation of its own. `PartialEq` and `Eq` have a rule for unions (§14.1.5). `Hash` and `Display` follow the general rule.
+-   An interface with a static method, or with `Self` in another parameter, inside the type of a result (`Array Self`) or in a constraint, does not follow from the members: `other: Self` could be another member, and a static method has no value that chooses one. Such a union needs an implementation of its own. `PartialEq` and `Eq` have a rule for unions (§14.1.5). `Hash` and `Display` follow the general rule.
 -   For an interface composed of others (§10.1.5), each constituent is decided by itself.
 -   The rule applies to unnamed unions, unions of generic types (`Box T | Circle`) and nested unions, whose members count as members of the outer union. A union that contains itself (`union Json = String | Array Json` with `impl<T: Size> Size for Array T`) implements the interface when each member does, given that the union does.
 
@@ -4572,7 +4575,7 @@ fn describe(shape: Shape, shapes: Array Shape) -> String {
 
 **What comes first.** The implementation of the union follows from its members only when it has none: `impl Area for Shape`, `derive Hash for Shape` or a method in `methods Shape` is used instead when it exists, and so is a free function in scope that fits the call.
 
-**Absence and errors.** `?T`, `!T` and other unions with a `nil` or `Error` member get nothing from this rule: handle `nil` and the error first.
+**Absence and errors.** `?T`, `!T` and other unions with a `nil` or `Error` member get nothing from this rule: handle `nil` and the error first. (`?T` has `Clone` and `Default` from implementations of its own, §14.1.7; `nil | A | B` is `?(A | B)` there.)
 
 The implementations of the members are those in scope where the union's is needed. The rule gives a union what its members have, not a member what the union has.
 
@@ -6444,11 +6447,37 @@ less(1.0, NaN)         ## true: NaN comes last
 
 #### 14.1.7. Clone, Default, Range, Concurrency
 
--   `Clone` produces deep-ish copies where needed (e.g., copying values out of borrowed containers).
+-   `Clone` gives an independent copy, described below.
 -   `Default` provides fallback initialization (`fn default() -> Self`).
 -   Structs may derive `Clone` and `Default`, and unions `Clone` (§10.2.6).
 -   `Range` constructs iterables from `..`/`...` syntax (definitions below).
 -   `Future` / `FutureError` describe asynchronous handles (§12.2).
+
+**Clone.** `a.clone()` gives you your own copy. Whatever you change in it, `a` stays the same, and whatever you change in `a`, the copy stays the same. This holds at every depth: a clone of a list clones the items, and the items of the items.
+
+```able
+import able.collections.array
+
+fn main() {
+  rows := [[1, 2], [3]]
+  copy := rows.clone()
+  copy[0]!!.push(9)
+  copy.push([4])
+  print(rows)                        ## [[1, 2], [3]]
+  print(copy)                        ## [[1, 2, 9], [3], [4]]
+
+  same_rows := rows.clone_shallow()  ## a new list of the same rows
+  same_rows.push([5])
+  same_rows[0]!!.push(7)
+  print(rows)                        ## [[1, 2, 7], [3]]
+}
+```
+
+-   A value that cannot be copied has no `clone`: an open file or connection, a process, a lock, a channel, a task, a running iterator, a function. No type's `clone` returns the value itself unless it can never change, as a number, a `String` or a persistent vector of numbers.
+-   A type that holds others (`?T`, `Array T`, `HashMap K V`, every collection of the standard library) has `Clone` when `T` (or `K` and `V`) has it. For the others there is `clone_shallow()`, a method of the collections that can be changed: a new collection with the same items. `T { ...a, x: 1 }` is a shallow copy too: the other fields hold the same values as those of `a`.
+-   A clone equals its original where the type has `==`, and has the same hash and order. Collections rely on it: they put a cloned key where the original was.
+-   `clone` follows the fields and items like a derived `==`. For data that contains itself (a node whose child points back to it) it does not end, and the program stops with a stack overflow. Such a type writes its own `clone`.
+-   How long it takes follows from what there is to copy: O(n) for n items, at every depth. When the items can never change, an `Array` or `HashMap` is copied as one block of memory, and a persistent collection is its own clone in O(1).
 
 `Default` is a static interface method and is invoked on a fully bound type (see §10.3.2):
 
@@ -6468,10 +6497,12 @@ fn make_default<T: Default>() -> T { T.default() }
 Built-in implementations:
 - Primitives (`bool`, all integer widths, `char`, `String`) ship with implicit implementations of `Display`, `Clone`, `Default`, `Eq`/`Ord`, and `Hash` provided by the kernel library (`able.kernel`). These are always in scope and user code cannot declare another unnamed implementation for the same pair. Named implementations for primitives are allowed (`CaseInsensitive = impl Eq for String`); they are used by explicit calls, `using` clauses and `using` declarations, operators included (§6.3.3, §10.3.5).
 - Every integer and float type also ships with the operator and `Numeric` implementations listed in §14.1.4, under the same rules.
-- `nil` ships with an implicit `Clone` implementation only; cloning `nil` returns `nil`. It does not implement `Display`, `Default`, ordering, or `Hash` (a derived union `Hash` hashes a `nil` member as one fixed value, §10.2.6); `x == nil` is a member comparison (§14.1.5), and a union containing `nil` compares by the union rule there.
+- `nil` ships with an implicit `Clone` implementation only; cloning `nil` returns `nil`. `void` has `Clone` in the same way, so that a type with `void` for a parameter (`HashMap String void`) can be cloned. It does not implement `Display`, `Default`, ordering, or `Hash` (a derived union `Hash` hashes a `nil` member as one fixed value, §10.2.6); `x == nil` is a member comparison (§14.1.5), and a union containing `nil` compares by the union rule there.
 - Float `Display` (used by `print`, interpolation and `to_string`) writes the shortest decimal digits that read back as the same value (for `f32`, the same `f32`). A value with magnitude in `[1e-4, 1e16)`, or zero, is written in plain decimal and always has a fractional part (`1.0`, `536870912.0`, `0.0001`, `-0.0`); other finite values use exponent notation with a lower-case `e`, no `+` sign and no leading zeros in the exponent (`1e16`, `1.5e-7`, `1e21`). Infinities are `inf` and `-inf`; NaN is `NaN`.
 - Floats (`f32`, `f64`) ship with implicit `Display`, `Clone`, `Default`, `PartialEq`, `PartialOrd`, and `Ord` implementations, plus the operator and `Numeric` implementations of §14.1.4. `Ord` is the total order of §14.1.5. They do **not** implement `Eq` or `Hash`. Use a wrapper type (e.g., the standard library's `FloatKey`) as the key of a hash-based container.
-- Opaque handle primitives (`IoHandle`, `ProcHandle`) ship with implicit implementations of `Display`, `Clone`, `Eq`, and `Hash` using identity semantics. They do **not** implement `Ord` or `Default`.
+- `?T` has `Clone` when `T` has it: `nil`, or a clone of the value. It has `Default` for every `T`: `nil`. `!T` has neither, because an `Error` has no `Clone`.
+- `Array T` and `HashMap K V` have `Default`, an empty one, for every item type (the keys of a map need `Hash + Eq`, as always).
+- Opaque handle primitives (`IoHandle`, `ProcHandle`) ship with implicit implementations of `Display`, `Eq`, and `Hash` using identity semantics. They do **not** implement `Clone`, `Ord` or `Default`.
 - Primitive `Hash` implementations must feed raw bytes into the hasher using a
   canonical encoding: integers are hashed as fixed-width two's-complement big-endian
   bytes, `bool` hashes as a single byte `0` or `1`, `char` hashes its Unicode scalar
