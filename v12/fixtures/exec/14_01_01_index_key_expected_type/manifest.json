@@ -1,0 +1,14 @@
+{
+  "description": "an index takes its expected type from Index.get",
+  "expect": {
+    "stdout": [
+      "x",
+      "e",
+      "xy",
+      "5",
+      "21",
+      "40"
+    ],
+    "exit": 0
+  }
+}

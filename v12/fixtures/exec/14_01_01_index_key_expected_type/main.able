@@ -1,0 +1,12 @@
+import able.collections.hash_map
+import able.core.interfaces.*
+struct K { a: i64 }
+derive Eq, Hash for K
+struct Opt T { v: T }
+derive Eq, Hash for Opt T
+struct Fm {}
+impl Index (i32 -> i32) i32 for Fm { fn get(self: Self, f: i32 -> i32) -> !i32 { f(20) } }
+fn main() {
+  m: HashMap (Array i64) String := HashMap.new(); m[[1, 2]] = "x"; print(m[[1, 2]]!!); m[[]] = "e"; print(m[[]]!!); m[[1, 2]] += "y"; print(m[[1, 2]]!!)
+  o: HashMap (Opt i64) i32 := HashMap.new(); o[Opt { v: 3 }] = 4; o[Opt { v: 3 }] += 1; print(o[Opt { v: 3 }]!!); print(Fm {}[{ x => x + 1 }]!!); print(Fm {}[@ * 2]!!)
+}
