@@ -1123,5 +1123,8 @@
   {"id": "exec/04_06_union_order_in_targets", "status": "seeded", "spec_sections": ["4.6", "10.2"], "focus": "implementations and parameters match a union written in another order"},
   {"id": "exec/06_03_02_widened_arguments_of_bounded_owners", "status": "seeded", "spec_sections": ["6.3.2", "9.4"], "focus": "an argument widens to a parameter type that the owner bounds"},
   {"id": "exec/10_02_bounded_elements_in_library_methods", "status": "seeded", "spec_sections": ["9.4", "13.5"], "focus": "library default methods over elements whose bound's implementation the library cannot see"},
-  {"id": "exec/10_02_result_interface_arguments", "status": "seeded", "spec_sections": ["10.2"], "focus": "implementations for every result type serve results of imported signatures"}
+  {"id": "exec/10_02_result_interface_arguments", "status": "seeded", "spec_sections": ["10.2"], "focus": "implementations for every result type serve results of imported signatures"},
+  {"id": "exec/16_01_braces_in_host_code", "status": "seeded", "spec_sections": ["16.1"], "focus": "braces in strings and comments of host code"},
+  {"id": "exec/04_06_generic_union_names_diag", "status": "seeded", "spec_sections": ["4.6"], "focus": "diagnostics print a generic union with its arguments"},
+  {"id": "exec/05_02_05_array_pattern_of_array_unions", "status": "seeded", "spec_sections": ["5.2.5", "8.1"], "focus": "an array pattern matches every array member of a union"}
 ]

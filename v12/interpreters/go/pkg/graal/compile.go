@@ -144,6 +144,7 @@ type gen struct {
 	arrays                 map[string]valType
 	patBind                map[ast.Pattern]binding
 	structPatterns         map[*ast.StructPattern]*structPatternPlan
+	arrayUnionPatterns     map[*ast.ArrayPattern]*arrayUnionPattern
 	wholePatterns          map[*ast.StructPatternField]*ast.TypedPattern
 	singletonPatterns      map[*ast.Identifier]*ast.TypedPattern
 	typedConversions       map[*ast.TypedPattern]binding

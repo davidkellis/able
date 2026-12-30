@@ -1,0 +1,11 @@
+union Tree T = Leaf T | Pair T
+struct Leaf T { v: T }
+struct Pair T { a: T, b: T }
+fn need(x: Tree i32) -> void {}
+fn main() -> void {
+  t: Tree String := Leaf { v: "a" }
+  need(t)
+  x: i32 := t
+  t.nothing()
+  t + 1
+}

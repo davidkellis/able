@@ -103,12 +103,12 @@ func (g *gen) scanPattern(pat ast.Pattern, expect valType) error {
 	case *ast.StructPattern:
 		return g.scanStructPattern(p, expect)
 	case *ast.ArrayPattern:
+		if planned, err := g.scanArrayUnionPattern(p, expect); planned || err != nil {
+			return err
+		}
 		var arraySubject valType
 		for _, alternative := range patternAlternatives(expect) {
 			if alternative.kind == kindArray {
-				if arraySubject.kind != kindVoid && !arraySubject.same(alternative) {
-					return g.fail(p, "array pattern needs a typed pattern to distinguish element types")
-				}
 				if arraySubject.kind == kindArray {
 					arraySubject = commonTypeEvidence(arraySubject, alternative)
 				} else {
@@ -668,6 +668,9 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		}
 		return g.emitStructPatternFields(p, slot, next)
 	case *ast.ArrayPattern:
+		if plan := g.arrayUnionPatterns[p]; plan != nil && expect.kind == kindUnion {
+			return g.emitArrayUnionPattern(p, plan, expect, next, load)
+		}
 		slot, ok := g.patBind[p]
 		if !ok {
 			g.skipArm(next)
@@ -686,27 +689,7 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		}
 		load()
 		g.store(slot.slot, slot.typ)
-		g.load(slot.slot, slot.typ)
-		g.a.invoke(0xb6, slot.typ.class, "size", "()J", true)
-		g.a.lconst(int64(len(p.Elements)))
-		g.a.lcmp()
-		fail := byte(0x9a)
-		if p.RestPattern != nil {
-			fail = 0x9b
-		}
-		g.a.ifBranch(fail, next)
-		for i, element := range p.Elements {
-			index := i
-			err := g.emitPatternOn(element, *slot.typ.elem, next, func() {
-				g.load(slot.slot, slot.typ)
-				g.a.lconst(int64(index))
-				g.a.invoke(0xb6, slot.typ.class, "get", "(J)"+slot.typ.elem.descriptor(), true)
-			})
-			if err != nil {
-				return err
-			}
-		}
-		return g.emitArrayRest(p, slot)
+		return g.emitArrayPatternParts(p, slot, *slot.typ.elem, next)
 	default:
 		return g.fail(pat, "this pattern is not lowered yet")
 	}
