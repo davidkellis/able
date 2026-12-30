@@ -1,4 +1,4 @@
-package testcli
+package events
 
 import (
 	"encoding/json"
@@ -8,16 +8,17 @@ import (
 
 	"able/interpreter-go/pkg/interpreter"
 	"able/interpreter-go/pkg/runtime"
+	"able/interpreter-go/pkg/testcli"
 )
 
 type EventEmitter struct {
-	format   ReporterFormat
+	format   testcli.ReporterFormat
 	stdout   io.Writer
-	state    *EventState
+	state    *testcli.EventState
 	tapIndex int
 }
 
-func NewEventEmitter(format ReporterFormat, stdout io.Writer, state *EventState) *EventEmitter {
+func NewEventEmitter(format testcli.ReporterFormat, stdout io.Writer, state *testcli.EventState) *EventEmitter {
 	return &EventEmitter{
 		format: format,
 		stdout: stdout,
@@ -26,7 +27,7 @@ func NewEventEmitter(format ReporterFormat, stdout io.Writer, state *EventState)
 }
 
 func (e *EventEmitter) EmitHeader() {
-	if e == nil || e.format != ReporterTap || e.stdout == nil {
+	if e == nil || e.format != testcli.ReporterTap || e.stdout == nil {
 		return
 	}
 	fmt.Fprintln(e.stdout, "TAP version 13")
@@ -40,25 +41,25 @@ func (e *EventEmitter) EmitValue(interp *interpreter.Interpreter, value runtime.
 	return e.Emit(event)
 }
 
-func (e *EventEmitter) Emit(event *TestEvent) error {
+func (e *EventEmitter) Emit(event *testcli.TestEvent) error {
 	if e == nil || event == nil {
 		return nil
 	}
 	recordEvent(e.state, event)
 	switch e.format {
-	case ReporterJSON:
+	case testcli.ReporterJSON:
 		payload, err := json.Marshal(event)
 		if err != nil {
 			return err
 		}
 		fmt.Fprintln(e.stdout, string(payload))
-	case ReporterTap:
+	case testcli.ReporterTap:
 		e.emitTap(event)
 	}
 	return nil
 }
 
-func (e *EventEmitter) emitTap(event *TestEvent) {
+func (e *EventEmitter) emitTap(event *testcli.TestEvent) {
 	if e.stdout == nil || event == nil {
 		return
 	}
@@ -82,7 +83,7 @@ func (e *EventEmitter) emitTap(event *TestEvent) {
 	}
 }
 
-func recordEvent(state *EventState, event *TestEvent) {
+func recordEvent(state *testcli.EventState, event *testcli.TestEvent) {
 	if state == nil || event == nil {
 		return
 	}
@@ -100,7 +101,7 @@ func recordEvent(state *EventState, event *TestEvent) {
 	}
 }
 
-func emitTapFailure(stdout io.Writer, failure *FailureData) {
+func emitTapFailure(stdout io.Writer, failure *testcli.FailureData) {
 	if stdout == nil || failure == nil {
 		return
 	}

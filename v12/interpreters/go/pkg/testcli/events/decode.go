@@ -1,4 +1,6 @@
-package testcli
+// Package events reads the test events that the Go interpreters' values hold.
+// It is apart from testcli so that the JVM compiler does without them.
+package events
 
 import (
 	"fmt"
@@ -6,9 +8,10 @@ import (
 
 	"able/interpreter-go/pkg/interpreter"
 	"able/interpreter-go/pkg/runtime"
+	"able/interpreter-go/pkg/testcli"
 )
 
-func DecodeTestEvent(interp *interpreter.Interpreter, value runtime.Value) (*TestEvent, error) {
+func DecodeTestEvent(interp *interpreter.Interpreter, value runtime.Value) (*testcli.TestEvent, error) {
 	inst, ok := value.(*runtime.StructInstanceValue)
 	if !ok || inst == nil {
 		return nil, nil
@@ -19,14 +22,14 @@ func DecodeTestEvent(interp *interpreter.Interpreter, value runtime.Value) (*Tes
 		if err != nil {
 			return nil, err
 		}
-		return &TestEvent{Kind: "case_started", Descriptor: descriptor}, nil
+		return &testcli.TestEvent{Kind: "case_started", Descriptor: descriptor}, nil
 	case "case_passed":
 		descriptor, err := decodeDescriptor(interp, structField(inst, "descriptor"))
 		if err != nil {
 			return nil, err
 		}
 		duration := decodeNumber(structField(inst, "duration_ms"))
-		return &TestEvent{Kind: "case_passed", Descriptor: descriptor, DurationMs: duration}, nil
+		return &testcli.TestEvent{Kind: "case_passed", Descriptor: descriptor, DurationMs: duration}, nil
 	case "case_failed":
 		descriptor, err := decodeDescriptor(interp, structField(inst, "descriptor"))
 		if err != nil {
@@ -37,28 +40,28 @@ func DecodeTestEvent(interp *interpreter.Interpreter, value runtime.Value) (*Tes
 		if err != nil {
 			return nil, err
 		}
-		return &TestEvent{Kind: "case_failed", Descriptor: descriptor, DurationMs: duration, Failure: failure}, nil
+		return &testcli.TestEvent{Kind: "case_failed", Descriptor: descriptor, DurationMs: duration, Failure: failure}, nil
 	case "case_skipped":
 		descriptor, err := decodeDescriptor(interp, structField(inst, "descriptor"))
 		if err != nil {
 			return nil, err
 		}
 		reason := decodeOptionalString(interp, structField(inst, "reason"))
-		return &TestEvent{Kind: "case_skipped", Descriptor: descriptor, Reason: reason}, nil
+		return &testcli.TestEvent{Kind: "case_skipped", Descriptor: descriptor, Reason: reason}, nil
 	case "framework_error":
 		message := decodeString(interp, structField(inst, "message"))
-		return &TestEvent{Kind: "framework_error", Message: message}, nil
+		return &testcli.TestEvent{Kind: "framework_error", Message: message}, nil
 	default:
 		return nil, nil
 	}
 }
 
-func DecodeDescriptorArray(interp *interpreter.Interpreter, value runtime.Value) ([]TestDescriptor, error) {
+func DecodeDescriptorArray(interp *interpreter.Interpreter, value runtime.Value) ([]testcli.TestDescriptor, error) {
 	arrayVal, err := coerceArrayValue(interp, value, "descriptor array")
 	if err != nil {
 		return nil, err
 	}
-	out := make([]TestDescriptor, 0, len(arrayVal.Elements))
+	out := make([]testcli.TestDescriptor, 0, len(arrayVal.Elements))
 	for _, entry := range arrayVal.Elements {
 		desc, err := decodeDescriptor(interp, entry)
 		if err != nil {
@@ -69,7 +72,7 @@ func DecodeDescriptorArray(interp *interpreter.Interpreter, value runtime.Value)
 	return out, nil
 }
 
-func FormatMetadata(entries []MetadataEntry) string {
+func FormatMetadata(entries []testcli.MetadataEntry) string {
 	if len(entries) == 0 {
 		return "-"
 	}
@@ -80,12 +83,12 @@ func FormatMetadata(entries []MetadataEntry) string {
 	return strings.Join(parts, ",")
 }
 
-func decodeDescriptor(interp *interpreter.Interpreter, value runtime.Value) (*TestDescriptor, error) {
+func decodeDescriptor(interp *interpreter.Interpreter, value runtime.Value) (*testcli.TestDescriptor, error) {
 	inst, ok := value.(*runtime.StructInstanceValue)
 	if !ok || inst == nil {
 		return nil, fmt.Errorf("expected TestDescriptor struct")
 	}
-	return &TestDescriptor{
+	return &testcli.TestDescriptor{
 		FrameworkID: decodeString(interp, structField(inst, "framework_id")),
 		ModulePath:  decodeString(interp, structField(inst, "module_path")),
 		TestID:      decodeString(interp, structField(inst, "test_id")),
@@ -96,19 +99,19 @@ func decodeDescriptor(interp *interpreter.Interpreter, value runtime.Value) (*Te
 	}, nil
 }
 
-func decodeFailure(interp *interpreter.Interpreter, value runtime.Value) (*FailureData, error) {
+func decodeFailure(interp *interpreter.Interpreter, value runtime.Value) (*testcli.FailureData, error) {
 	inst, ok := value.(*runtime.StructInstanceValue)
 	if !ok || inst == nil {
 		return nil, fmt.Errorf("expected Failure struct")
 	}
-	return &FailureData{
+	return &testcli.FailureData{
 		Message:  decodeString(interp, structField(inst, "message")),
 		Details:  decodeOptionalString(interp, structField(inst, "details")),
 		Location: decodeLocation(interp, structField(inst, "location")),
 	}, nil
 }
 
-func decodeLocation(interp *interpreter.Interpreter, value runtime.Value) *SourceLocation {
+func decodeLocation(interp *interpreter.Interpreter, value runtime.Value) *testcli.SourceLocation {
 	if isNilValue(value) {
 		return nil
 	}
@@ -116,14 +119,14 @@ func decodeLocation(interp *interpreter.Interpreter, value runtime.Value) *Sourc
 	if !ok || inst == nil {
 		return nil
 	}
-	return &SourceLocation{
+	return &testcli.SourceLocation{
 		ModulePath: decodeString(interp, structField(inst, "module_path")),
 		Line:       int(decodeNumber(structField(inst, "line"))),
 		Column:     int(decodeNumber(structField(inst, "column"))),
 	}
 }
 
-func decodeMetadataArray(interp *interpreter.Interpreter, value runtime.Value) []MetadataEntry {
+func decodeMetadataArray(interp *interpreter.Interpreter, value runtime.Value) []testcli.MetadataEntry {
 	if isNilValue(value) {
 		return nil
 	}
@@ -131,13 +134,13 @@ func decodeMetadataArray(interp *interpreter.Interpreter, value runtime.Value) [
 	if err != nil {
 		return nil
 	}
-	out := make([]MetadataEntry, 0, len(arrayVal.Elements))
+	out := make([]testcli.MetadataEntry, 0, len(arrayVal.Elements))
 	for _, entry := range arrayVal.Elements {
 		inst, ok := entry.(*runtime.StructInstanceValue)
 		if !ok || inst == nil {
 			continue
 		}
-		out = append(out, MetadataEntry{
+		out = append(out, testcli.MetadataEntry{
 			Key:   decodeString(interp, structField(inst, "key")),
 			Value: decodeString(interp, structField(inst, "value")),
 		})
