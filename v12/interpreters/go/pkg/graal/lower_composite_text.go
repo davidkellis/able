@@ -98,18 +98,19 @@ func (g *gen) stringifyStructFields(at ast.Node, typ valType) error {
 		}
 		g.a.aload(builder.slot)
 		g.a.ldcString(prefix)
-		g.a.invoke(0xb6, "java/lang/StringBuilder", "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;", true)
+		emitTextAppend(g.a)
+		g.a.aload(builder.slot)
 		g.a.aload(value.slot)
 		g.getStructField(typ.class, field.name, field.typ)
 		if err := g.stringify(nil, field.typ); err != nil {
 			return err
 		}
-		g.a.invoke(0xb6, "java/lang/StringBuilder", "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;", true)
-		g.a.popCat1()
+		emitTextAppend(g.a)
 	}
 	g.a.aload(builder.slot)
 	g.a.ldcString(" }")
-	g.a.invoke(0xb6, "java/lang/StringBuilder", "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;", true)
+	emitTextAppend(g.a)
+	g.a.aload(builder.slot)
 	g.a.invoke(0xb6, "java/lang/StringBuilder", "toString", "()Ljava/lang/String;", true)
 	return nil
 }

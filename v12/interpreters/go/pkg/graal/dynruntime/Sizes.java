@@ -37,6 +37,40 @@ public final class Sizes {
         return "string size " + length + " (UTF-16 code units) is above the limit of " + limit;
     }
 
+    /**
+     * Why the JVM could not make a text of `length` code units, or null when
+     * the heap was too small for it. A length between the two limits fails
+     * otherwise only for a wide text.
+     */
+    public static String textFailure(OutOfMemoryError failure, long length) {
+        if (length > LIMIT) return textMessage(length, LIMIT);
+        return length > WIDE_TEXT_LIMIT && !heap(failure) ? textMessage(length, WIDE_TEXT_LIMIT) : null;
+    }
+
+    /** Whether the heap is too small; otherwise the JVM refused the size. */
+    static boolean heap(OutOfMemoryError failure) {
+        String message = failure.getMessage();
+        return message == null || message.contains("heap space") || message.contains("GC overhead");
+    }
+
+    /** The length of a text of `length` code units with one more part. */
+    public static long more(long length, String part) { return length + String.valueOf(part).length(); }
+    public static long more(long length, long part) { return length + Long.toString(part).length(); }
+    public static long more(long length, boolean part) { return length + (part ? 4 : 5); }
+
+    /** The length of value.replace(old, replacement) for a non-empty `old`. */
+    public static long replaced(String value, String old, String replacement) {
+        long length = value.length();
+        for (int at = 0; (at = value.indexOf(old, at)) >= 0; at += old.length()) length += replacement.length() - old.length();
+        return length;
+    }
+
+    /** Why value with `replacement` before each char and at the end cannot be stored, or null. */
+    public static String separatedFailure(String value, String replacement) {
+        long length = value.length() + (value.codePointCount(0, value.length()) + 1L) * replacement.length();
+        return textFailure(length, length > WIDE_TEXT_LIMIT && (wide(value) || wide(replacement)));
+    }
+
     private static boolean wide(String text) {
         for (int i = 0; i < text.length(); i++) if (text.charAt(i) > 0xff) return true;
         return false;

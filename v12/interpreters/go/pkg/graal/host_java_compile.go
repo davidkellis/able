@@ -76,7 +76,7 @@ func javaHostFunction(external *javaExtern) (string, error) {
 	default:
 		body += "return " + javaFromHost(result, "$v") + ";"
 	}
-	return fmt.Sprintf("private static %s $body_%s(%s) throws Exception {%s\n}\npublic static %s $invoke_%s(%s) {try {%s} catch(Exception $e) {%s}}\n", javaHostType(sig.ret), sig.jvm, strings.Join(hostParams, ","), external.body, javaAbleType(sig.ret), sig.jvm, strings.Join(ableParams, ","), body, failure), nil
+	return fmt.Sprintf("private static %s $body_%s(%s) throws Exception {%s\n}\npublic static %s $invoke_%s(%s) {try {%s} catch(Exception $e) {%s} catch(OutOfMemoryError $o) {Exception $e=HostSupport.tooLarge($o); %s}}\n", javaHostType(sig.ret), sig.jvm, strings.Join(hostParams, ","), external.body, javaAbleType(sig.ret), sig.jvm, strings.Join(ableParams, ","), body, failure, failure), nil
 }
 
 func javaHostClass(owner string, externs []*javaExtern) (string, error) {

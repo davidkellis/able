@@ -1,0 +1,11 @@
+{
+  "description": "a String above the size limit is a catchable Error that names the size, from interpolation as from +",
+  "expect": {
+    "stdout": [
+      "texts: string size 2147483649 (UTF-16 code units) is above the limit of 2147483640",
+      "values: string size 2147483656 (UTF-16 code units) is above the limit of 2147483640",
+      "fits made 4 bytes"
+    ],
+    "exit": 0
+  }
+}

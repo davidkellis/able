@@ -134,7 +134,3 @@ func emitTextBuilder(a *assembler, prefix string) {
 	a.ldcString(prefix)
 	a.invoke(0xb7, "java/lang/StringBuilder", "<init>", "(Ljava/lang/String;)V", true)
 }
-func emitTextAppend(a *assembler) {
-	a.invoke(0xb6, "java/lang/StringBuilder", "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;", true)
-	a.popCat1()
-}

@@ -2,6 +2,7 @@ package graal
 
 import (
 	"strings"
+	"unicode/utf16"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -36,15 +37,17 @@ func (g *gen) emitInterpolation(expr *ast.StringInterpolation) (valType, error) 
 	// the same text as Long.toString and Boolean.toString, without an
 	// intermediate String.
 	var recipe strings.Builder
-	var params strings.Builder
+	var params []string
+	literal := 0
 	for _, part := range expr.Parts {
 		if lit, ok := part.(*ast.StringLiteral); ok {
 			if !strings.ContainsAny(lit.Value, "\x01\x02") {
 				recipe.WriteString(lit.Value)
+				literal += len(utf16.Encode([]rune(lit.Value)))
 				continue
 			}
 			g.a.ldcString(lit.Value)
-			params.WriteString("Ljava/lang/String;")
+			params = append(params, "Ljava/lang/String;")
 			recipe.WriteByte(1)
 			continue
 		}
@@ -52,15 +55,62 @@ func (g *gen) emitInterpolation(expr *ast.StringInterpolation) (valType, error) 
 		if err != nil {
 			return valType{}, err
 		}
-		params.WriteString(desc)
+		params = append(params, desc)
 		recipe.WriteByte(1)
 	}
-	if params.Len() == 0 {
+	if len(params) == 0 {
 		g.a.ldcString(recipe.String())
 		return stringType(), nil
 	}
-	g.a.stringConcat(recipe.String(), "("+params.String()+")Ljava/lang/String;")
+	g.emitCheckedConcat(recipe.String(), params, literal)
 	return stringType(), nil
+}
+
+// emitCheckedConcat joins the parts on the stack. The JVM fails for a String
+// above its limit with an OutOfMemoryError; the handler names the size asked
+// for (spec 6.8). The parts are kept in locals for it, which compiled code
+// does not pay for.
+func (g *gen) emitCheckedConcat(recipe string, params []string, literal int) {
+	if len(params) == 1 && literal < 1<<12 && params[0] != "Ljava/lang/String;" {
+		g.a.stringConcat(recipe, "("+params[0]+")Ljava/lang/String;")
+		return // a number cannot reach the limit
+	}
+	totalSlots, locals := g.totalSlots, append([]vinfo(nil), g.a.locals...)
+	defer func() { g.totalSlots, g.a.locals = totalSlots, locals }()
+	parts := make([]binding, len(params))
+	for i, desc := range params {
+		typ := stringType()
+		switch desc {
+		case "J":
+			typ = longType()
+		case "Z":
+			typ = boolType()
+		}
+		parts[i] = g.fieldTransportSlot(typ, true)
+	}
+	for i := len(parts) - 1; i >= 0; i-- {
+		g.store(parts[i].slot, parts[i].typ)
+	}
+	prefix := append([]vinfo(nil), g.a.stack...)
+	start, handler, done := g.fresh("concat"), g.fresh("concat_failed"), g.fresh("concat_done")
+	g.a.label(start)
+	for _, part := range parts {
+		g.load(part.slot, part.typ)
+	}
+	g.a.stringConcat(recipe, "("+strings.Join(params, "")+")Ljava/lang/String;")
+	g.a.gotoLabel(done)
+	g.a.setStack([]vinfo{{kind: vtObject, class: outOfMemoryClass}})
+	g.a.label(handler)
+	g.a.catchRange(start, handler, handler, outOfMemoryClass)
+	g.a.lconst(int64(literal))
+	for i, part := range parts {
+		g.load(part.slot, part.typ)
+		g.a.invoke(0xb8, sizesClass, "more", "(J"+params[i]+")J", false)
+	}
+	g.a.invoke(0xb8, limitsClass, "textFailure", textFailureDesc, false)
+	g.a.athrow()
+	g.a.setStack(append(prefix, stringType().vinfo()))
+	g.a.label(done)
 }
 
 // StringConcatFactory accepts at most 200 argument slots (a long takes two).

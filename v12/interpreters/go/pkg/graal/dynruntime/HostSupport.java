@@ -19,6 +19,14 @@ public final class HostSupport {
         String message = failure.getMessage();
         return new HostError(message == null ? failure.getClass().getName() : message);
     }
+    /**
+     * The failure for a String or array the JVM refuses to make because of its
+     * size. A heap that is too small stays an OutOfMemoryError.
+     */
+    public static Failure tooLarge(OutOfMemoryError failure) {
+        if (Sizes.heap(failure)) throw failure;
+        return new Failure("a String or an Array is above the size limit: " + failure.getMessage());
+    }
     public static java.math.BigInteger unsigned(long bits) {
         return java.math.BigInteger.valueOf(bits >>> 1).shiftLeft(1).or(java.math.BigInteger.valueOf(bits & 1));
     }
