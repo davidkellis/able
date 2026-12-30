@@ -1155,5 +1155,6 @@
   {"id": "exec/08_02_empty_ranges", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "ranges that end below their start are empty; loops end at extreme values; run-time code"},
   {"id": "exec/08_02_descending_ranges", "status": "seeded", "spec_sections": ["8.2.5", "6.3.2"], "focus": "up_to and down_to in loops, methods, equality, printing, fields and run-time code"},
   {"id": "exec/08_02_range_steps", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "step_by of ranges: both directions, wide steps, len, contains, errors, run-time code"},
-  {"id": "exec/08_02_range_calls_diag", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "diagnostics of up_to and down_to"}
+  {"id": "exec/08_02_range_calls_diag", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "diagnostics of up_to and down_to"},
+  {"id": "exec/13_71_bundle_of_packages","status": "seeded","spec_sections": ["9.3","9.4","13.4"],"focus": "a bundle of packages by wildcard re-exports, methods of one name for several types, called as methods and by name"}
 ]

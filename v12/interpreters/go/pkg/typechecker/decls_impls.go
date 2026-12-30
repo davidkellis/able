@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 
 	"able/interpreter-go/pkg/ast"
@@ -483,26 +484,7 @@ func (c *declarationCollector) collectMethodsDefinition(def *ast.MethodsDefiniti
 		}
 		isSelfMethod := firstParamIsSelf(fn, fnType, targetType, def.TargetType)
 		if !isSelfMethod {
-			if len(params) > 0 {
-				merged := make([]GenericParamSpec, 0, len(params)+len(fnType.TypeParams))
-				seen := make(map[string]struct{}, len(params)+len(fnType.TypeParams))
-				for _, param := range params {
-					merged = append(merged, param)
-					if param.Name != "" {
-						seen[param.Name] = struct{}{}
-					}
-				}
-				for _, param := range fnType.TypeParams {
-					if param.Name != "" {
-						if _, exists := seen[param.Name]; exists {
-							continue
-						}
-						seen[param.Name] = struct{}{}
-					}
-					merged = append(merged, param)
-				}
-				fnType.TypeParams = merged
-			}
+			fnType.TypeParams = withBlockParams(params, fnType.TypeParams)
 			typeQualified[name] = true
 		}
 		overloads[name] = append(overloads[name], MethodOverloadSpec{
@@ -532,8 +514,15 @@ func (c *declarationCollector) collectMethodsDefinition(def *ast.MethodsDefiniti
 		if typeQualified[name] && baseName != "" {
 			exportName = fmt.Sprintf("%s.%s", baseName, name)
 		}
-		if _, exists := c.env.Lookup(exportName); !exists {
+		// Called by its name, the function is generic in the block's parameters.
+		fnType.TypeParams = withBlockParams(params, fnType.TypeParams)
+		if existing, exists := c.env.symbols[exportName]; exists && c.methodFunctions[exportName] {
+			if combined, ok := combineMethodFunctions(existing, fnType); ok {
+				c.env.Define(exportName, combined)
+			}
+		} else if _, exists := c.env.Lookup(exportName); !exists {
 			c.env.Define(exportName, fnType)
+			c.methodFunctions[exportName] = !typeQualified[name]
 		}
 		if !fn.IsPrivate {
 			if _, exists := exported[exportName]; !exists {
@@ -554,6 +543,18 @@ func (c *declarationCollector) collectMethodsDefinition(def *ast.MethodsDefiniti
 	}
 	spec.Obligations = obligations
 	return spec, diags
+}
+
+// withBlockParams adds the type parameters of a `methods` block to those of
+// its function.
+func withBlockParams(block, own []GenericParamSpec) []GenericParamSpec {
+	merged := slices.Clone(block)
+	for _, param := range own {
+		if param.Name == "" || !slices.ContainsFunc(block, func(outer GenericParamSpec) bool { return outer.Name == param.Name }) {
+			merged = append(merged, param)
+		}
+	}
+	return merged
 }
 
 func functionName(def *ast.FunctionDefinition) string {

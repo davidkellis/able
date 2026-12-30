@@ -4,6 +4,8 @@ package typechecker
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -353,6 +355,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		hasScope bool
 	)
 	seen := make(map[string]struct{})
+	methodFunctions := map[string]bool{} // bound by wildcard imports
 	bindImport := func(name string, typ Type, node ast.Node, namespace bool) bool {
 		if name == "" {
 			return false
@@ -420,6 +423,12 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 				if typ == nil {
 					typ = UnknownType{}
 				}
+				if existing, exists := env.Lookup(name); exists && methodFunctions[name] && export.methodFunctions[name] {
+					if combined, ok := combineMethodFunctions(existing, typ); ok {
+						typ = combined
+					}
+				}
+				methodFunctions[name] = export.methodFunctions[name]
 				bindImport(name, typ, imp, pc.exportTypeNamespace(pkgName, name))
 			}
 			pc.addReexportsToEnv(pkgName, env)
@@ -540,18 +549,19 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 		visibility = "private"
 	}
 	export := &packageExports{
-		nominals:       moduleNominalTypeNames(mod.AST),
-		name:           mod.Package,
-		module:         mod.AST,
-		origins:        mod.NodeOrigins,
-		dependencies:   moduleDependencies(mod.AST),
-		visibility:     visibility,
-		symbols:        make(map[string]Type),
-		private:        make(map[string]Type),
-		structs:        make(map[string]StructType),
-		interfaces:     make(map[string]InterfaceType),
-		functions:      make(map[string]FunctionType),
-		typeNamespaces: make(map[string]bool),
+		nominals:        moduleNominalTypeNames(mod.AST),
+		name:            mod.Package,
+		module:          mod.AST,
+		origins:         mod.NodeOrigins,
+		dependencies:    moduleDependencies(mod.AST),
+		visibility:      visibility,
+		symbols:         make(map[string]Type),
+		private:         make(map[string]Type),
+		structs:         make(map[string]StructType),
+		interfaces:      make(map[string]InterfaceType),
+		functions:       make(map[string]FunctionType),
+		typeNamespaces:  make(map[string]bool),
+		methodFunctions: map[string]bool{},
 	}
 	if mod.AST != nil && len(mod.AST.Imports) > 0 {
 		seen := make(map[string]struct{})
@@ -639,6 +649,9 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 				key = fmt.Sprintf("%s.%s", qualifier, name)
 			}
 			export.functions[key] = fn
+			if !privacy[name] && !slices.Contains(export.declared, key) {
+				export.methodFunctions[key] = true
+			}
 			if _, exists := export.symbols[key]; exists {
 				continue
 			}
@@ -718,11 +731,17 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 	}
 
 	var exportDiags []Diagnostic
-	publishExport := func(name string, typ Type, node ast.Node, namespace bool) {
+	publishExport := func(name string, typ Type, node ast.Node, namespace, method bool) {
 		if name == "" || typ == nil {
 			return
 		}
 		if existing, exists := export.symbols[name]; exists {
+			if method && export.methodFunctions[name] {
+				if combined, ok := combineMethodFunctions(existing, typ); ok {
+					export.symbols[name] = combined
+					return
+				}
+			}
 			if !sameType(existing, typ) {
 				exportDiags = append(exportDiags, Diagnostic{
 					Message: fmt.Sprintf("typechecker: re-export '%s' conflicts with an existing public binding", name),
@@ -732,6 +751,9 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 			return
 		}
 		export.symbols[name] = typ
+		if method {
+			export.methodFunctions[name] = true
+		}
 		if namespace {
 			export.typeNamespaces[name] = true
 		}
@@ -816,7 +838,7 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 					exportDiags = append(exportDiags, Diagnostic{Message: fmt.Sprintf("typechecker: export references unknown symbol '%s'", name), Node: stmt})
 					continue
 				}
-				publishExport(name, typ, stmt, exportEnv.isTypeNamespace(name))
+				publishExport(name, typ, stmt, exportEnv.isTypeNamespace(name), false)
 				continue
 			}
 
@@ -832,8 +854,8 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 			}
 			appendImport(pkgName)
 			export.wildcards = append(export.wildcards, pkgName)
-			for name, typ := range source.symbols {
-				publishExport(name, typ, stmt, pc.exportTypeNamespace(pkgName, name))
+			for _, name := range slices.Sorted(maps.Keys(source.symbols)) {
+				publishExport(name, source.symbols[name], stmt, pc.exportTypeNamespace(pkgName, name), source.methodFunctions[name])
 			}
 		}
 	}

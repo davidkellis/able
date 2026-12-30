@@ -5415,6 +5415,14 @@ The `import` statement makes identifiers from other packages available in the cu
 *   **Binding Semantics**: Importing an identifier creates a new binding in the current scope. This binding refers to the same underlying definition (function, type, etc.) as the original identifier in the imported package.
 *   **Qualified Access Is First-Class**: A package alias binding supports member access (`pkg.name`) that yields the exported runtime value. The resulting value can be passed around like any other value (e.g., `iter.map(pkg.to_ascii_lower)` or `fn f = pkg.some_helper`). Type aliases remain type-only and do not introduce runtime values.
 *   **Imports do not re-export**: names a package imports (selectively or by wildcard) are bindings in that package only. Another package that imports it sees them only if it `export`s them (`export Box`, `export * from pkg`).
+*   **Bundles**: a package may consist of `export * from` statements only. One import of it stands for an import of each of those packages: their methods and implementations are visible, and their public names are names of the bundle. The standard library's bundle for everyday code is `able.std`:
+    ```able
+    import able.std                       ## methods of String, Array, HashMap, numbers, ...
+    import able.std.{HashSet}             ## a type, by its name
+    words := "a b".split(" ")
+    ```
+    -   Two packages of a bundle may export functions of one name from `methods` blocks of different types (`map` of `Array` and of `String`). They stay one overloaded name, as they are inside one package (§7.7), and so they are when two wildcard imports bring them.
+    -   Any other name that two packages export with different definitions is a compile-time error at the second `export`.
 *   **Re-exports preserve identity**:
     -   Selective or wildcard imports that are immediately re-exported (e.g., `import able.kernel.{Array}; export Array;` or `export * from able.kernel;`) do **not** create a new type. They bind the same nominal definition to an additional package path.
     -   Method or `impl` blocks declared for a re-exported struct/union/interface extend that original nominal type. Once the exporting package is imported (in any form), those methods become available through method-call syntax on all values of that type, regardless of where the value was constructed (§9.4).
