@@ -52,8 +52,9 @@ compression, `crypto.random`, `uuid`. On 2026-12-30 a usability pass with real
 programs, which are now `examples/` and run as tests: paths are `Path` values,
 sorting and counting on every iterable. JSON and TOML read and write a
 program's own types. New: decimals, statistics, more collections, task groups,
-time zones and date patterns, HTML escaping and templates, SQL (SQLite and
-PostgreSQL; the latter tested only against a scripted server). Each area has a
+time zones, calendar days and date patterns, HTML escaping and templates, running
+other programs (`process.Command`), SQL (SQLite and PostgreSQL; the latter
+tested only against a scripted server). Each area has a
 page in `docs/` of `able-stdlib` whose examples were run.
 
 ## Work, in order
@@ -65,7 +66,8 @@ page in `docs/` of `able-stdlib` whose examples were run.
    built-in types without imports, integer widening of mixed signedness.
 3. Standard library, by the style guide: TLS and WebSocket (branch `lib-l2`),
    with them encrypted PostgreSQL connections, then what web applications need
-   (cookies, forms, static files, passwords and ciphers), XML, property tests.
+   (cookies, forms, static files), and on branch `lib-l5` passwords and ciphers,
+   property tests, XML, signals.
 4. Performance: keep the suite within 1.02 as features land; nbody and quicksort
    need an idea that beats plain Java.
 5. Startup: a training-run AOT cache for built programs. (`able run` already
