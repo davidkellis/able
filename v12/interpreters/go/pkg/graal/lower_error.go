@@ -54,10 +54,14 @@ func addBuiltinErrors(structs map[string]*structLayout, order []*structLayout) [
 		if allStructs[layout.className] == nil {
 			allStructs[layout.className] = layout
 		}
-		if _, exists := structs[layout.name]; exists {
-			continue
+		name := layout.name
+		if own, exists := structs[name]; exists {
+			if own.className == layout.className {
+				continue
+			}
+			name = "$runtime:" + name // the program's own type has the name
 		}
-		structs[layout.name] = layout
+		structs[name] = layout
 		order = append(order, layout)
 	}
 	ensureFutureStatusTypes(structs)
