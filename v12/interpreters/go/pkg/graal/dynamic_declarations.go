@@ -501,7 +501,7 @@ func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) 
 	if !hasMain {
 		unit.WriteString("fn main() {}\n")
 	}
-	directory, err := os.MkdirTemp("", "able-dynamic-unit-")
+	directory, err := dynamicUnitDirectory(path, unit.String())
 	if err != nil {
 		return nil, err
 	}

@@ -37,6 +37,7 @@ var checkedLaterUse struct {
 	// unsuffixed literal (literal_types.go).
 	literals     map[boundReceiverKey]ast.TypeExpression
 	loadLiterals func() (typechecker.CheckResult, error)
+	path         string // of the program that loadBound checks
 }
 
 func laterUseKeyOf(id *ast.Identifier) laterUseKey {
@@ -74,7 +75,7 @@ func checkLaterUseOnDemand(path string, searchPaths []driver.SearchPath, runtime
 		}
 		return typechecker.NewProgramChecker().Check(program)
 	})
-	checkedLaterUse.loadBound = load
+	checkedLaterUse.loadBound, checkedLaterUse.path = load, path
 	if !runtimeSource {
 		checkedLaterUse.load, checkedLaterUse.loadLiterals = load, load
 	}

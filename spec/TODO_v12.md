@@ -116,3 +116,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - A library package that a program imports statically and also loads by
   `dynimport` (16.x). Now: two copies, each with its own package variables and
   its own initialization.
+- May run-time code that imports nothing call a method of a non-kernel interface
+  (`xs.map(f)` of `Enumerable`) on a value it is given (13.5)? Now: "missing
+  field", as the interface's package is not among its dependencies.

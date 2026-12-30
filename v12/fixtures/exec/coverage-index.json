@@ -1031,5 +1031,6 @@
   {"id": "exec/05_01_literal_binding_clause_writes", "status": "seeded", "spec_sections": ["5.1.3", "6.1.1"], "focus": "first numeric assignment inside match clauses and branches fixes a literal binding's type"},
   {"id": "exec/06_08_array_size_limit", "status": "seeded", "spec_sections": ["6.8", "6.12"], "focus": "i64 sizes and the array size limit"},
   {"id": "exec/06_08_index_type_diag", "status": "seeded", "spec_sections": ["6.8"], "focus": "a u64 Array index is rejected"},
-  {"id": "exec/06_08_size_widths", "status": "seeded", "spec_sections": ["6.8", "6.12"], "focus": "i64 sizes and widening indexes"}
+  {"id": "exec/06_08_size_widths", "status": "seeded", "spec_sections": ["6.8", "6.12"], "focus": "i64 sizes and widening indexes"},
+  {"id": "exec/06_10_dynamic_implementation_methods", "status": "seeded", "spec_sections": ["6.10", "13.5", "9.4"], "focus": "methods from implementations of a value's own package in run-time code; unannotated lambdas to them"}
 ]

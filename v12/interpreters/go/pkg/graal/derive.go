@@ -1,7 +1,9 @@
 package graal
 
 import (
+	"crypto/sha256"
 	"errors"
+	"fmt"
 
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/derive"
@@ -19,6 +21,17 @@ func checkSourceDerives(path string, searchPaths []driver.SearchPath, program *d
 	if checkedLaterUse.program != nil {
 		return deriveFailure(*checkedLaterUse.program)
 	}
+	library := libraryDerives(program)
+	if library != "" && provenDerives[library] {
+		return nil
+	}
+	if load := checkedLaterUse.loadBound; load != nil && checkedLaterUse.path == path {
+		result, err := load() // the same check; the facts it finds are used later
+		if err != nil {
+			return err
+		}
+		return noteProvenDerives(library, deriveFailure(result))
+	}
 	loader, err := driver.NewLoader(searchPaths)
 	if err != nil {
 		return err
@@ -32,7 +45,47 @@ func checkSourceDerives(path string, searchPaths []driver.SearchPath, program *d
 	if err != nil {
 		return err
 	}
-	return deriveFailure(result)
+	return noteProvenDerives(library, deriveFailure(result))
+}
+
+// provenDerives has the libraries, by libraryDerives, whose derives a
+// compilation of this process has proved.
+var provenDerives = map[string]bool{}
+
+// libraryDerives identifies the source of the library packages of a program
+// when no other package has a derive. The proof of a derive reads only its
+// package and those it depends on, so it then holds for every such program.
+func libraryDerives(program *driver.Program) string {
+	hash := sha256.New()
+	for _, module := range program.Modules {
+		if module == nil || module.AST == nil {
+			continue
+		}
+		if !libraryPackage(module.Package) {
+			if moduleHasDerives(module) {
+				return ""
+			}
+			continue
+		}
+		if len(module.SourceFiles) == 0 {
+			return ""
+		}
+		fmt.Fprintf(hash, "%s\n", module.Package)
+		for _, file := range module.SourceFiles {
+			fmt.Fprintf(hash, "%s\n%x\n", file.Path, file.SHA256)
+		}
+	}
+	return string(hash.Sum(nil))
+}
+
+func noteProvenDerives(library string, failure error) error {
+	if library != "" && failure == nil {
+		if len(provenDerives) >= 256 {
+			clear(provenDerives)
+		}
+		provenDerives[library] = true
+	}
+	return failure
 }
 
 func deriveFailure(result typechecker.CheckResult) error {
@@ -46,13 +99,17 @@ func deriveFailure(result typechecker.CheckResult) error {
 
 func programHasDerives(program *driver.Program) bool {
 	for _, module := range program.Modules {
-		if module == nil || module.AST == nil {
-			continue
+		if module != nil && module.AST != nil && moduleHasDerives(module) {
+			return true
 		}
-		for _, statement := range module.AST.Body {
-			if declaration, ok := statement.(*ast.ImplementationDefinition); ok && declaration.Derived {
-				return true
-			}
+	}
+	return false
+}
+
+func moduleHasDerives(module *driver.Module) bool {
+	for _, statement := range module.AST.Body {
+		if declaration, ok := statement.(*ast.ImplementationDefinition); ok && declaration.Derived {
+			return true
 		}
 	}
 	return false

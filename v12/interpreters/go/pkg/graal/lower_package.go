@@ -63,6 +63,15 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 	}
 	setLibraryHashes(program)
 	sourcePlan := planProgramDeadCode(program, dynamicSource...)
+	origins := 0
+	for _, mod := range program.Modules {
+		if mod != nil {
+			origins += len(mod.NodeOrigins)
+		}
+	}
+	if len(sourceOrigins) == 0 {
+		sourceOrigins = make(map[ast.Node]string, origins)
+	}
 	var order []*pkgScope
 	for _, mod := range driver.KernelFirst(program.Modules) {
 		if mod == nil || mod.AST == nil {

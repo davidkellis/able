@@ -38,7 +38,11 @@ type memberObjectAnswer struct {
 	typ     valType
 }
 
-var receiverReuse = strings.ToLower(strings.TrimSpace(os.Getenv("ABLE_GRAAL_RECEIVER_REUSE")))
+var receiverReuse = receiverReuseMode()
+
+func receiverReuseMode() string {
+	return strings.ToLower(strings.TrimSpace(os.Getenv("ABLE_GRAAL_RECEIVER_REUSE")))
+}
 
 // receiverFrame opens the reuse frame of one inferType call; the returned
 // function closes it.

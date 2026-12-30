@@ -282,14 +282,25 @@ public final class NominalClasses {
         }
     };
 
+    /** The end of the package's hex name in an imported package's class name, or 0. */
+    private static int packageEnd(String name) {
+        if (!name.startsWith("S_p")) return 0;
+        int end = 3;
+        while (end + 1 < name.length() && Character.digit(name.charAt(end), 16) >= 0 && Character.digit(name.charAt(end + 1), 16) >= 0) end += 2;
+        return end > 3 && end < name.length() && (name.charAt(end) == '_' || name.charAt(end) == 'd') ? end : 0;
+    }
+
+    /** A nominal class's name within its package: the type's name, then `_` and its arguments. */
+    static String localName(Class<?> type) {
+        String name = type.getSimpleName();
+        int end = packageEnd(name);
+        return end != 0 ? name.substring(end + 1) : name.startsWith("S_") ? name.substring(2) : name;
+    }
+
     private static String declaringPackage(Class<?> type) {
         String name = type.getSimpleName();
-        if (name.startsWith("S_p")) {
-            int end = 3;
-            while (end + 1 < name.length() && Character.digit(name.charAt(end), 16) >= 0 && Character.digit(name.charAt(end + 1), 16) >= 0) end += 2;
-            if (end > 3 && end < name.length() && (name.charAt(end) == '_' || name.charAt(end) == 'd'))
-                return new String(HexFormat.of().parseHex(name.substring(3, end)), java.nio.charset.StandardCharsets.UTF_8);
-        }
+        int end = packageEnd(name);
+        if (end != 0) return new String(HexFormat.of().parseHex(name.substring(3, end)), java.nio.charset.StandardCharsets.UTF_8);
         if (type.getClassLoader() instanceof DynLocals.Context context && !context.ablePackage().isEmpty()) return context.ablePackage();
         return DynSource.entryPackage(type);
     }

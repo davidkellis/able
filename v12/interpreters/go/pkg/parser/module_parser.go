@@ -45,8 +45,7 @@ func (p *ModuleParser) Close() {
 	p.parser.Close()
 }
 
-// ParseModule parses Able source into the canonical AST module.
-func (p *ModuleParser) ParseModule(source []byte) (*ast.Module, error) {
+func (p *ModuleParser) parseModule(source []byte) (*ast.Module, error) {
 	if p == nil || p.parser == nil {
 		return nil, fmt.Errorf("parser: nil parser")
 	}

@@ -11,6 +11,14 @@ import (
 	"able/interpreter-go/pkg/driver"
 )
 
+// Command is the ablegraal process: a server with ServeFlag, else one Run.
+func Command(args []string) int {
+	if len(args) == 1 && args[0] == ServeFlag {
+		return Serve(os.Stdin, os.Stdout)
+	}
+	return Run(args)
+}
+
 // Run is the ablegraal command line: compile one Able program to a jar
 // (`-o program.jar program.able`), or `test` to run Able tests on the JVM.
 // The generated runtime also invokes it for dynamic compilation.
@@ -63,6 +71,9 @@ func Run(args []string) int {
 		fmt.Fprintln(os.Stderr, "dynamic type imports require runtime-defined source")
 		return 2
 	}
+	previousStored := storedJars
+	storedJars = *dynamicSource || *dynamicEval || *dynamicPackage != "" || *scopedSource != ""
+	defer func() { storedJars = previousStored }()
 	previousProfile := compilerIncludeTests
 	compilerIncludeTests = *withTests
 	defer func() { compilerIncludeTests = previousProfile }()

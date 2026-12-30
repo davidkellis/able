@@ -75,7 +75,7 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 	if bounded || owner == "" && g.defaultBodyUsesInterface(value, name) {
 		methods = nil
 	}
-	for method := range methods {
+	for _, method := range methods {
 		if method.static || !g.methodSetVisible(method) || owner != "" && targetBaseName(method.target) != owner {
 			continue
 		}
@@ -302,7 +302,7 @@ func (g *gen) callableArgumentsMatch(params []valType, args []ast.Expression, al
 			cause, blamed = err, arg
 			continue
 		}
-		if len(allowOpen) != 0 && allowOpen[0] && typ.kind == kindFieldValue {
+		if len(allowOpen) != 0 && allowOpen[0] && (typ.kind == kindFieldValue || openFunctionFits(typ, params[i])) {
 			continue // The chosen contract emits a checked semantic projection.
 		}
 		if typ.kind == kindFuture && params[i].kind != kindFuture {

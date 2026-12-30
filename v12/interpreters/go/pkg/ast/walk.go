@@ -13,9 +13,21 @@ func Walk(root Node, visit func(Node) bool) {
 	if root == nil || visit == nil {
 		return
 	}
-	w := walker{visit: visit, visited: make(map[Node]struct{})}
+	if _, whole := root.(*Module); !whole {
+		w := walker{visit: visit, visited: make(map[Node]struct{})}
+		w.node(root)
+		return
+	}
+	visited := moduleSets.Get().(map[Node]struct{})
+	w := walker{visit: visit, visited: visited}
 	w.node(root)
+	clear(visited)
+	moduleSets.Put(visited)
 }
+
+// moduleSets has cleared sets that are large enough for a module. A compiler
+// walks each module some thirty times, and growing a set took half of a walk.
+var moduleSets = sync.Pool{New: func() any { return make(map[Node]struct{}) }}
 
 // walker traverses through the generated children method. Fields of open type,
 // and node types unknown to it, are read by reflection.

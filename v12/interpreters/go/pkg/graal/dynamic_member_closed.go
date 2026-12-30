@@ -56,7 +56,7 @@ func (g *gen) closedMemberVariants(plan *openMemberCallPlan, name string) []*ope
 			}
 		}
 	}
-	for method := range methodTargetsNamed(name) {
+	for _, method := range methodTargetsNamed(name) {
 		if method.static || !g.methodSetVisible(method) || len(method.ownerParams) != 0 {
 			continue
 		}

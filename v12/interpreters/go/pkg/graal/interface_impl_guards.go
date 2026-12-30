@@ -62,7 +62,10 @@ func (template *interfaceImplTemplate) guard(key string) func() {
 }
 
 func (template *interfaceImplTemplate) identity() string {
-	return template.filename + ":" + strconv.Itoa(template.index) + ":"
+	if template.name == "" {
+		template.name = template.filename + ":" + strconv.Itoa(template.index) + ":"
+	}
+	return template.name
 }
 
 // guardedPassKey names a nested pass by its request and the guards it meets;

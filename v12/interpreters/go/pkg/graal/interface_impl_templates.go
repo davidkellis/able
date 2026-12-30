@@ -11,6 +11,7 @@ import (
 type interfaceImplTemplate struct {
 	filename         string
 	index            int
+	name             string // identity, once asked
 	definition       *ast.ImplementationDefinition
 	target, iface    *ifaceLayout
 	home             *pkgScope

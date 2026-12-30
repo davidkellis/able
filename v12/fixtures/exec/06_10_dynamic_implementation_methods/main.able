@@ -1,0 +1,33 @@
+## Code defined at run time calls the methods that a value's own package gives
+## it through implementations, without importing the type (spec 13.5). An
+## implementation counts there only for an interface that the code depends on.
+import able.collections.linked_list.{LinkedList}
+
+struct Pair T { a: T, b: T }
+impl Iterable T for Pair T {
+  fn each(self: Self, visit: T -> void) -> void {
+    visit(self.a)
+    visit(self.b)
+  }
+}
+struct Plain { n: i32 }
+methods Plain { fn visit(self: Self, f: i32 -> void) -> void { f(self.n) } }
+interface Named for T { fn name(self: Self) -> String }
+impl Named for Plain { fn name(self: Self) -> String { "plain" } }
+
+fn main() -> void {
+  p := dyn.def_package("dd.impls")!!
+  p.def("fn show(l) { l.each({ v => print(v) }) }\nfn next(l) { l.each({ v => print(v + 1) }) }\nfn typed(l) { l.each({ v: i32 => print(v * 10) }) }\nfn walk(l) { for v in l.iterator() { print(v) } }\nfn seen(l) { l.visit({ v => print(v) }) }\nfn label(x) { print(x.name()) }")!!
+  dynimport dd.impls.{show, next, typed, walk, seen, label}
+  l: LinkedList i32 = LinkedList.new()
+  l.push_back(5)
+  l.push_back(6)
+  show(l)
+  next(l)
+  typed(l)
+  walk(l)
+  show(Pair { a: "x", b: "y" })
+  seen(Plain { n: 7 })
+  do { show(Plain { n: 1 }) } rescue { case e => print(e.message()) }
+  do { label(Plain { n: 1 }) } rescue { case e => print(e.message()) }
+}

@@ -84,7 +84,7 @@ func (compiler hostJavaCompiler) compile(classes map[string][]byte, sources map[
 	}
 	args := append(append([]string(nil), compiler.options...), "-proc:none", "-classpath", input, "-d", output)
 	args = append(args, paths...)
-	if result, err := exec.Command(compiler.command, args...).CombinedOutput(); err != nil {
+	if result, err := toolOutput(exec.Command(compiler.command, args...)); err != nil {
 		return nil, fmt.Errorf("Java extern compilation: %w\n%s", err, result)
 	}
 	compiled := map[string][]byte{}

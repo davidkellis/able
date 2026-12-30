@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"fmt"
 	"strings"
-	"time"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -71,13 +70,7 @@ func withJarMetadata(body []byte, path string, metadata []byte) ([]byte, error) 
 			return nil, err
 		}
 	}
-	header := &zip.FileHeader{Name: path, Method: zip.Deflate}
-	header.SetModTime(time.Unix(0, 0))
-	entry, err := writer.CreateHeader(header)
-	if err != nil {
-		return nil, err
-	}
-	if _, err := entry.Write(metadata); err != nil {
+	if err := writeJarEntry(writer, path, metadata); err != nil {
 		return nil, err
 	}
 	if err := writer.Close(); err != nil {

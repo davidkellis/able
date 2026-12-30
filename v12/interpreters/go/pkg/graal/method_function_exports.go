@@ -1,17 +1,25 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
 
-func methodTargetsNamed(name string) map[*methodTarget]bool {
-	methods := map[*methodTarget]bool{}
+	"able/interpreter-go/pkg/ast"
+)
+
+// methodTargetsNamed lists the methods in the order of their declarations: the
+// callers specialize them as they go, and that order is the order of the code.
+func methodTargetsNamed(name string) []*methodTarget {
+	var methods []*methodTarget
 	for _, method := range methodTargets {
 		if method.fn.ID.Name == name {
-			methods[method] = true
+			methods = append(methods, method)
 		}
 	}
 	if activeGlobals != nil {
 		for _, method := range activeGlobals.methodNames[name] {
-			methods[method] = true
+			if !slices.Contains(methods, method) {
+				methods = append(methods, method)
+			}
 		}
 	}
 	return methods
@@ -56,6 +64,17 @@ func hasMethodExport(scope *globalScope, name string) bool {
 }
 
 func (g *gen) methodFunctionCandidates(scope *globalScope, name string, call *ast.FunctionCall) ([]*callableCandidate, bool, error) {
+	candidates, found, err := g.methodFunctionMatches(scope, name, call, false)
+	if found && len(candidates) == 0 && g.fn != nil && g.fn.exportedEntry {
+		// Another program's lambda may leave its parameters open.
+		if open, _, _ := g.methodFunctionMatches(scope, name, call, true); len(open) != 0 {
+			return open, true, nil
+		}
+	}
+	return candidates, found, err
+}
+
+func (g *gen) methodFunctionMatches(scope *globalScope, name string, call *ast.FunctionCall, open bool) ([]*callableCandidate, bool, error) {
 	if scope == nil || len(scope.methodNames[name]) == 0 {
 		return nil, false, nil
 	}
@@ -92,7 +111,7 @@ func (g *gen) methodFunctionCandidates(scope *globalScope, name string, call *as
 			failure = err
 			continue
 		}
-		if !g.callableArgumentsMatch(sig.params, completeCallArguments(sig.params, call.Arguments)) {
+		if !g.callableArgumentsMatch(sig.params, completeCallArguments(sig.params, call.Arguments), open) {
 			continue
 		}
 		structs, ifaces, leave := method.enter()

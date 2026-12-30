@@ -58,40 +58,40 @@ func embeddedRuntimeClasses() (map[string][]byte, error) {
 // An embedded program and a later compilation resolve the same bundled
 // declarations from different install directories. Preserve their provenance
 // using the bundled source path and bytes, leaving user sources path-owned.
-var releaseDeclarationPath = func() func(string) string {
-	if !releaseassets.Available() {
-		return func(path string) string { return path }
+func releaseDeclarationPath(path string) string {
+	if !releaseassets.Available() || !filepath.IsAbs(path) {
+		return path
 	}
-	root := sync.OnceValues(moduleenv.ReleaseRoot)
-	var paths sync.Map
-	return func(path string) string {
-		if !filepath.IsAbs(path) {
-			return path
-		}
-		installed, err := root()
-		if err != nil {
-			return path
-		}
-		rel, err := filepath.Rel(installed, path)
-		if err != nil {
-			return path
-		}
-		rel = filepath.ToSlash(rel)
-		if !strings.HasPrefix(rel, "stdlib/src/") && !strings.HasPrefix(rel, "kernel/src/") {
-			return path
-		}
-		if known, ok := paths.Load(path); ok {
-			return known.(string)
-		}
-		digest, err := codeContextFileHash(path)
-		if err != nil {
-			return path
-		}
-		identity := "able-release:" + rel + ":" + digest
-		paths.Store(path, identity)
-		return identity
+	releaseRootOnce.Do(func() { releaseRoot, releaseRootError = moduleenv.ReleaseRoot() })
+	if releaseRootError != nil {
+		return path
 	}
-}()
+	rel, err := filepath.Rel(releaseRoot, path)
+	if err != nil {
+		return path
+	}
+	rel = filepath.ToSlash(rel)
+	if !strings.HasPrefix(rel, "stdlib/src/") && !strings.HasPrefix(rel, "kernel/src/") {
+		return path
+	}
+	if known, ok := releaseDeclarationPaths.Load(path); ok {
+		return known.(string)
+	}
+	digest, err := codeContextFileHash(path)
+	if err != nil {
+		return path
+	}
+	identity := "able-release:" + rel + ":" + digest
+	releaseDeclarationPaths.Store(path, identity)
+	return identity
+}
+
+var (
+	releaseRootOnce         sync.Once
+	releaseRoot             string
+	releaseRootError        error
+	releaseDeclarationPaths sync.Map // installed path to identity
+)
 
 // sourceDirectory is where a retained program was first compiled; "" means the
 // current directory.

@@ -29,6 +29,7 @@ func TestDynamicSourcePackageRetryAndConcurrentPublication(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("ABLEGRAAL", wrapper)
+	t.Setenv("ABLE_GRAAL_SERVE", "off") // one process for each compilation, to count them
 	java := graalJava(t)
 	classes := t.TempDir()
 	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)

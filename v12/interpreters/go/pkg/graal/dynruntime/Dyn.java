@@ -291,6 +291,22 @@ public final class Dyn {
 		FieldValue first = known.putIfAbsent(name, method);
 		return first == null ? method : first;
 	}
+
+	/** Exported name of a method that a package's implementations give to values. */
+	private static final String IMPLEMENTATION = "$impl$";
+
+	/**
+	 * A method that the implementations of the value's own package give it, for
+	 * an interface of one of the packages in contracts (spec 13.5).
+	 */
+	static FieldValue implementationMethod(Object value, String name, String contracts) {
+		Class<?> type = value.getClass();
+		String pkg = NominalClasses.packageOf(type), exported = IMPLEMENTATION + name;
+		if (pkg == null) return null;
+		declaredMethod(value, exported); // loads the package and keeps the reference
+		Symbol symbol = symbols.get(pkg + "." + exported);
+		return symbol != null && symbol.offered(contracts, NominalClasses.localName(type)) ? declaredMethod(value, exported) : null;
+	}
 	private static final ClassValue<ConcurrentHashMap<String, FieldValue>> declaredMethods = new ClassValue<>() {
 		protected ConcurrentHashMap<String, FieldValue> computeValue(Class<?> type) { return new ConcurrentHashMap<>(); }
 	};
@@ -536,6 +552,15 @@ public final class Dyn {
 			return DynReferences.reference(this, capture, caller);
 		}
 
+		private synchronized boolean offered(String contracts, String type) {
+			return template != null && template.contracts.stream().anyMatch(contract -> {
+				int colon = contract.lastIndexOf(':');
+				String target = contract.substring(colon + 1);
+				return contracts.contains("\n" + contract.substring(0, colon) + "\n")
+					&& (target.equals("*") || type.equals(target) || type.startsWith(target + "_"));
+			});
+		}
+
 		// A name that only a function of its package can call: a variable's
 		// value, or a member of a type.
 		private boolean called() { return reader != null || name.contains(MEMBER); }
@@ -727,7 +752,7 @@ public final class Dyn {
 	private static Class<?> register(String pkg, Path jar, DynDeclarations.Snapshot snapshot, List<Class<?>> owners, Class<?> sourceOwner, String constructor) throws Exception {
 		try (var transaction = DynGlobals.begin()) {
 		HashMap<String, String> ambiguous = readABI(jar);
-		Map<String, Boolean> generics = DynGenerics.exports(jar);
+		Map<String, DynGenerics.Export> generics = DynGenerics.exports(jar);
 		Class<?> program = load(jar, pkg, owners, sourceOwner);
 		HashMap<String, MethodHandle> targets = new HashMap<>();
 		for (Method method : ProgramParts.declaredMethods(program)) {
@@ -765,7 +790,8 @@ public final class Dyn {
 		}
 		for (String name : generics.keySet()) {
 			var template = new DynGenerics.Template(pkg, name, snapshot, program, owners);
-			template.method = generics.get(name);
+			template.method = generics.get(name).method();
+			template.contracts = generics.get(name).contracts();
 			symbols.computeIfAbsent(pkg + "." + exported(name, constructor), Symbol::new).updateGeneric(template);
 		}
 		ForeignInterfaces.publish(pkg, program);

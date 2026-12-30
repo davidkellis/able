@@ -84,8 +84,11 @@ public final class DynGenerics {
         return body.substring(0,start)+"\""+name+"\""+body.substring(end+1);
     }
 
-    /** Exported pool names; true for one that a public method shares. */
-    static java.util.Map<String,Boolean> exports(Path jar) throws IOException {
+    /** method: a public method shares the name. contracts: `interface package:struct`, for a method of implementations. */
+    record Export(boolean method, List<String> contracts) {}
+
+    /** Exported pool names. */
+    static java.util.Map<String,Export> exports(Path jar) throws IOException {
         try (var archive = new ZipFile(jar.toFile())) {
             var entry = archive.getEntry("META-INF/able-jvm-generic-exports");
             if (entry == null) return java.util.Map.of();
@@ -95,9 +98,12 @@ public final class DynGenerics {
             }
             String header = "ABLE-JVM-GENERIC-EXPORTS-1\n";
             if (!text.startsWith(header)) throw new IOException("invalid dynamic generic exports");
-            var names = new java.util.TreeMap<String,Boolean>();
+            var names = new java.util.TreeMap<String,Export>();
             for (String name : text.substring(header.length()).split("\n"))
-                if (!name.isEmpty()) names.put(name.split("\t")[0], name.endsWith("\tmethod"));
+                if (!name.isEmpty()) {
+                    String[] row = name.split("\t");
+                    names.put(row[0], new Export(row.length > 1, row.length > 2 ? List.of(row[2].split(",")) : List.of()));
+                }
             return names;
         }
     }
@@ -105,6 +111,7 @@ public final class DynGenerics {
     static final class Template implements DynGenericProfiles.Specializer {
         final String pkg, name;
         boolean method;
+        List<String> contracts = List.of();
         final DynDeclarations.Snapshot snapshot;
         final Class<?> source;
         final List<Class<?>> owners;

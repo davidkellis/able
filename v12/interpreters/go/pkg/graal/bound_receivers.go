@@ -93,7 +93,7 @@ func (g *gen) contestedMember(value valType, name string) bool {
 	if errorMethodName(name) && g.implementsError(value) {
 		sources[errorClass] = true
 	}
-	for method := range methodTargetsNamed(name) {
+	for _, method := range methodTargetsNamed(name) {
 		if g.methodSetVisible(method) {
 			if _, matches := method.receiverBindings(value); matches {
 				sources["method"] = true

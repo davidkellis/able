@@ -29,7 +29,7 @@ public final class ScopedCancellationCheck {
             try { return (long)run.invokeExact(); }
             catch(Throwable failure) { throw new AssertionError(failure); }
         });
-        slots.acquire();
+        int held=slots.drainPermits(); // no compiler can start
         Thread first=null,second=null;
         try {
             first=Thread.startVirtualThread(interrupted);
@@ -40,7 +40,7 @@ public final class ScopedCancellationCheck {
             first.interrupt();
             if(interrupted.get()!=-1L) throw new AssertionError("cancelled caller did not fail");
         } finally {
-            slots.release();
+            slots.release(held);
             if(first!=null && !interrupted.isDone()) first.interrupt();
         }
         if(follower.get()!=7L) throw new AssertionError("uncancelled follower lost its specialization");

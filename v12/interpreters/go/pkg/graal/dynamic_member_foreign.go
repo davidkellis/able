@@ -1,11 +1,6 @@
 package graal
 
-import (
-	"sort"
-	"strings"
-
-	"able/interpreter-go/pkg/ast"
-)
+import "able/interpreter-go/pkg/ast"
 
 // foreignReceiver reports a struct value whose declaration this program holds
 // only as a layout: a package defined at run time received it from another
@@ -30,27 +25,31 @@ func (g *gen) foreignReceiver(value valType, name string) bool {
 // emitForeignMember looks for the method in the package that declares the
 // receiver's type before a generic candidate of this program takes it: that
 // package's method set is visible wherever the value is (spec 9.4), and its
-// types need not be known here. A bound method goes to present.
+// types need not be known here. The same holds for the implementations it
+// declares at home, for an interface that this code depends on (spec 13.5);
+// they yield to a candidate found here. A bound method goes to present.
 func (g *gen) emitForeignMember(plan *openMemberCallPlan, present string) error {
 	name := plan.member.Member.(*ast.Identifier).Name
 	packages := map[string]bool{}
-	for method := range methodTargetsNamed(name) {
+	for _, method := range methodTargetsNamed(name) {
 		if !method.static && method.site != nil && method.site.home != nil {
 			packages[method.site.home.full] = true
 		}
 	}
-	known := make([]string, 0, len(packages))
-	for pkg := range packages {
-		known = append(known, pkg)
+	var contracts []string
+	if !plan.hasFallback {
+		contracts = append(contracts, kernelPackage)
+		contracts = append(contracts, plan.contracts...)
+		implementingPackages(name, packages)
 	}
-	sort.Strings(known)
 	_, err := g.emitKernelOperation(func() (valType, error) {
 		g.load(plan.receiver.slot, fieldValueType())
 		g.a.ldcString(name)
-		g.a.ldcString("\n" + strings.Join(known, "\n") + "\n")
+		g.a.ldcString(joinedLines(sortedNames(packages)))
+		g.a.ldcString(joinedLines(contracts))
 		g.a.ldcClass(programClass)
 		g.a.invoke(0xb8, "able/prog/DynReferences", "foreignMethod",
-			"("+fieldValueType().descriptor()+"Ljava/lang/String;Ljava/lang/String;Ljava/lang/Class;)"+fieldValueType().descriptor(), false)
+			"("+fieldValueType().descriptor()+"Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Class;)"+fieldValueType().descriptor(), false)
 		return fieldValueType(), nil
 	})
 	if err != nil {
@@ -60,4 +59,61 @@ func (g *gen) emitForeignMember(plan *openMemberCallPlan, present string) error 
 	g.a.ifNonNull(present)
 	g.a.popCat1()
 	return nil
+}
+
+// openLambdaParameters types the unannotated parameters of lambda arguments as
+// open values in code defined at run time. The callable that takes the lambda
+// is known only when the call runs, and a candidate that did not apply has no
+// say in their types.
+func (g *gen) openLambdaParameters(arguments []ast.Expression) {
+	if home := g.scopedMemberHome(); home == nil || !home.dynamicSource {
+		return
+	}
+	open, ok := typeExprOf(dynamicValueType())
+	if !ok {
+		return
+	}
+	for _, argument := range arguments {
+		lambda, ok := argument.(*ast.LambdaExpression)
+		if !ok || len(lambda.GenericParams) != 0 {
+			continue
+		}
+		delete(g.contextualLambdas, lambda)
+		typed := *lambda
+		typed.Params = append([]*ast.FunctionParameter(nil), lambda.Params...)
+		changed := false
+		for i, parameter := range lambda.Params {
+			if parameter != nil && parameter.ParamType == nil {
+				copied := *parameter
+				copied.ParamType, typed.Params[i], changed = open, &copied, true
+			}
+		}
+		if !changed {
+			continue
+		}
+		if g.contextualLambdas == nil {
+			g.contextualLambdas = map[*ast.LambdaExpression]*ast.LambdaExpression{}
+		}
+		g.contextualLambdas[lambda] = &typed
+	}
+}
+
+// openFunctionFits reports a function with open parameters (see
+// openLambdaParameters) that takes what want does. The conversion to want
+// checks its result.
+func openFunctionFits(typ, want valType) bool {
+	have, known := knownFunctionShape(typ)
+	shape, ok := knownFunctionShape(want)
+	if typ.kind != kindFunc || want.kind != kindFunc || !known || !ok || len(have.params) != len(shape.params) {
+		return false
+	}
+	open := false
+	for i, parameter := range have.params {
+		if parameter.kind == kindFieldValue {
+			open = true
+		} else if !parameter.same(shape.params[i]) {
+			return false
+		}
+	}
+	return open
 }
