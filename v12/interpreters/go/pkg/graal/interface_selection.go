@@ -19,6 +19,13 @@ func selectTypeInterfaceImplementation(value valType, want *ifaceLayout, structs
 	}
 	layouts := implementationLayoutsFor(value, structs)
 	selected, err := selectInterfaceImplementation(layouts, want, value)
+	if err != nil && !want.composite {
+		if follows, failure := followUnionMembers(value, want, structs); follows {
+			return selectInterfaceImplementation(implementationLayoutsFor(value, structs), want, value)
+		} else if failure != nil {
+			return nil, failure
+		}
+	}
 	if err == nil || !want.composite {
 		return selected, err
 	}
@@ -50,6 +57,9 @@ func dictionaryAllows(value valType, iface *ifaceLayout, requested ...*ifaceLayo
 		if interfaceProvides(dictionary, iface.className) {
 			return false
 		}
+	}
+	if followsMembers(iface) && (iface.implementation.withdrawn || !implementationTarget(iface).same(value)) {
+		return false // Its members have their own.
 	}
 	return implementationVisible(iface) && implementationEvidenceAllows(value, iface, requested...)
 }

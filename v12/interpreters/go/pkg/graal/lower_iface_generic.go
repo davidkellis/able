@@ -174,12 +174,12 @@ func resolveAppliedInterface(generic *ast.GenericTypeExpression, structs map[str
 
 func methodsNamed(obj valType, name string, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, contexts ...*ifaceLayout) ([]boundMethod, error) {
 	if obj.kind != kindInterface {
-		var found []boundMethod
-		for _, layout := range implementationLayoutsFor(obj, structs) {
-			for _, bound := range layout.methodImpls {
-				if bound.method.name == name && !bound.method.static && dictionaryAllows(obj, bound.iface) {
-					found = append(found, bound)
-				}
+		found := implementedMethods(obj, name, structs)
+		if len(found) == 0 && obj.kind == kindUnion {
+			if follows, err := followUnionMethod(obj, name, structs, ifaces); err != nil {
+				return nil, err
+			} else if follows {
+				found = implementedMethods(obj, name, structs)
 			}
 		}
 		if len(contexts) > 0 && contexts[0] != nil {
@@ -228,6 +228,18 @@ func methodsNamed(obj valType, name string, structs map[string]*structLayout, if
 		return found, nil
 	}
 	return nil, nil
+}
+
+func implementedMethods(obj valType, name string, structs map[string]*structLayout) []boundMethod {
+	var found []boundMethod
+	for _, layout := range implementationLayoutsFor(obj, structs) {
+		for _, bound := range layout.methodImpls {
+			if bound.method.name == name && !bound.method.static && dictionaryAllows(obj, bound.iface) {
+				found = append(found, bound)
+			}
+		}
+	}
+	return found
 }
 
 func matchingMethod(found []boundMethod, argTypes []valType, structs map[string]*structLayout) (boundMethod, error) {
@@ -477,6 +489,14 @@ func genericMethodsNamed(obj valType, name string, structs map[string]*structLay
 					via = impl.method.owner
 				}
 				candidates = append(candidates, boundMethod{iface: via, method: impl.method})
+			}
+		}
+		if len(candidates) == 0 && obj.kind == kindUnion {
+			// Made here, it is found the next time round.
+			if follows, err := followUnionMethod(obj, name, structs, ifaces); err != nil {
+				return nil, err
+			} else if follows {
+				return followedGenericMethods(obj, name, structs), nil
 			}
 		}
 		selected, err := mostSpecificImplementationMethods(candidates)

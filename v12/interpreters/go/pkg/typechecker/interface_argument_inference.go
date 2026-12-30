@@ -32,7 +32,8 @@ func (c *Checker) implementedInterfaceArguments(expected, actual Type) ([]Type, 
 	}
 	matches, _ := c.collectImplementationMatches(actual, iface, nil)
 	if len(matches) == 0 {
-		return nil, nil, false
+		args, ok := c.followedInterfaceArguments(expected, actual)
+		return expectedArgs, args, ok && len(args) == len(expectedArgs)
 	}
 	args := matches[0].actualArgs
 	if len(args) != len(expectedArgs) {
@@ -49,4 +50,18 @@ func (c *Checker) implementedInterfaceArguments(expected, actual Type) ([]Type, 
 		}
 	}
 	return expectedArgs, args, true
+}
+
+// followedInterfaceArguments are those with which every member of a union
+// implements the interface (§10.2.7).
+func (c *Checker) followedInterfaceArguments(expected, actual Type) ([]Type, bool) {
+	var common []Type
+	for _, member := range c.followedMembers(actual) {
+		_, args, ok := c.implementedInterfaceArguments(expected, member)
+		if !ok || common != nil && !sameTypes(common, args) {
+			return nil, false
+		}
+		common = args
+	}
+	return common, common != nil
 }

@@ -1,0 +1,13 @@
+{
+  "description": "A tree and a JSON-like union implement an interface that needs its own element's implementation.",
+  "expect": {
+    "stdout": [
+      "4",
+      "3",
+      "size 2",
+      "22",
+      "size 22"
+    ],
+    "exit": 0
+  }
+}

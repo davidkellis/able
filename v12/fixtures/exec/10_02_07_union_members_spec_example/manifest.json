@@ -1,0 +1,10 @@
+{
+  "description": "The example of the section, and a bound that joins equality with a common interface.",
+  "expect": {
+    "stdout": [
+      "circle 3.14 3.14 7.140000000000001",
+      "true"
+    ],
+    "exit": 0
+  }
+}

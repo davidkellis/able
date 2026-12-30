@@ -1,0 +1,18 @@
+package exec_10_02_07_union_members_iterable
+
+import able.collections.array
+import able.collections.hash_set.{HashSet}
+import able.core.iteration
+fn seq(i: i64) -> Array i64 | HashSet i64 { if i == 0 { [3, 4] } else { HashSet.from([9_i64]) } }
+fn it(i: i64) -> (Iterator i64) | Array i64 { if i == 0 { [3_i64, 4].iterator() } else { [8] } }
+fn sum<T: Iterable i64>(x: T) -> i64 { n := 0; for y in x { n = n + y }; n }
+fn all<T, E>(x: T) -> Array E where T: Iterable E { r: Array E := []; for y in x { r.push(y) }; r }
+fn show(x: Iterable i64) -> void { x.each { y => print(y) } }
+fn main() -> void {
+  print(sum(seq(0)))
+  print(seq(0).any { x => x > 3 })
+  print(seq(0).iterator().next())
+  show(seq(1))
+  print(seq(0).lazy().map { x => x * 2 }.to_array())
+  print(Array.from(seq(0)))
+}

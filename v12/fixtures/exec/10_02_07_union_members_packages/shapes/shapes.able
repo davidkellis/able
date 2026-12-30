@@ -1,0 +1,9 @@
+interface Area for T { fn area(self: Self) -> f64 }
+struct Circle { r: f64 }
+struct Square { s: f64 }
+struct Odd;
+impl Area for Circle { fn area(self: Self) -> f64 { self.r } }
+impl Area for Square { fn area(self: Self) -> f64 { self.s } }
+methods Circle { fn name(self: Self) -> String { "circle" } }
+methods Square { fn name(self: Self) -> String { "square" } }
+methods Odd { fn name(self: Self) -> String { "odd" } }

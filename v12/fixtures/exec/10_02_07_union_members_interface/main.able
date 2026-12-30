@@ -1,0 +1,65 @@
+package exec_10_02_07_union_members_interface
+
+import able.collections.array
+import able.collections.hash_map.{HashMap}
+import able.core.iteration
+
+interface Area for T { fn area(self: Self) -> f64; fn twice(self: Self) -> f64 { self.area() * 2.0 } }
+interface Named for T { fn name(self: Self) -> String; fn greet(self: Self, other: String, times: i64) -> String { `${other} ${self.name()} ${times}` } }
+interface Body for T : Named { fn weight(self: Self) -> i64 }
+interface Holder E for T { fn held(self: Self) -> E; fn mapped<R>(self: Self, f: E -> R) -> R { f(self.held()) } fn best(self: Self, other: E) -> E where E: Ord { if self.held() < other { other } else { self.held() } } }
+
+struct Circle { r: f64 }
+struct Square { s: f64 }
+struct Dot;
+struct Box T { value: T }
+
+impl Area for Circle { fn area(self: Self) -> f64 { self.r * 3.0 } }
+impl Area for Square { fn area(self: Self) -> f64 { self.s * self.s } fn twice(self: Self) -> f64 { -1.0 } }
+impl Area for Dot { fn area(self: Self) -> f64 { 0.0 } }
+impl Area for i64 { fn area(self: Self) -> f64 { self as f64 } }
+impl<T: Area> Area for Box T { fn area(self: Self) -> f64 { self.value.area() + 100.0 } }
+impl Body for Circle { fn name(self: Self) -> String { "circle" } fn weight(self: Self) -> i64 { 1 } }
+impl Body for Square { fn name(self: Self) -> String { "square" } fn weight(self: Self) -> i64 { 2 } fn greet(self: Self, other: String, times: i64) -> String { "no" } }
+impl Holder f64 for Circle { fn held(self: Self) -> f64 { self.r } }
+impl Holder f64 for Square { fn held(self: Self) -> f64 { self.s } }
+impl Holder i64 for Dot { fn held(self: Self) -> i64 { 0 } }
+
+union Shape = Circle | Square
+union Any = Shape | Dot | i64
+union Boxed T = Box T | Circle
+
+fn made(i: i64) -> Shape { if i == 0 { Circle { r: 1.0 } } else { Square { s: 2.0 } } }
+fn any(i: i64) -> Any { if i < 2 { made(i) } elsif i == 2 { Dot } else { i } }
+fn inline(i: i64) -> Circle | Dot { if i == 0 { Circle { r: 7.0 } } else { Dot } }
+fn boxed<T>(i: i64, value: T) -> Boxed T { if i == 0 { Box { value } } else { Circle { r: 5.0 } } }
+
+fn total<T: Area>(items: Array T) -> f64 {
+  sum := 0.0
+  for item in items { sum = sum + item.area() + item.twice() }
+  sum
+}
+fn first<T: Area>(items: Array T) -> T { items.read_slot(0) }
+fn weigh<T: Body>(x: T) -> String { `${x.name()} ${x.weight()} ${x.greet("hi", 2)}` }
+fn held<T, E>(x: T) -> E where T: Holder E { x.held() }
+
+fn main() -> void {
+  print(total([made(0), made(1)]))
+  print(`${any(0).area()} ${any(1).area()} ${any(2).area()} ${any(3).area()} ${any(3).twice()}`)
+  print(`${inline(0).area()} ${inline(1).twice()}`)
+  print(`${boxed(0, made(1)).area()} ${boxed(1, 3_i64).area()} ${boxed(0, 3_i64).area()}`)
+  print(weigh(made(0)) + " / " + weigh(made(1)))
+  print(made(0).greet("hey", 1 + 2))
+  print(first([made(1)]) match { case s: Square => s.s, case c: Circle => c.r })
+  print(made(0).held())
+  print(made(1).mapped { x => `<${x}>` })
+  print(made(1).best(5.0))
+  print(Area.area(made(1)))
+  print(Named.name(made(1)))
+  f := made(0).area
+  print(f())
+  a: Area := made(0)
+  print(a.area())
+  print([made(0), made(1)].map { s => s.area() })
+  print([made(0), made(1)].map(Area.area(@)))
+}

@@ -1162,5 +1162,17 @@
   {"id": "exec/14_01_float_total_order", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "Floats order totally through Ord and by IEEE 754 elsewhere"},
   {"id": "exec/14_01_float_order_uses", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "Named orders, searches, derived orders and trees of floats"},
   {"id": "exec/14_01_float_order_dynamic", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "The two orders of floats in run-time code"},
-  {"id": "exec/14_01_float_order_diag", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "Floats implement neither Eq nor Hash"}
+  {"id": "exec/14_01_float_order_diag", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "Floats implement neither Eq nor Hash"},
+  {"id": "exec/10_02_07_union_members_interface", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "A union has the interfaces that all its members have: calls, bounds, default and generic methods, interface values."},
+  {"id": "exec/10_02_07_union_members_methods", "status": "seeded", "spec_sections": ["10.2.7", "9.4"], "focus": "A union has the inherent methods that all its members have with one signature; its own come first."},
+  {"id": "exec/10_02_07_union_members_composite", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "Composite interfaces, bounds of a type and aliases with a union whose members implement the parts."},
+  {"id": "exec/10_02_07_union_members_spec_example", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "The example of the section, and a bound that joins equality with a common interface."},
+  {"id": "exec/10_02_07_union_members_library", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "Display, Hash and Iterable follow from a union's members: map keys, join, for."},
+  {"id": "exec/10_02_07_union_members_iterable", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "A union of Iterable types with one element type is Iterable."},
+  {"id": "exec/10_02_07_union_members_arguments", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "Interface type arguments are inferred from a union whose members agree on them."},
+  {"id": "exec/10_02_07_union_members_recursive", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "Unions that contain themselves through generic types, also through each other."},
+  {"id": "exec/10_02_07_union_members_json", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "A tree and a JSON-like union implement an interface that needs its own element's implementation."},
+  {"id": "exec/10_02_07_union_members_dynamic", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "A union in run-time code has what its members have."},
+  {"id": "exec/10_02_07_union_members_diag", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "What does not follow from a union's members: other arguments, Self elsewhere, statics, nil, errors, other signatures."},
+  {"id": "exec/10_02_07_union_members_packages", "status": "seeded", "spec_sections": ["10.2.7", "13.5"], "focus": "The members' implementations are those in scope where the union's is needed, also from other packages."}
 ]

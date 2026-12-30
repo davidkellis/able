@@ -26,6 +26,8 @@ type interfaceImplementation struct {
 	pattern       *callableShape
 	generic       bool
 	contextual    bool
+	follows       bool // made from those of a union's members
+	withdrawn     bool // made to decide about a recursive union that has none
 }
 
 // packageIdentity names the package compiled as name. A program without
@@ -70,6 +72,9 @@ func implementationVisible(iface *ifaceLayout) bool {
 	impl := iface.implementation
 	if impl.name != "" {
 		return false
+	}
+	if impl.follows {
+		return true // the members' own, in its target's types, need not be
 	}
 	if structBoundCheck > 0 {
 		return true

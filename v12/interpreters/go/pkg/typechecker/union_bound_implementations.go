@@ -4,8 +4,9 @@ import "fmt"
 
 // typeProvesBound reports whether a type's own implementation meets a bound or
 // a derived field's requirement. A union upcasts to an interface when each
-// member does, but as a type argument it needs an implementation for the union:
-// only equality comes from the members (§14.1.5).
+// member does, but as a type argument it needs an implementation for the union,
+// which comes from the members for equality (§14.1.5) and for an interface that
+// uses Self only as the receiver (§10.2.7).
 func (c *Checker) typeProvesBound(subject Type, iface InterfaceType, args []Type) (bool, string) {
 	switch normalizeSpecialType(expandAliasForUnion(subject)).(type) {
 	case NullableType, UnionLiteralType:
@@ -13,7 +14,17 @@ func (c *Checker) typeProvesBound(subject Type, iface InterfaceType, args []Type
 		if detail := c.onlyWholeUnionImplements(subject, iface, args); detail != "" {
 			return false, detail
 		}
-		return c.typeImplementsInterface(subject, iface, args)
+		ok, detail := c.typeImplementsInterface(subject, iface, args)
+		if ok || isAmbiguousImplementationDetail(detail) || c.followedMembers(subject) == nil {
+			return ok, detail
+		}
+		if iface.Composite {
+			return c.constituentsProveBound(subject, iface, args)
+		}
+		if c.unionFollowsMembers(subject, iface, args) {
+			return true, ""
+		}
+		return false, detail
 	}
 	if c.callUsing != nil {
 		if handled, ok, detail := c.selectedCallImplementation(subject, iface, args); handled {
@@ -27,9 +38,16 @@ func (c *Checker) typeProvesBound(subject Type, iface InterfaceType, args []Type
 		return true, ""
 	}
 	ok, detail := c.implementationProvidesInterface(subject, iface, args)
+	if !ok && !isAmbiguousImplementationDetail(detail) && c.unionFollowsMembers(subject, iface, args) {
+		return true, ""
+	}
 	if ok || !iface.Composite || isAmbiguousImplementationDetail(detail) {
 		return ok, detail
 	}
+	return c.constituentsProveBound(subject, iface, args)
+}
+
+func (c *Checker) constituentsProveBound(subject Type, iface InterfaceType, args []Type) (bool, string) {
 	subst := interfaceBaseSubstitution(iface, args, subject)
 	for _, base := range iface.Bases {
 		constituent, baseArgs, known := resolveInterfaceDecl(base, nil)

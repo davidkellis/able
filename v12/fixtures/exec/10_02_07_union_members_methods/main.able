@@ -1,0 +1,52 @@
+package exec_10_02_07_union_members_methods
+
+import able.collections.array
+interface Area for T { fn area(self: Self) -> f64 }
+interface Named for T { fn name(self: Self) -> String }
+struct Circle { r: f64 }
+struct Square { s: f64 }
+struct Tri;
+impl Area for Circle { fn area(self: Self) -> f64 { self.r } }
+impl Area for Square { fn area(self: Self) -> f64 { self.s } }
+impl Area for Tri { fn area(self: Self) -> f64 { 3.0 } }
+methods Circle {
+  fn scaled(self: Self, by: f64, label: String) -> String { `${label} circle ${self.r * by}` }
+  fn grow(self: Self, by: f64) -> void { self.r = self.r + by }
+  fn half(self: Self, by: ?i64) -> f64 { self.r / 2.0 }
+}
+methods Square {
+  fn scaled(self: Self, by: f64, label: String) -> String { `${label} square ${self.s * by}` }
+  fn grow(self: Self, by: f64) -> void { self.s = self.s + by }
+  fn half(self: Self, by: ?i64) -> f64 { by match { case n: i64 => self.s / (n as f64), case nil => 0.0 } }
+}
+methods Tri { fn scaled(self: Self, by: f64, label: String) -> String { "tri" } }
+union Shape = Circle | Square
+union Own = Circle | Tri
+impl Area for Own { fn area(self: Self) -> f64 { -1.0 } }
+methods Own { fn scaled(self: Self, by: f64, label: String) -> String { "own" } }
+fn shape(i: i64) -> Shape { if i == 0 { Circle { r: 3.0 } } else { Square { s: 4.0 } } }
+fn own() -> Own { Tri }
+fn area_of<T: Area>(x: T) -> f64 { x.area() }
+fn wide() -> Shape | Tri { Tri }
+fn count(label: String) -> String { print("once"); label }
+fn describe(s: Shape) -> String { "free" }
+fn main() -> void {
+  print(shape(0).scaled(2.0, "a") + shape(1).scaled(2.0, count("b")))
+  s := shape(0)
+  s.grow(1.5)
+  print(s.area())
+  print(shape(1).half())
+  print(shape(1).half(2))
+  print(`${own().area()} ${area_of(own())} ${own().scaled(1.0, "x")}`)
+  print(`${wide().area()} ${wide().scaled(1.0, "x")}`)
+  f := shape(1).scaled(3.0, @)
+  print(f("later"))
+  g := shape(1).scaled
+  print(g(1.0, "bound"))
+  print(shape(0).describe())
+  x: ?Shape := shape(1)
+  print(x?.area())
+  print([shape(0), shape(1)].map(@.area()))
+  a: Area | nil := shape(0)
+  print(a?.area())
+}

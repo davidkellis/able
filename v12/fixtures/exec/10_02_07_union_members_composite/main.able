@@ -1,0 +1,37 @@
+package exec_10_02_07_union_members_composite
+
+interface Area for T { fn area(self: Self) -> f64 }
+interface Shaped for T = Area + Named
+interface Named for T { fn name(self: Self) -> String }
+struct A { n: i64 }
+struct B;
+Alt = impl Area for A { fn area(self: Self) -> f64 { 50.0 } }
+impl Area for A { fn area(self: Self) -> f64 { 1.0 } }
+impl Area for B { fn area(self: Self) -> f64 { 2.0 } }
+impl Named for A { fn name(self: Self) -> String { "a" } }
+impl Named for B { fn name(self: Self) -> String { "b" } }
+methods A { fn n2(self: Self) -> i64 { self.n } fn get(self: Self) -> !i64 { if self.n == 0 { 1 // self.n } else { self.n } } fn put(self: Self, v: ?String, w: Array i64) -> void { print(`${v}`) } }
+methods B { fn n2(self: Self) -> i64 { 7 } fn get(self: Self) -> !i64 { 3 } fn put(self: Self, v: ?String, w: Array i64) -> void { print("b") } }
+union AB = A | B
+type Alias = AB
+fn both<T: Shaped>(x: T) -> String { `${x.name()}${x.area()}` }
+fn two<T>(x: T) -> String where T: Area + Named { `${x.name()}${x.area()}` }
+fn ab(i: i64) -> Alias { if i == 0 { A { n: 4 } } else { B } }
+struct Holder T { v: T }
+methods Holder T where T: Area { fn go(self: Self) -> f64 { self.v.area() } }
+fn main() -> void {
+  print(both(ab(0)) + both(ab(1)) + two(ab(0)))
+  print(ab(0).n2() + ab(1).n2())
+  print(ab(0).get()!!)
+  ab(0).put(nil, [])
+  ab(1).put("x", [])
+  h: Holder AB := Holder { v: ab(1) }
+  print(h.go())
+  s: Shaped := ab(0)
+  print(s.name() + `${s.area()}`)
+  loop { v := ab(0); v match { case a: A => print(a.area()), case b: B => print(b.area()) }; break }
+  shapes: Array Shaped := [ab(0), ab(1)]
+  for x in shapes { print(x.name()) }
+  x := ab(1)
+  x match { case A => print("A"), case _ => print(x.area()) }
+}

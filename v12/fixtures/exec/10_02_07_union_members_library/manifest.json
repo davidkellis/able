@@ -1,0 +1,18 @@
+{
+  "description": "Display, Hash and Iterable follow from a union's members: map keys, join, for.",
+  "expect": {
+    "stdout": [
+      "A0 B1",
+      "A2s124",
+      "[B1, A2]",
+      "B1-A2",
+      "7 6 nil 2",
+      "1 2",
+      "7",
+      "9",
+      "3",
+      "4"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,31 @@
+package exec_10_02_07_union_members_recursive
+
+import able.collections.array
+interface Size for T { fn size(self: Self) -> i64 }
+impl Size for i64 { fn size(self: Self) -> i64 { 1 } }
+impl<T: Size> Size for Array T { fn size(self: Self) -> i64 { n := 0; for x in self { n = n + x.size() }; n } }
+struct Pair A B { a: A, b: B }
+impl<A: Size, B: Size> Size for Pair A B { fn size(self: Self) -> i64 { self.a.size() + self.b.size() } }
+struct C;
+union J = Array K | i64
+union K = Array J | C
+union L = Pair (Array L) C | i64
+union M = Array N | i64
+union N = Array M | String
+impl Size for String { fn size(self: Self) -> i64 { 100 } }
+fn j(i: i64) -> J { 4 }
+fn l() -> L { 4 }
+fn m() -> M { a: Array N := ["x", [m1()]]; a }
+fn m1() -> M { 6 }
+fn main() -> void {
+  print(m().size())
+  main2()
+}
+fn size(x: L) -> i64 { -1 }
+fn size(x: J) -> i64 { -2 }
+fn main2() -> void {
+  print(j(1).size())
+  print(l().size())
+  s: Size := m()
+  print(s.size())
+}

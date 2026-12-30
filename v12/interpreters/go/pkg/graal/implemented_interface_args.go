@@ -43,6 +43,17 @@ func implementedInterfaceArguments(name string, got valType, structs map[string]
 			}
 		}
 	}
+	if members := followedMembers(got); members != nil {
+		var common []valType
+		for _, member := range members {
+			args := implementedInterfaceArguments(name, member, structs, ifaces)
+			if args == nil || common != nil && !sameTypeList(common, args) {
+				return nil
+			}
+			common = args
+		}
+		return common
+	}
 	return bridgedInterfaceArguments(name, got, structs)
 }
 
