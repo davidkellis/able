@@ -334,7 +334,13 @@ func (c *Checker) checkLambdaExpressionWithExpectedType(
 	c.deferredDepth++
 	diags, typ := c.checkLambdaBodyWithExpectedType(env, expr, expected)
 	c.deferredDepth--
-	return append(diags, c.undeterminedLocalDiagnostics(mark)...), typ
+	undetermined := c.undeterminedLocalDiagnostics(mark)
+	if fn, ok := typ.(FunctionType); ok && (c.openLambdas > 0 || slices.ContainsFunc(fn.Params, containsUnknownType)) {
+		// What depends on an unknown parameter is judged by the check that
+		// knows it.
+		return diags, typ
+	}
+	return append(diags, undetermined...), typ
 }
 
 func (c *Checker) checkLambdaBodyWithExpectedType(

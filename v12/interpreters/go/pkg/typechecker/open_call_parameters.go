@@ -40,6 +40,18 @@ func (c *Checker) callResultType(inst FunctionType) Type {
 			open[param.Name] = UnknownType{}
 		}
 	}
+	if c.openLambdas > 0 {
+		// `items.map { item => item * scale.factor }` where `scale` is a
+		// parameter whose type a later check of the enclosing lambda knows.
+		for _, param := range inst.TypeParams {
+			if open == nil {
+				open = make(map[string]Type)
+			}
+			if _, known := open[param.Name]; !known {
+				open[param.Name] = UnknownType{}
+			}
+		}
+	}
 	return substituteType(inst.Return, open)
 }
 

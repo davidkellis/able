@@ -873,6 +873,7 @@
   {"id": "exec/04_05_type_declaration_errors_diag", "status": "seeded", "spec_sections": ["4.5.2", "4.7.5", "4.1.7"], "focus": "Duplicate fields, non-terminating aliases and applied type parameters are rejected at the declaration"},
   {"id": "exec/04_05_01_type_name_as_value_diag", "status": "seeded", "spec_sections": ["4.5.1"], "focus": "Only a singleton struct's name is a value"},
   {"id": "exec/04_07_02_duplicate_implementations_diag", "status": "seeded", "spec_sections": ["4.7.2", "10.2.6"], "focus": "Duplicate unnamed implementations through aliases, renamed parameters and derives"},
+  {"id": "exec/05_01_later_use_in_callback_parameters","status": "seeded","spec_sections": ["5.1.2","7.1.4"],"focus": "locals of a callback whose parameter type the call gives"},
   {"id": "exec/05_01_later_use_in_lambda_diag", "status": "seeded", "spec_sections": ["5.1.2", "5.1.3"], "focus": "Lambda and spawn uses do not decide a type; literal bindings report their adopted type"},
   {"id": "exec/07_02_02_lambda_statements", "status": "seeded", "spec_sections": ["7.2.2", "7.4.2", "3", "6.9"], "focus": "lambda statements after newlines and semicolons"},
   {"id": "exec/08_01_02_clause_statement_lists", "status": "seeded", "spec_sections": ["8.1.2", "8.3", "11.3.2"], "focus": "unbraced clause bodies hold statements"},

@@ -1,0 +1,11 @@
+{
+  "description": "locals in a callback are inferred once the call has given the callback's parameter its type",
+  "expect": {
+    "stdout": [
+      "[11, 21, 31]",
+      "12",
+      "10-20-30"
+    ],
+    "exit": 0
+  }
+}

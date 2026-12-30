@@ -1,0 +1,33 @@
+## A local inside a callback whose own parameter takes its type from the
+## call: `jobs` depends on `group`, which only the call of `within` makes known.
+import able.collections.array
+
+struct Group { factor: i64 }
+methods Group {
+  fn run<V>(self: Self, work: () -> !V) -> Future V { spawn do { work()! } }
+}
+fn within<T>(body: Group -> !T) -> !T { body(Group { factor: 10 }) }
+
+fn main() -> !void {
+  items := [1_i64, 2, 3]
+  scaled := within { group =>
+    products := items.map { item => item * group.factor }
+    products.map { product => product + 1 }
+  }!
+  print(scaled)
+
+  results := within { group =>
+    jobs := items.map { item => group.run { => item * 2 } }
+    total := 0_i64
+    for job in jobs { total += job.value()! }
+    total
+  }!
+  print(results)
+
+  names := within { group =>
+    texts := Array.new()
+    for item in items { texts.push(`${item * group.factor}`) }
+    texts.join("-")
+  }!
+  print(names)
+}
