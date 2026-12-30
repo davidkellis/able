@@ -596,6 +596,9 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 	ret := concrete.ret
 	if fn.ReturnType != nil {
 		actual, err := resolveTypeEnv(fn.ReturnType, structs, ifaces, subst)
+		if ret.kind == kindUnit { // Self of `impl X for void`
+			actual = valueType(actual)
+		}
 		if err != nil || !actual.same(ret) {
 			return nil, fmt.Errorf("%s:%d: %s has the wrong return type", filename, lineOf(fn), method.name)
 		}
