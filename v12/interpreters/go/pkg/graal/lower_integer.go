@@ -262,8 +262,11 @@ func (g *gen) emitExpectedRaw(expr ast.Expression, want valType) (valType, error
 	if _, callable := g.applyContext(want); want.kind == kindFunc || iterator || callable && containsPlaceholder(expr) {
 		g.hint, g.hinted = want, true
 	}
-	if _, numericContext := contextualNumericLiteralType(want); numericContext && untypedInteger(expr) {
-		g.hint, g.hinted = want, true
+	if untypedInteger(expr) {
+		// A parameter of an interface type says nothing about the width, and
+		// neither does what an enclosing call is expected to give.
+		_, numericContext := contextualNumericLiteralType(want)
+		g.hint, g.hinted = want, numericContext
 	}
 	if untypedFloat(expr) {
 		// The expected type alone decides the literal's width (spec 6.1.2).

@@ -1,5 +1,5 @@
 {
-  "description": "a literal in a generic argument takes the enclosing parameter's type, also through an interface",
+  "description": "a literal in a generic argument takes the enclosing parameter's type, also through an interface; the type expected of a call's result does not reach its arguments",
   "expect": {
     "stdout": [
       "true",
@@ -8,7 +8,11 @@
       "true",
       "false",
       "true",
-      "true"
+      "true",
+      "i32 0",
+      "i32 1",
+      "i32 2",
+      "7.5"
     ],
     "exit": 0
   }

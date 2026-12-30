@@ -20,7 +20,16 @@ interface Subject for T {
 }
 impl Subject for bool {}
 
-fn main() -> void {
+## The type expected of a call's result is not that of its arguments.
+interface Key for T { fn text(self: Self) -> String }
+impl Key for i32 { fn text(self: Self) -> String { `i32 ${self}` } }
+impl Key for f64 { fn text(self: Self) -> String { `f64 ${self}` } }
+struct Prices { all: Array f64 }
+methods Prices {
+  fn number(self: Self, key: Key) -> !f64 { print(key.text()); self.all[0] }
+}
+
+fn main() -> !void {
   count: i64 := 2
   small: u8 := 200
   print(check(count, equal_to(2)))
@@ -30,4 +39,10 @@ fn main() -> void {
   print(Expect { value: true }.also(count, equal_to(3)))
   print(true.holds(count, between(1, 2)))
   print(check([count], equal_to([2_i64])))
+
+  prices := Prices { all: [2.5] }
+  first := prices.number(0)!
+  second: f64 := prices.number(1) or { 0.0 }
+  third: !f64 := prices.number(2)
+  print(first + second + third!)
 }
