@@ -40,6 +40,16 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 			}
 		}
 	}
+	var templates []ifaceMethod
+	for _, impl := range layout.genericImpls {
+		if impl.method.name == name && impl.method.static && own(boundMethod{iface: impl.via, method: impl.method}) && dictionaryAllows(typ, impl.via) {
+			templates = append(templates, impl.method)
+		}
+	}
+	instances, err := g.prepareGenericMethods(templates, typ, args, typeArgs)
+	if err != nil {
+		return nil, true, g.fail(at, "%v", err)
+	}
 	var selected *fnSig
 	var result valType
 	var method ifaceMethod
@@ -47,7 +57,9 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 		if bound.method.name != name || !bound.method.static || !own(bound) || !dictionaryAllows(typ, bound.iface) || g.outsideParameterBounds(typ, bound.iface) {
 			continue
 		}
-		if len(typeArgs) != 0 {
+		if generic := bound.method.specialization; generic != "" && !instances[generic] {
+			continue
+		} else if len(typeArgs) != 0 && generic == "" {
 			return nil, true, g.fail(at, "method %s does not take type arguments", name)
 		}
 		if len(args) != len(bound.method.params) {
@@ -57,7 +69,7 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 			// A derived interface's impl carries its base's methods too
 			// (`impl Number for i32` beside `impl Numeric for i32`); the same
 			// function reached twice is not ambiguous.
-			if selected == bound.sig {
+			if selected == bound.sig || selected.fn != nil && bound.sig.fn != nil && selected.fn.Body == bound.sig.fn.Body {
 				continue
 			}
 			return nil, true, g.fail(at, "static method %s is ambiguous", name)

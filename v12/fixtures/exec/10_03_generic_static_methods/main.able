@@ -1,0 +1,12 @@
+interface Make for T { fn of<I: Display>(x: I) -> Self; fn both<I, J>(a: I, b: J) -> String where I: Display, J: Display { `${a}/${b}` } }
+struct Tag { s: String }
+struct Len { n: i32 }
+impl Make for Tag { fn of<I: Display>(x: I) -> Tag { Tag { s: `<${x}>` } } }
+impl Make for Len { fn of<I: Display>(x: I) -> Len { Len { n: 1 } } fn both<I, J>(a: I, b: J) -> String where I: Display, J: Display { `len ${b}` } }
+fn build<T: Make>(n: i32) -> T { T.of(n) }
+fn two<T: Make>(x: T) -> String { T.both(1, "q") }
+fn main() {
+  print(Tag.of(3).s); print(Tag.of("k").s); print(Tag.of<bool>(true).s); print(Len.of(2).n)
+  t: Tag := build(8); print(t.s); print(build<Len>(1).n)
+  print(Tag.both(1, "x")); print(Len.both(1, 2.5)); print(two(t)); print(two(Len { n: 0 }))
+}

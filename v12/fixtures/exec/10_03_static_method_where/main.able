@@ -1,0 +1,6 @@
+import able.collections.array
+interface Mn for T { fn id() -> Self where Self: Clone; fn sm<K>(k: K) -> K { k } }
+impl Mn for i32 { fn id() -> i32 { 4 } }
+impl<T> Mn for Array T { fn id() -> Array T { [] } }
+fn g<T: Mn + Clone>(x: T) -> T { T.id() }
+fn main() { print(i32.id()); print(g(3)); print(i32.sm("s")); xs: Array i32 := g([1]); print(xs) }

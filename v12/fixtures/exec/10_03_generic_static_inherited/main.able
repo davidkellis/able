@@ -1,0 +1,12 @@
+interface Mk for T { fn mk<I: Display>(x: I) -> Self; fn nm(self: Self) -> String }
+interface Mk2 for T: Mk { fn again<I: Display>(x: I) -> Self { Self.mk(`(${x})`) } }
+struct Q { s: String }
+impl Mk for Q { fn mk<I: Display>(x: I) -> Q { Q { s: `a${x}` } } fn nm(self: Self) -> String { self.s } }
+impl Mk2 for Q {}
+fn t<T: Mk2>(x: T) -> String { T.again(1).nm() + T.mk(2).nm() }
+fn main() {
+  v: Mk := Q.mk(1); print(v.nm()); print(Q.again(5).s); print(t(Q { s: "" }))
+  f: i32 -> Q := { n => Q.mk(n) }; print(f(3).s)
+  h := spawn Q.mk("s"); print(h.value()!!.s)
+  print([1, 2].lazy().map({ n => Q.mk(n).s }).to_array())
+}

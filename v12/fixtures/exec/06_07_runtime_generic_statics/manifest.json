@@ -1,0 +1,10 @@
+{
+  "description": "generic static interface methods declared by runtime-defined code",
+  "expect": {
+    "stdout": [
+      "a1",
+      "aw"
+    ],
+    "exit": 0
+  }
+}

@@ -1096,5 +1096,11 @@
   {"id": "exec/06_07_runtime_shape_patterns", "status": "seeded", "spec_sections": ["6.7", " 5.2"], "focus": "literal and shape patterns on untyped values of runtime-defined code"},
   {"id": "exec/05_02_08_array_element_diag", "status": "seeded", "spec_sections": ["5.2.8"], "focus": "an array pattern with an element that can never match"},
   {"id": "exec/06_07_runtime_generators", "status": "seeded", "spec_sections": ["6.7", " 14.1.1"], "focus": "generators cross between compiled and runtime-defined code as iterators of their element type"},
-  {"id": "exec/06_07_runtime_generator_values", "status": "seeded", "spec_sections": ["6.7", " 14.1.1"], "focus": "generators of runtime-defined code without a written return type: stored, matched, advanced and closed"}
+  {"id": "exec/06_07_runtime_generator_values", "status": "seeded", "spec_sections": ["6.7", " 14.1.1"], "focus": "generators of runtime-defined code without a written return type: stored, matched, advanced and closed"},
+  {"id": "exec/10_01_constructor_generic_statics", "status": "seeded", "spec_sections": ["10.1", " 10.3.2"], "focus": "a generic static method of a constructor interface, called through Self and an expected type"},
+  {"id": "exec/10_03_generic_static_methods", "status": "seeded", "spec_sections": ["10.1", " 10.3.2"], "focus": "generic static interface methods: inferred and written type arguments, defaults, type parameters"},
+  {"id": "exec/10_03_generic_static_inherited", "status": "seeded", "spec_sections": ["10.1.4", " 10.3.2"], "focus": "generic static methods of a base interface, from an interface value's type, in lambdas and spawn"},
+  {"id": "exec/10_03_generic_static_named", "status": "seeded", "spec_sections": ["10.2.4", " 10.3.3"], "focus": "a generic static method of named implementations"},
+  {"id": "exec/10_03_static_method_where", "status": "seeded", "spec_sections": ["10.1", " 10.3.2"], "focus": "static interface methods with a where clause"},
+  {"id": "exec/06_07_runtime_generic_statics", "status": "seeded", "spec_sections": ["6.7", " 10.3.2"], "focus": "generic static interface methods declared by runtime-defined code"}
 ]

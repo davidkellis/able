@@ -1,0 +1,5 @@
+interface Mk for T { fn mk<I: Display>(x: I) -> Self }
+struct Q { s: String }
+A = impl Mk for Q { fn mk<I: Display>(x: I) -> Q { Q { s: `a${x}` } } }
+B = impl Mk for Q { fn mk<I: Display>(x: I) -> Q { Q { s: `b${x}` } } }
+fn main() { print(A.mk(1).s); print(B.mk("z").s) }

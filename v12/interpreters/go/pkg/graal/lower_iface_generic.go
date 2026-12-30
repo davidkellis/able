@@ -369,6 +369,14 @@ func constraintClass(constraint *ast.InterfaceConstraint, structs map[string]*st
 	return typ.class, nil
 }
 
+// argumentParams are the parameters a call's arguments fill: all but the receiver.
+func (m ifaceMethod) argumentParams() []*ast.FunctionParameter {
+	if m.static {
+		return m.sig.Params
+	}
+	return m.sig.Params[1:]
+}
+
 func keepMethod(layout *ifaceLayout, method ifaceMethod) {
 	if method.generic {
 		layout.genericMethods = append(layout.genericMethods, method)
@@ -378,10 +386,10 @@ func keepMethod(layout *ifaceLayout, method ifaceMethod) {
 }
 
 func genericIfaceMethod(filename string, sig *ast.FunctionSignature, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, iface *ifaceLayout, subst map[string]valType) (ifaceMethod, error) {
-	if len(sig.Params) == 0 || !interfaceSelfType(paramTypeExpr(sig.Params[0]), iface) {
-		return ifaceMethod{}, fmt.Errorf("%s:%d: interface method %s must take self: Self", filename, lineOf(sig), sig.Name.Name)
-	}
+	static := len(sig.Params) == 0 || !interfaceSelfType(paramTypeExpr(sig.Params[0]), iface)
 	method := ifaceMethod{
+		static:      static,
+		staticOnly:  static,
 		name:        sig.Name.Name,
 		generic:     true,
 		constraints: map[string][]string{},
@@ -435,9 +443,11 @@ func adoptGenericImpl(filename string, layout *structLayout, via *ifaceLayout, m
 		// one happens to spell an interface parameter's name.
 		receiverBindings = mergeSubst(receiverBindings, subst)
 	}
-	_, got, err := paramType(fn.Params[0], structs, self, ifaces, receiverBindings)
-	if err != nil || !got.same(self) {
-		return fmt.Errorf("%s:%d: %s receiver must be Self", filename, lineOf(fn), method.name)
+	if !method.static {
+		_, got, err := paramType(fn.Params[0], structs, self, ifaces, receiverBindings)
+		if err != nil || !got.same(self) {
+			return fmt.Errorf("%s:%d: %s receiver must be Self", filename, lineOf(fn), method.name)
+		}
 	}
 	for _, existing := range layout.genericImpls {
 		if existing.method.name == method.name && existing.method.owner == method.owner && existing.via == via {
@@ -459,7 +469,7 @@ func genericMethodsNamed(obj valType, name string, structs map[string]*structLay
 		var candidates []boundMethod
 		for _, layout := range implementationLayoutsFor(obj, structs) {
 			for _, impl := range layout.genericImpls {
-				if impl.method.name != name || impl.method.owner == nil || !dictionaryAllows(obj, impl.via) {
+				if impl.method.name != name || impl.method.static || impl.method.owner == nil || !dictionaryAllows(obj, impl.via) {
 					continue
 				}
 				via := impl.via
@@ -494,7 +504,7 @@ func genericMethodsNamed(obj valType, name string, structs map[string]*structLay
 	if iface != nil {
 		var out []ifaceMethod
 		for _, method := range iface.genericMethods {
-			if method.name == name {
+			if method.name == name && !method.static {
 				out = append(out, method)
 			}
 		}
@@ -505,7 +515,7 @@ func genericMethodsNamed(obj valType, name string, structs map[string]*structLay
 	if layout := implementationLayout(obj, structs); layout != nil {
 		var out []ifaceMethod
 		for _, impl := range layout.genericImpls {
-			if impl.method.name == name && dictionaryAllows(obj, impl.via) {
+			if impl.method.name == name && !impl.method.static && dictionaryAllows(obj, impl.via) {
 				out = append(out, impl.method)
 			}
 		}
@@ -595,7 +605,7 @@ func bindGenericMethod(templates []ifaceMethod, receiver valType, explicit []ast
 }
 
 func bindOneMethod(tmpl ifaceMethod, explicit []ast.TypeExpression, argTypes []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType) (map[string]valType, error) {
-	sigParams := tmpl.sig.Params[1:]
+	sigParams := tmpl.argumentParams()
 	if len(argTypes) != len(sigParams) {
 		return nil, fmt.Errorf("method %s expects %d arguments", tmpl.name, len(sigParams))
 	}
