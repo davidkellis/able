@@ -758,8 +758,22 @@ methods Channel T {
     __able_channel_send(self.handle, value)
   }
 
+  ## Waits for the next value; nil once the channel is closed and drained. A
+  ## nil that was sent looks the same: `receive_into` and iterating tell them apart.
   fn receive(self: Self) -> ?T {
     __able_channel_receive(self.handle)
+  }
+
+  ## Appends the next value to `target`; false once the channel is closed and
+  ## drained. Unlike `receive`, it tells a nil that was sent from the end.
+  fn receive_into(self: Self, target: Array T) -> bool {
+    self.receive() match {
+      case value: T => {
+        target.push(value)
+        true
+      },
+      case nil => false
+    }
   }
 
   fn try_send(self: Self, value: T) -> bool {
