@@ -1,0 +1,38 @@
+{
+  "description": "same, Eq and PartialEq shortcuts, member and nullable operands, Apply",
+  "expect": {
+    "stdout": [
+      "42",
+      "8",
+      "10",
+      "[2, 4]",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "true",
+      "true",
+      "eq",
+      "true",
+      "false",
+      "peq",
+      "true",
+      "true",
+      "peq",
+      "true",
+      "true",
+      "false",
+      "false",
+      "true",
+      "true",
+      "true",
+      "false",
+      "true",
+      "true",
+      "true",
+      "true"
+    ],
+    "exit": 0
+  }
+}

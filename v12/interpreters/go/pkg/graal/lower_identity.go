@@ -261,17 +261,14 @@ const mapEqualityHelperSource = `private fn __able_hash_map_entries_equal<K, V>(
 `
 
 // supplyArrayEqualityHelper adds the equality helpers to a package that
-// compares values; the map helper only where HashMap is in scope. Units
-// compiled without the kernel (dynamic definitions) have no PartialEq to
+// compares values: a map's type need not be named there. Units compiled
+// without the kernel (dynamic definitions) have no PartialEq to
 // bound the helper with, and get none.
 func supplyArrayEqualityHelper(module *ast.Module, kernelLoaded bool) error {
 	if !kernelLoaded || module == nil || !moduleComparesEquality(module) {
 		return nil
 	}
-	source := arrayEqualityHelperSource
-	if moduleNamesHashMap(module) {
-		source += mapEqualityHelperSource
-	}
+	source := arrayEqualityHelperSource + mapEqualityHelperSource
 	p, err := parser.NewModuleParser()
 	if err != nil {
 		return err
@@ -283,23 +280,6 @@ func supplyArrayEqualityHelper(module *ast.Module, kernelLoaded bool) error {
 	}
 	module.Body = append(module.Body, helper.Body...)
 	return nil
-}
-
-func moduleNamesHashMap(module *ast.Module) bool {
-	found := false
-	ast.Walk(module, func(node ast.Node) bool {
-		if found {
-			return false // Walk still visits siblings; keep the first match.
-		}
-		switch n := node.(type) {
-		case *ast.SimpleTypeExpression:
-			found = n.Name != nil && n.Name.Name == "HashMap"
-		case *ast.Identifier:
-			found = n.Name == "HashMap"
-		}
-		return !found
-	})
-	return found
 }
 
 // emitMapEquality lowers `==`/`!=` between kernel HashMaps to the package's

@@ -1,0 +1,3 @@
+import able.collections.hash_map
+struct Bx { m: HashMap i32 String }
+fn mk(n: i32) -> HashMap i32 String { h: HashMap i32 String := HashMap.new(); h[n] = "x"; h }

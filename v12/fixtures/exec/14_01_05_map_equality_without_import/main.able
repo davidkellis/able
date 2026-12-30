@@ -1,0 +1,2 @@
+import app.m.{mk, Bx}
+fn main() { print(mk(1) == mk(1)); print(mk(1) != mk(2)); print(mk(1) == mk(2)); a := Bx { m: mk(1) }; print(a.m == a.m); xs := [mk(1)]; print(xs == [mk(1)]) }

@@ -1,0 +1,21 @@
+import able.core.interfaces.*
+struct Mu { f: i64 }
+impl Apply i64 i64 for Mu { fn apply(self: Self, input: i64) -> i64 { self.f * input } }
+fn tw(f: i64 -> i64) -> i64 { f(f(2)) }
+fn ap<A, R, F>(f: F, a: A) -> R where F: Apply A R { f(a) }
+struct Pt { x: i64 }
+struct Tg { n: i32, seen: i32 }
+impl Eq for Tg { fn eq(self: Self, o: Self) -> bool { print("eq"); self.n == o.n } }
+struct Pq { n: i32 }
+impl PartialEq Pq for Pq { fn eq(self: Self, o: Pq) -> bool { print("peq"); self.n == o.n } }
+union U = Tg | i32
+struct Red; struct Blue; union Col = Red | Blue
+fn sm<T>(a: T, b: T) -> bool { same(a, b) }
+fn main() {
+  m := Mu { f: 2 }; print(m(21)); print(tw({ x => m(x) })); print(ap<i64, i64, Mu>(m, 5_i64)); k := m; print([1_i64, 2].lazy().map({ x => k(x) }).to_array())
+  a := [1, 2]; b := a; c := [1, 2]; print(same(a, b)); print(same(a, c)); print(a == c); print(same(0.0, -0.0)); print(sm("x", "x")); print(sm(NaN_(), NaN_()))
+  t := Tg { n: 1, seen: 0 }; print(t == t); print(t == Tg { n: 1, seen: 1 }); print(t != t); p := Pq { n: 1 }; print(p == p); xs := [t]; print(xs == xs); ys := [p]; print(ys == [p])
+  u: U := t; print(u == t); print(u == 1); v: U := 1; print(v == u); print(v == 1); o: ?Pt := nil; print(o == nil); col: Col := Red; print(col == Red); print(col == Blue); ro: ?Tg := t; print(ro == t); print(t == ro)
+  s: Display := "q"; s2: Display := "q"; print(same(s, s2)); f := { x: i32 => x }; print(same(f, f))
+}
+fn NaN_() -> f64 { 0.0 / 0.0 }
