@@ -38,8 +38,8 @@ A missing feature or measurement counts as a failure to complete the goal.
 
 **Conformance.** Three passes over the spec (2026-12-22 to 2026-12-30) compared
 the JVM with it section by section and in combinations of features. Their
-defects are fixed except those being worked on in branch `fix-a4`; the sweep has
-1106 fixtures. Programs are type-checked strictly by default, and so is every
+defects are fixed; everyday programs written since then still turn up one or two
+a day, mostly in type inference. The sweep has about 1150 fixtures. Programs are type-checked strictly by default, and so is every
 fixture. Where the spec is silent or contradicts itself: `spec/TODO_v12.md`.
 
 **Performance.** `v12/benchmarks/run.py --warm N` measures what gate 2 asks for.
@@ -51,24 +51,28 @@ of it: what is left there is the JIT's.
 compression, `crypto.random`, `uuid`. On 2026-12-30 a usability pass with real
 programs, which are now `examples/` and run as tests: paths are `Path` values,
 sorting and counting on every iterable. JSON and TOML read and write a
-program's own types.
+program's own types. New: decimals, statistics, more collections, task groups,
+time zones and date patterns, HTML escaping and templates, SQL (SQLite and
+PostgreSQL; the latter tested only against a scripted server). Each area has a
+page in `docs/` of `able-stdlib` whose examples were run.
 
 ## Work, in order
 
-1. The remaining defects of the spec passes, and those that library work finds
-   (branch `fix-a4`).
+1. The defects that library work and everyday programs find. Write such
+   programs in kinds not tried yet; it finds more than another spec pass.
 2. Settle the spec questions in `spec/TODO_v12.md` with the maintainer. The most
    useful for programs: deriving library interfaces such as `ToJson`, methods on
    built-in types without imports, integer widening of mixed signedness.
-3. Standard library, by the style guide: decimals, statistics, collections and
-   task groups (branch `lib-l4`), time zones, HTML escaping and templates, TLS
-   and WebSocket, SQL, then what web applications need.
+3. Standard library, by the style guide: TLS and WebSocket (branch `lib-l2`),
+   with them encrypted PostgreSQL connections, then what web applications need
+   (cookies, forms, static files, passwords and ciphers), XML, property tests.
 4. Performance: keep the suite within 1.02 as features land; nbody and quicksort
    need an idea that beats plain Java.
 5. Startup: a training-run AOT cache for built programs. (`able run` already
-   reuses the jar of unchanged sources.) Compile time: 2 s with the usual stdlib.
-   A program that never uses runtime code still carries several megabytes of
-   metadata for it. Runtime-defined code links the compiled library and shares
+   reuses the jar of unchanged sources.) A first build takes 2 to 6 s
+   (half of what it was before 2026-12-30: access to fields by name is compiled
+   only where a program uses it). About 0.7 MB of metadata for runtime code
+   remains in programs that have none. Runtime-defined code links the compiled library and shares
    one compiler process; the slowest fixture takes 8 s.
 6. A native-executable target for programs that use dynamic code sparingly.
 
