@@ -65,6 +65,9 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
   (11.2.4): reject it? Now: fails when `e` is read.
 - Two wildcard imports with the same name that nothing uses, or a local definition
   with a wildcard's name (13.4): an error? Now: yes, both.
+- Two wildcard imports that bring aliases of the same name for one type
+  (`type Id = i32` in both packages): a conflict (13.4)? Now: no, unless the
+  types differ or the aliases have type parameters.
 - 14.2.2 writes `Result Regex RegexError`, but `Result` takes one parameter (4.6).
 - `RegexError.UnsupportedFeature` (14.2.1): are union-qualified variant names meant?
 - `a..b` over a user type with a `Range` implementation: 14 suggests it, 8.2.5

@@ -68,10 +68,15 @@ func TestDistinctReexportsStillConflict(t *testing.T) {
 		"runtime_spelling": `struct IndexError {value:i32}`,
 	} {
 		t.Run(name, func(t *testing.T) {
+			right := definition
+			if name == "alias" {
+				// Two aliases of one type are the same type (spec 4.7).
+				right = `type Item = i64`
+			}
 			entry := writeReexportPackage(t, map[string]string{
 				"main.able":  "package main\nimport collisions.left.*\nimport collisions.right.*\nfn main() {}",
 				"left.able":  "package left\n" + definition,
-				"right.able": "package right\n" + definition,
+				"right.able": "package right\n" + right,
 			})
 			if _, err := compileFile(entry); err == nil || !strings.Contains(err.Error(), "conflict") {
 				t.Fatalf("distinct %s imports: %v", name, err)
