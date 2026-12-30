@@ -74,6 +74,7 @@ func checkScopedOwnerPair(t *testing.T, jars []string, expected string) {
 }
 
 func TestScopedNativeLinkFailuresRemainAbleErrors(t *testing.T) {
+	openJars(t)
 	jar := compileJar(t, "scoped_native_links.able", "fn main(){}")
 	dir, java := t.TempDir(), graalJava(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
@@ -90,6 +91,7 @@ func TestScopedNativeLinkFailuresRemainAbleErrors(t *testing.T) {
 }
 
 func TestStaticModuleStorageDoesNotRetainRetiredExecutables(t *testing.T) {
+	openJars(t)
 	root := t.TempDir()
 	var jars []string
 	for index := 0; index < 48; index++ {

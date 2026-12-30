@@ -135,9 +135,10 @@ func compileTestCommand(config testcli.Config, files []string, dir string) ([]by
 	if err != nil {
 		return nil, nil, err
 	}
-	jar, err = withSourceContext(jar, files[0])
-	if err != nil {
-		return nil, nil, err
+	if !closedJar {
+		if jar, err = withSourceContext(jar, files[0]); err != nil {
+			return nil, nil, err
+		}
 	}
 	search := make([]string, 0, len(paths))
 	for _, p := range paths {

@@ -11,14 +11,17 @@ import (
 )
 
 func TestHashKernelCanonicalEncodingOracle(t *testing.T) {
+	openJars(t)
 	runRuntimeOracle(t, "HashStorageOracle", "hash oracle passed ")
 }
 
 func TestOwnedHashRegistryOracle(t *testing.T) {
+	openJars(t)
 	runRuntimeOracle(t, "OwnedHashOracle", "owned hash oracle passed ")
 }
 
 func TestFloatDisplayAgainstReference(t *testing.T) {
+	openJars(t)
 	runRuntimeOracle(t, "FloatDisplayOracle", "float display passed ")
 }
 

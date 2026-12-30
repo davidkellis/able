@@ -52,7 +52,7 @@ func dynamicImportMetadata(module *ast.Module) []byte {
 
 func withDynamicImports(body []byte, module *ast.Module) ([]byte, error) {
 	metadata := dynamicImportMetadata(module)
-	if len(metadata) == 0 || closedJar {
+	if len(metadata) == 0 {
 		return body, nil
 	}
 	return withJarMetadata(body, dynamicImportsPath, metadata)

@@ -10,6 +10,7 @@ import (
 )
 
 func TestDynamicNativeArgumentLinkOrder(t *testing.T) {
+	openJars(t)
 	jar := compileJar(t, "dynamic_argument_order.able", "fn main() {}")
 	dir, java := t.TempDir(), graalJava(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

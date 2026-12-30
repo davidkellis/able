@@ -10,6 +10,7 @@ import (
 )
 
 func TestValueViewPreservesChangingHostObservation(t *testing.T) {
+	openJars(t)
 	jar := compileJar(t, "changing_host_view.able", "fn main(){}")
 	dir, java := t.TempDir(), graalJava(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)

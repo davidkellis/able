@@ -16,6 +16,7 @@ func TestWideEuclidLoopSharedFixture(t *testing.T) {
 }
 
 func TestWideEuclidLoopAgainstIndependentOracle(t *testing.T) {
+	openJars(t)
 	var source strings.Builder
 	for _, item := range []struct{ name, typ, result string }{
 		{"euclid_s", "i128", "x"}, {"euclid_u", "u128", "x"},

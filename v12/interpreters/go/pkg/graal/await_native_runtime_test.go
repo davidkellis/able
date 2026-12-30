@@ -10,6 +10,7 @@ import (
 )
 
 func TestAwaitNativeRuntimeSelections(t *testing.T) {
+	openJars(t)
 	jar := compileJar(t, "await_native_runtime.able", "fn main() {}")
 	dir := t.TempDir()
 	source := filepath.Join(dir, "AwaitNativeCheck.java")

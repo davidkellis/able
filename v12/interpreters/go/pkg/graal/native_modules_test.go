@@ -73,6 +73,7 @@ interface Lens {fn raw(self:Self)->i64;fn read<U>(self:Self,tag:U)->i64 {advance
 }
 
 func TestStaticModuleNativeCapabilityConcurrencyAndRetry(t *testing.T) {
+	openJars(t)
 	java := graalJava(t)
 	jar := compileJar(t, "native_modules.able", "fn main(){}")
 	classes := t.TempDir()

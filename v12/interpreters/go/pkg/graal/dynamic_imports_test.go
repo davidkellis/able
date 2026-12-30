@@ -86,6 +86,7 @@ fn main() {import hidden.local.*}
 }
 
 func TestDynamicPackageRetainsImportsAcrossAliasesAndFailedDefinitions(t *testing.T) {
+	openJars(t)
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	jar := compileJar(t, "imports_oracle.able", "fn main() {}")
 	java := graalJava(t)

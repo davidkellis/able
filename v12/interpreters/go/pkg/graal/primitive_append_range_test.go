@@ -162,6 +162,7 @@ const appendRangeHarness = `
 `
 
 func TestPrimitiveAppendRangeSharedBacking(t *testing.T) {
+	openJars(t)
 	runAppendHarnessFor(t, appendRangeLoop+"\n"+plainRangeLoop, appendRangeHarness+`
  public static void main(String[] args)throws Exception{
   for(int capacity:new int[]{8,12}) for(int size=1;size<=6;size++) for(int from=0;from<6;from++) {
@@ -182,6 +183,7 @@ func TestPrimitiveAppendRangeSharedBacking(t *testing.T) {
 // The size limit is lowered to 40 elements here. The error is raised by the
 // push that would exceed it, after the same elements were stored.
 func TestPrimitiveAppendRangeSizeLimitPrefix(t *testing.T) {
+	openJars(t)
 	limits := `package able.prog;
 public final class Limits {
  public static final class Full extends RuntimeException{}
@@ -206,6 +208,7 @@ public final class Limits {
 // With tasks running, the range polls once per quantum of elements, and a poll
 // that raises (a cancelled task) leaves the elements before it.
 func TestPrimitiveAppendRangePolls(t *testing.T) {
+	openJars(t)
 	futures := `package able.prog;
 import java.lang.invoke.*;
 public final class Futures {

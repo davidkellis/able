@@ -198,6 +198,7 @@ func TestDynamicGlobalGeneratorResumesOriginalBody(t *testing.T) {
 }
 
 func TestDynamicGlobalLinkageFailureIsReturnedAndRepairable(t *testing.T) {
+	openJars(t)
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	jar := compileJar(t, "dynamic_global_linkage.able", "fn main() {}")
 	dir, java := t.TempDir(), graalJava(t)

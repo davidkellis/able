@@ -52,6 +52,7 @@ func runAppendHarnessFor(t *testing.T, functions, body string, sources map[strin
 }
 
 func TestPrimitiveAppendOverlappingBacking(t *testing.T) {
+	openJars(t)
 	// Direct carrier construction exercises an overlap which ordinary aliases
 	// usually represent with one Array object. It must retain forward reads.
 	runAppendHarness(t, `public static void main(String[] args)throws Exception{
@@ -72,6 +73,7 @@ func TestPrimitiveAppendOverlappingBacking(t *testing.T) {
 }
 
 func TestPrimitiveAppendPollFailurePrefix(t *testing.T) {
+	openJars(t)
 	// A compiler oracle substitutes a deterministic polling service. Throwing at
 	// the third quantum proves completed stores/capacity precede the exception.
 	stub := `package able.prog;

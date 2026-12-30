@@ -17,21 +17,20 @@ func fixedClasses(main *fnSig) map[string]func() ([]byte, error) {
 			return emitStructClass(&structLayout{name: "FutureError", className: futureErrorClass, implementsError: true,
 				fields: []structField{{name: "details", typ: stringType()}}})
 		},
-		raisedClass:          emitRaisedClass,
-		outcomeClass:         emitOutcomeClass,
-		errorClass:           emitErrorInterface,
-		awaitClass:           emitAwaitClass,
-		armClass:             emitArmClass,
-		stringClass:          emitStringClass,
-		limitsClass:          emitLimitsClass,
-		charsClass:           emitStrCharsClass,
-		bytesClass:           emitStrBytesClass,
-		graphemeClass:        emitGraphemeClass,
-		graphemesClass:       emitStrGraphemesClass,
-		interfaceViewClass:   emitInterfaceViewMarker,
-		unitClass:            emitUnitClass,
-		truthClass:           emitTruthClass,
-		exitStatusTableClass: func() ([]byte, error) { return emitExitStatusTable(interfaceViews) },
+		raisedClass:        emitRaisedClass,
+		outcomeClass:       emitOutcomeClass,
+		errorClass:         emitErrorInterface,
+		awaitClass:         emitAwaitClass,
+		armClass:           emitArmClass,
+		stringClass:        emitStringClass,
+		limitsClass:        emitLimitsClass,
+		charsClass:         emitStrCharsClass,
+		bytesClass:         emitStrBytesClass,
+		graphemeClass:      emitGraphemeClass,
+		graphemesClass:     emitStrGraphemesClass,
+		interfaceViewClass: emitInterfaceViewMarker,
+		unitClass:          emitUnitClass,
+		truthClass:         emitTruthClass,
 	}
 	for class, field := range cellFields {
 		classes[class] = func() ([]byte, error) { return emitCellClass(class, field) }
@@ -57,6 +56,10 @@ func (c *closedBuild) classIndex() (map[string]func() ([]byte, error), error) {
 		return nil, err
 	}
 	index := fixedClasses(c.main)
+	index[exitStatusTableClass] = func() ([]byte, error) {
+		makeExitStatusViews(c.structs)
+		return emitExitStatusTable(interfaceViews)
+	}
 	image := func(name string, body []byte) {
 		index[name] = func() ([]byte, error) { return body, nil }
 	}

@@ -10,6 +10,7 @@ import (
 )
 
 func TestIntegerFloatWidthPreservesAllBits(t *testing.T) {
+	openJars(t)
 	jar := compileJar(t, "integer_float_width.able", `
 fn wide(value:i64)->f64 {value as f64}
 fn single(value:i64)->f32 {value as f32}

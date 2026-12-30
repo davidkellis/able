@@ -10,6 +10,7 @@ import (
 )
 
 func TestDynamicArgumentHelpersBelongToProducer(t *testing.T) {
+	openJars(t)
 	jar := compileJar(t, "dynamic_argument_owner.able", "fn main() {}")
 	dir, java := t.TempDir(), graalJava(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

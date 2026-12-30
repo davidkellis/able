@@ -7,6 +7,24 @@ import (
 
 const exitStatusTableClass = "able/prog/ExitStatusTable"
 
+func exitStatusInterface(iface *ifaceLayout) bool {
+	return iface.name == "ExitStatus" || strings.HasSuffix(iface.className, "_ExitStatus")
+}
+
+// makeExitStatusViews makes the views that ExitStatusTable needs.
+func makeExitStatusViews(structs map[string]*structLayout) {
+	for _, layout := range allImplementationLayouts(structs) {
+		if layout.primitiveType != nil {
+			continue
+		}
+		for _, iface := range distinctImplementations(layoutImplementations(layout)) {
+			if exitStatusInterface(iface) && iface.implementation.target.same(layoutSelfType(layout)) {
+				implementationView(layout, iface)
+			}
+		}
+	}
+}
+
 // emitExitStatusTable builds ExitStatusTable.exitStatus(Object): the
 // exit_code() of an error that ends the program when its type implements
 // ExitStatus, otherwise 1 (spec §15.3). Diagnostics calls it at exit.
@@ -16,7 +34,7 @@ func emitExitStatusTable(views map[string]interfaceView) ([]byte, error) {
 		if view.iface == nil || view.value.kind != kindStruct || view.value.class == "" {
 			continue
 		}
-		if view.iface.name == "ExitStatus" || strings.HasSuffix(view.iface.className, "_ExitStatus") {
+		if exitStatusInterface(view.iface) {
 			names = append(names, name)
 		}
 	}

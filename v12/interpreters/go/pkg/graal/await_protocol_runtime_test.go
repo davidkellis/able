@@ -10,6 +10,7 @@ import (
 )
 
 func TestAwaitProtocolRuntime(t *testing.T) {
+	openJars(t)
 	jar := compileJar(t, "await_protocol_runtime.able", "fn main() {}")
 	dir := t.TempDir()
 	source := filepath.Join(dir, "AwaitProtocolCheck.java")

@@ -21,6 +21,7 @@ func TestDynamicKernelArraysSharedFixture(t *testing.T) {
 // their carriers and arrays join the shared inventory. Declaration-owned
 // members keep the nominal proof rules.
 func TestKernelInventoryIncludesAnonymousKernelUnions(t *testing.T) {
+	openJars(t)
 	body, err := compileSource("inventory.able", []byte(`union Named = i64 | String
 struct Point { x: i64 }
 fn main() {

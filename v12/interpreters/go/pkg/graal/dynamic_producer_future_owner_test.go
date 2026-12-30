@@ -10,6 +10,7 @@ import (
 )
 
 func TestImportedProducerFutureFunctionValueChecksPayloadOwner(t *testing.T) {
+	openJars(t)
 	jar := compileJar(t, "producer_future_owner.able", "fn main(){}")
 	root := t.TempDir()
 	source := `package able.prog;

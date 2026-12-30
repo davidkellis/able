@@ -101,6 +101,7 @@ fn later()->String {value:Lens:=make();value.label(1_i64)}`,
 }
 
 func TestLateGenericDefaultRejectsMismatchedProducerProof(t *testing.T) {
+	openJars(t)
 	java := graalJava(t)
 	entry := sourcePackageEntry(t, `interface Reader {
  fn read(self:Self)->i64

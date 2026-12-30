@@ -11,6 +11,7 @@ import (
 )
 
 func TestWideIntegerRuntimeAgainstIndependentOracle(t *testing.T) {
+	openJars(t)
 	java := graalJava(t)
 	jar := compileJar(t, "wide_oracle.able", "fn main() {}")
 	classes := t.TempDir()

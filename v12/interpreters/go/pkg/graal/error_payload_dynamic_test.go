@@ -40,6 +40,7 @@ func errorClassBytes(t *testing.T, jar string, class string) []byte {
 }
 
 func TestErrorPayloadCanonicalRuntimeClassABI(t *testing.T) {
+	openJars(t)
 	bootstrap := compileJar(t, "bootstrap_errors.able", `fn main() {}`)
 	canonical := hashKernelJar(t, `import able.core.errors.{IndexError,RangeError,MatchError}
 fn main() {}`)

@@ -24,6 +24,7 @@ func TestKernelScalarBridgesUseNativeValues(t *testing.T) {
 }
 
 func TestRatioRuntimeAgainstIndependentOracle(t *testing.T) {
+	openJars(t)
 	java := graalJava(t)
 	jar := compileJar(t, "ratio_oracle.able", "fn main() {}")
 	classes := t.TempDir()

@@ -11,6 +11,7 @@ import (
 )
 
 func TestLoopRemaindersPreserveValuesAndBudgets(t *testing.T) {
+	openJars(t)
 	source := `fn fill(n:i64)->Array i64 {data:Array i64:=[];i:=0_i64;while i<n {data.push(i%251_i64+(i%7_i64)*1000_i64);i+=1_i64};data}
  fn followed(n:i64)->i64 {data:Array i64:=[];i:=0_i64;while i<n {data.push(i%251_i64+(i%7_i64)*1000_i64);i+=1_i64};j:=0_i64;while j<13_i64 {j+=1_i64};data.length as i64+j}
  fn fail(n:i64)->Array i64 {data:Array i64:=[];i:=0_i64;while i<n {data.push((i%251_i64)//(1030_i64-i));i+=1_i64};data}
@@ -64,6 +65,7 @@ func TestLoopRemaindersPreserveValuesAndBudgets(t *testing.T) {
 }
 
 func TestLoopRemaindersReachCanonicalPipe(t *testing.T) {
+	openJars(t)
 	source, err := os.ReadFile("../../../../graal/benchmarks/concurrency/pipe_stream.able")
 	if err != nil {
 		t.Fatal(err)

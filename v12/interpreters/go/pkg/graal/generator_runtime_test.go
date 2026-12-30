@@ -10,6 +10,7 @@ import (
 )
 
 func TestGeneratorRuntimeHandoffCancellationAndTaskContext(t *testing.T) {
+	openJars(t)
 	jar := compileJar(t, "generator_runtime.able", "fn main() {}")
 	dir := t.TempDir()
 	file := filepath.Join(dir, "GeneratorRuntimeCheck.java")

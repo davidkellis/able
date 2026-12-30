@@ -46,6 +46,7 @@ fn main() {
 }
 
 func TestDynamicPackageConcurrentLookup(t *testing.T) {
+	openJars(t)
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	jar := compileJar(t, "package_registry.able", "struct Empty {}\nfn main() {}")
 	java := graalJava(t)

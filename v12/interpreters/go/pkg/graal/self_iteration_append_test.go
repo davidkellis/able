@@ -28,6 +28,7 @@ const nativeAppendChunkSource = `fn fill(data:Array i64,start:i64,n:i64)->i64 {
 fn main()->void {}`
 
 func TestNativeAppendLoopPreservesPollPrefix(t *testing.T) {
+	openJars(t)
 	jar := compileJar(t, "append_chunk_poll.able", nativeAppendChunkSource)
 	dir := t.TempDir()
 	sources := map[string]string{

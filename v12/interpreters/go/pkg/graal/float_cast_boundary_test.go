@@ -10,6 +10,7 @@ import (
 )
 
 func TestFloatCastBitBoundaries(t *testing.T) {
+	openJars(t)
 	jar := compileJar(t, "float_cast_bits.able", `
 fn convert(value:f64)->i64 { value as i64 }
 fn single(value:f32)->i64 { value as i64 }

@@ -12,6 +12,7 @@ import (
 )
 
 func TestDynamicSourcePackageRetryAndConcurrentPublication(t *testing.T) {
+	openJars(t)
 	entry := sourcePackageEntry(t, "fn main() {}", map[string]string{})
 	body, err := compileFile(entry)
 	if err != nil {

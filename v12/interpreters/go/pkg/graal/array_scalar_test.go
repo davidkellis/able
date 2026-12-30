@@ -215,6 +215,7 @@ fn main() {
 }
 
 func TestScalarArrayStorageElimination(t *testing.T) {
+	openJars(t)
 	java := graalJava(t)
 	for _, test := range []struct {
 		name, source string

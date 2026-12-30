@@ -28,6 +28,7 @@ fn main() {check("e\u0301x");check("👩🏽‍💻🇺🇸");check("")}`
 }
 
 func TestGraphemesAgainstUnicodeBreakTests(t *testing.T) {
+	openJars(t)
 	java := graalJava(t)
 	jar := compileJar(t, "grapheme_oracle.able", "fn main() {}")
 	classes := t.TempDir()

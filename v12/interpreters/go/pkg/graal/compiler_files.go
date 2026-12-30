@@ -65,6 +65,9 @@ func compileFileUnit(path, contextEntry string, dynamicSource ...bool) ([]byte, 
 	if err != nil {
 		return nil, err
 	}
+	if closedJar {
+		return body, nil // it has no reader of the metadata below
+	}
 	body, err = withDynamicImports(body, module)
 	if err != nil {
 		return nil, err

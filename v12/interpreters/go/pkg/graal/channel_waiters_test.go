@@ -10,6 +10,7 @@ import (
 )
 
 func TestChannelWaiterTransitions(t *testing.T) {
+	openJars(t)
 	jar := compileJar(t, "channel_waiters.able", "fn main() {}")
 	dir := t.TempDir()
 	source := filepath.Join(dir, "ChannelWaiterCheck.java")

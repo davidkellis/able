@@ -31,6 +31,7 @@ func TestHashHandleCachePreservesMutationAndArgumentOrder(t *testing.T) {
 }
 
 func TestHashHandleCacheRequiresCanonicalAliasIdentity(t *testing.T) {
+	openJars(t)
 	source := `import able.kernel.{HashMapHandle::ActualHandle}
 type HashMapHandle=i64;
 struct Native {handle:ActualHandle}

@@ -9,6 +9,7 @@ import (
 )
 
 func TestPrivateArrayReserveCanonicalKernelAndPipeReach(t *testing.T) {
+	openJars(t)
 	java := graalJava(t)
 	for _, entry := range []string{
 		filepath.Join("..", "..", "..", "..", "graal", "benchmarks", "concurrency", "pipe_stream.able"),

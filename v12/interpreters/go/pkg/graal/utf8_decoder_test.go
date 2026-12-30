@@ -10,6 +10,7 @@ import (
 )
 
 func TestUTF8DecoderMatchesStrictJDKValuesAndErrorOffsets(t *testing.T) {
+	openJars(t)
 	jar := compileJar(t, "utf8_decoder.able", "fn main() {}")
 	directory := t.TempDir()
 	source := `import able.prog.UnicodeFold;

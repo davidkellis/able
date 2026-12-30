@@ -10,6 +10,7 @@ import (
 )
 
 func TestImportedProducerSitesReleaseRetiredCallerLoaders(t *testing.T) {
+	openJars(t)
 	jar := compileJar(t, "producer_lifetime_runtime.able", "fn main(){}")
 	root := t.TempDir()
 	source := `package able.prog;

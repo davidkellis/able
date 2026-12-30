@@ -197,33 +197,16 @@ func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string
 		origin := foreignCarrierOrigin(layout, map[string]bool{})
 		rows = append(rows, "N\t"+carrier+"\t"+origin)
 		rows = append(rows, unresolvedForeignProofs(carrier, layout, origin)...)
-		seen := map[*ifaceLayout]bool{}
-		for _, owner := range implementationLayoutsWithCarrier(layoutSelfType(layout), layout) {
-			for _, method := range owner.methodImpls {
-				seen[method.iface] = true
-			}
-			for _, method := range owner.genericImpls {
-				seen[method.via] = true
-			}
-		}
+		seen := layoutImplementations(layout)
 		for _, iface := range distinctImplementations(seen) {
 			impl := iface.implementation
 			viewName := ""
 			if impl.target.same(layoutSelfType(layout)) {
-				viewName = interfaceViewName(layoutSelfType(layout), valType{kind: kindInterface, class: iface.className}) + "_" + implementationIdentity(iface)
-				view := interfaceView{value: layoutSelfType(layout), iface: iface, layout: layout}
-				existing, captured := interfaceViews[viewName]
-				if captured {
-					view = existing
-				}
-				_, iterator := iteratorElement(valType{kind: kindInterface, class: iface.className})
-				if body, err := emitInterfaceViewClass(viewName, view); err == nil && (!iterator || captured) {
+				// A proof remains present even when a required ABI slot is not
+				// lowered. It must never turn into false nonconformance.
+				var body []byte
+				if viewName, body = implementationView(layout, iface); viewName != "" {
 					classes[viewName+".class"] = body
-					interfaceViews[viewName] = view
-				} else {
-					// A proof remains present even when a required ABI slot is not
-					// lowered. It must never turn into false nonconformance.
-					viewName = ""
 				}
 			}
 			var dominated []string
@@ -267,6 +250,37 @@ func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string
 		}
 	}
 	return []byte("ABLE-JVM-INTERFACE-PROOFS-5\n" + strings.Join(unique, "\n") + "\n")
+}
+
+// implementationView makes the view of a struct as an interface it implements,
+// "" when the implementation has no body for a slot.
+func implementationView(layout *structLayout, iface *ifaceLayout) (string, []byte) {
+	name := interfaceViewName(layoutSelfType(layout), valType{kind: kindInterface, class: iface.className}) + "_" + implementationIdentity(iface)
+	view, captured := interfaceViews[name]
+	if !captured {
+		view = interfaceView{value: layoutSelfType(layout), iface: iface, layout: layout}
+	}
+	_, iterator := iteratorElement(valType{kind: kindInterface, class: iface.className})
+	body, err := emitInterfaceViewClass(name, view)
+	if err != nil || iterator && !captured {
+		return "", nil
+	}
+	interfaceViews[name] = view
+	return name, body
+}
+
+// layoutImplementations lists the interfaces that a struct implements.
+func layoutImplementations(layout *structLayout) map[*ifaceLayout]bool {
+	seen := map[*ifaceLayout]bool{}
+	for _, owner := range implementationLayoutsWithCarrier(layoutSelfType(layout), layout) {
+		for _, method := range owner.methodImpls {
+			seen[method.iface] = true
+		}
+		for _, method := range owner.genericImpls {
+			seen[method.via] = true
+		}
+	}
+	return seen
 }
 
 // distinctImplementations leaves out builds of one implementation that differ

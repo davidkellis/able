@@ -563,9 +563,7 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	classes[dynamicResultsPath] = resultMetadata
 	classes[dynamicArgumentsPath] = argumentMetadata
 	classes["META-INF/able-entry-executor"] = []byte("virtual\n")
-	fixed := fixedClasses(build.main)
-	delete(fixed, exitStatusTableClass) // needs all views
-	for class, emit := range fixed {
+	for class, emit := range fixedClasses(build.main) {
 		body, err := emit()
 		if err != nil {
 			return nil, err

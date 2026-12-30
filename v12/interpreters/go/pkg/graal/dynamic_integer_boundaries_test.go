@@ -31,6 +31,7 @@ func runIntegerComparisonControl(t *testing.T, name, body string) {
 }
 
 func TestDynamicIntegerComparisonBoundaryMatrix(t *testing.T) {
+	openJars(t)
 	runIntegerComparisonControl(t, "IntegerComparisonMatrix", `
 import java.math.BigInteger;
 import java.util.*;
@@ -62,6 +63,7 @@ public final class IntegerComparisonMatrix {
 }
 
 func TestDynamicIntegerComparisonObservationOrder(t *testing.T) {
+	openJars(t)
 	runIntegerComparisonControl(t, "IntegerComparisonViews", `
 public final class IntegerComparisonViews {
  static final StringBuilder order=new StringBuilder();

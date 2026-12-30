@@ -11,10 +11,12 @@ import (
 )
 
 func TestForeignInterfaceLinkCacheReleasesOldConsumers(t *testing.T) {
+	openJars(t)
 	runForeignInterfaceRetentionCheck(t, "ForeignInterfaceRetentionCheck", "live_consumers ")
 }
 
 func TestForeignInterfacePublicationReleasesReplacedOwners(t *testing.T) {
+	openJars(t)
 	runForeignInterfaceRetentionCheck(t, "PublishedProofRetentionCheck", "live_publishers 1")
 }
 
@@ -41,5 +43,6 @@ func runForeignInterfaceRetentionCheck(t *testing.T, name, expected string) {
 }
 
 func TestForeignInterfaceCachedAdapterReleasesItsFirstReceiver(t *testing.T) {
+	openJars(t)
 	runForeignInterfaceRetentionCheck(t, "CapturedAdapterReceiverCheck", "receiver_released")
 }

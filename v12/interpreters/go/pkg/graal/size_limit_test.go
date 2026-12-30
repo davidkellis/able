@@ -10,6 +10,7 @@ import (
 )
 
 func TestSizeLimitsWithoutAllocating(t *testing.T) {
+	openJars(t)
 	java := graalJava(t)
 	jar := compileJar(t, "sizes_oracle.able", "fn main() {}")
 	classes := t.TempDir()

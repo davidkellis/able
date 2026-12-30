@@ -25,6 +25,7 @@ func TestKernelUnicodeBridgeRoundTripsAndFailures(t *testing.T) {
 }
 
 func TestUnicodeBridgeMatchesReferenceAcrossAllCodepoints(t *testing.T) {
+	openJars(t)
 	java := graalJava(t)
 	jar := compileJar(t, "unicode_oracle.able", "fn main() {}")
 	classes := t.TempDir()

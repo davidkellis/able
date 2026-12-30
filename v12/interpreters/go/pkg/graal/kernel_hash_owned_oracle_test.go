@@ -14,6 +14,7 @@ import (
 )
 
 func TestCompiledHashOwnershipRegistryRoots(t *testing.T) {
+	openJars(t)
 	source := `import able.kernel.{HashMap}
 fn owned_factory()->HashMap String i64 {map:HashMap String i64:=HashMap.new();map.raw_set("a",7_i64);map}
 fn owned_copy(map:HashMap String i64)->HashMap String i64 {map.raw_clone()}

@@ -9,6 +9,13 @@ import (
 	"testing"
 )
 
+// openJars makes the programs that a test compiles hold the whole runtime and
+// the functions that nothing calls, for code outside the program that uses them.
+func openJars(t *testing.T) {
+	t.Helper()
+	t.Setenv("ABLE_GRAAL_PRUNE", "open")
+}
+
 func jarNames(t *testing.T, jar []byte) map[string]bool {
 	t.Helper()
 	archive, err := zip.NewReader(bytes.NewReader(jar), int64(len(jar)))

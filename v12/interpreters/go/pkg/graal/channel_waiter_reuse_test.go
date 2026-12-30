@@ -10,6 +10,7 @@ import (
 )
 
 func TestRendezvousWaiterReuseCloseAndCancellation(t *testing.T) {
+	openJars(t)
 	jar := compileJar(t, "rendezvous_reuse.able", "fn main()->void {}")
 	java := graalJava(t)
 	classes := t.TempDir()

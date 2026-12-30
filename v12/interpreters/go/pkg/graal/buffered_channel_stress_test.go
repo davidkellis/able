@@ -12,6 +12,7 @@ import (
 // Races on buffered channels: delivery, order, close, cancellation, await and
 // lost wake-ups, on several carriers and on one.
 func TestBufferedChannelStress(t *testing.T) {
+	openJars(t)
 	jar := compileJar(t, "channel_stress.able", "fn main()->void {}")
 	java := graalJava(t)
 	classes := t.TempDir()

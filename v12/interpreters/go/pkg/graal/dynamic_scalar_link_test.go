@@ -10,6 +10,7 @@ import (
 )
 
 func TestDynamicScalarLinkPublicationAndEffects(t *testing.T) {
+	openJars(t)
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	jar := compileJar(t, "dynamic_scalar_link.able", "fn main() {}")
 	dir, java := t.TempDir(), graalJava(t)
