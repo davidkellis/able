@@ -19,7 +19,7 @@ func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 		return nil, g.fail(expr, "spawn needs a body")
 	}
 	if g.spawnFns == nil {
-		g.spawnFns = map[*ast.SpawnExpression]*fnSig{}
+		g.spawnFns, g.spawnOrder = map[*ast.SpawnExpression]*fnSig{}, map[*ast.SpawnExpression]int{}
 	}
 	if sig := g.spawnFns[expr]; sig != nil {
 		g.contextualSpawnBlockResult(expr, sig)
@@ -42,7 +42,7 @@ func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 				}
 			}
 		}
-		g.spawnFns[expr] = sig
+		g.noteSpawnFn(expr, sig)
 		if _, err := g.functionReturn(sig); err != nil {
 			delete(g.spawnFns, expr)
 			return nil, err
@@ -63,7 +63,7 @@ func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 	defer func() { g.hint, g.hinted = previous, hinted }()
 	if sig, found, err := g.safeSpawnFunction(call); found || err != nil {
 		if err == nil {
-			g.spawnFns[expr] = sig
+			g.noteSpawnFn(expr, sig)
 		}
 		return sig, err
 	}
@@ -74,7 +74,7 @@ func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 		target := &partialPlan{sig: plan.sig, ret: plan.sig.ret}
 		target.captureArguments(plan.sig.params, plan.call.Arguments)
 		sig := capturedSpawnSignature(target)
-		g.spawnFns[expr] = sig
+		g.noteSpawnFn(expr, sig)
 		return sig, nil
 	}
 	if typ, owned, err := g.placeholderType(call); owned || err != nil {
@@ -82,17 +82,17 @@ func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 			return nil, err
 		}
 		sig := capturedSpawnResult(call, typ)
-		g.spawnFns[expr] = sig
+		g.noteSpawnFn(expr, sig)
 		return sig, nil
 	}
 	if binding, found := g.dynFunctionBinding(call.Callee); found {
 		sig := g.dynamicSpawnFunction(call, binding, expected)
-		g.spawnFns[expr] = sig
+		g.noteSpawnFn(expr, sig)
 		return sig, nil
 	}
 	if sig, err := g.spawnedKernelCall(call); sig != nil || err != nil {
 		if err == nil {
-			g.spawnFns[expr] = sig
+			g.noteSpawnFn(expr, sig)
 		}
 		return sig, err
 	}
@@ -103,7 +103,7 @@ func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 			}
 			sig, err := g.openMemberSpawnFunction(member, expected)
 			if err == nil {
-				g.spawnFns[expr] = sig
+				g.noteSpawnFn(expr, sig)
 			}
 			return sig, err
 		}
@@ -111,7 +111,7 @@ func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 		if expected != nil {
 			sig.ret = valueType(*expected)
 		}
-		g.spawnFns[expr] = sig
+		g.noteSpawnFn(expr, sig)
 		return sig, nil
 	}
 	if fn := g.localDynamicFunction(call.Callee); fn != nil && len(call.TypeArguments) == 0 {
@@ -120,7 +120,7 @@ func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 			// Let the ordinary live call construct the producer's partial.
 			typ := funcType(fn.params[len(args):], valueType(fn.ret))
 			sig := capturedSpawnResult(call, typ)
-			g.spawnFns[expr] = sig
+			g.noteSpawnFn(expr, sig)
 			return sig, nil
 		}
 	}
@@ -130,7 +130,7 @@ func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 		}
 		if !plan.invoke && plan.typ.kind == kindFunc {
 			sig := capturedSpawnResult(call, plan.typ)
-			g.spawnFns[expr] = sig
+			g.noteSpawnFn(expr, sig)
 			return sig, nil
 		}
 	}
@@ -188,6 +188,6 @@ func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 		}
 		sig = &fnSig{name: "$spawn_callable", params: append([]valType{callee}, shape.params...), ret: shape.ret, desc: methodDesc(shape.params, shape.ret), spawnCallable: &callee}
 	}
-	g.spawnFns[expr] = sig
+	g.noteSpawnFn(expr, sig)
 	return sig, nil
 }

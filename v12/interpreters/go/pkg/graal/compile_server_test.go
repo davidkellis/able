@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -89,7 +90,7 @@ func recordCompilations(t *testing.T, compiler, java, jar, directory string, env
 	wrapper := filepath.Join(saved, "compiler")
 	// The runtime removes its files; the copies are put back afterwards.
 	script := `#!/bin/sh
-n=$(($(cat "$RECORD/count" 2>/dev/null || echo 0) + 1)); echo $n > "$RECORD/count"
+n=1; while ! mkdir "$RECORD/$n" 2>/dev/null; do n=$((n + 1)); done
 printf '%s\0' "$@" > "$RECORD/$n.arguments"
 "$RECORD_COMPILER" "$@" > "$RECORD/$n.output" 2>&1; code=$?
 echo $code > "$RECORD/$n.exit"
@@ -152,7 +153,7 @@ func replayCompilations(t *testing.T, server *testCompileServer, requests []reco
 		if err != nil {
 			t.Fatalf("request %d: %v", i+1, err)
 		}
-		if fmt.Sprint(status) != request.exit || !bytes.Equal(output, request.output) {
+		if fmt.Sprint(status) != request.exit || !bytes.Equal(steadyOutput(output), steadyOutput(request.output)) {
 			t.Errorf("request %d: status %d, output %q; a new process has status %s, output %q", i+1, status, output, request.exit, request.output)
 		}
 		written, _ := os.ReadFile(request.artifact)
@@ -170,6 +171,14 @@ func replayCompilations(t *testing.T, server *testCompileServer, requests []reco
 		check(i)
 	}
 }
+
+// steadyOutput leaves out the random part of the name of the entry file that a
+// package is compiled through, which an error can mention.
+func steadyOutput(output []byte) []byte {
+	return packageEntryName.ReplaceAll(output, []byte("$1"))
+}
+
+var packageEntryName = regexp.MustCompile("(able.dynamic.package.entry.)[0-9]+")
 
 func differingEntries(first, second []byte) string {
 	bodies := func(jar []byte) map[string]string {

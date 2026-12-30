@@ -40,7 +40,7 @@ func (g *gen) safeSpawnFunction(call *ast.FunctionCall) (*fnSig, bool, error) {
 		if matchErr == nil && plan != nil {
 			sig := capturedSpawnSignature(plan)
 			expr := &ast.SpawnExpression{Expression: member.expr}
-			g.spawnFns[expr] = sig
+			g.noteSpawnFn(expr, sig)
 			result := valueType(sig.ret)
 			if result.kind != kindOption {
 				result = outcomeType(kindOption, result)

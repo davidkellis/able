@@ -46,7 +46,7 @@ func (g *gen) openMemberSpawnFunction(member *openMemberCallPlan, expected *valT
 	if plan.sig == nil {
 		plan.sig = plan.fieldSig
 	}
-	g.spawnFns[plan.field] = plan.fieldSig
+	g.noteSpawnFn(plan.field, plan.fieldSig)
 	result := &fnSig{name: "$spawn_open_member", ret: dynamicValueType(), spawnOpenMember: plan}
 	if expected != nil {
 		applyOpenMemberSpawnContext(result, *expected)

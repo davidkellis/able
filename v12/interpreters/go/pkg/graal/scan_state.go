@@ -1,6 +1,12 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"cmp"
+	"maps"
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 func (g *gen) initScanState(fn *ast.FunctionDefinition) {
 	desugarSyntax(fn.Body)
@@ -24,7 +30,7 @@ func (g *gen) initScanState(fn *ast.FunctionDefinition) {
 	g.awaitCollections = map[*ast.AwaitExpression]*ast.BlockExpression{}
 	g.structLiteralTypes = map[*ast.StructLiteral]valType{}
 	g.structLiteralSlots = map[*ast.StructLiteral][]binding{}
-	g.spawnFns = map[*ast.SpawnExpression]*fnSig{}
+	g.spawnFns, g.spawnOrder = map[*ast.SpawnExpression]*fnSig{}, map[*ast.SpawnExpression]int{}
 	g.spawnArgs = map[*ast.SpawnExpression][]binding{}
 	if activeGlobals != nil {
 		for id, field := range activeGlobals.byID {
@@ -64,4 +70,19 @@ func (g *gen) initScanState(fn *ast.FunctionDefinition) {
 	g.numericUnions = map[*ast.BinaryExpression]*numericUnionPlan{}
 	g.numericUnaryUnions = map[*ast.UnaryExpression]*numericUnaryUnionPlan{}
 	g.initIndexState()
+}
+
+func (g *gen) noteSpawnFn(expr *ast.SpawnExpression, sig *fnSig) {
+	g.spawnFns[expr] = sig
+	if _, known := g.spawnOrder[expr]; !known {
+		g.spawnOrder[expr] = len(g.spawnOrder)
+	}
+}
+
+// orderedSpawns lists spawnFns in a fixed order, so that equal sources give
+// equal code.
+func (g *gen) orderedSpawns() []*ast.SpawnExpression {
+	return slices.SortedFunc(maps.Keys(g.spawnFns), func(a, b *ast.SpawnExpression) int {
+		return cmp.Compare(g.spawnOrder[a], g.spawnOrder[b])
+	})
 }

@@ -200,6 +200,7 @@ type gen struct {
 	rawFuture              bool
 	futureExpected         *valType
 	spawnFns               map[*ast.SpawnExpression]*fnSig
+	spawnOrder             map[*ast.SpawnExpression]int // when noteSpawnFn first had it
 	immediateJoins         map[*ast.SpawnExpression]bool
 	spawnArgs              map[*ast.SpawnExpression][]binding
 	partials               map[ast.Expression]*partialPlan
@@ -352,7 +353,8 @@ func (g *gen) prescan(fn *ast.FunctionDefinition) error {
 	if (len(g.ensures) != 0 || g.leavesBreakpoints) && g.fn.ret.kind != kindVoid {
 		g.returnLocal = g.allocSlot(g.fn.ret)
 	}
-	for expr, sig := range g.spawnFns {
+	for _, expr := range g.orderedSpawns() {
+		sig := g.spawnFns[expr]
 		if _, block := expr.Expression.(*ast.BlockExpression); block {
 			continue
 		}
