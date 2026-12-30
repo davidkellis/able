@@ -34,7 +34,7 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 	// Concrete arguments constrain the call before its result context. Untyped
 	// literals, empty aggregates and lambdas receive the remaining context later.
 	for i, arg := range call.Arguments {
-		if untypedInteger(arg) || contextualCallArgument(arg) {
+		if untypedNumber(arg) || contextualCallArgument(arg) {
 			continue
 		}
 		typ, err := g.inferGenericArgument(tmpl, arg, i, bound, fixed)
@@ -229,7 +229,7 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 	}
 	// An unsuffixed literal adopts the type its resolved parameter supplies
 	// (§7.1.4), including a nullable or union that holds it.
-	if err == nil && untypedInteger(arg) && wantErr == nil && !typ.same(want) && want.kind != kindInterface && g.assignable(typ, want) {
+	if err == nil && untypedNumber(arg) && wantErr == nil && !typ.same(want) && want.kind != kindInterface && g.assignable(typ, want) {
 		typ = want
 	}
 	// So does an array literal, which is inferred after the result context

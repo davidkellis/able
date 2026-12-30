@@ -188,6 +188,8 @@ func untypedInteger(expr ast.Expression) bool {
 	return ok && lit.IntegerType == nil
 }
 
+func untypedNumber(expr ast.Expression) bool { return untypedInteger(expr) || untypedFloat(expr) }
+
 func untypedFloat(expr ast.Expression) bool {
 	if unary, ok := expr.(*ast.UnaryExpression); ok && unary.Operator == ast.UnaryOperatorNegate {
 		expr = unary.Operand
@@ -246,6 +248,11 @@ func (g *gen) emitExpectedRaw(expr ast.Expression, want valType) (valType, error
 		*ast.RescueExpression, *ast.EnsureExpression, *ast.OrElseExpression,
 		*ast.BinaryExpression, *ast.UnaryExpression, *ast.SpawnExpression:
 		g.hint, g.hinted = want, true
+	case *ast.PropagationExpression, *ast.UnwrapExpression:
+		// A success value is never itself an outcome.
+		if success, err := g.outcomeSuccessType(want); err == nil && success.kind != kindNever {
+			g.hint, g.hinted = success, true
+		}
 	case *ast.Identifier, *ast.MemberAccessExpression:
 		if callable, ok := g.callableContext(want); ok {
 			g.hint, g.hinted = callable, true

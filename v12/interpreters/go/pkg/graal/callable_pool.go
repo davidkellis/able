@@ -165,7 +165,12 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 		}
 	}
 
+	previous := g.staticSite
+	if len(site) != 0 {
+		g.staticSite = site[0]
+	}
 	prepared, err := g.prepareGenericMember(value, name, args, explicit)
+	g.staticSite = previous
 	if err != nil {
 		failure = err
 	}

@@ -1,0 +1,15 @@
+{
+  "description": "a literal in a generic argument takes the enclosing parameter's type, also through an interface",
+  "expect": {
+    "stdout": [
+      "true",
+      "true",
+      "true",
+      "true",
+      "false",
+      "true",
+      "true"
+    ],
+    "exit": 0
+  }
+}

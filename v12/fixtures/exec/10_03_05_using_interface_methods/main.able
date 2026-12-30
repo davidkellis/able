@@ -1,0 +1,42 @@
+## `using` applies to the bounds of an interface's method: those of its own
+## type parameters and those of its `where` clause on the interface's or the
+## receiver's parameters, per call and per scope (spec 10.3.5).
+Desc = impl<T> Ord for T where T: Ord {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+}
+ByLast = impl Ord for i32 {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
+  fn cmp(self: Self, other: Self) -> Ordering { (self % 10).cmp(other % 10) }
+}
+interface Pick T for Self {
+  fn both(self: Self) -> (Array T);
+  fn bigger<U>(self: Self, a: U, b: U) -> U where U: Ord { if a.cmp(b) == Greater { a } else { b } }
+  fn top(self: Self) -> T where T: Ord { all := self.both(); if all[0]!!.cmp(all[1]!!) == Greater { all[0]!! } else { all[1]!! } }
+  fn mixed<U>(self: Self, other: U) -> String where T: Ord, U: Ord { `${self.top()} ${self.bigger(other, other)}` }
+}
+struct Two T { a: T, b: T }
+impl Pick T for Two T { fn both(self: Self) -> Array T { [self.a, self.b] } }
+impl Pick T for Array T { fn both(self: Self) -> Array T { self } fn bigger<U>(self: Self, a: U, b: U) -> U where U: Ord { if a < b { b } else { a } } }
+
+fn main() -> void {
+  two := Two { a: 19, b: 21 }
+  print(two.bigger(19, 21))
+  print(two.bigger(19, 21) using ByLast)
+  print(two.bigger("a", "b") using Desc)
+  print(two.top())
+  print(two.top() using ByLast)
+  print(two.top() using Desc)
+  print([19, 21].bigger(19, 21) using ByLast)
+  print([19, 21].top() using ByLast)
+  print(two.mixed("x") using Desc)
+  do {
+    using ByLast
+    print(two.bigger(19, 21))
+    print(two.top())
+    print([19, 21].top())
+    print([19, 21].bigger(19, 21))
+    print(two.top() using Desc)
+  }
+  print(two.top())
+}

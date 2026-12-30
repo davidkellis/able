@@ -1,0 +1,24 @@
+import able.collections.array
+import able.collections.hash_set.{HashSet}
+Desc = impl<T> Ord for T where T: Ord {
+  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+}
+## Default methods of the library whose clause bounds the element type.
+fn main() -> void {
+  xs := [3, 1, 2]
+  s: HashSet i32 := HashSet.new()
+  s.add(4); s.add(6)
+  do { using Desc
+    print([3, 1, 2].sorted())
+    print(xs.sorted())
+    print(s.sorted())
+    print(xs.max())
+    ys := xs.clone()
+    ys.sort()
+    print(ys)
+  }
+  print(xs.sorted())
+  xs.sort() using Desc
+  print(xs)
+}

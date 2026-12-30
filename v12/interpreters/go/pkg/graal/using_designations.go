@@ -90,7 +90,14 @@ func (g *gen) designatedValueIn(scope *designationScope, value valType, depth in
 	}
 	original := value
 	attached := map[string]bool{} // interfaces an inner designation supplies
-	for _, impl := range g.effectiveDesignations(scope) {
+	designations := g.effectiveDesignations(scope)
+	if scope.call {
+		designations = g.effectiveDesignations(&designationScope{names: scope.names})
+		if scope.parent != nil {
+			value = g.designatedValueIn(scope.parent, value, depth)
+		}
+	}
+	for _, impl := range designations {
 		evidence := namedPrerequisiteEvidence(impl, value)
 		if err := ensureNamedImplementation(impl, evidence, g.structs); err != nil {
 			continue
@@ -109,7 +116,7 @@ func (g *gen) designatedValueIn(scope *designationScope, value valType, depth in
 			value = withSelectedCallDictionary(value, dictionary, dictionary.className)
 		}
 	}
-	if len(value.dictionaries) != len(original.dictionaries) || len(original.dictionaries) != 0 || len(value.arguments) == 0 {
+	if len(value.dictionaries) != len(original.dictionaries) || len(original.dictionaries) != 0 {
 		return value
 	}
 	// A composite proof built here (Pair Point: Ord through Pair's derived
@@ -129,6 +136,11 @@ func (g *gen) designatedValueIn(scope *designationScope, value valType, depth in
 	if arguments != nil {
 		value.arguments = arguments
 	}
+	if value.kind == kindArray && value.elem != nil {
+		if elem := g.designatedValueIn(scope, *value.elem, depth+1); !sameDictionaries(elem, *value.elem) {
+			value.elem = &elem
+		}
+	}
 	return value
 }
 
@@ -146,7 +158,7 @@ func sameDictionaries(a, b valType) bool {
 			return false
 		}
 	}
-	return true
+	return a.elem == nil || b.elem == nil || a.elem == b.elem || sameDictionaries(*a.elem, *b.elem)
 }
 
 // carriesFamily reports a value impl already applies to: a named

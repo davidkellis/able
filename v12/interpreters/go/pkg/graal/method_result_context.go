@@ -27,7 +27,11 @@ func (g *gen) inferInterfaceMemberArguments(method ifaceMethod, args []ast.Expre
 	if err != nil {
 		return nil, err
 	}
-	bound, err = bindCall(template, nil, types, g.structs, g.ifaces, nil, bound)
+	var designate func(valType) valType
+	if site := g.staticSite; site != nil && designationRegionOf[site] != nil {
+		designate = func(value valType) valType { return g.designatedValue(site, value) }
+	}
+	bound, err = bindCallDictionaries(template, nil, types, g.structs, g.ifaces, nil, nil, designate, bound)
 	if err != nil {
 		return nil, err
 	}

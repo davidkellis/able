@@ -1110,5 +1110,11 @@
   {"id": "exec/08_01_02_unit_patterns_at_top_level", "status": "seeded", "spec_sections": ["8.1.2", "4.5.1"], "focus": "unit struct names as patterns in closures and statements at the top level"},
   {"id": "exec/10_01_method_type_parameter_names", "status": "seeded", "spec_sections": ["7.1.5", "10.1", "10.2"], "focus": "a method's type parameters are its own, whatever its type or interface calls theirs"},
   {"id": "exec/10_03_static_methods_of_union_members", "status": "seeded", "spec_sections": ["10.2.5", "10.3.2"], "focus": "static methods of an implementation for a union belong to the union, not to a member or subset"},
-  {"id": "exec/10_03_static_methods_of_union_members_diag", "status": "seeded", "spec_sections": ["10.3.2"], "focus": "a member of a union does not meet a bound through the union's static methods"}
+  {"id": "exec/10_03_static_methods_of_union_members_diag", "status": "seeded", "spec_sections": ["10.3.2"], "focus": "a member of a union does not meet a bound through the union's static methods"},
+  {"id": "exec/07_01_04_expected_type_of_success_values", "status": "seeded", "spec_sections": ["7.1.4", "11.2"], "focus": "the expected type of !, !! and or is that of the operand's success value"},
+  {"id": "exec/07_01_04_literals_through_interface_parameters", "status": "seeded", "spec_sections": ["6.1.1", "7.1.4"], "focus": "a literal in a generic argument takes the enclosing parameter's type, also through an interface"},
+  {"id": "exec/06_01_02_float_literals_in_generic_calls", "status": "seeded", "spec_sections": ["6.1.1", "6.1.2", "7.1.4"], "focus": "an unsuffixed float literal argument waits for the type parameter's type"},
+  {"id": "exec/10_03_05_using_interface_methods", "status": "seeded", "spec_sections": ["10.3.5"], "focus": "using clauses and declarations supply the bounds of interface methods"},
+  {"id": "exec/10_03_05_using_library_default_methods", "status": "seeded", "spec_sections": ["10.3.5"], "focus": "using reaches default methods whose where clause bounds the element type"},
+  {"id": "exec/06_01_09_map_literal_interface_values", "status": "seeded", "spec_sections": ["4.1.7", "6.1.9"], "focus": "map literal values convert into an interface value type"}
 ]

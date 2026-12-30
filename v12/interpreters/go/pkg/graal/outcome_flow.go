@@ -37,6 +37,18 @@ func (g *gen) outcomeSuccessType(typ valType) (valType, error) {
 	return g.unionOf(successes)
 }
 
+// expectSuccess makes the expected type that of a success value, which is what
+// an expected type says about the operand of `or` (spec 7.1.4).
+func (g *gen) expectSuccess() func() {
+	previous := g.hint
+	if g.hinted {
+		if success, err := g.outcomeSuccessType(g.hint); err == nil && success.kind != kindNever {
+			g.hint = success
+		}
+	}
+	return func() { g.hint = previous }
+}
+
 // unionCanFail reports whether a union has a nil or Error member at any depth.
 // One that has none is a success as a whole: it keeps its declared type, and
 // with it the methods of that type.
@@ -288,7 +300,9 @@ func (g *gen) emitOrElse(expr *ast.OrElseExpression) (valType, error) {
 		}
 		inner, _, err = g.emitDynScalarCall(call, mode)
 	} else {
+		leave := g.expectSuccess()
 		inner, err = g.emitTransferExpr(expr.Expression)
+		leave()
 	}
 	g.rawFuture = previous
 	if err != nil {

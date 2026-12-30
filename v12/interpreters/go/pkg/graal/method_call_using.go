@@ -86,6 +86,13 @@ func (g *gen) prepareUsingMethodCall(expr ast.Expression) (*usingMethodPlan, err
 		}
 		return &usingMethodPlan{sig: sig, call: normalized}, nil
 	}
+	if candidate != nil && candidate.bound != nil {
+		// An interface method takes its bounds from its receiver's type and its
+		// own parameters: the call is written where these are designated.
+		designationRegionOf[call.Callee] = &designationScope{parent: designationRegionOf[call.Callee], names: call.Using, call: true}
+		call.Using = nil
+		return nil, nil
+	}
 	if candidate == nil || candidate.methodBinding == nil {
 		return nil, g.fail(call.Using[0], "using requires a method declaration with generic bounds")
 	}

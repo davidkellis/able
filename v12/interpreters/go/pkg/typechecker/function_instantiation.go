@@ -8,6 +8,7 @@ import (
 )
 
 func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.FunctionCall, argTypes []Type, expectedReturn Type) (FunctionType, []Diagnostic) {
+	expectedReturn = c.outcomeExpectation(expectedReturn, fnType)
 	sourceParams := sourceCallTypeParameters(fnType)
 	subst := make(map[string]Type)
 	var diags []Diagnostic
@@ -89,27 +90,15 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 				argNode = node
 			}
 		}
+		if untypedFloatArgument(call, i) {
+			continue // Like an integer literal, it waits for what fixes its type.
+		}
 		actual := c.fixedCallArgument(fnType.Params[i], argTypes[i], fixed, fnType.TypeParams)
 		diags = append(diags, c.inferTypeArguments(fnType.Params[i], actual, subst, argNode, i)...)
 	}
 
 	c.inferQualifiedInterfaceArguments(fnType, subst)
-	if expectedReturn != nil && !isUnknownType(expectedReturn) && len(fnType.TypeParams) > 0 {
-		needsInference := false
-		for _, param := range fnType.TypeParams {
-			if param.Name == "" {
-				continue
-			}
-			bound, ok := subst[param.Name]
-			if !ok || isPendingIntegerLiteral(bound) {
-				needsInference = true
-				break
-			}
-		}
-		if needsInference && !c.inferThroughExpectedInterface(fnType.Return, expectedReturn, subst) {
-			_ = c.inferTypeArguments(fnType.Return, expectedReturn, subst, call, -1)
-		}
-	}
+	diags = append(diags, c.inferFromExpectedReturn(fnType, call, argTypes[:paramLen], subst, expectedReturn)...)
 	if widened, ok := c.widenToExpectedReturn(fnType, argTypes, fixed, subst, expectedReturn); ok {
 		subst = widened
 	}
