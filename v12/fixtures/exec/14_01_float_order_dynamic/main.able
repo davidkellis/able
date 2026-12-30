@@ -1,0 +1,17 @@
+package exec_14_01_float_order_dynamic
+
+## The two orders of floats in run-time code and through its functions.
+import able.collections.array
+import able.numbers.float
+
+fn main() -> void {
+  p := dyn.def_package("floats.unit")!!
+  p.def("fn total<T: Ord>(a: T, b: T) -> bool { a < b }\nfn part<T: PartialOrd T>(a: T, b: T) -> bool { a < b }\nfn both<T: Ord>(a: T, b: T) -> String { `${a < b} ${part(a, b)}` }\nfn run() -> void {\n  nan := 0.0 / 0.0\n  print(total(1.0, nan))\n  print(part(1.0, nan))\n  print(both(1.0, nan))\n  print(1.0 < nan)\n  print([3.0, nan, 1.0].sorted())\n}")!!
+  dynimport floats.unit.{run, total, part, both}
+  run()
+  nan := f64.nan()
+  print(total(1.0, nan))
+  print(part(1.0, nan))
+  print(both(1.0, nan))
+  print(total(1, 2))
+}

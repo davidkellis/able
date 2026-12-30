@@ -509,7 +509,7 @@ struct Identifier [GenericParamList] [where <ConstraintList>] {
 ```
 -   **`Identifier`**: Struct type name.
 -   **`[GenericParamList]`**: Optional space-delimited generics (e.g., `T`, `K V: Display`). Constraints can be inline or in the `where` clause. When omitted, Able infers generic parameters from free type names appearing in the field types (see §7.1.5). For example, `struct Box { value: T }` implicitly declares `struct Box T { value: T }`.
--   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `GenericParamList`. The constraints must hold wherever the struct is named with concrete type arguments (`Sorted f64` is an error when `Sorted` requires `T: Ord`). Naming the struct with a type parameter in a function, method or struct signature implies the constraints inside that declaration (implied bounds); its callers must still satisfy them. A value of the struct keeps the implementations that satisfied these constraints where it was constructed (§10.3.6).
+-   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `GenericParamList`. The constraints must hold wherever the struct is named with concrete type arguments (`Sorted Person` is an error when `Sorted` requires `T: Ord` and `Person` does not implement it). Naming the struct with a type parameter in a function, method or struct signature implies the constraints inside that declaration (implied bounds); its callers must still satisfy them. A value of the struct keeps the implementations that satisfied these constraints where it was constructed (§10.3.6).
 -   A named field may not share its name with a method of the struct's `methods` blocks; an interface method may have a field's name (§9.4).
 -   **`FieldName: Type`**: Defines a field with a unique name within the struct.
 
@@ -5933,7 +5933,32 @@ bytes obtained from `__able_String_from_builtin`.
 - Mixed int/float equality promotes to the wider float and compares with IEEE `==`, so `0 == 0.0` and `0 == -0.0`.
 - Ordering operators on floats use IEEE comparisons: any comparison involving `NaN` yields `false` for `<`, `<=`, `>`, and `>=`.
 
-Primitive interface impls mirror these intrinsic semantics; users should not expect approximate or epsilon-based equality from `==`.
+Primitive interface impls mirror these intrinsic semantics, except the total order of floats below; users should not expect approximate or epsilon-based equality from `==`.
+
+**The total order of floats.** `f32` and `f64` implement `Ord`. `Ord.cmp` orders numbers as `<` does, puts `NaN` after every other value, `inf` included, and makes `NaN` equal to itself and `-0.0` equal to `0.0`. It therefore agrees with `<` and `==` except where a `NaN` takes part, and everything that asks for `T: Ord` (`sort`, `sorted_by`, `min`, `max`, `TreeMap` keys, a derived `Ord`) accepts floats:
+
+```able
+[2.0, NaN, -1.0].sorted()   ## [-1.0, 2.0, NaN]
+[2.0, NaN, -1.0].max()      ## NaN
+```
+
+`Ord` does not extend `Eq`, and floats implement neither `Eq` nor `Hash`: a `NaN` that is not equal to itself could not be found again in a `HashMap`.
+
+The operators `<`, `<=`, `>` and `>=` have one of two meanings on floats, by what the code knows of the type:
+
+- Where the operand's type is `f32` or `f64` itself, or a type parameter bounded by `PartialOrd` without `Ord`, they are the IEEE comparisons.
+- Where the operand's type is a type parameter with a bound that is or extends `Ord`, `a < b` means `a.cmp(b)` is `Less` (and `<=`, `>`, `>=` likewise), as for every other type. This holds in the whole body of that declaration, its lambdas included, and is not passed on: a function bounded only by `PartialOrd` compares with IEEE semantics also when a function bounded by `Ord` calls it, and a result returned to a caller that sees `f64` is an ordinary `f64` there.
+
+```able
+fn less<T: Ord>(a: T, b: T) -> bool { a < b }
+fn partly_less<T: PartialOrd T>(a: T, b: T) -> bool { a < b }
+
+1.0 < NaN              ## false
+partly_less(1.0, NaN)  ## false
+less(1.0, NaN)         ## true: NaN comes last
+```
+
+`partial_cmp` on a float gives `Equal` when a `NaN` takes part, also through `T: Ord`.
 
 #### 14.1.6. Display & Errors
 
@@ -5968,7 +5993,7 @@ Built-in implementations:
 - Every integer and float type also ships with the operator and `Numeric` implementations listed in §14.1.4, under the same rules.
 - `nil` ships with an implicit `Clone` implementation only; cloning `nil` returns `nil`. It does not implement `Display`, `Default`, ordering, or `Hash` (a derived union `Hash` hashes a `nil` member as one fixed value, §10.2.6); `x == nil` is a member comparison (§14.1.5), and a union containing `nil` compares by the union rule there.
 - Float `Display` (used by `print`, interpolation and `to_string`) writes the shortest decimal digits that read back as the same value (for `f32`, the same `f32`). A value with magnitude in `[1e-4, 1e16)`, or zero, is written in plain decimal and always has a fractional part (`1.0`, `536870912.0`, `0.0001`, `-0.0`); other finite values use exponent notation with a lower-case `e`, no `+` sign and no leading zeros in the exponent (`1e16`, `1.5e-7`, `1e21`). Infinities are `inf` and `-inf`; NaN is `NaN`.
-- Floats (`f32`, `f64`) ship with implicit `Display`, `Clone`, `Default`, `PartialEq`, and `PartialOrd` implementations, plus the operator and `Numeric` implementations of §14.1.4. They do **not** implement `Eq`, `Ord`, or `Hash`. Use wrapper types (e.g., `NotNaN`, `FloatKey`) when hash-based containers or total ordering are required.
+- Floats (`f32`, `f64`) ship with implicit `Display`, `Clone`, `Default`, `PartialEq`, `PartialOrd`, and `Ord` implementations, plus the operator and `Numeric` implementations of §14.1.4. `Ord` is the total order of §14.1.5. They do **not** implement `Eq` or `Hash`. Use a wrapper type (e.g., the standard library's `FloatKey`) as the key of a hash-based container.
 - Opaque handle primitives (`IoHandle`, `ProcHandle`) ship with implicit implementations of `Display`, `Clone`, `Eq`, and `Hash` using identity semantics. They do **not** implement `Ord` or `Default`.
 - Primitive `Hash` implementations must feed raw bytes into the hasher using a
   canonical encoding: integers are hashed as fixed-width two's-complement big-endian

@@ -1158,5 +1158,9 @@
   {"id": "exec/08_01_condition_shadowing", "status": "seeded", "spec_sections": ["8.1.1", "5.1"], "focus": "a condition with := narrows an outer name in its branch"},
   {"id": "exec/05_03_shadowed_value_type_diag", "status": "seeded", "spec_sections": ["5.1", "8.1.1"], "focus": "the value of a shadowing declaration has the outer binding's type"},
   {"id": "exec/07_01_lambda_branch_nil", "status": "seeded", "spec_sections": ["7.1.4", "8.1.1"], "focus": "a lambda branch that waits for a parameter's type does not fix the result to nil"},
-  {"id": "exec/06_01_package_map_literal", "status": "seeded", "spec_sections": ["6.1.10", "14.1.6"], "focus": "an annotated package-level map literal; the text of maps with optional and plain values"}
+  {"id": "exec/06_01_package_map_literal", "status": "seeded", "spec_sections": ["6.1.10", "14.1.6"], "focus": "an annotated package-level map literal; the text of maps with optional and plain values"},
+  {"id": "exec/14_01_float_total_order", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "Floats order totally through Ord and by IEEE 754 elsewhere"},
+  {"id": "exec/14_01_float_order_uses", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "Named orders, searches, derived orders and trees of floats"},
+  {"id": "exec/14_01_float_order_dynamic", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "The two orders of floats in run-time code"},
+  {"id": "exec/14_01_float_order_diag", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "Floats implement neither Eq nor Hash"}
 ]

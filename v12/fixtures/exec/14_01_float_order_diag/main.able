@@ -1,0 +1,15 @@
+package exec_14_01_float_order_diag
+
+## Floats have Ord, but neither Eq nor Hash.
+fn key<T: Hash>(a: T) -> void { }
+fn same<T: Eq>(a: T, b: T) -> bool { a == b }
+struct P { a: f64 }
+derive Eq for P
+struct Q { a: f64 }
+derive Hash for Q
+fn main() -> void {
+  key(1.0)
+  same(1.0, 2.0)
+  m: HashMap f64 String := HashMap.new()
+  print([1.0].sorted())
+}

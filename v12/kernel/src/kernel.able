@@ -181,7 +181,7 @@ impl Default for bool { fn default() -> bool { false } }
 impl Default for char { fn default() -> char { '\u{0}' } }
 impl Default for String { fn default() -> String { "" } }
 
-## Primitive Eq/Ord/Hash implementations (floats only PartialEq/PartialOrd by default).
+## Primitive Eq/Ord/Hash implementations (floats have no Eq or Hash).
 ## Non-float primitives implement PartialEq/PartialOrd explicitly to satisfy base interfaces.
 impl PartialEq bool for bool {
   fn eq(self: Self, other: Self) -> bool { self == other }
@@ -510,6 +510,41 @@ impl PartialOrd f64 for f64 {
     if self < other { return Less {} }
     if self > other { return Greater {} }
     Equal {}
+  }
+}
+
+## `<` and `==` between floats follow IEEE 754, as does `partial_cmp`. `cmp` is
+## the total order that sorting needs: numbers in order, `-0.0` equal to `0.0`,
+## and NaN after everything and equal to itself. Generic code that knows only
+## `T: Ord` compares floats this way, also with `<` (spec 14.1.5).
+impl Ord for f32 {
+  fn partial_cmp(self: Self, other: Self) -> Ordering {
+    if self < other { return Less {} }
+    if self > other { return Greater {} }
+    Equal {}
+  }
+  fn cmp(self: Self, other: Self) -> Ordering {
+    if self < other { return Less {} }
+    if self > other { return Greater {} }
+    self_nan := self != self
+    other_nan := other != other
+    if self_nan == other_nan { return Equal {} }
+    if self_nan { Greater {} } else { Less {} }
+  }
+}
+impl Ord for f64 {
+  fn partial_cmp(self: Self, other: Self) -> Ordering {
+    if self < other { return Less {} }
+    if self > other { return Greater {} }
+    Equal {}
+  }
+  fn cmp(self: Self, other: Self) -> Ordering {
+    if self < other { return Less {} }
+    if self > other { return Greater {} }
+    self_nan := self != self
+    other_nan := other != other
+    if self_nan == other_nan { return Equal {} }
+    if self_nan { Greater {} } else { Less {} }
   }
 }
 

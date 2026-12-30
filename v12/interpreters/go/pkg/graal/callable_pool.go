@@ -227,7 +227,7 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 				receiver := methodReceiverType(value, method)
 				params := append([]valType{receiver}, method.method.params...)
 				ret := methodResultType(value, method)
-				if !method.method.selfRet && carriesNamed(value) {
+				if !method.method.selfRet && carriesChosen(value) {
 					ret = selfEvidenceResult(value, method)
 				}
 				shapes, generic := g.implementationCallableShapes(method, params)
