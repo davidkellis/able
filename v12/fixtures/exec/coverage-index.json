@@ -1107,5 +1107,8 @@
   {"id": "exec/06_07_runtime_spawn_placeholder", "status": "seeded", "spec_sections": ["6.7", " 7.6.3", " 12.2"], "focus": "spawn of a safe call with a placeholder in runtime-defined code gives a function"},
   {"id": "exec/14_01_05_union_numeric_members", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "two numbers held by different members of a union are unequal"},
   {"id": "exec/10_03_06_impl_for_named_arguments", "status": "seeded", "spec_sections": ["10.2", "10.3.6"], "focus": "an implementation for a bounded struct with a named type argument"},
-  {"id": "exec/08_01_02_unit_patterns_at_top_level", "status": "seeded", "spec_sections": ["8.1.2", "4.5.1"], "focus": "unit struct names as patterns in closures and statements at the top level"}
+  {"id": "exec/08_01_02_unit_patterns_at_top_level", "status": "seeded", "spec_sections": ["8.1.2", "4.5.1"], "focus": "unit struct names as patterns in closures and statements at the top level"},
+  {"id": "exec/10_01_method_type_parameter_names", "status": "seeded", "spec_sections": ["7.1.5", "10.1", "10.2"], "focus": "a method's type parameters are its own, whatever its type or interface calls theirs"},
+  {"id": "exec/10_03_static_methods_of_union_members", "status": "seeded", "spec_sections": ["10.2.5", "10.3.2"], "focus": "static methods of an implementation for a union belong to the union, not to a member or subset"},
+  {"id": "exec/10_03_static_methods_of_union_members_diag", "status": "seeded", "spec_sections": ["10.3.2"], "focus": "a member of a union does not meet a bound through the union's static methods"}
 ]

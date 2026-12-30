@@ -1,0 +1,44 @@
+struct Entry K V { key: K, value: V }
+interface Source T for Self {
+  fn first(self: Self) -> T;
+  fn pick<K>(self: Self, choose: T -> K) -> K { choose(self.first()) }
+  fn both<V, K>(self: Self, other: V, choose: (T, V) -> K) -> K { choose(self.first(), other) }
+}
+interface Lookup K V for M : Source (Entry K V) { fn at(self: Self, key: K) -> ?V; }
+struct One K V { entry: Entry K V }
+impl Source (Entry K V) for One K V { fn first(self: Self) -> Entry K V { self.entry } }
+impl Lookup K V for One K V { fn at(self: Self, key: K) -> ?V { self.entry.value } }
+struct Two K V { entry: Entry K V }
+impl Source (Entry K V) for Two K V {
+  fn first(self: Self) -> Entry K V { self.entry }
+}
+interface Tagger for T { fn tag<K>(self: Self, k: K) -> K; fn same_self<V>(self: Self, v: V) -> Self }
+impl Tagger for One K V {
+  fn tag<K>(self: Self, k: K) -> K { all: Array K := [k]; all[0]!! }
+  fn same_self<V>(self: Self, v: V) -> Self { self }
+}
+methods One K V {
+  fn swap<K>(self: Self, f: One String i64 -> K) -> K { f(One { entry: Entry { key: "z", value: 3_i64 } }) }
+  fn give<K>(self: Self, k: K) -> K { k }
+}
+fn use<K, S>(s: S, f: (Entry String i64) -> K) -> K where S: Source (Entry String i64) { s.pick(f) }
+fn look<K, S>(s: S, f: (Entry String i64) -> K) -> K where S: Lookup String i64 { s.pick(f) }
+fn main() -> void {
+  one := One { entry: Entry { key: "k", value: 7_i64 } }
+  print(one.pick { entry => entry.value })
+  print(one.pick { entry => entry.key })
+  print(one.pick<bool> { entry => entry.value > 3 })
+  print(one.both(true) { entry, flag => `${entry.key} ${entry.value} ${flag}` })
+  print(use(one) { e => e.value + 1 })
+  print(look(one) { e => e.value + 1 })
+  s: Source (Entry String i64) := one
+  print(s.pick { entry => entry.value })
+  l: Lookup String i64 := one
+  print(l.pick { entry => entry.key })
+  print(Source.pick(one, { entry => entry.value }))
+  print(Two { entry: Entry { key: 1, value: "v" } }.pick { e => e.value })
+  print(one.tag(true))
+  print(one.same_self(true).entry.value)
+  print(one.swap { o => o.entry.value })
+  print(one.give('c'))
+}

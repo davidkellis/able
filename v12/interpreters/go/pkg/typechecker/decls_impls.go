@@ -132,6 +132,7 @@ func (c *declarationCollector) collectImplementationDefinition(def *ast.Implemen
 	}
 
 	c.ensureImplementationGenericInference(def)
+	separateMethodParameters(def.GenericParams, def.Definitions)
 
 	var diags []Diagnostic
 	if def.InterfaceName == nil {
@@ -427,6 +428,7 @@ func (c *declarationCollector) collectMethodsDefinition(def *ast.MethodsDefiniti
 	}
 
 	c.ensureMethodsGenericInference(def)
+	separateMethodParameters(def.GenericParams, def.Definitions)
 
 	params, paramScope := c.convertGenericParams(def.GenericParams)
 	scope := copyTypeScope(paramScope)
