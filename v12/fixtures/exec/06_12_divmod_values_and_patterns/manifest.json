@@ -1,0 +1,19 @@
+{
+  "description": "DivMod is an ordinary generic struct in literals, patterns and signatures",
+  "expect": {
+    "stdout": [
+      "3",
+      "0",
+      "21",
+      "2",
+      "-3",
+      "4",
+      "1",
+      "2",
+      "1844674407370955161",
+      "5",
+      "DivMod { quotient: 3, remainder: 1 }"
+    ],
+    "exit": 0
+  }
+}

@@ -112,6 +112,11 @@ func (g *gen) scanStructPattern(p *ast.StructPattern, expect valType) error {
 	if err != nil {
 		return err
 	}
+	if layout == nil && p.StructType != nil {
+		// In this instance of a generic function the clause never matches
+		// (`case IntBox { v }` on a `Box T`); its body still has its types.
+		layout = g.namedStruct(p.StructType.Name)
+	}
 	if layout == nil {
 		return g.fail(p, "struct pattern does not match the subject")
 	}

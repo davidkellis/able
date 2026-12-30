@@ -1,0 +1,9 @@
+struct Er { n: i32 }
+impl Error for Er { fn message(self: Self) -> String { "Er" } fn cause(self: Self) -> ?Error { nil } }
+struct A { n: i32 }
+struct B { n: i32, b: bool }
+fn r(k: i32) -> !(A | B) { if k == 0 { A { n: 1 } } elsif k == 1 { B { n: 2, b: true } } else { Er { n: 3 } } }
+fn f(k: i32) -> i32 { B { n, b } := r(k) else { return -1 }; n }
+fn g(k: i32) -> i32 { Er { n } := r(k) else { return -1 }; n }
+fn h(k: i32) -> i32 { r(k) match { case A { n } => n, case B { n } => n * 10, case Er { n } => n * 100, case _: Error => 0 } }
+fn main() { for k in 0..2 { print(f(k)); print(g(k)); print(h(k)) } }

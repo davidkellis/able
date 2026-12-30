@@ -69,6 +69,12 @@ func (g *gen) assignmentPatternFacts(pat ast.Pattern, typ valType) (impossible, 
 		}
 		return false, len(p.Elements) != 0 || p.RestPattern == nil, nil
 	case *ast.StructPattern:
+		if plan, err := g.planUnionFields(p, typ); plan != nil || err != nil {
+			if err != nil {
+				return false, false, err
+			}
+			return g.unionFieldFacts(plan)
+		}
 		if member, applicable, found, err := g.patternUnionMember(p, typ); applicable || err != nil {
 			return g.narrowedPatternFacts(p, member, found, err)
 		}

@@ -9,6 +9,9 @@ func (g *gen) patternNominalMatches(name string, layout *structLayout) bool {
 		return false
 	}
 	if known := g.namedStruct(name); known != nil {
+		if known.template != nil && known.template == layout.template && known.template.name == name {
+			return true // a bare name matches every instance (spec 5.2.3)
+		}
 		return known.className == layout.className
 	}
 	if template := structTemplates[name]; template != nil {

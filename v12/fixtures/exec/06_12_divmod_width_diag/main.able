@@ -1,0 +1,1 @@
+fn main() { x := 9_i32; d: DivMod i64 := x /% 4 }

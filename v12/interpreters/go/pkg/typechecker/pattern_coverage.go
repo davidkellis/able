@@ -162,7 +162,7 @@ func (c *Checker) structPatternIrrefutableForType(env *Environment, pattern *ast
 	if !ok {
 		return false
 	}
-	if pattern.StructType != nil && pattern.StructType.Name != "" && !c.structPatternNames(pattern, info) {
+	if pattern.StructType != nil && pattern.StructType.Name != "" && !c.structPatternNames(pattern, subject, info) {
 		return false
 	}
 

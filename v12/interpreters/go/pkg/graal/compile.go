@@ -151,6 +151,7 @@ type gen struct {
 	patternSubjects        map[*ast.AssignmentExpression]binding
 	nestedSlots            map[ast.Pattern]binding
 	narrowedSlots          map[ast.Pattern]binding
+	unionFields            map[*ast.StructPattern]*unionFieldPlan
 	matchSubject           map[*ast.MatchExpression]binding
 	matchSeen              map[*ast.MatchExpression]bool
 	patternSlots           []binding

@@ -1059,5 +1059,11 @@
   {"id": "exec/06_12_values_named_like_kernel_types", "status": "seeded", "spec_sections": ["6.12.0", "10.2.1"], "focus": "functions and named implementations with the names of kernel types"},
   {"id": "exec/10_82_generic_union_self_results", "status": "seeded", "spec_sections": ["10.1.3", "10.2.6"], "focus": "Self results of implementations for generic named unions"},
   {"id": "exec/05_03_open_values_in_typed_positions", "status": "seeded", "spec_sections": ["5.3", "6.10"], "focus": "in runtime-defined code a value that fits a typed argument, element or field passes, another raises MatchError"},
-  {"id": "exec/06_07_runtime_generator_yields", "status": "seeded", "spec_sections": ["6.7", "6.10"], "focus": "gen.yield in runtime-defined code tests an open value against the element type"}
+  {"id": "exec/06_07_runtime_generator_yields", "status": "seeded", "spec_sections": ["6.7", "6.10"], "focus": "gen.yield in runtime-defined code tests an open value against the element type"},
+  {"id": "exec/05_02_generic_instances_in_patterns", "status": "seeded", "spec_sections": ["5.2.3", "8.1.2"], "focus": "a struct pattern matches every instance of the struct in a union, in clauses, declarations and for loops"},
+  {"id": "exec/05_02_union_struct_declarations", "status": "seeded", "spec_sections": ["5.2.3", "5.4"], "focus": "struct patterns over optional unions in declarations with else and in conditions"},
+  {"id": "exec/05_02_alias_struct_patterns", "status": "seeded", "spec_sections": ["5.2.3", "4.7"], "focus": "a pattern named by an alias matches only the alias's instance"},
+  {"id": "exec/05_02_result_union_patterns", "status": "seeded", "spec_sections": ["5.2.3", "11.2"], "focus": "struct patterns name members and errors of a Result over a union"},
+  {"id": "exec/06_12_divmod_values_and_patterns", "status": "seeded", "spec_sections": ["6.12.3", "5.2.3"], "focus": "DivMod is an ordinary generic struct in literals, patterns and signatures"},
+  {"id": "exec/06_12_divmod_width_diag", "status": "seeded", "spec_sections": ["6.12.3", "5.2.8"], "focus": "DivMod i32 is never DivMod i64"}
 ]

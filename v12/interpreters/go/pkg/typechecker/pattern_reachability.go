@@ -145,7 +145,7 @@ func (c *Checker) patternMayMatch(env *Environment, pattern ast.Pattern, compone
 		if pat.StructType == nil || pat.StructType.Name == "" {
 			return structPatternShapeMatches(pat, info) && c.structFieldsMayMatch(env, pat, info)
 		}
-		return c.structPatternNames(pat, info) && c.structFieldsMayMatch(env, pat, info)
+		return c.structPatternMayName(pat, declared, info) && c.structFieldsMayMatch(env, pat, info)
 	case *ast.ArrayPattern:
 		return arrayLikeComponent(component)
 	}
@@ -202,6 +202,9 @@ func annotationCoversComponent(annotation, component Type) bool {
 	// `case v: T` leaves `nil` for a later `case nil` (spec 8.1.2).
 	if _, isParameter := normalizeSpecialType(unwrapPatternCoverageAlias(annotation)).(TypeParameterType); isParameter {
 		return sameType(annotation, component)
+	}
+	if !argumentsCoverParameters(annotation, component) {
+		return false
 	}
 	switch component.(type) {
 	case nil, UnknownType:
@@ -287,4 +290,20 @@ func unqualifiedName(name string) string {
 		}
 	}
 	return name
+}
+
+// argumentsCoverParameters is false where a type parameter in component's
+// arguments meets another argument in annotation: `Box i32` covers `Box T`
+// for some T only.
+func argumentsCoverParameters(annotation, component Type) bool {
+	want, have := structArguments(annotation), structArguments(component)
+	if len(want) != len(have) {
+		return true
+	}
+	for i := range have {
+		if len(typeParameterNames(have[i])) != 0 && !containsUnknownType(want[i]) && !sameType(have[i], want[i]) {
+			return false
+		}
+	}
+	return true
 }

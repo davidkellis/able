@@ -1,0 +1,19 @@
+{
+  "description": "a struct pattern matches every instance of the struct in a union, in clauses, declarations and for loops",
+  "expect": {
+    "stdout": [
+      "i1",
+      "pz",
+      "q2",
+      "n",
+      "big",
+      "2",
+      "7",
+      "7",
+      "1",
+      "s",
+      "3"
+    ],
+    "exit": 0
+  }
+}

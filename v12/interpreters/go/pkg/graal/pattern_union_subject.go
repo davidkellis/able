@@ -46,12 +46,18 @@ func (g *gen) patternUnionMember(pat ast.Pattern, subject valType) (member valTy
 	}
 	switch {
 	case len(candidates) == 0:
+		// An interface member (`Error` in `!T`) may hold the named struct.
+		for _, alternative := range patternAlternatives(subject) {
+			if alternative.kind == kindInterface {
+				member, _, found, err := g.patternInterfaceMember(pat, alternative)
+				if found || err != nil {
+					return member, true, found, err
+				}
+			}
+		}
 		return valType{}, true, false, nil
 	case len(candidates) > 1:
 		return valType{}, true, false, g.fail(pat, "pattern matches more than one member of the subject's union")
-	}
-	if !g.canNarrow(subject, candidates[0]) {
-		return valType{}, true, false, g.fail(pat, "pattern subject member is not lowered yet")
 	}
 	return candidates[0], true, true, nil
 }
@@ -99,16 +105,42 @@ func (g *gen) stageNarrowedSubject(pat ast.Pattern, src binding, miss string) (b
 	if !ok || src.typ.same(narrowed.typ) {
 		return src, nil
 	}
+	return narrowed, g.stageMember(src, narrowed, miss)
+}
+
+// stageMember stores src's value in member if it has that type, else jumps to miss.
+func (g *gen) stageMember(src, member binding, miss string) error {
 	g.load(src.slot, src.typ)
-	if err := g.emitNarrowTest(src.typ, narrowed.typ, miss); err != nil {
-		return src, err
+	if g.canNarrow(src.typ, member.typ) {
+		if err := g.emitNarrowTest(src.typ, member.typ, miss); err != nil {
+			return err
+		}
+		g.load(src.slot, src.typ)
+		if err := g.emitNarrowValue(src.typ, member.typ); err != nil {
+			return err
+		}
+		g.store(member.slot, member.typ)
+		return nil
 	}
-	g.load(src.slot, src.typ)
-	if err := g.emitNarrowValue(src.typ, narrowed.typ); err != nil {
-		return src, err
+	if err := g.emitSemanticValue(src.typ); err != nil {
+		return err
 	}
-	g.store(narrowed.slot, narrowed.typ)
-	return narrowed, nil
+	if err := g.emitAssignmentConversion(member.typ); err != nil {
+		return err
+	}
+	fits := g.fresh("member_fits")
+	g.a.dup()
+	g.a.getfield(outcomeClass, "ok", "Z")
+	g.a.ifBranch(0x9a, fits)
+	below := append([]vinfo(nil), g.a.stack...)
+	g.a.popCat1()
+	g.a.gotoLabel(miss)
+	g.a.setStack(below)
+	g.a.label(fits)
+	g.a.getfield(outcomeClass, "value", "Ljava/lang/Object;")
+	g.unbox(member.typ)
+	g.store(member.slot, member.typ)
+	return nil
 }
 
 // narrowedSubject is the slot stageNarrowedSubject filled for pat, if any.

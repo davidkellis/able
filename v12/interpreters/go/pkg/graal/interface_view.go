@@ -60,7 +60,7 @@ func implementationLayout(typ valType, structs map[string]*structLayout) *struct
 // but never exported. Implementations attach to and are found on the layout
 // registered for the class this compile: a blanket `impl<T> Reader for T`
 // applied while one package is compiled must be the one another package's
-// code finds for DivMod_i64.
+// code finds for DivMod i64.
 func implementationCarrierFor(layout *structLayout) *structLayout {
 	if layout == nil || !layout.ambient {
 		return layout
