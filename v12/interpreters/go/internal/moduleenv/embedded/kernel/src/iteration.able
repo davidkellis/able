@@ -561,6 +561,14 @@ interface Iterable T for Self {
     result
   }
 
+  ## `f` applied to each element, in a new array; stops at the first error
+  ## and returns it: `rows.try_map { row => i64.parse(row) }!`.
+  fn try_map<U>(self: Self, f: T -> !U) -> !Array U {
+    result: Array U := Array.new()
+    for value in self { result.push(f(value)!) }
+    result
+  }
+
   ## The elements in a new collection of type C (`seen: HashSet String :=
   ## words.collect()`).
   fn collect<C>(self: Self) -> C where C: Default + Extend T {
