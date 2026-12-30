@@ -74,7 +74,7 @@ public final class DynReferences {
         select(source); // Validate the visible symbol without invoking its body.
         return bound(new Bound(source,receiver,shape));
     }
-    private static final String OPEN_RECEIVER="{\"kind\":25,\"class\":\"able/prog/FieldValue\",\"identity\":\"25:Lable/prog/FieldValue;\"}";
+    private static final String OPEN_RECEIVER="{\"kind\":24,\"class\":\"able/prog/FieldValue\",\"identity\":\"24:Lable/prog/FieldValue;\"}";
     /** The context of a call with this many open arguments. */
     static DynGenerics.Request openRequest(int arguments) {
         var types=new ArrayList<String>();
