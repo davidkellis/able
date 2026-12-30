@@ -103,11 +103,11 @@ func (g *gen) emitSourceAwaitRegister(pool *constPool, class string, plan source
 	a.dup()
 	a.aload(1)
 	a.invoke(0xb7, wakerAdapter, "<init>", "(Ljava/lang/Runnable;)V", true)
-	a.putfield(waker.class, plan.wake.name, plan.wake.typ.descriptor())
+	a.storeField(waker.class, plan.wake.name, plan.wake.typ)
 	if _, _, err := context.invokeMemberCandidate(plan.wait, plan.typ, plan.expr); err != nil {
 		return methodInfo{}, err
 	}
-	a.getfield(plan.wait.ret.class, plan.cancel.name, plan.cancel.typ.descriptor())
+	a.loadField(plan.wait.ret.class, plan.cancel.name, plan.cancel.typ)
 	a.astore(2, plan.cancel.typ.class)
 	a.newObject(cancelAdapter)
 	a.dup()

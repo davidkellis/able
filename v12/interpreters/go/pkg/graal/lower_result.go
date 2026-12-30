@@ -45,6 +45,10 @@ func emitOutcomeClass() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	optional, err := emitOptionalFieldMethods(pool)
+	if err != nil {
+		return nil, err
+	}
 	image := &classImage{
 		name:  outcomeClass,
 		super: "java/lang/Object",
@@ -53,7 +57,7 @@ func emitOutcomeClass() ([]byte, error) {
 			{access: 0x0001, name: "error", desc: "Ljava/lang/Object;"},
 			{access: 0x0001, name: "value", desc: "Ljava/lang/Object;"},
 		},
-		methods: []methodInfo{init},
+		methods: append(optional, init),
 		pool:    pool,
 	}
 	return image.bytes(), nil

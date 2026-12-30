@@ -15,7 +15,7 @@ func (g *gen) emitMemberCallable(value valType, name string, args []ast.Expressi
 			return valType{}, true, err
 		}
 	} else if candidate.field != nil {
-		g.a.getfield(value.class, candidate.field.name, candidate.field.typ.descriptor())
+		g.a.loadField(value.class, candidate.field.name, candidate.field.typ)
 		offset = 0
 	} else if err := g.coerce(methodPrerequisiteType(value, candidate), candidate.params[0], at); err != nil {
 		return valType{}, true, err

@@ -12,7 +12,7 @@ func (g *gen) getStructField(class, field string, typ valType) {
 		g.a.invoke(0xb6, class, hashExposeMethod(field), "()J", true)
 		return
 	}
-	g.a.getfield(class, field, typ.descriptor())
+	g.a.loadField(class, field, typ)
 }
 
 func (g *gen) putStructField(class, field string, typ valType) {
@@ -20,7 +20,7 @@ func (g *gen) putStructField(class, field string, typ valType) {
 		g.a.invoke(0xb6, class, hashAssignMethod(field), "(J)V", true)
 		return
 	}
-	g.a.putfield(class, field, typ.descriptor())
+	g.a.storeField(class, field, typ)
 }
 
 func emitHashHandleMembers(pool *constPool, layout *structLayout) ([]methodInfo, error) {
