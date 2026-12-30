@@ -61,7 +61,7 @@ func TestParseDeriveRuleMistakes(t *testing.T) {
 	}
 	defer p.Close()
 	for source, message := range map[string]string{
-		"fn f() { each a in T { 1 } }": "`each` stands for the fields of the struct in a `derive rule` only",
+		"fn f() { each a in T { 1 } }":                                           "`each` stands for the fields of the struct in a `derive rule` only",
 		"derive rule I for struct T { fn f() -> T { T { each a => 1, b: 2 } } }": "nothing can stand beside it",
 		"derive rule I for T { fn f() -> i32 { 1 } }":                            "syntax error",
 	} {
