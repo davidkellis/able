@@ -17,12 +17,13 @@ type Checker struct {
 	moduleEnv              *Environment
 	nodeOrigins            map[ast.Node]string
 	returnTypeStack        []Type
-	propagatedFailureStack []failureFrame // context.go
-	taskBodyDepth          int            // spawn and iterator bodies
-	generatorFrame         int            // len(returnTypeStack)+1 directly inside a generator body
-	deferredDepth          int            // lambda and spawn bodies
-	openLambdas            int            // lambda bodies checked before their parameter types are known
-	typeNameReceiver       ast.Expression // where a type's name is allowed
+	propagatedFailureStack []failureFrame             // context.go
+	taskBodyDepth          int                        // spawn and iterator bodies
+	generatorFrame         int                        // len(returnTypeStack)+1 directly inside a generator body
+	deferredDepth          int                        // lambda and spawn bodies
+	completing             map[*ast.IfExpression]bool // see noteCompletingIfs
+	openLambdas            int                        // lambda bodies checked before their parameter types are known
+	typeNameReceiver       ast.Expression             // where a type's name is allowed
 	functionGenericStack   []functionGenericContext
 	rescueDepth            int
 	breakTargets           []*breakTarget

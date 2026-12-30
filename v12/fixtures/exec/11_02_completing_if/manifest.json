@@ -1,0 +1,25 @@
+{
+  "description": "an if without else completes a callable returning !void when no branch runs",
+  "expect": {
+    "stdout": [
+      "large",
+      "ok",
+      "ok",
+      "failed 9",
+      "large",
+      "ok",
+      "ok",
+      "ran",
+      "ok",
+      "ok",
+      "failed 9",
+      "ok",
+      "true",
+      "ok",
+      "ok",
+      "large",
+      "ok"
+    ],
+    "exit": 0
+  }
+}

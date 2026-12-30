@@ -1,0 +1,27 @@
+package exec_11_02_completing_if
+
+## An `if` without `else` as the result of a callable that returns `!void`:
+## when no branch runs, the callable completes, as for `-> void`.
+struct Bad { n: i64 }
+impl Error for Bad { fn message(self: Self) -> String { `failed ${self.n}` } fn cause(self: Self) -> ?Error { nil } }
+fn run(n: i64, body: i64 -> !void) -> !void { body(n) }
+fn check(n: i64) -> !void { if n > 8 { Bad { n } } elsif n > 3 { print("large") } }
+fn maybe(n: i64) -> ?void { if n > 3 { void } }
+fn nested(n: i64, m: ?i64) -> !void {
+  if n == 0 { return if m != nil { print("ran") } }
+  m match { case nil => { if n > 5 { print("no") } }, case _: i64 => run(n) { k => if k > 0 { check(k)! } } }
+}
+fn poly<T>(x: T, f: T -> !void) -> !void { f(x) }
+fn say(r: !void) -> void { r match { case e: Error => print(e.message()), case _ => print("ok") } }
+fn main() -> void {
+  say(run(4) { n => if n > 3 { print("large") } })
+  say(run(1) { n => if n > 3 { print("large") } })
+  say(check(9)); say(check(4)); say(check(1))
+  say(nested(0, 1)); say(nested(1, nil)); say(nested(9, 1)); say(nested(1, 1))
+  print(maybe(1) == nil)
+  say(poly("a") { s => if s == "b" { print("b") } })
+  p := dyn.def_package("completing.ifs")!!
+  p.def("fn log(n: i64) -> !void { if n > 3 { print(\"large\") } }")!!
+  dynimport completing.ifs.{log}
+  say(log(1)); say(log(4))
+}

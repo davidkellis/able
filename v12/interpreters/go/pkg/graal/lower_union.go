@@ -462,7 +462,7 @@ func (g *gen) ifValueType(expr *ast.IfExpression) (valType, error) {
 		return valType{}, err
 	}
 	if expr.ElseBody == nil && g.firstTerminatingIfCondition(expr) < 0 {
-		types = append(types, nilType())
+		types = append(types, g.missingBranchType(expr))
 	}
 	return g.unifyTypes(types, expr)
 }

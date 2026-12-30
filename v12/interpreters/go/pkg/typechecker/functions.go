@@ -133,6 +133,7 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 	defer c.popReturnType()
 
 	if def.Body != nil {
+		c.noteCompletingIfs(def.Body, expectedReturn)
 		var bodyDiags []Diagnostic
 		var bodyType Type
 		if expectedReturn != nil && !isUnknownType(expectedReturn) && !isVoidType(expectedReturn) {
@@ -409,6 +410,7 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 
 	defer c.enterFunctionBody()()
 	c.pushReturnType(expectedReturn)
+	c.noteCompletingIfs(expr.Body, expectedReturn)
 	var bodyDiags []Diagnostic
 	var inferredReturn Type
 	if block, ok := expr.Body.(*ast.BlockExpression); ok {
