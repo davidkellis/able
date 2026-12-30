@@ -1076,7 +1076,7 @@ Destructures instances of structs defined with named fields.
         - `field::binding` — binds the field to `binding` (rename). `::` is reserved for pattern renames, never for namespace traversal.
         - `field: Type` — binds the field to a same-named local with a type annotation (`:` never renames).
         - `field::binding: Type` — binds to `binding` with a type annotation.
-        - Any of the above may be followed by a nested pattern to destructure the field value, e.g., `address::addr: Address { street, city }`.
+        - Any of the above may be followed by a nested pattern to destructure the field value, e.g., `address::addr: Address { street, city }`. The type name is optional: `address { street, city }` takes it from the field.
     *   `...` is not supported; unmentioned fields are ignored, extra pattern fields still error.
 
 *   **Example**:
@@ -1184,11 +1184,11 @@ Patterns can be nested arbitrarily within struct and array patterns for both `:=
     val := Container { items: [ Data { id: 1, point: Point { x: 1.0, y: 2.0 } },
                                Data { id: 2, point: Point { x: 3.0, y: 4.0 } } ] }
 
-    Container { items: [ Data { id: first_id, point: { x: first_x, y: _ }}, ...rest_data ] } := val else { return }
+    Container { items [ Data { id::first_id, point { x::first_x } }, ...rest_data ] } := val else { return }
     ## (refutable: items might be empty)
     ## Declares first_id = 1
     ## Declares first_x = 1.0
-    ## Ignores y of the first point
+    ## Ignores y of the first point, which the pattern does not mention
     ## Declares rest_data = [ Data { id: 2, point: Point { x: 3.0, y: 4.0 } } ]
     ```
 

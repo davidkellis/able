@@ -18,9 +18,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - **`Zeroable` in 10.2.4** clashes with the kernel's `Numeric.zero`.
 - **4.5.2** marks `Point { ...origin_f64, x: 5 }` as an error, but 6.1.1 lets
   `5` be an f64. Now: accepted.
-- **`{ id: first_id }` in 5.2.6** renames a field with `:`, but 5.2.3 says `:`
-  never renames. Should the example be `id::first_id`, and is a lower-case name
-  after `:` an error?
 - **10.1.2 and 7.1.5** disagree on free type names in an interface's signatures.
   Now: they are generic parameters of the method.
 - **10.2.6** derives for a struct without fields, which 4.5.1 makes a singleton.
@@ -30,6 +27,12 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 
 - `4.add(5)` with a free `add` and an imported `Add` is an ambiguity (9.4); the
   example in 7.4.3 needs a note.
+
+## Decided 2026-12-29, to implement
+
+- The bounds of a range may have different integer types. They are promoted as
+  the operands of `+` are (6.3.2), and the elements have the promoted type:
+  `lo...xs.len()` with an `i32` `lo` counts in `i64` (8.2.5).
 
 ## Silent or ambiguous
 
@@ -79,8 +82,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
   allows integers only. Now: integers only.
 - 13.3 does not define `targets:`, `path:`, `git:` and `tag:` in `package.yml`.
 - 17.2 does not say how test filters match, nor the exit code of an empty selection.
-- 5.2.6 writes `point: { x: first_x, y: _ }`; 5.2.3 allows a nested pattern only
-  after a name or a type. Now: a syntax error.
 - `e as Cat` where a raised struct has a `Cat` field named `value` (6.3.5 E2).
   Now: accepted, then fails when it runs.
 - `1__0`: 6.1.1 allows it, 6.9 ("between digits") does not. Now: rejected.
@@ -115,5 +116,3 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - A library package that a program imports statically and also loads by
   `dynimport` (16.x). Now: two copies, each with its own package variables and
   its own initialization.
-- Range bounds of different integer types (`lo...xs.len()` with an `i32` `lo`).
-  Now: rejected; `lo + xs.len()` and `lo < xs.len()` widen (6.3.2).
