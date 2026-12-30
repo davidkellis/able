@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 type callableCandidate struct {
 	declaration   *methodTarget
@@ -81,34 +85,43 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 	if bounded || owner == "" && g.defaultBodyUsesInterface(value, name) {
 		methods = nil
 	}
-	for _, method := range methods {
-		if method.static || !g.methodSetVisible(method) || owner != "" && targetBaseName(method.target) != owner {
-			continue
+	addMethods := func(member bool) {
+		for _, method := range methods {
+			if method.static || !g.methodSetVisible(method) || owner != "" && targetBaseName(method.target) != owner {
+				continue
+			}
+			if _, _, direct := method.instanceBindings(value); direct == member {
+				continue
+			}
+			value, bound, matches := g.poolReceiver(method, value, name, owner, site)
+			if !matches {
+				continue
+			}
+			var sig *fnSig
+			var binding *methodCallBinding
+			var err error
+			if using != nil {
+				sig, binding, err = g.inferUsingMethodCandidate(method, value, bound, using)
+			} else {
+				sig, err = g.bindMethodTarget(method, value, bound, args, explicit)
+			}
+			if err != nil {
+				failure = err
+				continue
+			}
+			actuals := completeCallArguments(sig.params[1:], args)
+			if !g.callableArgumentsMatch(sig.params[1:], actuals) {
+				continue
+			}
+			structs, ifaces, leave := method.enter()
+			shapes, generic := methodCallableShapes(method, sig.subst, structs, ifaces)
+			leave()
+			candidates = append(candidates, &callableCandidate{declaration: method, methodBinding: binding, sig: sig, params: sig.params, ret: sig.ret, generic: generic, patterns: shapes, arguments: actuals, inherent: true})
 		}
-		value, bound, matches := g.poolReceiver(method, value, name, owner, site)
-		if !matches {
-			continue
-		}
-		var sig *fnSig
-		var binding *methodCallBinding
-		var err error
-		if using != nil {
-			sig, binding, err = g.inferUsingMethodCandidate(method, value, bound, using)
-		} else {
-			sig, err = g.bindMethodTarget(method, value, bound, args, explicit)
-		}
-		if err != nil {
-			failure = err
-			continue
-		}
-		actuals := completeCallArguments(sig.params[1:], args)
-		if !g.callableArgumentsMatch(sig.params[1:], actuals) {
-			continue
-		}
-		structs, ifaces, leave := method.enter()
-		shapes, generic := methodCallableShapes(method, sig.subst, structs, ifaces)
-		leave()
-		candidates = append(candidates, &callableCandidate{declaration: method, methodBinding: binding, sig: sig, params: sig.params, ret: sig.ret, generic: generic, patterns: shapes, arguments: actuals, inherent: true})
+	}
+	addMethods(false)
+	if owner != "" && len(candidates) == 0 {
+		addMethods(true)
 	}
 	if owner != "" {
 		if len(candidates) == 0 {
@@ -216,6 +229,9 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 			}
 		}
 	}
+	if !slices.ContainsFunc(candidates, func(c *callableCandidate) bool { return c.declaration != nil || c.bound != nil }) {
+		addMethods(true) // of the unions value is a member of: less specific than its own
+	}
 	if len(candidates) == 0 {
 		if opaqueMethodObligation(value, name) {
 			return nil, true, g.fail(nil, "method %s needs runtime dispatch for conflicting captured interface implementations", name)
@@ -230,7 +246,7 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 // hides. `Shape.area(x)` names its method without the scope.
 func (g *gen) poolReceiver(method *methodTarget, value valType, name, owner string, site []ast.Node) (valType, map[string]valType, bool) {
 	if owner == "" && lexicalUFCSName(site) == "" {
-		return g.receiverView(method, value, name)
+		return g.anyReceiverView(method, value, name)
 	}
 	view, bound, matches := method.instanceBindings(value)
 	if !matches && owner != "" {

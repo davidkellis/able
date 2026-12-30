@@ -1,0 +1,12 @@
+{
+  "description": "a type's own methods win over those of a union it is a member of",
+  "expect": {
+    "stdout": [
+      "3",
+      "4",
+      "2",
+      "[2, 3]"
+    ],
+    "exit": 0
+  }
+}

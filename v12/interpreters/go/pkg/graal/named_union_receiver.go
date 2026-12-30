@@ -51,10 +51,38 @@ func (m *methodTarget) unionReceiverView(value valType) (valType, map[string]val
 	return view, bound, true
 }
 
-// receiverView is instanceBindings for a call of name. A method whose name is in
-// scope is also the function `name(self, ...)` (spec 9.3), whose first argument
-// converts to a union it is a member of.
-func (g *gen) receiverView(m *methodTarget, value valType, name string) (view valType, bound map[string]valType, matches bool) {
+// receiverView is anyReceiverView where the methods found are not compared: a
+// method of value's own type leaves out those of its unions.
+func (g *gen) receiverView(m *methodTarget, value valType, name string) (valType, map[string]valType, bool) {
+	view, bound, matches := g.anyReceiverView(m, value, name)
+	if matches {
+		if _, _, direct := m.instanceBindings(value); !direct && g.hasOwnMethod(value, name) {
+			return valType{}, nil, false
+		}
+	}
+	return view, bound, matches
+}
+
+func (g *gen) hasOwnMethod(value valType, name string) bool {
+	for _, method := range methodTargetsNamed(name) {
+		if !method.static && g.methodSetVisible(method) {
+			if _, _, direct := method.instanceBindings(value); direct {
+				return true
+			}
+		}
+	}
+	bound, err := methodsNamed(value, name, g.structs, g.ifaces, g.defaultInterfaceContext(value))
+	if err != nil || len(bound) != 0 {
+		return true
+	}
+	generic, err := genericMethodsNamed(value, name, g.structs, g.ifaces)
+	return err != nil || len(generic) != 0
+}
+
+// anyReceiverView is instanceBindings for a call of name. A method whose name is
+// in scope is also the function `name(self, ...)` (spec 9.3), whose first
+// argument converts to a union it is a member of.
+func (g *gen) anyReceiverView(m *methodTarget, value valType, name string) (view valType, bound map[string]valType, matches bool) {
 	if view, bound, matches := m.instanceBindings(value); matches {
 		return view, bound, true
 	}
