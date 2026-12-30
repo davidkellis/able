@@ -341,7 +341,9 @@ func (g *gen) callableArgumentsMatch(params []valType, args []ast.Expression, al
 			cause, blamed = err, arg
 			continue
 		}
-		if open && (typ.kind == kindFieldValue || openFunctionFits(typ, params[i]) || search && typ.kind != kindFunc) {
+		// `@` is no value to test at run time: it makes the call a function.
+		placeholder := search && containsPlaceholder(arg)
+		if open && !placeholder && (typ.kind == kindFieldValue || openFunctionFits(typ, params[i]) || search && typ.kind != kindFunc) {
 			continue // The chosen contract emits a checked semantic projection.
 		}
 		if typ.kind == kindFuture && params[i].kind != kindFuture {

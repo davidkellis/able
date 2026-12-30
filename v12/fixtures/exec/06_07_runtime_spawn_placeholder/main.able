@@ -1,0 +1,6 @@
+p := dyn.def_package("lib")!!
+fn main() -> !void {
+  p.def("struct Box { value: i64 }\nmethods Box { fn work(self: Self, a: i64, b: i64) -> i64 { self.value + a + b } }\nfn go() -> void { b: ?Box := Box { value: 1_i64 }; f := spawn b?.work(@, 5_i64); g := f.value(); c := f.value()!; print(c(7_i64) or { 0_i64 }) }")!
+  dynimport lib.{go}
+  go(); void
+}
