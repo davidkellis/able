@@ -1,0 +1,11 @@
+{
+  "description": "generic values made by run-time code, viewed as an interface",
+  "expect": {
+    "stdout": [
+      "#{a: 1}",
+      "#{b: <5>}",
+      "<<in>>"
+    ],
+    "exit": 0
+  }
+}

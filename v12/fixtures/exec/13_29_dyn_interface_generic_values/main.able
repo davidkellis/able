@@ -1,0 +1,21 @@
+## Values of generic types that run-time code made, viewed as an interface: one
+## implementation counts once, whatever is known of its type arguments.
+import able.collections.hash_map.{HashMap}
+
+struct Box T { value: T }
+impl Display for Box T where T: Display {
+  fn to_string(self: Self) -> String { `<${self.value}>` }
+}
+
+fn main() -> !void {
+  maker := dyn.def_package("maker")!
+  maker.def("import exec_13_29_dyn_interface_generic_values.{Box}
+import able.collections.hash_map.{HashMap}
+fn table() -> HashMap String i32 { #{ \"a\": 1 } }
+fn boxes() -> HashMap String (Box i32) { #{ \"b\": Box { value: 5 } } }
+fn nested() -> Box (Box String) { Box { value: Box { value: \"in\" } } }")!
+  for name in ["table()", "boxes()", "nested()"] {
+    print(dyn.as_interface(maker.eval(name)!, Display)?.to_string())
+  }
+  void
+}

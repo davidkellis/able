@@ -2,6 +2,7 @@ package graal
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -205,10 +206,7 @@ func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string
 				seen[method.via] = true
 			}
 		}
-		for iface := range seen {
-			if iface == nil || iface.implementation == nil {
-				continue
-			}
+		for _, iface := range distinctImplementations(seen) {
 			impl := iface.implementation
 			viewName := ""
 			if impl.target.same(layoutSelfType(layout)) {
@@ -269,6 +267,39 @@ func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string
 		}
 	}
 	return []byte("ABLE-JVM-INTERFACE-PROOFS-5\n" + strings.Join(unique, "\n") + "\n")
+}
+
+// distinctImplementations leaves out builds of one implementation that differ
+// only in how much their type arguments' evidence says (`String` that can be
+// hashed, or hashed and shown). Where they selected different implementations
+// for an argument, all stay, and choosing one of them is ambiguous.
+func distinctImplementations(seen map[*ifaceLayout]bool) []*ifaceLayout {
+	var all, kept []*ifaceLayout
+	for iface := range seen {
+		if iface != nil && iface.implementation != nil {
+			all = append(all, iface)
+		}
+	}
+	sort.Slice(all, func(i, j int) bool { return implementationIdentity(all[i]) < implementationIdentity(all[j]) })
+	for _, iface := range all {
+		if !slices.ContainsFunc(kept, func(other *ifaceLayout) bool { return sameImplementationBuild(iface, other) }) {
+			kept = append(kept, iface)
+		}
+	}
+	return kept
+}
+
+func sameImplementationBuild(a, b *ifaceLayout) bool {
+	x, y := a.implementation, b.implementation
+	return x.definition != nil && x.definition == y.definition && x.target.same(y.target) && foreignInterfaceIdentity(a) == foreignInterfaceIdentity(b) &&
+		!mentionsNamedEvidence(x.target) && !mentionsNamedEvidence(y.target) && !conflictingTypeEvidence(x.target, y.target)
+}
+
+// mentionsNamedEvidence reports a type argument whose implementation a program
+// chose with `using`.
+func mentionsNamedEvidence(typ valType) bool {
+	return slices.ContainsFunc(typ.dictionaries, namedDictionary) || typ.elem != nil && mentionsNamedEvidence(*typ.elem) ||
+		slices.ContainsFunc(typ.arguments, mentionsNamedEvidence) || slices.ContainsFunc(typ.variants, mentionsNamedEvidence)
 }
 
 // Do not instantiate unrelated library bodies merely to serialize an inventory.
