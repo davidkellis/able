@@ -175,18 +175,14 @@ func (c *Checker) componentsMayOverlap(member, component Type) bool {
 	if isVoidType(member) || isVoidType(component) {
 		return isVoidType(member) && isVoidType(component)
 	}
-	// Applications of one generic type overlap when their arguments may.
+	// Applications of one generic type are the same type or have no value in
+	// common: a `Box u8` is never a `Box i32` (spec 4.1.7).
 	if left, ok := member.(AppliedType); ok {
 		if right, ok := component.(AppliedType); ok && len(left.Arguments) == len(right.Arguments) {
 			leftName, leftOK := structName(left.Base)
 			rightName, rightOK := structName(right.Base)
 			if leftOK && rightOK && leftName == rightName {
-				for i := range left.Arguments {
-					if !c.typesMayOverlap(left.Arguments[i], right.Arguments[i]) {
-						return false
-					}
-				}
-				return true
+				return invariantTypeArgumentsEquivalentWithUnknown(left.Arguments, right.Arguments, true)
 			}
 		}
 	}

@@ -1036,5 +1036,6 @@
   {"id": "exec/08_02_range_promoted_bounds", "status": "seeded", "spec_sections": ["8.2.5", "6.3.2"], "focus": "bounds of two integer types are promoted as the operands of +, in static and run-time code"},
   {"id": "exec/11_03_raising_rescue_type_diag", "status": "seeded", "spec_sections": ["11.3.2", "9.4"], "focus": "an interface method on the union of handler results is a type error"},
   {"id": "exec/11_03_raising_rescue_type", "status": "seeded", "spec_sections": ["11.3.2", "10.3.4"], "focus": "a rescue of a block that always raises has the type of its handlers"},
-  {"id": "exec/07_04_type_qualified_callbacks", "status": "seeded", "spec_sections": ["7.4.3", "9.2", "9.4"], "focus": "type-qualified and interface-qualified functions, also of kernel types, are values that a generic call accepts"}
+  {"id": "exec/07_04_type_qualified_callbacks", "status": "seeded", "spec_sections": ["7.4.3", "9.2", "9.4"], "focus": "type-qualified and interface-qualified functions, also of kernel types, are values that a generic call accepts"},
+  {"id": "exec/05_02_invariant_arguments_impossible_diag", "status": "seeded", "spec_sections": ["4.1.7", "5.2.8"], "focus": "a declaration, a match clause and a condition cannot give a value other type arguments than its type has"}
 ]

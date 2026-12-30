@@ -1,0 +1,11 @@
+{
+  "description": "a declaration, a match clause and a condition cannot give a value other type arguments than its type has",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_02_invariant_arguments_impossible_diag/main.able:13:3 typechecker: a value of type Box i32 can never have type Box u8 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/05_02_invariant_arguments_impossible_diag/main.able:14:3 typechecker: a value of type Any i32 can never have type Any u8 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/05_02_invariant_arguments_impossible_diag/main.able:16:22 typechecker: pattern can never match a value of type ?(Box i32)",
+      "typechecker: v12/fixtures/exec/05_02_invariant_arguments_impossible_diag/main.able:17:6 typechecker: a value of type ?(Box i32) can never have type Box i64 (spec 5.2.8)"
+    ]
+  }
+}
