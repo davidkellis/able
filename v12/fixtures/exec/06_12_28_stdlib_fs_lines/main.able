@@ -5,8 +5,6 @@ import able.core.iteration.{IteratorEnd}
 import able.fs
 import able.io
 import able.io.{Closed, IOError, NotFound}
-import able.io.path
-import able.io.path.{Path}
 import able.io.temp
 
 ## Semantics: fs.lines lazily reads normalized lines and closes its owned file
@@ -19,35 +17,17 @@ fn print_next(label: String, value: String | IteratorEnd) -> void {
   }
 }
 
-fn cleanup_path(path_value: String) -> void {
-  do {
-    fs.remove(path_value, true)!!
-  } rescue {
-    case err: Error => {
-      err.value match {
-        case io_err: IOError => {
-          io_err.kind match {
-            case NotFound => {},
-            case _ => { raise io_err }
-          }
-        },
-        case _ => { raise err }
-      }
-    }
-  }
-}
 
 fn main() -> void {
-  root := temp.dir("able-fixture-fs-lines-")!!.path
-  root_path: Path := path.parse(root)
-  file := root_path.join("lines.txt").to_string()
-  eof_renamed := root_path.join("eof-renamed.txt").to_string()
-  closed_renamed := root_path.join("closed-renamed.txt").to_string()
-  break_renamed := root_path.join("break-renamed.txt").to_string()
-  missing := root_path.join("missing.txt").to_string()
+  root := temp.dir("able-fixture-fs-lines-")!!
+  file := root / "lines.txt"
+  eof_renamed := root / "eof-renamed.txt"
+  closed_renamed := root / "closed-renamed.txt"
+  break_renamed := root / "break-renamed.txt"
+  missing := root / "missing.txt"
 
   do {
-    fs.write_text(file, "alpha\r\nbeta\nfinal", true)!!
+    fs.write_text(file, "alpha\r\nbeta\nfinal", fs.WriteOptions { create_dirs: true })!!
     all_lines := fs.lines(file)
     print(`initial_closed ${all_lines.closed}`)
     print_next("line0", all_lines.next())
@@ -57,7 +37,7 @@ fn main() -> void {
     fs.rename(file, eof_renamed)!!
     print(`eof_rename ${fs.exists(eof_renamed)}`)
 
-    fs.write_text(file, "first\nsecond\n", false)!!
+    fs.write_text(file, "first\nsecond\n")!!
     early := fs.lines(file)
     print_next("early0", early.next())
     early.close()
@@ -66,7 +46,7 @@ fn main() -> void {
     fs.rename(file, closed_renamed)!!
     print(`early_rename ${fs.exists(closed_renamed)}`)
 
-    fs.write_text(file, "break-first\nbreak-second\n", false)!!
+    fs.write_text(file, "break-first\nbreak-second\n")!!
     for line in fs.lines(file) {
       print(`for_line ${line}`)
       break
@@ -74,7 +54,7 @@ fn main() -> void {
     fs.rename(file, break_renamed)!!
     print(`break_rename ${fs.exists(break_renamed)}`)
 
-    fs.write_text(file, "failure\n", false)!!
+    fs.write_text(file, "failure\n")!!
     failed := fs.lines(file)
     io.close(failed.handle)!!
     saw_closed := false
@@ -114,6 +94,6 @@ fn main() -> void {
     }
     print(`missing_not_found ${saw_not_found}`)
   } ensure {
-    cleanup_path(root)
+    fs.remove_all(root)!!
   }
 }

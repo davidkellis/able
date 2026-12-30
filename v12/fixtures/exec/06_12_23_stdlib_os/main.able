@@ -4,29 +4,10 @@ import able.core.interfaces.{Error}
 import able.fs
 import able.io.{IOError, NotFound}
 import able.io.temp
-import able.io.path
-import able.io.path.{Path}
 import able.os
 
 ## Semantics: stdlib os helpers expose args/env/cwd/chdir/temp-dir behavior with typed IOError results.
 
-fn cleanup_path(path_value: String) -> void {
-  do {
-    fs.remove(path_value, true)!!
-  } rescue {
-    case err: Error => {
-      err.value match {
-        case io_err: IOError => {
-          io_err.kind match {
-            case NotFound => {},
-            case _ => { raise io_err }
-          }
-        },
-        case _ => { raise err }
-      }
-    }
-  }
-}
 
 fn main() -> void {
   args_len := os.args().len()
@@ -42,20 +23,18 @@ fn main() -> void {
   }
 
   original := os.cwd()!!
-  root := temp.dir("able-os-fixture-")!!.path
+  root := temp.dir("able-os-fixture-")!!
   do {
     os.chdir(root)!!
-    current_path: Path := path.parse(os.cwd()!!)
-    root_path: Path := path.parse(root)
-    changed := current_path.basename() == root_path.basename()
+      changed := os.cwd()!!.basename() == root.basename()
     print(`cwd_changed ${changed}`)
   } ensure {
     os.chdir(original)!!
-    cleanup_path(root)
+    fs.remove_all(root)!!
   }
 
   missing := `${root}-missing`
-  cleanup_path(missing)
+  fs.remove_all(missing)!!
   result := os.chdir(missing)
   saw_not_found := false
   result match {
@@ -69,5 +48,5 @@ fn main() -> void {
   }
   print(`try_chdir_missing ${saw_not_found}`)
 
-  print(`temp_nonempty ${os.temp_dir() != ""}`)
+  print(`temp_nonempty ${fs.is_dir(os.temp_dir())}`)
 }

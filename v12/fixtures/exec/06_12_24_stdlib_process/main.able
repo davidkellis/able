@@ -2,6 +2,7 @@ package exec_06_12_24_stdlib_process
 
 import able.io
 import able.io.{IOError, NotFound}
+import able.io.path.{Path}
 import able.os
 import able.process
 import able.process.{with_cwd, with_env}
@@ -15,7 +16,7 @@ fn main() -> void {
   spec := with_cwd_spec.with_env(env)
   saw_cwd := false
   spec.cwd match {
-    case value: String => {
+    case value: Path => {
       if value == os.cwd()!! { saw_cwd = true }
     },
     case nil => {}

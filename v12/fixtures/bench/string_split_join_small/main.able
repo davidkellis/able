@@ -22,7 +22,7 @@ fn build_lines(count: i32) -> String {
 
 fn score(text: String) -> i64 {
   parts := text.split("\n")
-  joined := String.join(parts, "|")
+  joined := parts.join("|")
   total: i64 = joined.len_bytes() as i64
   idx := 0
   loop {
