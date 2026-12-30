@@ -42,14 +42,11 @@ fixtures. Programs are type-checked strictly by default, and so is every
 fixture in the sweep.
 
 **Performance.** `v12/benchmarks/run.py --warm N` measures what gate 2 asks for.
-The warmed run of 2026-12-23 (17 programs, most rows still noisy) met 1.02 on
-11. Above it: channel_rollup 1.26 (2.42 the day before), quicksort 1.20,
-nbody 1.13, word_frequency 1.05, unicode_scalar_pipeline 1.05 and
-binarytrees 1.05.
-Since then (2026-12-29, medians beside Go): channel_rollup 0.90 and
-word_frequency 0.88, after line reading stopped growing one large list and
-short Strings are cut without branching on their length. unicode_scalar_pipeline is
-at 1.01 in cycles. Still above the target: quicksort, nbody and binarytrees.
+On 2026-12-29 (17 programs, medians of 5 interleaved rounds on an idle host) 14
+met 1.02. Above it: nbody 1.15, quicksort 1.13 and fasta_generation 1.08. In
+cycles fasta_generation equals Go; the rest is a copy of its output at the host
+boundary. quicksort and nbody run as fast as plain Java written the same way,
+or within a few percent of it, so what is left there is the JIT's.
 
 **Standard library.** Added on 2026-12-23: `cli`, `log`, `io.glob`,
 `encoding.csv`, `encoding.toml`, `compress` (gzip, zlib, deflate, zip),
@@ -57,21 +54,19 @@ at 1.01 in cycles. Still above the target: quicksort, nbody and binarytrees.
 
 ## Work, in order
 
-1. Close the gaps of the second spec audit (2026-12-23: about 40, mostly generic
-   inference across calls, checker rules, packages and CLI; branches `fix-h1`,
-   `fix-h2`, `fix-i1`; sections 1-7 are still being audited).
+1. A third pass over the spec: sentences and combinations of features that no
+   fixture states (branch `fix-a3`). The gaps of the second audit are closed.
 2. Settle the spec questions in `spec/TODO_v12.md` with the maintainer.
 3. Performance: a warmed run of the whole suite on an idle host, then profile
    and fix each ratio above 1.02 with general compiler or runtime changes.
-4. Standard library, by the style guide: SQL, TLS and WebSocket support, HTML
-   escaping and templates, time zones; merge the `try_x`/`x` pairs in io, os,
-   process and term.
+4. Standard library, by the style guide: a usability pass over all of it
+   with real programs, time zones, HTML escaping and templates, decimals and
+   statistics, TLS and WebSocket, SQL, then what web applications need.
 5. Startup: a training-run AOT cache for built programs. (`able run` already
    reuses the jar of unchanged sources.) Compile time: 2 s with the usual stdlib.
-   Two structural costs remain (measured with `able.text.regex`): runtime-defined
-   code compiles every stdlib package it imports again (50 CPU seconds; it should
-   link the package's compiled form), and a program that never uses runtime code
-   still carries several megabytes of metadata for it.
+   A program that never uses runtime code still carries several megabytes of
+   metadata for it. Runtime-defined code links the compiled library and shares
+   one compiler process; the slowest fixture takes 8 s.
 6. A native-executable target for programs that use dynamic code sparingly.
 
 ## Cleanup backlog
