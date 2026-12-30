@@ -1,0 +1,10 @@
+{
+  "description": "implementations for every result type serve results of imported signatures",
+  "expect": {
+    "stdout": [
+      "true",
+      "true"
+    ],
+    "exit": 0
+  }
+}

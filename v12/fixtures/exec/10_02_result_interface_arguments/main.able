@@ -1,0 +1,16 @@
+## An implementation for every `!T` serves a result whose type comes from an
+## imported signature, also where both sides call their parameter T.
+import able.numbers.bigint.{BigInt}
+
+struct Mine { v: i64 }
+methods Mine { fn parse(t: String) -> !Mine { Mine { v: 1 } } }
+interface M T for Self { fn matches(self: Self, actual: T) -> bool }
+struct F {}
+impl<T> M (!T) for F { fn matches(self: Self, actual: !T) -> bool { actual match { case e: Error => false, case _ => true } } }
+struct E T { v: T }
+methods E T { fn to(self: Self, m: M T) -> bool { m.matches(self.v) } }
+fn expect<T>(v: T) -> E T { E { v } }
+fn main() -> void {
+  print(expect(Mine.parse("1")).to(F {}))
+  print(expect(BigInt.parse("1")).to(F {}))
+}

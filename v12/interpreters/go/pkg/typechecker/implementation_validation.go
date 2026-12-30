@@ -694,6 +694,27 @@ func signatureTypesMatch(a, b Type, params *signatureParameters) bool {
 			return left == nil || right == nil || signatureTypesMatch(left, right, params)
 		}
 	}
+	if left, ok := resultArgument(a); ok {
+		if right, ok := resultArgument(b); ok {
+			return signatureTypesMatch(left, right, params)
+		}
+	}
+	// So is a named union: applied to its arguments, or instantiated with them
+	// (`!BigInt` in the signature of an imported function).
+	if left, ok := unionName(a); ok {
+		if right, ok := unionName(b); ok && left == right {
+			have, haveKnown := namedUnionArguments(a)
+			want, wantKnown := namedUnionArguments(b)
+			if haveKnown && wantKnown && len(have) == len(want) {
+				for i := range have {
+					if !signatureTypesMatch(have[i], want[i], params) {
+						return false
+					}
+				}
+				return true
+			}
+		}
+	}
 
 	switch av := a.(type) {
 	case TypeParameterType:

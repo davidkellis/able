@@ -168,7 +168,6 @@ func (c *Checker) collectImplementationMatches(subject Type, iface InterfaceType
 			substitution["Self"] = subject
 		}
 		bindInterfaceOnlyParameters(substitution, spec, args)
-		extendImplementationSubstitution(substitution, iface, spec.InterfaceArgs)
 		for _, param := range spec.TypeParams {
 			if param.Name == "" {
 				continue
@@ -181,6 +180,9 @@ func (c *Checker) collectImplementationMatches(subject Type, iface InterfaceType
 		for i, arg := range spec.InterfaceArgs {
 			actualArgs[i] = substituteType(arg, substitution)
 		}
+		// Only now: the interface may name its parameter as the implementation
+		// does one of its own (`interface M T`, `impl<T> M (!T) for F`).
+		extendImplementationSubstitution(substitution, iface, spec.InterfaceArgs)
 		if !interfaceArgsCompatible(actualArgs, args) {
 			expected := formatInterfaceApplication(iface, args)
 			if expected == "" {

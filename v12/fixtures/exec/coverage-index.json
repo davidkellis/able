@@ -1122,5 +1122,6 @@
   {"id": "exec/04_06_01_recursive_union_containers", "status": "seeded", "spec_sections": ["4.6.1"], "focus": "unions that contain arrays, maps and generic applications of themselves"},
   {"id": "exec/04_06_union_order_in_targets", "status": "seeded", "spec_sections": ["4.6", "10.2"], "focus": "implementations and parameters match a union written in another order"},
   {"id": "exec/06_03_02_widened_arguments_of_bounded_owners", "status": "seeded", "spec_sections": ["6.3.2", "9.4"], "focus": "an argument widens to a parameter type that the owner bounds"},
-  {"id": "exec/10_02_bounded_elements_in_library_methods", "status": "seeded", "spec_sections": ["9.4", "13.5"], "focus": "library default methods over elements whose bound's implementation the library cannot see"}
+  {"id": "exec/10_02_bounded_elements_in_library_methods", "status": "seeded", "spec_sections": ["9.4", "13.5"], "focus": "library default methods over elements whose bound's implementation the library cannot see"},
+  {"id": "exec/10_02_result_interface_arguments", "status": "seeded", "spec_sections": ["10.2"], "focus": "implementations for every result type serve results of imported signatures"}
 ]

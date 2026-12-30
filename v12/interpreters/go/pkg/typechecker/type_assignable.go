@@ -456,6 +456,16 @@ func resultSuccessType(t Type) (Type, bool) {
 	return nil, false
 }
 
+// resultArgument returns T of `!T`, however the type is represented.
+func resultArgument(t Type) (Type, bool) {
+	if name, ok := unionName(t); ok && name == "Result" {
+		if arguments, known := namedUnionArguments(t); known && len(arguments) == 1 {
+			return arguments[0], true
+		}
+	}
+	return resultSuccessType(t)
+}
+
 func isResultErrorVariant(t Type) bool {
 	if iface, _, ok := interfaceFromType(t); ok {
 		return iface.InterfaceName == "Error"

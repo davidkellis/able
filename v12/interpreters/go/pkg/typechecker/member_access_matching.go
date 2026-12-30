@@ -307,6 +307,12 @@ func matchBuiltinTypeArgument(actual, pattern Type, subst map[string]Type) (bool
 // (`Array T`, `Future T`, ...) with those of the actual type, whichever of
 // their encodings either uses. got is empty for another type.
 func builtinArguments(pattern, actual Type) (want, got []Type, built bool) {
+	if success, ok := resultArgument(pattern); ok {
+		if value, ok := resultArgument(actual); ok {
+			got = []Type{value}
+		}
+		return []Type{success}, got, true
+	}
 	actual = normalizeSpecialType(actual)
 	switch p := normalizeSpecialType(pattern).(type) {
 	case ArrayType:
