@@ -562,6 +562,9 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		if typ.same(expect) {
 			return g.emitPatternOn(p.Pattern, typ, next, load)
 		}
+		if expect.kind == kindInterface && (typ.kind == kindUnion || typ.kind == kindOption || typ.kind == kindResult) {
+			return g.emitInterfaceUnionPattern(p, expect, typ, next, load)
+		}
 		if expect.kind == kindInterface && expect.class != errorClass && typ.kind != kindInterface {
 			load()
 			g.a.invokeInterface(interfaceViewClass, "$typeIdentity", "()Ljava/lang/String;")

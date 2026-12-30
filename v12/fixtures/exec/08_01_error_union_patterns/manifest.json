@@ -1,0 +1,12 @@
+{
+  "description": "a union pattern on an error value, returned and raised",
+  "expect": {
+    "stdout": [
+      "A a",
+      "division by zero",
+      "2",
+      "rescued AB"
+    ],
+    "exit": 0
+  }
+}

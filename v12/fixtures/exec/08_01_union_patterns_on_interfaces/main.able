@@ -1,0 +1,23 @@
+import able.core.interfaces.*
+struct A { m: i32 }
+struct B T { v: T }
+struct MyE { c: i32 }
+impl Error for MyE { fn message(self: Self) -> String { "mye" } fn cause(self: Self) -> ?Error { nil } }
+interface Tag for T { fn tag(self: Self) -> String }
+impl Tag for A { fn tag(self: Self) -> String { "tA" } }
+impl Tag for i32 { fn tag(self: Self) -> String { "ti" } }
+impl Tag for String { fn tag(self: Self) -> String { "ts" } }
+impl Tag for Array T { fn tag(self: Self) -> String { "tarr" } }
+impl Tag for B T { fn tag(self: Self) -> String { "tb" } }
+impl Tag for MyE { fn tag(self: Self) -> String { "te" } }
+union Num = i32 | i64
+union Any T = B T | nil
+type Str2 = String | Num
+fn f(t: Tag) -> String {
+  t match { case x: Str2 => (x match { case s: String => `s${s}`, case n: i32 => `n${n}`, case _ => "?" }), case x: ?A => (x match { case nil => "nil", case A { m } => `a${m}` }), case b: Any i32 => (b match { case B { v } => `b${v + 1}`, case nil => "nil" }), case r: !(Array i32) => (r match { case e: Error => `e ${e.message()}`, case xs: Array i32 => `${xs.len()}` }), case _ => "other" }
+}
+fn main() {
+  print(f(A { m: 1 })); print(f(5)); print(f("q")); print(f([1, 2])); print(f(["a"])); print(f(B { v: 2 })); print(f(B { v: "s" })); print(f(MyE { c: 1 }))
+  t: Tag := A { m: 3 }; if x: A | i32 := t { print("if") } else { print("else") }; w := t as? Num; print(w == nil); z := t as? (A | String); print(z match { case nil => "nil", case A { m } => `A${m}`, case s: String => s });
+  do { raise MyE { c: 4 } } rescue { case q: MyE | DivisionByZeroError => print("resc") }
+}

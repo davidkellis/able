@@ -1,0 +1,8 @@
+struct A { m: String }
+struct B { m: String }
+impl Error for A { fn message(self: Self) -> String { self.m } fn cause(self: Self) -> ?Error { nil } }
+impl Error for B { fn message(self: Self) -> String { self.m } fn cause(self: Self) -> ?Error { nil } }
+union AB = A | B
+fn f(n: i32) -> !i32 { if n == 0 { return A { m: "a" } }; if n == 1 { return DivisionByZeroError {} }; n }
+fn g(n: i32) -> String { f(n) match { case x: AB => x match { case a: A => `A ${a.m}`, case b: B => "B" }, case e: Error => e.message(), case v: i32 => `${v}` } }
+fn main() { print(g(0)); print(g(1)); print(g(2)); r := do { raise B { m: "q" } } rescue { case x: AB => "rescued AB", case _ => "no" }; print(r) }

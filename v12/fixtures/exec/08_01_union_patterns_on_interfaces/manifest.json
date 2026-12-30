@@ -1,0 +1,20 @@
+{
+  "description": "union, nullable and result patterns on interface values",
+  "expect": {
+    "stdout": [
+      "a1",
+      "n5",
+      "sq",
+      "2",
+      "other",
+      "b3",
+      "other",
+      "e mye",
+      "if",
+      "true",
+      "A3",
+      "resc"
+    ],
+    "exit": 0
+  }
+}
