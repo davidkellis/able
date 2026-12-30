@@ -60,7 +60,7 @@ func (g *gen) clonesToItself(typ valType) bool {
 		return true
 	case kindStruct:
 		layout := layoutByClassName(g.structs, typ.class)
-		return layout != nil && len(layout.fields) == 0 && definition != nil && definition.Derived
+		return layout != nil && len(layout.fields) == 0 && (definition != nil && definition.Derived || kernelImplementation(chosen))
 	}
 	return kernelImplementation(chosen) && (typ.numeric() || typ.character || typ.kind == kindBool || typ.kind == kindString || typ.kind == kindNil || typ.kind == kindUnit)
 }

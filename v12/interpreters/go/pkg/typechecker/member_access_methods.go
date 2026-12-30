@@ -361,7 +361,7 @@ func (c *Checker) buildImplementationMethodCandidate(spec ImplementationSpec, ob
 		substitutedObligations = substituteObligations(populated, substitution)
 		if ok, detail, ob := c.obligationSetSatisfied(substitutedObligations); !ok {
 			annotated := annotateImplementationFailure(detail, spec, object, substitution, actualArgs, ob)
-			return implementationMethodBuild{}, 0, false, annotated
+			return implementationMethodBuild{}, 0, false, annotated + c.shallowCopyNote(object, name)
 		}
 	}
 	if written {
@@ -751,4 +751,18 @@ func (c *Checker) bindImplementationParamsFromSelf(substitution map[string]Type,
 			}
 		}
 	}
+}
+
+// shallowCopyNote ends the message about a collection whose items cannot be
+// cloned: it can still be copied with the same items.
+func (c *Checker) shallowCopyNote(object Type, name string) string {
+	if name != "clone" || object == nil {
+		return ""
+	}
+	previous := c.lastMethodSelection
+	defer func() { c.lastMethodSelection = previous }()
+	if _, ok, _ := c.lookupMethod(object, "clone_shallow", true, false); !ok {
+		return ""
+	}
+	return "; clone_shallow() makes a new collection with the same items"
 }

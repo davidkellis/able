@@ -31,7 +31,14 @@ func (c *Checker) checkCallObligations(env *Environment, call *ast.FunctionCall,
 	}
 	if call == nil || len(call.Using) == 0 {
 		c.obligations = append(c.obligations, c.stampDesignations(fn.Obligations)...)
-		return c.unprovenParameterBounds(fn.Obligations)
+		diags := c.unprovenParameterBounds(fn.Obligations)
+		if member, ok := call.Callee.(*ast.MemberAccessExpression); ok && len(diags) != 0 {
+			if name, ok := member.Member.(*ast.Identifier); ok {
+				receiver, _ := c.infer.get(member.Object)
+				diags[0].Message += c.shallowCopyNote(receiver, name.Name)
+			}
+		}
+		return diags
 	}
 	if c.deferCallUsing(env, call, fn) {
 		return nil

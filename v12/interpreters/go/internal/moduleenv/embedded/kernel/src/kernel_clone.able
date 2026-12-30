@@ -46,6 +46,31 @@ impl<K, V> Clone for HashMap K V where K: Hash + Eq + Clone, V: Clone {
 
 impl<K, V> Default for HashMap K V where K: Hash + Eq { fn default() -> HashMap K V { HashMap.new() } }
 
+## The kernel's plain structs. (`derive` needs the package it is used in to be
+## another than the one that declares Clone.)
+impl Clone for Less { fn clone(self: Self) -> Less { self } }
+impl Clone for Equal { fn clone(self: Self) -> Equal { self } }
+impl Clone for Greater { fn clone(self: Self) -> Greater { self } }
+impl Clone for Ratio { fn clone(self: Self) -> Ratio { Ratio { num: self.num, den: self.den } } }
+impl Clone for Range { fn clone(self: Self) -> Range { Range { ...self } } }
+impl<T> Clone for IntegerRange T { fn clone(self: Self) -> IntegerRange T { IntegerRange { ...self } } }
+
+impl<K, V> Clone for MapEntry K V where K: Clone, V: Clone {
+  fn clone(self: Self) -> MapEntry K V { MapEntry { key: self.key.clone(), value: self.value.clone() } }
+}
+
+impl<A, B> Clone for Pair A B where A: Clone, B: Clone {
+  fn clone(self: Self) -> Pair A B { Pair { first: self.first.clone(), second: self.second.clone() } }
+}
+
+impl<T> Clone for Indexed T where T: Clone {
+  fn clone(self: Self) -> Indexed T { Indexed { index: self.index, value: self.value.clone() } }
+}
+
+impl<T> Clone for Partition T where T: Clone {
+  fn clone(self: Self) -> Partition T { Partition { matching: self.matching.clone(), rest: self.rest.clone() } }
+}
+
 ## Whether `clone` of a T gives the value itself, because it can never change:
 ## numbers, bool, char, String, nil, void, a struct without fields that derives
 ## Clone, and a union of these. Collections then copy their items in bulk. The

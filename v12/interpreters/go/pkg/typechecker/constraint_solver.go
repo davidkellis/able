@@ -305,10 +305,10 @@ func (c *Checker) typeImplementsInterfaceUncached(subject Type, iface InterfaceT
 	}
 	if ok, detail := c.methodSetProvidesInterface(subject, iface, args); ok {
 		return true, ""
-	} else if detail != "" {
+	} else if detail != "" && implDetail == "" {
 		return false, detail
 	}
-	if implDetail != "" {
+	if implDetail != "" { // An implementation whose bounds fail says more.
 		return false, implDetail
 	}
 	return false, ""
