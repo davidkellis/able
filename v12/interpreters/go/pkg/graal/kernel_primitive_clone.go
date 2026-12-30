@@ -66,8 +66,8 @@ func rejectPrimitiveCloneRedefinitions(scope *pkgScope, module *ast.Module) erro
 	canonical := kernelHashScope.ifaces["Clone"]
 	for _, statement := range module.Body {
 		impl, ok := statement.(*ast.ImplementationDefinition)
-		if !ok || impl.InterfaceName == nil {
-			continue
+		if !ok || impl.InterfaceName == nil || impl.ImplName != nil {
+			continue // A named one is chosen where it is wanted (§14.1.7).
 		}
 		iface := ifaceNamed(impl.InterfaceName.Name, scope.ifaces, scope.structs)
 		if iface != canonical {
@@ -88,7 +88,7 @@ func supplyKernelPrimitiveClone(full string, module *ast.Module) {
 	if full != "able.kernel" {
 		return
 	}
-	for _, name := range []string{"IoHandle", "ProcHandle", "bool", "char", "String", "i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "f32", "f64", "nil"} {
+	for _, name := range []string{"bool", "char", "String", "i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "f32", "f64", "nil"} {
 		typ := ast.Ty(name)
 		method := ast.NewFunctionDefinition(ast.ID("clone"),
 			[]*ast.FunctionParameter{ast.NewFunctionParameter(ast.ID("self"), typ)},

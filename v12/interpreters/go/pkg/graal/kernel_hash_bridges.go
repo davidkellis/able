@@ -42,6 +42,9 @@ func (g *gen) kernelBridgeType(call *ast.FunctionCall, qualified bool) (valType,
 	if bridge, found, err := g.awaitKernelBridge(call, qualified); found || err != nil {
 		return bridge.ret, found, err
 	}
+	if _, found, err := g.cloneIsSame(call, qualified); found || err != nil {
+		return boolType(), found, err
+	}
 	bridge, found, err := scalarKernelBridge(call, qualified)
 	return bridge.ret, found, err
 }
@@ -73,6 +76,10 @@ func (g *gen) emitKernelBridge(call *ast.FunctionCall, qualified bool) (valType,
 	}
 	if typ, found, err := g.emitAwaitKernelBridge(call, qualified); found || err != nil {
 		return typ, found, err
+	}
+	if same, found, err := g.cloneIsSame(call, qualified); found || err != nil {
+		g.a.iconst(boolInt(same))
+		return boolType(), found, err
 	}
 	return g.emitScalarKernelBridge(call, qualified)
 }

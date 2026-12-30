@@ -229,6 +229,10 @@ func registerBuiltins(env *Environment) {
 		Params: []Type{FloatType{Suffix: "f64"}},
 		Return: FloatType{Suffix: "f64"},
 	})
+	env.Define("__able_clone_is_same", FunctionType{
+		TypeParams: []GenericParamSpec{{Name: "T"}},
+		Return:     boolType,
+	})
 	env.Define("__able_u64_mul", FunctionType{
 		Params: []Type{IntegerType{Suffix: "u64"}, IntegerType{Suffix: "u64"}},
 		Return: IntegerType{Suffix: "u64"},

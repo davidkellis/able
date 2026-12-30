@@ -1,0 +1,51 @@
+## Copies and defaults of the kernel's generic types. `clone` gives an
+## independent copy: what changes in it leaves the original as it was, so the
+## items are cloned too. `clone_shallow` makes a new collection that holds the
+## same items.
+
+## A copy of the value, if there is one.
+impl<T> Clone for ?T where T: Clone {
+  fn clone(self: Self) -> ?T {
+    self match {
+      case nil => nil,
+      case value: T => value.clone()
+    }
+  }
+}
+
+impl<T> Default for ?T { fn default() -> ?T { nil } }
+
+## O(n); one copy of the memory when the items can never change.
+impl<T> Clone for Array T where T: Clone {
+  fn clone(self: Self) -> Array T {
+    copy := self.clone_shallow()
+    if __able_clone_is_same<T>() { return copy }
+    count := copy.len()
+    i := 0
+    while i < count {
+      copy.write_slot(i, copy.read_slot(i).clone())
+      i = i + 1
+    }
+    copy
+  }
+}
+
+impl<T> Default for Array T { fn default() -> Array T { Array.new() } }
+
+## O(n) expected. Keys are cloned as well as values.
+impl<K, V> Clone for HashMap K V where K: Hash + Eq + Clone, V: Clone {
+  fn clone(self: Self) -> HashMap K V {
+    if __able_clone_is_same<K>() && __able_clone_is_same<V>() { return self.raw_clone() }
+    copy: HashMap K V := HashMap.with_capacity(self.raw_size())
+    self.raw_for_each(fn(key: K, value: V) -> void { copy.raw_set(key.clone(), value.clone()) })
+    copy
+  }
+}
+
+impl<K, V> Default for HashMap K V where K: Hash + Eq { fn default() -> HashMap K V { HashMap.new() } }
+
+## Whether `clone` of a T gives the value itself, because it can never change:
+## numbers, bool, char, String, nil, a struct without fields that derives
+## Clone, and a union of these. Collections then copy their items in bulk. The
+## compiler answers it where the code is compiled for one T.
+extern go fn __able_clone_is_same<T>() -> bool {}
