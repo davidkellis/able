@@ -223,7 +223,8 @@ func (r *reachAnalysis) dispatch(class *reachClass) {
 			r.current = "call " + key
 		case r.nameable(class, method.name):
 			r.current = "name " + method.name
-		case virtual && (class.javaWide || class.java[method.name] || objectMethods[key]), method.name == "<clinit>":
+		case virtual && (class.javaWide || class.java[method.name] || objectMethods[key]), method.name == "<clinit>",
+			class.super == "java/lang/Enum" && method.name == "values": // Enum.valueOf and EnumMap call it
 			r.current = class.name
 		default:
 			continue
