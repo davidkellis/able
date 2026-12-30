@@ -4456,6 +4456,17 @@ fn main() {
 
 The rule is checked where it stands, for a struct with a field of an unknown type that implements just these bounds. So a mistake in a rule is reported once, at the rule, and a `derive` fails only when a field lacks a bound.
 
+There is one exception. A field type may be `?U`, and then `value!` returns a nil as well as an error (§11.2.2). A rule that applies `!` to a value of type `!field.Type` or `?field.Type` is therefore refused at a derive with such a field (`enclosing return type !User must accept propagated nil (in what the derive rule for FromJson writes here)`). A rule for such fields takes the value with `match`:
+
+```able
+T {
+  each field => read<field.Type>(field.name) match {
+    case error: Error => { return error },
+    case value: field.Type => value
+  }
+}
+```
+
 **Names.** A name in a rule means what it means where the rule stands, whatever the deriving package declares or imports.
 
 -   Functions, types, interfaces and package variables of the rule's package can be used, private ones too, and so can what that package imports. The local names of a rule cannot meet names of the deriving package.
