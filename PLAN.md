@@ -43,9 +43,8 @@ fixture in the sweep.
 
 **Performance.** `v12/benchmarks/run.py --warm N` measures what gate 2 asks for.
 On 2026-12-29 (17 programs, medians of 5 interleaved rounds on an idle host) 14
-met 1.02. Above it: nbody 1.15, quicksort 1.13 and fasta_generation 1.08. In
-cycles fasta_generation equals Go; the rest is a copy of its output at the host
-boundary. quicksort and nbody run as fast as plain Java written the same way,
+met 1.02, and fasta_generation (0.84) followed on 2026-12-30 when loops over a
+range of an array became bulk copies. Above it: nbody 1.15 and quicksort 1.13. quicksort and nbody run as fast as plain Java written the same way,
 or within a few percent of it, so what is left there is the JIT's.
 
 **Standard library.** Added on 2026-12-23: `cli`, `log`, `io.glob`,
