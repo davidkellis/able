@@ -478,27 +478,7 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 			}
 			return g.emitStmt(native)
 		}
-		if done, err := g.emitUsingMethodStatement(expr); done || err != nil {
-			return false, err
-		}
-		if plan, err := g.wrappedFieldCall(expr); plan != nil || err != nil {
-			if err != nil {
-				return false, err
-			}
-			typ, err := g.emitExpr(expr)
-			if err == nil {
-				g.discard(typ)
-			}
-			return false, err
-		}
-		if plan, err := g.partialValue(expr); plan != nil || err != nil {
-			if err != nil {
-				return false, err
-			}
-			typ, err := g.emitExpr(expr)
-			if err == nil {
-				g.discard(typ)
-			}
+		if done, err := g.emitPlannedCallStatement(expr); done || err != nil {
 			return false, err
 		}
 	}

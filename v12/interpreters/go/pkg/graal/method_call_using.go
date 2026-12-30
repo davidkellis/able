@@ -154,14 +154,32 @@ func (g *gen) emitUsingMethodCall(plan *usingMethodPlan) (valType, error) {
 	return plan.sig.ret, nil
 }
 
-// emitUsingMethodStatement emits a method call with a using clause whose value
-// is discarded (`items.sort() using Desc`).
-func (g *gen) emitUsingMethodStatement(expr ast.Expression) (bool, error) {
-	plan, err := g.prepareUsingMethodCall(expr)
-	if plan == nil || err != nil {
+// emitPlannedCallStatement emits the calls whose lowering is planned as a value
+// (`items.sort() using Desc`, a call of a wrapped field, a partial application)
+// and discards the result.
+func (g *gen) emitPlannedCallStatement(expr ast.Expression) (bool, error) {
+	using, err := g.prepareUsingMethodCall(expr)
+	if err != nil {
 		return false, err
 	}
-	typ, err := g.emitUsingMethodCall(plan)
+	if using != nil {
+		typ, err := g.emitUsingMethodCall(using)
+		if err == nil {
+			g.discard(typ)
+		}
+		return true, err
+	}
+	field, err := g.wrappedFieldCall(expr)
+	if err != nil {
+		return false, err
+	}
+	if field == nil {
+		partial, err := g.partialValue(expr)
+		if partial == nil || err != nil {
+			return false, err
+		}
+	}
+	typ, err := g.emitExpr(expr)
 	if err == nil {
 		g.discard(typ)
 	}
