@@ -61,6 +61,9 @@ func namedInterface(template *interfaceImplTemplate) *ifaceLayout {
 // offeredTarget names the struct of its own package that an implementation is
 // for, or is "*" when values of several types can have it.
 func offeredTarget(template *interfaceImplTemplate) string {
+	if template.home == nil || template.home.ast == nil { // such as a program that is one source
+		return "*"
+	}
 	site := template.home.types.globals
 	if site == nil {
 		return "*"
