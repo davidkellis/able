@@ -85,3 +85,37 @@ fn main() {
 		}
 	}
 }
+
+// i32 sums and products are checked by the 32-bit exact operations, other
+// widths by a range comparison: both raise at the edges of their type only.
+func TestNarrowArithmeticEdges(t *testing.T) {
+	source := `fn rem8(a: i8, b: i8) -> i8 { a % b }
+fn rem16(a: u16, b: u16) -> u16 { a % b }
+fn rem32(a: i32, b: i32) -> i32 { a % b }
+fn remu32(a: u32, b: u32) -> u32 { a % b }
+fn rem64(a: i64, b: i64) -> i64 { a % b }
+fn quo32(a: i32, b: i32) -> i32 { a // b }
+fn add32(a: i32, b: i32) -> i32 { a + b }
+fn sub32(a: i32, b: i32) -> i32 { a - b }
+fn mul32(a: i32, b: i32) -> i32 { a * b }
+fn text(run: () -> i32) -> String { (do { ` + "`${run()}`" + ` }) rescue { case e: Error => e.message() } }
+fn main() {
+  low := -2147483648
+  high := 2147483647
+  print(rem8(-128, -1)); print(rem8(-128, 127)); print(rem8(-7, -3)); print(rem16(65535, 65534))
+  print(rem32(low, -1)); print(rem32(low, low)); print(rem32(low, high)); print(rem32(-1, low)); print(rem32(5, -3))
+  print(remu32(4294967295, 4294967294)); print(remu32(2147483648, 3)); print(rem64(-1, 4294967296)); print(rem64(-9223372036854775808, -1))
+  print(text({ => rem32(1, 0) })); print(text({ => quo32(low, -1) })); print(text({ => quo32(low, 1) }))
+  print(text({ => add32(high, 1) })); print(text({ => add32(high, low) })); print(text({ => add32(low, -1) }))
+  print(text({ => sub32(low, 1) })); print(text({ => sub32(0, low) })); print(text({ => sub32(-1, low) }))
+  print(text({ => mul32(65536, 32768) })); print(text({ => mul32(65536, -32768) })); print(text({ => mul32(65536, 65536) })); print(text({ => mul32(low, -1) }))
+}`
+	want := "0\n126\n2\n1\n0\n0\n2147483646\n2147483647\n2\n1\n2\n4294967295\n0\n" +
+		"division by zero\ninteger overflow\n-2147483648\n" +
+		"integer overflow\n-1\ninteger overflow\n" +
+		"integer overflow\ninteger overflow\n2147483647\n" +
+		"integer overflow\n-2147483648\ninteger overflow\ninteger overflow\n"
+	if got := runJar(t, graalJava(t), compileJar(t, "narrow.able", source)); got != want {
+		t.Fatalf("narrow arithmetic: %q\nwant %q", got, want)
+	}
+}

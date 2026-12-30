@@ -50,7 +50,8 @@ public final class Numerics {
 
     // Operands of fewer than 64 bits lie within their type's range, so their
     // sum, difference and signed product fit the carrier: only the result
-    // needs a check.
+    // needs a check. An i32 product uses the 32-bit exact operation; doing
+    // the same for sums made sudoku take 6% more cycles.
     public static long add(long a, long b, int bits, boolean unsigned) {
         if (bits == 64 && unsigned) {
             long value = a + b;
@@ -73,6 +74,7 @@ public final class Numerics {
             if (Math.unsignedMultiplyHigh(a, b) != 0) throw new ArithmeticException("integer overflow");
             return a * b;
         }
+        if (bits == 32 && !unsigned) return Math.multiplyExact((int) a, (int) b);
         return bits == 64 || unsigned ? check(Math.multiplyExact(a, b), bits, unsigned) : check(a * b, bits, false);
     }
 

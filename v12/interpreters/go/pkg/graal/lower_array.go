@@ -298,37 +298,46 @@ func emitArrayPush(pool *constPool, layout arrayLayout) (methodInfo, error) {
 	} else {
 		a.noteLocal(1, layout.elem.vinfo())
 	}
+	// The common path reads the backing array and size once, and its unsigned
+	// test is also the JVM's bounds check of the store.
+	size := valueSlot + 2
+	store := func() {
+		a.aload(0)
+		a.getfield(layout.className, "data", layout.dataDesc)
+		a.iload(size)
+		switch layout.elem.kind {
+		case kindFloat, kindDouble:
+			a.floatLoad(valueSlot, layout.elem.vinfo())
+		case kindLong:
+			a.lload(valueSlot)
+		case kindBool:
+			a.iload(valueSlot)
+		default:
+			a.aload(valueSlot)
+		}
+		layout.storeElem(a)
+		a.aload(0)
+		a.iload(size)
+		a.iconst(1)
+		a.iadd()
+		a.putfield(layout.className, "size", "I")
+		a.retV()
+	}
 	a.aload(0)
 	a.getfield(layout.className, "size", "I")
+	a.istore(size)
+	a.iload(size)
 	a.aload(0)
 	a.getfield(layout.className, "data", layout.dataDesc)
 	a.arraylength()
-	a.ifIcmp(0xa1, "fit")
+	a.invoke(0xb8, "java/lang/Integer", "compareUnsigned", "(II)I", false)
+	a.ifBranch(0x9c, "full")
+	store()
+	a.setStack(nil)
+	a.label("full")
 	a.aload(0)
 	a.invoke(0xb7, layout.className, "$grow", "()V", true)
-	a.label("fit")
-	a.aload(0)
-	a.getfield(layout.className, "data", layout.dataDesc)
-	a.aload(0)
-	a.getfield(layout.className, "size", "I")
-	switch layout.elem.kind {
-	case kindFloat, kindDouble:
-		a.floatLoad(valueSlot, layout.elem.vinfo())
-	case kindLong:
-		a.lload(valueSlot)
-	case kindBool:
-		a.iload(valueSlot)
-	default:
-		a.aload(valueSlot)
-	}
-	layout.storeElem(a)
-	a.aload(0)
-	a.dup()
-	a.getfield(layout.className, "size", "I")
-	a.iconst(1)
-	a.iadd()
-	a.putfield(layout.className, "size", "I")
-	a.retV()
+	store()
 	return a.finish(0x0001, "push", "("+layout.elem.descriptor()+")V")
 }
 
