@@ -74,10 +74,8 @@ interface PartialOrd Rhs for T {
   fn partial_cmp(self: Self, other: Rhs) -> Ordering;
 }
 
-## An `impl Ord` writes only `cmp`; `partial_cmp` follows from it.
 interface Ord for T : PartialOrd T {
   fn cmp(self: Self, other: Self) -> Ordering;
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
 }
 
 private fn ordering_equal(left: Ordering, right: Ordering) -> bool {
