@@ -7,7 +7,52 @@ import java.util.concurrent.*;
 /** Static module storage capabilities, shared by native dynamic consumers. */
 public final class NativeModules {
     private NativeModules() {}
-    private record Field(String jvm, String contract) {}
+    /**
+     * A package variable. The reads of one that only its declaration assigns
+     * ("constant") are linked to its value once its module is initialized, so
+     * the JIT sees a constant. Runtime-defined code that extends the package
+     * may still assign it: linking such a write returns them to ordinary reads.
+     */
+    private static final class Field {
+        final String jvm, contract;
+        private boolean assigned;
+        private SwitchPoint fixed;
+        private List<Waiting> waiting = new ArrayList<>(); // null once the module is initialized
+        private record Waiting(MutableCallSite site, MethodHandles.Lookup owner) {}
+        Field(String jvm, String contract) { this.jvm = jvm; this.contract = contract; }
+        String jvm() { return jvm; }
+        String contract() { return contract; }
+
+        synchronized CallSite constant(MethodHandles.Lookup owner, MethodHandle read) throws ReflectiveOperationException {
+            if (assigned) return new ConstantCallSite(read);
+            if (waiting == null) return new ConstantCallSite(settled(owner,read));
+            var site = new MutableCallSite(read);
+            waiting.add(new Waiting(site,owner));
+            return site;
+        }
+        synchronized void initialized() throws ReflectiveOperationException {
+            var sites = waiting;
+            waiting = null;
+            if (!assigned) for (Waiting next : sites) next.site.setTarget(settled(next.owner,next.site.getTarget()));
+        }
+        private MethodHandle settled(MethodHandles.Lookup owner, MethodHandle read) throws ReflectiveOperationException {
+            Class<?> program = owner.lookupClass();
+            var defined = program.getDeclaredField(jvm+"$defined");
+            var storage = program.getDeclaredField(jvm);
+            try {
+                if (!(boolean) owner.unreflectGetter(defined).invoke()) return read;
+                Object value = owner.unreflectGetter(storage).invoke();
+                if (fixed == null) fixed = new SwitchPoint();
+                return fixed.guardWithTest(MethodHandles.constant(storage.getType(),value).asType(read.type()),read);
+            } catch (ReflectiveOperationException | RuntimeException | java.lang.Error failure) { throw failure; }
+            catch (Throwable failure) { throw new IllegalStateException(failure); }
+        }
+        synchronized void assigned() {
+            assigned = true;
+            if (fixed != null) SwitchPoint.invalidateAll(new SwitchPoint[] {fixed});
+            fixed = null;
+        }
+    }
     private static final class Entry {
         final MethodHandles.Lookup owner;
         final Map<String,Field> fields;
@@ -79,12 +124,21 @@ public final class NativeModules {
         try {
             // No registry lock is held across Able code or spawned callbacks.
             owner.findStatic(owner.lookupClass(),initializer,MethodType.methodType(void.class)).invokeExact();
+            for (Field field : next.fields.values()) field.initialized();
             next.ready.complete(null);
         } catch (Throwable failure) {
             next.ready.completeExceptionally(failure);
             modules.remove(key,next);
             throw failure;
         } finally { next.initializing = null; }
+    }
+
+    /** Another linkage is about to write a static field of program. */
+    static void assigned(Class<?> program, String jvm) {
+        for (Entry entry : universe(program).modules.values()) {
+            if (entry.owner.lookupClass() != program) continue;
+            for (Field field : entry.fields.values()) if (field.jvm().equals(jvm)) field.assigned();
+        }
     }
 
     public static CallSite bootstrap(MethodHandles.Lookup caller, String operation, MethodType type, String key, String name) {
@@ -96,22 +150,24 @@ public final class NativeModules {
             MethodHandles.Lookup owner = entry.owner;
             Class<?> program = owner.lookupClass();
             Class<?> carrier = program.getDeclaredField(field.jvm()).getType();
-            Class<?> expected = operation.equals("read") ? type.returnType() : type.parameterType(0);
+            Class<?> expected = type.parameterCount() == 0 ? type.returnType() : type.parameterType(0);
             if (carrier != expected) throw new IllegalStateException("static module representation cannot be shared");
             MethodHandle target;
-            if (operation.equals("read")) {
+            if (operation.equals("read") || operation.equals("constant")) {
                 MethodHandle value = owner.findStaticGetter(program,field.jvm(),carrier);
                 MethodHandle defined = owner.findStaticGetter(program,field.jvm()+"$defined",boolean.class);
                 MethodHandle failure = owner.findStatic(program,"$uninitialized",MethodType.methodType(void.class,String.class))
                     .bindTo("Undefined variable '"+name+"'");
                 MethodHandle absent = MethodHandles.foldArguments(MethodHandles.empty(type),failure);
                 target = MethodHandles.guardWithTest(defined,value,absent);
-            } else if (operation.equals("write")) {
+            } else if (operation.equals("write") || operation.equals("define")) {
+                if (operation.equals("write")) field.assigned();
                 MethodHandle setter = owner.findStaticSetter(program,field.jvm(),carrier);
                 MethodHandle defined = MethodHandles.insertArguments(owner.findStaticSetter(program,field.jvm()+"$defined",boolean.class),0,true);
                 target = MethodHandles.foldArguments(MethodHandles.dropArguments(defined,0,carrier),setter);
             } else throw new IllegalStateException("invalid static module storage operation");
-            return new ConstantCallSite(target.asType(type));
+            target = target.asType(type);
+            return operation.equals("constant") ? field.constant(owner,target) : new ConstantCallSite(target);
         } catch (ReflectiveOperationException | IllegalStateException failure) {
             KernelFailure error = new KernelFailure("CallError",failure.getMessage()+": "+name);
             MethodHandle target = MethodHandles.throwException(type.returnType(),KernelFailure.class).bindTo(error);
