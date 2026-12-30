@@ -18,7 +18,9 @@ import (
 //   - The runtime also finds classes, methods and metadata by name. A string
 //     in reached code that is the name of a method, the name or the beginning
 //     of the name of a class, or the name of a jar entry reaches what it
-//     names; a reached jar entry reaches the classes it lists.
+//     names; a reached jar entry reaches the classes it lists. A string in
+//     code made from Able source can be any text, and names methods of such
+//     code only.
 //   - A class that is only named where the verifier or the linker may look at
 //     it stays in the jar with its supertypes, and its code is not reached.
 //
@@ -44,6 +46,7 @@ type reachClass struct {
 	pool     *reachPool
 	mentions []string // classes that its constants and descriptors name
 	native   bool
+	fromJava bool
 	javaWide bool            // any of its methods may override one of a Java type
 	java     map[string]bool // names of the methods that its Java types declare
 	inUse    bool            // its static members are used, or it has instances
@@ -65,11 +68,13 @@ type reachAnalysis struct {
 	// entry gives a jar entry other than a class; false without one. An empty
 	// reason says what the analysis can handle.
 	entry func(name string) (body []byte, reason string, found bool)
+	// java reports a class that was compiled from Java source.
+	java func(name string) bool
 
 	classes    map[string]*reachClass
 	entries    map[string][]byte // reached jar entries
 	called     map[string]bool   // name and type of virtual calls
-	named      map[string]bool   // strings
+	named      map[string]bool   // strings, true if they can name any method
 	calls      int               // grows with called, named and Program
 	pending    []reachedMethod
 	inUse      []*reachClass
@@ -131,7 +136,7 @@ func (r *reachAnalysis) class(name string) *reachClass {
 
 func (r *reachAnalysis) define(class *reachClass) {
 	r.classes[class.name] = class
-	class.java = map[string]bool{}
+	class.java, class.fromJava = map[string]bool{}, r.java(class.name)
 	r.javaTypes(class, class, map[string]bool{})
 }
 
@@ -216,7 +221,7 @@ func (r *reachAnalysis) dispatch(class *reachClass) {
 		switch virtual := class.made && method.access&0x000a == 0 && method.name[0] != '<'; {
 		case virtual && r.called[key]:
 			r.current = "call " + key
-		case r.named[method.name]:
+		case r.nameable(class, method.name):
 			r.current = "name " + method.name
 		case virtual && (class.javaWide || class.java[method.name] || objectMethods[key]), method.name == "<clinit>":
 			r.current = class.name
@@ -225,6 +230,12 @@ func (r *reachAnalysis) dispatch(class *reachClass) {
 		}
 		r.reach(class, method)
 	}
+}
+
+// nameable reports whether a reached string can stand for a method of class.
+func (r *reachAnalysis) nameable(class *reachClass, name string) bool {
+	any, named := r.named[name]
+	return named && (any || !class.fromJava)
 }
 
 var objectMethods = map[string]bool{"toString()Ljava/lang/String;": true, "hashCode()I": true, "equals(Ljava/lang/Object;)Z": true,
@@ -344,6 +355,7 @@ func (r *reachAnalysis) retry() {
 func (r *reachAnalysis) follow(next reachedMethod) {
 	pool := next.class.pool
 	seen := map[int]bool{}
+	linked := false // an argument of a bootstrap method
 	var visit func(int)
 	visit = func(index int) {
 		if index <= 0 || index >= len(pool.tags) || seen[index] {
@@ -354,7 +366,7 @@ func (r *reachAnalysis) follow(next reachedMethod) {
 		case 7:
 			r.make(pool.text(pool.first(index)))
 		case 8:
-			r.string(pool.text(pool.first(index)))
+			r.string(pool.text(pool.first(index)), linked || next.class.fromJava)
 		case 9:
 			r.use(pool.text(pool.first(pool.first(index))))
 		case 10, 11:
@@ -372,9 +384,16 @@ func (r *reachAnalysis) follow(next reachedMethod) {
 		case 15:
 			visit(pool.second(index))
 		case 17, 18:
-			r.string(pool.text(pool.first(pool.second(index)))) // a bootstrap may look the name up
-			for _, constant := range pool.boot(pool.first(index)) {
+			boot := pool.boot(pool.first(index))
+			for _, constant := range boot {
+				outer := linked
+				linked = true
 				visit(constant)
+				linked = outer
+			}
+			// A bootstrap method of the runtime may look the name up.
+			if len(boot) == 0 || !strings.HasPrefix(pool.owner(boot[0]), "java/") {
+				r.string(pool.text(pool.first(pool.second(index))), true)
 			}
 		}
 	}
@@ -393,17 +412,18 @@ var listedClass = regexp.MustCompile(`able[./]prog[./][\w$]*`)
 var loadedClass = regexp.MustCompile(`able\.prog\.[\w$]+`)
 
 // string follows a string as the name of a method, class or jar entry, or as a
-// list of such names.
-func (r *reachAnalysis) string(text string) {
-	if r.named[text] {
+// list of such names. any says that it can name any method.
+func (r *reachAnalysis) string(text string, any bool) {
+	before, known := r.named[text]
+	if known && (before || !any) {
 		return
 	}
-	r.named[text] = true
+	r.named[text] = any
 	r.calls++
 	r.note("name " + text)
 	if strings.ContainsAny(text, "\n\t") {
 		for _, part := range strings.FieldsFunc(text, func(c rune) bool { return c == '\n' || c == '\t' }) {
-			r.string(part)
+			r.string(part, any)
 		}
 	}
 	if at := strings.Index(text, "META-INF/"); at >= 0 {

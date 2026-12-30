@@ -100,7 +100,7 @@ func (c *closedBuild) build(fns []*fnSig) (jar []byte, open string, err error) {
 
 func (c *closedBuild) analysis() *reachAnalysis {
 	r := newReachAnalysis()
-	r.load, r.names, r.entry = c.class, c.names, c.entry
+	r.load, r.names, r.entry, r.java = c.class, c.names, c.entry, c.fromJava
 	program := &reachClass{name: programClass, super: "java/lang/Object", supers: []string{"java/lang/Object"}, pool: c.pool}
 	r.define(program)
 	c.update(r)

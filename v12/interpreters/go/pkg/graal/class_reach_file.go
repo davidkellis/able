@@ -19,6 +19,11 @@ func (p *reachPool) first(index int) int   { return p.pairs[index][0] }
 func (p *reachPool) second(index int) int  { return p.pairs[index][1] }
 func (p *reachPool) text(index int) string { return p.texts[index] }
 
+// owner names the class of the method that a method handle calls.
+func (p *reachPool) owner(handle int) string {
+	return p.text(p.first(p.first(p.second(handle))))
+}
+
 func (p *reachPool) boot(index int) []int {
 	if index < len(p.boots) {
 		return p.boots[index]

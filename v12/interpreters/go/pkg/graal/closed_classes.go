@@ -147,6 +147,11 @@ func (c *closedBuild) classIndex() (map[string]func() ([]byte, error), error) {
 	return index, nil
 }
 
+func (c *closedBuild) fromJava(name string) bool {
+	runtime, _ := ensureDynClasses()
+	return runtime[name+".class"] != nil || c.hosts[name+".class"] != nil
+}
+
 // entry gives the metadata that code of a closed program may read. Other
 // metadata serves code loaded at run time.
 func (c *closedBuild) entry(name string) (body []byte, reason string, found bool) {
@@ -160,6 +165,9 @@ func (c *closedBuild) entry(name string) (body []byte, reason string, found bool
 	case nativeOSResource:
 		runtime, err := ensureDynClasses()
 		return runtime[name], "", err == nil && len(runtime[name]) != 0
+	}
+	if name == linkedLibraryPath {
+		return nil, "", false // only a program with run-time code has it
 	}
 	if strings.HasPrefix(name, "META-INF/able-") {
 		return nil, name, true

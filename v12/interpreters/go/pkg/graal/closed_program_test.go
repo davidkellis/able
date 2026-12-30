@@ -126,6 +126,7 @@ func reachOf(t *testing.T, classes ...*classImage) *reachAnalysis {
 		}
 		return nil, name, name == "META-INF/loader"
 	}
+	r.java = func(name string) bool { return strings.HasPrefix(name, runtimePackage+"Java") }
 	r.main()
 	r.run()
 	if r.err != nil {
@@ -201,6 +202,18 @@ func TestClassReachRules(t *testing.T) {
 	}
 	if r.classes["able/prog/Tested"] == nil || !r.classes["able/prog/Tested"].kept || r.classes["able/prog/Unused"] != nil {
 		t.Error("a class that a test names must stay, and one that nothing names must go")
+	}
+
+	r = reachOf(t, program(func(a *assembler) {
+		a.newObject("able/prog/Made")
+		a.popCat1()
+		a.newObject("able/prog/JavaMade")
+		a.popCat1()
+		a.ldcString("idle")
+		a.popCat1()
+	}), class("Made", nothing), class("JavaMade", nothing))
+	if !reached(r, "Made", "idle") || reached(r, "JavaMade", "idle") {
+		t.Error("a string of the program must name methods of generated classes only")
 	}
 
 	for name, code := range map[string]func(*assembler){
