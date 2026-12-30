@@ -3,8 +3,9 @@
 The goal is that a warmed-up Able program needs at most 1.02 times the time of
 the same program in Go. On some programs the Java virtual machine itself does not
 allow that: the same algorithm in plain Java is slower than Go as well. That is
-the *floor*. A program counts as finished when it is as fast as plain Java
-written in the same way.
+the *floor*. 1.02 is the worst acceptable result and not the aim: Able should be as
+fast as it can be. Where a floor is proven, Able must be as fast as plain Java
+written in the same way; everywhere else the 1.02 holds.
 
 A floor is accepted only with a measured reason, written here. A slower plain Java
 program alone is not enough: it may be a poor translation, or measured in a way
@@ -21,6 +22,9 @@ hardware for one task, median of warmed-up runs, 2026-12-30.
 | sorting | 3.11 | 3.42 (1.10x) | 3.44 (1.10x) |
 
 (billions of cycles)
+
+Only the sorting has this floor, and there Able has reached it. Reading the numbers
+has none: plain Java is faster than Go, and Able still has to catch up with it.
 
 The inner loops of quicksort are `while a[i] < pivot { i += 1 }`: a few
 instructions, run billions of times. Nobody knows beforehand when they end. For
