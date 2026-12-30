@@ -4,7 +4,6 @@ package typechecker
 
 import (
 	"fmt"
-	"sort"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -122,7 +121,6 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 			})
 		}
 	}
-	pc.freezeProgramRangeSelections(program, inferred, methodSelections)
 	for i := range diagnostics {
 		diagnostics[i].Diagnostic.Message = shadow.SourceName(diagnostics[i].Diagnostic.Message)
 	}
@@ -496,38 +494,6 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 			pkgType.PrivateSymbols = map[string]Type{}
 		}
 		bindImport(alias, pkgType, imp, false)
-	}
-
-	// Range is a syntax-backed protocol registered across the loaded program,
-	// matching interpreter registration. Ordinary implementation and member
-	// lookup remains import-scoped.
-	packages := make([]string, 0, len(pc.exports))
-	for packageName := range pc.exports {
-		packages = append(packages, packageName)
-	}
-	sort.Strings(packages)
-	seenRange := make(map[*ast.ImplementationDefinition]bool)
-	for _, implementation := range impls {
-		if implementation.InterfaceName == "Range" &&
-			implementation.Definition != nil {
-			seenRange[implementation.Definition] = true
-		}
-	}
-	for _, packageName := range packages {
-		exported := pc.exports[packageName]
-		if exported == nil {
-			continue
-		}
-		for _, implementation := range exported.impls {
-			if implementation.InterfaceName != "Range" ||
-				implementation.ImplName != "" ||
-				implementation.Definition == nil ||
-				seenRange[implementation.Definition] {
-				continue
-			}
-			seenRange[implementation.Definition] = true
-			impls = append(impls, implementation)
-		}
 	}
 
 	impls = dedupeImplementations(append(impls, pc.homeImplementations(imports, currentPackage)...))

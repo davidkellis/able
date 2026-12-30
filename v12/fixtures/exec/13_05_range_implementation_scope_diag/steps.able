@@ -1,0 +1,10 @@
+package steps
+
+import exec_13_05_range_implementation_scope_diag.kinds.{Stride}
+import exec_13_05_range_implementation_scope_diag.ranges
+
+fn counted(from: i32, to: i32) -> i32 {
+  n := 0
+  for _ in Stride.inclusive_range(from, to) { n += 1 }
+  n
+}

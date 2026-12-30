@@ -1,0 +1,9 @@
+package ranges
+
+import able.core.iteration.{Range}
+import exec_13_05_range_implementation_scope_diag.kinds.{Stride}
+
+impl Range i32 i32 i32 for Stride {
+  fn inclusive_range(start: i32, finish: i32) -> Iterable i32 { start..finish }
+  fn exclusive_range(start: i32, finish: i32) -> Iterable i32 { start...finish }
+}

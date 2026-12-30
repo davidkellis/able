@@ -1043,5 +1043,6 @@
   {"id": "exec/13_05_import_hints_diag", "status": "seeded", "spec_sections": ["13.5", "6.8"], "focus": "messages name the import of a library package that is not loaded"},
   {"id": "exec/07_07_local_overload_diag", "status": "seeded", "spec_sections": ["7.7"], "focus": "a block declares each function name once"},
   {"id": "exec/06_03_u128_signed_operand_diag", "status": "seeded", "spec_sections": ["6.3.2"], "focus": "u128 has no common type with a signed integer"},
-  {"id": "exec/06_06_print_values_without_display", "status": "seeded", "spec_sections": ["6.6", "6.12"], "focus": "print and interpolation of values without Display"}
+  {"id": "exec/06_06_print_values_without_display", "status": "seeded", "spec_sections": ["6.6", "6.12"], "focus": "print and interpolation of values without Display"},
+  {"id": "exec/13_05_range_implementation_scope_diag", "status": "seeded", "spec_sections": ["13.5", "14"], "focus": "an implementation of Range needs an import"}
 ]

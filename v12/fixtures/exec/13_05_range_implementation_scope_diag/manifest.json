@@ -1,0 +1,8 @@
+{
+  "description": "an implementation of Range needs an import",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/13_05_range_implementation_scope_diag/main.able:8:12 typechecker: Stride does not implement Range here, which declares method 'inclusive_range'; add `import exec_13_05_range_implementation_scope_diag.ranges`"
+    ]
+  }
+}
