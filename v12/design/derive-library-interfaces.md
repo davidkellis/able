@@ -1,6 +1,6 @@
 # Proposal: `derive` for library interfaces
 
-Status: proposed 2026-12-30, not approved, nothing implemented. Spec 10.2.6
+Status: approved 2026-12-30, being implemented (branch lang-l9). Spec 10.2.6
 allows `derive` for seven kernel interfaces only.
 
 ## Why
