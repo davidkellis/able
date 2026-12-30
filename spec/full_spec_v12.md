@@ -1555,7 +1555,7 @@ Operators are evaluated in a specific order determined by precedence (higher bin
         2.  **Floating precedence:** If either operand is floating-point, both convert to the wider float (if any side is `f64`, promote both to `f64`; otherwise promote to `f32`). The expression type is that float. For `/`, two integer operands also convert to `f64` (see the division family). The integer-only operators (`//`, `%`, `/%`, bitwise) reject float operands.
         3.  **Integer-only rules (both operands are integers):**
             -   Identical signedness ⇒ promote both to the wider width while keeping signedness (e.g., `i16 + i64` → `i64`).
-            -   Mixed signed/unsigned ⇒ promote both to a signed type whose width can represent both ranges. Compute `needed_bits = max(width(lhs)+1, width(rhs)+1)` and choose the smallest signed type ≥ `needed_bits` (preferring `i16`, `i32`, `i64`, `i128`). If no built-in width suffices, emit a compile-time error requesting an explicit big-int implementation or narrowing cast.
+            -   Mixed signed/unsigned ⇒ promote both to the smallest signed type that can represent both ranges. Only the unsigned operand needs an extra bit, for the sign: compute `needed_bits = max(width(signed), width(unsigned) + 1)` and choose the smallest signed type of at least `needed_bits`. So `i64` with `u8`, `u16` or `u32` stays `i64`, `i32` with `u8` or `u16` stays `i32`, `i32` with `u32` gives `i64`, `i8` with `u16` gives `i32`, and `i64` with `u64` gives `i128`. If no built-in width suffices, emit a compile-time error requesting an explicit big-int implementation or narrowing cast.
             -   When the unsigned operand already subsumes the signed range (e.g., `u128` with `i32`), the compiler may keep the unsigned width to avoid unnecessary sign changes. Otherwise the signed rule above applies.
         4.  **Result type:** Arithmetic expressions evaluate to the promoted type. Assigning the result to an even wider type is allowed; narrowing to a smaller type requires an explicit conversion helper.
         5.  **Examples:**
@@ -1564,7 +1564,9 @@ Operators are evaluated in a specific order determined by precedence (higher bin
             total = total + 1      ## stays i64
 
             mix = 5_i8 + 10_u16    ## promotes to i32 (needs 17 bits)
-            wide = 1_u64 + (-1_i32) ## promotes to i65 ⇒ implemented as i128
+            wide = 1_u64 + (-1_i32) ## needs 65 bits ⇒ i128
+            byte = 7_u8
+            total = total * 10 + byte  ## i64 and u8 ⇒ i64
 
             precise = 1_000_000 + 0.5_f64  ## float wins ⇒ f64
             count: i32 = 3

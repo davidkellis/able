@@ -1,0 +1,84 @@
+## Integers of mixed signedness are promoted to the smallest signed type that
+## holds both; only the unsigned operand needs an extra bit (spec 6.3.2).
+dynimport mixed.{kind, plus, count, digits, top}
+
+fn name(v: i8 | i16 | i32 | i64 | i128) -> String {
+  v match {
+    case _: i8 => "i8", case _: i16 => "i16", case _: i32 => "i32", case _: i64 => "i64", case _ => "i128"
+  }
+}
+
+fn digits_of(text: Array u8) -> i64 {
+  total := 0_i64
+  for byte in text { total = total * 10 + (byte - 48) }   ## i64 and u8
+  total
+}
+
+fn mixed<A, B>(a: A, b: B, f: (A, B) -> i64) -> i64 { f(a, b) }
+
+fn main() -> void {
+  a8: i8 := -5
+  a16: i16 := -5
+  a32: i32 := -5
+  a64: i64 := -5
+  b8: u8 := 200
+  b16: u16 := 60000
+  b32: u32 := 4000000000
+  b64: u64 := 18000000000000000000
+  print(`${name(a64 + b8)} ${name(a64 + b16)} ${name(b32 + a64)} ${name(a64 + b64)}`)
+  print(`${name(a32 + b8)} ${name(b16 + a32)} ${name(a32 + b32)} ${name(a32 + b64)}`)
+  print(`${name(a16 + b8)} ${name(a16 + b16)} ${name(a8 + b8)} ${name(a8 + b16)}`)
+  wide: i128 := -5
+  print(`${name(wide + b64)} ${wide + b64}`)
+
+  print(`${a64 + b32} ${a64 - b8} ${a64 * b16} ${a64 // b8} ${a64 % b8}`)
+  print(`${a64 .& b8} ${a64 .| b16} ${a64 .^ b32} ${a32 .& b16}`)
+  d := a64 /% b32
+  print(`${d.quotient} ${d.remainder}`)
+  print(a8 + b8)
+
+  sum: i64 := 1
+  sum += b32
+  sum -= b8
+  sum *= b16
+  print(sum)
+  small: i32 := 7
+  small += b16
+  small %= b8
+  print(small)
+  print(digits_of([57, 48, 50, 49, 48]))
+  print(mixed(a64, b32, { x, y => x + y }))
+
+  ## The result is checked in its type.
+  max: i64 := 9223372036854775807
+  print(do { `${max + b8}` } rescue { case e: OverflowError => e.message() })
+  top32: i32 := 2147483647
+  print(do { `${top32 + b8}` } rescue { case e: OverflowError => e.message() })
+
+  ## Range bounds are promoted alike.
+  lo: i64 := -1
+  hi: u8 := 2
+  seen: Array i64 := []
+  for i in lo..hi { seen.push(i) }
+  print(seen)
+
+  unit := dyn.def_package("mixed")!!
+  unit.def("
+fn kind(v) -> String { v match { case _: i16 => \"i16\", case _: i32 => \"i32\", case _: i64 => \"i64\", case _: i128 => \"i128\", case _ => \"?\" } }
+fn plus(a, b) { a + b }
+fn count(lo: i64, hi: u32) -> i64 { n := 0_i64
+  for _ in lo..hi { n += 1_u8 }
+  n }
+fn digits(text: Array u8) -> i64 {
+  total := 0_i64
+  for byte in text { total = total * 10 + (byte - 48) }
+  total
+}
+fn top(a: i64, b: u8) -> i64 { a + b }
+")!!
+  print(`${kind(plus(a64, b8))} ${kind(plus(b32, a64))} ${kind(plus(a64, b64))} ${kind(plus(a32, b16))} ${kind(plus(a32, b32))} ${kind(plus(a8, b8))}`)
+  print(plus(a64, b32))
+  print(count(-3, 3))
+  print(digits([52_u8, 55, 49, 49]))
+  print(do { `${top(max, 1)}` } rescue { case e: OverflowError => e.message() })
+}

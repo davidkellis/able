@@ -16,6 +16,6 @@ fn main() -> void {
   print(a == b)
   print(b + 1)
   print(b + a)
-  print(c - a)
+  print(a // b)
   m := #{ "a": 1, "b": "c" }
 }
