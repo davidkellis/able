@@ -76,14 +76,13 @@ page in `docs/` of `able-stdlib` whose examples were run.
 4. Performance: small functions expanded at compile time, with results by branch
    (`v12/design/inline-small-functions.md`); keep the suite within 1.02 as
    features land.
-5. Build time and size: leave out what a program cannot reach. One import of
-   the everyday library takes a small program from 0.4 s and 0.6 MB to about
-   2 s and 1.2 MB. Then the bundle could be imported automatically.
+5. Build time and size. A program that loads no code holds only what it
+   reaches (`v12/design/graalvm-closed-programs.md`): hello is 67 KB, and
+   77 KB with `import able.std`, which still costs 0.38 s more CPU, for
+   checking. First builds of programs with HTTP take 5 to 13 s: lowering.
+   When imports cost little enough, `able.std` could be imported automatically.
 6. Startup: a training-run AOT cache for built programs. (`able run` already
-   reuses the jar of unchanged sources.) A first build takes 2 to 6 s
-   (half of what it was before 2026-12-30: access to fields by name is compiled
-   only where a program uses it). About 0.7 MB of metadata for runtime code
-   remains in programs that have none. Runtime-defined code links the compiled library and shares
+   reuses the jar of unchanged sources.) Runtime-defined code links the compiled library and shares
    one compiler process; the slowest fixture takes 8 s.
 7. A native-executable target for programs that use dynamic code sparingly.
 
