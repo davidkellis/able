@@ -1138,5 +1138,12 @@
   {"id": "exec/13_05_entry_types_in_runtime_packages", "status": "seeded", "spec_sections": ["6.10", "13.5"], "focus": "types of the entry package are shared with packages defined at run time"},
   {"id": "exec/06_03_05_casts_of_dynamic_values", "status": "seeded", "spec_sections": ["6.3.5", "6.3.5.1", "13.5"], "focus": "as and as? narrow values of run-time packages to any type"},
   {"id": "exec/07_01_04_diverging_callbacks", "status": "seeded", "spec_sections": ["7.1.4", "11.3"], "focus": "callbacks that never return do not determine a type parameter"},
-  {"id": "exec/12_02_future_type_as_type_argument", "status": "seeded", "spec_sections": ["12.2", "10.2.5"], "focus": "Future T from spawn and from an annotation select the same implementation"}
+  {"id": "exec/12_02_future_type_as_type_argument", "status": "seeded", "spec_sections": ["12.2", "10.2.5"], "focus": "Future T from spawn and from an annotation select the same implementation"},
+  {"id": "exec/09_04_own_method_over_converting_function", "status": "seeded", "spec_sections": ["7.4.3", "9.4"], "focus": "a method of the receiver's own type beats functions and union methods it converts to"},
+  {"id": "exec/09_04_interface_parameter_tie_diag", "status": "seeded", "spec_sections": ["9.4"], "focus": "an interface's method and a function over the interface are equally specific"},
+  {"id": "exec/14_01_hash_map_display", "status": "seeded", "spec_sections": ["14.1.6", "6.12.0"], "focus": "a HashMap prints as its literal without an import"},
+  {"id": "exec/05_02_array_pattern_over_array_union", "status": "seeded", "spec_sections": ["5.2.5"], "focus": "array pattern in a declaration over a union of array types"},
+  {"id": "exec/07_01_array_literal_adopts_expected_result", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "array literal argument adopts the element type of the call's expected result"},
+  {"id": "exec/08_01_empty_array_in_branch", "status": "seeded", "spec_sections": ["8.1.1", "8.1.2", "11.3.2"], "focus": "empty array literal takes the array type of the other branches"},
+  {"id": "exec/11_03_future_through_ensure_and_rescue", "status": "seeded", "spec_sections": ["11.3.2", "12.2.3"], "focus": "a Future passes through ensure and rescue unjoined"}
 ]

@@ -244,7 +244,7 @@ func (g *gen) syncMethodType(obj valType, name string, at ast.Node) (valType, er
 		switch name {
 		case "send":
 			return valType{kind: kindVoid}, nil
-		case "try_send":
+		case "try_send", "receive_into":
 			return boolType(), nil
 		case "receive", "try_receive":
 			if obj.elem == nil {
@@ -346,6 +346,8 @@ func (g *gen) emitChannelMethod(obj valType, name string, args []ast.Expression,
 		}
 		g.a.invoke(0xb6, chanClass, method, "()Ljava/lang/Object;", true)
 		return g.packReceived(*obj.elem), nil
+	case "receive_into":
+		return g.emitReceiveInto(obj, args, at)
 	case "close":
 		if len(args) != 0 {
 			return valType{}, g.fail(at, "close expects no arguments")
@@ -377,6 +379,44 @@ func (g *gen) emitMutexMethod(name string, args []ast.Expression, at ast.Node) (
 	default:
 		return valType{}, g.fail(at, "mutex method %s is not lowered yet", name)
 	}
+}
+
+// emitReceiveInto appends the received value to an array and yields true, or
+// yields false once the channel is closed and drained: unlike `receive`, it
+// tells a nil that was sent from the end.
+func (g *gen) emitReceiveInto(obj valType, args []ast.Expression, at ast.Node) (valType, error) {
+	if len(args) != 1 || obj.elem == nil {
+		return valType{}, g.fail(at, "receive_into expects an array of the channel's elements")
+	}
+	target := arrayType(*obj.elem)
+	typ, err := g.emitExpected(args[0], target)
+	if err != nil {
+		return valType{}, err
+	}
+	if err := g.coerce(typ, target, args[0]); err != nil {
+		return valType{}, err
+	}
+	g.a.swap()
+	g.a.invoke(0xb6, chanClass, "receive", "()Ljava/lang/Object;", true)
+	done, drained := g.fresh("received"), g.fresh("drained")
+	prefix := append([]vinfo(nil), g.a.stack[:len(g.a.stack)-2]...)
+	waiting := append([]vinfo(nil), g.a.stack...)
+	g.a.dup()
+	g.a.ifNull(drained)
+	g.a.checkcast(chanClass + "$Received")
+	g.a.getfield(chanClass+"$Received", "value", "Ljava/lang/Object;")
+	g.unbox(*obj.elem)
+	g.a.invoke(0xb6, target.class, "push", "("+obj.elem.descriptor()+")V", true)
+	g.a.iconst(1)
+	g.a.gotoLabel(done)
+	g.a.setStack(waiting)
+	g.a.label(drained)
+	g.a.popCat1()
+	g.a.popCat1()
+	g.a.iconst(0)
+	g.a.setStack(append(prefix, boolType().vinfo()))
+	g.a.label(done)
+	return boolType(), nil
 }
 
 func (g *gen) packReceived(elem valType) valType {

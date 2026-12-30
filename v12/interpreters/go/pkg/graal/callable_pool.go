@@ -19,6 +19,7 @@ type callableCandidate struct {
 	patterns      []callableShape
 	arguments     []ast.Expression
 	inherent      bool
+	exported      bool // a method called by its unqualified name
 }
 
 // Selection and emission share one pool. A candidate's category supplies its
@@ -194,7 +195,7 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 		found = boundReceiverMethods(receiver, found)
 	}
 	found = g.parameterBoundMethods(value, distinctBoundMethods(found))
-	if len(found) == 0 && value.kind == kindInterface && (value.class == errorClass || extendsError(value)) && len(args) == 0 && len(explicit) == 0 {
+	if len(found) == 0 && (g.implementsError(value) || extendsError(value)) && len(args) == 0 && len(explicit) == 0 {
 		ret := valType{}
 		if name == "message" {
 			ret = stringType()
@@ -242,6 +243,9 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 			return nil, true, g.fail(nil, "method %s needs runtime dispatch for conflicting captured interface implementations", name)
 		}
 		return nil, failure != nil, g.candidateFailure(failure, args)
+	}
+	if g.carrierMethodHidden(value, name, candidates) {
+		return nil, false, nil
 	}
 	selected, err := g.selectCallable(candidates, name)
 	return selected, true, err

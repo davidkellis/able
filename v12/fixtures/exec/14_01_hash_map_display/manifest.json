@@ -1,0 +1,11 @@
+{
+  "description": "a HashMap prints as its literal without an import",
+  "expect": {
+    "stdout": [
+      "#{a: 1, b: 2}",
+      "counts #{a: 1, b: 2}",
+      "#{1: #{true: c}}"
+    ],
+    "exit": 0
+  }
+}

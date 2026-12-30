@@ -49,7 +49,7 @@ func (g *gen) invokeMemberCandidate(candidate *callableCandidate, value valType,
 		g.a.invoke(0xb8, programClass, candidate.sig.jvm, candidate.sig.desc, false)
 	} else {
 		bound := candidate.bound
-		if value.kind == kindInterface && bound.sig == nil {
+		if (value.kind == kindInterface || bound.iface.className == errorClass) && bound.sig == nil && bound.jvm == "" {
 			g.a.invokeInterface(bound.iface.className, interfaceMethodJVM(bound.method), methodDesc(bound.method.params, bound.method.ret))
 			if bound.method.selfRet && !bound.method.ret.same(candidate.ret) {
 				g.a.checkcast(candidate.ret.class)

@@ -1,0 +1,15 @@
+{
+  "description": "a Future passes through ensure and rescue unjoined",
+  "expect": {
+    "stdout": [
+      "2",
+      "1",
+      "5",
+      "cleanup",
+      "6",
+      "ensured",
+      "7"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "description": "array pattern in a declaration over a union of array types",
+  "expect": {
+    "stdout": [
+      "1",
+      "2",
+      "p",
+      "no int",
+      "a",
+      "3"
+    ],
+    "exit": 0
+  }
+}

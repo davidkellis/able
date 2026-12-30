@@ -1,0 +1,32 @@
+package exec_11_03_future_through_ensure_and_rescue
+
+## A Future passes through ensure and rescue as a handle; where a branch is no
+## Future, the value is joined.
+
+fn start<T>(work: () -> !T) -> Future T {
+  do {
+    task := spawn do { work()! }
+    task
+  } rescue { case _ => spawn do { work()! } }
+}
+
+fn other() -> Future i64 {
+  spawn do { 7_i64 } ensure { print("ensured") }
+}
+
+fn joined(n: i64) -> i64 {
+  do {
+    task := spawn do { 10 // n }
+    task
+  } rescue { case _ => -1_i64 }
+}
+
+fn main() -> !void {
+  print(joined(5))
+  mixed := do { spawn do { 1 } } rescue { case _ => 4 }
+  print(mixed)
+  print(start { => 5 }.value()!)
+  f := do { spawn do { 6 } } ensure { print("cleanup") }
+  print(f.value()!)
+  print(other().value()!)
+}

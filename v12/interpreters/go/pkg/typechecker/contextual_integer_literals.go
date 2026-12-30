@@ -108,7 +108,7 @@ func (c *Checker) numericLiteralContext(expected Type) Type {
 // `take(xs: Array i64)`). It applies only when every element either adopts it
 // or already has a type assignable to it.
 func (c *Checker) adoptArrayLiteralContext(array *ast.ArrayLiteral, actual Type, expected Type) (Type, bool) {
-	want, ok := arrayElementType(expected)
+	want, ok := literalElementContext(expected)
 	if !ok || want == nil || c.typeUndetermined(want) || len(array.Elements) == 0 || !c.literalCanAdopt(array, expected, true) {
 		return actual, false
 	}
@@ -126,7 +126,7 @@ func (c *Checker) adoptArrayLiteralContext(array *ast.ArrayLiteral, actual Type,
 // elements can, or (when elementLevel) any expression already assignable.
 func (c *Checker) literalCanAdopt(expr ast.Expression, want Type, elementLevel bool) bool {
 	if array, ok := expr.(*ast.ArrayLiteral); ok && array != nil {
-		inner, ok := arrayElementType(want)
+		inner, ok := literalElementContext(want)
 		if !ok || inner == nil || c.typeUndetermined(inner) {
 			return false
 		}

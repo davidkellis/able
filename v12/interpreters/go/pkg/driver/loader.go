@@ -457,10 +457,13 @@ func collectKernelPackages(origins map[string]packageOrigin) []string {
 }
 
 func isKernelOrigin(origin packageOrigin) bool {
-	if origin.rootName == "kernel" {
-		return true
-	}
-	return looksLikeKernelPath(origin.root)
+	return isKernelRoot(origin.root, origin.rootName)
+}
+
+// isKernelRoot reports whether a root holds the kernel: a package named kernel,
+// by its manifest. A directory that is only called kernel is an ordinary one.
+func isKernelRoot(dir, name string) bool {
+	return looksLikeKernelPath(dir) || name == "kernel" && holdsKernelManifest(dir, 1)
 }
 
 func pathsOverlap(a, b string) bool {
@@ -485,16 +488,29 @@ func looksLikeKernelPath(path string) bool { return LooksLikeKernelPath(path) }
 
 // LooksLikeKernelPath reports whether path is a kernel source root: a
 // directory named kernel (or ablekernel, able_kernel), optionally followed by
-// a version directory and src (`kernel/src`, `kernel/0.0.0/src`). Only the
-// trailing segments count, so a workspace that merely lives below some
-// directory named kernel is not a kernel root.
+// a version directory and src (`kernel/src`, `kernel/0.0.0/src`), whose
+// package.yml names the package kernel. Only the trailing segments count, so a
+// workspace that merely lives below some directory named kernel is not a kernel
+// root.
 func LooksLikeKernelPath(path string) bool {
 	parts := strings.Split(filepath.Clean(path), string(os.PathSeparator))
 	for trailing := 0; trailing <= 2 && trailing < len(parts); trailing++ {
 		switch strings.ToLower(parts[len(parts)-1-trailing]) {
 		case "kernel", "ablekernel", "able_kernel":
-			return kernelRootSuffix(parts[len(parts)-trailing:])
+			return kernelRootSuffix(parts[len(parts)-trailing:]) && holdsKernelManifest(path, trailing)
 		}
+	}
+	return false
+}
+
+// holdsKernelManifest looks for the manifest in dir and levels parents of it.
+func holdsKernelManifest(dir string, levels int) bool {
+	for ; levels >= 0; levels-- {
+		if isPackageRoot(dir) {
+			name, err := readPackageName(filepath.Join(dir, "package.yml"))
+			return err == nil && name == "kernel"
+		}
+		dir = filepath.Dir(filepath.Clean(dir))
 	}
 	return false
 }

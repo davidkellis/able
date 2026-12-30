@@ -229,6 +229,12 @@ func (g *gen) callableMoreSpecific(a, b *callableCandidate) bool {
 		// (spec 7.4.1): the exact arity is the closer match (spec 9.4).
 		return len(a.params) < len(b.params)
 	}
+	if g.ownMethodOverFunction(a, b) {
+		return true
+	}
+	if g.ownMethodOverFunction(b, a) {
+		return false
+	}
 	if a.generic != b.generic {
 		return !a.generic
 	}
@@ -261,6 +267,27 @@ func (g *gen) callableMoreSpecific(a, b *callableCandidate) bool {
 		return true
 	}
 	return false
+}
+
+// ownMethodOverFunction reports a method of the receiver's own type beside a
+// free function that the receiver only converts to, by joining a union or
+// becoming an interface value (spec 9.4). `Box T` as the method's target is
+// Box i64 itself for such a receiver, so its type parameter does not make it
+// the looser one; a blanket `impl I for T` is no type's own.
+func (g *gen) ownMethodOverFunction(method, function *callableCandidate) bool {
+	if !method.isMethod() || function.isMethod() || len(method.patterns) == 0 || method.patterns[0].wild || len(method.params) != len(function.params) {
+		return false
+	}
+	for i := range method.params {
+		if !g.assignable(method.params[i], function.params[i]) {
+			return false
+		}
+	}
+	return !g.assignable(function.params[0], method.params[0])
+}
+
+func (c *callableCandidate) isMethod() bool {
+	return c.declaration != nil || c.bound != nil || c.exported
 }
 
 // defaultLiteralCandidates keeps the candidates that accept every unsuffixed

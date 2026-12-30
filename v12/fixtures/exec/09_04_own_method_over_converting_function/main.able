@@ -1,0 +1,94 @@
+package exec_09_04_own_method_over_converting_function
+
+## The most specific callable wins (spec 9.4 step 3): a method of the receiver's
+## own type is closer than a free function, or a union's method, that the
+## receiver only converts to. Each function below calls the method of the same
+## name and would never return if it called itself.
+
+interface Label for T { fn label(self: Self) -> String }
+
+struct A { n: i64 }
+struct B {}
+struct Box T { value: T }
+struct Broken { reason: String }
+union AB = A | B
+union Tree = i64 | Array Tree
+
+impl Label for A { fn label(self: Self) -> String { "A.label" } }
+impl Label for Box T { fn label(self: Self) -> String { "Box.label" } }
+impl Error for Broken {
+  fn message(self: Self) -> String { self.reason }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+methods A {
+  fn #tag() -> String { "A.tag" }
+  fn #own() -> String { "A.own" }
+}
+methods AB { fn #tag() -> String { self match { case a: A => "AB.tag, " + a.tag(), case _: B => "AB.tag" } } }
+methods Box T {
+  fn #tag() -> String { "Box.tag" }
+  fn #open() -> T { self.value }
+}
+
+## A union with an array of itself: the array's own `get` and `len` win.
+methods Tree {
+  fn #get(index: i64) -> ?Tree { self match { case _: i64 => nil, case items: Array Tree => items.get(index) } }
+  fn #len() -> i64 { self match { case _: i64 => 1, case items: Array Tree => items.len() } }
+}
+
+fn label(x: AB) -> String { x match { case a: A => "function, " + a.label(), case _: B => "function" } }
+fn own(x: ?A) -> String { x match { case a: A => "function, " + a.own(), case nil => "nothing" } }
+fn open(x: !(Box i64)) -> i64 { x match { case b: Box i64 => 10 + b.open(), case _: Error => -1 } }
+fn message(result: !i64) -> String {
+  result match { case error: Broken => "function, " + error.message(), case _: Error => "other", case n: i64 => `${n}` }
+}
+## Generic function, generic method.
+fn labelled<T>(x: ?(Box T)) -> String { x match { case b: Box T => b.label(), case nil => "nothing" } }
+fn first(xs: ?(Array i64)) -> i64 { xs match { case nil => 0, case a: Array i64 => 100 + (a.first() or { 0 }) } }
+
+## An interface parameter accepts both; the implementation's method is closer.
+interface Named for T { fn name(self: Self) -> String }
+impl Named for A { fn name(self: Self) -> String { "A.name" } }
+fn name(x: Label) -> String { "function, " + x.label() }
+
+## A blanket implementation is no type's own: the function says more.
+interface Tally for T { fn tally(self: Self) -> i64 }
+impl Tally for T { fn tally(self: Self) -> i64 { 1 } }
+fn tally(x: ?A) -> String { "function" }
+
+fn main() -> void {
+  a := A { n: 1 }
+  print(a.label())
+  print(label(a))
+  print(a.own())
+  print(own(a))
+  print(a.tag())
+  ab: AB := a
+  print(ab.tag())
+  print(ab.label())
+  print(a.name())
+  print(name(a))
+
+  box := Box { value: 5_i64 }
+  print(box.open())
+  print(open(box))
+  print(box.tag())
+  print(box.label())
+  print(labelled(box))
+
+  broken := Broken { reason: "broken" }
+  print(broken.message())
+  print(message(broken))
+  print(message(3_i64))
+
+  leaves: Array Tree := [1, 2]
+  tree: Tree := leaves
+  print(tree.get(1) match { case n: i64 => n, case _ => 0 })
+  print(tree.len())
+  print(first([7_i64]))
+
+  counted: String := a.tally()
+  print(counted)
+  print(box.tally())
+}

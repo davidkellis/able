@@ -253,7 +253,7 @@ func computePackageSegments(rootDir, rootPackage, filePath string, module *ast.M
 }
 
 func resolvePackageSegments(rootDir, rootPackage, filePath string, declared []string, kind RootKind) ([]string, error) {
-	if rootPackage == "kernel" || looksLikeKernelPath(rootDir) {
+	if isKernelRoot(rootDir, rootPackage) {
 		return buildPackageSegmentsWithBase(
 			[]string{sanitizeSegment("able"), sanitizeSegment("kernel")},
 			rootDir,

@@ -1,0 +1,23 @@
+package exec_05_02_array_pattern_over_array_union
+
+## An array pattern in a declaration matches every array member of a union;
+## its names have the union of the element types.
+
+fn pick(n: i64) -> Array i64 | Array String { if n == 0 { ["a"] } else { [n] } }
+fn main() -> void {
+  more()
+  [x] := pick(0) else { print("none"); return }
+  print(x)
+  [y] := pick(3) else { print("none"); return }
+  print(y)
+}
+fn more() -> void {
+  [a, ...rest] := pick2(true) else { print("none"); return }
+  print(a)
+  print(rest match { case xs: Array i64 => xs.len(), case ys: Array String => ys.len() + 100 })
+  [s: String, _] := pick2(false) else { print("not a string"); return }
+  print(s)
+  [n: i64, ...] := pick2(false) else { print("no int"); return }
+  print(n)
+}
+fn pick2(n: bool) -> Array i64 | Array String | nil { if n { [1_i64, 2, 3] } else { ["p", "q"] } }

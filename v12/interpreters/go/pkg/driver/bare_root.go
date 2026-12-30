@@ -21,7 +21,7 @@ type bareRoot struct {
 }
 
 func isBareRoot(root rootInfo) bool {
-	return root.kind != RootStdlib && root.rootName != "kernel" && !looksLikeKernelPath(root.rootDir) && !isPackageRoot(root.rootDir)
+	return root.kind != RootStdlib && !isKernelRoot(root.rootDir, root.rootName) && !isPackageRoot(root.rootDir)
 }
 
 // packages returns the packages the files directly in dir belong to.

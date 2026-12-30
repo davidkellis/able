@@ -25,13 +25,14 @@ func (g *gen) ifValueArmTypes(expr *ast.IfExpression, blocks []*ast.BlockExpress
 	types := make([]valType, len(blocks))
 	var anchor valType
 	consistent := true
+	var arrays siblingArray
 	cutoff := g.firstTerminatingIfCondition(expr)
 	for i, block := range blocks {
 		if cutoff >= 0 && i >= cutoff {
 			types[i] = valType{kind: kindNever}
 			continue
 		}
-		if untypedIfTail(block) {
+		if untypedIfTail(block) || g.openEmptyArray(resultExpression(block)) {
 			continue
 		}
 		typ, err := g.blockValueType(block)
@@ -39,6 +40,7 @@ func (g *gen) ifValueArmTypes(expr *ast.IfExpression, blocks []*ast.BlockExpress
 			return nil, err
 		}
 		types[i] = typ
+		arrays.add(typ)
 		if typ.kind == kindNever {
 			continue
 		}
@@ -52,7 +54,9 @@ func (g *gen) ifValueArmTypes(expr *ast.IfExpression, blocks []*ast.BlockExpress
 		if cutoff >= 0 && i >= cutoff {
 			continue
 		}
-		if !untypedIfTail(block) {
+		if tail := resultExpression(block); g.openEmptyArray(tail) {
+			g.adoptSiblingArray(tail, arrays)
+		} else if !untypedIfTail(block) {
 			continue
 		}
 		previous, hinted := g.hint, g.hinted

@@ -42,6 +42,13 @@ func (g *gen) stageArray(pattern *ast.ArrayPattern, src binding, miss string) er
 	if pattern == nil || src.typ.kind != kindArray || src.typ.elem == nil {
 		return g.fail(pattern, "array pattern requires an array")
 	}
+	g.testArrayLength(pattern, src, miss)
+	return g.stageArrayElements(pattern, src, miss)
+}
+
+// testArrayLength jumps to miss unless the array in src has as many elements
+// as the pattern asks for.
+func (g *gen) testArrayLength(pattern *ast.ArrayPattern, src binding, miss string) {
 	g.load(src.slot, src.typ)
 	g.a.invoke(0xb6, src.typ.class, "size", "()J", true)
 	g.a.lconst(int64(len(pattern.Elements)))
@@ -51,6 +58,9 @@ func (g *gen) stageArray(pattern *ast.ArrayPattern, src binding, miss string) er
 		fail = 0x9b
 	}
 	g.a.ifBranch(fail, miss)
+}
+
+func (g *gen) stageArrayElements(pattern *ast.ArrayPattern, src binding, miss string) error {
 	for i, element := range pattern.Elements {
 		view, err := g.acceptTyped(element, *src.typ.elem)
 		if err != nil {
@@ -123,6 +133,13 @@ func (g *gen) stageArray(pattern *ast.ArrayPattern, src binding, miss string) er
 }
 
 func (g *gen) commitArray(pattern *ast.ArrayPattern, src binding) error {
+	if err := g.commitArrayElements(pattern, src); err != nil {
+		return err
+	}
+	return g.bindArrayRest(pattern, src)
+}
+
+func (g *gen) commitArrayElements(pattern *ast.ArrayPattern, src binding) error {
 	for i, element := range pattern.Elements {
 		if inner, _, ok := g.compositeElement(element, *src.typ.elem); ok {
 			slot, ok := g.nestedSlots[inner]
@@ -138,7 +155,7 @@ func (g *gen) commitArray(pattern *ast.ArrayPattern, src binding) error {
 			return err
 		}
 	}
-	return g.bindArrayRest(pattern, src)
+	return nil
 }
 
 func (g *gen) bindArrayElement(element ast.Pattern, subject binding, index int) error {

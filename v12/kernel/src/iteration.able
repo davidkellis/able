@@ -285,11 +285,13 @@ interface Iterable T for Self {
   ## Combines the elements left to right; nil when there are none.
   fn reduce(self: Self, f: (T, T) -> T) -> ?T {
     acc: ?T := nil
+    started := false
     self.each(fn(value: T) -> void {
       acc match {
-        case nil => { acc = value },
-        case current: T => { acc = f(current, value) }
+        case current: T => { acc = if started { f(current, value) } else { value } },
+        case nil => { acc = value }
       }
+      started = true
     })
     acc
   }
@@ -409,13 +411,15 @@ interface Iterable T for Self {
   ## The smallest element by `compare`; the first of equals.
   fn min_with(self: Self, compare: (T, T) -> Ordering) -> ?T {
     best: ?T := nil
+    started := false
     for value in self {
       best match {
-        case nil => { best = value },
         case current: T => {
-          if compare(value, current) match { case _: Less => true, case _ => false } { best = value }
-        }
+          if !started || compare(value, current) match { case _: Less => true, case _ => false } { best = value }
+        },
+        case nil => { best = value }
       }
+      started = true
     }
     best
   }
@@ -423,13 +427,15 @@ interface Iterable T for Self {
   ## The largest element by `compare`; the first of equals.
   fn max_with(self: Self, compare: (T, T) -> Ordering) -> ?T {
     best: ?T := nil
+    started := false
     for value in self {
       best match {
-        case nil => { best = value },
         case current: T => {
-          if compare(value, current) match { case _: Greater => true, case _ => false } { best = value }
-        }
+          if !started || compare(value, current) match { case _: Greater => true, case _ => false } { best = value }
+        },
+        case nil => { best = value }
       }
+      started = true
     }
     best
   }
