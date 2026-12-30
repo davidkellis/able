@@ -108,3 +108,10 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - May run-time code that imports nothing call a method of a non-kernel interface
   (`xs.map(f)` of `Enumerable`) on a value it is given (13.5)? Now: "missing
   field", as the interface's package is not among its dependencies.
+- 6.3.2: "the compiler may keep the unsigned width" for `u128` with `i32`: keep or
+  drop the sentence? Now: a compile-time error, as a negative value would be wrong.
+- The texts `<Channel>`, `<Mutex>`, `<Package>` and `<interface Iterator>` of
+  values without `Display` (6.12.0), and `Name { ... }` for a value reached
+  again inside its own text (added 2026-12-29 without review).
+- Does a union implement an interface that all its members implement? The spec
+  says so only for `Eq`.
