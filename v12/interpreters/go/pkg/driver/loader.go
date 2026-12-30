@@ -543,7 +543,11 @@ func (l *Loader) parseFile(path, rootDir, rootPackage string, kind RootKind) (*f
 	if err != nil {
 		return nil, fmt.Errorf("loader: read %s: %w", path, err)
 	}
-	moduleAST, err := l.parser.ParseModule(source)
+	parse := l.parser.ParseModule
+	if kind == RootStdlib {
+		parse = l.parser.ParseLibraryModule
+	}
+	moduleAST, err := parse(source)
 	if err != nil {
 		var parseErr *parser.ParseError
 		if errors.As(err, &parseErr) {

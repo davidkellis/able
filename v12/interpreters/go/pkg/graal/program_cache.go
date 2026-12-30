@@ -12,6 +12,7 @@ import (
 
 	"able/interpreter-go/internal/moduleenv"
 	"able/interpreter-go/pkg/driver"
+	"able/interpreter-go/pkg/parser"
 )
 
 const (
@@ -87,14 +88,36 @@ func programCachePath(entry string, options []string) string {
 			fmt.Fprintf(hash, "%q\n", variable)
 		}
 	}
-	root := os.Getenv("ABLEGRAAL_RUNTIME_CACHE")
+	root := cacheRoot()
 	if root == "" {
-		if root, err = os.UserCacheDir(); err != nil {
-			return ""
-		}
-		root = filepath.Join(root, "able", "graal")
+		return ""
 	}
 	return filepath.Join(root, "programs", hex.EncodeToString(hash.Sum(nil))+".jar")
+}
+
+// cacheRoot is the directory of the compiler's caches, "" without one.
+func cacheRoot() string {
+	if root := os.Getenv("ABLEGRAAL_RUNTIME_CACHE"); root != "" {
+		return root
+	}
+	root, err := os.UserCacheDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(root, "able", "graal")
+}
+
+// StoreParsedLibraries keeps the syntax trees of library files between
+// compilations. A tree depends on the source and on the compiler only.
+func StoreParsedLibraries() {
+	parser.StoreModules(func() string {
+		root := cacheRoot()
+		compiler, err := compilerHash()
+		if root == "" || err != nil || strings.EqualFold(os.Getenv("ABLE_PARSE_CACHE"), "off") {
+			return ""
+		}
+		return filepath.Join(root, "parsed", compiler)
+	})
 }
 
 // storeProgram copies a jar into the cache; a failure only costs a later

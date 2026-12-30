@@ -51,6 +51,7 @@ func main() {
 // this binary is the Graal compiler that built JVM programs call for dynamic
 // compilation; otherwise it is the `able` command.
 func runAs(argv []string) int {
+	graal.StoreParsedLibraries()
 	if len(argv) > 0 && strings.TrimSuffix(filepath.Base(argv[0]), ".exe") == "ablegraal" {
 		graal.TradeMemoryForTime()
 		return graal.Command(argv[1:])

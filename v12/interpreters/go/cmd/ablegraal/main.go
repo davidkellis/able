@@ -15,6 +15,7 @@ func main() {
 		os.Exit(1)
 	}
 	graal.TradeMemoryForTime()
+	graal.StoreParsedLibraries()
 	exitCode := graal.Command(os.Args[1:])
 	if stopProfile != nil {
 		if err := stopProfile(); err != nil {
