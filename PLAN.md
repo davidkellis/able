@@ -30,7 +30,9 @@ Architecture: `v12/design/graalvm-implementation-plan.md`.
    independently derived expected results, negative cases included.
 2. **Performance.** Warmed Able time / native Go time <= 1.02 on every
    representative workload in `v12/benchmarks`. Every row counts; no average
-   may hide a miss. Startup and warm-up are recorded separately.
+   may hide a miss. Startup and warm-up are recorded separately. Where plain
+   Java written the same way is slower too, that is the floor (accepted
+   2026-12-30), with its measured reason in `v12/docs/performance-floor.md`.
 
 A missing feature or measurement counts as a failure to complete the goal.
 
@@ -43,9 +45,9 @@ a day, mostly in type inference. The sweep has about 1150 fixtures. Programs are
 fixture. Where the spec is silent or contradicts itself: `spec/TODO_v12.md`.
 
 **Performance.** `v12/benchmarks/run.py --warm N` measures what gate 2 asks for.
-15 of 17 programs meet 1.02. Above it are nbody (1.15) and quicksort (1.13),
-which are as slow as plain Java written the same way, or within a few percent
-of it: what is left there is the JIT's.
+15 of 17 programs meet 1.02. Above it are quicksort (1.13), whose sorting is as
+fast as plain Java's, and nbody (1.15), which plain Java runs as fast as Go:
+the result objects of `xs.get(i)!` keep the JIT from inlining there.
 
 **Standard library.** Since 2026-12-23: `cli`, `log`, `io.glob`, CSV, TOML,
 compression, `crypto.random`, `uuid`. On 2026-12-30 a usability pass with real
@@ -53,23 +55,26 @@ programs, which are now `examples/` and run as tests: paths are `Path` values,
 sorting and counting on every iterable. JSON and TOML read and write a
 program's own types. New: decimals, statistics, more collections, task groups,
 time zones, calendar days and date patterns, HTML escaping and templates, running
-other programs (`process.Command`), SQL (SQLite and PostgreSQL; the latter
-tested only against a scripted server). Each area has a
+other programs (`process.Command`), SQL (SQLite, and PostgreSQL, tested against
+version 18: `tests/sql/server`), TLS and HTTPS, WebSocket, web applications
+(typed parameters, layers, forms with files, cookies, static files, streams and
+events, compression), passwords, ciphers and signatures, property tests and
+snapshots, XML, signals, watching files. Each area has a
 page in `docs/` of `able-stdlib` whose examples were run.
 
 ## Work, in order
 
 1. The defects that library work and everyday programs find. Write such
    programs in kinds not tried yet; it finds more than another spec pass.
-2. Settle the spec questions in `spec/TODO_v12.md` with the maintainer. The most
-   useful for programs: deriving library interfaces such as `ToJson`, methods on
-   built-in types without imports, integer widening of mixed signedness.
-3. Standard library, by the style guide: TLS and WebSocket (branch `lib-l2`),
-   with them encrypted PostgreSQL connections, then what web applications need
-   (cookies, forms, static files), and on branch `lib-l5` passwords and ciphers,
-   property tests, XML, signals.
-4. Performance: keep the suite within 1.02 as features land; nbody and quicksort
-   need an idea that beats plain Java.
+2. The language decisions of 2026-12-30: widening of mixed signedness and ranges
+   (branch `lang-l7`); `Ord` for floats and interfaces that all members of a
+   union have (`lang-l8`); `derive` for interfaces of libraries
+   (`v12/design/derive-library-interfaces.md`); methods of the standard library
+   on built-in types without imports, once its wording is agreed.
+3. The remaining spec questions in `spec/TODO_v12.md`, with the maintainer.
+4. Performance: small functions expanded at compile time, with results by branch
+   (`v12/design/inline-small-functions.md`); keep the suite within 1.02 as
+   features land.
 5. Startup: a training-run AOT cache for built programs. (`able run` already
    reuses the jar of unchanged sources.) A first build takes 2 to 6 s
    (half of what it was before 2026-12-30: access to fields by name is compiled
