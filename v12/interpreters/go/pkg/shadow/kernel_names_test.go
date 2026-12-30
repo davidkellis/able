@@ -78,13 +78,13 @@ func TestProtocolsMatchTheKernel(t *testing.T) {
 			t.Errorf("kernel interface %s is missing from protocols", name)
 			continue
 		}
-		required := 0
+		listed := true
 		for _, signature := range def.Signatures {
-			if signature.DefaultImpl == nil {
-				required++
+			if _, ok := protocols[name].methods[signature.Name.Name]; !ok && signature.DefaultImpl == nil {
+				listed = false
 			}
 		}
-		if !repeatsProtocol(def) || required != len(protocols[name].methods) {
+		if !repeatsProtocol(def) || !listed {
 			t.Errorf("protocol %s differs from the kernel's declaration", name)
 		}
 	}

@@ -3,8 +3,9 @@ package shadow
 import "able/interpreter-go/pkg/ast"
 
 // protocol is the shape of an interface that syntax uses: its number of type
-// parameters (-1 where only the methods matter) and, for each required method, the number of value parameters
-// with the receiver (-1 for any).
+// parameters (-1 where only the methods matter) and, for each method a repetition must
+// declare, the number of value parameters with the receiver (-1 for any).
+// These are the methods without a default, and Error's cause.
 type protocol struct {
 	arity   int
 	methods map[string]int
