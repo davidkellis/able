@@ -215,9 +215,14 @@ func ensureNamedImplementation(impl *namedImplementation, value valType, structs
 }
 
 func (template *interfaceImplTemplate) apply(value valType, receiverKey string, want *ifaceLayout, needsContract *bool) (applied bool, err error) {
+	applyingImplementations++
 	defer func() {
+		applyingImplementations--
 		if applied {
 			implementationGeneration++ // a new selection or materialization
+		}
+		if err == nil {
+			err = template.materializeDemandedSlots()
 		}
 	}()
 	// A closed union can admit several member views. Resolving its declared
@@ -388,14 +393,42 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 		noteImplCaptureRoutes(template, previous, value, target, want, dictionary, fns)
 	}
 	blanketPending = append(blanketPending, fns...)
-	// The receiver specialization may be discovered after a generic slot was
-	// already demanded elsewhere. Materialize those slots for this dictionary.
-	fresh, err := missingGenericImpls(template.filename, allFunctionSpecs, structs, ifaces)
-	if err != nil {
-		return false, err
-	}
-	blanketPending = append(blanketPending, fresh...)
+	unscannedImplementations = true
 	return true, nil
+}
+
+// applyingImplementations counts the applications in progress, and
+// unscannedImplementations reports a dictionary added since generic slots
+// demanded elsewhere were last materialized for every receiver.
+var applyingImplementations int
+var unscannedImplementations bool
+
+// materializeDemandedSlots materializes those slots for new dictionaries, once
+// no application is in progress: a slot's bounds may be met by an
+// implementation whose application needed the new one.
+func (template *interfaceImplTemplate) materializeDemandedSlots() error {
+	if applyingImplementations != 0 || !unscannedImplementations {
+		return nil
+	}
+	defer currentTypes().activate()
+	template.types.activate()
+	structs, ifaces := template.structs, template.ifaces
+	if template.home != nil {
+		template.home.types.activate()
+		structs, ifaces = template.home.structs, template.home.ifaces
+	}
+	for unscannedImplementations {
+		unscannedImplementations = false
+		applyingImplementations++
+		fresh, err := missingGenericImpls(template.filename, allFunctionSpecs, structs, ifaces)
+		applyingImplementations--
+		if err != nil {
+			return err
+		}
+		blanketPending = append(blanketPending, fresh...)
+		implementationGeneration++
+	}
+	return nil
 }
 
 // Match captured physical arguments without re-instantiating the interface.

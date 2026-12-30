@@ -915,7 +915,7 @@ func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[s
 				}
 				stored := spec.concrete
 				if stored.staticOnly {
-					stored, err = concreteInterfaceMethod(stored, layoutSelfType(layout), structs, ifaces, mergeSubst(impl.method.ifaceSubst, spec.bound))
+					stored, err = concreteInterfaceMethod(stored, layoutSelfType(layout), structs, ifaces, mergeSubst(impl.method.ifaceSubst, spec.bound), spec.scope)
 					if err != nil {
 						return nil, err
 					}

@@ -1,0 +1,26 @@
+{
+  "description": "a generic numeric type summed and squared; float display",
+  "expect": {
+    "stdout": [
+      "14",
+      "2.5",
+      "20",
+      "1.5",
+      "5",
+      "25",
+      "1e16",
+      "1.5e-7",
+      "536870912.0",
+      "0.0001",
+      "-0.0",
+      "inf",
+      "0.1",
+      "1e21",
+      "100000.0",
+      "0",
+      "[]",
+      "0"
+    ],
+    "exit": 0
+  }
+}

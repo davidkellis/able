@@ -1,0 +1,9 @@
+struct Mt T { a: T }
+interface Z for T : Add T T { fn z() -> Self }
+impl Z for f64 { fn z() -> Self { 0.0 } }
+impl<T: Z> Z for Mt T { fn z() -> Self { Mt { a: T.z() } } }
+impl<T: Z> Add (Mt T) (Mt T) for Mt T { fn add(self: Self, o: Self) -> Self { Mt { a: self.a + o.a } } }
+interface Lst T for C { fn all(self: Self) -> Array T; fn tot(self: Self) -> T where T: Z { t := T.z(); for x in self.all() { t = t + x }; t } }
+struct Bg T { xs: Array T }
+impl Lst T for Bg T { fn all(self: Self) -> Array T { self.xs } }
+fn main() { print(Bg { xs: [1.5] }.tot()); print(Bg { xs: [Mt { a: 1.5 }] }.tot().a) }

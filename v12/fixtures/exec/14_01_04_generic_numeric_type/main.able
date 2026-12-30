@@ -1,0 +1,14 @@
+import able.collections.array
+import able.core.interfaces.*
+import able.core.numeric.*
+struct Mt T { a: T, b: T }
+impl<T: Numeric> Numeric for Mt T { fn zero() -> Self { Mt { a: T.zero(), b: T.zero() } } fn one() -> Self { Mt { a: T.one(), b: T.one() } } }
+impl<T: Numeric> Add (Mt T) (Mt T) for Mt T { fn add(self: Self, o: Self) -> Self { Mt { a: self.a + o.a, b: self.b + o.b } } }
+impl<T: Numeric> Sub (Mt T) (Mt T) for Mt T { fn sub(self: Self, o: Self) -> Self { Mt { a: self.a - o.a, b: self.b - o.b } } }
+impl<T: Numeric> Mul (Mt T) (Mt T) for Mt T { fn mul(self: Self, o: Self) -> Self { Mt { a: self.a * o.a, b: self.b * o.b } } }
+fn sq<T>(xs: Array T) -> T where T: Numeric { xs.fold(T.zero()) { total, x => total + x * x } }
+fn dflt<T: Default>() -> T { T.default() }
+fn main() {
+  print(sq([1, 2, 3])); print(sq([0.5, 1.5])); print(sq([Mt { a: 1, b: 2 }, Mt { a: 3, b: 4 }]).b); print([Mt { a: 1.5, b: 2.0 }].sum().a); print(sq([1.to_r(), 2.to_r()]).num); print(sq<u8>([3, 4]))
+  print(1e16); print(1.5e-7); print(536870912.0); print(0.0001); print(-0.0); print(1.0 / 0.0); print(0.1_f32); print(1e21); print(100000.0_f32); print(i32.default()); print((Array i32).default()); x: ?i32 := dflt<i32>(); print(x)
+}
