@@ -1027,5 +1027,6 @@
   {"id": "exec/13_70_implementation_visibility_diag", "status": "seeded", "spec_sections": ["13.5", "10.2.5"], "focus": "Errors for implementations nobody imported here name the packages to import"},
   {"id": "exec/09_16_field_and_method_names", "status": "seeded", "spec_sections": ["9.4", "4.5"], "focus": "A field and an interface method of one name"},
   {"id": "exec/09_17_field_and_method_names_diag", "status": "seeded", "spec_sections": ["9.4", "4.5"], "focus": "An inherent method named like a field of its struct"},
-  {"id": "exec/06_10_dynamic_linked_libraries", "status": "seeded", "spec_sections": ["6.10"], "focus": "library types shared by separate runtime definitions, defined in turn and concurrently; redefinition"}
+  {"id": "exec/06_10_dynamic_linked_libraries", "status": "seeded", "spec_sections": ["6.10"], "focus": "library types shared by separate runtime definitions, defined in turn and concurrently; redefinition"},
+  {"id": "exec/06_10_dynamic_implementation_methods", "status": "seeded", "spec_sections": ["6.10", "13.5", "9.4"], "focus": "methods from implementations of a value's own package in run-time code; unannotated lambdas to them"}
 ]

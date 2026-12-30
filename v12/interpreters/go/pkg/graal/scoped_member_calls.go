@@ -8,7 +8,7 @@ import (
 
 func (g *gen) scopedMemberAvailable(plan *openMemberCallPlan, name string) bool {
 	home := g.scopedMemberHome()
-	if home == nil || lexicalUFCSName([]ast.Node{plan.member}) != "" {
+	if home == nil || lexicalUFCSName([]ast.Node{plan.member}) != "" || g.scopedMemberEntry() {
 		return false
 	}
 	if home.dynamicSource {
@@ -38,6 +38,14 @@ func (g *gen) scopedMemberAvailable(plan *openMemberCallPlan, name string) bool 
 	return !plan.hasFallback && genericImplementationMethod(home, name)
 }
 
+// scopedMemberEntry reports the entry of a scoped member request. Its receiver
+// is open only when this program cannot name the value's type, so asking for
+// the call again would compile the same entry without end.
+func (g *gen) scopedMemberEntry() bool {
+	request := incomingDynamicGeneric
+	return g.fn != nil && g.fn.exportedEntry && request != nil && request.Scope != "" && request.Polymorphic == nil && request.Captured == nil
+}
+
 // genericImplementationMethod reports an implementation for a family of types
 // (`impl Map K V for HashMap K V`) in home's scope with a method of this name.
 // Its receiver type is known only when the code runs, so the call is resolved
@@ -59,17 +67,23 @@ func genericImplementationMethod(home *pkgScope, name string) bool {
 }
 
 func interfaceDeclares(layout *ifaceLayout, name string, seen map[*ifaceLayout]bool) bool {
+	return interfaceMembers(layout, seen, func(_ *ifaceLayout, sig *ast.FunctionSignature) bool { return sig.Name.Name == name })
+}
+
+// interfaceMembers visits the methods of an interface and of its bases until
+// visit returns true, and reports whether it did.
+func interfaceMembers(layout *ifaceLayout, seen map[*ifaceLayout]bool, visit func(*ifaceLayout, *ast.FunctionSignature) bool) bool {
 	if layout == nil || seen[layout] {
 		return false
 	}
 	seen[layout] = true
 	for _, sig := range layout.sigs {
-		if sig.Name != nil && sig.Name.Name == name {
+		if sig.Name != nil && visit(layout, sig) {
 			return true
 		}
 	}
 	for _, base := range layout.bases {
-		if interfaceDeclares(base, name, seen) {
+		if interfaceMembers(base, seen, visit) {
 			return true
 		}
 	}
@@ -80,7 +94,7 @@ func interfaceDeclares(layout *ifaceLayout, name string, seen map[*ifaceLayout]b
 		if applied, ok := expr.(*ast.GenericTypeExpression); ok {
 			expr = applied.Base
 		}
-		if base, ok := typeNameOf(expr); ok && interfaceDeclares(layout.home.ifaces[base], name, seen) {
+		if base, ok := typeNameOf(expr); ok && interfaceMembers(layout.home.ifaces[base], seen, visit) {
 			return true
 		}
 	}

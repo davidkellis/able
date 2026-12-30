@@ -302,7 +302,7 @@ func (g *gen) callableArgumentsMatch(params []valType, args []ast.Expression, al
 			cause, blamed = err, arg
 			continue
 		}
-		if len(allowOpen) != 0 && allowOpen[0] && typ.kind == kindFieldValue {
+		if len(allowOpen) != 0 && allowOpen[0] && (typ.kind == kindFieldValue || openFunctionFits(typ, params[i])) {
 			continue // The chosen contract emits a checked semantic projection.
 		}
 		if typ.kind == kindFuture && params[i].kind != kindFuture {

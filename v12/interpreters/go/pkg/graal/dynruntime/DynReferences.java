@@ -75,20 +75,31 @@ public final class DynReferences {
         return bound(new Bound(source,receiver,shape));
     }
     private static final String OPEN_RECEIVER="{\"kind\":25,\"class\":\"able/prog/FieldValue\",\"identity\":\"25:Lable/prog/FieldValue;\"}";
+    /** The interfaces whose implementations in a value's own package are in scope everywhere. */
+    static final String KERNEL="\nable.kernel\n";
+    /** A method of the value's own package's implementation for an interface of a package in contracts, or null. */
+    static FieldValue implementationMethod(FieldValue receiver, String name, String contracts) {
+        FieldValue source=Dyn.implementationMethod(receiver.value,name,contracts);
+        return source==null ? null : bound(new Bound(source,receiver,OPEN_RECEIVER));
+    }
     /** The method that the package declaring a nominal value's type gives it, or null. */
     static FieldValue declaredMethod(FieldValue receiver, String name) {
         FieldValue source=Dyn.declaredMethod(receiver.value,name);
         return source==null ? null : bound(new Bound(source,receiver,OPEN_RECEIVER));
     }
-    /** declaredMethod of a value whose type the caller's program does not declare. */
-    public static FieldValue foreignMethod(FieldValue raw, String name, String known, Class<?> caller) {
+    /**
+     * declaredMethod of a value whose type the caller's program does not declare,
+     * or its package's implementation for an interface of a package in contracts.
+     */
+    public static FieldValue foreignMethod(FieldValue raw, String name, String known, String contracts, Class<?> caller) {
         // A candidate of the caller can take a Future as a handle (spec 12.3).
         if (raw.observing()) return null;
         FieldValue receiver=raw;
         if (!(receiver.value instanceof NominalFields) || receiver.value.getClass().getClassLoader()==caller.getClassLoader()) return null;
         String pkg=NominalClasses.packageOf(receiver.value.getClass());
         if (pkg==null || pkg.equals(NominalClasses.packageOf(caller)) || known.contains("\n"+pkg+"\n")) return null;
-        return declaredMethod(receiver,name);
+        FieldValue method=declaredMethod(receiver,name);
+        return method!=null || contracts.isBlank() ? method : implementationMethod(receiver,name,contracts);
     }
     private static FieldValue boundReceiver(FieldValue value) { return ((Bound)value.value).receiver(); }
     static FieldValue reference(Object identity, MethodHandle capture, Class<?> caller) {

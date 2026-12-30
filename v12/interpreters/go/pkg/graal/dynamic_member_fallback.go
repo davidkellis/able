@@ -13,7 +13,8 @@ type openMemberCallPlan struct {
 	variants     []*openMemberVariant
 	hasFallback  bool
 	scoped       bool
-	imported     bool // An in-scope dynimport name takes the receiver.
+	contracts    []string // see openMemberContracts
+	imported     bool     // An in-scope dynimport name takes the receiver.
 }
 
 // Keep the ordinary statically representable UFCS pool available when an open
@@ -112,6 +113,10 @@ func (g *gen) openMemberCall(expr ast.Expression) (*openMemberCallPlan, error) {
 	plan.hasFallback = err == nil && matched
 	plan.scoped = g.scopedMemberAvailable(plan, name.Name)
 	plan.variants = g.closedMemberVariants(plan, name.Name)
+	if !plan.hasFallback {
+		plan.contracts = openMemberContracts(g.scopedMemberHome(), name.Name)
+	}
+	foreign = foreign || len(plan.contracts) != 0
 	if err != nil && !plan.scoped && len(plan.variants) == 0 && !foreign {
 		return nil, nil
 	}
@@ -121,6 +126,9 @@ func (g *gen) openMemberCall(expr ast.Expression) (*openMemberCallPlan, error) {
 	plan.hasFallback = matched
 	if !matched && len(plan.variants) == 0 && !plan.scoped && !foreign {
 		return nil, nil
+	}
+	if !matched && len(plan.variants) == 0 && call != nil {
+		g.openLambdaParameters(call.Arguments)
 	}
 	if g.openMemberCalls == nil {
 		g.openMemberCalls = map[ast.Expression]*openMemberCallPlan{}
@@ -206,7 +214,7 @@ func (g *gen) emitOpenMemberCall(plan *openMemberCallPlan) (valType, error) {
 	if err != nil {
 		return valType{}, err
 	}
-	if (plan.scoped || plan.hasFallback) && plan.boundDynamic == "" && !plan.imported {
+	if (plan.scoped || plan.hasFallback || len(plan.contracts) != 0) && plan.boundDynamic == "" && !plan.imported {
 		if err := g.emitForeignMember(plan, present); err != nil {
 			return valType{}, err
 		}

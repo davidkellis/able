@@ -56,6 +56,17 @@ func hasMethodExport(scope *globalScope, name string) bool {
 }
 
 func (g *gen) methodFunctionCandidates(scope *globalScope, name string, call *ast.FunctionCall) ([]*callableCandidate, bool, error) {
+	candidates, found, err := g.methodFunctionMatches(scope, name, call, false)
+	if found && len(candidates) == 0 && g.fn != nil && g.fn.exportedEntry {
+		// Another program's lambda may leave its parameters open.
+		if open, _, _ := g.methodFunctionMatches(scope, name, call, true); len(open) != 0 {
+			return open, true, nil
+		}
+	}
+	return candidates, found, err
+}
+
+func (g *gen) methodFunctionMatches(scope *globalScope, name string, call *ast.FunctionCall, open bool) ([]*callableCandidate, bool, error) {
 	if scope == nil || len(scope.methodNames[name]) == 0 {
 		return nil, false, nil
 	}
@@ -92,7 +103,7 @@ func (g *gen) methodFunctionCandidates(scope *globalScope, name string, call *as
 			failure = err
 			continue
 		}
-		if !g.callableArgumentsMatch(sig.params, completeCallArguments(sig.params, call.Arguments)) {
+		if !g.callableArgumentsMatch(sig.params, completeCallArguments(sig.params, call.Arguments), open) {
 			continue
 		}
 		structs, ifaces, leave := method.enter()

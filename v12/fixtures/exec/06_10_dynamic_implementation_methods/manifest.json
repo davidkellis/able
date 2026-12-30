@@ -1,0 +1,21 @@
+{
+  "description": "Run-time code calls the methods that a value's own package gives it through implementations, with unannotated lambdas; a value without the method is an error",
+  "expect": {
+    "stdout": [
+      "5",
+      "6",
+      "6",
+      "7",
+      "50",
+      "60",
+      "5",
+      "6",
+      "x",
+      "y",
+      "7",
+      "missing field 'each'",
+      "missing field 'name'"
+    ],
+    "exit": 0
+  }
+}

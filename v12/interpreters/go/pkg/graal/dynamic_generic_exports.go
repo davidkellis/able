@@ -87,6 +87,9 @@ func dynamicGenericExportMetadata(functions []*fnSig, entry string) []byte {
 				}
 			}
 		}
+		for name, contracts := range implementationMethodExports(fn.home) {
+			names[implementationMethodPrefix+name] = "\tmethod\t" + strings.Join(contracts, ",")
+		}
 		for name, template := range fn.home.generics {
 			if template.home == fn.home && publicDynamicFunctionGroup(fn.home, name) {
 				names[name] += ""
@@ -177,6 +180,8 @@ func applyDynamicGenericRequest(filename string, functions []*fnSig) ([]*fnSig, 
 			break
 		}
 	}
+	method, member := strings.CutPrefix(request.Name, implementationMethodPrefix)
+	genericMember := false
 	if request.Polymorphic != nil {
 		if scope == nil {
 			return nil, fmt.Errorf("polymorphic declaration scope is unavailable")
@@ -187,6 +192,14 @@ func applyDynamicGenericRequest(filename string, functions []*fnSig) ([]*fnSig, 
 	} else if request.Scope != "" {
 		if len(incomingScopedProgram) == 0 || scope == nil {
 			return nil, fmt.Errorf("scoped generic owner is unavailable")
+		}
+	} else if member {
+		if scope == nil {
+			return nil, fmt.Errorf("dynamic package has no scope for method %s", method)
+		}
+		var found bool
+		if found, genericMember = implementationMethodExport(scope, method); !found {
+			return nil, fmt.Errorf("dynamic method %s is not exported", method)
 		}
 	} else if scope == nil || !publicDynamicFunctionGroup(scope, request.Name) ||
 		scope.generics[request.Name] == nil && len(functionGroup(scope.fnByName[request.Name], nil)) < 2 && !dynamicMethodExport(scope, request.Name) {
@@ -240,11 +253,11 @@ func applyDynamicGenericRequest(filename string, functions []*fnSig) ([]*fnSig, 
 	}
 	call := ast.NewFunctionCall(ast.ID(request.Name), arguments, explicit, false)
 	var expression ast.Expression = call
-	if request.Scope != "" && request.Polymorphic == nil {
+	if (request.Scope != "" || member) && request.Polymorphic == nil {
 		if len(arguments) == 0 {
 			return nil, fmt.Errorf("scoped member request has no receiver")
 		}
-		member := ast.NewMemberAccessExpression(arguments[0], ast.ID(request.Name))
+		member := ast.NewMemberAccessExpression(arguments[0], ast.ID(method))
 		expression = ast.NewFunctionCall(member, arguments[1:], explicit, false)
 		if request.MemberValue {
 			if len(arguments) != 1 || len(explicit) != 0 {
@@ -259,7 +272,7 @@ func applyDynamicGenericRequest(filename string, functions []*fnSig) ([]*fnSig, 
 	// Concrete overload selection never consults the caller's return context.
 	// Return its actual result, then let the ordinary boundary check run after
 	// the body. Generic families still need their existing inference context.
-	if request.Result != nil && (scope.generics[request.Name] != nil || dynamicGenericMethodExport(scope, request.Name)) {
+	if request.Result != nil && (genericMember || scope.generics[request.Name] != nil || dynamicGenericMethodExport(scope, request.Name)) {
 		var err error
 		result, err = request.Result.restore(scope)
 		if err != nil {
