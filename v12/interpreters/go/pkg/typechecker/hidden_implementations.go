@@ -148,11 +148,12 @@ func (c *Checker) hiddenMethodHint(object Type, name string) string {
 }
 
 // hiddenMemberNote is an addition to a message about a missing member of
-// object: the imports that provide a method of that name.
+// object: the imports that provide a method of that name, or else the similar
+// names that object has.
 func (c *Checker) hiddenMemberNote(object Type, name string) string {
 	packages := c.hiddenMethodSetPackages(object, name)
 	if len(packages) == 0 {
-		return ""
+		return c.similarMemberNote(object, name)
 	}
 	return "; " + importSuggestion(packages) + " for the method"
 }

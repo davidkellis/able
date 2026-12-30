@@ -682,7 +682,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			diags = append(diags, Diagnostic{Message: c.arrayMissingMemberMessage(objectType, memberName), Node: expr})
 		} else if base, ok := ty.Base.(StructType); ok &&
 			(base.Fields != nil || base.Positional != nil || len(base.TypeParams) > 0) {
-			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: type '%s' has no member '%s'", typeName(ty), memberName), Node: expr})
+			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: type '%s' has no member '%s'%s", typeName(ty), memberName, c.hiddenMemberNote(objectType, memberName)), Node: expr})
 		}
 	case IteratorType:
 		if positionalAccess {
