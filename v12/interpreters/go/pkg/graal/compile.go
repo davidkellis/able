@@ -150,6 +150,7 @@ type gen struct {
 	singletonPatterns      map[*ast.Identifier]*ast.TypedPattern
 	typedConversions       map[*ast.TypedPattern]binding
 	typedStorePatterns     map[*ast.TypedPattern]*ast.TypedPattern
+	typedWholes            map[*ast.TypedPattern]*typedDestructuring
 	patternSubjects        map[*ast.AssignmentExpression]binding
 	nestedSlots            map[ast.Pattern]binding
 	narrowedSlots          map[ast.Pattern]binding

@@ -41,6 +41,7 @@
   {"id": "exec/05_02_identifier_wildcard_typed_patterns","status": "seeded","spec_sections": ["5.2.1","5.2.2","5.2.7"],"focus": "identifier vs wildcard patterns with inline type annotations in destructuring"},
   {"id": "exec/05_02_narrowing_destructure_subjects","status": "seeded","spec_sections": ["5.2","5.4"],"focus": "named struct patterns destructure interface subjects outside match; typed struct/array patterns inside array patterns narrow elements"},
   {"id": "exec/05_02_struct_pattern_rename_typed","status": "seeded","spec_sections": ["5.2.3"],"focus": "struct pattern rename operator with inline type annotations and nesting"},
+  {"id": "exec/05_02_07_annotated_destructuring", "status": "seeded", "spec_sections": ["5.2.7", "5.1.1"], "focus": "struct and array patterns with a type annotation on the left of := and ="},
   {"id": "exec/05_03_assignment_conversions","status": "seeded","spec_sections": ["5.3","6.1.1","14.1.1"],"focus": "Required conversions precede storage and successful assignment values; exact widths, native/protocol writes, captures, generic reuse and unchanged destructuring aggregate"},
   {"id": "exec/05_03_assignment_evaluation_order","status": "seeded","spec_sections": ["5.3","5.3.1"],"focus": "assignment evaluates RHS once before binding compound patterns"},
   {"id": "exec/05_03_assignment_handler_grouping","spec_sections": ["5.3","6.3.1","11.2","14.1.1"],"status": "seeded","focus": "parenthesized assignment outcome handlers versus RHS handlers, including indexed simple/compound Error results"},

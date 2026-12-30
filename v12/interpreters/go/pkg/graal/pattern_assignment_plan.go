@@ -39,6 +39,9 @@ func (g *gen) assignmentPatternFacts(pat ast.Pattern, typ valType) (impossible, 
 	case *ast.LiteralPattern:
 		return false, true, nil
 	case *ast.TypedPattern:
+		if plan := g.typedWholes[p]; plan != nil {
+			return g.typedWholeFacts(p, plan, typ)
+		}
 		view, err := g.acceptTyped(p, typ)
 		if err != nil || view.kind == typedFail {
 			return view.kind == typedFail, true, err

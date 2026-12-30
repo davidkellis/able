@@ -348,7 +348,7 @@ func (g *gen) scanGlobalDeclaration(expr *ast.AssignmentExpression) error {
 	case *ast.StructPattern:
 		return g.scanStructAssign(expr, p)
 	case *ast.TypedPattern:
-		if g.inDynamicRealm() {
+		if g.inDynamicRealm() || compositePattern(p.Pattern) {
 			return g.scanTypedDecl(expr, p)
 		}
 	}

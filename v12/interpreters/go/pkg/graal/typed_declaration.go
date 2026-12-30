@@ -7,6 +7,9 @@ func (g *gen) scanTypedDecl(expr *ast.AssignmentExpression, typed *ast.TypedPatt
 	if _, discard := typed.Pattern.(*ast.WildcardPattern); discard {
 		id, ok = ast.ID("_"), true // `_: T` only tests the value (spec 5.2.7)
 	}
+	if compositePattern(typed.Pattern) {
+		return g.scanTypedDestructure(expr, typed)
+	}
 	if !ok {
 		return g.fail(expr, "declaration target must be a name")
 	}

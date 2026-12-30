@@ -139,6 +139,9 @@ func (g *gen) declarePattern(pat ast.Pattern, typ valType, seen map[string]bool)
 	case *ast.WildcardPattern, *ast.LiteralPattern:
 		return 0, nil
 	case *ast.TypedPattern:
+		if plan := g.typedWholes[p]; plan != nil {
+			return g.declarePattern(p.Pattern, plan.whole.typ, seen)
+		}
 		view, err := g.acceptTyped(p, typ)
 		if err != nil {
 			return 0, err
@@ -293,8 +296,8 @@ func (g *gen) emitDestructureAs(expr *ast.AssignmentExpression, use destructureU
 			g.dynamicGenericExpected = &typ
 		}
 	}
-	pattern, ok := expr.Left.(ast.Pattern)
-	if !ok || pattern == nil {
+	pattern, fits := g.destructuredPattern(expr)
+	if pattern == nil {
 		return g.fail(expr, "assignment pattern is missing")
 	}
 	subject, ok := g.patternSubjects[expr]
@@ -307,6 +310,10 @@ func (g *gen) emitDestructureAs(expr *ast.AssignmentExpression, use destructureU
 	var err error
 	if subject.typ.kind == kindFieldValue && g.directDynamicResult(expr.Right) {
 		got, err = g.emitExpectedRaw(expr.Right, fieldValueType())
+	} else if fits {
+		if got, err = g.emitExpected(expr.Right, subject.typ); err == nil {
+			err, got = g.coerce(got, subject.typ, expr.Right), subject.typ
+		}
 	} else {
 		got, err = g.emitExpr(expr.Right)
 	}
@@ -326,7 +333,7 @@ func (g *gen) emitDestructureAs(expr *ast.AssignmentExpression, use destructureU
 	miss, done := g.fresh("pmiss"), g.fresh("pend")
 	g.patternDoomed = false
 	var staged error
-	if typed, simple := pattern.(*ast.TypedPattern); simple && subject.typ.kind == kindFieldValue {
+	if typed, simple := pattern.(*ast.TypedPattern); simple && !compositePattern(typed.Pattern) && subject.typ.kind == kindFieldValue {
 		staged = g.stageOpenTypedAssignment(typed, subject, miss)
 		if staged == nil {
 			if stored := g.typedStorePatterns[typed]; stored != nil {
@@ -385,7 +392,7 @@ func (g *gen) emitDestructureAs(expr *ast.AssignmentExpression, use destructureU
 // emitAssignmentMismatch raises the error of a failed declaration or
 // assignment (spec 5.3).
 func (g *gen) emitAssignmentMismatch(pattern ast.Pattern, subject binding) error {
-	if typed, ok := pattern.(*ast.TypedPattern); ok {
+	if typed, ok := pattern.(*ast.TypedPattern); ok && !compositePattern(typed.Pattern) {
 		return g.emitTypedMatchError(g.typedConversions[typed].typ, subject)
 	}
 	return g.emitPatternMatchError(ast.PatternShape(pattern), subject)
@@ -399,6 +406,9 @@ func (g *gen) stagePattern(pat ast.Pattern, src binding, miss string) error {
 	}
 	switch p := pat.(type) {
 	case *ast.TypedPattern:
+		if plan := g.typedWholes[p]; plan != nil {
+			return g.stageTypedWhole(p, plan, src, miss)
+		}
 		if err := g.emitPattern(p, src, miss); err != nil {
 			return err
 		}
@@ -490,6 +500,9 @@ func (g *gen) stageFields(fields []structBind, load func(structBind), miss strin
 func (g *gen) commitPattern(pat ast.Pattern, src binding) error {
 	switch p := pat.(type) {
 	case *ast.TypedPattern:
+		if plan := g.typedWholes[p]; plan != nil {
+			return g.commitPattern(p.Pattern, plan.whole)
+		}
 		return g.commitTypedAssertion(p)
 	case *ast.StructPattern:
 		if plan := g.unionFields[p]; plan != nil {

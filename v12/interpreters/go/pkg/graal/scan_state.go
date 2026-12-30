@@ -45,6 +45,7 @@ func (g *gen) initScanState(fn *ast.FunctionDefinition) {
 	g.arrayUnionPatterns = nil
 	g.typedConversions = map[*ast.TypedPattern]binding{}
 	g.typedStorePatterns = map[*ast.TypedPattern]*ast.TypedPattern{}
+	g.typedWholes = map[*ast.TypedPattern]*typedDestructuring{}
 	g.patternSubjects = map[*ast.AssignmentExpression]binding{}
 	g.nestedSlots = map[ast.Pattern]binding{}
 	g.narrowedSlots = map[ast.Pattern]binding{}

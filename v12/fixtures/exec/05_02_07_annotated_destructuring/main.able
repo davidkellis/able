@@ -1,0 +1,61 @@
+package exec_05_02_07_annotated_destructuring
+
+## A struct or array pattern may carry a type annotation wherever a pattern
+## stands on the left of := or =.
+
+struct Point { x: i32, y: i32 }
+struct Named { name: String, at: Point }
+struct Circle { r: i32 }
+struct Square { side: i32 }
+union Shape = Circle | Square
+
+fn point(known: bool) -> ?Point { if known { Point { x: 1, y: 2 } } else { nil } }
+fn shape(round: bool) -> Shape { if round { Circle { r: 7 } } else { Square { side: 4 } } }
+fn numbers(count: i32) -> !(Array i64) {
+  if count < 0 { return Failed {} }
+  if count == 2 { [1, 2] } else { [5] }
+}
+struct Failed {}
+impl Error for Failed {
+  fn message(self: Self) -> String { "failed" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+{ x::home_x, y::home_y }: Point := Point { x: 10, y: 20 }
+
+fn else_sum(count: i32) -> i64 {
+  [a, b]: Array i64 := numbers(count) else { return -1 }
+  a + b
+}
+
+fn main() -> void {
+  print(home_x + home_y)
+
+  { x, y }: Point := Point { x: 3, y: 4 }
+  print(x * y)
+  [a, ...rest]: Array i64 := [5, 6, 7]
+  print(`${a} ${rest}`)
+  { name, at::spot: Point { x::left } }: Named := Named { name: "home", at: Point { x: 8, y: 9 } }
+  print(`${name} ${left} ${spot.y}`)
+
+  if { x }: Point = point(true) { print(`known ${x}`) } else { print("unknown") }
+  if { x }: Point = point(false) { print(`known ${x}`) } else { print("unknown") }
+  if { r }: Circle = shape(true) { print(`circle ${r}`) }
+  if { r }: Circle = shape(false) { print(`circle ${r}`) } elsif { side }: Square = shape(false) { print(`square ${side}`) }
+  if [one, two]: Array i64 = numbers(2) { print(one + two) }
+  if [one, two]: Array i64 = numbers(1) { print(one + two) } else { print("not two") }
+  if [one, two]: Array i64 = numbers(-1) { print(one + two) } else { print("no numbers") }
+
+  print(else_sum(2))
+  print(else_sum(1))
+  print(else_sum(-1))
+
+  queue: Array Point := [Point { x: 1, y: 1 }, Point { x: 2, y: 2 }]
+  total := 0
+  while { x, y }: Point = queue.pop() { total = total + x * y }
+  print(total)
+
+  x = 0
+  { x, y }: Point = Point { x: 30, y: 40 }
+  print(x + y)
+}
