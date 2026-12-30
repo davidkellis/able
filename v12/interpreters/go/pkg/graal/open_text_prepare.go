@@ -2,7 +2,14 @@ package graal
 
 import "sort"
 
+// openTextPrepared maps a prepared layout to whether its access to fields by
+// name was prepared too.
 var openTextPrepared map[*structLayout]bool
+
+func openTextReady(layout *structLayout) bool {
+	fields, prepared := openTextPrepared[layout]
+	return layout.primitiveType != nil || prepared && (fields || leavesOutOpenFields())
+}
 
 // Nominal field codecs can be the first use of a composite packer, whose lazy
 // formatter can require a generic Display body. Close those normal dependencies
@@ -13,10 +20,11 @@ func (g *gen) drainFormattingEntries(methods *[]methodInfo) error {
 	}
 	for {
 		for _, layout := range allFormattingLayouts() {
-			if layout.primitiveType != nil || openTextPrepared[layout] {
+			if openTextReady(layout) {
 				continue
 			}
-			openTextPrepared[layout] = true
+			fields := !leavesOutOpenFields()
+			openTextPrepared[layout] = fields
 			previous := currentTypes()
 			if layout.owner != nil && layout.owner.home != nil {
 				layout.owner.home.types.activate()
@@ -24,7 +32,10 @@ func (g *gen) drainFormattingEntries(methods *[]methodInfo) error {
 			if layout.template != nil && layout.template.home != nil {
 				layout.template.home.types.activate()
 			}
-			_, err := emitNominalFields(newConstPool(), layout)
+			var err error
+			if fields {
+				_, err = emitNominalFields(newConstPool(), layout)
+			}
 			if err == nil {
 				_, _, err = emitErrorPayload(newConstPool(), layout)
 			}
@@ -41,7 +52,7 @@ func (g *gen) drainFormattingEntries(methods *[]methodInfo) error {
 		}
 		complete := len(blanketPending) == 0
 		for _, layout := range allFormattingLayouts() {
-			complete = complete && (layout.primitiveType != nil || openTextPrepared[layout])
+			complete = complete && openTextReady(layout)
 		}
 		if complete {
 			return nil

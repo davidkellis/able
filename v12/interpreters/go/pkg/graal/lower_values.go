@@ -821,7 +821,7 @@ func emitStructClass(layout *structLayout) ([]byte, error) {
 		return nil, err
 	}
 	methods = append(methods, handles...)
-	projections, err := emitNominalFields(pool, layout)
+	projections, err := emitNominalMembers(pool, layout)
 	if err != nil {
 		return nil, err
 	}

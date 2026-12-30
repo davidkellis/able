@@ -81,6 +81,7 @@ type deadCodePlan struct {
 	whole     map[string]bool // packages whose bodies are all lowered
 	late      *lateBodies     // entries of pruned functions; nil without dynamic code
 	libraries []*linkedLibrary
+	open      openFieldUse
 }
 
 func (p *deadCodePlan) noteReference(pool *constPool, name string) {
@@ -594,6 +595,7 @@ func (p *deadCodePlan) check(pool *constPool) error {
 			}
 		}
 	}
+	missing = append(missing, p.missedOpenFields()...)
 	if len(missing) == 0 {
 		if deadCodeDebug() {
 			var dangling []string
