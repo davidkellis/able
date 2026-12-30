@@ -1,0 +1,7 @@
+p := dyn.def_package("lib")!!
+fn main() -> !void {
+  p.def("fn ap<A, B>(f: A -> B, a: A) -> B { f(a) }\nfn go() -> String { k := 3; fn tw<T>(x: T) -> String { `${x}${k}` }; g := fn<T>(x: T) -> Array T { [x] }; ap(tw, 2) + `${ap(g, 1)}` }")!
+  dynimport lib.{go}
+  print(go())
+  void
+}

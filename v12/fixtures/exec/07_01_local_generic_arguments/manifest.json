@@ -1,0 +1,17 @@
+{
+  "description": "local generic functions and lambdas passed to generic calls",
+  "expect": {
+    "stdout": [
+      "23",
+      "s3",
+      "[13, 23]",
+      "[2, 2]",
+      "[s, s]",
+      "3",
+      "2",
+      "t",
+      "<1><true>"
+    ],
+    "exit": 0
+  }
+}

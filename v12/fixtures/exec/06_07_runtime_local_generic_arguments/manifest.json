@@ -1,0 +1,9 @@
+{
+  "description": "local generic functions passed to generic calls in runtime-defined code",
+  "expect": {
+    "stdout": [
+      "23[1]"
+    ],
+    "exit": 0
+  }
+}

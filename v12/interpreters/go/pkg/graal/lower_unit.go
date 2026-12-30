@@ -149,6 +149,13 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 	}
 	typ = canonicalOutcome(typ)
 	if err == nil && typ.kind == kindPolyFunc && g.hinted && g.hint.kind == kindFunc {
+		if g.openResultHint {
+			sig, err := g.genericLambdaForInputs(typ, functionShape(g.hint).params, nil, expr)
+			if err != nil {
+				return valType{}, err
+			}
+			return funcType(sig.params, sig.ret), nil
+		}
 		_, err = g.genericLambdaForShape(typ, g.hint, expr)
 		return g.hint, err
 	}
