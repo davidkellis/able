@@ -19,8 +19,8 @@ import (
 // next to the program. The runtime keeps the JDK's Graal JIT modules so a
 // built program is compiled exactly as it was during development.
 
-// runtimeModules are the modules every Graal-built program needs; the JIT
-// modules are added when the build JDK has them.
+// runtimeModules are the modules every Graal-built program needs. The JIT
+// modules are added when the build JDK has them, and those of the program.
 var runtimeModules = []string{"java.base", "java.compiler"}
 
 var jitModulePattern = regexp.MustCompile(`^(jdk\.internal\.vm\.ci|jdk\.graal\.compiler|com\.oracle\.graal\.[a-z_.]+)@?`)
@@ -50,12 +50,18 @@ func buildJDKHome() (string, error) {
 	return home, nil
 }
 
-func jdkModules(home string) ([]string, error) {
+// runtimeModulesFor are the modules of the runtime that the program in jar
+// runs on.
+func runtimeModulesFor(home, jar string) ([]string, error) {
 	out, err := exec.Command(filepath.Join(home, "bin", "java"), "--list-modules").Output()
 	if err != nil {
 		return nil, fmt.Errorf("list JDK modules: %w", err)
 	}
-	modules := append([]string(nil), runtimeModules...)
+	needed, err := programModules(home, jar)
+	if err != nil {
+		return nil, err
+	}
+	modules := append(needed, runtimeModules...)
 	scanner := bufio.NewScanner(bytes.NewReader(out))
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
@@ -81,14 +87,14 @@ func runtimeID(home string, modules []string) string {
 	return sanitizePathSegment(version) + "-" + fmt.Sprintf("%x", sum[:4])
 }
 
-// sharedRuntime returns the shared runtime for the build JDK, making it on
-// first use. The java it returns is <runtime>/bin/java.
-func sharedRuntime() (string, error) {
+// sharedRuntime returns the runtime that programs with the modules of this one
+// share, making it on first use. The java it returns is <runtime>/bin/java.
+func sharedRuntime(jar string) (string, error) {
 	home, err := buildJDKHome()
 	if err != nil {
 		return "", err
 	}
-	modules, err := jdkModules(home)
+	modules, err := runtimeModulesFor(home, jar)
 	if err != nil {
 		return "", err
 	}
@@ -180,7 +186,7 @@ func requireCommunityJDK(home string) error {
 
 // bundleRuntime makes a private runtime at <outputDir>/runtime. It copies
 // the JDK into the program, so only GraalVM Community Edition is accepted.
-func bundleRuntime(outputDir string) (string, error) {
+func bundleRuntime(outputDir, jar string) (string, error) {
 	home, err := buildJDKHome()
 	if err != nil {
 		return "", err
@@ -188,7 +194,7 @@ func bundleRuntime(outputDir string) (string, error) {
 	if err := requireCommunityJDK(home); err != nil {
 		return "", err
 	}
-	modules, err := jdkModules(home)
+	modules, err := runtimeModulesFor(home, jar)
 	if err != nil {
 		return "", err
 	}

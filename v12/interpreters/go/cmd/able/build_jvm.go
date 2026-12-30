@@ -61,12 +61,12 @@ func runJVMBuild(config buildConfig, program executable) int {
 	}
 	shared := ""
 	if config.BundleRuntime {
-		if _, err := bundleRuntime(outputDir); err != nil {
+		if _, err := bundleRuntime(outputDir, jar); err != nil {
 			fmt.Fprintf(os.Stderr, "able build: bundle runtime: %v\n", err)
 			return 1
 		}
 	} else if !releaseassets.Available() {
-		if dir, err := sharedRuntime(); err == nil {
+		if dir, err := sharedRuntime(jar); err == nil {
 			shared = dir
 		} else {
 			fmt.Fprintf(os.Stderr, "able build: warning: no shared Java runtime (%v); the launcher uses JAVA_HOME or the build-time java\n", err)
