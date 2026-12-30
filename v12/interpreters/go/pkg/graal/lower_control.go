@@ -490,8 +490,10 @@ func (g *gen) fail(node ast.Node, format string, args ...any) error {
 
 func (g *gen) emitStmtList(stmts []ast.Statement) (bool, error) {
 	g.initializeLocalFunctions(stmts)
-	for _, stmt := range stmts {
+	for i, stmt := range stmts {
+		leave := g.enterAccessStepProof(stmts, i)
 		terminated, err := g.emitStmt(stmt)
+		leave()
 		if err != nil || terminated {
 			return terminated, err
 		}

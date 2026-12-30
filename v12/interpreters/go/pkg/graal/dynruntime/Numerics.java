@@ -76,6 +76,18 @@ public final class Numerics {
         return bits == 64 || unsigned ? check(Math.multiplyExact(a, b), bits, unsigned) : check(a * b, bits, false);
     }
 
+    /**
+     * (long) ((double) value / divisor) for a divisor of at least 2. Up to
+     * 2^52 in magnitude it is the integer quotient: both operands are exact,
+     * and when the true quotient lies below an integer n it does so by at
+     * least 1/divisor, which exceeds half the spacing of doubles below n
+     * (at most n * 2^-53), so it does not round up to n.
+     */
+    public static long truncatedQuotient(long value, long divisor) {
+        if ((value + (1L << 52)) >>> 53 == 0) return value / divisor;
+        return (long) ((double) value / divisor);
+    }
+
     public static long negate(long value, int bits, boolean unsigned) {
         if (unsigned && value != 0) throw new ArithmeticException("integer overflow");
         return check(Math.negateExact(value), bits, unsigned);

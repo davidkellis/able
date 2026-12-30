@@ -437,7 +437,9 @@ func (g *gen) emitFunctionBody(block *ast.BlockExpression) (bool, error) {
 			return true, nil
 		}
 		g.emitTestFileEntry(stmts, i)
+		leave := g.enterAccessStepProof(stmts, i)
 		terminated, err := g.emitStmt(stmt)
+		leave()
 		if err != nil || terminated {
 			return terminated, err
 		}
