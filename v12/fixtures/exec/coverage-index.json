@@ -1174,5 +1174,6 @@
   {"id": "exec/10_02_derive_duplicate_diag", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "a derived implementation beside a written one of the same interface is a duplicate"},
   {"id": "exec/10_02_derive_rule_method_diag", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "a derive rule must define the methods without a default"},
   {"id": "exec/10_02_derive_rule_bound_diag", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "the bounds of a derive rule are interfaces"},
-  {"id": "exec/10_02_derive_rule_words", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "rule and each are identifiers"}
+  {"id": "exec/10_02_derive_rule_words", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "rule and each are identifiers"},
+  {"id": "exec/10_02_derive_rule_aliases", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "derive rules: aliases and named derives"}
 ]
