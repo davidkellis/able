@@ -87,6 +87,13 @@ func matchMethodTarget(object Type, target Type, params []GenericParamSpec) (map
 	}
 	subst := make(map[string]Type)
 	score := 0
+	if targetInfo.isUnion {
+		ok, score := matchNamedUnion(object, target, subst)
+		if !ok {
+			return nil, 0, false
+		}
+		return finalizeMatchResult(subst, params, score)
+	}
 	for idx, targetArg := range targetInfo.args {
 		var objArg Type
 		if idx < len(objInfo.args) {
@@ -186,7 +193,7 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 		if !ok || name != p.UnionName {
 			return false, 0
 		}
-		return true, 0
+		return matchNamedUnion(actual, p, subst)
 	case StructType:
 		name, ok := structName(actual)
 		if !ok || name != p.StructName {
@@ -221,6 +228,44 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 		return true, 0
 	}
 	return matchBuiltinTypeArgument(actual, pattern, subst)
+}
+
+// matchNamedUnion matches two uses of one named union. An applied union
+// (`Expr i32`) carries its arguments in its members' types only.
+func matchNamedUnion(actual, pattern Type, subst map[string]Type) (bool, int) {
+	have, want := namedUnionMembers(actual), namedUnionMembers(pattern)
+	if len(have) != len(want) {
+		return true, 0
+	}
+	score := 0
+	for i := range want {
+		ok, s := matchTypeArgument(have[i], want[i], subst)
+		if !ok {
+			return false, 0
+		}
+		score += s
+	}
+	return true, min(score, 1)
+}
+
+func namedUnionMembers(t Type) []Type {
+	switch union := t.(type) {
+	case UnionType:
+		return union.Variants
+	case AppliedType:
+		base, ok := union.Base.(UnionType)
+		if !ok {
+			return nil
+		}
+		arguments := make(map[string]Type, len(base.TypeParams))
+		for i, param := range base.TypeParams {
+			if i < len(union.Arguments) {
+				arguments[param.Name] = union.Arguments[i]
+			}
+		}
+		return substituteType(base, arguments).(UnionType).Variants
+	}
+	return nil
 }
 
 // matchBuiltinTypeArgument matches the arguments of a type with a form of its

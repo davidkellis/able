@@ -9,6 +9,20 @@ import "able/interpreter-go/pkg/ast"
 // typeKey is the key of a name that is marked in type positions only.
 func typeKey(name string) string { return "type " + name }
 
+// valueKey is the key of a name that is marked except in type positions: a
+// function or named implementation that hides a kernel type's name as a value
+// (`Mul = impl Monoid for i32`) leaves the type itself to type positions.
+func valueKey(name string) string { return "value " + name }
+
+// markValues adds a package's values named like a language type to its scope.
+func markValues(module *ast.Module, declared map[string]bool, scope names) {
+	for name := range declaredValues(module) {
+		if _, alias := scope[typeKey(name)]; !alias && isLanguageName(name) && !declared[name] {
+			scope[valueKey(name)] = Marked(name)
+		}
+	}
+}
+
 // declaredValues maps the functions and named implementations of a package's
 // top level to whether they are public. A binding is not among them: `X := T`
 // beside `type X = T` names the same type.
@@ -73,6 +87,18 @@ func (r *renamer) typePosition(id *ast.Identifier, scope names) {
 		id.Name = marked
 		r.keep(id)
 	}
+}
+
+// typeName renames a name that can only be a type's.
+func (r *renamer) typeName(id *ast.Identifier, scope names) {
+	r.typePosition(id, scope)
+	if id == nil || r.seen[id] {
+		return
+	}
+	if marked, ok := scope[id.Name]; ok {
+		id.Name = marked
+	}
+	r.keep(id)
 }
 
 // aliasSelectors splits each selector that names both an alias and a value

@@ -1054,5 +1054,8 @@
   {"id": "exec/07_06_placeholder_lambda_result_types", "status": "seeded", "spec_sections": ["7.6.3", "7.1.4"], "focus": "placeholder lambdas in chains, literals and call results have the types of the explicit lambdas they stand for"},
   {"id": "exec/07_06_placeholder_body_diag", "status": "seeded", "spec_sections": ["7.6.3"], "focus": "a placeholder lambda's body is checked against its parameter types"},
   {"id": "exec/09_04_union_member_receivers", "status": "seeded", "spec_sections": ["9.3", "9.4"], "focus": "a union's methods called on its members, and local functions against methods"},
-  {"id": "exec/06_12_own_type_named_like_builtin_diag", "status": "seeded", "spec_sections": ["6.12.0"], "focus": "a mix-up of a program's own type and the built-in type of that name says so"}
+  {"id": "exec/06_12_own_type_named_like_builtin_diag", "status": "seeded", "spec_sections": ["6.12.0"], "focus": "a mix-up of a program's own type and the built-in type of that name says so"},
+  {"id": "exec/10_81_using_partial_open_parameters", "status": "seeded", "spec_sections": ["7.5", "10.3.5"], "focus": "using on a partial application whose type parameters the context fixes"},
+  {"id": "exec/06_12_values_named_like_kernel_types", "status": "seeded", "spec_sections": ["6.12.0", "10.2.1"], "focus": "functions and named implementations with the names of kernel types"},
+  {"id": "exec/10_82_generic_union_self_results", "status": "seeded", "spec_sections": ["10.1.3", "10.2.6"], "focus": "Self results of implementations for generic named unions"}
 ]

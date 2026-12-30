@@ -101,6 +101,7 @@ func (m *marking) scope(name string) names {
 		}
 	}
 	markAliases(module, values, scope)
+	markValues(module, declared, scope)
 	m.scopes[name] = scope
 	return scope
 }
@@ -127,6 +128,11 @@ func (m *marking) exported(name string) names {
 			}
 		}
 	}
+	for name, public := range declaredValues(module) {
+		if marked, ok := scope[valueKey(name)]; ok && public {
+			out[valueKey(name)] = marked
+		}
+	}
 	for _, export := range module.Exports {
 		switch {
 		case export == nil:
@@ -137,8 +143,10 @@ func (m *marking) exported(name string) names {
 				}
 			}
 		case export.Name != nil:
-			if marked, ok := scope[export.Name.Name]; ok {
-				out[export.Name.Name] = marked
+			for _, key := range []string{export.Name.Name, valueKey(export.Name.Name)} {
+				if marked, ok := scope[key]; ok {
+					out[key] = marked
+				}
 			}
 		}
 	}
@@ -170,6 +178,7 @@ func (m *marking) importNames(imp *ast.ImportStatement, scope names, declared ma
 				scope[typeKey(alias+"."+typ)] = alias + "." + marked
 				continue
 			}
+			name = strings.TrimPrefix(name, valueKey(""))
 			scope[alias+"."+name] = alias + "." + marked
 		}
 	}
@@ -184,6 +193,10 @@ func (m *marking) importNames(imp *ast.ImportStatement, scope names, declared ma
 		}
 		if _, only := exported[typeKey(name)]; only {
 			scope[typeKey(local)] = Marked(local)
+			continue
+		}
+		if _, value := exported[valueKey(name)]; value && local == name {
+			scope[valueKey(local)] = Marked(local)
 			continue
 		}
 		if _, marked := exported[name]; marked && local == name {

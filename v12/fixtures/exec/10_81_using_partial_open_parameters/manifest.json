@@ -1,0 +1,14 @@
+{
+  "description": "using on a partial application whose type parameters the context fixes",
+  "expect": {
+    "stdout": [
+      "1",
+      "1",
+      "2",
+      "[1, 2]",
+      "1",
+      "2"
+    ],
+    "exit": 0
+  }
+}

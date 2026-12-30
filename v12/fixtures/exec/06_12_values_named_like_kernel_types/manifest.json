@@ -1,0 +1,17 @@
+{
+  "description": "functions and named implementations with the names of kernel types",
+  "expect": {
+    "stdout": [
+      "12",
+      "12",
+      "7",
+      "25",
+      "36",
+      "4",
+      "9",
+      "two",
+      "16"
+    ],
+    "exit": 0
+  }
+}

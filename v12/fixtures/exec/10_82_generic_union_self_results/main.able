@@ -1,0 +1,30 @@
+package exec_10_82_generic_union_self_results
+
+## `Self` in an implementation for a generic named union is the union with the
+## receiver's arguments, also when the interface names its own parameter T.
+
+struct Lit T { v: T }
+struct Neg T { e: Ex T }
+struct Add2 T { l: Ex T, r: Ex T }
+union Ex T = Lit T | Neg T | Add2 T
+derive Eq, Hash, Clone for Lit T
+derive Eq, Hash, Clone for Neg T
+derive Eq, Hash, Clone for Add2 T
+derive Hash, Clone for Ex T
+
+interface Doubled for T { fn doubled(self: Self) -> Self }
+impl<T> Doubled for Ex T { fn doubled(self: Self) -> Self { Add2 { l: self, r: self } } }
+
+fn eval(e: Ex i32) -> i32 { e match { case Lit { v } => v, case Neg { e::i } => 0 - eval(i), case Add2 { l, r } => eval(l) + eval(r) } }
+fn both<T>(a: T, b: T) -> Array T { [a, b] }
+
+fn main() {
+  a: Ex i32 := Neg { e: Lit { v: 4 } }
+  c := a.clone()
+  print(a == c)
+  print(same(a, c))
+  print(eval(c))
+  d := c.doubled()
+  print(eval(d))
+  print(both(a, d).len())
+}

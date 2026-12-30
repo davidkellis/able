@@ -1,0 +1,13 @@
+{
+  "description": "Self results of implementations for generic named unions",
+  "expect": {
+    "stdout": [
+      "true",
+      "false",
+      "-4",
+      "-8",
+      "2"
+    ],
+    "exit": 0
+  }
+}
