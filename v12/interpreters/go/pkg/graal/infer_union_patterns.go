@@ -147,14 +147,17 @@ func splitNilMember(variants []valType) ([]valType, bool) {
 	return members, nullable
 }
 
-// inlineUnionMemberKey names an inline union member. Every optional and
-// result type shares the Outcome carrier, so its key also names the payload:
-// `?i32 | IteratorEnd` and `?String | IteratorEnd` are different unions.
+// inlineUnionMemberKey names a union member or a union's type argument. Every
+// optional and result type shares the Outcome carrier, so its key also names
+// the payload: `?i32 | IteratorEnd` and `?String | IteratorEnd` are different
+// unions. So are those of a future, a channel or an array of one.
 func inlineUnionMemberKey(variant valType) string {
 	key := variantKey(variant)
-	if (variant.kind == kindOption || variant.kind == kindResult) && variant.elem != nil {
-		sum := sha256.Sum256([]byte(typeIdentity(variant)))
-		key += fmt.Sprintf("_%x", sum[:8])
+	for part := &variant; part.elem != nil; part = part.elem {
+		if part.kind == kindOption || part.kind == kindResult {
+			sum := sha256.Sum256([]byte(typeIdentity(variant)))
+			return key + fmt.Sprintf("_%x", sum[:8])
+		}
 	}
 	return key
 }

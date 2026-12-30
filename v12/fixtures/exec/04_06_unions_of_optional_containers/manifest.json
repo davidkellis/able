@@ -1,0 +1,20 @@
+{
+  "description": "unions that differ only in what an optional inside a container holds",
+  "expect": {
+    "stdout": [
+      "1",
+      "one",
+      "no task",
+      "4",
+      "four",
+      "2",
+      "two",
+      "empty",
+      "[3, nil]",
+      "[three, nil]",
+      "done",
+      "done"
+    ],
+    "exit": 0
+  }
+}

@@ -106,7 +106,7 @@ func instantiateUnion(tmpl *unionTemplate, args []valType, structs map[string]*s
 	keys := make([]string, len(args))
 	for i, typ := range args {
 		bound[tmpl.params[i]] = typ
-		keys[i] = variantKey(typ)
+		keys[i] = inlineUnionMemberKey(typ)
 	}
 	key := "gen:" + tmpl.prefix + ":" + tmpl.name + ":" + strings.Join(keys, "_")
 	if union, ok := compileUnions[key]; ok {

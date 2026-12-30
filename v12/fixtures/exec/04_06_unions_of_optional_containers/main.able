@@ -1,0 +1,39 @@
+package exec_04_06_unions_of_optional_containers
+
+## Unions that differ only in what an optional inside a container holds are
+## different types, also when one program uses both.
+
+union Slot T = T | bool
+union Row T = Array T | bool
+
+fn number(known: bool) -> (Future ?i32) | String { if known { spawn { v: ?i32 := 1; v } } else { "no task" } }
+fn text(known: bool) -> (Future ?String) | String { if known { spawn { v: ?String := "one"; v } } else { "no task" } }
+fn numbers(open: bool) -> (Channel ?i32) | String { if open { Channel.new(1) } else { "closed" } }
+fn texts(open: bool) -> (Channel ?String) | String { if open { Channel.new(1) } else { "closed" } }
+fn number_slot(full: bool) -> Slot ?i32 { if full { 2 } else { false } }
+fn text_slot(full: bool) -> Slot ?String { if full { "two" } else { false } }
+fn number_row(full: bool) -> Row ?i32 { if full { [3, nil] } else { false } }
+fn text_row(full: bool) -> Row ?String { if full { ["three", nil] } else { false } }
+fn done() -> !void { void }
+
+fn main() -> void {
+  number(true) match { case f: Future ?i32 => print(f.value()), case s: String => print(s) }
+  text(true) match { case f: Future ?String => print(f.value()), case s: String => print(s) }
+  text(false) match { case f: Future ?String => print(f.value()), case s: String => print(s) }
+  numbers(true) match {
+    case c: Channel ?i32 => { c.send(4); print(c.receive()) },
+    case s: String => print(s)
+  }
+  texts(true) match {
+    case c: Channel ?String => { c.send("four"); print(c.receive()) },
+    case s: String => print(s)
+  }
+  number_slot(true) match { case n: i32 => print(n), case _ => print("empty") }
+  text_slot(true) match { case s: String => print(s), case _ => print("empty") }
+  text_slot(false) match { case s: String => print(s), case _ => print("empty") }
+  number_row(true) match { case r: Array ?i32 => print(r), case _ => print("empty") }
+  text_row(true) match { case r: Array ?String => print(r), case _ => print("empty") }
+  for task in [spawn { done() }, spawn { done() }] {
+    task.value() match { case e: Error => print(e.message()), case _ => print("done") }
+  }
+}
