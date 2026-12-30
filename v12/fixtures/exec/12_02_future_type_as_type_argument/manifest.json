@@ -1,0 +1,11 @@
+{
+  "description": "Future T from spawn and from an annotation select the same implementation",
+  "expect": {
+    "stdout": [
+      "[2, 4, 6]",
+      "[3, 6, 9]",
+      "t 5"
+    ],
+    "exit": 0
+  }
+}

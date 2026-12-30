@@ -701,6 +701,16 @@ func signatureTypesMatch(a, b Type, params *signatureParameters) bool {
 			return signatureTypesMatch(left, right, params)
 		}
 	}
+	// So are the other types with a form of their own: `Future i64` is that of
+	// a spawn, or the declaration applied in an annotation.
+	if left, right, ok := builtinArguments(a, b); ok && len(left) == len(right) {
+		for i := range left {
+			if !signatureTypesMatch(left[i], right[i], params) {
+				return false
+			}
+		}
+		return true
+	}
 	// So is a named union: applied to its arguments, or instantiated with them
 	// (`!BigInt` in the signature of an imported function).
 	if left, ok := unionName(a); ok {
