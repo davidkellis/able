@@ -1,0 +1,16 @@
+{
+  "description": "a lambda of run-time code as an argument of a method of a type it does not import",
+  "expect": {
+    "stdout": [
+      "nothing",
+      "number",
+      "3",
+      "4",
+      "7",
+      "true",
+      "2",
+      "open value does not match i32"
+    ],
+    "exit": 0
+  }
+}

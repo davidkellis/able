@@ -20,7 +20,7 @@ func (g *gen) openCallableValue(call *ast.FunctionCall) bool {
 			return true
 		}
 		receiver, err := g.memberObjectType(member)
-		return err == nil && g.openFieldReceiver(receiver)
+		return err == nil && (g.openFieldReceiver(receiver) || g.foreignStruct(receiver))
 	}
 	if id, named := call.Callee.(*ast.Identifier); named {
 		value, exists := g.lookupBinding(id.Name)

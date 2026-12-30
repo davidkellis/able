@@ -163,17 +163,20 @@ public final class FieldValue {
 
     public static FieldValue binary(FieldValue raw, FieldValue rhs, String op) {
         FieldValue receiver = raw.valueView();
-        return receiver.view == null ? null : receiver.view.binary(op, receiver, rhs);
+        FieldValue result = receiver.view == null ? null : receiver.view.binary(op, receiver, rhs);
+        return result == null ? ForeignOperators.apply(op, receiver, rhs) : result;
     }
 
     public static FieldValue unary(FieldValue raw, String op) {
         FieldValue receiver = raw.valueView();
-        return receiver.view == null ? null : receiver.view.unary(op, receiver);
+        FieldValue result = receiver.view == null ? null : receiver.view.unary(op, receiver);
+        return result == null ? ForeignOperators.apply(op, receiver) : result;
     }
 
     public static int compare(FieldValue raw, FieldValue rhs, String op) {
         FieldValue receiver = raw.valueView();
-        return receiver.view == null ? 2 : receiver.view.compare(op, receiver, rhs);
+        int result = receiver.view == null ? 2 : receiver.view.compare(op, receiver, rhs);
+        return result == 2 ? ForeignOperators.compare(op, receiver, rhs) : result;
     }
 
     public String text() {

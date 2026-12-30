@@ -119,13 +119,12 @@ func emitForeignInterfaceBridge(class string, spec foreignInterfaceBridge) ([]by
 		return nil, err
 	}
 	methods = append(methods, adapt)
-	implemented := append([]string{spec.target.class, interfaceViewClass}, iface.concreteBases...)
-	if text, found, err := emitFieldTextView(pool, class, interfaceBridgeSlots(iface)); err != nil {
+	implemented := append([]string{spec.target.class, interfaceViewClass, fieldTextClass}, iface.concreteBases...)
+	text, err := emitFieldTextView(pool, class, spec.target, interfaceBridgeSlots(iface))
+	if err != nil {
 		return nil, err
-	} else if found {
-		methods = append(methods, text)
-		implemented = append(implemented, fieldTextClass)
 	}
+	methods = append(methods, text)
 	if _, iterator := iteratorElement(spec.target); iterator {
 		implemented = append(implemented, "java/lang/AutoCloseable")
 		declaredClose := false

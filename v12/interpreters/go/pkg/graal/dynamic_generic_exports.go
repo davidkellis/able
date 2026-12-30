@@ -213,10 +213,10 @@ func applyDynamicGenericRequest(filename string, functions []*fnSig) ([]*fnSig, 
 	var types []valType
 	for index, wire := range request.Args {
 		typ, err := wire.restore(scope)
-		if err != nil && wire.Kind == kindStruct && request.Polymorphic == nil {
+		if err != nil && (wire.Kind == kindStruct || wire.Kind == kindInterface) && request.Polymorphic == nil {
 			// The layout names a declaration of the caller's program that this
-			// package cannot see (a field of interface type). The value stays
-			// open: its fields and methods are found when they are used.
+			// package cannot see (an interface, or a field of interface type).
+			// The value stays open: its fields and methods are found when they are used.
 			typ, err = dynamicValueType(), nil
 		}
 		if err != nil {

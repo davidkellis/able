@@ -11,7 +11,7 @@ func (g *gen) emitDynamicUnary(expr *ast.UnaryExpression) (valType, bool, error)
 		return valType{}, false, nil
 	}
 	typ, err := g.inferType(expr.Operand)
-	if err != nil || !containsOpenFieldCarrier(typ, nil) && !g.directDynamicResult(expr.Operand) {
+	if err != nil || !g.openOperand(typ) && !g.directDynamicResult(expr.Operand) {
 		return valType{}, false, err
 	}
 	class := fmt.Sprintf("able/prog/DynamicUnary_%x", []byte(expr.Operator))

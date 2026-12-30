@@ -22,8 +22,8 @@ func implementationMethodExports(scope *pkgScope) map[string][]string {
 		if template.home != scope || !offersImplementation(template) {
 			continue
 		}
-		contract := interfacePackage(template.iface) + ":" + offeredTarget(template)
-		interfaceMembers(template.iface, map[*ifaceLayout]bool{}, func(owner *ifaceLayout, sig *ast.FunctionSignature) bool {
+		contract := interfacePackage(namedInterface(template)) + ":" + offeredTarget(template)
+		interfaceMembers(namedInterface(template), map[*ifaceLayout]bool{}, func(owner *ifaceLayout, sig *ast.FunctionSignature) bool {
 			if len(sig.Params) != 0 && interfaceSelfType(paramTypeExpr(sig.Params[0]), owner) {
 				if contracts[sig.Name.Name] == nil {
 					contracts[sig.Name.Name] = map[string]bool{}
@@ -42,8 +42,20 @@ func implementationMethodExports(scope *pkgScope) map[string][]string {
 
 func offersImplementation(template *interfaceImplTemplate) bool {
 	definition := template.definition
-	return definition != nil && definition.ImplName == nil && !definition.IsPrivate && template.iface != nil &&
+	return definition != nil && definition.ImplName == nil && !definition.IsPrivate && namedInterface(template) != nil &&
 		homeImplementation(template.home, definition)
+}
+
+// namedInterface is the interface an implementation names. A generic alias
+// (`type Add L R = kernel.Add L R`) leaves template.iface unset until the
+// implementation is applied.
+func namedInterface(template *interfaceImplTemplate) *ifaceLayout {
+	if template.iface != nil || template.definition == nil || template.definition.InterfaceName == nil {
+		return template.iface
+	}
+	defer currentTypes().activate()
+	template.types.activate()
+	return openInterfaceNamed(template.definition.InterfaceName.Name, template.ifaces, template.structs)
 }
 
 // offeredTarget names the struct of its own package that an implementation is
@@ -80,7 +92,7 @@ func implementationMethodExport(scope *pkgScope, name string) (found, generic bo
 		if template.home != scope || !offersImplementation(template) {
 			continue
 		}
-		interfaceMembers(template.iface, map[*ifaceLayout]bool{}, func(_ *ifaceLayout, sig *ast.FunctionSignature) bool {
+		interfaceMembers(namedInterface(template), map[*ifaceLayout]bool{}, func(_ *ifaceLayout, sig *ast.FunctionSignature) bool {
 			if sig.Name.Name == name {
 				found, generic = true, generic || len(sig.GenericParams) != 0
 			}
@@ -127,8 +139,8 @@ func openMemberContracts(home *pkgScope, name string) []string {
 // implementation that has a method of this name.
 func implementingPackages(name string, packages map[string]bool) {
 	for _, template := range interfaceImplTemplates {
-		if template.home != nil && template.iface != nil && !packages[template.home.full] &&
-			interfaceDeclares(template.iface, name, map[*ifaceLayout]bool{}) {
+		if template.home != nil && !packages[template.home.full] &&
+			interfaceDeclares(namedInterface(template), name, map[*ifaceLayout]bool{}) {
 			packages[template.home.full] = true
 		}
 	}

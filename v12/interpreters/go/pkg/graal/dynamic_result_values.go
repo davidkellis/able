@@ -117,7 +117,7 @@ func (g *gen) emitDynamicComparison(expr *ast.BinaryExpression) (bool, error) {
 		if err != nil {
 			return true, err
 		}
-		if !containsOpenFieldCarrier(left, nil) && !containsOpenFieldCarrier(right, nil) {
+		if !g.openOperand(left) && !g.openOperand(right) {
 			return false, nil
 		}
 	}

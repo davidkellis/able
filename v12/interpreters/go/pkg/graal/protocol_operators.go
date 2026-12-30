@@ -81,7 +81,7 @@ func (g *gen) protocolUnary(expr *ast.UnaryExpression) (*callableCandidate, valT
 		return nil, valType{}, false, nil
 	}
 	typ, err := g.inferType(expr.Operand)
-	if containsOpenFieldCarrier(typ, nil) || g.directDynamicResult(expr.Operand) {
+	if g.openOperand(typ) || g.directDynamicResult(expr.Operand) {
 		return nil, typ, false, err
 	}
 	typ = g.designatedValue(expr, g.dynamicOperatorType(typ))

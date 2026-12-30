@@ -7,19 +7,30 @@ import "able/interpreter-go/pkg/ast"
 // program. Its methods are in the package that declares it, so a member that
 // is not a field is looked up there when the code runs.
 func (g *gen) foreignReceiver(value valType, name string) bool {
-	if value.kind != kindStruct {
+	if !g.foreignStruct(value) {
 		return false
 	}
-	layout := g.layoutByClass(value.class)
-	if layout == nil || !layout.retained {
-		return false
-	}
-	for _, field := range layout.fields {
+	for _, field := range g.layoutByClass(value.class).fields {
 		if field.name == name {
 			return false
 		}
 	}
 	return true
+}
+
+func (g *gen) foreignStruct(value valType) bool {
+	if value.kind != kindStruct {
+		return false
+	}
+	layout := g.layoutByClass(value.class)
+	return layout != nil && layout.retained
+}
+
+// openOperand reports an operand whose operators are found when the code
+// runs: an open value, or a struct of another program, whose implementations
+// are in the package that declares it.
+func (g *gen) openOperand(value valType) bool {
+	return containsOpenFieldCarrier(value, nil) || g.foreignStruct(value)
 }
 
 // emitForeignMember looks for the method in the package that declares the
@@ -61,10 +72,11 @@ func (g *gen) emitForeignMember(plan *openMemberCallPlan, present string) error 
 	return nil
 }
 
-// openLambdaParameters types the unannotated parameters of lambda arguments as
-// open values in code defined at run time. The callable that takes the lambda
-// is known only when the call runs, and a candidate that did not apply has no
-// say in their types.
+// openLambdaParameters types the unannotated parameters and result of lambda
+// arguments as open values in code defined at run time. The callable that takes
+// the lambda is known only when the call runs, and a candidate that did not
+// apply has no say in their types. Its parameter type converts the result, or
+// drops it when it is void.
 func (g *gen) openLambdaParameters(arguments []ast.Expression) {
 	if home := g.scopedMemberHome(); home == nil || !home.dynamicSource {
 		return
@@ -88,6 +100,9 @@ func (g *gen) openLambdaParameters(arguments []ast.Expression) {
 				copied.ParamType, typed.Params[i], changed = open, &copied, true
 			}
 		}
+		if lambda.ReturnType == nil {
+			typed.ReturnType, changed = open, true
+		}
 		if !changed {
 			continue
 		}
@@ -98,7 +113,7 @@ func (g *gen) openLambdaParameters(arguments []ast.Expression) {
 	}
 }
 
-// openFunctionFits reports a function with open parameters (see
+// openFunctionFits reports a function with open parameters or result (see
 // openLambdaParameters) that takes what want does. The conversion to want
 // checks its result.
 func openFunctionFits(typ, want valType) bool {
@@ -107,7 +122,7 @@ func openFunctionFits(typ, want valType) bool {
 	if typ.kind != kindFunc || want.kind != kindFunc || !known || !ok || len(have.params) != len(shape.params) {
 		return false
 	}
-	open := false
+	open := have.ret.kind == kindFieldValue
 	for i, parameter := range have.params {
 		if parameter.kind == kindFieldValue {
 			open = true

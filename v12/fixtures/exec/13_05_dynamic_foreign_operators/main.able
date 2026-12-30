@@ -1,0 +1,73 @@
+## Code defined at run time uses the operators of a type it does not import:
+## the implementations are in the package that declares the type (spec 13.5).
+## `spawn` accepts its methods as an ordinary call does.
+import able.collections.linked_list.{LinkedList}
+import able.numbers.bigint.{BigInt}
+
+interface Named for T { fn name(self: Self) -> String }
+struct Money { cents: i32 }
+struct Plain { x: i32 }
+
+impl Named for Money { fn name(self: Self) -> String { "money" } }
+impl Eq for Money { fn eq(self: Self, other: Self) -> bool { self.cents == other.cents } }
+impl Ord for Money {
+  fn cmp(self: Self, other: Self) -> Ordering { self.cents.cmp(other.cents) }
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
+}
+impl Add Money Money for Money { fn add(self: Self, other: Money) -> Money { Money { cents: self.cents + other.cents } } }
+impl Neg Money for Money { fn neg(self: Self) -> Money { Money { cents: -self.cents } } }
+methods Money { fn grow(self: Self, by: i32) -> i32 { self.cents += by
+  self.cents } }
+## An inherent method is not an implementation of the operator.
+methods Plain { fn add(self: Self, other: Plain) -> i32 { 7 } }
+
+fn attempt(run: () -> void) -> void { run() rescue { case e: Error => print(e.message()) } }
+
+fn main() -> void {
+  unit := dyn.def_package("foreign_operators")!!
+  unit.def("
+fn equal(a) { print(`${a == a} ${a != a}`) }
+fn order(a, b) { print(`${a < b} ${a <= b} ${a > b} ${a >= b}`) }
+fn sum(a, b) { print(a + b) }
+fn negate(a) { print(-a) }
+fn compound(a) { total := a
+  total += a
+  print(total) }
+fn elements(all) { for one in all { print(one + one)
+  print(one == one) } }
+fn compare(a) { print(a.cmp(a)) }
+fn later(a) { print((spawn a.grow(5)).value()) }
+fn append(list) { h := spawn list.push_back(1)
+  h.value()
+  print(list.len()) }
+fn call(named) { print(named.name()) }
+")!!
+  dynimport foreign_operators.{equal, order, sum, negate, compound, elements, compare, later, append, call}
+  one := Money { cents: 1 }
+  two := Money { cents: 2 }
+  equal(one)
+  order(one, two)
+  sum(one, two)
+  negate(two)
+  compound(two)
+  elements([one])
+  compare(one)
+  later(one)
+  named: Named := two
+  call(named)
+
+  list: LinkedList i32 := LinkedList.new()
+  list.push_back(3)
+  equal(list)
+  append(list)
+  big := BigInt.from_i64(4)
+  sum(big, big)
+  negate(big)
+  order(big, big)
+
+  plain := Plain { x: 1 }
+  attempt({ => sum(plain, plain) })
+  attempt({ => negate(plain) })
+  attempt({ => equal(plain) })
+  attempt({ => order(plain, plain) })
+}

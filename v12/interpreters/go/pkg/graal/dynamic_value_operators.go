@@ -24,7 +24,7 @@ func (g *gen) dynamicArithmeticTypes(expr *ast.BinaryExpression) ([2]valType, bo
 	}
 	if !g.directDynamicResult(expr.Left) {
 		left, err := g.inferType(expr.Left)
-		if err != nil || !dynamicPrimitiveOperand(g.dynamicOperatorType(left)) {
+		if err != nil || !g.foreignStruct(left) && !dynamicPrimitiveOperand(g.dynamicOperatorType(left)) {
 			return types, false, err
 		}
 	}
@@ -35,7 +35,7 @@ func (g *gen) dynamicArithmeticTypes(expr *ast.BinaryExpression) ([2]valType, bo
 		if err != nil {
 			return types, false, err
 		}
-		if g.directDynamicResult(operand) {
+		if g.directDynamicResult(operand) || g.foreignStruct(types[i]) {
 			types[i] = fieldValueType()
 		}
 		open = open || containsOpenFieldCarrier(types[i], nil)
@@ -70,7 +70,7 @@ func (g *gen) possibleOpenValue(expr ast.Expression) (bool, error) {
 	typ, err := g.inferType(expr)
 	// Missing contextual information is not evidence of an open value. Let
 	// the ordinary callable/protocol consumer supply context and diagnostics.
-	return err == nil && containsOpenFieldCarrier(typ, nil), nil
+	return err == nil && g.openOperand(typ), nil
 }
 
 func dynamicPrimitiveOperand(typ valType) bool {
