@@ -38,7 +38,10 @@ func hasExactFunctionSignature(existing Type, next FunctionType) bool {
 
 // combineMethodFunctions gives the functions of one name that `methods` blocks
 // of several types or packages export (spec 9.3): their receivers tell them
-// apart, as those of overloads do. One reached twice counts once.
+// apart, as those of overloads do. One reached twice counts once. They are
+// given generic in the type parameters of their blocks as well (withBlockParams),
+// which a function that stands alone leaves to its receiver, so that
+// `choose<U>(box, x)` names only its own.
 func combineMethodFunctions(existing, next Type) (Type, bool) {
 	var added []FunctionType
 	switch value := next.(type) {

@@ -22,7 +22,7 @@ type declarationCollector struct {
 	localTypeNames   map[string]struct{}
 	importedBindings map[string]Type
 	refreshingTypes  bool
-	methodFunctions  map[string]bool // names that functions of `methods` blocks define
+	methodFunctions  map[string]Type // functions of `methods` blocks, see combineMethodFunctions
 	structShapes     map[*ast.StructDefinition]structShape
 	importedName     func(name string) bool // set by CheckWithoutImports
 	// hktSelfConstructor is the bare constructor target of the constructor
@@ -71,7 +71,7 @@ func (c *Checker) collectDeclarations(module *ast.Module) []Diagnostic {
 		})
 	}
 	collector := &declarationCollector{
-		methodFunctions:  map[string]bool{},
+		methodFunctions:  map[string]Type{},
 		importedName:     c.importedName,
 		env:              rootEnv,
 		origins:          c.nodeOrigins,

@@ -514,15 +514,18 @@ func (c *declarationCollector) collectMethodsDefinition(def *ast.MethodsDefiniti
 		if typeQualified[name] && baseName != "" {
 			exportName = fmt.Sprintf("%s.%s", baseName, name)
 		}
-		// Called by its name, the function is generic in the block's parameters.
-		fnType.TypeParams = withBlockParams(params, fnType.TypeParams)
-		if existing, exists := c.env.symbols[exportName]; exists && c.methodFunctions[exportName] {
-			if combined, ok := combineMethodFunctions(existing, fnType); ok {
+		general := fnType
+		general.TypeParams = withBlockParams(params, fnType.TypeParams)
+		if existing := c.methodFunctions[exportName]; existing != nil {
+			if combined, ok := combineMethodFunctions(existing, general); ok {
 				c.env.Define(exportName, combined)
+				c.methodFunctions[exportName] = combined
 			}
 		} else if _, exists := c.env.Lookup(exportName); !exists {
 			c.env.Define(exportName, fnType)
-			c.methodFunctions[exportName] = !typeQualified[name]
+			if !typeQualified[name] {
+				c.methodFunctions[exportName] = general
+			}
 		}
 		if !fn.IsPrivate {
 			if _, exists := exported[exportName]; !exists {
