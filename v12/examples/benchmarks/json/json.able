@@ -1,29 +1,23 @@
 package json_benchmark
 
-import able.collections.array
-import able.core.interfaces.{Error}
+## Prints the means of the coordinates in sample.json:
+## `{"coordinates": [{"x": 0.1, "y": 0.2, "z": 0.3, ...}, ...]}`.
+
 import able.fs
 import able.json
-import able.kernel.{Array}
 
-fn coordinate_fields() -> Array String {
-  fields: Array String := Array.with_capacity(3)
-  fields.push("x")
-  fields.push("y")
-  fields.push("z")
-  fields
-}
-
-fn means_or_raise(text: String) -> Array f64 {
-  json.f64_field_means(text, "coordinates", coordinate_fields()) match {
-    case means: Array f64 => means,
-    case err: Error => { raise err }
+fn main() -> !void {
+  coordinates := json.parse(fs.read_text("sample.json")!)!.array("coordinates")!
+  x := 0.0
+  y := 0.0
+  z := 0.0
+  for coordinate in coordinates {
+    x = x + coordinate.number("x")!
+    y = y + coordinate.number("y")!
+    z = z + coordinate.number("z")!
   }
-}
-
-fn main() {
-  means := means_or_raise(fs.read_text("sample.json")!!)
-  print(means.get(0)!!)
-  print(means.get(1)!!)
-  print(means.get(2)!!)
+  count := coordinates.len() as f64
+  print(x / count)
+  print(y / count)
+  print(z / count)
 }

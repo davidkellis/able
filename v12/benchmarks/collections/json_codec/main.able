@@ -1,72 +1,47 @@
 ## JSON encode/decode benchmark: builds a ~10 MB document of records, then
-## times stringify (encode) and parse (decode) over several rounds and prints
+## times writing (encode) and parsing (decode) over several rounds and prints
 ## the best and median warmed times. Compare with main.go (encoding/json).
 
-import able.json.*
-import able.time.{Instant, Duration}
-import able.kernel.{Array, __able_String_from_builtin}
+import able.collections.array
+import able.json
+import able.json.{JsonArray, JsonObject, JsonValue}
+import able.text.string
+import able.time.{Instant}
 
-fn record(i: i64) -> JsonValue {
-  tags: Array JsonValue := [JsonString { string_value: "alpha" }, JsonString { string_value: "beta" }, JsonString { string_value: `t${i % 97}` }]
-  JsonObject { object_entries: [
-    JsonObjectEntry { key: "active", entry_value: JsonBool { bool_value: i % 3 == 0 } },
-    JsonObjectEntry { key: "id", entry_value: JsonInteger { integer_value: i * 7919 } },
-    JsonObjectEntry { key: "name", entry_value: JsonString { string_value: `user-${i} "quoted"` } },
-    JsonObjectEntry { key: "nested", entry_value: JsonObject { object_entries: [
-      JsonObjectEntry { key: "x", entry_value: JsonNumber { number_value: (i as f64) * 0.125 + 0.1 } },
-      JsonObjectEntry { key: "y", entry_value: JsonInteger { integer_value: 0 - i } }
-    ] } },
-    JsonObjectEntry { key: "score", entry_value: JsonNumber { number_value: (i as f64) / 7.0 } },
-    JsonObjectEntry { key: "tags", entry_value: JsonArray { array_values: tags } }
-  ] }
+fn record(i: i64) -> JsonObject {
+  JsonObject.new()
+    .with("active", i % 3 == 0)
+    .with("id", i * 7919)
+    .with("name", `user-${i} "quoted"`)
+    .with("nested", JsonObject.new().with("x", (i as f64) * 0.125 + 0.1).with("y", 0 - i))
+    .with("score", (i as f64) / 7.0)
+    .with("tags", ["alpha", "beta", `t${i % 97}`])
 }
 
-fn sorted_insert(times: Array f64, value: f64) -> void {
-  times.push(value)
-  i := times.len() - 1
-  while i > 0 && times.read_slot(i - 1) > value {
-    times.write_slot(i, times.read_slot(i - 1))
-    i = i - 1
-  }
-  times.write_slot(i, value)
-}
-
-fn main() {
-  count: i64 := 80000
-  items: Array JsonValue := Array.with_capacity(count as i32)
-  i: i64 := 0
-  while i < count {
-    items.push(record(i))
-    i = i + 1
-  }
-  doc := JsonArray { array_values: items }
-  text := stringify(doc)!!
-  print(`bytes ${__able_String_from_builtin(text).len()}`)
-  encode_times: Array f64 := Array.new()
-  decode_times: Array f64 := Array.new()
-  rounds := 12
-  round := 0
-  while round < rounds {
+fn main() -> !void {
+  doc: JsonValue := JsonArray.from((0_i64...80_000_i64).lazy().map { i => record(i) })
+  text := json.encode(doc)!
+  print(`bytes ${text.len_bytes()}`)
+  encode_times: Array i64 := []
+  decode_times: Array i64 := []
+  for round in 0...12 {
     started := Instant.now()
-    encoded := stringify(doc)!!
-    encode_ms := started.elapsed().as_millis_f64()
+    encoded := json.encode(doc)!
+    encode_time := started.elapsed().as_nanos() // 1000
     started = Instant.now()
-    decoded := parse(encoded)!!
-    decode_ms := started.elapsed().as_millis_f64()
+    decoded := json.parse(encoded)!
+    decode_time := started.elapsed().as_nanos() // 1000
     if round >= 2 {
-      sorted_insert(encode_times, encode_ms)
-      sorted_insert(decode_times, decode_ms)
+      encode_times.push(encode_time)
+      decode_times.push(decode_time)
     }
-    if round == 0 && !(decoded == (doc as JsonValue)) { raise RaisedText { message: "round trip mismatch" } }
-    round = round + 1
+    if round == 0 && decoded != doc { print("round trip mismatch") }
   }
-  middle := encode_times.len() // 2
-  print(`encode_ms best ${encode_times.read_slot(0)} median ${encode_times.read_slot(middle)}`)
-  print(`decode_ms best ${decode_times.read_slot(0)} median ${decode_times.read_slot(middle)}`)
+  report("encode_ms", encode_times)
+  report("decode_ms", decode_times)
 }
 
-struct RaisedText { message: String }
-impl Error for RaisedText {
-  fn message(self: Self) -> String { self.message }
-  fn cause(self: Self) -> ?Error { nil }
+fn report(name: String, micros: Array i64) -> void {
+  sorted := micros.sorted()
+  print(`${name} best ${(sorted.read_slot(0) as f64) / 1000.0} median ${(sorted.read_slot(sorted.len() // 2) as f64) / 1000.0}`)
 }
