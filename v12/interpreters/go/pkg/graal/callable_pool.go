@@ -75,7 +75,7 @@ func (g *gen) memberCallable(value valType, name string, args []ast.Expression, 
 	if bounded || owner == "" && g.defaultBodyUsesInterface(value, name) {
 		methods = nil
 	}
-	for method := range methods {
+	for _, method := range methods {
 		if method.static || !g.methodSetVisible(method) || owner != "" && targetBaseName(method.target) != owner {
 			continue
 		}

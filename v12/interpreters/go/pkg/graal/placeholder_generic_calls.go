@@ -21,7 +21,7 @@ func (g *gen) placeholderGenericFunctionType(id *ast.Identifier, call *ast.Funct
 func (g *gen) genericMethodPlaceholderParameters(receiver valType, name string, call *ast.FunctionCall) ([]valType, bool, error) {
 	var selected []valType
 	found := false
-	for method := range methodTargetsNamed(name) {
+	for _, method := range methodTargetsNamed(name) {
 		if method.static || !g.methodSetVisible(method) || len(method.fn.Params) != len(call.Arguments)+1 {
 			continue
 		}

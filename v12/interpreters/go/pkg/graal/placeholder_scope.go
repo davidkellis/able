@@ -65,7 +65,7 @@ func (g *gen) argumentContexts(call *ast.FunctionCall) []valType {
 	var found []valType
 	var declared [][]*ast.FunctionParameter
 	unbound := false
-	for method := range methodTargetsNamed(name.Name) {
+	for _, method := range methodTargetsNamed(name.Name) {
 		if method.static || !g.methodSetVisible(method) {
 			continue
 		}
@@ -118,7 +118,7 @@ func methodArgumentParameters(fn *ast.FunctionDefinition, args int) []*ast.Funct
 
 func (g *gen) receiverPlaceholderContexts(name string, args int) []valType {
 	var declared [][]*ast.FunctionParameter
-	for method := range methodTargetsNamed(name) {
+	for _, method := range methodTargetsNamed(name) {
 		if method.static || !g.methodSetVisible(method) {
 			continue
 		}

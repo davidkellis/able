@@ -4,7 +4,7 @@ import "able/interpreter-go/pkg/ast"
 
 func (p *callbackInputProbe) forwardedStaticInputs(g *gen, value valType, name string, call *ast.FunctionCall, index int) ([]valType, bool) {
 	if len(value.dictionaries) == 0 {
-		for method := range methodTargetsNamed(name) {
+		for _, method := range methodTargetsNamed(name) {
 			if !method.static || method.kernelNative || !method.visible() {
 				continue
 			}

@@ -119,7 +119,7 @@ func (g *gen) bindUsingMethodCandidate(candidate *callableCandidate, call *ast.F
 func (g *gen) usingStaticMethod(receiver valType, name string, call *ast.FunctionCall) (*callableCandidate, error) {
 	var candidates []*callableCandidate
 	var failure error
-	for method := range methodTargetsNamed(name) {
+	for _, method := range methodTargetsNamed(name) {
 		if !method.static || !g.methodSetVisible(method) {
 			continue
 		}

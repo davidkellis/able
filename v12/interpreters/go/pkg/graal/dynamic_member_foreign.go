@@ -31,7 +31,7 @@ func (g *gen) foreignReceiver(value valType, name string) bool {
 func (g *gen) emitForeignMember(plan *openMemberCallPlan, present string) error {
 	name := plan.member.Member.(*ast.Identifier).Name
 	packages := map[string]bool{}
-	for method := range methodTargetsNamed(name) {
+	for _, method := range methodTargetsNamed(name) {
 		if !method.static && method.site != nil && method.site.home != nil {
 			packages[method.site.home.full] = true
 		}

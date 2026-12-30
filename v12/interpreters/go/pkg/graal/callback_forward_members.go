@@ -77,7 +77,7 @@ func (p *callbackInputProbe) forwardedDeclaredInputs(g *gen, value valType, name
 }
 
 func (p *callbackInputProbe) addDeclaredInputs(g *gen, constraints *callbackInputConstraints, value valType, name string, call *ast.FunctionCall, index int, static bool) bool {
-	for method := range methodTargetsNamed(name) {
+	for _, method := range methodTargetsNamed(name) {
 		if method.static != static || static && !method.visible() || !static && !g.methodSetVisible(method) {
 			continue
 		}

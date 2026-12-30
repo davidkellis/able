@@ -14,7 +14,7 @@ func (g *gen) scopedMemberAvailable(plan *openMemberCallPlan, name string) bool 
 	if home.dynamicSource {
 		return !plan.hasFallback && genericImplementationMethod(home, name)
 	}
-	for method := range methodTargetsNamed(name) {
+	for _, method := range methodTargetsNamed(name) {
 		if !method.static && g.methodSetVisible(method) && len(method.ownerParams) != 0 {
 			return true
 		}

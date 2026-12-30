@@ -95,6 +95,10 @@ printf '%s\0' "$@" > "$RECORD/$n.arguments"
 "$RECORD_COMPILER" "$@" > "$RECORD/$n.output" 2>&1; code=$?
 echo $code > "$RECORD/$n.exit"
 mkdir -p "$RECORD/files" && cp -R "$RECORD_FILES/." "$RECORD/files/"
+while [ $# -gt 1 ]; do # a later request can write the same file
+  if [ "$1" = -o ] && [ -f "$2" ]; then cp "$2" "$RECORD/$n.written"; fi
+  shift
+done
 cat "$RECORD/$n.output"; exit $code
 `
 	if err := os.WriteFile(wrapper, []byte(script), 0o700); err != nil {
@@ -135,7 +139,7 @@ cat "$RECORD/$n.output"; exit $code
 				requests[i].artifact = requests[i].arguments[j+1]
 			}
 		}
-		requests[i].written, _ = os.ReadFile(requests[i].artifact)
+		requests[i].written, _ = os.ReadFile(filepath.Join(saved, fmt.Sprintf("%d.written", i+1)))
 	}
 	return requests
 }

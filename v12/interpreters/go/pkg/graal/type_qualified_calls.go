@@ -39,7 +39,7 @@ func (g *gen) typeQualifiedSelfCall(mem *ast.MemberAccessExpression, call *ast.F
 	}
 	owner := ""
 	qualifies := g.typeQualifier(typeID.Name)
-	for method := range methodTargetsNamed(name.Name) {
+	for _, method := range methodTargetsNamed(name.Name) {
 		if !qualifies(method) {
 			continue
 		}

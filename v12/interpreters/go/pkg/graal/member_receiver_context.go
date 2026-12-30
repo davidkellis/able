@@ -27,7 +27,7 @@ func (g *gen) inferMemberReceiverOnce(mem *ast.MemberAccessExpression, call *ast
 	}
 	var owners []valType
 	structure, union := g.receiverFactoryOwner(mem.Object)
-	for method := range methodTargetsNamed(name.Name) {
+	for _, method := range methodTargetsNamed(name.Name) {
 		if method.static || method.fn.ID.Name != name.Name || !g.methodSetVisible(method) || len(method.fn.Params) == 0 {
 			continue
 		}

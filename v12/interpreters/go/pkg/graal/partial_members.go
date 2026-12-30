@@ -124,7 +124,7 @@ func (g *gen) partialMember(mem *ast.MemberAccessExpression, value valType, args
 	if g.defaultBodyUsesInterface(value, id.Name) {
 		inherent = nil
 	}
-	for method := range inherent {
+	for _, method := range inherent {
 		if method.static || !g.methodSetVisible(method) {
 			continue
 		}

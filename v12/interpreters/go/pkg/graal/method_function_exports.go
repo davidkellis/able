@@ -1,17 +1,25 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
 
-func methodTargetsNamed(name string) map[*methodTarget]bool {
-	methods := map[*methodTarget]bool{}
+	"able/interpreter-go/pkg/ast"
+)
+
+// methodTargetsNamed lists the methods in the order of their declarations: the
+// callers specialize them as they go, and that order is the order of the code.
+func methodTargetsNamed(name string) []*methodTarget {
+	var methods []*methodTarget
 	for _, method := range methodTargets {
 		if method.fn.ID.Name == name {
-			methods[method] = true
+			methods = append(methods, method)
 		}
 	}
 	if activeGlobals != nil {
 		for _, method := range activeGlobals.methodNames[name] {
-			methods[method] = true
+			if !slices.Contains(methods, method) {
+				methods = append(methods, method)
+			}
 		}
 	}
 	return methods
