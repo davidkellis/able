@@ -1,9 +1,6 @@
 package graal
 
-import (
-	"errors"
-	"slices"
-)
+import "slices"
 
 // implementationCandidates are the templates whose target can fit one type.
 //
@@ -31,6 +28,7 @@ var evidenceReads uint64
 // package, which are incomplete while it is collected.
 func resetImplementationCandidates() {
 	candidatesByType = map[string]*implementationCandidates{}
+	visibleMethods = map[methodUse]bool{}
 }
 
 // candidatesFor returns the templates to try for value, in declaration order.
@@ -91,10 +89,13 @@ func (c *implementationCandidates) exclude(unfit []*interfaceImplTemplate) {
 // targetNeverFits reports whether err, from binding the target of an
 // implementation, says that the types differ.
 func targetNeverFits(err error, parameters map[string]bool) bool {
-	var mismatch argumentMismatch
-	var target implementationTargetMismatch
-	var unbound *unresolvedTypeName
-	return errors.As(err, &mismatch) || errors.As(err, &target) || errors.As(err, &unbound) && parameters[unbound.name]
+	switch err := err.(type) {
+	case argumentMismatch, implementationTargetMismatch:
+		return true
+	case *unresolvedTypeName:
+		return parameters[err.name]
+	}
+	return false
 }
 
 type implementationTargetMismatch struct{ value valType }

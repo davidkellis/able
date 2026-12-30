@@ -67,6 +67,8 @@ func resetCompileState() {
 	interfaceViews = map[string]interfaceView{}
 	foreignInterfaceBridges = map[string]foreignInterfaceBridge{}
 	methodTargets = nil
+	methodTargetNames = methodNameIndex{}
+	callableKeys = nil
 	definitionValues = map[string]string{}
 	definitionKinds = map[string]kindTag{}
 	definitionTypes = map[string]valType{}

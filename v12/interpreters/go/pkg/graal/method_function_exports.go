@@ -9,12 +9,7 @@ import (
 // methodTargetsNamed lists the methods in the order of their declarations: the
 // callers specialize them as they go, and that order is the order of the code.
 func methodTargetsNamed(name string) []*methodTarget {
-	var methods []*methodTarget
-	for _, method := range methodTargets {
-		if method.fn.ID.Name == name {
-			methods = append(methods, method)
-		}
-	}
+	methods := methodTargetNames.lookup(name)
 	if activeGlobals != nil {
 		for _, method := range activeGlobals.methodNames[name] {
 			if !slices.Contains(methods, method) {
@@ -23,6 +18,26 @@ func methodTargetsNamed(name string) []*methodTarget {
 		}
 	}
 	return methods
+}
+
+// methodNameIndex groups methodTargets, which only grows, by name.
+type methodNameIndex struct {
+	indexed int
+	byName  map[string][]*methodTarget
+}
+
+var methodTargetNames methodNameIndex
+
+// lookup returns a list without room to append in place.
+func (index *methodNameIndex) lookup(name string) []*methodTarget {
+	if index.byName == nil {
+		index.byName = map[string][]*methodTarget{}
+	}
+	for _, method := range methodTargets[index.indexed:] {
+		index.byName[method.fn.ID.Name] = append(index.byName[method.fn.ID.Name], method)
+	}
+	index.indexed = len(methodTargets)
+	return slices.Clip(index.byName[name])
 }
 
 func addMethodBinding(scope *globalScope, name string, method *methodTarget) {

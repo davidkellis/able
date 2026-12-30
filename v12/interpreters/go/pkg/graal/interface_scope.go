@@ -102,7 +102,16 @@ func implementationIdentity(iface *ifaceLayout) string {
 	return ""
 }
 
+// carriesDictionaries reports whether value or a part of it has any.
+func carriesDictionaries(value valType) bool {
+	return len(value.dictionaries) != 0 || slices.ContainsFunc(value.arguments, carriesDictionaries) ||
+		slices.ContainsFunc(value.variants, carriesDictionaries) || value.elem != nil && carriesDictionaries(*value.elem)
+}
+
 func dictionarySpecKey(value valType) string {
+	if !carriesDictionaries(value) {
+		return ""
+	}
 	set := map[string]bool{}
 	for _, dictionary := range value.dictionaries {
 		set[dictionary.className+":"+implementationIdentity(dictionary)] = true
