@@ -467,6 +467,14 @@ func pickInterfaceSpecificityPair(contenders []implementationMatch, preferred, f
 }
 
 func compareImplementationMatches(a, b implementationMatch) int {
+	// A derived implementation for a union does what the held member's own does
+	// (spec 10.2.6): for a member value it yields to that one.
+	if left, right := derivedForUnion(a.spec), derivedForUnion(b.spec); left != right {
+		if left {
+			return -1
+		}
+		return 1
+	}
 	if a.isConcrete && !b.isConcrete {
 		return 1
 	}
@@ -517,6 +525,10 @@ func compareImplementationMatches(a, b implementationMatch) int {
 		return cmp
 	}
 	return 0
+}
+
+func derivedForUnion(spec ImplementationSpec) bool {
+	return spec.Definition != nil && spec.Definition.Derived && len(spec.UnionVariants) != 0
 }
 
 func compareInterfaceSpecificity(a, b string) int {

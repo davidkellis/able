@@ -1,0 +1,11 @@
+import able.collections.array
+import able.core.interfaces.*
+struct W T { v: T }
+derive Clone, Eq, Hash for W T
+union CU T = W T | nil | Array T
+derive Clone, Hash for CU T
+struct H { u: CU i32 }
+derive Clone, Eq, Hash for H
+fn cl<T: Clone>(x: T) -> T { x.clone() }
+fn hh<T: Hash>(x: T) -> u64 { h := KernelHasher.new(); x.hash(h); h.finish() }
+fn main() { u: CU i32 := W { v: 1 }; c := cl(u); print(c == u); n: CU i32 := nil; print(n.clone() == u); a: CU i32 := [1]; print(cl(a) == a); print(hh(u) == hh(W { v: 1 })); print(cl(W { v: 2 }).v); h := H { u: u }; print(cl(h) == h); print(hh(h) == hh(cl(h))) }

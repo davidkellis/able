@@ -1,0 +1,3 @@
+p := dyn.def_package("lib")!!
+p.def("struct W T { v: T }\nderive Clone, Eq, Hash for W T\nunion CU = W i32 | i32\nderive Clone, Hash for CU\nfn a() -> String { u: CU := W { v: 1 }; c := u.clone(); d := (W { v: 5 }).clone(); `${c == u} ${d.v}` }")!!
+fn main() { dynimport lib.{a}; print(a()) }
