@@ -670,44 +670,19 @@ func promoteIntegerSuffixes(left, right string) (string, string) {
 	if !ok {
 		return "", fmt.Sprintf("requires integer operands, got %s", right)
 	}
-	if leftInfo.signed == rightInfo.signed {
-		targetBits := leftInfo.bits
-		if rightInfo.bits > targetBits {
-			targetBits = rightInfo.bits
-		}
-		if leftInfo.signed && targetBits == 64 && (left == "isize" || right == "isize") {
-			return "isize", ""
-		}
-		if !leftInfo.signed && targetBits == 64 && (left == "usize" || right == "usize") {
-			return "usize", ""
-		}
-		if leftInfo.signed {
-			if suffix, ok := smallestSignedFor(targetBits); ok {
-				return suffix, ""
-			}
-		} else {
-			if suffix, ok := smallestUnsignedFor(targetBits); ok {
-				return suffix, ""
-			}
-		}
-		return "", fmt.Sprintf("has no result type for %s and %s: it needs %d bits; cast an operand with `as` (spec 6.3.2)", left, right, targetBits)
+	bits, signed := PromotedInteger(leftInfo.bits, leftInfo.signed, rightInfo.bits, rightInfo.signed)
+	pointerSized, smallest := "usize", smallestUnsignedFor
+	if signed {
+		pointerSized, smallest = "isize", smallestSignedFor
 	}
-	needed := leftInfo.bits + 1
-	if rightInfo.bits+1 > needed {
-		needed = rightInfo.bits + 1
+	if bits == 64 && (left == pointerSized || right == pointerSized) {
+		return pointerSized, ""
 	}
-	if suffix, ok := smallestSignedFor(needed); ok {
+	if suffix, ok := smallest(bits); ok {
 		return suffix, ""
 	}
 	// The unsigned type is no answer: it does not hold the negative values.
-	return "", fmt.Sprintf("has no result type for %s and %s: it needs %d bits; cast an operand with `as` (spec 6.3.2)", left, right, needed)
-}
-
-func max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
+	return "", fmt.Sprintf("has no result type for %s and %s: it needs %d bits; cast an operand with `as` (spec 6.3.2)", left, right, bits)
 }
 
 func comparisonOperandType(left, right Type) (Type, string) {

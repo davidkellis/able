@@ -1174,5 +1174,11 @@
   {"id": "exec/10_02_07_union_members_json", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "A tree and a JSON-like union implement an interface that needs its own element's implementation."},
   {"id": "exec/10_02_07_union_members_dynamic", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "A union in run-time code has what its members have."},
   {"id": "exec/10_02_07_union_members_diag", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "What does not follow from a union's members: other arguments, Self elsewhere, statics, nil, errors, other signatures."},
-  {"id": "exec/10_02_07_union_members_packages", "status": "seeded", "spec_sections": ["10.2.7", "13.5"], "focus": "The members' implementations are those in scope where the union's is needed, also from other packages."}
+  {"id": "exec/10_02_07_union_members_packages", "status": "seeded", "spec_sections": ["10.2.7", "13.5"], "focus": "The members' implementations are those in scope where the union's is needed, also from other packages."},
+  {"id": "exec/14_01_05_optional_union_equality", "status": "seeded", "spec_sections": ["14.1.5", "4.6"], "focus": "an optional union and a Result of a union compare with a member by the value held"},
+  {"id": "exec/06_03_mixed_signedness_promotion", "status": "seeded", "spec_sections": ["6.3.2", "8.2.5"], "focus": "mixed signedness needs an extra bit for the unsigned operand only: operators, compound assignment, range bounds, run-time code"},
+  {"id": "exec/08_02_empty_ranges", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "ranges that end below their start are empty; loops end at extreme values; run-time code"},
+  {"id": "exec/08_02_descending_ranges", "status": "seeded", "spec_sections": ["8.2.5", "6.3.2"], "focus": "up_to and down_to in loops, methods, equality, printing, fields and run-time code"},
+  {"id": "exec/08_02_range_steps", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "step_by of ranges: both directions, wide steps, len, contains, errors, run-time code"},
+  {"id": "exec/08_02_range_calls_diag", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "diagnostics of up_to and down_to"}
 ]

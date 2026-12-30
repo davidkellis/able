@@ -56,6 +56,8 @@ public final class Identity {
                 value = field.value;
             } else if (value instanceof InterfaceView view) {
                 value = view.$payload();
+            } else if (value instanceof UnionView union) {
+                value = union.$held();
             } else if (value instanceof Outcome outcome) {
                 value = outcome.ok ? outcome.value : outcome.error;
             } else {

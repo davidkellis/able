@@ -16,7 +16,7 @@ methods LocalRange {
   }
 
   fn make(start: i32, end: i32) -> KernelRange {
-    KernelRange { start: start, end: end, inclusive: true }
+    KernelRange { start: start, end: end, inclusive: true, step: 1 }
   }
 }
 

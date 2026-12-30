@@ -4,10 +4,7 @@ import (
 	"fmt"
 
 	"able/interpreter-go/pkg/ast"
-	"able/interpreter-go/pkg/typechecker"
 )
-
-const rangeClass = "able/prog/Range"
 
 type forState struct {
 	protocol *ast.BlockExpression
@@ -17,6 +14,7 @@ type forState struct {
 	limit    binding
 	step     binding
 	incl     binding
+	ranged   *ast.RangeExpression
 	elem     binding
 	named    bool
 	name     string
@@ -24,20 +22,6 @@ type forState struct {
 	pattern  ast.Pattern
 	result   binding
 	prefix   []vinfo
-}
-
-type rangeParts struct {
-	start binding
-	end   binding
-	elem  valType
-}
-
-func rangeType(elements ...valType) valType {
-	elem := longType()
-	if len(elements) > 0 {
-		elem = elements[0]
-	}
-	return valType{kind: kindRange, class: rangeClass, elem: &elem}
 }
 
 func (g *gen) lookupBinding(name string) (binding, bool) {
@@ -59,101 +43,6 @@ func (g *gen) withOverlay(name string, b binding) map[string]binding {
 	return overlay
 }
 
-func (g *gen) noteRange(expr *ast.RangeExpression) error {
-	if expr == nil {
-		return g.fail(nil, "range is missing")
-	}
-	if _, ok := g.rangeParts[expr]; ok {
-		return nil
-	}
-	// `x: i64 := (0..n).map(..).sum()` expects i64 of the sum, not the bounds.
-	defer g.withoutValueContext()()
-	start, err := g.inferType(expr.Start)
-	if err != nil {
-		return err
-	}
-	end, err := g.inferType(expr.End)
-	if err != nil {
-		return err
-	}
-	if !start.integer() || !end.integer() {
-		return g.fail(expr, "range endpoints must be integers")
-	}
-	// A literal bound adopts the type of the other one (spec 6.1.1).
-	switch startLiteral, endLiteral := literalRangeBounds(expr); {
-	case startLiteral && !endLiteral:
-		start = end
-	case endLiteral && !startLiteral:
-		end = start
-	}
-	// Bounds of two integer types are promoted as the operands of `+`.
-	elem := integerPromotion(start, end)
-	if elem.bits() > 128 {
-		return g.fail(expr, "range has no element type for bounds of types %s and %s; cast a bound with `as`", start.integerName(), end.integerName())
-	}
-	carrier := longType()
-	if elem.kind == kindWide {
-		carrier = elem
-	}
-	g.rangeParts[expr] = rangeParts{start: g.allocSlot(carrier), end: g.allocSlot(carrier), elem: elem}
-	return nil
-}
-
-func literalRangeBounds(expr *ast.RangeExpression) (start, end bool) {
-	return typechecker.UntypedNumericExpression(expr.Start), typechecker.UntypedNumericExpression(expr.End)
-}
-
-// emitRangeBound emits a bound of a range whose elements are elem; one that
-// adopts that type is emitted in its context.
-func (g *gen) emitRangeBound(bound ast.Expression, adopts bool, elem valType) (valType, error) {
-	if !adopts {
-		return g.emitExpr(bound)
-	}
-	previous, hinted := g.hint, g.hinted
-	g.hint, g.hinted = elem, true
-	defer func() { g.hint, g.hinted = previous, hinted }()
-	return g.emitExpr(bound)
-}
-
-func (g *gen) emitRange(expr *ast.RangeExpression) (valType, error) {
-	parts, ok := g.rangeParts[expr]
-	if !ok {
-		return valType{}, g.fail(expr, "range was not scanned")
-	}
-	if parts.elem.kind == kindWide {
-		return g.emitWideRange(expr, parts)
-	}
-	defer g.withoutValueContext()()
-	startLiteral, endLiteral := literalRangeBounds(expr)
-	start, err := g.emitRangeBound(expr.Start, startLiteral && !endLiteral, parts.elem)
-	if err != nil {
-		return valType{}, err
-	}
-	if start.kind != kindLong {
-		return valType{}, g.fail(expr.Start, "range endpoints must be i64")
-	}
-	g.store(parts.start.slot, longType())
-	end, err := g.emitRangeBound(expr.End, endLiteral && !startLiteral, parts.elem)
-	if err != nil {
-		return valType{}, err
-	}
-	if end.kind != kindLong {
-		return valType{}, g.fail(expr.End, "range endpoints must be i64")
-	}
-	g.store(parts.end.slot, longType())
-	g.a.newObject(rangeClass)
-	g.a.dup()
-	g.load(parts.start.slot, longType())
-	g.load(parts.end.slot, longType())
-	if expr.Inclusive {
-		g.a.iconst(1)
-	} else {
-		g.a.iconst(0)
-	}
-	g.a.invoke(0xb7, rangeClass, "<init>", "(JJZ)V", true)
-	return rangeType(parts.elem), nil
-}
-
 func (g *gen) scanFor(loop *ast.ForLoop) error {
 	if loop == nil || loop.Body == nil || loop.Pattern == nil {
 		return g.fail(loop, "for is missing a body")
@@ -167,6 +56,9 @@ func (g *gen) scanFor(loop *ast.ForLoop) error {
 				return g.scanStringFor(loop, walk, obj)
 			}
 		}
+	}
+	if ranged := g.loopRange(loop.Iterable); ranged != nil {
+		return g.scanRangeExpressionFor(loop, ranged)
 	}
 	typ, err := g.inferType(loop.Iterable)
 	if err != nil {
@@ -195,13 +87,12 @@ func (g *gen) scanFor(loop *ast.ForLoop) error {
 			return g.fail(loop.Iterable, "for iterates arrays and ranges")
 		}
 		elem = *typ.elem
-	case kindRange:
-		elem = longType()
-		if typ.elem != nil {
-			elem = *typ.elem
-		}
 	default:
-		return g.scanProtocolFor(loop, typ)
+		bounds, ok := rangeElement(typ)
+		if !ok {
+			return g.scanProtocolFor(loop, typ)
+		}
+		elem = bounds
 	}
 	state := forState{iter: g.allocSlot(typ)}
 	if typ.kind == kindArray {
@@ -256,6 +147,9 @@ func (g *gen) emitFor(loop *ast.ForLoop) error {
 			return g.emitHeldFor(state, loop)
 		}
 		return g.emitStringFor(state, loop)
+	}
+	if state.ranged != nil {
+		return g.emitRangeExpressionFor(state, loop.Body)
 	}
 	typ, err := g.emitExpr(loop.Iterable)
 	if err != nil {
@@ -324,140 +218,6 @@ func (g *gen) emitArrayFor(state forState, elem valType, body *ast.BlockExpressi
 	g.a.setStack(state.prefix)
 	g.a.label(end)
 	return nil
-}
-
-func (g *gen) emitRangeFor(state forState, body *ast.BlockExpression) error {
-	g.load(state.iter.slot, state.iter.typ)
-	g.a.getfield(rangeClass, "start", "J")
-	g.store(state.current.slot, longType())
-	g.load(state.iter.slot, state.iter.typ)
-	g.a.getfield(rangeClass, "end", "J")
-	g.store(state.limit.slot, longType())
-	g.load(state.iter.slot, state.iter.typ)
-	g.a.getfield(rangeClass, "inclusive", "Z")
-	g.a.istore(state.incl.slot)
-
-	down := g.fresh("rdown")
-	stepped := g.fresh("rstep")
-	g.load(state.current.slot, longType())
-	g.load(state.limit.slot, longType())
-	g.rangeCompare(state)
-	g.a.ifBranch(0x9d, down)
-	g.a.lconst(1)
-	g.a.gotoLabel(stepped)
-	g.a.setStack(state.prefix)
-	g.a.label(down)
-	g.a.lconst(-1)
-	g.a.label(stepped)
-	g.store(state.step.slot, longType())
-
-	head := g.fresh("rhead")
-	end := g.fresh("rend")
-	cont := g.fresh("rcont")
-	bodyLabel := g.fresh("rbody")
-	g.a.label(head)
-	neg := g.fresh("rneg")
-	g.load(state.step.slot, longType())
-	g.a.lconst(0)
-	g.a.lcmp()
-	g.a.ifBranch(0x9b, neg)
-
-	g.compareRange(state)
-	posEx := g.fresh("rpx")
-	g.a.iload(state.incl.slot)
-	g.a.ifBranch(0x99, posEx)
-	g.a.ifBranch(0x9d, end)
-	g.a.gotoLabel(bodyLabel)
-	g.a.setStack(append(append([]vinfo(nil), state.prefix...), vinfo{kind: vtInt}))
-	g.a.label(posEx)
-	g.a.ifBranch(0x9c, end)
-	g.a.gotoLabel(bodyLabel)
-
-	g.a.setStack(state.prefix)
-	g.a.label(neg)
-	g.compareRange(state)
-	negEx := g.fresh("rnx")
-	g.a.iload(state.incl.slot)
-	g.a.ifBranch(0x99, negEx)
-	g.a.ifBranch(0x9b, end)
-	g.a.gotoLabel(bodyLabel)
-	g.a.setStack(append(append([]vinfo(nil), state.prefix...), vinfo{kind: vtInt}))
-	g.a.label(negEx)
-	g.a.ifBranch(0x9e, end)
-
-	g.a.setStack(state.prefix)
-	g.a.label(bodyLabel)
-	g.load(state.current.slot, longType())
-	elem := longType()
-	if state.iter.typ.elem != nil {
-		elem = *state.iter.typ.elem
-	}
-	g.storeForElement(state, elem)
-	g.beginForLoop(state, cont, end)
-	_, err := g.emitForBody(state, body)
-	g.endLoop()
-	if err != nil {
-		return err
-	}
-	g.a.setStack(state.prefix)
-	g.a.label(cont)
-	g.compareRange(state)
-	g.a.ifBranch(0x99, end)
-	g.load(state.current.slot, longType())
-	g.load(state.step.slot, longType())
-	g.a.ladd()
-	g.store(state.current.slot, longType())
-	g.a.gotoLabel(head)
-	g.a.setStack(state.prefix)
-	g.a.label(end)
-	return nil
-}
-
-func (g *gen) compareRange(state forState) {
-	g.load(state.current.slot, longType())
-	g.load(state.limit.slot, longType())
-	g.rangeCompare(state)
-}
-
-func (g *gen) rangeCompare(state forState) {
-	if state.iter.typ.elem != nil && state.iter.typ.elem.unsigned {
-		g.a.invoke(0xb8, "java/lang/Long", "compareUnsigned", "(JJ)I", false)
-	} else {
-		g.a.lcmp()
-	}
-}
-
-func emitRangeClass() ([]byte, error) {
-	pool := newConstPool()
-	initAsm := newAssembler(pool)
-	initAsm.noteLocal(0, vinfo{kind: vtObject, class: rangeClass})
-	initAsm.noteLocal(1, vinfo{kind: vtLong})
-	initAsm.noteLocal(3, vinfo{kind: vtLong})
-	initAsm.noteLocal(5, vinfo{kind: vtInt})
-	initAsm.aload(0)
-	initAsm.invoke(0xb7, "java/lang/Object", "<init>", "()V", true)
-	initAsm.aload(0)
-	initAsm.lload(1)
-	initAsm.putfield(rangeClass, "start", "J")
-	initAsm.aload(0)
-	initAsm.lload(3)
-	initAsm.putfield(rangeClass, "end", "J")
-	initAsm.aload(0)
-	initAsm.iload(5)
-	initAsm.putfield(rangeClass, "inclusive", "Z")
-	initAsm.retV()
-	init, err := initAsm.finish(0x0001, "<init>", "(JJZ)V")
-	if err != nil {
-		return nil, err
-	}
-	image := &classImage{
-		name:    rangeClass,
-		super:   "java/lang/Object",
-		fields:  []fieldInfo{{access: 0x0001, name: "start", desc: "J"}, {access: 0x0001, name: "end", desc: "J"}, {access: 0x0001, name: "inclusive", desc: "Z"}},
-		methods: []methodInfo{init},
-		pool:    pool,
-	}
-	return image.bytes(), nil
 }
 
 func iterWalk(typ valType) string {

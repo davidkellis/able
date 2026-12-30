@@ -651,11 +651,6 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	classes[armClass+".class"] = armBody
-	rangeBody, err := emitRangeClass()
-	if err != nil {
-		return nil, err
-	}
-	classes[rangeClass+".class"] = rangeBody
 	stringBody, err := emitStringClass()
 	if err != nil {
 		return nil, err

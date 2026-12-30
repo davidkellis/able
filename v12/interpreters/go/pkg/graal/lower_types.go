@@ -42,7 +42,6 @@ const (
 	kindChannel
 	kindMutex
 	kindDyn
-	kindRange
 	kindUnion
 	kindFunc
 	kindIter
@@ -135,7 +134,7 @@ func (t valType) descriptor() string {
 		return "Z"
 	case kindVoid:
 		return "V"
-	case kindHostHandle, kindFieldValue, kindPolyFunc, kindDefinition, kindWide, kindUnit, kindNil, kindString, kindStruct, kindFuture, kindArray, kindResult, kindOption, kindInterface, kindChannel, kindMutex, kindDyn, kindRange, kindUnion, kindFunc, kindIter:
+	case kindHostHandle, kindFieldValue, kindPolyFunc, kindDefinition, kindWide, kindUnit, kindNil, kindString, kindStruct, kindFuture, kindArray, kindResult, kindOption, kindInterface, kindChannel, kindMutex, kindDyn, kindUnion, kindFunc, kindIter:
 		return "L" + t.class + ";"
 	default:
 		return "V"
@@ -152,7 +151,7 @@ func (t valType) vinfo() vinfo {
 		return vinfo{kind: vtLong}
 	case kindBool:
 		return vinfo{kind: vtInt}
-	case kindHostHandle, kindFieldValue, kindPolyFunc, kindDefinition, kindWide, kindUnit, kindNil, kindString, kindStruct, kindFuture, kindArray, kindResult, kindOption, kindInterface, kindChannel, kindMutex, kindDyn, kindRange, kindUnion, kindFunc, kindIter:
+	case kindHostHandle, kindFieldValue, kindPolyFunc, kindDefinition, kindWide, kindUnit, kindNil, kindString, kindStruct, kindFuture, kindArray, kindResult, kindOption, kindInterface, kindChannel, kindMutex, kindDyn, kindUnion, kindFunc, kindIter:
 		return vinfo{kind: vtObject, class: t.class}
 	default:
 		return vinfo{kind: vtTop}
@@ -405,7 +404,9 @@ func resolveTypeEnv(t ast.TypeExpression, structs map[string]*structLayout, ifac
 			// The checker's built-in `Range T`, the type of `a..b` over T.
 			elem, err := resolveTypeEnv(generic.Arguments[0], structs, ifaces, subst)
 			if err == nil && elem.integer() {
-				return rangeType(elem), nil
+				if typ, ok := rangeOf(elem); ok {
+					return typ, nil
+				}
 			}
 		}
 		if !ok || base.Name == nil {
@@ -726,14 +727,6 @@ func (g *gen) zeroLocal(b binding) {
 		g.a.ldcString("")
 		g.a.invoke(0xb8, dynClass, "defPackage", "(Ljava/lang/String;)L"+dynPackageClass+";", false)
 		g.a.astore(b.slot, dynPackageClass)
-	case kindRange:
-		g.a.newObject(rangeClass)
-		g.a.dup()
-		g.a.lconst(0)
-		g.a.lconst(0)
-		g.a.iconst(0)
-		g.a.invoke(0xb7, rangeClass, "<init>", "(JJZ)V", true)
-		g.a.astore(b.slot, rangeClass)
 	case kindUnion:
 		g.a.newObject(b.typ.class)
 		g.a.dup()

@@ -25,7 +25,7 @@ fn main() -> void {
   print(big)
 
   small: u8 := 4
-  for k in small..2_i64 { print(k) }          ## counts down
+  for k in small.down_to(2_i64) { print(k) }  ## counts down in i64
 
   dyn.def_package("ranges")!!.def("
 fn total(lo: i32, xs: Array i32) -> i64 {

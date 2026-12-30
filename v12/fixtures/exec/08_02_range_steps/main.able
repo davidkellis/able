@@ -1,0 +1,63 @@
+## `range.step_by(n)` is the range of the first element and every n-th one after
+## it, in the range's own direction (spec 8.2.5).
+import able.collections.array
+dynimport steps.{every, texts}
+
+fn positions(r: Range i64) -> Array i64 { seen: Array i64 := []
+  for i in r { seen.push(i) }
+  seen }
+
+fn main() -> void {
+  for i in 10.down_to(0).step_by(5) { print(i) }
+  for i in (0..10).step_by(5) { print(i) }
+  print((0...10).step_by(5).to_array())
+  print((0..11).step_by(5).to_array())
+  print((0...11).step_by(5).to_array())
+  print(10.down_to(1).step_by(5).to_array())
+  print((3..1).step_by(2).to_array())
+  print((3..3).step_by(100).to_array())
+  r := (0..20).step_by(2).step_by(3)
+  print(`${r} ${r.len()} ${r.contains(12)} ${r.contains(14)} ${r.contains(18)} ${r.contains(20)}`)
+  d := 20.down_to(1).step_by(6)
+  print(`${d} ${d.len()} ${d.contains(2)} ${d.contains(1)} ${d.contains(8)} ${d.last() or { 0 }}`)
+  print(`${d == 20.down_to(1).step_by(6)} ${d == 20.down_to(1)} ${(0..4).step_by(1) == (0..4)}`)
+  print(`${(0...0).step_by(2).len()} ${(0...1).step_by(2).len()} ${(0...3).step_by(2).len()} ${(0...4).step_by(2).len()}`)
+  print(positions((0_i64...7).step_by(3)))
+  print((1..9).lazy().step_by(4).to_array())
+  print((1..9).step_by(4).lazy().map({ x => x + 1 }).to_array())
+  print((1..100).step_by(33).sum())
+
+  ## A step can be wider than the element type and never leaves it.
+  print((250_u8..255).step_by(3).to_array())
+  print((250_u8..255).step_by(1000).to_array())
+  print((-128_i8..127).step_by(200).to_array())
+  print(250_u8.down_to(0).step_by(100).to_array())
+  print((-2147483648..2147483647).step_by(4000000000).to_array())
+  print((0_u64..18446744073709551615).step_by(9223372036854775807).to_array())
+  top: i64 := 9223372036854775807
+  for i in (-top - 1..top).step_by(top) { print(i) }
+  print((-top - 1..top).step_by(top).len())
+  wide: i128 := 10
+  print(wide.down_to(-10).step_by(7).to_array())
+  print((1_u128..10).step_by(4).to_array())
+
+  zero := 0
+  print(do { `${(0..10).step_by(zero)}` } rescue { case e: RangeError => e.message() })
+  print(do { `${10_i64.down_to(0).step_by(-1)}` } rescue { case e: RangeError => e.message() })
+
+  unit := dyn.def_package("steps")!!
+  unit.def("
+import able.collections.array
+fn every(a, b, n) { t := \"\"
+  for i in a.down_to(b).step_by(n) { t = `${t} ${i}` }
+  for i in (b..a).step_by(n) { t = `${t} ${i}` }
+  t }
+fn texts(r) { t := `${r}`
+  for i in r { t = `${t} ${i}` }
+  t }
+")!!
+  print(every(6, 0, 3))
+  print(every(5_u8, 0_u8, 2))
+  print(texts((0..9).step_by(4)))
+  print(texts(9_i64.down_to(0).step_by(4)))
+}

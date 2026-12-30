@@ -62,7 +62,7 @@ func (g *gen) loadUnionPayload(union valType, tag int) valType {
 
 func emitUnionClass(layout *unionLayout) ([]byte, error) {
 	pool := newConstPool()
-	image := &classImage{name: layout.className, super: "java/lang/Object", pool: pool,
+	image := &classImage{name: layout.className, super: "java/lang/Object", interfaces: []string{unionViewClass}, pool: pool,
 		fields: []fieldInfo{{access: 0x0011, name: "tag", desc: "I"}, {access: 0x0011, name: "value", desc: "Ljava/lang/Object;"}}}
 	a := newAssembler(pool)
 	a.noteLocal(0, unionType(layout).vinfo())
@@ -148,7 +148,27 @@ func emitUnionClass(layout *unionLayout) ([]byte, error) {
 		}
 		image.methods = append(image.methods, factory)
 	}
+	held, err := emitUnionHeld(layout, pool)
+	if err != nil {
+		return nil, err
+	}
+	image.methods = append(image.methods, held)
 	return image.bytes(), nil
+}
+
+// unionViewClass is the runtime's view of a union whose type it does not know.
+const unionViewClass = "able/prog/UnionView"
+
+func emitUnionHeld(layout *unionLayout, pool *constPool) (methodInfo, error) {
+	a := newAssembler(pool)
+	union := unionType(layout)
+	a.noteLocal(0, union.vinfo())
+	a.aload(0)
+	if g := (&gen{a: a}); !g.boxedUnionPayload(union) {
+		a.getfield(layout.className, "value", "Ljava/lang/Object;")
+	}
+	a.areturn()
+	return a.finish(0x0001, "$held", "()Ljava/lang/Object;")
 }
 
 func (g *gen) truthyUnion(typ valType) {

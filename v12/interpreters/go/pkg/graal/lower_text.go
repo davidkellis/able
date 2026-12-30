@@ -164,12 +164,6 @@ func (g *gen) stringify(at ast.Node, typ valType) error {
 		g.discard(typ)
 		g.a.ldcString(opaqueText[typ.kind])
 		return nil
-	case kindRange:
-		object, err := g.emitRangeStruct(typ, at)
-		if err != nil {
-			return err
-		}
-		return g.stringify(at, object)
 	case kindHostHandle:
 		g.a.invoke(0xb6, typ.class, "toString", "()Ljava/lang/String;", true)
 		return nil

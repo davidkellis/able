@@ -22,12 +22,6 @@ func implementedInterfaceArguments(name string, got valType, structs map[string]
 	if name == "Iterable" && got.elem != nil && (got.kind == kindArray || got.kind == kindIter) {
 		return []valType{*got.elem}
 	}
-	if name == "Iterable" && got.kind == kindRange {
-		if got.elem != nil {
-			return []valType{*got.elem}
-		}
-		return []valType{integerType(32, false)}
-	}
 	// A value that carries its implementation (Self inside a default method of
 	// an impl specialized for captured evidence) reads that impl's arguments,
 	// which keep the evidence; the carrier's first impl may be another variant.

@@ -21,10 +21,13 @@ struct Ratio {
   den: i64
 }
 
+## The integers from `start` to `end`, `step` apart; what `a..b` makes of i32
+## bounds. A negative step counts down.
 struct Range {
   start: i32,
   end: i32,
-  inclusive: bool
+  inclusive: bool,
+  step: i64
 }
 
 struct RangeFactory {}
@@ -884,21 +887,6 @@ extern go fn __able_mutex_new() -> MutexHandle {}
 extern go fn __able_mutex_lock(handle: MutexHandle) -> void {}
 extern go fn __able_mutex_unlock(handle: MutexHandle) -> void {}
 extern go fn __able_mutex_await_lock(handle: MutexHandle, callback: fn() -> _) -> (Awaitable _) {}
-
-## Range primitives
-methods RangeFactory {
-  fn inclusive_range(start: i32, finish: i32) -> Range {
-    Range { start: start, end: finish, inclusive: true }
-  }
-
-  fn exclusive_range(start: i32, finish: i32) -> Range {
-    Range { start: start, end: finish, inclusive: false }
-  }
-}
-
-methods Range {
-  fn is_inclusive(self: Self) -> bool { self.inclusive }
-}
 
 ## Await helpers
 extern typescript fn __able_await_default(callback: fn() -> _) -> (Awaitable _) {}

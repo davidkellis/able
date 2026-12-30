@@ -158,6 +158,22 @@ public final class Numerics {
         return integral < 0x1p63 ? (long) integral : ((long) (integral - 0x1p63)) | Long.MIN_VALUE;
     }
 
+    /** Whether the range from start to end, step apart, has no element. */
+    public static boolean rangeEmpty(long start, long end, boolean inclusive, long step, boolean unsigned) {
+        int order = unsigned ? Long.compareUnsigned(start, end) : Long.compare(start, end);
+        if (step < 0) order = -order;
+        return step == 0 || (inclusive ? order > 0 : order >= 0);
+    }
+
+    /** The last element of a range that has one. A loop that stops on it cannot
+        leave the element type; the distance is exact as an unsigned long. */
+    public static long rangeLast(long start, long end, boolean inclusive, long step) {
+        long distance = step > 0 ? end - start : start - end;
+        if (!inclusive) distance--;
+        if (step != 1 && step != -1) distance -= Long.remainderUnsigned(distance, Math.abs(step));
+        return step > 0 ? start + distance : start - distance;
+    }
+
     public static long shiftRight(long value, long count, int bits, boolean unsigned) {
         return unsigned ? value >>> (int) count : value >> (int) count;
     }

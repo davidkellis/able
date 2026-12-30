@@ -45,7 +45,7 @@ fn main() -> void {
   print(`inc_sum ${inc_sum}`)
   print(`inc_count ${inc_count}`)
 
-  desc := RangeFactory.exclusive_range(5, 2).iterator()
+  desc := 5.down_to(3).iterator()
   desc_sum := 0
   desc_count := 0
   loop {

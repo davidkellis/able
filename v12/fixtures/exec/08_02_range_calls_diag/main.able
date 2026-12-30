@@ -1,0 +1,12 @@
+## `up_to` and `down_to` take the last bound, an integer (spec 8.2.5).
+fn main() -> void {
+  small: u8 := 1
+  print(3.down_to())
+  print(3.down_to("a"))
+  print(small.up_to(300))
+  a: i128 := 1
+  b: u128 := 4
+  print(a.up_to(b))
+  print("a".down_to(1))
+  print(-5.down_to(-7))
+}

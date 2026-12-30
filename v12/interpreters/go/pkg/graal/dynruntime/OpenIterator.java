@@ -13,7 +13,7 @@ public final class OpenIterator {
     private final FieldValue.ValueView view;
     private FieldValue element;
     private long position, limit, step;
-    private boolean inclusive, unsigned, started, done;
+    private boolean done;
 
     private OpenIterator(Source source, FieldValue receiver) {
         this.source = source;
@@ -58,15 +58,11 @@ public final class OpenIterator {
 
     private OpenIterator range(long[] bounds) {
         position = bounds[0];
-        limit = bounds[1];
-        inclusive = bounds[2] != 0;
-        unsigned = view.element(receiver, position).unsigned;
-        step = compare() <= 0 ? 1 : -1;
+        boolean unsigned = view.element(receiver, position).unsigned;
+        step = bounds[3];
+        done = Numerics.rangeEmpty(position, bounds[1], bounds[2] != 0, step, unsigned);
+        if (!done) limit = Numerics.rangeLast(position, bounds[1], bounds[2] != 0, step);
         return this;
-    }
-
-    private int compare() {
-        return unsigned ? Long.compareUnsigned(position, limit) : Long.compare(position, limit);
     }
 
     public static boolean next(FieldValue iterator) { return ((OpenIterator)iterator.value).advance(); }
@@ -87,12 +83,11 @@ public final class OpenIterator {
                 if (!done) element = view.element(receiver, position++);
             }
             case RANGE -> {
-                // Stop on the limit itself: the next step could leave the element type.
-                if (started && compare() != 0) position += step;
-                else done = started;
-                started = true;
-                done |= !inclusive && compare() == 0;
-                if (!done) element = view.element(receiver, position);
+                // Stop on the last element: the next step could leave the element type.
+                element = view.element(receiver, position);
+                if (position == limit) done = true;
+                else position += step;
+                return true;
             }
             case ITERATOR -> {
                 element = view.next(receiver);

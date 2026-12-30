@@ -1,0 +1,33 @@
+struct Red {}
+struct Blue {}
+union Color = Red | Blue
+struct Paint { color: Color }
+
+fn color_of<T>(value: !T, color: Color) -> ?Color { value match { case _: Error => nil, case _ => color } }
+fn maybe(on: bool) -> ?Color { if on { Red } else { nil } }
+fn of_field(paint: ?Paint) -> ?Color { paint?.color }
+fn is_same<T>(a: T, b: T) -> bool { same(a, b) }
+fn holds<T: PartialEq T>(a: ?T, b: T) -> bool { a == b }
+
+fn c0() -> Color { Red }
+
+fn main() -> void {
+  print(`${maybe(true) == Red} ${maybe(true) == Blue} ${maybe(false) == Red} ${maybe(true) != Blue}`)
+  print(`${of_field(Paint { color: Blue }) == Blue} ${of_field(nil) == Blue} ${Blue == of_field(Paint { color: Blue })}`)
+  print(`${color_of(1, Red) == Red} ${color_of(1, Red) == Blue}`)
+  outcome: !Color := Red
+  print(`${outcome == Red} ${outcome != Blue}`)
+
+  first: ?Color := Red
+  again: ?Color := Red
+  other: ?Color := Blue
+  print(`${same(first, again)} ${same(first, other)} ${is_same(first, again)} ${first == again} ${first == other}`)
+
+  number: ?(i64 | f64 | String) := 3
+  three: ?(i64 | f64 | String) := 3
+  half: ?(i64 | f64 | String) := 0.5
+  print(`${number == 3} ${same(number, three)} ${same(number, half)}`)
+  print(`${holds(first, c0())} ${holds(other, c0())}`)
+  colors: Array ?Color := [Red, nil, Blue]
+  print(`${colors.read_slot(0) == Red} ${colors.read_slot(1) == Red} ${colors.get(2) == Blue}`)
+}

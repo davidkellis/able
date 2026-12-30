@@ -1,0 +1,13 @@
+{
+  "description": "up_to and down_to with missing, mistyped or unpromotable bounds",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/08_02_range_calls_diag/main.able:4:9 typechecker: down_to takes one argument, the last bound of the range",
+      "typechecker: v12/fixtures/exec/08_02_range_calls_diag/main.able:5:19 typechecker: range end must be numeric",
+      "typechecker: v12/fixtures/exec/08_02_range_calls_diag/main.able:6:21 typechecker: literal 300 does not fit in u8",
+      "typechecker: v12/fixtures/exec/08_02_range_calls_diag/main.able:9:9 typechecker: range has no result type for i128 and u128: it needs 129 bits; cast an operand with `as` (spec 6.3.2)",
+      "typechecker: v12/fixtures/exec/08_02_range_calls_diag/main.able:10:9 typechecker: String has no member 'down_to'",
+      "typechecker: v12/fixtures/exec/08_02_range_calls_diag/main.able:11:9 typechecker: unary '-' requires numeric operand (got Range i32)"
+    ]
+  }
+}

@@ -98,7 +98,7 @@ func (g *gen) sharedLocalType(name string, initial valType) (valType, error) {
 		return initial, nil
 	}
 	switch initial.kind {
-	case kindUnit, kindStruct, kindLong, kindWide, kindFloat, kindDouble, kindBool, kindString, kindNil, kindArray, kindRange, kindIter, kindChannel, kindMutex, kindOption, kindResult, kindFuture, kindInterface, kindFunc:
+	case kindUnit, kindStruct, kindLong, kindWide, kindFloat, kindDouble, kindBool, kindString, kindNil, kindArray, kindIter, kindChannel, kindMutex, kindOption, kindResult, kindFuture, kindInterface, kindFunc:
 	case kindUnion:
 		layout := unionValueLayout(initial)
 		if layout == nil || layout.source != "" {

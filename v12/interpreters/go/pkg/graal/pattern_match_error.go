@@ -71,8 +71,6 @@ func patternTypeLabel(typ valType) string {
 		if typ.elem != nil {
 			return appliedTypeLabel("Channel", []valType{*typ.elem})
 		}
-	case kindRange:
-		return "Range"
 	case kindMutex:
 		return "Mutex"
 	case kindDyn:

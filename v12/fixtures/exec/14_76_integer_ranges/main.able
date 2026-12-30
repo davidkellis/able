@@ -10,8 +10,8 @@ fn main() {
   b := 5_i64
   print((a..b).sum())
   print((a...b).to_array())
-  print((b..a).to_array())
-  print((b...a).to_array())
+  print(b.down_to(a).to_array())
+  print(b.down_to(a + 1).to_array())
   print((a...a).count({ _ => true }))
   print((a..a).to_array())
   r := a..b
@@ -31,10 +31,10 @@ fn main() {
 
   ## The ends of a type's domain.
   print((250_u8..255_u8).to_array())
-  print((3_u8..0_u8).to_array())
-  print((3_u8...0_u8).to_array())
+  print(3_u8.down_to(0_u8).to_array())
+  print(3_u8.down_to(1_u8).to_array())
   low := -128_i8
-  print((-126_i8..low).to_array())
+  print((-126_i8).down_to(low).to_array())
   top := 18446744073709551615_u64
   print((18446744073709551613_u64..top).to_array())
   print((18446744073709551613_u64..top).lazy().take(2).to_array())
@@ -51,7 +51,7 @@ fn main() {
   print(t)
   print((wide_a..wide_b).sum())
   print((wide_a...4).to_array())
-  wide_held: Iterable i128 := wide_b..wide_a
+  wide_held: Iterable i128 := wide_b.down_to(wide_a)
   print(wide_held.to_array())
   print((0_u128..2_u128).to_array())
   p := dyn.def_package("dy.r")!!
@@ -63,7 +63,7 @@ fn go() -> String {
   b := 5_i64
   xs: Array i64 := (a..b).collect()
   held: Iterable i64 := a...b
-  `${(a..b).sum()} ${xs} ${total(held)} ${(3_u8..0_u8).to_array()} ${(1..4).sum()}`
+  `${(a..b).sum()} ${xs} ${total(held)} ${3_u8.down_to(0_u8).to_array()} ${(1..4).sum()}`
 }
 fn open(a, b) { (a..b).sum() }
 ") match { case e: Error => print(`DEF ${e.message()}`), case _: void => print("defd") }
