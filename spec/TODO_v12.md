@@ -23,7 +23,22 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - **10.2.6** derives for a struct without fields, which 4.5.1 makes a singleton.
 - **13.6** describes installing the stdlib on first use, 13.6.3 an error.
 
+- **`builder` in 7.6.3** is written without `=>`.
+- **`ok: payload` in 8.3.5** as a rename conflicts with 5.2 (`payload::ok`).
+- **Zip 90210 in 9.3** does not fit its `u16`.
+- **`String.chars()`** returns an `Iterator`, but `.size()` is specified on it.
+
 ## Silent or ambiguous
+
+- `impl<T> N for W T` beside `impl N for CU` with `union CU = W i32 | i32`: which one
+  does a `W i32` use (10.2.5)? Now: the union's, which can call itself for ever.
+- `d: DivMod i64 := 9 /% 4`: are the literals i64? Now: rejected as `DivMod i32`.
+- `Wr.unit(7)` for a static method of an interface on `Wr _` (10.3.2): may it infer the
+  parameter of `Wr`? Now: rejected.
+- `v == nil` is accepted for an unconstrained `T` and for `void`, `3 == nil` is not
+  (14.1.5). Intended?
+- Unions that contain themselves: `union Json = i32 | Array Json` works, `union T1 =
+  T1 | i32` is rejected. The spec has no sentence on it.
 
 - A value several members of a union could hold (`i16` into `i32 | i64`).
   Now: the narrowest member that fits, then the one of the same signedness.
