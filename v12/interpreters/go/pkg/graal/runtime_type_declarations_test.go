@@ -10,7 +10,7 @@ fn main(){h:=Holder{status:Pending};print(h.status match{case Pending{}=>"pendin
 fn main(){v:Choice:=Resolved;print(v match{case Resolved{}=>"resolved",case _=>"other"})}`, "resolved\n"},
 		{"parse field and union", `struct Holder{error:ParseError}
 union Failure=ParseError|nil
-fn main(){e:=ParseError{message:"parse",span:Span{start:3_u64,end:8_u64},is_incomplete:false};h:=Holder{error:e};v:Error:=h.error;print(v.message());print(h.error.span.start);print(h.error.is_incomplete);f:Failure:=e;print(f match{case p:ParseError=>p.span.end,case _=>0_u64})}`, "parse\n3\nfalse\n8\n"},
+fn main(){e:=ParseError{message:"parse",span:Span{start:3,end:8},is_incomplete:false};h:=Holder{error:e};v:Error:=h.error;print(v.message());print(h.error.span.start);print(h.error.is_incomplete);f:Failure:=e;print(f match{case p:ParseError=>p.span.end,case _=>0_u64})}`, "parse\n3\nfalse\n8\n"},
 		{"source union", `struct Waiting;
 union FutureStatus=Waiting|i64
 struct Holder{status:FutureStatus}
