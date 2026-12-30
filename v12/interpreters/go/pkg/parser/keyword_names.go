@@ -7,14 +7,16 @@ import (
 
 // reservedWords are the keywords that cannot name a variable, parameter or
 // field (spec 2).
-var reservedWords = map[string]bool{}
+var reservedWords = wordSet(`fn struct union interface impl derive methods type package import dynimport
+	using extern prelude private Self do return if elsif else or while for in match case as breakpoint break
+	raise rescue ensure rethrow spawn nil void true false`)
 
-func init() {
-	for _, word := range strings.Fields(`fn struct union interface impl derive methods type package import dynimport
-		using extern prelude private Self do return if elsif else or while for in match case as breakpoint break
-		raise rescue ensure rethrow spawn nil void true false`) {
-		reservedWords[word] = true
+func wordSet(text string) map[string]bool {
+	words := map[string]bool{}
+	for _, word := range strings.Fields(text) {
+		words[word] = true
 	}
+	return words
 }
 
 // A word before `:`, `:=` or a single `=`.
