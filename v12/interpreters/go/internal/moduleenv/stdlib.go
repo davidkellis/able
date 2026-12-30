@@ -146,8 +146,9 @@ func ensureCachedStdlib(fetch func(string, string, *driver.DependencySpec) (stri
 }
 
 // releaseStdlibFallbackOutput receives the note a development build prints
-// when nothing names a stdlib and it falls back to the pinned release.
-var releaseStdlibFallbackOutput io.Writer = os.Stderr
+// when nothing names a stdlib and it falls back to the pinned release; nil is
+// the standard error of the moment.
+var releaseStdlibFallbackOutput io.Writer
 
 var releaseStdlibFallbackOnce sync.Once
 
@@ -157,11 +158,19 @@ var releaseStdlibFallbackOnce sync.Once
 // and its failures otherwise look like compiler bugs.
 func noteReleaseStdlibFallback(src string) {
 	releaseStdlibFallbackOnce.Do(func() {
-		fmt.Fprintf(releaseStdlibFallbackOutput,
+		out := releaseStdlibFallbackOutput
+		if out == nil {
+			out = os.Stderr
+		}
+		fmt.Fprintf(out,
 			"able: no stdlib is configured (ABLE_STDLIB_ROOT, ABLE_PATH, ABLE_MODULE_PATHS or an able-stdlib override in $ABLE_HOME/overrides.yml); falling back to the release stdlib v%s at %s, which may be older than this development build expects\n",
 			DefaultStdlibVersion, src)
 	})
 }
+
+// RepeatNotes makes what is said once per process be said again: a process that
+// serves several compilations says it in each.
+func RepeatNotes() { releaseStdlibFallbackOnce = sync.Once{} }
 
 func copySourceFile(src, dst string) error {
 	in, err := os.Open(src)

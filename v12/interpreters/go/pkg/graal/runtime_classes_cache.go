@@ -111,7 +111,7 @@ func javacCacheIdentity(javac string) ([]byte, error) {
 		return []byte(identity), nil
 	}
 	// Custom launchers may select a JDK elsewhere; ask that launcher instead.
-	return exec.Command(javac, "-version").CombinedOutput()
+	return toolOutput(exec.Command(javac, "-version"))
 }
 
 func readRuntimeClassesCache(path, key string) (map[string][]byte, error) {

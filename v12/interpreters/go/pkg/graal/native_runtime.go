@@ -64,7 +64,7 @@ func buildNativeOSLibrary(javac string) ([]byte, error) {
 	if _, err := os.Stat(filepath.Join(include, "jni.h")); err != nil {
 		// A configured javac may be a launcher wrapper. Ask its VM for the
 		// actual home rather than guessing a different installed JDK.
-		properties, queryErr := exec.Command(javac, "-version", "-J-XshowSettings:properties").CombinedOutput()
+		properties, queryErr := toolOutput(exec.Command(javac, "-version", "-J-XshowSettings:properties"))
 		if queryErr != nil {
 			return nil, fmt.Errorf("resolve JNI headers: %w\n%s", queryErr, properties)
 		}
@@ -81,13 +81,14 @@ func buildNativeOSLibrary(javac string) ([]byte, error) {
 	args := append(append([]string{}, flags...), "-E", "-P", "-x", "c", "-")
 	preprocess := exec.Command(compiler, args...)
 	preprocess.Stdin = bytes.NewReader(nativeOSSource)
-	var diagnostics bytes.Buffer
-	preprocess.Stderr = &diagnostics
-	input, err := preprocess.Output()
+	var preprocessed, diagnostics bytes.Buffer
+	preprocess.Stdout, preprocess.Stderr = &preprocessed, &diagnostics
+	err = runTool(preprocess)
+	input := preprocessed.Bytes()
 	if err != nil {
 		return nil, fmt.Errorf("preprocess POSIX runtime: %w\n%s", err, diagnostics.String())
 	}
-	version, err := exec.Command(compiler, "--version").CombinedOutput()
+	version, err := toolOutput(exec.Command(compiler, "--version"))
 	if err != nil {
 		return nil, fmt.Errorf("C compiler identity: %w", err)
 	}
@@ -131,7 +132,7 @@ func buildNativeOSLibrary(javac string) ([]byte, error) {
 	}
 	output := filepath.Join(directory, "libableos.so")
 	command := exec.Command(compiler, "-std=c11", "-O2", "-fPIC", "-shared", "-Werror=implicit-function-declaration", path, "-o", output)
-	if data, err := command.CombinedOutput(); err != nil {
+	if data, err := toolOutput(command); err != nil {
 		return nil, fmt.Errorf("compile POSIX runtime: %w\n%s", err, data)
 	}
 	data, err := os.ReadFile(output)

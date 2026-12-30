@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"hash/crc32"
 	"maps"
 	"slices"
 	"strings"
@@ -112,25 +113,12 @@ func jarBytes(classes map[string][]byte) ([]byte, error) {
 	}
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
-	manifest := &zip.FileHeader{Name: "META-INF/MANIFEST.MF", Method: zip.Deflate}
-	manifest.SetModTime(time.Unix(0, 0))
-	mw, err := zw.CreateHeader(manifest)
-	if err != nil {
-		return nil, err
-	}
-	if _, err := mw.Write([]byte("Manifest-Version: 1.0\nMain-Class: able.prog.Program\nEnable-Native-Access: ALL-UNNAMED\nAdd-Opens: java.base/java.lang\nAdd-Exports: java.base/jdk.internal.misc\n\n")); err != nil {
+	if err := writeJarEntry(zw, "META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\nMain-Class: able.prog.Program\nEnable-Native-Access: ALL-UNNAMED\nAdd-Opens: java.base/java.lang\nAdd-Exports: java.base/jdk.internal.misc\n\n")); err != nil {
 		return nil, err
 	}
 	// Sorted entries make the JAR reproducible.
 	for _, name := range slices.Sorted(maps.Keys(classes)) {
-		body := classes[name]
-		hdr := &zip.FileHeader{Name: name, Method: zip.Deflate}
-		hdr.SetModTime(time.Unix(0, 0))
-		w, err := zw.CreateHeader(hdr)
-		if err != nil {
-			return nil, err
-		}
-		if _, err := w.Write(body); err != nil {
+		if err := writeJarEntry(zw, name, classes[name]); err != nil {
 			return nil, err
 		}
 	}
@@ -138,4 +126,27 @@ func jarBytes(classes map[string][]byte) ([]byte, error) {
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+// storedJars leaves jars uncompressed. The program that asked for runtime-
+// defined code reads its jar once, and compressing it takes longer than a
+// small compilation.
+var storedJars bool
+
+func writeJarEntry(archive *zip.Writer, name string, body []byte) error {
+	header := &zip.FileHeader{Name: name, Method: zip.Deflate}
+	header.SetModTime(time.Unix(0, 0))
+	create := archive.CreateHeader
+	if storedJars {
+		// Sizes in front of the data: Java cannot stream a stored entry otherwise.
+		header.Method, header.CRC32 = zip.Store, crc32.ChecksumIEEE(body)
+		header.CompressedSize64, header.UncompressedSize64 = uint64(len(body)), uint64(len(body))
+		create = archive.CreateRaw
+	}
+	entry, err := create(header)
+	if err != nil {
+		return err
+	}
+	_, err = entry.Write(body)
+	return err
 }

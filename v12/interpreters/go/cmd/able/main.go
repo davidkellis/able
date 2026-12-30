@@ -53,11 +53,11 @@ func main() {
 func runAs(argv []string) int {
 	if len(argv) > 0 && strings.TrimSuffix(filepath.Base(argv[0]), ".exe") == "ablegraal" {
 		graal.TradeMemoryForTime()
-		return graal.Run(argv[1:])
+		return graal.Command(argv[1:])
 	}
 	if len(argv) >= 2 && argv[1] == "__jvm-compile" {
 		graal.TradeMemoryForTime()
-		return graal.Run(argv[2:])
+		return graal.Command(argv[2:])
 	}
 	if len(argv) == 2 && argv[1] == "__release-root" {
 		root, err := moduleenv.ReleaseRoot()

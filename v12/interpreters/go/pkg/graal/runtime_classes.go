@@ -27,6 +27,7 @@ var (
 		"ChannelAwait.java",
 		"ChannelBuffer.java",
 		"ChannelState.java",
+		"CompilerServer.java",
 		"Console.java",
 		"DeepStacks.java",
 		"Diagnostics.java",
@@ -169,7 +170,7 @@ func compileDynClassesUncached(javac string) (map[string][]byte, error) {
 	args := append([]string{"-source", "21", "-target", "21", "-Xlint:-options", "--add-exports", "java.base/jdk.internal.misc=ALL-UNNAMED",
 		"-proc:none", "-d", outDir}, sources...)
 	cmd := exec.Command(javac, args...)
-	if output, err := cmd.CombinedOutput(); err != nil {
+	if output, err := toolOutput(cmd); err != nil {
 		return nil, fmt.Errorf("javac: %w\n%s", err, output)
 	}
 	classes := map[string][]byte{}
