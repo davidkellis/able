@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/shadow"
 	"able/interpreter-go/pkg/typechecker"
 )
 
@@ -108,18 +109,19 @@ func (g *gen) contestedMember(value valType, name string) bool {
 		}
 		for _, generic := range layout.genericImpls {
 			if generic.method.name == name && generic.method.owner != nil {
-				sources[generic.method.owner.name] = true
+				sources[shadow.SourceName(generic.method.owner.name)] = true
 			}
 		}
 	}
 	return len(sources) > 1
 }
 
+// Like the bounds, it is named as the program wrote it (package shadow).
 func boundMethodOwner(method boundMethod) string {
 	if method.method.owner != nil {
-		return method.method.owner.name
+		return shadow.SourceName(method.method.owner.name)
 	}
-	return method.iface.name
+	return shadow.SourceName(method.iface.name)
 }
 
 // boundReceiverMethods keeps the methods the receiver's bounds declare.

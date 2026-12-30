@@ -58,11 +58,9 @@ func interfaceFollowsMembers(iface *ifaceLayout) bool {
 	if _, arity := interfaceConstructor(iface); arity != 0 {
 		return false
 	}
-	if iface.home != nil && iface.home.full == kernelPackage {
-		switch iface.name {
-		case "PartialEq", "PartialOrd", "Eq", "Ord":
-			return false
-		}
+	switch iface.name {
+	case "PartialEq", "PartialOrd", "Eq", "Ord":
+		return false // the kernel's: a program's own is `Ord$own` here (package shadow)
 	}
 	if ifaceExtends(iface.className, errorClass) {
 		return false
@@ -203,8 +201,20 @@ func provenMembers(members []valType, want *ifaceLayout, structs map[string]*str
 		if bound[i], err = bindConstraintDictionaries(member, []string{want.className}, structs, allIfaces); err != nil {
 			return nil, err
 		}
+		for _, dictionary := range bound[i].dictionaries {
+			if interfaceProvides(dictionary, want.className) && servesWholeUnion(dictionary, members) {
+				return nil, fmt.Errorf("%s has %s only as a member of a union", member, want.name)
+			}
+		}
 	}
 	return bound, nil
+}
+
+// servesWholeUnion reports an implementation written for a union with all
+// these members. It is the union's own, which its members merely share.
+func servesWholeUnion(dictionary *ifaceLayout, members []valType) bool {
+	target := implementationTarget(dictionary)
+	return target.kind == kindUnion && !slices.ContainsFunc(members, func(member valType) bool { return !unionTargetContains(target, member) })
 }
 
 // followRecursiveUnion decides about a union whose member contains the union,

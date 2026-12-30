@@ -1,0 +1,33 @@
+package exec_10_02_07_union_members_own_names
+
+## Interfaces of a program that are named like the kernel's follow the members
+## of a union as any other does.
+import able.collections.array
+interface Ord for T { fn rank(self: Self) -> i64 }
+interface Eq for T { fn even(self: Self) -> bool { true } }
+interface Error for T { fn code(self: Self) -> i64; fn twice(self: Self) -> i64 { self.code() * 2 } }
+interface Fault for T : Error { fn text(self: Self) -> String }
+struct A { n: i64 }
+struct B;
+impl Ord for A { fn rank(self: Self) -> i64 { self.n } }
+impl Ord for B { fn rank(self: Self) -> i64 { 100 } }
+impl Eq for A {}
+impl Eq for B { fn even(self: Self) -> bool { false } }
+impl Fault for A { fn code(self: Self) -> i64 { 7 } fn text(self: Self) -> String { "a" } }
+impl Fault for B { fn code(self: Self) -> i64 { 8 } fn text(self: Self) -> String { "b" } }
+union AB = A | B
+fn ab(i: i64) -> AB { if i == 0 { A { n: 3 } } else { B } }
+fn ranks<T: Ord>(xs: Array T) -> i64 { n := 0; for x in xs { n = n + x.rank() }; n }
+fn codes<T: Error>(x: T) -> i64 { x.code() + x.twice() }
+fn faults<T: Fault>(x: T) -> String { `${x.text()} ${x.code()}` }
+struct C;
+impl Error for C { fn code(self: Self) -> i64 { 9 } }
+union Seen = Error | C
+fn seen() -> Seen { C }
+fn main() -> void {
+  print(`${ab(0).rank()} ${ab(1).rank()} ${ranks([ab(0), ab(1)])}`)
+  print(`${ab(0).even()} ${ab(1).even()}`)
+  print(`${ab(0).code()} ${ab(1).twice()} ${codes(ab(1))} ${codes(A { n: 1 })}`)
+  print(faults(ab(0)) + faults(ab(1)))
+  print(seen().code())
+}

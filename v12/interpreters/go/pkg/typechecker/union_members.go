@@ -26,7 +26,7 @@ func (c *Checker) followedMembers(object Type) []Type {
 		if member == nil || isUnknownType(member) || isNilType(member) || isTypeParameter(member) {
 			return false
 		}
-		if iface, _, ok := interfaceFromType(member); ok && iface.InterfaceName == "Error" {
+		if iface, _, ok := interfaceFromType(member); ok && extendsKernelError(iface, 0) {
 			return false
 		}
 		members = append(members, member)
@@ -43,7 +43,10 @@ func (c *Checker) followedMembers(object Type) []Type {
 // unions (§14.1.5, §11.2).
 func interfaceFollowsMembers(iface InterfaceType) bool {
 	switch iface.InterfaceName {
-	case "PartialEq", "PartialOrd", "Eq", "Ord", "Error":
+	case "PartialEq", "PartialOrd", "Eq", "Ord":
+		return false // the kernel's: a program's own is `Ord$own` here (package shadow)
+	}
+	if extendsKernelError(iface, 0) {
 		return false
 	}
 	if iface.Composite || len(iface.Methods) == 0 || interfaceConstructorArity(iface) != 0 {
@@ -55,6 +58,17 @@ func interfaceFollowsMembers(iface InterfaceType) bool {
 		}
 	}
 	return true
+}
+
+// extendsKernelError reports the kernel's Error, or an interface built on it.
+func extendsKernelError(iface InterfaceType, depth int) bool {
+	if iface.InterfaceName == "Error" {
+		return true
+	}
+	return depth < 8 && slices.ContainsFunc(iface.Bases, func(base Type) bool {
+		decl, _, ok := resolveInterfaceDecl(base, nil)
+		return ok && extendsKernelError(decl, depth+1)
+	})
 }
 
 func (c *Checker) unionFollowsMembers(object Type, iface InterfaceType, args []Type) bool {

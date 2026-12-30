@@ -1,0 +1,13 @@
+{
+  "description": "A program's own interfaces named Ord, Eq and Error follow the members of a union.",
+  "expect": {
+    "stdout": [
+      "3 100 103",
+      "true false",
+      "7 16 24 21",
+      "a 7b 8",
+      "9"
+    ],
+    "exit": 0
+  }
+}
