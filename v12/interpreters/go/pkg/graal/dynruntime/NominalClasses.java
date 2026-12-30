@@ -28,6 +28,24 @@ public final class NominalClasses {
             return new Artifact(anchor.getProtectionDomain().getCodeSource().getLocation());
         }
     };
+    /** The archive a class comes from, read once for all classes of a program. */
+    private static Artifact artifact(Class<?> type) {
+        try {
+            Class<?> program = Class.forName("able.prog.Program", false, type.getClassLoader());
+            if (type.getClassLoader() == program.getClassLoader()
+                    && type.getProtectionDomain().getCodeSource().getLocation().equals(program.getProtectionDomain().getCodeSource().getLocation()))
+                return parents.get(program);
+        } catch (ClassNotFoundException | LinkageError alone) { }
+        return parents.get(type);
+    }
+    private static boolean digest(String text) {
+        if (text.length() != 64) return false;
+        for (int i = 0; i < 64; i++) {
+            char c = text.charAt(i);
+            if (!(c >= '0' && c <= '9' || c >= 'a' && c <= 'f')) return false;
+        }
+        return true;
+    }
     private static final class Artifact {
         final URL source;
         final Map<String, Candidate> candidates = new HashMap<>();
@@ -56,7 +74,7 @@ public final class NominalClasses {
                 for (String line : lines) {
                     String[] row = line.split("\t", -1);
                     if (row.length == 4 && (row[0].equals("C") || row[0].equals("E"))
-                            && row[3].matches("[0-9a-f]{64}"))
+                            && digest(row[3]))
                         candidates.put(row[1], new Candidate(row[2], row[3], row[0].equals("E")));
                 }
             } catch (Exception ignored) { candidates.clear(); }
@@ -88,7 +106,7 @@ public final class NominalClasses {
             types.add(method.getReturnType());
             for (Class<?> type : types) {
                 if (!type.isPrimitive() && type.getClassLoader() != null
-                        && parents.get(type).candidates.containsKey(type.getName())) owners.add(type);
+                        && artifact(type).candidates.containsKey(type.getName())) owners.add(type);
             }
         }
         return owners.stream().sorted(java.util.Comparator.comparing(Class::getName)).toList();
@@ -105,14 +123,19 @@ public final class NominalClasses {
 
     public NominalClasses(URL source, Class<?> anchor, ClassLoader parent, Set<String> runtime,
             Map<String, Class<?>> sharedArrays) {
-        this(source, anchor, parent, runtime, sharedArrays, false);
+        this(new Artifact(source), anchor, parent, runtime, sharedArrays, false);
     }
 
-    NominalClasses(URL source, Class<?> anchor, ClassLoader parent, Set<String> runtime,
+    /** The same archive's classes, looked up in another anchor's program. */
+    NominalClasses against(Class<?> anchor, boolean linked) {
+        return new NominalClasses(local, anchor, anchor.getClassLoader(), runtime, sharedArrays, linked);
+    }
+
+    private NominalClasses(Artifact local, Class<?> anchor, ClassLoader parent, Set<String> runtime,
             Map<String, Class<?>> sharedArrays, boolean linked) {
         this.linked = linked;
-        local = new Artifact(source);
-        inherited = parents.get(anchor);
+        this.local = local;
+        inherited = artifact(anchor);
         this.parent = parent;
         this.runtime = runtime;
         this.sharedArrays = sharedArrays;
@@ -151,7 +174,7 @@ public final class NominalClasses {
             Class<?> result = Class.forName(name, false, parent);
             var source = result.getProtectionDomain().getCodeSource();
             if (source == null) return null;
-            Artifact actual = parents.get(result);
+            Artifact actual = artifact(result);
             Set<String> verified = new HashSet<>();
             if (!verify(name, verified, actual)) return null;
             Map<String, Class<?>> graph = new HashMap<>();
@@ -181,7 +204,7 @@ public final class NominalClasses {
         Class<?> previous = graph.get(name);
         if (previous != null) return previous == value;
         Candidate expected = local.candidates.get(name);
-        Artifact actual = parents.get(value);
+        Artifact actual = artifact(value);
         Candidate defined = actual.candidates.get(name);
         if (expected == null || !expected.sameImage(defined) || defined.reference()
                 || !digest(actual.image(name)).equals(expected.digest())) return false;
@@ -216,7 +239,7 @@ public final class NominalClasses {
         Class<?> array = sharedArrays.get(name);
         if (array != null) return array == value;
         Candidate expected = local.candidates.get(name);
-        Artifact owner = parents.get(value);
+        Artifact owner = artifact(value);
         return expected != null && borrowable(expected, owner.candidates.get(name))
             && digest(owner.image(name)).equals(expected.digest());
     }

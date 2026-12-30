@@ -861,8 +861,8 @@ public final class Dyn {
 			this.generated = generated;
 			this.generatedNames = generated == null ? Set.of() : generatedNames(generated);
             this.declarationOwners = List.copyOf(owners);
-			for (Class<?> owner : owners) globalNominals.add(new NominalClasses(url, owner, owner.getClassLoader(), shared, sharedArrays));
-			for (Class<?> library : libraries) linkedNominals.add(new NominalClasses(url, library, library.getClassLoader(), shared, sharedArrays, true));
+			for (Class<?> owner : owners) globalNominals.add(nominals.against(owner, false));
+			for (Class<?> library : libraries) linkedNominals.add(nominals.against(library, true));
 		}
 		public String ablePackage() { return pkg; }
 
