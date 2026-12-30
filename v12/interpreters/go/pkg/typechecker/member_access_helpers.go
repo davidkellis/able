@@ -134,13 +134,21 @@ func (c *Checker) errorMemberType(memberName string) (Type, bool) {
 // also covers the method itself imported by name). The free function ties
 // only when its receiver parameter has the method target's nominal type; a
 // bare type parameter or another nominal type (union, interface) is less
-// specific. Type-qualified access (Type.f) never takes a free function.
+// specific. Of interface methods it beats only those of a blanket
+// implementation; an equally specific one leaves the call ambiguous, which the
+// lowering reports. Type-qualified access (Type.f) never takes a free function.
 func (c *Checker) namedFunctionWinsTie(env *Environment, expr *ast.MemberAccessExpression, name string, methods []FunctionType, ufcs Type) bool {
 	if c.isTypeNamespaceReceiver(env, expr) {
 		return false
 	}
 	selection, ok := c.methodSelections[expr]
-	if !ok || selection.Kind != MethodSelectionMethodSet || selection.Function == nil || len(methods) != 1 {
+	if !ok || len(methods) != 1 {
+		return false
+	}
+	// A blanket `impl I for T` fits every receiver: a function that says more
+	// about its first parameter is more specific.
+	blanket := selection.Kind == MethodSelectionImplementation && isTypeParameter(selection.Target)
+	if !blanket && (selection.Kind != MethodSelectionMethodSet || selection.Function == nil) {
 		return false
 	}
 	bound, ok := ufcs.(FunctionType)
@@ -157,6 +165,9 @@ func (c *Checker) namedFunctionWinsTie(env *Environment, expr *ast.MemberAccessE
 	fn, ok := original.(FunctionType)
 	if !ok || len(fn.Params) == 0 {
 		return false
+	}
+	if blanket {
+		return !isTypeParameter(fn.Params[0])
 	}
 	receiver := nominalBaseName(fn.Params[0])
 	return receiver != "" && receiver == nominalBaseName(selection.Target)

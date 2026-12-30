@@ -1,0 +1,30 @@
+{
+  "description": "a method of the receiver's own type beats functions and union methods it converts to",
+  "expect": {
+    "stdout": [
+      "A.label",
+      "function, A.label",
+      "A.own",
+      "function, A.own",
+      "A.tag",
+      "AB.tag, A.tag",
+      "function, A.label",
+      "A.name",
+      "function, A.label",
+      "5",
+      "15",
+      "Box.tag",
+      "Box.label",
+      "Box.label",
+      "broken",
+      "function, broken",
+      "3",
+      "2",
+      "2",
+      "107",
+      "function",
+      "1"
+    ],
+    "exit": 0
+  }
+}
