@@ -1,7 +1,6 @@
 package graal
 
 import (
-	"fmt"
 	"slices"
 	"sort"
 
@@ -14,7 +13,7 @@ func bindImplementationTarget(expr ast.TypeExpression, value valType, bound map[
 		if value.kind == kindUnit {
 			return nil
 		}
-		return fmt.Errorf("implementation target does not match %s", value)
+		return implementationTargetMismatch{value}
 	}
 	if err := bindTypeExpr(expr, value, bound, params, structs, ifaces, nil); err != nil {
 		return err
@@ -24,7 +23,7 @@ func bindImplementationTarget(expr ast.TypeExpression, value valType, bound map[
 		return err
 	}
 	if !unionTargetContains(target, value) {
-		return fmt.Errorf("implementation target does not match %s", value)
+		return implementationTargetMismatch{value}
 	}
 	return nil
 }

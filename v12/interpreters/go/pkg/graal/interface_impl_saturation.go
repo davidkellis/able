@@ -44,6 +44,7 @@ var implementationMemo = implementationMemoMode()
 func resetImplementationSaturation() {
 	saturatedImplementations = map[string]implementationSaturation{}
 	resetImplementationGuards()
+	resetImplementationCandidates()
 	bridgedGenericImpls = map[genericImplKey]genericImplProgress{}
 }
 

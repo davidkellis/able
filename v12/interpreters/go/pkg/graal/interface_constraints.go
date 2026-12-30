@@ -60,6 +60,7 @@ func servesOnlyWholeUnion(value valType, iface *ifaceLayout) bool {
 }
 
 func argumentDictionariesMatch(got, want valType, structs map[string]*structLayout) bool {
+	evidenceReads++
 	if want.kind == kindUnion && len(want.dictionaries) != 0 && (got.kind != kindUnion || got.class != want.class) {
 		// A member value becomes a union value at the call; the proofs belong
 		// to the union (`derive Hash for Key` hashes an i32 argument as a Key).

@@ -66,6 +66,7 @@ func implementationInterface(iface *ifaceLayout, definition *ast.ImplementationD
 }
 
 func implementationVisible(iface *ifaceLayout) bool {
+	evidenceReads++
 	if iface == nil || iface.implementation == nil {
 		return true
 	}

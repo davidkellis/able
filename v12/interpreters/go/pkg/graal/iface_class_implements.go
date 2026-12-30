@@ -1,6 +1,7 @@
 package graal
 
 func implementsErrorType(typ valType, structs map[string]*structLayout) bool {
+	evidenceReads++
 	if typ.kind == kindInterface && typ.class == errorClass || extendsError(typ) {
 		return true
 	}
@@ -9,6 +10,7 @@ func implementsErrorType(typ valType, structs map[string]*structLayout) bool {
 }
 
 func typeImplementsClass(got valType, class string, structs map[string]*structLayout) bool {
+	evidenceReads++
 	for _, dictionary := range got.dictionaries {
 		if interfaceProvides(dictionary, class) {
 			return true

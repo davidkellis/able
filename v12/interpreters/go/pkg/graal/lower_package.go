@@ -157,6 +157,8 @@ func compilePackage(full string, module *ast.Module, prefix string, units map[st
 	supplyKernelHostHandles(full, module)
 	previous := currentTypes()
 	defer previous.activate()
+	resetImplementationCandidates()
+	defer resetImplementationCandidates()
 	emptyTypes().activate()
 	if err := prepareModuleGlobals(full, module, units); err != nil {
 		return nil, err
