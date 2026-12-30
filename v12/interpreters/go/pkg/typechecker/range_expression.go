@@ -37,13 +37,13 @@ func (c *Checker) checkRangeExpression(env *Environment, expr *ast.RangeExpressi
 
 	elementType := Type(UnknownType{})
 	if isStartInteger && isEndInteger && c.mixedIntegerRange(expr, startType, endType) {
-		// Bounds of two different integer types are an error, not a
-		// promotion; an unsuffixed literal bound adopts the other's type.
-		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: range bounds have different integer types %s and %s; convert one bound with `as`", typeName(startType), typeName(endType)),
-			Node:    expr,
-		})
-		elementType = startType
+		// Bounds of two integer types are promoted as the operands of `+`.
+		promoted, problem := resolveIntegerBinaryTypeConcrete(typeWithoutLiteralMetadata(normalizeSpecialType(startType)), typeWithoutLiteralMetadata(normalizeSpecialType(endType)))
+		if problem != "" {
+			diags = append(diags, Diagnostic{Message: "typechecker: range " + problem, Node: expr})
+			promoted = startType
+		}
+		elementType = promoted
 	} else if isStartInteger && isEndInteger {
 		if untypedNumericExpression(expr.Start) && !untypedNumericExpression(expr.End) && typeAssignable(startType, endType) {
 			elementType = endType // the literal bound adopts the other's type

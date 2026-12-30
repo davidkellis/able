@@ -28,12 +28,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - `4.add(5)` with a free `add` and an imported `Add` is an ambiguity (9.4); the
   example in 7.4.3 needs a note.
 
-## Decided 2026-12-29, to implement
-
-- The bounds of a range may have different integer types. They are promoted as
-  the operands of `+` are (6.3.2), and the elements have the promoted type:
-  `lo...xs.len()` with an `i32` `lo` counts in `i64` (8.2.5).
-
 ## Silent or ambiguous
 
 - A value several members of a union could hold (`i16` into `i32 | i64`).

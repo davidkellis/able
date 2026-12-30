@@ -1,0 +1,46 @@
+## The bounds of a range may have two integer types. They are promoted as the
+## operands of `+` are, and the elements have the promoted type.
+dynimport ranges.{total, open_total, wide}
+
+fn main() -> void {
+  xs := [10, 20, 30, 40]
+  lo: i32 := 1
+  sum := 0_i64
+  for k in lo...xs.len() { sum = sum + xs[k]!! }
+  print(sum)                                  ## 20 + 30 + 40
+
+  low: i32 := -1
+  high: u32 := 2
+  shifted: Array i64 := []
+  for k in low..high { shifted.push(k) }      ## i32 and u32 give i64
+  print(shifted)
+
+  r := high...5_u64                           ## u32 and u64 give u64
+  end: u64 := r.end
+  print(`${end} ${r.sum()}`)
+
+  minus: i64 := -2
+  one: u64 := 1
+  big: i128 := (minus..one).sum()             ## i64 and u64 give i128
+  print(big)
+
+  small: u8 := 4
+  for k in small..2_i64 { print(k) }          ## counts down
+
+  dyn.def_package("ranges")!!.def("
+fn total(lo: i32, xs: Array i32) -> i64 {
+  t := 0_i64
+  for k in lo...xs.len() { t = t + k }
+  t
+}
+fn open_total(lo, hi) {
+  t := 0_i64
+  for k in lo..hi { t = t + k }
+  t
+}
+fn wide() { (-2_i64..1_u64).sum() }
+")!!
+  print(total(1, [1, 2, 3, 4]))
+  print(open_total(1_i32, 4_i64))
+  print(wide())
+}

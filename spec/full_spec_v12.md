@@ -3401,7 +3401,7 @@ StartExpr .. EndExpr   ## Inclusive range [StartExpr, EndExpr]
 StartExpr ... EndExpr  ## Exclusive range [StartExpr, EndExpr)
 ```
 
--   **`StartExpr`, `EndExpr`**: Integer expressions of the same integer type. An unsuffixed literal operand adopts the other operand's type (§6.1.1); operands of two different integer types (`a..b` with `a: i64`, `b: u64`) are a compile-time error. Convert one operand explicitly.
+-   **`StartExpr`, `EndExpr`**: Integer expressions. An unsuffixed literal operand adopts the other operand's type (§6.1.1). Two different integer types are promoted as the operands of `+` are (§6.3.2), and the elements have the promoted type: with `lo: i32`, `lo...xs.len()` counts in `i64`. Two types without a promoted type (`i128` and `u128`) are a compile-time error.
 -   **`..` / `...`**: Operators creating range values.
 
 ##### Semantics
