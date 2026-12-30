@@ -420,6 +420,9 @@ func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) 
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
+	if source, module, err = dynamicGenericValues(source, module, p); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
 	incoming, immediate, err := collectDynamicDeclarations(path, source, module, nil)
 	if err != nil {
 		return nil, err

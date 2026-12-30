@@ -1,0 +1,22 @@
+## A package-level generic lambda of a dynamic package serves later
+## definitions and the static program (spec 13.6, 7.2).
+import able.collections.array
+fn main() -> void {
+  lab := dyn.def_package("lab")!!
+  lab.def("same_value := fn<T>(x: T) -> T { x }\nfn early() -> i64 { same_value(1_i64) }")!!
+  lab.def("fn use_it() -> i64 { same_value(4_i64) + same_value(\"abc\").len_bytes() }")!!
+  lab.def("pair := fn<A: Display, B>(a: A, b: B) -> String where B: Display { `${a}/${same_value(b)}` }")!!
+  lab.def("fn both() -> String { pair(1, \"x\") + pair(true, 2.5) }")!!
+  lab.def("import able.collections.array\nfn list() -> Array i32 { [3, 4].map(same_value) }")!!
+  do {
+    dynimport lab.{early, use_it, both, list}
+    print(early())
+    print(use_it())
+    print(both())
+    print(list())
+  }
+  lab.def("same_value := fn<T>(x: T) -> i64 { 10 }")!!
+  lab.def("fn again() -> i64 { same_value(\"abc\") }")!!
+  dynimport lab.{again}
+  print(again())
+}

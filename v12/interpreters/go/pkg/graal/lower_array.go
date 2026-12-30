@@ -848,7 +848,7 @@ func (g *gen) emitArrayMethod(obj valType, name string, args []ast.Expression, m
 	case "read_slot", "write_slot":
 		return g.emitArraySlotMethod(obj, name, args, mem)
 	default:
-		return valType{}, g.fail(mem, "array method %s is not lowered yet", name)
+		return valType{}, g.fail(mem, "Array has no method '%s' here; import the package that defines it", name)
 	}
 }
 
