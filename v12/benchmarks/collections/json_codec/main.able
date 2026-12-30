@@ -22,22 +22,26 @@ fn main() -> !void {
   doc: JsonValue := JsonArray.from((0_i64...80_000_i64).lazy().map { i => record(i) })
   text := json.encode(doc)!
   print(`bytes ${text.len_bytes()}`)
-  encode_times: Array f64 := []
-  decode_times: Array f64 := []
+  encode_times: Array i64 := []
+  decode_times: Array i64 := []
   for round in 0...12 {
     started := Instant.now()
     encoded := json.encode(doc)!
-    encode_ms := started.elapsed().as_millis_f64()
+    encode_time := started.elapsed().as_nanos() // 1000
     started = Instant.now()
     decoded := json.parse(encoded)!
-    decode_ms := started.elapsed().as_millis_f64()
+    decode_time := started.elapsed().as_nanos() // 1000
     if round >= 2 {
-      encode_times.push(encode_ms)
-      decode_times.push(decode_ms)
+      encode_times.push(encode_time)
+      decode_times.push(decode_time)
     }
     if round == 0 && decoded != doc { print("round trip mismatch") }
   }
-  for { key, value } in [("encode_ms", encode_times.sorted()), ("decode_ms", decode_times.sorted())] {
-    print(`${key} best ${value[0]!} median ${value[value.len() // 2]!}`)
-  }
+  report("encode_ms", encode_times)
+  report("decode_ms", decode_times)
+}
+
+fn report(name: String, micros: Array i64) -> void {
+  sorted := micros.sorted()
+  print(`${name} best ${(sorted.read_slot(0) as f64) / 1000.0} median ${(sorted.read_slot(sorted.len() // 2) as f64) / 1000.0}`)
 }
