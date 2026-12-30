@@ -18,7 +18,7 @@ fn crc32(bytes: Array u8) -> u32 {
   i := 0
   loop {
     if i >= bytes.len() { break }
-    crc = crc .^ (bytes[i]! as u32)
+    crc = crc .^ (bytes[i]!! as u32)
     bit := 0
     loop {
       if bit >= 8 { break }

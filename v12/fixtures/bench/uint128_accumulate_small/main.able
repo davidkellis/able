@@ -16,9 +16,9 @@ fn main() -> void {
   i := 0
   loop {
     if i >= 200_000 { break }
-    delta := UInt128.from_u64(steps[i % steps.len()]!)
+    delta := UInt128.from_u64(steps[i % steps.len()]!!)
     acc = acc.add(delta).mul(mult).add(step).rem(modulus)
     i = i + 1
   }
-  print(acc.to_u64()!)
+  print(acc.to_u64()!!)
 }

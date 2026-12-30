@@ -7,7 +7,7 @@ fn main() -> void {
   total: i64 = 0_i64
   loop {
     if rounds >= 4 { break }
-    handles = Array.new()
+    handles := Array.new()
     i := 0
     loop {
       if i >= 96 { break }
@@ -30,7 +30,7 @@ fn main() -> void {
     j := 0
     loop {
       if j >= handles.length { break }
-      total = total + (handles[j].value()! as i64)
+      total = total + (handles[j]!!.value()!! as i64)
       j = j + 1
     }
     rounds = rounds + 1

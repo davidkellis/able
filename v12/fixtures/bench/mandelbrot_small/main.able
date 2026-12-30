@@ -1,5 +1,6 @@
 package bench_mandelbrot_small
 
+import able.collections.array
 import able.io.{stdout, string_to_bytes, write_all}
 import able.kernel.{Array}
 

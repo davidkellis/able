@@ -1,5 +1,6 @@
 package bench_linked_list_iterator_collect_i64_small
 
+import able.collections.array
 import able.collections.linked_list.{LinkedList}
 
 fn build(size: i32) -> LinkedList i32 {

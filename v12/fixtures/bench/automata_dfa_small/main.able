@@ -26,10 +26,10 @@ fn build_inputs(count: i32) -> Array String {
       builder.push_char('1')
       builder.push_char('x')
     } else {
-      builder.push_char(alpha[i % alpha.len()]!)
-      builder.push_char(alpha[(i // 3) % alpha.len()]!)
-      builder.push_char(nums[i % nums.len()]!)
-      builder.push_char(nums[(i // 7) % nums.len()]!)
+      builder.push_char(alpha[i % alpha.len()]!!)
+      builder.push_char(alpha[(i // 3) % alpha.len()]!!)
+      builder.push_char(nums[i % nums.len()]!!)
+      builder.push_char(nums[(i // 7) % nums.len()]!!)
     }
     builder.finish() match {
       case text: String => values.push(text),
@@ -51,7 +51,7 @@ fn score(dfa: DFA, inputs: Array String) -> i64 {
   idx := 0
   loop {
     if idx >= inputs.len() { break }
-    if dfa.matches(inputs[idx]!) {
+    if dfa.matches(inputs[idx]!!) {
       total = total + (idx as i64)
     }
     idx = idx + 1

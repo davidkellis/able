@@ -44,15 +44,15 @@ fn bfs(graph: Array (Array i32), start: i32) -> i64 {
     queue.dequeue() match {
       case nil => { break },
       case node: i32 => {
-        total = total + (node as i64) + (distance[node]! as i64)
-        neighbors := graph[node]!
+        total = total + (node as i64) + (distance[node]!! as i64)
+        neighbors := graph[node]!!
         edge_idx := 0
         loop {
           if edge_idx >= neighbors.len() { break }
-          next := neighbors[edge_idx]!
-          if !visited[next]! {
+          next := neighbors[edge_idx]!!
+          if !visited[next]!! {
             visited[next] = true
-            distance[next] = distance[node]! + 1
+            distance[next] = distance[node]!! + 1
             queue.enqueue(next)
           }
           edge_idx = edge_idx + 1
@@ -70,7 +70,7 @@ fn main() -> void {
   idx := 0
   loop {
     if idx >= starts.len() { break }
-    total = total + bfs(graph, starts[idx]!)
+    total = total + bfs(graph, starts[idx]!!)
     idx = idx + 1
   }
   print(total)

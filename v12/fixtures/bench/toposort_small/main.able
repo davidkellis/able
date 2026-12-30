@@ -36,12 +36,12 @@ fn topo_score(graph: Array (Array i32)) -> i64 {
   node = 0
   loop {
     if node >= size { break }
-    edges := graph[node]!
+    edges := graph[node]!!
     edge_idx := 0
     loop {
       if edge_idx >= edges.len() { break }
-      next := edges[edge_idx]!
-      indegree[next] = indegree[next]! + 1
+      next := edges[edge_idx]!!
+      indegree[next] = indegree[next]!! + 1
       edge_idx = edge_idx + 1
     }
     node = node + 1
@@ -51,7 +51,7 @@ fn topo_score(graph: Array (Array i32)) -> i64 {
   node = 0
   loop {
     if node >= size { break }
-    if indegree[node]! == 0 {
+    if indegree[node]!! == 0 {
       queue.enqueue(node)
     }
     node = node + 1
@@ -65,13 +65,13 @@ fn topo_score(graph: Array (Array i32)) -> i64 {
       case node: i32 => {
         processed = processed + 1
         total = total + (node as i64) + (processed as i64)
-        edges := graph[node]!
+        edges := graph[node]!!
         edge_idx := 0
         loop {
           if edge_idx >= edges.len() { break }
-          next := edges[edge_idx]!
-          indegree[next] = indegree[next]! - 1
-          if indegree[next]! == 0 {
+          next := edges[edge_idx]!!
+          indegree[next] = indegree[next]!! - 1
+          if indegree[next]!! == 0 {
             queue.enqueue(next)
           }
           edge_idx = edge_idx + 1

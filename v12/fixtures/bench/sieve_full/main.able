@@ -13,7 +13,7 @@ fn main() -> void {
   p := 2
   loop {
     if p * p > limit { break }
-    if is_prime[p]! {
+    if is_prime[p]!! {
       composite := p * p
       loop {
         if composite > limit { break }
@@ -28,7 +28,7 @@ fn main() -> void {
   n := 2
   loop {
     if n > limit { break }
-    if is_prime[n]! {
+    if is_prime[n]!! {
       primes.push(n)
     }
     n = n + 1
@@ -37,14 +37,14 @@ fn main() -> void {
   count := primes.len()
   last := 0
   if count > 0 {
-    last = primes[count - 1]!
+    last = primes[count - 1]!!
   }
 
   sum: i64 := 0
   idx := 0
   loop {
     if idx >= count { break }
-    sum = sum + (primes[idx]! as i64)
+    sum = sum + (primes[idx]!! as i64)
     idx = idx + 1
   }
 

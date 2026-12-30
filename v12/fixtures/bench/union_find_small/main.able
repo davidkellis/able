@@ -27,7 +27,7 @@ fn build_ranks(size: i32) -> Array i32 {
 fn find_root(parent: Array i32, start: i32) -> i32 {
   root := start
   loop {
-    next := parent[root]!
+    next := parent[root]!!
     if next == root { break }
     root = next
   }
@@ -35,7 +35,7 @@ fn find_root(parent: Array i32, start: i32) -> i32 {
   current := start
   loop {
     if current == root { break }
-    next := parent[current]!
+    next := parent[current]!!
     parent[current] = root
     current = next
   }
@@ -47,8 +47,8 @@ fn link(parent: Array i32, ranks: Array i32, left: i32, right: i32) -> void {
   right_root := find_root(parent, right)
   if left_root == right_root { return }
 
-  left_rank := ranks[left_root]!
-  right_rank := ranks[right_root]!
+  left_rank := ranks[left_root]!!
+  right_rank := ranks[right_root]!!
   if left_rank < right_rank {
     parent[left_root] = right_root
   } elsif right_rank < left_rank {

@@ -32,7 +32,7 @@ fn matmul(a: Array (Array f64), b: Array (Array f64)) -> Array (Array f64) {
     j := 0
     loop {
       if j >= n { break }
-      ci.push(b.get(j)!.get(i)!)
+      ci.push(b.get(j)!!.get(i)!!)
       j = j + 1
     }
     c.push(ci)
@@ -44,16 +44,16 @@ fn matmul(a: Array (Array f64), b: Array (Array f64)) -> Array (Array f64) {
   loop {
     if i >= n { break }
     di: Array f64 := Array.new()
-    ai := a.get(i)!
+    ai := a.get(i)!!
     j := 0
     loop {
       if j >= n { break }
       s := 0.0
-      cj := c.get(j)!
+      cj := c.get(j)!!
       k := 0
       loop {
         if k >= n { break }
-        s = s + ai.get(k)! * cj.get(k)!
+        s = s + ai.get(k)!! * cj.get(k)!!
         k = k + 1
       }
       di.push(s)
@@ -72,5 +72,5 @@ fn main() -> void {
   b := build_matrix(n)
   d := matmul(a, b)
   half := (n / 2) as i32
-  print(d.get(half)!.get(half)!)
+  print(d.get(half)!!.get(half)!!)
 }
