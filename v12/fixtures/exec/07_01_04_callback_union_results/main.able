@@ -1,0 +1,20 @@
+package exec_07_01_04_callback_union_results
+import able.collections.array
+struct Off {}
+impl Error for Off {
+  fn message(self: Self) -> String { "off" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+fn maybe<T>(x: T, ok: bool) -> ?T { if ok { x } else { nil } }
+fn attempt<T>(x: T, ok: bool) -> !T { if ok { x } else { Off {} } }
+fn listed<T>(x: T, ok: bool) -> Array ?T { [x, if ok { x } else { nil }] }
+fn either<T>(x: T, ok: bool) -> T | String { if ok { x } else { "none" } }
+
+fn main() -> void {
+  xs := [1, 2, 3]
+  print(xs.map { x => maybe(x, x > 1) }.lazy().filter_map { x => x }.sum())
+  print(xs.map { x => attempt(x, x > 1) or { 0 } })
+  print(xs.map { x => attempt(x, x > 1) }.map { r => r match { case n: i32 => n, case e: Error => 0 } })
+  print(xs.map { x => listed(x, x > 1) })
+  print(xs.map { x => either(x, x > 1) })
+}

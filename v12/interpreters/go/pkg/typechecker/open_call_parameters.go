@@ -43,6 +43,10 @@ func (c *Checker) callResultType(inst FunctionType, argTypes []Type) Type {
 		}
 	}
 	if c.leavesResultForLater(inst, argTypes) {
+		if unionMentionsParameters(inst.Return, functionTypeParameterNames(inst)) {
+			// `?Unknown` would be taken for nil, its only known member.
+			return UnknownType{}
+		}
 		// `items.map { item => item * scale.factor }` where `scale` is a
 		// parameter whose type a later check of the enclosing lambda knows.
 		for _, param := range inst.TypeParams {
@@ -55,6 +59,23 @@ func (c *Checker) callResultType(inst FunctionType, argTypes []Type) Type {
 		}
 	}
 	return substituteType(inst.Return, open)
+}
+
+// unionMentionsParameters reports an option, result or union within typ that has
+// one of the named type parameters.
+func unionMentionsParameters(typ Type, names map[string]bool) bool {
+	found := false
+	walkType(typ, func(part Type) {
+		switch part.(type) {
+		case NullableType, UnionLiteralType, UnionType:
+			found = found || typeMentionsParameters(part, names)
+		default:
+			if _, ok := resultSuccessType(part); ok {
+				found = found || typeMentionsParameters(part, names)
+			}
+		}
+	})
+	return found
 }
 
 // leavesResultForLater reports a call in a lambda whose parameter types are not

@@ -195,7 +195,7 @@ func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string
 		carrier := strings.ReplaceAll(layout.className, "/", ".")
 		origin := foreignCarrierOrigin(layout, map[string]bool{})
 		rows = append(rows, "N\t"+carrier+"\t"+origin)
-		rows = append(rows, unresolvedForeignProofs(carrier, layoutSelfType(layout), origin)...)
+		rows = append(rows, unresolvedForeignProofs(carrier, layout, origin)...)
 		seen := map[*ifaceLayout]bool{}
 		for _, owner := range implementationLayoutsWithCarrier(layoutSelfType(layout), layout) {
 			for _, method := range owner.methodImpls {
@@ -273,11 +273,21 @@ func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string
 
 // Do not instantiate unrelated library bodies merely to serialize an inventory.
 // Unmaterialized generic evidence stays explicit: absence is not nonconformance.
-func unresolvedForeignProofs(carrier string, actual valType, origin string) []string {
+func unresolvedForeignProofs(carrier string, layout *structLayout, origin string) []string {
 	var rows []string
+	actual := layoutSelfType(layout)
+	// An instance is named after its arguments as well (`Box_i32`).
+	own := layout.name
+	if layout.template != nil {
+		own = layout.template.name
+	}
+	own = own[strings.LastIndex(own, ".")+1:]
 	for _, template := range interfaceImplTemplates {
 		if template.target != nil || template.applied[implementationEligibilityKey(actual)] {
 			continue
+		}
+		if target := offeredTarget(template); target != "*" && target != own {
+			continue // written for another struct, which this program may not use
 		}
 		covered := false
 		for _, iface := range template.materializations {
