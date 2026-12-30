@@ -1149,5 +1149,14 @@
   {"id": "exec/05_02_array_pattern_over_array_union", "status": "seeded", "spec_sections": ["5.2.5"], "focus": "array pattern in a declaration over a union of array types"},
   {"id": "exec/07_01_array_literal_adopts_expected_result", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "array literal argument adopts the element type of the call's expected result"},
   {"id": "exec/08_01_empty_array_in_branch", "status": "seeded", "spec_sections": ["8.1.1", "8.1.2", "11.3.2"], "focus": "empty array literal takes the array type of the other branches"},
-  {"id": "exec/11_03_future_through_ensure_and_rescue", "status": "seeded", "spec_sections": ["11.3.2", "12.2.3"], "focus": "a Future passes through ensure and rescue unjoined"}
+  {"id": "exec/11_03_future_through_ensure_and_rescue", "status": "seeded", "spec_sections": ["11.3.2", "12.2.3"], "focus": "a Future passes through ensure and rescue unjoined"},
+  {"id": "exec/07_04_omitted_nil_union", "status": "seeded", "spec_sections": ["7.4.1"], "focus": "a call omits a final parameter of any type that includes nil: unions, aliases, named unions, !nil"},
+  {"id": "exec/07_07_overloads_by_lambda", "status": "seeded", "spec_sections": ["7.7"], "focus": "a lambda without annotations selects an overload by the parameters and results it fits; an exact result wins"},
+  {"id": "exec/11_02_completing_if", "status": "seeded", "spec_sections": ["8.1.1", "11.2.2"], "focus": "an if without else completes a callable returning !void when no branch runs"},
+  {"id": "exec/11_02_completing_if_diag", "status": "seeded", "spec_sections": ["8.1.1", "4.1.7"], "focus": "an if without else in other results and positions keeps nil"},
+  {"id": "exec/05_03_shadowed_parameters", "status": "seeded", "spec_sections": ["5.1"], "focus": "a declaration shadows a parameter, loop, match or condition name, also when a closure uses it"},
+  {"id": "exec/08_01_condition_shadowing", "status": "seeded", "spec_sections": ["8.1.1", "5.1"], "focus": "a condition with := narrows an outer name in its branch"},
+  {"id": "exec/05_03_shadowed_value_type_diag", "status": "seeded", "spec_sections": ["5.1", "8.1.1"], "focus": "the value of a shadowing declaration has the outer binding's type"},
+  {"id": "exec/07_01_lambda_branch_nil", "status": "seeded", "spec_sections": ["7.1.4", "8.1.1"], "focus": "a lambda branch that waits for a parameter's type does not fix the result to nil"},
+  {"id": "exec/06_01_package_map_literal", "status": "seeded", "spec_sections": ["6.1.10", "14.1.6"], "focus": "an annotated package-level map literal; the text of maps with optional and plain values"}
 ]
