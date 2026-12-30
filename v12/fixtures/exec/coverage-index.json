@@ -1102,5 +1102,6 @@
   {"id": "exec/10_03_generic_static_inherited", "status": "seeded", "spec_sections": ["10.1.4", " 10.3.2"], "focus": "generic static methods of a base interface, from an interface value's type, in lambdas and spawn"},
   {"id": "exec/10_03_generic_static_named", "status": "seeded", "spec_sections": ["10.2.4", " 10.3.3"], "focus": "a generic static method of named implementations"},
   {"id": "exec/10_03_static_method_where", "status": "seeded", "spec_sections": ["10.1", " 10.3.2"], "focus": "static interface methods with a where clause"},
-  {"id": "exec/06_07_runtime_generic_statics", "status": "seeded", "spec_sections": ["6.7", " 10.3.2"], "focus": "generic static interface methods declared by runtime-defined code"}
+  {"id": "exec/06_07_runtime_generic_statics", "status": "seeded", "spec_sections": ["6.7", " 10.3.2"], "focus": "generic static interface methods declared by runtime-defined code"},
+  {"id": "exec/06_07_runtime_spawn_placeholder", "status": "seeded", "spec_sections": ["6.7", " 7.6.3", " 12.2"], "focus": "spawn of a safe call with a placeholder in runtime-defined code gives a function"}
 ]

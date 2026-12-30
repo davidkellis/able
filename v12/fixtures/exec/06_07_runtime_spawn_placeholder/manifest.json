@@ -1,0 +1,9 @@
+{
+  "description": "spawn of a safe call with a placeholder in runtime-defined code gives a function",
+  "expect": {
+    "stdout": [
+      "13"
+    ],
+    "exit": 0
+  }
+}
