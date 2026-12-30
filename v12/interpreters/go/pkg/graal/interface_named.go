@@ -94,12 +94,12 @@ func validateNamedImplementationImports(scope *pkgScope) error {
 	return nil
 }
 
-func exportNamedImplementations(dst, src *pkgScope, prefix string) error {
+func exportNamedImplementations(dst, src *pkgScope, prefix string, own map[string]bool) error {
 	if src.types.globals == nil {
 		return nil
 	}
 	for name, impl := range src.types.globals.namedImpls {
-		if !src.private[name] && !strings.Contains(name, ".") {
+		if !src.private[name] && !own[name] && !strings.Contains(name, ".") {
 			if err := importNamedImplementation(dst, impl, prefix+name); err != nil {
 				return err
 			}

@@ -5,6 +5,7 @@ package typechecker
 import (
 	"fmt"
 
+	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
 )
 
@@ -21,7 +22,7 @@ func PrepareProgramForEvaluation(program *driver.Program) error {
 		if mod == nil || mod.AST == nil {
 			continue
 		}
-		env, impls, methods, _ := pc.buildPrelude(mod.AST.Imports, mod.Package)
+		env, impls, methods, _ := pc.buildPrelude(mod.AST.Imports, mod.Package, ast.OwnNames(mod.AST))
 		localTypes := moduleNominalTypeNames(mod.AST)
 		methods = excludeShadowedMethodSets(methods, mod.Package, localTypes)
 		impls = excludeShadowedImplementations(impls, mod.Package, mod.AST)

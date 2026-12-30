@@ -25,7 +25,7 @@ func collectPackageExports(scope *pkgScope, units map[string]*pkgScope) error {
 		imports: []*pkgScope{scope}}
 	view.types.globals = &globalScope{byName: map[string]*globalField{}, byID: map[string]*globalField{},
 		bridgeNames: map[string]string{}, methodNames: map[string][]*methodTarget{}}
-	if err := exportAll(view, scope); err != nil {
+	if err := exportAll(view, scope, nil); err != nil {
 		return err
 	}
 	for name := range scope.kernelNames {
@@ -61,7 +61,7 @@ func collectPackageExports(scope *pkgScope, units map[string]*pkgScope) error {
 		if target == nil {
 			return fmt.Errorf("%s: exported package %s is not loaded", scope.full, name)
 		}
-		if err := exportAll(view, target); err != nil {
+		if err := exportAll(view, target, nil); err != nil {
 			return err
 		}
 		if err := exportPackageGlobals(view, target); err != nil {

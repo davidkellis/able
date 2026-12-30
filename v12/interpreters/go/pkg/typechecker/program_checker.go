@@ -60,7 +60,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		if mod == nil || mod.AST == nil {
 			continue
 		}
-		env, impls, methods, importDiags := pc.buildPrelude(mod.AST.Imports, mod.Package)
+		env, impls, methods, importDiags := pc.buildPrelude(mod.AST.Imports, mod.Package, ast.OwnNames(mod.AST))
 		localTypes := moduleNominalTypeNames(mod.AST)
 		methods = excludeShadowedMethodSets(methods, mod.Package, localTypes)
 		impls = excludeShadowedImplementations(impls, mod.Package, mod.AST)
@@ -351,7 +351,9 @@ func (pc *ProgramChecker) clonePackageSummaries() map[string]PackageSummary {
 	return result
 }
 
-func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPackage string) (*Environment, []ImplementationSpec, []MethodSetSpec, []Diagnostic) {
+// buildPrelude binds what the imports bring. A wildcard import leaves out the
+// names in own.
+func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPackage string, own map[string]bool) (*Environment, []ImplementationSpec, []MethodSetSpec, []Diagnostic) {
 	env := NewEnvironment(nil)
 	var (
 		impls    []ImplementationSpec
@@ -427,6 +429,9 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 
 		if imp.IsWildcard {
 			for name, typ := range export.symbols {
+				if own[name] {
+					continue
+				}
 				if typ == nil {
 					typ = UnknownType{}
 				}
@@ -442,7 +447,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 				methodFunctions[name] = method
 				bindImport(name, typ, imp, pc.exportTypeNamespace(pkgName, name))
 			}
-			pc.addReexportsToEnv(pkgName, env)
+			pc.addReexportsToEnv(pkgName, env, own)
 			continue
 		}
 

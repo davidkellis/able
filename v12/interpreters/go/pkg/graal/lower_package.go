@@ -354,7 +354,7 @@ func linkImports(scope *pkgScope, units map[string]*pkgScope) error {
 			continue
 		}
 		if imp.IsWildcard {
-			if err := exportAll(scope, target); err != nil {
+			if err := exportAll(scope, target, ast.OwnNames(scope.ast)); err != nil {
 				return err
 			}
 		}

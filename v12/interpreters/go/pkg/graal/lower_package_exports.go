@@ -6,7 +6,7 @@ import (
 )
 
 func exportPackage(dst, src *pkgScope, alias string) error {
-	if err := exportNamedImplementations(dst, src, alias+"."); err != nil {
+	if err := exportNamedImplementations(dst, src, alias+".", nil); err != nil {
 		return err
 	}
 	for name := range src.types.aliases {
@@ -55,26 +55,26 @@ func exportPackage(dst, src *pkgScope, alias string) error {
 	return nil
 }
 
-func exportAll(dst, src *pkgScope) error {
-	if err := exportNamedImplementations(dst, src, ""); err != nil {
+func exportAll(dst, src *pkgScope, own map[string]bool) error {
+	if err := exportNamedImplementations(dst, src, "", own); err != nil {
 		return err
 	}
 	for name := range src.types.aliases {
-		if !src.private[name] && !strings.Contains(name, ".") {
+		if !src.private[name] && !own[name] && !strings.Contains(name, ".") {
 			if _, err := exportAlias(dst, src, name, name); err != nil {
 				return err
 			}
 		}
 	}
 	for name := range src.types.aliasTemplates {
-		if !src.private[name] && !strings.Contains(name, ".") {
+		if !src.private[name] && !own[name] && !strings.Contains(name, ".") {
 			if _, err := exportAlias(dst, src, name, name); err != nil {
 				return err
 			}
 		}
 	}
 	for name, template := range src.types.structTemplates {
-		if src.private[name] || strings.Contains(name, ".") {
+		if src.private[name] || own[name] || strings.Contains(name, ".") {
 			continue
 		}
 		if prior := dst.types.structTemplates[name]; prior != nil && prior != template {
@@ -83,14 +83,14 @@ func exportAll(dst, src *pkgScope) error {
 		dst.types.structTemplates[name] = template
 	}
 	for name := range src.generics {
-		if !src.private[name] && !strings.Contains(name, ".") {
+		if !src.private[name] && !own[name] && !strings.Contains(name, ".") {
 			if err := exportOne(dst, src, name, name); err != nil {
 				return err
 			}
 		}
 	}
 	for name, union := range src.types.unions {
-		if src.private[name] || strings.ContainsAny(name, ".:") {
+		if src.private[name] || own[name] || strings.ContainsAny(name, ".:") {
 			continue
 		}
 		if prior := dst.types.unions[name]; prior != nil {
@@ -102,7 +102,7 @@ func exportAll(dst, src *pkgScope) error {
 		dst.types.unions[name] = union
 	}
 	for name, template := range src.types.unionTemplates {
-		if src.private[name] || strings.Contains(name, ".") {
+		if src.private[name] || own[name] || strings.Contains(name, ".") {
 			continue
 		}
 		if prior := dst.types.unionTemplates[name]; prior != nil && prior != template {
@@ -111,7 +111,7 @@ func exportAll(dst, src *pkgScope) error {
 		dst.types.unionTemplates[name] = template
 	}
 	for name, sig := range src.fnByName {
-		if sig == nil || sig.subst != nil || sig.fn == nil || sig.fn.ID == nil || strings.Contains(name, ".") || src.private[name] {
+		if sig == nil || sig.subst != nil || sig.fn == nil || sig.fn.ID == nil || strings.Contains(name, ".") || src.private[name] || own[name] {
 			continue
 		}
 		if err := exportOne(dst, src, name, name); err != nil {
@@ -119,7 +119,7 @@ func exportAll(dst, src *pkgScope) error {
 		}
 	}
 	for name, layout := range src.structs {
-		if !exportableStruct(layout) || src.private[name] || strings.Contains(name, ".") {
+		if !exportableStruct(layout) || src.private[name] || own[name] || strings.Contains(name, ".") {
 			continue
 		}
 		if prior := dst.structs[name]; prior != nil && prior != layout {
@@ -128,7 +128,7 @@ func exportAll(dst, src *pkgScope) error {
 		dst.structs[name] = layout
 	}
 	for name, iface := range src.ifaces {
-		if !exportableInterface(src, name, iface) || src.private[name] || strings.Contains(name, ".") || strings.Contains(name, "/") || iface.template != nil {
+		if !exportableInterface(src, name, iface) || src.private[name] || own[name] || strings.Contains(name, ".") || strings.Contains(name, "/") || iface.template != nil {
 			continue
 		}
 		if existing := dst.ifaces[name]; existing != nil && existing != iface && !(existing.className == errorClass && iface.className == errorClass) {

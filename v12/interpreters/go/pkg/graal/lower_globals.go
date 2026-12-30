@@ -55,37 +55,7 @@ const globalErrorClass = "able/prog/UninitializedBindingError"
 func (field *globalField) binding() binding { return binding{slot: field.slot, typ: field.typ} }
 
 func globalPatternNames(target ast.AssignmentTarget) []*ast.Identifier {
-	var names []*ast.Identifier
-	var pattern func(ast.Pattern)
-	pattern = func(p ast.Pattern) {
-		switch p := p.(type) {
-		case *ast.Identifier:
-			if p.Name != "_" {
-				names = append(names, p)
-			}
-		case *ast.TypedPattern:
-			pattern(p.Pattern)
-		case *ast.ArrayPattern:
-			for _, item := range p.Elements {
-				pattern(item)
-			}
-			pattern(p.RestPattern)
-		case *ast.StructPattern:
-			for _, field := range p.Fields {
-				if field == nil {
-					continue
-				}
-				pattern(field.Pattern)
-				if field.Binding != nil {
-					pattern(field.Binding)
-				}
-			}
-		}
-	}
-	if p, ok := target.(ast.Pattern); ok {
-		pattern(p)
-	}
-	return names
+	return ast.PatternNames(target)
 }
 
 func prepareModuleGlobals(file string, module *ast.Module, units map[string]*pkgScope) error {
@@ -118,6 +88,7 @@ func prepareModuleGlobals(file string, module *ast.Module, units map[string]*pkg
 	}
 	// Dependencies have already been collected in loader order. Importing a
 	// value shares its identity and storage; it never copies the initializer.
+	own := ast.OwnNames(module)
 	for _, imp := range module.Imports {
 		target := publicPackageScope(units[joinPath(imp.PackagePath)])
 		if target == nil || target.types.globals == nil {
@@ -159,10 +130,12 @@ func prepareModuleGlobals(file string, module *ast.Module, units map[string]*pkg
 				scope.bridgeNames[name] = canonical
 			}
 			for name := range target.types.globals.methodNames {
-				importMethodBindings(scope, target.types.globals, name, name)
+				if !own[name] {
+					importMethodBindings(scope, target.types.globals, name, name)
+				}
 			}
 			for name := range target.types.globals.byName {
-				if !target.private[name] {
+				if !target.private[name] && !own[name] {
 					if err := add(name, name); err != nil {
 						return err
 					}

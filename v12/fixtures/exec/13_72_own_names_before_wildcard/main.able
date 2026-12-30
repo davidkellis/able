@@ -1,0 +1,20 @@
+## A name the package declares wins over the one `import pkg.*` brings; the rest
+## of the package, and its methods, stay available.
+import exec_13_72_own_names_before_wildcard.lib.*
+import exec_13_72_own_names_before_wildcard.lib
+struct Point { name: String }
+interface Shape for T { fn sides(self: Self) -> i64; }
+impl Shape for Point { fn sides(self: Self) -> i64 { 0 } }
+union Id = bool | i64
+type Name = i64
+limit: i64 := 7
+fn describe(s: String) -> String { `my ${s}` }
+fn pick<T>(a: T, b: T) -> T { b }
+fn norm(p: Point) -> String { p.name }
+fn main() -> void {
+  print(describe("x")); print(pick(1, 2)); print(limit)
+  p := Point { name: "mine" }
+  print(p.sides()); print(norm(p)); print(p.norm())
+  print(origin().norm()); print(show(origin())); print(lib.describe(4)); print(lib.limit)
+  n: Name := 3; id: Id := true; print(n); print(id)
+}

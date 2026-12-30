@@ -5841,6 +5841,11 @@ The `import` statement makes identifiers from other packages available in the cu
     *   `::` in imports is the rename operator only; package traversal continues to use dot (`.`). Outside imports and struct patterns, `::` has no meaning.
 *   **Scope**: Imports can occur at the top level of a file (package scope) or within any local scope (e.g., inside a function).
 *   **Binding Semantics**: Importing an identifier creates a new binding in the current scope. This binding refers to the same underlying definition (function, type, etc.) as the original identifier in the imported package.
+*   **Own names win over wildcard imports**: a name that the package declares at package level takes precedence over the same name from `import pkg.*`, so a name added to a library does not break the packages that use it. The library's definition stays reachable as `pkg.name` through a package import, and methods are not affected (§9.4). A selective import is a request for that very name: declaring it as well is a compile-time error.
+    ```able
+    import able.spec.*                             ## has a `describe` too
+    fn describe(s: String) -> String { `my ${s}` } ## `describe` means this one
+    ```
 *   **Qualified Access Is First-Class**: A package alias binding supports member access (`pkg.name`) that yields the exported runtime value. The resulting value can be passed around like any other value (e.g., `iter.map(pkg.to_ascii_lower)` or `fn f = pkg.some_helper`). Type aliases remain type-only and do not introduce runtime values.
 *   **Imports do not re-export**: names a package imports (selectively or by wildcard) are bindings in that package only. Another package that imports it sees them only if it `export`s them (`export Box`, `export * from pkg`).
 *   **Bundles**: a package may consist of `export * from` statements only. One import of it stands for an import of each of those packages: their methods and implementations are visible, and their public names are names of the bundle. The standard library's bundle for everyday code is `able.std`:

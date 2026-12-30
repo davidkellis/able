@@ -46,7 +46,7 @@ func (pc *ProgramChecker) resolveReexportedSymbol(pkgName, symbol string) (Type,
 	return pc.resolveReexportTarget(target)
 }
 
-func (pc *ProgramChecker) addReexportsToEnv(pkgName string, env *Environment) {
+func (pc *ProgramChecker) addReexportsToEnv(pkgName string, env *Environment, own map[string]bool) {
 	if env == nil || pkgName == "" {
 		return
 	}
@@ -56,7 +56,7 @@ func (pc *ProgramChecker) addReexportsToEnv(pkgName string, env *Environment) {
 			continue
 		}
 		name := strings.TrimPrefix(fq, prefix)
-		if env.HasInCurrentScope(name) {
+		if own[name] || env.HasInCurrentScope(name) {
 			continue
 		}
 		if typ, ok := pc.resolveReexportTarget(target); ok {

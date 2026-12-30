@@ -1,0 +1,11 @@
+struct Point { x: i64, y: i64 }
+methods Point { fn norm(self: Self) -> i64 { self.x + self.y } }
+interface Shape for T { fn area(self: Self) -> i64; }
+union Id = i64 | String
+type Name = String
+limit: i64 := 5
+fn describe(s: String) -> String { `lib ${s}` }
+fn describe(n: i64) -> String { `lib number ${n}` }
+fn pick<T>(a: T, b: T) -> T { a }
+fn origin() -> Point { Point { x: 3, y: 4 } }
+fn show(p: Point) -> String { `lib point ${p.x}` }
