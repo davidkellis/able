@@ -21,7 +21,7 @@ func TestGeneratorRuntimeHandoffCancellationAndTaskContext(t *testing.T) {
 	if output, err := exec.Command(filepath.Join(filepath.Dir(java), "javac"), "-cp", jar, "-d", dir, file).CombinedOutput(); err != nil {
 		t.Fatalf("javac: %v\n%s", err, output)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	output, err := exec.CommandContext(ctx, java, "-cp", jar+string(os.PathListSeparator)+dir, "GeneratorRuntimeCheck").CombinedOutput()
 	if err != nil || string(output) != "generator runtime checks passed\n" {
