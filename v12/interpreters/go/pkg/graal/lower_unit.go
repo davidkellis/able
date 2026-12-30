@@ -26,6 +26,9 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 		defer g.source(expr)()
 		return g.emitEvaluationFailure(expr, message)
 	}
+	if receiver := g.nilSafeReceiver(expr); receiver != nil {
+		return g.emitTransferExpr(receiver)
+	}
 	if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {
 		if err != nil {
 			return valType{}, err
@@ -45,7 +48,7 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 		if err == nil {
 			typ, err = g.emitUsingMethodCall(plan)
 		}
-	} else if plan, planErr := g.safeMemberCall(expr); plan != nil || planErr != nil {
+	} else if plan, planErr := g.evaluatedSafeMemberCall(expr); plan != nil || planErr != nil {
 		err = planErr
 		if err == nil {
 			typ, err = g.emitSafeMemberCall(plan)
@@ -95,6 +98,9 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 	if _, failed := g.evaluationFailureOf(expr); failed {
 		return valType{kind: kindNever}, nil
 	}
+	if receiver := g.nilSafeReceiver(expr); receiver != nil {
+		return g.inferType(receiver)
+	}
 	if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {
 		if err != nil {
 			return valType{}, err
@@ -114,7 +120,7 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 		if err == nil {
 			typ = plan.sig.ret
 		}
-	} else if plan, planErr := g.safeMemberCall(expr); plan != nil || planErr != nil {
+	} else if plan, planErr := g.evaluatedSafeMemberCall(expr); plan != nil || planErr != nil {
 		err = planErr
 		if err == nil {
 			typ, err = g.safeMemberCallType(plan)

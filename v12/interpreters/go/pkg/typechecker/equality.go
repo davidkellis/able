@@ -13,8 +13,19 @@ import (
 // singleton structs need no written implementation.
 
 func (c *Checker) equalityDiagnostics(expr *ast.BinaryExpression, leftType, rightType Type) []Diagnostic {
-	if isNilType(leftType) || isNilType(rightType) || isUnknownType(leftType) || isUnknownType(rightType) {
+	if isUnknownType(leftType) || isUnknownType(rightType) {
 		return nil
+	}
+	if left, right := isNilType(leftType), isNilType(rightType); left || right {
+		_, leftParameter := leftType.(TypeParameterType)
+		_, rightParameter := rightType.(TypeParameterType)
+		if left == right || leftParameter || rightParameter || !c.unrelatedEquality(leftType, rightType) {
+			return nil
+		}
+		return []Diagnostic{{
+			Message: fmt.Sprintf("typechecker: '%s' %s: the value is never nil", expr.Operator, noImplementationMessage(leftType, rightType)),
+			Node:    binaryDiagnosticNode(expr),
+		}}
 	}
 	if c.memberComparison(leftType, rightType) || c.memberComparison(rightType, leftType) {
 		return nil

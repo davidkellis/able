@@ -1087,5 +1087,9 @@
   {"id": "exec/06_08_compared_literal_types", "status": "seeded", "spec_sections": ["6.8", " 7.1.4", " 14.1.5"], "focus": "map literals typed by the union or value they meet"},
   {"id": "exec/06_07_runtime_recursive_union", "status": "seeded", "spec_sections": ["6.7", " 4.6"], "focus": "a recursive union declared by runtime-defined code"},
   {"id": "exec/07_01_local_generic_arguments", "status": "seeded", "spec_sections": ["7.1.4", " 7.2"], "focus": "local generic functions and lambdas passed to generic calls"},
-  {"id": "exec/06_07_runtime_local_generic_arguments", "status": "seeded", "spec_sections": ["6.7", " 7.1.4"], "focus": "local generic functions passed to generic calls in runtime-defined code"}
+  {"id": "exec/06_07_runtime_local_generic_arguments", "status": "seeded", "spec_sections": ["6.7", " 7.1.4"], "focus": "local generic functions passed to generic calls in runtime-defined code"},
+  {"id": "exec/07_06_placeholder_safe_call", "status": "seeded", "spec_sections": ["7.6.2", " 8.6.2"], "focus": "placeholders in a safe member call"},
+  {"id": "exec/14_01_05_generic_nil_comparison", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "comparing a value of a type parameter with nil"},
+  {"id": "exec/14_01_05_nil_comparison_diag", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "comparing a value that is never nil with nil"},
+  {"id": "exec/06_07_runtime_nil_arguments", "status": "seeded", "spec_sections": ["6.7", " 8.6.2", " 14.1.5"], "focus": "nil given to untyped parameters of runtime-defined code"}
 ]

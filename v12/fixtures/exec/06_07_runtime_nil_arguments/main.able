@@ -1,0 +1,21 @@
+## A parameter without a type is given nil: `?.` yields nil, `== nil` is true.
+struct P { n: i32 }
+methods P { fn #later(m: i32) -> i32 { #n * m } }
+p := dyn.def_package("lib")!!
+
+fn main() -> !void {
+  p.def("fn field(p) { p?.n }\nfn call(p) { p?.later(5) }\nfn partial(p) { f := p?.later(@); f(4) }\nfn chain(p) { p?.a?.b(3)?.c }")!
+  p.def("fn absent(v) { v == nil }\nfn own(p) { x := p?.n; if x == nil { \"none\" } else { \"some\" } }\nstruct Q { n: i32 }\nfn inside() -> String { own(Q { n: 1 }) + own(nil) + `${absent(3)}${absent(nil)}` }")!
+  dynimport lib.{field, call, partial, chain, absent, inside}
+  print(field(P { n: 2 }))
+  print(field(nil))
+  print(call(P { n: 2 }))
+  print(call(nil))
+  print(partial(P { n: 2 }))
+  print(partial(nil))
+  print(chain(nil))
+  print(absent(1))
+  print(absent(nil))
+  print(inside())
+  void
+}

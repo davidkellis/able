@@ -1,0 +1,8 @@
+{
+  "description": "comparing a value that is never nil with nil",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/14_01_05_nil_comparison_diag/main.able:1:27 typechecker: '==' has no implementation for i32 and nil: the value is never nil"
+    ]
+  }
+}
