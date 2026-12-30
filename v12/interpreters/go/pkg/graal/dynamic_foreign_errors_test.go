@@ -108,6 +108,7 @@ if changed:
 		t.Fatal(err)
 	}
 	t.Setenv("ABLEGRAAL", wrapper)
+	t.Setenv("ABLE_GRAAL_SERVE", "off") // the wrapper rewrites what one compilation wrote
 	body, err := compileFile(entry)
 	if err != nil {
 		t.Fatal(err)
