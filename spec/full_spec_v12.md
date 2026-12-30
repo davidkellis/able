@@ -1555,7 +1555,7 @@ Operators are evaluated in a specific order determined by precedence (higher bin
         2.  **Floating precedence:** If either operand is floating-point, both convert to the wider float (if any side is `f64`, promote both to `f64`; otherwise promote to `f32`). The expression type is that float. For `/`, two integer operands also convert to `f64` (see the division family). The integer-only operators (`//`, `%`, `/%`, bitwise) reject float operands.
         3.  **Integer-only rules (both operands are integers):**
             -   Identical signedness ⇒ promote both to the wider width while keeping signedness (e.g., `i16 + i64` → `i64`).
-            -   Mixed signed/unsigned ⇒ promote both to a signed type whose width can represent both ranges. Compute `needed_bits = max(width(lhs)+1, width(rhs)+1)` and choose the smallest signed type ≥ `needed_bits` (preferring `i16`, `i32`, `i64`, `i128`). If no built-in width suffices, emit a compile-time error requesting an explicit big-int implementation or narrowing cast.
+            -   Mixed signed/unsigned ⇒ promote both to the smallest signed type that can represent both ranges. Only the unsigned operand needs an extra bit, for the sign: compute `needed_bits = max(width(signed), width(unsigned) + 1)` and choose the smallest signed type of at least `needed_bits`. So `i64` with `u8`, `u16` or `u32` stays `i64`, `i32` with `u8` or `u16` stays `i32`, `i32` with `u32` gives `i64`, `i8` with `u16` gives `i32`, and `i64` with `u64` gives `i128`. If no built-in width suffices, emit a compile-time error requesting an explicit big-int implementation or narrowing cast.
             -   When the unsigned operand already subsumes the signed range (e.g., `u128` with `i32`), the compiler may keep the unsigned width to avoid unnecessary sign changes. Otherwise the signed rule above applies.
         4.  **Result type:** Arithmetic expressions evaluate to the promoted type. Assigning the result to an even wider type is allowed; narrowing to a smaller type requires an explicit conversion helper.
         5.  **Examples:**
@@ -1564,7 +1564,9 @@ Operators are evaluated in a specific order determined by precedence (higher bin
             total = total + 1      ## stays i64
 
             mix = 5_i8 + 10_u16    ## promotes to i32 (needs 17 bits)
-            wide = 1_u64 + (-1_i32) ## promotes to i65 ⇒ implemented as i128
+            wide = 1_u64 + (-1_i32) ## needs 65 bits ⇒ i128
+            byte = 7_u8
+            total = total * 10 + byte  ## i64 and u8 ⇒ i64
 
             precise = 1_000_000 + 0.5_f64  ## float wins ⇒ f64
             count: i32 = 3
@@ -1647,7 +1649,7 @@ Operators are evaluated in a specific order determined by precedence (higher bin
 *   **Member Access (`.`):** Access fields/methods, UFCS, static methods. See Section [9.4](#94-method-call-syntax-resolution).
 *   **Function Call (`()`):** Invokes functions/methods. See Section [7.4](#74-function-invocation).
 *   **Indexing (`[]`):** Access elements within indexable collections (e.g., `Array`). Relies on standard library interfaces (`Index`, `IndexMut`). See §14.
-*   **Range (`..`, `...`):** Create `Range` objects (inclusive `..`, exclusive `...`). See Section [8.2.3](#823-range-expressions).
+*   **Range (`..`, `...`):** Create `Range` objects (inclusive `..`, exclusive `...`). See Section [8.2.5](#825-range-expressions).
 *   **Declaration (`:=`):** Declares/initializes new variables. Evaluates to RHS. See Section [5.1](#51-operators---).
 *   **Assignment (`=`):** Reassigns existing variables or mutates locations. Evaluates to RHS. See Section [5.1](#51-operators---).
 *   **Compound Assignment (`+=`, etc.):** Shorthand (e.g., `a += b` is like `a = a + b`). Acts like `=`.
@@ -2384,7 +2386,7 @@ fn count_keys<K, V>(m: HashMap K V) -> i64 {   ## K: Hash + Eq is implied
   `await_send`, `close`, `is_closed`
 - `Mutex`: `new`, `lock`, `unlock`, `await_lock`
 - `RangeFactory`: `inclusive_range`, `exclusive_range`
-- `Range`: `is_inclusive`
+- `Range`: `is_inclusive`, `len`, `is_empty`, `contains`, `step_by` (§8.2.5)
 
 **Kernel handle aliases (opaque to Able code):**
 ```able
@@ -3401,8 +3403,10 @@ Provide a concise way to create iterable sequences of integers.
 ##### Syntax
 
 ```able
-StartExpr .. EndExpr   ## Inclusive range [StartExpr, EndExpr]
-StartExpr ... EndExpr  ## Exclusive range [StartExpr, EndExpr)
+StartExpr .. EndExpr         ## Inclusive range [StartExpr, EndExpr]
+StartExpr ... EndExpr        ## Exclusive range [StartExpr, EndExpr)
+StartExpr.up_to(EndExpr)     ## The same range as StartExpr .. EndExpr
+StartExpr.down_to(EndExpr)   ## Counts down from StartExpr to EndExpr, both included
 ```
 
 -   **`StartExpr`, `EndExpr`**: Integer expressions. An unsuffixed literal operand adopts the other operand's type (§6.1.1). Two different integer types are promoted as the operands of `+` are (§6.3.2), and the elements have the promoted type: with `lo: i32`, `lo...xs.len()` counts in `i64`. Two types without a promoted type (`i128` and `u128`) are a compile-time error.
@@ -3410,7 +3414,49 @@ StartExpr ... EndExpr  ## Exclusive range [StartExpr, EndExpr)
 
 ##### Semantics
 
--   Syntactic sugar for creating values (e.g., via `Range.inclusive`/`Range.exclusive`) that implement the `Iterable` interface and the `Range` protocol. See §14.
+-   A range expression creates a range value. It implements `Iterable T` for its element type `T` (§14.1.2) and is written `Range T` in types; `Range` alone is `Range i32`. The bounds are evaluated once, from left to right.
+-   **`..` and `...` count up.** A range whose end is below its start is empty, as is `a...a`; `a..a` has one element. So `0..xs.len() - 1` visits nothing when `xs` is empty.
+-   **`a.down_to(b)` counts down**, and is empty when `b` is above `a`. There is no other way to write a range that counts down.
+-   `up_to` and `down_to` are, like the wrapping and checked operations (§6.3.2), reserved intrinsic methods of the primitive integer types; no import is needed, and user method sets and implementations cannot replace them. Other types may define methods with these names. The argument is a bound like any other: a literal receiver or argument adopts the other's type, and two integer types are promoted. A negative receiver needs parentheses: `(-1).down_to(-5)`.
+-   A range may start or end at the smallest or largest value of its element type; no iteration computes a value outside the range.
+
+```able
+for i in 1..3 { print(i) }              ## 1 2 3
+for i in 3..1 { print(i) }              ## nothing
+for i in 0..-1 { print(i) }             ## nothing
+for i in 3.down_to(1) { print(i) }      ## 3 2 1
+for i in 1.down_to(3) { print(i) }      ## nothing
+for i in 0.down_to(-2) { print(i) }     ## 0 -1 -2
+for i in 254_u8..255 { print(i) }       ## 254 255
+n := 4_i64
+n.down_to(0).to_array()                 ## [4, 3, 2, 1, 0], an Array i64
+```
+
+##### Range values
+
+Ranges in both directions have one type, so a parameter `r: Range i32` accepts `1..3` and `3.down_to(1)`. Besides the operations of `Iterable`, a range has the following; each takes constant time.
+
+| Member | Meaning |
+|---|---|
+| `start`, `end`, `inclusive` | The bounds as written, and whether `end` is included |
+| `step: i64` | The difference between consecutive elements: 1 for `a..b`, -1 for `a.down_to(b)` |
+| `len() -> i64` | The number of elements; raises `OverflowError` when it exceeds `i64` |
+| `is_empty() -> bool` | Whether there are none |
+| `contains(value: T) -> bool` | Whether `value` is one of the elements |
+| `step_by(n: i64) -> Range T` | The first element and every `n`-th one after it, in the range's own direction; raises `RangeError` unless `n` is positive |
+
+Ranges implement `Eq` and `Hash`: two are equal when `start`, `end`, `inclusive` and `step` are (so `(1..3) != (1...4)`, although they have the same elements). `Display` writes them as source does.
+
+```able
+(3..1).len()                            ## 0
+(3..1).contains(2)                      ## false
+10.down_to(0).step_by(5).to_array()     ## [10, 5, 0]
+(0..10).step_by(5).to_array()           ## [0, 5, 10]
+(0...10).step_by(5).to_array()          ## [0, 5]
+(0..10).step_by(5).contains(7)          ## false
+(0..10).step_by(0)                      ## raises RangeError
+print(5.down_to(2))                     ## 5.down_to(2)
+```
 
 ### 8.3. Non-Local Jumps (`breakpoint` / `break`)
 

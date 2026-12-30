@@ -332,7 +332,7 @@ func variantKey(typ valType) string {
 
 func unionVariantAllowed(typ valType) bool {
 	switch typ.kind {
-	case kindFieldValue, kindHostHandle, kindWide, kindUnit, kindStruct, kindLong, kindFloat, kindDouble, kindBool, kindString, kindNil, kindInterface, kindArray, kindResult, kindOption, kindPolyFunc, kindFunc, kindFuture, kindChannel, kindMutex, kindDyn, kindRange, kindIter:
+	case kindFieldValue, kindHostHandle, kindWide, kindUnit, kindStruct, kindLong, kindFloat, kindDouble, kindBool, kindString, kindNil, kindInterface, kindArray, kindResult, kindOption, kindPolyFunc, kindFunc, kindFuture, kindChannel, kindMutex, kindDyn, kindIter:
 		return true
 	default:
 		return false
@@ -355,9 +355,6 @@ func unionVariantTag(union, variant valType, structs map[string]*structLayout) i
 		if candidate.same(variant) {
 			return i
 		}
-	}
-	if structForm, ok := rangeStructType(variant); ok {
-		return unionVariantTag(union, structForm, structs)
 	}
 	for i, candidate := range layout.variants {
 		if candidate.kind == kindFunc && variant.kind == kindFunc && equivalentFunctionCarrier(variant, candidate, structs) {

@@ -93,6 +93,30 @@ func (c *Checker) checkRangeExpression(env *Environment, expr *ast.RangeExpressi
 	return diags, rangeType
 }
 
+// checkRangeCall checks `a.up_to(b)` and `a.down_to(b)` with an integer `a` as
+// the range they denote; handled is false for every other call.
+func (c *Checker) checkRangeCall(env *Environment, call *ast.FunctionCall) (diags []Diagnostic, typ Type, handled bool) {
+	member := ast.RangeCallMember(call)
+	if member == nil || member.Safe {
+		return nil, nil, false
+	}
+	c.keepReceiverCheck(env, member.Object)
+	if receiver := c.receiverChecks[member.Object].typ; isUnknownType(receiver) || !isIntegerType(receiver) {
+		return nil, nil, false
+	}
+	delete(c.receiverChecks, member.Object)
+	expr := ast.RangeCall(call)
+	if expr == nil {
+		name := member.Member.(*ast.Identifier).Name
+		c.infer.set(call, UnknownType{})
+		return []Diagnostic{{Message: "typechecker: " + name + " takes one argument, the last bound of the range", Node: call}}, UnknownType{}, true
+	}
+	diags, typ = c.checkRangeExpression(env, expr)
+	c.infer.set(call.Callee, UnknownType{})
+	c.infer.set(call, typ)
+	return diags, typ, true
+}
+
 // kernelRangeField types a field of the kernel struct a range is a value of
 // (rangeStructName); both have the same fields.
 func kernelRangeField(t RangeType, name string) (Type, bool) {
@@ -101,6 +125,8 @@ func kernelRangeField(t RangeType, name string) (Type, bool) {
 		return typeWithoutLiteralMetadata(t.Element), true
 	case "inclusive":
 		return PrimitiveType{Kind: PrimitiveBool}, true
+	case "step":
+		return IntegerType{Suffix: "i64"}, true
 	}
 	return nil, false
 }
@@ -112,6 +138,26 @@ func rangeStructName(typ RangeType) string {
 		return "IntegerRange"
 	}
 	return "Range"
+}
+
+// integerRangeElement is the element type of the kernel's `IntegerRange T`
+// struct, which only the kernel names: it is a `Range T` value.
+func integerRangeElement(t Type) (Type, bool) {
+	var def StructType
+	var args []Type
+	switch value := t.(type) {
+	case AppliedType:
+		def, _ = value.Base.(StructType)
+		args = value.Arguments
+	case StructInstanceType:
+		def = StructType{StructName: value.StructName, Fields: value.Fields}
+		args = value.TypeArgs
+	}
+	if def.StructName != "IntegerRange" || len(args) != 1 ||
+		def.Fields["inclusive"] == nil || def.Fields["step"] == nil {
+		return nil, false
+	}
+	return args[0], true
 }
 
 // mixedIntegerRange reports range bounds of two different integer

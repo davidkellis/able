@@ -1,0 +1,28 @@
+{
+  "description": "integers of mixed signedness are promoted to the smallest signed type that holds both",
+  "expect": {
+    "stdout": [
+      "i64 i64 i64 i128",
+      "i32 i32 i64 i128",
+      "i16 i32 i16 i32",
+      "i128 17999999999999999995",
+      "3999999995 -205 -300000 -1 195",
+      "200 -5 -4000000005 60000",
+      "-1 3999999995",
+      "195",
+      "239999988060000",
+      "7",
+      "90210",
+      "3999999995",
+      "integer overflow",
+      "integer overflow",
+      "[-1, 0, 1, 2]",
+      "i64 i64 i128 i32 i64 i16",
+      "3999999995",
+      "7",
+      "4711",
+      "integer overflow"
+    ],
+    "exit": 0
+  }
+}

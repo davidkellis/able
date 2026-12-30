@@ -141,8 +141,8 @@ func TestDynamicLocalCompoundIntoStaticStorage(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	source := `fn main() {
  p:=dyn.def_package("locals.compound")!
- p.def("fn number()->i64 {3_i64};fn small()->i8 {2_i8};fn unsigned()->u8 {5_u8};fn word()->String {\"y\"}")!
- dynimport locals.compound.{number,small,unsigned,word}
+ p.def("fn number()->i64 {3_i64};fn small()->i8 {2_i8};fn unsigned()->u8 {5_u8};fn wide()->u64 {5_u64};fn word()->String {\"y\"}")!
+ dynimport locals.compound.{number,small,unsigned,wide,word}
  value:=number();total:i64:=10_i64
  total+=value;print(total);total-=value;print(total)
  total*=value;print(total);total%=value;print(total)
@@ -151,9 +151,10 @@ func TestDynamicLocalCompoundIntoStaticStorage(t *testing.T) {
  fraction/=tiny;print(fraction)
  amount:=unsigned();byte:u8:=250_u8;byte+=amount;print(byte)
  do {byte+=amount} rescue {case _:Error=>print("overflow")}
- do {total+=amount} rescue {case _:Error=>print("promotion mismatch")}
+ total+=amount;print(total);large:=wide()
+ do {total+=large} rescue {case _:Error=>print("promotion mismatch")}
 }`
-	want := "13\n10\n30\n0\nxy\n3.5\n1.75\n255\noverflow\npromotion mismatch\n"
+	want := "13\n10\n30\n0\nxy\n3.5\n1.75\n255\noverflow\n5\npromotion mismatch\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "dynamic_local_static_compound.able", source)); got != want {
 		t.Fatalf("dynamic compound result conversion: %q", got)
 	}

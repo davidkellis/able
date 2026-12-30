@@ -565,9 +565,6 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 				// `e.cause()!!`: every value of `?Error` is a failure.
 				return valType{}, g.fail(n, "a method cannot be called here: the receiver never yields a value, because every value it can hold is nil or an Error")
 			}
-			if structForm, ok := rangeStructType(obj); ok {
-				obj = structForm
-			}
 			id, ok := mem.Member.(*ast.Identifier)
 			if ok {
 				if candidate, found, err := g.memberCallable(obj, id.Name, n.Arguments, n.TypeArguments, mem); found || err != nil {
@@ -886,7 +883,7 @@ func emitStructInit(pool *constPool, layout *structLayout) (methodInfo, error) {
 			a.newObject(outcomeClass)
 			a.dup()
 			a.invoke(0xb7, outcomeClass, "<init>", "()V", true)
-		case kindHostHandle, kindFieldValue, kindInterface, kindFuture, kindChannel, kindMutex, kindFunc, kindPolyFunc, kindIter, kindRange, kindDyn, kindDefinition:
+		case kindHostHandle, kindFieldValue, kindInterface, kindFuture, kindChannel, kindMutex, kindFunc, kindPolyFunc, kindIter, kindDyn, kindDefinition:
 			a.aconstNull()
 			a.checkcast(field.typ.class)
 		case kindUnion:

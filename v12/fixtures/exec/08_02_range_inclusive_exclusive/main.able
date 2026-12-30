@@ -1,6 +1,6 @@
 package exec_08_02_range_inclusive_exclusive
 
-## Semantics: inclusive/exclusive ranges iterate in ascending and descending order.
+## Semantics: inclusive/exclusive ranges count up; `down_to` counts down.
 
 fn append(acc: String, value: i32) -> String {
   if acc == "" { `${value}` } else { `${acc} ${value}` }
@@ -20,16 +20,15 @@ fn main() -> void {
   print(`exc ${exclusive}`)
 
   descending := ""
-  for v in 3..1 {
+  for v in 3.down_to(1) {
     descending = append(descending, v)
   }
   print(`desc ${descending}`)
 
-  descending_ex := ""
-  for v in 3...1 {
-    descending_ex = append(descending_ex, v)
-  }
-  print(`desc_ex ${descending_ex}`)
+  reversed := ""
+  for v in 3..1 { reversed = append(reversed, v) }
+  for v in 3...1 { reversed = append(reversed, v) }
+  print(`reversed [${reversed}]`)
 
   negative := ""
   for v in -2..1 {

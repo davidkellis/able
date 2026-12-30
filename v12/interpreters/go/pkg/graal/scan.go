@@ -243,6 +243,9 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 		}
 		return g.scanExpr(native)
 	}
+	if ranged := g.rangeCall(expr); ranged != nil {
+		return g.scanExpr(ranged)
+	}
 	if plan, err := g.prepareUsingMethodCall(expr); plan != nil || err != nil {
 		if err != nil {
 			return err

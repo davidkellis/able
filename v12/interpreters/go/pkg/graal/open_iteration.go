@@ -113,8 +113,10 @@ func (g *gen) semanticIteration(typ valType) (iterationView, error) {
 	switch typ.kind {
 	case kindArray:
 		return iterationView{native: typ.elem != nil}, nil
-	case kindRange:
-		return iterationView{native: true}, nil
+	case kindStruct:
+		if _, ok := rangeElement(typ); ok {
+			return iterationView{native: true}, nil
+		}
 	}
 	if typ.kind != kindStruct && typ.kind != kindChannel && typ.kind != kindInterface {
 		return iterationView{}, nil
@@ -185,6 +187,8 @@ func (g *gen) semanticIterationViews(pool *constPool, class string, typ valType,
 		elem := longType()
 		if typ.elem != nil {
 			elem = *typ.elem
+		} else if bounds, ok := rangeElement(typ); ok {
+			elem = bounds
 		}
 		if err := add("element", "("+value+"J)"+value, 4, func(a *assembler, context *gen) error {
 			if typ.kind == kindArray {
@@ -213,17 +217,17 @@ func (g *gen) semanticIterationViews(pool *constPool, class string, typ valType,
 			return methods, err
 		}
 		err := add("rangeBounds", "("+value+")[J", 2, func(a *assembler, context *gen) error {
-			a.iconst(3)
+			a.iconst(4)
 			a.newPrimArray(11, "[J")
-			for i, field := range []string{"start", "end", "inclusive"} {
+			for i, field := range []string{"start", "end", "inclusive", "step"} {
 				a.dup()
 				a.iconst(i)
 				receiver(a, context)
+				if err := context.getRangeField(typ, field); err != nil {
+					return err
+				}
 				if field == "inclusive" {
-					a.getfield(rangeClass, field, "Z")
 					a.i2l()
-				} else {
-					a.getfield(rangeClass, field, "J")
 				}
 				a.xastore(0x50, vinfo{kind: vtLong})
 			}

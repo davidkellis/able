@@ -54,7 +54,7 @@ func shapeCannotMatch(pattern ast.Pattern, subject valType) bool {
 	for _, alternative := range patternAlternatives(subject) {
 		array, isArray := pattern.(*ast.ArrayPattern)
 		switch alternative.kind {
-		case kindInterface, kindFieldValue, kindDyn, kindNever, kindFuture, kindRange:
+		case kindInterface, kindFieldValue, kindDyn, kindNever, kindFuture:
 			return false
 		case kindArray:
 			if isArray && (alternative.elem == nil || !elementsCannotMatch(array, *alternative.elem)) {

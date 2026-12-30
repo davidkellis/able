@@ -173,8 +173,8 @@ func TestBinaryExpressionReportsU128WithSignedOperand(t *testing.T) {
 func TestBinaryExpressionReportsOverflowWhenNoWidthAvailable(t *testing.T) {
 	checker := New()
 	i128 := ast.IntegerTypeI128
-	u64 := ast.IntegerTypeU64
-	expr := ast.Bin("+", ast.IntTyped(1, &i128), ast.IntTyped(2, &u64))
+	u128 := ast.IntegerTypeU128
+	expr := ast.Bin("+", ast.IntTyped(1, &i128), ast.IntTyped(2, &u128))
 	assign := ast.Assign(ast.ID("value"), expr)
 	module := ast.NewModule([]ast.Statement{assign}, nil, nil)
 
@@ -185,7 +185,7 @@ func TestBinaryExpressionReportsOverflowWhenNoWidthAvailable(t *testing.T) {
 	if len(diags) == 0 {
 		t.Fatalf("expected diagnostics for exceeding width")
 	}
-	if want := "has no result type for i128 and u64"; !strings.Contains(diags[0].Message, want) {
+	if want := "has no result type for i128 and u128"; !strings.Contains(diags[0].Message, want) {
 		t.Fatalf("expected diagnostic to mention %q, got %q", want, diags[0].Message)
 	}
 }
@@ -383,4 +383,22 @@ func TestRatioExponentRejected(t *testing.T) {
 func explicitI32Zero() ast.Expression {
 	i32 := ast.IntegerTypeI32
 	return ast.IntTyped(0, &i32)
+}
+
+// The table of spec 6.3.2: only the unsigned operand needs an extra bit.
+func TestMixedSignednessPromotion(t *testing.T) {
+	for _, tc := range []struct{ left, right, want string }{
+		{"i64", "u8", "i64"}, {"i64", "u16", "i64"}, {"u32", "i64", "i64"}, {"i64", "u64", "i128"},
+		{"i32", "u8", "i32"}, {"u16", "i32", "i32"}, {"i32", "u32", "i64"}, {"i32", "u64", "i128"},
+		{"i16", "u8", "i16"}, {"i16", "u16", "i32"}, {"i8", "u8", "i16"}, {"i8", "u16", "i32"},
+		{"i128", "u64", "i128"}, {"i8", "i32", "i32"}, {"u8", "u64", "u64"},
+	} {
+		got, problem := promoteIntegerSuffixes(tc.left, tc.right)
+		if got != tc.want || problem != "" {
+			t.Errorf("%s with %s: got %q %s, want %s", tc.left, tc.right, got, problem, tc.want)
+		}
+	}
+	if got, problem := promoteIntegerSuffixes("i128", "u128"); problem == "" {
+		t.Errorf("i128 with u128: got %s, want no type", got)
+	}
 }

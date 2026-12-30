@@ -90,7 +90,7 @@ func foreignSlotClasses(slot ifaceMethod) string {
 		}
 		seen[key] = true
 		switch value.kind {
-		case kindStruct, kindInterface, kindUnion, kindFunc, kindArray, kindRange, kindIter:
+		case kindStruct, kindInterface, kindUnion, kindFunc, kindArray, kindIter:
 			classes[strings.ReplaceAll(value.class, "/", ".")] = true
 		}
 		if value.elem != nil {

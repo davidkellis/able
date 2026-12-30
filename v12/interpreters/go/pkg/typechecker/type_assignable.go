@@ -116,6 +116,9 @@ func typeFits(from, to Type) bool {
 		if rng, ok := from.(RangeType); ok {
 			return invariantTypeEquivalent(rng.Element, target.Element)
 		}
+		if elem, ok := integerRangeElement(from); ok {
+			return invariantTypeEquivalent(elem, target.Element)
+		}
 		return false
 	case IteratorType:
 		if iter, ok := from.(IteratorType); ok {

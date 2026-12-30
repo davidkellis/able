@@ -462,17 +462,10 @@ func (g *gen) checkIntegerRange(typ valType) {
 	g.a.invoke(0xb8, "able/prog/Numerics", "check", "(JIZ)J", false)
 }
 
+// integerPromotion has more than 128 bits when no integer type holds both.
 func integerPromotion(left, right valType) valType {
-	bits := max(left.bits(), right.bits())
-	if left.unsigned == right.unsigned {
-		return integerType(bits, left.unsigned)
-	}
-	for _, width := range []int{16, 32, 64, 128} {
-		if width > bits {
-			return integerType(width, false)
-		}
-	}
-	return integerType(256, false)
+	bits, signed := typechecker.PromotedInteger(left.bits(), !left.unsigned, right.bits(), !right.unsigned)
+	return integerType(bits, !signed)
 }
 
 func integerLiteralExpected(got, want valType, at ast.Node) bool {
