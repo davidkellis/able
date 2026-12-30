@@ -92,6 +92,8 @@ func (ctx *parseContext) parseStatement(node *sitter.Node) (ast.Statement, error
 			return nil, wrapParseError(bodyNode, err)
 		}
 		return annotateStatement(ast.NewLoopExpression(body), node), nil
+	case "each_statement":
+		return ctx.parseEachStatement(node)
 	case "for_statement":
 		return ctx.parseForLoop(node)
 	case "break_statement":
