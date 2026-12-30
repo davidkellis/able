@@ -115,3 +115,5 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - A library package that a program imports statically and also loads by
   `dynimport` (16.x). Now: two copies, each with its own package variables and
   its own initialization.
+- Range bounds of different integer types (`lo...xs.len()` with an `i32` `lo`).
+  Now: rejected; `lo + xs.len()` and `lo < xs.len()` widen (6.3.2).
