@@ -48,7 +48,7 @@ func (g *gen) openMemberCall(expr ast.Expression) (*openMemberCallPlan, error) {
 	}
 	callableName := lexicalUFCSName([]ast.Node{member})
 	if callableName == "" {
-		callableName = name.Name
+		callableName = freeFunctionName([]ast.Node{member}, name.Name)
 	}
 	_, imported := g.dynFunctionBinding(ast.ID(callableName))
 	// A free callable with no first parameter cannot receive a UFCS receiver.

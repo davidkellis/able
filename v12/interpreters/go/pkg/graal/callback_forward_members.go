@@ -52,8 +52,9 @@ func (p *callbackInputProbe) forwardedMemberInputs(g *gen, member *ast.MemberAcc
 			}
 		}
 	} else {
-		for _, target := range functionGroup(g.fns[name.Name], g.generics[name.Name]) {
-			if target.fn != nil && target.fn.IsPrivate && target.home != nil && target.home.types.globals != activeGlobals {
+		function := freeFunctionName([]ast.Node{member}, name.Name)
+		for _, target := range functionGroup(g.fns[function], g.generics[function]) {
+			if target.fn != nil && target.fn.IsPrivate && function == name.Name && target.home != nil && target.home.types.globals != activeGlobals {
 				continue
 			}
 			if !constraints.forwarded(p.forwardedCandidateInputs(g, target, &full, index+1)) {

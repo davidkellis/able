@@ -40,7 +40,7 @@ func (p *callbackInputProbe) forwardedInputs(g *gen, call *ast.FunctionCall, ind
 	}
 	var constraints callbackInputConstraints
 	for _, target := range g.callbackForwardGroup(call.Callee) {
-		if target.fn != nil && target.fn.IsPrivate && target.home != nil && target.home.types.globals != activeGlobals {
+		if target.fn != nil && target.fn.IsPrivate && !namesRuleImport(call.Callee) && target.home != nil && target.home.types.globals != activeGlobals {
 			continue
 		}
 		inputs, viable, known := p.forwardedCandidateInputs(g, target, call, index)

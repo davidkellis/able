@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/derive"
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/shadow"
 )
@@ -58,6 +59,7 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 	modules := map[string]*ast.Module{}
 	for _, mod := range program.Modules {
 		if mod != nil {
+			derive.DropRules(mod.AST)
 			modules[mod.Package] = mod.AST
 		}
 	}
@@ -296,6 +298,23 @@ func privateNames(module *ast.Module) map[string]bool {
 	return priv
 }
 
+// importedScope is where an import finds a name: what the package makes
+// public, or for code of a derive rule all that the package declares.
+func importedScope(imp *ast.ImportStatement, units map[string]*pkgScope, name string) *pkgScope {
+	scope := units[joinPath(imp.PackagePath)]
+	if imp.ForRule && scope != nil && derive.DeclaresName(scope.ast, name) {
+		return scope
+	}
+	return publicPackageScope(scope)
+}
+
+// namesRuleImport reports a function name that a derive rule brought along: it
+// may be private to the rule's package.
+func namesRuleImport(callee ast.Expression) bool {
+	id, ok := callee.(*ast.Identifier)
+	return ok && strings.Contains(id.Name, "$rule")
+}
+
 func linkImports(scope *pkgScope, units map[string]*pkgScope) error {
 	if scope.ast == nil {
 		return nil
@@ -314,6 +333,8 @@ func linkImports(scope *pkgScope, units map[string]*pkgScope) error {
 			if !slices.Contains(scope.imports, target) {
 				scope.blockImports = append(scope.blockImports, target)
 			}
+		} else if imp.ForRule && !slices.Contains(scope.imports, target) {
+			scope.blockImports = append(scope.blockImports, target) // names only
 		}
 		if !slices.Contains(scope.imports, target) {
 			scope.imports = append(scope.imports, target)
@@ -345,7 +366,11 @@ func linkImports(scope *pkgScope, units map[string]*pkgScope) error {
 			if sel.Alias != nil {
 				local = sel.Alias.Name
 			}
-			if err := exportOne(scope, target, sel.Name.Name, local); err != nil {
+			export := exportOne
+			if imp.ForRule {
+				export = exportNamed
+			}
+			if err := export(scope, importedScope(imp, units, sel.Name.Name), sel.Name.Name, local); err != nil {
 				return err
 			}
 		}
