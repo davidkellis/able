@@ -1,0 +1,19 @@
+{
+  "description": "Composite interfaces, bounds of a type and aliases with a union whose members implement the parts.",
+  "expect": {
+    "stdout": [
+      "a1.0b2.0a1.0",
+      "11",
+      "4",
+      "nil",
+      "b",
+      "2.0",
+      "a1.0",
+      "1.0",
+      "a",
+      "b",
+      "A"
+    ],
+    "exit": 0
+  }
+}

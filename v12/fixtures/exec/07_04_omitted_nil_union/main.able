@@ -1,0 +1,40 @@
+package exec_07_04_omitted_nil_union
+
+type MaybeInt = ?i64
+union Extra = nil | i64 | String
+union Opt T = nil | T
+
+struct Box { name: String }
+
+methods Box {
+  fn seal(self: Self, data: String, context: ?(i64 | String)) -> String {
+    context match { case nil => "none", case _ => "some" }
+  }
+  fn made(data: String, context: Extra) -> String {
+    context match { case nil => "none", case _ => "some" }
+  }
+}
+
+fn aliased(data: String, context: MaybeInt) -> String { context match { case nil => "none", case _ => "some" } }
+fn named(data: String, context: Extra) -> String { context match { case nil => "none", case _ => "some" } }
+fn generic<T>(data: T, context: Opt i64) -> String { context match { case nil => "none", case _ => "some" } }
+fn over(a: i64, b: ?(i64 | String)) -> String { b match { case nil => "none", case _ => "some" } }
+fn over(a: String, b: String, c: i64) -> String { "x" }
+fn result(a: i64, b: !nil) -> String { b match { case nil => "none", case _ => "some" } }
+
+fn main() -> void {
+  box := Box { name: "a" }
+  print(box.seal("x"))
+  print(Box.made("x"))
+  print(aliased("x"))
+  print(named("x"))
+  print(generic("x"))
+  print(named("x", 3))
+  print(over(3))
+  print(result(3))
+  print("x" |> named)
+  p := dyn.def_package("omitted.unions")!!
+  p.def("union Extra = nil | i64 | String; fn named(data: String, context: Extra) -> String { context match { case nil => \"none\", case _ => \"some\" } }; fn inline(data: String, context: ?(i64 | String)) -> String { context match { case nil => \"none\", case _ => \"some\" } }")!!
+  dynimport omitted.unions.{named::later, inline}
+  print(later("x")); print(inline("x")); print(inline("x", 3))
+}

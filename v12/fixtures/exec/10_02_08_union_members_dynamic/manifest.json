@@ -1,0 +1,14 @@
+{
+  "description": "A union in run-time code has what its members have.",
+  "expect": {
+    "stdout": [
+      "1.0",
+      "square",
+      "3.0",
+      "1.0",
+      "2.0",
+      "square"
+    ],
+    "exit": 0
+  }
+}

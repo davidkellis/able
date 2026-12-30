@@ -1,0 +1,51 @@
+package exec_10_02_08_union_members_diag
+
+interface Area for T { fn area(self: Self) -> f64 }
+interface Holder E for T { fn held(self: Self) -> E }
+interface Same for T { fn same_as(self: Self, other: Self) -> bool }
+interface Copy for T { fn copy(self: Self) -> Self }
+interface Make for T { fn make() -> Self; fn tag(self: Self) -> String }
+interface Left for T { fn side(self: Self) -> String }
+interface Right for T { fn side(self: Self) -> String }
+struct A;
+struct B;
+struct C;
+impl Area for A { fn area(self: Self) -> f64 { 1.0 } }
+impl Area for B { fn area(self: Self) -> f64 { 2.0 } }
+impl Holder i64 for A { fn held(self: Self) -> i64 { 1 } }
+impl Holder String for B { fn held(self: Self) -> String { "b" } }
+impl Same for A { fn same_as(self: Self, other: Self) -> bool { true } }
+impl Same for B { fn same_as(self: Self, other: Self) -> bool { true } }
+impl Copy for A { fn copy(self: Self) -> Self { self } }
+impl Copy for B { fn copy(self: Self) -> Self { self } }
+impl Make for A { fn make() -> Self { A } fn tag(self: Self) -> String { "a" } }
+impl Make for B { fn make() -> Self { B } fn tag(self: Self) -> String { "b" } }
+impl Left for A { fn side(self: Self) -> String { "l" } }
+impl Left for B { fn side(self: Self) -> String { "l" } }
+impl Right for A { fn side(self: Self) -> String { "r" } }
+impl Right for B { fn side(self: Self) -> String { "r" } }
+methods A { fn one(self: Self, x: i64) -> i64 { x } fn two(self: Self) -> i64 { 1 } fn all(self: Self) -> i64 { 1 } }
+methods B { fn one(self: Self, x: String) -> i64 { 1 } fn two(self: Self) -> String { "" } fn all(self: Self) -> i64 { 1 } }
+union AB = A | B
+union ABC = A | B | C
+fn ab() -> AB { A }
+fn abc() -> ABC { A }
+fn maybe() -> ?A { A }
+fn failing() -> !A { A }
+fn need<T: Area>(x: T) -> void { }
+fn main() -> void {
+  abc().area()
+  need(abc())
+  maybe().area()
+  failing().area()
+  need(maybe())
+  ab().held()
+  ab().same_as(ab())
+  ab().copy()
+  ab().tag()
+  ab().side()
+  ab().one(1)
+  ab().two()
+  abc().all()
+  ab().area(1)
+}

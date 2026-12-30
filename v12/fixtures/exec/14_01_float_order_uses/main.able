@@ -1,0 +1,52 @@
+package exec_14_01_float_order_uses
+
+## The total order of floats in a named choice, a heap search, a pair and a tree.
+import able.collections.array
+import able.numbers.float
+import able.collections.heap.{Heap}
+import able.collections.tree_set.{TreeSet}
+
+
+Down = impl Ord for f64 {
+  fn cmp(self: Self, other: Self) -> Ordering { if self < other { Greater } elsif self > other { Less } else { Equal } }
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
+}
+fn less<T: Ord>(a: T, b: T) -> bool { a < b }
+struct Pair A B { a: A, b: B }
+derive Ord for Pair A B
+fn largest<T: Ord>(items: Array T) -> ?T {
+  best: ?T := nil
+  for item in items {
+    best match {
+      case nil => { best = item },
+      case b: T => { if item > b { best = item } }
+    }
+  }
+  best
+}
+fn find<T: Ord>(items: Array T, wanted: T) -> i64 {
+  lo := 0
+  hi := items.len()
+  while lo < hi {
+    mid := (lo + hi) // 2
+    if items.read_slot(mid) < wanted { lo = mid + 1 } else { hi = mid }
+  }
+  lo
+}
+fn main() -> void {
+  nan := f64.nan()
+  print(less(1.0, 2.0) using Down)
+  print(largest([1.0, nan, 5.0]))
+  print(find([1.0, 2.0, nan], nan))
+  print(Pair { a: nan, b: 1 } < Pair { a: nan, b: 2 })
+  s: TreeSet f64 := TreeSet.new()
+  s.add(nan)
+  s.add(1.0)
+  s.add(nan)
+  print(s)
+  xs := [2.0, nan, 1.0]
+  xs.sort()
+  print(xs)
+  xs.sort_by { x => -x }
+  print(xs)
+}

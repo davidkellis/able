@@ -363,8 +363,8 @@ func (g *gen) scanGlobalDeclaration(expr *ast.AssignmentExpression) error {
 	}
 	previous, hinted := g.hint, g.hinted
 	g.hint, g.hinted = bound, true
+	defer func() { g.hint, g.hinted = previous, hinted }()
 	typ, err := g.inferHandleType(expr.Right)
-	g.hint, g.hinted = previous, hinted
 	if err != nil {
 		return err
 	}

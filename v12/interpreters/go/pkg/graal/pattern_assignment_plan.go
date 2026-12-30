@@ -341,7 +341,7 @@ func (g *gen) resolvePendingPatternBinding(name string, typ valType, op ast.Assi
 		return nil
 	}
 	if op == ast.AssignmentDeclare {
-		return g.fail(pending.at, "%s is already declared", name)
+		return g.fail(pending.at, "%s is already declared", sourceVariableName(name))
 	}
 	bound := g.allocSlot(typ)
 	g.bindings[name] = bound

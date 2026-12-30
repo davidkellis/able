@@ -1,0 +1,27 @@
+package exec_10_02_08_union_members_json
+
+import able.collections.array
+
+interface Size for T { fn size(self: Self) -> i64; fn label(self: Self) -> String { `size ${self.size()}` } }
+impl Size for i64 { fn size(self: Self) -> i64 { 1 } }
+impl Size for String { fn size(self: Self) -> i64 { 10 } }
+struct Leaf T { value: T }
+struct Fork T { left: Tree T, right: Tree T }
+impl<T: Size> Size for Leaf T { fn size(self: Self) -> i64 { self.value.size() } }
+impl<T: Size> Size for Fork T { fn size(self: Self) -> i64 { self.left.size() + self.right.size() } }
+union Tree T = Leaf T | Fork T
+impl<T: Size> Size for Array T { fn size(self: Self) -> i64 { n := 0; for x in self { n = n + x.size() }; n } }
+union Json = i64 | String | Array Json
+
+fn measure<T: Size>(t: Tree T) -> i64 { t.size() }
+fn sized<T: Size>(t: T) -> String { t.label() }
+fn tree(i: i64) -> Tree i64 { if i == 0 { Leaf { value: 5 } } else { Fork { left: tree(i - 1), right: tree(0) } } }
+fn json() -> Json { [1, "a", ["b", 2]] }
+
+fn main() -> void {
+  print(tree(3).size())
+  print(measure(tree(2)))
+  print(sized(tree(1)))
+  print(json().size())
+  print(sized(json()))
+}

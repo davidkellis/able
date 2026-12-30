@@ -137,6 +137,11 @@ func (g *gen) partialMember(mem *ast.MemberAccessExpression, value valType, args
 			probe(params)
 		}
 	}
+	if followed, err := g.followedMethod(value, id.Name); err != nil {
+		return nil, err
+	} else if followed != nil {
+		probe(followed.params[1:])
+	}
 	for _, method := range methods {
 		if !method.method.generic && (!method.method.staticOnly || value.kind != kindInterface) {
 			probe(method.method.params)

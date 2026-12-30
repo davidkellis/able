@@ -93,6 +93,8 @@ func (c *Checker) initBuiltinInterfaces() {
 		{"Ord", IntegerType{Suffix: "u32"}},
 		{"Ord", IntegerType{Suffix: "u64"}},
 		{"Ord", IntegerType{Suffix: "u128"}},
+		{"Ord", FloatType{Suffix: "f32"}},
+		{"Ord", FloatType{Suffix: "f64"}},
 		{"Error", StructType{StructName: "FutureError"}},
 	} {
 		interfaceArgs := []Type{entry.typ}

@@ -1,0 +1,27 @@
+{
+  "description": "a condition with := narrows an outer name in its branch",
+  "expect": {
+    "stdout": [
+      "1 a",
+      "2 a",
+      "4 a",
+      "5 a",
+      "none",
+      "1 b",
+      "b",
+      "6 c",
+      "7 c",
+      "8 c",
+      "20 c",
+      "21 c",
+      "22 c",
+      "9 c",
+      "10 c",
+      "11 c",
+      "truthy",
+      "c",
+      "13 d"
+    ],
+    "exit": 0
+  }
+}

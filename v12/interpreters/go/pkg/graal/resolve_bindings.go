@@ -158,10 +158,7 @@ func (r *bindingResolver) function(params []*ast.FunctionParameter, body *ast.Bl
 		}
 	}
 	r.receiver = firstParameterID(params)
-	if body == nil {
-		return nil
-	}
-	return r.statements(body.Body)
+	return r.block(body) // `name := ...` may shadow a parameter
 }
 
 func (r *bindingResolver) block(body *ast.BlockExpression) error {
@@ -220,10 +217,7 @@ func (r *bindingResolver) statements(body []ast.Statement) error {
 			}
 			r.push()
 			n.Pattern = r.pattern(n.Pattern, true)
-			var err error
-			if n.Body != nil {
-				err = r.statements(n.Body.Body)
-			}
+			err := r.block(n.Body)
 			r.pop()
 			if err != nil {
 				return err

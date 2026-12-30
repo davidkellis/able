@@ -47,7 +47,11 @@ func typeImplementsClass(got valType, class string, structs map[string]*structLa
 			return false
 		}
 	}
-	return outcomeHasStructuralEquality(got, class, structs)
+	if outcomeHasStructuralEquality(got, class, structs) {
+		return true
+	}
+	follows, err := followUnionMembers(got, allIfaces[class], structs)
+	return follows && err == nil
 }
 
 func layoutByClassName(structs map[string]*structLayout, class string) *structLayout {

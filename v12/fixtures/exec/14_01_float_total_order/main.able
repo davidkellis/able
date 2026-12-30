@@ -1,0 +1,76 @@
+package exec_14_01_float_total_order
+
+## Floats implement Ord: a total order with NaN last and equal to itself, and
+## -0.0 equal to 0.0. Code that knows a float only through `T: Ord` compares it
+## that way with `<`; everywhere else `<` is IEEE 754 (14.1.5).
+import able.collections.array
+import able.collections.tree_map.{TreeMap}
+import able.collections.heap.{Heap}
+import able.core.iteration
+import able.numbers.float
+
+struct P { a: f64, b: i64 }
+derive PartialEq, PartialOrd for P
+struct Q { a: f64, b: i64 }
+derive Ord for Q
+struct Box T { value: T }
+derive Ord for Box T
+struct Pile T where T: Ord { items: Array T }
+
+methods Pile T where T: Ord {
+  fn top_first(self: Self) -> bool { self.items.read_slot(0) < self.items.read_slot(1) }
+  fn both(self: Self) -> String {
+    f := { a: T, b: T => a < b }
+    `${f(self.items.read_slot(0), self.items.read_slot(1))} ${f(self.items.read_slot(1), self.items.read_slot(0))}`
+  }
+}
+
+fn less<T: Ord>(a: T, b: T) -> bool { a < b }
+fn all<T: Ord>(a: T, b: T) -> String { `${a < b} ${a <= b} ${a > b} ${a >= b}` }
+fn where_all<T>(a: T, b: T) -> String where T: Ord { x := a; `${x < b} ${x <= b} ${x > b} ${x >= b}` }
+fn partial<T: PartialOrd T>(a: T, b: T) -> String { `${a < b} ${a <= b} ${a > b} ${a >= b}` }
+fn through<T: Ord>(a: T, b: T) -> String { partial(a, b) }
+fn direct(a: f64, b: f64) -> String { `${a < b} ${a <= b} ${a > b} ${a >= b}` }
+fn inside<T: Ord>(items: Array T) -> bool { items.read_slot(0) < items.read_slot(1) }
+fn summed<T: Ord + Add T T>(a: T, b: T) -> bool { a + b <= b + b }
+fn id<T: Ord>(a: T) -> T { a }
+fn apply<T: Ord>(a: T, f: T -> bool) -> bool { f(a) }
+fn part<T: Ord>(a: T, b: T) -> String { a.partial_cmp(b) match { case Less => "less", case Equal => "equal", case Greater => "greater" } }
+
+fn main() -> void {
+  nan := f64.nan()
+  print(P { a: 1.0, b: 2 } < P { a: 1.0, b: 3 })
+  print(Q { a: nan, b: 2 } < Q { a: nan, b: 3 })
+  print(Q { a: nan, b: 2 } < Q { a: 1.0, b: 3 })
+  print(Box { value: 1.0 } < Box { value: nan })
+  print(less(nan, 1.0))
+  print(less(1.0, nan))
+  print("ord " + all(1.0, nan) + " / " + all(nan, nan) + " / " + all(0.0, -0.0))
+  print("where " + where_all(1.0, nan))
+  print("f32 " + all(1.0_f32, f32.nan()))
+  print("partial " + partial(1.0, nan) + " / " + partial(nan, nan))
+  print("through " + through(1.0, nan))
+  print("direct " + direct(1.0, nan))
+  print(inside([1.0, nan]))
+  print(summed(1.0, nan))
+  print(`leak ${id(1.0) < nan} ${id([1.0].sorted().read_slot(0)) < id(nan)} ${apply(1.0) { y => y < nan }}`)
+  sorted := [3.0, nan, -0.0, 1.0, f64.infinity(), -5.5, 0.0].sorted()
+  print(sorted)
+  print(sorted.read_slot(0) < nan)
+  print(sorted.max())
+  print([nan, 2.0, 1.0].min())
+  print([Q { a: nan, b: 2 }, Q { a: 1.0, b: 1 }].sorted_by { q => q.a }.map { q => q.b })
+  print([1.5, 2.5, 0.5].max_by { x => -x })
+  pile := Pile { items: [1.0, nan] }
+  print(`${pile.top_first()} ${pile.both()} ${pile.items.read_slot(0) < pile.items.read_slot(1)}`)
+  m: TreeMap f64 String := TreeMap.new()
+  m[nan] = "nan"
+  m[2.0] = "two"
+  m[-0.0] = "zero"
+  m[0.0] = "zero again"
+  print(m)
+  print(m.get(nan))
+  print(part(nan, 1.0) + part(1.0, nan))
+  print(nan.cmp(1.0) == Greater)
+  print(nan.partial_cmp(1.0) == Equal)
+}

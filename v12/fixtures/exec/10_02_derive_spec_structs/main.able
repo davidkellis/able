@@ -8,7 +8,7 @@ derive Eq, Hash, Clone, Default, Ord for Point
 struct Version { i32, i32 }                      ## positional: by position
 derive Eq, Ord for Version
 
-struct Interval { low: f64, high: f64 }          ## f64 has no Eq and no Ord
+struct Interval { low: f64, high: f64 }          ## f64 has no Eq
 derive PartialEq, PartialOrd for Interval
 
 fn main() {

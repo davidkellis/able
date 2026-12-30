@@ -79,7 +79,7 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 	if selected == nil {
 		return nil, false, nil
 	}
-	if carriesNamed(result) && !selected.inferReturn {
+	if carriesChosen(result) && !selected.inferReturn {
 		evident := *selected
 		evident.ret = result
 		return &evident, true, nil
@@ -112,7 +112,7 @@ func selfEvidenceResult(value valType, bound boundMethod) valType {
 	if bound.sig != nil {
 		ret = bound.sig.ret
 	}
-	if !carriesNamed(value) || method.sig == nil || method.sig.ReturnType == nil || method.owner == nil {
+	if !carriesChosen(value) || method.sig == nil || method.sig.ReturnType == nil || method.owner == nil {
 		return ret
 	}
 	structs, ifaces := allStructs, allIfaces

@@ -1,0 +1,23 @@
+package exec_06_01_package_map_literal
+
+import able.collections.hash_map
+
+## The annotation of a package-level value types its literal, as in a function.
+AGES: HashMap String i64 := #{}
+NESTED: HashMap String (HashMap String ?i64) := #{ "x": #{} }
+LISTS: HashMap String (Array i64) := #{ "e": [] }
+
+## The text of a map needs no Display of its elements.
+struct Plain { x: i64 }
+
+fn show<T>(value: T) -> void where T: Display { print(value.to_string()) }
+
+fn main() -> void {
+  AGES["a"] = 1
+  print(AGES)
+  NESTED["y"] = #{ "a": 1, "b": nil }
+  print(NESTED)
+  print(LISTS)
+  show(NESTED)
+  show(#{ 1: Plain { x: 2 } })
+}

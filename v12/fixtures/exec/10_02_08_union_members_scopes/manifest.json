@@ -1,0 +1,10 @@
+{
+  "description": "Two packages with their own implementations for a member each use their own through the union.",
+  "expect": {
+    "stdout": [
+      "111.0",
+      "222.0"
+    ],
+    "exit": 0
+  }
+}

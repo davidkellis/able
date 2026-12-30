@@ -17,6 +17,7 @@ type overloadCandidate struct {
 	specificity      int
 	inferredTypeArgs []ast.TypeExpression
 	diags            []Diagnostic
+	lambdaFits       []int // per argument, -1 for others; see overload_lambdas.go
 }
 
 func cloneFunctionCall(call *ast.FunctionCall) *ast.FunctionCall {
@@ -34,11 +35,23 @@ func cloneFunctionCall(call *ast.FunctionCall) *ast.FunctionCall {
 }
 
 func hasOptionalLastParam(params []Type) bool {
-	if len(params) == 0 {
-		return false
+	return len(params) > 0 && typeIncludesNil(params[len(params)-1])
+}
+
+// typeIncludesNil reports that nil is a value of t, however t is written: a
+// call may then omit a final parameter of this type (spec 7.4.1).
+func typeIncludesNil(t Type) bool {
+	t = expandAliasForUnion(t)
+	if success, ok := resultSuccessType(t); ok {
+		return typeIncludesNil(success)
 	}
-	_, ok := params[len(params)-1].(NullableType)
-	return ok
+	switch v := t.(type) {
+	case NullableType:
+		return true
+	case UnionLiteralType:
+		return slices.ContainsFunc(v.Members, typeIncludesNil)
+	}
+	return isNilType(t) || slices.ContainsFunc(namedUnionMembers(t), typeIncludesNil)
 }
 
 func arityMatches(params []Type, argCount int, optionalLast bool) bool {
@@ -124,6 +137,16 @@ func signatureSpecificityScore(params []Type) int {
 		total += overloadTypeSpecificity(param)
 	}
 	return total
+}
+
+// genericSpecificity scores the declared parameters that a call with argCount
+// arguments uses, a method's receiver included.
+func genericSpecificity(fn FunctionType, argCount int, optionalLast bool) int {
+	params := dropOptionalParam(fn.Params, argCount, optionalLast)
+	for _, receiver := range fn.boundReceivers {
+		params = append([]Type{receiver.parameter}, params...)
+	}
+	return signatureSpecificityScore(params)
 }
 
 func containsUnknownType(t Type) bool {
@@ -281,7 +304,7 @@ func compareOverloadCandidates(a, b overloadCandidate) int {
 	}
 	// Between signatures of one kind the narrower parameter types win: an i32
 	// overload over an i64 or a `?i32` one that the argument also fits.
-	narrower, wider := parametersNarrower(a.inst.Params, b.inst.Params), parametersNarrower(b.inst.Params, a.inst.Params)
+	narrower, wider := parametersNarrower(a, b), parametersNarrower(b, a)
 	switch {
 	case narrower && !wider:
 		return 1
@@ -298,8 +321,16 @@ func compareOverloadCandidates(a, b overloadCandidate) int {
 
 // parametersNarrower reports that every parameter of a fits b's at the same
 // position. Summing positions would order signatures that are incomparable.
-func parametersNarrower(a, b []Type) bool {
+// A lambda has no type to compare: the closer fit of its result is narrower.
+func parametersNarrower(left, right overloadCandidate) bool {
+	a, b := left.inst.Params, right.inst.Params
 	for i := range a {
+		if i < len(left.lambdaFits) && i < len(right.lambdaFits) && left.lambdaFits[i] >= 0 && right.lambdaFits[i] >= 0 {
+			if left.lambdaFits[i] < right.lambdaFits[i] {
+				return false
+			}
+			continue
+		}
 		if isUnknownType(a[i]) && !isUnknownType(b[i]) || !typeAssignable(a[i], b[i]) {
 			return false
 		}
@@ -488,11 +519,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 		specificity := 0
 		isGeneric := len(fn.TypeParams) > 0
 		if isGeneric {
-			sigParams := dropOptionalParam(fn.Params, argCount, optionalLast)
-			for _, receiver := range fn.boundReceivers {
-				sigParams = append([]Type{receiver.parameter}, sigParams...)
-			}
-			specificity = signatureSpecificityScore(sigParams)
+			specificity = genericSpecificity(fn, argCount, optionalLast)
 		}
 		candidates = append(candidates, overloadCandidate{
 			fn:               fn,

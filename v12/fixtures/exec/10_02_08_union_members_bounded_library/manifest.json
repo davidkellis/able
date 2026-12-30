@@ -1,0 +1,18 @@
+{
+  "description": "Library methods on arrays of a union whose implementation follows from its members.",
+  "expect": {
+    "stdout": [
+      "1",
+      "2",
+      "3",
+      "2",
+      "1",
+      "1",
+      "1",
+      "1",
+      "2",
+      "3"
+    ],
+    "exit": 0
+  }
+}

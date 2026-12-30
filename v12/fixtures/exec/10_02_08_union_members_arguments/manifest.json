@@ -1,0 +1,10 @@
+{
+  "description": "Interface type arguments are inferred from a union whose members agree on them.",
+  "expect": {
+    "stdout": [
+      "1",
+      "10"
+    ],
+    "exit": 0
+  }
+}

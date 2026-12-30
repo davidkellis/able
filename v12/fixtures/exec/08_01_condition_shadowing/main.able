@@ -1,0 +1,40 @@
+package exec_08_01_condition_shadowing
+
+## A condition with `:=` gives an outer name a narrower type in its branch.
+import able.core.iteration
+fn f(a: i64, s: String) -> void { print(`${a} ${s}`) }
+struct S { v: i64 }
+methods S {
+  fn m(self: Self, name: ?String) -> void {
+    if name: String := name { f(self.v, name) }
+    if name: String := name { if self.v == 1 { f(2, name) } else { [1].each { _ => f(3, name) } } }
+    if self.v == 1 { if name: String := name { f(4, name) } }
+    if self.v == 3 { print("x") } elsif name: String := name { f(5, name) } else { print("none") }
+  }
+  fn n(self: Self, name: ?String) -> ?String {
+    if name: String := name { f(self.v, name); name }
+  }
+  fn w(self: Self, name: ?String) -> void {
+    g := { => if name: String := name { f(6, name) } }
+    g()
+    h := { name: ?String => if name: String := name { f(7, name) } }
+    h(name)
+    i := { name: ?String => if name: String := name { k := { => f(8, name) }
+ k() } }
+    i(name)
+    [name].each { name => if name: String := name { f(20, name) } }
+    [name].each { x => if name: String := x { f(21, name)
+      if name: String := x { f(22, name) } } }
+    while name: String := name { f(9, name)
+ break }
+    if name: String := name { f(10, name) }
+    if name: String := name { if name: String := name { f(11, name) } }
+    if name { print("truthy") }
+    if name := name { print(name) }
+  }
+}
+fn free(name: ?String) -> void {
+  if name: String := name { f(13, name) }
+}
+fn main() -> void { s := S { v: 1 }
+ s.m("a"); s.m(nil); print(s.n("b")); s.w("c"); free("d") }

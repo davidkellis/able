@@ -28,7 +28,11 @@ func (g *gen) emitIfContinuation(expr *ast.IfExpression, asValue bool, finish fu
 	if expr.ElseBody != nil {
 		arms = append(arms, arm{body: expr.ElseBody})
 	} else if asValue {
-		arms = append(arms, arm{body: ast.NewBlockExpression([]ast.Statement{ast.NewNilLiteral()})})
+		missing := ast.NewBlockExpression(nil) // void
+		if g.missingBranchType(expr).kind == kindNil {
+			missing.Body = []ast.Statement{ast.NewNilLiteral()}
+		}
+		arms = append(arms, arm{body: missing})
 	}
 	prefix := append([]vinfo(nil), g.a.stack...)
 	endLabel := g.fresh("end")

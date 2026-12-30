@@ -1,0 +1,10 @@
+{
+  "description": "an if without else in other results and positions keeps nil",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/11_02_completing_if_diag/main.able:4:29 typechecker: function 'number' body returns i32 | void, expected !void",
+      "typechecker: v12/fixtures/exec/11_02_completing_if_diag/main.able:5:27 typechecker: function 'value' body returns ?i64, expected !i64",
+      "typechecker: v12/fixtures/exec/11_02_completing_if_diag/main.able:9:3 typechecker: this pattern does not match every value of type ?void; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)"
+    ]
+  }
+}

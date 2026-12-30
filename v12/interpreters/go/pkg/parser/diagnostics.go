@@ -73,6 +73,9 @@ func syntaxError(root *sitter.Node, source []byte) *ParseError {
 		// The parser gave up here; what it cannot read starts at this text.
 		if text := lineFrom(source, errorNode.StartByte()); text != "" {
 			problem = fmt.Sprintf("near `%s`", text)
+			if word := keywordName(text); word != "" {
+				problem = fmt.Sprintf("`%s` is a keyword and cannot be used as a name, near `%s`", word, text)
+			}
 		}
 		if missing != nil {
 			if expected := formatExpectedKind(nodeKind(missing)); strings.HasPrefix(expected, "'") {

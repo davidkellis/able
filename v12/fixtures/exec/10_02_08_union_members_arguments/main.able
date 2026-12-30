@@ -1,0 +1,15 @@
+package exec_10_02_08_union_members_arguments
+
+interface Holder E for T { fn held(self: Self) -> E }
+struct A;
+struct B T { v: T }
+impl Holder i64 for A { fn held(self: Self) -> i64 { 1 } }
+impl Holder T for B T { fn held(self: Self) -> T { self.v } }
+union U = A | B i64
+fn u(i: i64) -> U { if i == 0 { A } else { B { v: 5 } } }
+fn take<E>(h: Holder E) -> E { h.held() }
+fn need<T>(x: T) -> i64 where T: Holder i64 { x.held() }
+fn main() -> void {
+  print(take(u(0)))
+  print(take(u(1)) + need(u(1)))
+}

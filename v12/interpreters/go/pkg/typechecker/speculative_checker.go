@@ -23,6 +23,7 @@ func (c *Checker) speculativeChecker() *Checker {
 	s.inferredTypeLabels = maps.Clone(c.inferredTypeLabels)
 	s.reportedUnknownTypes = maps.Clone(c.reportedUnknownTypes)
 	s.conditionAssignments = maps.Clone(c.conditionAssignments)
+	s.completing = maps.Clone(c.completing)
 	s.negatedLiterals = maps.Clone(c.negatedLiterals)
 	s.structBoundsChecked = maps.Clone(c.structBoundsChecked)
 	s.structBoundFailures = maps.Clone(c.structBoundFailures)

@@ -1,0 +1,17 @@
+{
+  "description": "The two orders of floats in run-time code",
+  "expect": {
+    "stdout": [
+      "true",
+      "false",
+      "true false",
+      "false",
+      "[1.0, 3.0, NaN]",
+      "true",
+      "false",
+      "true false",
+      "true"
+    ],
+    "exit": 0
+  }
+}

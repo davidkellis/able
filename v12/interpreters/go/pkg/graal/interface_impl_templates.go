@@ -107,7 +107,24 @@ func noteInterfaceImpl(filename string, impl *ast.ImplementationDefinition, ifac
 	return nil
 }
 
+// ensureInterfaceImpls applies the templates that fit value. When a bound asked
+// for an implementation that a union has through its members, and the union
+// contains value, that is decided afterwards and the templates are tried again.
 func ensureInterfaceImpls(value valType, structs map[string]*structLayout, requested ...*ifaceLayout) error {
+	for {
+		if err := applyInterfaceImpls(value, structs, requested...); err != nil {
+			return err
+		}
+		if len(implementationGuards) != 0 || len(waitingUnions) == 0 {
+			return nil
+		}
+		if made, err := followWaitingUnions(); err != nil || !made {
+			return err
+		}
+	}
+}
+
+func applyInterfaceImpls(value valType, structs map[string]*structLayout, requested ...*ifaceLayout) error {
 	if value.kind == kindVoid || value.kind == kindNever {
 		return nil
 	}

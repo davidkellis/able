@@ -1,0 +1,12 @@
+package exec_10_02_08_union_members_dynamic
+
+import able.collections.array
+
+fn main() -> void {
+  p := dyn.def_package("shapes.unit")!!
+  p.def("interface Area for T { fn area(self: Self) -> f64 }\nstruct Circle { r: f64 }\nstruct Square { s: f64 }\nimpl Area for Circle { fn area(self: Self) -> f64 { self.r } }\nimpl Area for Square { fn area(self: Self) -> f64 { self.s } }\nmethods Circle { fn name(self: Self) -> String { \"circle\" } }\nmethods Square { fn name(self: Self) -> String { \"square\" } }\nunion Shape = Circle | Square\nfn made(i: i64) -> Shape { if i == 0 { Circle { r: 1.0 } } else { Square { s: 2.0 } } }\nfn total<T: Area>(x: T) -> f64 { x.area() + 1.0 }\nfn run() -> void {\n  print(made(0).area())\n  print(made(1).name())\n  print(total(made(1)))\n  a: Area := made(0)\n  print(a.area())\n}")!!
+  dynimport shapes.unit.{run, made, total}
+  run()
+  print(total(made(0)))
+  print(made(1).name())
+}

@@ -331,6 +331,16 @@ candidates:
 
 func (g *gen) mostSpecificCallable(candidates []*callableCandidate) (*callableCandidate, bool) {
 	candidates = g.defaultLiteralCandidates(candidates)
+	selected, ambiguous := g.undominatedCallable(candidates)
+	if ambiguous {
+		if closer := g.closerLambdaFits(candidates); len(closer) != 0 && len(closer) != len(candidates) {
+			return g.undominatedCallable(closer)
+		}
+	}
+	return selected, ambiguous
+}
+
+func (g *gen) undominatedCallable(candidates []*callableCandidate) (*callableCandidate, bool) {
 	var selected *callableCandidate
 	for i, candidate := range candidates {
 		dominated := false

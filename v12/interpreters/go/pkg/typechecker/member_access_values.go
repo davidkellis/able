@@ -48,8 +48,17 @@ func (c *Checker) otherValueMember(env *Environment, expr *ast.MemberAccessExpre
 		final := c.finalizeMemberAccessType(expr, wrapType, candidates[0])
 		return diags, final
 	}
+	method, follows, detail := c.followedMethod(objectType, memberName)
+	if follows {
+		return diags, c.finalizeMemberAccessType(expr, wrapType, method)
+	}
+	if detail != "" {
+		diags = append(diags, Diagnostic{Message: "typechecker: " + detail, Node: expr})
+		c.infer.set(expr, UnknownType{})
+		return diags, UnknownType{}
+	}
 	diags = append(diags, Diagnostic{
-		Message: fmt.Sprintf("typechecker: cannot access member '%s' on type %s%s", memberName, typeName(objectType), c.hiddenMemberNote(objectType, memberName)),
+		Message: fmt.Sprintf("typechecker: cannot access member '%s' on type %s%s%s", memberName, typeName(objectType), c.hiddenMemberNote(objectType, memberName), c.missingMemberMethodNote(objectType, memberName)),
 		Node:    expr,
 	})
 	c.infer.set(expr, UnknownType{})

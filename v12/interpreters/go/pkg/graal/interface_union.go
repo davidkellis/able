@@ -111,6 +111,9 @@ func implementationTarget(iface *ifaceLayout) valType {
 }
 
 func implementationMoreSpecific(a, b *ifaceLayout) bool {
+	if follows := followsMembers(a); follows != followsMembers(b) {
+		return !follows
+	}
 	if derived := derivedUnionImplementation(a); derived != derivedUnionImplementation(b) {
 		return !derived
 	}

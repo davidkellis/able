@@ -87,6 +87,7 @@ var (
 		"NativeOS.java",
 		"NativeProcess.java",
 		"NominalClasses.java",
+		"FloatOrder.java",
 		"NominalFields.java",
 		"Numerics.java",
 		"OpenCalls.java",

@@ -1,0 +1,21 @@
+{
+  "description": "What does not follow from a union's members: other arguments, Self elsewhere, statics, nil, errors, other signatures.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:37:3 typechecker: cannot access member 'area' on type ABC: its member C does not have it",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:39:3 typechecker: cannot access member 'area' on type ?A",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:40:3 typechecker: cannot access member 'area' on !A; handle the error first (`!`, `!!` or match)",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:42:3 typechecker: cannot access member 'held' on type AB: its members do not have it from the same interface, or with one signature that uses Self only for the receiver",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:43:3 typechecker: cannot access member 'same_as' on type AB: its members do not have it from the same interface, or with one signature that uses Self only for the receiver",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:44:3 typechecker: cannot access member 'copy' on type AB: its members do not have it from the same interface, or with one signature that uses Self only for the receiver",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:45:3 typechecker: cannot access member 'tag' on type AB: its members do not have it from the same interface, or with one signature that uses Self only for the receiver",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:46:3 typechecker: the members of AB have 'side' from both Left and Right; call it as Left.side(...)",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:47:3 typechecker: cannot access member 'one' on type AB: its members do not have it from the same interface, or with one signature that uses Self only for the receiver",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:48:3 typechecker: cannot access member 'two' on type AB: its members do not have it from the same interface, or with one signature that uses Self only for the receiver",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:49:3 typechecker: cannot access member 'all' on type ABC: its member C does not have it",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:50:3 typechecker: function expects 0 arguments, got 1",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:38:3 typechecker: fn need constraint on T is not satisfied: ABC does not implement Area",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:41:3 typechecker: fn need constraint on T is not satisfied: ?A does not implement Area"
+    ]
+  }
+}

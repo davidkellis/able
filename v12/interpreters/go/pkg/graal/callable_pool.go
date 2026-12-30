@@ -228,7 +228,7 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 				receiver := methodReceiverType(value, method)
 				params := append([]valType{receiver}, method.method.params...)
 				ret := methodResultType(value, method)
-				if !method.method.selfRet && carriesNamed(value) {
+				if !method.method.selfRet && carriesChosen(value) {
 					ret = selfEvidenceResult(value, method)
 				}
 				shapes, generic := g.implementationCallableShapes(method, params)
@@ -238,6 +238,11 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 	}
 	if !slices.ContainsFunc(candidates, func(c *callableCandidate) bool { return c.declaration != nil || c.bound != nil }) {
 		addMethods(true) // of the unions value is a member of: less specific than its own
+	}
+	if followed, err := g.followedCandidate(value, name, args, candidates); err != nil {
+		return nil, true, err
+	} else if followed != nil && explicit == nil {
+		return followed, true, nil
 	}
 	if len(candidates) == 0 {
 		if opaqueMethodObligation(value, name) {

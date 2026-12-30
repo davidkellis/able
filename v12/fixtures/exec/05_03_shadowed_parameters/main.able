@@ -1,0 +1,48 @@
+package exec_05_03_shadowed_parameters
+
+## `name := ...` in a body, branch or loop is a new binding, also for the name
+## of a parameter; its value still reads the outer one.
+import able.collections.array
+fn first(name: i64 | String) -> bool {
+  name := name match { case n: i64 => `${n}`, case text: String => text }
+  [1].any { _ => name == "1" }
+}
+fn plain(name: i64) -> String {
+  name := `${name}!`
+  name
+}
+struct S { v: i64 }
+methods S {
+  fn m(self: Self, k: i64) -> String {
+    k := `${k + self.v}`
+    f := { => k }
+    f()
+  }
+}
+fn main() -> void {
+  print(first(1))
+  print(plain(1))
+  print(S { v: 1 }.m(2))
+  for x in [1, 2] {
+    x := `<${x}>`
+    print([1].map { _ => x })
+  }
+  g := { y: i64 =>
+    y := `<${y}>`
+    h := { => y }
+    h()
+  }
+  print(g(4))
+  z := 5 match { case n => {
+    n := `${n}?`
+    h := { => n }
+    h()
+  } }
+  print(z)
+  w: ?i64 := 3
+  if q := w {
+    q := `${q}`
+    h := { => q }
+    print(h())
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "description": "Floats order totally through Ord and by IEEE 754 elsewhere",
+  "expect": {
+    "stdout": [
+      "true",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "ord true true false false / false true false true / false true false true",
+      "where true true false false",
+      "f32 true true false false",
+      "partial false false false false / false false false false",
+      "through false false false false",
+      "direct false false false false",
+      "true",
+      "true",
+      "leak false false false",
+      "[-5.5, -0.0, 0.0, 1.0, 3.0, inf, NaN]",
+      "false",
+      "NaN",
+      "1.0",
+      "[1, 2]",
+      "0.5",
+      "true true false false",
+      "{-0.0: zero again, 2.0: two, NaN: nan}",
+      "nan",
+      "equalequal",
+      "true",
+      "true"
+    ],
+    "exit": 0
+  }
+}

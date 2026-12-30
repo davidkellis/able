@@ -1,0 +1,15 @@
+{
+  "description": "Named orders, searches, derived orders and trees of floats",
+  "expect": {
+    "stdout": [
+      "false",
+      "NaN",
+      "2",
+      "true",
+      "{1.0, NaN}",
+      "[1.0, 2.0, NaN]",
+      "[2.0, 1.0, NaN]"
+    ],
+    "exit": 0
+  }
+}

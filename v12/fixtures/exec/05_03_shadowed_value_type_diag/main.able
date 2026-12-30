@@ -1,0 +1,12 @@
+package exec_05_03_shadowed_value_type_diag
+
+## The value of `name := ... name ...` has the outer binding's type; `=` in a
+## condition writes the outer binding, which keeps its type.
+fn use(s: String) -> void { print(s) }
+fn main() -> void {
+  name: ?String := "a"
+  if name := name { use(name) }
+  do { name := name; use(name) }
+  if name: String = name { use(name) }
+  if name: String := name { use(name) }
+}

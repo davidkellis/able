@@ -107,6 +107,7 @@
         *   [10.2.5. Overlapping Implementations and Specificity](#1025-overlapping-implementations-and-specificity)
         *   [10.2.6. Derived Implementations](#1026-derived-implementations)
         *   [10.2.7. Derive Rules](#1027-derive-rules)
+        *   [10.2.8. Interfaces and Methods Common to Union Members](#1028-interfaces-and-methods-common-to-union-members)
     *   [10.3. Usage](#103-usage)
         *   [10.3.1. Instance Method Calls and Dispatch](#1031-instance-method-calls-and-dispatch)
         *   [10.3.2. Static Method Calls](#1032-static-method-calls)
@@ -510,7 +511,7 @@ struct Identifier [GenericParamList] [where <ConstraintList>] {
 ```
 -   **`Identifier`**: Struct type name.
 -   **`[GenericParamList]`**: Optional space-delimited generics (e.g., `T`, `K V: Display`). Constraints can be inline or in the `where` clause. When omitted, Able infers generic parameters from free type names appearing in the field types (see §7.1.5). For example, `struct Box { value: T }` implicitly declares `struct Box T { value: T }`.
--   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `GenericParamList`. The constraints must hold wherever the struct is named with concrete type arguments (`Sorted f64` is an error when `Sorted` requires `T: Ord`). Naming the struct with a type parameter in a function, method or struct signature implies the constraints inside that declaration (implied bounds); its callers must still satisfy them. A value of the struct keeps the implementations that satisfied these constraints where it was constructed (§10.3.6).
+-   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `GenericParamList`. The constraints must hold wherever the struct is named with concrete type arguments (`Sorted Person` is an error when `Sorted` requires `T: Ord` and `Person` does not implement it). Naming the struct with a type parameter in a function, method or struct signature implies the constraints inside that declaration (implied bounds); its callers must still satisfy them. A value of the struct keeps the implementations that satisfied these constraints where it was constructed (§10.3.6).
 -   A named field may not share its name with a method of the struct's `methods` blocks; an interface method may have a field's name (§9.4).
 -   **`FieldName: Type`**: Defines a field with a unique name within the struct.
 
@@ -782,6 +783,8 @@ shape_area = shape1 match {
     (s * (s - a) * (s - b) * (s - c)).sqrt() ## Assume sqrt available
   }
 }
+
+What all members of a union can do needs no `match`: when each member implements `Area`, `shape.area()` calls the method of the member that is held, and the union satisfies `T: Area` (§10.2.8).
 
 ### 4.7. Type Aliases
 
@@ -3650,6 +3653,7 @@ Let `ReceiverType` be the static type of `ReceiverExpression`. The compiler reso
 2.  **Callable Pool:** Gather callables named `Identifier` whose first parameter is compatible with `ReceiverType`. Compatibility covers direct type equality (after alias canonicalization), interface satisfaction, and generic constraints (e.g., `fn foo<T: Display>(x: T, ...)` when `ReceiverType` satisfies `Display`). Sources:
     *   Inherent methods: functions whose first parameter is `Self` in `methods` blocks for the receiver's canonical type, taken from every **visible method set**. A method set is visible at the call site when it is declared (a) in the package that defines the receiver's nominal type, (b) in the current package, or (c) in a package imported at the call site by any import form (including a package-alias-only import), directly or through a re-exporting package (§13.4). The method's own name need not be in scope. A definition reachable both by a name in scope and through a visible method set is a single candidate. Private methods remain usable only inside their declaring package (§13.5). Primitive and kernel-resident types are defined by `able.kernel`; method sets that other packages declare for them are visible through (b) or (c).
     *   Interface methods for interfaces that `ReceiverType` implements and whose implicit impls are in scope (§10.2.5).
+    *   For a union, the methods that all its members have (§10.2.8), when the union has none of its own with that name and no free function in the next item fits.
     *   Free/UFCS functions that are **actually in scope by name** (locally defined or imported via wildcard/selective/rename; package-alias-only imports do not contribute names) and whose first parameter matches.
     *   **Excluded:** type-qualified functions (`Type.Identifier`) because their first parameter is not `Self`; call them via type qualification instead.
 3.  **Select Most Specific:** Apply the existing overload/specificity rules (arity, type specificity, constraints) to choose a single best candidate from the pool. The receiver is treated as the first argument for scoring. If an inherent method and an interface method remain equally specific and have the same parameter signature after alias canonicalization, prefer the inherent method. Return types do not distinguish these signatures. This tie-break applies only after the ordinary specificity rules; it does not make a less-specific inherent method win, and it supplies no priority over free/UFCS functions. Generic implementation parameters participate in specificity before their call-site substitution, just as method-set parameters do. If candidates still remain equally specific and exactly one of them is a function whose name is in scope at the call site (locally defined or imported by name), it is preferred over inherent methods that are visible only through their method set. A name the call site explicitly binds therefore takes precedence over a same-signature method it never named, and `receiver.name(...)` agrees with `name(receiver, ...)`.
@@ -4158,7 +4162,7 @@ derive Eq, Hash, Clone, Default, Ord for Point
 struct Version { i32, i32 }                      ## positional: by position
 derive Eq, Ord for Version
 
-struct Interval { low: f64, high: f64 }          ## f64 has no Eq and no Ord
+struct Interval { low: f64, high: f64 }          ## f64 has no Eq
 derive PartialEq, PartialOrd for Interval
 
 fn main() {
@@ -4511,6 +4515,42 @@ At the rule:
 | a literal of `T` with named fields | ``write `T { each field => value }`: a rule does not know the fields of T`` |
 | a declaration in a method | `... cannot stand in a method of a derive rule: write it beside the rule` |
 | `each` outside a rule | `` `each` stands for the fields of the struct in a `derive rule` only`` |
+
+#### 10.2.8. Interfaces and Methods Common to Union Members
+
+A value of a union type always holds a value of one member. What every member can do, the union can do too:
+
+```able
+interface Area for T { fn area(self: Self) -> f64 }
+impl Area for Circle { fn area(self: Self) -> f64 { 3.14 * self.radius * self.radius } }
+impl Area for Square { fn area(self: Self) -> f64 { self.side * self.side } }
+methods Circle { fn name(self: Self) -> String { "circle" } }
+methods Square { fn name(self: Self) -> String { "square" } }
+
+union Shape = Circle | Square
+
+fn total<T: Area>(items: Array T) -> f64 { items.fold(0.0) { sum, item => sum + item.area() } }
+
+fn describe(shape: Shape, shapes: Array Shape) -> String {
+  view: Area := shape                                     ## as an interface value
+  `${shape.name()} ${shape.area()} ${view.area()} ${total(shapes)}`
+}
+```
+
+**Interfaces.** A union implements an interface when every member implements it and each method of the interface, those of its base interfaces included, has `Self` as the type of its first parameter and nowhere else. Each method, also one with a default body, calls the method of the member that is held.
+
+-   The members must implement the interface with the same type arguments. `Array i64 | HashSet i64` is `Iterable i64`; a union of an `Iterable i64` and an `Iterable String` has no `Iterable` implementation.
+-   An interface with a static method, or with `Self` in another parameter, in a result or in a constraint, does not follow from the members: `other: Self` could be another member, and a static method has no value that chooses one. Such a union needs an implementation of its own. `PartialEq` and `Eq` have a rule for unions (§14.1.5). `Hash` and `Display` follow the general rule.
+-   For an interface composed of others (§10.1.5), each constituent is decided by itself.
+-   The rule applies to unnamed unions, unions of generic types (`Box T | Circle`) and nested unions, whose members count as members of the outer union. A union that contains itself (`union Json = String | Array Json` with `impl<T: Size> Size for Array T`) implements the interface when each member does, given that the union does.
+
+**Inherent methods.** A union has a method that a `methods` block visible at the call (§9.4) defines for each member with the same parameter types, apart from the receiver, and the same result type. Overloaded methods and methods with type parameters do not count. When the members have the name both as such methods and through an interface, the inherent methods are called, as for a single type. If the members share it through two unrelated interfaces, the call is ambiguous; `Area.area(shape)` chooses one.
+
+**What comes first.** The implementation of the union follows from its members only when it has none: `impl Area for Shape`, `derive Hash for Shape` or a method in `methods Shape` is used instead when it exists, and so is a free function in scope that fits the call.
+
+**Absence and errors.** `?T`, `!T` and other unions with a `nil` or `Error` member get nothing from this rule: handle `nil` and the error first.
+
+The implementations of the members are those in scope where the union's is needed. The rule gives a union what its members have, not a member what the union has.
 
 ### 10.3. Usage
 
@@ -6346,7 +6386,32 @@ bytes obtained from `__able_String_from_builtin`.
 - Mixed int/float equality promotes to the wider float and compares with IEEE `==`, so `0 == 0.0` and `0 == -0.0`.
 - Ordering operators on floats use IEEE comparisons: any comparison involving `NaN` yields `false` for `<`, `<=`, `>`, and `>=`.
 
-Primitive interface impls mirror these intrinsic semantics; users should not expect approximate or epsilon-based equality from `==`.
+Primitive interface impls mirror these intrinsic semantics, except the total order of floats below; users should not expect approximate or epsilon-based equality from `==`.
+
+**The total order of floats.** `f32` and `f64` implement `Ord`. `Ord.cmp` orders numbers as `<` does, puts `NaN` after every other value, `inf` included, and makes `NaN` equal to itself and `-0.0` equal to `0.0`. It therefore agrees with `<` and `==` except where a `NaN` takes part, and everything that asks for `T: Ord` (`sort`, `sorted_by`, `min`, `max`, `TreeMap` keys, a derived `Ord`) accepts floats:
+
+```able
+[2.0, NaN, -1.0].sorted()   ## [-1.0, 2.0, NaN]
+[2.0, NaN, -1.0].max()      ## NaN
+```
+
+`Ord` does not extend `Eq`, and floats implement neither `Eq` nor `Hash`: a `NaN` that is not equal to itself could not be found again in a `HashMap`.
+
+The operators `<`, `<=`, `>` and `>=` have one of two meanings on floats, by what the code knows of the type:
+
+- Where the operand's type is `f32` or `f64` itself, or a type parameter bounded by `PartialOrd` without `Ord`, they are the IEEE comparisons.
+- Where the operand's type is a type parameter with a bound that is or extends `Ord`, `a < b` means `a.cmp(b)` is `Less` (and `<=`, `>`, `>=` likewise), as for every other type. This holds in the whole body of that declaration, its lambdas included, and is not passed on: a function bounded only by `PartialOrd` compares with IEEE semantics also when a function bounded by `Ord` calls it, and a result returned to a caller that sees `f64` is an ordinary `f64` there.
+
+```able
+fn less<T: Ord>(a: T, b: T) -> bool { a < b }
+fn partly_less<T: PartialOrd T>(a: T, b: T) -> bool { a < b }
+
+1.0 < NaN              ## false
+partly_less(1.0, NaN)  ## false
+less(1.0, NaN)         ## true: NaN comes last
+```
+
+`partial_cmp` on a float gives `Equal` when a `NaN` takes part, also through `T: Ord`.
 
 #### 14.1.6. Display & Errors
 
@@ -6381,7 +6446,7 @@ Built-in implementations:
 - Every integer and float type also ships with the operator and `Numeric` implementations listed in §14.1.4, under the same rules.
 - `nil` ships with an implicit `Clone` implementation only; cloning `nil` returns `nil`. It does not implement `Display`, `Default`, ordering, or `Hash` (a derived union `Hash` hashes a `nil` member as one fixed value, §10.2.6); `x == nil` is a member comparison (§14.1.5), and a union containing `nil` compares by the union rule there.
 - Float `Display` (used by `print`, interpolation and `to_string`) writes the shortest decimal digits that read back as the same value (for `f32`, the same `f32`). A value with magnitude in `[1e-4, 1e16)`, or zero, is written in plain decimal and always has a fractional part (`1.0`, `536870912.0`, `0.0001`, `-0.0`); other finite values use exponent notation with a lower-case `e`, no `+` sign and no leading zeros in the exponent (`1e16`, `1.5e-7`, `1e21`). Infinities are `inf` and `-inf`; NaN is `NaN`.
-- Floats (`f32`, `f64`) ship with implicit `Display`, `Clone`, `Default`, `PartialEq`, and `PartialOrd` implementations, plus the operator and `Numeric` implementations of §14.1.4. They do **not** implement `Eq`, `Ord`, or `Hash`. Use wrapper types (e.g., `NotNaN`, `FloatKey`) when hash-based containers or total ordering are required.
+- Floats (`f32`, `f64`) ship with implicit `Display`, `Clone`, `Default`, `PartialEq`, `PartialOrd`, and `Ord` implementations, plus the operator and `Numeric` implementations of §14.1.4. `Ord` is the total order of §14.1.5. They do **not** implement `Eq` or `Hash`. Use a wrapper type (e.g., the standard library's `FloatKey`) as the key of a hash-based container.
 - Opaque handle primitives (`IoHandle`, `ProcHandle`) ship with implicit implementations of `Display`, `Clone`, `Eq`, and `Hash` using identity semantics. They do **not** implement `Ord` or `Default`.
 - Primitive `Hash` implementations must feed raw bytes into the hasher using a
   canonical encoding: integers are hashed as fixed-width two's-complement big-endian

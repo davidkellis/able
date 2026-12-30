@@ -85,6 +85,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			}
 			intent = &patternIntent{declarationNames: newNames, reportMismatch: true}
 			diags = append(diags, c.bindPattern(env, s.Left, UnknownType{}, true, intent)...)
+			env.exposeShadowed(newNames)
 		}
 		expectedType := Type(UnknownType{})
 		var declaredTarget Type
