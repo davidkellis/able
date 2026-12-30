@@ -1,5 +1,7 @@
 package typechecker
 
+import "slices"
+
 func extendImplementationSubstitution(subst map[string]Type, iface InterfaceType, args []Type) {
 	if subst == nil {
 		return
@@ -63,6 +65,18 @@ func matchMethodTarget(object Type, target Type, params []GenericParamSpec) (map
 		}
 		return finalizeMatchResult(subst, params, score)
 	}
+	if nullable, ok := target.(NullableType); ok {
+		inner, hasNil := withoutNilMember(object)
+		if !hasNil {
+			return nil, 0, false
+		}
+		subst := make(map[string]Type)
+		ok, score := matchTypeArgument(inner, nullable.Inner, subst)
+		if !ok {
+			return nil, 0, false
+		}
+		return finalizeMatchResult(subst, params, score)
+	}
 	if targetUnion, ok := target.(UnionLiteralType); ok {
 		return matchUnionLiteralTarget(object, targetUnion, params)
 	}
@@ -118,6 +132,20 @@ func isStringStructType(t Type) bool {
 	return ok && name == "String"
 }
 
+// withoutNilMember is the A | B of `nil | A | B`, which is `?(A | B)`; false
+// for a type without nil.
+func withoutNilMember(t Type) (Type, bool) {
+	if nullable, ok := t.(NullableType); ok {
+		return nullable.Inner, true
+	}
+	members := equalityUnionMembers(t)
+	rest := slices.DeleteFunc(slices.Clone(members), isNilType)
+	if len(rest) == 0 || len(rest) == len(members) {
+		return nil, false
+	}
+	return normalizeUnionTypes(rest), true
+}
+
 func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, int) {
 	if pattern == nil || isUnknownType(pattern) {
 		return true, 0
@@ -156,11 +184,11 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 		}
 		return true, 1
 	case NullableType:
-		av, ok := actual.(NullableType)
+		inner, ok := withoutNilMember(actual)
 		if !ok {
 			return false, 0
 		}
-		return matchTypeArgument(av.Inner, p.Inner, subst)
+		return matchTypeArgument(inner, p.Inner, subst)
 	case AppliedType:
 		av, ok := actual.(AppliedType)
 		if instance, literal := actual.(StructInstanceType); literal {

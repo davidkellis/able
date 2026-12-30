@@ -6,7 +6,7 @@ import "fmt"
 // a derived field's requirement. A union upcasts to an interface when each
 // member does, but as a type argument it needs an implementation for the union,
 // which comes from the members for equality (§14.1.5) and for an interface that
-// uses Self only as the receiver (§10.2.8).
+// uses Self only as the receiver and the result (§10.2.8).
 func (c *Checker) typeProvesBound(subject Type, iface InterfaceType, args []Type) (bool, string) {
 	switch normalizeSpecialType(expandAliasForUnion(subject)).(type) {
 	case NullableType, UnionLiteralType:
