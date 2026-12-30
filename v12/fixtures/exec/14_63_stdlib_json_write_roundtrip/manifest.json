@@ -1,23 +1,26 @@
 {
-  "description": "able.json stringify/stringify_pretty escaping and number layout, NaN rejection, exact i64 integers through parse, and parse/stringify round trips",
+  "description": "able.json encode/encode_pretty escaping and number layout, NaN rejection, exact integers of any size, key order, and parse/encode round trips",
   "expect": {
     "stdout": [
-      "{\"big\":9007199254740993,\"list\":[true,null,[]],\"text\":\"q\\\"b\\\\n\\n\\u0001é\"}",
+      "{\"text\":\"q\\\"b\\\\n\\n\\u0001é\",\"list\":[true,null,[]],\"big\":9007199254740993}",
       "{",
-      "  \"big\": 9007199254740993,",
+      "  \"text\": \"q\\\"b\\\\n\\n\\u0001é\",",
       "  \"list\": [",
       "    true,",
       "    null,",
       "    []",
       "  ],",
-      "  \"text\": \"q\\\"b\\\\n\\n\\u0001é\"",
+      "  \"big\": 9007199254740993",
       "}",
-      "[0.30000000000000004,100.0,-0.0,1e+21,1e-7,0.000001,5e-324,-9223372036854775808]",
-      "error: JSON cannot represent NaN or infinite numbers",
-      "{\"a\":{\"k\":\"v\"},\"z\":[1,2.5,0,100.0,9223372036854775807,9223372036854776000.0]}",
+      "[0.30000000000000004,100.0,-0.0,1e21,1e-7,1e-6,5e-324]",
+      "-9223372036854775808",
+      "error: JSON has no way to write NaN",
+      "{\"z\":[1,2.5,0,100.0,9223372036854775807,9223372036854775808],\"a\":{\"k\":\"v\"}}",
       "roundtrip true",
-      "kinds 9223372036854775807 not an i64 100",
-      "out of range"
+      "100",
+      "9223372036854775807",
+      "$.z[5]: expected an integer from -9223372036854775808 to 9223372036854775807, got 9223372036854775808",
+      "JSON line 1, column 2: the number is too large for an f64"
     ],
     "exit": 0
   }
