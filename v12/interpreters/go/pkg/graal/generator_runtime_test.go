@@ -52,6 +52,17 @@ public class GeneratorRuntimeCheck {
     sequence.close();sequence.close();
     if(sequence.advance()||cleaned.get()!=1)throw new AssertionError("cleanup or completion");
 
+    // Closing right after a yield: the producer may see the request before it
+    // is parked, and end while close is still at work.
+    AtomicInteger closed=new AtomicInteger();
+    for(int i=0;i<200000;i++){
+      GeneratorRuntime early=new GeneratorRuntime(){
+        protected void execute(){try{publish();publish();}finally{closed.incrementAndGet();}}
+      };
+      early.advance();early.close();
+    }
+    if(closed.get()!=200000)throw new AssertionError("early close skipped cleanup");
+
     AtomicInteger context=new AtomicInteger();
     GeneratorRuntime migrated=new GeneratorRuntime(){
       protected void execute(){context.set(Futures.cancelled());publish();context.set(Futures.cancelled());publish();}

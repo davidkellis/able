@@ -89,11 +89,12 @@ public abstract class GeneratorRuntime implements Runnable, AutoCloseable {
             throw new KernelFailure("GeneratorError", "generator is already running");
         try {
             if (phase == DONE) return;
-            stopping = true;
             if (producer == null) { phase = DONE; return; }
             consumer = Thread.currentThread();
             taskContext = Futures.generatorContext();
-            phase = RUNNING;
+            // The producer may see this and finish before it is unparked, so
+            // only it may change the phase from here on.
+            stopping = true;
             LockSupport.unpark(producer);
             waitForProducer(true);
             if (failure != null) propagateFailure();
