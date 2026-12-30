@@ -139,7 +139,7 @@ func (c *Checker) checkRescueExpression(env *Environment, expr *ast.RescueExpres
 		c.popRescueContext()
 	}
 
-	if isUnknownType(monitoredType) {
+	if isUnknownType(monitoredType) && !blockExits(expr.MonitoredExpression) {
 		resultType = monitoredType // the handlers do not say what dynamic code returns
 	}
 	c.recordPatternCoverage(env, expr, errorType, expr.Clauses)

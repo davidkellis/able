@@ -1,0 +1,11 @@
+{
+  "description": "a rescue of a block that always raises has the type of its handlers",
+  "expect": {
+    "stdout": [
+      "left",
+      "left",
+      "3"
+    ],
+    "exit": 0
+  }
+}

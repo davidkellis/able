@@ -1,0 +1,14 @@
+## The type of a rescue whose monitored block always raises is that of its
+## handlers. A union has no interface method of its own, even when each member
+## implements the interface (spec 9.4): match it or upcast it.
+struct Left {}
+struct Right {}
+impl Error for Left { fn message(self: Self) -> String { "left" } fn cause(self: Self) -> ?Error { nil } }
+impl Error for Right { fn message(self: Self) -> String { "right" } fn cause(self: Self) -> ?Error { nil } }
+
+fn main() -> void {
+  caught := do { raise Left {} } rescue { case e: Left => e, case _ => Right {} }
+  print(caught.message())
+  nested := (do { raise Left {} } ensure { print("done") }) rescue { case e: Left => e, case _ => Right {} }
+  print(nested.message())
+}
