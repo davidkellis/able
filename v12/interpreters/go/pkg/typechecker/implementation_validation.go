@@ -603,6 +603,8 @@ func (c *Checker) typeExpressionForLabelFromType(t Type) ast.TypeExpression {
 			members[i] = c.typeExpressionForLabelFromType(member)
 		}
 		return ast.NewUnionTypeExpression(members)
+	case UnionType:
+		return namedUnionExpression(v, c.typeExpressionForLabelFromType)
 	case FunctionType:
 		params := make([]ast.TypeExpression, len(v.Params))
 		for i, param := range v.Params {

@@ -159,6 +159,8 @@ func compositeSelfPatternExpressionFromType(typ Type) ast.TypeExpression {
 			members[idx] = compositeSelfPatternExpressionFromType(member)
 		}
 		return ast.NewUnionTypeExpression(members)
+	case UnionType:
+		return namedUnionExpression(value, compositeSelfPatternExpressionFromType)
 	case FunctionType:
 		params := make([]ast.TypeExpression, len(value.Params))
 		for idx, param := range value.Params {
@@ -181,4 +183,17 @@ func compositeSelfPatternExpressionFromType(typ Type) ast.TypeExpression {
 		}
 	}
 	return ast.NewSimpleTypeExpression(ast.NewIdentifier(formatType(typ)))
+}
+
+// namedUnionExpression writes a named union with its known type arguments.
+func namedUnionExpression(union UnionType, write func(Type) ast.TypeExpression) ast.TypeExpression {
+	name := ast.NewSimpleTypeExpression(ast.NewIdentifier(union.UnionName))
+	if len(union.arguments) == 0 {
+		return name
+	}
+	arguments := make([]ast.TypeExpression, len(union.arguments))
+	for i, argument := range union.arguments {
+		arguments[i] = write(argument)
+	}
+	return ast.NewGenericTypeExpression(name, arguments)
 }
