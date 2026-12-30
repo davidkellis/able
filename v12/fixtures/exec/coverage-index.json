@@ -1208,5 +1208,6 @@
   {"id": "exec/10_02_08_union_members_scopes", "status": "seeded", "spec_sections": ["10.2.8", "13.5"], "focus": "Two packages with their own implementations for a member each use their own through the union."},
   {"id": "exec/10_02_08_union_members_own_names", "status": "seeded", "spec_sections": ["10.2.8", "6.12.0"], "focus": "A program's own interfaces named Ord, Eq and Error follow the members of a union."},
   {"id": "exec/10_02_08_union_members_error_diag", "status": "seeded", "spec_sections": ["10.2.8"], "focus": "The kernel's Error and an interface built on it do not follow from the members of a union."},
-  {"id": "exec/10_02_08_union_members_bounded_library", "status": "seeded", "spec_sections": ["10.2.8"], "focus": "Library methods on arrays of a union whose implementation follows from its members."}
+  {"id": "exec/10_02_08_union_members_bounded_library", "status": "seeded", "spec_sections": ["10.2.8"], "focus": "Library methods on arrays of a union whose implementation follows from its members."},
+  {"id": "exec/08_01_condition_call_results", "status": "seeded", "spec_sections": ["8.1", "5.2"], "focus": "conditions that bind the result of a call"}
 ]

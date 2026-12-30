@@ -61,7 +61,7 @@ func init() {
 		&callingLambdas, &testAudit, &compilerIncludeTests, &definitionValues, &definitionKinds, &definitionTypes,
 		&allUnions, &allStructs, &bodyEvidence, &captureBoundCache, &captureCombos, &captureRoutes, &implCaptureFns,
 		&pendingImplRoutes, &designationRegionOf, &releaseRootOnce, &releaseRoot, &releaseRootError,
-		&releaseDeclarationPaths,
+		&releaseDeclarationPaths, &expansionVerdicts, &smallBodies,
 	}
 	toolchainState = []any{&nativeOSOnce, &nativeOSBinary, &nativeOSError, &dynClassesOnce, &dynClasses, &dynClassesErr}
 	startValues = map[any]reflect.Value{}

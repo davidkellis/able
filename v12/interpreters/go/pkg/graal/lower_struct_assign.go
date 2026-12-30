@@ -308,7 +308,10 @@ func (g *gen) emitDestructureAs(expr *ast.AssignmentExpression, use destructureU
 	restore := g.expectFutureValue(subject.typ)
 	var got valType
 	var err error
-	flow := g.conditionFlow(expr, pattern, subject.typ, use)
+	var flow *matchFlow
+	if !fits && subject.typ.kind != kindFieldValue {
+		flow = g.conditionFlow(expr, pattern, subject.typ, use)
+	}
 	if subject.typ.kind == kindFieldValue && g.directDynamicResult(expr.Right) {
 		got, err = g.emitExpectedRaw(expr.Right, fieldValueType())
 	} else if fits {
