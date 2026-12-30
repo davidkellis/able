@@ -109,6 +109,19 @@ func (g *gen) emitFieldValue(typ valType, formatters ...binding) error {
 }
 
 func (g *gen) emitFieldValueOwned(typ valType, standalone bool, formatters ...binding) error {
+	if generatorFamilyFor(typ) != nil {
+		// Open code iterates a generator and calls its methods as an `Iterator T`.
+		view, err := g.generatorInterface(typ)
+		if err != nil {
+			return err
+		}
+		if view.kind == kindInterface {
+			if err := g.coerce(typ, view, nil); err != nil {
+				return err
+			}
+			typ = view
+		}
+	}
 	recordDynamicSemanticType(typ)
 	if semanticCompositeText(typ) && len(formatters) == 0 && !g.preserveRuntimeCodec {
 		if standalone {

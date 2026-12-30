@@ -19,7 +19,7 @@ func (c *Checker) equalityDiagnostics(expr *ast.BinaryExpression, leftType, righ
 	if left, right := isNilType(leftType), isNilType(rightType); left || right {
 		_, leftParameter := leftType.(TypeParameterType)
 		_, rightParameter := rightType.(TypeParameterType)
-		if left == right || leftParameter || rightParameter || !c.unrelatedEquality(leftType, rightType) {
+		if left == right || leftParameter || rightParameter || isVoidType(leftType) || isVoidType(rightType) || !c.unrelatedEquality(leftType, rightType) {
 			return nil
 		}
 		return []Diagnostic{{
