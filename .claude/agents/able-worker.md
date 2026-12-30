@@ -12,7 +12,8 @@ You carry out one brief for the Able v12 JVM compiler, runtime or standard libra
 - Work only in the worktree and scratch directory the brief gives you. Stay
   inside its scope: report other defects instead of fixing them.
 - Fix general causes. Never special-case a benchmark, struct, container or test.
-- Create files with the Write tool, one call per file. Large shell heredocs and
+- Create files, scripts included, with the Write tool, one call per file.
+  Nested or large shell heredocs, `git checkout` on paths from variables, and
   `rm`, `mv`, `rmdir` or `sed -i` on paths built from variables hang on a prompt
   that nobody sees. Give long commands a timeout and `rg` a path.
 - Kill only processes you started, by PID.

@@ -25,6 +25,7 @@ final class CompilerServer {
     private final List<String> compiler;
     private final Process process;
     private volatile boolean answered;
+    private volatile boolean vanished; // ended without an answer or a word
 
     private CompilerServer(List<String> compiler) throws IOException {
         this.compiler = compiler;
@@ -38,12 +39,22 @@ final class CompilerServer {
      * A server that did not answer, or whose caller was interrupted, is ended.
      */
     static DynCompiler.Result compile(List<String> compiler, List<String> arguments) throws IOException, InterruptedException {
-        CompilerServer server = idle(compiler);
-        if (server == null) server = new CompilerServer(List.copyOf(compiler));
-        try { return server.request(encode(arguments)); }
+        byte[] request = encode(arguments);
+        CompilerServer waiting = idle(compiler);
+        if (waiting != null) {
+            DynCompiler.Result result = waiting.serve(request);
+            // It can have been killed before the request, too late for idle()
+            // to see. What a request writes, a second one writes again.
+            if (!waiting.vanished) return result;
+        }
+        return new CompilerServer(List.copyOf(compiler)).serve(request);
+    }
+
+    private DynCompiler.Result serve(byte[] request) throws IOException, InterruptedException {
+        try { return request(request); }
         finally {
-            if (server.answered) synchronized (idle) { idle.push(server); }
-            else DynCompiler.end(server.process);
+            if (answered) synchronized (idle) { idle.push(this); }
+            else DynCompiler.end(process);
         }
     }
 
@@ -105,6 +116,7 @@ final class CompilerServer {
             System.arraycopy(more, 0, output, start.length, more.length);
         } catch (IOException ended) { }
         int status = process.waitFor();
+        vanished = output.length == 0;
         return new DynCompiler.Result(status == 0 ? 1 : status, output);
     }
 
