@@ -1104,5 +1104,8 @@
   {"id": "exec/10_03_generic_static_named", "status": "seeded", "spec_sections": ["10.2.4", " 10.3.3"], "focus": "a generic static method of named implementations"},
   {"id": "exec/10_03_static_method_where", "status": "seeded", "spec_sections": ["10.1", " 10.3.2"], "focus": "static interface methods with a where clause"},
   {"id": "exec/06_07_runtime_generic_statics", "status": "seeded", "spec_sections": ["6.7", " 10.3.2"], "focus": "generic static interface methods declared by runtime-defined code"},
-  {"id": "exec/06_07_runtime_spawn_placeholder", "status": "seeded", "spec_sections": ["6.7", " 7.6.3", " 12.2"], "focus": "spawn of a safe call with a placeholder in runtime-defined code gives a function"}
+  {"id": "exec/06_07_runtime_spawn_placeholder", "status": "seeded", "spec_sections": ["6.7", " 7.6.3", " 12.2"], "focus": "spawn of a safe call with a placeholder in runtime-defined code gives a function"},
+  {"id": "exec/14_01_05_union_numeric_members", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "two numbers held by different members of a union are unequal"},
+  {"id": "exec/10_03_06_impl_for_named_arguments", "status": "seeded", "spec_sections": ["10.2", "10.3.6"], "focus": "an implementation for a bounded struct with a named type argument"},
+  {"id": "exec/08_01_02_unit_patterns_at_top_level", "status": "seeded", "spec_sections": ["8.1.2", "4.5.1"], "focus": "unit struct names as patterns in closures and statements at the top level"}
 ]

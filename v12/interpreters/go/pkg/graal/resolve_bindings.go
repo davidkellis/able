@@ -43,16 +43,18 @@ func resolveModuleBindings(file string, module *ast.Module) error {
 		for name, field := range activeGlobals.byName {
 			r.scopes[0][name] = field.id
 		}
-		if activeGlobals.init != nil {
-			if err := r.statements(activeGlobals.init.Body.Body); err != nil {
-				return err
-			}
-		}
 	}
 	r.noteImportedSingletons()
 	for _, stmt := range module.Body {
 		if def, ok := stmt.(*ast.StructDefinition); ok && def.ID != nil && len(def.Fields) == 0 {
 			r.singletons[def.ID.Name] = true
+		}
+	}
+	if activeGlobals != nil {
+		if activeGlobals.init != nil {
+			if err := r.statements(activeGlobals.init.Body.Body); err != nil {
+				return err
+			}
 		}
 	}
 	for _, stmt := range module.Body {

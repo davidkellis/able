@@ -2,6 +2,7 @@ package graal
 
 import (
 	"errors"
+	"strings"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -323,6 +324,10 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 		return false, err
 	}
 	target = mergeTypeEvidence(target, bound["Self"])
+	if strings.HasPrefix(receiverKey, captureRequest) {
+		// The kept choice also covers an argument the target names itself.
+		target = mergeTypeEvidence(target, value)
+	}
 	bound["Self"] = bindSelfConstructor(template.iface, target)
 	if want != nil {
 		iface, err := implementationAliasInterface(impl, structs, ifaces, bound)

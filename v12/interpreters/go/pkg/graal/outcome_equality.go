@@ -25,19 +25,23 @@ func (g *gen) emitOutcomeEquality(expr *ast.BinaryExpression, left, right valTyp
 	saved := g.overlay
 	defer func() { g.overlay = saved }()
 	var outer []*ast.MatchClause
-	for i, lt := range patternAlternatives(left) {
+	lefts, rights := patternAlternatives(left), patternAlternatives(right)
+	for i, lt := range lefts {
 		lname, ltype := fmt.Sprintf("$left_%d", i), fmt.Sprintf("$LeftType_%d", i)
 		subst[ltype] = lt
 		var inner []*ast.MatchClause
-		for j, rt := range patternAlternatives(right) {
+		for j, rt := range rights {
 			rname, rtype := fmt.Sprintf("$right_%d_%d", i, j), fmt.Sprintf("$RightType_%d_%d", i, j)
 			subst[rtype] = rt
 			g.overlay = g.withOverlay(lname, binding{slot: -1, typ: lt})
 			g.overlay = g.withOverlay(rname, binding{slot: -1, typ: rt})
 			leaf := ast.Bin(expr.Operator, ast.ID(lname), ast.ID(rname))
-			body, err := g.equalityLeafExpression(leaf, lt, rt)
-			if err != nil {
-				return true, err
+			var body ast.Expression = ast.Bool(expr.Operator == "!=")
+			if !differentNumericMembers(lt, rt, lefts, rights) {
+				var err error
+				if body, err = g.equalityLeafExpression(leaf, lt, rt); err != nil {
+					return true, err
+				}
 			}
 			inner = append(inner, ast.Mc(ast.TypedP(ast.ID(rname), ast.Ty(rtype)), body))
 		}
@@ -89,4 +93,30 @@ func (g *gen) equalityLeafExpression(expr *ast.BinaryExpression, left, right val
 		return expr, nil
 	}
 	return ast.Bool(expr.Operator == "!="), nil
+}
+
+// differentNumericMembers reports two numeric values held by different members
+// of one operand's union, which are unequal whatever their values (spec
+// 14.1.5). A value of no member type takes the member it would convert to.
+func differentNumericMembers(left, right valType, lefts, rights []valType) bool {
+	if !left.numeric() || !right.numeric() || left.same(right) {
+		return false
+	}
+	return heldByOtherMember(left, right, lefts) || heldByOtherMember(right, left, rights)
+}
+
+func heldByOtherMember(held, value valType, members []valType) bool {
+	if len(members) < 2 {
+		return false
+	}
+	var target *valType
+	for i, member := range members {
+		if member.same(value) {
+			return !member.same(held)
+		}
+		if primitiveWidening(value, member) && (target == nil || closerWidening(value, member, *target)) {
+			target = &members[i]
+		}
+	}
+	return target != nil && !target.same(held)
 }

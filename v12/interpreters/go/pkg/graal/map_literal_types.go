@@ -193,6 +193,9 @@ func (g *gen) mapLiteralType(literal *ast.MapLiteral) (valType, error) {
 	}
 	for _, name := range []string{"Hash", "Eq"} {
 		if _, err := selectTypeInterfaceImplementation(key, kernelHashScope.ifaces[name], g.structs); err != nil {
+			if _, structural := unionKeyEquality(key, kernelHashScope.ifaces[name], g.structs); structural && name == "Eq" {
+				continue
+			}
 			return valType{}, g.fail(literal, "map literal key must implement %s: %v", name, err)
 		}
 	}

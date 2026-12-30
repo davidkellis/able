@@ -1,0 +1,14 @@
+{
+  "description": "unit struct names as patterns in closures and statements at the top level",
+  "expect": {
+    "stdout": [
+      "missing",
+      "other",
+      "null",
+      "gone",
+      "[null, gone, 2]",
+      "gone"
+    ],
+    "exit": 0
+  }
+}
