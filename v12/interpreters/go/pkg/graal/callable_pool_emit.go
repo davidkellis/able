@@ -33,10 +33,16 @@ func (g *gen) emitMemberCallable(value valType, name string, args []ast.Expressi
 			return valType{}, true, err
 		}
 	}
-	return g.invokeMemberCandidate(candidate, value, at)
+	return g.callCandidate(candidate, value, at, g.callStatic)
 }
 
+// invokeMemberCandidate always calls: an operator, an index protocol or a
+// synthetic caller may hold values in the scratch slots an expanded body uses.
 func (g *gen) invokeMemberCandidate(candidate *callableCandidate, value valType, at ast.Node) (valType, bool, error) {
+	return g.callCandidate(candidate, value, at, g.invokeStatic)
+}
+
+func (g *gen) callCandidate(candidate *callableCandidate, value valType, at ast.Node, static func(*fnSig) (valType, error)) (valType, bool, error) {
 	if candidate.closure != nil {
 		if err := g.invokeLexicalCallable(candidate); err != nil {
 			return valType{}, true, err
@@ -46,7 +52,10 @@ func (g *gen) invokeMemberCandidate(candidate *callableCandidate, value valType,
 			return valType{}, true, err
 		}
 	} else if candidate.sig != nil {
-		g.a.invoke(0xb8, programClass, candidate.sig.jvm, candidate.sig.desc, false)
+		typ, err := static(candidate.sig)
+		if err != nil || typ.kind == kindNever {
+			return typ, true, err
+		}
 	} else {
 		bound := candidate.bound
 		if (value.kind == kindInterface || bound.iface.className == errorClass) && bound.sig == nil && bound.jvm == "" {
@@ -55,7 +64,11 @@ func (g *gen) invokeMemberCandidate(candidate *callableCandidate, value valType,
 				g.a.checkcast(candidate.ret.class)
 			}
 		} else if bound.sig != nil {
-			g.a.invoke(0xb8, programClass, bound.sig.jvm, bound.sig.desc, false)
+			if bound.method.selfRet {
+				g.a.invoke(0xb8, programClass, bound.sig.jvm, bound.sig.desc, false)
+			} else if typ, err := static(bound.sig); err != nil || typ.kind == kindNever {
+				return typ, true, err
+			}
 			if bound.method.selfRet && bound.sig.ret.kind == kindInterface && !bound.sig.ret.same(value) {
 				if err := g.unwrapInterfaceSelf(candidate.ret, bound.sig.params[0], at); err != nil {
 					return valType{}, true, err

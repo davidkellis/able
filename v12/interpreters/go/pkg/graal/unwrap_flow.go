@@ -6,7 +6,7 @@ import "able/interpreter-go/pkg/ast"
 // raised exception — the failure itself when it is an Error, UnwrapError when
 // it is nil. Unlike `!`, it never returns from the enclosing function.
 func (g *gen) emitUnwrap(expr *ast.UnwrapExpression) (valType, error) {
-	inner, err := g.emitOutcomeOperand(expr.Expression, true)
+	inner, sink, err := g.emitOutcomeOperand(expr.Expression, true)
 	if err != nil {
 		return valType{}, err
 	}
@@ -17,9 +17,8 @@ func (g *gen) emitUnwrap(expr *ast.UnwrapExpression) (valType, error) {
 	if err != nil {
 		return valType{}, err
 	}
-	prefix := append([]vinfo(nil), g.a.stack[:len(g.a.stack)-1]...)
 	done := g.fresh("unwrapped_success")
-	err = g.dispatchOutcome(inner, func(value valType) error {
+	prefix, err := g.dispatchProduced(sink, inner, func(value valType) error {
 		if err := g.coerce(value, result, expr); err != nil {
 			return err
 		}

@@ -31,6 +31,22 @@ func (layout arrayLayout) emitElementCheck(a *assembler, data int, miss string) 
 	a.ifBranch(0x9a, miss)
 }
 
+// emitLength pushes the array's length as the number that checks compare an
+// index with, so that a test against the length and the check of the access
+// behind it are one test to the JIT.
+func (layout arrayLayout) emitLength(a *assembler) {
+	a.aload(0)
+	a.getfield(layout.className, "size", "I")
+	if layout.refClass != "" {
+		a.i2l()
+		return
+	}
+	a.aload(0)
+	a.getfield(layout.className, "data", layout.dataDesc)
+	a.arraylength()
+	a.invoke(0xb8, arrayAccessClass, "length", "(II)J", false)
+}
+
 // loadChecked pushes the element at the checked index in slot 1.
 func (layout arrayLayout) loadChecked(a *assembler, data int) {
 	a.aload(data)

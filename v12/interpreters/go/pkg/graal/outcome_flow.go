@@ -172,7 +172,14 @@ func (g *gen) dispatchAlternatives(typ valType, split func(valType) bool, succes
 // emitOutcomeOperand emits the operand of `!` or `!!` as an outcome whose
 // success and failure variants can be dispatched. unwrap raises the bounds
 // Error of an array read, which `!` returns.
-func (g *gen) emitOutcomeOperand(operand ast.Expression, unwrap bool) (valType, error) {
+func (g *gen) emitOutcomeOperand(operand ast.Expression, unwrap bool) (valType, *outcomeSink, error) {
+	sink, inner, err := g.offerOutcome(operand, g.inferHandleType, func() (valType, error) {
+		return g.emitOutcomeValue(operand, unwrap)
+	})
+	return inner, sink, err
+}
+
+func (g *gen) emitOutcomeValue(operand ast.Expression, unwrap bool) (valType, error) {
 	var inner valType
 	var err error
 	if g.directDynamicResult(operand) {
@@ -200,7 +207,7 @@ func (g *gen) emitPropagate(expr *ast.PropagationExpression) (valType, error) {
 	if g.inModuleInitializer() && g.fn.name != dynamicEvaluationEntry && !g.inDynamicRealm() {
 		return valType{}, g.fail(expr, "`!` at package level has no enclosing function to receive the failure; handle it with or, else or match")
 	}
-	inner, err := g.emitOutcomeOperand(expr.Expression, false)
+	inner, sink, err := g.emitOutcomeOperand(expr.Expression, false)
 	if err != nil {
 		return valType{}, err
 	}
@@ -211,9 +218,8 @@ func (g *gen) emitPropagate(expr *ast.PropagationExpression) (valType, error) {
 	if err != nil {
 		return valType{}, err
 	}
-	prefix := append([]vinfo(nil), g.a.stack[:len(g.a.stack)-1]...)
 	done := g.fresh("propagated_success")
-	err = g.dispatchOutcome(inner, func(value valType) error {
+	prefix, err := g.dispatchProduced(sink, inner, func(value valType) error {
 		if err := g.coerce(value, result, expr); err != nil {
 			return err
 		}
@@ -283,8 +289,7 @@ func (g *gen) emitPropagatedFailure(failed, inner valType, at ast.Node) error {
 			if err := g.emitDynamicProjection(failed, g.fn.ret, at); err != nil {
 				return err
 			}
-			returnPartialValue(g.a, g.fn.ret)
-			return nil
+			return g.rawReturn(g.fn.ret)
 		}
 		return g.fail(at, "the enclosing function must accept propagated %s", failed.String())
 	}
@@ -311,6 +316,7 @@ func (g *gen) emitOrElse(expr *ast.OrElseExpression) (valType, error) {
 	previous := g.rawFuture
 	g.rawFuture = g.orHandles[expr]
 	var inner valType
+	var sink *outcomeSink
 	if call, ok := expr.Expression.(*ast.FunctionCall); ok && g.directDynamicResult(call) {
 		mode := "operand"
 		if g.orHandles[expr] {
@@ -319,7 +325,9 @@ func (g *gen) emitOrElse(expr *ast.OrElseExpression) (valType, error) {
 		inner, _, err = g.emitDynScalarCall(call, mode)
 	} else {
 		leave := g.expectSuccess(expr.Expression)
-		inner, err = g.emitTransferExpr(expr.Expression)
+		sink, inner, err = g.offerOutcome(expr.Expression, g.inferType, func() (valType, error) {
+			return g.emitTransferExpr(expr.Expression)
+		})
 		leave()
 	}
 	g.rawFuture = previous
@@ -329,10 +337,12 @@ func (g *gen) emitOrElse(expr *ast.OrElseExpression) (valType, error) {
 	if inner.kind == kindNever {
 		return inner, nil
 	}
-	prefix := append([]vinfo(nil), g.a.stack[:len(g.a.stack)-1]...)
 	joinLocals := append([]vinfo(nil), g.a.locals...)
+	if sink != nil {
+		joinLocals = sink.locals
+	}
 	done, handler, nilHandler := g.fresh("or_done"), g.fresh("or_error"), g.fresh("or_nil")
-	err = g.dispatchOutcome(inner, func(value valType) error {
+	prefix, err := g.dispatchProduced(sink, inner, func(value valType) error {
 		if err := g.coerce(value, result, expr); err != nil {
 			return err
 		}

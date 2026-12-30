@@ -191,8 +191,8 @@ func (g *gen) emitMethodTarget(value valType, name string, args []ast.Expression
 			return valType{}, true, err
 		}
 	}
-	g.a.invoke(0xb8, programClass, sig.jvm, sig.desc, false)
-	return sig.ret, true, nil
+	ret, err := g.callStatic(sig)
+	return ret, true, err
 }
 
 func (g *gen) staticMethodTarget(owner, name string, args []ast.Expression, explicit []ast.TypeExpression) (*fnSig, bool, error) {
@@ -217,6 +217,6 @@ func (g *gen) emitStaticMethodTarget(owner, name string, args []ast.Expression, 
 	if err := g.emitCallArguments(sig, &ast.FunctionCall{Arguments: args}); err != nil {
 		return valType{}, true, err
 	}
-	g.a.invoke(0xb8, programClass, sig.jvm, sig.desc, false)
-	return sig.ret, true, nil
+	ret, err := g.callStatic(sig)
+	return ret, true, err
 }

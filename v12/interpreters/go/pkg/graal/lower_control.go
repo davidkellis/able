@@ -80,13 +80,16 @@ func (g *gen) emitIfContinuation(expr *ast.IfExpression, asValue bool, finish fu
 			if tail, ok := ifTailExpression(arm.body); ok && unified.numeric() && untypedIfTail(arm.body) && literalAdopts(unified, tail) {
 				g.hint, g.hinted = unified, true
 			}
+			sink, leave := g.offerTail(arm.body, unified)
 			produced, err = g.emitValueBlock(arm.body)
+			leave()
 			g.hint, g.hinted = previous, hinted
 			terminated = produced.kind == kindNever
-			if err == nil && unify && !terminated {
+			if err == nil && sink != nil {
+				terminated, err = true, g.deliver(sink, produced, unified, arm.body)
+			} else if err == nil && unify && !terminated {
 				err = g.coerce(produced, unified, arm.body)
 			}
-			_ = produced
 		} else {
 			terminated, err = g.emitStmtList(arm.body.Body)
 		}

@@ -308,12 +308,19 @@ func (g *gen) emitDestructureAs(expr *ast.AssignmentExpression, use destructureU
 	restore := g.expectFutureValue(subject.typ)
 	var got valType
 	var err error
+	flow := g.conditionFlow(expr, pattern, subject.typ, use)
 	if subject.typ.kind == kindFieldValue && g.directDynamicResult(expr.Right) {
 		got, err = g.emitExpectedRaw(expr.Right, fieldValueType())
 	} else if fits {
 		if got, err = g.emitExpected(expr.Right, subject.typ); err == nil {
 			err, got = g.coerce(got, subject.typ, expr.Right), subject.typ
 		}
+	} else if flow != nil {
+		var taken bool
+		if taken, err = g.enterFlow(flow, expr.Right, subject.typ); !taken {
+			flow = nil
+		}
+		got = subject.typ
 	} else {
 		got, err = g.emitExpr(expr.Right)
 	}
@@ -326,14 +333,18 @@ func (g *gen) emitDestructureAs(expr *ast.AssignmentExpression, use destructureU
 	if !got.same(subject.typ) {
 		return g.fail(expr.Right, "pattern expects %s", subject.typ.String())
 	}
-	g.store(subject.slot, subject.typ)
-	g.initializeTypedAssertion(expr)
-	g.initializePatternBindings(expr)
+	if flow == nil {
+		g.store(subject.slot, subject.typ)
+		g.initializeTypedAssertion(expr)
+		g.initializePatternBindings(expr)
+	}
 	prefix := append([]vinfo(nil), g.a.stack...)
 	miss, done := g.fresh("pmiss"), g.fresh("pend")
 	g.patternDoomed = false
 	var staged error
-	if typed, simple := pattern.(*ast.TypedPattern); simple && !compositePattern(typed.Pattern) && subject.typ.kind == kindFieldValue {
+	if flow != nil {
+		staged = g.stageCondition(flow, expr, pattern.(*ast.TypedPattern), miss)
+	} else if typed, simple := pattern.(*ast.TypedPattern); simple && !compositePattern(typed.Pattern) && subject.typ.kind == kindFieldValue {
 		staged = g.stageOpenTypedAssignment(typed, subject, miss)
 		if staged == nil {
 			if stored := g.typedStorePatterns[typed]; stored != nil {

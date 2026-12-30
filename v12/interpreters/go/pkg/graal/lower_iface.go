@@ -870,6 +870,10 @@ func (g *gen) emitIfaceMethod(obj valType, name string, args []ast.Expression, t
 		}
 		return bound.method.ret, true, nil
 	}
+	if bound.sig != nil && !bound.method.selfRet {
+		ret, err := g.callStatic(bound.sig)
+		return ret, true, err
+	}
 	if bound.sig != nil {
 		g.a.invoke(0xb8, programClass, bound.sig.jvm, bound.sig.desc, false)
 		if bound.method.selfRet && bound.sig.ret.kind == kindInterface && !bound.sig.ret.same(obj) {

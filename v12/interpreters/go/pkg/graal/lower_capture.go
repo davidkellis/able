@@ -134,6 +134,10 @@ func (g *gen) finishLocals() {
 	if !versioned {
 		g.planFiniteCallables()
 	}
+	if g.expansion != nil {
+		g.adoptHostScratch()
+		return
+	}
 	g.euclidReady = false
 	g.powReady = false
 	g.holdReady = false

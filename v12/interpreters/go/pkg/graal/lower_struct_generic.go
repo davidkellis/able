@@ -38,6 +38,7 @@ var funcValueClasses map[string]string
 
 func resetCompileState() {
 	openTextPrepared = nil
+	expansionVerdicts, smallBodies = nil, nil
 	resetCaptureState()
 	kernelRequired = false
 	breakResults = map[string]*valType{}

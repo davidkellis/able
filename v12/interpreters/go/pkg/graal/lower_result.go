@@ -274,6 +274,9 @@ func (g *gen) adaptReturn(got valType, node ast.Node) error {
 	defer func() { g.adaptingReturn = saved }()
 	defer g.inRegion(node)()
 	ret := g.fn.ret
+	if g.expansion != nil && g.expansion.sink != nil {
+		return g.deliver(g.expansion.sink, got, ret, node)
+	}
 	if got.kind == kindFieldValue && ret.kind != kindFieldValue && ret.kind != kindUnit && g.inDynamicRealm() && !g.assignable(got, ret) && !voidCompletionType(ret) {
 		if err := g.emitBoundaryConversion(ret, "Return type mismatch: expected "); err != nil {
 			return err

@@ -40,6 +40,7 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 	}
 	defer g.source(expr)()
 	defer g.inRegion(expr)()
+	defer g.enterTail(expr)()
 	raw := g.rawFuture
 	g.rawFuture = false
 	expected := g.futureExpected

@@ -10,8 +10,10 @@ func (g *gen) emitPackageCall(call *ast.FunctionCall) (valType, bool, error) {
 	if !ok || err != nil {
 		return valType{}, ok, err
 	}
-	g.a.invoke(0xb8, programClass, sig.jvm, sig.desc, false)
-	ret, err := g.functionReturn(sig)
+	if _, err := g.functionReturn(sig); err != nil {
+		return valType{}, true, err
+	}
+	ret, err := g.callStatic(sig)
 	return ret, true, err
 }
 
