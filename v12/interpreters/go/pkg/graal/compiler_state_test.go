@@ -195,7 +195,7 @@ func TestForgetCompilationRestoresStart(t *testing.T) {
 	noteClassLimit("able/prog/Large", "test")
 	lambdaSerial, implementationGeneration, storedJars = 7, 9, true
 	allIfaces = map[string]*ifaceLayout{"x": nil}
-	implementationGuards["x"] = 1
+	implementationGuards[implementationGuard{key: "x"}] = 1
 	forgetCompilation()
 	for _, variable := range compilerState {
 		value := reflect.ValueOf(variable).Elem()

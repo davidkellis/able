@@ -28,6 +28,8 @@ type ProgramChecker struct {
 	notLoaded map[string]bool
 	// brokenRules has the notes of derive rules with a mistake in them.
 	brokenRules []string
+	// visibleImpls is the largest number of implementations a module saw.
+	visibleImpls int
 }
 
 // NewProgramChecker constructs a session that can typecheck entire programs.
@@ -359,6 +361,15 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		diags    []Diagnostic
 		hasScope bool
 	)
+	impls = make([]ImplementationSpec, 0, pc.visibleImpls)
+	defer func() { pc.visibleImpls = max(pc.visibleImpls, len(impls)) }()
+	known := map[*ast.ImplementationDefinition]bool{}
+	addImplementation := func(spec *ImplementationSpec) {
+		if spec.Definition == nil || !known[spec.Definition] {
+			known[spec.Definition] = true
+			impls = append(impls, *spec)
+		}
+	}
 	seen := make(map[string]struct{})
 	methodFunctions := map[string]Type{} // bound by wildcard imports
 	bindImport := func(name string, typ Type, node ast.Node, namespace bool) bool {
@@ -417,7 +428,10 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 			continue
 		}
 		if !imp.ForRule {
-			impls = append(impls, pc.exposedImplementations(pkgName)...)
+			exposed := pc.exposedImplementations(pkgName)
+			for i := range exposed {
+				addImplementation(&exposed[i])
+			}
 		}
 		if _, already := seen[pkgName]; !already && !imp.ForRule {
 			seen[pkgName] = struct{}{}
@@ -519,7 +533,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		bindImport(alias, pkgType, imp, false)
 	}
 
-	impls = dedupeImplementations(append(impls, pc.homeImplementations(imports, currentPackage)...))
+	pc.eachHomeImplementation(imports, currentPackage, addImplementation)
 	methods = append(methods, pc.homeMethodSets(currentPackage)...)
 	methods = dedupeMethodSets(methods)
 

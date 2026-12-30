@@ -5,14 +5,29 @@ import "able/interpreter-go/pkg/ast"
 type operatorProtocol struct{ iface, method string }
 
 func binaryProtocol(op string) (operatorProtocol, bool) {
-	protocols := map[string]operatorProtocol{
-		"+": {"Add", "add"}, "-": {"Sub", "sub"}, "*": {"Mul", "mul"},
-		"/": {"Div", "div"}, "%": {"Rem", "rem"},
-		".&": {"BitAnd", "bit_and"}, ".|": {"BitOr", "bit_or"}, ".^": {"BitXor", "bit_xor"},
-		".<<": {"Shl", "shl"}, ".>>": {"Shr", "shr"},
+	switch op {
+	case "+":
+		return operatorProtocol{"Add", "add"}, true
+	case "-":
+		return operatorProtocol{"Sub", "sub"}, true
+	case "*":
+		return operatorProtocol{"Mul", "mul"}, true
+	case "/":
+		return operatorProtocol{"Div", "div"}, true
+	case "%":
+		return operatorProtocol{"Rem", "rem"}, true
+	case ".&":
+		return operatorProtocol{"BitAnd", "bit_and"}, true
+	case ".|":
+		return operatorProtocol{"BitOr", "bit_or"}, true
+	case ".^":
+		return operatorProtocol{"BitXor", "bit_xor"}, true
+	case ".<<":
+		return operatorProtocol{"Shl", "shl"}, true
+	case ".>>":
+		return operatorProtocol{"Shr", "shr"}, true
 	}
-	result, ok := protocols[op]
-	return result, ok
+	return operatorProtocol{}, false
 }
 
 func (g *gen) protocolBinary(expr *ast.BinaryExpression) (*callableCandidate, valType, bool, error) {

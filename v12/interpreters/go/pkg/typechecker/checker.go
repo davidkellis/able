@@ -192,7 +192,7 @@ func (c *Checker) SetPrelude(env *Environment, impls []ImplementationSpec, metho
 	} else {
 		c.preludeEnv = nil
 	}
-	c.preludeImpls = append(c.preludeImpls[:0], impls...)
+	c.preludeImpls = impls[:len(impls):len(impls)]
 	c.preludeMethodSets = append(c.preludeMethodSets[:0], methods...)
 }
 
@@ -287,25 +287,15 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	}
 
 	activeBuiltins := c.builtinImplsForModule(module)
-	builtinCount := len(activeBuiltins)
-	if builtinCount > 0 {
-		base := make([]ImplementationSpec, builtinCount)
-		copy(base, activeBuiltins)
-		c.implementations = append(base, c.implementations...)
-		c.preludeImplCount = builtinCount
-	} else {
-		c.preludeImplCount = 0
-	}
-	if len(c.preludeImpls) > 0 {
-		base := make([]ImplementationSpec, 0, len(c.preludeImpls))
-		for _, spec := range c.preludeImpls {
-			if !c.shadowedForeignImplementation(spec) {
-				base = append(base, spec)
-			}
+	implementations := make([]ImplementationSpec, 0, len(c.preludeImpls)+len(activeBuiltins)+len(c.implementations))
+	for i := range c.preludeImpls {
+		if !c.shadowedForeignImplementation(c.preludeImpls[i]) {
+			implementations = append(implementations, c.preludeImpls[i])
 		}
-		c.implementations = append(base, c.implementations...)
-		c.preludeImplCount += len(base)
 	}
+	implementations = append(implementations, activeBuiltins...)
+	c.preludeImplCount = len(implementations)
+	c.implementations = append(implementations, c.implementations...)
 	if len(c.preludeMethodSets) > 0 {
 		base := make([]MethodSetSpec, len(c.preludeMethodSets))
 		copy(base, c.preludeMethodSets)

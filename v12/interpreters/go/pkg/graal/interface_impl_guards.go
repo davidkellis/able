@@ -14,7 +14,10 @@ import (
 // evidence since. Without this, blanket implementations with a common bound
 // (`impl<T: Eq> I for T` and `impl<T: Eq + Hash> I for T`) re-enter each
 // other in every order for every type.
-var implementationGuards = map[string]int{}
+var implementationGuards = map[implementationGuard]int{}
+
+// implementationGuard has the template's identity and what it is guarded for.
+type implementationGuard struct{ template, key string }
 
 // guardedImplementationPasses maps each such request that added nothing at
 // guardedGeneration to whether a guard rejected something in it.
@@ -22,7 +25,7 @@ var guardedImplementationPasses = map[string]bool{}
 var guardedGeneration uint64
 
 func resetImplementationGuards() {
-	implementationGuards = map[string]int{}
+	implementationGuards = map[implementationGuard]int{}
 	guardedImplementationPasses = map[string]bool{}
 	currentImplementationGoal = nil
 	applyingImplementations, unscannedImplementations = 0, false
@@ -51,7 +54,7 @@ func noteGuardedPass(key string, generation uint64, transient bool) {
 
 // guard blocks re-entry of template for key until the returned call.
 func (template *interfaceImplTemplate) guard(key string) func() {
-	name := template.identity() + key
+	name := implementationGuard{template.identity(), key}
 	template.resolving[key] = true
 	implementationGuards[name]++
 	return func() {
@@ -77,7 +80,7 @@ func guardedPassKey(key string) string {
 	}
 	names := make([]string, 0, len(implementationGuards))
 	for name := range implementationGuards {
-		names = append(names, name)
+		names = append(names, name.template+name.key)
 	}
 	sort.Strings(names)
 	return key + "\n" + strings.Join(names, "\n")

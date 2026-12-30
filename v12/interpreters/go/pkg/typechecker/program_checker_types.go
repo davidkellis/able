@@ -202,6 +202,8 @@ type packageExports struct {
 	// dependencies also lists the imports inside blocks and the re-exports.
 	dependencies []string
 	impls        []ImplementationSpec
+	// interfacePackages has the interfacePackage of each of impls, once asked.
+	interfacePackages []string
 	// exposed caches exposedImplementations.
 	exposed        []ImplementationSpec
 	methodSets     []MethodSetSpec
