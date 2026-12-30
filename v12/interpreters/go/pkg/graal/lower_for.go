@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
 )
 
 const rangeClass = "able/prog/Range"
@@ -78,6 +79,13 @@ func (g *gen) noteRange(expr *ast.RangeExpression) error {
 	if !start.integer() || !end.integer() {
 		return g.fail(expr, "range endpoints must be integers")
 	}
+	// A literal bound adopts the type of the other one (spec 6.1.1).
+	switch startLiteral, endLiteral := literalRangeBounds(expr); {
+	case startLiteral && !endLiteral:
+		start = end
+	case endLiteral && !startLiteral:
+		end = start
+	}
 	// Bounds of two integer types are promoted as the operands of `+`.
 	elem := integerPromotion(start, end)
 	if elem.bits() > 128 {
@@ -91,6 +99,22 @@ func (g *gen) noteRange(expr *ast.RangeExpression) error {
 	return nil
 }
 
+func literalRangeBounds(expr *ast.RangeExpression) (start, end bool) {
+	return typechecker.UntypedNumericExpression(expr.Start), typechecker.UntypedNumericExpression(expr.End)
+}
+
+// emitRangeBound emits a bound of a range whose elements are elem; one that
+// adopts that type is emitted in its context.
+func (g *gen) emitRangeBound(bound ast.Expression, adopts bool, elem valType) (valType, error) {
+	if !adopts {
+		return g.emitExpr(bound)
+	}
+	previous, hinted := g.hint, g.hinted
+	g.hint, g.hinted = elem, true
+	defer func() { g.hint, g.hinted = previous, hinted }()
+	return g.emitExpr(bound)
+}
+
 func (g *gen) emitRange(expr *ast.RangeExpression) (valType, error) {
 	parts, ok := g.rangeParts[expr]
 	if !ok {
@@ -100,7 +124,8 @@ func (g *gen) emitRange(expr *ast.RangeExpression) (valType, error) {
 		return g.emitWideRange(expr, parts)
 	}
 	defer g.withoutValueContext()()
-	start, err := g.emitExpr(expr.Start)
+	startLiteral, endLiteral := literalRangeBounds(expr)
+	start, err := g.emitRangeBound(expr.Start, startLiteral && !endLiteral, parts.elem)
 	if err != nil {
 		return valType{}, err
 	}
@@ -108,7 +133,7 @@ func (g *gen) emitRange(expr *ast.RangeExpression) (valType, error) {
 		return valType{}, g.fail(expr.Start, "range endpoints must be i64")
 	}
 	g.store(parts.start.slot, longType())
-	end, err := g.emitExpr(expr.End)
+	end, err := g.emitRangeBound(expr.End, endLiteral && !startLiteral, parts.elem)
 	if err != nil {
 		return valType{}, err
 	}

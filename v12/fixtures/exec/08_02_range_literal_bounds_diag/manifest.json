@@ -1,0 +1,9 @@
+{
+  "description": "a literal range bound must fit the type of the other bound",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/08_02_range_literal_bounds_diag/main.able:3:19 typechecker: literal 300 does not fit in u8",
+      "typechecker: v12/fixtures/exec/08_02_range_literal_bounds_diag/main.able:4:12 typechecker: literal -1 does not fit in u8"
+    ]
+  }
+}

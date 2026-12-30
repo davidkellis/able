@@ -1,0 +1,31 @@
+## A literal bound of a range adopts the type of the other bound, on either
+## side, as an operand of `+` does.
+import able.collections.array
+dynimport bounds.{total}
+
+fn kind(_x: u8) -> String { "u8" }
+fn kind(_x: i16) -> String { "i16" }
+fn kind(_x: i32) -> String { "i32" }
+fn kind(_x: i64) -> String { "i64" }
+fn kind(_x: i128) -> String { "i128" }
+
+fn main() -> void {
+  small: u8 := 1
+  up: Array u8 := (small..3).to_array()
+  print(up)
+  for k in 0...small { print(kind(k)) }
+  half: i16 := 7
+  r := half..(2 * 4)
+  print(`${kind(r.start)} ${kind(r.end)}`)
+  long: Array i64 := (0_i64...3).to_array()
+  print(long)
+  far: i64 := 5_000_000_000
+  for k in far..5_000_000_001 { print(`${kind(k)} ${k}`) }
+  wide: i128 := 1
+  for k in wide..2 { print(`${kind(k)} ${k}`) }
+  for k in 0...1 { print(kind(k)) }
+  for k in half..6_i64 { print(`${kind(k)} ${k}`) }
+
+  dyn.def_package("bounds")!!.def("fn total(n: i64) -> i64 { t := 0_i64; for k in n..5_000_000_002 { t = t + k }; t }")!!
+  print(total(far))
+}

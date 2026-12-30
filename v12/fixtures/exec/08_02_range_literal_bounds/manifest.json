@@ -1,0 +1,7 @@
+{
+  "description": "a literal bound of a range adopts the type of the other bound",
+  "expect": {
+    "stdout": ["[1, 2, 3]", "u8", "i16 i16", "[0, 1, 2]", "i64 5000000000", "i64 5000000001", "i128 1", "i128 2", "i32", "i64 7", "i64 6", "15000000003"],
+    "exit": 0
+  }
+}

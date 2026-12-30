@@ -1,0 +1,5 @@
+fn main() -> void {
+  small: u8 := 1
+  for k in small..300 { print(k) }
+  for k in -1..small { print(k) }
+}

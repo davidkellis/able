@@ -1034,6 +1034,8 @@
   {"id": "exec/06_08_index_type_diag", "status": "seeded", "spec_sections": ["6.8"], "focus": "a u64 Array index is rejected"},
   {"id": "exec/06_08_size_widths", "status": "seeded", "spec_sections": ["6.8", "6.12"], "focus": "i64 sizes and widening indexes"},
   {"id": "exec/06_10_dynamic_implementation_methods", "status": "seeded", "spec_sections": ["6.10", "13.5", "9.4"], "focus": "methods from implementations of a value's own package in run-time code; unannotated lambdas to them"},
+  {"id": "exec/08_02_range_literal_bounds","status": "seeded","spec_sections": ["6.1.1","8.2.5"],"focus": "a literal bound of a range adopts the type of the other bound, on either side"},
+  {"id": "exec/08_02_range_literal_bounds_diag","status": "seeded","spec_sections": ["6.1.1","8.2.5"],"focus": "a literal range bound must fit the type of the other bound"},
   {"id": "exec/08_02_range_promoted_bounds", "status": "seeded", "spec_sections": ["8.2.5", "6.3.2"], "focus": "bounds of two integer types are promoted as the operands of +, in static and run-time code"},
   {"id": "exec/11_03_raising_rescue_type_diag", "status": "seeded", "spec_sections": ["11.3.2", "9.4"], "focus": "an interface method on the union of handler results is a type error"},
   {"id": "exec/11_03_raising_rescue_type", "status": "seeded", "spec_sections": ["11.3.2", "10.3.4"], "focus": "a rescue of a block that always raises has the type of its handlers"},

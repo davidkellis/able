@@ -36,7 +36,18 @@ func (c *Checker) checkRangeExpression(env *Environment, expr *ast.RangeExpressi
 	}
 
 	elementType := Type(UnknownType{})
-	if isStartInteger && isEndInteger && c.mixedIntegerRange(expr, startType, endType) {
+	startLiteral, endLiteral := untypedNumericExpression(expr.Start), untypedNumericExpression(expr.End)
+	if isStartInteger && isEndInteger && startLiteral != endLiteral {
+		// A literal bound adopts the type of the other one (spec 6.1.1).
+		literal, typed := expr.Start, endType
+		if endLiteral {
+			literal, typed = expr.End, startType
+		}
+		elementType = typeWithoutLiteralMetadata(normalizeSpecialType(typed))
+		if node, problem := untypedLiteralFit(literal, elementType); problem != "" {
+			diags = append(diags, Diagnostic{Message: "typechecker: " + problem, Node: node})
+		}
+	} else if isStartInteger && isEndInteger && c.mixedIntegerRange(expr, startType, endType) {
 		// Bounds of two integer types are promoted as the operands of `+`.
 		promoted, problem := resolveIntegerBinaryTypeConcrete(typeWithoutLiteralMetadata(normalizeSpecialType(startType)), typeWithoutLiteralMetadata(normalizeSpecialType(endType)))
 		if problem != "" {
@@ -45,9 +56,7 @@ func (c *Checker) checkRangeExpression(env *Environment, expr *ast.RangeExpressi
 		}
 		elementType = promoted
 	} else if isStartInteger && isEndInteger {
-		if untypedNumericExpression(expr.Start) && !untypedNumericExpression(expr.End) && typeAssignable(startType, endType) {
-			elementType = endType // the literal bound adopts the other's type
-		} else if typeAssignable(startType, endType) {
+		if typeAssignable(startType, endType) {
 			elementType = startType
 		} else if typeAssignable(endType, startType) {
 			elementType = endType
