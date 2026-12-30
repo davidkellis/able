@@ -31,6 +31,9 @@ func TestLinkedLibrariesSharePackageVariables(t *testing.T) {
 	if root == "" {
 		t.Skip("needs ABLE_STDLIB_ROOT")
 	}
+	if source := filepath.Join(root, "src"); isDirectory(source) {
+		root = source // the variable may name the repository
+	}
 	compiler := os.Getenv("ABLEGRAAL")
 	if compiler == "" {
 		compiler = buildAblegraal(t)
@@ -123,4 +126,9 @@ func TestLinkedLibrariesSharePackageVariables(t *testing.T) {
 	if !linked["bump"] || linked["peek"] {
 		t.Errorf("bump linked: %v, peek linked: %v", linked["bump"], linked["peek"])
 	}
+}
+
+func isDirectory(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
 }
