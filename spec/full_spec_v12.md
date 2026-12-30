@@ -890,6 +890,13 @@ Additional note: There is no `const` keyword and no per-field immutability modif
     *   Reassigns identifiers in `Pattern` that already exist in the current scope.
     *   At least one identifier in the `Pattern` must be new to the current scope; otherwise, it is a compile-time error ("no new bindings on left side of :=").
     *   This is the **required** operator for **shadowing**: if an identifier introduced by `Pattern` has the same name as a binding in an *outer* scope but not in the current scope, `:=` creates a new, distinct binding in the current scope that shadows the outer one.
+    *   Parameters, the variable of a `for` loop and the names a `match` clause binds belong to a scope around the body, so `:=` in the body may shadow them too. The expression on the right still means the outer binding, with its type:
+        ```able
+        fn label(name: i64 | String) -> String {
+          name := name match { case n: i64 => `${n}`, case text: String => text }
+          name                                       ## a String from here on
+        }
+        ```
     *   Example (Shadowing and update):
         ```able
         package_var := 10 ## Assume declared at package level
@@ -3116,7 +3123,7 @@ Interaction with pipes:
 Able allows multiple functions (or inherent methods) with the same name in the **same scope** when their parameter shapes differ. Overloading never consults return types and does not change interface method contracts (interfaces still declare a single signature per method).
 
 **Eligibility**
-- Arity must match the call-site arity (positional arguments only; no defaults/varargs). If the final parameter is nullable (`?T`), the call may omit it (treated as `nil`).
+- Arity must match the call-site arity (positional arguments only; no defaults/varargs). If the type of the final parameter includes `nil` (`?T`, or another union with `nil`), the call may omit it (treated as `nil`).
 - Parameter types must be compatible with the call-site arguments after applying ordinary type rules; a candidate that requires explicit generics is eligible only when the call supplies them.
 
 **Resolution order**
@@ -3128,6 +3135,18 @@ Able allows multiple functions (or inherent methods) with the same name in the *
    - A non-generic signature beats a generic one when both match.
    - Between generics, a candidate whose parameter types are strictly tighter (concrete types or more instantiated shapes vs type variables) beats a looser one.
    - If no single candidate is strictly most specific, the call is ambiguous.
+
+**Lambda arguments.** A lambda fits a parameter when it would fit that of a function without overloads: by its number of parameters, their declared types, and a result that the parameter's result type accepts. If several candidates are left only because of a lambda, the one whose result type is the lambda's own is chosen:
+
+```able
+fn both(handler: i64 -> !i64) -> String { "may fail" }
+fn both(handler: i64 -> i64) -> String { "exact" }
+
+both { n => n + 1 }                      ## "exact"
+both { n => i64.parse(`${n}`)! }         ## "may fail"
+```
+
+This looks at the result of the lambda, not at that of the overloaded function, which never takes part.
 
 **Diagnostics**
 - If no overloads match: “no overloads match call” (or the existing missing/argument-mismatch diagnostic).
@@ -3170,7 +3189,12 @@ if Condition1 { ExpressionList1 }
 1.  **Sequential Evaluation**: Conditions are evaluated strictly in order.
 2.  **First True Wins**: Execution stops at the first true `ConditionX`. The corresponding `ExpressionListX` is executed, and its result becomes the value of the chain.
 3.  **Default Clause**: Executes if no conditions are true and the clause exists.
-4.  **Result Value**: The chain evaluates to the result of the executed block. If no block executes (no conditions true and no default `else {}`), it evaluates to `nil`.
+4.  **Result Value**: The chain evaluates to the result of the executed block. If no block executes (no conditions true and no default `else {}`), it evaluates to `nil`. One exception: where the chain is the result of a function or lambda that returns a union with `void` and without `nil`, such as `!void`, not executing a block completes it with `void`:
+    ```able
+    fn save(path: String, changed: bool) -> !void {
+      if changed { fs.write_text(path, "new")! }     ## nothing to do otherwise
+    }
+    ```
 5.  **Type Compatibility**:
     *   If a default `else {}` guarantees execution, all result expressions must have compatible types. The chain's type is this common type.
     *   If no default `else {}` exists, non-`nil` results must be compatible. The chain's type is `?CompatibleType`.

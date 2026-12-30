@@ -131,8 +131,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - The texts `<Channel>`, `<Mutex>`, `<Package>` and `<interface Iterator>` of
   values without `Display` (6.12.0), and `Name { ... }` for a value reached
   again inside its own text (added 2026-12-29 without review).
-- Does a union implement an interface that all its members implement? The spec
-  says so only for `Eq`.
 - A type and a union it belongs to both implement an interface (10.2.5). Now: the
   type's own implementation wins.
 - Does a member of a named union have the union's methods and implementations
