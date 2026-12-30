@@ -9,7 +9,7 @@ func (g *gen) nativeIndexPayload(expr ast.Expression) (valType, bool) {
 	if !ok {
 		return valType{}, false
 	}
-	value, err := g.inferType(index.Object)
+	value, err := g.inferUnhinted(index.Object)
 	if err != nil || value.kind != kindArray || value.elem == nil {
 		return valType{}, false
 	}

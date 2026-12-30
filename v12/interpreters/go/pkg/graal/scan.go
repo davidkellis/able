@@ -317,6 +317,7 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 			return g.checkAbruptIntegerLiteral(n)
 		}
 	case *ast.MemberAccessExpression:
+		defer g.withoutValueContext()()
 		return g.scanExpr(n.Object)
 	case *ast.TypeCastExpression:
 		if planned := g.planNarrowingCast(n); planned != nil {
@@ -328,7 +329,10 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 		if member, ok := callee.(*ast.MemberAccessExpression); ok {
 			callee = member.Object // A direct call does not construct a bound value.
 		}
-		if err := g.scanExpr(callee); err != nil {
+		leave := g.withoutValueContext()
+		err := g.scanExpr(callee)
+		leave()
+		if err != nil {
 			return err
 		}
 		if err := g.scanCallArguments(n); err != nil {
@@ -358,6 +362,7 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 			}
 		}
 	case *ast.IndexExpression:
+		defer g.withoutValueContext()()
 		if err := g.scanExpr(n.Object); err != nil {
 			return err
 		}

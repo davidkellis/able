@@ -17,7 +17,10 @@ func (g *gen) scanMatch(expr *ast.MatchExpression) error {
 	if len(expr.Clauses) == 0 {
 		return g.fail(expr, "match needs a clause")
 	}
-	if err := g.scanExpr(expr.Subject); err != nil {
+	leave := g.withoutValueContext()
+	err := g.scanExpr(expr.Subject)
+	leave()
+	if err != nil {
 		return err
 	}
 	subj, err := g.matchInputType(expr)

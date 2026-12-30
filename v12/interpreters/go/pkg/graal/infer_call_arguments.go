@@ -8,6 +8,10 @@ import (
 
 func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, initial ...map[string]valType) (_ []valType, _ map[string]valType, err error) {
 	defer func() { err = calleeInference(err, tmpl) }()
+	if g.hinted && g.returnsOwnOutcome(tmpl, call) {
+		g.hinted = false
+		defer func() { g.hinted = true }()
+	}
 	bound := map[string]valType{}
 	if len(initial) > 0 {
 		bound = copyEnv(initial[0])

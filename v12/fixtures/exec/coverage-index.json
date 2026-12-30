@@ -1115,6 +1115,7 @@
   {"id": "exec/10_03_static_methods_of_union_members", "status": "seeded", "spec_sections": ["10.2.5", "10.3.2"], "focus": "static methods of an implementation for a union belong to the union, not to a member or subset"},
   {"id": "exec/10_03_static_methods_of_union_members_diag", "status": "seeded", "spec_sections": ["10.3.2"], "focus": "a member of a union does not meet a bound through the union's static methods"},
   {"id": "exec/07_01_04_expected_type_of_success_values", "status": "seeded", "spec_sections": ["7.1.4", "11.2"], "focus": "the expected type of !, !! and or is that of the operand's success value"},
+  {"id": "exec/07_01_04_context_of_inner_calls","status": "seeded","spec_sections": ["7.1.4","8.1.2","11.2.3"],"focus": "expected types stop at subjects, containers, receivers and operands"},
   {"id": "exec/07_01_04_literals_through_interface_parameters", "status": "seeded", "spec_sections": ["6.1.1", "7.1.4"], "focus": "a literal in a generic argument takes the enclosing parameter's type, also through an interface"},
   {"id": "exec/06_01_02_float_literals_in_generic_calls", "status": "seeded", "spec_sections": ["6.1.1", "6.1.2", "7.1.4"], "focus": "an unsuffixed float literal argument waits for the type parameter's type"},
   {"id": "exec/10_03_05_using_interface_methods", "status": "seeded", "spec_sections": ["10.3.5"], "focus": "using clauses and declarations supply the bounds of interface methods"},

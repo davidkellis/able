@@ -6,7 +6,7 @@ func (g *gen) openFieldTarget(member *ast.MemberAccessExpression) bool {
 	if g.directDynamicResult(member.Object) {
 		return true
 	}
-	value, err := g.inferType(member.Object)
+	value, err := g.inferUnhinted(member.Object)
 	return err == nil && g.openFieldReceiver(value)
 }
 

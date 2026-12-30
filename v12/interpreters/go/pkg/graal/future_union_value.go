@@ -35,7 +35,9 @@ func (g *gen) matchUsesFutureHandle(expr *ast.MatchExpression) bool {
 	return false
 }
 
+// The type expected of a match is that of its arms, not of what it looks at.
 func (g *gen) matchInputType(expr *ast.MatchExpression) (valType, error) {
+	defer g.withoutValueContext()()
 	if g.directDynamicResult(expr.Subject) {
 		return fieldValueType(), nil
 	}
@@ -46,6 +48,7 @@ func (g *gen) matchInputType(expr *ast.MatchExpression) (valType, error) {
 }
 
 func (g *gen) emitMatchInput(expr *ast.MatchExpression) (valType, error) {
+	defer g.withoutValueContext()()
 	if g.directDynamicResult(expr.Subject) {
 		typ, _, err := g.emitDynScalarCall(expr.Subject.(*ast.FunctionCall), "value")
 		return typ, err

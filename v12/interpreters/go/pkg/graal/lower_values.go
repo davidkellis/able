@@ -704,7 +704,7 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 			}
 			return candidate.ret, nil
 		}
-		obj, err := g.inferType(n.Object)
+		obj, err := g.inferUnhinted(n.Object)
 		if err != nil {
 			return valType{}, err
 		}
@@ -746,7 +746,7 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 			}
 			return field.typ, nil
 		}
-		obj, err := g.inferType(n.Object)
+		obj, err := g.inferUnhinted(n.Object)
 		if err != nil {
 			return valType{}, err
 		}

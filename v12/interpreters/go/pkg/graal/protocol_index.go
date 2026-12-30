@@ -3,6 +3,8 @@ package graal
 import "able/interpreter-go/pkg/ast"
 
 func (g *gen) indexReadMethod(expr *ast.IndexExpression) (*callableCandidate, valType, bool, error) {
+	// What the element is expected to be says nothing about the container.
+	defer g.withoutValueContext()()
 	value, err := g.inferType(expr.Object)
 	if err != nil {
 		return nil, value, true, err

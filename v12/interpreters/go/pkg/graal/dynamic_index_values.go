@@ -6,7 +6,7 @@ func (g *gen) openIndexReceiver(expr *ast.IndexExpression) bool {
 	if g.directDynamicResult(expr.Object) {
 		return true
 	}
-	value, err := g.inferType(expr.Object)
+	value, err := g.inferUnhinted(expr.Object)
 	return err == nil && (g.openFieldReceiver(value) || g.inDynamicRealm() && g.unindexable(value, expr))
 }
 

@@ -84,7 +84,7 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 	if expr.Handler == nil {
 		return g.fail(expr, "or needs a handler")
 	}
-	leave := g.expectSuccess()
+	leave := g.expectSuccess(expr.Expression)
 	defer func() { leave() }()
 	if err := g.scanExpr(expr.Expression); err != nil {
 		return err

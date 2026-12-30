@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // Shorthand outcomes and user unions share the same nil/Error failure rules.
 // Recurse through both shorthand orders so one ! unwraps ?(!T) and !(?T).
@@ -39,14 +43,28 @@ func (g *gen) outcomeSuccessType(typ valType) (valType, error) {
 
 // expectSuccess makes the expected type that of a success value, which is what
 // an expected type says about the operand of `or` (spec 7.1.4).
-func (g *gen) expectSuccess() func() {
-	previous := g.hint
+func (g *gen) expectSuccess(operand ast.Expression) func() {
+	previous, outer := g.hint, g.successOperand
+	g.successOperand = operand
 	if g.hinted {
 		if success, err := g.outcomeSuccessType(g.hint); err == nil && success.kind != kindNever {
 			g.hint = success
 		}
 	}
-	return func() { g.hint = previous }
+	return func() { g.hint, g.successOperand = previous, outer }
+}
+
+// returnsOwnOutcome reports a call before `or` whose whole result is a type
+// parameter: what the parameter stands for includes the failures that `or`
+// handles, so the type expected on success does not bind it.
+func (g *gen) returnsOwnOutcome(tmpl *fnSig, call *ast.FunctionCall) bool {
+	// Overload selection looks at copies of a call, which share its callee.
+	operand, ok := g.successOperand.(*ast.FunctionCall)
+	if !ok || operand == nil || operand.Callee != call.Callee {
+		return false
+	}
+	name, simple := typeNameOf(tmpl.fn.ReturnType)
+	return simple && slices.Contains(tmpl.typeParams, name)
 }
 
 // unionCanFail reports whether a union has a nil or Error member at any depth.
@@ -300,7 +318,7 @@ func (g *gen) emitOrElse(expr *ast.OrElseExpression) (valType, error) {
 		}
 		inner, _, err = g.emitDynScalarCall(call, mode)
 	} else {
-		leave := g.expectSuccess()
+		leave := g.expectSuccess(expr.Expression)
 		inner, err = g.emitTransferExpr(expr.Expression)
 		leave()
 	}

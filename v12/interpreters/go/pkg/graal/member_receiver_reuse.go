@@ -110,6 +110,7 @@ func receiverAnswer(typ valType, err error) string {
 // inferMemberReceiver each ask for it, and each answer used to infer the
 // whole receiver chain again.
 func (g *gen) memberObjectType(mem *ast.MemberAccessExpression) (valType, error) {
+	defer g.withoutValueContext()() // the call's context is not that of its receiver
 	frame := g.topReceiverFrame(mem)
 	if frame == nil {
 		return g.inferHandleType(mem.Object)

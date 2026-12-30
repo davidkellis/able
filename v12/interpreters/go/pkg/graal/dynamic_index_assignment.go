@@ -6,7 +6,7 @@ func (g *gen) openIndexAssignment(target *ast.IndexExpression) bool {
 	if g.openIndexReceiver(target) {
 		return true
 	}
-	owner, err := g.inferType(target.Object)
+	owner, err := g.inferUnhinted(target.Object)
 	return err == nil && (owner.kind == kindNever || g.inDynamicRealm() && owner.kind != kindArray && g.unwritable(owner))
 }
 

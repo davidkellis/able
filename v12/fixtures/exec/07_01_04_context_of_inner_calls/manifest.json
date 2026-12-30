@@ -1,0 +1,19 @@
+{
+  "description": "the expected type of an expression does not reach the generic calls it looks into; `_` may name several parameters",
+  "expect": {
+    "stdout": [
+      "2",
+      "yes",
+      "true",
+      "3",
+      "five",
+      "1",
+      "2",
+      "9",
+      "[3, 4, -4]",
+      "true",
+      "[1, -1, 7]"
+    ],
+    "exit": 0
+  }
+}

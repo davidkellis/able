@@ -202,6 +202,7 @@ type gen struct {
 	handler                binding
 	handling               bool
 	rawFuture              bool
+	successOperand         ast.Expression // The operand of `or` whose hint is only what it gives on success.
 	futureExpected         *valType
 	spawnFns               map[*ast.SpawnExpression]*fnSig
 	spawnOrder             map[*ast.SpawnExpression]int // when noteSpawnFn first had it
@@ -340,7 +341,7 @@ func (g *gen) prescan(fn *ast.FunctionDefinition) error {
 		if err != nil {
 			return placeError(g.file, param, err)
 		}
-		if _, ok := g.bindings[name]; ok {
+		if _, ok := g.bindings[name]; ok && name != "_" {
 			return g.fail(param, "parameter '%s' is declared twice", lexicalSourceName(name))
 		}
 		g.bindings[name] = binding{slot: slot, typ: typ}
