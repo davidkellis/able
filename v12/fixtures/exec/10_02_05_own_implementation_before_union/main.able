@@ -1,0 +1,40 @@
+## An implementation for a type itself, generic or not, comes before that of a
+## union the type belongs to, as its methods do (spec 9.4, 10.2.5).
+import able.collections.array
+
+struct W T { v: T }
+struct Other {}
+union U = W i32 | String | Array i64
+interface N for T { fn name(self: Self) -> String }
+impl<T> N for W T { fn name(self: Self) -> String { "W" } }
+impl N for Array T where T: Display { fn name(self: Self) -> String { `array of ${self.len()}` } }
+impl N for U {
+  fn name(self: Self) -> String {
+    self match { case w: W i32 => `U ${w.name()}`, case s: String => s, case xs: Array i64 => `U ${xs.name()}` }
+  }
+}
+interface K for T { fn kind(self: Self) -> String }
+impl<T> K for T { fn kind(self: Self) -> String { "any" } }
+impl K for (Other | bool) { fn kind(self: Self) -> String { "other or bool" } }
+impl<T> K for ?T { fn kind(self: Self) -> String { "maybe" } }
+impl<T> K for W T { fn kind(self: Self) -> String { "W" } }
+
+fn of<T: N>(x: T) -> String { x.name() }
+
+fn main() -> void {
+  w := W { v: 1 }
+  print(w.name())
+  print(of(w))
+  print(of(W { v: "a" }))
+  u: U := w
+  print(u.name())
+  print(of(u))
+  n: N := w
+  print(n.name())
+  xs := [1_i64, 2]
+  print(xs.name())
+  wide: U := xs
+  print(wide.name())
+  print(w.kind())
+  print(true.kind())
+}

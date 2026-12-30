@@ -117,6 +117,9 @@ func implementationMoreSpecific(a, b *ifaceLayout) bool {
 	if a != nil && b != nil && a.implementation != nil && b.implementation != nil &&
 		a.implementation.pattern != nil && b.implementation.pattern != nil {
 		x, y := a.implementation, b.implementation
+		if left, right := unionLikeTarget(a), unionLikeTarget(b); left != right && !x.pattern.wild && !y.pattern.wild {
+			return right // A type's own implementation, before that of a union it belongs to.
+		}
 		if x.generic != y.generic {
 			return !x.generic
 		}
@@ -129,6 +132,14 @@ func implementationMoreSpecific(a, b *ifaceLayout) bool {
 	}
 	x, y := implementationTarget(a), implementationTarget(b)
 	return unionTargetContains(y, x) && !unionTargetContains(x, y)
+}
+
+func unionLikeTarget(iface *ifaceLayout) bool {
+	switch implementationTarget(iface).kind {
+	case kindUnion, kindOption, kindResult:
+		return true
+	}
+	return false
 }
 
 // derivedUnionImplementation reports a derived implementation for a union. It

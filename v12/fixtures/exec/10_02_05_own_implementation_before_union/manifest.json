@@ -1,0 +1,18 @@
+{
+  "description": "a type's own implementation comes before that of a union it belongs to",
+  "expect": {
+    "stdout": [
+      "W",
+      "W",
+      "W",
+      "U W",
+      "U W",
+      "W",
+      "array of 2",
+      "U array of 2",
+      "W",
+      "other or bool"
+    ],
+    "exit": 0
+  }
+}

@@ -1126,5 +1126,7 @@
   {"id": "exec/10_02_result_interface_arguments", "status": "seeded", "spec_sections": ["10.2"], "focus": "implementations for every result type serve results of imported signatures"},
   {"id": "exec/16_01_braces_in_host_code", "status": "seeded", "spec_sections": ["16.1"], "focus": "braces in strings and comments of host code"},
   {"id": "exec/04_06_generic_union_names_diag", "status": "seeded", "spec_sections": ["4.6"], "focus": "diagnostics print a generic union with its arguments"},
-  {"id": "exec/05_02_05_array_pattern_of_array_unions", "status": "seeded", "spec_sections": ["5.2.5", "8.1"], "focus": "an array pattern matches every array member of a union"}
+  {"id": "exec/05_02_05_array_pattern_of_array_unions", "status": "seeded", "spec_sections": ["5.2.5", "8.1"], "focus": "an array pattern matches every array member of a union"},
+  {"id": "exec/10_02_05_own_implementation_before_union", "status": "seeded", "spec_sections": ["9.4", "10.2.5"], "focus": "a type's own implementation comes before that of a union it belongs to"},
+  {"id": "exec/13_06_dynamic_generic_lambda_values", "status": "seeded", "spec_sections": ["7.2", "13.6"], "focus": "a package-level generic lambda of a dynamic package serves later definitions"}
 ]

@@ -477,6 +477,9 @@ func compareImplementationMatches(a, b implementationMatch) int {
 		}
 		return 1
 	}
+	if own := ownTypeImplementation(a.spec, b.spec); own != 0 {
+		return own
+	}
 	if a.isConcrete && !b.isConcrete {
 		return 1
 	}
@@ -525,6 +528,22 @@ func compareImplementationMatches(a, b implementationMatch) int {
 	}
 	if cmp := compareInterfaceSpecificity(a.spec.InterfaceName, b.spec.InterfaceName); cmp != 0 {
 		return cmp
+	}
+	return 0
+}
+
+// ownTypeImplementation prefers an implementation for a type itself, generic or
+// not, to one for a union the type belongs to, as method calls do (spec 9.4).
+// A bare `impl<T> I for T` is for no type in particular.
+func ownTypeImplementation(a, b ImplementationSpec) int {
+	left, right := len(a.UnionVariants) != 0, len(b.UnionVariants) != 0
+	switch {
+	case left == right:
+		return 0
+	case right && a.Target != nil && !isTypeParameter(a.Target):
+		return 1
+	case left && b.Target != nil && !isTypeParameter(b.Target):
+		return -1
 	}
 	return 0
 }
