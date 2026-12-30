@@ -90,6 +90,24 @@ impl Eq for Ordering {
   fn eq(self: Self, other: Self) -> bool { ordering_equal(self, other) }
 }
 
+methods Ordering {
+  ## The opposite order, for sorting from large to small:
+  ## `a.age.cmp(b.age).reverse()`.
+  fn reverse(self: Self) -> Ordering {
+    self match {
+      case Less => Greater {},
+      case Equal => Equal {},
+      case Greater => Less {}
+    }
+  }
+
+  ## This ordering, or `other` when this one is Equal. Compares by several
+  ## keys: `a.last.cmp(b.last).then(a.first.cmp(b.first))`.
+  fn then(self: Self, other: Ordering) -> Ordering {
+    self match { case Equal => other, case _ => self }
+  }
+}
+
 ## Default hash sink interface implemented in Able code (FNV-1a).
 interface Hasher for T {
   fn finish(self: Self) -> u64;

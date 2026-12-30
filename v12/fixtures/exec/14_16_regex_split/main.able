@@ -5,7 +5,7 @@ import able.text.regex.{Regex}
 import able.text.string.{String}
 
 fn show_parts(label: String, values: Array String) -> void {
-  print(`${label} ${values.size()} [${String.join(values, "|")}]`)
+  print(`${label} ${values.size()} [${values.join("|")}]`)
 }
 
 fn main() -> void {
