@@ -1,0 +1,20 @@
+## Arrays cross into runtime-defined code: they compare by their elements, with
+## the host's implementations of equality, whatever the runtime unit imports.
+struct Te { n: i32 }
+impl Eq for Te { fn eq(self: Self, o: Self) -> bool { print("eq"); self.n == o.n } }
+struct Plain { n: i32 }
+p := dyn.def_package("lib")!!
+
+fn main() -> !void {
+  p.def("fn same_as(z, w) -> bool { z == w }\nfn differ(z, w) -> bool { z != w }")!
+  dynimport lib.{same_as, differ}
+  t := Te { n: 1 }
+  print(same_as([t], [t]))
+  print(same_as([Te { n: 1 }], [Te { n: 2 }]))
+  print(same_as([[Te { n: 1 }]], [[Te { n: 1 }]]))
+  print(same_as([1, 2], [1]))
+  print(differ(["a"], ["b"]))
+  r := do { `${same_as([Plain { n: 1 }], [Plain { n: 1 }])}` } rescue { case e: Error => e.message() }
+  print(r)
+  void
+}

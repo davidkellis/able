@@ -122,15 +122,20 @@ func (g *gen) emitDynamicComparison(expr *ast.BinaryExpression) (bool, error) {
 			return false, nil
 		}
 	}
+	return true, g.emitOpenComparison(expr)
+}
+
+// emitOpenComparison compares operands by the types their values have.
+func (g *gen) emitOpenComparison(expr *ast.BinaryExpression) error {
 	if integerLiteralValue(expr.Left) != nil && untypedInteger(expr.Left) {
 		if err := g.emitBoundaryValue(expr.Left); err != nil {
-			return true, err
+			return err
 		}
 	} else if err := g.emitComparisonValue(expr.Left); err != nil {
-		return true, err
+		return err
 	}
 	if err := g.emitBoundaryValue(expr.Right); err != nil {
-		return true, err
+		return err
 	}
 	_, err := g.emitKernelOperation(func() (valType, error) {
 		g.a.ldcString(expr.Operator)
@@ -138,5 +143,5 @@ func (g *gen) emitDynamicComparison(expr *ast.BinaryExpression) (bool, error) {
 		g.a.invoke(0xb8, dynamicComparisonsClass, "compare", "(L"+fieldValueClass+";L"+fieldValueClass+";Ljava/lang/String;Ljava/lang/String;)Z", false)
 		return boolType(), nil
 	})
-	return true, err
+	return err
 }

@@ -344,6 +344,10 @@ func (g *gen) emitArrayElementEquality(expr *ast.BinaryExpression, left, right v
 	if expr.Operator != "==" && expr.Operator != "!=" || left.kind != kindArray || right.kind != kindArray || left.elem == nil {
 		return false, nil
 	}
+	if g.inDynamicRealm() && !compilingWithoutKernel && (!left.same(right) || !g.elementHasEquality(*left.elem)) {
+		// Values the host passed in compare with the host's implementations.
+		return true, g.emitOpenComparison(expr)
+	}
 	call := ast.NewFunctionCall(ast.ID(arrayEqualityHelperName), []ast.Expression{expr.Left, expr.Right}, nil, false)
 	if g.elementHasTotalEquality(*left.elem) && pureOperand(expr.Left) && pureOperand(expr.Right) {
 		if err := g.emitIdentityGuardedCall(expr, call); err != nil {
@@ -357,6 +361,18 @@ func (g *gen) emitArrayElementEquality(expr *ast.BinaryExpression, left, right v
 		return true, g.emitBoolCompare("!=")
 	}
 	return true, nil
+}
+
+// elementHasEquality reports a PartialEq implementation this unit can see.
+func (g *gen) elementHasEquality(elem valType) bool {
+	if elem.kind == kindArray && elem.elem != nil {
+		return g.elementHasEquality(*elem.elem)
+	}
+	if elem.kind != kindStruct && elem.kind != kindInterface || g.singletonValue(elem) {
+		return true
+	}
+	candidate, err := g.protocolMethod(elem, "PartialEq", "eq", nil, nil)
+	return err == nil && candidate != nil
 }
 
 func (g *gen) elementHasTotalEquality(elem valType) bool {

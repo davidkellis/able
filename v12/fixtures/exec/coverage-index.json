@@ -1079,5 +1079,6 @@
   {"id": "exec/06_07_runtime_union_patterns_on_interfaces", "status": "seeded", "spec_sections": ["8.1.2", "6.7"], "focus": "the same in runtime-defined code"},
   {"id": "exec/10_02_derive_generic_union_members", "status": "seeded", "spec_sections": ["10.2.6", "10.2.5"], "focus": "derived Clone and Hash for unions of generic structs"},
   {"id": "exec/06_07_runtime_derive_generic_union_members", "status": "seeded", "spec_sections": ["10.2.6", "6.7"], "focus": "the same in runtime-defined code"},
-  {"id": "exec/06_08_missing_member_hints_diag", "status": "seeded", "spec_sections": ["13.5", "9.4"], "focus": "missing String and Array members name the import that has them, if any"}
+  {"id": "exec/06_08_missing_member_hints_diag", "status": "seeded", "spec_sections": ["13.5", "9.4"], "focus": "missing String and Array members name the import that has them, if any"},
+  {"id": "exec/06_07_runtime_array_equality", "status": "seeded", "spec_sections": ["14.1.5", "6.7"], "focus": "arrays of host values compared in runtime-defined code"}
 ]

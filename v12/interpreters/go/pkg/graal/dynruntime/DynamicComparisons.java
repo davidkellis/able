@@ -88,6 +88,18 @@ public final class DynamicComparisons {
         if (a.kind == 4 && b.kind == 4 && equality)
             return ordered(Boolean.compare((Boolean)a.value, (Boolean)b.value), op);
         if (a.kind == 7 && b.kind == 7 && equality) return ordered(0, op);
+        if (equality) {
+            long length = a.arrayLength();
+            if (length >= 0 && b.arrayLength() >= 0) return equalElements(a, b, length) == op.equals("==");
+        }
         throw new KernelFailure("ComparisonError", "incompatible dynamic comparison operands");
+    }
+
+    /** Equality of arrays: equal lengths and elements (spec 14.1.5). */
+    private static boolean equalElements(FieldValue a, FieldValue b, long length) {
+        if (b.arrayLength() != length) return false;
+        for (long i = 0; i < length; i++)
+            if (!compare(a.arrayElement(i), b.arrayElement(i), "==")) return false;
+        return true;
     }
 }
