@@ -34,6 +34,29 @@ func (c *Checker) equalityDiagnostics(expr *ast.BinaryExpression, leftType, righ
 	return nil
 }
 
+// comparedLiteralType types an array or map literal by the value it is compared
+// with, if it fits: the `["a"]` in `json == ["a"]` is an `Array Json`.
+func (c *Checker) comparedLiteralType(env *Environment, expr *ast.BinaryExpression, literal ast.Expression, other Type) (Type, bool) {
+	if expr.Operator != "==" && expr.Operator != "!=" || other == nil || isUnknownType(other) {
+		return nil, false
+	}
+	switch literal.(type) {
+	case *ast.ArrayLiteral, *ast.MapLiteral:
+	default:
+		return nil, false
+	}
+	plain, known := c.infer.get(literal)
+	diags, typ := c.checkExpressionWithExpectedType(env, literal, other)
+	if len(diags) == 0 && typeAssignable(typ, other) {
+		return typ, true
+	}
+	if known {
+		c.checkExpression(env, literal) // restores the facts of its elements
+		c.infer.set(literal, plain)
+	}
+	return nil, false
+}
+
 // unrelatedEquality reports operands of two different kinds of types, each with
 // its own equality, that no implementation compares with each other.
 func (c *Checker) unrelatedEquality(left, right Type) bool {
@@ -167,7 +190,7 @@ func equalityUnionMembers(t Type) []Type {
 	case UnionLiteralType:
 		return v.Members
 	case UnionType:
-		return v.Variants
+		return v.complete().Variants
 	}
 	return nil
 }

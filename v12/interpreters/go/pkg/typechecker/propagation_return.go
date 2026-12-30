@@ -40,7 +40,7 @@ func (c *Checker) checkPropagationReturn(expr *ast.PropagationExpression, operan
 			visit(value.Result)
 			return
 		case UnionType:
-			for _, member := range value.Variants {
+			for _, member := range value.complete().Variants {
 				visit(member)
 			}
 			return
@@ -84,7 +84,7 @@ func (c *Checker) propagatedFailureFits(failure, expected Type, active map[strin
 	case NullableType:
 		return isNilType(failure) || c.propagatedFailureFits(failure, value.Inner, active)
 	case UnionType:
-		for _, member := range value.Variants {
+		for _, member := range value.complete().Variants {
 			if c.propagatedFailureFits(failure, member, active) {
 				return true
 			}

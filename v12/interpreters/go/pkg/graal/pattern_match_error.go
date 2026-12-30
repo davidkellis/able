@@ -43,6 +43,9 @@ func patternTypeLabel(typ valType) string {
 	case kindResult:
 		return "!" + patternLabelOperand(patternTypeLabel(*typ.elem), " | ")
 	case kindUnion:
+		if name := recursiveUnionName(typ); name != "" {
+			return name
+		}
 		var names []string
 		for _, member := range patternAlternatives(typ) {
 			names = append(names, patternTypeLabel(member))
@@ -222,4 +225,51 @@ func (g *gen) emitBoundaryConversion(want valType, prefix string) error {
 
 func userElementArray(typ valType) bool {
 	return typ.kind == kindArray && typ.elem != nil && !kernelArrayElement(*typ.elem)
+}
+
+// recursiveUnionName is the name of a union that contains itself, as
+// `union Json = nil | String | Array Json` does; its members have no finite label.
+func recursiveUnionName(union valType) string {
+	layout := unionValueLayout(union)
+	if layout == nil || layout.name == "" {
+		return ""
+	}
+	seen := map[string]bool{}
+	var mentions func(typ valType) bool
+	mentions = func(typ valType) bool {
+		if typ.kind == kindUnion {
+			if typ.class == union.class && len(seen) != 0 {
+				return true
+			}
+			if seen[typ.class] {
+				return false
+			}
+			seen[typ.class] = true
+			for _, member := range patternAlternatives(typ) {
+				if mentions(member) {
+					return true
+				}
+			}
+		}
+		if typ.elem != nil && mentions(*typ.elem) {
+			return true
+		}
+		for _, argument := range typ.arguments {
+			if mentions(argument) {
+				return true
+			}
+		}
+		if layout := allStructs[typ.class]; typ.kind == kindStruct && layout != nil && layout.template != nil {
+			for _, param := range layout.template.typeParams {
+				if argument, ok := layout.subst[param]; ok && mentions(argument) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	if !mentions(union) {
+		return ""
+	}
+	return lexicalSourceName(layout.name)
 }

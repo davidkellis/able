@@ -643,7 +643,7 @@ func (c *Checker) typeAssignableToExpectedInterfaceMember(actual, expected Type)
 			}
 		}
 	case UnionType:
-		for _, member := range target.Variants {
+		for _, member := range target.complete().Variants {
 			if c.typeAssignableToExpectedInterfaceMember(actual, member) {
 				return true
 			}

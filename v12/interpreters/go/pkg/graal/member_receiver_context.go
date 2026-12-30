@@ -204,26 +204,38 @@ func futureHandleMethod(name string) bool {
 	return false
 }
 
-// typeComparedLiteral gives an array literal that has no type alone (`[]`,
-// `[[]]`) the array type of the value it is compared with (`xs == []`).
+// typeComparedLiteral gives an array or map literal the type of the value it is
+// compared with, if it fits or has no type alone (`xs == []`).
 func (g *gen) typeComparedLiteral(operand ast.Expression, other valType) {
-	literal, ok := operand.(*ast.ArrayLiteral)
-	if !ok {
-		return
-	}
-	array, ok := arrayLiteralContext(other)
-	if !ok {
-		return
-	}
-	if len(literal.Elements) != 0 {
-		if _, err := g.inferType(literal); err == nil {
+	var context valType
+	empty := false
+	switch literal := operand.(type) {
+	case *ast.ArrayLiteral:
+		array, ok := arrayLiteralContext(other)
+		if !ok {
 			return
+		}
+		context, empty = array, len(literal.Elements) == 0
+	case *ast.MapLiteral:
+		context, empty = g.mapLiteralContext(other), len(literal.Elements) == 0
+		if _, ok := g.mapValueArgs(context); !ok {
+			return
+		}
+	default:
+		return
+	}
+	if !empty {
+		// `json == ["a"]` compares two values of `Array Json`.
+		if typ, err := g.inferReceiverExpected(operand, context); err != nil || !typ.same(context) {
+			if _, err := g.inferType(operand); err == nil {
+				return
+			}
 		}
 	}
 	if g.comparedLiterals == nil {
-		g.comparedLiterals = map[*ast.ArrayLiteral]valType{}
+		g.comparedLiterals = map[ast.Expression]valType{}
 	}
-	g.comparedLiterals[literal] = array
+	g.comparedLiterals[operand] = context
 }
 
 // typeComparedLiterals does so for either operand of a comparison.
@@ -233,7 +245,8 @@ func (g *gen) typeComparedLiterals(expr *ast.BinaryExpression) {
 	}
 	operands := [2]ast.Expression{expr.Left, expr.Right}
 	for i, operand := range operands {
-		if _, literal := operand.(*ast.ArrayLiteral); literal {
+		switch operand.(type) {
+		case *ast.ArrayLiteral, *ast.MapLiteral:
 			if other, err := g.inferType(operands[1-i]); err == nil {
 				g.typeComparedLiteral(operand, other)
 			}

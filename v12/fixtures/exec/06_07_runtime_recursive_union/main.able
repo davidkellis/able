@@ -1,0 +1,8 @@
+p := dyn.def_package("lib")!!
+fn main() -> !void {
+  p.def("union Js = nil | String | Array Js | HashMap String Js\nfn enc(j: Js) -> String { j match { case nil => \"null\", case s: String => s, case a: Array Js => { t := \"[\"; for x in a { t = t + enc(x) }; t + \"]\" }, case m: HashMap String Js => { t := \"{\"; for e in m { t = t + e.key + \":\" + enc(e.value) }; t + \"}\" } } }\nfn go() -> String { enc([\"a\", nil, [\"b\"], #{ \"k\": [\"v\"] }]) }\nfn same_js() -> bool { a: Js := [\"a\", [nil]]; a == [\"a\", [nil]] }")!
+  dynimport lib.{go, same_js}
+  print(go())
+  print(same_js())
+  void
+}

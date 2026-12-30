@@ -121,6 +121,11 @@ func (c *Checker) checkBinaryExpression(env *Environment, expr *ast.BinaryExpres
 	diags = append(diags, leftDiags...)
 
 	rightDiags, rightType := c.checkExpression(env, expr.Right)
+	if typ, ok := c.comparedLiteralType(env, expr, expr.Right, leftType); ok {
+		rightDiags, rightType = nil, typ
+	} else if typ, ok := c.comparedLiteralType(env, expr, expr.Left, rightType); ok {
+		diags, leftType = nil, typ
+	}
 	diags = append(diags, rightDiags...)
 
 	operatorDiags, resultType := c.checkBinaryOperator(expr, leftType, rightType)

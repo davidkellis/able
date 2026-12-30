@@ -1,0 +1,3 @@
+union A = i32 | B
+union B = String | ?A
+fn main() { x: A := 3; print(1) }

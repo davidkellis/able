@@ -9,7 +9,7 @@ func unionInferenceMembers(t Type) ([]Type, bool) {
 	case UnionLiteralType:
 		return v.Members, true
 	case UnionType:
-		return v.Variants, true
+		return v.complete().Variants, true
 	case AppliedType:
 		if applied, ok := resultAppliedType(v); ok {
 			return []Type{InterfaceType{InterfaceName: "Error"}, applied.Arguments[0]}, true

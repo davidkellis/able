@@ -25,7 +25,7 @@ func assignmentValueType(source, destination Type) Type {
 	var members []Type
 	switch target := destination.(type) {
 	case UnionType:
-		members = target.Variants
+		members = target.complete().Variants
 	case UnionLiteralType:
 		members = target.Members
 	case NullableType:

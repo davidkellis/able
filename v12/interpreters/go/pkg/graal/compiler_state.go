@@ -40,7 +40,7 @@ func init() {
 		&javaExternDefinitions, &indexCompoundReads, &compositeDictionaries, &compositeResolving,
 		&incomingInterfaceDemands, &allIfaces, &currentImplementationGoal, &implementationGuards,
 		&guardedImplementationPasses, &guardedGeneration, &implementationGeneration, &implementationTransients,
-		&applyingImplementations, &unscannedImplementations,
+		&applyingImplementations, &unscannedImplementations, &assumedEqualities,
 		&saturatedImplementations, &bridgedGenericImpls, &interfaceImplTemplates, &interfaceImplErrors,
 		&opaqueInterfaceProofs, &programEntry, &pendingSelfConstraints, &unionImplLayouts, &primitiveImplLayouts,
 		&interfaceViews, &nativeAwaitClasses, &kernelHashHandleFields, &kernelHashScope, &kernelHashAdapters,

@@ -233,7 +233,7 @@ func annotationMemberCovers(annotation, component Type) bool {
 		}
 		return false
 	case UnionType:
-		for _, member := range value.Variants {
+		for _, member := range value.complete().Variants {
 			if annotationMemberCovers(member, component) {
 				return true
 			}

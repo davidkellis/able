@@ -18,7 +18,20 @@ func mapLiteralArguments(typ Type) (Type, Type, bool) {
 			return applied.Arguments[0], applied.Arguments[1], true
 		}
 	}
-	return nil, nil, false
+	// The one map type among a union's members.
+	var found Type
+	for _, member := range expectedMembers(typ) {
+		if _, _, ok := mapLiteralArguments(member); ok {
+			if found != nil {
+				return nil, nil, false
+			}
+			found = member
+		}
+	}
+	if found == nil {
+		return nil, nil, false
+	}
+	return mapLiteralArguments(found)
 }
 
 func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, expected Type) ([]Diagnostic, Type) {

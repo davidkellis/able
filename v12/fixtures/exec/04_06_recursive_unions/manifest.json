@@ -1,0 +1,18 @@
+{
+  "description": "unions that contain themselves inside arrays, maps and functions",
+  "expect": {
+    "stdout": [
+      "[1.5;a;null;[true;];{k:[v;{z:null};]};]",
+      "{a:1.0}",
+      "true",
+      "false",
+      "[x, [y], [nil]]",
+      "true",
+      "10",
+      "3",
+      "true",
+      "13"
+    ],
+    "exit": 0
+  }
+}

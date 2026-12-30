@@ -133,6 +133,20 @@ type UnionType struct {
 	TypeParams []GenericParamSpec
 	Where      []WhereConstraintSpec
 	Variants   []Type
+
+	// A union's own variants, and those of types declared before it, mention
+	// it without Variants. The declaration is shared by all its mentions, so
+	// that complete can find them.
+	declared  *UnionType
+	arguments []Type
+}
+
+// complete is u with its variants, one level further into a recursive union.
+func (u UnionType) complete() UnionType {
+	if len(u.Variants) != 0 || u.declared == nil || len(u.declared.Variants) == 0 || len(u.arguments) != len(u.declared.TypeParams) {
+		return u
+	}
+	return instantiateUnionTypeArgs(*u.declared, u.arguments)
 }
 
 func (u UnionType) Name() string { return "Union:" + u.UnionName }

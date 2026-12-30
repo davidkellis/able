@@ -265,7 +265,7 @@ func (c *Checker) patternCoverageComponents(typ Type) ([]Type, bool) {
 			components = appendPatternCoverageComponents(components, nested...)
 		}
 	case UnionType:
-		for _, member := range value.Variants {
+		for _, member := range value.complete().Variants {
 			nested, ok := c.patternCoverageComponents(member)
 			if !ok {
 				return nil, false
@@ -312,7 +312,7 @@ func (c *Checker) remainingMember(subject Type, remaining []Type) (Type, bool) {
 	case UnionLiteralType:
 		members = value.Members
 	case UnionType:
-		members = value.Variants
+		members = value.complete().Variants
 	case NullableType:
 		members = []Type{value.Inner}
 	case AppliedType:

@@ -95,6 +95,7 @@ func failureMembers(t Type) (members []Type, open bool) {
 	case NullableType:
 		return []Type{PrimitiveType{Kind: PrimitiveNil}, value.Inner}, false
 	case UnionType:
+		value = value.complete()
 		return value.Variants, len(value.Variants) == 0
 	case UnionLiteralType:
 		return value.Members, len(value.Members) == 0

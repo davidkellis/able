@@ -23,16 +23,17 @@ type unionTemplate struct {
 }
 
 type unionLayout struct {
-	source      string
-	name        string
-	className   string
-	variants    []valType
-	groups      []valType
-	template    string
-	declaration *unionTemplate
-	subst       map[string]valType
-	pending     []ast.TypeExpression
-	resolving   bool
+	source       string
+	name         string
+	className    string
+	variants     []valType
+	groups       []valType
+	template     string
+	declaration  *unionTemplate
+	subst        map[string]valType
+	pending      []ast.TypeExpression
+	resolving    bool
+	specializing bool
 }
 
 func flattenUnionVariants(variants []ast.TypeExpression) []ast.TypeExpression {

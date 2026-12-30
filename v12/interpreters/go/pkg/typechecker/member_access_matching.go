@@ -251,11 +251,14 @@ func matchNamedUnion(actual, pattern Type, subst map[string]Type) (bool, int) {
 func namedUnionMembers(t Type) []Type {
 	switch union := t.(type) {
 	case UnionType:
-		return union.Variants
+		return union.complete().Variants
 	case AppliedType:
 		base, ok := union.Base.(UnionType)
 		if !ok {
 			return nil
+		}
+		if len(base.Variants) == 0 {
+			return instantiateUnionTypeArgs(base, union.Arguments).complete().Variants
 		}
 		arguments := make(map[string]Type, len(base.TypeParams))
 		for i, param := range base.TypeParams {

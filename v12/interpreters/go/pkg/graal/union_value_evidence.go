@@ -51,10 +51,13 @@ func unionValueLayout(value valType) *unionLayout {
 }
 
 func specializedUnionType(storage *unionLayout, args []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) (valType, error) {
-	if storage.pending != nil || storage.resolving {
-		// Recursive struct fields need only the reserved nominal identity.
+	if storage.pending != nil || storage.resolving || storage.specializing {
+		// Recursive struct fields and `Tree T = T | Array (Tree T)` need only
+		// the reserved nominal identity.
 		return unionValueType(storage, args, nil), nil
 	}
+	storage.specializing = true
+	defer func() { storage.specializing = false }()
 	layout := *storage
 	layout.subst = map[string]valType{}
 	for i, name := range storage.declaration.params {
