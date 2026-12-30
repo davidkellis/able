@@ -1649,7 +1649,7 @@ Operators are evaluated in a specific order determined by precedence (higher bin
 *   **Member Access (`.`):** Access fields/methods, UFCS, static methods. See Section [9.4](#94-method-call-syntax-resolution).
 *   **Function Call (`()`):** Invokes functions/methods. See Section [7.4](#74-function-invocation).
 *   **Indexing (`[]`):** Access elements within indexable collections (e.g., `Array`). Relies on standard library interfaces (`Index`, `IndexMut`). See §14.
-*   **Range (`..`, `...`):** Create `Range` objects (inclusive `..`, exclusive `...`). See Section [8.2.3](#823-range-expressions).
+*   **Range (`..`, `...`):** Create `Range` objects (inclusive `..`, exclusive `...`). See Section [8.2.5](#825-range-expressions).
 *   **Declaration (`:=`):** Declares/initializes new variables. Evaluates to RHS. See Section [5.1](#51-operators---).
 *   **Assignment (`=`):** Reassigns existing variables or mutates locations. Evaluates to RHS. See Section [5.1](#51-operators---).
 *   **Compound Assignment (`+=`, etc.):** Shorthand (e.g., `a += b` is like `a = a + b`). Acts like `=`.
@@ -2386,7 +2386,7 @@ fn count_keys<K, V>(m: HashMap K V) -> i64 {   ## K: Hash + Eq is implied
   `await_send`, `close`, `is_closed`
 - `Mutex`: `new`, `lock`, `unlock`, `await_lock`
 - `RangeFactory`: `inclusive_range`, `exclusive_range`
-- `Range`: `is_inclusive`
+- `Range`: `is_inclusive`, `len`, `is_empty`, `contains`, `step_by` (§8.2.5)
 
 **Kernel handle aliases (opaque to Able code):**
 ```able
@@ -3403,8 +3403,10 @@ Provide a concise way to create iterable sequences of integers.
 ##### Syntax
 
 ```able
-StartExpr .. EndExpr   ## Inclusive range [StartExpr, EndExpr]
-StartExpr ... EndExpr  ## Exclusive range [StartExpr, EndExpr)
+StartExpr .. EndExpr         ## Inclusive range [StartExpr, EndExpr]
+StartExpr ... EndExpr        ## Exclusive range [StartExpr, EndExpr)
+StartExpr.up_to(EndExpr)     ## The same range as StartExpr .. EndExpr
+StartExpr.down_to(EndExpr)   ## Counts down from StartExpr to EndExpr, both included
 ```
 
 -   **`StartExpr`, `EndExpr`**: Integer expressions. An unsuffixed literal operand adopts the other operand's type (§6.1.1). Two different integer types are promoted as the operands of `+` are (§6.3.2), and the elements have the promoted type: with `lo: i32`, `lo...xs.len()` counts in `i64`. Two types without a promoted type (`i128` and `u128`) are a compile-time error.
@@ -3412,7 +3414,49 @@ StartExpr ... EndExpr  ## Exclusive range [StartExpr, EndExpr)
 
 ##### Semantics
 
--   Syntactic sugar for creating values (e.g., via `Range.inclusive`/`Range.exclusive`) that implement the `Iterable` interface and the `Range` protocol. See §14.
+-   A range expression creates a range value. It implements `Iterable T` for its element type `T` (§14.1.2) and is written `Range T` in types; `Range` alone is `Range i32`. The bounds are evaluated once, from left to right.
+-   **`..` and `...` count up.** A range whose end is below its start is empty, as is `a...a`; `a..a` has one element. So `0..xs.len() - 1` visits nothing when `xs` is empty.
+-   **`a.down_to(b)` counts down**, and is empty when `b` is above `a`. There is no other way to write a range that counts down.
+-   `up_to` and `down_to` are, like the wrapping and checked operations (§6.3.2), reserved intrinsic methods of the primitive integer types; no import is needed, and user method sets and implementations cannot replace them. Other types may define methods with these names. The argument is a bound like any other: a literal receiver or argument adopts the other's type, and two integer types are promoted. A negative receiver needs parentheses: `(-1).down_to(-5)`.
+-   A range may start or end at the smallest or largest value of its element type; no iteration computes a value outside the range.
+
+```able
+for i in 1..3 { print(i) }              ## 1 2 3
+for i in 3..1 { print(i) }              ## nothing
+for i in 0..-1 { print(i) }             ## nothing
+for i in 3.down_to(1) { print(i) }      ## 3 2 1
+for i in 1.down_to(3) { print(i) }      ## nothing
+for i in 0.down_to(-2) { print(i) }     ## 0 -1 -2
+for i in 254_u8..255 { print(i) }       ## 254 255
+n := 4_i64
+n.down_to(0).to_array()                 ## [4, 3, 2, 1, 0], an Array i64
+```
+
+##### Range values
+
+Ranges in both directions have one type, so a parameter `r: Range i32` accepts `1..3` and `3.down_to(1)`. Besides the operations of `Iterable`, a range has the following; each takes constant time.
+
+| Member | Meaning |
+|---|---|
+| `start`, `end`, `inclusive` | The bounds as written, and whether `end` is included |
+| `step: i64` | The difference between consecutive elements: 1 for `a..b`, -1 for `a.down_to(b)` |
+| `len() -> i64` | The number of elements; raises `OverflowError` when it exceeds `i64` |
+| `is_empty() -> bool` | Whether there are none |
+| `contains(value: T) -> bool` | Whether `value` is one of the elements |
+| `step_by(n: i64) -> Range T` | The first element and every `n`-th one after it, in the range's own direction; raises `RangeError` unless `n` is positive |
+
+Ranges implement `Eq` and `Hash`: two are equal when `start`, `end`, `inclusive` and `step` are (so `(1..3) != (1...4)`, although they have the same elements). `Display` writes them as source does.
+
+```able
+(3..1).len()                            ## 0
+(3..1).contains(2)                      ## false
+10.down_to(0).step_by(5).to_array()     ## [10, 5, 0]
+(0..10).step_by(5).to_array()           ## [0, 5, 10]
+(0...10).step_by(5).to_array()          ## [0, 5]
+(0..10).step_by(5).contains(7)          ## false
+(0..10).step_by(0)                      ## raises RangeError
+print(5.down_to(2))                     ## 5.down_to(2)
+```
 
 ### 8.3. Non-Local Jumps (`breakpoint` / `break`)
 
