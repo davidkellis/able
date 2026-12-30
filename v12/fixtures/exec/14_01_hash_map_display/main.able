@@ -1,0 +1,11 @@
+package exec_14_01_hash_map_display
+
+## A map literal needs no import, and neither does printing the map: the kernel
+## implements Display for it when its keys and values do.
+
+fn main() -> void {
+  counts := #{ "a": 1, "b": 2 }
+  print(counts)
+  print(`counts ${counts}`)
+  print(#{ 1: #{ true: 'c' } })
+}

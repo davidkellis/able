@@ -76,3 +76,18 @@ impl Hash for HashMap K V where K: Hash, V: Hash {
     hasher.write_u64(combined)
   }
 }
+
+## `#{k: v, ...}` in iteration order. O(n).
+impl Display for HashMap K V where K: Display, V: Display {
+  fn to_string(self: Self) -> String {
+    out := __able_String_from_builtin("#{")
+    first := true
+    self.raw_for_each(fn(key: K, value: V) -> void {
+      entry := if first { `${key}: ${value}` } else { `, ${key}: ${value}` }
+      append_bytes(out, __able_String_from_builtin(entry))
+      first = false
+    })
+    append_bytes(out, __able_String_from_builtin("}"))
+    __able_String_to_builtin(out)
+  }
+}
