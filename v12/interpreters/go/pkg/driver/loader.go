@@ -38,6 +38,8 @@ type Module struct {
 	Imports     []string
 	DynImports  []string
 	NodeOrigins map[ast.Node]string
+	// Library says the package comes from the installed library.
+	Library bool
 }
 
 // Program contains the entry package and dependency-ordered modules.
@@ -51,6 +53,8 @@ type Program struct {
 type LoadOptions struct {
 	IncludePackages []string
 	IncludeTests    bool
+	// IncludeLibrary adds every package of the installed library.
+	IncludeLibrary bool
 	// KernelProvided is for backends that install kernel capabilities themselves.
 	// Explicit kernel imports remain dependencies and are always loaded.
 	KernelProvided bool
@@ -243,6 +247,7 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 		if err != nil {
 			return nil, err
 		}
+		mod.Library = loc.kind == RootStdlib
 		loaded[name] = mod
 
 		for _, dep := range mod.Imports {
@@ -289,6 +294,13 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 	if !options.KernelProvided {
 		for _, name := range collectKernelPackages(origins) {
 			include[name] = struct{}{}
+		}
+	}
+	if options.IncludeLibrary {
+		for name, loc := range pkgIndex {
+			if loc.kind == RootStdlib {
+				include[name] = struct{}{}
+			}
 		}
 	}
 	include[entryPackage] = struct{}{}

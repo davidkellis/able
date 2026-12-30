@@ -1,0 +1,36 @@
+## Type.method and Interface.method are functions whose first parameter is the
+## receiver (spec 7.4.3, 9.2). A generic call takes them like a lambda, also
+## when the type's methods are the kernel's own.
+import able.collections.array.*
+import able.collections.hash_map.*
+import able.concurrency.{Channel, Mutex}
+
+struct Letter { ch: String }
+methods Letter { fn text(self: Self) -> String { self.ch } }
+interface Loud for T { fn loud(self: Self) -> String }
+impl Loud for Letter { fn loud(self: Self) -> String { self.ch + "!" } }
+struct Tagged T { id: i32 } ## no field mentions T
+methods Tagged T { fn code(self: Self) -> i32 { self.id } }
+
+fn apply<A, B>(value: A, f: A -> B) -> B { f(value) }
+
+fn main() -> void {
+  letters := [Letter { ch: "a" }, Letter { ch: "b" }]
+  print(letters.map(Letter.text))
+  print(letters.map(Loud.loud))
+  print([1, 2].map(Display.to_string))
+  print([[1], [2, 3]].map(Array.len))
+  print(Array.first([7, 8]))
+  size: Array i32 -> i64 := Array.size
+  print(size([1, 2, 3]))
+  counts := #{ "a": 1, "b": 2 }
+  print(apply(counts, HashMap.size))
+  tagged: Tagged String := Tagged { id: 9 }
+  print(apply(tagged, Tagged.code))
+  m := Mutex.new()
+  apply(m, Mutex.lock)
+  Mutex.unlock(m)
+  c: Channel i32 := Channel.new(1)
+  Channel.send(c, 5)
+  print(apply(c, Channel.receive))
+}

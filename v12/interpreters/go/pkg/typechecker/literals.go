@@ -99,15 +99,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		blockEnv := env.Extend()
 		c.pushBlockImportFrame()
 		defer c.popBlockImportFrame()
-		for _, stmt := range e.Body {
-			def, ok := stmt.(*ast.FunctionDefinition)
-			if !ok || def == nil || def.ID == nil {
-				continue
-			}
-			if !blockEnv.HasInCurrentScope(def.ID.Name) {
-				blockEnv.Define(def.ID.Name, c.localFunctionSignature(def))
-			}
-		}
+		c.defineLocalFunctions(blockEnv, e)
 		var (
 			diags      []Diagnostic
 			resultType Type = UnknownType{}
@@ -427,15 +419,7 @@ func (c *Checker) checkBlockExpressionWithExpectedType(env *Environment, e *ast.
 	blockEnv := env.Extend()
 	c.pushBlockImportFrame()
 	defer c.popBlockImportFrame()
-	for _, stmt := range e.Body {
-		def, ok := stmt.(*ast.FunctionDefinition)
-		if !ok || def == nil || def.ID == nil {
-			continue
-		}
-		if !blockEnv.HasInCurrentScope(def.ID.Name) {
-			blockEnv.Define(def.ID.Name, c.localFunctionSignature(def))
-		}
-	}
+	c.defineLocalFunctions(blockEnv, e)
 	var (
 		diags      []Diagnostic
 		resultType Type = UnknownType{}

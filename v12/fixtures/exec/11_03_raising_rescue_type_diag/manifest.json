@@ -1,0 +1,9 @@
+{
+  "description": "an interface method on the union of handler results is a type error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/11_03_raising_rescue_type_diag/main.able:11:9 typechecker: cannot access member 'message' on type Left | Right",
+      "typechecker: v12/fixtures/exec/11_03_raising_rescue_type_diag/main.able:13:9 typechecker: cannot access member 'message' on type Left | Right"
+    ]
+  }
+}

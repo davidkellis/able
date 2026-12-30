@@ -1,0 +1,9 @@
+## An implementation of Range is used only where it is imported, like any other
+## (spec 13.5). `steps` loads the package that declares it for `Stride`.
+import exec_13_05_range_implementation_scope_diag.kinds.{Stride}
+import exec_13_05_range_implementation_scope_diag.steps.{counted}
+
+fn main() -> void {
+  print(counted(1, 3))
+  for x in Stride.inclusive_range(1, 3) { print(x) }
+}

@@ -22,6 +22,14 @@ public final class SizesOracle {
         check(Sizes.textFailure((1 << 30) - 1, true), null, "the longest wide String");
         check(Sizes.textFailure(1L << 30, true), "string size 1073741824 (UTF-16 code units) is above the limit of 1073741823", "wide String");
         check(Sizes.textFailure("a", "é"), null, "short text");
+        OutOfMemoryError heap = new OutOfMemoryError("Java heap space"), refused = new OutOfMemoryError("Overflow: String length out of range");
+        check(Sizes.textFailure(heap, 1L << 30), null, "a heap too small");
+        check(Sizes.textFailure(refused, 10), null, "a short String");
+        check(Sizes.textFailure(refused, 1L << 30), "string size 1073741824 (UTF-16 code units) is above the limit of 1073741823", "a refused wide String");
+        check(Sizes.textFailure(heap, limit + 1L), "string size 2147483641 (UTF-16 code units) is above the limit of 2147483640", "a refused String");
+        check(Sizes.more(Sizes.more(Sizes.more(1, "ab"), -10), false), 11, "parts");
+        check(Sizes.replaced("banana", "an", "x"), 4, "replace");
+        check(Sizes.separatedFailure("ab", "-"), null, "separators");
         System.out.println("sizes oracle passed");
     }
 }

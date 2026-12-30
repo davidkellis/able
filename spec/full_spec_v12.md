@@ -1952,7 +1952,7 @@ Every size, count, capacity, index and offset of something held in memory is an
 `i64`: Arrays, Strings (bytes, chars and graphemes), maps, sets, queues and
 `Span`s. An `i32` or `u32` index widens to it (§6.3.2). A `u64` does not. There
 is no implicit narrowing: a program that keeps a length in an `i32` converts it
-(`arr.size().to_i32()!`).
+(`arr.size().to_i32()!`; the method needs `import able.core.numeric`).
 
 Size limit: an implementation may bound the number of elements of one Array and
 the length of one String. An operation that needs more (`push`, `push_all`,
@@ -2404,6 +2404,7 @@ type MutexHandle = i64
   - `nil`: `nil`
   - Arrays: `[el1, el2, el3]` with recursive formatting of elements
   - Structs: if the struct implements `Display` (has `to_string() -> string`), call it; otherwise `Name { field1: val1, field2: val2 }` with fields sorted alphabetically
+  - A struct or array reached again while its own default text is being built (`n.next = n`) is written as `Name { ... }` or `[...]` there
   - Errors: the error message string
   - Functions/interfaces: `<function>`, `<interface Name>`, etc.
 - `same(a: T, b: T) -> bool` — identity: whether both operands are the same object (§14.1.5).
@@ -2935,6 +2936,9 @@ Notes:
 ```able
 fn add(a: i32, b: i32) -> i32 { a + b }
 res = 4.add(5) ## Resolved via Method Call Syntax to add(4, 5) -> 9
+## With `Add` imported as well (`import able.core.interfaces.{Add}`), `4.add(5)`
+## is ambiguous (§9.4): the method `Add.add` of `i32` fits equally well. Write
+## `4 + 5`, `add(4, 5)` or `Add.add(4, 5)`.
 
 ## Inherent instance methods are also callable via UFCS:
 methods Point {
@@ -3401,7 +3405,7 @@ StartExpr .. EndExpr   ## Inclusive range [StartExpr, EndExpr]
 StartExpr ... EndExpr  ## Exclusive range [StartExpr, EndExpr)
 ```
 
--   **`StartExpr`, `EndExpr`**: Integer expressions of the same integer type. An unsuffixed literal operand adopts the other operand's type (§6.1.1); operands of two different integer types (`a..b` with `a: i64`, `b: u64`) are a compile-time error. Convert one operand explicitly.
+-   **`StartExpr`, `EndExpr`**: Integer expressions. An unsuffixed literal operand adopts the other operand's type (§6.1.1). Two different integer types are promoted as the operands of `+` are (§6.3.2), and the elements have the promoted type: with `lo: i32`, `lo...xs.len()` counts in `i64`. Two types without a promoted type (`i128` and `u128`) are a compile-time error.
 -   **`..` / `...`**: Operators creating range values.
 
 ##### Semantics

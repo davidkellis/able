@@ -26,6 +26,18 @@ func blockExits(expr ast.Node) bool {
 			}
 		}
 		return true
+	case *ast.EnsureExpression:
+		return blockExits(n.TryExpression) || blockExits(n.EnsureBlock)
+	case *ast.RescueExpression:
+		if !blockExits(n.MonitoredExpression) {
+			return false
+		}
+		for _, clause := range n.Clauses {
+			if clause == nil || !blockExits(clause.Body) {
+				return false
+			}
+		}
+		return true
 	case *ast.MatchExpression:
 		if n.Optional || len(n.Clauses) == 0 {
 			return false

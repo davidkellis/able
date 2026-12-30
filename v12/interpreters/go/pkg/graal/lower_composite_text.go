@@ -53,13 +53,13 @@ func (g *gen) stringifyComposite(at ast.Node, typ valType) error {
 func (g *gen) emitFormattingBody(plan *formattingPlan) (methodInfo, error) {
 	g.formatters = plan.formatters
 	g.a.invoke(0xb8, futuresClass, "poll", "()V", false)
-	g.load(0, plan.typ)
-	var err error
-	if plan.typ.kind == kindArray {
-		err = g.stringifyArray(g.fn.fn, plan.typ)
-	} else {
-		err = g.stringifyStructFields(g.fn.fn, plan.typ)
-	}
+	err := g.emitGuardedText(plan.typ, 0, g.repeatedText(plan.typ), func() error {
+		g.load(0, plan.typ)
+		if plan.typ.kind == kindArray {
+			return g.stringifyArray(g.fn.fn, plan.typ)
+		}
+		return g.stringifyStructFields(g.fn.fn, plan.typ)
+	})
 	if err != nil {
 		return methodInfo{}, err
 	}
@@ -98,18 +98,19 @@ func (g *gen) stringifyStructFields(at ast.Node, typ valType) error {
 		}
 		g.a.aload(builder.slot)
 		g.a.ldcString(prefix)
-		g.a.invoke(0xb6, "java/lang/StringBuilder", "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;", true)
+		emitTextAppend(g.a)
+		g.a.aload(builder.slot)
 		g.a.aload(value.slot)
 		g.getStructField(typ.class, field.name, field.typ)
 		if err := g.stringify(nil, field.typ); err != nil {
 			return err
 		}
-		g.a.invoke(0xb6, "java/lang/StringBuilder", "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;", true)
-		g.a.popCat1()
+		emitTextAppend(g.a)
 	}
 	g.a.aload(builder.slot)
 	g.a.ldcString(" }")
-	g.a.invoke(0xb6, "java/lang/StringBuilder", "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;", true)
+	emitTextAppend(g.a)
+	g.a.aload(builder.slot)
 	g.a.invoke(0xb6, "java/lang/StringBuilder", "toString", "()Ljava/lang/String;", true)
 	return nil
 }

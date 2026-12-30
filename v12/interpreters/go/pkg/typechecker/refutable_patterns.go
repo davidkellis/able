@@ -315,12 +315,17 @@ func builtinShape(typ Type) string {
 	return ""
 }
 
+// containsUntypedNumericLiteral reports a literal that contributes to expr's
+// own type. A call's type is settled, by its context too, before it is asked.
 func containsUntypedNumericLiteral(expr ast.Expression) bool {
 	found := false
 	if expr == nil {
 		return false
 	}
 	ast.Walk(expr, func(node ast.Node) bool {
+		if call, ok := node.(*ast.FunctionCall); ok && call != nil {
+			return false
+		}
 		if numeric, ok := node.(ast.Expression); ok && untypedNumericExpression(numeric) {
 			found = true
 		}

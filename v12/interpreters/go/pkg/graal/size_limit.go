@@ -6,6 +6,10 @@ const (
 	wideTextLimit  = 1<<30 - 1 // Sizes.WIDE_TEXT_LIMIT
 	arraySizeLimit = 1<<31 - 8 // Sizes.LIMIT
 	stringPairDesc = "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"
+
+	outOfMemoryClass = "java/lang/OutOfMemoryError"
+	textBuilderClass = "java/lang/StringBuilder"
+	textFailureDesc  = "(Ljava/lang/OutOfMemoryError;J)Ljava/lang/Throwable;"
 )
 
 // Sizes are i64 and storage is a Java array indexed by int. Everything that
@@ -16,7 +20,7 @@ const (
 // only when it can share everything the class names.
 func emitLimitsClass() ([]byte, error) {
 	image := &classImage{name: limitsClass, super: "java/lang/Object", pool: newConstPool()}
-	for _, emit := range []func(*constPool) (methodInfo, error){emitArrayRoom, emitArrayCapacityCheck, emitStringConcat} {
+	for _, emit := range []func(*constPool) (methodInfo, error){emitArrayRoom, emitArrayCapacityCheck, emitStringConcat, emitTextFailure, emitCheckedAppend} {
 		method, err := emit(image.pool)
 		if err != nil {
 			return nil, err
@@ -108,6 +112,56 @@ func emitStringConcat(pool *constPool) (methodInfo, error) {
 	a.label("over")
 	emitRaisedText(a)
 	return a.finish(0x0009, "concat", stringPairDesc)
+}
+
+// emitTextFailure writes textFailure(failure, length), which raises the Error
+// for a String of `length` code units that the JVM could not make. It throws
+// failure itself when that is the heap's.
+func emitTextFailure(pool *constPool) (methodInfo, error) {
+	a := newAssembler(pool)
+	a.noteLocal(0, vinfo{kind: vtObject, class: outOfMemoryClass})
+	a.noteLocal(1, vinfo{kind: vtLong})
+	a.aload(0)
+	a.lload(1)
+	a.invoke(0xb8, sizesClass, "textFailure", "(Ljava/lang/OutOfMemoryError;J)Ljava/lang/String;", false)
+	a.dup()
+	a.ifNonNull("over")
+	a.popCat1()
+	a.aload(0)
+	a.athrow()
+	a.setStack([]vinfo{{kind: vtObject, class: "java/lang/String"}})
+	a.label("over")
+	emitRaisedText(a)
+	return a.finish(0x0009, "textFailure", textFailureDesc)
+}
+
+// emitCheckedAppend writes append(builder, text).
+func emitCheckedAppend(pool *constPool) (methodInfo, error) {
+	a := newAssembler(pool)
+	a.noteLocal(0, vinfo{kind: vtObject, class: textBuilderClass})
+	a.noteLocal(1, vinfo{kind: vtObject, class: "java/lang/String"})
+	a.label("append")
+	a.aload(0)
+	a.aload(1)
+	a.invoke(0xb6, textBuilderClass, "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;", true)
+	a.areturn()
+	a.setStack([]vinfo{{kind: vtObject, class: outOfMemoryClass}})
+	a.label("failed")
+	a.catchRange("append", "failed", "failed", outOfMemoryClass)
+	a.aload(0)
+	a.invoke(0xb6, textBuilderClass, "length", "()I", true)
+	a.i2l()
+	a.aload(1)
+	a.invoke(0xb8, sizesClass, "more", "(JLjava/lang/String;)J", false)
+	a.invoke(0xb8, limitsClass, "textFailure", textFailureDesc, false)
+	a.athrow()
+	return a.finish(0x0009, "append", "(Ljava/lang/StringBuilder;Ljava/lang/String;)Ljava/lang/StringBuilder;")
+}
+
+// emitTextAppend appends the String on the stack to the builder below it.
+func emitTextAppend(a *assembler) {
+	a.invoke(0xb8, limitsClass, "append", "(Ljava/lang/StringBuilder;Ljava/lang/String;)Ljava/lang/StringBuilder;", false)
+	a.popCat1()
 }
 
 // emitRaisedText raises an Error whose message is the String on the stack.

@@ -3,7 +3,7 @@ package typechecker
 // Syntax uses visible nominal protocol evidence, including the substitutions
 // and constraints used for ordinary implementation selection.
 func (c *Checker) checkedIterableElement(t Type) (Type, bool, string) {
-	if element, ok := iterableElementType(t); ok {
+	if element, ok := iterableElementType(t); ok && !c.stringWithoutIteration(t) {
 		return element, true, ""
 	}
 	if element, ok := c.boundedIterationElement(t); ok {
@@ -37,6 +37,13 @@ func (c *Checker) checkedIterableElement(t Type) (Type, bool, string) {
 		return argumentOrUnknown(best.actualArgs, 0), true, ""
 	}
 	return UnknownType{}, false, ""
+}
+
+// stringWithoutIteration reports a String where no implementation of Iterable
+// for it is in scope: its implementations come from able.text.string.
+func (c *Checker) stringWithoutIteration(t Type) bool {
+	text, ok := t.(PrimitiveType)
+	return ok && text.Kind == PrimitiveString && len(c.iterationImplementationMatches(t, "Iterable")) == 0
 }
 
 // Select through the declared protocol application, keeping the original

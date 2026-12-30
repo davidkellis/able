@@ -4,7 +4,6 @@ package typechecker
 
 import (
 	"fmt"
-	"sort"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -22,6 +21,9 @@ type ProgramChecker struct {
 	HostTarget ast.HostTarget
 
 	exports map[string]*packageExports
+	// notLoaded holds packages that are checked only so that messages can name
+	// them: the program does not load them, so it does not see their methods.
+	notLoaded map[string]bool
 }
 
 // NewProgramChecker constructs a session that can typecheck entire programs.
@@ -60,6 +62,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		checker := New()
 		checker.SetPrelude(env, impls, methods)
 		checker.hiddenImplementations = pc.hiddenImplementations(impls)
+		checker.hiddenMethodSets = pc.hiddenMethodSets(methods)
 		checker.importBinder = pc.blockImportBinder(mod.Package, localTypes)
 		checker.SetNodeOrigins(mod.NodeOrigins)
 		checker.packageName = mod.Package
@@ -118,7 +121,6 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 			})
 		}
 	}
-	pc.freezeProgramRangeSelections(program, inferred, methodSelections)
 	for i := range diagnostics {
 		diagnostics[i].Diagnostic.Message = shadow.SourceName(diagnostics[i].Diagnostic.Message)
 	}
@@ -494,39 +496,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		bindImport(alias, pkgType, imp, false)
 	}
 
-	// Range is a syntax-backed protocol registered across the loaded program,
-	// matching interpreter registration. Ordinary implementation and member
-	// lookup remains import-scoped.
-	packages := make([]string, 0, len(pc.exports))
-	for packageName := range pc.exports {
-		packages = append(packages, packageName)
-	}
-	sort.Strings(packages)
-	seenRange := make(map[*ast.ImplementationDefinition]bool)
-	for _, implementation := range impls {
-		if implementation.InterfaceName == "Range" &&
-			implementation.Definition != nil {
-			seenRange[implementation.Definition] = true
-		}
-	}
-	for _, packageName := range packages {
-		exported := pc.exports[packageName]
-		if exported == nil {
-			continue
-		}
-		for _, implementation := range exported.impls {
-			if implementation.InterfaceName != "Range" ||
-				implementation.ImplName != "" ||
-				implementation.Definition == nil ||
-				seenRange[implementation.Definition] {
-				continue
-			}
-			seenRange[implementation.Definition] = true
-			impls = append(impls, implementation)
-		}
-	}
-
-	impls = dedupeImplementations(append(impls, pc.homeImplementations(imports)...))
+	impls = dedupeImplementations(append(impls, pc.homeImplementations(imports, currentPackage)...))
 	methods = append(methods, pc.homeMethodSets(currentPackage)...)
 	methods = dedupeMethodSets(methods)
 

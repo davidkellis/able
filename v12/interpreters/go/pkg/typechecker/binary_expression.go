@@ -284,10 +284,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 			resultType = UnknownType{}
 			break
 		}
-		resultType = AppliedType{
-			Base:      builtinDivModType(),
-			Arguments: []Type{intType},
-		}
+		resultType = divModOf(intType)
 	case ">", "<", ">=", "<=":
 		if isUnknownType(leftType) || isUnknownType(rightType) {
 			resultType = boolType
@@ -697,22 +694,7 @@ func promoteIntegerSuffixes(left, right string) (string, string) {
 	if suffix, ok := smallestSignedFor(needed); ok {
 		return suffix, ""
 	}
-	var unsignedCandidate *intBounds
-	var unsignedName string
-	if !leftInfo.signed {
-		unsignedCandidate = &leftInfo
-		unsignedName = left
-	}
-	if !rightInfo.signed && (unsignedCandidate == nil || rightInfo.bits > unsignedCandidate.bits) {
-		unsignedCandidate = &rightInfo
-		unsignedName = right
-	}
-	if leftInfo.signed && leftInfo.bits == 128 || rightInfo.signed && rightInfo.bits == 128 {
-		unsignedCandidate = nil // neither type subsumes the other's range
-	}
-	if unsignedCandidate != nil && unsignedCandidate.bits >= max(leftInfo.bits, rightInfo.bits) {
-		return unsignedName, ""
-	}
+	// The unsigned type is no answer: it does not hold the negative values.
 	return "", fmt.Sprintf("has no result type for %s and %s: it needs %d bits; cast an operand with `as` (spec 6.3.2)", left, right, needed)
 }
 
@@ -771,4 +753,18 @@ func shiftResultTypeConcrete(left, right Type) (Type, string) {
 		return UnknownType{}, fmt.Sprintf("requires integer operands (got %s and %s)", typeName(left), typeName(right))
 	}
 	return IntegerType{Suffix: leftSuffix}, ""
+}
+
+// divModOf is the type of `/%` for a promoted operand type. A union operand
+// promotes member by member, and so does its result (spec 6.3.2).
+func divModOf(integer Type) Type {
+	union, ok := normalizeSpecialType(expandAliasForUnion(integer)).(UnionLiteralType)
+	if !ok {
+		return AppliedType{Base: builtinDivModType(), Arguments: []Type{integer}}
+	}
+	members := make([]Type, len(union.Members))
+	for i, member := range union.Members {
+		members[i] = divModOf(member)
+	}
+	return buildUnionType(members...)
 }

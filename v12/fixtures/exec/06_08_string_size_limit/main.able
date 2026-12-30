@@ -1,0 +1,17 @@
+## A String above the size limit raises an Error that names the size asked for
+## (spec 6.8), whichever operation makes it. An interpolation fails before it
+## allocates, so the program needs only the 2^27 chars of `s`.
+import able.text.string
+
+fn show(name: String, f: () -> String) -> void {
+  length := f().len_bytes() rescue { case e => { print(`${name}: ${e.message()}`); -1 } }
+  if length >= 0 { print(`${name} made ${length} bytes`) }
+}
+
+fn main() -> void {
+  s := "abcdefgh"
+  while s.len_bytes() < 134217728 { s = s + s }
+  show("texts") { => `${s}${s}${s}${s}${s}${s}${s}${s}-${s}${s}${s}${s}${s}${s}${s}${s}` }
+  show("values") { => `${s}${s}${s}${s}${s}${s}${s}${s}${s}${s}${s}${s}${s}${s}${s}${s}${-12}${true}${'c'}` }
+  show("fits") { => `${1}-${"yz"}` }
+}

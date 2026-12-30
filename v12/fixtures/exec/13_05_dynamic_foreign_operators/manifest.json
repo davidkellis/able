@@ -1,0 +1,27 @@
+{
+  "description": "operators and spawned methods of a type that run-time code does not import",
+  "expect": {
+    "stdout": [
+      "true false",
+      "true true false false",
+      "Money { cents: 3 }",
+      "Money { cents: -2 }",
+      "Money { cents: 4 }",
+      "Money { cents: 2 }",
+      "true",
+      "Equal { }",
+      "6",
+      "money",
+      "true false",
+      "2",
+      "8",
+      "-4",
+      "false true false true",
+      "incompatible dynamic operands for +",
+      "incompatible dynamic operands for -",
+      "incompatible dynamic comparison operands",
+      "incompatible dynamic comparison operands"
+    ],
+    "exit": 0
+  }
+}

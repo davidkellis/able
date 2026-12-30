@@ -66,6 +66,12 @@ func (g *gen) typeQualifiedSelfCall(mem *ast.MemberAccessExpression, call *ast.F
 // typeQualifier matches the methods of the type a name denotes, which an import
 // may have renamed (`import shapes.{Widget::W}`).
 func (g *gen) typeQualifier(name string) func(*methodTarget) bool {
+	if kind := g.kernelConstructorKind(name); kind == kindArray || kind == kindChannel || kind == kindMutex {
+		return func(method *methodTarget) bool { return method.kernelNativeKind() == kind }
+	}
+	if owner, copied := g.definitionFactoryTarget(name); copied {
+		return func(method *methodTarget) bool { return method.hasGenericOwner(owner.structure, owner.union) }
+	}
 	if structure, union := factoryNominalOwner(ast.Ty(name), map[ast.TypeExpression]bool{}); structure != nil || union != nil {
 		return func(method *methodTarget) bool { return method.hasGenericOwner(structure, union) }
 	}
@@ -76,6 +82,16 @@ func (g *gen) typeQualifier(name string) func(*methodTarget) bool {
 		}
 	}
 	return func(method *methodTarget) bool { return targetBaseName(method.target) == name }
+}
+
+// kernelNativeKind is the language type whose kernel methods m belongs to.
+func (m *methodTarget) kernelNativeKind() kindTag {
+	if !m.kernelNative {
+		return kindVoid
+	}
+	_, _, leave := m.enter()
+	defer leave()
+	return declaredKernelKind(targetBaseName(m.target))
 }
 
 // typeQualifiedOwner reports the qualifying type of a rewritten call site.

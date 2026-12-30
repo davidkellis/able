@@ -77,7 +77,7 @@ func interfaceMembers(layout *ifaceLayout, seen map[*ifaceLayout]bool, visit fun
 		return false
 	}
 	seen[layout] = true
-	for _, sig := range layout.sigs {
+	for _, sig := range declaredSignatures(layout) {
 		if sig.Name != nil && visit(layout, sig) {
 			return true
 		}

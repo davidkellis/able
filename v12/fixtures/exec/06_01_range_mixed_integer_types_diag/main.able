@@ -1,8 +1,8 @@
-## A range whose bounds have two different integer types, neither an
-## unsuffixed literal, is a compile-time error rather than a promotion.
+## Range bounds are promoted as the operands of `+`; no integer type holds both
+## i128 and u128.
 
 fn main() -> void {
-  a: i64 := 1
-  b: u64 := 4
+  a: i128 := 1
+  b: u128 := 4
   for i in a..b { print(i) }
 }

@@ -479,6 +479,9 @@ func (g *gen) emitBreakpoint(expr *ast.BreakpointExpression, asValue bool) (valT
 
 func (g *gen) fail(node ast.Node, format string, args ...any) error {
 	err := g.placedFailure(node, format, args)
+	if err == nil && lineOf(node).line == 0 {
+		err = fmt.Errorf(format, args...) // placeFailure knows where
+	}
 	if err == nil {
 		err = fmt.Errorf("%s:%d: "+format, append([]any{g.file, lineOf(node)}, args...)...)
 	}

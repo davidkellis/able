@@ -41,8 +41,7 @@ func (g *gen) stringifyArray(at ast.Node, typ valType) error {
 	g.a.ifBranch(0x99, element)
 	g.a.aload(builder.slot)
 	g.a.ldcString(", ")
-	g.a.invoke(0xb6, "java/lang/StringBuilder", "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;", true)
-	g.a.popCat1()
+	emitTextAppend(g.a)
 	g.a.label(element)
 	g.a.aload(builder.slot)
 	g.a.aload(buffer.slot)
@@ -52,8 +51,7 @@ func (g *gen) stringifyArray(at ast.Node, typ valType) error {
 	if err := g.stringify(at, *typ.elem); err != nil {
 		return err
 	}
-	g.a.invoke(0xb6, "java/lang/StringBuilder", "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;", true)
-	g.a.popCat1()
+	emitTextAppend(g.a)
 	g.a.lload(index.slot)
 	g.a.lconst(1)
 	g.a.ladd()
@@ -63,7 +61,8 @@ func (g *gen) stringifyArray(at ast.Node, typ valType) error {
 	g.a.label(end)
 	g.a.aload(builder.slot)
 	g.a.ldcString("]")
-	g.a.invoke(0xb6, "java/lang/StringBuilder", "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;", true)
+	emitTextAppend(g.a)
+	g.a.aload(builder.slot)
 	g.a.invoke(0xb6, "java/lang/StringBuilder", "toString", "()Ljava/lang/String;", true)
 	return nil
 }

@@ -78,7 +78,7 @@ func (pc *ProgramChecker) homeMethodSets(currentPackage string) []MethodSetSpec 
 	var out []MethodSetSpec
 	for _, name := range packages {
 		export := pc.exports[name]
-		if export == nil {
+		if export == nil || pc.outsideProgram(name, currentPackage) {
 			continue
 		}
 		var home []MethodSetSpec
@@ -88,6 +88,29 @@ func (pc *ProgramChecker) homeMethodSets(currentPackage string) []MethodSetSpec 
 			}
 		}
 		out = appendVisibleMethodSets(out, home, currentPackage)
+	}
+	return out
+}
+
+// outsideProgram reports a package that current's program does not load.
+func (pc *ProgramChecker) outsideProgram(name, current string) bool {
+	return pc.notLoaded[name] && !pc.notLoaded[current]
+}
+
+// hiddenMethodSets returns the public method sets a module does not see,
+// given those it does.
+func (pc *ProgramChecker) hiddenMethodSets(visible []MethodSetSpec) []MethodSetSpec {
+	seen := make(map[*ast.MethodsDefinition]bool, len(visible))
+	for _, spec := range visible {
+		seen[spec.Definition] = true
+	}
+	var out []MethodSetSpec
+	for _, name := range pc.packageNames() {
+		for _, spec := range pc.exports[name].methodSets {
+			if public, ok := publicMethodSetView(spec); ok && !seen[spec.Definition] {
+				out = append(out, public)
+			}
+		}
 	}
 	return out
 }

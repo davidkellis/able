@@ -112,7 +112,10 @@ func (g *gen) openMemberCall(expr ast.Expression) (*openMemberCallPlan, error) {
 	leave()
 	plan.hasFallback = err == nil && matched
 	plan.scoped = g.scopedMemberAvailable(plan, name.Name)
-	plan.variants = g.closedMemberVariants(plan, name.Name)
+	receiverForeign := foreign
+	if !receiverForeign { // No type of this program is that of a foreign receiver.
+		plan.variants = g.closedMemberVariants(plan, name.Name)
+	}
 	if !plan.hasFallback {
 		plan.contracts = openMemberContracts(g.scopedMemberHome(), name.Name)
 	}
@@ -127,7 +130,7 @@ func (g *gen) openMemberCall(expr ast.Expression) (*openMemberCallPlan, error) {
 	if !matched && len(plan.variants) == 0 && !plan.scoped && !foreign {
 		return nil, nil
 	}
-	if !matched && len(plan.variants) == 0 && call != nil {
+	if (!matched || receiverForeign) && len(plan.variants) == 0 && call != nil {
 		g.openLambdaParameters(call.Arguments)
 	}
 	if g.openMemberCalls == nil {

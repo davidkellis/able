@@ -43,6 +43,11 @@ public final class OpenCalls {
         return new Site(type,lookup.lookupClass(),DynGenerics.request(lookup.lookupClass(),request),name.equals("callGeneric"));
     }
 
+    /** An invoker for calls with this many open arguments, for code of owner's program. */
+    static MethodHandle site(Class<?> owner, MethodType type) {
+        return new Site(type,owner,DynReferences.openRequest(type.parameterCount()-1),false).dynamicInvoker();
+    }
+
     private static final class Site extends MutableCallSite {
         final MethodHandle fallback;
         final int arity;

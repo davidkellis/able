@@ -1,0 +1,39 @@
+## The program's own types may have the names of types the language makes
+## (spec 13.5): both exist, and a handler names the program's own.
+struct DivisionByZeroError { a: i32 }
+struct OverflowError { a: i32 }
+struct IndexError { a: i32 }
+struct ShiftOutOfRangeError { a: i32 }
+struct NegativeExponentError { a: i32 }
+struct UnwrapError { a: i32 }
+struct MatchError { a: i32 }
+struct RangeError { a: i32 }
+struct FutureError { a: i32 }
+struct ParseError { a: i32 }
+struct Span { a: i32, b: String }
+struct DivMod { a: i32 }
+
+fn try(f: () -> i32) -> void {
+  print(f() rescue { case e: DivisionByZeroError => e.a, case e => { print(e.message()); 0 } })
+}
+
+fn main() -> void {
+  zero := 0
+  big := 2147483647
+  try { => 1 // zero }
+  try { => big + 1 }
+  try { => 1 .<< big }
+  try { => 2 ^ (zero - 1) }
+  xs := [1]
+  try { => xs[5]!! }
+  absent: ?i32 := nil
+  try { => absent!! }
+  task := spawn { 1 // zero }
+  task.value() match { case e: Error => print(e.message()), case v: i32 => print(v) }
+  { quotient, remainder } := 7 /% 2
+  print(quotient + remainder)
+  runtime := dyn.def_package("rt")!!
+  runtime.def("fn (") or { e => print("not parsed"); nil }
+  span := Span { a: 1, b: "own" }
+  print(`${span.b} ${DivMod { a: 1 }.a + OverflowError { a: 2 }.a + ParseError { a: 3 }.a}`)
+}

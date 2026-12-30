@@ -1,0 +1,18 @@
+{
+  "description": "bounds of two integer types are promoted as the operands of +, in static and run-time code",
+  "expect": {
+    "stdout": [
+      "90",
+      "[-1, 0, 1, 2]",
+      "5 9",
+      "-2",
+      "4",
+      "3",
+      "2",
+      "6",
+      "10",
+      "-2"
+    ],
+    "exit": 0
+  }
+}

@@ -179,7 +179,7 @@ func (r *bindingResolver) statements(body []ast.Statement) error {
 				return fmt.Errorf("%s:%d: local function needs a name", r.file, lineOf(fn))
 			}
 			if seen[fn.ID.Name] {
-				return fmt.Errorf("%s:%d: local function overloads are not lowered yet", r.file, lineOf(fn))
+				return fmt.Errorf("%s:%d: function '%s' is already declared in this block; only top-level functions and methods can be overloaded", r.file, lineOf(fn), fn.ID.Name)
 			}
 			seen[fn.ID.Name] = true
 			fn.ID = r.bind(fn.ID, true)

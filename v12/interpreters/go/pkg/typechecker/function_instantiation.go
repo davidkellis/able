@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -455,6 +456,14 @@ func (c *Checker) lookupStructType(name string) (StructType, bool) {
 func (c *Checker) inferStructArguments(info StructType, args []Type, actual StructInstanceType, subst map[string]Type, node ast.Node, index int) []Diagnostic {
 	if info.StructName != "" && actual.StructName != "" && info.StructName != actual.StructName {
 		return nil
+	}
+	if len(args) > 0 && len(args) == len(actual.TypeArgs) && !slices.ContainsFunc(actual.TypeArgs, containsUnknownType) {
+		// The written arguments also cover a parameter that no field mentions.
+		var result []Diagnostic
+		for i, arg := range args {
+			result = append(result, c.inferTypeArguments(arg, actual.TypeArgs[i], subst, node, index)...)
+		}
+		return result
 	}
 	substitution := make(map[string]Type, len(info.TypeParams))
 	if len(info.TypeParams) > 0 && len(args) == 0 {

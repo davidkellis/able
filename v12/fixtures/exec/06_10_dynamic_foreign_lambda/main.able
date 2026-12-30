@@ -1,0 +1,45 @@
+## A lambda in code defined at run time fits the parameter of a method of a
+## type that code does not import: a void result drops the lambda's value, any
+## other result is converted when the lambda returns.
+import able.collections.linked_list.{LinkedList}
+
+struct Box { v: i32 }
+methods Box {
+  fn visit(self: Self, f: i32 -> void) -> void { f(self.v) }
+  fn change(self: Self, f: i32 -> i32) -> i32 { f(self.v) }
+  fn start(self: Self, f: () -> void) -> void { f() }
+}
+
+fn attempt(run: () -> void) -> void { run() rescue { case e: Error => print(e.message()) } }
+
+fn main() -> void {
+  unit := dyn.def_package("foreign_lambda")!!
+  unit.def("
+import able.collections.array.*
+fn nothing(list) { list.each({ v => nil })
+  print(\"nothing\") }
+fn number(list) { list.each({ v => 3 })
+  print(\"number\") }
+fn shown(list) { list.each({ v => print(v) }) }
+fn total(list) { n := 0
+  list.each({ v => n += v })
+  print(n) }
+fn any(list) { print(list.any({ v => v == 3 })) }
+fn box(b) { b.visit({ v => nil })
+  b.start({ => nil })
+  b.start({ => 4 })
+  print(b.change({ v => v + 1 })) }
+fn wrong(b) { print(b.change({ v => nil })) }
+")!!
+  dynimport foreign_lambda.{nothing, number, shown, total, any, box, wrong}
+  list: LinkedList i32 := LinkedList.new()
+  list.push_back(3)
+  list.push_back(4)
+  nothing(list)
+  number(list)
+  shown(list)
+  total(list)
+  any(list)
+  box(Box { v: 1 })
+  attempt({ => wrong(Box { v: 1 }) })
+}

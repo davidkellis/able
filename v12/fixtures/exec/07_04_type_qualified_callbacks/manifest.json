@@ -1,0 +1,17 @@
+{
+  "description": "type-qualified and interface-qualified functions, also of kernel types, are values that a generic call accepts",
+  "expect": {
+    "stdout": [
+      "[a, b]",
+      "[a!, b!]",
+      "[1, 2]",
+      "[1, 2]",
+      "7",
+      "3",
+      "2",
+      "9",
+      "5"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,13 @@
+## A message about a missing method or implementation names the import that
+## provides it, also when the program loads no such package.
+
+fn count(m: HashMap String i32) -> void { print(m["a"]) }
+
+fn main() -> void {
+  xs := [1]
+  size: i32 := xs.len().to_i32()!!
+  count(#{ "a": size })
+  for byte in "ab" { print(byte) }
+  print('a'.is_digit())
+  print(#{ "a": 1 }.map_values({ x => x }))
+}

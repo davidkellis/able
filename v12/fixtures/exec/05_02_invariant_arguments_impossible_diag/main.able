@@ -1,0 +1,20 @@
+## Type arguments are invariant (spec 4.1.7), so no Box i32 is a Box u8 and the
+## typed pattern is impossible (spec 5.2.8), literal arguments or not.
+interface Check T for Self { fn ok(self: Self, x: T) -> bool }
+struct Is T { v: T }
+impl<T: Eq> Check T for Is T { fn ok(self: Self, x: T) -> bool { self.v == x } }
+struct Box T { v: T }
+struct Any T { checks: Array (Check T) }
+fn box<T>(v: T) -> Box T { Box { v } }
+fn any_of<T>(checks: Array (Check T)) -> Any T { Any { checks } }
+
+fn main() -> void {
+  good: Box u8 := box(3)
+  bad: Box u8 := box<i32>(3)
+  checks: Any u8 := any_of<i32>([Is { v: 1 }])
+  maybe: ?(Box i32) := box(3)
+  maybe match { case b: Box u8 => print(b.v), case _ => print("other") }
+  if b: Box i64 := maybe { print(b.v) }
+  print(good.v + bad.v)
+  print(checks.checks.len())
+}

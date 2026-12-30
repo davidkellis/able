@@ -339,13 +339,12 @@ func emitInterfaceViewClass(name string, view interfaceView) ([]byte, error) {
 		}
 		methods = append(methods, info)
 	}
-	implemented := []string{view.iface.className, interfaceViewClass}
-	if text, found, err := emitFieldTextView(pool, name, slots); err != nil {
+	implemented := []string{view.iface.className, interfaceViewClass, fieldTextClass}
+	text, err := emitFieldTextView(pool, name, valType{kind: kindInterface, class: view.iface.className}, slots)
+	if err != nil {
 		return nil, err
-	} else if found {
-		methods = append(methods, text)
-		implemented = append(implemented, fieldTextClass)
 	}
+	methods = append(methods, text)
 	if _, iterator := iteratorElement(valType{kind: kindInterface, class: view.iface.className}); iterator {
 		implemented = append(implemented, "java/lang/AutoCloseable")
 		if !seenSlot["close()V"] {

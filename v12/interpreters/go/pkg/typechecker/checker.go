@@ -29,6 +29,7 @@ type Checker struct {
 	asyncDepth             int
 	implementations        []ImplementationSpec
 	hiddenImplementations  []ImplementationSpec // loaded, but not visible in this module
+	hiddenMethodSets       []MethodSetSpec      // the same for method sets
 	packageName            string
 	genericLiterals        *genericLiteralRegistry
 	pendingGenericLiterals []pendingGenericLiteralCall

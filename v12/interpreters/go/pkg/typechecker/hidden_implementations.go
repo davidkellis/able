@@ -140,8 +140,36 @@ func (c *Checker) hiddenMethodHint(object Type, name string) string {
 	if len(packages) == 0 {
 		return ""
 	}
+	if inherent := c.hiddenMethodSetPackages(object, name); len(inherent) != 0 {
+		return fmt.Sprintf("%s has no method '%s' here; %s", formatType(object), name, importSuggestion(uniqueSortedStrings(append(inherent, packages...))))
+	}
 	return fmt.Sprintf("%s does not implement %s here, which declares method '%s'; %s",
 		formatType(object), strings.Join(uniqueSortedStrings(interfaces), " or "), name, importSuggestion(packages))
+}
+
+// hiddenMemberNote is an addition to a message about a missing member of
+// object: the imports that provide a method of that name.
+func (c *Checker) hiddenMemberNote(object Type, name string) string {
+	packages := c.hiddenMethodSetPackages(object, name)
+	if len(packages) == 0 {
+		return ""
+	}
+	return "; " + importSuggestion(packages) + " for the method"
+}
+
+// hiddenMethodSetPackages lists the packages whose method sets give object
+// the method.
+func (c *Checker) hiddenMethodSetPackages(object Type, name string) []string {
+	var packages []string
+	for _, spec := range c.hiddenMethodSets {
+		if _, declared := spec.Methods[name]; !declared {
+			continue
+		}
+		if _, _, matched := matchMethodTarget(object, spec.Target, spec.TypeParams); matched {
+			packages = append(packages, spec.Package)
+		}
+	}
+	return uniqueSortedStrings(packages)
 }
 
 func importSuggestion(packages []string) string {

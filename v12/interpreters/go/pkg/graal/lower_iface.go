@@ -353,22 +353,29 @@ func missingImplementationMethod(impl *ast.ImplementationDefinition, iface *ifac
 			defined[def.ID.Name] = true
 		}
 	}
-	signatures := iface.sigs
-	if signatures == nil {
-		for _, methods := range [][]ifaceMethod{iface.methods, iface.genericMethods} {
-			for _, method := range methods {
-				if method.owner == iface && method.sig != nil {
-					signatures = append(signatures, method.sig)
-				}
-			}
-		}
-	}
-	for _, sig := range signatures {
+	for _, sig := range declaredSignatures(iface) {
 		if sig != nil && sig.Name != nil && sig.DefaultImpl == nil && !defined[sig.Name.Name] {
 			return sig.Name.Name
 		}
 	}
 	return ""
+}
+
+// declaredSignatures lists the methods an interface declares itself, not those
+// of its bases.
+func declaredSignatures(iface *ifaceLayout) []*ast.FunctionSignature {
+	if iface.sigs != nil {
+		return iface.sigs
+	}
+	var signatures []*ast.FunctionSignature
+	for _, methods := range [][]ifaceMethod{iface.methods, iface.genericMethods} {
+		for _, method := range methods {
+			if method.owner == iface && method.sig != nil {
+				signatures = append(signatures, method.sig)
+			}
+		}
+	}
+	return signatures
 }
 
 func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, iface *ifaceLayout, index int, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType, contractKey string) ([]*fnSig, *ifaceLayout, error) {

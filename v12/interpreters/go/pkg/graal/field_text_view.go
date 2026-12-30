@@ -2,7 +2,9 @@ package graal
 
 const fieldTextClass = "able/prog/FieldText"
 
-func emitFieldTextView(pool *constPool, class string, slots []ifaceMethod) (methodInfo, bool, error) {
+// emitFieldTextView gives an interface value its text: that of its to_string,
+// or the name of the interface (spec 6.6).
+func emitFieldTextView(pool *constPool, class string, typ valType, slots []ifaceMethod) (methodInfo, error) {
 	var selected *ifaceMethod
 	ambiguous := false
 	for i := range slots {
@@ -16,12 +18,12 @@ func emitFieldTextView(pool *constPool, class string, slots []ifaceMethod) (meth
 		}
 		selected = method
 	}
-	if selected == nil {
-		return methodInfo{}, false, nil
-	}
 	a := newAssembler(pool)
 	a.noteLocal(0, vinfo{kind: vtObject, class: class})
-	if ambiguous {
+	if selected == nil {
+		a.ldcString(opaqueInterfaceText(typ))
+		a.areturn()
+	} else if ambiguous {
 		a.ldcString("ambiguous captured to_string for open field")
 		(&gen{a: a, scratchRef: 1}).emitStringRaise()
 	} else {
@@ -29,6 +31,5 @@ func emitFieldTextView(pool *constPool, class string, slots []ifaceMethod) (meth
 		a.invoke(0xb6, class, interfaceMethodJVM(*selected), "()Ljava/lang/String;", true)
 		a.areturn()
 	}
-	method, err := a.finish(0x0001, "$fieldText", "()Ljava/lang/String;")
-	return method, true, err
+	return a.finish(0x0001, "$fieldText", "()Ljava/lang/String;")
 }

@@ -49,7 +49,7 @@ func (c *Checker) otherValueMember(env *Environment, expr *ast.MemberAccessExpre
 		return diags, final
 	}
 	diags = append(diags, Diagnostic{
-		Message: fmt.Sprintf("typechecker: cannot access member '%s' on type %s", memberName, typeName(objectType)),
+		Message: fmt.Sprintf("typechecker: cannot access member '%s' on type %s%s", memberName, typeName(objectType), c.hiddenMemberNote(objectType, memberName)),
 		Node:    expr,
 	})
 	c.infer.set(expr, UnknownType{})

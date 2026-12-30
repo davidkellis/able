@@ -124,15 +124,22 @@ func checkPackages(group checkGroup, options entryRunOptions) bool {
 		return false
 	}
 	defer loader.Close()
-	program, err := loader.LoadWithOptions(group.entry, driver.LoadOptions{IncludeTests: options.withTests, IncludePackages: group.packages})
+	loadOptions := driver.LoadOptions{IncludeTests: options.withTests, IncludePackages: group.packages}
+	program, err := loader.LoadWithOptions(group.entry, loadOptions)
 	if err != nil {
 		reportLoadError(err)
 		return false
 	}
-	checker := typechecker.NewProgramChecker()
-	checker.HostTarget = ast.HostTargetJava
-	checker.LibraryEntry = len(group.packages) != 0
-	result, err := checker.Check(program)
+	newChecker := func() *typechecker.ProgramChecker {
+		checker := typechecker.NewProgramChecker()
+		checker.HostTarget = ast.HostTargetJava
+		checker.LibraryEntry = len(group.packages) != 0
+		return checker
+	}
+	result, err := typechecker.CheckWithLibraryHints(newChecker, program, func() (*driver.Program, error) {
+		loadOptions.IncludeLibrary = true
+		return loader.LoadWithOptions(group.entry, loadOptions)
+	})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "typecheck error: %v\n", err)
 		return false
