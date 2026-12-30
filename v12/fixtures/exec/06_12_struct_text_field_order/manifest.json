@@ -1,0 +1,11 @@
+{
+  "description": "the text of a struct has its fields in declared order",
+  "expect": {
+    "stdout": [
+      "Account { owner: Ann, balance: 30 }",
+      "Box { zeta: 1, alpha: Account { owner: Ann, balance: 30 } }",
+      "[Account { owner: Ann, balance: 30 }]"
+    ],
+    "exit": 0
+  }
+}

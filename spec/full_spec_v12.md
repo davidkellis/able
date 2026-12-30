@@ -2416,7 +2416,7 @@ type MutexHandle = i64
   - `char`: the character itself
   - `nil`: `nil`
   - Arrays: `[el1, el2, el3]` with recursive formatting of elements
-  - Structs: if the struct implements `Display` (has `to_string() -> string`), call it; otherwise `Name { field1: val1, field2: val2 }` with fields sorted alphabetically
+  - Structs: if the struct implements `Display` (has `to_string() -> string`), call it; otherwise `Name { field1: val1, field2: val2 }` with the fields in the order of their declaration
   - A struct or array reached again while its own default text is being built (`n.next = n`) is written as `Name { ... }` or `[...]` there
   - Errors: the error message string
   - Functions/interfaces: `<function>`, `<interface Name>`, etc.
@@ -2869,15 +2869,20 @@ Provides early exit from a function. (See also Section [11.1](#111-explicit-retu
 #### Syntax
 ```able
 return Expression
-return ## Equivalent to 'return void' if function returns void
+return ## Returns void, where void is a possible result
 ```
 
 #### Semantics
 -   Immediately terminates the execution of the current function.
--   If the surrounding function's return type is `void`, `return` with no expression is equivalent to `return void`; any expression used with `return` is coerced to `void` before the function completes.
--   The value of `Expression` is returned to the caller. Omitting it is valid
-    only for a function returning `void`, where the returned value is `void`.
-    A `!void` function uses explicit `void` or `return void` for success.
+-   The value of `Expression` is returned to the caller.
+-   `return` with no expression is equivalent to `return void`. It is valid where `void` is a possible result: in functions returning `void`, `!void`, `?void` or another union with `void`. In a `!void` function it means success:
+    ```able
+    fn save(changed: bool) -> !void {
+      if !changed { return }
+      fs.write_text("notes.txt", "...")!
+    }
+    ```
+-   If the surrounding function's return type is `void`, any expression used with `return` is coerced to `void` before the function completes.
 -   If used within nested blocks (like loops or `do` blocks) inside a function, it still returns from the *function*, not just the inner block.
 
 ### 7.4. Function Invocation
@@ -4821,12 +4826,12 @@ Functions can return a value before reaching the end of their body using the `re
 #### Syntax
 ```able
 return Expression
-return ## Equivalent to 'return void' if function returns void
+return ## Returns void, where void is a possible result
 ```
 
 -   **`return`**: Keyword initiating an early return.
 -   **`Expression`**: Optional expression whose value is returned from the function. Its type must match the function's declared or inferred return type.
--   If `Expression` is omitted, the function must have a `void` return type, and `void` is implicitly returned.
+-   If `Expression` is omitted, `void` is returned; it must be a possible result of the function (`void`, `!void`, `?void`; §7.3).
 
 #### Semantics
 -   Immediately terminates the execution of the current function.
@@ -4871,7 +4876,7 @@ Policy:
     ## able.core.interfaces provides its canonical standard-library definition.
     interface Error {
         fn message(self: Self) -> String
-        fn cause(self: Self) -> ?Error
+        fn cause(self: Self) -> ?Error { nil }
     }
 
     ## Result T is implicitly: union Result T = Error | T
@@ -5154,14 +5159,14 @@ value = risky_operation() rescue { case _ => default_value } ## Provide default 
 
 ##### Error Interface
 
-Errors must implement the `Error` interface. An optional `cause` enables error chaining.
+Errors must implement the `Error` interface. `cause` names the error that led to this one; an implementation that does not write it has none (`nil`).
 
 `void` and `nil` may not implement `Error`: `impl Error for void` and `impl Error for nil` are compile errors. `void` means successful completion in `!void` (§11.2.2) and `nil` means absence in `?T`; an implementation would give the same value both meanings. An Error without a payload is a named empty struct, such as `struct Cancelled {}`.
 
 ```able
 interface Error {
   fn message(self: Self) -> String
-  fn cause(self: Self) -> ?Error
+  fn cause(self: Self) -> ?Error { nil }
 }
 
 Runtime-generated errors (raised by the interpreter or stdlib helpers) automatically implement these members. They also expose a `value` field that returns the underlying payload used to construct the error (or `nil` when no payload exists). This enables Able programs to write handlers such as `err.value match? { case ChannelClosed {} => ... }` (`match?`, since the payload may be anything) without needing to reify the channel helper structs manually.
@@ -6440,7 +6445,7 @@ less(1.0, NaN)         ## true: NaN comes last
 #### 14.1.6. Display & Errors
 
 -   `Display` supplies `fn to_string(self: Self) -> String` (or similar) so values can appear in string interpolation and diagnostic output.
--   `Error` defines the minimum surface for throwable/reportable errors (`fn message(self: Self) -> String`, `fn cause(self: Self) -> ?Error`). Runtime-raised exceptions must produce values implementing `Error`.
+-   `Error` defines the minimum surface for throwable/reportable errors (`fn message(self: Self) -> String`; `fn cause(self: Self) -> ?Error`, which is `nil` unless written). Runtime-raised exceptions must produce values implementing `Error`.
 
 #### 14.1.7. Clone, Default, Range, Concurrency
 

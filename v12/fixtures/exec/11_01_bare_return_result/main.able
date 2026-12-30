@@ -1,0 +1,14 @@
+package exec_11_01_bare_return_result
+
+fn save(changed: bool) -> !void { if !changed { return }; print("saving") }
+fn maybe(n: i64) -> ?void { if n > 1 { return }; nil }
+fn main() -> !void {
+  save(true)!; save(false)!
+  print(maybe(2)); print(maybe(1))
+  small := { n: i64 => if n > 2 { return }; print(n) }
+  small(1); small(3)
+  p := dyn.def_package("bare.returns")!
+  p.def("fn go(x: i64) -> !void { if x > 1 { return }; print(x) }")!
+  dynimport bare.returns.{go}
+  go(1)!; go(2)!
+}

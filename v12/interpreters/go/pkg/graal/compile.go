@@ -517,7 +517,7 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 	case *ast.ReturnStatement:
 		if n.Argument == nil {
 			if g.fn.ret.kind != kindVoid {
-				if g.fn.ret.kind == kindUnit || g.fn.fn != nil && g.fn.fn.ReturnType == nil && g.assignable(unitType(), g.fn.ret) {
+				if g.fn.ret.kind == kindUnit || g.assignable(unitType(), g.fn.ret) {
 					g.emitUnit()
 					return true, g.adaptReturn(unitType(), n)
 				}

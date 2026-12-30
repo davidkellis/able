@@ -1213,5 +1213,8 @@
   {"id": "exec/07_04_small_function_results", "status": "seeded", "spec_sections": ["7.4", "11.2", "8.1"], "focus": "argument order, early return, nil and error results, nesting, generics and recursion of small functions"},
   {"id": "exec/07_04_small_function_early_returns", "status": "seeded", "spec_sections": ["7.4", "11.2", "8.1"], "focus": "early returns from some branches of small functions"},
   {"id": "exec/06_10_dynamic_redefined_small_function", "status": "seeded", "spec_sections": ["6.10"], "focus": "redefining a small run-time function"},
-  {"id": "exec/08_01_condition_call_results", "status": "seeded", "spec_sections": ["8.1", "5.2"], "focus": "conditions that bind the result of a call"}
+  {"id": "exec/08_01_condition_call_results", "status": "seeded", "spec_sections": ["8.1", "5.2"], "focus": "conditions that bind the result of a call"},
+  {"id": "exec/11_01_bare_return_result", "status": "seeded", "spec_sections": ["7.3", "11.1"], "focus": "a bare return where void is one of the results"},
+  {"id": "exec/11_03_error_without_cause", "status": "seeded", "spec_sections": ["11.2", "11.3"], "focus": "an Error implementation without cause has none"},
+  {"id": "exec/06_12_struct_text_field_order", "status": "seeded", "spec_sections": ["6.12"], "focus": "the text of a struct has its fields in declared order"}
 ]

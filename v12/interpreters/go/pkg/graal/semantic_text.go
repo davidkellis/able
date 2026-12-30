@@ -1,7 +1,5 @@
 package graal
 
-import "sort"
-
 const semanticTextClass = fieldValueClass + "$TextView"
 
 func semanticCompositeText(typ valType) bool {
@@ -95,10 +93,7 @@ func (g *gen) emitSemanticNominalText(typ valType, value int) error {
 	if err != nil {
 		return err
 	}
-	fields := append([]structField(nil), layout.fields...)
-	if !layout.positional {
-		sort.Slice(fields, func(i, j int) bool { return fields[i].name < fields[j].name })
-	}
+	fields := layout.fields
 	builder := g.allocSlot(nilType())
 	emitTextBuilder(g.a, lexicalSourceName(layout.name)+" {")
 	g.a.astore(builder.slot, "java/lang/StringBuilder")
