@@ -1,9 +1,10 @@
 import able.fs
 import able.io.{read_all,write_all,close,IOError}
+import able.io.path.{Path}
 import able.io.temp
 
-fn check(path:String,chunk:?i32)->bool {
-  handle:=fs.open(path,fs.read_only(),nil)!!
+fn check(path:Path,chunk:?i32)->bool {
+  handle:=fs.open(path,fs.read_only())!!
   bytes:=read_all(handle,chunk)!! ensure {close(handle)!!}
   if bytes.len()!=513 {return false}
   for index in 0...513 {
@@ -26,13 +27,13 @@ fn main()->void {
     print(check(file.path,nil))
     print(check(file.path,0))
     print(check(file.path,-3))
-    empty:=fs.open(file.path,fs.write_only(true,true),nil)!!
+    empty:=fs.open(file.path,fs.write_only())!!
     close(empty)!!
-    reader:=fs.open(file.path,fs.read_only(),nil)!!
+    reader:=fs.open(file.path,fs.read_only())!!
     print((read_all(reader,3)!! ensure {close(reader)!!}).len())
     read_all(reader,3) match {
       case _:IOError=>print("closed"),
       case _=>print("unexpected success")
     }
-  } ensure {temp.cleanup(file)!!}
+  } ensure {fs.remove(file.path)!!}
 }

@@ -21,7 +21,7 @@ fn main() {
   original := os.cwd()!!
   temporary := os.temp_dir()
   os.chdir(temporary)!!
-  print(os.cwd()!! != "")
+  print(os.cwd()!!.is_absolute())
   os.chdir(original)!!
   print(os.cwd()!! == original)
   os.chdir("") match {

@@ -7,6 +7,7 @@ import able.fs.{File, SeekEnd, SeekStart}
 import able.io
 import able.io.{IOError, IOErrorKind, NotFound, AlreadyExists, IsADirectory, NotADirectory, DirectoryNotEmpty, InvalidInput, Closed}
 import able.io.glob.{Glob}
+import able.io.path.{Path}
 import able.io.temp
 
 ## Semantics: able.fs operations return `!T` instead of raising,
@@ -30,16 +31,16 @@ fn status(result: !void) -> String {
   result match { case err: IOError => kind(err), case other: Error => other.message(), case _ => "ok" }
 }
 
-fn rel(root: String, full: String) -> String { full.replace(`${root}/`, "") }
+fn rel(root: Path, full: Path) -> Path { full.relative_to(root) }
 
-fn run(root: String) -> !void {
-  fs.write_text(`${root}/a.txt`, "alpha", false)!
-  fs.write_text(`${root}/sub/b.log`, "beta", true)!
-  fs.write_text(`${root}/sub/deep/c.txt`, "gamma", true)!
+fn run(root: Path) -> !void {
+  fs.write_text(`${root}/a.txt`, "alpha")!
+  fs.write_text(`${root}/sub/b.log`, "beta", fs.WriteOptions { create_dirs: true })!
+  fs.write_text(`${root}/sub/deep/c.txt`, "gamma", fs.WriteOptions { create_dirs: true })!
 
   print(`missing ${fs.read_text(`${root}/nope`) match { case e: IOError => kind(e), case _ => "read" }}`)
   print(`dir-as-file ${fs.read_text(`${root}/sub`) match { case e: IOError => kind(e), case _ => "read" }}`)
-  print(`rmdir ${status(fs.remove(`${root}/sub`, false))}`)
+  print(`rmdir ${status(fs.remove(`${root}/sub`))}`)
   print(`mkdir ${status(fs.create_dir(`${root}/sub`))}`)
   print(`under-file ${status(fs.create_dir_all(`${root}/a.txt/x`))}`)
   print(`remove-all-missing ${status(fs.remove_all(`${root}/gone`))}`)
@@ -47,7 +48,7 @@ fn run(root: String) -> !void {
 
   walk := fs.walk(root)!
   for entry in walk { print(`walk ${walk.depth()} ${rel(root, entry.path)} ${entry.is_dir}`) }
-  for path in Glob.parse("**/*.txt")!.walk(root)! { print(`glob ${rel(root, path.to_string())}`) }
+  for path in Glob.parse("**/*.txt")!.walk(root)! { print(`glob ${rel(root, path)}`) }
   print(`match ${Glob.parse("[a-c]*.t?t")!.matches("b1.txt")} ${Glob.parse("*")!.matches(".dot")}`)
 
   meta := fs.stat(`${root}/sub/b.log`)!
@@ -69,9 +70,9 @@ fn run(root: String) -> !void {
 }
 
 fn main() -> void {
-  root := temp.dir("able-fixture-fs-")!!.path
+  root := temp.dir("able-fixture-fs-")!!
   outcome := run(root)
-  temp.cleanup(temp.TempDir { path: root })!!
+  fs.remove_all(root)!!
   failure := outcome match { case err: Error => err.message(), case _ => "ok" }
   print(`done ${failure} ${fs.exists(root)}`)
 }
