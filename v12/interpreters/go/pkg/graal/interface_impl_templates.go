@@ -161,7 +161,7 @@ func applyInterfaceImpls(value valType, structs map[string]*structLayout, reques
 		return nil
 	}
 	startGeneration, startTransients := implementationPassStart()
-	startSelections := knownSelections
+	selected := false
 	var passGeneration, passTransients uint64
 	var needsContract bool
 	for progress := true; progress; {
@@ -196,17 +196,17 @@ func applyInterfaceImpls(value valType, structs map[string]*structLayout, reques
 			}
 			if err != nil {
 				interfaceImplErrors[key] = err
-				verifyImplementationPass(key, startGeneration, startSelections, hit, err)
+				verifyImplementationPass(key, startGeneration, selected, hit, err)
 				return err
 			}
 			if applied {
 				template.applied[key] = true
-				progress = true
+				progress, selected = true, true
 			}
 		}
 		candidates.exclude(unfit)
 	}
-	verifyImplementationPass(key, startGeneration, startSelections, hit, nil)
+	verifyImplementationPass(key, startGeneration, selected, hit, nil)
 	if goal == nil {
 		noteImplementationPass(key, passGeneration, passTransients, needsContract)
 	}
@@ -240,9 +240,7 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 	known := false
 	defer func() {
 		applyingImplementations--
-		if applied && known {
-			knownSelections++
-		} else if applied {
+		if applied && !known {
 			implementationGeneration++
 		}
 		if err == nil {
@@ -278,7 +276,7 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 	for _, name := range implParameterNames(impl) {
 		parameters[name] = true
 	}
-	if structTargetCannotMatch(impl.TargetType, value, parameters, structs) {
+	if implementationMemo != "verify" && structTargetCannotMatch(impl.TargetType, value, parameters, structs) {
 		template.unfit = true
 		return false, nil
 	}

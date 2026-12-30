@@ -26,9 +26,6 @@ import (
 
 var implementationGeneration uint64
 
-// knownSelections counts the selections of dictionaries that existed.
-var knownSelections uint64
-
 // implementationTransients counts rejections that hold only while some
 // resolution is in progress (recursion guards, deferred base impls).
 var implementationTransients uint64
@@ -91,11 +88,11 @@ func noteImplementationPass(key string, generation, transients uint64, needsCont
 
 // verifyImplementationPass panics when a pass that the memo would have
 // skipped changed implementation evidence.
-func verifyImplementationPass(key string, generation, selections uint64, hit bool, err error) {
+func verifyImplementationPass(key string, generation uint64, selected, hit bool, err error) {
 	if implementationMemo != "verify" {
 		return
 	}
-	if hit && (err != nil || implementationGeneration != generation || knownSelections != selections) {
+	if hit && (err != nil || implementationGeneration != generation || selected) {
 		panic(fmt.Sprintf("ablegraal: saturated implementation request %q changed on a repeated pass (err=%v)", key, err))
 	}
 }

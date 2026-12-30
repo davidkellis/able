@@ -643,6 +643,7 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 			impl.Package = mod.Package
 		}
 		impl.HomePackage = mod.Package == kernelPackageName || driver.HomeImplementation(mod.AST, impl.Definition)
+		impl.methodNames = implementationMethodNames(&impl)
 		export.impls = append(export.impls, impl)
 	}
 	// Note: impl methods are not exported as standalone symbols. They are

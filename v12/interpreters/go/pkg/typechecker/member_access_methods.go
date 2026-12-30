@@ -403,8 +403,12 @@ func (c *Checker) lookupMethodInImplementations(object Type, name string, allow 
 		bestDetail string
 	)
 	implementations := c.implementations
+	bit := nameBit(name)
 	for i := range implementations {
 		spec := &implementations[i]
+		if spec.methodNames != 0 && spec.methodNames&bit == 0 {
+			continue
+		}
 		method, score, ok, detail := c.buildImplementationMethodCandidate(spec, object, name)
 		if !ok {
 			if detail != "" && len(detail) > len(bestDetail) {

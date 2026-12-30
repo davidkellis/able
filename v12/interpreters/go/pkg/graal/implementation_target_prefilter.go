@@ -19,7 +19,7 @@ func structTargetCannotMatch(target ast.TypeExpression, value valType, parameter
 
 // structTargetCannotMatchIn reads the names of scope as activating it would.
 func structTargetCannotMatchIn(scope typeScope, target ast.TypeExpression, value valType, parameter func(string) bool, structs map[string]*structLayout) bool {
-	if value.kind != kindStruct && value.kind != kindArray && value.kind != kindInterface {
+	if !neverCarriesStruct(value) && value.kind != kindStruct {
 		return false
 	}
 	if applied, ok := target.(*ast.GenericTypeExpression); ok {
@@ -43,13 +43,13 @@ func structTargetCannotMatchIn(scope typeScope, target ast.TypeExpression, value
 		declaration, declared = layout.declaration, layout.name
 	}
 	if declaration == "" {
-		return primitiveTargetName(name, value)
+		return (value.kind == kindStruct || value.kind == kindArray || value.kind == kindInterface) && primitiveTargetName(name, value)
 	}
-	if declared == "Array" {
+	if declared == "Array" || declared == "String" && value.kind == kindString {
 		return false
 	}
 	if value.kind != kindStruct {
-		return true // Arrays and interface views never bind to a struct target.
+		return true
 	}
 	actual := allStructs[value.class]
 	if actual == nil || actual.declaration == "" {
@@ -59,9 +59,18 @@ func structTargetCannotMatchIn(scope typeScope, target ast.TypeExpression, value
 	if actual.template != nil {
 		actualName = actual.template.name
 	}
-	// Declarations can fall back to a file name shared by several structs,
-	// so require both the provenance and the declared name to differ.
-	return declaration != actual.declaration && declared != actualName
+	// The declaration can be a file, so it does not tell its structs apart.
+	return declared != actualName
+}
+
+// neverCarriesStruct reports the values that no declared struct is lowered to.
+func neverCarriesStruct(value valType) bool {
+	switch value.kind {
+	case kindArray, kindInterface, kindUnit, kindNil, kindLong, kindWide, kindFloat, kindDouble, kindBool, kindString,
+		kindOption, kindResult, kindUnion, kindFunc, kindPolyFunc, kindDefinition:
+		return true
+	}
+	return false
 }
 
 func primitiveTargetName(name string, value valType) bool {
@@ -121,7 +130,7 @@ func (template *interfaceImplTemplate) staticallyRejects(value valType) bool {
 	if template.primitiveTarget.kind != kindVoid {
 		return !template.primitiveTarget.same(value)
 	}
-	if value.kind != kindStruct && value.kind != kindArray && value.kind != kindInterface {
+	if !neverCarriesStruct(value) && value.kind != kindStruct {
 		return false
 	}
 	scope, structs, home := template.types, template.structs, template.home

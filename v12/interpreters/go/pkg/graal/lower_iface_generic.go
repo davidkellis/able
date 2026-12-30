@@ -895,7 +895,8 @@ func (spec specializedMethod) build(filename string, impl genericImpl, structs m
 func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) ([]*fnSig, error) {
 	var fresh []*fnSig
 	for _, layout := range genericImplLayouts(structs) {
-		for index, impl := range layout.genericImpls {
+		for index := range layout.genericImpls {
+			impl := &layout.genericImpls[index]
 			owner := impl.method.owner
 			if owner == nil {
 				continue
@@ -920,7 +921,7 @@ func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[s
 				if bridged && implementationMemo != "verify" {
 					continue
 				}
-				sig, err := spec.build(filename, impl, structs, ifaces)
+				sig, err := spec.build(filename, *impl, structs, ifaces)
 				if unmetSelfBound(err) {
 					layout.noteUnmetMethod(impl.method.name, err)
 					continue

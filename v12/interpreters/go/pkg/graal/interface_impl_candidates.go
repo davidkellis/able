@@ -54,8 +54,14 @@ func candidatesFor(value valType) *implementationCandidates {
 		// only for the receiver for which the caller requests them.
 		if template.definition.ImplName != nil && len(template.definition.GenericParams) != 0 ||
 			template.target != nil && base != template.target ||
-			template.concrete && value.kind == kindInterface || template.staticallyRejects(value) {
+			template.concrete && value.kind == kindInterface {
 			continue
+		}
+		if template.staticallyRejects(value) {
+			if implementationMemo != "verify" {
+				continue
+			}
+			known.exclude([]*interfaceImplTemplate{template})
 		}
 		known.templates = append(known.templates, template)
 	}
