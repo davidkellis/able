@@ -13,49 +13,9 @@ func Walk(root Node, visit func(Node) bool) {
 	if root == nil || visit == nil {
 		return
 	}
-	kept := &smallSets
-	if _, whole := root.(*Module); whole {
-		kept = &moduleSets
-	}
-	visited := kept.take()
-	w := walker{visit: visit, visited: visited}
+	w := walker{visit: visit, visited: new(nodeSet)}
 	w.node(root)
-	kept.put(visited)
-}
-
-// A compiler walks each module some thirty times and very many small trees.
-// Small sets are apart, since clearing takes as long as the largest use.
-var moduleSets = nodeSets{largest: 1 << 20}
-var smallSets = nodeSets{largest: 1 << 10}
-
-// nodeSets keeps cleared sets for the next walks.
-type nodeSets struct {
-	largest int // slots of a set that is kept
-	lock    sync.Mutex
-	free    []*nodeSet
-}
-
-func (s *nodeSets) take() *nodeSet {
-	s.lock.Lock()
-	defer s.lock.Unlock()
-	if len(s.free) == 0 {
-		return new(nodeSet)
-	}
-	set := s.free[len(s.free)-1]
-	s.free = s.free[:len(s.free)-1]
-	return set
-}
-
-func (s *nodeSets) put(set *nodeSet) {
-	if len(set.slots) > s.largest {
-		return
-	}
-	set.clear()
-	s.lock.Lock()
-	defer s.lock.Unlock()
-	if len(s.free) < 32 {
-		s.free = append(s.free, set)
-	}
+	w.visited.release()
 }
 
 // walker traverses through the generated children method. Fields of open type,

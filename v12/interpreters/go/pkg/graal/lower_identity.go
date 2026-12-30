@@ -2,7 +2,6 @@ package graal
 
 import (
 	"able/interpreter-go/pkg/ast"
-	"able/interpreter-go/pkg/parser"
 )
 
 // emitIdentity lowers `same(a, b)` (spec 14.1.5): both operands are boxed
@@ -268,17 +267,11 @@ func supplyArrayEqualityHelper(module *ast.Module, kernelLoaded bool) error {
 	if !kernelLoaded || module == nil || !moduleComparesEquality(module) {
 		return nil
 	}
-	source := arrayEqualityHelperSource + mapEqualityHelperSource
-	p, err := parser.NewModuleParser()
+	helper, err := helperStatements(arrayEqualityHelperSource + mapEqualityHelperSource)
 	if err != nil {
 		return err
 	}
-	defer p.Close()
-	helper, err := p.ParseModule([]byte(source))
-	if err != nil {
-		return err
-	}
-	module.Body = append(module.Body, helper.Body...)
+	module.Body = append(module.Body, helper...)
 	return nil
 }
 

@@ -39,7 +39,7 @@ func init() {
 		&genericLambdaClasses, &genericLambdaFamilies, &genericLambdaFamilyOrder, &genericPlaceholders,
 		&javaExternDefinitions, &indexCompoundReads, &compositeDictionaries, &compositeResolving,
 		&incomingInterfaceDemands, &allIfaces, &currentImplementationGoal, &implementationGuards,
-		&guardedImplementationPasses, &candidatesByType, &evidenceReads, &genericImplClasses, &guardedGeneration, &writtenSourceFiles, &specializedSlots, &ambientClasses, &classKeys, &scopeKey, &implementationGeneration, &implementationTransients,
+		&guardedImplementationPasses, &candidatesByType, &evidenceReads, &genericImplClasses, &guardedGeneration, &writtenSourceFiles, &helperTrees, &specializedSlots, &ambientClasses, &classKeys, &scopeKey, &implementationGeneration, &implementationTransients,
 		&followedUnions, &followingUnions, &followingFamilies, &unfollowedUnions, &waitingUnions, &applyingImplementations, &unscannedImplementations, &assumedEqualities,
 		&saturatedImplementations, &interfaceImplTemplates, &interfaceImplErrors,
 		&opaqueInterfaceProofs, &programEntry, &pendingSelfConstraints, &unionImplLayouts, &primitiveImplLayouts,

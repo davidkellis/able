@@ -1,6 +1,10 @@
 package ast
 
-import "unsafe"
+import (
+	"math/bits"
+	"sync"
+	"unsafe"
+)
 
 // nodeSet is a set of nodes that live as long as it does. A walk asks it
 // about every node of a tree, which a map of interfaces makes the largest
@@ -40,6 +44,7 @@ func (s *nodeSet) add(node Node) bool {
 				s.slots[s.slot(known)] = known
 			}
 		}
+		nodeSlots.put(old)
 	}
 	at := s.slot(identity)
 	if s.slots[at] == identity {
@@ -50,7 +55,49 @@ func (s *nodeSet) add(node Node) bool {
 	return true
 }
 
-func (s *nodeSet) grow(size int) { s.slots = make([]nodeIdentity, size) }
+func (s *nodeSet) grow(size int) { s.slots = nodeSlots.take(size) }
+
+// release leaves the set's memory to later ones.
+func (s *nodeSet) release() {
+	nodeSlots.put(s.slots)
+	s.slots, s.count = nil, 0
+}
+
+// nodeSlots has cleared slots by the logarithm of their number. A compiler
+// walks each module some thirty times and very many small trees.
+var nodeSlots slotPool
+
+type slotPool struct {
+	lock sync.Mutex
+	free [21][][]nodeIdentity
+}
+
+func (p *slotPool) take(size int) []nodeIdentity {
+	class := bits.Len(uint(size)) - 1
+	if class < len(p.free) {
+		p.lock.Lock()
+		defer p.lock.Unlock()
+		if last := len(p.free[class]) - 1; last >= 0 {
+			slots := p.free[class][last]
+			p.free[class] = p.free[class][:last]
+			return slots
+		}
+	}
+	return make([]nodeIdentity, size)
+}
+
+func (p *slotPool) put(slots []nodeIdentity) {
+	class := bits.Len(uint(len(slots))) - 1
+	if class < 0 || class >= len(p.free) {
+		return
+	}
+	clear(slots)
+	p.lock.Lock()
+	defer p.lock.Unlock()
+	if len(p.free[class]) < 8 {
+		p.free[class] = append(p.free[class], slots)
+	}
+}
 
 // slot is where identity is or belongs.
 func (s *nodeSet) slot(identity nodeIdentity) int {
@@ -62,9 +109,4 @@ func (s *nodeSet) slot(identity nodeIdentity) int {
 		at = (at + 1) & mask
 	}
 	return int(at)
-}
-
-func (s *nodeSet) clear() {
-	clear(s.slots)
-	s.count = 0
 }
