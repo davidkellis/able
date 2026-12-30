@@ -1,0 +1,46 @@
+import able.text.string.{contains}
+import exec_10_02_derive_rule_runtime.shapes.{Show}
+struct V { a: i64 }
+derive Show for V
+fn main() -> !void {
+  print(V { a: 1 }.show())
+  tmp := dyn.def_package("derive_rule_tmp")!
+  tmp.def("import exec_10_02_derive_rule_runtime.shapes.{Show}
+struct W { b: i64, c: i64 }
+derive Show for W
+fn go() -> String { W { b: 1, c: 2 }.show() }")!
+  dynimport derive_rule_tmp.{go}
+  print(go())
+  two := dyn.def_package("derive_rule_two")!
+  two.def("interface Tag for T { fn tag(self: Self) -> String }
+private fn mark() -> String { \"#\" }
+derive rule Tag for struct T { fn tag(self: Self) -> String { s := mark(); each f in T { s = s + f.name }; s } }
+struct Z { q: i64, r: i64 }
+derive Tag for Z
+fn go2() -> String { Z { q: 1, r: 2 }.tag() }")!
+  dynimport derive_rule_two.{go2}
+  print(go2())
+  two.def("struct Y { k: String }
+derive Tag for Y
+fn go3() -> String { Y { k: \"\" }.tag() }")!
+  dynimport derive_rule_two.{go3}
+  print(go3())
+  two.def("derive rule Tag for struct T { fn tag(self: Self) -> String { \"changed\" } }
+struct X { k: String }
+derive Tag for X
+fn go4() -> String { X { k: \"\" }.tag() }")!
+  dynimport derive_rule_two.{go4}
+  print(go4())
+  print(go2())
+  three := dyn.def_package("derive_rule_three")!
+  three.def("import exec_10_02_derive_rule_runtime.shapes.{Show}
+struct Q0 {}
+struct K2 { m: Q0 }
+derive Show for K2") match { case e: Error => print(e.message().contains("cannot derive Show for K2: field 'm' of type Q0 does not implement Show")), case void => print("no") }
+  print(dyn.eval("struct E { z: i64 }
+interface N for T { fn n(self: Self) -> String }
+derive rule N for struct T { fn n(self: Self) -> String { s := \"\"; each f in T { s = f.name }; s } }
+derive N for E
+E { z: 1 }.n()")!)
+  void
+}

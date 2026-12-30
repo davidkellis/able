@@ -76,7 +76,7 @@ func compileFileBody(path string, source []byte, module *ast.Module, searchPaths
 	defer checkLaterUseOnDemand(path, searchPaths, runtimeSourceFlag(dynamicSource))()
 	var body []byte
 	var err error
-	if module.Package == nil && len(module.Imports) == 0 && !referencesKernelScope(module) && (!compilerIncludeTests || runtimeSourceFlag(dynamicSource)) {
+	if module.Package == nil && len(module.Imports) == 0 && !bodyHasDerives(module.Body) && !referencesKernelScope(module) && (!compilerIncludeTests || runtimeSourceFlag(dynamicSource)) {
 		compilingWithoutKernel = true
 		body, err = compileSource(path, source, dynamicSource...)
 		compilingWithoutKernel = false

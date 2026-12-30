@@ -1,0 +1,25 @@
+package exec_10_02_derive_spec_generic
+
+struct Pair A B { first: A, second: B }
+derive Eq, Ord for Pair A B                      ## where A: Eq, B: Eq and where A: Ord, B: Ord
+
+struct Handle T { id: i64 }                      ## T is in no field
+derive Eq for Handle T                           ## no constraint on T
+
+struct Named T { name: String, value: T }
+derive Eq for Named T where T: Eq + Display      ## replaces the inferred T: Eq
+
+struct Cell T { value: T }
+derive Eq for Cell i64                           ## only this one
+
+struct Socket {}
+
+fn equal<T>(a: T, b: T) -> bool where T: Eq { a == b }
+
+fn main() {
+  print(equal(Pair { first: 1, second: "a" }, Pair { first: 1, second: "a" }))    ## true
+  print(Pair { first: 1, second: "a" } < Pair { first: 1, second: "b" })          ## true
+  print(Handle Socket { id: 7 } == Handle Socket { id: 7 })                       ## true
+  print(Named { name: "n", value: 1 } == Named { name: "n", value: 2 })           ## false
+  print(Cell { value: 1_i64 } == Cell { value: 1_i64 })                           ## true
+}

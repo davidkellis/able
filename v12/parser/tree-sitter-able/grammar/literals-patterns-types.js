@@ -92,6 +92,7 @@ module.exports = {
   struct_literal_element: $ => choice(
     $.struct_literal_spread,
     $.struct_literal_field,
+    $.struct_literal_each,
     $.struct_literal_shorthand_field,
     $.expression,
   ),
@@ -99,6 +100,14 @@ module.exports = {
   struct_literal_field: $ => seq(
     field("name", $.identifier),
     ":",
+    field("value", $.expression),
+  ),
+
+  // `T { each field => value }` in a derive rule (§10.2.7).
+  struct_literal_each: $ => seq(
+    field("keyword", $.identifier),
+    field("binding", $.identifier),
+    "=>",
     field("value", $.expression),
   ),
 

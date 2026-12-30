@@ -1,0 +1,28 @@
+{
+  "description": "The example of the specification: every message of a wrong derive rule and of its derives",
+  "expect": {
+    "stdout": [
+      "field",
+      "bound",
+      "no rule",
+      "union",
+      "primitive",
+      "positional",
+      "arguments",
+      "foreign",
+      "two rules",
+      "extra method",
+      "rule arguments",
+      "argument count",
+      "bare field",
+      "member",
+      "other type",
+      "no self",
+      "literal",
+      "known fields",
+      "declaration",
+      "outside"
+    ],
+    "exit": 0
+  }
+}

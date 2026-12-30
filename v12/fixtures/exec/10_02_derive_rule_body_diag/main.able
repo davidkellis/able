@@ -1,0 +1,10 @@
+package exec_10_02_derive_rule_body_diag
+
+interface Show for T { fn show(self: Self) -> String }
+interface Conv A for T { fn conv(self: Self) -> Array A }
+impl Show for i64 { fn show(self: Self) -> String { `${self}` } }
+struct Sock {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := ""; each field in T { s = field.value.shown() }; s } }
+struct User { id: i64 }
+derive Show for User
+fn main() { print("x") }

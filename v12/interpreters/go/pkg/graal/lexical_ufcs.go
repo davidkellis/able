@@ -4,6 +4,24 @@ import "able/interpreter-go/pkg/ast"
 
 var lexicalUFCSNames map[ast.Node]string
 
+// ruleFunctionNames has the names under which member calls in code of a derive
+// rule find a free function: that of the rule's package, not of this one.
+var ruleFunctionNames map[ast.Node]string
+
+// freeFunctionName is the name of the function in scope that a member call may
+// mean (§9.4).
+func freeFunctionName(sites []ast.Node, name string) string {
+	for _, site := range sites {
+		if member, ok := site.(*ast.MemberAccessExpression); ok {
+			site = member.Member
+		}
+		if free := ruleFunctionNames[site]; free != "" {
+			return free
+		}
+	}
+	return name
+}
+
 type lexicalCallable struct {
 	name string
 	typ  valType

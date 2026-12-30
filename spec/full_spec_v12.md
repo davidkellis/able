@@ -106,6 +106,7 @@
         *   [10.2.4. Examples of Implementations](#1024-examples-of-implementations)
         *   [10.2.5. Overlapping Implementations and Specificity](#1025-overlapping-implementations-and-specificity)
         *   [10.2.6. Derived Implementations](#1026-derived-implementations)
+        *   [10.2.7. Derive Rules](#1027-derive-rules)
     *   [10.3. Usage](#103-usage)
         *   [10.3.1. Instance Method Calls and Dispatch](#1031-instance-method-calls-and-dispatch)
         *   [10.3.2. Static Method Calls](#1032-static-method-calls)
@@ -170,7 +171,7 @@ Defines how raw text is converted into tokens.
 
 *   **Character Set:** UTF-8 source files are recommended.
 *   **Identifiers:** Start with a letter (`a-z`, `A-Z`) or underscore (`_`), followed by letters, digits (`0-9`), or underscores. Typically `[a-zA-Z_][a-zA-Z0-9_]*`. Identifiers are case-sensitive. Package/directory names mapping to identifiers treat hyphens (`-`) as underscores. The identifier `_` is reserved as the wildcard pattern (see Section [5.2.2](#522-wildcard-pattern-_)) and for unbound type parameters (see Section [4.4](#44-reserved-identifier-_-in-types)). The tokens `@` and `@n` (e.g., `@1`, `@2`, ...) are reserved for expression placeholders and cannot be used as identifiers.
-*   **Keywords:** Reserved words that cannot be used as identifiers: `fn`, `struct`, `union`, `interface`, `impl`, `derive`, `methods`, `type`, `package`, `import`, `dynimport`, `using`, `extern`, `prelude`, `private`, `Self`, `do`, `return`, `if`, `elsif`, `else`, `or`, `while`, `for`, `in`, `match`, `case`, `as`, `breakpoint`, `break`, `raise`, `rescue`, `ensure`, `rethrow`, `spawn`, `nil`, `void`, `true`, `false`.
+*   **Keywords:** Reserved words that cannot be used as identifiers: `fn`, `struct`, `union`, `interface`, `impl`, `derive`, `methods`, `type`, `package`, `import`, `dynimport`, `using`, `extern`, `prelude`, `private`, `Self`, `do`, `return`, `if`, `elsif`, `else`, `or`, `while`, `for`, `in`, `match`, `case`, `as`, `breakpoint`, `break`, `raise`, `rescue`, `ensure`, `rethrow`, `spawn`, `nil`, `void`, `true`, `false`. `rule` and `each` are not reserved: they have a meaning only in a derive rule (§10.2.7).
 *   **Reserved Tokens (non-identifiers):** `@` and numbered placeholders `@n` (e.g., `@1`, `@2`, ...), used for expression placeholder lambdas.
 *   **Operators:** Symbols with specific meanings (See Section [6.3](#63-operators)). Includes assignment/declaration operators `:=` and `=`.
 *   **Literals:** Source code representations of fixed values (See Section [4.2](#42-primitive-types) and Section [6.1](#61-literals)).
@@ -4087,51 +4088,14 @@ Fmt.show(nums_i32)
 
 #### 10.2.6. Derived Implementations
 
-A `derive` declaration declares implementations whose method bodies the compiler writes.
-
-```able
-[ImplName =] [private] derive Interface1, Interface2, ... for Target [where <ConstraintList>]
-```
+Many implementations say only "do it for each field". A `derive` declaration declares such implementations, and the compiler writes their methods.
 
 ```able
 struct Point { x: i64, y: i64 }
-derive Eq, Hash for Point             ## two unnamed impls: Eq (and PartialEq), Hash
-
-struct Pair A B { first: A, second: B }
-derive Eq for Pair A B                ## impl Eq for Pair A B where A: Eq, B: Eq
-
-private derive Clone for Point        ## visible only in this package
-
-ByX = derive Ord for Point            ## named: used only when selected
-ByX.cmp(p, q)                         ## explicit call (§10.3.3)
-
-union Shape = Circle | Square
-derive Hash for Shape                 ## Shape already has Eq when Circle and Square do
+derive Eq, Hash, Ord for Point
 ```
 
-For each listed interface it declares `[ImplName =] [private] impl Interface for Target [where ...]` with the body defined below. That implementation is an ordinary implementation: every rule of §10.2, §10.3 and §13.5 applies to it unchanged (naming, visibility and export, import-scoped resolution, unnamed coherence, specificity, no orphan restriction, dictionary capture by interface values), and it may appear wherever the equivalent `impl` may. Like `impl`, `derive` is a top-level declaration; it cannot appear inside a function body. A package other than the type's own may derive for it, as long as it can name the type:
-
-```able
-package reports
-import geo.{Point}
-derive Ord for Point                  ## reports' own ordering of geo's Point
-```
-
--   `Target` must be a struct or union type after alias expansion (§4.7), visible at the declaration. Free type names in `Target` become generic parameters as in an `impl` (§7.1.5). Deriving for a primitive, `Array`, an interface type, a type parameter or an inline union (`i32 | String`) is a compile-time error.
--   A named derive lists exactly one interface: `ByX = derive Ord, Hash for Point` is a compile-time error.
--   Without a `where` clause, each type parameter that occurs in a field (or union member) type is constrained by the derived interface; a parameter that occurs in no field gets no constraint. A `where` clause replaces these inferred constraints entirely.
--   Every field (or member) type must implement the interface with the implementations in scope at the declaration (the ones a hand-written body there would use), or it is a compile-time error naming the field: `cannot derive Eq for Line: field 'start' of type Vec2 does not implement Eq`.
--   Derivable interfaces and bodies (fields in declaration order; positional fields by position):
-    -   `PartialEq`, `Eq` (structs): `true` when every field is equal, checked with `&&` in order. Deriving `Eq` also implements `PartialEq Self` (§10.2.2); listing both is the same as listing `Eq`.
-    -   `Hash`: each field's `hash` in order; for a union, the held member's `hash`. A `nil` member of a union hashes as one fixed value, so `derive Hash for Maybe T` with `union Maybe T = nil | T` needs only `T: Hash`.
-    -   `Clone`: a new struct of the fields' `clone()`; for a union, the held value's `clone()`.
-    -   `Default` (structs only): each field's `Default.default()`.
-    -   `PartialOrd`, `Ord` (structs only): the first field comparison that is not `Equal`, or `Equal`. Deriving `Ord` also implements `PartialOrd Self` (§10.2.2).
-    -   A struct with no fields: `eq` is `true`, `cmp` is `Equal`, `hash` writes nothing, and `clone` and `default` return a new empty struct.
--   Unions and singleton structs already implement equality (§14.1.5): an unnamed derive of `PartialEq` or `Eq` for a union, or of `PartialEq`, `Eq` or `Hash` for a singleton struct, is a compile-time error (`Shape already implements Eq (§14.1.5); remove 'Eq' from this derive`). A named derive of these is allowed; for a union it compares as in §14.1.5 using the member implementations in scope at the declaration.
--   Any other interface is not derivable; naming one is a compile-time error (`Display is not derivable (derivable: PartialEq, Eq, Hash, Clone, Default, PartialOrd, Ord)`).
-
-`derive Eq, Hash, Ord for Point` therefore declares the same implementations as:
+stands for
 
 ```able
 impl Eq for Point {
@@ -4151,7 +4115,402 @@ impl Ord for Point {
 }
 ```
 
-The derived bodies call the field implementations through their interfaces (`Hash.hash(self.x, hasher)`), so local functions with the same names do not affect them. A derived implementation and a hand-written implementation of the same interface for the same target are two implementations: two unnamed ones in one scope violate unnamed coherence (§13.5).
+The code is written at compile time. It costs what the written implementation costs, and there is no reflection. It calls the implementations of the fields through their interfaces (`Hash.hash(self.x, hasher)`), so local functions with the same names do not affect it.
+
+**Syntax.**
+
+```able
+derive Interface [Args], Interface [Args], ... for Target [where <ConstraintList>]
+private derive ...
+Name = derive Interface [Args] for Target [where <ConstraintList>]
+```
+
+`derive rule` declares how an interface is derived (§10.2.7). `derive` is a keyword.
+
+-   For each listed interface the declaration is an implementation `impl Interface Args for Target where ...`. Every rule of §10.2, §10.3 and §13.5 applies to it: export and import, coherence, specificity, named implementations, capture by interface values.
+-   The interfaces that can be derived are the seven below, and any interface whose package declares a derive rule. The seven take no `Args`. For the others, a compound argument stands in parentheses: `derive Encode (Array u8) for Point`.
+-   `Interface` and `Target` may be aliases (§4.7).
+-   A `derive` stands where an `impl` may: at the top level of a package, before or after the type, also in dynamic code (§6.10). It cannot stand in a function body.
+-   `Target` is a struct or a union, with its type arguments. Free type names in it are type parameters, as in an `impl` (§7.1.5).
+
+**What each interface needs and does.** The fields are taken in the order of their declaration; the fields of a positional struct by position. Every field type (or union member) must implement the interface, with the implementations in scope at the `derive`.
+
+| Interface | For a struct | For a union |
+| --- | --- | --- |
+| `PartialEq` | `eq` is true when each pair of fields is equal; it stops at the first that is not | not derivable: `==` follows from the members (§14.1.5) |
+| `Eq` | the same, and `PartialEq` too (§10.2.2) | the same as `PartialEq` |
+| `Hash` | `hash` gives each field to the hasher | hashes the held member; `nil` hashes as one fixed value |
+| `Clone` | `clone` makes a new struct from the `clone()` of each field | clones the held member |
+| `Default` | `default` makes a struct from the `default()` of each field type | not derivable |
+| `PartialOrd` | `partial_cmp` is the first field comparison that is not `Equal`, or `Equal` | not derivable |
+| `Ord` | the same with `cmp`, and `PartialOrd` too (§10.2.2) | not derivable |
+
+`Eq` does not follow from `Ord`, and `Hash` does not bring `Eq`: a key of a `HashMap` derives both `Eq` and `Hash`.
+
+A type without the interface cannot be a field of a derived struct. In particular `Array T` and `?T` implement neither `Clone` nor `Default`, so a struct with such a field gets these two by hand.
+
+```able
+import able.collections.hash_map.{HashMap}
+
+struct Point { x: i64, y: i64 }
+derive Eq, Hash, Clone, Default, Ord for Point
+
+struct Version { i32, i32 }                      ## positional: by position
+derive Eq, Ord for Version
+
+struct Interval { low: f64, high: f64 }          ## f64 has no Eq and no Ord
+derive PartialEq, PartialOrd for Interval
+
+fn main() {
+  a := Point { x: 1, y: 2 }
+  b := a.clone()
+  print(a == b)                                  ## true
+  print(same(a, b))                              ## false
+  b.y = 3
+  print(a < b)                                   ## true: equal x, then 2 < 3
+  names: HashMap Point String := #{ a: "a", b: "b" }
+  print(names[Point { x: 1, y: 3 }]!!)           ## b
+  origin := Point.default()
+  print(`${origin.x},${origin.y}`)               ## 0,0
+  print(Version { 1, 9 } < Version { 1, 10 })    ## true
+  print(Interval { low: 0.5, high: 1.0 } == Interval { low: 0.5, high: 1.0 })  ## true
+  print(Interval { low: 0.5, high: 1.0 } < Interval { low: 0.75, high: 0.0 })  ## true
+}
+```
+
+Unions:
+
+```able
+import able.collections.hash_map.{HashMap}
+
+struct Circle { radius: i64 }
+struct Square { side: i64 }
+derive Eq, Hash, Clone for Circle
+derive Eq, Hash, Clone for Square
+
+union Shape = nil | Circle | Square              ## == comes from the members (§14.1.5)
+derive Hash, Clone for Shape
+
+fn main() {
+  circle: Shape := Circle { radius: 1 }
+  square: Shape := Square { side: 1 }
+  none: Shape := nil
+  counts: HashMap Shape i64 := #{ circle: 10, square: 20, none: 30 }
+  again: Shape := Square { side: 1 }
+  print(counts[again]!!)                         ## 20
+  print(counts[none]!!)                          ## 30
+  copy := circle.clone()
+  print(copy == circle)                          ## true
+  print(copy == square)                          ## false
+}
+```
+
+A struct without fields (`struct Dot`, `struct Empty {}`) already has `PartialEq`, `Eq` and `Hash` (§14.1.5). Its derived `clone` and `default` give an instance, and its `cmp` and `partial_cmp` give `Equal`. Where equality exists already, for unions and structs without fields, only a *named* `derive` of it is allowed; for a union it compares with the implementations of the members in scope there.
+
+**Generic types.** Without a `where` clause, each type parameter that occurs in the type of a field (or in a union member) must implement the derived interface. A parameter that occurs in none gets no constraint. A `where` clause replaces these constraints: it has to give all that the fields need. A `derive` for an instance (`Cell i64`) declares an implementation for that instance only.
+
+```able
+struct Pair A B { first: A, second: B }
+derive Eq, Ord for Pair A B                      ## where A: Eq, B: Eq and where A: Ord, B: Ord
+
+struct Handle T { id: i64 }                      ## T is in no field
+derive Eq for Handle T                           ## no constraint on T
+
+struct Named T { name: String, value: T }
+derive Eq for Named T where T: Eq + Display      ## replaces the inferred T: Eq
+
+struct Cell T { value: T }
+derive Eq for Cell i64                           ## only this one
+
+struct Socket {}
+
+fn equal<T>(a: T, b: T) -> bool where T: Eq { a == b }
+
+fn main() {
+  print(equal(Pair { first: 1, second: "a" }, Pair { first: 1, second: "a" }))    ## true
+  print(Pair { first: 1, second: "a" } < Pair { first: 1, second: "b" })          ## true
+  print(Handle Socket { id: 7 } == Handle Socket { id: 7 })                       ## true
+  print(Named { name: "n", value: 1 } == Named { name: "n", value: 2 })           ## false
+  print(Cell { value: 1_i64 } == Cell { value: 1_i64 })                           ## true
+}
+```
+
+**Visibility.** A derived implementation is public unless it is `private`, like an `impl` (§13.5): one in the package of the type comes with the type, one in another package comes with an import of that package. A package may derive for a type of another package if it can name it. All fields of a struct are visible wherever the struct is (§4.5), so every field takes part.
+
+```able
+## geo/geo.able
+struct Point { x: i64, y: i64 }
+derive Eq for Point                   ## comes with Point
+private derive Clone for Point        ## for this package
+fn twice(p: Point) -> Array Point { [p, p.clone()] }
+```
+
+```able
+## order/order.able
+import app.geo.{Point}
+derive Ord for Point                  ## order's own; `import app.order` brings it
+```
+
+```able
+## main.able
+import app.geo.{Point, twice}
+import app.order
+
+fn main() {
+  a := Point { x: 1, y: 2 }
+  print(a == Point { x: 1, y: 2 })    ## true
+  print(a < Point { x: 1, y: 3 })     ## true
+  print(twice(a)[1]!! == a)           ## true
+}
+```
+
+**Beside written implementations.** Derived and written implementations mix freely:
+
+-   A field uses its own implementation, written or derived.
+-   A type may derive some interfaces and implement others by hand.
+-   For one interface and one target there is one unnamed implementation in a scope (§13.5). A `derive` beside an `impl` of the same interface, or listing an interface twice, is a duplicate, as two `impl`s are. `Eq` includes `PartialEq`: `derive Eq, PartialEq for T` is the same as `derive Eq for T`.
+-   A further one needs a name, and is used when it is selected (§10.3.3). A named `derive` has one interface.
+
+```able
+struct Text { value: String }
+impl Eq for Text {                               ## written: ignores the length of the text
+  fn eq(self: Self, other: Self) -> bool { true }
+}
+
+struct Note { id: i64, text: Text }
+derive Eq for Note                               ## uses the Eq of Text above
+impl Clone for Note {                            ## beside it: another interface
+  fn clone(self: Self) -> Self { Note { id: self.id + 1, text: self.text } }
+}
+
+struct Task { priority: i64, title: String }
+derive Eq for Task
+impl Ord for Task {                              ## the usual order
+  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
+  fn cmp(self: Self, other: Self) -> Ordering { self.title.cmp(other.title) }
+}
+ByPriority = derive Ord for Task                 ## a second one needs a name
+
+fn main() {
+  note := Note { id: 1, text: Text { value: "a" } }
+  print(note == Note { id: 1, text: Text { value: "b" } })   ## true
+  print(note.clone().id)                                     ## 2
+  a := Task { priority: 2, title: "a" }
+  b := Task { priority: 1, title: "b" }
+  print(a < b)                                               ## true
+  print(ByPriority.cmp(a, b))                                ## Greater { }
+}
+```
+
+**Errors.** All are compile-time errors at the `derive`.
+
+| Mistake | Message |
+| --- | --- |
+| a field lacks the interface | `cannot derive Eq for Line: field 'start' of type Vector does not implement Eq` |
+| the same, positional | `cannot derive Default for Slot: field '1' of type Socket does not implement Default` |
+| the same, in a union | `cannot derive Hash for Shape: member Circle does not implement Hash` |
+| `where` gives too little | `cannot derive Eq for Cell T: field 'value' of type T does not implement Eq` |
+| a second unnamed implementation | `duplicate implementation of Eq for Point` |
+| equality that exists already | `Shape already implements Eq (§14.1.5); remove "Eq" from this derive` |
+| `Default`, `PartialOrd` or `Ord` for a union | `cannot derive Ord for union Shape` |
+| not a struct or union: a primitive, `Array T`, `A \| B`, an interface, an unknown name | `derive needs a struct or union type: Array i64` |
+| missing type arguments of the target | `cannot derive for Cell: expected 1 type arguments, got 0` |
+| type arguments for one of the seven | `derive Eq takes no type arguments` |
+| a named `derive` with several interfaces | `a named derive must list exactly one interface` |
+| an interface without a rule | `Display is not derivable (derivable: PartialEq, Eq, Hash, Clone, Default, PartialOrd, Ord)` for one of the kernel or an unknown name; for one of another package ``Show is not derivable: package show, which declares it, has no `derive rule Show` `` |
+| a `derive` in a function body | a syntax error |
+
+#### 10.2.7. Derive Rules
+
+The package that declares an interface may say how a struct implements it. Then `derive` can write that implementation for any struct, in any package.
+
+```able
+derive rule Interface [Param ...] for struct T [where each field: Bound [+ Bound ...]] {
+  <method definitions>
+}
+
+each field in T { <statements> }              ## a statement in a method of a rule
+T { each field => <expression> }              ## a struct literal in a method of a rule
+```
+
+```able
+## show/show.able
+interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `${self}` } }
+impl Show for String { fn show(self: Self) -> String { quoted(self) } }
+
+private fn quoted(text: String) -> String { `'${text}'` }
+
+derive rule Show for struct T {
+  fn show(self: Self) -> String {
+    out := ""
+    each field in T { out = `${out}${field.name}=${field.value.show()};` }
+    out
+  }
+}
+```
+
+```able
+## main.able
+import app.show.{Show}
+
+struct User { id: i64, email: String }
+struct Pair A B { first: A, second: B }
+derive Show for User
+derive Show for Pair A B              ## where A: Show, B: Show
+
+fn main() {
+  user := User { id: 1, email: "a@b.org" }
+  print(user.show())                                ## id=1;email='a@b.org';
+  print(Pair { first: user, second: 2_i64 }.show()) ## first=id=1;email='a@b.org';;second=2;
+}
+```
+
+`derive Show for User` stands for
+
+```able
+impl Show for User {
+  fn show(self: Self) -> String {
+    out := ""
+    do { out = `${out}id=${self.id.show()};` }
+    do { out = `${out}email=${self.email.show()};` }
+    out
+  }
+}
+```
+
+**The rule.**
+
+-   It is a top-level declaration in the package that declares `Interface`; there is at most one for an interface.
+-   It defines the methods that an `impl` would have to define, and may define those with a default (§10.1.2).
+-   `T` is a new name. It stands for the struct of the `derive`, with its type arguments: as a type (`-> T`; `Self` is the same type) and in the struct literal.
+-   For an interface with type parameters the rule names each with a new name (`derive rule Write F for struct T`), and the `derive` gives the arguments (`derive Write Csv for Row`).
+-   `rule` and `each` are ordinary identifiers everywhere else.
+
+**The fields.** They are taken in the order of their declaration. The name after `each` (`field` below) may be any name.
+
+-   `each field in T { ... }` is a statement of type `void`. Its block is written once for each field, as a block of its own: a name declared in it belongs to that copy. For a struct without fields nothing is written.
+-   `T { each field => expression }` makes the struct, each field with the expression written for it. Braces are used for a positional struct too. Nothing else may stand in the literal.
+-   `field.name` is the name of the field, a `String` literal. The fields of a positional struct have no names: a rule that uses `field.name` cannot be derived for one.
+-   `field.value` is `self.<field>`, or `self.<position>`. It can be read and assigned. It needs a method with `self`.
+-   `field.Type` is the declared type of the field, with the type arguments of the struct. It stands where a type may, and before a dot to call a static method: `field.Type.default()`.
+-   `field` alone, or with another member, is an error.
+
+```able
+interface Parts for T { fn parts(next: () -> i64) -> Self }
+impl Parts for i64 { fn parts(next: () -> i64) -> Self { next() } }
+impl Parts for String { fn parts(next: () -> i64) -> Self { `text ${next()}` } }
+
+derive rule Parts for struct T {
+  fn parts(next: () -> i64) -> Self { T { each field => field.Type.parts(next) } }
+}
+
+struct User { id: i64, name: String }
+struct Both { User, i64 }                            ## positional
+derive Parts for User
+derive Parts for Both
+
+fn main() {
+  count := 0
+  both := Both.parts(fn() -> i64 { count = count + 1; count })
+  print(both.0.id)                                   ## 1
+  print(both.0.name)                                 ## text 2
+  print(both.1)                                      ## 3
+}
+```
+
+**What a field must implement.** If the rule uses `field.value` or `field.Type`, each field must implement the interface of the rule, with the same type arguments. `where each field: Bound + ...` replaces that; the bounds may name the parameters of the rule. A rule that uses `field.name` only and has no `where` asks nothing of the fields. A type parameter of a generic struct that occurs in a field type gets the same bounds, unless the `derive` has a `where` clause.
+
+```able
+interface Write F for T { fn write(self: Self, to: F) -> void }
+interface Column for T { fn column(self: Self) -> String }
+impl Column for i64 { fn column(self: Self) -> String { `${self}` } }
+impl Column for bool { fn column(self: Self) -> String { if self { "yes" } else { "no" } } }
+
+## The fields are columns; they need no Write. F is whatever a derive names.
+derive rule Write F for struct T where each field: Column {
+  fn write(self: Self, to: F) -> void { each field in T { print(field.value.column()) } }
+}
+
+interface Fields for T { fn fields() -> Array String }
+derive rule Fields for struct T {                    ## names only: asks nothing of a field
+  fn fields() -> Array String {
+    names: Array String := []
+    each field in T { names.push(field.name) }
+    names
+  }
+}
+
+struct Csv {}
+struct Row { id: i64, open: bool }
+derive Write Csv, Fields for Row
+struct Session { channel: Channel i64 }
+derive Fields for Session
+
+fn main() {
+  Row { id: 7, open: true }.write(Csv {})            ## 7, then yes
+  print(Row.fields())                                ## [id, open]
+  print(Session.fields())                            ## [channel]
+}
+```
+
+The rule is checked where it stands, for a struct with a field of an unknown type that implements just these bounds. So a mistake in a rule is reported once, at the rule, and a `derive` fails only when a field lacks a bound.
+
+There is one exception. A field type may be `?U`, and then `value!` returns a nil as well as an error (§11.2.2). A rule that applies `!` to a value of type `!field.Type` or `?field.Type` is therefore refused at a derive with such a field (`enclosing return type !User must accept propagated nil (in what the derive rule for FromJson writes here)`). A rule for such fields takes the value with `match`:
+
+```able
+T {
+  each field => read<field.Type>(field.name) match {
+    case error: Error => { return error },
+    case value: field.Type => value
+  }
+}
+```
+
+**Names.** A name in a rule means what it means where the rule stands, whatever the deriving package declares or imports.
+
+-   Functions, types, interfaces and package variables of the rule's package can be used, private ones too, and so can what that package imports. The local names of a rule cannot meet names of the deriving package.
+-   Methods and implementations in scope are those of the `derive`, and those that the package of the rule imports or declares for other types. A private *method* or a private *implementation* of the rule's package cannot be used.
+-   The type of a field means what it means where the struct is declared.
+-   A type, a method set, an implementation or an extern function cannot be declared in a method of a rule; it stands beside the rule.
+
+In the example above `quoted` is private in `app.show`, and `main.able` need not import it. If that package had a `quoted` of its own, the rule would still use the one of `app.show`.
+
+**The derive.** All of §10.2.6 applies: the implementation belongs to the deriving package, and may be named, private or constrained. The target is a struct. Unions differ too much in how they are told apart for a rule to cover them, so a union gets a written `impl`.
+
+In dynamic code (§6.10) a package may use the derive rules of compiled packages and declare its own. A new definition of a rule replaces the old one, also for the derives that the package already has.
+
+**Errors.** At the `derive`:
+
+| Mistake | Message |
+| --- | --- |
+| a field lacks a bound | `cannot derive Show for User: field 'socket' of type Socket does not implement Show` |
+| a union | ``cannot derive Show for Shape: it is a union, and `derive rule Show` is for structs; write `impl Show for Shape` `` |
+| not a struct | `derive needs a struct type: bool` |
+| a positional struct, and the rule uses `field.name` | `cannot derive Show for Pair: its fields have no names, and the rule uses field.name` |
+| a wrong number of type arguments | `Write has 1 type arguments, and this derive gives 0` |
+| no rule | ``Show is not derivable: package show, which declares it, has no `derive rule Show` `` |
+
+At the rule:
+
+| Mistake | Message |
+| --- | --- |
+| an interface of another package | `a derive rule stands in the package that declares its interface, and this one declares no interface Display` |
+| a second rule | `Show has two derive rules` |
+| a method that the interface does not have | `more is not a method of Show` |
+| a method missing | `impl Show for T missing method 'show'` |
+| a wrong number of parameters | `the derive rule names 0 type arguments of Write, which has 1` |
+| a parameter that is not a new name | ``a derive rule holds for every type argument of its interface, so i64 stands for one with a new name: `derive rule Write A for struct T` `` |
+| a bound that is not an interface | `the derive rule of Show asks its fields for Array i64, which is not an interface` |
+| a use of a field that its bounds do not give | `cannot access member 'shown' on type parameter Field` |
+| `field` alone | `'field' stands for a field: use field.name, field.value or field.Type` |
+| another member | `a field has no 'kind' in a derive rule: use field.name, field.value or field.Type` |
+| `field.value` without `self` | ``field.value is the field of a value, and this method has no `self` `` |
+| `each` over another type | `` `each field in U`: a rule can go through the fields of T only`` |
+| something beside `each` in a literal | `` `each` gives every field of the literal, so nothing can stand beside it`` |
+| a literal of `T` with named fields | ``write `T { each field => value }`: a rule does not know the fields of T`` |
+| a declaration in a method | `... cannot stand in a method of a derive rule: write it beside the rule` |
+| `each` outside a rule | `` `each` stands for the fields of the struct in a `derive rule` only`` |
 
 ### 10.3. Usage
 

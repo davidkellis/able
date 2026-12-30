@@ -55,7 +55,7 @@ func (g *gen) boundReceiver(site []ast.Node, value valType) (typechecker.BoundRe
 		return typechecker.BoundReceiver{}, false
 	}
 	if checkedLaterUse.bound == nil {
-		if !g.contestedMember(value, id.Name) {
+		if !g.contestedMember(value, id.Name, freeFunctionName(site, id.Name)) {
 			return typechecker.BoundReceiver{}, false
 		}
 		load := checkedLaterUse.loadBound
@@ -73,7 +73,7 @@ func (g *gen) boundReceiver(site []ast.Node, value valType) (typechecker.BoundRe
 
 // contestedMember reports a member of a specialized body's value that more
 // than one declaration could supply, so that checking on demand pays.
-func (g *gen) contestedMember(value valType, name string) bool {
+func (g *gen) contestedMember(value valType, name, function string) bool {
 	if len(g.subst) == 0 || value.kind == kindInterface {
 		return false
 	}
@@ -87,7 +87,7 @@ func (g *gen) contestedMember(value valType, name string) bool {
 			}
 		}
 	}
-	if hasFunctionReceiver(g.fns[name], g.generics[name]) {
+	if hasFunctionReceiver(g.fns[function], g.generics[function]) {
 		sources["function"] = true
 	}
 	if errorMethodName(name) && g.implementsError(value) {

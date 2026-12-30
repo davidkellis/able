@@ -1,0 +1,10 @@
+{
+  "description": "The example of the specification: a derive rule used from another package",
+  "expect": {
+    "stdout": [
+      "id=1;email='a@b.org';",
+      "first=id=1;email='a@b.org';;second=2;"
+    ],
+    "exit": 0
+  }
+}

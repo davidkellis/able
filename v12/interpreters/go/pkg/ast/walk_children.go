@@ -69,6 +69,28 @@ func (w *walker) children(node Node) bool {
 		if n.Label != nil {
 			w.node(n.Label)
 		}
+	case *DeriveRuleDefinition:
+		if n.InterfaceName != nil {
+			w.node(n.InterfaceName)
+		}
+		for i0 := range n.InterfaceArgs {
+			if n.InterfaceArgs[i0] != nil {
+				w.node(n.InterfaceArgs[i0])
+			}
+		}
+		if n.Parameter != nil {
+			w.node(n.Parameter)
+		}
+		for i0 := range n.FieldBounds {
+			if n.FieldBounds[i0] != nil {
+				w.node(n.FieldBounds[i0])
+			}
+		}
+		for i0 := range n.Definitions {
+			if n.Definitions[i0] != nil {
+				w.node(n.Definitions[i0])
+			}
+		}
 	case *DynImportStatement:
 		for i0 := range n.PackagePath {
 			if n.PackagePath[i0] != nil {
@@ -82,6 +104,23 @@ func (w *walker) children(node Node) bool {
 		}
 		if n.Alias != nil {
 			w.node(n.Alias)
+		}
+	case *EachField:
+		if n.Binding != nil {
+			w.node(n.Binding)
+		}
+		if n.Value != nil {
+			w.node(n.Value)
+		}
+	case *EachStatement:
+		if n.Binding != nil {
+			w.node(n.Binding)
+		}
+		if n.Target != nil {
+			w.node(n.Target)
+		}
+		if n.Body != nil {
+			w.node(n.Body)
 		}
 	case *ElseIfClause:
 		if n.Condition != nil {
@@ -286,6 +325,11 @@ func (w *walker) children(node Node) bool {
 		for i0 := range n.DerivedFields {
 			if n.DerivedFields[i0].Type != nil {
 				w.node(n.DerivedFields[i0].Type)
+			}
+		}
+		for i0 := range n.DerivedBounds {
+			if n.DerivedBounds[i0] != nil {
+				w.node(n.DerivedBounds[i0])
 			}
 		}
 	case *ImplicitMemberExpression:
@@ -606,6 +650,9 @@ func (w *walker) children(node Node) bool {
 			if n.TypeArguments[i0] != nil {
 				w.node(n.TypeArguments[i0])
 			}
+		}
+		if n.Each != nil {
+			w.node(n.Each)
 		}
 	case *StructPattern:
 		if n.StructType != nil {

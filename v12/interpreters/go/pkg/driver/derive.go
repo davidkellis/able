@@ -9,12 +9,7 @@ import (
 // ExpandDerivedImplementations supplies method bodies while all imported
 // declarations are available, before the checker or a backend sees the AST.
 func ExpandDerivedImplementations(program *Program) error {
-	packages := make(map[string]*ast.Module, len(program.Modules))
-	for _, module := range program.Modules {
-		if module != nil {
-			packages[module.Package] = module.AST
-		}
-	}
+	packages := PackageModules(program)
 	// A derive names the kernel's interfaces, whatever the package calls its
 	// own types.
 	shadow.Mark(packages)
@@ -29,4 +24,15 @@ func ExpandDerivedImplementations(program *Program) error {
 		}
 	}
 	return nil
+}
+
+// PackageModules gives the packages of a program by name.
+func PackageModules(program *Program) map[string]*ast.Module {
+	packages := make(map[string]*ast.Module, len(program.Modules))
+	for _, module := range program.Modules {
+		if module != nil {
+			packages[module.Package] = module.AST
+		}
+	}
+	return packages
 }

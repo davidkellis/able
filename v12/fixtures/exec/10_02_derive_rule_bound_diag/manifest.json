@@ -1,0 +1,9 @@
+{
+  "description": "the bounds of a derive rule are interfaces",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_derive_rule_bound_diag/main.able:4:1 typechecker: the derive rule of Two asks its fields for Array i64, which is not an interface",
+      "typechecker: v12/fixtures/exec/10_02_derive_rule_bound_diag/main.able:4:48 typechecker: impl Two for T Field constraint on Field references 'Array' which is not an interface"
+    ]
+  }
+}

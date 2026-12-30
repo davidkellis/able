@@ -1,0 +1,8 @@
+{
+  "description": "a mistake in a derive rule is reported at the rule only",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_derive_rule_body_diag/main.able:7:96 typechecker: cannot access member 'shown' on type parameter Field"
+    ]
+  }
+}

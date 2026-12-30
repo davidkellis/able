@@ -112,8 +112,10 @@ func (r *bindingResolver) expression(expression *ast.Expression) error {
 		}
 	case *ast.MemberAccessExpression:
 		if name, ok := n.Member.(*ast.Identifier); ok {
-			if local := r.lookup(name.Name); local != "" {
+			if local := r.lookup(n.FreeFunctionName(name.Name)); local != "" {
 				lexicalUFCSNames[name] = local
+			} else if n.FreeName != "" {
+				ruleFunctionNames[name] = n.FreeName
 			}
 		}
 		if !r.importedSingletonTypeFunction(n) {

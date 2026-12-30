@@ -20,6 +20,7 @@ type parseContext struct {
 	// conditionScopes holds the blocks scopeIfChain wraps around the part of an
 	// `if` chain that starts at a declaring condition.
 	conditionScopes map[*ast.BlockExpression]bool
+	inRule          bool // inside a `derive rule`, where `each` has its meaning
 }
 
 func newParseContext(source []byte) *parseContext {

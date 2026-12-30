@@ -1,0 +1,16 @@
+{
+  "description": "Run-time packages use the derive rules of compiled packages and declare their own; a new rule replaces the old",
+  "expect": {
+    "stdout": [
+      "a<<1>>",
+      "b<<1>>c<<2>>",
+      "#qr",
+      "#k",
+      "changed",
+      "changed",
+      "true",
+      "z"
+    ],
+    "exit": 0
+  }
+}

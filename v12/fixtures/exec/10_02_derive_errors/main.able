@@ -1,0 +1,64 @@
+package exec_10_02_derive_errors
+
+import able.text.string.{contains}
+
+## check defines a wrong package at run time and looks for the message.
+fn check(label: String, code: String, message: String) -> void {
+  p := dyn.def_package("wrong") match { case e: Error => { raise e }, case p => p }
+  p.def(code) match {
+    case e: Error => {
+      if e.message().contains(message) { print(label) } else { print(`${label}: ${e.message()}`) }
+    },
+    case void => print(`${label}: accepted`)
+  }
+}
+
+fn main() {
+  check("field", "struct P { x: i64 }
+derive Eq for Q
+struct Q { p: P }", "cannot derive Eq for Q: field 'p' of type P does not implement Eq")
+  check("position", "struct S {}
+struct T1 { i64, S }
+derive Default for T1", "cannot derive Default for T1: field '1' of type S does not implement Default")
+  check("member", "struct P { x: i64 }
+union U = P | i64
+derive Hash for U", "cannot derive Hash for U: member P does not implement Hash")
+  check("where", "struct P { x: i64 }
+struct G T { v: T }
+interface Any for T { fn any(self: Self) -> i64 }
+derive Eq for G T where T: Any", "cannot derive Eq for G T: field 'v' of type T does not implement Eq")
+  check("twice", "struct P { x: i64 }
+derive Eq for P
+derive Eq for P", "duplicate implementation of Eq for P")
+  check("union Eq", "struct P { x: i64 }
+union U = P | i64
+derive Eq for U", "U already implements Eq (§14.1.5); remove \"Eq\" from this derive")
+  check("singleton Eq", "struct S
+derive Eq for S", "S already implements Eq (§14.1.5); remove \"Eq\" from this derive")
+  check("no fields Hash", "struct S {}
+derive Hash for S", "S already implements Hash (§14.1.5); remove \"Hash\" from this derive")
+  check("union Default", "struct P { x: i64 }
+union U = P | i64
+derive Default for U", "cannot derive Default for union U")
+  check("union Ord", "struct P { x: i64 }
+union U = P | i64
+derive Ord for U", "cannot derive Ord for union U")
+  check("primitive", "derive Eq for i64", "derive needs a struct or union type: i64")
+  check("array", "derive Clone for Array i64", "derive needs a struct or union type: Array i64")
+  check("inline union", "struct P { x: i64 }
+derive Clone for (P | i64)", "derive needs a struct or union type: P | i64")
+  check("interface", "interface I for T { fn i(self: Self) -> i64 }
+derive Eq for I", "derive needs a struct or union type: I")
+  check("unknown type", "derive Eq for Nope", "derive needs a struct or union type: Nope")
+  check("arguments", "struct G T { v: T }
+derive Eq for G", "cannot derive for G: expected 1 type arguments, got 0")
+  check("interface arguments", "struct P { x: i64 }
+derive Eq i64 for P", "derive Eq takes no type arguments")
+  check("named list", "struct P { x: i64 }
+A = derive Eq, Hash for P", "a named derive must list exactly one interface")
+  check("not derivable", "struct P { x: i64 }
+derive Display for P", "Display is not derivable (derivable: PartialEq, Eq, Hash, Clone, Default, PartialOrd, Ord)")
+  check("in a body", "struct P { x: i64 }
+fn f() { derive Eq for P
+ 1 }", "syntax error")
+}

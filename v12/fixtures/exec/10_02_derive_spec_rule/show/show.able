@@ -1,0 +1,13 @@
+interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `${self}` } }
+impl Show for String { fn show(self: Self) -> String { quoted(self) } }
+
+private fn quoted(text: String) -> String { `'${text}'` }
+
+derive rule Show for struct T {
+  fn show(self: Self) -> String {
+    out := ""
+    each field in T { out = `${out}${field.name}=${field.value.show()};` }
+    out
+  }
+}

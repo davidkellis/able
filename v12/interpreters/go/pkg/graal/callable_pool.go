@@ -144,14 +144,15 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 		}
 	}
 	// Only source function names already in the caller's scope enter UFCS.
-	if lexical == "" && free && hasFunctionReceiver(g.fns[name], g.generics[name]) {
-		call := &ast.FunctionCall{Callee: ast.ID(name), Arguments: append([]ast.Expression{ast.ID("$ufcs_receiver")}, args...), TypeArguments: explicit}
+	function := freeFunctionName(site, name)
+	if lexical == "" && free && hasFunctionReceiver(g.fns[function], g.generics[function]) {
+		call := &ast.FunctionCall{Callee: ast.ID(function), Arguments: append([]ast.Expression{ast.ID("$ufcs_receiver")}, args...), TypeArguments: explicit}
 		if using != nil {
 			call.Using = using.Using
 		}
 		saved := g.overlay
 		g.overlay = g.withOverlay("$ufcs_receiver", binding{typ: value})
-		found, actuals, err := g.functionCandidates(g.fns[name], g.generics[name], call)
+		found, actuals, err := g.functionCandidates(g.fns[function], g.generics[function], call)
 		g.overlay = saved
 		if err != nil {
 			failure = err

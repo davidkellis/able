@@ -77,6 +77,9 @@ const (
 	NodePackageStatement         NodeType = "PackageStatement"
 	NodeImportSelector           NodeType = "ImportSelector"
 	NodeImportStatement          NodeType = "ImportStatement"
+	NodeDeriveRuleDefinition     NodeType = "DeriveRuleDefinition"
+	NodeEachStatement            NodeType = "EachStatement"
+	NodeEachField                NodeType = "EachField"
 	NodeUsingDeclaration         NodeType = "UsingDeclaration"
 	NodeExportStatement          NodeType = "ExportStatement"
 	NodeModule                   NodeType = "Module"
@@ -563,6 +566,18 @@ type MemberAccessExpression struct {
 	Object Expression `json:"object"`
 	Member Expression `json:"member"`
 	Safe   bool       `json:"safe,omitempty"`
+	// FreeName is the name in scope of the function that the member may be
+	// (§9.4), when it is not the member's: see FreeFunctionName.
+	FreeName string `json:"-"`
+}
+
+// FreeFunctionName is the name under which a member call looks for a free
+// function. Code that a derive rule wrote finds those of the rule's package.
+func (n *MemberAccessExpression) FreeFunctionName(member string) string {
+	if n != nil && n.FreeName != "" {
+		return n.FreeName
+	}
+	return member
 }
 
 func NewMemberAccessExpression(object Expression, member Expression) *MemberAccessExpression {

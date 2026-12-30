@@ -1,0 +1,13 @@
+{
+  "description": "A derive rule goes through fields, names their types and builds structs, tuple structs and generic structs",
+  "expect": {
+    "stdout": [
+      "x:21 y:2b /x:21 y:2b ",
+      "x:26 y:2s7 ",
+      "3",
+      "s4",
+      "v:2s4 w:25 "
+    ],
+    "exit": 0
+  }
+}

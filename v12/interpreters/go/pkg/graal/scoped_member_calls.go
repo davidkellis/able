@@ -19,7 +19,8 @@ func (g *gen) scopedMemberAvailable(plan *openMemberCallPlan, name string) bool 
 			return true
 		}
 	}
-	for _, declaration := range functionGroup(g.fns[name], g.generics[name]) {
+	function := freeFunctionName([]ast.Node{plan.member}, name)
+	for _, declaration := range functionGroup(g.fns[function], g.generics[function]) {
 		if !declaration.generic || declaration.fn == nil || len(declaration.fn.Params) == 0 {
 			continue
 		}

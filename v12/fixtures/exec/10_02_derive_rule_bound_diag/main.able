@@ -1,0 +1,6 @@
+package exec_10_02_derive_rule_bound_diag
+
+interface Two for T { fn one(self: Self) -> i64 }
+derive rule Two for struct T where each field: Array i64 { fn one(self: Self) -> i64 { 1 } }
+struct P { x: i64 }
+fn main() { print(1) }

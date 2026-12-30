@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/derive"
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/parser"
 )
@@ -275,6 +276,7 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	if err := expandDerives(filename, module); err != nil {
 		return nil, err
 	}
+	derive.DropRules(module)
 	var sourcePlan *deadCodePlan
 	if !runtimeSourceFlag(dynamicSource) {
 		sourcePlan = planDeadCode([]deadCodeModule{{full: filename, ast: module}}, nil)

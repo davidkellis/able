@@ -82,6 +82,10 @@
         "named": true
       },
       {
+        "type": "each_statement",
+        "named": true
+      },
+      {
         "type": "ellipsis_statement",
         "named": true
       },
@@ -603,6 +607,16 @@
           }
         ]
       },
+      "interface_args": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "interface_argument_clause",
+            "named": true
+          }
+        ]
+      },
       "target": {
         "multiple": false,
         "required": true,
@@ -626,6 +640,72 @@
     }
   },
   {
+    "type": "derive_rule_definition",
+    "named": true,
+    "fields": {
+      "interface": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "qualified_identifier",
+            "named": true
+          }
+        ]
+      },
+      "interface_args": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "interface_argument_clause",
+            "named": true
+          }
+        ]
+      },
+      "keyword": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "parameter": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "where_clause": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "where_clause",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "method_member",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "do_expression",
     "named": true,
     "fields": {},
@@ -638,6 +718,52 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "each_statement",
+    "named": true,
+    "fields": {
+      "binding": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      },
+      "keyword": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "target": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -2990,6 +3116,10 @@
           "named": true
         },
         {
+          "type": "derive_rule_definition",
+          "named": true
+        },
+        {
           "type": "named_derive_definition",
           "named": true
         },
@@ -3145,6 +3275,42 @@
     }
   },
   {
+    "type": "struct_literal_each",
+    "named": true,
+    "fields": {
+      "binding": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "keyword": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "struct_literal_element",
     "named": true,
     "fields": {},
@@ -3154,6 +3320,10 @@
       "types": [
         {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "struct_literal_each",
           "named": true
         },
         {

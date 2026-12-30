@@ -91,6 +91,17 @@ func (c *copier) fields(node Node) Node {
 		d := *n
 		d.Label = copyNode(c, d.Label)
 		return &d
+	case *DeriveRuleDefinition:
+		if n == nil {
+			return n
+		}
+		d := *n
+		d.InterfaceName = copyNode(c, d.InterfaceName)
+		d.InterfaceArgs = copyNodes(c, d.InterfaceArgs)
+		d.Parameter = copyNode(c, d.Parameter)
+		d.FieldBounds = copyNodes(c, d.FieldBounds)
+		d.Definitions = copyNodes(c, d.Definitions)
+		return &d
 	case *DynImportStatement:
 		if n == nil {
 			return n
@@ -99,6 +110,23 @@ func (c *copier) fields(node Node) Node {
 		d.PackagePath = copyNodes(c, d.PackagePath)
 		d.Selectors = copyNodes(c, d.Selectors)
 		d.Alias = copyNode(c, d.Alias)
+		return &d
+	case *EachField:
+		if n == nil {
+			return n
+		}
+		d := *n
+		d.Binding = copyNode(c, d.Binding)
+		d.Value = copyNode(c, d.Value)
+		return &d
+	case *EachStatement:
+		if n == nil {
+			return n
+		}
+		d := *n
+		d.Binding = copyNode(c, d.Binding)
+		d.Target = copyNode(c, d.Target)
+		d.Body = copyNode(c, d.Body)
 		return &d
 	case *ElseIfClause:
 		if n == nil {
@@ -252,6 +280,7 @@ func (c *copier) fields(node Node) Node {
 		for i0 := range d.DerivedFields {
 			d.DerivedFields[i0].Type = copyNode(c, d.DerivedFields[i0].Type)
 		}
+		d.DerivedBounds = copyNodes(c, d.DerivedBounds)
 		return &d
 	case *ImplicitMemberExpression:
 		if n == nil {
@@ -577,6 +606,7 @@ func (c *copier) fields(node Node) Node {
 		d.FunctionalUpdateSources = copyNodes(c, d.FunctionalUpdateSources)
 		d.UpdateOffsets = slices.Clone(d.UpdateOffsets)
 		d.TypeArguments = copyNodes(c, d.TypeArguments)
+		d.Each = copyNode(c, d.Each)
 		return &d
 	case *StructPattern:
 		if n == nil {

@@ -39,7 +39,8 @@ func (g *gen) closedMemberVariants(plan *openMemberCallPlan, name string) []*ope
 			}
 		}
 	} else {
-		for _, declaration := range functionGroup(g.fns[name], g.generics[name]) {
+		function := freeFunctionName([]ast.Node{plan.member}, name)
+		for _, declaration := range functionGroup(g.fns[function], g.generics[function]) {
 			if len(declaration.fn.Params) == 0 {
 				continue
 			}

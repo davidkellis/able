@@ -154,6 +154,12 @@ func (p *ModuleParser) parseModule(source []byte) (*ast.Module, error) {
 				return nil, wrapParseError(node, err)
 			}
 			body = append(body, impls...)
+		case "derive_rule_definition":
+			rule, err := ctx.parseDeriveRule(node)
+			if err != nil {
+				return nil, wrapParseError(node, err)
+			}
+			body = append(body, rule)
 		case "elsif_clause_statement", "else_clause_statement":
 			if err := ctx.attachConditionalClause(body, node); err != nil {
 				return nil, err

@@ -45,7 +45,7 @@ func init() {
 		&opaqueInterfaceProofs, &programEntry, &pendingSelfConstraints, &unionImplLayouts, &primitiveImplLayouts,
 		&interfaceViews, &nativeAwaitClasses, &kernelHashHandleFields, &kernelHashScope, &kernelHashAdapters,
 		&kernelStructLayouts, &kernelRequired, &kernelUTF8EncodeNeeded, &kernelUTF8DecodeNeeded, &checkedLaterUse,
-		&lexicalUFCSNames, &linkedLibraries, &linkingDisabled, &libraryHashes, &localFunctionNames,
+		&lexicalUFCSNames, &ruleFunctionNames, &linkedLibraries, &linkingDisabled, &libraryHashes, &localFunctionNames,
 		&localFunctionGroups, &dynamicCode, &arrayChunkSerial, &awaitFallbacks, &primitiveDivModTemplate,
 		&errorBlankets, &errorBlanketsPending, &funcIfaces, &funcShapes, &lambdaInfos, &lambdaClasses, &lambdaSerial,
 		&activeGlobals, &globalFields, &globalInitializers, &dynamicEvaluationFile, &dynamicEvaluationBindings,

@@ -62,6 +62,20 @@ type StructLiteral struct {
 	// when every spread comes first. See Entries.
 	UpdateOffsets []int            `json:"updateOffsets,omitempty"`
 	TypeArguments []TypeExpression `json:"typeArguments,omitempty"`
+	// Each stands for one initializer per field, in a derive rule only.
+	Each *EachField `json:"each,omitempty"`
+}
+
+// EachField is `each field => value` in a struct literal of a derive rule.
+type EachField struct {
+	nodeImpl
+
+	Binding *Identifier `json:"binding"`
+	Value   Expression  `json:"value"`
+}
+
+func NewEachField(binding *Identifier, value Expression) *EachField {
+	return &EachField{nodeImpl: newNodeImpl(NodeEachField), Binding: binding, Value: value}
 }
 
 func NewStructLiteral(fields []*StructFieldInitializer, isPositional bool, structType *Identifier, functionalUpdateSources []Expression, typeArgs []TypeExpression) *StructLiteral {
@@ -185,6 +199,44 @@ type ImplementationDefinition struct {
 	IsPrivate     bool                     `json:"isPrivate,omitempty"`
 	Derived       bool                     `json:"derived,omitempty"`
 	DerivedFields []DerivedField           `json:"-"`
+	// DerivedBounds are the interfaces that every one of DerivedFields needs;
+	// nil means the implemented interface.
+	DerivedBounds []TypeExpression `json:"-"`
+	// DerivedRule says, for messages, which derive rule wrote the methods.
+	DerivedRule string `json:"-"`
+}
+
+// DeriveRuleDefinition is `derive rule Interface Args for struct Parameter
+// where each field: FieldBounds { Definitions }` (§10.2.7). It declares
+// nothing by itself: a derive of the interface instantiates it.
+type DeriveRuleDefinition struct {
+	nodeImpl
+	statementMarker
+
+	InterfaceName *Identifier           `json:"interfaceName"`
+	InterfaceArgs []TypeExpression      `json:"interfaceArgs,omitempty"`
+	Parameter     *Identifier           `json:"parameter"`
+	FieldBounds   []TypeExpression      `json:"fieldBounds,omitempty"`
+	Definitions   []*FunctionDefinition `json:"definitions"`
+}
+
+func NewDeriveRuleDefinition(interfaceName *Identifier, interfaceArgs []TypeExpression, parameter *Identifier, fieldBounds []TypeExpression, definitions []*FunctionDefinition) *DeriveRuleDefinition {
+	return &DeriveRuleDefinition{nodeImpl: newNodeImpl(NodeDeriveRuleDefinition), InterfaceName: interfaceName, InterfaceArgs: interfaceArgs, Parameter: parameter, FieldBounds: fieldBounds, Definitions: definitions}
+}
+
+// EachStatement is `each field in T { ... }` in a derive rule: its body stands
+// once for each field of the struct.
+type EachStatement struct {
+	nodeImpl
+	statementMarker
+
+	Binding *Identifier      `json:"binding"`
+	Target  *Identifier      `json:"target"`
+	Body    *BlockExpression `json:"body"`
+}
+
+func NewEachStatement(binding, target *Identifier, body *BlockExpression) *EachStatement {
+	return &EachStatement{nodeImpl: newNodeImpl(NodeEachStatement), Binding: binding, Target: target, Body: body}
 }
 
 // DerivedField identifies a component used by a generated implementation.
@@ -247,6 +299,10 @@ type ImportStatement struct {
 	IsWildcard  bool              `json:"isWildcard"`
 	Selectors   []*ImportSelector `json:"selectors,omitempty"`
 	Alias       *Identifier       `json:"alias,omitempty"`
+	// ForRule marks an import that a derive wrote for code of a rule: it may
+	// name what is private to the package, and it brings names only, neither
+	// implementations nor methods.
+	ForRule bool `json:"-"`
 }
 
 func NewImportStatement(packagePath []*Identifier, isWildcard bool, selectors []*ImportSelector, alias *Identifier) *ImportStatement {

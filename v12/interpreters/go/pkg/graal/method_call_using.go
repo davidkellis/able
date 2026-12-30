@@ -74,13 +74,14 @@ func (g *gen) prepareUsingMethodCall(expr ast.Expression) (*usingMethodPlan, err
 	if err != nil {
 		return nil, err
 	}
-	if candidate != nil && candidate.methodBinding == nil && !static && g.ufcsFunctionCandidate(name.Name, candidate) {
+	function := freeFunctionName([]ast.Node{member}, name.Name)
+	if candidate != nil && candidate.methodBinding == nil && !static && g.ufcsFunctionCandidate(function, candidate) {
 		// `value.f(args) using Impl` calling the free function f is the call
 		// `f(value, args) using Impl`.
 		direct := *call
-		direct.Callee = name
+		direct.Callee = resolvedID(name, function)
 		direct.Arguments = append([]ast.Expression{member.Object}, call.Arguments...)
-		sig, normalized, err := g.namedFunction(g.fns[name.Name], g.generics[name.Name], &direct)
+		sig, normalized, err := g.namedFunction(g.fns[function], g.generics[function], &direct)
 		if err != nil {
 			return nil, err
 		}
