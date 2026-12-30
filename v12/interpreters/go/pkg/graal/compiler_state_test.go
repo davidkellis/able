@@ -24,6 +24,7 @@ var keptState = map[string]string{
 	"parser.restoreTreeSitterDefaultAllocatorOnce": "process setting",
 	"parser.modules":                        "keyed by source hash; hands out copies",
 	"ast.walkPlans":                         "derived from Go types",
+	"ast.moduleSets":                        "empty between uses",
 	"moduleenv.releaseStdlibFallbackOnce":   "reset by RepeatNotes",
 	"releaseassets.bundle":                  "content of this binary",
 	"releaseassets.digest":                  "content of this binary",
