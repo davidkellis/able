@@ -30,6 +30,10 @@ func (g *gen) emitTruncatedQuotient(expr *ast.TypeCastExpression, target valType
 		return true, err
 	}
 	g.a.lconst(divisor.Int64())
+	if left.bits() <= 32 { // never near 2^52
+		g.a.ldiv()
+		return true, nil
+	}
 	g.a.invoke(0xb8, "able/prog/Numerics", "truncatedQuotient", "(JJ)J", false)
 	return true, nil
 }
