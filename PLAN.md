@@ -36,31 +36,35 @@ A missing feature or measurement counts as a failure to complete the goal.
 
 ## State
 
-**Conformance.** On 2026-12-22 six audits compared the JVM with the spec section
-by section and found about 140 gaps. Nearly all are fixed, with some 170 new
-fixtures. Programs are type-checked strictly by default, and so is every
-fixture in the sweep.
+**Conformance.** Three passes over the spec (2026-12-22 to 2026-12-30) compared
+the JVM with it section by section and in combinations of features. Their
+defects are fixed except those being worked on in branch `fix-a4`; the sweep has
+1106 fixtures. Programs are type-checked strictly by default, and so is every
+fixture. Where the spec is silent or contradicts itself: `spec/TODO_v12.md`.
 
 **Performance.** `v12/benchmarks/run.py --warm N` measures what gate 2 asks for.
-On 2026-12-29 (17 programs, medians of 5 interleaved rounds on an idle host) 14
-met 1.02, and fasta_generation (0.84) followed on 2026-12-30 when loops over a
-range of an array became bulk copies. Above it: nbody 1.15 and quicksort 1.13. quicksort and nbody run as fast as plain Java written the same way,
-or within a few percent of it, so what is left there is the JIT's.
+15 of 17 programs meet 1.02. Above it are nbody (1.15) and quicksort (1.13),
+which are as slow as plain Java written the same way, or within a few percent
+of it: what is left there is the JIT's.
 
-**Standard library.** Added on 2026-12-23: `cli`, `log`, `io.glob`,
-`encoding.csv`, `encoding.toml`, `compress` (gzip, zlib, deflate, zip),
-`crypto.random` and `uuid`.
+**Standard library.** Since 2026-12-23: `cli`, `log`, `io.glob`, CSV, TOML,
+compression, `crypto.random`, `uuid`. On 2026-12-30 a usability pass with real
+programs, which are now `examples/` and run as tests: paths are `Path` values,
+sorting and counting on every iterable. JSON and TOML read and write a
+program's own types.
 
 ## Work, in order
 
-1. A third pass over the spec: sentences and combinations of features that no
-   fixture states (branch `fix-a3`). The gaps of the second audit are closed.
-2. Settle the spec questions in `spec/TODO_v12.md` with the maintainer.
-3. Performance: a warmed run of the whole suite on an idle host, then profile
-   and fix each ratio above 1.02 with general compiler or runtime changes.
-4. Standard library, by the style guide: a usability pass over all of it
-   with real programs, time zones, HTML escaping and templates, decimals and
-   statistics, TLS and WebSocket, SQL, then what web applications need.
+1. The remaining defects of the spec passes, and those that library work finds
+   (branch `fix-a4`).
+2. Settle the spec questions in `spec/TODO_v12.md` with the maintainer. The most
+   useful for programs: deriving library interfaces such as `ToJson`, methods on
+   built-in types without imports, integer widening of mixed signedness.
+3. Standard library, by the style guide: decimals, statistics, collections and
+   task groups (branch `lib-l4`), time zones, HTML escaping and templates, TLS
+   and WebSocket, SQL, then what web applications need.
+4. Performance: keep the suite within 1.02 as features land; nbody and quicksort
+   need an idea that beats plain Java.
 5. Startup: a training-run AOT cache for built programs. (`able run` already
    reuses the jar of unchanged sources.) Compile time: 2 s with the usual stdlib.
    A program that never uses runtime code still carries several megabytes of
@@ -71,9 +75,6 @@ or within a few percent of it, so what is left there is the JIT's.
 ## Cleanup backlog
 
 - Replace the `v12/graal/bench_*.py` wrappers with `v12/benchmarks/run.py`.
-- `v12/fixtures/bench` predates today's rules: about 40 of its programs no longer
-  type-check, and only the paused Go interpreters use it. Port what
-  `v12/benchmarks` lacks, drop the rest.
 - Condense the dated `v12/design/graalvm-*.md` notes, `LOG.md` and
   `v12/LOG.md` into a small set of topic documents.
 
