@@ -30,9 +30,11 @@ Architecture: `v12/design/graalvm-implementation-plan.md`.
    independently derived expected results, negative cases included.
 2. **Performance.** Warmed Able time / native Go time <= 1.02 on every
    representative workload in `v12/benchmarks`. Every row counts; no average
-   may hide a miss. Startup and warm-up are recorded separately. Where plain
-   Java written the same way is slower too, that is the floor (accepted
-   2026-12-30), with its measured reason in `v12/docs/performance-floor.md`.
+   may hide a miss. Startup and warm-up are recorded separately. 1.02 is the
+   worst acceptable result, not the aim: Able should be as fast as possible, and
+   faster than Go where it can be. The one exception is a proven limit of the
+   Java virtual machine (`v12/docs/performance-floor.md`); there Able must be as
+   fast as plain Java written the same way (maintainer, 2026-12-30).
 
 A missing feature or measurement counts as a failure to complete the goal.
 
@@ -67,10 +69,11 @@ page in `docs/` of `able-stdlib` whose examples were run.
 1. The defects that library work and everyday programs find. Write such
    programs in kinds not tried yet; it finds more than another spec pass.
 2. The language decisions of 2026-12-30: widening of mixed signedness and ranges
-   (branch `lang-l7`); `Ord` for floats and interfaces that all members of a
+   (done); `Ord` for floats and interfaces that all members of a
    union have (`lang-l8`); `derive` for interfaces of libraries
-   (`v12/design/derive-library-interfaces.md`); methods of the standard library
-   on built-in types without imports, once its wording is agreed.
+   (`v12/design/derive-library-interfaces.md`); one import line for
+   the everyday methods of built-in types (being decided; the kernel stays
+   small).
 3. The remaining spec questions in `spec/TODO_v12.md`, with the maintainer.
 4. Performance: small functions expanded at compile time, with results by branch
    (`v12/design/inline-small-functions.md`); keep the suite within 1.02 as
