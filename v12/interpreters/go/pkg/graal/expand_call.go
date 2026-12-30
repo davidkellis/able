@@ -8,14 +8,14 @@ import "able/interpreter-go/pkg/ast"
 // already on the stack and become the body's parameters, and each result goes
 // straight to the consumer's code, so no Outcome is built for it.
 //
-// Other calls stay calls. The JIT inlines small methods itself, and lowering
-// them in the caller only makes the methods larger: with every small call
-// expanded, reading quicksort's numbers took 11% more cycles and pidigits 10%
-// more until warm.
+// Other calls stay calls: the JIT inlines small methods itself, and with every
+// small call expanded, reading quicksort's numbers took 11% more cycles.
 //
 // The choice looks at the body's form and size only. A function on a call
 // cycle keeps its calls, as does one with a loop, a task, a cleanup, a handler
-// or a function value in it, and code defined at run time.
+// or a function value in it, and code defined at run time. Handlers include
+// those around kernel operations: Channel.receive expanded into its loops cost
+// future_pipeline 9%.
 
 const (
 	// expansionNodes and expansionCode bound the syntax and the bytecode of an
@@ -139,10 +139,10 @@ func (g *gen) probeExpansion(sig *fnSig) *expansionVerdict {
 			return &expansionVerdict{refused: true}
 		}
 	}
-	_, code, err := lowerFunction(g.file, g.a.pool, sig, g.fns, g.spawns, g.structs, g.arrays, g.ifaces, g.generics, g.specs)
+	_, body, err := lowerFunction(g.file, g.a.pool, sig, g.fns, g.spawns, g.structs, g.arrays, g.ifaces, g.generics, g.specs)
 	verdict.probing = false
-	verdict.code = code
-	if err != nil || code > expansionCode || sig.captureRoute != nil {
+	verdict.code = body.code
+	if err != nil || body.code > expansionCode || body.handles || sig.captureRoute != nil {
 		verdict.refused = true
 	}
 	return verdict
@@ -181,7 +181,7 @@ func (g *gen) expandCall(sig *fnSig) error {
 	a.setSource(site)
 	g.labelN = e.labelN
 	a.locals = locals
-	sink.used = true
+	sink.used, g.expanded = true, true
 	return nil
 }
 

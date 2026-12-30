@@ -6,14 +6,14 @@ import (
 )
 
 func emitFunction(filename string, pool *constPool, fn *fnSig, fns map[string]*fnSig, spawns *[]spawnSite, structs map[string]*structLayout, arrays map[string]valType, ifaces map[string]*ifaceLayout, generics map[string]*fnSig, specs map[string]*fnSig) (methodInfo, error) {
-	method, code, err := lowerFunction(filename, pool, fn, fns, spawns, structs, arrays, ifaces, generics, specs)
+	method, result, err := lowerFunction(filename, pool, fn, fns, spawns, structs, arrays, ifaces, generics, specs)
 	var tooLarge *methodTooLargeError
-	if (code > hugeMethodCode || errors.As(err, &tooLarge)) && !fn.noExpansion {
+	if result.expanded && (result.code > hugeMethodCode || errors.As(err, &tooLarge)) {
 		// The calls expanded in it may be what made it too large.
 		copy := *fn
 		copy.noExpansion = true
 		fn = &copy
-		method, code, err = lowerFunction(filename, pool, fn, fns, spawns, structs, arrays, ifaces, generics, specs)
+		method, _, err = lowerFunction(filename, pool, fn, fns, spawns, structs, arrays, ifaces, generics, specs)
 	}
 	if errors.As(err, &tooLarge) && !fn.chunkLiterals {
 		// First fill large array literals from helper methods.
@@ -70,26 +70,32 @@ func (g *gen) zeroFrame() {
 	g.zeroUpdateSlots()
 }
 
-// lowerFunction also returns the size of the method's code.
-func lowerFunction(filename string, pool *constPool, fn *fnSig, fns map[string]*fnSig, spawns *[]spawnSite, structs map[string]*structLayout, arrays map[string]valType, ifaces map[string]*ifaceLayout, generics map[string]*fnSig, specs map[string]*fnSig) (method methodInfo, code int, err error) {
+// lowered describes a method's code.
+type lowered struct {
+	code     int  // its size
+	expanded bool // it has expanded calls
+	handles  bool // it has exception handlers
+}
+
+func lowerFunction(filename string, pool *constPool, fn *fnSig, fns map[string]*fnSig, spawns *[]spawnSite, structs map[string]*structLayout, arrays map[string]valType, ifaces map[string]*ifaceLayout, generics map[string]*fnSig, specs map[string]*fnSig) (method methodInfo, result lowered, err error) {
 	defer enterFunctionTypes(fn)()
 	if fn.importedProducer != nil {
-		return methodInfo{}, 0, fmt.Errorf("imported producer function must use its original dynamic scope")
+		return methodInfo{}, result, fmt.Errorf("imported producer function must use its original dynamic scope")
 	}
 	if fn.extern != nil {
 		method, err = emitJavaExternCall(pool, fn)
-		return method, 0, err
+		return method, result, err
 	}
 	g := newFunctionGen(filename, fn, fns, spawns, structs, arrays, ifaces, generics, specs)
 	if fn.namedMethod != nil {
 		method, err = emitNamedImplementationAdapter(pool, fn, g.structs, g.ifaces)
-		return method, 0, err
+		return method, result, err
 	}
 	method, err = g.lowerBody(pool)
 	if g.a != nil {
-		code = len(g.a.code)
+		result = lowered{code: len(g.a.code), expanded: g.expanded, handles: len(g.a.handlers) != 0}
 	}
-	return method, code, err
+	return method, result, err
 }
 
 func (g *gen) lowerBody(pool *constPool) (method methodInfo, err error) {

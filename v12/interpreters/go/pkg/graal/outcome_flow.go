@@ -218,6 +218,11 @@ func (g *gen) emitPropagate(expr *ast.PropagationExpression) (valType, error) {
 	if err != nil {
 		return valType{}, err
 	}
+	if sink != nil {
+		if err := g.checkPropagated(inner, inner, expr); err != nil {
+			return valType{}, err
+		}
+	}
 	done := g.fresh("propagated_success")
 	prefix, err := g.dispatchProduced(sink, inner, func(value valType) error {
 		if err := g.coerce(value, result, expr); err != nil {
@@ -238,6 +243,9 @@ func (g *gen) emitPropagate(expr *ast.PropagationExpression) (valType, error) {
 // emitPropagatedFailure leaves the current function with the failure on the
 // stack, which `!` found in an operand of type inner.
 func (g *gen) emitPropagatedFailure(failed, inner valType, at ast.Node) error {
+	if g.refusesPropagated(failed, inner) {
+		return g.fail(at, "the enclosing function must accept propagated %s", failed.String())
+	}
 	if g.fn.name == spawnBlockName {
 		// A spawn block is its own propagation context: an Error fails
 		// the task's Future, and nil is the task's result (§12.2.2).
@@ -256,9 +264,6 @@ func (g *gen) emitPropagatedFailure(failed, inner valType, at ast.Node) error {
 		}
 	}
 	if g.fn.ret.kind == kindVoid || g.fn.ret.kind == kindUnit {
-		if g.hasExplicitSourceReturnContract() && !g.inDynamicRealm() && inner.kind != kindFieldValue && !g.dynamicOutcomeFailure {
-			return g.fail(at, "the enclosing function must accept propagated %s", failed.String())
-		}
 		if failed.kind == kindNil {
 			g.discard(failed)
 			emitStateThrow(g.a, "dynamic failure")
@@ -267,33 +272,76 @@ func (g *gen) emitPropagatedFailure(failed, inner valType, at ast.Node) error {
 		}
 		return nil
 	}
-	accepts := g.assignable(failed, g.fn.ret)
-	if g.hasExplicitSourceReturnContract() {
-		accepts = g.propagationFailureFits(failed, g.fn.ret, map[string]bool{})
-	}
-	if !accepts {
-		if g.inDynamicRealm() || inner.kind == kindFieldValue || g.dynamicOutcomeFailure {
-			if failed.kind == kindNil {
-				g.discard(failed)
-				g.a.newObject("able/prog/MessageError")
-				g.a.dup()
-				g.a.invoke(0xb7, "able/prog/MessageError", "<init>", "()V", true)
-				g.a.dup()
-				g.a.ldcString("return type does not accept propagated nil")
-				g.a.putfield("able/prog/MessageError", "message", "Ljava/lang/String;")
-				g.wrapRaised()
-				return nil
-			}
-			// An explicit dynamic boundary checks the actual failure variant
-			// against the consumer's return contract when it is encountered.
-			if err := g.emitDynamicProjection(failed, g.fn.ret, at); err != nil {
-				return err
-			}
-			return g.rawReturn(g.fn.ret)
+	if !g.acceptsPropagated(failed) {
+		if failed.kind == kindNil {
+			g.discard(failed)
+			g.a.newObject("able/prog/MessageError")
+			g.a.dup()
+			g.a.invoke(0xb7, "able/prog/MessageError", "<init>", "()V", true)
+			g.a.dup()
+			g.a.ldcString("return type does not accept propagated nil")
+			g.a.putfield("able/prog/MessageError", "message", "Ljava/lang/String;")
+			g.wrapRaised()
+			return nil
 		}
-		return g.fail(at, "the enclosing function must accept propagated %s", failed.String())
+		// An explicit dynamic boundary checks the actual failure variant
+		// against the consumer's return contract when it is encountered.
+		if err := g.emitDynamicProjection(failed, g.fn.ret, at); err != nil {
+			return err
+		}
+		return g.rawReturn(g.fn.ret)
 	}
 	return g.adaptReturn(failed, at)
+}
+
+func (g *gen) acceptsPropagated(failed valType) bool {
+	if g.hasExplicitSourceReturnContract() {
+		return g.propagationFailureFits(failed, g.fn.ret, map[string]bool{})
+	}
+	return g.assignable(failed, g.fn.ret)
+}
+
+// refusesPropagated reports a failure that the current function's declared
+// result has no place for. Dynamic code finds that out when it happens.
+func (g *gen) refusesPropagated(failed, inner valType) bool {
+	if g.inDynamicRealm() || inner.kind == kindFieldValue || g.dynamicOutcomeFailure {
+		return false
+	}
+	if g.fn.name == spawnBlockName && (failed.kind != kindNil || g.fn.ret.kind == kindVoid || g.fn.ret.kind == kindFieldValue) {
+		return false
+	}
+	if g.fn.ret.kind == kindVoid || g.fn.ret.kind == kindUnit {
+		return g.hasExplicitSourceReturnContract()
+	}
+	return !g.acceptsPropagated(failed)
+}
+
+// checkPropagated reports a failure in typ, an operand's type, that the
+// current function refuses. An operand delivered by branch may turn out not to
+// fail; the program is wrong all the same.
+func (g *gen) checkPropagated(typ, inner valType, at ast.Node) error {
+	switch {
+	case typ.kind == kindOption || typ.kind == kindResult:
+		failed := nilType()
+		if typ.kind == kindResult {
+			failed = errorType()
+		}
+		if err := g.checkPropagated(failed, inner, at); err != nil {
+			return err
+		}
+		return g.checkPropagated(*typ.elem, inner, at)
+	case typ.kind == kindUnion && g.unionCanFail(typ):
+		for _, member := range unionMembers(typ) {
+			if err := g.checkPropagated(member, inner, at); err != nil {
+				return err
+			}
+		}
+	case typ.kind == kindNil || implementsErrorType(typ, g.structs):
+		if g.refusesPropagated(typ, inner) {
+			return g.fail(at, "the enclosing function must accept propagated %s", typ.String())
+		}
+	}
+	return nil
 }
 
 func (g *gen) orValueType(expr *ast.OrElseExpression) (valType, error) {

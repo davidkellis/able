@@ -22,6 +22,7 @@ type resultFlow struct {
 	offered   *outcomeSink // see offerSink
 	tail      *outcomeSink // the sink offered to the expression being lowered
 	expansion *expansion   // set when the body is part of another method
+	expanded  bool         // a call in the body was expanded
 }
 
 type sinkLeaf struct {
