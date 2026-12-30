@@ -82,7 +82,9 @@ func (c *Checker) instantiateFunctionArgument(argument ast.Expression, value, ex
 	if len(diags) > 0 || len(inst.TypeParams) > 0 {
 		return nil, nil, false
 	}
-	return inst, c.evaluateObligations(inst.Obligations), true
+	diags = c.evaluateObligations(inst.Obligations)
+	inst.Where, inst.Obligations = nil, nil // discharged for this value
+	return inst, diags, true
 }
 
 func functionTypeParameterNames(fn FunctionType) map[string]bool {
