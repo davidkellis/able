@@ -7,7 +7,7 @@
       "shown 2",
       "<interface Named>",
       "[<interface Named>, <interface Named>]",
-      "Holder { line: <Channel>, lock: <Mutex>, named: <interface Named>, range: 1..3 }",
+      "Holder { named: <interface Named>, range: 1..3, lock: <Mutex>, line: <Channel> }",
       "1..3",
       "1...3",
       "<interface Iterator>",

@@ -5,7 +5,7 @@
     "stdout": [
       "[1, -2, 3]",
       "[[1], [2, 3]]",
-      "Node { next: Node { next: nil, z: 9 }, z: 7 }",
+      "Node { z: 7, next: Node { z: 9, next: nil } }",
       "Pair { 11, second }",
       "Marker { }",
       "<function>",
