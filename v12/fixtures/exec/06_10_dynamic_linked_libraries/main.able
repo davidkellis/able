@@ -67,7 +67,7 @@ fn main() -> void {
 
   ## A later definition replaces the function and still accepts the old values.
   user.def {
-    fn sum(list: LinkedList i32) -> i32 { list.len() }
+    fn sum(list: LinkedList i32) -> i64 { list.len() }
   }!!
   print(sum(list))
 }

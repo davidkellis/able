@@ -22,7 +22,7 @@ fn ap2<A, B>(v: A, w: B, fs: Array ((A, B) -> A)) -> A { for f in fs { v = f(v, 
 fn opt<A>(v: A, fs: ?Array (A -> A)) -> A { fs match { case nil => v, case g: Array (A -> A) => ap(v, g) } }
 fn grid<A>(v: A, fs: Array (Array (A -> A))) -> A { for row in fs { v = ap(v, row) }; v }
 fn unbox<A>(v: A, b: Box (A -> A)) -> A { (b.v)(v) }
-fn count<T>(xs: Array T) -> i32 { xs.len() }
+fn count<T>(xs: Array T) -> i64 { xs.len() }
 methods Box T { fn #each(fs: Array (T -> T)) -> T { ap(#v, fs) } }
 fn all() -> void {
   print(ap(3, [@ * 2]))
