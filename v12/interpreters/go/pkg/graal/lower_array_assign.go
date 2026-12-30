@@ -91,6 +91,9 @@ func (g *gen) stageArray(pattern *ast.ArrayPattern, src binding, miss string) er
 			if err := g.stageArrayLiteral(lit, src, i, miss); err != nil {
 				return err
 			}
+			if g.patternDoomed {
+				return nil
+			}
 			continue
 		}
 		if !compositePattern(element) {
@@ -194,17 +197,26 @@ func (g *gen) bindNarrowedElement(view typedDecision, subject binding, index int
 	}
 }
 
+// stageLiteral tests a value of a pattern declaration. No value of a type
+// argument need have the literal's type: that is a miss (spec 5.2.8).
+func (g *gen) stageLiteral(lit *ast.LiteralPattern, typ valType, miss string, load func()) error {
+	if !literalMayMatch(lit.Literal, typ) {
+		g.patternDoomed = true
+		g.a.gotoLabel(miss)
+		return nil
+	}
+	return g.emitPatternOn(lit, typ, miss, load)
+}
+
 func (g *gen) stageArrayLiteral(lit *ast.LiteralPattern, subject binding, index int, miss string) error {
 	if lit == nil || subject.typ.elem == nil {
 		return g.fail(lit, "array pattern element is missing")
 	}
-	if !literalMatches(lit.Literal, *subject.typ.elem) {
-		return g.fail(lit, "pattern type does not match the subject")
-	}
-	g.load(subject.slot, subject.typ)
-	g.a.lconst(int64(index))
-	g.a.invoke(0xb6, subject.typ.class, "get", "(J)"+subject.typ.elem.descriptor(), true)
-	return g.emitLiteralTest(lit.Literal, miss, *subject.typ.elem)
+	return g.stageLiteral(lit, *subject.typ.elem, miss, func() {
+		g.load(subject.slot, subject.typ)
+		g.a.lconst(int64(index))
+		g.a.invoke(0xb6, subject.typ.class, "get", "(J)"+subject.typ.elem.descriptor(), true)
+	})
 }
 
 func (g *gen) bindArrayRest(pattern *ast.ArrayPattern, subject binding) error {

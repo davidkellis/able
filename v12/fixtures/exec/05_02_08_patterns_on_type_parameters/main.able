@@ -1,0 +1,32 @@
+## A literal, array or unnamed struct pattern on a value of a type parameter
+## misses where the type argument cannot match it (spec 5.2.8).
+struct P { n: i32 }
+struct B T { v: T, xs: Array T }
+interface Named for T { fn nm(self: Self) -> String }
+impl Named for i32 { fn nm(self: Self) -> String { "i" } }
+
+fn lit<T>(v: T) -> String {
+  v match { case 1 => "one", case "k" => "k", case nil => "nil", case true => "t", case _ => "o" }
+}
+fn elems<T>(v: Array T) -> String {
+  v match { case [1, ..._] => "one", case ["k"] => "k", case [nil] => "n", case _ => "o" }
+}
+fn shape<T>(v: T) -> String {
+  v match { case [_, _] => "two", case P { n } => `P${n}`, case s: String => s, case _ => "o" }
+}
+fn cond<T>(b: B T) -> String {
+  if B { v: i32 1 } := b { return "one" }
+  if B { xs [2, y] } := b { return `two${y}` }
+  if B { v: String "q", xs [w] } := b { return `q${w}` }
+  "o"
+}
+fn views(xs: Array Named) -> String { if [1, x] := xs { x.nm() } else { "no" } }
+
+fn main() {
+  none: ?i32 := nil
+  print([lit("k"), lit(1), lit(2.5), lit(none), lit([1]), lit(true)])
+  print([elems(["k"]), elems([1, 2]), elems([none]), elems([2.5])])
+  print([shape([1, 2]), shape(P { n: 1 }), shape("s"), shape(1)])
+  print([cond(B { v: 1, xs: [] }), cond(B { v: "a", xs: ["b"] }), cond(B { v: 3, xs: [2, 7] }), cond(B { v: "q", xs: ["z"] })])
+  print([views([1, 2]), views([2, 2])])
+}

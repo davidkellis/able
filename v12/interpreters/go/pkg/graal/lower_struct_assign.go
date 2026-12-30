@@ -451,12 +451,11 @@ func (g *gen) stageFields(fields []structBind, load func(structBind), miss strin
 			}
 		}
 		if field.lit != nil {
-			if !literalMatches(field.lit.Literal, field.typ) {
-				return g.fail(field.lit, "pattern type does not match the subject")
-			}
-			load(field)
-			if err := g.emitLiteralTest(field.lit.Literal, miss, field.typ); err != nil {
+			if err := g.stageLiteral(field.lit, field.typ, miss, func() { load(field) }); err != nil {
 				return err
+			}
+			if g.patternDoomed {
+				return nil
 			}
 			continue
 		}

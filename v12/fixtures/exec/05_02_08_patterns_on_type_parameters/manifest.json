@@ -1,0 +1,13 @@
+{
+  "description": "literal and shape patterns on values of a type parameter",
+  "expect": {
+    "stdout": [
+      "[k, one, o, nil, o, t]",
+      "[k, one, n, o]",
+      "[two, P1, s, o]",
+      "[one, o, two7, qz]",
+      "[i, no]"
+    ],
+    "exit": 0
+  }
+}

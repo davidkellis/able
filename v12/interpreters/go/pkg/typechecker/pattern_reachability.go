@@ -147,7 +147,17 @@ func (c *Checker) patternMayMatch(env *Environment, pattern ast.Pattern, compone
 		}
 		return c.structPatternMayName(pat, declared, info) && c.structFieldsMayMatch(env, pat, info)
 	case *ast.ArrayPattern:
-		return arrayLikeComponent(component)
+		if !arrayLikeComponent(component) {
+			return false
+		}
+		if element, ok := arrayElementType(component); ok && pat != nil {
+			for _, nested := range pat.Elements {
+				if !c.patternMayMatchType(env, nested, element) {
+					return false
+				}
+			}
+		}
+		return true
 	}
 	return true
 }
