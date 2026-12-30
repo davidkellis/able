@@ -24,6 +24,15 @@ func (c *Checker) checkArrayLiteralWithExpectedType(env *Environment, expr *ast.
 	return c.checkArrayLiteralWithElement(env, expr, element)
 }
 
+// literalElementContext is the element type that expected gives an array
+// literal: that of an array type, or of a union's only array member.
+func literalElementContext(expected Type) (Type, bool) {
+	if element, ok := arrayElementType(expected); ok {
+		return element, true
+	}
+	return soleArrayMember(expected)
+}
+
 // expectedMembers are the members of an expected union, option or result,
 // including those of a union that is a member.
 func expectedMembers(expected Type) []Type {

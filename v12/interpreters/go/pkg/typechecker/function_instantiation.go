@@ -99,7 +99,7 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 
 	c.inferQualifiedInterfaceArguments(fnType, subst)
 	diags = append(diags, c.inferFromExpectedReturn(fnType, call, argTypes[:paramLen], subst, expectedReturn)...)
-	if widened, ok := c.widenToExpectedReturn(fnType, argTypes, fixed, subst, expectedReturn); ok {
+	if widened, ok := c.widenToExpectedReturn(fnType, call, argTypes, fixed, subst, expectedReturn); ok {
 		subst = widened
 	}
 

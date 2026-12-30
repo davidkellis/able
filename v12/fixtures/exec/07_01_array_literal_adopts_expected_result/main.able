@@ -1,0 +1,22 @@
+package exec_07_01_array_literal_adopts_expected_result
+
+## An array literal argument of a generic call adopts the element type that the
+## call's expected result gives it (spec 7.1.4).
+
+fn given<T>(x: T) -> T { x }
+fn both<T>(x: Array T, y: T) -> Array T { x.push(y); x }
+fn main() -> !void {
+  f: Array i64 := given([1, 2])
+  print(f)
+  g: Array i64 := both([1, -2], 3)
+  print(g)
+  h: Array (Array u8) := given([[1], [2, 3]])
+  print(h[1]!)
+  s: Array ?String := given(["a", "b"])
+  print(s.len())
+  d: Array f64 := given([1, 2.5])
+  print(d)
+  o: ?(Array i64) := given([4])
+  if o != nil { print(o) }
+  print("done")
+}

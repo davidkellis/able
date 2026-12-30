@@ -179,6 +179,12 @@ func (g *gen) declarePattern(pat ast.Pattern, typ valType, seen map[string]bool)
 		}
 		return g.declareFields(fields, seen)
 	case *ast.ArrayPattern:
+		if plan, err := g.planArrayMembers(p, typ); plan != nil || err != nil {
+			if err != nil {
+				return 0, err
+			}
+			return g.declareArrayMembers(p, plan, seen)
+		}
 		if added, narrowed, err := g.declareNarrowedPattern(p, typ, seen); narrowed || err != nil {
 			return added, err
 		}
@@ -186,37 +192,40 @@ func (g *gen) declarePattern(pat ast.Pattern, typ valType, seen map[string]bool)
 			return 0, g.fail(p, "array pattern requires an array")
 		}
 		g.trackArray(typ)
-		total := 0
-		for _, element := range p.Elements {
-			if element == nil {
-				return 0, g.fail(p, "array pattern element is missing")
-			}
-			if inner, innerType, ok := g.compositeElement(element, *typ.elem); ok {
-				g.nestedSlots[inner] = g.allocSlot(innerType)
-				if innerType.kind == kindArray {
-					g.trackArray(innerType)
-				}
-			}
-			added, err := g.declarePattern(element, *typ.elem, seen)
-			if err != nil {
-				return 0, err
-			}
-			total += added
-		}
-		if p.RestPattern == nil {
-			return total, nil
-		}
-		switch rest := p.RestPattern.(type) {
-		case *ast.WildcardPattern:
-			return total, nil
-		case *ast.Identifier:
-			added, err := g.declareName(rest.Name, typ, rest, seen)
-			return total + added, err
-		default:
-			return 0, g.fail(p, "unsupported rest pattern type")
-		}
+		return g.declareArrayParts(p, typ, typ, seen)
 	default:
 		return 0, g.fail(pat, "this pattern is not lowered yet")
+	}
+}
+
+// declareArrayParts declares an array pattern's elements, read from an array
+// of type typ, and its rest.
+func (g *gen) declareArrayParts(p *ast.ArrayPattern, typ, restType valType, seen map[string]bool) (int, error) {
+	total := 0
+	for _, element := range p.Elements {
+		if element == nil {
+			return 0, g.fail(p, "array pattern element is missing")
+		}
+		if inner, innerType, ok := g.compositeElement(element, *typ.elem); ok {
+			g.nestedSlots[inner] = g.allocSlot(innerType)
+			if innerType.kind == kindArray {
+				g.trackArray(innerType)
+			}
+		}
+		added, err := g.declarePattern(element, *typ.elem, seen)
+		if err != nil {
+			return 0, err
+		}
+		total += added
+	}
+	switch rest := p.RestPattern.(type) {
+	case nil, *ast.WildcardPattern:
+		return total, nil
+	case *ast.Identifier:
+		added, err := g.declareName(rest.Name, restType, rest, seen)
+		return total + added, err
+	default:
+		return 0, g.fail(p, "unsupported rest pattern type")
 	}
 }
 
@@ -407,6 +416,9 @@ func (g *gen) stagePattern(pat ast.Pattern, src binding, miss string) error {
 		}
 		return g.stageStruct(p, src, miss)
 	case *ast.ArrayPattern:
+		if plan := g.arrayMembers[p]; plan != nil {
+			return g.stageArrayMembers(p, plan, src, miss)
+		}
 		src, err := g.stageNarrowedSubject(p, src, miss)
 		if err != nil {
 			return err
@@ -485,6 +497,9 @@ func (g *gen) commitPattern(pat ast.Pattern, src binding) error {
 		}
 		return g.commitStruct(p, g.narrowedSubject(p, src))
 	case *ast.ArrayPattern:
+		if plan := g.arrayMembers[p]; plan != nil {
+			return g.commitArrayMembers(p, plan)
+		}
 		return g.commitArray(p, g.narrowedSubject(p, src))
 	case *ast.Identifier:
 		if p == nil || p.Name == "" || p.Name == "_" {

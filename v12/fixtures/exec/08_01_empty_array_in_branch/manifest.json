@@ -1,0 +1,13 @@
+{
+  "description": "empty array literal takes the array type of the other branches",
+  "expect": {
+    "stdout": [
+      "array of 1",
+      "array of 2",
+      "array of 0",
+      "array of 1",
+      "array of 1"
+    ],
+    "exit": 0
+  }
+}

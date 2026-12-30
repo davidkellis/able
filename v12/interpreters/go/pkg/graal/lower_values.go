@@ -425,7 +425,7 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 		if err := g.scanEnsure(n); err != nil {
 			return valType{}, err
 		}
-		return g.inferType(n.TryExpression)
+		return g.inferHandleType(n.TryExpression)
 	case *ast.MatchExpression:
 		if err := g.scanMatch(n); err != nil {
 			return valType{}, err

@@ -1,0 +1,15 @@
+{
+  "description": "array literal argument adopts the element type of the call's expected result",
+  "expect": {
+    "stdout": [
+      "[1, 2]",
+      "[1, -2, 3]",
+      "[2, 3]",
+      "2",
+      "[1.0, 2.5]",
+      "[4]",
+      "done"
+    ],
+    "exit": 0
+  }
+}

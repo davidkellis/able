@@ -1,0 +1,20 @@
+package exec_08_01_empty_array_in_branch
+
+## An empty array literal in one branch takes the array type of the others.
+
+interface Named for T { fn name(self: Self) -> String }
+impl Named for Array T where T: Named { fn name(self: Self) -> String { `array of ${self.len()}` } }
+impl Named for String { fn name(self: Self) -> String { "string" } }
+fn show<T: Named>(x: T) -> void { print(x.name()) }
+fn main() -> void {
+  a := if 1 < 2 { ["a"] } else { [] }
+  show(a)
+  b := if 1 > 2 { [] } else { ["a", "b"] }
+  show(b)
+  c := 3 match { case 3 => [], case _ => ["a"] }
+  show(c)
+  d := do { ["x"] } rescue { case _ => [] }
+  show(d)
+  e := if 1 > 2 { [] } elsif 2 > 3 { [] } else { ["q"] }
+  show(e)
+}

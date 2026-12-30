@@ -47,6 +47,37 @@ func siblingLiteralType(exprs []ast.Expression, types []valType) (valType, bool)
 	return shared, true
 }
 
+// siblingArray is the one array type among the typed branches of an if, match
+// or rescue. An empty array literal in another branch takes it.
+type siblingArray struct {
+	typ   valType
+	mixed bool
+}
+
+func (s *siblingArray) add(typ valType) {
+	if typ.kind != kindArray {
+		return
+	}
+	s.mixed = s.mixed || s.typ.kind == kindArray && !s.typ.same(typ)
+	s.typ = typ
+}
+
+// openEmptyArray reports an empty array literal without a type yet.
+func (g *gen) openEmptyArray(expr ast.Expression) bool {
+	literal, ok := expr.(*ast.ArrayLiteral)
+	if !ok || len(literal.Elements) != 0 || g.hinted {
+		return false
+	}
+	_, typed := g.comparedLiterals[literal]
+	return !typed
+}
+
+func (g *gen) adoptSiblingArray(literal ast.Expression, sibling siblingArray) {
+	if sibling.typ.kind == kindArray && !sibling.mixed {
+		g.typeComparedLiteral(literal, sibling.typ)
+	}
+}
+
 // operandContext hides the expected type of a comparison or arithmetic
 // expression from its operands until the returned function runs. A comparison's
 // is its bool result's, and arithmetic takes its type from the typed operand

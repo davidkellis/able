@@ -52,6 +52,12 @@ func (g *gen) assignmentPatternFacts(pat ast.Pattern, typ valType) (impossible, 
 		impossible, refutable, err = g.assignmentPatternFacts(view.inner, typ)
 		return impossible, refutable || view.kind == typedNarrow, err
 	case *ast.ArrayPattern:
+		if plan, err := g.planArrayMembers(p, typ); plan != nil || err != nil {
+			if err != nil {
+				return false, false, err
+			}
+			return g.arrayMemberFacts(p, plan)
+		}
 		if member, applicable, found, err := g.patternUnionMember(p, typ); applicable || err != nil {
 			return g.narrowedPatternFacts(p, member, found, err)
 		}

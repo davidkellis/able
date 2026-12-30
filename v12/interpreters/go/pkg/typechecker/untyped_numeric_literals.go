@@ -356,6 +356,7 @@ func (c *Checker) adoptBranchSiblings(branches []ast.Expression, types []Type) (
 		results[idx], enclosing[idx] = branchResult(branch)
 	}
 	adopted, diags := c.adoptUntypedSiblings(results, types)
+	adopted = c.adoptEmptyArraySiblings(results, adopted)
 	for idx := range adopted {
 		if idx >= len(types) || adopted[idx] == nil || sameType(adopted[idx], types[idx]) {
 			continue
@@ -365,6 +366,40 @@ func (c *Checker) adoptBranchSiblings(branches []ast.Expression, types []Type) (
 		}
 	}
 	return adopted, diags
+}
+
+// adoptEmptyArraySiblings gives the empty array literals among branch results
+// the array type that the other branches agree on.
+func (c *Checker) adoptEmptyArraySiblings(results []ast.Expression, types []Type) []Type {
+	empty := func(idx int) bool {
+		literal, ok := results[idx].(*ast.ArrayLiteral)
+		return ok && len(literal.Elements) == 0
+	}
+	var target Type
+	for idx := range results {
+		if results[idx] == nil || empty(idx) || idx >= len(types) {
+			continue
+		}
+		candidate, ok := normalizeSpecialType(types[idx]).(ArrayType)
+		if !ok {
+			continue
+		}
+		if containsUnknownType(candidate) || target != nil && !sameType(target, candidate) {
+			return types
+		}
+		target = candidate
+	}
+	if target == nil {
+		return types
+	}
+	adopted := append([]Type(nil), types...)
+	for idx := range results {
+		if results[idx] != nil && empty(idx) && idx < len(types) && containsUnknownType(types[idx]) {
+			adopted[idx] = target
+			c.infer.set(results[idx], target)
+		}
+	}
+	return adopted
 }
 
 // UntypedNumericExpression reports whether expr is an unsuffixed numeric

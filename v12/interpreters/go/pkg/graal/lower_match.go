@@ -761,11 +761,25 @@ func emitThrowMessage(a *assembler, className, message string) {
 func (g *gen) matchValueType(expr *ast.MatchExpression) (valType, error) {
 	armTypes := make([]valType, 0, len(expr.Clauses))
 	armResults := make([]ast.Expression, 0, len(expr.Clauses))
-	for _, clause := range g.liveClauses(expr) {
+	var arrays siblingArray
+	var open []*ast.MatchClause
+	clauses := g.liveClauses(expr)
+	for i := 0; i < len(clauses)+len(open); i++ {
+		var clause *ast.MatchClause
+		if i < len(clauses) {
+			clause = clauses[i]
+		} else {
+			clause = open[i-len(clauses)]
+			g.adoptSiblingArray(resultExpression(clause.Body), arrays)
+		}
 		if clause == nil || clause.Body == nil {
 			return valType{}, g.fail(expr, "match clause is missing")
 		}
 		if _, raised := raiseBlock(clause.Body); raised {
+			continue
+		}
+		if i < len(clauses) && g.openEmptyArray(resultExpression(clause.Body)) {
+			open = append(open, clause)
 			continue
 		}
 		overlay, err := g.overlayOf(clause.Pattern)
@@ -779,6 +793,7 @@ func (g *gen) matchValueType(expr *ast.MatchExpression) (valType, error) {
 		if err != nil {
 			return valType{}, err
 		}
+		arrays.add(typ)
 		armTypes = append(armTypes, typ)
 		armResults = append(armResults, resultExpression(clause.Body))
 	}

@@ -12,7 +12,7 @@ import "able/interpreter-go/pkg/ast"
 //
 //	xs: Array ?String := wrap("a")   // T = ?String, not String
 //	expect(s).to(eq("a"))            // s: ?String; EqMatcher ?String
-func (c *Checker) widenToExpectedReturn(fn FunctionType, argTypes []Type, fixed, subst map[string]Type, expected Type) (map[string]Type, bool) {
+func (c *Checker) widenToExpectedReturn(fn FunctionType, call *ast.FunctionCall, argTypes []Type, fixed, subst map[string]Type, expected Type) (map[string]Type, bool) {
 	if c.expectedWideningSuppressed > 0 || expected == nil || isUnknownType(expected) || typeMentionsUnknown(expected) || len(fn.TypeParams) == 0 {
 		return nil, false
 	}
@@ -71,11 +71,23 @@ func (c *Checker) widenToExpectedReturn(fn FunctionType, argTypes []Type, fixed,
 	}
 	for i := 0; i < limit; i++ {
 		param := substituteType(fn.Params[i], trial)
-		if typeMentionsParameters(param, names) || !c.argumentConvertsTo(argTypes[i], param) {
+		if typeMentionsParameters(param, names) {
+			return nil, false
+		}
+		if !c.argumentConvertsTo(argTypes[i], param) && !(call != nil && i < len(call.Arguments) && c.arrayLiteralAdopts(call.Arguments[i], param)) {
 			return nil, false
 		}
 	}
 	return trial, true
+}
+
+// arrayLiteralAdopts reports whether expr is an array literal that takes the
+// array type param from its context.
+//
+//	xs: Array i64 := identity([1, 2])
+func (c *Checker) arrayLiteralAdopts(expr ast.Expression, param Type) bool {
+	_, ok := expr.(*ast.ArrayLiteral)
+	return ok && c.literalCanAdopt(expr, param, true)
 }
 
 func (c *Checker) argumentConvertsTo(actual, param Type) bool {
