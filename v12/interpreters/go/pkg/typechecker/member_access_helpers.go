@@ -158,7 +158,7 @@ func (c *Checker) namedFunctionWinsTie(env *Environment, expr *ast.MemberAccessE
 	if c.isInherentMethodDefinition(bound.Definition) {
 		return false
 	}
-	original, ok := env.Lookup(name)
+	original, ok := env.Lookup(expr.FreeFunctionName(name))
 	if !ok {
 		return false
 	}

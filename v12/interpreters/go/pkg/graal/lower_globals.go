@@ -124,6 +124,10 @@ func prepareModuleGlobals(file string, module *ast.Module, units map[string]*pkg
 			continue
 		}
 		add := func(name, local string) error {
+			target := target
+			if imp.ForRule {
+				target = importedScope(imp, units, name)
+			}
 			if target.fnByName[name] != nil || target.generics[name] != nil {
 				scope.functionNames[local] = true
 			}
@@ -138,7 +142,7 @@ func prepareModuleGlobals(file string, module *ast.Module, units map[string]*pkg
 			if field == nil {
 				return nil
 			}
-			if target.private[name] {
+			if target.private[name] && !imp.ForRule {
 				return fmt.Errorf("%s: %s is private in %s", file, name, target.full)
 			}
 			if prior := scope.byName[local]; prior != nil && prior != field {
@@ -359,8 +363,8 @@ func (g *gen) scanGlobalDeclaration(expr *ast.AssignmentExpression) error {
 	}
 	previous, hinted := g.hint, g.hinted
 	g.hint, g.hinted = bound, true
+	defer func() { g.hint, g.hinted = previous, hinted }()
 	typ, err := g.inferHandleType(expr.Right)
-	g.hint, g.hinted = previous, hinted
 	if err != nil {
 		return err
 	}

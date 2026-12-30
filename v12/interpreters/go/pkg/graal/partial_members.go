@@ -137,6 +137,11 @@ func (g *gen) partialMember(mem *ast.MemberAccessExpression, value valType, args
 			probe(params)
 		}
 	}
+	if followed, err := g.followedMethod(value, id.Name); err != nil {
+		return nil, err
+	} else if followed != nil {
+		probe(followed.params[1:])
+	}
 	for _, method := range methods {
 		if !method.method.generic && (!method.method.staticOnly || value.kind != kindInterface) {
 			probe(method.method.params)
@@ -151,7 +156,8 @@ func (g *gen) partialMember(mem *ast.MemberAccessExpression, value valType, args
 		// Free functions enter through the same visible UFCS binding as calls.
 		saved := g.overlay
 		g.overlay = g.withOverlay("$partial_receiver", binding{typ: value})
-		for _, fn := range functionGroup(g.fns[id.Name], g.generics[id.Name]) {
+		function := freeFunctionName([]ast.Node{mem}, id.Name)
+		for _, fn := range functionGroup(g.fns[function], g.generics[function]) {
 			prefix := append([]ast.Expression{ast.ID("$partial_receiver")}, args...)
 			if len(fn.fn.Params) < len(prefix) {
 				continue

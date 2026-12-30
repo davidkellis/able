@@ -1,0 +1,12 @@
+package lists
+
+## The same names for two other types, one of them generic.
+struct Pair T { left: T, right: T }
+
+methods Pair T {
+  fn doubled(self: Self) -> Array T { [self.left, self.left, self.right, self.right] }
+  fn describe<U>(self: Self, show: T -> U) -> Array U { [show(self.left), show(self.right)] }
+}
+methods Array T {
+  fn doubled(self: Self) -> i64 { self.len() * 2 }
+}

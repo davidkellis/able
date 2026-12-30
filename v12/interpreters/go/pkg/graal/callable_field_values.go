@@ -40,7 +40,8 @@ func (g *gen) fieldCallableType(receiver valType, member *ast.MemberAccessExpres
 			}
 		}
 	}
-	if hasFunctionReceiver(g.fns[name.Name], g.generics[name.Name]) {
+	function := freeFunctionName([]ast.Node{member}, name.Name)
+	if hasFunctionReceiver(g.fns[function], g.generics[function]) {
 		return field
 	}
 	return view

@@ -137,7 +137,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				return diags, final
 			}
 		}
-		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
+		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, expr.FreeFunctionName(memberName)); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
 			if methodFound {
 				candidates = candidates[:0]
 				delete(c.methodSelections, expr)
@@ -217,7 +217,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				return diags, final
 			}
 		}
-		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
+		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, expr.FreeFunctionName(memberName)); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
 			if methodFound {
 				candidates = candidates[:0]
 				delete(c.methodSelections, expr)
@@ -274,7 +274,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			c.infer.set(expr, UnknownType{})
 			return diags, UnknownType{}
 		}
-		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
+		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, expr.FreeFunctionName(memberName)); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
 			if methodFound {
 				candidates = candidates[:0]
 				delete(c.methodSelections, expr)
@@ -327,7 +327,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			c.infer.set(expr, UnknownType{})
 			return diags, UnknownType{}
 		}
-		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
+		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, expr.FreeFunctionName(memberName)); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
 			if methodFound {
 				candidates = candidates[:0]
 				delete(c.methodSelections, expr)
@@ -379,7 +379,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				c.infer.set(expr, UnknownType{})
 				return diags, UnknownType{}
 			}
-			if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
+			if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, expr.FreeFunctionName(memberName)); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
 				if methodFound {
 					candidates = candidates[:0]
 					delete(c.methodSelections, expr)
@@ -414,7 +414,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			final := c.finalizeMemberAccessType(expr, wrapType, fnType)
 			return diags, final
 		}
-		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok {
+		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, expr.FreeFunctionName(memberName)); ok {
 			final := c.finalizeMemberAccessType(expr, wrapType, ufcsType)
 			return diags, final
 		}
@@ -482,7 +482,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			c.infer.set(expr, UnknownType{})
 			return diags, UnknownType{}
 		}
-		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok {
+		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, expr.FreeFunctionName(memberName)); ok {
 			return diags, c.finalizeMemberAccessType(expr, wrapType, ufcsType)
 		}
 		diags = append(diags, Diagnostic{
@@ -493,7 +493,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		if parameter, ok := ty.Base.(TypeParameterType); ok && !positionalAccess {
 			methodType, ok := c.lookupConstructorParameterMethod(parameter, ty, memberName, c.isTypeNamespaceReceiver(env, expr))
 			if !ok {
-				if ufcsType, free := c.lookupUfcsFreeFunction(env, objectType, memberName); free {
+				if ufcsType, free := c.lookupUfcsFreeFunction(env, objectType, expr.FreeFunctionName(memberName)); free {
 					return diags, c.finalizeMemberAccessType(expr, wrapType, ufcsType)
 				}
 				diags = append(diags, Diagnostic{
@@ -568,7 +568,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				c.infer.set(expr, UnknownType{})
 				return diags, UnknownType{}
 			}
-			if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok {
+			if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, expr.FreeFunctionName(memberName)); ok {
 				return diags, c.finalizeMemberAccessType(expr, wrapType, ufcsType)
 			}
 			diags = append(diags, Diagnostic{
@@ -641,7 +641,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			c.infer.set(expr, UnknownType{})
 			return diags, UnknownType{}
 		}
-		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
+		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, expr.FreeFunctionName(memberName)); ok && (!methodFound || c.namedFunctionWinsTie(env, expr, memberName, candidates, ufcsType)) {
 			if methodFound {
 				candidates = candidates[:0]
 				delete(c.methodSelections, expr)
@@ -740,7 +740,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			c.infer.set(expr, UnknownType{})
 			return diags, UnknownType{}
 		}
-		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok {
+		if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, expr.FreeFunctionName(memberName)); ok {
 			final := c.finalizeMemberAccessType(expr, wrapType, ufcsType)
 			return diags, final
 		}
@@ -771,7 +771,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 				c.infer.set(expr, UnknownType{})
 				return diags, UnknownType{}
 			}
-			if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, memberName); ok {
+			if ufcsType, ok := c.lookupUfcsFreeFunction(env, objectType, expr.FreeFunctionName(memberName)); ok {
 				return diags, c.finalizeMemberAccessType(expr, wrapType, ufcsType)
 			}
 		}
@@ -861,7 +861,7 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 			diags = append(diags, Diagnostic{Message: "typechecker: " + detail, Node: expr})
 			break
 		}
-		if ufcsType, ok := c.typeParameterUfcsFunction(env, ty, memberName); ok {
+		if ufcsType, ok := c.typeParameterUfcsFunction(env, ty, expr.FreeFunctionName(memberName)); ok {
 			c.noteBoundReceiver(expr, ty.ParameterName, []string{})
 			return diags, c.finalizeMemberAccessType(expr, wrapType, ufcsType)
 		}

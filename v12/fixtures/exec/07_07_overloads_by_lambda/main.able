@@ -1,0 +1,52 @@
+package exec_07_07_overloads_by_lambda
+
+import able.numbers.parse
+## A lambda selects the overload whose parameter it fits, as it would fit the
+## parameter of a function without overloads; of several, the one whose result
+## is the lambda's own type.
+struct Router {}
+struct Server { port: i64 }
+
+fn serve(port: i64, router: Router) -> !i64 { port }
+fn serve(port: i64, handler: i64 -> !i64) -> !i64 { handler(port) }
+
+fn both(handler: i64 -> !i64) -> String { "may fail" }
+fn both(handler: i64 -> i64) -> String { "exact" }
+
+fn text(handler: i64 -> !i64) -> String { "number" }
+fn text(handler: i64 -> String) -> String { "text" }
+
+fn typed(handler: i64 -> !i64) -> String { "number" }
+fn typed(handler: String -> i64) -> String { "text" }
+
+fn ends(handler: i64 -> !i64) -> String { "failing" }
+fn ends(handler: i64 -> ?i64) -> String { "optional" }
+fn ends(handler: i64 -> void) -> String { "void" }
+
+methods Server {
+  fn on(self: Self, handler: String -> !String) -> String { handler("m") or { "failed" } }
+  fn on(self: Self, name: String, handler: String -> !String) -> String { handler(name) or { "failed" } }
+  fn on(self: Self, name: String, count: i64) -> String { `${name} ${count}` }
+}
+
+fn main() -> !void {
+  print(serve(1) { n => n + 1 }!)
+  print(serve(2, Router {})!)
+  print(both { n => n + 1 })
+  print(both { n => if n > 0 { n } else { i64.parse("x")! } })
+  print(text { n => n + 1 })
+  print(text { n => `${n}` })
+  print(typed { n: i64 => n + 1 })
+  print(typed { n: String => 2 })
+  print(ends { n => print(n) })
+  print(ends { n => if n > 1 { nil } else { n } })
+  server := Server { port: 1 }
+  print(server.on { s => s + "!" })
+  print(server.on("n") { s => s + "?" })
+  print(server.on("n", 3))
+  p := dyn.def_package("overloads.lambdas")!
+  p.def("fn both(handler: i64 -> !i64) -> String { \"may fail\" }; fn both(handler: i64 -> i64) -> String { \"exact\" }; fn run() -> String { both { n => n + 1 } }")!
+  dynimport overloads.lambdas.{run}
+  print(run())
+  void
+}

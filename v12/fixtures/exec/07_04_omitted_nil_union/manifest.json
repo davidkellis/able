@@ -1,0 +1,20 @@
+{
+  "description": "a call omits a final parameter of any type that includes nil: unions, aliases, named unions, !nil",
+  "expect": {
+    "stdout": [
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "some",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "some"
+    ],
+    "exit": 0
+  }
+}

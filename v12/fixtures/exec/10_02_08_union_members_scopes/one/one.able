@@ -1,0 +1,3 @@
+import scopes.shapes.{Area, Odd, Mixed, odd, measure}
+impl Area for Odd { fn area(self: Self) -> f64 { 1.0 } }
+fn area_one() -> f64 { view: Area := odd(); odd().area() + measure(odd()) * 10.0 + view.area() * 100.0 }

@@ -1,0 +1,42 @@
+package exec_10_02_derive_rule_forms
+
+interface Two for T { fn two(self: Self) -> String fn both(self: Self) -> String { `${self.two()}/${self.two()}` } }
+impl Two for i64 { fn two(self: Self) -> String { `${self}` } }
+impl Two for String { fn two(self: Self) -> String { self } }
+derive rule Two for struct T {
+  fn two(self: Self) -> String {
+    out := ""
+    each f in T {
+      xs := []
+      xs.push(f.value)
+      xs.push(f.value)
+      out = `${out}${f.name}:${xs.len()}${xs[0]!!.two()} `
+    }
+    out
+  }
+}
+interface Build for T { fn build(n: i64) -> Self }
+impl Build for i64 { fn build(n: i64) -> i64 { n } }
+impl Build for String { fn build(n: i64) -> String { `s${n}` } }
+derive rule Build for struct Q {
+  fn build(n: i64) -> Self {
+    n = n + 1
+    Q { each n0 => do { n = n + 1; n0.Type.build(n) } }
+  }
+}
+struct A { x: i64, y: String }
+struct P { i64, String }
+struct G T { v: T, w: i64 }
+derive Two, Build for A
+derive Build for P
+derive Two, Build for G T
+fn make<T>(n: i64) -> T where T: Build { T.build(n) }
+fn main() {
+  print(A { x: 1, y: "b" }.both())
+  a := A.build(4)
+  print(a.two())
+  p := P.build(1)
+  print(p.0); print(p.1)
+  g: G String := make<G String>(2)
+  print(g.two())
+}

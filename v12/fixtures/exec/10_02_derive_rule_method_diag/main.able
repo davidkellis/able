@@ -1,0 +1,7 @@
+package exec_10_02_derive_rule_method_diag
+
+interface Two for T { fn one(self: Self) -> i64 fn two(self: Self) -> i64 }
+derive rule Two for struct T { fn one(self: Self) -> i64 { 1 } }
+struct P { x: i64 }
+derive Two for P
+fn main() { print(1) }

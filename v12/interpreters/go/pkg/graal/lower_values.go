@@ -168,7 +168,11 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 	}
 	if leftType.numeric() && rightType.numeric() && (leftType.floating() || rightType.floating()) {
 		leftType, rightType = adoptLiteralOperands(expr, leftType, rightType)
-		return g.emitFloatComparison(expr, numericPromotion(leftType, rightType, "compare"))
+		typ := numericPromotion(leftType, rightType, "compare")
+		if totalFloatOrder(leftType) || totalFloatOrder(rightType) {
+			return g.emitTotalFloatOrdering(expr, typ)
+		}
+		return g.emitFloatComparison(expr, typ)
 	}
 	if found, err := g.emitSingletonEquality(expr, leftType, rightType); found || err != nil {
 		return err

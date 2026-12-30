@@ -36,7 +36,39 @@ func (c *Checker) checkedIterableElement(t Type) (Type, bool, string) {
 		}
 		return argumentOrUnknown(best.actualArgs, 0), true, ""
 	}
+	if element, ok := c.unionIterableElement(t); ok {
+		return element, true, ""
+	}
 	return UnknownType{}, false, ""
+}
+
+// unionIterableElement is the element of a union whose members are all
+// Iterable, or all Iterator, with the same one (§10.2.8).
+func (c *Checker) unionIterableElement(t Type) (Type, bool) {
+	var element Type
+	for _, member := range c.followedMembers(t) {
+		own, ok, _ := c.checkedIterableElement(member)
+		if native, known := iterableElementType(member); !ok || known && isUnknownType(native) {
+			return nil, false
+		}
+		if element == nil && !isUnknownType(own) {
+			element = own
+		}
+	}
+	if element == nil {
+		return nil, false
+	}
+	for _, name := range []string{"Iterable", "Iterator"} {
+		for _, spec := range c.implementations {
+			if spec.InterfaceName == name && spec.Interface.InterfaceName != "" {
+				if c.unionFollowsMembers(t, spec.Interface, []Type{element}) {
+					return element, true
+				}
+				break
+			}
+		}
+	}
+	return nil, false
 }
 
 // stringWithoutIteration reports a String where no implementation of Iterable

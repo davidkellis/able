@@ -1,0 +1,14 @@
+{
+  "description": "A union of Iterable types with one element type is Iterable.",
+  "expect": {
+    "stdout": [
+      "7",
+      "true",
+      "3",
+      "9",
+      "[6, 8]",
+      "[3, 4]"
+    ],
+    "exit": 0
+  }
+}

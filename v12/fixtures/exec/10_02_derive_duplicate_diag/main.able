@@ -1,0 +1,6 @@
+package exec_10_02_derive_duplicate_diag
+
+struct P { x: i64 }
+derive Eq for P
+impl Eq for P { fn eq(self: Self, other: Self) -> bool { true } }
+fn main() { print("x") }

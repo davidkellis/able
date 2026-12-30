@@ -1,0 +1,15 @@
+package exec_10_02_08_union_members_error_diag
+
+## The kernel's Error, and an interface built on it, do not follow.
+interface Fault for T : Error { fn text(self: Self) -> String }
+struct A;
+struct B;
+impl Fault for A { fn message(self: Self) -> String { "a" } fn cause(self: Self) -> ?Error { nil } fn text(self: Self) -> String { "a" } }
+impl Fault for B { fn message(self: Self) -> String { "b" } fn cause(self: Self) -> ?Error { nil } fn text(self: Self) -> String { "b" } }
+union AB = A | B
+fn faults<T: Fault>(x: T) -> String { x.text() }
+fn main() -> void {
+  x: AB := A
+  faults(x)
+  x.text()
+}

@@ -1,0 +1,9 @@
+import exec_10_02_derive_spec_packages.geo.{Point, twice}
+import exec_10_02_derive_spec_packages.order
+
+fn main() {
+  a := Point { x: 1, y: 2 }
+  print(a == Point { x: 1, y: 2 })    ## true
+  print(a < Point { x: 1, y: 3 })     ## true
+  print(twice(a)[1]!! == a)           ## true
+}

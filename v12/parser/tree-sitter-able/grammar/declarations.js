@@ -30,7 +30,7 @@ module.exports = {
     optional($._top_level_statement),
   ),
 
-  _top_level_statement: $ => choice($.statement, $.derive_definition, $.named_derive_definition, $.private_binding),
+  _top_level_statement: $ => choice($.statement, $.derive_definition, $.named_derive_definition, $.derive_rule_definition, $.private_binding),
 
   // `private baz = "qux"`: a package-level binding visible only inside its
   // package (spec 13.5).
@@ -119,6 +119,7 @@ module.exports = {
       $.break_statement,
       $.while_statement,
       $.for_statement,
+      $.each_statement,
       $.rethrow_statement,
       $.ellipsis_statement,
       $.expression_statement,
@@ -387,10 +388,39 @@ module.exports = {
   derive_definition: $ => seq(
     optional("private"),
     "derive",
-    sep1($, field("interface", $.qualified_identifier), $._comma_sep),
+    sep1($, seq(
+      field("interface", $.qualified_identifier),
+      field("interface_args", optional($.interface_argument_clause)),
+    ), $._comma_sep),
     "for",
     field("target", $.type_expression),
     field("where_clause", optional($.where_clause)),
+  ),
+
+  // `rule` here and `each` below are ordinary identifiers that the AST
+  // mapping checks, so that both words stay free for other uses (§10.2.7).
+  derive_rule_definition: $ => seq(
+    "derive",
+    field("keyword", $.identifier),
+    field("interface", $.qualified_identifier),
+    field("interface_args", optional($.interface_argument_clause)),
+    "for",
+    "struct",
+    field("parameter", $.identifier),
+    field("where_clause", optional($.where_clause)),
+    repeat($._statement_sep),
+    "{",
+    repeat($._statement_sep),
+    repeat(seq($.method_member, repeat($._statement_sep))),
+    "}",
+  ),
+
+  each_statement: $ => seq(
+    field("keyword", $.identifier),
+    field("binding", $.identifier),
+    "in",
+    field("target", $.identifier),
+    field("body", $.block),
   ),
 
   named_derive_definition: $ => prec.dynamic(1, seq(

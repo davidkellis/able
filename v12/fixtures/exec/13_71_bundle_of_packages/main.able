@@ -1,0 +1,19 @@
+package exec_13_71_bundle_of_packages
+
+import exec_13_71_bundle_of_packages.bundle
+import exec_13_71_bundle_of_packages.bundle.{Pair}
+import exec_13_71_bundle_of_packages.wildcard.{by_name}
+
+## The names of the bundle stay its own: this is no conflict.
+fn doubled(n: i64) -> i64 { n * 2 }
+
+fn main() -> void {
+  print("ab".doubled())
+  print([1, 2, 3].doubled())
+  print(Pair { left: 1, right: 2 }.doubled())
+  print("ab".describe("*"))
+  print(Pair { left: 1, right: 2 }.describe { n => n + 10 })
+  print(bundle.greeting())
+  print(doubled(21))
+  by_name()
+}

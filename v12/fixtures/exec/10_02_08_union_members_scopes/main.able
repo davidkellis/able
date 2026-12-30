@@ -1,0 +1,6 @@
+import scopes.one.{area_one}
+import scopes.two.{area_two}
+fn main() -> void {
+  print(area_one())
+  print(area_two())
+}

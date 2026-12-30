@@ -1,0 +1,13 @@
+package wildcard
+
+import exec_13_71_bundle_of_packages.bundle.*
+
+## With `.*` the functions are also called by their names; the types choose.
+fn by_name() -> void {
+  print(doubled("ab"))
+  print(doubled([1, 2, 3]))
+  print(doubled(Pair { left: 1, right: 2 }))
+  print(describe("ab", "*"))
+  print(describe(Pair { left: 1, right: 2 }, { n => n + 10 }))
+  print(greeting())
+}

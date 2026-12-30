@@ -1,0 +1,11 @@
+{
+  "description": "A generic method whose type parameter occurs only in the result, called on a union through its members.",
+  "expect": {
+    "stdout": [
+      "7",
+      "7",
+      "8"
+    ],
+    "exit": 0
+  }
+}

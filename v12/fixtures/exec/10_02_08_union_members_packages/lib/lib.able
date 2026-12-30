@@ -1,0 +1,3 @@
+import unions.shapes.{Area}
+fn total<T: Area>(items: Array T) -> f64 { n := 0.0; for x in items { n = n + x.area() }; n }
+fn show<T: Display>(x: T) -> String { x.to_string() }

@@ -119,7 +119,7 @@ func (g *gen) functionCandidates(concrete, template *fnSig, call *ast.FunctionCa
 	actuals := map[*fnSig]*ast.FunctionCall{}
 	var failure error
 	for _, declaration := range group {
-		if declaration.fn.IsPrivate && (g.fn != nil && g.fn.exportedEntry || declaration.home != nil && declaration.home.types.globals != activeGlobals) {
+		if declaration.fn.IsPrivate && !namesRuleImport(call.Callee) && (g.fn != nil && g.fn.exportedEntry || declaration.home != nil && declaration.home.types.globals != activeGlobals) {
 			continue
 		}
 		normalized := completeFunctionCall(declaration, call, g.structs, g.ifaces, g.subst)

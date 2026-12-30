@@ -1,0 +1,28 @@
+package exec_10_02_derive_spec_structs
+
+import able.collections.hash_map.{HashMap}
+
+struct Point { x: i64, y: i64 }
+derive Eq, Hash, Clone, Default, Ord for Point
+
+struct Version { i32, i32 }                      ## positional: by position
+derive Eq, Ord for Version
+
+struct Interval { low: f64, high: f64 }          ## f64 has no Eq
+derive PartialEq, PartialOrd for Interval
+
+fn main() {
+  a := Point { x: 1, y: 2 }
+  b := a.clone()
+  print(a == b)                                  ## true
+  print(same(a, b))                              ## false
+  b.y = 3
+  print(a < b)                                   ## true: equal x, then 2 < 3
+  names: HashMap Point String := #{ a: "a", b: "b" }
+  print(names[Point { x: 1, y: 3 }]!!)           ## b
+  origin := Point.default()
+  print(`${origin.x},${origin.y}`)               ## 0,0
+  print(Version { 1, 9 } < Version { 1, 10 })    ## true
+  print(Interval { low: 0.5, high: 1.0 } == Interval { low: 0.5, high: 1.0 })  ## true
+  print(Interval { low: 0.5, high: 1.0 } < Interval { low: 0.75, high: 0.0 })  ## true
+}

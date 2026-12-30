@@ -91,6 +91,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "derive_rule_definition"
+        },
+        {
+          "type": "SYMBOL",
           "name": "private_binding"
         }
       ]
@@ -681,6 +685,10 @@
             {
               "type": "SYMBOL",
               "name": "for_statement"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "each_statement"
             },
             {
               "type": "SYMBOL",
@@ -2530,12 +2538,33 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "FIELD",
-              "name": "interface",
-              "content": {
-                "type": "SYMBOL",
-                "name": "qualified_identifier"
-              }
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "FIELD",
+                  "name": "interface",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "qualified_identifier"
+                  }
+                },
+                {
+                  "type": "FIELD",
+                  "name": "interface_args",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "interface_argument_clause"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  }
+                }
+              ]
             },
             {
               "type": "REPEAT",
@@ -2559,12 +2588,33 @@
                     ]
                   },
                   {
-                    "type": "FIELD",
-                    "name": "interface",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "qualified_identifier"
-                    }
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "FIELD",
+                        "name": "interface",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "qualified_identifier"
+                        }
+                      },
+                      {
+                        "type": "FIELD",
+                        "name": "interface_args",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "interface_argument_clause"
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -2597,6 +2647,161 @@
                 "type": "BLANK"
               }
             ]
+          }
+        }
+      ]
+    },
+    "derive_rule_definition": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "derive"
+        },
+        {
+          "type": "FIELD",
+          "name": "keyword",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "interface",
+          "content": {
+            "type": "SYMBOL",
+            "name": "qualified_identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "interface_args",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "interface_argument_clause"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "for"
+        },
+        {
+          "type": "STRING",
+          "value": "struct"
+        },
+        {
+          "type": "FIELD",
+          "name": "parameter",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "where_clause",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "where_clause"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_statement_sep"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "{"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_statement_sep"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "method_member"
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_statement_sep"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "}"
+        }
+      ]
+    },
+    "each_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "keyword",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "binding",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "in"
+        },
+        {
+          "type": "FIELD",
+          "name": "target",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "body",
+          "content": {
+            "type": "SYMBOL",
+            "name": "block"
           }
         }
       ]
@@ -7778,6 +7983,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "struct_literal_each"
+        },
+        {
+          "type": "SYMBOL",
           "name": "struct_literal_shorthand_field"
         },
         {
@@ -7800,6 +8009,39 @@
         {
           "type": "STRING",
           "value": ":"
+        },
+        {
+          "type": "FIELD",
+          "name": "value",
+          "content": {
+            "type": "SYMBOL",
+            "name": "expression"
+          }
+        }
+      ]
+    },
+    "struct_literal_each": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "keyword",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "binding",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "=>"
         },
         {
           "type": "FIELD",
@@ -9748,6 +9990,23 @@
     ],
     [
       "primary_expression",
+      "qualified_identifier"
+    ],
+    [
+      "each_statement",
+      "qualified_identifier"
+    ],
+    [
+      "derive_rule_definition",
+      "qualified_identifier"
+    ],
+    [
+      "each_statement",
+      "struct_pattern_field",
+      "qualified_identifier"
+    ],
+    [
+      "struct_literal_each",
       "qualified_identifier"
     ],
     [

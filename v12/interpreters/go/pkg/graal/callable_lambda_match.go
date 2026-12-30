@@ -14,12 +14,32 @@ func (g *gen) lambdaBodyMatches(lambda *ast.LambdaExpression, typ valType) (bool
 	if len(lambda.GenericParams) != 0 || typ.kind != kindFunc {
 		return true, nil
 	}
+	actual, err := g.lambdaBodyResult(lambda, typ)
+	if err != nil {
+		return false, err
+	}
+	ret := functionShape(typ).ret
+	if ret.kind == kindVoid || actual.kind == kindNever {
+		return true, nil
+	}
+	if actual.kind == kindFieldValue || ret.kind == kindFieldValue {
+		return true, nil // The ordinary return boundary checks open semantic values.
+	}
+	if actual.kind == kindFuture && ret.kind != kindFuture {
+		actual = actual.futureResult()
+	}
+	return g.assignable(actual, ret) && argumentDictionariesMatch(actual, ret, g.structs), nil
+}
+
+// lambdaBodyResult is the type of the value the lambda's body has when its
+// parameters are those of the function type.
+func (g *gen) lambdaBodyResult(lambda *ast.LambdaExpression, typ valType) (valType, error) {
 	if contextual := g.contextualLambdas[lambda]; contextual != nil {
 		lambda = contextual
 	}
 	block := lambdaBlock(lambda)
 	if block == nil {
-		return false, nil
+		return valType{}, g.fail(lambda, "lambda has no body")
 	}
 	shape := functionShape(typ)
 	definition := &ast.FunctionDefinition{ID: ast.ID("lambda argument"), Params: lambda.Params,
@@ -37,20 +57,7 @@ func (g *gen) lambdaBodyMatches(lambda *ast.LambdaExpression, typ valType) (bool
 	context.localVersions = &localVersionState{}
 	context.hint, context.hinted = shape.ret, shape.ret.kind != kindVoid
 	if err := context.prescan(definition); err != nil {
-		return false, err
+		return valType{}, err
 	}
-	actual, err := context.bodyReturn(block)
-	if err != nil {
-		return false, err
-	}
-	if shape.ret.kind == kindVoid || actual.kind == kindNever {
-		return true, nil
-	}
-	if actual.kind == kindFieldValue || shape.ret.kind == kindFieldValue {
-		return true, nil // The ordinary return boundary checks open semantic values.
-	}
-	if actual.kind == kindFuture && shape.ret.kind != kindFuture {
-		actual = actual.futureResult()
-	}
-	return context.assignable(actual, shape.ret) && argumentDictionariesMatch(actual, shape.ret, context.structs), nil
+	return context.bodyReturn(block)
 }

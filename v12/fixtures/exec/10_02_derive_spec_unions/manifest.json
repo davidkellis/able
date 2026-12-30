@@ -1,0 +1,12 @@
+{
+  "description": "The example of the specification: derive Hash and Clone for unions with a nil member",
+  "expect": {
+    "stdout": [
+      "20",
+      "30",
+      "true",
+      "false"
+    ],
+    "exit": 0
+  }
+}

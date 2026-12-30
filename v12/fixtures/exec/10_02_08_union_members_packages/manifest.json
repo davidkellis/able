@@ -1,0 +1,14 @@
+{
+  "description": "The members' implementations are those in scope where the union's is needed, also from other packages.",
+  "expect": {
+    "stdout": [
+      "1.0 circle",
+      "2.0 square",
+      "13.0 odd",
+      "16.0",
+      "113.0",
+      "odd!"
+    ],
+    "exit": 0
+  }
+}

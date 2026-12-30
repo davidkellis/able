@@ -1,0 +1,11 @@
+{
+  "description": "A derive by a rule may name the interface and the struct by aliases, and may be named",
+  "expect": {
+    "stdout": [
+      "x=1;",
+      "x=1;p=x=2;;",
+      "x=3;"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,8 @@
+package words
+
+## Functions of String, and a plain function.
+methods String {
+  fn doubled(self: Self) -> String { self + self }
+  fn describe(self: Self, mark: String) -> String { mark + self + mark }
+}
+fn greeting() -> String { "hello" }

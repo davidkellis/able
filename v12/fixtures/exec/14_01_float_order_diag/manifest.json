@@ -1,0 +1,13 @@
+{
+  "description": "Floats implement neither Eq nor Hash",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/14_01_float_order_diag/main.able:7:1 typechecker: cannot derive Eq for P: field 'a' of type f64 does not implement Eq",
+      "typechecker: v12/fixtures/exec/14_01_float_order_diag/main.able:9:1 typechecker: cannot derive Hash for Q: field 'a' of type f64 does not implement Hash",
+      "typechecker: v12/fixtures/exec/14_01_float_order_diag/main.able:13:14 typechecker: struct HashMap constraint on K is not satisfied: f64 does not implement Hash",
+      "typechecker: v12/fixtures/exec/14_01_float_order_diag/main.able:13:14 typechecker: struct HashMap constraint on K is not satisfied: f64 does not implement Eq",
+      "typechecker: v12/fixtures/exec/14_01_float_order_diag/main.able:11:3 typechecker: fn key constraint on T is not satisfied: f64 does not implement Hash",
+      "typechecker: v12/fixtures/exec/14_01_float_order_diag/main.able:12:3 typechecker: fn same constraint on T is not satisfied: f64 does not implement Eq"
+    ]
+  }
+}

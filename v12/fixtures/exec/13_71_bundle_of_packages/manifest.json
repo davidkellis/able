@@ -1,0 +1,21 @@
+{
+  "description": "a package of re-exports passes on methods and functions of the same name for different types",
+  "expect": {
+    "stdout": [
+      "abab",
+      "6",
+      "[1, 1, 2, 2]",
+      "*ab*",
+      "[11, 12]",
+      "hello",
+      "42",
+      "abab",
+      "6",
+      "[1, 1, 2, 2]",
+      "*ab*",
+      "[11, 12]",
+      "hello"
+    ],
+    "exit": 0
+  }
+}

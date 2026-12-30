@@ -1,0 +1,8 @@
+{
+  "description": "a derive names the field that lacks the interface of the rule",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_derive_rule_field_diag/main.able:9:1 typechecker: cannot derive Show for User: field 'socket' of type Sock does not implement Show"
+    ]
+  }
+}

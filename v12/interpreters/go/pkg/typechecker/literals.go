@@ -603,6 +603,11 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 
 	resultType = UnknownType{}
 	if overloads, ok := calleeType.(FunctionOverloadType); ok {
+		if selected, ok := c.overloadForLambdas(env, e, overloads.Overloads, argsForCheck, argTypesForCheck, expectedReturn); ok {
+			calleeType = selected // called like a function without overloads
+		}
+	}
+	if overloads, ok := calleeType.(FunctionOverloadType); ok {
 		overloadDiags, overloadType := c.checkOverloadedFunctionCall(env, e, overloads.Overloads, argsForCheck, argTypesForCheck, expectedReturn)
 		diags = append(diags, overloadDiags...)
 		resultType = overloadType
@@ -678,12 +683,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 				diags = append(diags, c.unboundedLiteralDiagnostics(argument, param)...)
 			}
 		}
-		optionalLast := false
-		if len(expectedParams) > 0 {
-			if _, ok := expectedParams[len(expectedParams)-1].(NullableType); ok {
-				optionalLast = true
-			}
-		}
+		optionalLast := hasOptionalLastParam(expectedParams)
 		openParams := openCallParameters(fnType)
 		if len(explicitTypeArgs) > 0 {
 			openParams = nil // written arguments leave nothing to infer
@@ -770,12 +770,7 @@ func (c *Checker) resolveApplyCall(calleeType Type, argTypes []Type, call *ast.F
 	}
 	if ok {
 		params := fnType.Params
-		optionalLast := len(params) > 0
-		if optionalLast {
-			if _, ok := params[len(params)-1].(NullableType); !ok {
-				optionalLast = false
-			}
-		}
+		optionalLast := hasOptionalLastParam(params)
 		if len(argTypes) > len(params) {
 			diags = append(diags, Diagnostic{
 				Message: fmt.Sprintf("typechecker: Apply.apply expects %d arguments, got %d", len(params), len(argTypes)),

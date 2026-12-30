@@ -1,0 +1,17 @@
+{
+  "description": "Names, methods and implementations in a derive rule are those of its package; field types are those of the struct",
+  "expect": {
+    "stdout": [
+      "join=j!!;=|=;<n>;out=o!!;=|=;<n>;self_=none!;=|=;<n>;true",
+      "[join, out, self_]",
+      "from=x=1!;=|=;<n>;y=2!;=|=;<n>;true!;=|=;<n>;to=x=1!;=|=;<n>;y=2!;=|=;<n>;true!;=|=;<n>;true",
+      "a=1!;=|=;<n>;b=q!,!;=|=;<n>;tag=t!!;=|=;<n>;true",
+      "true",
+      "1",
+      "s!",
+      "[5]",
+      "u=mine!;=|=;<n>;true"
+    ],
+    "exit": 0
+  }
+}

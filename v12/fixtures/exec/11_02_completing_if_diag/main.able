@@ -1,0 +1,10 @@
+package exec_11_02_completing_if_diag
+
+## A branch that runs still needs a result that fits, and `?void` stays apart.
+fn number(k: bool) -> !void { if k { 5 } }
+fn value(k: bool) -> !i64 { if k { 5 } }
+fn main() -> void {
+  number(true) or {}
+  value(true) or { 0 }
+  later: !void := if true { void }
+}

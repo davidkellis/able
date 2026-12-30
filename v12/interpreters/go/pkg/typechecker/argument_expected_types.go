@@ -92,11 +92,7 @@ func overloadArityAccepts(fn FunctionType, args int) bool {
 	if params == args {
 		return true
 	}
-	if params > 0 && params-1 == args {
-		_, optional := fn.Params[params-1].(NullableType)
-		return optional
-	}
-	return false
+	return params-1 == args && hasOptionalLastParam(fn.Params)
 }
 
 func (c *Checker) functionArgumentExpectedType(fn FunctionType, call *ast.FunctionCall, index int, prior []Type) Type {

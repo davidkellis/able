@@ -58,6 +58,8 @@ func dynamicDeclarationKey(node ast.Node) string {
 		return "type:" + n.ID.Name
 	case *ast.TypeAliasDefinition:
 		return "type:" + n.ID.Name
+	case *ast.DeriveRuleDefinition:
+		return "rule:" + n.InterfaceName.Name
 	case *ast.MethodsDefinition:
 		header := *n
 		header.Definitions = nil
@@ -129,7 +131,18 @@ func dynamicDerivedSource(source []byte, declaration *ast.ImplementationDefiniti
 	if declaration.IsPrivate {
 		prefix += "private "
 	}
-	return prefix + "derive " + declaration.InterfaceName.Name + " for " + string(source[start:end]), nil
+	name := declaration.InterfaceName.Name
+	for _, arg := range declaration.InterfaceArgs {
+		if arg == declaration.TargetType {
+			break // PartialEq and PartialOrd of the target itself
+		}
+		text, err := dynamicSourceSpan(source, arg)
+		if err != nil {
+			return "", err
+		}
+		name += " " + text
+	}
+	return prefix + "derive " + name + " for " + string(source[start:end]), nil
 }
 
 // Each method name is one replacement group. Keep its parsed block header,
@@ -258,7 +271,7 @@ func collectDynamicDeclarations(file string, source []byte, module *ast.Module, 
 		case *ast.AssignmentExpression:
 			immediate = append(immediate, fragment)
 		case *ast.FunctionDefinition, *ast.StructDefinition, *ast.UnionDefinition,
-			*ast.InterfaceDefinition, *ast.TypeAliasDefinition, *ast.ImplementationDefinition,
+			*ast.InterfaceDefinition, *ast.TypeAliasDefinition, *ast.ImplementationDefinition, *ast.DeriveRuleDefinition,
 			*ast.ImportStatement, *ast.DynImportStatement, *ast.ExportStatement,
 			*ast.ExternFunctionBody, *ast.PreludeStatement:
 			state.declarations = append(state.declarations, dynamicDeclaration{dynamicDeclarationKey(node), origin, fragment})

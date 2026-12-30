@@ -1,0 +1,8 @@
+{
+  "description": "a derived implementation beside a written one of the same interface is a duplicate",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_derive_duplicate_diag/main.able:5:1 typechecker: duplicate implementation of Eq for P (previous implementation at v12/fixtures/exec/10_02_derive_duplicate_diag/main.able:4:1)"
+    ]
+  }
+}

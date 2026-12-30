@@ -1,0 +1,12 @@
+{
+  "description": "Unions that contain themselves through generic types, also through each other.",
+  "expect": {
+    "stdout": [
+      "101",
+      "-2",
+      "-1",
+      "101"
+    ],
+    "exit": 0
+  }
+}

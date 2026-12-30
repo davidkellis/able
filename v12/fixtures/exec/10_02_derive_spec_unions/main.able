@@ -1,0 +1,24 @@
+package exec_10_02_derive_spec_unions
+
+import able.collections.hash_map.{HashMap}
+
+struct Circle { radius: i64 }
+struct Square { side: i64 }
+derive Eq, Hash, Clone for Circle
+derive Eq, Hash, Clone for Square
+
+union Shape = nil | Circle | Square              ## == comes from the members (§14.1.5)
+derive Hash, Clone for Shape
+
+fn main() {
+  circle: Shape := Circle { radius: 1 }
+  square: Shape := Square { side: 1 }
+  none: Shape := nil
+  counts: HashMap Shape i64 := #{ circle: 10, square: 20, none: 30 }
+  again: Shape := Square { side: 1 }
+  print(counts[again]!!)                         ## 20
+  print(counts[none]!!)                          ## 30
+  copy := circle.clone()
+  print(copy == circle)                          ## true
+  print(copy == square)                          ## false
+}

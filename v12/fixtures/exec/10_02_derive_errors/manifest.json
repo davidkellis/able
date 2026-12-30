@@ -1,0 +1,28 @@
+{
+  "description": "The example of the specification: every message of a wrong derive of the seven interfaces",
+  "expect": {
+    "stdout": [
+      "field",
+      "position",
+      "member",
+      "where",
+      "twice",
+      "union Eq",
+      "singleton Eq",
+      "no fields Hash",
+      "union Default",
+      "union Ord",
+      "primitive",
+      "array",
+      "inline union",
+      "interface",
+      "unknown type",
+      "arguments",
+      "interface arguments",
+      "named list",
+      "not derivable",
+      "in a body"
+    ],
+    "exit": 0
+  }
+}

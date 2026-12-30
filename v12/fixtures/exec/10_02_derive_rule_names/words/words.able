@@ -1,0 +1,5 @@
+methods String { fn shout(self: Self) -> String { `${self}!` } }
+fn wrap(text: String) -> String { `<${text}>` }
+struct Note { text: String }
+fn note(text: String) -> Note { Note { text } }
+fn banner(self: String) -> String { `=${self}=` }

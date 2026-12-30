@@ -78,7 +78,7 @@ impl Hash for HashMap K V where K: Hash, V: Hash {
 }
 
 ## `#{k: v, ...}` in iteration order. O(n).
-impl Display for HashMap K V where K: Display, V: Display {
+impl Display for HashMap K V {
   fn to_string(self: Self) -> String {
     out := __able_String_from_builtin("#{")
     first := true

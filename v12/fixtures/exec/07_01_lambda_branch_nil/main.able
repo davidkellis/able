@@ -1,0 +1,17 @@
+package exec_07_01_lambda_branch_nil
+
+struct Box T { make: Source -> T }
+
+struct Source { there: bool }
+
+methods Source {
+  fn draw<T>(self: Self, box: Box T) -> T { (box.make)(self) }
+}
+
+fn build<T>(make: Source -> T) -> Box T { Box { make } }
+
+fn optional<T>(item: Box T) -> Box ?T {
+  build { from => if from.there { from.draw(item) } else { nil } }
+}
+
+fn main() -> void { print(Source { there: true }.draw(optional(build { _ => 1 })) or { 0 }) }

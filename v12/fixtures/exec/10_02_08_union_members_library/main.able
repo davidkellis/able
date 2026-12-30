@@ -1,0 +1,36 @@
+package exec_10_02_08_union_members_library
+
+import able.collections.array
+import able.collections.hash_map.{HashMap}
+import able.collections.hash_set.{HashSet}
+import able.core.iteration
+struct A { x: i64 }
+struct B { y: i64 }
+derive Eq, Hash for A
+derive Eq, Hash for B
+impl Display for A { fn to_string(self: Self) -> String { `A${self.x}` } }
+impl Display for B { fn to_string(self: Self) -> String { `B${self.y}` } }
+union U = A | B
+union Num = i64 | String
+fn u(i: i64) -> U { if i % 2 == 0 { A { x: i } } else { B { y: i } } }
+fn n(i: i64) -> Num { if i % 2 == 0 { i } else { `s${i}` } }
+fn show<T: Display>(x: T) -> String { x.to_string() }
+fn seq(i: i64) -> Array i64 | HashSet i64 { if i == 0 { [3, 4] } else { HashSet.from([9_i64]) } }
+fn main() -> void {
+  print(`${u(0)} ${u(1)}`)
+  print(show(u(2)) + show(n(1)) + show(n(2)) + n(4).to_string())
+  print([u(1), u(2)])
+  print([u(1), u(2)].join("-"))
+  m: HashMap U i64 := HashMap.new()
+  m[u(0)] = 5
+  m[u(1)] = 6
+  m[u(0)] = 7
+  print(`${m.get(u(0))} ${m.get(u(1))} ${m.get(u(3))} ${m.len()}`)
+  k: HashMap Num i64 := HashMap.new()
+  k[n(1)] = 1
+  k[2] = 2
+  print(`${k.get("s1")} ${k.get(2)}`)
+  print(seq(0).fold(0_i64) { x, y => x + y })
+  for x in seq(1) { print(x) }
+  for x in seq(0) { print(x) }
+}

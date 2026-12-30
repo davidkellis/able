@@ -85,6 +85,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			}
 			intent = &patternIntent{declarationNames: newNames, reportMismatch: true}
 			diags = append(diags, c.bindPattern(env, s.Left, UnknownType{}, true, intent)...)
+			env.exposeShadowed(newNames)
 		}
 		expectedType := Type(UnknownType{})
 		var declaredTarget Type
@@ -305,6 +306,8 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		return c.checkFunctionDefinition(env, s.Signature)
 	case *ast.PreludeStatement:
 		return nil
+	case *ast.DeriveRuleDefinition:
+		return nil // checked with a probe (derive_rules.go)
 	case *ast.ReturnStatement:
 		return c.checkReturnStatement(env, s)
 	case ast.Expression:

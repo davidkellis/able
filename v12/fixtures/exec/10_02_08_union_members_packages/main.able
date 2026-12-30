@@ -1,0 +1,19 @@
+import unions.shapes.{Circle, Square, Odd, Area}
+import unions.more
+import unions.lib.{total, show}
+struct Local;
+impl Area for Local { fn area(self: Self) -> f64 { 100.0 } }
+impl Display for Local { fn to_string(self: Self) -> String { "local" } }
+impl Display for Odd { fn to_string(self: Self) -> String { "odd!" } }
+union Shape = Circle | Square | Odd
+union Mixed = Shape | Local
+union Pair = Local | Odd
+fn all() -> Array Shape { [Circle { r: 1.0 }, Square { s: 2.0 }, Odd] }
+fn pair() -> Pair { Odd }
+fn main() -> void {
+  for x in all() { print(`${x.area()} ${x.name()}`) }
+  print(total(all()))
+  m: Array Mixed := [Local, Odd]
+  print(total(m))
+  print(show(pair()))
+}

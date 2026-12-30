@@ -1,0 +1,2 @@
+import unions.shapes.{Area, Odd}
+impl Area for Odd { fn area(self: Self) -> f64 { 13.0 } }

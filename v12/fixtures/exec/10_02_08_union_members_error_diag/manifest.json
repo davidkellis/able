@@ -1,0 +1,9 @@
+{
+  "description": "The kernel's Error and an interface built on it do not follow from the members of a union.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_error_diag/main.able:14:3 typechecker: cannot access member 'text' on type AB: its members do not have it from the same interface, or with one signature that uses Self only for the receiver",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_error_diag/main.able:13:3 typechecker: fn faults constraint on T is not satisfied: AB does not implement Fault"
+    ]
+  }
+}

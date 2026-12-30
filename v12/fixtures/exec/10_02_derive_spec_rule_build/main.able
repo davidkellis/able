@@ -1,0 +1,22 @@
+package exec_10_02_derive_spec_rule_build
+
+interface Parts for T { fn parts(next: () -> i64) -> Self }
+impl Parts for i64 { fn parts(next: () -> i64) -> Self { next() } }
+impl Parts for String { fn parts(next: () -> i64) -> Self { `text ${next()}` } }
+
+derive rule Parts for struct T {
+  fn parts(next: () -> i64) -> Self { T { each field => field.Type.parts(next) } }
+}
+
+struct User { id: i64, name: String }
+struct Both { User, i64 }                            ## positional
+derive Parts for User
+derive Parts for Both
+
+fn main() {
+  count := 0
+  both := Both.parts(fn() -> i64 { count = count + 1; count })
+  print(both.0.id)                                   ## 1
+  print(both.0.name)                                 ## text 2
+  print(both.1)                                      ## 3
+}

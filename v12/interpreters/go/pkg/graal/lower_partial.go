@@ -204,7 +204,7 @@ func (g *gen) partialNamedCall(call *ast.FunctionCall, concrete, template *fnSig
 		usingDeclarations = make(map[*fnSig]*fnSig)
 	}
 	for _, declaration := range group {
-		if declaration.fn.IsPrivate && declaration.home != nil && declaration.home.types.globals != activeGlobals {
+		if declaration.fn.IsPrivate && !namesRuleImport(call.Callee) && declaration.home != nil && declaration.home.types.globals != activeGlobals {
 			continue
 		}
 		if len(call.Arguments) >= len(declaration.fn.Params) {

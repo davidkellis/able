@@ -210,6 +210,9 @@ type packageExports struct {
 	interfaces     map[string]InterfaceType
 	functions      map[string]FunctionType
 	typeNamespaces map[string]bool
+	// methodFunctions are the symbols that are functions of `methods` blocks, as
+	// combineMethodFunctions takes them.
+	methodFunctions map[string]Type
 	// declared lists the public names the package declares itself; methods
 	// are also symbols but are reached through their receiver.
 	declared []string

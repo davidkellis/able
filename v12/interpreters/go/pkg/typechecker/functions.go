@@ -133,6 +133,7 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 	defer c.popReturnType()
 
 	if def.Body != nil {
+		c.noteCompletingIfs(def.Body, expectedReturn)
 		var bodyDiags []Diagnostic
 		var bodyType Type
 		if expectedReturn != nil && !isUnknownType(expectedReturn) && !isVoidType(expectedReturn) {
@@ -409,6 +410,7 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 
 	defer c.enterFunctionBody()()
 	c.pushReturnType(expectedReturn)
+	c.noteCompletingIfs(expr.Body, expectedReturn)
 	var bodyDiags []Diagnostic
 	var inferredReturn Type
 	if block, ok := expr.Body.(*ast.BlockExpression); ok {
@@ -603,7 +605,13 @@ func (c *Checker) checkImplementationDefinition(env *Environment, def *ast.Imple
 		previousSelf := c.bodySelf
 		c.bodySelf = c.implementationBodySelf(spec)
 		defer func() { c.bodySelf = previousSelf }()
-		diags = append(diags, c.checkMethodBodies(env, def.Definitions, implementationMethodSignature(spec))...)
+		bodyDiags := c.checkMethodBodies(env, def.Definitions, implementationMethodSignature(spec))
+		if def.Derived && def.DerivedRule != "" {
+			for i := range bodyDiags {
+				bodyDiags[i].Message += derivedRuleNote(def.DerivedRule)
+			}
+		}
+		diags = append(diags, bodyDiags...)
 	}
 	return diags
 }

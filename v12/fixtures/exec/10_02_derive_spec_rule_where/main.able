@@ -1,0 +1,32 @@
+package exec_10_02_derive_spec_rule_where
+
+interface Write F for T { fn write(self: Self, to: F) -> void }
+interface Column for T { fn column(self: Self) -> String }
+impl Column for i64 { fn column(self: Self) -> String { `${self}` } }
+impl Column for bool { fn column(self: Self) -> String { if self { "yes" } else { "no" } } }
+
+## The fields are columns; they need no Write. F is whatever a derive names.
+derive rule Write F for struct T where each field: Column {
+  fn write(self: Self, to: F) -> void { each field in T { print(field.value.column()) } }
+}
+
+interface Fields for T { fn fields() -> Array String }
+derive rule Fields for struct T {                    ## names only: asks nothing of a field
+  fn fields() -> Array String {
+    names: Array String := []
+    each field in T { names.push(field.name) }
+    names
+  }
+}
+
+struct Csv {}
+struct Row { id: i64, open: bool }
+derive Write Csv, Fields for Row
+struct Session { channel: Channel i64 }
+derive Fields for Session
+
+fn main() {
+  Row { id: 7, open: true }.write(Csv {})            ## 7, then yes
+  print(Row.fields())                                ## [id, open]
+  print(Session.fields())                            ## [channel]
+}

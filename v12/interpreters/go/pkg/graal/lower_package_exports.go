@@ -144,6 +144,11 @@ func exportOne(dst, src *pkgScope, name, local string) error {
 	if src.private[name] {
 		return fmt.Errorf("%s: %s is private in %s", dst.full, name, src.full)
 	}
+	return exportNamed(dst, src, name, local)
+}
+
+// exportNamed is exportOne for a name that may be private.
+func exportNamed(dst, src *pkgScope, name, local string) error {
 	if src.types.globals != nil && src.types.globals.namedImpls[name] != nil {
 		return importNamedImplementation(dst, src.types.globals.namedImpls[name], local)
 	}

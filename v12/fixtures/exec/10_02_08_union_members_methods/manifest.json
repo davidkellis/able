@@ -1,0 +1,21 @@
+{
+  "description": "A union has the inherent methods that all its members have with one signature; its own come first.",
+  "expect": {
+    "stdout": [
+      "once",
+      "a circle 6.0b square 8.0",
+      "4.5",
+      "0.0",
+      "2.0",
+      "-1.0 -1.0 own",
+      "3.0 tri",
+      "later square 12.0",
+      "bound square 4.0",
+      "free",
+      "4.0",
+      "[3.0, 4.0]",
+      "3.0"
+    ],
+    "exit": 0
+  }
+}

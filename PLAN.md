@@ -68,23 +68,24 @@ page in `docs/` of `able-stdlib` whose examples were run.
 
 1. The defects that library work and everyday programs find. Write such
    programs in kinds not tried yet; it finds more than another spec pass.
-2. The language decisions of 2026-12-30: widening of mixed signedness and ranges
-   (done); `Ord` for floats and interfaces that all members of a
-   union have (`lang-l8`); `derive` for interfaces of libraries
-   (`v12/design/derive-library-interfaces.md`); one import line for
-   the everyday methods of built-in types (being decided; the kernel stays
-   small).
+2. The language decisions of 2026-12-30 are done: widening, ranges, `Ord` for
+   floats, interfaces and methods common to union members (spec 10.2.8),
+   `derive` for libraries (10.2.7), and `import able.std`, a bundle of the
+   everyday packages (13.4). The kernel stays small.
 3. The remaining spec questions in `spec/TODO_v12.md`, with the maintainer.
 4. Performance: small functions expanded at compile time, with results by branch
    (`v12/design/inline-small-functions.md`); keep the suite within 1.02 as
    features land.
-5. Startup: a training-run AOT cache for built programs. (`able run` already
+5. Build time and size: leave out what a program cannot reach. One import of
+   the everyday library takes a small program from 0.4 s and 0.6 MB to about
+   2 s and 1.2 MB. Then the bundle could be imported automatically.
+6. Startup: a training-run AOT cache for built programs. (`able run` already
    reuses the jar of unchanged sources.) A first build takes 2 to 6 s
    (half of what it was before 2026-12-30: access to fields by name is compiled
    only where a program uses it). About 0.7 MB of metadata for runtime code
    remains in programs that have none. Runtime-defined code links the compiled library and shares
    one compiler process; the slowest fixture takes 8 s.
-6. A native-executable target for programs that use dynamic code sparingly.
+7. A native-executable target for programs that use dynamic code sparingly.
 
 ## Cleanup backlog
 

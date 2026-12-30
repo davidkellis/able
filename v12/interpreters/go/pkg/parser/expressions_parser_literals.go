@@ -201,6 +201,8 @@ func (ctx *parseContext) parseStructLiteral(node *sitter.Node) (ast.Expression, 
 	fields := make([]*ast.StructFieldInitializer, 0)
 	var functionalUpdates []ast.Expression
 	var updateOffsets []int
+	var each *ast.EachField
+	elements := 0
 	spreadsFirst := true
 
 	for i := uint(0); i < node.NamedChildCount(); i++ {
@@ -222,8 +224,13 @@ func (ctx *parseContext) parseStructLiteral(node *sitter.Node) (ast.Expression, 
 		if elem == nil {
 			continue
 		}
+		elements++
 
 		switch nodeKind(elem) {
+		case "struct_literal_each":
+			if each, err = ctx.parseEachField(elem); err != nil {
+				return nil, err
+			}
 		case "struct_literal_field":
 			nameNode := childByFieldName(elem, "name")
 			if nameNode == nil {
@@ -287,7 +294,11 @@ func (ctx *parseContext) parseStructLiteral(node *sitter.Node) (ast.Expression, 
 		}
 	}
 
+	if each != nil && elements != 1 {
+		return nil, wrapParseError(node, fmt.Errorf("parser: `each` gives every field of the literal, so nothing can stand beside it"))
+	}
 	literal := ast.NewStructLiteral(fields, positional, structType, functionalUpdates, typeArgs)
+	literal.Each = each
 	if !spreadsFirst {
 		literal.UpdateOffsets = updateOffsets
 	}

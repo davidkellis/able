@@ -4,6 +4,7 @@ import "fmt"
 
 func bindConstraintDictionaries(value valType, classes []string, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) (valType, error) {
 	value.dictionaries = append([]*ifaceLayout(nil), value.dictionaries...)
+	value = withoutUndemandedFloatOrder(value, classes)
 	for _, class := range classes {
 		if !typeImplementsClass(value, class, structs) {
 			return valType{}, fmt.Errorf("%s does not implement %s", value, interfaceLabel(class))

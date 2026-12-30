@@ -1,0 +1,22 @@
+{
+  "description": "a lambda without annotations selects an overload by the parameters and results it fits; an exact result wins",
+  "expect": {
+    "stdout": [
+      "2",
+      "2",
+      "exact",
+      "may fail",
+      "number",
+      "text",
+      "number",
+      "text",
+      "void",
+      "optional",
+      "m!",
+      "n?",
+      "n 3",
+      "exact"
+    ],
+    "exit": 0
+  }
+}

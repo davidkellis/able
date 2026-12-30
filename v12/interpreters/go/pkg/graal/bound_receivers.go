@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/shadow"
 	"able/interpreter-go/pkg/typechecker"
 )
 
@@ -55,7 +56,7 @@ func (g *gen) boundReceiver(site []ast.Node, value valType) (typechecker.BoundRe
 		return typechecker.BoundReceiver{}, false
 	}
 	if checkedLaterUse.bound == nil {
-		if !g.contestedMember(value, id.Name) {
+		if !g.contestedMember(value, id.Name, freeFunctionName(site, id.Name)) {
 			return typechecker.BoundReceiver{}, false
 		}
 		load := checkedLaterUse.loadBound
@@ -73,7 +74,7 @@ func (g *gen) boundReceiver(site []ast.Node, value valType) (typechecker.BoundRe
 
 // contestedMember reports a member of a specialized body's value that more
 // than one declaration could supply, so that checking on demand pays.
-func (g *gen) contestedMember(value valType, name string) bool {
+func (g *gen) contestedMember(value valType, name, function string) bool {
 	if len(g.subst) == 0 || value.kind == kindInterface {
 		return false
 	}
@@ -87,7 +88,7 @@ func (g *gen) contestedMember(value valType, name string) bool {
 			}
 		}
 	}
-	if hasFunctionReceiver(g.fns[name], g.generics[name]) {
+	if hasFunctionReceiver(g.fns[function], g.generics[function]) {
 		sources["function"] = true
 	}
 	if errorMethodName(name) && g.implementsError(value) {
@@ -108,18 +109,19 @@ func (g *gen) contestedMember(value valType, name string) bool {
 		}
 		for _, generic := range layout.genericImpls {
 			if generic.method.name == name && generic.method.owner != nil {
-				sources[generic.method.owner.name] = true
+				sources[shadow.SourceName(generic.method.owner.name)] = true
 			}
 		}
 	}
 	return len(sources) > 1
 }
 
+// Like the bounds, it is named as the program wrote it (package shadow).
 func boundMethodOwner(method boundMethod) string {
 	if method.method.owner != nil {
-		return method.method.owner.name
+		return shadow.SourceName(method.method.owner.name)
 	}
-	return method.iface.name
+	return shadow.SourceName(method.iface.name)
 }
 
 // boundReceiverMethods keeps the methods the receiver's bounds declare.

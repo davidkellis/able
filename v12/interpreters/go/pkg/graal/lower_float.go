@@ -43,10 +43,10 @@ func numericPromotion(left, right valType, op string) valType {
 	}
 	if left.kind == kindDouble || right.kind == kindDouble ||
 		(op == "/" && !left.floating() && !right.floating()) {
-		return doubleType()
+		return keepFloatOrder(doubleType(), left, right)
 	}
 	if left.kind == kindFloat || right.kind == kindFloat {
-		return floatType()
+		return keepFloatOrder(floatType(), left, right)
 	}
 	return integerPromotion(left, right)
 }

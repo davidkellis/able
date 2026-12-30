@@ -1,0 +1,34 @@
+import exec_10_02_derive_rule_names.show.{Show, Names, Has}
+import exec_10_02_derive_rule_names.geo.{Line}
+
+struct Out { out: i64 }
+fn join(a: Out, b: String) -> Out { a }
+fn note(x: String) -> String { "wrong" }
+fn banner(x: String) -> String { "wrong" }
+fn tick() -> String { "wrong" }
+struct count { join: String, out: String, self_: ?i64 }
+impl Show for Out { fn show(self: Self) -> String { "mine" } }
+struct Box A B { a: A, b: Array B, tag: String }
+impl Show for Array T where T: Show { fn show(self: Self) -> String { s := ""; for x in self { s = `${s}${x.show()},` }; s } }
+struct Empty {}
+struct Pair { i64, String }
+derive Show, Names for count
+derive Show for Line
+derive Show for Box A B
+derive Show, Names for Empty
+derive Has (Array i64) for Pair
+struct U { u: Out }
+derive Show for U
+
+fn main() {
+  c := count { join: "j", out: "o", self_: nil }
+  print(c.show())
+  print(count.names())
+  print(Line { from: aa_vec(), to: aa_vec() }.show())
+  print(Box { a: 1_i64, b: ["q"], tag: "t" }.show())
+  print(Empty {}.show())
+  print(Pair { 1, "s" }.give([5]))
+  print(U { u: Out { out: 1 } }.show())
+}
+import exec_10_02_derive_rule_names.geo
+fn aa_vec() -> geo.Vec { geo.Vec { x: 1, y: 2 } }

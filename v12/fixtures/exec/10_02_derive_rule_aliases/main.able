@@ -1,0 +1,9 @@
+import exec_10_02_derive_rule_aliases.sh.{Show::Printable}
+import exec_10_02_derive_rule_aliases.sh
+struct P { x: i64 }
+derive Printable for P
+type Pt = P2
+struct P2 { x: i64, p: P }
+derive Printable for Pt
+Loud = derive Printable for P
+fn main() { print(P { x: 1 }.show()); print(P2 { x: 1, p: P { x: 2 } }.show()); print(Loud.show(P { x: 3 })) }

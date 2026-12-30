@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/derive"
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/parser"
 )
@@ -92,10 +93,11 @@ type spawnSite struct {
 }
 
 type gen struct {
-	failed                 failedNode        // the last error and where it arose
-	adaptingReturn         bool              // coercing a function result (mismatch wording)
-	region                 *designationScope // designations in effect at the code being lowered
-	staticSite             ast.Node          // the type-qualified call being lowered, for its designations
+	completingIfs          map[*ast.IfExpression]bool // see noteCompletingIfs
+	failed                 failedNode                 // the last error and where it arose
+	adaptingReturn         bool                       // coercing a function result (mismatch wording)
+	region                 *designationScope          // designations in effect at the code being lowered
+	staticSite             ast.Node                   // the type-qualified call being lowered, for its designations
 	arrayReserves          *privateArrayReserveState
 	loopRemainders         map[*ast.BinaryExpression]binding
 	preserveRuntimeCodec   bool
@@ -278,6 +280,7 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	if err := expandDerives(filename, module); err != nil {
 		return nil, err
 	}
+	derive.DropRules(module)
 	var sourcePlan *deadCodePlan
 	if !runtimeSourceFlag(dynamicSource) {
 		sourcePlan = planDeadCode([]deadCodeModule{{full: filename, ast: module}}, nil)
@@ -365,6 +368,7 @@ func (g *gen) prescan(fn *ast.FunctionDefinition) error {
 	if fn.ReturnType != nil && g.fn.ret.kind != kindVoid {
 		g.hint, g.hinted = g.fn.ret, true
 	}
+	g.noteCompletingIfs(fn.Body)
 	g.noteReturnedBindingContexts(fn.Body)
 	err := g.scanStmts(fn.Body.Body)
 	g.hint, g.hinted = savedHint, hadHint

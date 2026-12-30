@@ -1,0 +1,12 @@
+{
+  "description": "The example of the specification: derived beside written and named implementations",
+  "expect": {
+    "stdout": [
+      "true",
+      "2",
+      "true",
+      "Greater { }"
+    ],
+    "exit": 0
+  }
+}

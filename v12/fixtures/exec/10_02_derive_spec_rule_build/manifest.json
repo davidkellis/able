@@ -1,0 +1,11 @@
+{
+  "description": "The example of the specification: a derive rule that builds structs with field.Type",
+  "expect": {
+    "stdout": [
+      "1",
+      "text 2",
+      "3"
+    ],
+    "exit": 0
+  }
+}
