@@ -239,7 +239,7 @@ func (c *Checker) localFunctionSignature(def *ast.FunctionDefinition) FunctionTy
 			parentScope[name] = TypeParameterType{ParameterName: name}
 		}
 	}
-	collector := &declarationCollector{env: c.global, localTypeNames: c.localTypeNames}
+	collector := &declarationCollector{env: c.global, localTypeNames: c.localTypeNames, importedName: c.importedName}
 	collector.ensureFunctionGenericInference(def, parentScope)
 	for _, diagnostic := range collector.diags {
 		c.addDiagnostic(diagnostic)

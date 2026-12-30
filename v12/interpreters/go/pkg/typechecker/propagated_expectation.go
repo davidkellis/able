@@ -1,6 +1,10 @@
 package typechecker
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"maps"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // The expected type of `call()!`, `call()!!` and `call() or {..}` is that of
 // the call's success value (spec 7.1.4). The call's own failure members are
@@ -121,4 +125,36 @@ func (c *Checker) checkOutcomeWithExpectedType(env *Environment, expr ast.Expres
 		return diags, adopted
 	}
 	return append(diags, c.unboundedLiteralDiagnostics(expr, expected)...), actual
+}
+
+// liftedExpectation is the expected type as a call returning its own bare type
+// parameter C sees it. An outcome that does not meet C's bounds is reached
+// by lifting its success value: `items.collect()` as
+// a `!HashSet i64` collects a HashSet (spec 6.12, 7.1.4).
+func (c *Checker) liftedExpectation(fn FunctionType, expected Type, subst map[string]Type) Type {
+	param, ok := fn.Return.(TypeParameterType)
+	if !ok || !functionTypeParameterNames(fn)[param.ParameterName] {
+		return expected
+	}
+	success := stripOptionOrResultType(c, expected)
+	if success == nil || sameType(success, expected) {
+		return expected
+	}
+	using := c.callUsing
+	c.callUsing = nil
+	defer func() { c.callUsing = using }()
+	meets := func(typ Type) bool {
+		trial := maps.Clone(subst)
+		trial[param.ParameterName] = typ
+		for _, obligation := range substituteObligations(fn.Obligations, trial) {
+			if obligation.TypeParam == param.ParameterName && len(c.evaluateObligation(obligation)) != 0 {
+				return false
+			}
+		}
+		return true
+	}
+	if !meets(expected) {
+		return success
+	}
+	return expected
 }

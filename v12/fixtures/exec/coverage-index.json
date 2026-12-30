@@ -1116,5 +1116,11 @@
   {"id": "exec/06_01_02_float_literals_in_generic_calls", "status": "seeded", "spec_sections": ["6.1.1", "6.1.2", "7.1.4"], "focus": "an unsuffixed float literal argument waits for the type parameter's type"},
   {"id": "exec/10_03_05_using_interface_methods", "status": "seeded", "spec_sections": ["10.3.5"], "focus": "using clauses and declarations supply the bounds of interface methods"},
   {"id": "exec/10_03_05_using_library_default_methods", "status": "seeded", "spec_sections": ["10.3.5"], "focus": "using reaches default methods whose where clause bounds the element type"},
-  {"id": "exec/06_01_09_map_literal_interface_values", "status": "seeded", "spec_sections": ["4.1.7", "6.1.9"], "focus": "map literal values convert into an interface value type"}
+  {"id": "exec/06_01_09_map_literal_interface_values", "status": "seeded", "spec_sections": ["4.1.7", "6.1.9"], "focus": "map literal values convert into an interface value type"},
+  {"id": "exec/07_01_04_lifted_generic_results", "status": "seeded", "spec_sections": ["6.12", "7.1.4"], "focus": "a generic result whose bounds only the success type meets is lifted into the outcome"},
+  {"id": "exec/07_01_05_imported_names_in_function_types", "status": "seeded", "spec_sections": ["7.1.5"], "focus": "names of imported and kernel types in function types are not type parameters"},
+  {"id": "exec/04_06_01_recursive_union_containers", "status": "seeded", "spec_sections": ["4.6.1"], "focus": "unions that contain arrays, maps and generic applications of themselves"},
+  {"id": "exec/04_06_union_order_in_targets", "status": "seeded", "spec_sections": ["4.6", "10.2"], "focus": "implementations and parameters match a union written in another order"},
+  {"id": "exec/06_03_02_widened_arguments_of_bounded_owners", "status": "seeded", "spec_sections": ["6.3.2", "9.4"], "focus": "an argument widens to a parameter type that the owner bounds"},
+  {"id": "exec/10_02_bounded_elements_in_library_methods", "status": "seeded", "spec_sections": ["9.4", "13.5"], "focus": "library default methods over elements whose bound's implementation the library cannot see"}
 ]

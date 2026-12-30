@@ -65,13 +65,16 @@ func argumentDictionariesMatch(got, want valType, structs map[string]*structLayo
 		got = want
 		got.dictionaries = nil
 	}
+	if got.numeric() && want.numeric() && !got.same(want) {
+		return true // The argument widens; the proofs are those of the parameter's type.
+	}
 	for _, dictionary := range want.dictionaries {
 		if carriesDictionary(got, dictionary) || namedDictionary(dictionary) {
 			continue // The proof was chosen where the parameter was bound.
 		}
 		selected, err := selectTypeInterfaceImplementation(got, dictionary, structs)
-		if err != nil && len(got.dictionaries) == 0 && got.kind == kindStruct {
-			// A struct value carries no proof, and no implementation visible
+		if err != nil && len(got.dictionaries) == 0 && got.kind != kindInterface {
+			// The value carries no proof, and no implementation visible
 			// here contradicts the one chosen where its parameter was bound.
 			continue
 		}

@@ -32,7 +32,9 @@ func inferLambdaParameters(file string, module *ast.Module) error {
 	}
 	defer preserveLambdaProbeDeclarations(module)()
 	checker := typechecker.New()
-	checker.CheckWithoutImports()
+	checker.CheckWithoutImports(func(name string) bool {
+		return kernelLoadNames[name] || activeGlobals != nil && activeGlobals.home != nil && activeGlobals.home.names(name)
+	})
 	diags, err := checker.CheckModule(module)
 	if err != nil {
 		return fmt.Errorf("%s: callable inference: %w", file, err)

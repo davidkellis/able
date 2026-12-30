@@ -70,6 +70,7 @@ func (c *Checker) bindExpectedReturn(fn FunctionType, call *ast.FunctionCall, su
 		if bound, ok := subst[param.Name]; ok && !isPendingIntegerLiteral(bound) {
 			continue
 		}
+		expected = c.liftedExpectation(fn, expected, subst)
 		if !c.inferThroughExpectedInterface(fn.Return, expected, subst) {
 			_ = c.inferTypeArguments(fn.Return, expected, subst, call, -1)
 		}

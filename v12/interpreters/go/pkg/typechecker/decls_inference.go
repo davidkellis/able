@@ -158,6 +158,9 @@ func (c *declarationCollector) shouldInferGenericParameter(name string, known ma
 	if _, reserved := reservedTypeNames[name]; reserved {
 		return false, skipReserved
 	}
+	if c.importedName != nil && c.importedName(name) {
+		return false, skipKnownType
+	}
 	if c.env != nil {
 		if decl, exists := c.env.Lookup(name); exists {
 			switch decl.(type) {

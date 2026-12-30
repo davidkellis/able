@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // Expected types for generic calls (§7.1.4).
 //
@@ -317,4 +321,37 @@ func substituteTypeExprNames(expr ast.TypeExpression, mapping map[string]ast.Typ
 		return ast.NewUnionTypeExpression(members), true
 	}
 	return expr, true
+}
+
+// liftedHint is the expected type as a call returning its own bare type
+// parameter C sees it. An outcome that does not meet C's bounds is reached
+// by lifting its success value (spec 6.12): a
+// `collect()` expected to be a `!HashSet i64` collects a HashSet.
+func (g *gen) liftedHint(tmpl *fnSig, bound map[string]valType) valType {
+	name, simple := typeNameOf(tmpl.fn.ReturnType)
+	if !simple || !slices.Contains(tmpl.typeParams, name) || g.hint.kind != kindOption && g.hint.kind != kindResult && g.hint.kind != kindUnion {
+		return g.hint
+	}
+	success, err := g.outcomeSuccessType(g.hint)
+	if err != nil || success.kind == kindNever || success.same(g.hint) {
+		return g.hint
+	}
+	meets := func(typ valType) bool {
+		trial := copyEnv(bound)
+		trial[name] = typ
+		classes := tmpl.constraints[name]
+		if dependent, err := tmpl.resolveDependentBounds(g.structs, g.ifaces, trial); err == nil {
+			classes = append(append([]string(nil), classes...), dependent[name]...)
+		}
+		for _, class := range classes {
+			if !typeImplementsClass(typ, class, g.structs) {
+				return false
+			}
+		}
+		return true
+	}
+	if !meets(g.hint) {
+		return success
+	}
+	return g.hint
 }

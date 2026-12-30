@@ -23,6 +23,7 @@ type declarationCollector struct {
 	importedBindings map[string]Type
 	refreshingTypes  bool
 	structShapes     map[*ast.StructDefinition]structShape
+	importedName     func(name string) bool // set by CheckWithoutImports
 	// hktSelfConstructor is the bare constructor target of the constructor
 	// interface implementation being collected (`impl Mappable A for Opt`):
 	// there `Self` is `Opt A`, and `Self B` applies the constructor to B.
@@ -69,6 +70,7 @@ func (c *Checker) collectDeclarations(module *ast.Module) []Diagnostic {
 		})
 	}
 	collector := &declarationCollector{
+		importedName:     c.importedName,
 		env:              rootEnv,
 		origins:          c.nodeOrigins,
 		declNodes:        make(map[string]ast.Node),

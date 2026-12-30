@@ -5,7 +5,12 @@ package typechecker
 // some of the callee's type parameters open. Their names mean nothing at the
 // call, so its result and callback types become unknown instead of naming a
 // parameter that may not exist there, or is another one of the same name.
-func (c *Checker) CheckWithoutImports() { c.importsMissing = true }
+//
+// imported reports a name that an import or the kernel binds: an annotation
+// with that name does not declare a type parameter (spec 7.1.5).
+func (c *Checker) CheckWithoutImports(imported func(name string) bool) {
+	c.importsMissing, c.importedName = true, imported
+}
 
 // openParameters maps the type parameters an instantiated call left open to
 // the unknown type when imports are missing.

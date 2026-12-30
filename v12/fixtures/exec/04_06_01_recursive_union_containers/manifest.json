@@ -1,0 +1,13 @@
+{
+  "description": "unions that contain arrays, maps and generic applications of themselves",
+  "expect": {
+    "stdout": [
+      "2",
+      "8",
+      "array of 2",
+      "2",
+      "2"
+    ],
+    "exit": 0
+  }
+}

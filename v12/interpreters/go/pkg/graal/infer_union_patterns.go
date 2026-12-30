@@ -109,7 +109,11 @@ func internInlineUnion(variants []valType) valType {
 	if union := compileUnions[key]; union != nil {
 		return unionValueType(union, nil, variants)
 	}
-	union := &unionLayout{name: key, className: "able/prog/Ui_" + strings.Join(names, "_or_"), variants: eraseUnionVariants(variants)}
+	className := "able/prog/Ui_" + strings.Join(names, "_or_")
+	if union := allUnions[className]; compileUnions == nil && union != nil {
+		return unionValueType(union, nil, variants)
+	}
+	union := &unionLayout{name: key, className: className, variants: eraseUnionVariants(variants)}
 	registerUnion(key, union)
 	return unionValueType(union, nil, variants)
 }

@@ -68,6 +68,8 @@ func enterParameterTypes(fn *fnSig, structs map[string]*structLayout, ifaces map
 var bodyEvidence []*ifaceLayout
 
 func registerUnion(name string, layout *unionLayout) {
-	compileUnions[name] = layout
+	if compileUnions != nil { // a scope without unions of its own has none
+		compileUnions[name] = layout
+	}
 	allUnions[layout.className] = layout
 }

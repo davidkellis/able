@@ -1,0 +1,38 @@
+## The order in which a union's variants are written means nothing, neither in
+## the target of an implementation nor in a parameter (spec 4.6).
+interface Path for T { fn length(self: Self) -> i64 }
+impl Path for (String | i32) { fn length(self: Self) -> i64 { 1 } }
+impl Path for Array S where S: Path {
+  fn length(self: Self) -> i64 {
+    total := 0_i64
+    for step in self { total = total + step.length() }
+    total
+  }
+}
+struct Bad {}
+interface Kind for T { fn kind(self: Self) -> String }
+impl Kind for (bool | Array T | nil) { fn kind(self: Self) -> String { "array or bool" } }
+impl Kind for (T | Bad) where T: Display { fn kind(self: Self) -> String { self match { case _: Bad => "bad", case t => `value ${t}` } } }
+
+fn total(path: Path) -> i64 { path.length() }
+fn measure<P: Path>(path: P) -> i64 { path.length() }
+fn other<A>(value: String | Array A) -> i64 { value match { case s: String => 0, case items: Array A => items.len() } }
+struct Holder T { value: T }
+methods Holder (T | nil) { fn has(self: Self) -> bool { self.value match { case nil => false, case _ => true } } }
+
+fn main() -> void {
+  print(total([1, "a"]))
+  print(total(["a", 1, 2]))
+  mixed: Array (i32 | String) := [1, "b"]
+  print(measure(mixed))
+  one: i32 | String := 4
+  print(one.length())
+  flag: nil | bool | Array i64 := true
+  print(flag.kind())
+  bad: Bad | i64 := 5
+  print(bad.kind())
+  xs: Array i64 | String := [1, 2, 3]
+  print(other(xs))
+  h: Holder (nil | i64) := Holder { value: 3 }
+  print(h.has())
+}

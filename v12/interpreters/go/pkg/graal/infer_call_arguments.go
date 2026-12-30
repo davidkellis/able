@@ -56,7 +56,7 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 			tmpl.home.types.activate()
 			structs, ifaces = tmpl.home.structs, tmpl.home.ifaces
 		}
-		err := bindTypeExpr(tmpl.fn.ReturnType, g.hint, candidate, params, structs, ifaces, nil)
+		err := bindTypeExpr(tmpl.fn.ReturnType, g.liftedHint(tmpl, bound), candidate, params, structs, ifaces, nil)
 		if err != nil {
 			candidate = copyEnv(bound)
 			if g.bindThroughExpectedInterface(tmpl, g.hint, candidate, params, structs, ifaces) {

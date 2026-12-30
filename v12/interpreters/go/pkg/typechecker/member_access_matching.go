@@ -210,18 +210,7 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 		return matchFunctionArgument(actual, p, subst)
 	case UnionLiteralType:
 		if actualUnion, ok := actual.(UnionLiteralType); ok {
-			if len(actualUnion.Members) != len(p.Members) {
-				return false, 0
-			}
-			score := 0
-			for i := range p.Members {
-				ok, s := matchTypeArgument(actualUnion.Members[i], p.Members[i], subst)
-				if !ok {
-					return false, 0
-				}
-				score += s
-			}
-			return true, score
+			return matchUnionMembers(actualUnion.Members, p.Members, subst)
 		}
 	}
 	if typesEquivalentForSignature(actual, pattern) {
@@ -233,7 +222,13 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 // matchNamedUnion matches two uses of one named union. An applied union
 // (`Expr i32`) carries its arguments in its members' types only.
 func matchNamedUnion(actual, pattern Type, subst map[string]Type) (bool, int) {
-	have, want := namedUnionMembers(actual), namedUnionMembers(pattern)
+	// The arguments decide where they are known: a union that contains itself
+	// (`union Tree = i64 | Array Tree`) has no finite list of members to match.
+	have, haveKnown := namedUnionArguments(actual)
+	want, wantKnown := namedUnionArguments(pattern)
+	if !haveKnown || !wantKnown || len(have) != len(want) {
+		have, want = namedUnionMembers(actual), namedUnionMembers(pattern)
+	}
 	if len(have) != len(want) {
 		return true, 0
 	}
@@ -246,6 +241,22 @@ func matchNamedUnion(actual, pattern Type, subst map[string]Type) (bool, int) {
 		score += s
 	}
 	return true, min(score, 1)
+}
+
+// namedUnionArguments lists the type arguments of a named union, and reports
+// whether they are known: a generic union may be written without them.
+func namedUnionArguments(t Type) ([]Type, bool) {
+	switch union := t.(type) {
+	case UnionType:
+		if len(union.arguments) != 0 {
+			return union.arguments, true
+		}
+		return nil, len(union.TypeParams) == 0 && (union.declared == nil || len(union.declared.TypeParams) == 0)
+	case AppliedType:
+		_, ok := union.Base.(UnionType)
+		return union.Arguments, ok
+	}
+	return nil, false
 }
 
 func namedUnionMembers(t Type) []Type {
@@ -348,17 +359,10 @@ func matchFunctionArgument(actual Type, pattern FunctionType, subst map[string]T
 
 func matchUnionLiteralTarget(object Type, target UnionLiteralType, params []GenericParamSpec) (map[string]Type, int, bool) {
 	if objUnion, ok := resultAsUnion(object).(UnionLiteralType); ok {
-		if len(objUnion.Members) != len(target.Members) {
-			return nil, 0, false
-		}
 		subst := make(map[string]Type)
-		score := 0
-		for i := range target.Members {
-			ok, s := matchTypeArgument(objUnion.Members[i], target.Members[i], subst)
-			if !ok {
-				return nil, 0, false
-			}
-			score += s
+		ok, score := matchUnionMembers(objUnion.Members, target.Members, subst)
+		if !ok {
+			return nil, 0, false
 		}
 		return finalizeMatchResult(subst, params, score)
 	}

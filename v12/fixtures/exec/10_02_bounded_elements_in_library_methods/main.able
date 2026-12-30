@@ -1,0 +1,34 @@
+## `map` on an array in generic code whose element type has a bound that is
+## met by an implementation the library cannot see (spec 9.4, 13.5).
+import able.collections.array
+struct Text { value: String }
+struct Items { items: Array Value }
+union Value = Text | Items
+interface ToValue for T { fn to_value(self: Self) -> Value; }
+impl ToValue for String { fn to_value(self: Self) -> Value { Text { value: self } } }
+impl ToValue for Value { fn to_value(self: Self) -> Value { self } }
+impl ToValue for i64 { fn to_value(self: Self) -> Value { Text { value: `${self}` } } }
+impl ToValue for Array T where T: ToValue {
+  fn to_value(self: Self) -> Value { Items { items: self.map(fn(item: T) -> Value { item.to_value() }) } }
+}
+fn converted<T: ToValue>(xs: Array T) -> Array Value { xs.map(fn(item: T) -> Value { item.to_value() }) }
+fn copied<T: ToValue>(xs: Array T) -> Array T { xs.map(fn(item: T) -> T { item }) }
+fn kept<T: ToValue>(xs: Array T) -> Array T { xs.filter { item => item.to_value() match { case _: Items => false, case _ => true } } }
+fn count(value: ToValue) -> i64 {
+  value.to_value() match { case Items { items } => items.len(), case _ => 1 }
+}
+
+fn main() -> void {
+  value: Value := Text { value: "a" }
+  other: Value := Items { items: [value] }
+  print(converted(["a"]).len())
+  print(converted([value, value]).len())
+  print(converted([1_i64, 2, 3]).len())
+  print(copied([1_i64, 2]).len())
+  print(copied([value]).len())
+  print(kept([value, other]).len())
+  print(kept([4_i64]).len())
+  print(count("a"))
+  print(count(["a", "b"]))
+  print(count([value, value, value]))
+}
