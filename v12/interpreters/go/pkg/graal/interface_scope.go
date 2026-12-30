@@ -28,14 +28,25 @@ type interfaceImplementation struct {
 	contextual    bool
 }
 
+// packageIdentity names the package compiled as name. A program without
+// imports compiles under its file name, but packages defined at run time
+// import it by its package name.
+func packageIdentity(name string) string {
+	if program := scopedProgram; program != nil && program.packageName != "" && name == program.Entry {
+		return program.packageName
+	}
+	return name
+}
+
 func implementationInterface(iface *ifaceLayout, definition *ast.ImplementationDefinition, filename string, index int, target valType, contractKey string) *ifaceLayout {
 	copyIface := *iface
 	if copyIface.origin == nil {
 		copyIface.origin = iface
 	}
+	declared := "p" + hex.EncodeToString([]byte(packageIdentity(filename))) + fmt.Sprintf("_%d", index)
 	copyIface.implementation = &interfaceImplementation{
-		id:            "p" + hex.EncodeToString([]byte(filename)) + fmt.Sprintf("_%d", index) + dictionarySpecKey(target),
-		declarationID: "p" + hex.EncodeToString([]byte(filename)) + fmt.Sprintf("_%d", index),
+		id:            declared + dictionarySpecKey(target),
+		declarationID: declared,
 		filename:      filename,
 		site:          activeGlobals, private: definition.IsPrivate,
 		target:     target,

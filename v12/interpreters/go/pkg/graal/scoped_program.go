@@ -25,6 +25,8 @@ type scopedModuleSource struct {
 }
 
 type scopedProgramSource struct {
+	packageName string // of a single source file, when it has one
+
 	Context  *scopedCompilerContext        `json:"context,omitempty"`
 	Version  int                           `json:"version"`
 	Entry    string                        `json:"entry"`

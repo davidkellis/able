@@ -87,6 +87,9 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		prefix := ""
 		if mod.Package != program.Entry.Package {
 			prefix = packageNominalPrefix(mod.Package)
+			if context := compilingDynamicGlobals; context != nil && mod.Package == context.program {
+				noteNominalPrefixes(mod, "")
+			}
 		}
 		scope, err := compilePackage(mod.Package, mod.AST, prefix, units)
 		if err != nil {

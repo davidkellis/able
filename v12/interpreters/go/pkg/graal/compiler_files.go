@@ -47,6 +47,10 @@ func compileFileUnit(path, contextEntry string, dynamicSource ...bool) ([]byte, 
 	if err != nil {
 		return nil, err
 	}
+	if compilingDynamicGlobals != nil && contextEntry != path {
+		// A program started from an archive may have no source to name it.
+		compilingDynamicGlobals.program, _ = programPackage(modParser, contextEntry)
+	}
 	compile := func() ([]byte, error) {
 		return withDeadCodeFallback(func() ([]byte, error) {
 			return compileFileBody(path, source, module, searchPaths, dynamicSource...)

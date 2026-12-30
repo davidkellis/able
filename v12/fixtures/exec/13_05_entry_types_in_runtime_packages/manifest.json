@@ -1,0 +1,20 @@
+{
+  "description": "types of the entry package are shared with packages defined at run time",
+  "expect": {
+    "stdout": [
+      "rex",
+      "6",
+      "Quiet",
+      "zero",
+      "quiet",
+      "n2",
+      "called",
+      "called",
+      "changed",
+      "s!",
+      "cat 9",
+      "new 1"
+    ],
+    "exit": 0
+  }
+}

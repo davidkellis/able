@@ -1129,5 +1129,8 @@
   {"id": "exec/05_02_05_array_pattern_of_array_unions", "status": "seeded", "spec_sections": ["5.2.5", "8.1"], "focus": "an array pattern matches every array member of a union"},
   {"id": "exec/10_02_05_own_implementation_before_union", "status": "seeded", "spec_sections": ["9.4", "10.2.5"], "focus": "a type's own implementation comes before that of a union it belongs to"},
   {"id": "exec/13_06_dynamic_generic_lambda_values", "status": "seeded", "spec_sections": ["7.2", "13.6"], "focus": "a package-level generic lambda of a dynamic package serves later definitions"},
-  {"id": "exec/06_01_08_nested_generic_union_literals", "status": "seeded", "spec_sections": ["4.6", "6.1.8"], "focus": "inferred type arguments of literals name generic unions with their arguments"}
+  {"id": "exec/06_01_08_nested_generic_union_literals", "status": "seeded", "spec_sections": ["4.6", "6.1.8"], "focus": "inferred type arguments of literals name generic unions with their arguments"},
+  {"id": "exec/13_05_entry_types_in_runtime_packages", "status": "seeded", "spec_sections": ["6.10", "13.5"], "focus": "types of the entry package are shared with packages defined at run time"},
+  {"id": "exec/06_03_05_casts_of_dynamic_values", "status": "seeded", "spec_sections": ["6.3.5", "6.3.5.1", "13.5"], "focus": "as and as? narrow values of run-time packages to any type"},
+  {"id": "exec/07_01_04_diverging_callbacks", "status": "seeded", "spec_sections": ["7.1.4", "11.3"], "focus": "callbacks that never return do not determine a type parameter"}
 ]

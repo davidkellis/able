@@ -95,7 +95,7 @@ func foreignScopeName(home *pkgScope) string {
 	if home.dynamicSource {
 		return "@dynamic"
 	}
-	return home.full
+	return packageIdentity(home.full)
 }
 
 // foreignAdapterScope lists the calling package and those whose

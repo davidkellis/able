@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/parser"
 )
 
@@ -255,6 +256,11 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	resetCompileState()
 	scopedProgram = &scopedProgramSource{Version: 1, Entry: filename, Dir: currentSourceDirectory(), Single: true, Dynamic: runtimeSourceFlag(dynamicSource), Context: captureScopedCompilerContext(),
 		Modules: []scopedModuleSource{{Name: filename, Files: []scopedSourceFile{{Path: filename, Source: string(source)}}}}}
+	if !runtimeSourceFlag(dynamicSource) {
+		if name, err := driver.FilePackage(filename); err == nil {
+			scopedProgram.packageName = name
+		}
+	}
 	if len(incomingScopedProgram) != 0 {
 		if err := restoreScopedProgramMetadata(); err != nil {
 			return nil, err
