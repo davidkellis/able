@@ -21,9 +21,16 @@ const appendHarnessSetup = `
 
 func runAppendHarness(t *testing.T, body string, sources map[string]string, want string) {
 	t.Helper()
-	jar := compileJar(t, "append_harness.able", primitiveAppendLoop+`;fn main()->void{}`)
+	runAppendHarnessFor(t, primitiveAppendLoop, appendHarnessSetup+body, sources, want)
+}
+
+// runAppendHarnessFor runs Java code against the compiled Able functions.
+// Given sources replace the runtime classes of the same name.
+func runAppendHarnessFor(t *testing.T, functions, body string, sources map[string]string, want string) {
+	t.Helper()
+	jar := compileJar(t, "append_harness.able", functions+"\nfn main()->void{}")
 	dir := t.TempDir()
-	sources["AppendHarness.java"] = "public class AppendHarness {" + appendHarnessSetup + body + "}"
+	sources["AppendHarness.java"] = "public class AppendHarness {" + body + "}"
 	args := []string{"-cp", jar, "-d", dir}
 	for name, text := range sources {
 		path := filepath.Join(dir, name)

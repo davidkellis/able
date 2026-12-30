@@ -1,123 +1,138 @@
 package graal
 
-// Copy only up to the current capacity and scheduler boundary. Invoke the
-// original native push for growth, so allocation failures retain the same prefix
-// and the public capacity follows exactly the per-element growth policy.
-func (g *gen) emitPrimitiveAppendFunction() (bool, error) {
-	plan, ok := g.primitiveAppendProof()
-	if !ok {
-		return false, nil
-	}
+// emitPrimitiveAppend goes at the head of a loop that primitiveAppendPlan
+// describes. It copies as many elements as one step can take and returns to
+// head; otherwise it falls through to the original iteration. That iteration
+// alone ends the loop, reads outside the source, grows the target and raises,
+// so errors keep the same prefix and capacities follow the growth of push.
+func (g *gen) emitPrimitiveAppend(plan primitiveAppendPlan, chunk binding, head string) {
 	a := g.a
 	layout := layoutArray(plan.source.typ.class, *plan.source.typ.elem)
-	freshInt := func() int {
-		slot := g.fieldTransportSlot(boolType(), true).slot
-		a.iconst(0)
-		a.istore(slot)
-		return slot
+	one, separate := g.fresh("append_one"), g.fresh("append_separate")
+	source := func() { g.load(plan.source.slot, plan.source.typ) }
+	target := func() { g.load(plan.target.slot, plan.target.typ) }
+	index := func() { g.load(plan.counter.slot, plan.counter.typ) }
+	size := func() { a.getfield(layout.className, "size", "I") }
+	data := func() { a.getfield(layout.className, "data", layout.dataDesc) }
+	bound := func() {
+		switch {
+		case plan.sourceLength:
+			source()
+			size()
+			a.i2l()
+		case plan.bound != nil:
+			g.load(plan.bound.slot, plan.bound.typ)
+		default:
+			a.lconst(plan.literal)
+		}
 	}
-	count, index, free, chunk := freshInt(), freshInt(), freshInt(), freshInt()
-	g.load(plan.source.slot, plan.source.typ)
-	a.getfield(layout.className, "size", "I")
-	a.istore(count)
-	head, single, charge, pollDone, end := g.fresh("copy_head"), g.fresh("copy_single"), g.fresh("copy_charge"), g.fresh("copy_polled"), g.fresh("copy_end")
 	previous := a.backedge
-	a.backedge = nil
+	a.backedge = nil // The budget is charged for each element copied.
 	defer func() { a.backedge = previous }()
-	a.label(head)
-	a.iload(index)
-	a.iload(count)
-	a.ifIcmp(0xa2, end)
-	g.load(plan.target.slot, plan.target.typ)
-	a.getfield(layout.className, "data", layout.dataDesc)
+
+	index()
+	bound()
+	a.lcmp()
+	a.ifBranch(0x9c, one)
+	index()
+	a.lconst(0)
+	a.lcmp()
+	a.ifBranch(0x9b, one)
+	index()
+	source()
+	size()
+	a.i2l()
+	a.lcmp()
+	a.ifBranch(0x9c, one)
+	target()
+	data()
 	a.arraylength()
-	g.load(plan.target.slot, plan.target.typ)
-	a.getfield(layout.className, "size", "I")
+	target()
+	size()
 	a.isub()
-	a.istore(free)
-	a.iload(free)
-	a.ifBranch(0x9e, single)
+	a.istore(chunk.slot)
+	a.iload(chunk.slot)
+	a.ifBranch(0x9e, one)
 
 	// Distinct Array objects can expose one backing buffer. A forward source
 	// loop may then observe its own earlier writes; memmove cannot replace it.
-	separate := g.fresh("copy_separate")
-	g.load(plan.target.slot, plan.target.typ)
-	g.load(plan.source.slot, plan.source.typ)
+	// One object appended to itself writes beyond every element it reads.
+	target()
+	source()
 	a.pop(vtObject)
 	a.pop(vtObject)
-	a.branch(0xa5, separate) // if_acmpeq: self-append writes beyond the source.
-	g.load(plan.target.slot, plan.target.typ)
-	a.getfield(layout.className, "data", layout.dataDesc)
-	g.load(plan.source.slot, plan.source.typ)
-	a.getfield(layout.className, "data", layout.dataDesc)
+	a.branch(0xa5, separate) // if_acmpeq
+	target()
+	data()
+	source()
+	data()
 	a.pop(vtObject)
 	a.pop(vtObject)
-	a.branch(0xa5, single)
+	a.branch(0xa5, one)
 	a.label(separate)
-	a.iload(count)
-	a.iload(index)
-	a.isub()
-	a.iload(free)
-	a.invoke(0xb8, "java/lang/Math", "min", "(II)I", false)
+
+	// 0 <= index < min(size, bound), so neither difference can overflow.
+	a.iload(chunk.slot)
 	a.iload(g.schedulerBudget)
 	a.invoke(0xb8, "java/lang/Math", "min", "(II)I", false)
-	a.istore(chunk)
-	g.load(plan.source.slot, plan.source.typ)
-	a.getfield(layout.className, "data", layout.dataDesc)
-	a.iload(index)
-	g.load(plan.target.slot, plan.target.typ)
-	a.getfield(layout.className, "data", layout.dataDesc)
-	g.load(plan.target.slot, plan.target.typ)
-	a.getfield(layout.className, "size", "I")
-	a.iload(chunk)
+	source()
+	size()
+	index()
+	a.l2i()
+	a.isub()
+	a.invoke(0xb8, "java/lang/Math", "min", "(II)I", false)
+	if !plan.sourceLength {
+		a.i2l()
+		bound()
+		index()
+		a.lsub()
+		a.invoke(0xb8, "java/lang/Math", "min", "(JJ)J", false)
+		a.l2i()
+	}
+	a.istore(chunk.slot)
+	source()
+	data()
+	index()
+	a.l2i()
+	target()
+	data()
+	target()
+	size()
+	a.iload(chunk.slot)
 	a.invoke(0xb8, "java/lang/System", "arraycopy", "(Ljava/lang/Object;ILjava/lang/Object;II)V", false)
-	g.load(plan.target.slot, plan.target.typ)
+	target()
 	a.dup()
-	a.getfield(layout.className, "size", "I")
-	a.iload(chunk)
+	size()
+	a.iload(chunk.slot)
 	a.iadd()
 	a.putfield(layout.className, "size", "I")
-	a.iload(index)
-	a.iload(chunk)
-	a.iadd()
-	a.istore(index)
-	a.iload(g.schedulerBudget)
-	a.iload(chunk)
-	a.isub()
-	a.istore(g.schedulerBudget)
-	a.gotoLabel(charge)
-
-	a.label(single)
-	g.load(plan.target.slot, plan.target.typ)
-	g.load(plan.source.slot, plan.source.typ)
-	a.iload(index)
+	index()
+	a.iload(chunk.slot)
 	a.i2l()
-	a.invoke(0xb6, layout.className, "get", "(J)"+layout.elem.descriptor(), true)
-	a.invoke(0xb6, layout.className, "push", "("+layout.elem.descriptor()+")V", true)
-	a.iload(index)
-	a.iconst(1)
-	a.iadd()
-	a.istore(index)
+	a.ladd()
+	g.store(plan.counter.slot, plan.counter.typ)
 	a.iload(g.schedulerBudget)
-	a.iconst(1)
+	a.iload(chunk.slot)
 	a.isub()
 	a.istore(g.schedulerBudget)
-	a.label(charge)
 	a.iload(g.schedulerBudget)
 	a.ifBranch(0x9d, head)
+	polled := g.fresh("append_polled")
 	a.pollingEnabled()
-	a.ifBranch(0x99, pollDone)
+	a.ifBranch(0x99, polled)
 	a.invoke(0xb8, futuresClass, "poll", "()V", false)
-	a.label(pollDone)
+	a.label(polled)
 	a.iconst(schedulerQuantum)
 	a.istore(g.schedulerBudget)
 	a.gotoLabel(head)
-	a.label(end)
-	if g.fn.ret.kind == kindUnit {
-		g.emitUnit()
-		a.areturn()
-	} else {
-		a.retV()
-	}
-	return true, nil
+	a.label(one)
+}
+
+// appendChunkSlot is the int local the bulk step uses. It is set before the
+// loop head, so every path into the head agrees on its type.
+func (g *gen) appendChunkSlot() binding {
+	chunk := g.fieldTransportSlot(boolType(), true)
+	g.a.iconst(0)
+	g.a.istore(chunk.slot)
+	return chunk
 }

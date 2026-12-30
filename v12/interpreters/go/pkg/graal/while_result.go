@@ -57,24 +57,21 @@ func (g *gen) emitWhileValue(loop *ast.WhileLoop, asValue bool) (valType, error)
 		g.store(result.slot, result.typ)
 	}
 	defer g.enterWhileAdditionGuards(loop)()
-	if emitted, typ, err := g.emitRemainderLoop(loop, asValue, result); emitted || err != nil {
-		return typ, err
-	}
-	if emitted, typ, err := g.emitOpenBoundLoop(loop, asValue, result); emitted || err != nil {
-		return typ, err
-	}
-	if emitted, typ, err := g.emitIndexRangeLoop(loop, asValue, result); emitted || err != nil {
-		return typ, err
-	}
-	if emitted, typ, err := g.emitReductionChunks(loop, asValue, result); emitted || err != nil {
-		return typ, err
-	}
-	if emitted, typ, err := g.emitPrimitiveChunks(loop, asValue, result); emitted || err != nil {
-		return typ, err
+	appends, bulk := g.whileAppendProof(loop)
+	if !bulk {
+		if emitted, typ, err := g.emitWhileForms(loop, asValue, result); emitted || err != nil {
+			return typ, err
+		}
 	}
 	head, end := g.fresh("while"), g.fresh("wend")
 	base := append([]vinfo(nil), g.a.stack...)
-	g.a.label(head)
+	if bulk {
+		chunk := g.appendChunkSlot()
+		g.a.label(head)
+		g.emitPrimitiveAppend(appends, chunk, head)
+	} else {
+		g.a.label(head)
+	}
 	if !whileAlways(loop) {
 		if err := g.emitCondition(loop.Condition); err != nil {
 			return valType{}, err
@@ -101,6 +98,26 @@ func (g *gen) emitWhileValue(loop *ast.WhileLoop, asValue bool) (valType, error)
 		return result.typ, nil
 	}
 	return valType{kind: kindVoid}, nil
+}
+
+// emitWhileForms tries the lowerings that replace the whole loop.
+func (g *gen) emitWhileForms(loop *ast.WhileLoop, asValue bool, result binding) (bool, valType, error) {
+	if emitted, typ, err := g.emitRemainderLoop(loop, asValue, result); emitted || err != nil {
+		return true, typ, err
+	}
+	if emitted, typ, err := g.emitOpenBoundLoop(loop, asValue, result); emitted || err != nil {
+		return true, typ, err
+	}
+	if emitted, typ, err := g.emitIndexRangeLoop(loop, asValue, result); emitted || err != nil {
+		return true, typ, err
+	}
+	if emitted, typ, err := g.emitReductionChunks(loop, asValue, result); emitted || err != nil {
+		return true, typ, err
+	}
+	if emitted, typ, err := g.emitPrimitiveChunks(loop, asValue, result); emitted || err != nil {
+		return true, typ, err
+	}
+	return false, valType{}, nil
 }
 
 func whileAlways(loop *ast.WhileLoop) bool {

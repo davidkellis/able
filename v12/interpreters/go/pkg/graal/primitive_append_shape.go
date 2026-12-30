@@ -2,127 +2,235 @@ package graal
 
 import "able/interpreter-go/pkg/ast"
 
+// primitiveAppendPlan describes a loop that appends the elements of source
+// from the counter up to a bound to target. A nil bound is source.len().
 type primitiveAppendPlan struct {
-	source binding
-	target binding
+	source, target, counter binding
+	bound                   *binding
+	literal                 int64
+	sourceLength            bool
 }
 
-// Recognize an entire effect-free forward append loop, independently of the
-// function's name or package. Actual member selection is checked separately.
-func (g *gen) primitiveAppendProof() (primitiveAppendPlan, bool) {
-	fn := g.fn
-	if fn == nil || fn.fn == nil || fn.fn.Body == nil || len(fn.params) != 2 || len(fn.fn.Params) != 2 ||
-		len(fn.captureNames) != 0 || len(fn.polyCaptures) != 0 || fn.kernelDelegate ||
-		fn.ret.kind != kindVoid && fn.ret.kind != kindUnit || g.schedulerBudget < 0 ||
-		g.inDynamicRealm() || fn.importedProducer != nil || len(g.dynNames) != 0 {
+type primitiveAppendNames struct {
+	counter, bound, source, target string
+	limit                          ast.Expression
+	read                           *ast.FunctionCall
+	push                           *ast.FunctionCall
+	step                           *ast.AssignmentExpression
+	optional                       bool // read is get, not read_slot
+	value                          *ast.TypedPattern
+}
+
+// whileAppendProof accepts
+//
+//	while i < bound { target.push(source.read_slot(i)); i = i + 1 }
+//
+// and the same loop with source.get(i) matched to push the present value.
+func (g *gen) whileAppendProof(loop *ast.WhileLoop) (primitiveAppendPlan, bool) {
+	if loop.Body == nil || len(loop.Body.Body) != 2 {
 		return primitiveAppendPlan{}, false
 	}
-	array := fn.params[0]
-	if array.kind != kindArray || array.elem == nil || !array.same(fn.params[1]) || dictionarySpecKey(array) != "" {
-		return primitiveAppendPlan{}, false
-	}
-	switch array.elem.kind {
-	case kindLong, kindBool, kindFloat, kindDouble:
-	default:
-		return primitiveAppendPlan{}, false
-	}
-	body := fn.fn.Body.Body
-	if len(body) != 3 {
-		return primitiveAppendPlan{}, false
-	}
-	countDecl, count := appendDeclaration(body[0])
-	indexDecl, index := appendDeclaration(body[1])
-	loop, ok := body[2].(*ast.LoopExpression)
-	if countDecl == nil || indexDecl == nil || !appendInteger(indexDecl.Right, 0) || !ok || loop.Body == nil || len(loop.Body.Body) != 3 {
-		return primitiveAppendPlan{}, false
-	}
-	length, ok := countDecl.Right.(*ast.FunctionCall)
+	condition, ok := loop.Condition.(*ast.BinaryExpression)
 	if !ok {
 		return primitiveAppendPlan{}, false
 	}
-	member, ok := length.Callee.(*ast.MemberAccessExpression)
-	if !ok {
-		return primitiveAppendPlan{}, false
+	switch condition.Operator {
+	case "<":
+		return g.appendRangeProof(condition.Left, condition.Right, loop.Body.Body)
+	case ">":
+		return g.appendRangeProof(condition.Right, condition.Left, loop.Body.Body)
 	}
-	source, ok := member.Object.(*ast.Identifier)
-	if !ok || !appendMember(length, source.Name, "len", 0) || !g.appendPrivateCounter(count) || !g.appendPrivateCounter(index) {
-		return primitiveAppendPlan{}, false
-	}
-	params := [2]string{}
-	for i, parameter := range fn.fn.Params {
-		id, ok := parameter.Name.(*ast.Identifier)
-		if !ok {
-			return primitiveAppendPlan{}, false
-		}
-		params[i] = id.Name
-	}
-	target := params[0]
-	if source.Name == target {
-		target = params[1]
-	} else if source.Name != params[1] {
-		return primitiveAppendPlan{}, false
-	}
-	if params[0] == params[1] || count == index || count == source.Name || count == target || index == source.Name || index == target {
+	return primitiveAppendPlan{}, false
+}
+
+// loopAppendProof accepts the same body behind `if i >= bound { break }`.
+func (g *gen) loopAppendProof(loop *ast.LoopExpression) (primitiveAppendPlan, bool) {
+	if loop.Body == nil || len(loop.Body.Body) != 3 {
 		return primitiveAppendPlan{}, false
 	}
 	guard, ok := loop.Body.Body[0].(*ast.IfExpression)
-	if !ok || !appendPlainIf(guard) || !appendBinary(guard.IfCondition, ">=", index, count) || len(guard.IfBody.Body) != 1 {
+	if !ok || !appendPlainIf(guard) || len(guard.IfBody.Body) != 1 {
 		return primitiveAppendPlan{}, false
 	}
 	stop, ok := guard.IfBody.Body[0].(*ast.BreakStatement)
 	if !ok || stop.Label != nil || stop.Value != nil {
 		return primitiveAppendPlan{}, false
 	}
-	match, ok := loop.Body.Body[1].(*ast.MatchExpression)
-	if !ok || len(match.Clauses) != 2 {
-		return primitiveAppendPlan{}, false
-	}
-	get, ok := match.Subject.(*ast.FunctionCall)
-	if !ok || !appendMember(get, source.Name, "get", 1) || !appendIdentifier(get.Arguments[0], index) {
-		return primitiveAppendPlan{}, false
-	}
-	absent, present := match.Clauses[0], match.Clauses[1]
-	if absent == nil || present == nil || absent.Guard != nil || present.Guard != nil {
-		return primitiveAppendPlan{}, false
-	}
-	nilPattern, ok := absent.Pattern.(*ast.LiteralPattern)
+	condition, ok := guard.IfCondition.(*ast.BinaryExpression)
 	if !ok {
 		return primitiveAppendPlan{}, false
 	}
-	if _, ok := nilPattern.Literal.(*ast.NilLiteral); !ok || !appendEmpty(absent.Body) {
+	switch condition.Operator {
+	case ">=":
+		return g.appendRangeProof(condition.Left, condition.Right, loop.Body.Body[1:])
+	case "<=":
+		return g.appendRangeProof(condition.Right, condition.Left, loop.Body.Body[1:])
+	}
+	return primitiveAppendPlan{}, false
+}
+
+// appendRangeProof proves that an iteration reads one element, appends it and
+// steps the counter, with no other effect. It depends on neither the function
+// nor its package; the members selected are checked, not their names alone.
+func (g *gen) appendRangeProof(counter, limit ast.Expression, body []ast.Statement) (primitiveAppendPlan, bool) {
+	fn := g.fn
+	if fn == nil || g.schedulerBudget < 0 || g.inDynamicRealm() || fn.importedProducer != nil || len(g.dynNames) != 0 {
 		return primitiveAppendPlan{}, false
 	}
-	typed, ok := present.Pattern.(*ast.TypedPattern)
+	index, ok := counter.(*ast.Identifier)
 	if !ok {
 		return primitiveAppendPlan{}, false
 	}
-	value, ok := typed.Pattern.(*ast.Identifier)
-	if !ok || value.Name == count || value.Name == index || value.Name == source.Name || value.Name == target {
+	names := primitiveAppendNames{counter: index.Name, limit: limit}
+	if !names.transfer(body[0]) || !names.advance(body[1]) || names.source == names.counter || names.target == names.counter {
 		return primitiveAppendPlan{}, false
 	}
-	element, err := resolveTypeEnv(typed.TypeAnnotation, g.structs, g.ifaces, g.subst)
+	plan := primitiveAppendPlan{}
+	if plan.source, ok = g.appendArray(names.source); !ok {
+		return primitiveAppendPlan{}, false
+	}
+	if plan.target, ok = g.appendArray(names.target); !ok || !plan.source.typ.same(plan.target.typ) {
+		return primitiveAppendPlan{}, false
+	}
+	if !g.appendPrivateCounter(names.counter) {
+		return primitiveAppendPlan{}, false
+	}
+	plan.counter, _ = g.lookupBinding(names.counter)
+	if next, found := g.assignmentBinding(names.step, names.counter); !found || next.slot != plan.counter.slot {
+		return primitiveAppendPlan{}, false
+	}
+	array := plan.source.typ
+	if !g.appendBound(&plan, &names) || !g.appendNativeCall(names.push, array, valType{kind: kindVoid}) {
+		return primitiveAppendPlan{}, false
+	}
+	if !names.optional {
+		return plan, g.appendNativeCall(names.read, array, *array.elem)
+	}
+	value := names.value.Pattern.(*ast.Identifier).Name
+	if value == names.counter || value == names.bound || value == names.source || value == names.target {
+		return primitiveAppendPlan{}, false
+	}
+	element, err := resolveTypeEnv(names.value.TypeAnnotation, g.structs, g.ifaces, g.subst)
 	if err != nil || !valueType(element).same(*array.elem) {
 		return primitiveAppendPlan{}, false
 	}
-	push, ok := present.Body.(*ast.FunctionCall)
-	if !ok || !appendMember(push, target, "push", 1) || !appendIdentifier(push.Arguments[0], value.Name) || !appendIncrement(loop.Body.Body[2], index) {
-		return primitiveAppendPlan{}, false
+	return plan, g.appendGetter(names.read, array)
+}
+
+// appendArray returns a local array of primitive elements.
+func (g *gen) appendArray(name string) (binding, bool) {
+	array, found := g.lookupBinding(name)
+	if !found || array.slot < 0 || array.typ.kind != kindArray || array.typ.elem == nil || dictionarySpecKey(array.typ) != "" ||
+		g.undefinedSlots[array.slot] != "" || g.scalarArrays != nil && g.scalarArrays.elided[array.slot] {
+		return binding{}, false
 	}
-	src, srcOK := g.lookupBinding(source.Name)
-	dst, dstOK := g.lookupBinding(target)
-	if !srcOK || !dstOK || src.slot < 0 || dst.slot < 0 || g.undefinedSlots[src.slot] != "" || g.undefinedSlots[dst.slot] != "" {
-		return primitiveAppendPlan{}, false
+	switch array.typ.elem.kind {
+	case kindLong, kindBool, kindFloat, kindDouble:
+	default:
+		return binding{}, false
 	}
-	if _, cell := g.cellSlot(src.slot); cell {
-		return primitiveAppendPlan{}, false
+	_, cell := g.cellSlot(array.slot)
+	return array, !cell
+}
+
+// appendBound accepts a local the body does not write, a literal and the
+// current length of the source.
+func (g *gen) appendBound(plan *primitiveAppendPlan, names *primitiveAppendNames) bool {
+	switch limit := names.limit.(type) {
+	case *ast.Identifier:
+		names.bound = limit.Name
+		if limit.Name == names.counter || !g.appendPrivateCounter(limit.Name) {
+			return false
+		}
+		bound, _ := g.lookupBinding(limit.Name)
+		plan.bound = &bound
+		return true
+	case *ast.FunctionCall:
+		plan.sourceLength = true
+		return appendMember(limit, names.source, "len", 0) && g.appendNativeCall(limit, plan.source.typ, sizeType())
 	}
-	if _, cell := g.cellSlot(dst.slot); cell {
-		return primitiveAppendPlan{}, false
+	number := integerLiteralValue(names.limit)
+	if number == nil || !number.IsInt64() || !g.signedIndexLiteral(names.limit) {
+		return false
 	}
-	if !g.appendNativeCall(length, array, sizeType()) || !g.appendNativeCall(push, array, valType{kind: kindVoid}) || !g.appendGetter(get, array) {
-		return primitiveAppendPlan{}, false
+	plan.literal = number.Int64()
+	return true
+}
+
+// transfer matches the statement that moves one element.
+func (n *primitiveAppendNames) transfer(statement ast.Statement) bool {
+	switch move := statement.(type) {
+	case *ast.FunctionCall: // target.push(source.read_slot(i))
+		if len(move.Arguments) != 1 {
+			return false
+		}
+		read, ok := move.Arguments[0].(*ast.FunctionCall)
+		return ok && n.member(move, &n.target, "push") && n.reads(read, "read_slot")
+	case *ast.MatchExpression: // source.get(i) match { nil => {}, value: T => target.push(value) }
+		read, ok := move.Subject.(*ast.FunctionCall)
+		if !ok || len(move.Clauses) != 2 || !n.reads(read, "get") {
+			return false
+		}
+		n.optional = true
+		absent, present := move.Clauses[0], move.Clauses[1]
+		if absent == nil || present == nil || absent.Guard != nil || present.Guard != nil {
+			return false
+		}
+		pattern, ok := absent.Pattern.(*ast.LiteralPattern)
+		if !ok || !appendEmpty(absent.Body) {
+			return false
+		}
+		if _, ok := pattern.Literal.(*ast.NilLiteral); !ok {
+			return false
+		}
+		if n.value, ok = present.Pattern.(*ast.TypedPattern); !ok {
+			return false
+		}
+		value, ok := n.value.Pattern.(*ast.Identifier)
+		if !ok {
+			return false
+		}
+		push, ok := present.Body.(*ast.FunctionCall)
+		return ok && n.member(push, &n.target, "push") && appendIdentifier(push.Arguments[0], value.Name)
 	}
-	return primitiveAppendPlan{source: src, target: dst}, true
+	return false
+}
+
+func (n *primitiveAppendNames) reads(call *ast.FunctionCall, name string) bool {
+	n.read = call
+	return n.member(call, &n.source, name) && appendIdentifier(call.Arguments[0], n.counter)
+}
+
+// member matches receiver.name(argument) and records the receiver.
+func (n *primitiveAppendNames) member(call *ast.FunctionCall, receiver *string, name string) bool {
+	access, ok := call.Callee.(*ast.MemberAccessExpression)
+	if !ok {
+		return false
+	}
+	object, ok := access.Object.(*ast.Identifier)
+	if !ok || !appendMember(call, object.Name, name, 1) {
+		return false
+	}
+	*receiver = object.Name
+	if name == "push" {
+		n.push = call
+	}
+	return true
+}
+
+// advance matches `i = i + 1` and the block that `i += 1` expands to.
+func (n *primitiveAppendNames) advance(statement ast.Statement) bool {
+	if !phaseUnitStep(statement, n.counter) {
+		return false
+	}
+	if block, ok := statement.(*ast.BlockExpression); ok {
+		if len(block.Body) != 3 {
+			return false
+		}
+		statement = block.Body[2]
+	}
+	n.step = statement.(*ast.AssignmentExpression)
+	return true
 }
 
 func (g *gen) appendPrivateCounter(name string) bool {
@@ -173,21 +281,4 @@ func appendPlainIf(guard *ast.IfExpression) bool {
 func appendEmpty(expression ast.Expression) bool {
 	body, ok := expression.(*ast.BlockExpression)
 	return ok && len(body.Body) == 0
-}
-
-func appendIncrement(statement ast.Statement, name string) bool {
-	a, ok := statement.(*ast.AssignmentExpression)
-	if !ok || !appendIdentifierTarget(a.Left, name) {
-		return false
-	}
-	if a.Operator == ast.AssignmentAdd {
-		return appendInteger(a.Right, 1)
-	}
-	binary, ok := a.Right.(*ast.BinaryExpression)
-	return a.Operator == ast.AssignmentAssign && ok && binary.Operator == "+" && appendIdentifier(binary.Left, name) && appendInteger(binary.Right, 1)
-}
-
-func appendIdentifierTarget(target ast.AssignmentTarget, name string) bool {
-	id, ok := target.(*ast.Identifier)
-	return ok && id.Name == name
 }
