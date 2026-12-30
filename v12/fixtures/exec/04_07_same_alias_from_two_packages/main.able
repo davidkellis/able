@@ -1,0 +1,3 @@
+import app.a.*
+import app.b.*
+fn main() { x: Id := 4; y: Bx := mk(); print(x + y.v) }

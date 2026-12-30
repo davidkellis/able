@@ -1,0 +1,3 @@
+import app.c.{Box::B}
+type Id = i32
+type Bx = B
