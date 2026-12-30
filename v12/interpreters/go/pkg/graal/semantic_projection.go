@@ -238,7 +238,7 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 			a.areturn()
 		} else {
 			a.ldcString(message)
-			context.emitStringRaise()
+			context.emitMatchRaise()
 		}
 	}
 	if mode == projectionAssignmentOutcome {

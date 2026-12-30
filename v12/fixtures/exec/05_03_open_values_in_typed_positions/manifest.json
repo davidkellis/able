@@ -1,0 +1,21 @@
+{
+  "description": "in runtime-defined code a value that fits a typed argument, element or field passes, another raises MatchError",
+  "expect": {
+    "stdout": [
+      "7",
+      "10",
+      "10",
+      "mismatch",
+      "6",
+      "mismatch",
+      "5",
+      "mismatch",
+      "[5, 2]",
+      "5",
+      "mismatch",
+      "[5]",
+      "mismatch"
+    ],
+    "exit": 0
+  }
+}

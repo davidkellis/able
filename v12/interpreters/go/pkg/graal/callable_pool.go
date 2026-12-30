@@ -20,6 +20,12 @@ type callableCandidate struct {
 // Selection and emission share one pool. A candidate's category supplies its
 // calling convention, never a priority over another applicable signature.
 func (g *gen) memberCallable(value valType, name string, args []ast.Expression, explicit []ast.TypeExpression, site ...ast.Node) (*callableCandidate, bool, error) {
+	return g.openArguments(func() (*callableCandidate, bool, error) {
+		return g.memberCandidate(value, name, args, explicit, site...)
+	})
+}
+
+func (g *gen) memberCandidate(value valType, name string, args []ast.Expression, explicit []ast.TypeExpression, site ...ast.Node) (*callableCandidate, bool, error) {
 	// Only generated export bodies bypass source lookup. Public kernel calls
 	// compete with the same inherent, interface and UFCS candidates as any type.
 	if g.fn != nil && g.fn.kernelDelegate {
@@ -278,6 +284,10 @@ func (g *gen) callableArgumentsMatch(params []valType, args []ast.Expression, al
 		g.pipes[expr] = plan
 	}
 	defer func() { g.partials, g.pipes, g.generators = savedPlans, savedPipes, savedGenerators }()
+	search := g.openArgumentSearch
+	open := search || len(allowOpen) != 0 && allowOpen[0]
+	g.openArgumentSearch = false // calls inside the arguments search for themselves
+	defer func() { g.openArgumentSearch = search }()
 	var cause error
 	var blamed ast.Expression
 	for i, arg := range args {
@@ -315,7 +325,7 @@ func (g *gen) callableArgumentsMatch(params []valType, args []ast.Expression, al
 			cause, blamed = err, arg
 			continue
 		}
-		if len(allowOpen) != 0 && allowOpen[0] && (typ.kind == kindFieldValue || openFunctionFits(typ, params[i])) {
+		if open && (typ.kind == kindFieldValue || openFunctionFits(typ, params[i]) || search && typ.kind != kindFunc) {
 			continue // The chosen contract emits a checked semantic projection.
 		}
 		if typ.kind == kindFuture && params[i].kind != kindFuture {

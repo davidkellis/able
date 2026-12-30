@@ -208,6 +208,7 @@ type gen struct {
 	wrappedFieldCalls      map[*ast.FunctionCall]*wrappedFieldCallPlan
 	openMemberCalls        map[ast.Expression]*openMemberCallPlan
 	memberFallbacks        map[ast.Expression]bool
+	openArgumentSearch     bool // see openArguments
 	pipes                  map[*ast.BinaryExpression]*pipePlan
 	generators             map[*ast.IteratorLiteral]*generatorPlan
 	generatorFusions       map[*ast.IteratorLiteral]*ast.ForLoop

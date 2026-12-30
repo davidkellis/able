@@ -1,0 +1,19 @@
+fn main() -> !void {
+  p := dyn.def_package("d.y")!
+  p.def(`fn pick(k: i32) { if k == 1 { 5 } elsif k == 2 { "s" } else { nil } }
+fn run() -> void {
+  it := Iterator i32 { gen => gen.yield(pick(1)); gen.yield(pick(2)) }
+  do { for x in it { print(x) } } rescue { case e: MatchError => print("mismatch") }
+  jt := Iterator (?i32) { gen => gen.yield(pick(3)); gen.yield(pick(1)) }
+  for x in jt { print(x) }
+  kt := Iterator { gen => gen.yield(pick(2)); gen.yield(1) }
+  for x in kt { print(x) }
+  ch: Channel i32 := Channel.new(2); ch.send(pick(1)); print(ch.receive())
+  do { ch.send(pick(2)) } rescue { case e: MatchError => print("mismatch") }
+  xs: Array i32 := []; xs.push(pick(1)); print(xs)
+  do { xs.push(pick(2)) } rescue { case e: MatchError => print("mismatch") }
+}
+`)!
+  dynimport d.y.{run}
+  run(); void
+}
