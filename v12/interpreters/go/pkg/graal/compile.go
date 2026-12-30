@@ -164,6 +164,7 @@ type gen struct {
 	undefinedSlots         map[int]string
 	forLoops               map[*ast.ForLoop]forState
 	castMatches            map[*ast.TypeCastExpression]ast.Expression // narrowing casts (lower_cast_narrowing.go)
+	divergingLambdas       map[*ast.LambdaExpression]bool             // inferred to never return
 	castFailures           map[*ast.StringLiteral]castFailure
 	handleMatches          map[*ast.MatchExpression]bool  // Desugared matches whose subject stays a future handle.
 	forPatternMismatches   map[ast.Expression]ast.Pattern // Protocol for-loop elements raised as a failed loop pattern.

@@ -31,6 +31,13 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 	}
 	types := make([]valType, len(call.Arguments))
 	done := make([]bool, len(types))
+	diverging := map[int]valType{}
+	bind := func(i int, typ valType) error {
+		if shape, ok := g.divergingLambda(call.Arguments[i], typ); ok {
+			diverging[i], typ = typ, shape
+		}
+		return g.bindCallArgumentPattern(tmpl, i, typ, bound, params)
+	}
 	// Concrete arguments constrain the call before its result context. Untyped
 	// literals, empty aggregates and lambdas receive the remaining context later.
 	for i, arg := range call.Arguments {
@@ -42,7 +49,7 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 			continue
 		}
 		if i < len(tmpl.fn.Params) {
-			if err := g.bindCallArgumentPattern(tmpl, i, typ, bound, params); err != nil {
+			if err := bind(i, typ); err != nil {
 				return nil, nil, err
 			}
 		}
@@ -105,7 +112,7 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 				return nil, nil, err
 			}
 			if i < len(tmpl.fn.Params) {
-				if err := g.bindCallArgumentPattern(tmpl, i, typ, bound, params); err != nil {
+				if err := bind(i, typ); err != nil {
 					return nil, nil, err
 				}
 			}
@@ -116,10 +123,31 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 		}
 		waiting = pending != nil
 	}
+	for i, typ := range diverging {
+		want, err := g.fixedGenericParameter(tmpl, i, bound)
+		if err != nil {
+			// Nothing else determines the result: it is void.
+			err, want = g.bindCallArgumentPattern(tmpl, i, typ, bound, params), typ
+		}
+		if err != nil {
+			return nil, nil, err
+		}
+		types[i] = want
+	}
 	if widened, converted, ok := g.widenToExpected(tmpl, types, seed, bound, params); ok {
 		return converted, widened, nil
 	}
 	return types, bound, nil
+}
+
+// divergingLambda is the type of a function literal that never returns
+// (`{ => raise e }`), for inference: its result says nothing (spec 7.1.4).
+func (g *gen) divergingLambda(arg ast.Expression, typ valType) (valType, bool) {
+	lambda, ok := arg.(*ast.LambdaExpression)
+	if !ok || typ.kind != kindFunc || !g.divergingLambdas[lambda] {
+		return valType{}, false
+	}
+	return funcType(functionShape(typ).params, valType{kind: kindNever}), true
 }
 
 func namedValue(expr ast.Expression) bool {

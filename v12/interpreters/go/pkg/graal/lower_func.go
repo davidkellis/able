@@ -242,6 +242,7 @@ func (g *gen) lambdaType(lambda *ast.LambdaExpression) (valType, error) {
 		}
 		return plan.typ, nil
 	}
+	written := lambda
 	if contextual := g.contextualLambdas[lambda]; contextual != nil {
 		lambda = contextual
 	}
@@ -269,6 +270,12 @@ func (g *gen) lambdaType(lambda *ast.LambdaExpression) (valType, error) {
 		ret, err = g.functionReturn(sig)
 		if err != nil {
 			return valType{}, err
+		}
+		if sig.inferredAbrupt {
+			if g.divergingLambdas == nil {
+				g.divergingLambdas = map[*ast.LambdaExpression]bool{}
+			}
+			g.divergingLambdas[written] = true
 		}
 	} else {
 		var err error

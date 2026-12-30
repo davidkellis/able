@@ -1,0 +1,16 @@
+{
+  "description": "callbacks that never return do not determine a type parameter",
+  "expect": {
+    "stdout": [
+      "7",
+      "[1, 2]",
+      "2.0",
+      "1.5",
+      "[4]",
+      "[g3]",
+      "s",
+      "low 4"
+    ],
+    "exit": 0
+  }
+}
