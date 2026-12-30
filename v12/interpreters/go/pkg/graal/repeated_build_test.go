@@ -13,7 +13,7 @@ fn later(first: String, second: String, third: String) -> Future String {
   spawn do { first = first + second + third
     first }
 }
-fn main() -> void { print(later("a", "b", "c").value() or { _ => "failed" }) }
+fn main() -> void { print(later("a", "b", "c").value() or { "failed" }) }
 `)
 	var want []byte
 	for i := range 12 {

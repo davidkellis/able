@@ -7,6 +7,9 @@ package typechecker
 // implementation being checked does not count: it would supply the method to
 // itself (`impl Ord for T` without `partial_cmp`, spec 10.2.2).
 func (c *Checker) baseImplementationProvides(spec ImplementationSpec, iface InterfaceType, subst map[string]Type, method string) bool {
+	if len(iface.Bases) == 0 {
+		return false
+	}
 	implementations, proofs, stack := c.implementations, c.constraintProofs, c.constraintProofStack
 	c.constraintProofs, c.constraintProofStack = nil, nil
 	c.implementations = make([]ImplementationSpec, 0, len(implementations))

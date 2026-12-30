@@ -52,7 +52,7 @@ func (c *Checker) protocolCandidates(subject Type, iface, name string) []impleme
 		if spec.InterfaceName != iface {
 			continue
 		}
-		if method, score, ok, _ := c.buildImplementationMethodCandidate(spec, subject, name); ok {
+		if method, score, ok, _ := c.buildImplementationMethodCandidate(&spec, subject, name); ok {
 			candidates = append(candidates, implementationMethodCandidate{
 				match: implementationMatch{
 					spec:           spec,
