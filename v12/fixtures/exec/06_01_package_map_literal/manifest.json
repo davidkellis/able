@@ -1,0 +1,13 @@
+{
+  "description": "an annotated package-level map literal; the text of maps with optional and plain values",
+  "expect": {
+    "stdout": [
+      "#{a: 1}",
+      "#{x: #{}, y: #{a: 1, b: nil}}",
+      "#{e: []}",
+      "#{x: #{}, y: #{a: 1, b: nil}}",
+      "#{1: Plain { x: 2 }}"
+    ],
+    "exit": 0
+  }
+}
