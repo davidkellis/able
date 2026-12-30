@@ -103,7 +103,7 @@ public final class ProcessState {
     }
     public static String[] failure(Exception error, String path) {
         String kind = "Other";
-        if (error instanceof NativeOS.Failure failure) return failure(failure.kind, failure.getMessage(), path);
+        if (error instanceof NativeOS.Failure failure) return failure(failure.kind, uncapitalized(failure.getMessage()), path);
         if (error instanceof NoSuchFileException) kind = "NotFound";
         else if (error instanceof AccessDeniedException || error instanceof SecurityException) kind = "PermissionDenied";
         else if (error instanceof FileAlreadyExistsException) kind = "AlreadyExists";
@@ -118,6 +118,12 @@ public final class ProcessState {
         else if (error instanceof UnsupportedOperationException) kind = "Unsupported";
         else if (error.getMessage() != null && error.getMessage().toLowerCase(java.util.Locale.ROOT).contains("broken pipe")) kind = "BrokenPipe";
         return failure(kind, describe(error, kind), path);
+    }
+    // The C library writes "No such file or directory"; ours start small, since
+    // a path or a name comes before them.
+    private static String uncapitalized(String message) {
+        if (message == null || message.length() < 2 || !Character.isUpperCase(message.charAt(0)) || !Character.isLowerCase(message.charAt(1))) return message;
+        return Character.toLowerCase(message.charAt(0)) + message.substring(1);
     }
     // Java's filesystem exceptions carry only the path; say what failed, as
     // the Go runtimes do ("<path>: no such file or directory").
