@@ -443,7 +443,7 @@ func (c *Checker) applyFunctionCallSignature(
 			}
 		}
 	}
-	return diags, c.callResultType(fn)
+	return diags, c.callResultType(fn, argTypes)
 }
 
 // awaitsLambdaParameter reports arguments that cannot select an overload yet: a

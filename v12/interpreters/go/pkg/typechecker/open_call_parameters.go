@@ -1,5 +1,7 @@
 package typechecker
 
+import "slices"
+
 // CheckWithoutImports tells the checker that the module's imports are not
 // loaded. A call whose arguments depend on an imported declaration then leaves
 // some of the callee's type parameters open. Their names mean nothing at the
@@ -30,7 +32,7 @@ func (c *Checker) openParameters(inst FunctionType) map[string]Type {
 // callResultType is the type of a call. A parameter the call left open that is
 // spelled like one in scope here (`Array.new()` in `fn f<T>`) is still open, not
 // that one.
-func (c *Checker) callResultType(inst FunctionType) Type {
+func (c *Checker) callResultType(inst FunctionType, argTypes []Type) Type {
 	open := c.openParameters(inst)
 	for _, param := range inst.TypeParams {
 		if open == nil && c.typeParamInScope(param.Name) {
@@ -40,7 +42,7 @@ func (c *Checker) callResultType(inst FunctionType) Type {
 			open[param.Name] = UnknownType{}
 		}
 	}
-	if c.openLambdas > 0 {
+	if c.leavesResultForLater(inst, argTypes) {
 		// `items.map { item => item * scale.factor }` where `scale` is a
 		// parameter whose type a later check of the enclosing lambda knows.
 		for _, param := range inst.TypeParams {
@@ -53,6 +55,19 @@ func (c *Checker) callResultType(inst FunctionType) Type {
 		}
 	}
 	return substituteType(inst.Return, open)
+}
+
+// leavesResultForLater reports a call in a lambda whose parameter types are not
+// known yet, when an argument depends on them: its type is unknown, or a
+// callback's result is still the callee's own parameter.
+func (c *Checker) leavesResultForLater(inst FunctionType, argTypes []Type) bool {
+	if c.openLambdas == 0 {
+		return false
+	}
+	own := functionTypeParameterNames(inst)
+	return slices.ContainsFunc(argTypes, func(typ Type) bool {
+		return containsUnknownType(typ) || typeMentionsParameters(typ, own)
+	})
 }
 
 // callbackParameters are the parameter types callable arguments are checked

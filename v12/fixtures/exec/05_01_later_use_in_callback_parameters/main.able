@@ -30,4 +30,15 @@ fn main() -> !void {
     texts.join("-")
   }!
   print(names)
+  lists()
+}
+
+fn lists() -> void {
+  ## A constructor that later parts of its own statement determine.
+  joined := within { group =>
+    words := Array.new()
+    words.push("a")
+    words.join("") + `${group.factor}`
+  }
+  print(joined or { "failed" })
 }

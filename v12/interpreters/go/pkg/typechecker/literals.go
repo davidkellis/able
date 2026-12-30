@@ -727,7 +727,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 				diags = append(diags, c.argumentMismatch(i, argsForCheck[i], argTypesForCheck[i], expected))
 			}
 		}
-		resultType = c.callResultType(instantiated)
+		resultType = c.callResultType(instantiated, argTypesForCheck)
 	} else if applyReturn, applyDiags, matched := c.resolveApplyCall(calleeType, argTypesForCheck, e); matched {
 		diags = append(diags, applyDiags...)
 		diags = append(diags, c.checkCallObligations(env, e, FunctionType{})...)
