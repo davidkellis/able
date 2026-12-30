@@ -2,6 +2,7 @@ package graal
 
 import (
 	"math"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -95,19 +96,24 @@ func (g *gen) integerMagnitude(expr ast.Expression, depth int) (int64, bool) {
 
 // arraySizeCall reports a call of the kernel's own Array size methods.
 func (g *gen) arraySizeCall(call *ast.FunctionCall) bool {
+	return len(call.Arguments) == 0 && g.kernelArrayCall(call, "len", "size", "capacity")
+}
+
+// kernelArrayCall reports a call of one of the kernel's own Array methods.
+func (g *gen) kernelArrayCall(call *ast.FunctionCall, names ...string) bool {
 	member, ok := call.Callee.(*ast.MemberAccessExpression)
-	if !ok || member.Safe || len(call.Arguments) != 0 {
+	if !ok || member.Safe {
 		return false
 	}
 	name, ok := member.Member.(*ast.Identifier)
-	if !ok || name.Name != "len" && name.Name != "size" && name.Name != "capacity" {
+	if !ok || !slices.Contains(names, name.Name) {
 		return false
 	}
 	receiver, err := g.inferMemberReceiver(member, call)
 	if err != nil || receiver.kind != kindArray {
 		return false
 	}
-	method, found, err := g.memberCallable(receiver, name.Name, nil, nil, member)
+	method, found, err := g.memberCallable(receiver, name.Name, call.Arguments, nil, member)
 	if err != nil {
 		return false
 	}

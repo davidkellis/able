@@ -346,7 +346,13 @@ func (g *gen) emitIntegerBinary(expr *ast.BinaryExpression, left, right valType)
 func (g *gen) emitLoadedInteger(op string, typ valType, at ast.Node) (valType, error) {
 	switch op {
 	case "+", "-", "*":
-		if typ.same(longType()) {
+		if typ.same(integerType(32, false)) && g.provenIntegerSteps[at] == provenI32+op {
+			if op == "+" {
+				g.a.ladd()
+			} else {
+				g.a.lsub()
+			}
+		} else if typ.same(longType()) {
 			if plan, ok := g.boundedAdditions[at]; op == "+" && ok {
 				g.emitBoundedAddition(plan)
 				return typ, nil

@@ -92,8 +92,6 @@ func (g *gen) canDiscardUnitResult(sig *fnSig) bool {
 			return false
 		case *ast.ReturnStatement:
 			safe = safe && value.Argument == nil
-		case *ast.FunctionCall:
-			safe = safe && (isPrint(value) || ordinary(value) != nil)
 		}
 		return safe
 	})

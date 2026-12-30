@@ -798,7 +798,7 @@ func emitStructClass(layout *structLayout) ([]byte, error) {
 	pool := newConstPool()
 	fields := make([]fieldInfo, len(layout.fields))
 	for i, field := range layout.fields {
-		fields[i] = fieldInfo{access: 0x0001, name: field.name, desc: field.typ.descriptor()}
+		fields[i] = fieldInfo{access: 0x0001, name: field.name, desc: fieldDescriptor(field.typ)}
 		if kernelHashHandleFields[layout.className][field.name] {
 			fields[i].access |= 0x0040 // volatile: internal lazy identity publication
 		}
@@ -848,6 +848,9 @@ func emitStructInit(pool *constPool, layout *structLayout) (methodInfo, error) {
 	a.aload(0)
 	a.invoke(0xb7, "java/lang/Object", "<init>", "()V", true)
 	for _, field := range layout.fields {
+		if optionalFieldCarrier(field.typ) != "" {
+			continue // null is nil
+		}
 		a.aload(0)
 		switch field.typ.kind {
 		case kindWide:

@@ -108,7 +108,7 @@ func (g *gen) emitNativeAwaitRegister(pool *constPool, class string, method ifac
 	a.noteLocal(0, vinfo{kind: vtObject, class: class})
 	a.noteLocal(1, waker.vinfo())
 	a.aload(1)
-	a.getfield(waker.class, wake.name, wake.typ.descriptor())
+	a.loadField(waker.class, wake.name, wake.typ)
 	a.astore(2, wake.typ.class)
 	a.aload(0)
 	a.getfield(class, "arm", "L"+awaitProtocolArmClass+";")
@@ -128,7 +128,7 @@ func (g *gen) emitNativeAwaitRegister(pool *constPool, class string, method ifac
 	a.dup()
 	a.aload(3)
 	a.invoke(0xb7, cancelAdapter, "<init>", "(Ljava/lang/Runnable;)V", true)
-	a.putfield(method.ret.class, cancel.name, cancel.typ.descriptor())
+	a.storeField(method.ret.class, cancel.name, cancel.typ)
 	a.areturn()
 	return a.finish(0x0001, interfaceMethodJVM(method), methodDesc(method.params, method.ret))
 }

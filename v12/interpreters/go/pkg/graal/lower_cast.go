@@ -25,6 +25,9 @@ func (g *gen) emitCast(expr *ast.TypeCastExpression) (valType, error) {
 		}
 		return target, g.coerce(got, target, expr)
 	}
+	if done, err := g.emitTruncatedQuotient(expr, target); done || err != nil {
+		return target, err
+	}
 	var got valType
 	if target.numeric() && !target.character && g.directDynamicResult(expr.Expression) {
 		got, err = g.emitExpectedRaw(expr.Expression, fieldValueType())

@@ -30,6 +30,7 @@ type globalScope struct {
 	byName        map[string]*globalField
 	byID          map[string]*globalField
 	reassigned    map[*globalField]bool
+	assignedNames map[string]map[*ast.AssignmentExpression]bool // see declaredOnce
 	groups        map[*ast.AssignmentExpression][]*globalField
 	inferring     map[*ast.AssignmentExpression]bool
 	init          *ast.FunctionDefinition
@@ -374,7 +375,7 @@ func (g *gen) loadGlobal(field *globalField) {
 		g.loadDynamicGlobal(field)
 		return
 	}
-	if index, ok := g.a.pool.moduleGlobalIndex(field, false); ok {
+	if index, ok := g.a.pool.moduleGlobalIndex(field, globalRead); ok {
 		g.a.invokeDynamicIndex(index, "()"+field.typ.descriptor())
 		return
 	}

@@ -580,7 +580,7 @@ func (g *gen) store(slot int, typ valType) {
 			g.storeDynamicGlobal(field, typ)
 			return
 		}
-		if index, ok := g.a.pool.moduleGlobalIndex(field, true); ok {
+		if index, ok := g.a.pool.moduleGlobalIndex(field, g.globalWrite(field)); ok {
 			g.a.invokeDynamicIndex(index, "("+typ.descriptor()+")V")
 			return
 		}

@@ -100,6 +100,7 @@ public final class ScopedGlobals {
             try {
                 setter = owner.findStaticSetter(program, field, carrier);
                 defined = MethodHandles.insertArguments(owner.findStaticSetter(program, field + "$defined", boolean.class),0,true);
+                NativeModules.assigned(program, field);
             } catch (NoSuchFieldException absent) {
                 var cell = cell(owner,program,field,carrier);
                 setter = cell.write(); defined = cell.mark();
