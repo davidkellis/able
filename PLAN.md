@@ -85,7 +85,7 @@ page in `docs/` of `able-stdlib` whose examples were run.
    only where a program uses it). About 0.7 MB of metadata for runtime code
    remains in programs that have none. Runtime-defined code links the compiled library and shares
    one compiler process; the slowest fixture takes 8 s.
-6. A native-executable target for programs that use dynamic code sparingly.
+7. A native-executable target for programs that use dynamic code sparingly.
 
 ## Cleanup backlog
 
