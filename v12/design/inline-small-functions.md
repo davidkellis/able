@@ -1,6 +1,6 @@
 # Expanding small functions at compile time
 
-Status: proposed 2026-12-30, not started.
+Status: done 2026-12-30 (commits 2dc33006, cb6728b1, 5d89b631).
 
 ## Problem
 

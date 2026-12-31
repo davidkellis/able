@@ -1,5 +1,7 @@
 package able.prog;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.LockSupport;
 
@@ -80,47 +82,76 @@ public final class AwaitProtocol {
         for (;;) {
             checkCancellation();
             int winner = select(arms, defaults, ready);
-            if (winner < 0) winner = fallback;
+            if (winner < 0) winner = fallback >= 0 ? fallback : settle(arms, defaults, ready);
             if (winner >= 0) {
                 Object value = commit(arms[winner]);
                 if (!Futures.awaitRetry(value)) return value;
                 continue;
             }
-            Signal signal = new Signal(Thread.currentThread());
-            Runnable[] registrations = new Runnable[arms.length];
-            try {
-                for (int i = 0; i < arms.length; i++)
-                    if (!defaults[i]) registrations[i] = register(arms[i], signal.choice(i));
-                // Readiness can change between the initial probe and register.
-                // Probe again before parking, even for an arm that did not
-                // observe that earlier transition when installing its waker.
-                for (;;) {
-                    checkCancellation();
-                    winner = signal.selected.get();
-                    if (winner < 0) {
-                        winner = select(arms, defaults, ready);
-                        if (winner >= 0) winner = signal.select(winner);
-                    }
-                    if (winner >= 0) {
-                        cancel(registrations, winner);
-                        Object value = commit(arms[winner]);
-                        if (!Futures.awaitRetry(value)) return value;
-                        break;
-                    }
-                    // Retire stale one-shot registrations only if no native
-                    // peer claimed one while readiness was being probed.
-                    if (signal.fired && signal.retireIfUnselected()) break;
-                    if (signal.fired) continue;
-                    if (!signal.spin()) LockSupport.park(signal);
+            Object value = waitFor.invokeExact(arms, defaults, ready);
+            if (!Futures.awaitRetry(value)) return value;
+        }
+    }
+
+    private static MethodHandle waitFor = SlowPath.of(MethodHandles.lookup(), // not final, see SlowPath
+        "waitFor", Object.class, Arm[].class, boolean[].class, int[].class);
+
+    /** Registers with every arm and parks; the value of the winner, or AWAIT_RETRY when another task was faster. */
+    private static Object waitFor(Arm[] arms, boolean[] defaults, int[] ready) throws Throwable {
+        Signal signal = new Signal(Thread.currentThread());
+        Runnable[] registrations = new Runnable[arms.length];
+        try {
+            for (int i = 0; i < arms.length; i++)
+                if (!defaults[i]) registrations[i] = register(arms[i], signal.choice(i));
+            // Readiness can change between the initial probe and register.
+            // Probe again before parking, even for an arm that did not
+            // observe that earlier transition when installing its waker.
+            for (;;) {
+                checkCancellation();
+                int winner = signal.selected.get();
+                if (winner < 0) {
+                    winner = select(arms, defaults, ready);
+                    if (winner >= 0) winner = signal.select(winner);
                 }
-            } finally {
-                signal.retire();
-                signal.active = false;
-                cancel(registrations, -1);
+                if (winner >= 0) {
+                    cancel(registrations, winner);
+                    return commit(arms[winner]);
+                }
+                // Retire stale one-shot registrations only if no native
+                // peer claimed one while readiness was being probed.
+                if (signal.fired && signal.retireIfUnselected()) return Futures.AWAIT_RETRY;
+                if (signal.fired) continue;
+                if (!signal.spin()) LockSupport.park(signal);
             }
+        } finally {
+            signal.retire();
+            signal.active = false;
             // Every wake retires its registrations. Another task can consume
             // the resource before our next probe; a new wait needs new ones.
+            cancel(registrations, -1);
         }
+    }
+
+    private static final Spinning settling = new Spinning();
+    private static final int LOOK = 16;
+    /**
+     * Waits a few microseconds for an arm to become ready; -1 if none did. To
+     * register with every channel, be woken and withdraw again costs more than
+     * most waits between tasks that work closely together. The looks are some
+     * pauses apart, as each takes cache lines from the tasks awaited.
+     */
+    private static int settle(Arm[] arms, boolean[] defaults, int[] ready) throws Throwable {
+        for (int spent = LOOK, budget = settling.budget(); spent <= budget; spent += LOOK) {
+            if (Spinning.crowded(spent)) return -1;
+            Spinning.pause(LOOK);
+            int winner = select(arms, defaults, ready);
+            if (winner >= 0) {
+                settling.succeeded();
+                return winner;
+            }
+        }
+        settling.failed();
+        return -1;
     }
 
     private static int select(Arm[] arms, boolean[] defaults, int[] ready) throws Throwable {

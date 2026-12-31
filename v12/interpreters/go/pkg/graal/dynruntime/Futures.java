@@ -2,6 +2,7 @@ package able.prog;
 
 import java.lang.invoke.CallSite;
 import java.lang.invoke.ConstantCallSite;
+import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.invoke.SwitchPoint;
@@ -26,6 +27,7 @@ public final class Futures {
         long deadline = System.nanoTime() + quantumNanos;
     }
     private static final ThreadLocal<PollBudget> polling = ThreadLocal.withInitial(PollBudget::new);
+    private static MethodHandle pollTask = SlowPath.of(MethodHandles.lookup(), "pollTask", void.class); // see SlowPath
     public static final Object AWAIT_RETRY = new Object();
 
     private Futures() {}
@@ -165,10 +167,15 @@ public final class Futures {
     public static void poll() {
         // There is no other Able work to schedule when the registry is empty.
         if (activeTasks.get() == 0) return;
+        try { pollTask.invokeExact(); }
+        catch (Throwable failure) { throw SlowPath.rethrow(failure); }
+    }
+
+    // Bounded compiler polls preserve progress without remounting a short CPU
+    // worker at every arithmetic-loop boundary.
+    private static void pollTask() {
         PollBudget budget = polling.get();
         long now = System.nanoTime();
-        // Bounded compiler polls preserve progress without remounting a
-        // short CPU worker at every arithmetic-loop boundary.
         if (now - budget.deadline >= 0) {
             budget.deadline = now + quantumNanos;
             Thread.yield();
