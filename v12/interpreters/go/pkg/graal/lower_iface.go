@@ -297,7 +297,7 @@ func collectUserImpls(filename string, module *ast.Module, structs map[string]*s
 			continue
 		}
 		if iface == nil && aliasTemplates[impl.InterfaceName.Name] == nil {
-			return nil, fmt.Errorf("%s:%d: unknown interface %s", filename, lineOf(impl), impl.InterfaceName.Name)
+			return nil, fmt.Errorf("%s:%d: %s", filename, lineOf(impl), unknownInterface(impl.InterfaceName.Name, module, structs, ifaces))
 		}
 		var err error
 		normalized, err := constructorImplementation(impl, iface, structs)
@@ -314,7 +314,7 @@ func collectUserImpls(filename string, module *ast.Module, structs map[string]*s
 			return nil, placeError(filename, impl, err)
 		}
 		if name := missingImplementationMethod(impl, iface); name != "" {
-			return nil, fmt.Errorf("%s:%d: impl %s for %s is missing %s", filename, lineOf(impl), iface.name, ast.TypeLabel(impl.TargetType), name)
+			return nil, fmt.Errorf("%s:%d: impl %s for %s missing method '%s'", filename, lineOf(impl), iface.name, ast.TypeLabel(impl.TargetType), name)
 		}
 		if len(impl.GenericParams) == 0 && interfaceImplTarget(impl.TargetType, ifaces) == nil {
 			concrete = append(concrete, impl)
@@ -470,7 +470,7 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 			continue
 		}
 		if !known[name] {
-			return nil, nil, fmt.Errorf("%s:%d: %s is not a method of %s", filename, lineOf(def), name, iface.name)
+			return nil, nil, fmt.Errorf("%s:%d: impl %s for %s: %s is not a method of %s", filename, lineOf(def), iface.name, target, name, iface.name)
 		}
 	}
 	inherited, err := inheritedImplementationMethods(target, iface, defs, structs)
@@ -485,7 +485,7 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 				continue
 			}
 			if method.sig == nil || method.sig.DefaultImpl == nil {
-				return nil, nil, fmt.Errorf("%s:%d: impl %s for %s is missing %s", filename, lineOf(impl), iface.name, layout.name, method.name)
+				return nil, nil, fmt.Errorf("%s:%d: impl %s for %s missing method '%s'", filename, lineOf(impl), iface.name, layout.name, method.name)
 			}
 			def = ast.NewFunctionDefinition(method.sig.Name, method.sig.Params, method.sig.DefaultImpl, method.sig.ReturnType, method.sig.GenericParams, method.sig.WhereClause, false, false)
 		}
@@ -511,7 +511,7 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 				continue
 			}
 			if method.sig == nil || method.sig.DefaultImpl == nil {
-				return nil, nil, fmt.Errorf("%s:%d: impl %s for %s is missing %s", filename, lineOf(impl), iface.name, layout.name, method.name)
+				return nil, nil, fmt.Errorf("%s:%d: impl %s for %s missing method '%s'", filename, lineOf(impl), iface.name, layout.name, method.name)
 			}
 			def = ast.NewFunctionDefinition(method.sig.Name, method.sig.Params, method.sig.DefaultImpl, method.sig.ReturnType, nil, nil, false, false)
 		}
@@ -544,7 +544,7 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 		offset = 0
 	}
 	if fn.Body == nil || len(fn.GenericParams) > 0 || len(fn.Params) != len(concrete.params)+offset {
-		return nil, fmt.Errorf("%s:%d: %s has the wrong parameters", filename, lineOf(fn), method.name)
+		return nil, fmt.Errorf("%s:%d: %s expects %d parameter(s), got %d", filename, lineOf(fn), implementationMethodLabel(iface, self, method.name), len(concrete.params)+offset, len(fn.Params))
 	}
 	originalSubst := subst
 	subst = mergeSubst(layout.subst, subst)
@@ -591,7 +591,7 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 			return nil, placeError(filename, param, err)
 		}
 		if !typ.same(concrete.params[i]) {
-			return nil, fmt.Errorf("%s:%d: %s parameter %d has the wrong type", filename, lineOf(param), method.name, i+2)
+			return nil, fmt.Errorf("%s:%d: %s parameter %d expected %s, got %s", filename, lineOf(param), implementationMethodLabel(iface, self, method.name), i+1+offset, concrete.params[i], typ)
 		}
 		params = append(params, typ)
 	}
@@ -601,14 +601,20 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 		if ret.kind == kindUnit { // Self of `impl X for void`
 			actual = valueType(actual)
 		}
-		if err != nil || !actual.same(ret) {
-			return nil, fmt.Errorf("%s:%d: %s has the wrong return type", filename, lineOf(fn), method.name)
+		if err != nil {
+			return nil, placeError(filename, fn, err)
+		}
+		if !actual.same(ret) {
+			return nil, fmt.Errorf("%s:%d: %s return type expected %s, got %s", filename, lineOf(fn), implementationMethodLabel(iface, self, method.name), ret, actual)
 		}
 	}
 	// Implementations of distinct interfaces may intentionally share a name and
 	// signature; the captured interface view selects the correct implementation.
 	jvm := "impl_" + strings.ReplaceAll(iface.className, "/", "_") + "_" + strings.ReplaceAll(layout.className, "/", "_") + "_" + method.name
 	jvm += "_" + implementationIdentity(iface)
+	if subst, err = implementationBindings(iface, method, fn, subst, structs, ifaces); err != nil {
+		return nil, err
+	}
 	return &fnSig{
 		home: func() *pkgScope {
 			if method.sig != nil && fn.Body == method.sig.DefaultImpl && method.owner != nil {
@@ -637,31 +643,6 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 			return nil
 		}(),
 	}, nil
-}
-
-func emitIfaceClass(iface *ifaceLayout) ([]byte, error) {
-	pool := newConstPool()
-	var methods []methodInfo
-	for _, method := range iface.methods {
-		if method.staticOnly {
-			continue
-		}
-		methods = append(methods, methodInfo{
-			access:   0x0401,
-			name:     interfaceMethodJVM(method),
-			desc:     methodDesc(method.params, method.ret),
-			abstract: true,
-		})
-	}
-	image := &classImage{
-		name:       iface.className,
-		super:      "java/lang/Object",
-		access:     0x0601,
-		interfaces: ifaceBaseClasses(iface),
-		methods:    methods,
-		pool:       pool,
-	}
-	return image.bytes(), nil
 }
 
 func emitStructMembers(pool *constPool, layout *structLayout, init methodInfo) ([]methodInfo, []string, error) {
@@ -866,7 +847,7 @@ func (g *gen) emitIfaceMethod(obj valType, name string, args []ast.Expression, t
 		}
 	}
 	if obj.kind == kindInterface && bound.sig == nil {
-		g.a.invokeInterface(bound.iface.className, interfaceMethodJVM(bound.method), methodDesc(bound.method.params, bound.method.ret))
+		g.a.invokeInterfaceMethod(bound.iface, bound.method)
 		if bound.method.selfRet {
 			if !bound.method.ret.same(obj) {
 				g.a.checkcast(obj.class)

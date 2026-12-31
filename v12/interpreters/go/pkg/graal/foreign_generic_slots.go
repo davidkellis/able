@@ -18,14 +18,18 @@ type capturedGenericSlot struct {
 	Method         string            `json:"method"`
 }
 
-// Only native, proof-free signatures can currently cross this late boundary.
+// foreignPlainType reports a type whose use needs no evidence from its program.
+// The runtime also compares the classes of both programs.
+func foreignPlainType(value valType) bool { return dictionarySpecKey(value) == "" }
+
+// Only signatures without evidence can currently cross this late boundary.
 // The source snapshot owns the selected body; consumer code never supplies it.
 func foreignGenericSlotRequest(slot ifaceMethod) []string {
-	if slot.specialization == "" || slot.selfRet || !foreignDefaultNative(slot.ret) {
+	if slot.specialization == "" || slot.selfRet || !foreignPlainType(slot.ret) {
 		return []string{"", ""}
 	}
 	for _, value := range slot.params {
-		if !foreignDefaultNative(value) {
+		if !foreignPlainType(value) {
 			return []string{"", ""}
 		}
 	}
@@ -39,7 +43,7 @@ func foreignGenericSlotRequest(slot ifaceMethod) []string {
 		}
 		for _, name := range template.typeParams {
 			value, found := slot.methodSubst[name]
-			if !found || !foreignDefaultNative(value) {
+			if !found || !foreignPlainType(value) {
 				return []string{"", ""}
 			}
 			request.Types = append(request.Types, describeDynamicGlobalType(value))
@@ -125,8 +129,8 @@ func applyCapturedGenericSlot(request *dynamicGenericRequest, functions []*fnSig
 		if e != nil {
 			return nil, e
 		}
-		if !foreignDefaultNative(v) {
-			return nil, fmt.Errorf("captured generic native argument is unavailable")
+		if !foreignPlainType(v) {
+			return nil, fmt.Errorf("captured generic argument is unavailable")
 		}
 		types = append(types, v)
 	}
@@ -135,8 +139,8 @@ func applyCapturedGenericSlot(request *dynamicGenericRequest, functions []*fnSig
 		if e != nil {
 			return nil, e
 		}
-		if !foreignDefaultNative(v) {
-			return nil, fmt.Errorf("captured generic native type argument is unavailable")
+		if !foreignPlainType(v) {
+			return nil, fmt.Errorf("captured generic type argument is unavailable")
 		}
 		expr, ok := typeExprOf(v)
 		if !ok {
@@ -150,8 +154,8 @@ func applyCapturedGenericSlot(request *dynamicGenericRequest, functions []*fnSig
 	if err != nil {
 		return nil, err
 	}
-	if method.selfRet || !foreignDefaultNative(method.ret) {
-		return nil, fmt.Errorf("captured generic native result is unavailable")
+	if method.selfRet || !foreignPlainType(method.ret) {
+		return nil, fmt.Errorf("captured generic result is unavailable")
 	}
 	for _, bound := range layout.methodImpls {
 		if bound.iface != selected.via || bound.method.name != request.Name || bound.method.specialization != method.specialization {

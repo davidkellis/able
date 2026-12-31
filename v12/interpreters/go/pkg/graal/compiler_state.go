@@ -35,7 +35,7 @@ func init() {
 		&largeStringImages, &activeDeadCode, &deadCodeDisabled, &definitionFactories, &discardedResultMethods,
 		&dynamicDeclarationContext, &evaluationFailures, &compilingWithoutKernel, &incomingDynamicGeneric,
 		&dynamicGenericRequests, &compilingDynamicGlobals, &dynamicSemanticTypes, &incomingDynamicTypeImports,
-		&foreignDefaultEntries, &foreignInterfaceBridges, &generatorFamilies, &iteratorCloseBridges, &genericLambdas,
+		&foreignDefaultEntries, &slotCalls, &foreignInterfaceBridges, &generatorFamilies, &iteratorCloseBridges, &genericLambdas,
 		&genericLambdaClasses, &genericLambdaFamilies, &genericLambdaFamilyOrder, &genericPlaceholders,
 		&javaExternDefinitions, &indexCompoundReads, &compositeDictionaries, &compositeResolving,
 		&incomingInterfaceDemands, &allIfaces, &currentImplementationGoal, &implementationGuards,
@@ -45,7 +45,7 @@ func init() {
 		&opaqueInterfaceProofs, &programEntry, &pendingSelfConstraints, &unionImplLayouts, &primitiveImplLayouts,
 		&interfaceViews, &nativeAwaitClasses, &kernelHashHandleFields, &kernelHashScope, &kernelHashAdapters,
 		&kernelStructLayouts, &kernelRequired, &kernelUTF8EncodeNeeded, &kernelUTF8DecodeNeeded, &checkedLaterUse,
-		&lexicalUFCSNames, &ruleFunctionNames, &linkedLibraries, &linkingDisabled, &libraryHashes, &localFunctionNames,
+		&lexicalUFCSNames, &ruleFunctionNames, &linkedLibraries, &linkingDisabled, &libraryHashes, &packageSources, &localFunctionNames,
 		&localFunctionGroups, &dynamicCode, &arrayChunkSerial, &awaitFallbacks, &primitiveDivModTemplate,
 		&errorBlankets, &errorBlanketsPending, &funcIfaces, &funcShapes, &lambdaInfos, &lambdaClasses, &lambdaSerial,
 		&activeGlobals, &globalFields, &globalInitializers, &dynamicEvaluationFile, &dynamicEvaluationBindings,
@@ -90,6 +90,33 @@ func forgetCompilation() {
 		restoreStart(toolchainState)
 		toolchainEnvironment = environment
 	}
+}
+
+// rememberCompilation returns a function that puts the compiler back in its
+// present state, for another attempt at the same program.
+func rememberCompilation() func() {
+	values := make([]reflect.Value, len(compilerState))
+	for i, variable := range compilerState {
+		values[i] = copyOfState(reflect.ValueOf(variable).Elem())
+	}
+	return func() {
+		for i, variable := range compilerState {
+			reflect.ValueOf(variable).Elem().Set(copyOfState(values[i]))
+		}
+	}
+}
+
+func copyOfState(value reflect.Value) reflect.Value {
+	result := reflect.New(value.Type()).Elem()
+	if value.Kind() != reflect.Map || value.IsNil() {
+		result.Set(value)
+		return result
+	}
+	result.Set(reflect.MakeMapWithSize(value.Type(), value.Len()))
+	for entries := value.MapRange(); entries.Next(); {
+		result.SetMapIndex(entries.Key(), entries.Value())
+	}
+	return result
 }
 
 func restoreStart(variables []any) {

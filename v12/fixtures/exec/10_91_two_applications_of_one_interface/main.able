@@ -1,0 +1,40 @@
+package main
+import able.collections.array
+interface Conv T for Self { fn conv(self: Self) -> T }
+struct P { n: i32 }
+impl Conv i32 for P { fn conv(self: Self) -> i32 { self.n } }
+impl Conv String for P { fn conv(self: Self) -> String { `p${self.n}` } }
+Loud = impl Conv String for P { fn conv(self: Self) -> String { `P${self.n}!` } }
+fn number<T: Conv i32>(x: T) -> i32 { x.conv() }
+fn text<T: Conv String>(x: T) -> String { x.conv() }
+fn same_number<T: Conv i32>(x: T) -> T { print(number(x)); x }
+fn both<T: Conv i32, T: Conv String>(x: T) -> String { `${number(x)} ${text(x)}` }
+fn through<T: Conv i32, T: Conv String>(x: T) -> String { text(same_number(x)) }
+fn pair<A: Conv i32, B: Conv String>(a: A, b: B) -> String { `${a.conv()} ${b.conv()}` }
+struct Box T { item: T }
+methods Box T {
+  fn numbered<T: Conv i32>(self: Self, x: T) -> String { `n${x.conv()}` }
+}
+methods Box T where T: Conv i32 {
+  fn number(self: Self) -> i32 { self.item.conv() }
+}
+interface Show for Self { fn show(self: Self) -> String }
+impl<T: Conv i32> Show for Box T { fn show(self: Self) -> String { `box ${self.item.conv()}` } }
+fn boxed<T: Conv i32, T: Conv String>(x: T) -> String {
+  b := Box T { item: x }
+  `${b.number()} ${b.show()} ${b.numbered(x)} ${text(b.item)}`
+}
+fn picked<T: Conv i32, T: Conv String>(x: T) -> String {
+  f := fn(y: T) -> i32 { number(y) }
+  `${f(x)} ${[x].map(fn(y: T) -> String { text(y) })}`
+}
+fn main() {
+  print(boxed(P { n: 9 }))
+  print(boxed(P { n: 9 }) using Loud)
+  print(picked(P { n: 10 }))
+  print(both(P { n: 1 }))
+  print(through(P { n: 3 }))
+  print(both(P { n: 4 }) using Loud)
+  print(through(P { n: 6 }) using Loud)
+  print(pair(P { n: 7 }, P { n: 8 }))
+}

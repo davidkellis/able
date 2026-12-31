@@ -73,7 +73,7 @@ struct Basket T {value:T}
 struct Other T {value:T}
 impl Transform A for Basket {fn map<B>(self:Self,f:A->B)->Other B {Other B {value:f(self.value)}}}
 fn main() {x:=Basket i64 {value:7_i64};x.map(fn(n:i64)->bool {true})}`
-	if _, err := compileSource("constructor_wrong_result.able", []byte(source)); err == nil || !strings.Contains(err.Error(), "wrong return type") {
+	if _, err := compileSource("constructor_wrong_result.able", []byte(source)); err == nil || !strings.Contains(err.Error(), "return type expected") {
 		t.Fatalf("wrong constructor return accepted or wrong diagnostic: %v", err)
 	}
 }

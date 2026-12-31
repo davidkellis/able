@@ -16,6 +16,7 @@ type programBuild struct {
 	unions, structMethods, lambdas int // how many of the pending methods are in methods
 	awaits                         int // one more than the await fallbacks in methods
 	generators                     map[string]bool
+	slotDefaults                   map[string]bool
 	encodes, decodes               bool
 	// closed says that classes are emitted while functions are still lowered,
 	// so that what a class needs is not prepared for all of them in advance.
@@ -50,6 +51,12 @@ func (b *programBuild) lowerQueued() error {
 func (b *programBuild) collect() error {
 	for {
 		before := len(b.methods)
+		if err := b.queueSlotDefaults(); err != nil {
+			return err
+		}
+		if err := b.lowerQueued(); err != nil {
+			return err
+		}
 		if err := specializeCaptureRoutes(b.gen, b.lowerQueued); err != nil {
 			return err
 		}

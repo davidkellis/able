@@ -1,5 +1,11 @@
 package graal
 
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
+
 // A derived interface's impl inherits its base's default methods, so a
 // receiver with both `impl Iterable T for Array T` and `impl Enumerable A for
 // Array {}` reaches Iterable's `max` twice. Both are the same declaration with
@@ -131,4 +137,50 @@ func (g *gen) outsideParameterBounds(value valType, iface *ifaceLayout) bool {
 		}
 	}
 	return outside
+}
+
+// bodyBindings are the type arguments as the body of a generic function knows
+// them. With `T: Conv i32` it has one `conv`, also when the caller's type has
+// a proof of `Conv String`; its callers still see that proof in a result T.
+func bodyBindings(bound map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, parameters []*ast.GenericParameter, where []*ast.WhereClauseConstraint) (map[string]valType, error) {
+	own := copyEnv(bound)
+	if own == nil {
+		own = map[string]valType{}
+	}
+	several := false
+	for _, typ := range bound {
+		several = several || len(typ.dictionaries) > 1
+	}
+	if !several {
+		return own, nil
+	}
+	demands, err := methodScopeConstraints(parameters, where, bound, structs, ifaces)
+	if err != nil {
+		return nil, err
+	}
+	for name, classes := range demands {
+		own[name] = withoutOtherArguments(own[name], classes)
+	}
+	return own, nil
+}
+
+// implementationBindings does the same for a method written in a generic impl.
+func implementationBindings(iface *ifaceLayout, method ifaceMethod, fn *ast.FunctionDefinition, bound map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) (map[string]valType, error) {
+	if iface.implementation == nil || iface.implementation.definition == nil || method.sig != nil && fn.Body == method.sig.DefaultImpl {
+		return bound, nil
+	}
+	impl := iface.implementation.definition
+	return bodyBindings(bound, structs, ifaces, impl.GenericParams, impl.WhereClause)
+}
+
+func withoutOtherArguments(value valType, classes []string) valType {
+	var kept []*ifaceLayout
+	for _, dictionary := range value.dictionaries {
+		if demanded(dictionary, classes) || dictionary.template == nil ||
+			!slices.ContainsFunc(classes, func(class string) bool { return interfaceFamilyProvides(dictionary, class) }) {
+			kept = append(kept, dictionary)
+		}
+	}
+	value.dictionaries = kept
+	return value
 }

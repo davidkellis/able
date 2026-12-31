@@ -44,6 +44,7 @@ func resetCompileState() {
 	breakResults = map[string]*valType{}
 	scopedProgram, scopedCallsNeeded = nil, false
 	libraryHashes = nil
+	packageSources = nil
 	dynamicGenericRequests = nil
 	dynamicSemanticTypes = nil
 	nominalViews = nil
@@ -67,6 +68,7 @@ func resetCompileState() {
 	unionTargets = map[*ast.UnionTypeExpression]bool{}
 	interfaceViews = map[string]interfaceView{}
 	foreignInterfaceBridges = map[string]foreignInterfaceBridge{}
+	slotCalls = map[string]*slotCall{}
 	methodTargets = nil
 	methodTargetNames = methodNameIndex{}
 	callableKeys = nil

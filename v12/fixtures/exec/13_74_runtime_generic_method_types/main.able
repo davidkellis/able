@@ -1,0 +1,32 @@
+package main
+import able.std.*
+import runtime_slots.bags.{Bag, Count, Shout}
+
+## A generic interface method can be called with types that the program that
+## made the value never used it with, in both directions.
+fn main() {
+  p := dyn.def_package("runtime_slots.other")!!
+  p.def {
+    import able.std.*
+    import runtime_slots.bags.{Bag, Item}
+    struct Local { v: i32 }
+    fn turn(b: Bag i32) -> void {
+      print(b.turn(fn(x: i32) -> i64 { x as i64 }))
+      print(b.turn(fn(x: i32) -> Item { Item { n: x } }).n)
+      print(b.turn(fn(x: i32) -> Local { Local { v: x } }).v)
+    }
+    fn show(b: Bag i32) -> void { print(b.show(7_u8)) }
+    fn total(it: Iterator i32) -> void { print(it.map(fn(x: i32) -> i64 { (x as i64) * 2 }).to_array()) }
+    fn joined(it: Iterator i32) -> void { print(it.join("-")) }
+    fn make() -> Iterator i32 { [1, 2, 3].iterator() }
+  }!!
+  dynimport runtime_slots.other.{turn, show, total, joined, make}
+  turn(Count { to: 3 })
+  show(Count { to: 3 })
+  turn(Shout { to: 3 })
+  show(Shout { to: 3 })
+  total([1, 2, 3].iterator())
+  joined([1, 2, 3].iterator())
+  it: Iterator i32 = make() as? Iterator i32 else { return }
+  print(it.map(fn(x: i32) -> String { `a${x}` }).filter(fn(s: String) -> bool { s != "a2" }).to_array())
+}

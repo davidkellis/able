@@ -274,7 +274,8 @@ public final class Dyn {
 	/**
 	 * A public method of the package that declares the value's type: its method
 	 * set is visible wherever the value is (spec 9.4), whether or not the
-	 * calling code could name it when it was compiled.
+	 * calling code could name it when it was compiled. A package that cannot be
+	 * read has none; missingField says so where that ends in an error.
 	 */
 	static FieldValue declaredMethod(Object value, String name) {
 		Class<?> type = value.getClass();
@@ -284,12 +285,25 @@ public final class Dyn {
 		String pkg = NominalClasses.packageOf(type);
 		if (pkg == null) return null;
 		try { DynSource.load(type, pkg); }
-		catch (IllegalStateException unavailable) { return null; }
+		catch (IllegalStateException unavailable) {
+			unreadable.put(pkg, String.valueOf(unavailable.getMessage()));
+			return null;
+		}
+		unreadable.remove(pkg);
 		Symbol symbol = symbols.get(pkg + "." + name);
 		method = symbol == null ? null : symbol.method(type);
 		if (method == null) return null; // A later definition can add it.
 		FieldValue first = known.putIfAbsent(name, method);
 		return first == null ? method : first;
+	}
+
+	/** Why the package of a type could not be read when a method was looked up. */
+	private static final Map<String, String> unreadable = new ConcurrentHashMap<>();
+
+	static KernelFailure missingField(Object value, String name) {
+		String pkg = NominalClasses.packageOf(value.getClass()), reason = pkg == null ? null : unreadable.get(pkg);
+		return new KernelFailure("FieldError", "missing field '" + name + "'"
+			+ (reason == null ? "" : "; the methods of package " + pkg + " cannot be used: " + reason.strip()));
 	}
 
 	/** Exported name of a method that a package's implementations give to values. */

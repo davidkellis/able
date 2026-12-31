@@ -96,7 +96,7 @@ interface Second for Self : Parent {}
 interface Child for Self : Parent {}
 struct Box {}
 ` + definitions + "\n" + `fn main() {}`
-		if _, err := compileSource("invalid_parent.able", []byte(source)); err == nil || (!strings.Contains(err.Error(), "is missing") && !strings.Contains(err.Error(), "ambiguous")) {
+		if _, err := compileSource("invalid_parent.able", []byte(source)); err == nil || (!strings.Contains(err.Error(), "missing method") && !strings.Contains(err.Error(), "ambiguous")) {
 			t.Fatalf("invalid inherited evidence: %v", err)
 		}
 	}

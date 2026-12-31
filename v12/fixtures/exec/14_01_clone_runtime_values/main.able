@@ -1,3 +1,4 @@
+import able.collections.deque.{Deque}
 import able.kernel.{Clone, Default}
 struct P { x: i64 }
 derive Clone, Default for P
@@ -12,5 +13,7 @@ fn main() {
   iface(P { x: 1 })
   open(Q { x: 1 })
   iface(Q { x: 1 })
+  open(Deque.from([1]))
+  iface(Deque.from([1]))
   open([1])
 }

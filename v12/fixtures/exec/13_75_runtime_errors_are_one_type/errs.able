@@ -1,0 +1,9 @@
+package errs
+import able.std.*
+count := 0
+fn bump() -> i32 { count = count + 1; count }
+struct Fail { why: String }
+impl Error for Fail { fn message(self: Self) -> String { `${self.why} ${bump()}` } }
+struct Wrap T { v: T }
+impl<T: Display> Error for Wrap T { fn message(self: Self) -> String { `wrap ${self.v.to_string()}` } }
+fn direct(n: i64) -> !i64 { if n > 1 { return Fail { why: "direct" } }; n }

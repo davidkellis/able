@@ -64,6 +64,7 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		}
 	}
 	setLibraryHashes(program)
+	setPackageSources(program)
 	sourcePlan := planProgramDeadCode(program, dynamicSource...)
 	origins := 0
 	for _, mod := range program.Modules {
@@ -703,6 +704,9 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	if err := linkedLibraryMetadata(classes); err != nil {
+		return nil, err
+	}
+	if err := sharedCallersMetadata(classes); err != nil {
 		return nil, err
 	}
 	if err := activeDeadCode.check(pool); err != nil {

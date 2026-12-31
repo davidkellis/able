@@ -45,10 +45,7 @@ func emitForeignInterfaceBridge(class string, spec foreignInterfaceBridge) ([]by
 	methods := []methodInfo{init}
 	var slotSpec []string
 	for index, slot := range interfaceBridgeSlots(iface) {
-		request := []string{interfaceMethodJVM(slot), methodDesc(slot.params, slot.ret), foreignSlotIdentity(slot), fmt.Sprint(slot.selfRet), foreignSelfReturnIdentity(slot), foreignSlotClasses(slot)}
-		request = append(request, foreignDefaultRequest(class, slot)...)
-		request = append(request, foreignGenericSlotRequest(slot)...)
-		slotSpec = append(slotSpec, strings.Join(request, "\t"))
+		slotSpec = append(slotSpec, foreignSlotRequest(class, slot))
 		method, err := emitForeignInterfaceSlot(pool, class, index, slot)
 		if err != nil {
 			return nil, err
@@ -119,7 +116,18 @@ func emitForeignInterfaceBridge(class string, spec foreignInterfaceBridge) ([]by
 		return nil, err
 	}
 	methods = append(methods, adapt)
-	implemented := append([]string{spec.target.class, interfaceViewClass, fieldTextClass}, iface.concreteBases...)
+	a = newAssembler(pool)
+	a.noteLocal(0, vinfo{kind: vtObject, class: class})
+	a.aload(0)
+	a.getfield(class, "foreign", "L"+foreignViewClass+";")
+	a.areturn()
+	foreign, err := a.finish(0x0001, "$foreign", "()L"+foreignViewClass+";")
+	if err != nil {
+		return nil, err
+	}
+	methods = append(methods, foreign)
+	implemented := append([]string{spec.target.class, interfaceViewClass, fieldTextClass, foreignBridgeMarker}, iface.concreteBases...)
+	implemented = append(implemented, slotClasses(interfaceBridgeSlots(iface))...)
 	text, err := emitFieldTextView(pool, class, spec.target, interfaceBridgeSlots(iface))
 	if err != nil {
 		return nil, err

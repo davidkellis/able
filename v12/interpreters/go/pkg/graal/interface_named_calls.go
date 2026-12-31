@@ -146,7 +146,7 @@ func emitNamedImplementationAdapter(pool *constPool, fn *fnSig, structs map[stri
 			loadNative(a, slot, typ)
 			slot += typ.slots()
 		}
-		a.invokeInterface(method.iface.className, interfaceMethodJVM(method.method), methodDesc(method.method.params, method.method.ret))
+		a.invokeInterfaceMethod(method.iface, method.method)
 		if method.method.selfRet && !method.method.ret.same(fn.ret) {
 			a.checkcast(fn.ret.class)
 		}

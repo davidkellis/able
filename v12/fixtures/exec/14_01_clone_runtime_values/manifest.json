@@ -6,6 +6,8 @@
       "<interface Clone>",
       "Q { x: 2 }",
       "<interface Clone>",
+      "[1]",
+      "<interface Clone>",
       "[1]"
     ],
     "exit": 0

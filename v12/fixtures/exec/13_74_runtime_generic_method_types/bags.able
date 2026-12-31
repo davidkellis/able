@@ -1,0 +1,20 @@
+package bags
+import able.std.*
+
+struct Item { n: i32 }
+struct Count { to: i32 }
+struct Shout { to: i32 }
+
+interface Bag T for Self {
+  fn first(self: Self) -> T
+  fn turn<U>(self: Self, f: T -> U) -> U { f(self.first()) }
+  fn show<U: Display>(self: Self, u: U) -> String { `default ${u.to_string()}` }
+}
+
+impl Bag i32 for Count { fn first(self: Self) -> i32 { self.to } }
+
+impl Bag i32 for Shout {
+  fn first(self: Self) -> i32 { self.to }
+  fn turn<U>(self: Self, f: i32 -> U) -> U { f(self.to * 100) }
+  fn show<U: Display>(self: Self, u: U) -> String { `own ${u.to_string()}` }
+}

@@ -1,0 +1,22 @@
+{
+  "description": "error structs of a package that both the program and runtime code use",
+  "expect": {
+    "stdout": [
+      "1",
+      "lib: fail lib lib 2",
+      "wrapped: wrap 7",
+      "3",
+      "direct: fail direct direct 4",
+      "wrap: wrap 8",
+      "list 9",
+      "5",
+      "big",
+      "open",
+      "raised",
+      "big",
+      "big",
+      "raised"
+    ],
+    "exit": 0
+  }
+}

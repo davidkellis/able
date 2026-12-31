@@ -11,7 +11,10 @@ import (
 // definitions, so the compiler's positions mean nothing to the program that
 // supplied the text. unitPositions translates them: "line N" of that text, or
 // no position for an earlier definition.
-var unitPositions = regexp.MustCompile(`(?m)^\S*able[-_]dynamic[-_]unit\S*?:(\d+)(?::\d+)?: ?`)
+var unitPositions = regexp.MustCompile(`(?m)^(?:typechecker: )?\S*able[-_]dynamic[-_]unit\S*?:(\d+)(?::\d+(?:: ?| )|: ?)`)
+
+// unitName is the name of the unit where a message names the package.
+var unitName = regexp.MustCompile(`\bable_dynamic_unit_\d+: (?:typechecker: )?`)
 
 func suppliedTextError(err error, unit, supplied string) error {
 	lines := strings.Split(unit, "\n")
@@ -30,7 +33,7 @@ func suppliedTextError(err error, unit, supplied string) error {
 		}
 		return fmt.Sprintf("line %d: ", strings.Count(supplied[:at], "\n")+1)
 	})
-	return &suppliedError{text, err}
+	return &suppliedError{unitName.ReplaceAllString(text, ""), err}
 }
 
 type suppliedError struct {

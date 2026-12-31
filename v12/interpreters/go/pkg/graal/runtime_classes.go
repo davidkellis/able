@@ -68,6 +68,7 @@ var (
 		"ForeignInterfaceCalls.java",
 		"ForeignInterfaces.java",
 		"ForeignOperators.java",
+		"ForeignSlotCalls.java",
 		"TextCycles.java",
 		"Futures.java",
 		"GeneratorRuntime.java",

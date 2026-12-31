@@ -193,7 +193,14 @@ func methodTargetSignature(m *methodTarget, value valType, bound map[string]valT
 		}
 		ret = valueType(typ)
 	}
-	sig := &fnSig{name: id, jvm: id, params: parameters, ret: ret, desc: methodDesc(parameters, ret), fn: m.fn, self: value, subst: bound, inferReturn: m.fn.ReturnType == nil, kernelDelegate: m.kernelNative}
+	own, err := bodyBindings(bound, structs, ifaces, m.fn.GenericParams, m.fn.WhereClause)
+	if err == nil {
+		own, err = bodyBindings(own, structs, ifaces, m.ownerParams, m.where)
+	}
+	if err != nil {
+		return nil, err
+	}
+	sig := &fnSig{name: id, jvm: id, params: parameters, ret: ret, desc: methodDesc(parameters, ret), fn: m.fn, self: value, subst: own, inferReturn: m.fn.ReturnType == nil, kernelDelegate: m.kernelNative}
 	if m.site != nil {
 		sig.home = m.site.home
 	}
