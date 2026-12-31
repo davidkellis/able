@@ -5213,7 +5213,7 @@ ExpressionReturningOptionOrResult or { err => BlockExpression } ## Capture error
           return
         }
         ```
-        In generic code the declared type decides, not the type arguments of a call: for `x: !T`, `err` is an `Error`, and if `T` itself brings a `nil`, `err` is an `UnwrapError` (§11.2.3). A value of type `T` alone may fail either way, so there `err` is a `?Error`; so it is for a value that run-time code gave (§6.10).
+        In generic code the declared type decides, not the type arguments of a call: for `x: !T`, `err` is an `Error`, and if `T` itself brings a `nil`, `err` is an `UnwrapError` (§11.2.3). A value of type `T` alone may fail either way, so there `err` is a `?Error`. A value that run-time code gave (§6.10) has no type for the checker, and neither has its `err`: `err.message()` works when it is an error, and raises when it is `nil`.
     *   The entire `Expression or { ... }` expression evaluates to the result of the `BlockExpression`.
 -   **Type Compatibility:** The type of the "successful" variant (`T`) and the type returned by the `BlockExpression` must be compatible. The overall expression has this common compatible type. If the two types are distinct and no expected type is provided by the surrounding context, the overall type is inferred as their union.
 

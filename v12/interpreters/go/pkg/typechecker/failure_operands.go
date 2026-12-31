@@ -90,9 +90,9 @@ func UselessOrMessage(operand ast.Expression, typ string) string {
 }
 
 // orFailureType is the type of `e` in `or { e => ... }`: what the operand can
-// fail with (spec 11.2.4). A value of an open type may be either, and so may
-// one of a type parameter, unless the declared type has an error beside it: `e`
-// is an Error for `!T`.
+// fail with (spec 11.2.4). A value of a type parameter may be either, unless the
+// declared type has an error beside it: `e` is an Error for `!T`. Nothing is
+// known of the failure of a value from run-time code.
 func (c *Checker) orFailureType(expr *ast.OrElseExpression, operand Type) Type {
 	var hasNil, hasError, open, parameter bool
 	active := map[string]bool{}
@@ -117,9 +117,12 @@ func (c *Checker) orFailureType(expr *ast.OrElseExpression, operand Type) Type {
 		}
 	}
 	visit(operand)
+	if open {
+		return UnknownType{}
+	}
 	failure := c.lookupErrorType()
 	switch {
-	case open || hasNil && (hasError || parameter) || parameter && !hasError:
+	case hasNil && (hasError || parameter) || parameter && !hasError:
 		failure = NullableType{Inner: failure}
 	case hasNil:
 		failure = PrimitiveType{Kind: PrimitiveNil}

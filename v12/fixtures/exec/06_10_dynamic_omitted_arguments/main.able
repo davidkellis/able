@@ -20,7 +20,7 @@ do {
  p:=dyn.def_package("arguments.returned_outcomes")!!
  p.def("struct Missing;impl Error for Missing {fn message(self:Self)->String{\"missing\"};fn cause(self:Self)->?Error{nil}};fn error()->!i64 {Missing};fn absent()->?i64 {nil};fn present()->?i64 {7_i64};fn fail()->i64 {raise Missing}")!!
  dynimport arguments.returned_outcomes.{error,absent,present,fail}
- print(error() or {failure=>failure match {case err:Error=>err.message(),case nil=>"nil"}});print(absent() or {11_i64});print(present() or {99_i64})
+ print(error() or {err=>err.message()});print(absent() or {11_i64});print(present() or {99_i64})
  do {print(fail() or {99_i64})} rescue {case err:Error=>print("raised:"+err.message())}
 
 }
@@ -31,7 +31,7 @@ do {
  p.def("fn same(task:Future i64)->?Future i64 {task}")!!
  dynimport arguments.returned_handle.{same}
  task:Future i64:=spawn {gate.receive();7_i64}
- handle:Future i64:=same(task)!!
+ handle:Future i64:=same(task) or {err=>raise err}
  print(handle.status() match {case Pending=>"pending",case _=>"wrong"})
  gate.send(1);print(handle.value() or {err=>raise err})
 

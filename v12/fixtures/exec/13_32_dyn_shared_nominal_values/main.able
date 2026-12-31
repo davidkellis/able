@@ -22,7 +22,7 @@ fn main() {
   checked := view.checked(item, true)!
   checked.value = 17_i64
   print(item.value)
-  returned := view.checked(item, false) or { failure => print(failure match { case err: Error => err.message(), case nil => "nil" }); item }
+  returned := view.checked(item, false) or { err => print(err.message()); item }
   print(returned.value)
 
   __able_channel_send(channel, item)

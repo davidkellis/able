@@ -51,7 +51,7 @@ fn main() -> void {
   print(prefix_guard(2_i64))
   print(prefix_guard(1_i64) rescue { case _: Error => 9_i64 })
   package_value := dyn.def_package("operand.fixture") or { error => raise error }
-  callback := package_value.eval("fn(value:i64)->i64{print(\"wrong body\");value}")!!
+  callback := package_value.eval("fn(value:i64)->i64{print(\"wrong body\");value}") or { error => raise error }
   print(callback(do { raise RaisedText { message: "dynamic" } }) rescue { case error: Error => error.message() })
 }
 

@@ -66,11 +66,11 @@ fn check_4()->void {
   p.def("fn write(n:i64)->i64 {value=n}") or {err=>raise err}
   dynimport globals.tasks.{read,write}
   task:=spawn {write(23_i64)}
-  print(task.value()!!);print(read())
+  print(task.value() or {err=>raise err});print(read())
   p.def("fn add(n:i64)->i64 {value+=n;value}") or {err=>raise err}
   dynimport globals.tasks.{add}
   next:=spawn {add(11_i64)}
-  print(next.value()!!);print(read())
+  print(next.value() or {err=>raise err});print(read())
 }
 
 fn check_5()->void {

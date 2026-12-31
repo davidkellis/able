@@ -53,6 +53,9 @@ func (g *gen) orFailureType(expr *ast.OrElseExpression, operand valType, nilFail
 			return declared
 		}
 	}
+	if hasOpenOutcome(operand) {
+		return dynamicValueType() // known at run time only, like the operand
+	}
 	switch {
 	case nilFailure && errorFailure:
 		return nullableTypeOf(errorType())
@@ -60,6 +63,28 @@ func (g *gen) orFailureType(expr *ast.OrElseExpression, operand valType, nilFail
 		return nilType()
 	}
 	return errorType()
+}
+
+// uncontextedType is expr's own type: a call of a function defined at run time
+// has the type its context asks for while the context is set.
+func (g *gen) uncontextedType(expr ast.Expression, inContext valType) valType {
+	defer g.withoutValueContext()()
+	if typ, err := g.inferType(expr); err == nil {
+		return typ
+	}
+	return inContext
+}
+
+func hasOpenOutcome(typ valType) bool {
+	switch typ.kind {
+	case kindFieldValue:
+		return true
+	case kindOption, kindResult:
+		return hasOpenOutcome(*typ.elem)
+	case kindUnion:
+		return slices.ContainsFunc(unionMembers(typ), hasOpenOutcome)
+	}
+	return false
 }
 
 func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
@@ -101,7 +126,7 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 	}
 	nilFailure, errorFailure := g.outcomeFailures(inner)
 	plan := orPlan{fails: nilFailure || errorFailure}
-	if g.inDynamicRealm() && g.fn.subst == nil && g.certainSuccess(declared) {
+	if g.inDynamicRealm() && g.fn.subst == nil && g.certainSuccess(declared) && g.certainSuccess(g.uncontextedType(expr.Expression, declared)) {
 		return g.fail(expr, "%s", typechecker.UselessOrMessage(expr.Expression, declared.String())) // the checker's rule
 	}
 	success, err := g.outcomeSuccessType(inner)

@@ -28,4 +28,4 @@ fn exercise()->!void {
 void
 }
 
-fn main()->void {exercise() or {err=>raise err}}
+fn main()->void {exercise()!!}

@@ -49,14 +49,14 @@ fn main() -> void {
   print(`second error ${err_b.message()}`)
 
   raised_a := (do {
-    handle_fail_a.value()!!
+    handle_fail_a.value() or{err=>raise err}
     "no"
   } rescue {
     case err => err.message()
   })
 
   raised_b := (do {
-    handle_fail_b.value()!!
+    handle_fail_b.value() or{err=>raise err}
     "no"
   } rescue {
     case err => err.message()

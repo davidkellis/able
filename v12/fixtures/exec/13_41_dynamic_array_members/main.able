@@ -9,14 +9,14 @@ fn main()->void {
   print(count())
   append(8)
   print(count())
-  print(take()!!)
+  print(take() or {err=>raise err})
   copy:=values.clone_shallow()
   print(copy.size())
   copy[0]=9_i64
-  print(values[0]!!)
-  print(copy[0]!!)
+  print(values[0] or {err=>raise err})
+  print(copy[0] or {err=>raise err})
   task:=spawn append(do {print("argument");11})
-  task.value()!!
+  task.value() or {err=>raise err}
   print(count())
   print(values.is_empty())
   values.clear()
