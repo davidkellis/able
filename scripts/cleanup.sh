@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Reclaim only generated, ignored workspace state. This is intentionally more
 # conservative than `git clean`: it refuses any path that contains tracked
-# files and never touches source fixtures, the canonical stdlib, or v10/v11.
+# files and never touches source fixtures or the canonical stdlib.
 
 usage() {
   cat <<'EOF'
@@ -18,8 +18,8 @@ diagnostic evidence rather than a build dependency. It is excluded by default.
 
 The default cleanup covers v12 build caches, temporary benchmark workspaces,
 generated fixture target trees, generated binaries, local Go test binaries,
-and Python bytecode/test caches. It deliberately leaves source fixtures,
-able-stdlib, and v10/v11 untouched.
+and Python bytecode/test caches. It deliberately leaves source fixtures
+and able-stdlib untouched.
 EOF
 }
 
@@ -91,8 +91,7 @@ while IFS= read -r -d '' target_dir; do
 done < <(find "$repo_root/v12/fixtures" -type d -name target -prune -print0)
 
 # Python tooling and unit tests leave safe, reproducible caches beside the
-# benchmark scripts. Restrict recursive discovery to active v12 so cleanup
-# never mutates the frozen v10/v11 workspaces.
+# benchmark scripts. Restrict recursive discovery to v12.
 for rel in .pytest_cache .mypy_cache .ruff_cache; do
   add_candidate "$rel"
 done

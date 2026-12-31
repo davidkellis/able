@@ -111,7 +111,6 @@ faster than the JVM; findings and a plan are in `v12/design/clr-backend.md`.
   and are deleted afterwards; raw logs and samples stay out of the repository.
 - Compare speed only with matched Go programs whose output is identical, on an
   idle host.
-- v10 and v11 are archival.
 
 ## Decisions that still guide work
 

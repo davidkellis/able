@@ -1,6 +1,6 @@
 # Able Project — Agent Onboarding
 
-The active mission is to fully implement Able v12 on the JVM and optimize its performance on GraalVM. The v10 and v11 workspaces are frozen for archival purposes. Do **not** modify them unless a maintainer explicitly calls out a critical fix.
+The active mission is to fully implement Able v12 on the JVM and optimize its performance on GraalVM. The v10 and v11 implementations are only in the git history.
 
 Unconditionally read PLAN.md plus `spec/full_spec_v12.md` before starting any work. `spec/full_spec_v10.md` and `spec/full_spec_v11.md` are reference material only.
 
@@ -17,8 +17,6 @@ Unconditionally read PLAN.md plus `spec/full_spec_v12.md` before starting any wo
 - For JVM lowering, only primitive Able types may receive primitive-specific lowering rules. All non-primitive nominal types (`struct`, `union`, `interface`, generic nominal types, stdlib containers, user-defined containers) must lower through the shared nominal translation rules and semantic encoding machinery. Do not add new compiler fast paths or lowering branches just because a specific structure is `HashMap`, `LinkedList`, `TreeMap`, `Heap`, or any other named non-primitive type unless the special case is required by a language-level syntax/kernel boundary rather than by that nominal type itself.
 
 ## Repository Map
-- `v10/`: Frozen Able v10 workspace kept for historical context. Do not edit unless a maintainer assigns a blocking hotfix.
-- `v11/`: Frozen Able v11 workspace kept for historical context.
 - `v12/`: Active Able v12 workspace (`interpreters/go/`, `parser/`, `fixtures/`, `stdlib-deprecated-do-not-use/`, `design/`, `docs/`). All day-to-day work happens here.
 - Canonical stdlib source now lives in the external `able-stdlib` repo; the in-tree `v12/stdlib-deprecated-do-not-use` directory is archival only.
 - `spec/`: Language specs (v1–v12) and topic supplements.
@@ -26,7 +24,7 @@ Unconditionally read PLAN.md plus `spec/full_spec_v12.md` before starting any wo
 
 ## Getting Started
 1. Read `spec/full_spec_v12.md` (skim `spec/full_spec_v10.md` and `spec/full_spec_v11.md` only for historical context) plus the versioned README under `v12/`.
-2. Review `PLAN.md` for roadmap updates. The v10/v11 sub-plans are archival; only update the root PLAN when progressing v12 work.
+2. Review `PLAN.md` for roadmap updates.
 3. Set up tooling:
    - Use the Go toolchain in `v12/interpreters/go/go.mod` to build `./cmd/ablegraal`. Set `ABLEGRAAL` to the absolute path of the resulting binary for JVM integration tests.
    - Use GraalVM for JVM tests. Set `ABLE_STDLIB_ROOT` to the matching canonical stdlib checkout when testing a development build.

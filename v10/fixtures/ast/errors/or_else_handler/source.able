@@ -1,6 +1,0 @@
-do {
-  raise "boom"
-}! else {
-  | err |
-  "handled"
-}

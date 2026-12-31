@@ -26,7 +26,6 @@ _obj/
 *.pprof
 *.test
 coverage.out
-/v10/interpreter10-go/able
 /v*/interpreters/go/able
 
 # Local build sandboxes

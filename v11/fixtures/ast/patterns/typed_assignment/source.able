@@ -1,3 +1,0 @@
-value := 42;
-n: i32 := value;
-n;

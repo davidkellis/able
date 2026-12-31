@@ -29,17 +29,11 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$VERSION" in
-  v10)
-    TARGET="$SCRIPT_DIR/v10/run_all_tests.sh"
-    ;;
-  v11)
-    TARGET="$SCRIPT_DIR/v11/run_all_tests.sh"
-    ;;
   v12)
     TARGET="$SCRIPT_DIR/v12/run_all_tests.sh"
     ;;
   *)
-    echo "Unknown version '$VERSION'. Expected v10, v11, or v12." >&2
+    echo "Unknown version '$VERSION'. Expected v12." >&2
     exit 1
     ;;
 esac

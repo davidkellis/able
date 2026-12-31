@@ -1,3 +1,0 @@
-value := 2;
-value += 5;
-value;
