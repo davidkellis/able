@@ -3029,7 +3029,7 @@ ReceiverExpression . FunctionOrMethodName ( RemainingArgumentList )
 ##### Semantics (Simplified)
 When `receiver.name(args...)` is encountered:
 1.  If `receiver` has a callable field `name`, invoke it.
-2.  Otherwise, resolve `name` against the unified callable pool of callables whose first parameter is compatible with the receiver: the receiver type's visible inherent methods (§9.4), interface methods whose implementations are in scope, and free/UFCS functions whose *names are actually in scope*. Pick the single most specific candidate.
+2.  Otherwise, resolve `name` against the unified callable pool of callables whose first parameter is compatible with the receiver: the receiver type's visible inherent methods (§9.4), interface methods whose implementations are in scope, and free/UFCS functions whose *names are actually in scope*. The most specific candidate is called; among equally specific ones, the nearest (§9.4, step 3).
 3.  Invoke the chosen callable with `receiver` prepended as the first argument.
 4.  Ambiguity or no match results in an error.
 
@@ -3043,9 +3043,9 @@ Notes:
 ```able
 fn add(a: i32, b: i32) -> i32 { a + b }
 res = 4.add(5) ## Resolved via Method Call Syntax to add(4, 5) -> 9
-## With `Add` imported as well (`import able.core.interfaces.{Add}`), `4.add(5)`
-## is ambiguous (§9.4): the method `Add.add` of `i32` fits equally well. Write
-## `4 + 5`, `add(4, 5)` or `Add.add(4, 5)`.
+## With `Add` imported as well (`import able.core.interfaces.{Add}`), the method
+## `Add.add` of `i32` fits equally well. The package's own function is nearer
+## (§9.4); `Add.add(4, 5)` calls the method.
 
 ## Inherent instance methods are also callable via UFCS:
 methods Point {
@@ -3058,7 +3058,7 @@ dist2 = norm(point) ## UFCS-style invocation; requires `norm` in scope by name
 
 #### 7.4.4. Callable Value Invocation (`Apply` Interface)
 
-If `value` implements the `Apply` interface, `value(args...)` desugars to `value.apply(args...)` (see §14). All ordinary function values and closures produced by placeholder lambdas implement `Apply` implicitly with their natural arity; user-defined types may implement `Apply` to become callable.
+If `value` implements the `Apply` interface, `value(args...)` desugars to `value.apply(args...)` (see §14). All ordinary function values and closures produced by placeholder lambdas implement `Apply` implicitly with their natural arity; user-defined types may implement `Apply` to become callable. A value that may be `nil` (`?(A -> B)`) is not callable: test it for `nil` first, also when it is a field (`button.on_click(event)`).
 ```able
 ## Conceptual Example
 # impl Apply for Integer { fn apply(self: Integer, a: Integer) -> Integer { self * a } }
@@ -3228,7 +3228,13 @@ Able allows multiple functions (or inherent methods) with the same name in the *
 5. If multiple remain, choose the **most specific**:
    - A non-generic signature beats a generic one when both match.
    - Between generics, a candidate whose parameter types are strictly tighter (concrete types or more instantiated shapes vs type variables) beats a looser one.
-   - If no single candidate is strictly most specific, the call is ambiguous.
+   - If no single candidate is strictly most specific, the nearest one is chosen, in the order of §9.4, step 3. If that leaves several, the call is ambiguous.
+
+A call without a receiver, `name(value)`, considers the functions whose name is in scope. These include the methods with a receiver of the package's own `methods` blocks and those imported by name (§9.3), so for them `name(value)` and `value.name()` select the same function. Interface methods are not functions in scope: the name belongs to the interface, and `Interface.name(value)` calls one without receiver syntax.
+
+**Defined twice.** Two functions of one package that share a name in scope and have the same parameter types are a compile-time error at the second one. A method with a receiver counts with its receiver as the first parameter, so `fn label(c: Cat)` and `methods Cat { fn label(self: Self) }` in one package are defined twice.
+
+**Always calling itself.** A function that calls itself with its own parameters, unchanged and in order, on every path through its body can never return. It is a compile-time error. A function becomes one when its own name is nearer than the method it meant: `fn first(xs: Array i32) -> ?i32 { xs.first() }` or `fn noise(c: Cat) -> String { "loud " + c.noise() }`. The diagnostic names the qualified form, `Array.first(xs)` or `Noise.noise(c)`.
 
 **Lambda arguments.** A lambda fits a parameter when it would fit that of a function without overloads: by its number of parameters, their declared types, and a result that the parameter's result type accepts. If several candidates are left only because of a lambda, the one whose result type is the lambda's own is chosen:
 
@@ -3248,7 +3254,7 @@ This looks at the result of the lambda, not at that of the overloaded function, 
 
 **Non-participating surfaces**
 - Interface methods are not overloaded; each interface method name has one signature, and multiple interface impls with the same method name remain subject to the impl-specific specificity/ambiguity rules in §10.2.5.
-- Instance syntax chooses a named implementation only when a `using` declaration designates it (§10.3.5); otherwise use the impl name in function position (`ImplName.method(value, ...)`) to disambiguate when needed.
+- Instance syntax chooses a named implementation only when a `using` declaration or clause selects it (§10.3.5); otherwise use the impl name in function position (`ImplName.method(value, ...)`) to disambiguate when needed.
 **UFCS Callable Pool**: The receiver type's visible inherent methods, interface methods (with implicit impls in scope, §10.2.5), and free functions whose names are in scope can all be candidates via method syntax per §9.4; named impls still require explicit selection or a `using` designation (§10.3.5).
 
 ## 8. Control Flow
@@ -3791,8 +3797,16 @@ Let `ReceiverType` be the static type of `ReceiverExpression`. The compiler reso
     *   For a union, the methods that all its members have (§10.2.8), when the union has none of its own with that name and no free function in the next item fits.
     *   Free/UFCS functions that are **actually in scope by name** (locally defined or imported via wildcard/selective/rename; package-alias-only imports do not contribute names) and whose first parameter matches.
     *   **Excluded:** type-qualified functions (`Type.Identifier`) because their first parameter is not `Self`; call them via type qualification instead.
-3.  **Select Most Specific:** Apply the existing overload/specificity rules (arity, type specificity, constraints) to choose a single best candidate from the pool. The receiver is treated as the first argument for scoring. If an inherent method and an interface method remain equally specific and have the same parameter signature after alias canonicalization, prefer the inherent method. Return types do not distinguish these signatures. This tie-break applies only after the ordinary specificity rules; it does not make a less-specific inherent method win, and it supplies no priority over free/UFCS functions. Generic implementation parameters participate in specificity before their call-site substitution, just as method-set parameters do. If candidates still remain equally specific and exactly one of them is a function whose name is in scope at the call site (locally defined or imported by name), it is preferred over inherent methods that are visible only through their method set. A name the call site explicitly binds therefore takes precedence over a same-signature method it never named, and `receiver.name(...)` agrees with `name(receiver, ...)`.
-4.  **Ambiguity:** If no single most specific candidate exists, emit a compile-time ambiguity error. The caller must disambiguate with explicit qualification (`pkg.name(receiver, ...)`, `Type.name(receiver, ...)`, `Interface.name(receiver, ...)`, or by narrowing imports).
+3.  **Most specific, then nearest:** Apply the overload/specificity rules (§7.7: arity, type specificity, constraints), with the receiver as the first argument. Generic implementation parameters take part before their call-site substitution, just as method-set parameters do. Return types take no part. A function for exactly the receiver's type beats one the receiver must be converted for (`?T`, `!T`, a union, an interface or a wider number). Where the receiver's type is a type parameter, the methods of its bounds are more specific than functions generic in the receiver, so `fn area<T: Shape>(x: T) -> f64 { x.area() }` calls the method of `Shape`.
+
+    If several candidates remain equally specific, the nearest is called:
+    1.  functions whose name the package itself defines, those of its own `methods` blocks included, or imports by name (`import pkg.{name}`);
+    2.  other inherent methods of the receiver's type;
+    3.  interface methods, for an interface value those of its interface;
+    4.  functions whose name is in scope through a wildcard import or the kernel.
+
+    A name bound in an inner scope hides the same name of an outer one before this order applies. Nearness never makes a less specific candidate win.
+4.  **Ambiguity:** If several candidates are equally specific and equally near, emit a compile-time ambiguity error. The caller must disambiguate with explicit qualification (`pkg.name(receiver, ...)`, `Type.name(receiver, ...)`, `Interface.name(receiver, ...)`, or by narrowing imports).
 5.  **Dispatch:** Invoke the chosen callable directly with `ReceiverExpression` prepended as the first argument, followed by `ArgumentList`. No pipe transformation is involved.
 
 For example, a concrete Array's inherent `get(index) -> ?T` wins an equally specific `Index.get(index) -> !T`. A call through an `Index` interface view still invokes the interface method. The different return types do not make a concrete receiver call ambiguous.
@@ -3820,10 +3834,24 @@ do {
 }
 ```
 
+A package overrides an interface method for its own calls in the same way. No other package notices:
+
+```able
+import zoo.{Cat, Noise}                    ## zoo: impl Noise for Cat, "meow"
+fn noise(c: Cat) -> String { "MINE" }
+fn describe<T>(x: T) -> String { "something" }
+
+cat.noise()             ## "MINE": equally specific, and nearer
+Noise.noise(cat)        ## "meow"
+noises: Array Noise := [cat]
+noises[0].noise()       ## "meow": a Noise is not a Cat, so only the interface method fits
+```
+
 **Precedence and Error Handling:**
 
 *   A field and an inherent method of one type may not share a name: a method of a `methods` block that takes a receiver (§9.3) and is named like a field of the target struct is a compile-time error at the method, whichever package declares the block. An interface method may be named like a field, since the interface chooses its name (`struct ParseError { message: String }` with `impl Error for ParseError`), and so may a type-qualified function (`Type.name(...)`), which receiver syntax never finds.
 *   If a callable field is usable, it wins. Otherwise, resolution uses the unified pool. No match yields "method not found".
+*   Operators, `print`, string interpolation, `for` and the other constructs defined through an interface call the method of that interface. Functions in scope never take part, whatever their names: with `fn to_string(c: Cat) -> String` in scope, `cat.to_string()` calls it, while `print(cat)` and `` `${cat}` `` use `Display`. A `using` declaration (§10.3.5) changes both.
 *   Named implementations still require explicit selection or a `using` designation (§10.3.5) where applicable; visibility rules apply (visible method sets for inherent methods, per step 2; names in scope for free functions; interface impls must be in scope). Type-qualified functions require type qualification; they are never candidates for receiver syntax.
 
 ### 9.5. Method-Set Generics and Where-Clause Obligations
@@ -4687,7 +4715,7 @@ fn describe(shape: Shape, shapes: Array Shape) -> String {
 
 **Inherent methods.** A union has a method that a `methods` block visible at the call (§9.4) defines for each member with the same parameter types, apart from the receiver, and the same result type. Overloaded methods and methods with type parameters do not count. When the members have the name both as such methods and through an interface, the inherent methods are called, as for a single type. If the members share it through two unrelated interfaces, the call is ambiguous; `Area.area(shape)` chooses one.
 
-**What comes first.** The implementation of the union follows from its members only when it has none: `impl Area for Shape`, `derive Hash for Shape` or a method in `methods Shape` is used instead when it exists, and so is a free function in scope that fits the call.
+**What comes first.** The implementation of the union follows from its members only when it has none: `impl Area for Shape`, `derive Hash for Shape` or a method in `methods Shape` is used instead when it exists, and so is a free function in scope that takes the union. A function for one member only (`fn noise(c: Cat)` for a `Cat | Dog`) does not fit: the value may hold another member.
 
 **Absence and errors.** `?T`, `!T` and other unions with a `nil` or `Error` member get nothing from this rule: handle `nil` and the error first. (`?T` has `Clone` and `Default` from implementations of its own, §14.1.7; `nil | A | B` is `?(A | B)` there.)
 
@@ -4753,7 +4781,7 @@ When method call resolution (Section [9.4](#94-method-call-syntax-resolution)) r
 
 1.  **Named Implementation Calls:** If an implementation was named (`ImplName = impl ...`), you can select its methods explicitly, but not via instance method syntax.
     *   **Static Methods:** `ImplName.static_method(args...)` (as shown above).
-    *   **Instance Methods — disallowed as instance syntax:** You may not write `receiver.(ImplName.method)(...)` or otherwise select a named impl via `receiver.method(...)` syntax (only a `using` declaration, §10.3.5, makes a named impl the one `receiver.method(...)` uses). Instead, call the method in function position by qualifying with the implementation name and passing the receiver explicitly, or use the pipeline operator:
+    *   **Instance Methods — disallowed as instance syntax:** You may not write `receiver.(ImplName.method)(...)` or otherwise select a named impl via `receiver.method(...)` syntax (only `using`, §10.3.5, makes a named impl the one `receiver.method(...)` uses). Instead, call the method in function position by qualifying with the implementation name and passing the receiver explicitly, or use the pipeline operator:
         ```able
         ## Assuming Sum/Product impl Monoid for i32
         res_sum = Sum.op(5, 6)         ## 11
@@ -4814,7 +4842,7 @@ Using an interface name as a type denotes a dynamic/existential interface value:
 
 #### 10.3.5. Selecting Implementations (`using`)
 
-Generic code receives, for each bound of its type parameters, the implicit implementation in scope at the call (§10.2.5). A `using` clause on one call, or a `using` declaration for a whole scope, selects named implementations instead. Both take names of implementations that the compiler resolves; `using` does not accept expressions.
+Generic code receives, for each bound of its type parameters, the implicit implementation in scope at the call (§10.2.5). A `using` clause on one call, or a `using` declaration for a whole scope, selects named implementations instead. Both take names of implementations that the compiler resolves; `using` does not accept expressions. A block decides how long a `using` declaration lasts, and `using` only decides which implementation is meant; there is no separate form of block for it.
 
 ```able
 struct Point { x: i64, y: i64 }
@@ -4841,11 +4869,12 @@ sort(numbers) using Desc                   ## largest first
 -   **Form:** `Call using ImplRef, ...`, where `Call` is a function call, method call, static call (`Type.f()`) or a call with a trailing lambda, and each `ImplRef` is the name of a named implementation in scope or a package-qualified one (`geo.ByX`). The clause starts on the line where the call ends. It is part of the call, so `(parse(s) using Strict)!` needs the parentheses. Only calls take a `using` clause: type arguments (`<...>`), casts, upcasts and map literals do not.
 -   **Inference first:** Overloads and type arguments are resolved without looking at `using` (§7.1.4, §7.7). The listed implementations are matched afterwards.
 -   **Obligations covered:** The clause applies to the call's obligations: the bounds of the callee's type parameters (inline or `where`), the `where` clauses of the `methods` block or `impl` that supplies the callee, and every obligation needed to prove those (proving `Pair Point Point: Ord` through `impl Ord for Pair A B where A: Ord` needs `Point: Ord`, which `using ByX` also supplies). A listed implementation of interface `I` for target `P` supplies every obligation `T: I` whose `T` unifies with `P`.
+-   **The call itself:** The clause also selects what a `using` declaration around only this call would select: the method that receiver syntax calls (`cat.noise() using Loud`), and the implementation an argument carries into a parameter of interface type (`announce(cat) using Loud` for `fn announce(n: Noise)`). A selected method is called even when a function in scope would be nearer (§9.4). The receiver and the arguments are expressions of their own: `f(cat.noise()) using Loud` does not change the inner call.
 -   **One implementation per interface and type:** All obligations `Point: Ord` in one call use the same implementation. Two listed implementations that both fit one obligation are a compile-time error.
--   **Every listed implementation must be used:** `sort(names) using ByX` (no `Point` obligation) is a compile-time error: `ByX (Ord for Point) matches no bound of this call`.
+-   **Every listed implementation must be used:** `sort(names) using ByX` (no `Point` obligation) is a compile-time error: `ByX (Ord for Point) is not used by this call`.
 -   **No self-use:** A named implementation never satisfies an obligation from its own `where` clause; that obligation is resolved as if the implementation were not listed. So `Desc` above compares with the implicit `Ord`.
 -   **Base interfaces:** An implementation of `Eq` also satisfies `PartialEq Self`, and one of `Ord` also `PartialOrd Self` (§10.2.2).
--   **Only the call's bounds:** Concrete code inside the callee is unaffected. If `sort` itself compares two `Point`s, it uses the implementations of its own scope; generic code sees the selection only through its type parameters.
+-   **Not the callee's own code:** Concrete code inside the callee is unaffected. If `sort` itself compares two `Point`s, it uses the implementations of its own scope; generic code sees the selection only through its type parameters.
 -   **Partial application** (§7.5) fixes the selection in the resulting callable. A call of a callable value has no bounds, so `using` on it is an error (no listed implementation is used).
 -   **`Hash` and `Eq` go together:** If a call's obligations include both `T: Hash` and `T: Eq` and `using` replaces only one of them, it is a compile-time error, because equal values must hash equally (§14.1.5).
 
@@ -4899,7 +4928,8 @@ fn steps(xs: Array Point, a: Point, b: Point) -> void {
     }
     smaller_i32(3, 5)               ## "true false"
     ```
--   A per-call `using` clause overrides a designation for that call's bounds.
+-   A per-call `using` clause overrides a designation for that call.
+-   A function in scope that is as specific as the designated method and nearer (§9.4) is still the one receiver syntax calls; `ImplName.method(value)` or a `using` clause at the call selects the implementation.
 -   A literal pattern (`case "a"`, `case 3`) matches when the subject equals the literal under the `PartialEq` implementation in scope, exactly as `subject == literal` there would, with an integer literal without a suffix taking the type of a float subject; with the kernel implementations this is exact equality.
 
 #### 10.3.6. Implementations Captured by Values
@@ -7188,6 +7218,69 @@ builds remain slim but tests can still share package scope.
   `ExampleContext -> !void`), so `!` may propagate an `Error` out of a test. A
   returned `Error` fails that test with the error's message, exactly as a
   raised one does; returning normally passes it.
+
+### 17.4. Replacing Functions in Tests (`replace`)
+
+A test module can replace a function or an implementation while a block runs,
+also for the calls that other packages make:
+
+```able
+## package shop
+fn send_mail(text: String) -> void { ... }
+fn order(item: String) -> void { send_mail(`order ${item}`) }
+
+## in a test module of another package
+sent: Array String := []
+do {
+  replace shop.send_mail with { text => sent.push(text) }
+  shop.order("tea")                       ## sent is ["order tea"]
+}
+shop.order("tea")                         ## sends a mail
+
+replace impl Noise for Cat with Loud      ## Loud = impl Noise for Cat { ... }
+```
+
+`using` and `replace` differ in reach. `using` is lexical: it governs code
+written in its region. `replace` is dynamic: it governs everything that runs
+while its block does.
+
+- **Form:** `replace Target with Replacement`, a statement inside a block. The
+  target is a function in scope or package-qualified, a function of a type
+  (`Cat.label`, `Channel.new`), or `impl Interface for Type`, which means the
+  unnamed implementation visible there. The replacement is the name of a
+  function or a lambda, and for an implementation the name of a named
+  implementation of the same interface that covers the type. No other
+  expression is allowed. `replace` is not a reserved word.
+- **Only in test modules** (§17.1). Anywhere else, and at the top level of a
+  file, it is a compile-time error. Programs built without test modules contain
+  nothing of it.
+- **Type:** the replacement has the parameter and result types of the target; a
+  lambda takes its parameter types from there. A generic function is replaced
+  by a named function with the same signature. If the target is overloaded, the
+  replacement's parameter types choose the overload, and it is an error if they
+  do not choose one. Private functions can be replaced where they can be called
+  (§13.5).
+- **Extent:** from the statement to the end of the enclosing block, however the
+  block is left (its end, `return`, `break`, `raise`, a propagated error). A later
+  `replace` of the same target takes over from its line on. When a block ends,
+  what was in effect before it applies again.
+- **The original:** while a replacement runs, its target means what it meant
+  before that `replace` statement, so a replacement can call the original.
+- **Tasks:** a task takes along the replacements in effect at its `spawn` and
+  keeps them until it ends; later statements and the end of the block do not
+  change them. A task started before the statement is not affected, nor are
+  examples that run at the same time (`--parallel`). A lambda sees the
+  replacements of the task that runs it, not those of the place where it was
+  written.
+- **Implementations:** `replace impl` replaces each method of the
+  implementation, whichever way it is reached: receiver syntax, operators,
+  bounds, and interface values, also ones created before the statement. Code
+  that selects a named implementation with `using` keeps that one.
+- **Not replaceable:** the kernel's implementations for primitive types and
+  functions the compiler itself provides; the diagnostic says so.
+
+Code that receives what it depends on as a parameter needs no replacement: a
+test passes its own function or a value of its own type.
 
 # Open Work Index
 

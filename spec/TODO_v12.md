@@ -59,10 +59,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - `a.eq(b)` on a type with separate `Eq` and `PartialEq` implementations.
   Now: the one of `Eq`.
 - Does `match` on a `Future T` use the value view (12.3.2)? Now: no.
-- A field of type `?(A -> B)` and a function in scope of the same name, called as
-  `value.name(x)` (9.4 step 1 asks whether the field's value is callable). Now:
-  static code goes by the declared type and calls the function, even when the
-  field holds one; code defined at run time goes by the value.
 - `xs.group_by(f)[key]` needs `import able.collections.hash_map`, since the
   kernel declares `HashMap` but its `Index` and its methods live there (13.5).
   Should that package count as the home of `HashMap`, or the implementations
@@ -141,6 +137,3 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
   `ByLast` when both stand at one call.
 - Does `name = Array.new()` to a field or variable without a known element type
   infer from later uses, as `:=` does? Now: no.
-- An interface method called on a value of the interface's own type, beside a free
-  function of the same name and parameter (9.4 step 3 prefers names in scope over
-  inherent methods only). Now: an ambiguity error.
