@@ -21,6 +21,7 @@ func (g *gen) adoptFloatSiblings(siblings []ast.Expression, types []valType) {
 		})
 	})
 	if !ok {
+		g.adoptIntegerSiblings(siblings, types)
 		return
 	}
 	for _, number := range numbers {
@@ -33,6 +34,22 @@ func (g *gen) adoptFloatSiblings(siblings []ast.Expression, types []valType) {
 	for i, expr := range siblings {
 		if typechecker.FloatLiteralSibling(expr) {
 			types[i] = typ
+		}
+	}
+}
+
+// adoptIntegerSiblings gives whole-number literals the type of typed integers
+// when a float literal is among the siblings too, which keeps its own: in
+// `[1.5, b, 2]` with `b: u8` the 2 is a u8.
+func (g *gen) adoptIntegerSiblings(siblings []ast.Expression, types []valType) {
+	shared, ok := typedSiblingType(siblings, types)
+	if !ok || !shared.integer() || !slices.ContainsFunc(siblings, typechecker.UntypedFloatExpression) {
+		return
+	}
+	for i, expr := range siblings {
+		if typechecker.UntypedNumericExpression(expr) && !typechecker.UntypedFloatExpression(expr) {
+			g.adoptLiteral(expr, shared)
+			types[i] = shared
 		}
 	}
 }

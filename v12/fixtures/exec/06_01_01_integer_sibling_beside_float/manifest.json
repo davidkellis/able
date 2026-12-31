@@ -1,0 +1,12 @@
+{
+  "description": "A whole number beside a typed integer and a float literal",
+  "expect": {
+    "stdout": [
+      "f64 u8 u8 f64",
+      "u8 u8",
+      "i32 f64 i32",
+      "f64 f64"
+    ],
+    "exit": 0
+  }
+}

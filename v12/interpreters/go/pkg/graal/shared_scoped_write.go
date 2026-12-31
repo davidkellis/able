@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
 )
 
 // writeProbe captures the value type at one assignment while a probe frame
@@ -219,7 +220,7 @@ func pendingLiteralFits(literal ast.Expression, target valType) bool {
 	if target.floating() {
 		return true
 	}
-	if !target.integer() || containsFloatLiteral(literal) {
+	if !target.integer() || typechecker.UntypedFloatExpression(literal) {
 		return false
 	}
 	value := integerLiteralValue(literal)

@@ -1,6 +1,8 @@
 package graal
 
 import (
+	"slices"
+
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/typechecker"
 )
@@ -11,6 +13,16 @@ import (
 // `b: u8` is `Array u8`). types[i] is the type inferred for exprs[i] without
 // context; a nil expression is ignored.
 func siblingLiteralType(exprs []ast.Expression, types []valType) (valType, bool) {
+	shared, ok := typedSiblingType(exprs, types)
+	if !ok || shared.integer() && slices.ContainsFunc(exprs, typechecker.UntypedFloatExpression) {
+		return valType{}, false // A float literal never adopts an integer type; ordinary joining applies.
+	}
+	return shared, true
+}
+
+// typedSiblingType is the primitive number type that all typed siblings of a
+// literal-only expression have.
+func typedSiblingType(exprs []ast.Expression, types []valType) (valType, bool) {
 	var shared valType
 	found, untyped := false, false
 	for idx, expr := range exprs {
@@ -38,14 +50,6 @@ func siblingLiteralType(exprs []ast.Expression, types []valType) (valType, bool)
 	}
 	if shared.floating() && typechecker.HindersFloatSiblings(exprs) {
 		return valType{}, false
-	}
-	if shared.integer() {
-		// A float literal never adopts an integer type; ordinary joining applies.
-		for _, expr := range exprs {
-			if expr != nil && typechecker.UntypedNumericExpression(expr) && containsFloatLiteral(expr) {
-				return valType{}, false
-			}
-		}
 	}
 	return shared, true
 }
@@ -135,18 +139,6 @@ func (g *gen) operandContext(expr *ast.BinaryExpression) func() {
 	previous, hinted := g.hint, g.hinted
 	g.hinted = false
 	return func() { g.hint, g.hinted = previous, hinted }
-}
-
-func containsFloatLiteral(expr ast.Expression) bool {
-	switch e := expr.(type) {
-	case *ast.FloatLiteral:
-		return true
-	case *ast.UnaryExpression:
-		return e != nil && containsFloatLiteral(e.Operand)
-	case *ast.BinaryExpression:
-		return e != nil && (containsFloatLiteral(e.Left) || containsFloatLiteral(e.Right))
-	}
-	return false
 }
 
 // resultExpression is the expression that produces a branch's value: the

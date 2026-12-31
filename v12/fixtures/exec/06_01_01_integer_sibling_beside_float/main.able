@@ -1,0 +1,25 @@
+package main
+
+import able.collections.array
+
+## A whole number takes the type of a typed integer beside it also when a float
+## literal is among them, which stays an f64 (spec 6.1.1, siblings).
+
+fn kind(value: u8 | i32 | f64) -> String {
+  value match { case _: u8 => "u8", case _: i32 => "i32", case _: f64 => "f64" }
+}
+
+fn main() -> void {
+  b: u8 := 7
+  items := [1.5, b, 2, 4 / 2]
+  same: Array (f64 | u8) := items
+  print(same.map({ item => kind(item) }).join(" "))
+  branch := if b == 1 { 2 } elsif b == 2 { 1.5 } else { b }
+  as_branch: f64 | u8 := branch
+  clause := b match { case 1 => b, case 2 => 1.5, case _ => 2 }
+  as_clause: f64 | u8 := clause
+  print(`${kind(as_branch)} ${kind(as_clause)}`)
+  number := 9
+  print([2, 1.5, number].map({ item => kind(item) }).join(" "))
+  print([2, 1.5].map({ item => kind(item) }).join(" "))
+}

@@ -80,6 +80,12 @@ func HindersFloatSiblings(siblings []ast.Expression) bool {
 	})
 }
 
+// UntypedFloatExpression reports a literal-only expression that is a float
+// without a context. Beside integers it stays one (spec 6.1.1).
+func UntypedFloatExpression(expr ast.Expression) bool {
+	return untypedNumericExpression(expr) && untypedFloatExpression(expr)
+}
+
 // untypedFloatExpression reports a literal-only expression that has a float
 // type by itself.
 func untypedFloatExpression(expr ast.Expression) bool {

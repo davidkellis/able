@@ -180,7 +180,7 @@ func literalAdopts(target valType, literal ast.Expression) bool {
 	if target.floating() {
 		return true
 	}
-	return target.integer() && !containsFloatLiteral(literal)
+	return target.integer() && !typechecker.UntypedFloatExpression(literal)
 }
 
 func untypedInteger(expr ast.Expression) bool {
