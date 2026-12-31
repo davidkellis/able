@@ -1,0 +1,15 @@
+package main
+
+fn first_of<T, U>(values: Array T, f: T -> ?U) -> ?U {
+  for value in values {
+    if found := f(value) { return found }
+  }
+  nil
+}
+
+fn main() {
+  mixed: Array (i64 | String) := [1, "a", 2, "b"]
+  texts := mixed.lazy().filter_map { v => v match { case s: String => s, case _ => nil } }.to_array()
+  print(texts.join("+"))
+  print(first_of([1, 3]) { n => n match { case 3 => "three", case _ => nil } })
+}

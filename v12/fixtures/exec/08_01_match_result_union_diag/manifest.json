@@ -1,0 +1,11 @@
+{
+  "description": "a match whose clauses have different types has their union, also where nothing is expected of it",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/08_01_match_result_union_diag/main.able:10:3 typechecker: a value of type ?String can never have type i64 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/08_01_match_result_union_diag/main.able:11:3 typechecker: cannot access member 'len_bytes' on type ?String",
+      "typechecker: v12/fixtures/exec/08_01_match_result_union_diag/main.able:13:9 typechecker: cannot access member 'size' on type String | i32",
+      "typechecker: v12/fixtures/exec/08_01_match_result_union_diag/main.able:14:3 typechecker: a value of type ?String can never have type bool (spec 5.2.8)"
+    ]
+  }
+}

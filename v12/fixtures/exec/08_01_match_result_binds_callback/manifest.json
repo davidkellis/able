@@ -1,0 +1,9 @@
+{
+  "description": "a match with a nil clause as a callback's result binds the parameter in ?U",
+  "expect": {
+    "stdout": [
+      "a+b",
+      "three"
+    ]
+  }
+}

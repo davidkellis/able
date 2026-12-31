@@ -1,0 +1,15 @@
+package main
+
+## The clauses of a match give values of different types: the match has their
+## union, which is checked like any other type.
+
+fn name(n: i64) { n match { case 3 => "three", case _ => nil } }
+
+fn main() {
+  found := 3 match { case 3 => "three", case _ => nil }
+  wrong: i64 := found
+  found.len_bytes()
+  mixed := 3 match { case 3 => "three", case _ => 4 }
+  print(mixed.size)
+  other: bool := name(3)
+}
