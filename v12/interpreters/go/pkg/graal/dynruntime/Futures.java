@@ -27,18 +27,7 @@ public final class Futures {
         long deadline = System.nanoTime() + quantumNanos;
     }
     private static final ThreadLocal<PollBudget> polling = ThreadLocal.withInitial(PollBudget::new);
-    /**
-     * `pollTask`, behind a handle that is on purpose not final. A compiler
-     * cannot inline through it, so a loop is compiled without the scheduler
-     * code behind Thread.yield, which took Graal 300 ms instead of 10 for the
-     * first hot loop of a program with tasks.
-     */
-    private static MethodHandle pollTask;
-    static {
-        try {
-            pollTask = MethodHandles.lookup().findStatic(Futures.class, "pollTask", MethodType.methodType(void.class));
-        } catch (ReflectiveOperationException failure) { throw new ExceptionInInitializerError(failure); }
-    }
+    private static MethodHandle pollTask = SlowPath.of(MethodHandles.lookup(), "pollTask", void.class); // see SlowPath
     public static final Object AWAIT_RETRY = new Object();
 
     private Futures() {}
@@ -179,8 +168,7 @@ public final class Futures {
         // There is no other Able work to schedule when the registry is empty.
         if (activeTasks.get() == 0) return;
         try { pollTask.invokeExact(); }
-        catch (RuntimeException | java.lang.Error failure) { throw failure; }
-        catch (Throwable impossible) { throw new AssertionError(impossible); }
+        catch (Throwable failure) { throw SlowPath.rethrow(failure); }
     }
 
     // Bounded compiler polls preserve progress without remounting a short CPU

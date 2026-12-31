@@ -1,5 +1,7 @@
 package able.prog;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.LockSupport;
 
@@ -86,40 +88,47 @@ public final class AwaitProtocol {
                 if (!Futures.awaitRetry(value)) return value;
                 continue;
             }
-            Signal signal = new Signal(Thread.currentThread());
-            Runnable[] registrations = new Runnable[arms.length];
-            try {
-                for (int i = 0; i < arms.length; i++)
-                    if (!defaults[i]) registrations[i] = register(arms[i], signal.choice(i));
-                // Readiness can change between the initial probe and register.
-                // Probe again before parking, even for an arm that did not
-                // observe that earlier transition when installing its waker.
-                for (;;) {
-                    checkCancellation();
-                    winner = signal.selected.get();
-                    if (winner < 0) {
-                        winner = select(arms, defaults, ready);
-                        if (winner >= 0) winner = signal.select(winner);
-                    }
-                    if (winner >= 0) {
-                        cancel(registrations, winner);
-                        Object value = commit(arms[winner]);
-                        if (!Futures.awaitRetry(value)) return value;
-                        break;
-                    }
-                    // Retire stale one-shot registrations only if no native
-                    // peer claimed one while readiness was being probed.
-                    if (signal.fired && signal.retireIfUnselected()) break;
-                    if (signal.fired) continue;
-                    if (!signal.spin()) LockSupport.park(signal);
+            Object value = waitFor.invokeExact(arms, defaults, ready);
+            if (!Futures.awaitRetry(value)) return value;
+        }
+    }
+
+    private static MethodHandle waitFor = SlowPath.of(MethodHandles.lookup(), // not final, see SlowPath
+        "waitFor", Object.class, Arm[].class, boolean[].class, int[].class);
+
+    /** Registers with every arm and parks; the value of the winner, or AWAIT_RETRY when another task was faster. */
+    private static Object waitFor(Arm[] arms, boolean[] defaults, int[] ready) throws Throwable {
+        Signal signal = new Signal(Thread.currentThread());
+        Runnable[] registrations = new Runnable[arms.length];
+        try {
+            for (int i = 0; i < arms.length; i++)
+                if (!defaults[i]) registrations[i] = register(arms[i], signal.choice(i));
+            // Readiness can change between the initial probe and register.
+            // Probe again before parking, even for an arm that did not
+            // observe that earlier transition when installing its waker.
+            for (;;) {
+                checkCancellation();
+                int winner = signal.selected.get();
+                if (winner < 0) {
+                    winner = select(arms, defaults, ready);
+                    if (winner >= 0) winner = signal.select(winner);
                 }
-            } finally {
-                signal.retire();
-                signal.active = false;
-                cancel(registrations, -1);
+                if (winner >= 0) {
+                    cancel(registrations, winner);
+                    return commit(arms[winner]);
+                }
+                // Retire stale one-shot registrations only if no native
+                // peer claimed one while readiness was being probed.
+                if (signal.fired && signal.retireIfUnselected()) return Futures.AWAIT_RETRY;
+                if (signal.fired) continue;
+                if (!signal.spin()) LockSupport.park(signal);
             }
+        } finally {
+            signal.retire();
+            signal.active = false;
             // Every wake retires its registrations. Another task can consume
             // the resource before our next probe; a new wait needs new ones.
+            cancel(registrations, -1);
         }
     }
 
