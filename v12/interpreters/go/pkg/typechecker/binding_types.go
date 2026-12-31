@@ -8,8 +8,12 @@ import (
 
 // Binding types (spec 5.1.3): fixed where a binding is declared.
 
-func bindingMismatchDiagnostic(name string, value, binding Type, node ast.Node) Diagnostic {
-	if hint := widerAnnotationHint(name, value, binding); hint != "" {
+func (c *Checker) bindingMismatchDiagnostic(name string, value, binding Type, node ast.Node) Diagnostic {
+	hint := widerAnnotationHint(name, value, binding)
+	if hint == "" {
+		hint = c.unhandledFailureNote(value, binding)
+	}
+	if hint != "" {
 		return Diagnostic{
 			Message: fmt.Sprintf("typechecker: cannot assign %s to '%s' of type %s%s", typeName(value), name, typeName(binding), hint),
 			Node:    node,
@@ -55,12 +59,12 @@ func (c *Checker) bindingTypeDiagnostics(s *ast.AssignmentExpression, value, bin
 		// Coercion to void discards a value in expression position; a void
 		// binding still holds only void.
 		if isVoidType(binding) && !isVoidType(value) {
-			return []Diagnostic{bindingMismatchDiagnostic(ident.Name, value, binding, s)}
+			return []Diagnostic{c.bindingMismatchDiagnostic(ident.Name, value, binding, s)}
 		}
 		// Member by member, so widening inside a nullable or union counts
 		// (`?i32` into `?i64`).
 		if !c.typeAssignableInExpectedContext(value, binding) && c.assignmentGuardCanFail(value, binding) {
-			return []Diagnostic{bindingMismatchDiagnostic(ident.Name, value, binding, s)}
+			return []Diagnostic{c.bindingMismatchDiagnostic(ident.Name, value, binding, s)}
 		}
 		return nil
 	}

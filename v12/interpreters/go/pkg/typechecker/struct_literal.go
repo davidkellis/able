@@ -293,11 +293,11 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 		}
 		if expected != nil && !isUnknownType(expected) && valueType != nil && !isUnknownType(valueType) {
 			if detail := c.staticInterfaceUpcastAmbiguity(valueType, expected); detail != "" {
-				diags = append(diags, Diagnostic{Message: "typechecker: " + detail, Node: field.Value})
+				diags = append(diags, Diagnostic{Message: "typechecker: " + detail, Node: valueExpr})
 			} else if msg, ok := literalMismatchMessage(valueType, expected); ok {
 				diags = append(diags, Diagnostic{
 					Message: fmt.Sprintf("typechecker: %s", msg),
-					Node:    field.Value,
+					Node:    valueExpr,
 				})
 			} else if !fieldFits(valueType, expected) {
 				label := name
@@ -305,8 +305,8 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 					label = fmt.Sprintf("#%d", idx)
 				}
 				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: struct field '%s' expects %s, got %s", label, typeName(expected), typeName(valueType)),
-					Node:    field.Value,
+					Message: fmt.Sprintf("typechecker: struct field '%s' expects %s, got %s%s", label, typeName(expected), typeName(valueType), c.ambiguityNote(valueType, expected)),
+					Node:    valueExpr,
 				})
 			}
 		}

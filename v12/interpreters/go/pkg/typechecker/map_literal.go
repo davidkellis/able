@@ -59,7 +59,7 @@ func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, exp
 		}
 		diags = append(diags, issues...)
 		if contextual && !c.typeAssignableInExpectedContext(actual, want) {
-			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: map %s expects %s, got %s", label, typeName(want), typeName(actual)), Node: expr})
+			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: map %s expects %s, got %s%s", label, typeName(want), typeName(actual), c.ambiguityNote(actual, want)), Node: expr})
 		}
 		return actual
 	}

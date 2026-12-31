@@ -58,12 +58,16 @@ func (c *Checker) interfaceUpcastAmbiguityForSubject(subject Type, iface Interfa
 
 // ambiguityNote ends a type mismatch message with the candidates of an
 // ambiguous upcast, or with the packages whose import would provide the
-// missing implementation, when that is what went wrong (§10.2.5, §13.5).
+// missing implementation, when that is what went wrong (§10.2.5, §13.5). It also
+// says so when only a nil or an error stands in the way.
 func (c *Checker) ambiguityNote(actual, expected Type) string {
 	if detail := c.staticInterfaceUpcastAmbiguity(actual, expected); detail != "" {
 		return ": " + detail
 	}
 	if note := c.sameSpellingNote(actual, expected); note != "" {
+		return note
+	}
+	if note := c.unhandledFailureNote(actual, expected); note != "" {
 		return note
 	}
 	return c.hiddenAssignmentNote(actual, expected)

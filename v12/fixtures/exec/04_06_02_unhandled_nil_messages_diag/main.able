@@ -1,0 +1,14 @@
+struct Spot { x: i32 }
+
+fn find(at: i32) -> ?i32 { if at > 0 { at } else { nil } }
+fn read(at: i32) -> !i32 { if at > 0 { at } else { DivisionByZeroError {} } }
+fn take(n: i32) -> void { print(n) }
+
+fn main() {
+  x := find(1)
+  spot := Spot { x }
+  take(read(1))
+  n := 0
+  n = find(2)
+  print(spot)
+}

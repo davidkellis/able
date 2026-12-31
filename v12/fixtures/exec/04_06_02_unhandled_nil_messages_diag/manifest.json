@@ -1,0 +1,10 @@
+{
+  "description": "a mismatch that only a nil or an error causes says how to take the value, and where",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/04_06_02_unhandled_nil_messages_diag/main.able:9:18 typechecker: struct field 'x' expects i32, got ?i32 (it may be nil: take the value with `or { ... }`, `!`, `!!`, `match` or `if value: i32 := ...`)",
+      "typechecker: v12/fixtures/exec/04_06_02_unhandled_nil_messages_diag/main.able:10:8 typechecker: argument 1 has type !i32, expected i32 (it may be an error: take the value with `or { ... }`, `!`, `!!`, `match` or `if value: i32 := ...`)",
+      "typechecker: v12/fixtures/exec/04_06_02_unhandled_nil_messages_diag/main.able:12:3 typechecker: cannot assign ?i32 to 'n' of type i32 (it may be nil: take the value with `or { ... }`, `!`, `!!`, `match` or `if value: i32 := ...`)"
+    ]
+  }
+}

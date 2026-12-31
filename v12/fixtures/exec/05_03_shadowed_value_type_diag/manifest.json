@@ -2,9 +2,9 @@
   "description": "the value of a shadowing declaration has the outer binding's type",
   "expect": {
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/05_03_shadowed_value_type_diag/main.able:8:25 typechecker: argument 1 has type ?String, expected String",
-      "typechecker: v12/fixtures/exec/05_03_shadowed_value_type_diag/main.able:9:26 typechecker: argument 1 has type ?String, expected String",
-      "typechecker: v12/fixtures/exec/05_03_shadowed_value_type_diag/main.able:10:32 typechecker: argument 1 has type ?String, expected String"
+      "typechecker: v12/fixtures/exec/05_03_shadowed_value_type_diag/main.able:8:25 typechecker: argument 1 has type ?String, expected String (it may be nil: take the value with `or { ... }`, `!`, `!!`, `match` or `if value: String := ...`)",
+      "typechecker: v12/fixtures/exec/05_03_shadowed_value_type_diag/main.able:9:26 typechecker: argument 1 has type ?String, expected String (it may be nil: take the value with `or { ... }`, `!`, `!!`, `match` or `if value: String := ...`)",
+      "typechecker: v12/fixtures/exec/05_03_shadowed_value_type_diag/main.able:10:32 typechecker: argument 1 has type ?String, expected String (it may be nil: take the value with `or { ... }`, `!`, `!!`, `match` or `if value: String := ...`)"
     ]
   }
 }
