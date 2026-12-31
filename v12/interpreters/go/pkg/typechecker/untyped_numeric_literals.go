@@ -356,7 +356,7 @@ func (c *Checker) adoptBranchSiblings(branches []ast.Expression, types []Type) (
 		results[idx], enclosing[idx] = branchResult(branch)
 	}
 	adopted, diags := c.adoptUntypedSiblings(results, types)
-	adopted = c.adoptEmptyArraySiblings(results, adopted)
+	adopted = c.adoptEmptyLiteralSiblings(results, adopted)
 	for idx := range adopted {
 		if idx >= len(types) || adopted[idx] == nil || sameType(adopted[idx], types[idx]) {
 			continue
@@ -368,38 +368,63 @@ func (c *Checker) adoptBranchSiblings(branches []ast.Expression, types []Type) (
 	return adopted, diags
 }
 
-// adoptEmptyArraySiblings gives the empty array literals among branch results
-// the array type that the other branches agree on.
-func (c *Checker) adoptEmptyArraySiblings(results []ast.Expression, types []Type) []Type {
-	empty := func(idx int) bool {
-		literal, ok := results[idx].(*ast.ArrayLiteral)
-		return ok && len(literal.Elements) == 0
-	}
-	var target Type
-	for idx := range results {
-		if results[idx] == nil || empty(idx) || idx >= len(types) {
+// adoptEmptyLiteralSiblings gives the empty array and map literals among branch
+// results the type that the other branches agree on.
+func (c *Checker) adoptEmptyLiteralSiblings(results []ast.Expression, types []Type) []Type {
+	adopted := types
+	for idx, result := range results {
+		if idx >= len(types) || !emptyLiteral(result) || !containsUnknownType(types[idx]) {
 			continue
 		}
-		candidate, ok := normalizeSpecialType(types[idx]).(ArrayType)
-		if !ok {
+		target := siblingLiteralTarget(result, results, types)
+		if target == nil {
+			continue
+		}
+		if &adopted[0] == &types[0] {
+			adopted = append([]Type(nil), types...)
+		}
+		adopted[idx] = target
+		c.infer.set(result, target)
+	}
+	return adopted
+}
+
+func emptyLiteral(expr ast.Expression) bool {
+	switch literal := expr.(type) {
+	case *ast.ArrayLiteral:
+		return len(literal.Elements) == 0
+	case *ast.MapLiteral:
+		return len(literal.Elements) == 0 && len(literal.TypeArguments) == 0
+	}
+	return false
+}
+
+// siblingLiteralTarget is the one type of literal's kind among the results that
+// have a type of their own, or nil.
+func siblingLiteralTarget(literal ast.Expression, results []ast.Expression, types []Type) Type {
+	_, array := literal.(*ast.ArrayLiteral)
+	var target Type
+	for idx, result := range results {
+		if result == nil || emptyLiteral(result) || idx >= len(types) {
+			continue
+		}
+		var candidate Type
+		if array {
+			if element, ok := literalElementContext(normalizeSpecialType(types[idx])); ok {
+				candidate = ArrayType{Element: element}
+			}
+		} else if key, value, ok := mapLiteralArguments(types[idx]); ok {
+			candidate = StructInstanceType{StructName: "HashMap", TypeArgs: []Type{key, value}}
+		}
+		if candidate == nil {
 			continue
 		}
 		if containsUnknownType(candidate) || target != nil && !sameType(target, candidate) {
-			return types
+			return nil
 		}
 		target = candidate
 	}
-	if target == nil {
-		return types
-	}
-	adopted := append([]Type(nil), types...)
-	for idx := range results {
-		if results[idx] != nil && empty(idx) && idx < len(types) && containsUnknownType(types[idx]) {
-			adopted[idx] = target
-			c.infer.set(results[idx], target)
-		}
-	}
-	return adopted
+	return target
 }
 
 // UntypedNumericExpression reports whether expr is an unsuffixed numeric

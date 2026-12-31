@@ -35,7 +35,7 @@ func TestAliasMethodsPropagateAcrossPackages(t *testing.T) {
 							ast.Ret(ast.Index(ast.ID("self"), ast.Int(0))),
 						},
 						ast.Result(ast.Ty("T")),
-						[]*ast.GenericParameter{ast.GenericParam("T")},
+						nil, // T is the block's
 						nil,
 						false,
 						false,

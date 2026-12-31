@@ -137,7 +137,7 @@ func (c *Checker) checkArrayLiteralSiblings(env *Environment, expr *ast.ArrayLit
 	types, adoptDiags := c.adoptUntypedSiblings(elements, types)
 	diags = append(diags, adoptDiags...)
 	var elementType Type = UnknownType{}
-	for _, elemType := range types {
+	for _, elemType := range c.withoutOpenDuplicates(types) {
 		if elemType == nil || isUnknownType(elemType) {
 			continue
 		}
@@ -149,6 +149,9 @@ func (c *Checker) checkArrayLiteralSiblings(env *Environment, expr *ast.ArrayLit
 	}
 	arrayType := ArrayType{Element: elementType}
 	c.infer.set(expr, arrayType)
+	if len(expr.Elements) == 0 {
+		c.noteOpenValue(expr, arrayType)
+	}
 	return diags, arrayType
 }
 

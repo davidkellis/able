@@ -47,35 +47,73 @@ func siblingLiteralType(exprs []ast.Expression, types []valType) (valType, bool)
 	return shared, true
 }
 
-// siblingArray is the one array type among the typed branches of an if, match
-// or rescue. An empty array literal in another branch takes it.
-type siblingArray struct {
-	typ   valType
-	mixed bool
+// siblingTypes are the types of the branches of an if, match or rescue that have
+// one of their own. An empty array or map literal in another branch takes the one
+// array or map type among them.
+type siblingTypes []valType
+
+func (s *siblingTypes) add(typ valType) { *s = append(*s, typ) }
+
+// openEmptyLiteral reports an empty array or map literal without a type yet
+// where nothing is expected.
+func (g *gen) openEmptyLiteral(expr ast.Expression) bool {
+	return !g.hinted && g.untypedEmptyLiteral(expr)
 }
 
-func (s *siblingArray) add(typ valType) {
-	if typ.kind != kindArray {
-		return
-	}
-	s.mixed = s.mixed || s.typ.kind == kindArray && !s.typ.same(typ)
-	s.typ = typ
-}
-
-// openEmptyArray reports an empty array literal without a type yet.
-func (g *gen) openEmptyArray(expr ast.Expression) bool {
-	literal, ok := expr.(*ast.ArrayLiteral)
-	if !ok || len(literal.Elements) != 0 || g.hinted {
+func (g *gen) untypedEmptyLiteral(expr ast.Expression) bool {
+	switch literal := expr.(type) {
+	case *ast.ArrayLiteral:
+		if len(literal.Elements) != 0 {
+			return false
+		}
+	case *ast.MapLiteral:
+		if len(literal.Elements) != 0 || len(literal.TypeArguments) != 0 {
+			return false
+		}
+	default:
 		return false
 	}
-	_, typed := g.comparedLiterals[literal]
+	_, typed := g.comparedLiterals[expr]
 	return !typed
 }
 
-func (g *gen) adoptSiblingArray(literal ast.Expression, sibling siblingArray) {
-	if sibling.typ.kind == kindArray && !sibling.mixed {
-		g.typeComparedLiteral(literal, sibling.typ)
+// adoptSiblingType gives literal the type of its siblings. A map literal passed
+// over by the scan is planned now.
+func (g *gen) adoptSiblingType(literal ast.Expression, siblings siblingTypes) error {
+	_, array := literal.(*ast.ArrayLiteral)
+	var context valType
+	for _, sibling := range siblings {
+		candidate := valType{}
+		switch sibling.kind {
+		case kindArray, kindStruct, kindInterface, kindOption, kindResult, kindUnion:
+			if !array {
+				if candidate = g.mapLiteralContext(sibling); candidate.kind == kindVoid {
+					continue
+				}
+				if _, ok := g.mapValueArgs(candidate); !ok {
+					continue
+				}
+			} else if found, ok := arrayLiteralContext(sibling); ok && sibling.kind != kindInterface {
+				candidate = found
+			} else {
+				continue
+			}
+		default:
+			continue
+		}
+		if context.kind != kindVoid && !context.same(candidate) {
+			return nil
+		}
+		context = candidate
 	}
+	if context.kind == kindVoid {
+		return nil
+	}
+	g.typeComparedLiteral(literal, context)
+	if literal, ok := literal.(*ast.MapLiteral); ok {
+		return g.scanMapLiteral(literal)
+	}
+	return nil
 }
 
 // operandContext hides the expected type of a comparison or arithmetic

@@ -1,0 +1,17 @@
+{
+  "description": "a declaration whose value holds an open part waits for later uses",
+  "expect": {
+    "stdout": [
+      "3",
+      "a",
+      "unnamed",
+      "20",
+      "20",
+      "1",
+      "0",
+      "true",
+      "2"
+    ],
+    "exit": 0
+  }
+}

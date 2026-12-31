@@ -224,6 +224,9 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 	saved, hinted := g.hint, g.hinted
 	defer func() { g.hint, g.hinted = saved, hinted }()
 	g.hinted = false
+	if err := g.bindAnnotatedInputs(tmpl, arg, index, bound); err != nil {
+		return valType{}, err
+	}
 	var want valType
 	var wantErr error
 	if index < len(tmpl.fn.Params) {
@@ -324,6 +327,40 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 		typ = typ.futureResult()
 	}
 	return typ, err
+}
+
+// bindAnnotatedInputs binds the type parameters that the written parameter types
+// of a lambda determine where its other parameters wait for the callee:
+// `xs.fold([], { acc: Array i32, x => ... })`.
+func (g *gen) bindAnnotatedInputs(tmpl *fnSig, arg ast.Expression, index int, bound map[string]valType) error {
+	lambda, ok := arg.(*ast.LambdaExpression)
+	if !ok || index >= len(tmpl.fn.Params) || !hasUntypedParameters(lambda.Params) {
+		return nil
+	}
+	formal, ok := paramTypeExpr(tmpl.fn.Params[index]).(*ast.FunctionTypeExpression)
+	if !ok || len(formal.ParamTypes) != len(lambda.Params) {
+		return nil
+	}
+	params := map[string]bool{}
+	for _, name := range tmpl.typeParams {
+		params[name] = true
+	}
+	for i, param := range lambda.Params {
+		if param == nil || param.ParamType == nil {
+			continue
+		}
+		typ, err := g.typeOf(param.ParamType)
+		if err != nil {
+			return err
+		}
+		structs, ifaces, leave := enterParameterTypes(tmpl, g.structs, g.ifaces)
+		err = bindTypeExpr(formal.ParamTypes[i], valueType(typ), bound, params, structs, ifaces, nil)
+		leave()
+		if err != nil {
+			return g.fail(param, "%v", err)
+		}
+	}
+	return nil
 }
 
 func (g *gen) upcastArrayArgument(tmpl *fnSig, arg ast.Expression, index int, bound map[string]valType) (valType, bool) {

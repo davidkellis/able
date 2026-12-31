@@ -89,6 +89,7 @@ func (g *gen) bodyReturn(block *ast.BlockExpression) (valType, error) {
 	}
 	var types []valType
 	var inferErr error
+	var open []openResult
 	// An omitted return type includes the failure members of every `!` in
 	// the body (§11.2.2). In a task block a propagated Error fails the task
 	// and only nil is a result (§12.2.2); dynamic evaluation returns from the
@@ -123,6 +124,11 @@ func (g *gen) bodyReturn(block *ast.BlockExpression) (valType, error) {
 			leave := g.enterReturnVersions(stmt)
 			typ, inferErr = g.inferHandleType(stmt.Argument)
 			leave()
+			if inferErr != nil && !waitingForReturn(inferErr) {
+				open = append(open, openResult{stmt: stmt, err: inferErr})
+				inferErr = nil
+				return failures
+			}
 		}
 		types = append(types, typ)
 		// A `!` in the returned expression still returns from this body.
@@ -135,13 +141,52 @@ func (g *gen) bodyReturn(block *ast.BlockExpression) (valType, error) {
 	g.rawFuture = true
 	tail, err := g.blockValueType(block)
 	g.rawFuture = raw
+	if err != nil && !waitingForReturn(err) {
+		open = append(open, openResult{err: err})
+		tail, err = valType{kind: kindNever}, nil
+	} else if err == nil && tail.kind == kindNever {
+		tail = g.unreachableTailType(block)
+	}
 	if err != nil {
 		return valType{}, err
 	}
-	if tail.kind == kindNever {
-		tail = g.unreachableTailType(block)
+	if len(open) != 0 {
+		return g.completeOpenResults(open, append(types, tail), block)
 	}
 	types = append(types, tail)
+	return g.unifyTypes(types, block)
+}
+
+// openResult is a `return` whose value has no type of its own (`return []`),
+// or, without a statement, such a final expression.
+type openResult struct {
+	stmt *ast.ReturnStatement
+	err  error
+}
+
+// completeOpenResults types the open results of a body by its other ones.
+func (g *gen) completeOpenResults(open []openResult, types []valType, block *ast.BlockExpression) (valType, error) {
+	want, err := g.unifyTypes(types, block)
+	if err != nil || want.kind == kindNever || want.kind == kindNil {
+		return valType{}, open[0].err
+	}
+	previous, hinted := g.hint, g.hinted
+	defer func() { g.hint, g.hinted = previous, hinted }()
+	g.hint, g.hinted = want, true
+	for _, result := range open {
+		var typ valType
+		if result.stmt == nil {
+			typ, err = g.blockValueType(block)
+		} else {
+			leave := g.enterReturnVersions(result.stmt)
+			typ, err = g.inferHandleType(result.stmt.Argument)
+			leave()
+		}
+		if err != nil {
+			return valType{}, result.err
+		}
+		types = append(types, typ)
+	}
 	return g.unifyTypes(types, block)
 }
 

@@ -102,7 +102,7 @@ func (c *Checker) breakTargetType(target *breakTarget) ([]Diagnostic, Type) {
 	}) {
 		return diags, target.expected
 	}
-	return diags, buildUnionType(types...)
+	return diags, buildUnionType(c.withoutOpenDuplicates(types)...)
 }
 
 // withinTargets checks a body whose declaration is elsewhere: its breaks see

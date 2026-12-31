@@ -16,7 +16,7 @@ func (c *Checker) localFunctionBodyResult(body ast.Node, tail Type) Type {
 		}
 		return true
 	})
-	return buildUnionType(results...)
+	return buildUnionType(c.withoutOpenDuplicates(results)...)
 }
 
 // inferredBodyResult is an omitted return type (§7.1.1, §11.2.2): the tail and

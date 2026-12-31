@@ -1,0 +1,47 @@
+## An empty array or map literal beside results or elements of a known type takes
+## that type (spec 5.1.2, 6.1.7, 6.1.9): in every place where values join.
+import able.collections.hash_map.{HashMap}
+
+fn parts(text: String) { if text == "" { return [] }
+  [text] }
+fn tail(text: String) { if text != "" { return [text] }
+  [] }
+fn index(n: i32) { if n == 0 { return #{} }
+  #{ n: "n" } }
+fn find(n: i32) -> ?(Array i32) { loop {
+  if n == 0 { break nil }
+  if n == 1 { break [] }
+  break [n]
+} }
+
+fn main() -> void {
+  first := parts("")
+  first.push("z")
+  print(first[0])
+  print(tail("").len())
+  print(index(0).size() + index(4).size())
+
+  graph := #{ 1: [2, 3], 2: [], 3: [2] }
+  print((graph[2]!!).len())
+  deep := #{ "a": #{}, "b": #{ 1: "x" } }
+  print((deep["a"]!!).size())
+  rows := [[], [1], []]
+  print(rows.len())
+
+  n := 0
+  looped := loop { n += 1
+    if n > 5 { break [] }
+    if n > 3 { break [n] } }
+  print(looped[0])
+  left := breakpoint 'out {
+    for i in 0..3 { if i == 7 { break 'out [i] } }
+    []
+  }
+  print(left.len())
+  print(find(1)!!.len())
+
+  matched := n match { case 0 => #{}, case _ => #{ "k": n } }
+  print(matched.size())
+  rescued := parts("a") rescue { case _: Error => [] }
+  print(rescued.len())
+}

@@ -165,6 +165,12 @@ func typeMentionsParameters(t Type, names map[string]bool) bool {
 		}
 	case NullableType:
 		return typeMentionsParameters(v.Inner, names)
+	case UnionType:
+		for _, arg := range v.arguments {
+			if typeMentionsParameters(arg, names) {
+				return true
+			}
+		}
 	case UnionLiteralType:
 		for _, member := range v.Members {
 			if typeMentionsParameters(member, names) {

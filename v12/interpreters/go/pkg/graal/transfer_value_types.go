@@ -2,8 +2,11 @@ package graal
 
 import "able/interpreter-go/pkg/ast"
 
-func (g *gen) transferValueTypes(body *ast.BlockExpression, label string) ([]valType, error) {
+// transferValueTypes returns the types of the values that breaks carry out of
+// body, and the empty literals among them that the others may type.
+func (g *gen) transferValueTypes(body *ast.BlockExpression, label string) ([]valType, []ast.Expression, error) {
 	var types []valType
+	var open []ast.Expression
 	var failure error
 	g.walkFlowSyntax(body, func(node ast.Node) bool {
 		if failure != nil {
@@ -25,6 +28,15 @@ func (g *gen) transferValueTypes(body *ast.BlockExpression, label string) ([]val
 				return false
 			}
 			typ, ok := g.breakTypes[n]
+			if result := resultExpression(n.Value); !ok && g.untypedEmptyLiteral(result) {
+				if g.hinted {
+					if failure = g.adoptSiblingType(result, siblingTypes{g.hint}); failure != nil {
+						return false
+					}
+				}
+				open = append(open, result)
+				return false
+			}
 			if !ok {
 				typ, failure = g.inferType(n.Value)
 			}
@@ -33,5 +45,22 @@ func (g *gen) transferValueTypes(body *ast.BlockExpression, label string) ([]val
 		}
 		return true
 	})
-	return types, failure
+	return types, open, failure
+}
+
+// completeOpenLiterals gives the empty literals in open the type of their
+// siblings and adds their types.
+func (g *gen) completeOpenLiterals(types []valType, open []ast.Expression) ([]valType, error) {
+	siblings := siblingTypes(types)
+	for _, literal := range open {
+		if err := g.adoptSiblingType(literal, siblings); err != nil {
+			return nil, err
+		}
+		typ, err := g.inferType(literal)
+		if err != nil {
+			return nil, err
+		}
+		types = append(types, typ)
+	}
+	return types, nil
 }

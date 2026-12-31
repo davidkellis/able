@@ -14,8 +14,8 @@
       "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:24:8 typechecker: '==' has no implementation for Ratio and i32",
       "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:25:3 typechecker: '+' has no implementation for Ratio and i32",
       "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:27:8 typechecker: '+' has no implementation for i32 and Ratio",
-      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:29:8 typechecker: '+' requires numeric operands (got Meters and Plain)",
-      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:30:8 typechecker: '-' requires numeric operands (got Meters and Meters)",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:29:8 typechecker: '+' has no implementation for Meters and Plain",
+      "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:30:8 typechecker: '-' has no implementation for Meters and Meters",
       "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:31:8 typechecker: '==' has no implementation for String and i32",
       "typechecker: v12/fixtures/exec/06_03_operator_implementations_diag/main.able:32:8 typechecker: '==' has no implementation for i32 and Meters"
     ]

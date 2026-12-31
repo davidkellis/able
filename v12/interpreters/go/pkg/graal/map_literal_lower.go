@@ -64,6 +64,11 @@ func (g *gen) scanMapLiteral(literal *ast.MapLiteral) error {
 	}
 	typ, err := g.mapLiteralType(literal)
 	if err != nil {
+		if g.openEmptyLiteral(literal) {
+			// Another branch or result may give it a type; it is scanned again
+			// then, and reported by whoever asks for its type otherwise.
+			return nil
+		}
 		return err
 	}
 	args, _ := g.mapValueArgs(typ)
@@ -134,6 +139,9 @@ func (g *gen) scanMapLiteral(literal *ast.MapLiteral) error {
 func (g *gen) emitMapLiteral(literal *ast.MapLiteral) (valType, error) {
 	plan := g.mapLiterals[literal]
 	if plan == nil {
+		if _, err := g.mapLiteralType(literal); err != nil {
+			return valType{}, err
+		}
 		return valType{}, g.fail(literal, "map literal was not planned")
 	}
 	return g.emitValueBlock(plan.body)

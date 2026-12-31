@@ -1,6 +1,8 @@
 package graal
 
 import (
+	"slices"
+
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/typechecker"
 )
@@ -131,6 +133,7 @@ func (g *gen) mapLiteralType(literal *ast.MapLiteral) (valType, error) {
 	contextual := key.kind != kindVoid
 	var keys, values []valType
 	var keyExprs, valueExprs []ast.Expression
+	var open []int // values that are empty literals, typed by the others
 	for _, element := range literal.Elements {
 		switch entry := element.(type) {
 		case *ast.MapLiteralEntry:
@@ -150,8 +153,10 @@ func (g *gen) mapLiteralType(literal *ast.MapLiteral) (valType, error) {
 					return valType{}, err
 				}
 			}
-			vt, err := g.inferHandleType(entry.Value)
-			if err != nil {
+			var vt valType
+			if g.openEmptyLiteral(entry.Value) {
+				open = append(open, len(values))
+			} else if vt, err = g.inferHandleType(entry.Value); err != nil {
 				return valType{}, err
 			}
 			keys, values = append(keys, kt), append(values, vt)
@@ -172,6 +177,20 @@ func (g *gen) mapLiteralType(literal *ast.MapLiteral) (valType, error) {
 			return valType{}, g.fail(element, "unsupported map literal clause")
 		}
 	}
+	if len(open) != 0 {
+		siblings := siblingTypes(slices.Clone(values))
+		g.hinted = false
+		for _, i := range open {
+			if err := g.adoptSiblingType(valueExprs[i], siblings); err != nil {
+				return valType{}, err
+			}
+			var err error
+			if values[i], err = g.inferHandleType(valueExprs[i]); err != nil {
+				return valType{}, err
+			}
+		}
+	}
+
 	if !contextual {
 		if len(keys) == 0 {
 			return valType{}, g.fail(literal, "an empty map literal needs a type annotation")

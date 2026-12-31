@@ -237,6 +237,9 @@ func resultUnionSuccess(u UnionType) (Type, bool) {
 }
 
 // typeName returns a human-readable identifier for a type, tolerating nil.
+// UnionArguments are the type arguments of an instance of a generic union.
+func UnionArguments(union UnionType) []Type { return union.arguments }
+
 func typeName(t Type) string {
 	return formatType(t)
 }

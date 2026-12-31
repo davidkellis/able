@@ -110,7 +110,7 @@ func (c *Checker) joinBranches(branches []ast.Expression, types []Type) Type {
 			}
 		}
 	}
-	return buildUnionType(types...)
+	return buildUnionType(c.withoutOpenDuplicates(types)...)
 }
 
 func (c *Checker) typeAssignableInExpectedContext(actual, expected Type) bool {

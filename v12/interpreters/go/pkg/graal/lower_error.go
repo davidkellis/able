@@ -310,12 +310,14 @@ func (g *gen) scanRescue(expr *ast.RescueExpression) error {
 				return err
 			}
 		}
-		if body := resultExpression(clause.Body); g.openEmptyArray(body) {
-			var arrays siblingArray
+		if body := resultExpression(clause.Body); g.openEmptyLiteral(body) {
+			var siblings siblingTypes
 			for _, typ := range types {
-				arrays.add(typ)
+				siblings.add(typ)
 			}
-			g.adoptSiblingArray(body, arrays)
+			if err := g.adoptSiblingType(body, siblings); err != nil {
+				return err
+			}
 		}
 		if err := g.scanExpr(clause.Body); err != nil {
 			g.handling = savedOn

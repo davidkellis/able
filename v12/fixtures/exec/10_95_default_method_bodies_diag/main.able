@@ -11,7 +11,7 @@ interface Plain for Self {
   fn unbounded(self: Self) -> bool { self == self }
 }
 interface OnArray for Array i32 {
-  fn good(self: Self) -> i32 { self.len() }
+  fn good(self: Self) -> i64 { self.len() }
   fn wrong(self: Self) -> String { self.len() }
 }
 interface Mapping A for F _ {

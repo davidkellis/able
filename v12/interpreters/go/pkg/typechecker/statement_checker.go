@@ -121,10 +121,15 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		if call, ok := s.Right.(*ast.FunctionCall); ok && s.Operator == ast.AssignmentDeclare {
 			c.declaredCall = call
 		}
+		openBefore := len(c.openValues)
 		rhsDiags, typ := c.checkExpressionWithExpectedType(env, s.Right, rhsExpected)
 		diags = append(diags, rhsDiags...)
 		if typ == nil {
 			typ = UnknownType{}
+		}
+		if s.Operator == ast.AssignmentDeclare && len(c.openValues) > openBefore {
+			// A callee's own name for an open type argument means nothing here.
+			typ = c.withoutUnboundParameters(typ)
 		}
 		diags = append(diags, c.refutableDeclarationDiagnostics(env, s, typ)...)
 		adoptedLiteral := false
@@ -190,10 +195,17 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		}
 		if s.Operator == ast.AssignmentDeclare {
 			diags = append(diags, c.bindPattern(env, s.Left, typ, true, intent)...)
-			if name, open := c.openDeclaration(env, s, typ); open && c.declaresPackageVariable(s) {
+			if name, open := c.openDeclaration(env, s, typ, openBefore); open && c.declaresPackageVariable(s) {
+				if hasErrors(rhsDiags) {
+					return diags
+				}
 				return append(diags, c.openPackageVariable(name))
 			}
-			using, usingDiags := c.takeDeferredUsing(c.notePendingLocal(env, s, typ))
+			noted := c.notePendingLocal(env, s, typ, openBefore)
+			if noted {
+				c.pendingLocals[len(c.pendingLocals)-1].reported = hasErrors(rhsDiags)
+			}
+			using, usingDiags := c.takeDeferredUsing(noted)
 			diags = append(diags, usingDiags...)
 			if using != nil {
 				c.pendingLocals[len(c.pendingLocals)-1].using = using

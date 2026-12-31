@@ -1,0 +1,23 @@
+{
+  "description": "a value whose type arguments nothing determines is reported at the value",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_01_open_values_diag/main.able:9:31 typechecker: cannot infer the element type of [] here; give it a name with a type first (xs: Array Type := []), or write Array.new<Type>()",
+      "typechecker: v12/fixtures/exec/06_01_open_values_diag/main.able:10:34 typechecker: cannot infer the element type of [] here; give it a name with a type first (xs: Array Type := []), or write Array.new<Type>()",
+      "typechecker: v12/fixtures/exec/06_01_open_values_diag/main.able:11:30 typechecker: cannot infer type argument T of this call to none; write it explicitly, as in none<Type>(...)",
+      "typechecker: v12/fixtures/exec/06_01_open_values_diag/main.able:12:28 typechecker: cannot infer the type arguments of Box here; write them, as in Box<Type> { ... }",
+      "typechecker: v12/fixtures/exec/06_01_open_values_diag/main.able:13:26 typechecker: cannot infer the key and value types of #{} here; write them, as in #<Key, Value>{}",
+      "typechecker: v12/fixtures/exec/06_01_open_values_diag/main.able:14:37 typechecker: cannot infer the element type of [] here; give it a name with a type first (xs: Array Type := []), or write Array.new<Type>()",
+      "typechecker: v12/fixtures/exec/06_01_open_values_diag/main.able:15:27 typechecker: cannot infer type argument T of this call to take; write it explicitly, as in take<Type>(...)",
+      "typechecker: v12/fixtures/exec/06_01_open_values_diag/main.able:16:31 typechecker: cannot infer the element type of [] here; give it a name with a type first (xs: Array Type := []), or write Array.new<Type>()",
+      "typechecker: v12/fixtures/exec/06_01_open_values_diag/main.able:17:38 typechecker: cannot infer the element type of [] here; give it a name with a type first (xs: Array Type := []), or write Array.new<Type>()",
+      "typechecker: v12/fixtures/exec/06_01_open_values_diag/main.able:18:17 typechecker: cannot infer the element type of [] here; give it a name with a type first (xs: Array Type := []), or write Array.new<Type>()",
+      "typechecker: v12/fixtures/exec/06_01_open_values_diag/main.able:19:46 typechecker: cannot infer the element type of [] here; give it a name with a type first (xs: Array Type := []), or write Array.new<Type>()",
+      "typechecker: v12/fixtures/exec/06_01_open_values_diag/main.able:20:30 typechecker: cannot infer the element type of [] here; give it a name with a type first (xs: Array Type := []), or write Array.new<Type>()",
+      "typechecker: v12/fixtures/exec/06_01_open_values_diag/main.able:21:37 typechecker: cannot infer the element type of [] here; give it a name with a type first (xs: Array Type := []), or write Array.new<Type>()",
+      "typechecker: v12/fixtures/exec/06_01_open_values_diag/main.able:22:22 typechecker: cannot infer the type of rows from its later uses; annotate it (rows: Type := ...)",
+      "typechecker: v12/fixtures/exec/06_01_open_values_diag/main.able:24:22 typechecker: cannot infer the type of b from its later uses; annotate it (b: Type := ...)",
+      "typechecker: v12/fixtures/exec/06_01_open_values_diag/main.able:26:21 typechecker: cannot infer the type of f from its later uses; annotate it (f: Type := ...)"
+    ]
+  }
+}

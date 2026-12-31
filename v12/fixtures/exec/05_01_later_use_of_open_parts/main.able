@@ -1,0 +1,53 @@
+## A declaration whose value holds an open part waits for later uses, like an
+## empty array itself (spec 5.1.2): an element, a branch, a field, a lambda's
+## result, a call's result.
+import able.collections.hash_map.{HashMap}
+struct Box T { v: ?T }
+struct Cache K V { entries: Array (Entry K V), misses: i32 }
+struct Entry K V { k: K, v: V }
+fn none<T>() -> ?T { nil }
+fn total(rows: Array (Array i32)) -> i32 { sum := 0
+  for row in rows { for x in row { sum += x } }
+  sum }
+fn name(b: Box String) -> String { b.v or { "unnamed" } }
+fn lookup<K, V>(c: Cache K V, k: K, make: K -> V) -> V where K: Eq {
+  for e in c.entries { if e.k == k { return e.v } }
+  c.misses += 1
+  made := make(k)
+  c.entries.push(Entry { k: k, v: made })
+  made
+}
+fn sum_of(make: () -> Array i32) -> i64 { make().len() }
+
+fn main() -> void {
+  rows := [[]]
+  rows.push([1, 2])
+  print(total(rows))
+
+  list := if rows.len() > 5 { [] } else { [] }
+  list.push("a")
+  print(list[0])
+
+  box := Box { v: nil }
+  print(name(box))
+
+  cache := Cache { entries: [], misses: 0 }
+  print(lookup(cache, 2, { k => k * 10 }))
+  print(lookup(cache, 2, { k => k * 10 }))
+  print(cache.misses)
+
+  empty := { => [] }
+  print(sum_of(empty))
+
+  absent := none()
+  shown: ?String := absent
+  print(shown == nil)
+
+  groups := HashMap.new()
+  for n in [1, 2, 3] {
+    bucket := groups.get(n % 2) or { [] }
+    bucket.push(n)
+    groups.set(n % 2, bucket)
+  }
+  print(groups.get(1)!!.len())
+}
