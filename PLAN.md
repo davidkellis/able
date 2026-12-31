@@ -47,9 +47,18 @@ a day, mostly in type inference. The sweep has about 1280 fixtures. Programs are
 fixture. Where the spec is silent or contradicts itself: `spec/TODO_v12.md`.
 
 **Performance.** `v12/benchmarks/run.py --warm N` measures what gate 2 asks for.
-15 of 17 programs meet 1.02. Above it are quicksort (1.13), whose sorting is as
-fast as plain Java's, and nbody (1.15), which plain Java runs as fast as Go:
-the result objects of `xs.get(i)!` keep the JIT from inlining there.
+Compare processor cycles where one processor works; wall time varies by up to
+15% between runs. On 2026-12-31 15 of 17 programs meet 1.02. Two miss:
+- quicksort takes 1.17 to 1.19 times Go's cycles (1.09 times its time). Plain Java takes 1.14,
+  and 1.16 with Able's overflow tests (`v12/docs/performance-floor.md`).
+- distance_field takes 1.13 to 1.19 times Go's time. This is no limit of Java: the same
+  loop in plain Java is as fast as Go. In our form of it Graal exchanges two registers
+  through the stack in every second round (same document).
+
+nbody is at 0.97. reverse_complement and channel_rollup take 0.73 and 0.71 of
+Go's time but, on several processors, 1.17 and 1.7 times its cycles. The eight
+concurrency programs beside the suite are all faster than Go once warm; most of
+them spend more cycles, channel_select 3.5 times as many.
 
 **Standard library.** Since 2026-12-23: `cli`, `log`, `io.glob`, CSV, TOML,
 compression, `crypto.random`, `uuid`. On 2026-12-30 a usability pass with real

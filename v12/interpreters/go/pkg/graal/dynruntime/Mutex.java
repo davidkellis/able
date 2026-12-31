@@ -10,11 +10,27 @@ import java.util.concurrent.locks.AbstractQueuedSynchronizer;
  * unlock a held mutex. An uncontended lock or unlock is one compare-and-set;
  * contended lockers queue and park in the synchronizer, which lets newcomers
  * barge as Go's mutex does in its normal mode.
+ *
+ * The first task in the queue keeps away from a locked mutex for some
+ * microseconds before each further look. Every look takes the cache line from
+ * the task that is working with the mutex, so a waiter that tries again at once
+ * slows down the very task it waits for. With the pause a short critical section
+ * stays on one processor for many rounds. Newcomers do not pause: they would
+ * then overtake the queue so often that a task in it can wait 20 times as long.
  */
 public final class Mutex {
     /** State 0 is unlocked, 1 is locked; there is no owner. */
     private static final class Sync extends AbstractQueuedSynchronizer {
-        @Override protected boolean tryAcquire(int ignored) { return getState() == 0 && compareAndSetState(0, 1); }
+        /** Processor pauses after a look in vain; together they take about as long as parking does. */
+        private static final int KEEP_AWAY = Spinning.PARALLEL ? 64 : 0;
+
+        boolean tryLock() { return getState() == 0 && compareAndSetState(0, 1); }
+        /** The synchronizer calls this once more before it queues and parks a locker, and after each wake-up. */
+        @Override protected boolean tryAcquire(int ignored) {
+            if (tryLock()) return true;
+            if (hasQueuedThreads() && !hasQueuedPredecessors()) Spinning.pause(KEEP_AWAY); // first in the queue
+            return false;
+        }
         @Override protected boolean tryRelease(int ignored) { return compareAndSetState(1, 0); }
         boolean held() { return getState() != 0; }
     }
@@ -79,5 +95,5 @@ public final class Mutex {
         return () -> registered.remove(waker);
     }
     public boolean awaitLockReady() { return !sync.held(); }
-    public boolean tryLock() { return sync.tryAcquire(1); }
+    public boolean tryLock() { return sync.tryLock(); }
 }

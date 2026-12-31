@@ -28,7 +28,7 @@ fn main() {
 
     dx := x - y
     dy := (x + y) * 0.5
-    total = total + math.hypot(dx, dy)
+    total = total + math.sqrt(dx * dx + dy * dy)
     i = i + 1
   }
 

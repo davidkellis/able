@@ -1,5 +1,6 @@
 package able.prog;
 
+import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.util.ArrayDeque;
@@ -36,6 +37,8 @@ import java.util.concurrent.locks.ReentrantLock;
  * can park or call out runs inside them.
  */
 final class BufferedChannel extends ChannelState.Pad2 {
+    // Not final on purpose, see SlowPath.
+    private static MethodHandle acquireContended, sendWaiting, receiveWaiting, wakeOne;
     private static final VarHandle SENDER_LOCK, RECEIVER_LOCK, SENT, TAKEN;
     static {
         try {
@@ -44,6 +47,10 @@ final class BufferedChannel extends ChannelState.Pad2 {
             RECEIVER_LOCK = lookup.findVarHandle(ChannelState.Receivers.class, "receiverLock", int.class);
             SENT = lookup.findVarHandle(ChannelState.Senders.class, "sent", long.class);
             TAKEN = lookup.findVarHandle(ChannelState.Receivers.class, "taken", long.class);
+            acquireContended = SlowPath.of(lookup, "acquireContended", void.class, BufferedChannel.class, VarHandle.class);
+            sendWaiting = SlowPath.of(lookup, "sendWaiting", void.class, BufferedChannel.class, Object.class);
+            receiveWaiting = SlowPath.of(lookup, "receiveWaiting", Object.class, BufferedChannel.class);
+            wakeOne = SlowPath.of(lookup, "wakeOne", void.class, BufferedChannel.class, Waiters.class);
         } catch (ReflectiveOperationException error) { throw new ExceptionInInitializerError(error); }
     }
     /** No value now, and none ever again; both distinct from a queued nil. */
@@ -79,8 +86,12 @@ final class BufferedChannel extends ChannelState.Pad2 {
     }
 
     private void acquire(VarHandle side) {
-        if (!side.compareAndSet(this, 0, 1)) acquireContended(side);
+        if (side.compareAndSet(this, 0, 1)) return;
+        if (NativeImage.IMAGE) { acquireContended(side); return; }
+        try { acquireContended.invokeExact(this, side); }
+        catch (Throwable failure) { throw SlowPath.rethrow(failure); }
     }
+    private static void acquireContended(BufferedChannel channel, VarHandle side) { channel.acquireContended(side); }
     private void acquireContended(VarHandle side) {
         // Looking at the lock takes its cache line, with the counters on it,
         // from the task that is at work. So look less and less often: the
@@ -118,7 +129,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
             SENT.setRelease(this, count + 1);
             waiting = receiverWanted;
         } finally { release(SENDER_LOCK); }
-        if (waiting) wakeOne(receivers);
+        if (waiting) wakeSoon(receivers);
         return true;
     }
 
@@ -155,7 +166,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
             TAKEN.setRelease(this, count + 1);
             waiting = senderWanted;
         } finally { release(RECEIVER_LOCK); }
-        if (waiting) wakeOne(senders);
+        if (waiting) wakeSoon(senders);
         return value;
     }
     /** take(), or END when the channel is closed and drained. */
@@ -179,8 +190,12 @@ final class BufferedChannel extends ChannelState.Pad2 {
     }
 
     void send(Object value) {
-        if (!offer(value)) sendWaiting(value);
+        if (offer(value)) return;
+        if (NativeImage.IMAGE) { sendWaiting(value); return; }
+        try { sendWaiting.invokeExact(this, value); }
+        catch (Throwable failure) { throw SlowPath.rethrow(failure); }
     }
+    private static void sendWaiting(BufferedChannel channel, Object value) { channel.sendWaiting(value); }
     private void sendWaiting(Object value) {
         for (int tries = 0; tries < 8 && settle(true); tries++)
             if (offer(value)) return;
@@ -198,9 +213,14 @@ final class BufferedChannel extends ChannelState.Pad2 {
     /** The next value as Chan.Received, or null once closed and drained. */
     Chan.Received receive() {
         Object value = takeOrEnd();
-        if (value == EMPTY) value = receiveWaiting();
+        if (value == EMPTY) {
+            if (NativeImage.IMAGE) value = receiveWaiting();
+            else try { value = (Object) receiveWaiting.invokeExact(this); }
+            catch (Throwable failure) { throw SlowPath.rethrow(failure); }
+        }
         return value == END ? null : new Chan.Received(value);
     }
+    private static Object receiveWaiting(BufferedChannel channel) { return channel.receiveWaiting(); }
     private Object receiveWaiting() {
         Object value;
         for (int tries = 0; tries < 8 && settle(false); tries++)
@@ -312,6 +332,12 @@ final class BufferedChannel extends ChannelState.Pad2 {
         askForWaking();
         return next;
     }
+    private void wakeSoon(Waiters side) {
+        if (NativeImage.IMAGE) { wakeOne(side); return; }
+        try { wakeOne.invokeExact(this, side); }
+        catch (Throwable failure) { throw SlowPath.rethrow(failure); }
+    }
+    private static void wakeOne(BufferedChannel channel, Waiters side) { channel.wakeOne(side); }
     private void wakeOne(Waiters side) {
         Waiter next = null;
         lock.lock();

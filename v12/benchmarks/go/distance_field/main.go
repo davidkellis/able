@@ -34,7 +34,7 @@ func main() {
 		}
 		dx := x - y
 		dy := (x + y) * 0.5
-		total += math.Sqrt(dx*dx + dy*dy) // the stdlib's hypot
+		total += math.Sqrt(dx*dx + dy*dy)
 	}
 	fmt.Println(strconv.FormatFloat(total, 'f', -1, 64))
 }

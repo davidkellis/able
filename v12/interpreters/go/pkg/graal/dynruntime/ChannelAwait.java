@@ -6,22 +6,28 @@ import java.util.ArrayDeque;
 final class ChannelAwait {
     private final Chan channel;
     private final ArrayDeque<Token> tokens = new ArrayDeque<>();
+    /** The size of `tokens`, readable without the lock. */
+    private volatile int count;
 
     ChannelAwait(Chan channel) { this.channel = channel; }
 
     Runnable register(Object owner, boolean sending, Object value, Runnable waker) {
         Token token = new Token(owner, sending, value, waker);
         tokens.addLast(token);
-        channel.armsChanged(); // before the readiness check in signal()
+        changed(); // before the readiness check in signal()
         signal();
         return () -> {
             channel.lock.lock();
-            try { if (tokens.remove(token)) channel.armsChanged(); }
+            try { if (tokens.remove(token)) changed(); }
             finally { channel.lock.unlock(); }
         };
     }
 
-    int size() { return tokens.size(); }
+    int size() { return count; }
+    private void changed() {
+        count = tokens.size();
+        channel.armsChanged();
+    }
 
     boolean ready(Object owner, boolean sending) {
         if (completedToken(owner, sending) != null) return true;
@@ -32,12 +38,13 @@ final class ChannelAwait {
         Token token = completedToken(owner, sending);
         if (token == null) return null;
         tokens.remove(token);
+        count = tokens.size();
         return new Chan.Received(token.value);
     }
 
     void retire(Object owner, boolean sending) {
         if (tokens.removeIf(token -> token.owner == owner && token.thread == Thread.currentThread() &&
-                token.sending == sending && !token.complete)) channel.armsChanged();
+                token.sending == sending && !token.complete)) changed();
     }
 
     private Token completedToken(Object owner, boolean sending) {

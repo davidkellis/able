@@ -1,5 +1,7 @@
 package able.prog;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.util.ArrayDeque;
 import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
 import java.util.concurrent.locks.ReentrantLock;
@@ -197,6 +199,9 @@ public final class Chan {
         } finally { lock.unlock(); }
     }
     private void retire(Object owner, boolean sending) {
+        // A task sees its own registrations without the lock, and only those matter here.
+        ChannelAwait arms = awaiting;
+        if (arms == null || arms.size() == 0) return;
         lock.lock();
         try { if (awaiting != null) awaiting.retire(owner, sending); }
         finally { lock.unlock(); }
@@ -295,9 +300,21 @@ public final class Chan {
         finally { self.value = null; }
     }
 
+    private static MethodHandle awaitParked = SlowPath.of(MethodHandles.lookup(), // not final, see SlowPath
+        "awaitParked", boolean.class, Chan.class, Peer.class, ArrayDeque.class, String.class);
+
     /** Waits for the rendezvous of a queued task; false when the channel was closed to a receiver. */
     private boolean await(Peer self, ArrayDeque<Peer> queue, String interruption) {
         spin(self);
+        if (self.met()) return true;
+        if (NativeImage.IMAGE) return awaitParked(self, queue, interruption);
+        try { return (boolean) awaitParked.invokeExact(this, self, queue, interruption); }
+        catch (Throwable failure) { throw SlowPath.rethrow(failure); }
+    }
+    private static boolean awaitParked(Chan channel, Peer self, ArrayDeque<Peer> queue, String interruption) {
+        return channel.awaitParked(self, queue, interruption);
+    }
+    private boolean awaitParked(Peer self, ArrayDeque<Peer> queue, String interruption) {
         for (;;) {
             if (self.met()) return true;
             boolean interrupted = Thread.currentThread().isInterrupted();
