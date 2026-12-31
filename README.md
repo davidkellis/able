@@ -152,14 +152,12 @@ Explore more [tutorial programs](v12/examples/tutorial/) or read the
 - **Go-first runtimes**: the v12 workspace ships Go interpreters (tree-walker + bytecode VM). These must stay in semantic lockstep.
 - **Canonical AST & semantics**: every runtime consumes the same AST contract captured in the spec. Divergences are bugs.
 - **Uniform nominal lowering**: for AOT/compiler work, only primitive Able types get primitive-specific Go lowering. All non-primitive Able structs, unions, interfaces, and generic nominal types must lower through shared translation and semantic-encoding rules, not ad hoc per-structure compiler rules.
-- **Cross-version clarity**: freezing v10/v11 preserves historical toolchains while v12 evolves the language.
 
 ## Repository Layout
 - `spec/` — language specs (v1–v12) and supplemental notes.
-- `v10/` — frozen Able v10 workspace.
-- `v11/` — frozen Able v11 workspace.
 - `v12/` — active Able v12 workspace (`interpreters/go/`, `kernel/`, `parser/`, `fixtures/`, `examples/`, `design/`, `docs/`). The canonical standard library lives in [able-stdlib](https://github.com/davidkellis/able-stdlib).
-- Root docs (`README.md`, `PLAN.md`, `AGENTS.md`) describe the multi-version roadmap and onboarding steps.
+- Root docs (`README.md`, `PLAN.md`, `AGENTS.md`) describe the roadmap and onboarding steps.
+- The Able v10 and v11 implementations were removed on 2026-12-31; they are in the git history.
 
 ## How We Work
 1. Start with `spec/full_spec_v12.md`. Update wording (and the AST contract) before or alongside code.
@@ -183,7 +181,6 @@ Explore more [tutorial programs](v12/examples/tutorial/) or read the
   `./able override add https://github.com/davidkellis/able-stdlib.git ../able-stdlib`.
 - **Go interpreter tests (v12)**: `cd v12/interpreters/go && go test ./...`
 - **Parser regen gotcha (Go)**: after running `tree-sitter generate/build` in `v12/parser/tree-sitter-able`, Go's cgo cache can reuse stale `parser.c` when `GOCACHE` points at `v12/interpreters/go/.gocache`. Fix by deleting `v12/interpreters/go/.gocache` or running `cd v12/interpreters/go && GOCACHE=$(pwd)/.gocache go test -a ./pkg/parser`.
-- **Frozen toolchains (v10/v11)**: run tests only if a maintainer explicitly requests verification of an archival regression.
 
 Combined test suites:
 
@@ -193,10 +190,6 @@ Combined test suites:
 
 # Historical Go compiler/bytecode performance evidence (unmaintained, many fail)
 ./v12/archive/run_archived_evidence_checks.sh
-
-# Target legacy toolchains only when directed
-./run_all_tests.sh --version=v10
-./run_all_tests.sh --version=v11
 ```
 
 ## Disk Cleanup
@@ -207,8 +200,8 @@ local test binaries and Python bytecode/test caches. It deletes nothing. Use
 `just cleanup-apply` only when you are ready to reclaim that space. `just
 cleanup-archives-preview` shows the same set plus archived local profiles;
 `just cleanup-archives` removes it. These recipes refuse paths containing
-tracked files and leave source fixtures, the external `able-stdlib` checkout,
-and frozen v10/v11 workspaces untouched.
+tracked files and leave source fixtures and the external `able-stdlib` checkout
+untouched.
 
 ## Contributing
 - Follow the roadmap in `PLAN.md`; update it when work progresses.
@@ -217,4 +210,4 @@ and frozen v10/v11 workspaces untouched.
 - Coordinate changes across interpreters before modifying the AST or spec.
 
 ## Questions?
-Start with `AGENTS.md`, then dive into `v12/README.md`, `v12/AGENTS.md`, or specific `v12/design/` notes. Reference the archived `v10/` and `v11/` docs only when you need historical context.
+Start with `AGENTS.md`, then dive into `v12/README.md`, `v12/AGENTS.md`, or specific `v12/design/` notes.

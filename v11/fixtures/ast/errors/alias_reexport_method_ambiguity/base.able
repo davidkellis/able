@@ -1,3 +1,0 @@
-package alias_reexport_method_ambiguity_base
-
-struct Widget { value: i32 }

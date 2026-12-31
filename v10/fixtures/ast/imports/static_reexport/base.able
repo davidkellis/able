@@ -1,5 +1,0 @@
-package static_base
-
-fn base_value() {
-  return 41;
-}

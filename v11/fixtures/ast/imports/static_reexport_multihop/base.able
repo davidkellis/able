@@ -1,5 +1,0 @@
-package static_base_multihop
-
-fn base_value() {
-  return 40;
-}

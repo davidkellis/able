@@ -1,7 +1,0 @@
-package fmt
-
-## Semantics: explicit package names add a segment to the directory-derived path.
-
-fn decorate(label: String, choice: String) -> String {
-  `(${choice}) ${label}`
-}
