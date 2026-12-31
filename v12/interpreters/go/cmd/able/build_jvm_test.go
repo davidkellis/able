@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -17,15 +18,36 @@ var jvmTestHome struct {
 	err  error
 }
 
+// TestMain gives the process its own ABLE_HOME, whose override names the
+// checked-out stdlib: no test writes to the developer's home, fetches the
+// release's stdlib or prints the note about it.
 func TestMain(m *testing.M) {
 	// ABLE_STDLIB_ROOT selects a stdlib root, and these tests build their
 	// own stdlib layouts; a developer's or harness's setting must not leak in.
 	_ = os.Unsetenv("ABLE_STDLIB_ROOT")
-	code := m.Run()
-	if jvmTestHome.dir != "" {
-		_ = os.RemoveAll(jvmTestHome.dir)
+	os.Exit(runInTestHome(m))
+}
+
+func runInTestHome(m *testing.M) int {
+	home, err := os.MkdirTemp("", "able-test-home-")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
 	}
-	os.Exit(code)
+	defer os.RemoveAll(home)
+	_ = os.Setenv("ABLE_HOME", home)
+	if stdlib := checkedOutStdlib(); stdlib != "" {
+		if err := saveGlobalOverrides(map[string]string{normalizeGitURL(defaultStdlibGitURL): filepath.Dir(stdlib)}); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+	}
+	defer func() {
+		if jvmTestHome.dir != "" {
+			_ = os.RemoveAll(jvmTestHome.dir)
+		}
+	}()
+	return m.Run()
 }
 
 func useJVMTestHome(t *testing.T) string {

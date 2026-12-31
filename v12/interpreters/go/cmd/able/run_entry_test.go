@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"able/interpreter-go/internal/moduleenv"
 	"able/interpreter-go/pkg/driver"
 )
 
@@ -352,8 +353,10 @@ fn main() {
 	t.Setenv("ABLE_HOME", cacheDir)
 
 	enterWorkingDir(t, appRoot)
-	stdout := runCLIExpectSuccess(t, "main.able")
+	moduleenv.RepeatNotes() // an earlier test may have said it
+	stdout, stderr := runCLIExpectSuccessAllowingStderr(t, "main.able")
 	assertOutputContainsAll(t, stdout, "hello from cached stdlib")
+	assertTextContainsAll(t, stderr, "falling back to the release stdlib", stdlibSrc)
 }
 
 func TestRunUsesManifestLockForStdlibAndKernel(t *testing.T) {

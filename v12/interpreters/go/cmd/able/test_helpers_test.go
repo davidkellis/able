@@ -116,16 +116,14 @@ func requireLockedStdlibAndKernel(t *testing.T, pkgs []*driver.LockedPackage) (*
 	return requireLockedPackage(t, pkgs, "able"), requireLockedPackage(t, pkgs, "kernel")
 }
 
-func repoStdlibPath(t *testing.T) string {
-	t.Helper()
-	// Prefer the checked-out canonical source for tests. Cache discovery may
-	// bootstrap through git, which would make unrelated test runs network-bound.
+// checkedOutStdlib is the source of the stdlib next to or in this repository, or
+// "" when there is none.
+func checkedOutStdlib() string {
 	_, current, _, ok := runtime.Caller(0)
 	if !ok {
-		t.Fatalf("runtime.Caller failed")
+		return ""
 	}
-	base := filepath.Dir(current)
-	repoRoot := filepath.Clean(filepath.Join(base, "..", "..", "..", "..", ".."))
+	repoRoot := filepath.Clean(filepath.Join(filepath.Dir(current), "..", "..", "..", "..", ".."))
 	for _, candidate := range []string{
 		filepath.Join(repoRoot, "able-stdlib", "src"),
 		filepath.Join(filepath.Dir(repoRoot), "able-stdlib", "src"),
@@ -133,6 +131,16 @@ func repoStdlibPath(t *testing.T) string {
 		if info, err := os.Stat(candidate); err == nil && info.IsDir() {
 			return candidate
 		}
+	}
+	return ""
+}
+
+func repoStdlibPath(t *testing.T) string {
+	t.Helper()
+	// Prefer the checked-out canonical source for tests. Cache discovery may
+	// bootstrap through git, which would make unrelated test runs network-bound.
+	if path := checkedOutStdlib(); path != "" {
+		return path
 	}
 	// A checkout is not always available (for example, downstream module
 	// consumers); retain the runtime-like cache and override fallbacks there.
