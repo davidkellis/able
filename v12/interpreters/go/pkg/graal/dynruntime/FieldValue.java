@@ -229,6 +229,16 @@ public final class FieldValue {
         return integerEquals(literal);
     }
 
+    /** What the call `value.message()` or `value.cause()` calls: a field of that name
+     *  that is not callable does not hide the method of an error. */
+    public FieldValue errorMethod(String name, boolean safe, String messageType, String causeType,
+            String errorType, String nilType, String stringType) {
+        FieldValue called = OpenCalls.calledField(this,name), receiver = valueView();
+        if (called == null && receiver.value instanceof Error)
+            called = ErrorMembers.method(receiver,name,messageType,causeType,errorType,nilType,stringType);
+        return called == null ? field(name,safe) : safe ? called.asOutcome() : called;
+    }
+
     public FieldValue field(String name, boolean safe) {
         if (view != null && view.hasMember(name)) {
             FieldValue method = view.member(this, name);

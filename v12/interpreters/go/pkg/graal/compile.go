@@ -221,6 +221,7 @@ type gen struct {
 	safeMemberCalls    map[ast.Expression]*safeMemberCallPlan
 	wrappedFieldCalls  map[*ast.FunctionCall]*wrappedFieldCallPlan
 	openMemberCalls    map[ast.Expression]*openMemberCallPlan
+	calledMember       *ast.MemberAccessExpression // the open member whose value is called next
 	memberFallbacks    map[ast.Expression]bool
 	openArgumentSearch bool // see openArguments
 	liveMatchClauses   map[*ast.MatchExpression][]*ast.MatchClause

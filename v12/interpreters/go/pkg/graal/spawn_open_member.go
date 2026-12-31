@@ -160,6 +160,7 @@ func (g *gen) emitOpenMemberSpawn(plan *openMemberSpawnPlan) error {
 		}
 	} else if !member.hasFallback {
 		g.load(member.receiver.slot, fieldValueType())
+		g.calledMember = member.member
 		_, err = g.emitOpenFieldRead(member.member, fieldValueType())
 	} else if plan.sig.spawnDynamic != nil {
 		err = g.emitSpawnRef(plan.fallback)

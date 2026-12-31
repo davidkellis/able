@@ -35,6 +35,11 @@ public final class ErrorMembers {
             if (field != null) return field;
         }
         if (name.equals("value")) return ((Error)receiver.value).$errorValue();
+        return method(receiver,name,messageType,causeType,errorType,nilType,stringType);
+    }
+
+    public static FieldValue method(FieldValue receiver, String name,
+            String messageType, String causeType, String errorType, String nilType, String stringType) {
         boolean cause = name.equals("cause");
         if (!cause && !name.equals("message")) return null;
         Bound bound = new Bound(receiver,cause,errorType,nilType,stringType);

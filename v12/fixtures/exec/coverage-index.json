@@ -1336,5 +1336,6 @@
   {"id": "exec/07_01_04_bound_type_arguments", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "Type parameters that only the bounds of a function mention (bound_type_arguments)"},
   {"id": "exec/07_01_04_bound_type_arguments_forms", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "Type parameters that only the bounds of a function mention (bound_type_arguments_forms)"},
   {"id": "exec/07_01_04_bound_type_arguments_diag", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "Type parameters that only the bounds of a function mention (bound_type_arguments_diag)"},
-  {"id": "exec/07_01_04_bound_type_arguments_runtime", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "Type parameters that only the bounds of a function mention (bound_type_arguments_runtime)"}
+  {"id": "exec/07_01_04_bound_type_arguments_runtime", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "Type parameters that only the bounds of a function mention (bound_type_arguments_runtime)"},
+  {"id": "exec/06_10_dynamic_error_message_field", "status": "seeded", "spec_sections": ["6.10", "9.4"], "focus": "a call of message or cause on a run-time value finds the method of an error"}
 ]

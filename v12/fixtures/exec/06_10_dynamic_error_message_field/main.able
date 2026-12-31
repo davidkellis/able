@@ -1,0 +1,16 @@
+## `e.message()` on a run-time value calls the method of an error whose field has
+## the same name, and `e.message` reads the field of one that is public
+## (spec 6.10, 9.4).
+fn main() -> void {
+  lab := dyn.def_package("lab") or { e => raise e }
+  lab.def("struct Refused { message: String, code: i32 }\nimpl Error for Refused {\n  fn message(self: Self) -> String { `refused: ${self.message}` }\n  fn cause(self: Self) -> ?Error { nil }\n}\nfn refused() { Refused { message: \"late\", code: 7 } }\nfn work() -> i64 { raise refused() }\nfn divide(n: i32) -> i32 { 10 // n }") or { e => raise e }
+  dynimport lab.{refused, work, divide}
+  value := refused()
+  print(value.message)
+  print(value.message())
+  task := spawn work()
+  print(task.value() or { e => e.message() })
+  broken := spawn divide(0)
+  print(broken.value() or { e => e.message() })
+  print(broken.value() or { e => e.cause() })
+}
