@@ -8,7 +8,7 @@ fn main() -> void {
   again: Array i64 := choose(values)
   again[0] = 13_i64
   print(values[0] or { e => raise e })
-  value := dyn.eval("false") or { e => raise e }
+  value := dyn.eval("false")!!
   print(choose(value))
   print(read())
   task := spawn choose(do {
@@ -16,7 +16,7 @@ fn main() -> void {
     p.def("fn choose(n:i64)->i64{107_i64};fn choose(n:bool)->bool{n};fn choose(n:Array i64)->Array i64{n}") or { e => raise e }
     7_i64
   })
-  print(task.value() or { e => raise e })
+  print(task.value()!!)
   print(choose(7_i64))
   print(read())
   p.def("fn choose(n:i64)->i64{19_i64}") or { e => raise e }

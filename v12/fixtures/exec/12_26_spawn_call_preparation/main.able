@@ -24,7 +24,7 @@ fn exercise()->!void {
  print(do {task:=spawn take(failed);0} rescue {case problem:Problem=>problem.code,case _=>-1})
  gate:Channel bool:=Channel.new(1);calls:=0_i64
  read:=fn()->i64{calls+=1_i64;return 7_i64}
- deferred:=spawn do {gate.receive() or {err=>raise err};take(read())}
+ deferred:=spawn do {gate.receive()!!;take(read())}
  print(calls);gate.send(true);print(deferred.value()!);print(calls)
  source:Future i64:=spawn do {future_yield();7_i64}
  converted:=spawn generic<i64>(source);print(converted.value()!);print(source.value()!)

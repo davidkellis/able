@@ -41,7 +41,7 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - A value several members of a union could hold (`i16` into `i32 | i64`).
   Now: the narrowest member that fits, then the one of the same signedness.
 - `Channel.try_recv(cb)` on a closed, drained channel. Now: raises.
-- `!` and `or` on a `void` operand. Now: accepted.
+- `!` and `!!` on a `void` operand. Now: accepted; `or` is refused (11.2.4).
 - `n := 0; print(n); n += 7_i64`: the later use makes `n` an i64. Is the
   earlier read one too? Now: yes, the binding has one type.
 - The literal in `x * x + 1` when `x * x` is a type parameter bound to
@@ -73,8 +73,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
   Now: yes, since receiver syntax never finds it (9.4).
 - Does an empty `[]` argument take its element type from another argument's
   annotated lambda (6.1.7, 7.1.4)? Now: it needs an annotation.
-- `v := x or { e => ... e ... }` where `x` may be nil and `e` is then unbound
-  (11.2.4): reject it? Now: fails when `e` is read.
 - Two wildcard imports that bring aliases of the same name for one type
   (`type Id = i32` in both packages): is a use of it an error (13.4)? Now: no, unless the
   types differ or the aliases have type parameters.

@@ -14,8 +14,8 @@ fn main()->void {
  print(view.tag())
  print(view.tag("tag"))
  task:=spawn read()
- print(task.value()or{e=>raise e})
- print(task.value()or{e=>raise e})
+ print(task.value()!!)
+ print(task.value()!!)
  owner.def("fn make()->Valued{Item{n:19_i64}}")or{e=>raise e}
  print(make().value())
  print(read())

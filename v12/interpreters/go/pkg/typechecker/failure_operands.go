@@ -50,8 +50,8 @@ func (c *Checker) alwaysError(t Type, active map[string]bool) bool {
 	return ok
 }
 
-// checkFailureOperand reports an operand of `!`, `!!` or `or` that can be
-// neither nil nor an Error (§11.2.2-11.2.4). Interface values and type
+// checkFailureOperand reports an operand of `!` or `!!` that can be
+// neither nil nor an Error (§11.2.2, 11.2.3). Interface values and type
 // parameters may hold one, so they are allowed, as is the completion of a
 // `void` operation, which is an ordinary success.
 func (c *Checker) checkFailureOperand(node ast.Node, operator string, operand Type) []Diagnostic {
@@ -59,6 +59,76 @@ func (c *Checker) checkFailureOperand(node ast.Node, operator string, operand Ty
 		return nil
 	}
 	return []Diagnostic{{Message: fmt.Sprintf("typechecker: %s requires an Option or Result value, got %s", operator, typeName(operand)), Node: node}}
+}
+
+// checkOrOperand reports an operand of `or` that can be neither nil nor an
+// error: the handler would never run (spec 11.2.4).
+func (c *Checker) checkOrOperand(expr *ast.OrElseExpression, operand Type) []Diagnostic {
+	if c.mayFail(operand, map[string]bool{}) {
+		return nil
+	}
+	return []Diagnostic{{Message: "typechecker: " + UselessOrMessage(expr.Expression, typeName(operand)), Node: expr}}
+}
+
+// UselessOrMessage explains an `or` whose handler never runs.
+func UselessOrMessage(operand ast.Expression, typ string) string {
+	if call, ok := operand.(*ast.FunctionCall); ok {
+		name := ""
+		switch callee := call.Callee.(type) {
+		case *ast.Identifier:
+			name = callee.Name
+		case *ast.MemberAccessExpression:
+			if member, ok := callee.Member.(*ast.Identifier); ok {
+				name = member.Name
+			}
+		}
+		if name != "" {
+			return fmt.Sprintf("%s() cannot fail, so `or` never runs; declare it `-> !%s` if it can", name, typ)
+		}
+	}
+	return fmt.Sprintf("a value of type %s is neither nil nor an error, so `or` never runs", typ)
+}
+
+// orFailureType is the type of `e` in `or { e => ... }`: what the operand can
+// fail with (spec 11.2.4). A value of an open type may be either, and so may
+// one of a type parameter, unless the declared type has an error beside it: `e`
+// is an Error for `!T`.
+func (c *Checker) orFailureType(expr *ast.OrElseExpression, operand Type) Type {
+	var hasNil, hasError, open, parameter bool
+	active := map[string]bool{}
+	var visit func(Type)
+	visit = func(t Type) {
+		members, unknown := failureMembers(t)
+		switch {
+		case unknown:
+			open = true
+		case members == nil && isNilType(normalizeSpecialType(expandAliasForUnion(t))):
+			hasNil = true
+		case members == nil && isFailureType(c, t):
+			hasError = true
+		case members == nil:
+			_, generic := normalizeSpecialType(t).(TypeParameterType)
+			parameter = parameter || generic
+		case !active[t.Name()]:
+			active[t.Name()] = true
+			for _, member := range members {
+				visit(member)
+			}
+		}
+	}
+	visit(operand)
+	failure := c.lookupErrorType()
+	switch {
+	case open || hasNil && (hasError || parameter) || parameter && !hasError:
+		failure = NullableType{Inner: failure}
+	case hasNil:
+		failure = PrimitiveType{Kind: PrimitiveNil}
+	}
+	if parameter && c.literalTypes != nil {
+		// The compiler sees the type arguments and has to go by the declaration.
+		c.literalTypes[expr.ErrorBinding] = LiteralType{File: c.nodeOrigins[expr.ErrorBinding], Type: failure}
+	}
+	return failure
 }
 
 func (c *Checker) mayFail(t Type, active map[string]bool) bool {

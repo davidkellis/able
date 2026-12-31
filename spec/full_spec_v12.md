@@ -5175,10 +5175,32 @@ ExpressionReturningOptionOrResult or { err => BlockExpression } ## Capture error
 -   `or` handles returned failure values only. An exception raised while evaluating the left expression or the handler continues to propagate normally; it is not converted into a returned failure value or caught by `or`. Use `rescue` to catch a raised exception.
 -   Ordinary `false` and `void` are successful values and skip the handler.
     Boolean-context falsiness does not determine `or` failure.
+-   An expression whose declared type has neither `nil` nor an error makes the
+    handler dead code, which hides that failures go unnoticed: a compile-time
+    error, for `void` too. A value of an interface type or of a type parameter
+    may be an error, so there `or` is allowed.
+    ```able
+    fn save() -> void { ... }
+    save() or { print("could not save") }
+    ## error: save() cannot fail, so `or` never runs; declare it `-> !void` if it can
+    ```
 -   If the expression evaluates to the "successful" variant (`T`), the overall expression evaluates to that unwrapped value (`T`). The `or` block is *not* executed.
 -   If the expression evaluates to the "failure" variant (`nil` or an `Error`/`Error`-implementer):
     *   The `BlockExpression` inside the `or { ... }` is executed.
-    *   If the form `or { err => ... }` is used *and* the failure value was an `Error` (or an `Error`-implementer), the error value is bound to the identifier `err` (or chosen name) within the scope of the `BlockExpression`. If the failure value was `nil`, `err` is not bound.
+    *   In the form `or { err => ... }`, `err` (or the chosen name) is bound to the failure value within the `BlockExpression`. Its type says what the expression can fail with: `Error` when only with an error, `?Error` when with an error or `nil`, and `nil` when only with `nil`. The checker therefore asks for the `nil` case before `err.message()`:
+        ```able
+        fn find(id: i64) -> !(?User) { ... }
+
+        name := load(id) or { e => print(e.message()); return }   ## load gives !User: e is an Error
+        user := find(id) or { e =>                                ## e is a ?Error
+          e match {
+            case nil => print("no such user"),
+            case problem: Error => print(problem.message())
+          }
+          return
+        }
+        ```
+        In generic code the declared type decides, not the type arguments of a call: for `x: !T`, `err` is an `Error`, and if `T` itself brings a `nil`, `err` is an `UnwrapError` (§11.2.3). A value of type `T` alone may fail either way, so there `err` is a `?Error`; so it is for a value that run-time code gave (§6.10).
     *   The entire `Expression or { ... }` expression evaluates to the result of the `BlockExpression`.
 -   **Type Compatibility:** The type of the "successful" variant (`T`) and the type returned by the `BlockExpression` must be compatible. The overall expression has this common compatible type. If the two types are distinct and no expected type is provided by the surrounding context, the overall type is inferred as their union.
 

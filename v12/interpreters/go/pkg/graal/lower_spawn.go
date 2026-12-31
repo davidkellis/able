@@ -165,10 +165,6 @@ func noteSpawnFrees(node ast.Node, found map[string]bool) {
 				}
 				return false
 			}
-		case *ast.OrElseExpression:
-			if info, ok := nilHandlerScopes[n]; ok {
-				noteSpawnFrees(info.body, found)
-			}
 		}
 		return true
 	})

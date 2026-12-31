@@ -155,11 +155,15 @@ func (g *gen) wrapRaised() {
 }
 
 func (g *gen) raiseEmpty(name string) {
+	g.newEmptyError(name)
+	g.wrapRaised()
+}
+
+func (g *gen) newEmptyError(name string) {
 	layout := g.languageErrorLayout(name)
 	g.a.newObject(layout.className)
 	g.a.dup()
 	g.a.invoke(0xb7, layout.className, "<init>", "()V", true)
-	g.wrapRaised()
 }
 
 // raiseOverflow raises OverflowError with its declared `operation` field

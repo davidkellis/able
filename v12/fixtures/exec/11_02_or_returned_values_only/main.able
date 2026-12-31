@@ -33,7 +33,7 @@ fn main()->void {
   print(outer)
   print(handlers)
   rescued:=do {raising(problem)} rescue {case caught:Problem=>caught}
-  print(rescued or {err=>handlers=handlers+1;err.message()})
+  print(rescued or {failure=>handlers=handlers+1;failure match {case err:Error=>err.message(),case nil=>"nil"}})
   print(handlers)
   print(choose())
 }

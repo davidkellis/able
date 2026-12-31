@@ -162,7 +162,7 @@ func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpres
 	exprDiags, exprType := c.checkOutcomeOperand(env, expr.Expression, expected)
 	diags = append(diags, exprDiags...)
 	exprType = futureValueView(exprType)
-	diags = append(diags, c.checkFailureOperand(expr, "'or'", exprType)...)
+	diags = append(diags, c.checkOrOperand(expr, exprType)...)
 
 	successType := stripOptionOrResultType(c, exprType)
 	alwaysNil := exprType != nil && isNilType(normalizeSpecialType(expandAliasForUnion(exprType)))
@@ -174,8 +174,8 @@ func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpres
 	handlerReturns := false
 	if expr.Handler != nil {
 		handlerEnv := env.Extend()
-		if expr.ErrorBinding != nil && !alwaysNil { // nil binds no error
-			handlerEnv.Define(expr.ErrorBinding.Name, c.lookupErrorType())
+		if expr.ErrorBinding != nil {
+			handlerEnv.Define(expr.ErrorBinding.Name, c.orFailureType(expr, exprType))
 		}
 		handlerDiags, inferredHandlerType := c.checkExpressionWithExpectedType(handlerEnv, expr.Handler, expected)
 		diags = append(diags, handlerDiags...)

@@ -37,9 +37,6 @@ func (g *gen) markHandleOutcome(expr ast.Expression) {
 		g.orHandles[value] = true
 		g.markHandleOutcome(value.Expression)
 		g.markHandleOutcome(value.Handler)
-		if scope := nilHandlerScopes[value]; scope.body != nil {
-			g.markHandleOutcome(scope.body)
-		}
 	case *ast.BlockExpression:
 		if value != nil && len(value.Body) > 0 {
 			if last, ok := value.Body[len(value.Body)-1].(ast.Expression); ok {

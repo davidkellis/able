@@ -13,7 +13,7 @@ fn main()->void {
   print(saved<bool>(false) or {true})
   second:=make()
   task:=spawn second.call<i64>(13)
-  print(task.value() or {err=>raise err})
+  print(task.value()!!)
   print(saved<void>(void) or {"wrong"})
   print(saved<nil>(nil) or {"missing"})
   unused:=ignored();print(unused.call("anything"))

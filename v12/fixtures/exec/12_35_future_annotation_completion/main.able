@@ -7,13 +7,13 @@ fn cancel_and_continue(task:Job)->void {
 }
 fn main()->void {
  gate:Channel i64 := Channel.new(0)
- task:Job := spawn {gate.receive() or {err=>raise err}}
+ task:Job := spawn {gate.receive()!!}
  bound:=task.keep
  retained:=bound()
  print(retained.status() match {case Pending{}=>true,case _=>false})
  print(retained.cancel()==void)
  hits:=0_i32
- retained.cancel() or {hits=1_i32;void}
+ retained.cancel()
  print(hits)
  cancel_and_continue(retained)
  gate.close()

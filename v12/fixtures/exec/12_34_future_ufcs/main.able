@@ -3,7 +3,7 @@ type Job=Future i64
 fn keep(task:Job)->Job {task}
 fn main()->void {
  gate:Channel i64:=Channel.new(0)
- task:=spawn {gate.receive() or{e=>raise e}}
+ task:=spawn {gate.receive()!!}
  bound:=task.keep
  retained:=bound()
  print(task.status() match{case Pending{}=>true,case _=>false})

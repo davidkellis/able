@@ -24,7 +24,7 @@ func (g *gen) initLocalVersions(fn *ast.FunctionDefinition) {
 	for _, name := range placeholderFrees(fn.Body, mayRootPlaceholder) {
 		blocked[name] = true
 	}
-	g.walkFactSyntax(fn.Body, func(node ast.Node) bool {
+	g.walkFlowSyntax(fn.Body, func(node ast.Node) bool {
 		switch n := node.(type) {
 		case *ast.LambdaExpression, *ast.FunctionDefinition, *ast.IteratorLiteral, *ast.SpawnExpression:
 			ast.Walk(node, func(child ast.Node) bool {

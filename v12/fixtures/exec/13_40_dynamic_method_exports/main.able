@@ -9,15 +9,15 @@ fn main()->void{
   saved:=box.echo
   print(saved<i64>(9))
   task:=spawn saved<i64>(do{print("argument");13})
-  print(task.value()or{e=>raise e})
+  print(task.value()!!)
   empty_task:Future(Array i64):=spawn box.empty<i64>()
-  print((empty_task.value()or{e=>raise e}).len())
+  print((empty_task.value()!!).len())
   p.def("methods Box T{fn echo<U>(self:Self,value:U)->i64{107_i64}}")or{e=>raise e}
   print(saved<i64>(7))
   print(box.echo<i64>(7))
   for unused in [true,false]{
     task:=spawn saved<i64>(7)
-    print(task.value()or{e=>raise e})
+    print(task.value()!!)
     p.def("methods Box T{fn echo<U>(self:Self,value:U)->i64{109_i64}}")or{e=>raise e}
   }
 }

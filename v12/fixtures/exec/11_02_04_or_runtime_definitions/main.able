@@ -1,0 +1,8 @@
+fn try(s: String) -> void { p := dyn.def_package("lab")!!; print(p.def("fn save() -> void {}\nfn id<T>(x: T) -> T { x or { x } }\n" + s) match { case e: Error => e.message(), case _ => "accepted" }) }
+fn main() -> void {
+  try("fn f() { save() or { print(1) } }")
+  try("fn f() { 3 or { 4 } }")
+  try("fn f(x: i32) { x or { 4 } }")
+  try("fn f() { id(3) }")
+  try("fn f(x) { x or { 4 } }")
+}

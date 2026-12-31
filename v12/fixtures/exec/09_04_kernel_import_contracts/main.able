@@ -5,9 +5,9 @@ fn lock(mutex:Mutex,ignored:i32)->void {}
 fn main()->void {
  channel:Channel i32:=Channel.new(1)
  send(channel)
- print(channel.receive() or{err=>raise err})
+ print(channel.receive()!!)
  channel.send(9)
- print(channel.receive() or{err=>raise err})
+ print(channel.receive()!!)
  mutex:=Mutex.new()
  mutex.lock()
  mutex.unlock()

@@ -45,6 +45,6 @@ fn check_receiver()->!void {
   print("after")
   problem.code = 17_i64
   err:Error := Problem { code:-1_i64 }
-  print(items.get(0) or { err => err.message() })
+  print(items.get(0) or { e => e match { case nil => "nil", case err: Error => err.message() } })
   void
 }

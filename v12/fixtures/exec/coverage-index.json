@@ -508,7 +508,7 @@
   {"id": "exec/11_01_return_statement_typecheck_diag","status": "seeded","spec_sections": ["7.3"],"focus": "typechecker flags return type mismatches that would surface at runtime"},
   {"id": "exec/11_02_03_unwrap_or_raise","status": "seeded","spec_sections": ["11.2.3"],"focus": "x!! yields the value, raises the original error, or raises UnwrapError for nil"},
   {"id": "exec/11_02_bytecode_or_else_basic","status": "seeded","spec_sections": ["11.2.3"],"focus": "bytecode-friendly or-else handling for nil and error bindings"},
-  {"id": "exec/11_02_conditional_error_captures","status": "seeded","spec_sections": ["11.2.3","7.3","5.1"],"focus": "Conditional error-name lookup, live outer fallback, deferred undefined captures, and distinct handler activations"},
+  {"id": "exec/11_02_conditional_error_captures","status": "seeded","spec_sections": ["11.2.3","7.3","5.1"],"focus": "The error name of `or` is bound for nil too, shadows an outer name, and is captured per activation"},
   {"id": "exec/11_02_native_index_assignment_results","spec_sections": ["5.3","6.3.2","11.2","14.1.1"],"status": "seeded","focus": "native indexed write results, compound getter Error short-circuiting and RHS/address evaluation order"},
   {"id": "exec/11_02_generic_error_impl","status": "seeded","spec_sections": ["11.2.1","10.2.3","11.3.1"],"focus": "impl<T: Display> Error for a generic struct: returned, raised and viewed as Error"},
   {"id": "exec/11_02_inferred_return_lambda_propagation","status": "seeded","spec_sections": ["7.2.2","11.2.2"],"focus": "lambdas without a declared or expected return type return the nil/Error their ! propagates; nested lambdas keep their own failures; expected function types fix the result"},
@@ -1314,5 +1314,8 @@
   {"id": "exec/14_01_05_primitive_left_comparison", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "Comparison operators with a primitive on the left use the implementation for it"},
   {"id": "exec/10_01_equality_through_bases", "status": "seeded", "spec_sections": ["10.1.5", "14.1.5"], "focus": "== and .eq through interfaces whose bases include Eq"},
   {"id": "exec/10_01_interface_without_methods", "status": "seeded", "spec_sections": ["10.1.2"], "focus": "An interface without methods as bound, base and type"},
-  {"id": "exec/10_01_interface_without_methods_diag", "status": "seeded", "spec_sections": ["10.1.2"], "focus": "An interface without methods must be implemented"}
+  {"id": "exec/10_01_interface_without_methods_diag", "status": "seeded", "spec_sections": ["10.1.2"], "focus": "An interface without methods must be implemented"},
+  {"id": "exec/11_02_04_or_failure_types", "status": "seeded", "spec_sections": ["11.2.4"], "focus": "The type of e in or { e => ... }: Error, ?Error or nil; generic code and run-time code"},
+  {"id": "exec/11_02_04_or_failure_types_diag", "status": "seeded", "spec_sections": ["11.2.4"], "focus": "or on a value that cannot fail; e may be nil"},
+  {"id": "exec/11_02_04_or_runtime_definitions", "status": "seeded", "spec_sections": ["11.2.4", "6.10"], "focus": "or on a value that cannot fail in run-time code"}
 ]

@@ -2,7 +2,7 @@ fn show() -> void {
   completion := print("print")
   print(completion == void)
   hits := 0_i32
-  print("or") or { hits = 1_i32; void }
+  print("or")
   print(hits)
   print("bang")!
   print("after print")
@@ -10,7 +10,7 @@ fn show() -> void {
 fn drain() -> void {
   print(future_flush() == void)
   hits := 0_i32
-  future_flush() or { hits = 1_i32; void }
+  future_flush()
   print(hits)
   future_flush()!
   print("after flush")
@@ -21,7 +21,7 @@ fn main() -> void {
   task: (Future void) := spawn {
   print(future_yield() == void)
   hits := 0_i32
-  future_yield() or { hits = 1_i32; void }
+  future_yield()
   print(hits)
   future_yield()!
   print("after yield")

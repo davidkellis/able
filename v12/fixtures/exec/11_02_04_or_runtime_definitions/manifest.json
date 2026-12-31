@@ -1,0 +1,13 @@
+{
+  "description": "or on a value that cannot fail in run-time code",
+  "expect": {
+    "stdout": [
+      "line 3: save() cannot fail, so `or` never runs; declare it `-> !void` if it can",
+      "line 3: a value of type i32 is neither nil nor an error, so `or` never runs",
+      "line 3: a value of type i32 is neither nil nor an error, so `or` never runs",
+      "accepted",
+      "accepted"
+    ],
+    "exit": 0
+  }
+}

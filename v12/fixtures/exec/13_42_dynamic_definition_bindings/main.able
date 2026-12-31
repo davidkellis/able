@@ -56,7 +56,7 @@ fn main() -> void {
   print(set(handles, 0, pending) == void)
   print("stored")
   gate.send(1)
-  saved: Future i64 := handles.get(0) or { err => raise err }
+  saved: Future i64 := handles.get(0)!!
   print(saved.value() or { err => raise err })
 }
 
