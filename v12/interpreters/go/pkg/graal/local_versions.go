@@ -142,7 +142,7 @@ func (g *gen) scanLocalVersionWrite(expr *ast.AssignmentExpression) error {
 		}
 		numericChange = numericChange && pending && !typ.same(previous.typ)
 	}
-	if inferErr == nil && typ.kind != kindNever && (rhsChanged || unitChange || !typ.same(previous.typ) && (!g.assignable(typ, previous.typ) || numericChange)) {
+	if inferErr == nil && typ.kind != kindNever && (rhsChanged || unitChange || !typ.same(previous.typ) && (!g.keepsBindingType(typ, previous.typ) || numericChange)) {
 		next := g.allocSlot(typ)
 		state.writes[expr] = next
 		g.bindings[id.Name] = next

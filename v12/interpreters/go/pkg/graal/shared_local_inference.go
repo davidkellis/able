@@ -63,7 +63,7 @@ func (p *sharedStorageInference) storage(name string, initial valType) (valType,
 			continue
 		}
 		variants = append(variants, typ)
-		changed = changed || !p.owner.assignable(typ, initial)
+		changed = changed || !p.owner.keepsBindingType(typ, initial)
 		changed = changed || p.owner.inferredUnitDiscard(typ, initial)
 		for _, leaf := range sharedStorageAlternatives([]valType{typ}) {
 			if !storageNumeric(leaf) {

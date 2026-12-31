@@ -132,3 +132,14 @@ func erasedFunctionCarrier(got, want valType, structs map[string]*structLayout) 
 	}
 	return fits(from.ret, to.ret) && open
 }
+
+// keepsBindingType reports that an unannotated binding of type have holds a
+// value of type typ without changing its own. In code compiled at run time such
+// a binding takes the type of what is assigned, so a function of another type
+// is kept as it is there rather than converted.
+func (g *gen) keepsBindingType(typ, have valType) bool {
+	if dynamicCode && typ.kind == kindFunc && have.kind == kindFunc && !equivalentFunctionCarrier(typ, have, g.structs) {
+		return false
+	}
+	return g.assignable(typ, have)
+}
