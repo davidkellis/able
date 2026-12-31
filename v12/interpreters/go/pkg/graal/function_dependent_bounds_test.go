@@ -73,6 +73,7 @@ impl Merge i32 String for Box {fn merge(self:Self,rhs:i32)->String {"selected"}}
 impl Merge Box Box for Box {fn merge(self:Self,rhs:Box)->Box {Box {value:self.value+rhs.value}}}`,
 		"main.able": `package main
 import collisions.algorithm.{transform,same}
+import collisions.contracts.{Box}
 import collisions.provider.*
 interface Need Rhs Output {fn wrong(self:Self,rhs:Rhs)->Output}
 fn main(){result:String:=transform(Box {value:2},7);print(result);print(same(Box {value:9}).value)}`,
