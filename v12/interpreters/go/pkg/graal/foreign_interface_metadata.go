@@ -220,7 +220,7 @@ func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string
 			if impl.site != nil {
 				home = impl.site.home
 			}
-			rows = append(rows, strings.Join([]string{"P", carrier, foreignInterfaceIdentity(iface), foreignScopeName(home), foreignAccess(home, impl.definition), impl.name, strings.ReplaceAll(viewName, "/", "."), implementationIdentity(iface), strings.Join(dominated, ","), origin, foreignProofSymbol(iface)}, "\t"))
+			rows = append(rows, strings.Join([]string{"P", carrier, foreignInterfaceIdentity(iface), foreignScopeName(home), foreignAccess(home, impl.definition), impl.name, strings.ReplaceAll(viewName, "/", "."), implementationIdentity(iface), strings.Join(slices.Compact(dominated), ","), origin, foreignProofSymbol(iface)}, "\t"))
 		}
 	}
 	for name, view := range interfaceViews {
