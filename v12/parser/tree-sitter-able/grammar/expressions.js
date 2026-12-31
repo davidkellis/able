@@ -3,6 +3,22 @@
 
 const { ASSIGN_OPERATORS, PREC, sep1, lineOp, lineKeyword } = require("./helpers");
 
+// What may follow the first part of a postfix expression.
+const postfixSuffix = $ => choice(
+  $.type_arguments,
+  $.call_suffix,
+  $.index_suffix,
+  $.unwrap_suffix,
+  $.propagate_suffix,
+  $.member_access,
+  // A trailing lambda completes its call, which may be chained further:
+  // `xs.map { x => x * 2 }.filter { x => x > 2 }`.
+  $.lambda_expression,
+  // `p.def { ... }` passes the block's source to `p.def` (spec 6.10).
+  // Any other reading of a following block wins.
+  prec.dynamic(-1, alias($.block, $.source_block)),
+);
+
 module.exports = {
   expression: $ => $.low_precedence_pipe_expression,
 
@@ -153,8 +169,12 @@ module.exports = {
 
   assignment_target: $ => choice(
     $.pattern,
-    $.postfix_expression,
+    alias($._target_expression, $.postfix_expression),
   ),
+
+  // A postfix expression that does not start with an `if` or a loop: the text
+  // `while N { v } := next() { ... }` holds no assignment to `while N { v }`.
+  _target_expression: $ => seq($.primary_expression, repeat(postfixSuffix($))),
 
   assignment_operator: _ => choice(...ASSIGN_OPERATORS),
 
@@ -371,23 +391,11 @@ module.exports = {
       seq(
         choice(
           $.primary_expression,
+          alias($._block_primary, $.primary_expression),
           prec.dynamic(1, $.breakpoint_expression),
           prec.dynamic(1, $.match_expression),
         ),
-      repeat(choice(
-        $.type_arguments,
-        $.call_suffix,
-        $.index_suffix,
-        $.unwrap_suffix,
-        $.propagate_suffix,
-        $.member_access,
-        // A trailing lambda completes its call, which may be chained further:
-        // `xs.map { x => x * 2 }.filter { x => x > 2 }`.
-        $.lambda_expression,
-        // `p.def { ... }` passes the block's source to `p.def` (spec 6.10).
-        // Any other reading of a following block wins.
-        prec.dynamic(-1, alias($.block, $.source_block)),
-      )),
+      repeat(postfixSuffix($)),
       optional($.using_clause),
     ),
   ),
@@ -396,6 +404,7 @@ module.exports = {
     seq(
       choice(
         $.primary_expression,
+        alias($._block_primary, $.primary_expression),
         prec.dynamic(1, $.breakpoint_expression),
       ),
       repeat(choice(
@@ -435,6 +444,7 @@ module.exports = {
     seq(
       choice(
         $.primary_expression,
+        alias($._block_primary, $.primary_expression),
         prec.dynamic(1, $.breakpoint_expression),
       ),
       repeat(choice(
@@ -521,15 +531,18 @@ module.exports = {
     $.placeholder_expression,
     $.implicit_member_expression,
     $.type_receiver,
+    $.iterator_literal,
+    $.verbose_lambda_expression,
+    $.lambda_expression,
+    $.parenthesized_expression,
+  ),
+
+  _block_primary: $ => choice(
     $.if_expression,
     $.loop_expression,
     $.while_expression,
     $.for_expression,
     $.do_expression,
-    $.iterator_literal,
-    $.verbose_lambda_expression,
-    $.lambda_expression,
-    $.parenthesized_expression,
   ),
 
   // A type that qualifies a call: `(Array f64).zero()` (spec 10.3.2) and

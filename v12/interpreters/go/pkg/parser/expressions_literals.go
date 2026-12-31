@@ -225,7 +225,7 @@ func unescapeLiteralText(text string, context string, interpolation bool) (strin
 			builder.WriteRune(r)
 			i += advance
 		default:
-			return "", fmt.Errorf("%s has invalid escape \\%c", context, esc)
+			return "", fmt.Errorf("%s has invalid escape \\%c; a character by its number is written \\u{...}, the others are \\n \\r \\t \\b \\f \\\\ \\\" \\'", context, esc)
 		}
 	}
 	return builder.String(), nil

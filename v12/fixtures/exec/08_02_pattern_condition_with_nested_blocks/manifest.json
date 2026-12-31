@@ -1,0 +1,12 @@
+{
+  "description": "pattern conditions whose bodies have matches, literals and loops",
+  "expect": {
+    "stdout": [
+      "b 2",
+      "a 1",
+      "c0",
+      "c1",
+      "no split"
+    ]
+  }
+}

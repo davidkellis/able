@@ -74,6 +74,8 @@ var foreignForms = []foreignForm{
 	form(`\bcase\b[^=|]*(->)[^=]*$`, "`=>` stands between a pattern and its result"),
 	form(`\bcase\s+(-?[\w']+\s*\.\.)`, rangeAdvice),
 	form(`\bcase\s+(?:["'\d-][^=>|]*|[a-z_][^:=>|]*|[^:=>|]*\}\s*)(\|)[^>]*=>`, "a pattern has no alternatives with `|`; write a clause for each, or a guard: `case x if x == a || x == b => ...`"),
+	form(`\{[^{}]*?\b\w+(::)\s*(?:nil|true|false|-?\d|"|')`, "a literal follows its field after one colon: `value: 1`"),
+	form(`\{[^{}]*?\b\w+(::)\s*[{[]`, "a nested pattern follows its field without a colon: `field { ... }`"),
 	form(`\{[^{}]*?\b(\w+):\s*\{[^{}]*\}[^{}]*\}\s*(?::=|=>)`, "a nested pattern follows its field without a colon: `% { ... }`"),
 	form(`\{[^{}]*?\b(\w+):\s*\[[\w, .]*\][^{}]*\}\s*(?::=|=>)`, "a nested pattern follows its field without a colon: `% [...]`"),
 	form(`^\s*return\s+[\w.]+\s*(,)\s*\w`, valueAdvice),

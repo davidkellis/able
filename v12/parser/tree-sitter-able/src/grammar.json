@@ -4503,8 +4503,71 @@
           "name": "pattern"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_target_expression"
+          },
+          "named": true,
+          "value": "postfix_expression"
+        }
+      ]
+    },
+    "_target_expression": {
+      "type": "SEQ",
+      "members": [
+        {
           "type": "SYMBOL",
-          "name": "postfix_expression"
+          "name": "primary_expression"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "type_arguments"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "call_suffix"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "index_suffix"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "unwrap_suffix"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "propagate_suffix"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "member_access"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "lambda_expression"
+              },
+              {
+                "type": "PREC_DYNAMIC",
+                "value": -1,
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "block"
+                  },
+                  "named": true,
+                  "value": "source_block"
+                }
+              }
+            ]
+          }
         }
       ]
     },
@@ -5894,6 +5957,15 @@
                 "name": "primary_expression"
               },
               {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_block_primary"
+                },
+                "named": true,
+                "value": "primary_expression"
+              },
+              {
                 "type": "PREC_DYNAMIC",
                 "value": 1,
                 "content": {
@@ -5987,6 +6059,15 @@
               {
                 "type": "SYMBOL",
                 "name": "primary_expression"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_block_primary"
+                },
+                "named": true,
+                "value": "primary_expression"
               },
               {
                 "type": "PREC_DYNAMIC",
@@ -6122,6 +6203,15 @@
               {
                 "type": "SYMBOL",
                 "name": "primary_expression"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_block_primary"
+                },
+                "named": true,
+                "value": "primary_expression"
               },
               {
                 "type": "PREC_DYNAMIC",
@@ -6678,6 +6768,27 @@
         },
         {
           "type": "SYMBOL",
+          "name": "iterator_literal"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "verbose_lambda_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "lambda_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "parenthesized_expression"
+        }
+      ]
+    },
+    "_block_primary": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
           "name": "if_expression"
         },
         {
@@ -6695,22 +6806,6 @@
         {
           "type": "SYMBOL",
           "name": "do_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "iterator_literal"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "verbose_lambda_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "lambda_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "parenthesized_expression"
         }
       ]
     },
@@ -10026,12 +10121,23 @@
     ],
     [
       "pipe_operand_base",
+      "_target_expression",
+      "postfix_expression",
+      "_postfix_expression_without_match"
+    ],
+    [
+      "pipe_operand_base",
       "postfix_expression",
       "_postfix_expression_without_match"
     ],
     [
       "matchable_expression",
       "rescue_postfix_expression"
+    ],
+    [
+      "_target_expression",
+      "postfix_expression",
+      "_postfix_expression_without_match"
     ],
     [
       "postfix_expression",

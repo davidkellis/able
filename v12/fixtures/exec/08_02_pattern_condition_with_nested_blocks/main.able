@@ -1,0 +1,32 @@
+package main
+
+import able.std
+
+## A pattern as the condition of a loop or branch whose body has braces of its
+## own: matches, struct literals, loops and further pattern conditions.
+
+struct Queued { entry: Step, cost: i64 }
+struct Leaf { name: String }
+struct Split { parts: Array Step }
+union Step = Leaf | Split
+
+fn walk(first: Step) {
+  queue := [Queued { entry: first, cost: 0 }]
+  while Queued { entry, cost } := queue.pop() {
+    entry match {
+      case Leaf { name } => print(`${name} ${cost}`),
+      case other => other match {
+        case Split { parts } => for part in parts { queue.push(Queued { entry: part, cost: cost + 1 }) }
+      }
+    }
+  }
+}
+
+fn main() {
+  walk(Split { parts: [Leaf { name: "a" }, Split { parts: [Leaf { name: "b" }] }] })
+  queue := [Queued { entry: Leaf { name: "c" }, cost: 3 }]
+  if Queued { entry } := queue.first() {
+    if Leaf { name } := entry { for i in 0...2 { print(`${name}${i}`) } }
+    if Split { parts } := entry { print(parts.len()) } else { print("no split") }
+  }
+}

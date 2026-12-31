@@ -45,8 +45,10 @@ module.exports = grammar({
   conflicts: $ => [
     [$.call_target],
     [$._implementation_references],
+    [$.pipe_operand_base, $._target_expression, $.postfix_expression, $._postfix_expression_without_match],
     [$.pipe_operand_base, $.postfix_expression, $._postfix_expression_without_match],
     [$.matchable_expression, $.rescue_postfix_expression],
+    [$._target_expression, $.postfix_expression, $._postfix_expression_without_match],
     [$.postfix_expression, $._postfix_expression_without_match],
     [$.postfix_expression],
     [$.pipe_operand_base, $.postfix_expression],
