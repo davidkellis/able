@@ -1317,5 +1317,7 @@
   {"id": "exec/10_01_interface_without_methods_diag", "status": "seeded", "spec_sections": ["10.1.2"], "focus": "An interface without methods must be implemented"},
   {"id": "exec/11_02_04_or_failure_types", "status": "seeded", "spec_sections": ["11.2.4"], "focus": "The type of e in or { e => ... }: Error, ?Error or nil; generic code and run-time code"},
   {"id": "exec/11_02_04_or_failure_types_diag", "status": "seeded", "spec_sections": ["11.2.4"], "focus": "or on a value that cannot fail; e may be nil"},
-  {"id": "exec/11_02_04_or_runtime_definitions", "status": "seeded", "spec_sections": ["11.2.4", "6.10"], "focus": "or on a value that cannot fail in run-time code"}
+  {"id": "exec/11_02_04_or_runtime_definitions", "status": "seeded", "spec_sections": ["11.2.4", "6.10"], "focus": "or on a value that cannot fail in run-time code"},
+  {"id": "exec/06_03_03_operand_conversion", "status": "seeded", "spec_sections": ["6.3.3", "14.1.4"], "focus": "The right operand of a user-written operator converts like an argument"},
+  {"id": "exec/06_03_03_operand_conversion_diag", "status": "seeded", "spec_sections": ["6.3.3", "14.1.4"], "focus": "Two implementations that fit an operand equally well"}
 ]

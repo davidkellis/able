@@ -85,8 +85,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - `e as Cat` where a raised struct has a `Cat` field named `value` (6.3.5 E2).
   Now: accepted, then fails when it runs.
 - `1__0`: 6.1.1 allows it, 6.9 ("between digits") does not. Now: rejected.
-- Does an operator widen its right operand to the implementation's type
-  (`money * n` with `Mul i64` and an `i32`)? Now: no.
 - 17.2 lists test exit codes 0, 1 and 2; a selection that matches no test exits
   with 3.
 - May a manifest name be dotted (`bench.x`)? Now: yes.

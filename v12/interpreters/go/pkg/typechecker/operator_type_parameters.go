@@ -27,6 +27,9 @@ func (c *Checker) typeParameterOperator(expr *ast.BinaryExpression, left, right 
 		if param, ok := normalizeSpecialType(left).(TypeParameterType); ok {
 			supported = c.parameterImplements(param, InterfaceType{InterfaceName: "PartialOrd"}, []Type{right}) ||
 				sameType(left, right) && c.parameterImplements(param, InterfaceType{InterfaceName: "Ord"}, nil)
+			if !supported {
+				_, _, supported = c.convertedOperand(param, right, "PartialOrd", "partial_cmp")
+			}
 		} else if !isPrimitiveOperand(left) {
 			supported = c.supportsComparisonInterface(left, right)
 		}
@@ -39,6 +42,8 @@ func (c *Checker) typeParameterOperator(expr *ast.BinaryExpression, left, right 
 		if param, ok := normalizeSpecialType(left).(TypeParameterType); ok {
 			if c.parameterImplements(param, InterfaceType{InterfaceName: iface[0]}, []Type{right, UnknownType{}}) {
 				result, supported = c.parameterOperatorResult(param, right, iface[1])
+			} else if method, _, ok := c.convertedOperand(param, right, iface[0], iface[1]); ok {
+				result, supported = method.Return, true
 			}
 		} else if !isPrimitiveOperand(left) { // `1 + t`: primitives combine only with primitives
 			result, supported = c.resolveBinaryOperatorInterface(left, right, iface[0], iface[1])
@@ -48,7 +53,7 @@ func (c *Checker) typeParameterOperator(expr *ast.BinaryExpression, left, right 
 		return result, true, nil
 	}
 	return UnknownType{}, true, []Diagnostic{{
-		Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, noImplementationMessage(left, right)),
+		Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, noImplementationMessage(left, right)+c.tiedOperandNote(expr.Operator, left, right)),
 		Node:    binaryDiagnosticNode(expr),
 	}}
 }

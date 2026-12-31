@@ -1774,6 +1774,14 @@ impl Mul Vec2 Vec2 for f64 { fn mul(self: Self, v: Vec2) -> Vec2 { Vec2 { x: sel
 2.0 * v    ## uses the implementation above
 ```
 
+The right operand converts to the operand type of such an implementation as the argument of a function would (§6.3.2, §7.7). An implementation for the operand's own type goes first; otherwise the closest type is taken, and two that are equally close are a compile-time error that names both. The left operand never converts, like the receiver of a method, and the operators on two primitive operands keep their own rules (§6.3.2).
+
+```able
+impl Mul i64 Money for Money { fn mul(self: Self, n: i64) -> Money { ... } }
+count: i32 := 3
+price * count      ## as `price.mul(count)`: the i32 converts to an i64
+```
+
 #### 6.3.4. Safe Navigation Operator (`?.`)
 
 `?.` short-circuits member access and method calls when the receiver is `nil`. It is primarily used to traverse optional values without repeatedly writing `match`/`if` guards.

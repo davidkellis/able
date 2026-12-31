@@ -411,7 +411,8 @@ func (c *Checker) resolveBinaryOperatorInterface(leftType, rightType Type, iface
 	iface := InterfaceType{InterfaceName: ifaceName}
 	args := []Type{rightType, UnknownType{}}
 	if ok, _ := c.typeImplementsInterface(leftType, iface, args); !ok {
-		return UnknownType{}, false
+		converted, _, ok := c.convertedOperand(leftType, rightType, ifaceName, methodName)
+		return converted.Return, ok
 	}
 	fnType, ok := c.protocolMethod(leftType, ifaceName, methodName, []Type{rightType})
 	if !ok {
@@ -470,9 +471,13 @@ func (c *Checker) supportsComparisonInterface(leftType, rightType Type) bool {
 		return true
 	}
 	if ok, _ := c.typeImplementsInterface(leftType, InterfaceType{InterfaceName: "Ord"}, nil); ok {
-		return typeAssignable(leftType, rightType) && typeAssignable(rightType, leftType)
+		if typeAssignable(leftType, rightType) && typeAssignable(rightType, leftType) {
+			return true
+		}
 	}
-	return false
+	_, _, partial := c.convertedOperand(leftType, rightType, "PartialOrd", "partial_cmp")
+	_, _, total := c.convertedOperand(leftType, rightType, "Ord", "cmp")
+	return partial || total
 }
 
 func binaryDiagnosticNode(expr *ast.BinaryExpression) ast.Node {

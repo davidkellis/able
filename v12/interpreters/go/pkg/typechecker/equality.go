@@ -27,15 +27,18 @@ func (c *Checker) equalityDiagnostics(expr *ast.BinaryExpression, leftType, righ
 	if c.memberComparison(leftType, rightType) || c.memberComparison(rightType, leftType) {
 		return nil
 	}
+	if _, _, ok := c.convertedOperand(leftType, rightType, "PartialEq", "eq"); ok {
+		return nil
+	}
 	if missing, ok := c.typeWithoutEquality(leftType, rightType, 0); ok {
 		return []Diagnostic{{
-			Message: fmt.Sprintf("typechecker: '%s' requires PartialEq: %s does not implement PartialEq (use same(a, b) to compare identity)%s", expr.Operator, typeName(missing), c.hiddenNote(missing, nil, "PartialEq", "Eq")),
+			Message: fmt.Sprintf("typechecker: '%s' requires PartialEq: %s does not implement PartialEq (use same(a, b) to compare identity)%s", expr.Operator, typeName(missing), c.hiddenNote(missing, nil, "PartialEq", "Eq")+c.tiedOperandNote(expr.Operator, leftType, rightType)),
 			Node:    binaryDiagnosticNode(expr),
 		}}
 	}
 	if c.unrelatedEquality(leftType, rightType) {
 		return []Diagnostic{{
-			Message: fmt.Sprintf("typechecker: '%s' %s", expr.Operator, noImplementationMessage(leftType, rightType)),
+			Message: fmt.Sprintf("typechecker: '%s' %s%s", expr.Operator, noImplementationMessage(leftType, rightType), c.tiedOperandNote(expr.Operator, leftType, rightType)),
 			Node:    binaryDiagnosticNode(expr),
 		}}
 	}

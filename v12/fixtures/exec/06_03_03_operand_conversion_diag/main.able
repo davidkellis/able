@@ -1,0 +1,17 @@
+import able.std
+struct Money { cents: i64 }
+impl Mul i32 Money for Money { fn mul(self: Self, n: i32) -> Money { self } }
+impl Mul u32 Money for Money { fn mul(self: Self, n: u32) -> Money { self } }
+impl PartialEq i32 for Money { fn eq(self: Self, n: i32) -> bool { true } }
+impl PartialEq u32 for Money { fn eq(self: Self, n: u32) -> bool { true } }
+impl PartialOrd i32 for Money { fn partial_cmp(self: Self, n: i32) -> ?Ordering { nil } }
+impl PartialOrd u32 for Money { fn partial_cmp(self: Self, n: u32) -> ?Ordering { nil } }
+fn main() -> void {
+  small: u16 := 2
+  big: i64 := 3
+  m := Money { cents: 1 }
+  m * small
+  m == small
+  m < small
+  m * big
+}

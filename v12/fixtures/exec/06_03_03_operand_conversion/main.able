@@ -1,0 +1,40 @@
+import able.std
+struct Money { cents: i64 }
+impl Mul i64 Money for Money { fn mul(self: Self, n: i64) -> Money { Money { cents: self.cents * n } } }
+impl Add i64 Money for Money { fn add(self: Self, n: i64) -> Money { Money { cents: self.cents + n } } }
+impl Add i32 String for Money { fn add(self: Self, n: i32) -> String { "exact" } }
+impl Sub i64 String for Money { fn sub(self: Self, n: i64) -> String { "i64" } }
+impl Sub i128 String for Money { fn sub(self: Self, n: i128) -> String { "i128" } }
+impl Div (?i64) String for Money { fn div(self: Self, n: ?i64) -> String { `${n}` } }
+impl PartialEq i64 for Money { fn eq(self: Self, n: i64) -> bool { self.cents == n } }
+impl PartialOrd i64 for Money { fn partial_cmp(self: Self, n: i64) -> ?Ordering { self.cents.partial_cmp(n) } }
+struct Circle { r: i32 }
+struct Square { a: i32 }
+union Shape = Circle | Square
+impl Shl Shape String for Money { fn shl(self: Self, s: Shape) -> String { "shape" } }
+fn scale<T: Mul i64 Money>(t: T, n: i32) -> Money { t * n }
+fn main() -> void {
+  price := Money { cents: 250 }
+  count := 3
+  small: u8 := 2
+  print((price * count).cents); print((price * small).cents)
+  print(price + count); print(price + small); print((price + 7_i64).cents)
+  print(price - count); print(price - 5_u64)
+  print(price / count)
+  whole: i32 := 250
+  print(`${price == whole} ${price != whole} ${price < count} ${price >= whole}`)
+  print(price .<< Circle { r: 1 })
+  print(`${scale(price, 2).cents} ${scale(price, count).cents}`)
+  price2 := price
+  price2 *= count
+  print(price2.cents)
+  p := dyn.def_package("lab")!!
+  p.def([
+   "struct M { c: i64 }", "impl Mul i64 M for M { fn mul(self: Self, n: i64) -> M { M { c: self.c * n } } }",
+   "impl PartialEq i64 for M { fn eq(self: Self, n: i64) -> bool { self.c == n } }",
+   "fn f() { n: i32 := 3; (M { c: 2 } * n).c }", "fn g(m, n) { (m * n).c }", "fn h() { n: i32 := 3; g(M { c: 2 }, n) }",
+   "fn e() { n: i32 := 2; M { c: 2 } == n }"
+  ].join("\n"))!!
+  dynimport lab.{f, h, e}
+  print(f()); print(h()); print(e())
+}
