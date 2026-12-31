@@ -3,6 +3,8 @@ package graal
 import (
 	"fmt"
 	"slices"
+
+	"able/interpreter-go/pkg/ast"
 )
 
 func selectTypeInterfaceImplementation(value valType, want *ifaceLayout, structs map[string]*structLayout) (*ifaceLayout, error) {
@@ -64,7 +66,23 @@ func dictionaryAllows(value valType, iface *ifaceLayout, requested ...*ifaceLayo
 	if followsMembers(iface) && (iface.implementation.withdrawn || !implementationTarget(iface).same(value)) {
 		return false // Its members have their own.
 	}
+	if namedUnionTarget(iface) && !implementationTarget(iface).same(value) && value.kind != kindUnion {
+		return false // `impl Show for Shape` is no implementation of its members.
+	}
 	return implementationVisible(iface) && implementationEvidenceAllows(value, iface, requested...)
+}
+
+// namedUnionTarget reports an implementation for a union by its name. One for
+// `A | B` as such also serves a value of A.
+func namedUnionTarget(iface *ifaceLayout) bool {
+	if iface.implementation == nil || iface.implementation.definition == nil || implementationTarget(iface).kind != kindUnion {
+		return false
+	}
+	switch iface.implementation.definition.TargetType.(type) {
+	case *ast.SimpleTypeExpression, *ast.GenericTypeExpression:
+		return true
+	}
+	return false
 }
 
 func interfaceProvides(iface *ifaceLayout, class string) bool {

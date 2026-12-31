@@ -95,12 +95,16 @@ func implementationLayoutsWithCarrier(value valType, direct *structLayout) []*st
 	if direct != nil {
 		layouts = append(layouts, direct)
 	}
+	var members []valType
 	for _, layout := range unionImplLayouts {
 		if layout == direct || len(layout.methodImpls)+len(layout.genericImpls) == 0 {
 			continue
 		}
-		// What a union implements its members do not (spec 10.2.8).
-		if layout.primitiveType.same(value) {
+		target := *layout.primitiveType
+		if target.kind == kindUnion && members == nil {
+			members = patternAlternatives(value)
+		}
+		if target.same(value) || target.kind == kindUnion && unionHasMembers(target, members) {
 			layouts = append(layouts, layout)
 		}
 	}

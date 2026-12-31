@@ -79,8 +79,14 @@ func (g *gen) openInterfaceApplication(value valType, want *ifaceLayout, member 
 		if err != nil {
 			return nil, err
 		}
-		if selected != nil && applications[selected.bound.iface.className] != nil {
-			return selected.bound.iface, nil
+		if selected != nil {
+			// What Eq's own method gives is the application among its bases.
+			candidates, applications = nil, map[string]*ifaceLayout{}
+			clear(seen)
+			visit(selected.bound.iface)
+			if len(candidates) == 1 {
+				return candidates[0], nil
+			}
 		}
 	}
 	if len(candidates) > 1 {

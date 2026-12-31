@@ -1,0 +1,34 @@
+package main
+
+import able.numbers.decimal.{Decimal}
+import able.std
+
+## A field type that compares with itself through Eq or Ord and with other
+## types through PartialEq and PartialOrd: a derived comparison and a qualified
+## call take the one for the argument.
+
+struct Meter { n: i64 }
+impl Eq for Meter { fn eq(self: Self, other: Meter) -> bool { self.n == other.n } }
+impl Ord for Meter { fn cmp(self: Self, other: Meter) -> Ordering { self.n.cmp(other.n) } }
+impl PartialEq i32 for Meter { fn eq(self: Self, other: i32) -> bool { self.n == other } }
+impl PartialEq i64 for Meter { fn eq(self: Self, other: i64) -> bool { self.n == other } }
+impl PartialOrd i64 for Meter { fn partial_cmp(self: Self, other: i64) -> ?Ordering { self.n.cmp(other) } }
+
+struct Road { length: Meter, name: String }
+derive PartialEq, PartialOrd for Road
+
+struct Price { amount: Decimal }
+derive PartialEq for Price
+
+fn main() {
+  short := Road { length: Meter { n: 1 }, name: "a" }
+  long := Road { length: Meter { n: 2 }, name: "a" }
+  print(short == Road { length: Meter { n: 1 }, name: "a" })
+  print(short == long)
+  print(short < long)
+  print(PartialEq.eq(short.length, 1_i64))
+  print(PartialEq.eq(short.length, 2_i32))
+  print(PartialEq.eq(short.length, long.length))
+  print(PartialOrd.partial_cmp(long.length, 1_i64))
+  print(Price { amount: Decimal.from_i64(3) } == Price { amount: Decimal.from_i64(3) })
+}

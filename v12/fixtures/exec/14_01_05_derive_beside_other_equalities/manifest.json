@@ -1,0 +1,15 @@
+{
+  "description": "derived and qualified comparison beside other PartialEq and PartialOrd implementations",
+  "expect": {
+    "stdout": [
+      "true",
+      "false",
+      "true",
+      "true",
+      "false",
+      "false",
+      "Greater { }",
+      "true"
+    ]
+  }
+}
