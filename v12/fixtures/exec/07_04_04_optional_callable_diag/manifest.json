@@ -1,0 +1,7 @@
+{
+  "description": "a value or field that may be nil is not callable; a function for one member takes no union",
+  "expect": {
+    "stdout": [],
+    "exit": 0
+  }
+}

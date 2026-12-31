@@ -1,0 +1,26 @@
+{
+  "description": "operators, print, interpolation, for, indexes, calls and patterns ignore functions in scope of the same name",
+  "expect": {
+    "stdout": [
+      "function",
+      "cat 1",
+      "cat 1 [cat 1, cat 2]",
+      "true true false",
+      "true false Equal { }",
+      "cat 3",
+      "cat 1000",
+      "cat 1",
+      "cat -1",
+      "cat 3",
+      "6",
+      "5",
+      "[9, 6]",
+      "2",
+      "three",
+      "y",
+      "[cat 1, cat 2, cat 3]",
+      "bad"
+    ],
+    "exit": 0
+  }
+}

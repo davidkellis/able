@@ -1321,5 +1321,10 @@
   {"id": "exec/07_04_06_not_tail_calls", "status": "seeded", "spec_sections": ["7.4.6"], "focus": "calls that are no last step are ordinary calls"},
   {"id": "exec/07_04_06_tail_calls_in_dynamic_code", "status": "seeded", "spec_sections": ["7.4.6", "13.5"], "focus": "self tail calls in code loaded at run time"},
   {"id": "exec/07_04_06_tail_calls_every_name", "status": "seeded", "spec_sections": ["7.4.6"], "focus": "self tail calls through default methods, qualified names, interface values and in cancelled tasks"},
-  {"id": "exec/07_04_06_tail_calls_split_methods", "status": "seeded", "spec_sections": ["7.4.6"], "focus": "self tail calls in functions too large for one JVM method"}
+  {"id": "exec/07_04_06_tail_calls_split_methods", "status": "seeded", "spec_sections": ["7.4.6"], "focus": "self tail calls in functions too large for one JVM method"},
+  {"id": "exec/09_04_constructs_call_their_interface", "status": "seeded", "spec_sections": ["9.4", "6.6.4"], "focus": "operators, print, interpolation, for, indexes, calls and patterns ignore functions in scope of the same name"},
+  {"id": "exec/09_04_constructs_and_other_methods", "status": "seeded", "spec_sections": ["9.4", "10.3.5"], "focus": "constructs ignore inherent methods and imported or generic functions; using changes them"},
+  {"id": "exec/09_04_constructs_in_dynamic_code", "status": "seeded", "spec_sections": ["9.4", "6.10"], "focus": "constructs in code loaded at run time ignore functions of the same name; a function for one member takes no union"},
+  {"id": "exec/10_02_08_function_for_one_member", "status": "seeded", "spec_sections": ["10.2.8", "9.4", "7.4.4"], "focus": "a function for one member is no candidate for the union; a field that may be nil is not callable"},
+  {"id": "exec/07_04_04_optional_callable_diag", "status": "seeded", "spec_sections": ["7.4.4", "10.2.8"], "focus": "a value or field that may be nil is not callable; a function for one member takes no union"}
 ]

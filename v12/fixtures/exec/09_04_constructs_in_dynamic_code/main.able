@@ -1,0 +1,29 @@
+package exec_09_04_constructs_in_dynamic_code
+
+## The same in code loaded at run time (9.4).
+fn main() -> void {
+  dyn.eval("struct Cat { n: i64 }
+impl Display for Cat { fn to_string(self: Self) -> String { \"cat\" } }
+impl Add Cat Cat for Cat { fn add(self: Self, other: Cat) -> Cat { Cat { n: 5 } } }
+impl Eq for Cat { fn eq(self: Self, other: Self) -> bool { true } }
+struct Bag { items: Array i64 }
+impl Iterable i64 for Bag { fn iterator(self: Self) -> Iterator i64 { self.items.iterator() } }
+fn to_string(c: Cat) -> String { \"function\" }
+fn add(c: Cat, d: Cat) -> Cat { Cat { n: 6 } }
+fn eq(c: Cat, d: Cat) -> bool { false }
+fn iterator(b: Bag) -> Iterator i64 { [100_i64].iterator() }
+fn open(c) { `${c} ${c + c == c} ${(c + c).n}` }
+fn all(b) { t := 0_i64
+ for x in b { t += x }
+ t }
+union Pet = Cat | Bag
+fn noise(c: Cat) -> String { \"mine\" }
+interface Noise for T { fn noise(self: Self) -> String }
+impl Noise for Cat { fn noise(self: Self) -> String { \"meow\" } }
+impl Noise for Bag { fn noise(self: Self) -> String { \"rustle\" } }
+fn pet(p: Pet) -> String { p.noise() }")!!
+  print(dyn.eval("Cat { n: 1 }.to_string()")!!)        ## function
+  print(dyn.eval("open(Cat { n: 1 })")!!)              ## cat true 5
+  print(dyn.eval("all(Bag { items: [1, 2] })")!!)      ## 3
+  print(dyn.eval("pet(Cat { n: 1 })")!!)               ## meow
+}

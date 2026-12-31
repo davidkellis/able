@@ -569,6 +569,9 @@ type MemberAccessExpression struct {
 	// FreeName is the name in scope of the function that the member may be
 	// (§9.4), when it is not the member's: see FreeFunctionName.
 	FreeName string `json:"-"`
+	// Construct is the interface through which a language construct makes the
+	// call: only its methods take part (spec 9.4).
+	Construct string `json:"-"`
 }
 
 // FreeFunctionName is the name under which a member call looks for a free

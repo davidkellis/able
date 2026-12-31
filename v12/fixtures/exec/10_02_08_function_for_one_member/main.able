@@ -1,0 +1,25 @@
+package exec_10_02_08_function_for_one_member
+
+## A function for one member is no candidate for a union (9.4, 10.2.8), and a
+## field that may be nil is not callable (7.4.4).
+interface Noise for T { fn noise(self: Self) -> String }
+struct Cat {}
+struct Dog {}
+union Pet = Cat | Dog
+impl Noise for Cat { fn noise(self: Self) -> String { "meow" } }
+impl Noise for Dog { fn noise(self: Self) -> String { "wuff" } }
+fn noise(c: Cat) -> String { "MINE" }
+struct Button { on_click: ?(i64 -> String) }
+fn on_click(b: Button, n: i64) -> String { `function ${n}` }
+fn main() -> void {
+  pet: Pet := Cat {}
+  print(pet.noise())                       ## meow
+  either: Cat | Dog := Dog {}
+  print(either.noise())                    ## wuff
+  print(Cat {}.noise())                    ## MINE
+  cat: ?Cat := Cat {}
+  print(cat match { case c: Cat => c.noise(), case nil => "nil" })       ## MINE
+  b := Button { on_click: { n: i64 => `field ${n}` } }
+  print(b.on_click(1))                     ## function 1
+  print(b.on_click match { case nil => "none", case f: (i64 -> String) => f(2) })     ## field 2
+}

@@ -1,0 +1,20 @@
+{
+  "description": "constructs ignore inherent methods and imported or generic functions; using changes them",
+  "expect": {
+    "stdout": [
+      "inherent",
+      "Dog { }",
+      "cat 1",
+      "maybe",
+      "<cat 1>",
+      "function",
+      "cat 1",
+      "cat 1",
+      "6",
+      "6",
+      "CAT",
+      "CAT"
+    ],
+    "exit": 0
+  }
+}

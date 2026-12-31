@@ -1,0 +1,17 @@
+package exec_07_04_04_optional_callable_diag
+
+## A value that may be nil is not callable (7.4.4), and a function for one member
+## of a union takes no union (10.2.8).
+struct Button { on_click: ?(i64 -> String) }
+struct Cat {}
+struct Dog {}
+union Pet = Cat | Dog
+fn noise(c: Cat) -> String { "meow" }
+fn main() -> void {
+  b := Button { on_click: { n: i64 => `field ${n}` } }
+  print(b.on_click(1))
+  f := b.on_click
+  print(f(1))
+  pet: Pet := Cat {}
+  print(pet.noise())
+}

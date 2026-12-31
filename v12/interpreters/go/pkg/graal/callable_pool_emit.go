@@ -9,6 +9,11 @@ func (g *gen) emitMemberCallable(value valType, name string, args []ast.Expressi
 	if !found || err != nil {
 		return valType{}, found, err
 	}
+	return g.emitCandidate(candidate, value, at)
+}
+
+// emitCandidate calls the candidate on the value on the stack.
+func (g *gen) emitCandidate(candidate *callableCandidate, value valType, at ast.Node) (valType, bool, error) {
 	offset := 1
 	if candidate.closure != nil {
 		if err := g.prepareLexicalCallable(candidate, value, at); err != nil {

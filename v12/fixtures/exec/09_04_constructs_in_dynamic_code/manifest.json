@@ -1,0 +1,12 @@
+{
+  "description": "constructs in code loaded at run time ignore functions of the same name; a function for one member takes no union",
+  "expect": {
+    "stdout": [
+      "function",
+      "cat true 5",
+      "3",
+      "meow"
+    ],
+    "exit": 0
+  }
+}
