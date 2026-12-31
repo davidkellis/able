@@ -2,11 +2,11 @@
   "description": "method sets of unimported packages, private methods and ended block imports stay hidden; function form needs the name; duplicate imported signatures are ambiguous",
   "expect": {
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/09_04_method_set_visibility_diag/main.able:14:9 typechecker: struct 'Widget' has no member 'hidden'",
+      "typechecker: v12/fixtures/exec/09_04_method_set_visibility_diag/main.able:14:9 typechecker: struct 'Widget' has no member 'hidden'; add `import exec_09_04_method_set_visibility_diag.ext3` for the method",
       "typechecker: v12/fixtures/exec/09_04_method_set_visibility_diag/main.able:15:9 typechecker: undefined identifier 'bump'",
       "typechecker: v12/fixtures/exec/09_04_method_set_visibility_diag/main.able:16:9 typechecker: struct 'Widget' has no member 'secret'",
       "typechecker: v12/fixtures/exec/09_04_method_set_visibility_diag/main.able:17:9 typechecker: ambiguous overload; candidates: exec_09_04_method_set_visibility_diag.ext.Widget.extra(Self) -> String, exec_09_04_method_set_visibility_diag.ext2.Widget.extra(Self) -> String",
-      "typechecker: v12/fixtures/exec/09_04_method_set_visibility_diag/main.able:19:9 typechecker: struct 'Widget' has no member 'hidden'"
+      "typechecker: v12/fixtures/exec/09_04_method_set_visibility_diag/main.able:19:9 typechecker: struct 'Widget' has no member 'hidden'; add `import exec_09_04_method_set_visibility_diag.ext3` for the method"
     ]
   }
 }

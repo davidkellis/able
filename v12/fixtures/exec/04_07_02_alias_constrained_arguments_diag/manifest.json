@@ -4,8 +4,9 @@
     "typecheckDiagnostics": [
       "typechecker: v12/fixtures/exec/04_07_02_alias_constrained_arguments_diag/main.able:4:14 typechecker: struct Two constraint on K is not satisfied: Vec does not implement Hash",
       "typechecker: v12/fixtures/exec/04_07_02_alias_constrained_arguments_diag/main.able:11:18 typechecker: struct Two constraint on K is not satisfied: Vec does not implement Hash",
+      "typechecker: v12/fixtures/exec/04_07_02_alias_constrained_arguments_diag/main.able:11:25 typechecker: struct Two constraint on K is not satisfied: Vec does not implement Hash",
       "typechecker: v12/fixtures/exec/04_07_02_alias_constrained_arguments_diag/main.able:12:11 typechecker: struct Two constraint on K is not satisfied: Vec does not implement Hash",
-      "typechecker: v12/fixtures/exec/04_07_02_alias_constrained_arguments_diag/main.able:15:12 typechecker: struct Two constraint on K is not satisfied: Array Vec does not implement Hash: methods for Array Vec: method 'hash' not provided",
+      "typechecker: v12/fixtures/exec/04_07_02_alias_constrained_arguments_diag/main.able:15:12 typechecker: struct Two constraint on K is not satisfied: Array Vec does not implement Hash: impl Hash for Array Vec: Vec does not implement Hash",
       "typechecker: v12/fixtures/exec/04_07_02_alias_constrained_arguments_diag/main.able:19:23 typechecker: struct Two constraint on K is not satisfied: Vec does not implement Hash"
     ]
   }

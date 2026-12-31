@@ -11,6 +11,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -107,11 +109,11 @@ type graalFixtureManifest struct {
 	Entry  string            `json:"entry"`
 	Env    map[string]string `json:"env"`
 	Expect struct {
-		Stdout               []string          `json:"stdout"`
-		Stderr               []string          `json:"stderr"`
-		Output               []string          `json:"output"`
-		Exit                 *int              `json:"exit"`
-		TypecheckDiagnostics []json.RawMessage `json:"typecheckDiagnostics"`
+		Stdout               []string `json:"stdout"`
+		Stderr               []string `json:"stderr"`
+		Output               []string `json:"output"`
+		Exit                 *int     `json:"exit"`
+		TypecheckDiagnostics []string `json:"typecheckDiagnostics"`
 	} `json:"expect"`
 }
 
@@ -137,6 +139,11 @@ func runGraalExecFixture(t *testing.T, compiler, java, dir string) {
 	if expectDiagnostics {
 		if compileErr == nil {
 			t.Fatalf("expected typecheck diagnostics, but compilation succeeded")
+		}
+		want := fixtureDiagnostics(manifest.Expect.TypecheckDiagnostics, filepath.Base(dir))
+		got := fixtureDiagnostics(fixtureOutputLines(string(compileOutput)), filepath.Base(dir))
+		if !slices.Equal(got, want) {
+			t.Fatalf("diagnostics mismatch:\nwant %s\ngot  %s", strings.Join(want, "\n     "), strings.Join(got, "\n     "))
 		}
 		return
 	}
@@ -185,6 +192,42 @@ func runGraalExecFixture(t *testing.T, compiler, java, dir string) {
 		got := fixtureOutputLines(output.String())
 		if !mergedOutputMatches(manifest.Expect.Output, got, wantExit) {
 			t.Fatalf("merged output mismatch:\nwant %q\ngot  %q", manifest.Expect.Output, got)
+		}
+	}
+}
+
+var fixtureDiagnosticPackage = regexp.MustCompile(`^(\S+:\d+:\d+ )\S+: (typechecker: )`)
+
+// fixtureDiagnostics sorts diagnostics and reduces them to position and
+// message: the path is relative to the fixture's directory, and the package
+// name, which a manifest omits, and the closing count are dropped.
+func fixtureDiagnostics(lines []string, fixture string) []string {
+	var out []string
+	for _, line := range lines {
+		if strings.HasPrefix(line, "source checking failed with ") {
+			continue
+		}
+		if prefix, rest, ok := strings.Cut(line, " "); ok && prefix == "typechecker:" {
+			if _, inside, found := strings.Cut(rest, fixture+"/"); found && !strings.Contains(strings.TrimSuffix(rest, inside), ": ") {
+				rest = inside
+			}
+			line = fixtureDiagnosticPackage.ReplaceAllString(rest, "$1$2")
+		}
+		out = append(out, line)
+	}
+	slices.Sort(out)
+	return out
+}
+
+func TestFixtureDiagnosticsIgnoreOnlyPathAndPackage(t *testing.T) {
+	want := fixtureDiagnostics([]string{"typechecker: v12/fixtures/exec/a_diag/b.able:2:1 typechecker: no", "typechecker: v12/fixtures/exec/a_diag/main.able:1:2 ambiguous: x"}, "a_diag")
+	got := fixtureDiagnostics([]string{"typechecker: /tmp/a_diag/main.able:1:2 ambiguous: x", "typechecker: /tmp/a_diag/b.able:2:1 a_diag.main: typechecker: no", "source checking failed with 2 diagnostic(s)"}, "a_diag")
+	if !slices.Equal(got, want) {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+	for _, other := range []string{"typechecker: a_diag/b.able:2:2 typechecker: no", "typechecker: a_diag/b.able:2:1 typechecker: yes", "typechecker: a_diag/b.able:2:1 no"} {
+		if got := fixtureDiagnostics([]string{other}, "a_diag"); slices.Contains(want, got[0]) {
+			t.Fatalf("%q matches %q", other, want)
 		}
 	}
 }
