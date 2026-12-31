@@ -1,0 +1,23 @@
+{
+  "description": "functions, methods and local functions that call themselves on every path",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_04_05_endless_recursion_diag/main.able:7:44 typechecker: function 'purr' never returns: every path calls 'purr' again",
+      "typechecker: v12/fixtures/exec/07_04_05_endless_recursion_diag/main.able:8:27 typechecker: function 'count' never returns: every path calls 'count' again",
+      "typechecker: v12/fixtures/exec/07_04_05_endless_recursion_diag/main.able:9:26 typechecker: function 'ping' never returns: every path calls it again (ping -> pong -> ping)",
+      "typechecker: v12/fixtures/exec/07_04_05_endless_recursion_diag/main.able:11:30 typechecker: function 'noise' never returns: every path calls 'noise' again; 'Noise.noise(c)' calls the method",
+      "typechecker: v12/fixtures/exec/07_04_05_endless_recursion_diag/main.able:13:44 typechecker: function 'first' never returns: every path calls 'first' again; 'Array.first(xs)' calls the method",
+      "typechecker: v12/fixtures/exec/07_04_05_endless_recursion_diag/main.able:14:41 typechecker: function 'branches' never returns: every path calls 'branches' again",
+      "typechecker: v12/fixtures/exec/07_04_05_endless_recursion_diag/main.able:15:32 typechecker: function 'after' never returns: every path calls 'after' again",
+      "typechecker: v12/fixtures/exec/07_04_05_endless_recursion_diag/main.able:16:43 typechecker: function 'argument' never returns: every path calls 'argument' again",
+      "typechecker: v12/fixtures/exec/07_04_05_endless_recursion_diag/main.able:17:37 typechecker: function 'looping' never returns: every path calls 'looping' again",
+      "typechecker: v12/fixtures/exec/07_04_05_endless_recursion_diag/main.able:18:38 typechecker: function 'condition' never returns: every path calls it again (condition -> condition2 -> condition)",
+      "typechecker: v12/fixtures/exec/07_04_05_endless_recursion_diag/main.able:20:30 typechecker: function 'general' never returns: every path calls 'general' again",
+      "typechecker: v12/fixtures/exec/07_04_05_endless_recursion_diag/main.able:21:26 typechecker: function 'over' never returns: every path calls it again (over -> over -> over)",
+      "typechecker: v12/fixtures/exec/07_04_05_endless_recursion_diag/main.able:23:34 typechecker: function 'handled' never returns: every path calls 'handled' again",
+      "typechecker: v12/fixtures/exec/07_04_05_endless_recursion_diag/main.able:24:27 typechecker: function 'piped' never returns: every path calls 'piped' again",
+      "typechecker: v12/fixtures/exec/07_04_05_endless_recursion_diag/main.able:29:29 typechecker: function 'local' never returns: every path calls 'local' again",
+      "typechecker: v12/fixtures/exec/07_04_05_endless_recursion_diag/main.able:30:33 typechecker: function 'show' never returns: every path calls 'show' again"
+    ]
+  }
+}

@@ -146,6 +146,11 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 // compilePackage lowers the declarations of a package. dynamic says that its
 // source was supplied at run time and not checked.
 func compilePackage(full string, module *ast.Module, prefix string, units map[string]*pkgScope, dynamic bool) (*pkgScope, error) {
+	if dynamic {
+		if err := rejectUnusableFunctions(full, module); err != nil {
+			return nil, err
+		}
+	}
 	nameWildcardParameters(module)
 	supplyKernelPrimitiveClone(full, module)
 	supplyKernelPrimitiveDisplay(full, module)

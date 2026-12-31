@@ -289,6 +289,11 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	if !runtimeSourceFlag(dynamicSource) {
 		sourcePlan = planDeadCode([]deadCodeModule{{full: filename, ast: module}}, nil)
 	}
+	if runtimeSourceFlag(dynamicSource) {
+		if err := rejectUnusableFunctions(filename, module); err != nil {
+			return nil, err
+		}
+	}
 	if err := prepareModuleGlobals(filename, module, nil); err != nil {
 		return nil, err
 	}

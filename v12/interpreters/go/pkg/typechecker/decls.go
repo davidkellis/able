@@ -22,6 +22,8 @@ type declarationCollector struct {
 	localTypeNames   map[string]struct{}
 	importedBindings map[string]Type
 	refreshingTypes  bool
+	ownMethods       []methodFunction
+	selectedNames    map[string]bool // that imports name
 	methodFunctions  map[string]Type // functions of `methods` blocks, see combineMethodFunctions
 	structShapes     map[*ast.StructDefinition]structShape
 	importedName     func(name string) bool // set by CheckWithoutImports
@@ -76,6 +78,7 @@ func (c *Checker) collectDeclarations(module *ast.Module) []Diagnostic {
 	}
 	collector := &declarationCollector{
 		methodFunctions:  map[string]Type{},
+		selectedNames:    c.nearNames,
 		importedName:     c.importedName,
 		env:              rootEnv,
 		origins:          c.nodeOrigins,
@@ -100,6 +103,7 @@ func (c *Checker) collectDeclarations(module *ast.Module) []Diagnostic {
 	for _, stmt := range module.Body {
 		collector.visitStatement(stmt)
 	}
+	collector.bindMethodFunctions()
 
 	// Store the global environment for later lookups.
 	c.global = collector.env

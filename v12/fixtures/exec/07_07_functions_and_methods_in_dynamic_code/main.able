@@ -1,0 +1,13 @@
+package exec_07_07_functions_and_methods_in_dynamic_code
+
+fn main() -> void {
+  dyn.eval("struct Cat {}
+methods Cat { fn label(self: Self) -> String { \"method\" } }
+fn label<T>(x: T) -> String { \"general\" }")!!
+  print(dyn.eval("label(Cat {}) + label(1)")!!)     ## methodgeneral
+  twice := dyn.eval("struct Dog {}
+fn tag(d: Dog) -> i32 { 1 }
+methods Dog { fn tag(self: Self) -> i32 { 2 } }
+3") match { case e: Error => e.message(), case _ => "accepted" }
+  print(twice)   ## line 3: duplicate declaration 'tag'
+}

@@ -357,11 +357,11 @@
   {"id": "exec/07_21_recursive_cycle_results","status": "seeded","spec_sections": ["7.1.1"],"focus": "mutual and direct recursion inferred together: base case in one member, return statements, types growing around a cycle"},
   {"id": "exec/07_21_recursive_cycle_types_diag","status": "seeded","spec_sections": ["7.1.1"],"focus": "typechecker's inferred types for recursive cycles, including the instantiated T and void"},
   {"id": "exec/07_21_recursive_cycle_uncalled_diag","status": "seeded","spec_sections": ["7.1.1"],"focus": "a cycle of omitted return types that nothing outside it calls is a compile-time error"},
-  {"id": "exec/07_21_recursive_cycle_void","status": "seeded","spec_sections": ["7.1.1","7.4"],"focus": "a cycle whose every path recurses infers void and ends in the stack-overflow abort"},
+  {"id": "exec/07_21_recursive_cycle_void","status": "seeded","spec_sections": ["7.1.1","7.4"],"focus": "a cycle without a result infers void and ends in the stack-overflow abort"},
   {"id": "exec/07_21_recursive_cycle_methods","status": "seeded","spec_sections": ["7.1.1","9.2","10.2"],"focus": "methods and impl methods with omitted return types inferred together through self, #, another receiver and the type name, generic ones included"},
   {"id": "exec/07_21_recursive_cycle_locals","status": "seeded","spec_sections": ["7.1.1"],"focus": "named local functions with omitted return types inferred together, generic and capturing ones and locals in a method included"},
-  {"id": "exec/07_21_recursive_cycle_method_void","status": "seeded","spec_sections": ["7.1.1","7.4"],"focus": "a method cycle whose every path recurses infers void and ends in the stack-overflow abort"},
-  {"id": "exec/07_21_recursive_cycle_local_void","status": "seeded","spec_sections": ["7.1.1","7.4"],"focus": "a local-function cycle whose every path recurses infers void and ends in the stack-overflow abort"},
+  {"id": "exec/07_21_recursive_cycle_method_void","status": "seeded","spec_sections": ["7.1.1","7.4"],"focus": "a method cycle without a result infers void and ends in the stack-overflow abort"},
+  {"id": "exec/07_21_recursive_cycle_local_void","status": "seeded","spec_sections": ["7.1.1","7.4"],"focus": "a local-function cycle without a result infers void and ends in the stack-overflow abort"},
   {"id": "exec/07_21_recursive_cycle_member_types_diag","status": "seeded","spec_sections": ["7.1.1"],"focus": "typechecker's inferred types for recursive methods and local functions"},
   {"id": "exec/07_21_recursive_cycle_member_uncalled_diag","status": "seeded","spec_sections": ["7.1.1"],"focus": "uncalled recursive methods and local functions, and a local result growing without bound, are compile-time errors"},
   {"id": "exec/07_21_recursive_cycle_implicit_member_diag","status": "seeded","spec_sections": ["7.1.1","7.6.1","7.6.2"],"focus": "typechecker types #name(...) and #field as self.name(...) and self.field, so recursive cycles through them are inferred or rejected"},
@@ -1308,5 +1308,12 @@
   {"id": "exec/09_04_nearest_by_import", "status": "seeded", "spec_sections": ["9.4", "13.4"], "focus": "an import by name, also in a block, is as near as an own function"},
   {"id": "exec/09_04_nearest_after_generic_ranking", "status": "seeded", "spec_sections": ["9.4", "7.7", "7.4.3"], "focus": "generic owners, bounds, converting functions and two interfaces beside a function of the same name"},
   {"id": "exec/09_04_nearest_in_every_call_form", "status": "seeded", "spec_sections": ["9.4", "7.6"], "focus": "method values, partial calls, pipes, safe calls and spawn choose the same nearest function"},
-  {"id": "exec/09_04_nearest_in_dynamic_code", "status": "seeded", "spec_sections": ["9.4", "6.10"], "focus": "code loaded at run time calls the nearest of equally specific functions"}
+  {"id": "exec/09_04_nearest_in_dynamic_code", "status": "seeded", "spec_sections": ["9.4", "6.10"], "focus": "code loaded at run time calls the nearest of equally specific functions"},
+  {"id": "exec/07_07_own_methods_are_functions", "status": "seeded", "spec_sections": ["7.7", "9.3"], "focus": "name(value) and value.name() choose the same of a package's functions and methods"},
+  {"id": "exec/07_07_package_functions_and_methods", "status": "seeded", "spec_sections": ["7.7", "9.3", "13.4"], "focus": "a function and a method of one name are imported and qualified together"},
+  {"id": "exec/07_07_defined_twice_diag", "status": "seeded", "spec_sections": ["7.7"], "focus": "two functions, or a function and a method, with the same parameter types"},
+  {"id": "exec/07_07_functions_and_methods_in_dynamic_code", "status": "seeded", "spec_sections": ["7.7", "6.10"], "focus": "functions and methods of one name in code loaded at run time; defined twice is an error there too"},
+  {"id": "exec/07_04_05_endless_recursion_diag", "status": "seeded", "spec_sections": ["7.4.5", "7.7"], "focus": "functions, methods and local functions that call themselves on every path"},
+  {"id": "exec/07_04_05_recursion_with_a_way_out", "status": "seeded", "spec_sections": ["7.4.5"], "focus": "recursions with a path on which the function does not call itself"},
+  {"id": "exec/07_04_05_endless_recursion_in_dynamic_code", "status": "seeded", "spec_sections": ["7.4.5", "6.10"], "focus": "recursion without an end in code loaded at run time"}
 ]

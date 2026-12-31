@@ -164,6 +164,7 @@ func (c *Checker) competingFunctions(env *Environment, expr *ast.MemberAccessExp
 // pooledMethods are the methods that the member access found.
 func (c *Checker) pooledMethods(env *Environment, expr *ast.MemberAccessExpression, name string, object, found Type) []FunctionType {
 	selection, selected := c.methodSelections[expr]
+	c.noteHiddenMethod(expr, object, selection, selected)
 	methods := selection.Overloads
 	if len(methods) < 2 {
 		fn, ok := found.(FunctionType)

@@ -1,0 +1,24 @@
+{
+  "description": "name(value) and value.name() choose the same of a package's functions and methods",
+  "expect": {
+    "stdout": [
+      "method",
+      "method",
+      "dog",
+      "general",
+      "general",
+      "fed fish",
+      "fed 2 times",
+      "fed 3 times",
+      "fed the dog",
+      "method",
+      "general,general",
+      "method",
+      "method",
+      "method",
+      "method",
+      "fed 4 times"
+    ],
+    "exit": 0
+  }
+}

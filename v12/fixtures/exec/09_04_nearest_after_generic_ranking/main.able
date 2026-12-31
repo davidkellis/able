@@ -7,10 +7,8 @@ import able.core.interfaces.{Add}
 
 struct Box T { v: T }
 methods Box T { fn get(self: Self) -> String { "method" }
-  fn peek(self: Self) -> String { "method" } 
   fn tell(self: Self) -> String { "method" } }
 fn get(b: Box i64) -> String { "exact" }
-fn peek<T>(b: Box T) -> String { "own" }
 fn tell(b: ?(Box i64)) -> String { "converted" }
 fn pick<T>(b: Box T) -> String { "box" }
 fn pick(b: ?(Box i64)) -> String { "converted" }

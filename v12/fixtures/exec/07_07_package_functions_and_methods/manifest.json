@@ -1,0 +1,15 @@
+{
+  "description": "a function and a method of one name are imported and qualified together",
+  "expect": {
+    "stdout": [
+      "method",
+      "general",
+      "methodgeneral",
+      "method",
+      "general",
+      "method",
+      "method general mine general only"
+    ],
+    "exit": 0
+  }
+}

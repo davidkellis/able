@@ -4,7 +4,7 @@ package exec_07_04_stack_overflow_fatal
 ## catch it, ensure blocks do not run, and the program ends at once with the
 ## line "stack overflow: recursion too deep" on stderr and exit status 1.
 
-fn ping(n: i64) -> i64 { pong(n + 1) + 1 }
+fn ping(n: i64) -> i64 { if n < 0 { 0 } else { pong(n + 1) + 1 } }   ## n is never negative
 fn pong(n: i64) -> i64 { ping(n + 1) + 1 }
 
 fn main() {

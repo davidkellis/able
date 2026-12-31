@@ -1,0 +1,17 @@
+package exec_07_07_package_functions_and_methods
+
+## a package with a function and a method of one name
+import exec_07_07_package_functions_and_methods.zoo
+import exec_07_07_package_functions_and_methods.zoo.{Cat, label, label::tag}
+import exec_07_07_package_functions_and_methods.wild
+fn main() -> void {
+  cat := Cat { n: 1 }
+  print(label(cat))           ## method
+  print(label(1))             ## general
+  print(tag(cat) + tag(1))    ## methodgeneral
+  print(zoo.label(cat))       ## method
+  print(zoo.label("s"))       ## general
+  f: Cat -> String := zoo.label
+  print(f(cat))               ## method
+  print(wild.all(cat))        ## method general mine general only
+}

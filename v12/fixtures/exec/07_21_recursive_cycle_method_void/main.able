@@ -1,13 +1,12 @@
 package exec_07_21_recursive_cycle_method_void
 
-## Spec 7.1.1: a method whose every path recurses into its cycle has return
-## type void. drift and wander never return: the call ends in the
-## stack-overflow abort (7.4).
+## Spec 7.1.1: methods of a cycle without a result have return type void. n is
+## never negative: the call ends in the stack-overflow abort (7.4).
 
 struct Rover { step: i32 }
 
 methods Rover {
-  fn #drift(n: i32) { #wander(n + #step) }
+  fn #drift(n: i32) { if n < 0 { return }; #wander(n + #step) }
   fn wander(self: Self, n: i32) { #drift(n + 1) }
 }
 

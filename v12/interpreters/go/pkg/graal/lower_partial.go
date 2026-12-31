@@ -88,7 +88,15 @@ func (g *gen) partialCall(call *ast.FunctionCall) (*partialPlan, error) {
 			return g.applyCall(call, bound.typ)
 		}
 		if len(functionGroup(g.fns[id.Name], g.generics[id.Name])) > 0 {
-			return g.partialNamedCall(call, g.fns[id.Name], g.generics[id.Name])
+			methods := activeGlobals.hasMethodNamed(id.Name)
+			if methods {
+				if _, _, err := g.selectFunction(g.fns[id.Name], g.generics[id.Name], call); err == nil {
+					return nil, nil
+				}
+			}
+			if plan, err := g.partialNamedCall(call, g.fns[id.Name], g.generics[id.Name]); plan != nil || err != nil || !methods {
+				return plan, err
+			}
 		}
 		if activeGlobals != nil && len(activeGlobals.methodNames[id.Name]) > 0 && len(call.Arguments) > 0 {
 			if _, found, err := g.methodFunctionSig(activeGlobals, id.Name, call); found && err == nil {

@@ -58,8 +58,10 @@ type Checker struct {
 	patternCoverage        PatternCoverageMap
 	activeMemberAccess     *ast.MemberAccessExpression
 	activeMemberCall       *ast.MemberAccessExpression
-	memberCallArguments    int             // of activeMemberCall
-	memberFunctionUsed     bool            // see checkNamedMember
+	memberCallArguments    int                                    // of activeMemberCall
+	memberFunctionUsed     bool                                   // see checkNamedMember
+	hiddenMethods          map[*ast.MemberAccessExpression]string // see noteHiddenMethod
+	pipeCalls              map[ast.Node]*ast.FunctionCall
 	nearNames              map[string]bool // namesNearby
 	memberAccessEnv        *Environment    // where activeMemberAccess is written
 	lastMethodSelection    MethodSelection
@@ -286,7 +288,8 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.returnTypes = nil
 	c.methodOwners = nil
 	c.bodyResults = nil
-	c.nearNames = namesNearby(module)
+	c.nearNames, c.hiddenMethods = namesNearby(module), nil
+	c.pipeCalls = map[ast.Node]*ast.FunctionCall{}
 	declDiags := c.collectDeclarations(module)
 	var diagnostics []Diagnostic
 	diagnostics = append(diagnostics, declDiags...)
@@ -356,6 +359,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 
 	diagnostics = append(diagnostics, c.checkMainSignatures(module)...)
 	diagnostics = append(diagnostics, packageLevelPropagation(module)...)
+	diagnostics = append(diagnostics, c.endlessRecursion(module)...)
 
 	constraintDiags := c.resolveObligations()
 	diagnostics = append(diagnostics, constraintDiags...)
