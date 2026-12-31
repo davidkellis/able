@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -84,6 +85,14 @@ func (m tracedMetadata) names() map[string]bool {
 }
 
 func (m tracedMetadata) lists(name string) bool {
+	if resource, isResource := strings.CutPrefix(name, "resource "); isResource {
+		for _, row := range m.Resources {
+			if matches, err := path.Match(row.Glob, resource); err == nil && matches {
+				return true
+			}
+		}
+		return false
+	}
 	names := m.names()
 	owner, member, _ := cutLast(name, ".")
 	return names[name] || names[owner+".*"] && !strings.Contains(member, "(") || names[owner+".<init>*"] && strings.HasPrefix(member, "<init>(")
@@ -146,6 +155,7 @@ func TestNativeLibraryMetadata(t *testing.T) {
 	if root == "" {
 		t.Skip("set ABLE_GRAAL_NATIVE_LIBRARY to a directory of tests")
 	}
+	t.Chdir(filepath.Dir(filepath.Clean(root))) // where the tests look for their files
 	java, command := graalJava(t), os.Getenv("ABLE_GRAAL_NATIVE_RUN")
 	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil || !strings.HasSuffix(path, ".test.able") {

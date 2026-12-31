@@ -1,0 +1,11 @@
+package attached
+
+## A child on our own streams: native_os.c looks for the descriptor in fields
+## that superclasses declare.
+
+import able.process.{Command}
+
+fn main() {
+  Command.new("true").run_attached() match { case e: Error => print(e.message()), case _ => print("fine") }
+  Command.new("sh", ["-c", "cat; exit 3"]).run_attached() match { case e: Error => print(e.message()), case _ => print("fine") }
+}

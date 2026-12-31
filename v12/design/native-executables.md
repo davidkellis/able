@@ -83,7 +83,8 @@ the hidden flag `-native` (`pkg/graal/native_image.go`).
   the classes in use and every constant string; a member whose name is such a string is
   listed. What the JDK needs, and what `native_os.c` looks up, is in
   `native_jdk_metadata.json`. `--exact-reachability-metadata` turns a gap into an error.
-  A lookup that finds nothing must be listed as well.
+  A lookup that finds nothing must be listed as well, but not on a subclass of the class
+  that has the member: the lookup ends there and quietly finds nothing.
 - **Java code of packages** declares its lookups in a constant `NATIVE_IMAGE_METADATA`
   (`sql_sqlite_java.able` does). `-H:TrackDynamicAccess` reports the calls
   whose names `native-image` cannot work out; the build refuses those in Java code without

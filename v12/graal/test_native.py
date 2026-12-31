@@ -84,7 +84,8 @@ def programs(stdlib):
     for name in FIXTURES:
         manifest = json.loads((fixtures / name / "manifest.json").read_text())
         found[name] = (fixtures / name / manifest.get("entry", "main.able"), manifest.get("env", {}))
-    found["native/echo"] = (ROOT / "v12" / "graal" / "native" / "echo.able", {})
+    for path in sorted((ROOT / "v12" / "graal" / "native").glob("*.able")):
+        found["native/" + path.stem] = (path, {})
     for path in sorted((stdlib / "examples").glob("*.able")):
         found["examples/" + path.stem] = (path, {})
     return found

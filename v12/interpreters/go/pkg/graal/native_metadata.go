@@ -165,10 +165,12 @@ func (r *reachAnalysis) nativeType(class *reachClass) *nativeType {
 	outer, _, nested := strings.Cut(class.name, "$")
 	row.JNI = class.native || nested && r.classes[outer] != nil && r.classes[outer].native
 	row.Constructors = row.Constructors || row.JNI
-	if system := r.classes["able/prog/NativeOS"]; system != nil && system.inUse && class.holdsHandle() {
-		row.JNI = true
-		for _, name := range handleFields {
-			row.Fields = append(row.Fields, nativeMember{Name: name}) // or that it has none
+	if system := r.classes["able/prog/NativeOS"]; system != nil && system.inUse {
+		for _, field := range class.fields {
+			if field.access&0x0008 == 0 && slices.Contains(handleFields, field.name) {
+				row.JNI = true
+				row.Fields = append(row.Fields, nativeMember{Name: field.name})
+			}
 		}
 	}
 	if strings.HasPrefix(class.name, programClass) {
@@ -200,15 +202,12 @@ func namesCharsets(class []byte) bool {
 		has("java/io/") && (has("(Ljava/io/InputStream;Ljava/lang/String;)V") || has("(Ljava/io/OutputStream;Ljava/lang/String;)V"))
 }
 
+// handleFields are the fields through which native_os.c (descriptor) finds the
+// system's number of an open file in a stream or channel. A lookup goes from
+// the object's class up to Object and ends at the first class that lists the
+// name. So a class lists what it declares, and Object, in
+// native_jdk_metadata.json, that there is nothing.
 var handleFields = []string{"fd", "channel", "ch", "in", "out"}
-
-// holdsHandle says that native_os.c may look into an object of the class for
-// the system's number of an open file (descriptor there).
-func (c *reachClass) holdsHandle() bool {
-	return slices.ContainsFunc(c.fields, func(field reachField) bool {
-		return field.access&0x0008 == 0 && slices.Contains(handleFields, field.name)
-	})
-}
 
 // javaParameterNames are the types of a method's parameters as Java source
 // writes them.
