@@ -1015,11 +1015,14 @@ Typed destructuring remains governed by §5.2.7; the addition here simply clarif
 
 #### 5.1.2. Types from Later Use
 
-When an unannotated `name := Expr` declares a single identifier and the type of `Expr` leaves type arguments undetermined (`Array.new()`, `HashMap.new()`, `[]`, `#{}`, or a generic call whose type parameters neither its arguments nor its context fix), the missing arguments come from later uses of `name` in the same block, including nested blocks that do not redeclare it. A use is a method call on `name`, passing `name` as an argument, assigning it to a typed binding, or returning it. All such uses must agree. If no use determines an argument, or two uses disagree, it is a compile-time error that asks for an annotation. Uses inside lambdas or `spawn` bodies do not count. Evaluation order is unchanged.
+When an unannotated `name := Expr` declares a single identifier and the type of `Expr` leaves type arguments undetermined (`Array.new()`, `HashMap.new()`, `[]`, `#{}`, or a generic call whose type parameters neither its arguments nor its context fix), the missing arguments come from later uses of `name` in the same block, including nested blocks that do not redeclare it. A use is a method call on `name`, an index form on it, passing `name` as an argument, assigning it to a typed binding, or returning it. `name[k]` and `name[k] = v` count as the calls of `Index.get` and `IndexMut.set` they stand for (§14.1.1), for every type that implements these; `name[k] op= v` counts as assigning a value of the type of `v`, if the operator gives such a value for two of them. All such uses must agree. If no use determines an argument, or two uses disagree, it is a compile-time error that asks for an annotation. Uses inside lambdas or `spawn` bodies do not count. Evaluation order is unchanged.
 
 ```able
 counts := HashMap.new()            ## HashMap String i32
 for w in words { counts.set(w, 1) }
+
+ages := HashMap.new()              ## HashMap String i64
+ages["Ada"] = 36_i64
 
 xs := Array.new()
 xs.push(3)                         ## xs: Array i32

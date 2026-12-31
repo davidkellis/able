@@ -328,6 +328,9 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 		}
 	}
 	c.narrowLocalFromExpected(env, expr, expected)
+	if index, ok := expr.(*ast.IndexExpression); ok && index != nil {
+		c.narrowLocalFromIndexRead(env, index, expected)
+	}
 	if lambda, ok := expr.(*ast.LambdaExpression); ok && lambda != nil {
 		// `?(A -> B)` and `!(A -> B)` type a lambda through their callable.
 		inner := expected

@@ -1220,5 +1220,7 @@
   {"id": "exec/13_72_own_names_before_wildcard", "status": "seeded", "spec_sections": ["13.4"], "focus": "own names win over those of a wildcard import"},
   {"id": "exec/13_73_source_directory", "status": "seeded", "spec_sections": ["13.1", "13.2"], "focus": "src beside package.yml is where package names start"},
   {"id": "exec/14_01_array_display_diag", "status": "seeded", "spec_sections": ["14.1.6"], "focus": "An array of elements without Display has no Display"},
-  {"id": "exec/14_01_array_display", "status": "seeded", "spec_sections": ["14.1.6"], "focus": "An array implements Display when its elements do, with the text print gives it"}
+  {"id": "exec/14_01_array_display", "status": "seeded", "spec_sections": ["14.1.6"], "focus": "An array implements Display when its elements do, with the text print gives it"},
+  {"id": "exec/05_01_later_use_index_forms", "status": "seeded", "spec_sections": ["5.1.2", "14.1.1"], "focus": "Index reads and assignments settle a type as the calls they stand for"},
+  {"id": "exec/05_01_later_use_index_forms_diag", "status": "seeded", "spec_sections": ["5.1.2"], "focus": "Index forms that disagree or determine nothing"}
 ]
