@@ -1248,5 +1248,9 @@
   {"id": "exec/06_08_joined_number_types_diag", "status": "seeded", "spec_sections": ["6.8", "8.1.1"], "focus": "Numbers of two types in an array form a union, which is not Numeric"},
   {"id": "exec/06_01_range_literal_type_arguments", "status": "seeded", "spec_sections": ["6.1.1", "6.8", "7.1.4"], "focus": "Literal ranges and arrays take type arguments from the other arguments and the context"},
   {"id": "exec/06_01_range_literal_type_arguments_diag", "status": "seeded", "spec_sections": ["6.1.1", "7.1.4"], "focus": "A literal must fit the type the range or the other argument fixed"},
-  {"id": "exec/05_03_assigned_optional_values", "status": "seeded", "spec_sections": ["5.3"], "focus": "Assigning to an optional place yields the value that was given"}
+  {"id": "exec/05_03_assigned_optional_values", "status": "seeded", "spec_sections": ["5.3"], "focus": "Assigning to an optional place yields the value that was given"},
+  {"id": "exec/10_02_runtime_impl_errors", "status": "seeded", "spec_sections": ["10.2", "10.2.7", "6.10"], "focus": "A wrong implementation or derive in a runtime package names the package, method and types"},
+  {"id": "exec/10_91_two_applications_of_one_interface", "status": "seeded", "spec_sections": ["10.2.5", "7.7"], "focus": "A body sees only the applications of a generic interface that its own bounds name"},
+  {"id": "exec/13_74_runtime_generic_method_types", "status": "seeded", "spec_sections": ["10.3", "6.10"], "focus": "Generic interface methods called at types that the program of the value did not use"},
+  {"id": "exec/13_75_runtime_errors_are_one_type", "status": "seeded", "spec_sections": ["11.2", "6.10"], "focus": "An Error struct is one type for a program and its runtime code"}
 ]
