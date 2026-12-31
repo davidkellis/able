@@ -116,21 +116,21 @@ func TestDynamicNominalComparisonsCheckArgumentsAfterEffects(t *testing.T) {
 	}
 }
 
-func TestDynamicNominalComparisonsSupportNilContractsAndPresence(t *testing.T) {
+func TestDynamicComparisonsWithNilCallNoImplementation(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	source := dynamicIndexProgram("compare_nil", `
  interface PartialEq Rhs {fn eq(self:Self,rhs:Rhs)->bool}
  struct Box {}
- impl PartialEq nil for Box {fn eq(self:Self,rhs:nil)->bool {print("nil eq");false}}
+ impl<T> PartialEq T for Box {fn eq(self:Self,rhs:T)->bool {print("eq");true}}
  fn make()->Box {Box {}}
  fn maybe()->?Box {Box {}}`, `
  dynimport index.compare_nil.producer.{maybe}
  value:=make();print(value==nil);print(value!=nil)
  optional:=maybe();print(optional==nil);print(optional!=nil)
  print((optional or {err=>raise err})==nil)`)
-	want := "nil eq\nfalse\nnil eq\ntrue\nfalse\ntrue\nnil eq\nfalse\n"
-	if got := runJar(t, graalJava(t), compileJar(t, "dynamic_comparison_nil_contracts.able", source)); got != want {
-		t.Fatalf("dynamic comparison nil contracts: %q, want %q", got, want)
+	want := "false\ntrue\nfalse\ntrue\nfalse\n"
+	if got := runJar(t, graalJava(t), compileJar(t, "dynamic_comparison_nil.able", source)); got != want {
+		t.Fatalf("dynamic comparisons with nil: %q, want %q", got, want)
 	}
 }
 

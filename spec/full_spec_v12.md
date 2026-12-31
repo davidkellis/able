@@ -730,7 +730,7 @@ Provides concise syntax for types that can be either a specific type or `nil`.
 -   **`Type`**: Any valid type expression.
 
 ##### Equivalence
-`?Type` is syntactic sugar for the union `nil | Type`. This follows the `FailureVariant | SuccessVariant` convention. The `?` operator applies only to type positions (it does not prefix expressions or constructors). Able has no flow narrowing, so a `?Type` value is assignable only where both `nil` and `Type` are (`?i64` fits `i32 | i64 | nil`, but `?i32` does not fit `i32`, even after an `x != nil` test), and it cannot be an operand of any operator except the member comparisons `==` and `!=` (§14.1.5) and the truthiness operators `&&`, `||`, `!` (§6.3.2); unwrap it first with `!` or `!!` (§11.2.2, §11.2.3), `as` (§6.3.5), `match`, `or` (§11.2.4), or a condition binding such as `if v: Type = x` (§8.1.1).
+`?Type` is syntactic sugar for the union `nil | Type`. This follows the `FailureVariant | SuccessVariant` convention. The `?` operator applies only to type positions (it does not prefix expressions or constructors). Able has no flow narrowing, so a `?Type` value is assignable only where both `nil` and `Type` are (`?i64` fits `i32 | i64 | nil`, but `?i32` does not fit `i32`, even after an `x != nil` test), and it cannot be an operand of any operator except the nil check and the member comparisons with `==` and `!=` (§14.1.5) and the truthiness operators `&&`, `||`, `!` (§6.3.2); unwrap it first with `!` or `!!` (§11.2.2, §11.2.3), `as` (§6.3.5), `match`, `or` (§11.2.4), or a condition binding such as `if v: Type = x` (§8.1.1).
 
 ##### Examples
 ```able
@@ -6452,9 +6452,10 @@ Each built-in method computes exactly what the operator computes on same-type op
 #### 14.1.5. Comparison & Hashing
 
 - `==`/`!=` require `PartialEq` (or the stronger `Eq`) for the operands' types. A type with neither is a compile-time error: equality never falls back to comparing identity or fields. Three cases need no written implementation:
-  - **Member comparisons.** A value of a union type (including `?T` and `!T`) compares with a value of one of its member types `M`, in either operand order, when `M` implements `PartialEq`: the result is `true` exactly when the union holds an `M` equal to the other operand. The other members need no equality. The commonest case is the absence check `x == nil`; another is `values[0] == 7`, where indexing yields `!T`.
+  - **Member comparisons.** A value of a union type (including `?T` and `!T`) compares with a value of one of its member types `M`, in either operand order, when `M` implements `PartialEq`: the result is `true` exactly when the union holds an `M` equal to the other operand. The other members need no equality. An example is `values[0] == 7`, where indexing yields `!T`.
   - **Unions.** A union whose members all implement `PartialEq` implements it too, and likewise for `Eq`: values of different members are unequal, and values of the same member compare with that member's `eq`. So two `?i64` values compare, and two `nil`s are equal.
   - **Singleton structs** (§4.5.1) have exactly one value, so each implements `Eq` and `Hash`: `c == Red` is `true` exactly when `c` is `Red`.
+- **The nil check.** `x == nil` and `nil == x` are `true` exactly when `x` is `nil`, and `x != nil` is the opposite, for a value of every type. Only a type with `nil` as an alternative (`?T`, a union with `nil`) can hold it. For a value of any other type the result is always `false`, and the compiler warns: `n == nil` with `n: i32` is almost always a mistake, but it is harmless, and generic code may ask it of a `T` that is `?i32` in one call and `i32` in another. The comparison never calls user code, so that it means the same everywhere: an implementation `PartialEq nil for X`, named ones included, is a compile-time error, as is a bound or a base interface `PartialEq nil`. A type that wants to say that it is empty has a method for it, such as `is_empty()`. `case nil` for a type without `nil` stays an error (§5.2.8).
 - The kernel implements `Eq` and `Hash` for `Array T` when `T` does, and `PartialEq` when `T` implements only `PartialEq`: two arrays are equal when they have the same length and pairwise-equal elements in order. `HashMap K V` implements `Eq` when `V: Eq` (`PartialEq` when `V: PartialEq`): the same number of entries and, for every key, an equal value. Its `Hash` (when `V: Hash`) does not depend on iteration order.
 - Other structs (including positional structs) and other user-defined types have `==` only through an implementation of `PartialEq` or `Eq`, written by hand or derived (§10.2.6): `derive Eq, Hash for Point`.
 - `<`, `<=`, `>`, `>=` require `PartialOrd` (or `Ord`).
@@ -6469,7 +6470,8 @@ a == c                       ## true: Array i64 implements Eq
 struct Point { x: i64, y: i64 }
 Point { x: 1, y: 2 } == Point { x: 1, y: 2 }   ## error: Point does not implement PartialEq
 opt: ?Point := nil
-opt == nil                   ## true: a member comparison with nil needs no Eq on Point
+opt == nil                   ## true: the nil check needs no Eq on Point
+3 == nil                     ## false, with a warning: an i32 is never nil
 xs := [7]
 xs[0] == 7                   ## true: !i64 holds the i64 7
 ```
@@ -6659,7 +6661,7 @@ fn make_default<T: Default>() -> T { T.default() }
 Built-in implementations:
 - Primitives (`bool`, all integer widths, `char`, `String`) ship with implicit implementations of `Display`, `Clone`, `Default`, `Eq`/`Ord`, and `Hash` provided by the kernel library (`able.kernel`). These are always in scope and user code cannot declare another unnamed implementation for the same pair. Named implementations for primitives are allowed (`CaseInsensitive = impl Eq for String`); they are used by explicit calls, `using` clauses and `using` declarations, operators included (§6.3.3, §10.3.5).
 - Every integer and float type also ships with the operator and `Numeric` implementations listed in §14.1.4, under the same rules.
-- `nil` ships with an implicit `Clone` implementation only; cloning `nil` returns `nil`. `void` has `Clone` in the same way, so that a type with `void` for a parameter (`HashMap String void`) can be cloned. It does not implement `Display`, `Default`, ordering, or `Hash` (a derived union `Hash` hashes a `nil` member as one fixed value, §10.2.6); `x == nil` is a member comparison (§14.1.5), and a union containing `nil` compares by the union rule there.
+- `nil` ships with an implicit `Clone` implementation only; cloning `nil` returns `nil`. `void` has `Clone` in the same way, so that a type with `void` for a parameter (`HashMap String void`) can be cloned. It does not implement `Display`, `Default`, ordering, or `Hash` (a derived union `Hash` hashes a `nil` member as one fixed value, §10.2.6); `x == nil` is the nil check of §14.1.5, and a union containing `nil` compares by the union rule there.
 - Float `Display` (used by `print`, interpolation and `to_string`) writes the shortest decimal digits that read back as the same value (for `f32`, the same `f32`). A value with magnitude in `[1e-4, 1e16)`, or zero, is written in plain decimal and always has a fractional part (`1.0`, `536870912.0`, `0.0001`, `-0.0`); other finite values use exponent notation with a lower-case `e`, no `+` sign and no leading zeros in the exponent (`1e16`, `1.5e-7`, `1e21`). Infinities are `inf` and `-inf`; NaN is `NaN`.
 - Floats (`f32`, `f64`) ship with implicit `Display`, `Clone`, `Default`, `PartialEq`, `PartialOrd`, and `Ord` implementations, plus the operator and `Numeric` implementations of §14.1.4. `Ord` is the total order of §14.1.5. They do **not** implement `Eq` or `Hash`. Use a wrapper type (e.g., the standard library's `FloatKey`) as the key of a hash-based container.
 - `?T` has `Clone` when `T` has it: `nil`, or a clone of the value. It has `Default` for every `T`: `nil`. `!T` has neither, because an `Error` has no `Clone`.

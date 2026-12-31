@@ -112,6 +112,9 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 	if err != nil {
 		return err
 	}
+	if handled, err := g.emitNilComparison(expr, leftType, rightType); handled {
+		return err // no implementation decides it (spec 14.1.5)
+	}
 	leftType = g.designatedValue(expr, leftType)
 	if expr.Operator == "==" || expr.Operator == "!=" {
 		if hasSelectedNamedProtocol(leftType, "Eq") || hasSelectedNamedProtocol(leftType, "PartialEq") {
@@ -138,9 +141,6 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 		return err
 	}
 	if handled, err := g.emitUnitComparison(expr, leftType, rightType); handled {
-		return err
-	}
-	if handled, err := g.emitNilComparison(expr, leftType, rightType); handled {
 		return err
 	}
 	if leftType.kind == kindHostHandle && leftType.same(rightType) {

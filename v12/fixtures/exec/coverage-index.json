@@ -1099,7 +1099,6 @@
   {"id": "exec/06_07_runtime_local_generic_arguments", "status": "seeded", "spec_sections": ["6.7", " 7.1.4"], "focus": "local generic functions passed to generic calls in runtime-defined code"},
   {"id": "exec/07_06_placeholder_safe_call", "status": "seeded", "spec_sections": ["7.6.2", " 8.6.2"], "focus": "placeholders in a safe member call"},
   {"id": "exec/14_01_05_generic_nil_comparison", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "comparing a value of a type parameter with nil"},
-  {"id": "exec/14_01_05_nil_comparison_diag", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "comparing a value that is never nil with nil"},
   {"id": "exec/06_07_runtime_nil_arguments", "status": "seeded", "spec_sections": ["6.7", " 8.6.2", " 14.1.5"], "focus": "nil given to untyped parameters of runtime-defined code"},
   {"id": "exec/05_02_08_patterns_on_type_parameters", "status": "seeded", "spec_sections": ["5.2.8", " 8.1.2"], "focus": "literal and shape patterns on values of a type parameter"},
   {"id": "exec/06_07_runtime_shape_patterns", "status": "seeded", "spec_sections": ["6.7", " 5.2"], "focus": "literal and shape patterns on untyped values of runtime-defined code"},
@@ -1303,5 +1302,7 @@
   {"id": "exec/08_01_struct_pattern_after_error_clause", "status": "seeded", "spec_sections": ["8.1.2", "5.2.3"], "focus": "a struct pattern without a type name after the clause for errors"},
   {"id": "exec/13_04_types_of_one_name", "status": "seeded", "spec_sections": ["13.4", "9.4"], "focus": "types of one name in several packages; selective before wildcard imports; imports are not re-exported"},
   {"id": "exec/07_07_overload_by_literal_variable", "status": "seeded", "spec_sections": ["7.7", "6.1.1"], "focus": "overloads for values that literals gave"},
-  {"id": "exec/05_03_targets_that_start_with_a_block", "status": "seeded", "spec_sections": ["5.3", "8.2.1"], "focus": "assignment targets that start with a block, if or loop"}
+  {"id": "exec/05_03_targets_that_start_with_a_block", "status": "seeded", "spec_sections": ["5.3", "8.2.1"], "focus": "assignment targets that start with a block, if or loop"},
+  {"id": "exec/14_01_05_nil_check", "status": "seeded", "spec_sections": ["14.1.5", "6.10"], "focus": "`== nil` for every type, static and run-time; no implementation decides it"},
+  {"id": "exec/14_01_05_nil_equality_impl_diag", "status": "seeded", "spec_sections": ["14.1.5", "5.2.8"], "focus": "an implementation, a bound and a base `PartialEq nil` are refused"}
 ]

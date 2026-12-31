@@ -16,16 +16,13 @@ func (c *Checker) equalityDiagnostics(expr *ast.BinaryExpression, leftType, righ
 	if isUnknownType(leftType) || isUnknownType(rightType) {
 		return nil
 	}
-	if left, right := isNilType(leftType), isNilType(rightType); left || right {
-		_, leftParameter := leftType.(TypeParameterType)
-		_, rightParameter := rightType.(TypeParameterType)
-		if left == right || leftParameter || rightParameter || isVoidType(leftType) || isVoidType(rightType) || !c.unrelatedEquality(leftType, rightType) {
-			return nil
-		}
-		return []Diagnostic{{
-			Message: fmt.Sprintf("typechecker: '%s' %s: the value is never nil", expr.Operator, noImplementationMessage(leftType, rightType)),
-			Node:    binaryDiagnosticNode(expr),
-		}}
+	switch left, right := isNilType(leftType), isNilType(rightType); {
+	case left && right:
+		return nil
+	case left:
+		return nilComparisonDiagnostics(expr, rightType)
+	case right:
+		return nilComparisonDiagnostics(expr, leftType)
 	}
 	if c.memberComparison(leftType, rightType) || c.memberComparison(rightType, leftType) {
 		return nil

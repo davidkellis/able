@@ -1,0 +1,14 @@
+{
+  "description": "an implementation, a bound and a base `PartialEq nil` are refused",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/14_01_05_nil_equality_impl_diag/main.able:12:36 typechecker: pattern can never match a value of type i32",
+      "typechecker: v12/fixtures/exec/14_01_05_nil_equality_impl_diag/main.able:6:1 typechecker: impl PartialEq nil for Box is not allowed: `== nil` is true exactly for nil, and no type decides it; write a method such as `is_empty()`",
+      "typechecker: v12/fixtures/exec/14_01_05_nil_equality_impl_diag/main.able:7:1 typechecker: impl PartialEq nil for Bag is not allowed: `== nil` is true exactly for nil, and no type decides it; write a method such as `is_empty()`",
+      "typechecker: v12/fixtures/exec/14_01_05_nil_equality_impl_diag/main.able:8:1 typechecker: impl PartialEq nil for Cup is not allowed: `== nil` is true exactly for nil, and no type decides it; write a method such as `is_empty()`",
+      "typechecker: v12/fixtures/exec/14_01_05_nil_equality_impl_diag/main.able:9:28 typechecker: the base interface `PartialEq nil` is not allowed: `== nil` is true exactly for nil, and no type decides it",
+      "typechecker: v12/fixtures/exec/14_01_05_nil_equality_impl_diag/main.able:10:9 typechecker: the bound `PartialEq nil` is not allowed: `== nil` is true exactly for nil, and no type decides it",
+      "typechecker: v12/fixtures/exec/14_01_05_nil_equality_impl_diag/main.able:11:32 typechecker: the bound `PartialEq nil` is not allowed: `== nil` is true exactly for nil, and no type decides it"
+    ]
+  }
+}

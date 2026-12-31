@@ -288,6 +288,9 @@ func resolveIfaceMethod(filename string, sig *ast.FunctionSignature, structs map
 
 func collectUserImpls(filename string, module *ast.Module, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) ([]*fnSig, error) {
 	var concrete []*ast.ImplementationDefinition
+	if err := rejectNilEqualities(filename, module, structs, ifaces); err != nil {
+		return nil, err
+	}
 	for index, stmt := range module.Body {
 		impl, ok := stmt.(*ast.ImplementationDefinition)
 		if !ok || impl.InterfaceName == nil {

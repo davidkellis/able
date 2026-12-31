@@ -35,8 +35,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - `d: DivMod i64 := 9 /% 4`: are the literals i64? Now: rejected as `DivMod i32`.
 - `Wr.unit(7)` for a static method of an interface on `Wr _` (10.3.2): may it infer the
   parameter of `Wr`? Now: rejected.
-- `v == nil` is accepted for an unconstrained `T` and for `void`, `3 == nil` is not
-  (14.1.5). Intended?
 - Unions that contain themselves: `union Json = i32 | Array Json` works, `union T1 =
   T1 | i32` is rejected. The spec has no sentence on it.
 
