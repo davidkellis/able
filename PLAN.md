@@ -43,7 +43,7 @@ A missing feature or measurement counts as a failure to complete the goal.
 **Conformance.** Three passes over the spec (2026-12-22 to 2026-12-30) compared
 the JVM with it section by section and in combinations of features. Their
 defects are fixed; everyday programs written since then still turn up one or two
-a day, mostly in type inference. The sweep has about 1150 fixtures. Programs are type-checked strictly by default, and so is every
+a day, mostly in type inference. The sweep has about 1280 fixtures. Programs are type-checked strictly by default, and so is every
 fixture. Where the spec is silent or contradicts itself: `spec/TODO_v12.md`.
 
 **Performance.** `v12/benchmarks/run.py --warm N` measures what gate 2 asks for.

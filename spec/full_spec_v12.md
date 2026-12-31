@@ -6886,7 +6886,7 @@ execute the expression.
     A repeated group reports its final successful iteration. Nested groups
     retain their independent spans, and alternation reports the tags from the
     selected branch.
--   Named groups use `(?P<name>...)`, where `name` is an ASCII identifier
+-   Named groups use `(?P<name>...)` or `(?<name>...)`, where `name` is an ASCII identifier
     (`[A-Za-z_][A-Za-z0-9_]*`). Names are unique within a pattern; an empty,
     invalid, or duplicate name is an `InvalidPattern` error. A named group
     also occupies its ordinary source-order ordinal and populates
