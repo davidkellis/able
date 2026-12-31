@@ -88,7 +88,7 @@ public final class AwaitProtocol {
                 if (!Futures.awaitRetry(value)) return value;
                 continue;
             }
-            Object value = waitFor.invokeExact(arms, defaults, ready);
+            Object value = NativeImage.IMAGE ? waitFor(arms, defaults, ready) : (Object) waitFor.invokeExact(arms, defaults, ready);
             if (!Futures.awaitRetry(value)) return value;
         }
     }

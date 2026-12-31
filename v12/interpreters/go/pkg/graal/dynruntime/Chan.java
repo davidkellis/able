@@ -307,6 +307,7 @@ public final class Chan {
     private boolean await(Peer self, ArrayDeque<Peer> queue, String interruption) {
         spin(self);
         if (self.met()) return true;
+        if (NativeImage.IMAGE) return awaitParked(self, queue, interruption);
         try { return (boolean) awaitParked.invokeExact(this, self, queue, interruption); }
         catch (Throwable failure) { throw SlowPath.rethrow(failure); }
     }

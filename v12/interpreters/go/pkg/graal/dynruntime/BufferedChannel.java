@@ -87,6 +87,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
 
     private void acquire(VarHandle side) {
         if (side.compareAndSet(this, 0, 1)) return;
+        if (NativeImage.IMAGE) { acquireContended(side); return; }
         try { acquireContended.invokeExact(this, side); }
         catch (Throwable failure) { throw SlowPath.rethrow(failure); }
     }
@@ -190,6 +191,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
 
     void send(Object value) {
         if (offer(value)) return;
+        if (NativeImage.IMAGE) { sendWaiting(value); return; }
         try { sendWaiting.invokeExact(this, value); }
         catch (Throwable failure) { throw SlowPath.rethrow(failure); }
     }
@@ -212,7 +214,8 @@ final class BufferedChannel extends ChannelState.Pad2 {
     Chan.Received receive() {
         Object value = takeOrEnd();
         if (value == EMPTY) {
-            try { value = (Object) receiveWaiting.invokeExact(this); }
+            if (NativeImage.IMAGE) value = receiveWaiting();
+            else try { value = (Object) receiveWaiting.invokeExact(this); }
             catch (Throwable failure) { throw SlowPath.rethrow(failure); }
         }
         return value == END ? null : new Chan.Received(value);
@@ -330,6 +333,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
         return next;
     }
     private void wakeSoon(Waiters side) {
+        if (NativeImage.IMAGE) { wakeOne(side); return; }
         try { wakeOne.invokeExact(this, side); }
         catch (Throwable failure) { throw SlowPath.rethrow(failure); }
     }

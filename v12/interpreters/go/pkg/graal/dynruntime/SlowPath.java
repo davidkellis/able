@@ -14,11 +14,15 @@ import java.lang.invoke.MethodType;
  *
  * A compiler cannot inline through a handle that it does not know. So a class
  * keeps such a handle in a static field that is on purpose not final.
+ *
+ * A native executable is compiled beforehand and would interpret such a handle:
+ * there the callers call the method itself.
  */
 final class SlowPath {
     private SlowPath() {}
 
     static MethodHandle of(MethodHandles.Lookup owner, String name, Class<?> result, Class<?>... parameters) {
+        if (NativeImage.IMAGE) return null;
         try {
             return owner.findStatic(owner.lookupClass(), name, MethodType.methodType(result, parameters));
         } catch (ReflectiveOperationException absent) { throw new ExceptionInInitializerError(absent); }

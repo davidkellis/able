@@ -167,6 +167,7 @@ public final class Futures {
     public static void poll() {
         // There is no other Able work to schedule when the registry is empty.
         if (activeTasks.get() == 0) return;
+        if (NativeImage.IMAGE) { pollTask(); return; }
         try { pollTask.invokeExact(); }
         catch (Throwable failure) { throw SlowPath.rethrow(failure); }
     }

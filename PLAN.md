@@ -48,13 +48,12 @@ fixture. Where the spec is silent or contradicts itself: `spec/TODO_v12.md`.
 
 **Performance.** `v12/benchmarks/run.py --warm N` measures what gate 2 asks for.
 Compare processor cycles where one processor works; wall time varies by up to
-15% between runs. On 2026-12-31 15 of 17 programs meet 1.02. The two that miss
-are at the limit of Java itself (`v12/docs/performance-floor.md`):
-- quicksort takes 1.17 to 1.19 times Go's cycles. Plain Java takes 1.14, and 1.16
-  with Able's overflow tests.
-- distance_field takes 1.21 times Go's, as plain Java does with Able's `hypot`.
-  Its Go program leaves out the range tests that `hypot` makes; with them Go
-  takes 1.45 times as long as Able.
+15% between runs. On 2026-12-31 15 of 17 programs meet 1.02. Two miss:
+- quicksort takes 1.17 to 1.19 times Go's cycles (1.09 times its time). Plain Java takes 1.14,
+  and 1.16 with Able's overflow tests (`v12/docs/performance-floor.md`).
+- distance_field takes 1.13 to 1.19 times Go's time. This is no limit of Java: the same
+  loop in plain Java is as fast as Go. In our form of it Graal exchanges two registers
+  through the stack in every second round (same document).
 
 nbody is at 0.97. reverse_complement and channel_rollup take 0.73 and 0.71 of
 Go's time but, on several processors, 1.17 and 1.7 times its cycles. The eight
