@@ -609,6 +609,9 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 	// signature; the captured interface view selects the correct implementation.
 	jvm := "impl_" + strings.ReplaceAll(iface.className, "/", "_") + "_" + strings.ReplaceAll(layout.className, "/", "_") + "_" + method.name
 	jvm += "_" + implementationIdentity(iface)
+	if subst, err = implementationBindings(iface, method, fn, subst, structs, ifaces); err != nil {
+		return nil, err
+	}
 	return &fnSig{
 		home: func() *pkgScope {
 			if method.sig != nil && fn.Body == method.sig.DefaultImpl && method.owner != nil {
@@ -637,31 +640,6 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 			return nil
 		}(),
 	}, nil
-}
-
-func emitIfaceClass(iface *ifaceLayout) ([]byte, error) {
-	pool := newConstPool()
-	var methods []methodInfo
-	for _, method := range iface.methods {
-		if method.staticOnly || separateSlot(method) {
-			continue
-		}
-		methods = append(methods, methodInfo{
-			access:   0x0401,
-			name:     interfaceMethodJVM(method),
-			desc:     methodDesc(method.params, method.ret),
-			abstract: true,
-		})
-	}
-	image := &classImage{
-		name:       iface.className,
-		super:      "java/lang/Object",
-		access:     0x0601,
-		interfaces: ifaceBaseClasses(iface),
-		methods:    methods,
-		pool:       pool,
-	}
-	return image.bytes(), nil
 }
 
 func emitStructMembers(pool *constPool, layout *structLayout, init methodInfo) ([]methodInfo, []string, error) {

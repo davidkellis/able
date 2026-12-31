@@ -721,9 +721,9 @@ func buildSpec(tmpl *fnSig, bound map[string]valType, structs map[string]*struct
 			return nil, err
 		}
 	}
-	copied := make(map[string]valType, len(bound))
-	for name, typ := range bound {
-		copied[name] = typ
+	copied, err := bodyBindings(bound, structs, ifaces, tmpl.fn.GenericParams, tmpl.fn.WhereClause)
+	if err != nil {
+		return nil, err
 	}
 	return &fnSig{
 		polyCaptures:   tmpl.polyCaptures,

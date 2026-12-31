@@ -56,6 +56,31 @@ func slotClasses(slots []ifaceMethod) []string {
 	return sortedKeys(seen)
 }
 
+func emitIfaceClass(iface *ifaceLayout) ([]byte, error) {
+	pool := newConstPool()
+	var methods []methodInfo
+	for _, method := range iface.methods {
+		if method.staticOnly || separateSlot(method) {
+			continue
+		}
+		methods = append(methods, methodInfo{
+			access:   0x0401,
+			name:     interfaceMethodJVM(method),
+			desc:     methodDesc(method.params, method.ret),
+			abstract: true,
+		})
+	}
+	image := &classImage{
+		name:       iface.className,
+		super:      "java/lang/Object",
+		access:     0x0601,
+		interfaces: ifaceBaseClasses(iface),
+		methods:    methods,
+		pool:       pool,
+	}
+	return image.bytes(), nil
+}
+
 func emitSlotClass(slot ifaceMethod) ([]byte, error) {
 	method := methodInfo{access: 0x0401, name: interfaceMethodJVM(slot), desc: methodDesc(slot.params, slot.ret), abstract: true}
 	return (&classImage{name: slotClass(slot), super: "java/lang/Object", access: 0x0601, methods: []methodInfo{method}, pool: newConstPool()}).bytes(), nil
