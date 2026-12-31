@@ -1,6 +1,6 @@
 // The limit: the .NET shape after two rules a lowering of our own could apply. (1) Where a loop holds no
 // call that may grow an array, it looks at the array once, before the loop (a Span). (2) No polls in
-// loops: the scheduler starts another thread when a task does not let go (see features/Scheduler.cs).
+// loops: the scheduler starts another thread when a task does not let go (see features/Tasks.cs).
 // nbody is NBodySpans in NExpand.cs.
 using System;
 using System.Globalization;
