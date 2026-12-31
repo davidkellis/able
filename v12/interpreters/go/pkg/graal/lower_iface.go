@@ -643,7 +643,7 @@ func emitIfaceClass(iface *ifaceLayout) ([]byte, error) {
 	pool := newConstPool()
 	var methods []methodInfo
 	for _, method := range iface.methods {
-		if method.staticOnly {
+		if method.staticOnly || separateSlot(method) {
 			continue
 		}
 		methods = append(methods, methodInfo{
@@ -866,7 +866,7 @@ func (g *gen) emitIfaceMethod(obj valType, name string, args []ast.Expression, t
 		}
 	}
 	if obj.kind == kindInterface && bound.sig == nil {
-		g.a.invokeInterface(bound.iface.className, interfaceMethodJVM(bound.method), methodDesc(bound.method.params, bound.method.ret))
+		g.a.invokeInterfaceMethod(bound.iface, bound.method)
 		if bound.method.selfRet {
 			if !bound.method.ret.same(obj) {
 				g.a.checkcast(obj.class)

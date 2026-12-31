@@ -356,7 +356,7 @@ func emitInterfaceViewClass(name string, view interfaceView) ([]byte, error) {
 			methods = append(methods, method)
 		}
 	}
-	implemented = append(implemented, view.iface.concreteBases...)
+	implemented = append(append(implemented, view.iface.concreteBases...), slotClasses(slots)...)
 	image := &classImage{name: name, super: "java/lang/Object", interfaces: implemented, fields: []fieldInfo{{access: 0x0011, name: "value", desc: view.value.descriptor()}}, methods: methods, pool: pool}
 	return image.bytes(), nil
 }

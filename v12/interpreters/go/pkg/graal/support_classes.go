@@ -48,6 +48,20 @@ func drainSupportClasses(classes map[string][]byte, arrays map[string]valType, s
 				}
 			}
 		}
+		for _, iface := range allIfaces {
+			for _, method := range iface.methods {
+				if separateSlot(method) {
+					if err := add(slotClass(method), func() ([]byte, error) { return emitSlotClass(method) }); err != nil {
+						return err
+					}
+				}
+			}
+		}
+		for name, call := range slotCalls {
+			if err := add(name, func() ([]byte, error) { return emitSlotCallClass(name, call) }); err != nil {
+				return err
+			}
+		}
 		for name, elem := range arrays {
 			if err := add(name, func() ([]byte, error) { return emitArrayClass(name, elem) }); err != nil {
 				return err

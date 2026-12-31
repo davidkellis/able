@@ -67,6 +67,7 @@ func resetCompileState() {
 	unionTargets = map[*ast.UnionTypeExpression]bool{}
 	interfaceViews = map[string]interfaceView{}
 	foreignInterfaceBridges = map[string]foreignInterfaceBridge{}
+	slotCalls = map[string]*slotCall{}
 	methodTargets = nil
 	methodTargetNames = methodNameIndex{}
 	callableKeys = nil

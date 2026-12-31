@@ -59,7 +59,7 @@ func (g *gen) callCandidate(candidate *callableCandidate, value valType, at ast.
 	} else {
 		bound := candidate.bound
 		if (value.kind == kindInterface || bound.iface.className == errorClass) && bound.sig == nil && bound.jvm == "" {
-			g.a.invokeInterface(bound.iface.className, interfaceMethodJVM(bound.method), methodDesc(bound.method.params, bound.method.ret))
+			g.a.invokeInterfaceMethod(bound.iface, bound.method)
 			if bound.method.selfRet && !bound.method.ret.same(candidate.ret) {
 				g.a.checkcast(candidate.ret.class)
 			}

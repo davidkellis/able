@@ -31,6 +31,7 @@ type fnSig struct {
 	self                valType
 	home                *pkgScope
 	generic             bool
+	onDemand            bool // compiled when first called, where the program keeps entries
 	typeParams          []string
 	constraints         map[string][]string
 	dependentBounds     map[string][]*ast.InterfaceConstraint

@@ -1,0 +1,19 @@
+{
+  "description": "generic interface methods at types the other program did not use",
+  "expect": {
+    "stdout": [
+      "3",
+      "3",
+      "3",
+      "default 7",
+      "300",
+      "300",
+      "300",
+      "own 7",
+      "[2, 4, 6]",
+      "1-2-3",
+      "[a1, a3]"
+    ],
+    "exit": 0
+  }
+}

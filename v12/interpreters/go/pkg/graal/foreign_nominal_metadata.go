@@ -57,6 +57,11 @@ func appendForeignNominalMetadata(classes map[string][]byte, arrays map[string]v
 			identities[class] = map[string]bool{"semantic-projection:" + class: true}
 		}
 	}
+	for name := range classes {
+		if class, _ := strings.CutSuffix(name, ".class"); strings.HasPrefix(class, slotClassPrefix) {
+			identities[class] = map[string]bool{"interface-slot:" + class: true}
+		}
+	}
 	lines := strings.Split(strings.TrimSuffix(string(classes[interfaceProofsPath]), "\n"), "\n")
 	header, rows := lines[0], lines[1:]
 	for _, layout := range allStructs {

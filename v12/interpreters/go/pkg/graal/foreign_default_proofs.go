@@ -195,9 +195,8 @@ func foreignDefaultMetadata() []byte {
 			if impl.via != view.iface || impl.method.sig == nil || impl.fn.Body != impl.method.sig.DefaultImpl {
 				continue
 			}
-			if proof := foreignDefaultProof(impl.method); proof != "" {
-				rows = append(rows, strings.Join([]string{strings.ReplaceAll(class, "/", "."), foreignDefaultKey(impl.method), proof}, "\t"))
-			}
+			// Without a proof the row still says that the view has the default.
+			rows = append(rows, strings.Join([]string{strings.ReplaceAll(class, "/", "."), foreignDefaultKey(impl.method), foreignDefaultProof(impl.method)}, "\t"))
 		}
 	}
 	sort.Strings(rows)

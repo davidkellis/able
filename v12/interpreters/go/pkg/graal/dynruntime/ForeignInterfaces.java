@@ -223,6 +223,19 @@ public final class ForeignInterfaces {
         }
     }
 
+    /** Whether a view class has the default body of a generic interface method. */
+    static boolean hasDefault(Class<?> type, String method) { return defaults.get(type).containsKey(method); }
+
+    /** The method of one slot request for receivers of a view class. */
+    static MethodHandle slot(Class<?> type, String request, Class<?> target, Class<?> caller) throws ReflectiveOperationException {
+        Inventory inventory = inventories.get(type);
+        if (inventory.failure != null) throw new IllegalStateException(inventory.failure);
+        Plan plan = inventory.link(request, target, caller);
+        if (plan.methods()[0] != null) return plan.methods()[0];
+        MethodHandle view = MethodHandles.lookup().findConstructor(View.class, MethodType.methodType(void.class, Object.class, Plan.class));
+        return MethodHandles.filterArguments(plan.invokers()[0], 0, MethodHandles.insertArguments(view, 1, plan));
+    }
+
     private static String selfSlotKey(String name, String descriptor, String identity) {
         return "$Self$" + name + descriptor.substring(0, descriptor.indexOf(')') + 1) + identity;
     }

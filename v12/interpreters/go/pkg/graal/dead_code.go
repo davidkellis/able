@@ -118,12 +118,14 @@ func deadCodeDebug() bool { return os.Getenv("ABLE_GRAAL_PRUNE_DEBUG") != "" }
 // withDeadCodeFallback runs compile with pruning; when the pruned lowering
 // references a body it dropped, it compiles again lowering everything.
 func withDeadCodeFallback(compile func() ([]byte, error)) ([]byte, error) {
+	restore := rememberCompilation()
 	body, err := compile()
 	var differs *linkedClassError
 	if errors.As(err, &differs) {
 		if deadCodeDebug() {
 			fmt.Fprintf(os.Stderr, "ablegraal: not linking: %v\n", differs)
 		}
+		restore()
 		previous := linkingDisabled
 		linkingDisabled = true
 		defer func() { linkingDisabled = previous }()
@@ -139,8 +141,9 @@ func withDeadCodeFallback(compile func() ([]byte, error)) ([]byte, error) {
 	if deadCodeDebug() {
 		fmt.Fprintf(os.Stderr, "ablegraal: pruning fallback: %s\n", strings.Join(miss.names, ", "))
 	}
-	previous := deadCodeDisabled
-	deadCodeDisabled = true
+	disabled, previous := linkingDisabled, deadCodeDisabled
+	restore()
+	linkingDisabled, deadCodeDisabled = disabled, true
 	defer func() { deadCodeDisabled = previous }()
 	return compile()
 }
@@ -517,7 +520,7 @@ func (p *deadCodePlan) selects(fn *fnSig) bool {
 	if p.keepsEntries() && lateTarget(fn) {
 		return true
 	}
-	if p.links(fn) {
+	if p.links(fn) || p.keepsEntries() && fn.onDemand {
 		p.pruned[fn.jvm] = true
 		p.late.add(fn)
 		return false
