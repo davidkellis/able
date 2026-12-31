@@ -3915,6 +3915,13 @@ interface InterfaceName [GenericParamList] for SelfTypePattern [where <Constrain
     *   Each signature follows `fn name[<MethodGenerics>]([Param1: Type1, ...]) -> ReturnType;`.
     *   Methods can be instance methods (typically taking `self: Self` as the first parameter) or static methods (no `self: Self` parameter).
     *   Interface definitions may include default method implementations: `fn name(...) { ... }`. Implementations of the interface are allowed to override these default definitions.
+    *   The list may be empty. Such an interface states a promise that no signature can express. It is implemented like any other, never by accident, and serves as a bound, as a base and as a type.
+        ```able
+        ## Promises that `a + b == b + a`.
+        interface Commutative {}
+        impl Commutative for Vector {}
+        fn sum_in_any_order<T: Add T T + Commutative>(xs: Array T, zero: T) -> T { ... }
+        ```
 
 **Syntax Form 2 (Implicit Self Type):**
 

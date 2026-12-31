@@ -1,0 +1,28 @@
+## `==` and `.eq` through an interface whose bases include `Eq`.
+import able.std
+import able.core.interfaces.*
+
+interface Ring for T : Eq + Add T T + Mul T T { fn one() -> Self }
+interface Keyed for T : Eq { fn key(self: Self) -> i64 }
+
+struct M { n: i64 }
+derive Eq for M
+impl Add M M for M { fn add(self: Self, o: M) -> M { M { n: self.n + o.n } } }
+impl Mul M M for M { fn mul(self: Self, o: M) -> M { M { n: self.n * o.n } } }
+impl Ring for M { fn one() -> Self { M { n: 1 } } }
+impl Keyed for M { fn key(self: Self) -> i64 { self.n } }
+
+fn commutes<T: Ring>(xs: Array T) -> bool { xs.all { a => xs.all { b => a * b == b * a } } }
+fn unit<T: Ring>(xs: Array T) -> bool { xs.all { a => (a * T.one()).eq(a) } }
+fn equal<T: Ring>(a: T, b: T) -> bool { a == b }
+fn method<T: Ring>(a: T, b: T) -> bool { a.eq(b) }
+fn base<T: PartialEq T>(a: T, b: T) -> bool { a == b }
+fn passed_on<T: Keyed>(a: T, b: T) -> bool { base(a, b) && a == b && a.key() == b.key() }
+
+fn main() -> void {
+  xs := [M { n: 1 }, M { n: 2 }]
+  print(`${commutes(xs)} ${unit(xs)}`)
+  print(`${equal(xs[0]!!, xs[0]!!)} ${equal(xs[0]!!, xs[1]!!)}`)
+  print(`${method(xs[0]!!, xs[0]!!)} ${method(xs[0]!!, xs[1]!!)}`)
+  print(`${passed_on(xs[0]!!, xs[0]!!)} ${passed_on(xs[0]!!, xs[1]!!)}`)
+}

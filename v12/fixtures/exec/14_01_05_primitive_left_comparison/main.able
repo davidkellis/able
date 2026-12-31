@@ -1,0 +1,58 @@
+## A primitive on the left of a comparison uses the implementation for it.
+import able.std
+import able.core.interfaces.*
+
+struct Meters { v: f64 }
+union Len = Meters | String
+impl PartialEq Meters for f64 { fn eq(self: Self, o: Meters) -> bool { self == o.v } }
+impl PartialOrd Meters for f64 {
+  fn partial_cmp(self: Self, o: Meters) -> ?Ordering { self.partial_cmp(o.v) }
+}
+impl PartialEq Meters for i32 { fn eq(self: Self, o: Meters) -> bool { (self as f64) == o.v } }
+impl PartialEq Meters for u8 { fn eq(self: Self, o: Meters) -> bool { (self as f64) == o.v } }
+impl PartialEq Meters for i64 { fn eq(self: Self, o: Meters) -> bool { (self as f64) == o.v } }
+impl PartialEq Meters for u128 { fn eq(self: Self, o: Meters) -> bool { (self as f64) == o.v } }
+impl PartialEq Meters for bool { fn eq(self: Self, o: Meters) -> bool { self } }
+impl PartialEq Meters for char { fn eq(self: Self, o: Meters) -> bool { self == 'a' } }
+impl PartialEq Meters for String { fn eq(self: Self, o: Meters) -> bool { self == "5" } }
+impl PartialOrd Meters for String { fn partial_cmp(self: Self, o: Meters) -> ?Ordering { Less } }
+impl PartialOrd Meters for bool { fn partial_cmp(self: Self, o: Meters) -> ?Ordering { Greater } }
+impl PartialOrd Meters for char { fn partial_cmp(self: Self, o: Meters) -> ?Ordering { Equal } }
+impl PartialEq (Array f64) for f64 { fn eq(self: Self, o: Array f64) -> bool { o.contains(self) } }
+impl PartialEq Len for f64 { fn eq(self: Self, o: Len) -> bool { true } }
+
+fn same<T: PartialEq Meters>(x: T, m: Meters) -> bool { x == m }
+fn less<T: PartialOrd Meters>(x: T, m: Meters) -> bool { x < m }
+
+fn at_run_time() -> void {
+  p := dyn.def_package("lab")!!
+  p.def([
+    "import able.core.interfaces.*",
+    "struct Feet { v: f64 }",
+    "impl PartialEq Feet for f64 { fn eq(self: Self, o: Feet) -> bool { self == o.v } }",
+    "impl PartialOrd Feet for f64 { fn partial_cmp(self: Self, o: Feet) -> ?Ordering { self.partial_cmp(o.v) } }",
+    "impl PartialEq Feet for String { fn eq(self: Self, o: Feet) -> bool { true } }",
+    "fn all() { f := Feet { v: 5.0 }; [5.0 == f, 5.0 != f, 4.0 < f, 4.0 <= f, 4.0 > f, 5.0 >= f, \"a\" == f] }",
+    "fn open(x, m) { [x == m, x != m, x < m, x <= m, x > m, x >= m] }",
+    "fn opened() { open(5.0, Feet { v: 5.0 }) }"
+  ].join("\n"))!!
+  dynimport lab.{all, opened}
+  print(all())
+  print(opened())
+}
+
+fn main() -> void {
+  m := Meters { v: 5.0 }
+  print(`${5.0 == m} ${5.0 != m} ${4.0 < m} ${4.0 <= m} ${4.0 > m} ${5.0 >= m}`)
+  a: i32 := 5
+  b: u8 := 5
+  c: i64 := 4
+  d: u128 := 5
+  print(`${a == m} ${b == m} ${c == m} ${d == m} ${true == m} ${'a' == m} ${"5" == m} ${"6" != m}`)
+  print(`${"5" < m} ${true > m} ${'a' <= m} ${'a' < m}`)
+  print(`${5.0 == [1.0]} ${1.0 == [1.0]}`)
+  l: Len := m
+  print(5.0 == l)
+  print(`${same(5.0, m)} ${same("5", m)} ${less(6.0, m)} ${less(4.0, m)}`)
+  at_run_time()
+}

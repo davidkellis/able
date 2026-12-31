@@ -118,13 +118,13 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 	leftType = g.designatedValue(expr, leftType)
 	if expr.Operator == "==" || expr.Operator == "!=" {
 		if hasSelectedNamedProtocol(leftType, "Eq") || hasSelectedNamedProtocol(leftType, "PartialEq") {
-			if found, err := g.emitInterfaceEquality(expr, leftType); found || err != nil {
+			if found, err := g.emitInterfaceEquality(expr, leftType, rightType); found || err != nil {
 				return err
 			}
 			return g.fail(expr, "selected equality implementation cannot compare these operands")
 		}
 	} else if hasSelectedNamedProtocol(leftType, "Ord") || hasSelectedNamedProtocol(leftType, "PartialOrd") {
-		if found, err := g.emitInterfaceOrdering(expr, leftType); found || err != nil {
+		if found, err := g.emitInterfaceOrdering(expr, leftType, rightType); found || err != nil {
 			return err
 		}
 		return g.fail(expr, "selected ordering implementation cannot compare these operands")
@@ -186,10 +186,10 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 	if found, err := g.emitArrayElementEquality(expr, leftType, rightType); found || err != nil {
 		return err
 	}
-	if found, err := g.emitInterfaceEquality(expr, leftType); found || err != nil {
+	if found, err := g.emitInterfaceEquality(expr, leftType, rightType); found || err != nil {
 		return err
 	}
-	if found, err := g.emitInterfaceOrdering(expr, leftType); found || err != nil {
+	if found, err := g.emitInterfaceOrdering(expr, leftType, rightType); found || err != nil {
 		return err
 	}
 	if handled, err := g.emitOutcomeEquality(expr, leftType, rightType); handled {

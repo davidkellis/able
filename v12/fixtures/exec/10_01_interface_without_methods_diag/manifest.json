@@ -1,0 +1,10 @@
+{
+  "description": "An interface without methods must be implemented",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_01_interface_without_methods_diag/main.able:10:3 typechecker: A does not implement Commutative here: no implementation that applies to it is in scope (spec 13.5)",
+      "typechecker: v12/fixtures/exec/10_01_interface_without_methods_diag/main.able:8:3 typechecker: fn need constraint on T is not satisfied: A does not implement Commutative",
+      "typechecker: v12/fixtures/exec/10_01_interface_without_methods_diag/main.able:9:3 typechecker: fn need constraint on T is not satisfied: Box String does not implement Commutative: impl Commutative for Box String: String does not implement Commutative"
+    ]
+  }
+}

@@ -77,7 +77,11 @@ func (c *Checker) unrelatedEquality(left, right Type) bool {
 			return false
 		}
 	}
-	ok, _ := c.typeImplementsInterface(left, InterfaceType{InterfaceName: "PartialEq"}, []Type{right})
+	partialEq := InterfaceType{InterfaceName: "PartialEq"}
+	if parameter, ok := left.(TypeParameterType); ok && c.parameterImplements(parameter, partialEq, []Type{right}) {
+		return false // `T: PartialEq Meters`
+	}
+	ok, _ := c.typeImplementsInterface(left, partialEq, []Type{right})
 	return !ok
 }
 

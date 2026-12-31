@@ -1,0 +1,16 @@
+{
+  "description": "Comparison operators with a primitive on the left use the implementation for it",
+  "expect": {
+    "stdout": [
+      "true false true true false true",
+      "true true false true true true true true",
+      "true true true false",
+      "false true",
+      "true",
+      "true true false true",
+      "[true, false, true, true, false, true, true]",
+      "[true, false, false, true, false, true]"
+    ],
+    "exit": 0
+  }
+}
