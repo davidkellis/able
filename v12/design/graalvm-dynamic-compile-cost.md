@@ -41,8 +41,10 @@ between programs of the same compiler and library source.
 
 A linked body uses the classes of its own program, so both programs must share
 every library class they have. The loader shares classes with equal images; the
-compiler checks this, and compiles again without links when a class differs
-(an interface can have additional generic slots in one of them). The registry
+compiler checks this, and compiles again without links when a class differs.
+That is now rare: a library package that is itself loaded with `dynimport` has
+error classes that call its own functions. `TestLibraryClassesAreTheSame...`
+compares the classes of programs, runtime packages and definitions. The registry
 of programs is ordered: one lock covers checking that a jar knows every program
 published so far, compiling it again if it does not, loading its classes and
 publishing it. No Able code runs under the lock.
@@ -52,6 +54,24 @@ statically imported package one set of variables per execution and runs its
 initializers once, so it does not matter whose function reads them. A package
 that is itself loaded with `dynimport` keeps its variables in cells of its own;
 its functions are not offered (`sharesPackageState`).
+
+## Classes that do not depend on the program
+
+A generic interface method (`map`) needs a slot for each set of types it is
+called with, and these differ between programs. In a program with entries
+(`interface_slots.go`) a slot is a JVM interface of its own, named by its name
+and descriptor; the interface's class has only the methods written with it. A
+call goes through a small static helper: `instanceof` the slot, then the
+interface call. A view of another program that lacks the slot goes to
+`ForeignSlotCalls`: when the view's implementation has the interface's default
+body, the caller runs that body with the interface value as `self` (a late
+body, compiled only then); otherwise the view's own program compiles the
+method for these types. Closed programs keep the slots in the interface.
+
+An `Error` struct's class calls its methods in `Program`. The compiler lists
+each such class with a digest of the sources of the packages it calls
+(`shared_callers.go`), and the loader shares the class where the digests are
+equal, so `case f: Fail` matches a value of either program.
 
 ## Metadata of static programs
 
