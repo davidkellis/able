@@ -331,8 +331,8 @@ func unresolvedForeignProofs(carrier string, layout *structLayout, origin string
 		if template.target != nil || template.applied[implementationEligibilityKey(actual)] {
 			continue
 		}
-		if _, nullable := template.definition.TargetType.(*ast.NullableTypeExpression); nullable {
-			continue // a struct is no `?T`
+		if _, nullable := template.definition.TargetType.(*ast.NullableTypeExpression); nullable || template.staticallyRejects(actual) {
+			continue // a struct is no `?T` and no `void`
 		}
 		if target := offeredTarget(template); target != "*" && target != own {
 			continue // written for another struct, which this program may not use
