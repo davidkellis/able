@@ -19,11 +19,11 @@ func (c *Checker) lookupMethod(object Type, name string, allowMethodSets bool, a
 	implementationSelection := c.lastMethodSelection
 	if implFound && (!found || implScore > bestScore) {
 		c.recordActiveMethodSelection(implementationSelection)
-		return implFn, true, ""
+		return c.withoutRangeElementBounds(object, implFn), true, ""
 	}
 	if found {
 		c.recordActiveMethodSelection(methodSetSelection)
-		return bestFn, true, ""
+		return c.withoutRangeElementBounds(object, bestFn), true, ""
 	}
 	if detail != "" {
 		return FunctionType{}, false, detail

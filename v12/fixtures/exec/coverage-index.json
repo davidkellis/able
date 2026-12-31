@@ -1226,5 +1226,7 @@
   {"id": "exec/07_02_04_function_conversions_diag", "status": "seeded", "spec_sections": ["7.2.4", "7.7"], "focus": "Function values that do not convert, and types that hold functions"},
   {"id": "exec/07_02_04_function_conversions", "status": "seeded", "spec_sections": ["7.2.4", "7.7"], "focus": "A function value is accepted where a lambda that only calls it would be"},
   {"id": "exec/05_01_package_variables_any_order", "status": "seeded", "spec_sections": ["5.1.4"], "focus": "Package variables above their declaration"},
-  {"id": "exec/05_01_package_variables_any_order_diag", "status": "seeded", "spec_sections": ["5.1.4"], "focus": "Package variables above their declaration"}
+  {"id": "exec/05_01_package_variables_any_order_diag", "status": "seeded", "spec_sections": ["5.1.4"], "focus": "Package variables above their declaration"},
+  {"id": "exec/08_02_range_declarations", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "Methods and implementations for ranges of every integer type"},
+  {"id": "exec/08_02_range_declarations_diag", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "Methods and implementations for ranges of every integer type"}
 ]

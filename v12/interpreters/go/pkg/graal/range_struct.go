@@ -50,6 +50,22 @@ func rangeElement(typ valType) (elem valType, ok bool) {
 	return elem, ok && ranged.class == typ.class
 }
 
+// rangeArgument is T of a range value, for every integer type.
+func rangeArgument(typ valType) (valType, bool) {
+	layout := allStructs[typ.class]
+	if typ.kind != kindStruct || layout == nil || kernelHashScope == nil {
+		return valType{}, false
+	}
+	if layout == kernelHashScope.structs["Range"] {
+		return integerType(32, false), true
+	}
+	if template := layout.template; template == nil || template != kernelHashScope.types.structTemplates["IntegerRange"] {
+		return valType{}, false
+	}
+	elem, ok := layout.subst["T"]
+	return elem, ok
+}
+
 func (g *gen) rangeValueType(expr *ast.RangeExpression) (valType, error) {
 	typ, ok := rangeOf(g.rangeParts[expr].elem)
 	if !ok {

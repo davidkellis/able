@@ -124,9 +124,9 @@ func (p typePrinter) format(t Type) formattedType {
 		}
 		return atomText(namespaceParameterLabel(val.ParameterName))
 	case StructType:
-		return atomText(val.StructName)
+		return atomText(structLabel(val))
 	case StructInstanceType:
-		return applicationText(val.StructName, typePrinter{}.list(val.TypeArgs))
+		return applicationText(structLabel(StructType{StructName: val.StructName, Fields: val.Fields}), typePrinter{}.list(val.TypeArgs))
 	case InterfaceType:
 		return atomText(val.InterfaceName)
 	case AliasType:

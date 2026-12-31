@@ -70,6 +70,9 @@ fn main() -> void {
   add := { a: i64, b: i64 => a + b }
   print(`${may_fail(f)} ${may_fail(counter.add)} ${may_fail(add(1, @))} ${may_fail(keep)} ${may_fail(over)}`)
 
+  ## A type parameter that the receiver fixes: `twice` for `i32 -> U`.
+  print([1, 2].map(twice))
+
   ## Declarations, fields, elements, results and interface methods.
   g: i64 -> !i64 := twice
   handler := Handler { run: twice, back: twice }

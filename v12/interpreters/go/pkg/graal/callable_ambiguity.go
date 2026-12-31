@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/derive"
 )
 
 // callableAmbiguity reports a call that several equally specific callables
@@ -63,7 +64,11 @@ func (g *gen) ambiguousCallable(candidates []*callableCandidate, node ast.Node) 
 func callableLabel(candidate *callableCandidate) string {
 	switch {
 	case candidate.declaration != nil:
-		label := targetBaseName(candidate.declaration.target) + "." + ast.FunctionLabel(candidate.declaration.fn)
+		target := targetBaseName(candidate.declaration.target)
+		if _, ok := derive.RangeTarget(candidate.declaration.target); ok {
+			target = "Range"
+		}
+		label := target + "." + ast.FunctionLabel(candidate.declaration.fn)
 		if site := candidate.declaration.site; site != nil && site.home != nil && site.home.full != "" {
 			label = site.home.full + "." + label
 		}

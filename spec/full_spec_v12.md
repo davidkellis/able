@@ -3554,6 +3554,22 @@ Ranges implement `Eq` and `Hash`: two are equal when `start`, `end`, `inclusive`
 print(5.down_to(2))                     ## 5.down_to(2)
 ```
 
+**Methods and implementations.** `methods Range T { ... }` and `impl Interface for Range T { ... }`, with `T` a type parameter, serve the ranges of every integer type, `i32` included. Bounds restrict them as for other types: `methods Range T where T: ToJson` serves ranges whose integers implement `ToJson`. `methods Range` and `impl Interface for Range` serve `Range i32` only, `Range i64` only ranges of `i64`. A declaration for `Range` or `Range i32` in the same package takes precedence over one for `Range T`. A named implementation (§10.3) cannot be written for `Range T`; write it for the ranges of one type.
+
+```able
+methods Range T where T: Numeric {
+  fn #width() -> T { #end - #start }
+}
+
+impl Describe for Range T { fn describe(self: Self) -> String { `the numbers ${self}` } }
+
+(1..4).width()                          ## 3
+(1_i64..4).width()                      ## 3_i64
+10.down_to(1).describe()                ## "the numbers 10.down_to(1)"
+```
+
+The library adds `map`, `filter`, `filter_map` and `flat_map`, which give an `Array`, in `able.collections.ranges`.
+
 ### 8.3. Non-Local Jumps (`breakpoint` / `break`)
 
 Provides a mechanism for early exit from a designated block (`breakpoint`), returning a value and unwinding the call stack if necessary. Replaces traditional `break`/`continue`.

@@ -464,6 +464,9 @@ func structInfoFromType(t Type) (structInfo, bool) {
 		return structInfo{name: nullableTypeLabel, args: []Type{v.Inner}, isNullable: true}, true
 	case AppliedType:
 		if baseName, ok := structName(v.Base); ok {
+			if ranged, ok := normalizeSpecialType(v).(RangeType); ok {
+				return structInfo{name: rangeStructName(ranged), args: v.Arguments}, true
+			}
 			return structInfo{name: baseName, args: v.Arguments}, true
 		}
 		if unionName, ok := unionName(v.Base); ok {
