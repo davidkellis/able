@@ -50,24 +50,46 @@ with it, one long loop stops everything that waits for the garbage collector.
 Loops with a known number of rounds (`for i in 0..n`) have no poll in each round
 and no such floor.
 
+Measured again as whole programs on 2026-12-31, in billions of cycles: Go 3.52, plain
+Java 4.01, plain Java with the overflow tests that Able's arithmetic has 4.07,
+Able 4.13. Writing the inner loops two, three, four or eight times in a row, so that a poll
+comes once for several rounds, removes the instructions but saves no cycles.
+
+## The floor: two variables that change places in an unrolled loop
+
+| distance_field, 500 million rounds | cycles |
+|---|---|
+| Go, `math.Sqrt(dx*dx + dy*dy)` | 4.51 |
+| plain Java, the same square root | 4.50 |
+| Able, `math.hypot` | 5.46 |
+| plain Java with Able's `hypot` | 5.46 |
+| Able, `-Djdk.graal.PartialUnroll=false` | 4.55 |
+| Go with Able's `hypot` | 7.94 |
+
+(billions of cycles)
+
+Able's `hypot` first tests that the squares neither overflow nor vanish. The tests cost
+almost nothing. But Graal writes the loop body twice in a row, and in this loop its register
+allocation leaves two of the variables in each other's register at the end. To exchange
+them it stores one on the stack and loads it again, and the next round has to wait for
+that. Which loops this happens to is an accident: a small change of the plain Java
+program (a checked `i + 1`) makes Graal write the body four times, and the loss is gone. That is
+also why a process first runs at 4.8: the loop is compiled twice, first while it runs, then
+as a whole method, and only the second version has the exchange.
+
+No shape of code avoids it in general. The switch does, but it costs monte_carlo_pi 2%, so
+it stays off. The benchmark is also not quite fair: its Go program leaves out the
+tests. With them Go needs 1.45 times as long as Able.
+
 ## Not a floor: nbody
 
 nbody was listed here as limited by square roots and divisions, because plain
 Java took 1.11 times as long as Go. That measurement had forbidden the JIT to
 merge the step function into the loop that calls it, which it does in any normal
-run. Measured normally:
-
-| nbody, 8 million steps | cycles | to Go |
-|---|---|---|
-| Go | 1.97 | |
-| plain Java, growable lists | 1.94 | 0.98 |
-| Able, `xs.get(i)!` | 2.24 | 1.14 |
-| Able, `xs.read_slot(i)` | 1.95 | 0.99 |
-
-`get` returns nil for a wrong index, and `!` passes that on. Every call makes a
-small object for "a value or nil". The JIT removes these objects, but they make
-the step function look too large to be merged into its caller. This is Able's own
-cost; `v12/design/inline-small-functions.md` has the remedy.
+run. Later Able took 1.14 times as long, because the result objects of
+`xs.get(i)!` made the step function look too large to be merged. Since small functions are
+expanded at compile time (`v12/design/inline-small-functions.md`) that is gone too:
+Go 6.16, Able 5.97 billion cycles for 25 million steps.
 
 ## Measuring again
 
