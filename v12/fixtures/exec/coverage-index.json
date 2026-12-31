@@ -1276,5 +1276,10 @@
   {"id": "exec/06_01_07_arrays_of_arrays_as_elements", "status": "seeded", "spec_sections": ["6.1.7", "4.1.7"], "focus": "array literals of different types as elements"},
   {"id": "exec/06_01_01_integer_sibling_beside_float", "status": "seeded", "spec_sections": ["6.1.1"], "focus": "integer literal beside a typed integer and a float"},
   {"id": "exec/10_02_02_base_from_other_implementation", "status": "seeded", "spec_sections": ["10.2.2", "10.1.3"], "focus": "base methods from another implementation in scope"},
-  {"id": "exec/10_02_02_base_from_no_implementation_diag", "status": "seeded", "spec_sections": ["10.2.2"], "focus": "two implementations lacking the same base method"}
+  {"id": "exec/10_02_02_base_from_no_implementation_diag", "status": "seeded", "spec_sections": ["10.2.2"], "focus": "two implementations lacking the same base method"},
+  {"id": "exec/08_01_nested_singleton_patterns", "status": "seeded", "spec_sections": ["8.1.2", "4.5.1"], "focus": "a clause that names a singleton does not hide it from a match inside the clause"},
+  {"id": "exec/07_01_04_lambda_result_widens_to_bound_parameter", "status": "seeded", "spec_sections": ["7.1.4", "7.2.4"], "focus": "a lambda result that is a member of the type an earlier argument gave a parameter widens to it"},
+  {"id": "exec/05_01_02_interface_methods_as_later_uses", "status": "seeded", "spec_sections": ["5.1.2"], "focus": "a call of an interface method, default bodies and callbacks included, gives a local its type"},
+  {"id": "exec/10_02_methods_are_no_implementation_diag", "status": "seeded", "spec_sections": ["10.2.1", "4.1.7"], "focus": "equally named methods or default bodies do not make a type implement an interface, nor another element type an Iterable"},
+  {"id": "exec/04_06_02_unhandled_nil_messages_diag", "status": "seeded", "spec_sections": ["4.6.2", "11.2"], "focus": "a mismatch that only a nil or an error causes says how to take the value, and where"}
 ]

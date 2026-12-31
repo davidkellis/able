@@ -1,0 +1,10 @@
+{
+  "description": "a clause that names a singleton does not hide it from a match inside the clause",
+  "expect": {
+    "stdout": [
+      "true false false",
+      "true false false",
+      "[AB, BA]"
+    ]
+  }
+}

@@ -47,7 +47,7 @@ func (c *Checker) checkMatchExpressionWithExpectedType(env *Environment, expr *a
 		}
 		if clause.Pattern != nil {
 			if target, ok := clause.Pattern.(ast.AssignmentTarget); ok {
-				diags = append(diags, c.bindPattern(clauseEnv, target, patternSubject, true, nil)...)
+				diags = append(diags, c.bindPattern(clauseEnv, target, patternSubject, true, &patternIntent{clause: true})...)
 			}
 		}
 		if clause.Guard != nil {

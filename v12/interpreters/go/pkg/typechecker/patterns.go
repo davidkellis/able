@@ -13,6 +13,9 @@ type patternIntent struct {
 	// not fit the binding's type (spec 5.1.3); a plain `x = v` is reported by
 	// the assignment itself.
 	reportMismatch bool
+	// clause marks the pattern of a `match` or `rescue` clause, where the
+	// name of a struct is a value to compare with.
+	clause bool
 }
 
 func (c *Checker) bindPattern(env *Environment, target ast.AssignmentTarget, valueType Type, allowDefine bool, intent *patternIntent) []Diagnostic {
@@ -25,6 +28,10 @@ func (c *Checker) bindPattern(env *Environment, target ast.AssignmentTarget, val
 		if pat == nil {
 			return nil
 		}
+		if intent != nil && intent.clause && c.identifierPatternIsSingleton(env, pat.Name) {
+			c.infer.set(pat, valueType)
+			return nil // `case Red` compares; it binds no name
+		}
 		if allowDefine {
 			if intent == nil || intent.declarationNames == nil {
 				env.Define(pat.Name, valueType)
@@ -36,7 +43,7 @@ func (c *Checker) bindPattern(env *Environment, target ast.AssignmentTarget, val
 					_, mismatch := reassignBinding(env, pat.Name, valueType)
 					if mismatch != nil && intent.reportMismatch {
 						c.infer.set(pat, valueType)
-						return []Diagnostic{bindingMismatchDiagnostic(pat.Name, valueType, mismatch, pat)}
+						return []Diagnostic{c.bindingMismatchDiagnostic(pat.Name, valueType, mismatch, pat)}
 					}
 					if had && mismatch == nil {
 						c.recordBindingConversion(pat, valueType, binding)
@@ -54,7 +61,7 @@ func (c *Checker) bindPattern(env *Environment, target ast.AssignmentTarget, val
 			}
 			if mismatch != nil && intent != nil && intent.reportMismatch {
 				c.infer.set(pat, valueType)
-				return []Diagnostic{bindingMismatchDiagnostic(pat.Name, valueType, mismatch, pat)}
+				return []Diagnostic{c.bindingMismatchDiagnostic(pat.Name, valueType, mismatch, pat)}
 			}
 		}
 		c.infer.set(pat, valueType)
@@ -300,7 +307,7 @@ func (c *Checker) bindStructPattern(env *Environment, pat *ast.StructPattern, va
 	valueType = c.structPatternView(valueType)
 
 	if isUnknownType(valueType) {
-		if allowDefine && intent != nil {
+		if allowDefine && intent != nil && !intent.clause {
 			for _, field := range pat.Fields {
 				if field == nil {
 					continue

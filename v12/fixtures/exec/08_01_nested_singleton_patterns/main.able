@@ -1,0 +1,35 @@
+import able.collections.array
+
+struct A
+struct B
+struct Pair { left: U, right: U }
+union U = A | B
+
+fn guarded(a: U, b: U) -> bool {
+  a match {
+    case A if b match { case A => true, case _ => false } => true,
+    case _ => false
+  }
+}
+
+fn nested(a: U, b: U) -> bool {
+  a match {
+    case A => b match { case A => true, case _ => false },
+    case _ => false
+  }
+}
+
+fn both(pair: Pair) -> String {
+  pair match {
+    case Pair { left: A, right } => right match { case A => "AA", case B => "AB" },
+    case Pair { right } => right match { case A => "BA", case B => "BB" }
+  }
+}
+
+fn main() {
+  a: U := A
+  b: U := B
+  print(`${guarded(a, a)} ${guarded(a, b)} ${guarded(b, a)}`)
+  print(`${nested(a, a)} ${nested(a, b)} ${nested(b, a)}`)
+  print([Pair { left: a, right: b }, Pair { left: b, right: a }].map(both))
+}
