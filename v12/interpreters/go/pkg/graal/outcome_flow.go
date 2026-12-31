@@ -138,7 +138,14 @@ func (g *gen) dispatchAlternatives(typ valType, split func(valType) bool, succes
 		ok := g.fresh("outcome_success")
 		g.a.dup()
 		g.a.getfield(outcomeClass, "ok", "Z")
-		g.a.ifBranch(0x9a, ok)
+		if g.failureLeaves && nativeImage {
+			failure := g.fresh("outcome_failure")
+			g.a.rarely(0x99, failure)
+			g.a.branch(0xa7, ok)
+			g.a.label(failure)
+		} else {
+			g.a.ifBranch(0x9a, ok)
+		}
 		failed := nilType()
 		if typ.kind == kindResult {
 			g.a.getfield(outcomeClass, "error", "Ljava/lang/Object;")
@@ -224,7 +231,7 @@ func (g *gen) emitPropagate(expr *ast.PropagationExpression) (valType, error) {
 		}
 	}
 	done := g.fresh("propagated_success")
-	prefix, err := g.dispatchProduced(sink, inner, func(value valType) error {
+	prefix, err := g.dispatchLeaving(sink, inner, func(value valType) error {
 		if err := g.coerce(value, result, expr); err != nil {
 			return err
 		}

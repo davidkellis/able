@@ -23,7 +23,7 @@ public final class ArrayAccess {
 
     /** The number of elements: never negative, which the mask tells the JIT. */
     public static long length(int size, int length) {
-        return Math.min(size & Integer.MAX_VALUE, length);
+        return Math.min(NativeImage.IMAGE ? NativeImage.positive(size) : size & Integer.MAX_VALUE, length);
     }
 
     /** Whether index is negative, or not below both size and length. */

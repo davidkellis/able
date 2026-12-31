@@ -21,8 +21,12 @@ func (g *gen) enterOpenWhileStep(loop *ast.WhileLoop) {
 		{condition.Right, condition.Left, down},
 	} {
 		id, ok := pair.bound.(*ast.Identifier)
-		if !ok {
+		counter, named := pair.counter.(*ast.Identifier)
+		if !ok || !named {
 			continue
+		}
+		if local, found := g.lookupBinding(counter.Name); !found || !local.typ.same(longType()) {
+			continue // a dynamic integer has up to 64 bits
 		}
 		bound, ok := g.lookupBinding(id.Name)
 		if !ok || bound.slot < 0 || !bound.typ.same(fieldValueType()) || g.undefinedSlots[bound.slot] != "" {

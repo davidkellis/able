@@ -47,7 +47,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
             RECEIVER_LOCK = lookup.findVarHandle(ChannelState.Receivers.class, "receiverLock", int.class);
             SENT = lookup.findVarHandle(ChannelState.Senders.class, "sent", long.class);
             TAKEN = lookup.findVarHandle(ChannelState.Receivers.class, "taken", long.class);
-            acquireContended = SlowPath.of(lookup, "acquireContended", void.class, BufferedChannel.class, VarHandle.class);
+            acquireContended = SlowPath.of(lookup, "acquireContended", void.class, BufferedChannel.class, boolean.class);
             sendWaiting = SlowPath.of(lookup, "sendWaiting", void.class, BufferedChannel.class, Object.class);
             receiveWaiting = SlowPath.of(lookup, "receiveWaiting", Object.class, BufferedChannel.class);
             wakeOne = SlowPath.of(lookup, "wakeOne", void.class, BufferedChannel.class, Waiters.class);
@@ -85,14 +85,27 @@ final class BufferedChannel extends ChannelState.Pad2 {
         look = Math.clamp(capacity / 4, 1, 128);
     }
 
-    private void acquire(VarHandle side) {
-        if (side.compareAndSet(this, 0, 1)) return;
+    // The handles stand in the operations as constants, not as parameters: only
+    // then does the builder of a native executable make instructions of them.
+    private static final boolean SENDER = true, RECEIVER = false;
+    private boolean tryLock(boolean side) {
+        return side ? SENDER_LOCK.compareAndSet(this, 0, 1) : RECEIVER_LOCK.compareAndSet(this, 0, 1);
+    }
+    private boolean locked(boolean side) {
+        return (side ? (int) SENDER_LOCK.getOpaque(this) : (int) RECEIVER_LOCK.getOpaque(this)) != 0;
+    }
+    private void release(boolean side) {
+        if (side) SENDER_LOCK.setRelease(this, 0);
+        else RECEIVER_LOCK.setRelease(this, 0);
+    }
+    private void acquire(boolean side) {
+        if (tryLock(side)) return;
         if (NativeImage.IMAGE) { acquireContended(side); return; }
         try { acquireContended.invokeExact(this, side); }
         catch (Throwable failure) { throw SlowPath.rethrow(failure); }
     }
-    private static void acquireContended(BufferedChannel channel, VarHandle side) { channel.acquireContended(side); }
-    private void acquireContended(VarHandle side) {
+    private static void acquireContended(BufferedChannel channel, boolean side) { channel.acquireContended(side); }
+    private void acquireContended(boolean side) {
         // Looking at the lock takes its cache line, with the counters on it,
         // from the task that is at work. So look less and less often: the
         // lock then stays with one task for several values.
@@ -101,20 +114,19 @@ final class BufferedChannel extends ChannelState.Pad2 {
                 Spinning.pause(wait);
                 if (wait < 64) wait <<= 1;
             }
-            if ((int) side.getOpaque(this) == 0 && side.compareAndSet(this, 0, 1)) return;
+            if (!locked(side) && tryLock(side)) return;
             // The holder is a few instructions from done, unless the system
             // suspended its processor: then give this one away.
             if (tries >= 256) LockSupport.parkNanos(this, 50_000);
             else if (!Spinning.PARALLEL || tries >= 16) Thread.yield();
         }
     }
-    private void release(VarHandle side) { side.setRelease(this, 0); }
 
     /** Appends a value unless the channel is full. */
     boolean offer(Object value) {
         boolean waiting;
         if (sendThin == GATHER && sent - takenSeen >= buffer.length) Spinning.pause(look);
-        acquire(SENDER_LOCK);
+        acquire(SENDER);
         try {
             if (closed) throw Chan.sendOnClosed();
             long count = sent;
@@ -128,7 +140,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
             tail = ++slot == buffer.length ? 0 : slot;
             SENT.setRelease(this, count + 1);
             waiting = receiverWanted;
-        } finally { release(SENDER_LOCK); }
+        } finally { release(SENDER); }
         if (waiting) wakeSoon(receivers);
         return true;
     }
@@ -137,13 +149,13 @@ final class BufferedChannel extends ChannelState.Pad2 {
     private boolean grow(long count) {
         int length = buffer.length;
         if (length == capacity) return false;
-        acquire(RECEIVER_LOCK);
+        acquire(RECEIVER);
         try {
             int size = (int) (count - taken);
             buffer.resize(head, size, (int) Math.min(capacity, 2L * length));
             head = 0;
             tail = size;
-        } finally { release(RECEIVER_LOCK); }
+        } finally { release(RECEIVER); }
         return true;
     }
 
@@ -152,7 +164,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
         Object value;
         boolean waiting;
         if (receiveThin == GATHER && taken == sentSeen) Spinning.pause(look);
-        acquire(RECEIVER_LOCK);
+        acquire(RECEIVER);
         try {
             long count = taken;
             if (count == sentSeen) {
@@ -165,7 +177,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
             head = ++slot == buffer.length ? 0 : slot;
             TAKEN.setRelease(this, count + 1);
             waiting = senderWanted;
-        } finally { release(RECEIVER_LOCK); }
+        } finally { release(RECEIVER); }
         if (waiting) wakeSoon(senders);
         return value;
     }
@@ -351,14 +363,14 @@ final class BufferedChannel extends ChannelState.Pad2 {
         boolean arms = awaiting != null && awaiting.size() > 0;
         boolean receiver = arms || receivers.wanted(), sender = arms || senders.wanted();
         if (receiverWanted != receiver) {
-            acquire(SENDER_LOCK);
+            acquire(SENDER);
             receiverWanted = receiver;
-            release(SENDER_LOCK);
+            release(SENDER);
         }
         if (senderWanted != sender) {
-            acquire(RECEIVER_LOCK);
+            acquire(RECEIVER);
             senderWanted = sender;
-            release(RECEIVER_LOCK);
+            release(RECEIVER);
         }
     }
     /** The set of registered await arms changed; `lock` is held. */
@@ -370,11 +382,11 @@ final class BufferedChannel extends ChannelState.Pad2 {
     void close() {
         lock.lock();
         try {
-            acquire(SENDER_LOCK);
+            acquire(SENDER);
             try {
                 if (closed) throw new KernelFailure("ChannelClosed", "close of closed channel");
                 closed = true;
-            } finally { release(SENDER_LOCK); }
+            } finally { release(SENDER); }
             // Each woken task finds the channel ready and wakes the next.
             if (senders.wanted()) LockSupport.unpark(first(senders).thread);
             if (receivers.wanted()) LockSupport.unpark(first(receivers).thread);

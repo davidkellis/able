@@ -9,6 +9,16 @@ func (layout arrayLayout) emitElementCheck(a *assembler, data int, miss string) 
 	a.aload(0)
 	a.getfield(layout.className, "data", layout.dataDesc)
 	a.astore(data, layout.dataDesc)
+	if layout.refClass != "" && nativeImage {
+		// One branch: the image builder does not join the two below.
+		a.lload(1)
+		a.aload(0)
+		a.getfield(layout.className, "size", "I")
+		a.i2l() // not negative
+		a.invoke(0xb8, "java/lang/Long", "compareUnsigned", "(JJ)I", false)
+		a.rarely(0x9c, miss) // ifge
+		return
+	}
 	if layout.refClass != "" {
 		a.lload(1)
 		a.lconst(0)
@@ -28,7 +38,7 @@ func (layout arrayLayout) emitElementCheck(a *assembler, data int, miss string) 
 	a.aload(data)
 	a.arraylength()
 	a.invoke(0xb8, arrayAccessClass, "outside", "(JII)Z", false)
-	a.ifBranch(0x9a, miss)
+	a.rarely(0x9a, miss)
 }
 
 // emitLength pushes the array's length as the number that checks compare an
@@ -78,7 +88,7 @@ func (g *gen) loadArrayElement(layout arrayLayout, ref, index int, miss string) 
 	g.a.checkcast(layout.dataDesc)
 	g.a.arraylength()
 	g.a.invoke(0xb8, arrayAccessClass, "outside", "(JII)Z", false)
-	g.a.ifBranch(0x9a, miss)
+	g.a.rarely(0x9a, miss)
 	g.a.aload(data)
 	g.a.checkcast(layout.dataDesc)
 	g.a.lload(index)

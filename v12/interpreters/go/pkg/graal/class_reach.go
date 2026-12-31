@@ -509,3 +509,15 @@ func (r *reachAnalysis) chain(name string) string {
 	}
 	return strings.Join(parts, "\n    <- ")
 }
+
+// reaches reports whether reached code can call a method of a class.
+func (r *reachAnalysis) reaches(class, method string) bool {
+	if known := r.classes[class]; known != nil {
+		for _, m := range known.methods {
+			if m.name == method && m.reached {
+				return true
+			}
+		}
+	}
+	return false
+}

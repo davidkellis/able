@@ -83,9 +83,12 @@ var (
 		"KernelFailure.java",
 		"LateBodies.java", "LinkedLibraries.java",
 		"Mutex.java",
+		"NativeHint.java",
 		"NativeImage.java",
+		"NativeIntegers.java",
 		"NativeMembers.java",
 		"NativeModules.java",
+		"NativeTasks.java",
 		"NativeText.java",
 		"NativeOS.java",
 		"NativeProcess.java",
@@ -184,9 +187,7 @@ func compileDynClassesUncached(javac string, image bool) (map[string][]byte, err
 			}
 			data = []byte(strings.ReplaceAll(string(data), "@ABLE_NATIVE_ABI@", digest))
 		}
-		if name == "NativeImage.java" && image {
-			data = []byte(strings.Replace(string(data), "IMAGE = false", "IMAGE = true", 1))
-		}
+		data = runtimeVariant(name, data, image)
 		if err := os.WriteFile(filepath.Join(srcDir, name), data, 0o644); err != nil {
 			return nil, err
 		}
@@ -197,8 +198,12 @@ func compileDynClassesUncached(javac string, image bool) (map[string][]byte, err
 		return nil, err
 	}
 	// --release would hide the JDK package that ArrayAccess uses.
-	args := append([]string{"-source", "21", "-target", "21", "-Xlint:-options", "--add-exports", "java.base/jdk.internal.misc=ALL-UNNAMED",
-		"-proc:none", "-d", outDir}, sources...)
+	args := []string{"-source", "21", "-target", "21", "-Xlint:-options", "--add-exports", "java.base/jdk.internal.misc=ALL-UNNAMED",
+		"-proc:none", "-d", outDir}
+	if image {
+		args = append(args, "--add-modules", graalModule, "--add-exports", graalModule+"/"+graalDirectives+"=ALL-UNNAMED")
+	}
+	args = append(args, sources...)
 	cmd := exec.Command(javac, args...)
 	if output, err := toolOutput(cmd); err != nil {
 		return nil, fmt.Errorf("javac: %w\n%s", err, output)

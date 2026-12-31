@@ -115,7 +115,10 @@ func (g *gen) boundedAdditionLoop(loop *ast.WhileLoop) (binding, *binding, map[s
 		return binding{}, nil, nil, false
 	}
 	id, ok := counterExpr.(*ast.Identifier)
-	if !ok || g.proveBoundedStep(loop.Body, counterExpr, boundExpr, "+") == nil {
+	if !ok {
+		return binding{}, nil, nil, false
+	}
+	if step, _ := g.proveBoundedStep(loop.Body, counterExpr, boundExpr, "+"); step == nil {
 		return binding{}, nil, nil, false
 	}
 	counter, ok := g.privateReductionLocal(id.Name)

@@ -31,18 +31,17 @@ func (g *gen) enterAccessStepProof(stmts []ast.Statement, at int) func() {
 			for node, op := range previous {
 				g.provenIntegerSteps[node] = op
 			}
-			g.provenIntegerSteps[step] = step.Operator
-			if local, _ := g.lookupBinding(name.Name); !local.typ.same(longType()) {
-				g.provenIntegerSteps[step] = provenI32 + step.Operator
-			}
+			local, _ := g.lookupBinding(name.Name)
+			g.provenIntegerSteps[step] = provenStep(step.Operator, local.typ)
 			return func() { g.provenIntegerSteps = previous }
 		}
 	}
 	return func() {}
 }
 
-// provenI32 marks proofs that hold for an i32 result, not only for i64.
-const provenI32 = "i32"
+// provenNarrow marks proofs that hold for the variable's own type of fewer
+// than 64 bits, not only for i64.
+const provenNarrow = "narrow"
 
 func mentionsPlaceholder(node ast.Node) bool {
 	found := false

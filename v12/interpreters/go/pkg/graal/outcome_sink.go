@@ -23,6 +23,9 @@ type resultFlow struct {
 	tail      *outcomeSink // the sink offered to the expression being lowered
 	expansion *expansion   // set when the body is part of another method
 	expanded  bool         // a call in the body was expanded
+	// The failure being told from success leaves the function, by `!` or `!!`:
+	// a failed operation is an exception to the rule.
+	failureLeaves bool
 }
 
 type sinkLeaf struct {
@@ -249,4 +252,16 @@ func (g *gen) emitBlockValue(block *ast.BlockExpression) (valType, error) {
 		defer leave()
 	}
 	return g.emitValueBlock(block)
+}
+
+// dispatchLeaving is dispatchProduced where failure leaves the function.
+func (g *gen) dispatchLeaving(sink *outcomeSink, typ valType, success, failure func(valType) error) ([]vinfo, error) {
+	outer := g.failureLeaves
+	defer func() { g.failureLeaves = outer }()
+	g.failureLeaves = true
+	return g.dispatchProduced(sink, typ, success, func(failed valType) error {
+		g.failureLeaves = false // it can run code of `ensure`
+		defer func() { g.failureLeaves = true }()
+		return failure(failed)
+	})
 }

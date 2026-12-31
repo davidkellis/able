@@ -1,8 +1,13 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"strings"
 
-// A strict signed bound proves that a unit step toward it cannot overflow.
+	"able/interpreter-go/pkg/ast"
+)
+
+// A strict bound proves that a unit step toward it cannot overflow: with i < n
+// no number lies between i + 1 and n, and the counter's type holds n.
 // Keep this proof local to one body: no result caching or unchecked arithmetic
 // is permitted for other expressions, even when they use the same binding.
 func (g *gen) enterWhileStepProof(loop *ast.WhileLoop) func() {
@@ -44,7 +49,7 @@ func leavesLoop(body *ast.BlockExpression) bool {
 
 func (g *gen) addStepProof(body *ast.BlockExpression, condition *ast.BinaryExpression, operator string) {
 	node, op := g.proveConditionStep(body, condition, operator)
-	if node == nil {
+	if node == nil || strings.HasPrefix(op, provenNarrow) && unrolledByJIT(condition) {
 		return
 	}
 	previous := g.provenIntegerSteps
@@ -53,6 +58,31 @@ func (g *gen) addStepProof(body *ast.BlockExpression, condition *ast.BinaryExpre
 		g.provenIntegerSteps[node] = op
 	}
 	g.provenIntegerSteps[node] = op
+}
+
+// unrolledByJIT reports a loop that counts to a small number. Graal writes
+// all its rounds out (at most 600, FullUnrollMaxIterations) and calculates the
+// counter and its check while doing so. Leaving the check out gains nothing
+// there, but changes what Graal unrolls: sudoku took 14% more cycles. The
+// builder of executables does not depend on it.
+func unrolledByJIT(condition *ast.BinaryExpression) bool {
+	if nativeImage {
+		return false
+	}
+	for _, bound := range []ast.Expression{condition.Left, condition.Right} {
+		if value := integerLiteralValue(bound); value != nil && value.IsInt64() && value.Int64() >= -600 && value.Int64() <= 600 {
+			return true
+		}
+	}
+	return false
+}
+
+// provenStep marks a proof for a step of a variable of typ.
+func provenStep(op string, typ valType) string {
+	if typ.same(longType()) {
+		return op
+	}
+	return provenNarrow + op
 }
 
 // proveConditionStep finds the step that `left operator right` bounds.
@@ -64,22 +94,27 @@ func (g *gen) proveConditionStep(body *ast.BlockExpression, condition *ast.Binar
 	if operator == ">" {
 		op = "-"
 	}
-	if node := g.proveBoundedStep(body, condition.Left, condition.Right, op); node != nil {
-		return node, op
+	if node, proof := g.proveBoundedStep(body, condition.Left, condition.Right, op); node != nil {
+		return node, proof
 	}
 	if op == "+" {
 		op = "-"
 	} else {
 		op = "+"
 	}
-	return g.proveBoundedStep(body, condition.Right, condition.Left, op), op
+	return g.proveBoundedStep(body, condition.Right, condition.Left, op)
 }
 
-func (g *gen) proveBoundedStep(body *ast.BlockExpression, counter, bound ast.Expression, op string) ast.Node {
-	if !g.signedLongBound(bound) {
-		return nil
+func (g *gen) proveBoundedStep(body *ast.BlockExpression, counter, bound ast.Expression, op string) (ast.Node, string) {
+	id, ok := counter.(*ast.Identifier)
+	if !ok {
+		return nil, ""
 	}
-	return g.proveUnitStep(body, counter, op)
+	local, ok := g.lookupBinding(id.Name)
+	if !ok || !g.boundWithin(bound, local.typ) {
+		return nil, ""
+	}
+	return g.proveUnitStep(body, counter, op), provenStep(op, local.typ)
 }
 
 func (g *gen) proveUnitStep(body *ast.BlockExpression, counter ast.Expression, op string) ast.Node {
@@ -88,7 +123,7 @@ func (g *gen) proveUnitStep(body *ast.BlockExpression, counter ast.Expression, o
 		return nil
 	}
 	binding, ok := g.lookupBinding(id.Name)
-	if !ok || binding.slot < 0 || !binding.typ.same(longType()) {
+	if !ok || binding.slot < 0 || !steppedType(binding.typ) {
 		return nil
 	}
 	if _, captured := g.cellSlot(binding.slot); captured {
@@ -135,17 +170,31 @@ func (g *gen) proveUnitStep(body *ast.BlockExpression, counter ast.Expression, o
 	return candidate
 }
 
-func (g *gen) signedLongBound(bound ast.Expression) bool {
+// steppedType reports the types whose additions can leave out their check.
+func steppedType(typ valType) bool {
+	return typ.kind == kindLong && typ.integer() && !typ.character && (typ.bits() < 64 || !typ.unsigned)
+}
+
+// boundWithin reports a literal or variable whose every value typ holds.
+func (g *gen) boundWithin(bound ast.Expression, typ valType) bool {
+	if !steppedType(typ) {
+		return false
+	}
 	if value := integerLiteralValue(bound); value != nil {
-		return value.IsInt64()
+		return integerFits(value, typ)
 	}
 	id, ok := bound.(*ast.Identifier)
 	if !ok {
 		return false
 	}
 	binding, ok := g.lookupBinding(id.Name)
-	return ok && binding.typ.integer() && !binding.typ.character &&
-		binding.typ.kind == kindLong && (binding.typ.bits() < 64 || !binding.typ.unsigned)
+	if !ok || !steppedType(binding.typ) {
+		return false
+	}
+	if binding.typ.unsigned == typ.unsigned {
+		return binding.typ.bits() <= typ.bits()
+	}
+	return binding.typ.unsigned && binding.typ.bits() < typ.bits()
 }
 
 // Capture slots exclude escaping locals. This syntax check also rejects direct

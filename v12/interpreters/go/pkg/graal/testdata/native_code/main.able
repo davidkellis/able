@@ -1,0 +1,56 @@
+fn found(values: Array i32, wanted: i32) -> bool {
+  for value in values {
+    if value == wanted { return true }
+  }
+  false
+}
+
+fn known(values: Array i32, at: i32) -> bool {
+  values.get(at) match {
+    case nil => false,
+    case value: i32 => value > 0
+  }
+}
+
+fn named(names: Array String, at: i32) -> String {
+  names.get(at) match {
+    case nil => "none",
+    case name: String => name
+  }
+}
+
+fn sum8(a: i8, b: i8) -> i8 { a + b }
+fn sum16(a: u16, b: u16) -> u16 { a + b }
+fn sum32(a: i32, b: i32) -> i32 { a + b }
+fn sum64(a: i64, b: i64) -> i64 { a + b }
+fn less32(a: u32, b: u32) -> u32 { a - b }
+fn less64(a: u64, b: u64) -> u64 { a - b }
+fn times32(a: u32, b: u32) -> u32 { a * b }
+fn times64(a: u64, b: u64) -> u64 { a * b }
+
+fn show<T>(work: () -> T) {
+  print(do { `${work()}` } rescue { case _ => "overflow" })
+}
+
+fn main() {
+  values: Array i32 := [1, 2, 3]
+  print(`${found(values, 3)} ${found(values, 4)} ${known(values, 2)} ${known(values, 3)} ${known(values, -1)}`)
+  names := ["a", "b"]
+  print(`${named(names, 1)} ${named(names, 2)} ${named(names, -1)}`)
+  show(fn() { sum8(100, 27) })
+  show(fn() { sum8(100, 28) })
+  show(fn() { sum8(-100, -29) })
+  show(fn() { sum16(65535, 1) })
+  show(fn() { sum32(2147483647, 1) })
+  show(fn() { sum32(-2147483647, -1) })
+  show(fn() { sum64(9223372036854775807, 1) })
+  show(fn() { less32(1, 2) })
+  show(fn() { less64(1, 2) })
+  show(fn() { less64(18446744073709551615, 1) })
+  show(fn() { times32(4294967295, 4294967295) })
+  show(fn() { times32(65535, 65537) })
+  show(fn() { times64(4294967296, 4294967296) })
+  show(fn() { times64(4294967296, 4294967295) })
+  wide: i64 := 300
+  print(`${wide as u8} ${(-1_i64) as u32} ${wide as i8}`)
+}

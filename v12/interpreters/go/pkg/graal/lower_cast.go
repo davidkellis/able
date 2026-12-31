@@ -61,8 +61,7 @@ func (g *gen) emitCastValue(got, target valType, at ast.Node) (valType, error) {
 	if got.integer() && target.integer() && (got.kind == kindWide || target.kind == kindWide) {
 		g.a.numericConvert(got, target)
 		if target.kind == kindLong {
-			g.integerShape(target)
-			g.a.invoke(0xb8, "able/prog/Numerics", "castInteger", "(JIZ)J", false)
+			g.wrapInteger(target)
 		}
 		return target, nil
 	}
@@ -83,8 +82,7 @@ func (g *gen) emitCastValue(got, target valType, at ast.Node) (valType, error) {
 		return target, nil
 	}
 	if got.kind == kindLong && target.kind == kindLong && !got.character && !target.character {
-		g.integerShape(target)
-		g.a.invoke(0xb8, "able/prog/Numerics", "castInteger", "(JIZ)J", false)
+		g.wrapInteger(target)
 		return target, nil
 	}
 	if got.same(target) {

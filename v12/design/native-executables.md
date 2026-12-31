@@ -21,8 +21,44 @@ loads code at run time.
 | SQLite | 315 / 119 | 11 / 26, 66 MB, 146 s | 13 / 20, 31 MB, 65 s | 12 / 22, 38 MB, 58 s |
 | HTTP and HTTPS | 1153 / 158 | 44 / 43, 69 MB, 160 s | 49 / 27, 31 MB, 64 s | 49 / 32, 39 MB, 74 s |
 
-Whole runs take longer than the prototype's, because its other changes to the code (stage 3)
-are not made: fib 1.79 times the jar, nbody 1.95, word_frequency 0.9, channel_rollup 1.7 to 1.9.
+Whole runs of the suite on 4 cores, medians of 3, seconds and billions of processor cycles, 2026-12-31.
+"Before" is the state without the changes of stage 3. Times vary by up to 20%, cycles by less
+than 2% where one core works.
+
+| | Go | jar | native before | native now | now / jar, time | now / jar, cycles |
+|---|---|---|---|---|---|---|
+| fib | 1.17 / 5.0 | 0.95 / 4.2 | 1.52 / 6.5 | 1.24 / 5.3 | 1.31 | 1.28 |
+| nbody | 1.42 / 6.2 | 1.65 / 7.8 | 3.34 / 12.6 | 2.31 / 8.7 | 1.40 | 1.12 |
+| matrixmultiply | 1.27 / 5.4 | 1.80 / 7.7 | 2.59 / 9.0 | 2.17 / 8.9 | 1.21 | 1.16 |
+| sudoku | 9.35 / 39.3 | 6.68 / 28.0 | 16.09 / 68.0 | 10.60 / 46.0 | 1.59 | 1.64 |
+| quicksort | 0.90 / 3.5 | 1.40 / 6.1 | 2.02 / 7.2 | 1.23 / 5.0 | 0.88 | 0.82 |
+| mandelbrot | 1.39 / 6.0 | 1.60 / 7.3 | 1.59 / 6.3 | 1.43 / 6.1 | 0.89 | 0.84 |
+| monte_carlo_pi | 1.87 / 8.1 | 2.06 / 8.9 | 2.30 / 10.0 | 2.36 / 10.0 | 1.15 | 1.12 |
+| distance_field | 1.04 / 4.5 | 1.17 / 5.2 | 1.10 / 4.5 | 1.05 / 4.5 | 0.90 | 0.87 |
+| fasta_generation | 0.95 / 3.2 | 1.18 / 5.3 | 1.15 / 4.0 | 1.14 / 3.7 | 0.97 | 0.70 |
+| word_frequency | 1.20 / 5.4 | 2.13 / 13.3 | 2.01 / 7.5 | 2.06 / 7.5 | 0.97 | 0.57 |
+| unicode_scalar_pipeline | 0.84 / 3.2 | 1.16 / 5.4 | 1.80 / 6.6 | 1.64 / 6.1 | 1.41 | 1.13 |
+| k_nucleotide | 1.54 / 6.1 | 2.20 / 11.9 | 1.80 / 7.1 | 1.78 / 6.3 | 0.81 | 0.53 |
+| reverse_complement | 1.64 / 3.4 | 2.27 / 7.4 | 2.48 / 6.9 | 2.27 / 5.9 | 1.00 | 0.79 |
+| channel_rollup | 1.47 / 6.6 | 2.53 / 24.8 | 5.42 / 33.1 | 2.93 / 14.4 | 1.16 | 0.58 |
+| pidigits | 1.26 / 4.7 | 1.08 / 6.7 | 1.50 / 5.3 | 1.38 / 5.6 | 1.28 | 0.83 |
+| future_pipeline | 0.80 / 6.3 | 0.92 / 10.4 | 1.19 / 15.9 | 0.46 / 5.9 | 0.50 | 0.57 |
+| binarytrees | 9.99 / 136 | 2.94 / 31.6 | 3.93 / 27.0 | 2.72 / 22.2 | 0.93 | 0.70 |
+
+The jar here is that of the same day before the changes. The jar's compiler works on another
+core, so its cycles are more than its time shows.
+
+**`--small` and `--quick` are for programs that wait, not for those that calculate.** In a profile of
+nbody with `--small` most of the time goes into allocation: the result objects of `xs.get(i)!` are not
+removed, and each is made by a call. With `--quick` memory use shows the same objects; it was not
+profiled. Multiples of the default's time, mostly from one run: nbody 58 and 15, matrixmultiply 30 and 6, sudoku over
+18 and 8, binarytrees 4.4 and 2.5, the text programs 2 to 3 and 1.7 to 2.7, the others 0.9 to 1.6.
+The default stays `-O3`.
+
+| MB, build in seconds | default | `--small` | `--quick` |
+|---|---|---|---|
+| no files | 9.6 to 10.1, 39 to 43 | 5.0 to 5.2, 21 | 6.0 to 6.4, 20 |
+| files (sudoku) | 25.2, 69 | 12.1, 34 | 15.0, 31 |
 
 The prototype, measured on asusrog (Ryzen 9 5900HS), 4 cores. Milliseconds and peak MB; 14 is the smallest value the
 measurement can show, and `hello` really takes 7 to 9.
@@ -98,10 +134,32 @@ the hidden flag `-native` (`pkg/graal/native_image.go`).
 
 A jar made with `-native` also runs on the JVM. The tests use that.
 
-Speed is stage 3: larger inlining limits are on for `-O3`. Open: short arithmetic helpers,
-stack-overflow handlers only on functions that can recurse (also through Java callbacks),
-out-of-range branches marked rare, no polls in programs that never spawn, and the result
-objects of `get(i)!` (`inline-small-functions.md`).
+## What makes them fast
+
+The image builder has no counts of branches and decides on inlining before it knows arguments.
+So the generated code differs from a jar's:
+
+- **Short arithmetic** (`NativeIntegers.java`, `native_integers.go`): a method per case in place
+  of the ones that serve every width.
+- **Rare branches are marked** (`rarely` in `native_branches.go`): misses of an access and
+  failures that leave the function. Otherwise a loop that may miss counts as running about twice.
+  The builder's directive must stand right before the branch, in generated code: one that is
+  returned by a method can reach the builder as a value, and it then refuses the program.
+- **No polls without tasks.** If the program cannot start a task, `NativeTasks.polling()` is
+  replaced by a constant. The call kept fields from staying in registers.
+- **VarHandles** are instructions only when they are constants of a class that is initialized
+  while the image is built, and not parameters. Any other is looked up by reflection for each
+  operation. This was why channel_rollup and future_pipeline needed twice the cycles.
+- **The heap starts at 512 MB**, not 128. The serial collector otherwise grows it by collecting
+  all that lives, over and over. A program that allocates less does not use the memory;
+  word_frequency now peaks at 212 MB in place of 69.
+- Larger inlining limits for `-O3`. Handlers of stack overflow were already only on functions that
+  can recurse.
+
+Tried without success: marking the exits from the middle of a loop as unlikely (nbody loses 10%, sudoku
+gains only together with a lower threshold for loop peeling, 25%), and two branches in place of the
+smaller of an array's two lengths (nbody loses 60%). Open: sudoku, which executes twice as many
+instructions as on the JVM for a reason not found yet, and fib, which the JVM expands into itself.
 
 ## Tests
 
@@ -121,12 +179,14 @@ objects of `get(i)!` (`inline-small-functions.md`).
 
 1. **Correct.** Done.
 2. **Tests.** Done; the nightly run is not scheduled yet.
-3. **Speed.**
+3. **Speed.** 15 of 17 programs need at most 1.2 times the jar's cycles, but only 11 at most 1.2 times
+   its time: fib, nbody, matrixmultiply (1.21), sudoku, unicode_scalar_pipeline and pidigits need more.
 4. **Size.** A SQLite program carries all of TLS, because `Database.open` can also
-   mean PostgreSQL.
+   mean PostgreSQL. A program with files carries 0.7 MB of the JDK's cryptography: names of temporary
+   files need random numbers, and `NativeOS` compares a checksum of its library. Removing only the first gains
+   nothing. The rest is spread over 160 packages.
 
-Not tried: a real PostgreSQL server, static linking, other operating systems. Not explained: why channel_rollup and future_pipeline need
-over twice the cycles.
+Not tried: a real PostgreSQL server, static linking, other operating systems.
 
 ## Start-up of the jar: what does not help
 

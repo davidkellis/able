@@ -295,6 +295,13 @@ func (c *closedBuild) jar(r *reachAnalysis) ([]byte, string, error) {
 		files[name] = body
 	}
 	if nativeImage {
+		if !r.reaches(futuresClass, "enablePolling") && files[nativeTasksClass+".class"] != nil {
+			body, err := noTasksClass()
+			if err != nil {
+				return nil, "", err
+			}
+			files[nativeTasksClass+".class"] = body
+		}
 		if err := c.addNativeMetadata(r, files); err != nil {
 			return nil, "", err
 		}
