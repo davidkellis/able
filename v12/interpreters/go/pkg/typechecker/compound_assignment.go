@@ -61,8 +61,12 @@ func (c *Checker) checkCompoundAssignment(s *ast.AssignmentExpression, targetTyp
 		return diags, result
 	}
 	if !c.typeAssignableInExpectedContext(result, targetType) {
+		hint := ""
+		if ident, ok := s.Left.(*ast.Identifier); ok {
+			hint = widerAnnotationHint(ident.Name, result, targetType)
+		}
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: '%s' produces %s, which cannot be assigned back to %s", s.Operator, typeName(result), typeName(targetType)),
+			Message: fmt.Sprintf("typechecker: '%s' produces %s, which cannot be assigned back to %s%s", s.Operator, typeName(result), typeName(targetType), hint),
 			Node:    s,
 		})
 	}

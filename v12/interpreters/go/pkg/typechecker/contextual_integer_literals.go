@@ -10,6 +10,9 @@ func (c *Checker) adoptNumericLiteralContext(expr ast.Expression, actual Type, e
 	if array, isArray := expr.(*ast.ArrayLiteral); isArray && array != nil {
 		return c.adoptArrayLiteralContext(array, actual, expected)
 	}
+	if ranged := literalRange(expr); ranged != nil {
+		return c.adoptRangeLiteralContext(expr, ranged, actual, expected)
+	}
 	if adopted, ok := c.adoptUntypedExpected(expr, expected); ok {
 		return adopted, true
 	}
@@ -121,6 +124,65 @@ func (c *Checker) adoptArrayLiteralContext(array *ast.ArrayLiteral, actual Type,
 	return result, true
 }
 
+// literalRange returns the range that expr denotes if both of its bounds are
+// literal-only expressions, else nil.
+func literalRange(expr ast.Expression) *ast.RangeExpression {
+	ranged, _ := expr.(*ast.RangeExpression)
+	if call, ok := expr.(*ast.FunctionCall); ok {
+		ranged = ast.RangeCall(call)
+	}
+	if ranged == nil || !untypedNumericExpression(ranged.Start) || !untypedNumericExpression(ranged.End) {
+		return nil
+	}
+	return ranged
+}
+
+// rangeLiteralElement is the integer type T that an expected `Range T`, also
+// as the only range among the members of an option, result or union, gives a
+// range of literals whose bounds fit it.
+func rangeLiteralElement(expr *ast.RangeExpression, expected Type) (Type, bool) {
+	members := expectedMembers(expected)
+	if members == nil {
+		members = []Type{expandAliasForUnion(expected)}
+	}
+	var found Type
+	for _, member := range members {
+		ranged, ok := normalizeSpecialType(member).(RangeType)
+		if !ok {
+			continue
+		}
+		target, ok := primitiveNumericTarget(ranged.Element)
+		if !ok || found != nil || !isIntegerType(target) {
+			return nil, false
+		}
+		found = target
+	}
+	if found == nil {
+		return nil, false
+	}
+	for _, bound := range []ast.Expression{expr.Start, expr.End} {
+		if _, msg := untypedLiteralFit(bound, found); msg != "" {
+			return nil, false
+		}
+	}
+	return found, true
+}
+
+// adoptRangeLiteralContext lets `1..3` be the `Range i64` that is expected, as
+// `[1, 3]` is an expected `Array i64`.
+func (c *Checker) adoptRangeLiteralContext(expr ast.Expression, ranged *ast.RangeExpression, actual, expected Type) (Type, bool) {
+	element, ok := rangeLiteralElement(ranged, expected)
+	if !ok {
+		return actual, false
+	}
+	start := c.adoptUntypedNumeric(ranged.Start, element)
+	end := c.adoptUntypedNumeric(ranged.End, element)
+	c.recordRangeProtocolImplementation(expr, start, end, element)
+	result := RangeType{Element: element, Bounds: []Type{start, end}}
+	c.infer.set(expr, result)
+	return result, true
+}
+
 // literalCanAdopt reports whether expr, already checked, can take the type
 // want: an unsuffixed integer literal that fits, an array literal whose
 // elements can, or (when elementLevel) any expression already assignable.
@@ -142,6 +204,11 @@ func (c *Checker) literalCanAdopt(expr ast.Expression, want Type, elementLevel b
 			if _, msg := untypedLiteralFit(expr, target); msg == "" {
 				return true
 			}
+		}
+	}
+	if ranged := literalRange(expr); ranged != nil {
+		if _, ok := rangeLiteralElement(ranged, want); ok {
+			return true
 		}
 	}
 	current, known := c.infer.get(expr)

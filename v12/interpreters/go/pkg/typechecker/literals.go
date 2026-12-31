@@ -453,7 +453,8 @@ loop:
 			assignDiags := c.checkStatement(blockEnv, s)
 			diags = append(diags, assignDiags...)
 			if idx == len(e.Body)-1 {
-				if inferred, ok := c.infer.get(s.Right); ok {
+				// The value stored, as converted; an index write may fail (14.1.1).
+				if inferred, ok := c.infer.get(s); ok {
 					resultType = inferred
 				}
 			}

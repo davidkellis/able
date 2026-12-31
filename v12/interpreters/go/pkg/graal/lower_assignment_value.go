@@ -114,7 +114,7 @@ func (g *gen) emitAssignmentValue(expr *ast.AssignmentExpression) (valType, erro
 			id, _ = typed.Pattern.(*ast.Identifier)
 		}
 		if id != nil {
-			if bound, ok := g.assignmentBinding(expr, id.Name); ok && (bound.typ.kind == kindUnion || bound.typ.kind == kindInterface || g.checkedBindingAssignmentNeeded(expr, bound.typ)) {
+			if bound, ok := g.assignmentBinding(expr, id.Name); ok && (bound.typ.kind == kindUnion || bound.typ.kind == kindOption || bound.typ.kind == kindInterface || g.checkedBindingAssignmentNeeded(expr, bound.typ)) {
 				return g.emitBindingAssignment(expr, bound, true)
 			}
 		}
@@ -135,7 +135,7 @@ func (g *gen) bindingAssignmentType(expr *ast.AssignmentExpression, storage valT
 	if g.checkedBindingAssignmentNeeded(expr, storage) {
 		return dynamicValueType(), nil
 	}
-	if storage.kind != kindUnion && storage.kind != kindInterface || expr.Operator != ast.AssignmentAssign && expr.Operator != ast.AssignmentDeclare {
+	if storage.kind != kindUnion && storage.kind != kindOption && storage.kind != kindInterface || expr.Operator != ast.AssignmentAssign && expr.Operator != ast.AssignmentDeclare {
 		return storage, nil
 	}
 	previous, hinted := g.hint, g.hinted
@@ -148,11 +148,17 @@ func (g *gen) bindingAssignmentType(expr *ast.AssignmentExpression, storage valT
 // Expose the logical value after conversions, preserving a statically known
 // union alternative while retaining interface dictionaries and numeric widths.
 func (g *gen) assignmentPayloadType(got, storage valType) valType {
-	if storage.kind != kindUnion {
+	if storage.kind != kindUnion && storage.kind != kindOption {
 		return storage
 	}
-	if got.kind == kindUnion || got.kind == kindResult || got.kind == kindOption {
+	if got.kind == kindUnion || got.kind == kindResult || got.kind == kindOption || got.kind == kindFieldValue {
 		return storage
+	}
+	if storage.kind == kindOption {
+		if got.kind == kindNil || got.kind == kindNever || storage.elem == nil || !g.assignable(got, *storage.elem) {
+			return storage
+		}
+		return g.assignmentPayloadType(got, *storage.elem)
 	}
 	if got.numeric() || got.kind == kindStruct {
 		if tag := g.variantTag(storage, got); tag >= 0 {

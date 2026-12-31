@@ -5,6 +5,9 @@ package typechecker
 func (c *Checker) resultMemberAssignable(actual, success Type) bool {
 	actual = normalizeSpecialType(expandAliasForUnion(actual))
 	if inner, wrapped := resultSuccessType(actual); wrapped {
+		if isVoidType(success) && inner != nil && !isUnknownType(inner) {
+			return c.resultMemberAssignable(inner, success) // `!i64` drops nothing either
+		}
 		return c.convertsInExpectedContext(inner, success)
 	}
 	switch source := actual.(type) {

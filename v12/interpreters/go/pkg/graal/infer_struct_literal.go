@@ -64,7 +64,7 @@ func (g *gen) inferStructLiteral(expr *ast.StructLiteral, template *structTempla
 		for i, value := range values {
 			_, nilLiteral := value.(*ast.NilLiteral)
 			rank := 0
-			if untypedInteger(value) || nilLiteral {
+			if untypedNumber(value) || nilLiteral || contextualCallArgument(value) && !untypedCallback(value) {
 				rank = 1
 			} else if _, callable := template.fields[i].typ.(*ast.FunctionTypeExpression); callable && untypedCallback(value) {
 				rank = 2

@@ -242,7 +242,7 @@ func (g *gen) emitExpectedRaw(expr ast.Expression, want valType) (valType, error
 	defer func() { g.rawFuture = raw }()
 	previous, hinted := g.hint, g.hinted
 	switch expr.(type) {
-	case *ast.MapLiteral:
+	case *ast.MapLiteral, *ast.RangeExpression:
 		g.hint, g.hinted = want, true
 	case *ast.FunctionCall, *ast.IfExpression, *ast.BlockExpression, *ast.MatchExpression,
 		*ast.RescueExpression, *ast.EnsureExpression, *ast.OrElseExpression,

@@ -190,12 +190,15 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		}
 		if s.Operator == ast.AssignmentDeclare {
 			diags = append(diags, c.bindPattern(env, s.Left, typ, true, intent)...)
+			if name, open := c.openDeclaration(env, s, typ); open && c.declaresPackageVariable(s) {
+				return append(diags, c.openPackageVariable(name))
+			}
 			using, usingDiags := c.takeDeferredUsing(c.notePendingLocal(env, s, typ))
 			diags = append(diags, usingDiags...)
 			if using != nil {
 				c.pendingLocals[len(c.pendingLocals)-1].using = using
 			}
-			if ident, ok := s.Left.(*ast.Identifier); ok && ident != nil && untypedNumericExpression(s.Right) {
+			if ident, ok := s.Left.(*ast.Identifier); ok && ident != nil && untypedNumericExpression(s.Right) && !c.declaresPackageVariable(s) {
 				env.markLiteralInit(ident, s.Right)
 			}
 			ident, identifierBinding := s.Left.(*ast.Identifier)
@@ -217,7 +220,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			}
 			diags = append(diags, c.bindPattern(env, s.Left, boundType, false, assignIntent)...)
 			if ident, ok := s.Left.(*ast.Identifier); ok && ident != nil {
-				if !reassignsExistingIdentifier && untypedNumericExpression(s.Right) {
+				if !reassignsExistingIdentifier && untypedNumericExpression(s.Right) && !c.declaresPackageVariable(s) {
 					env.markLiteralInit(ident, s.Right)
 				}
 				if reassignsExistingIdentifier {
