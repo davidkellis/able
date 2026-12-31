@@ -11,8 +11,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
   packages only.
 - **`1e10` as text.** 6.12.0 shows `1e10`; 14.1.7 requires plain decimal below
   1e16. Now: 14.1.7.
-- **Channel errors.** 12.5 and 12.7 use different names. Now: 12.7.
-- **Regex names.** 14.2.1 and 14.2.3 differ. Now: both, as aliases.
 - **`Shl C I for I`.** 14.1.4 gives several implementations, 10.2.5 calls method
   calls on them ambiguous. Now: argument types select.
 - **`Zeroable` in 10.2.4** clashes with the kernel's `Numeric.zero`.
@@ -76,7 +74,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
   (`type Id = i32` in both packages): is a use of it an error (13.4)? Now: no, unless the
   types differ or the aliases have type parameters.
 - 14.2.2 writes `Result Regex RegexError`, but `Result` takes one parameter (4.6).
-- `RegexError.UnsupportedFeature` (14.2.1): are union-qualified variant names meant?
 - `a..b` over a user type with a `Range` implementation: 14 suggests it, 8.2.5
   allows integers only. Now: integers only.
 - 13.3 does not define `targets:`, `path:`, `git:` and `tag:` in `package.yml`.

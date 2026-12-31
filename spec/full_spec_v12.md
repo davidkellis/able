@@ -5762,10 +5762,10 @@ methods Channel T {
 Semantics (Go-compatible):
 -   Unbuffered channels (capacity 0) are rendezvous; send/receive both block until paired.
 -   Buffered channels block send when full and block receive when empty; element order is FIFO.
--   `close()` may be called by the last sender; multiple closes raise a `ClosedChannelError`.
--   Sending on a closed channel raises a `SendOnClosedChannelError`.
+-   `close()` may be called by the last sender; multiple closes raise a `ChannelClosed` (§12.7).
+-   Sending on a closed channel raises a `ChannelSendOnClosed`.
 -   `receive()` returns `?T` and yields `nil` when the channel is closed and drained.
--   Nil channels (uninitialized variables) block forever on send/receive; closing a nil channel raises a `NilChannelError`.
+-   Nil channels (uninitialized variables) block forever on send/receive; closing a nil channel raises a `ChannelNil`.
 -   Cancellation is cooperative: if a suspended send/receive observes that its owning spawned task has been cancelled before progress is made, it unwinds with a cancellation error (mirroring Go’s `context` cancellation). Cancellation does **not** implicitly close the channel.
 -   Happens-before and payload aliasing follow §12.1.1: a send publishes prior
     actions to the corresponding receive, but it neither copies the payload nor
@@ -5911,7 +5911,7 @@ Because `await` accepts any iterable, callers can build arm lists dynamically.
 
 Standardized error structs:
 
-- `ChannelClosed`: Raised by APIs that treat closure as exceptional (e.g., strict receive helpers).
+- `ChannelClosed`: Raised by closing a closed channel, and by APIs that treat closure as exceptional (e.g., strict receive helpers).
 - `ChannelNil`: Raised when attempting to operate on a `nil` channel reference.
 - `ChannelSendOnClosed`: Raised immediately when sending on a closed channel (including inside `await`).
 - `ChannelTimeout`: Raised by helper APIs that implement deadlines/timeouts.
@@ -6856,7 +6856,10 @@ interface Awaitable Output for SelfType {
 -   `struct RegexOptions { case_insensitive: bool, multiline: bool, dot_matches_newline: bool, unicode: bool, anchored: bool, unicode_case: bool, grapheme_mode: bool }`
     -   Defaults: `case_insensitive=false`, `multiline=false`, `dot_matches_newline=false`, `unicode=true`, `anchored=false`, `unicode_case=false`, `grapheme_mode=false`.
     -   `grapheme_mode` toggles cluster-aware iteration; when true, quantifiers and the `.` atom advance using `String.graphemes()` rather than raw code points.
--   `struct RegexError = InvalidPattern { message: String, span: Span } | UnsupportedFeature { message: String, hint: ?String } | CompileFailure { message: String }`
+-   `union RegexError = RegexInvalidPattern | RegexUnsupportedFeature | RegexCompileFailure`, whose members implement `Error`:
+    -   `struct RegexInvalidPattern { message: String, span: Span }`
+    -   `struct RegexUnsupportedFeature { message: String, hint: ?String }`
+    -   `struct RegexCompileFailure { message: String }`
 -   `struct Span { start: i64, end: i64 }` — byte offsets into the haystack (`start` inclusive, `end` exclusive). Offsets are measured in UTF-8 bytes and never exceed `String.len_bytes()`.
 -   `struct Match { matched: String, span: Span, groups: Array Group, named_groups: Map String Group }`
 -   `struct Group { name: ?String, value: ?String, span: ?Span }` — `span=nil` when the group did not participate in the match.
@@ -6937,7 +6940,7 @@ execute the expression.
 -   With `anchored=true`, every compiled pattern behaves as though its complete
     expression were wrapped in those absolute `^` and `$` assertions. A match
     therefore succeeds only when it consumes the entire haystack.
--   Each search (`is_match`, `match`, and each step of `find_all`/`split`/`replace`) runs in O(m·n) time for a pattern of size m and a haystack of n scalars: linear in the haystack for a fixed pattern, with no backtracking blow-up. Iterating all matches can cost O(n²) in total for patterns whose failed attempts rescan the rest of the haystack (`a*b|a` over `aaaa…`), as in RE2. Backreferences and other constructs that require unbounded backtracking are rejected with `RegexError.UnsupportedFeature`.
+-   Each search (`is_match`, `match`, and each step of `find_all`/`split`/`replace`) runs in O(m·n) time for a pattern of size m and a haystack of n scalars: linear in the haystack for a fixed pattern, with no backtracking blow-up. Iterating all matches can cost O(n²) in total for patterns whose failed attempts rescan the rest of the haystack (`a*b|a` over `aaaa…`), as in RE2. Backreferences and other constructs that require unbounded backtracking are rejected with `RegexUnsupportedFeature`.
 -   Matches borrow from the haystack. `Match.matched` and each group’s `value` are `String` instances created by slicing the original bytes; their `span` offsets always refer to the source haystack and remain valid even if the haystack is larger than the matched segment.
 -   Ordinary `(...)` capture groups are numbered from zero in opening-parenthesis
     source order. `Match.groups[0]` is therefore the first declared capture;
@@ -6948,7 +6951,7 @@ execute the expression.
     selected branch.
 -   Named groups use `(?P<name>...)` or `(?<name>...)`, where `name` is an ASCII identifier
     (`[A-Za-z_][A-Za-z0-9_]*`). Names are unique within a pattern; an empty,
-    invalid, or duplicate name is an `InvalidPattern` error. A named group
+    invalid, or duplicate name is a `RegexInvalidPattern` error. A named group
     also occupies its ordinary source-order ordinal and populates
     `named_groups[name]`; no separate matching path exists for it. Groups that
     do not participate in the match return `value=nil`, `span=nil`.

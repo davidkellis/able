@@ -1,5 +1,5 @@
 import able.collections.hash_map.{HashMap}
-import able.text.regex.{Regex, RegexOptions, RegexError, RegexSet, Match, InvalidPattern, UnsupportedFeature, Literal, Function, Replacement, regex_is_match}
+import able.text.regex.{Regex, RegexOptions, RegexError, RegexSet, Match, RegexInvalidPattern, RegexUnsupportedFeature, Literal, Function, Replacement, regex_is_match}
 import able.core.iteration.{IteratorEnd}
 
 fn graphemes() -> RegexOptions {
@@ -28,11 +28,11 @@ fn main() -> !void {
   folded.case_insensitive = true
   print(`${compiled("AB", folded).is_match("xab")} ${regex_is_match("AB", "xab", folded)!} ${regex_is_match("AB", "xab")!}`)
   Regex.compile("a(") match {
-    case InvalidPattern { message } => print(message),
+    case RegexInvalidPattern { message } => print(message),
     case _ => print("no error")
   }
   Regex.compile("(a)\\1", folded) match {
-    case _: UnsupportedFeature => print("unsupported"),
+    case _: RegexUnsupportedFeature => print("unsupported"),
     case _ => print("other")
   }
   swap: Replacement := Literal { value: "<$0>" }
