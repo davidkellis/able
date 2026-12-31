@@ -70,7 +70,6 @@ fn main() -> void {
   print(xs[0]!!)
   say("add", add(xs))
   print(xs[0]!!)
-  ## The error of the failed write is ignored, as after any other assignment.
   say("put_far", put_far(xs))
   say("put_far_checked", put_far_checked(xs))
   m := #{ "k": 1_i64 }

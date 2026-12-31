@@ -1,0 +1,40 @@
+{
+  "description": "An indexed assignment whose value is unused raises the setter's error; at the end of a -> !void function it is returned",
+  "expect": {
+    "stdout": [
+      "array: raised index 10 out of bounds for length 2",
+      "array last: raised index 10 out of bounds for length 2",
+      "array ok: ok",
+      "array add: raised index 10 out of bounds for length 2",
+      "grid: raised index 10 out of bounds for length 2",
+      "grid full: raised full",
+      "reached",
+      "grid add: ok",
+      "grid add far: raised index 9 out of bounds for length 2",
+      "plain: raised index 9 out of bounds for length 2",
+      "maybe: raised index 9 out of bounds for length 2",
+      "loop: raised index 2 out of bounds for length 2",
+      "if: raised index 4 out of bounds for length 2",
+      "scalar: raised index 7 out of bounds for length 3",
+      "bools: raised index -1 out of bounds for length 2",
+      "returned index 9 out of bounds for length 2",
+      "done",
+      "returned index 9 out of bounds for length 2",
+      "returned index 9 out of bounds for length 2",
+      "done",
+      "returned index 3 out of bounds for length 1",
+      "returned full",
+      "returned index 9 out of bounds for length 2",
+      "done",
+      "index 10 out of bounds for length 2",
+      "index 10 out of bounds for length 2",
+      "0",
+      "-3",
+      "task: index 10 out of bounds for length 2",
+      "3",
+      "map: raised key zz is not in the map",
+      "2"
+    ],
+    "exit": 0
+  }
+}

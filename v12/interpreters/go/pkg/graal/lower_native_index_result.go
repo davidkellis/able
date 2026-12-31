@@ -106,11 +106,7 @@ func (g *gen) indexCompoundShape(index *ast.IndexExpression) (valType, valType, 
 
 // The setter's success marker is internal. A single-location assignment yields
 // its staged RHS after success, or the setter's original Error after failure.
-func (g *gen) finishNativeIndexWrite(rhs binding, at ast.Node, wantValue bool) error {
-	if !wantValue {
-		g.a.popCat1()
-		return nil
-	}
+func (g *gen) finishNativeIndexWrite(rhs binding, at ast.Node) error {
 	done := g.fresh("native_index_assignment_result")
 	g.a.dup()
 	g.a.getfield(outcomeClass, "ok", "Z")
@@ -120,6 +116,46 @@ func (g *gen) finishNativeIndexWrite(rhs binding, at ast.Node, wantValue bool) e
 	if err := g.coerce(rhs.typ, outcomeType(kindResult, rhs.typ), at); err != nil {
 		return err
 	}
+	g.a.label(done)
+	return nil
+}
+
+// finishWrite takes the setter's `!void` of a write whose value is unused: a
+// failure is raised (spec 14.1.1).
+func (g *gen) finishWrite() {
+	prefix := append([]vinfo(nil), g.a.stack[:len(g.a.stack)-1]...)
+	failed, done := g.fresh("index_write_failed"), g.fresh("index_write_done")
+	g.a.dup()
+	g.a.getfield(outcomeClass, "ok", "Z")
+	g.a.ifBranch(0x99, failed)
+	outcome := append([]vinfo(nil), g.a.stack...)
+	g.a.popCat1()
+	g.a.gotoLabel(done)
+	g.a.setStack(outcome)
+	g.a.label(failed)
+	g.a.getfield(outcomeClass, "error", "Ljava/lang/Object;")
+	g.wrapRaised()
+	g.a.setStack(prefix)
+	g.a.label(done)
+}
+
+// finishOpenWrite is finishWrite for the result of a run-time setter.
+func (g *gen) finishOpenWrite() error {
+	prefix := append([]vinfo(nil), g.a.stack[:len(g.a.stack)-1]...)
+	failed, done := g.fresh("open_write_failed"), g.fresh("open_write_done")
+	g.a.dup()
+	g.a.invoke(0xb6, fieldValueClass, "writeFailed", "()Z", true)
+	g.a.ifBranch(0x9a, failed)
+	outcome := append([]vinfo(nil), g.a.stack...)
+	g.a.popCat1()
+	g.a.gotoLabel(done)
+	g.a.setStack(outcome)
+	g.a.label(failed)
+	if err := g.coerce(fieldValueType(), errorType(), nil); err != nil {
+		return err
+	}
+	g.wrapRaised()
+	g.a.setStack(prefix)
 	g.a.label(done)
 	return nil
 }

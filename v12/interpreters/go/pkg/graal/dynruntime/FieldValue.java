@@ -52,6 +52,8 @@ public final class FieldValue {
     private final ValueView view;
     private final boolean outcome;
     private final Class<?> typeOwner;
+    // The Error of an indexed write that failed; a stored Error is none.
+    private final boolean failedWrite;
 
     NominalFields transportOwner() { return owner; }
     Class<?> typeOwner() { return typeOwner; }
@@ -72,6 +74,11 @@ public final class FieldValue {
 
     private FieldValue(Object value, String identity, int kind, boolean unsigned,
                       boolean truth, NominalFields owner, Object formatter, ValueView view, boolean outcome, Class<?> typeOwner) {
+        this(value, identity, kind, unsigned, truth, owner, formatter, view, outcome, typeOwner, false);
+    }
+
+    private FieldValue(Object value, String identity, int kind, boolean unsigned, boolean truth, NominalFields owner,
+                      Object formatter, ValueView view, boolean outcome, Class<?> typeOwner, boolean failedWrite) {
         this.value = value;
         this.identity = identity;
         this.kind = kind;
@@ -83,6 +90,7 @@ public final class FieldValue {
         this.nonObserving = view instanceof NonObservingView;
         this.outcome = outcome;
         this.typeOwner = typeOwner;
+        this.failedWrite = failedWrite;
     }
 
     public FieldValue withValueView(ValueView view) {
@@ -114,8 +122,13 @@ public final class FieldValue {
         return named == NO_VIEW ? this : withValueView(named);
     }
 
+    public boolean writeFailed() { return failedWrite; }
+    public FieldValue asFailedWrite() {
+        return new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, outcome, typeOwner, true);
+    }
+
     public FieldValue asOutcome() {
-        return outcome ? this : new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, true, typeOwner);
+        return outcome && !failedWrite ? this : new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, true, typeOwner);
     }
 
     public FieldValue outcomeValue() {

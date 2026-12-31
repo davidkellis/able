@@ -1,0 +1,33 @@
+{
+  "description": "Failed index writes in branches, lambdas, generators and unions; stored errors are no failure",
+  "expect": {
+    "stdout": [
+      "stored error: ok",
+      "bad 2",
+      "far error: raised index 4 out of bounds for length 1",
+      "own: raised index 8 out of bounds for length 2",
+      "other: raised index 8 out of bounds for length 2",
+      "done",
+      "returned index 9 out of bounds for length 2",
+      "inner",
+      "returned index 5 out of bounds for length 2",
+      "cleanup",
+      "returned index 7 out of bounds for length 2",
+      "cleanup",
+      "done",
+      "returned index 5 out of bounds for length 2",
+      "returned bad 3",
+      "returned index 9 out of bounds for length 1",
+      "returned index 9 out of bounds for length 2",
+      "done",
+      "1",
+      "iterator: raised index 9 out of bounds for length 2",
+      "nested: raised index 7 out of bounds for length 2",
+      "kept",
+      "value in: ok",
+      "returned index 6 out of bounds for length 2",
+      "mapped: raised index 41 out of bounds for length 2"
+    ],
+    "exit": 0
+  }
+}

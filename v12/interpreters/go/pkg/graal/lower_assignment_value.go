@@ -4,10 +4,14 @@ import "able/interpreter-go/pkg/ast"
 
 // assignmentType is the type of an assignment's value. Where it completes a
 // callable (noteCompletingAssignments), a value the result cannot hold is
-// dropped, and the assignment gives void.
+// dropped, and the assignment gives void. A failed indexed write is reported
+// where the result has a place for its Error.
 func (g *gen) assignmentType(expr *ast.AssignmentExpression) (valType, error) {
 	typ, err := g.assignedValueType(expr)
 	if err == nil && g.dropsAssignedValue(expr, typ) {
+		if _, indexed := expr.Left.(*ast.IndexExpression); indexed && typ.kind == kindResult && g.assignable(errorType(), valueType(g.fn.ret)) {
+			return outcomeType(kindResult, unitType()), nil
+		}
 		return unitType(), nil
 	}
 	return typ, err
@@ -109,6 +113,9 @@ func (g *gen) emitAssignmentValue(expr *ast.AssignmentExpression) (valType, erro
 		g.emitUnit()
 		return typ, nil
 	}
+	if typ.kind == kindResult && typ.elem.kind == kindUnit && g.completingAssignments[expr] {
+		return typ, g.emitCompletingWrite(expr)
+	}
 	if discardAssign(expr) {
 		return g.emitExpr(expr.Right)
 	}
@@ -147,6 +154,27 @@ func (g *gen) emitAssignmentValue(expr *ast.AssignmentExpression) (valType, erro
 		g.load(bound.slot, bound.typ)
 		return typ, nil
 	}
+}
+
+// emitCompletingWrite gives the `!void` of an indexed write whose stored value
+// its callable's result cannot hold.
+func (g *gen) emitCompletingWrite(expr *ast.AssignmentExpression) error {
+	if op, ok := compoundOp(expr.Operator); ok {
+		if err := g.emitCompoundAssignValue(expr, op, true); err != nil {
+			return err
+		}
+	} else if err := g.emitIndexAssignValue(expr.Left.(*ast.IndexExpression), expr.Right, true); err != nil {
+		return err
+	}
+	done := g.fresh("completing_write_done")
+	g.a.dup()
+	g.a.getfield(outcomeClass, "ok", "Z")
+	g.a.ifBranch(0x99, done)
+	g.a.popCat1()
+	g.emitUnit()
+	g.packSuccess(unitType())
+	g.a.label(done)
+	return nil
 }
 
 func (g *gen) bindingAssignmentType(expr *ast.AssignmentExpression, storage valType) (valType, error) {

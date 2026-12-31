@@ -1328,5 +1328,9 @@
   {"id": "exec/10_02_01_interface_result_types_packages", "status": "seeded", "spec_sections": ["10.2.1", "13.4"], "focus": "The result type may name a type that the implementing package does not import"},
   {"id": "exec/06_12_fieldless_struct_text", "status": "seeded", "spec_sections": ["6.12.0"], "focus": "A struct without fields prints as its name everywhere"},
   {"id": "exec/08_01_02_array_length_coverage", "status": "seeded", "spec_sections": ["8.1.2", "5.2.5"], "focus": "Array patterns whose lengths cover every length make a match exhaustive and a pattern irrefutable"},
-  {"id": "exec/08_01_02_array_length_coverage_diag", "status": "seeded", "spec_sections": ["8.1.2", "5.2.5"], "focus": "Array patterns that leave a length or an element out"}
+  {"id": "exec/08_01_02_array_length_coverage_diag", "status": "seeded", "spec_sections": ["8.1.2", "5.2.5"], "focus": "Array patterns that leave a length or an element out"},
+  {"id": "exec/14_01_01_unused_index_writes", "status": "seeded", "spec_sections": ["14.1.1", "4.1.7"], "focus": "An indexed assignment whose value is unused raises the setter's error; at the end of a -> !void function it is returned"},
+  {"id": "exec/14_01_01_unused_index_writes_flow", "status": "seeded", "spec_sections": ["14.1.1", "4.1.7"], "focus": "Failed index writes in branches, lambdas, generators and unions; stored errors are no failure"},
+  {"id": "exec/14_01_01_unused_index_writes_runtime", "status": "seeded", "spec_sections": ["14.1.1", "4.1.7", "6.10"], "focus": "Failed index writes in code loaded at run time"},
+  {"id": "exec/14_01_01_unused_index_writes_runtime_flow", "status": "seeded", "spec_sections": ["14.1.1", "4.1.7", "6.10"], "focus": "Compound, nested and stored-error index writes at run time"}
 ]

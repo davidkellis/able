@@ -8,7 +8,11 @@ func (g *gen) emitValueBlock(block *ast.BlockExpression) (valType, error) {
 
 func (g *gen) emitValueBlockTail(block *ast.BlockExpression, tail func(ast.Statement) (valType, error)) (valType, error) {
 	if plan := g.openIndexCompound(block); plan != nil {
-		return g.emitOpenIndexCompound(plan)
+		value, err := g.emitOpenIndexCompound(plan)
+		if err == nil && value.kind != kindNever {
+			g.a.invoke(0xb6, fieldValueClass, "asOutcome", "()"+fieldValueType().descriptor(), true)
+		}
+		return value, err
 	}
 	block = g.plannedIndexBlock(block)
 	if block == nil || len(block.Body) == 0 {

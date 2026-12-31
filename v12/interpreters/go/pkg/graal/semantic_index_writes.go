@@ -84,10 +84,22 @@ func (g *gen) semanticIndexWrite(pool *constPool, typ valType, setter *callableC
 	} else {
 		a.invoke(0xb6, typ.class, "set_result", "(J"+valueType.descriptor()+")L"+outcomeClass+";", true)
 	}
-	if err := context.finishNativeIndexWrite(values[1], nil, true); err != nil {
+	// A failure is marked, as a statement raises it and a stored Error is none.
+	outcome := append([]vinfo(nil), a.stack...)
+	stored := context.fresh("indexed_value_stored")
+	a.dup()
+	a.getfield(outcomeClass, "ok", "Z")
+	a.ifBranch(0x9a, stored)
+	if err := context.emitSemanticValue(outcomeType(kindResult, unitType())); err != nil {
 		return methodInfo{}, err
 	}
-	if err := context.emitSemanticValue(outcomeType(kindResult, valueType)); err != nil {
+	a.invoke(0xb6, fieldValueClass, "asFailedWrite", "()"+fieldValueType().descriptor(), true)
+	a.areturn()
+	a.setStack(outcome)
+	a.label(stored)
+	a.popCat1()
+	context.load(values[1].slot, values[1].typ)
+	if err := context.emitSemanticValue(valueType); err != nil {
 		return methodInfo{}, err
 	}
 	a.areturn()

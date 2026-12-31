@@ -1,0 +1,50 @@
+import able.core.interfaces.{Index, IndexMut}
+import able.collections.hash_map.*
+import able.collections.array
+struct Grid { cells: Array i64 }
+struct Full {}
+impl Error for Full { fn message(self: Self) -> String { "full" }; fn cause(self: Self) -> ?Error { nil } }
+impl Index i64 i64 for Grid { fn get(self: Self, i: i64) -> !i64 { self.cells[i] } }
+impl IndexMut i64 i64 for Grid { fn set(self: Self, i: i64, v: i64) -> !void { if i == 5 { return Full {} }; self.cells[i] = v } }
+fn try(name: String, f: () -> void) -> void { do { f(); print(`${name}: ok`) } rescue { case e => print(`${name}: raised ${e.message()}`) } }
+fn put(xs: Array i64, i: i64) -> !void { xs[i] = 7 }
+fn put_maybe(xs: Array i64, i: i64) -> ?void { xs[i] = 7 }
+fn put_plain(xs: Array i64, i: i64) -> void { xs[i] = 7 }
+fn put_inferred(xs: Array i64, i: i64) { xs[i] = 7 }
+fn put_add(xs: Array i64, i: i64) -> !void { xs[i] += 7 }
+fn put_if(xs: Array i64, i: i64, b: bool) -> !void { if b { xs[i] = 7 } else { xs[i] = 8 } }
+fn put_gen<T>(xs: Array T, i: i64, v: T) -> !void { xs[i] = v }
+fn put_grid(g: Grid, i: i64) -> !void { g[i] = 7 }
+fn show(r: !void) -> void { r match { case e: Error => print(`returned ${e.message()}`), case _: void => print("done") } }
+fn main() -> void {
+  xs := [1_i64, 2]
+  g := Grid { cells: [1, 2] }
+  try("array", { => xs[10] = 1; print("not reached") })
+  try("array last", { => xs[10] = 1 })
+  try("array ok", { => xs[1] = 1 })
+  try("array add", { => xs[10] += 1; print("not reached") })
+  try("grid", { => g[10] = 1; print("not reached") })
+  try("grid full", { => g[5] = 1; print("not reached") })
+  try("grid add", { => g[1] += 1; print("reached") })
+  try("grid add far", { => g[9] += 1; print("not reached") })
+  try("plain", { => put_plain(xs, 9) })
+  try("maybe", { => put_maybe(xs, 9); print("not reached") })
+  try("loop", { => for i in 0...5 { xs[i] = i } })
+  try("if", { => if xs.len() == 2 { xs[4] = 1 }; print("not reached") })
+  try("scalar", { => ys := [1, 2, 3]; i := 7; ys[i] = 1; print(ys[0]!!) })
+  try("bools", { => ys := [true, false]; ys[-1] = true; print("not reached") })
+  show(put(xs, 9)); show(put(xs, 0)); show(put_add(xs, 9)); show(put_if(xs, 9, true)); show(put_if(xs, 1, false))
+  show(put_gen(["a"], 3, "b")); show(put_grid(g, 5)); show(put_grid(g, 9)); show(put_grid(g, 0))
+  r := (xs[10] = 1)
+  print(r match { case e: Error => e.message(), case n: i64 => `${n}` })
+  print(put_inferred(xs, 10) or { e => print(e.message()); 0 })
+  print((xs[10] = 3) or { e => -3 })
+  t := spawn { xs[10] = 1; print("not reached"); 5 }
+  print(t.value() match { case e: Error => `task: ${e.message()}`, case n: i32 => `${n}` })
+  m := #{ "a": 1 }
+  m["b"] = 2; m["b"] += 1
+  print(m["b"]!!)
+  try("map", { => m["zz"] += 1; print("not reached") })
+  k := xs.map({ x => xs[8] = x })
+  print(k.len())
+}

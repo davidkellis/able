@@ -10,6 +10,7 @@ type indexState struct {
 	indexRHS           map[*ast.IndexExpression]binding
 	indexStoredRHS     map[*ast.IndexExpression]binding
 	indexCompoundPlans map[*ast.BlockExpression]*ast.BlockExpression
+	indexFailures      map[ast.Statement]bool // clauses that give a failed read
 	propagatingIndex   *ast.IndexExpression
 	unwrappingIndex    bool // `!!`: its bounds Error is raised, not returned
 }
@@ -18,6 +19,7 @@ func (g *gen) initIndexState() {
 	g.indexRHS = map[*ast.IndexExpression]binding{}
 	g.indexStoredRHS = map[*ast.IndexExpression]binding{}
 	g.indexCompoundPlans = map[*ast.BlockExpression]*ast.BlockExpression{}
+	g.indexFailures = map[ast.Statement]bool{}
 }
 
 func (g *gen) plannedIndexBlock(block *ast.BlockExpression) *ast.BlockExpression {
@@ -42,7 +44,7 @@ func (g *gen) emitPlannedBlock(block *ast.BlockExpression) (bool, error) {
 	if plan := g.openIndexCompound(block); plan != nil {
 		value, err := g.emitOpenIndexCompound(plan)
 		if err == nil && value.kind != kindNever {
-			g.discard(value)
+			err = g.finishOpenWrite()
 		}
 		return value.kind == kindNever, err
 	}
@@ -120,6 +122,7 @@ func (g *gen) planIndexCompound(block *ast.BlockExpression) (*ast.BlockExpressio
 		sourceOrigins[node] = sourceFile(block, g.file)
 	}
 	g.indexCompoundPlans[block] = planned
+	g.indexFailures[failure] = true
 	return planned, nil
 }
 

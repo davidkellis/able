@@ -1,0 +1,31 @@
+fn main() -> void {
+  p := dyn.def_package("lab")!!
+  p.def([
+   "struct Full {}", "impl Error for Full { fn message(self: Self) -> String { \"full\" }; fn cause(self: Self) -> ?Error { nil } }",
+   "import able.core.interfaces.{Index, IndexMut}",
+   "struct Grid { cells: Array i64 }",
+   "impl Index i64 i64 for Grid { fn get(self: Self, i: i64) -> !i64 { self.cells[i] } }",
+   "impl IndexMut i64 i64 for Grid { fn set(self: Self, i: i64, v: i64) -> !void { if i == 5 { return Full {} }; self.cells[i] = v } }",
+   "fn stmt(xs, i) { xs[i] = 1; 5 }",
+   "fn typed(xs: Array i64, i: i64) { xs[i] = 1; 5 }",
+   "fn add(xs, i) { xs[i] += 1; 5 }",
+   "fn plain(xs, i) -> void { xs[i] = 1 }",
+   "fn put(xs, i) -> !void { xs[i] = 1 }",
+   "fn put_typed(xs: Array i64, i: i64) -> !void { xs[i] = 1 }",
+   "fn value(xs, i) { r := (xs[i] = 4); r }",
+   "fn grid() { Grid { cells: [1, 2] } }",
+   "fn gstmt(g: Grid, i: i64) { g[i] = 1; 5 }",
+  ].join("\n"))!!
+  dynimport lab.{stmt, typed, add, plain, put, put_typed, value, grid, gstmt}
+  xs := [1_i64, 2]
+  g := grid()
+  do { print(stmt(xs, 9)) } rescue { case e => print(`stmt: raised ${e.message()}`) }
+  do { print(typed(xs, 9)) } rescue { case e => print(`typed: raised ${e.message()}`) }
+  do { print(add(xs, 9)) } rescue { case e => print(`add: raised ${e.message()}`) }
+  do { plain(xs, 9); print("no") } rescue { case e => print(`plain: raised ${e.message()}`) }
+  do { print(stmt(g, 5)) } rescue { case e => print(`grid: raised ${e.message()}`) }
+  do { print(gstmt(g, 5)) } rescue { case e => print(`gstmt: raised ${e.message()}`) }
+  do { print(gstmt(g, 1)) } rescue { case e => print(`gstmt: raised ${e.message()}`) }
+  print(put(xs, 9) or { e => e.message() }); print(put_typed(xs, 9) or { e => e.message() }); print(put(xs, 1) or { e => e.message() })
+  print(value(xs, 9) or { e => e.message() }); print(value(xs, 1))
+}

@@ -1,0 +1,20 @@
+{
+  "description": "Failed index writes in code loaded at run time",
+  "expect": {
+    "stdout": [
+      "stmt: raised index 9 out of bounds for length 2",
+      "typed: raised index 9 out of bounds for length 2",
+      "add: raised index 9 out of bounds for length 2",
+      "plain: raised index 9 out of bounds for length 2",
+      "grid: raised full",
+      "gstmt: raised full",
+      "5",
+      "index 9 out of bounds for length 2",
+      "index 9 out of bounds for length 2",
+      "void",
+      "index 9 out of bounds for length 2",
+      "4"
+    ],
+    "exit": 0
+  }
+}

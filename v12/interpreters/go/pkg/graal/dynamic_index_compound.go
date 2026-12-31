@@ -138,6 +138,7 @@ func (g *gen) openIndexCompoundClass(class string, plan *openIndexCompound, lite
 	compute := context.fresh("index_update_compute")
 	a.ifBranch(0x99, compute)
 	a.aload(current.slot)
+	a.invoke(0xb6, fieldValueClass, "asFailedWrite", "()"+fieldValueType().descriptor(), true)
 	a.areturn()
 	a.setStack(nil)
 	a.label(compute)

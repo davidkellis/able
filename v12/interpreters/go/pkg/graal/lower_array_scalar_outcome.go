@@ -139,12 +139,14 @@ func (g *gen) emitScalarOutcomeIndexValue(expr *ast.IndexExpression, value ast.E
 	}
 	g.a.setStack(prefix)
 	g.a.label(bad)
-	if !site.write || wantValue {
-		if err := g.emitScalarIndexError(site, expr); err != nil {
-			return valType{}, true, err
-		}
+	failure := site
+	failure.outcome = !site.write || wantValue // an unused write raises
+	if err := g.emitScalarIndexError(failure, expr); err != nil {
+		return valType{}, true, err
 	}
-	g.a.gotoLabel(done)
+	if failure.outcome {
+		g.a.gotoLabel(done)
+	}
 	success := append([]vinfo(nil), prefix...)
 	if !site.write {
 		success = append(success, site.array.elem.vinfo())

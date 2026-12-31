@@ -520,6 +520,9 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 			return false, err
 		}
 	}
+	if g.indexFailures[stmt] {
+		return true, g.emitRaise(stmt.(ast.Expression))
+	}
 	switch n := stmt.(type) {
 	case *ast.PropagationExpression, *ast.UnwrapExpression:
 		typ, err := g.emitTransferExpr(n.(ast.Expression))

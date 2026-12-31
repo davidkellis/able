@@ -386,7 +386,7 @@ Type constraints restrict the types that can be used for a generic type paramete
     fn keep(last: Slot, e: IOError) -> !void { last.error = e }  ## the Error: it fits
     fn bad_pop(xs: Array i64) -> !void { xs.pop() }          ## error: ?i64 fits no member
     ```
-    The error of an indexed assignment that fails (§14.1.1) is ignored here as it is after an assignment in the middle of a body: `put([])` returns `void`. To report it, propagate it (`(xs[0] = 7)!`) or call the setter (`xs.set(0, 7)`, a method of `able.collections.array`, returns `!void`).
+    The error of an indexed assignment that fails (§14.1.1) is the result when the union can hold any `Error`: `put([])` returns the `IndexError`. In a function that returns `?void` or `BadName | void` it is raised, as after an assignment in the middle of a body.
 - HKTs (higher-kinded interfaces):
   - V12 has one higher-kinded form: an explicit interface self pattern such as
     `for M _` (or a multi-parameter pattern containing additional `_`
@@ -1323,7 +1323,7 @@ No pattern is impossible against an interface component, a type parameter, or a 
 4.  **Scope**: `:=` introduces bindings into the current lexical scope. `=` operates on existing bindings/locations found according to lexical scoping rules.
 5.  **Type Checking**: The compiler checks for compatibility between the type of the `Expression` and the structure expected by the `Pattern`/`LHS`. Type inference applies where possible. A binding keeps the type it was declared with (§5.1.3).
 6.  **Result Value and Truthiness**:
-    *   Success: A simple assignment or declaration of a single value evaluates to the **RHS value assigned to the LHS location**, including a variable, field, or indexed location. Required language-level conversions are applied before both storage and the successful assignment result. For example, `x: i64 := 0; r := (x = 13_i32)` stores an `i64` in `x` and yields an `i64` for `r`: the explicit suffix fixes the literal's source type, and assignment then widens that value. Indexed assignment returns that value after `IndexMut.set` succeeds; it does not return the setter's `void` success value (§14.1.1). Destructuring continues to return the original RHS after the entire pattern succeeds; it does not return the individual bindings created by the pattern. In boolean contexts, the result is truthy unless the value itself is falsy by §6.11 (e.g., `nil`, `false`, or an `Error`).
+    *   Success: A simple assignment or declaration of a single value evaluates to the **RHS value assigned to the LHS location**, including a variable, field, or indexed location. Required language-level conversions are applied before both storage and the successful assignment result. For example, `x: i64 := 0; r := (x = 13_i32)` stores an `i64` in `x` and yields an `i64` for `r`: the explicit suffix fixes the literal's source type, and assignment then widens that value. Indexed assignment returns that value after `IndexMut.set` succeeds; it does not return the setter's `void` success value; when `set` fails, the assignment evaluates to the error, and one whose value is not used raises it (§14.1.1). Destructuring continues to return the original RHS after the entire pattern succeeds; it does not return the individual bindings created by the pattern. In boolean contexts, the result is truthy unless the value itself is falsy by §6.11 (e.g., `nil`, `false`, or an `Error`).
     *   Failure: see item 2.
 
 #### 5.3.1. Mutable Reassignment (`=`)
@@ -1892,7 +1892,7 @@ See Section [7.4](#74-function-invocation).
 
 `if/elsif/else`, `match`, `breakpoint`, `rescue`, `do`, `:=`, `=` evaluate to values. See Section [8](#8-control-flow) and Section [11](#11-error-handling). Loops (`while`, `for`) evaluate to `void` on normal completion; `break` can supply the loop's value.
 
-Assignment/Declaration results: Both `=` and `:=` evaluate to the RHS value; an indexed assignment evaluates to `!Value`, carrying the setter's error (§14.1.1). A pattern that may fail appears only in the forms of §5.2, which say what failure does.
+Assignment/Declaration results: Both `=` and `:=` evaluate to the RHS value; an indexed assignment evaluates to `!Value`, carrying the setter's error, which is raised when the value is not used (§14.1.1). A pattern that may fail appears only in the forms of §5.2, which say what failure does.
 
 ### 6.6. String Interpolation
 
@@ -2016,7 +2016,8 @@ arr: Array i32 = []   ## Explicit type annotation
 Indexing (returns an `IndexError` value on out-of-bounds):
 ```able
 x = arr[i]                 ## Read element, or return IndexError
-arr[i] = v                 ## Return the assigned value, or the setter's IndexError
+arr[i] = v                 ## Write element, or raise the IndexError
+r := (arr[i] = v)          ## The assigned value, or the setter's IndexError
 ```
 
 Safe access:
@@ -2073,7 +2074,7 @@ host slice or Array view.
 
 #### Semantics
 
--   Bounds: `arr[i]` and `arr[i] = v` surface `IndexError` via the `Index`/`IndexMut` result (`!`) on out-of-bounds. `get`/`pop` return `?T`.
+-   Bounds: `arr[i]` and `arr[i] = v` surface `IndexError` via the `Index`/`IndexMut` result (`!`) on out-of-bounds; a write whose value is not used raises it (§14.1.1). `get`/`pop` return `?T`.
 -   Direct `set(i, value)` returns `void` after a successful write, even when
     the stored element is `nil`, `false`, or an `Error`. Indexed assignment
     retains its assigned-value result (§5.3 and §14.1.1); assigning `nil`
@@ -6316,6 +6317,11 @@ interface IndexMut Key Value for Self {
 -   `receiver[key]` desugars to `receiver.Index.get(key)` and returns `!Value`.
 -   `receiver[key] = value` requires both `Index` + `IndexMut` and uses `receiver.IndexMut.set(key, value)` to perform the write. The method still returns `!void`; the assignment expression returns the RHS value passed to the setter on success, or the setter's `Error` on failure. Its result is therefore `!Value`. A direct call to `set` continues to return `!void`. Any conversion required for `Value` is completed before evaluating the receiver or key. In dynamic code, where `Value` is known only from the receiver, the conversion happens after the receiver and before the key. The RHS, receiver, and key are each evaluated once, in that order (§5.3.1); the assignment does not call `get` to read the value back.
 -   For `receiver[key] OP= value`, evaluate the RHS, receiver, and key once, in that order, then call `Index.get`. If the getter returns an `Error`, return that same Error without applying the operator or calling `set`. Otherwise compute the new value with the corresponding operator and call `IndexMut.set` once. Return the computed value on setter success, or the setter's Error on failure. Operator exceptions retain their ordinary raising behavior.
+-   An indexed assignment, plain or compound, whose value is not used raises the error of the setter, or of the getter for `OP=`. A failed write is a mistake in the program far more often than an expected outcome, and a dropped error would hide it. It is raised as by `raise`: `rescue` catches it, and in a task it fails that task. The value is not used when the assignment is a statement in the middle of a body, in a loop body, or at the end of a body that returns `void`; §4.1.7 says what happens at the end of a `-> !void` function. To handle the error as a value, use the assignment as one: `(xs[i] = v) or { e => ... }`, `(xs[i] = v)!`.
+    ```able
+    fn fill(xs: Array i64) -> void { xs[0] = 7 }     ## fill([]) raises IndexError
+    ok := (xs[9] = 7) or { _ => 0 }                  ## the error as a value
+    ```
 -   Implementations should surface `IndexError` (or a subtype implementing `Error`) when `key` is invalid so callers can propagate or inspect it.
 
 In statically checked code, indexing retains its `!Value` type; it does not
@@ -6323,8 +6329,8 @@ implicitly select the successful `Value` alternative. Before accessing a field,
 calling a method, invoking a callable, or applying an operator that requires
 `Value`, the caller must handle, propagate, or narrow the possible `Error`
 (§11.2). For example, use `(people[0] or { err => raise err }).name` when `name`
-belongs to the element type. Storing, returning, inspecting, or discarding the
-entire indexed result does not require unwrapping it. Code executing in the
+belongs to the element type. Storing, returning, or inspecting the entire
+indexed result does not require unwrapping it. Code executing in the
 dynamic realm retains the runtime checks specified in §6.10.
 
 Example:

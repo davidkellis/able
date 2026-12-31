@@ -6,7 +6,7 @@
       "7",
       "add: done",
       "12",
-      "put_far: done",
+      "put_far: index 10 out of bounds for length 2",
       "put_far_checked: index 10 out of bounds for length 2",
       "put_key: done",
       "5",

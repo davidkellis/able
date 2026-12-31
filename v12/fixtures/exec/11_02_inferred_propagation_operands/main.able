@@ -27,7 +27,7 @@ fn mat(xs: Array i32) { xs[1]! match { case 1 => 10, case _ => 20 } }
 fn cast(xs: Array i32) { xs[1]! as i64 }
 fn lg(xs: Array i32) { xs[0]! == 1 && xs[1]! == 2 }
 fn ret(xs: Array i32) { return xs[1]! }
-fn setat(xs: Array i32, at: i64) { xs[at] = 5; (xs[at] = 6)! }
+fn setat(xs: Array i32, at: i64) { (xs[at] = 6)! }
 fn gen<T>(xs: Array T, at: i64) { xs[at]! }
 fn getm(m: HashMap String i32) { m["z"]! }
 fn local() { ys := [1, 2, 3]; ys[5]! }

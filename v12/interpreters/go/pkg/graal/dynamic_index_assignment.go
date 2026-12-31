@@ -42,7 +42,7 @@ func (g *gen) emitOpenIndexAssignment(target *ast.IndexExpression, rhs ast.Expre
 		if keep {
 			g.a.invoke(0xb6, fieldValueClass, "asOutcome", "()"+fieldValueType().descriptor(), true)
 		} else {
-			g.a.popCat1()
+			err = g.finishOpenWrite()
 		}
 	}
 	return err
