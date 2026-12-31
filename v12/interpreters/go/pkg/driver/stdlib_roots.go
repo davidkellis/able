@@ -325,6 +325,9 @@ func buildStdlibCollisionError(selected *stdlibRootGroup, conflicts []*stdlibRoo
 			conflict.sourceLabel(),
 			conflict.canonicalRoot,
 		)
+		if _, cached := conflict.sources[StdlibSourceCache]; cached {
+			builder.WriteString("\nthe second is the installed copy; choose the first with `able override add <stdlib git url> <directory>`, or use an ABLE_HOME without an installed copy")
+		}
 	}
 	return fmt.Errorf("%s", builder.String())
 }

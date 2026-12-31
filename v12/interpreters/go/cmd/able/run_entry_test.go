@@ -612,6 +612,7 @@ fn main() {
 		envSrc,
 		"distinct visible stdlib root (cache)",
 		cacheSrc,
+		"able override add",
 	)
 }
 
@@ -670,6 +671,7 @@ fn main() {
 		envSrc,
 		"distinct visible stdlib root (cache)",
 		cacheSrc,
+		"able override add",
 	)
 }
 
