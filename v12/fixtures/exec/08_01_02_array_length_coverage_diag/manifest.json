@@ -1,0 +1,13 @@
+{
+  "description": "Array patterns that leave a length or an element out",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/08_01_02_array_length_coverage_diag/main.able:1:30 typechecker: non-exhaustive match: no clause covers every value of Array i32; add those cases or `case _ =>`, or use `match?` (spec 8.1.2)",
+      "typechecker: v12/fixtures/exec/08_01_02_array_length_coverage_diag/main.able:2:30 typechecker: non-exhaustive match: no clause covers every value of Array i32; add those cases or `case _ =>`, or use `match?` (spec 8.1.2)",
+      "typechecker: v12/fixtures/exec/08_01_02_array_length_coverage_diag/main.able:3:30 typechecker: non-exhaustive match: no clause covers every value of Array i32; add those cases or `case _ =>`, or use `match?` (spec 8.1.2)",
+      "typechecker: v12/fixtures/exec/08_01_02_array_length_coverage_diag/main.able:4:30 typechecker: non-exhaustive match: no clause covers every value of Array i32; add those cases or `case _ =>`, or use `match?` (spec 8.1.2)",
+      "typechecker: v12/fixtures/exec/08_01_02_array_length_coverage_diag/main.able:5:80 typechecker: unreachable clause: earlier clauses already match these values",
+      "typechecker: v12/fixtures/exec/08_01_02_array_length_coverage_diag/main.able:6:33 typechecker: non-exhaustive match: no clause covers every value of Array ?i32; add those cases or `case _ =>`, or use `match?` (spec 8.1.2)"
+    ]
+  }
+}

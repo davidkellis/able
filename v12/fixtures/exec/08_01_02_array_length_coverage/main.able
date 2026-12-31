@@ -1,0 +1,19 @@
+struct P { x: i32 }
+union V = Array i32 | String
+fn sum(xs: Array i32) -> i32 { xs match { case [] => 0, case [first, ...rest] => first + sum(rest) } }
+fn two(xs: Array P) -> String { xs match { case [a, b, ...] => `many ${a.x}`, case [P { x }] => `one ${x}`, case [] => "none" } }
+fn opt(xs: ?Array i32) -> i32 { xs match { case nil => -1, case [_, _, ...r] => r.len() as i32, case [x] => x, case [] => 0 } }
+fn mixed(v: V) -> String { v match { case [] => "empty", case [n, ...] => `${n}`, case s: String => s } }
+fn gen<T>(xs: Array T) -> bool { xs match { case [] => true, case [_, ...] => false } }
+fn more(xs: Array i32) -> i32 { xs match { case [1, ...] => 1, case [a] if a > 5 => 5, case [] => 0, case [a, ...rest] => a } }
+fn guarded(xs: Array i32) -> i32 { if xs.len() == 0 { return 0 }; [a, ...] := xs else { return 1 }; a }
+fn all(xs: Array (?i32)) -> i32 { xs match { case [] => 0, case [nil, ...] => 1, case [_, ...] => 2 } }
+fn main() -> void {
+  print(sum([1, 2, 3])); print(two([P { x: 1 }, P { x: 2 }])); print(two([P { x: 1 }])); print(two([]))
+  print(opt(nil)); print(opt([5, 6, 7])); print(opt([9])); print(opt([]))
+  print(mixed([4])); print(mixed("s")); print(gen(["x"])); print(more([7, 8])); print(more([1])); print(guarded([3])); print(all([nil]))
+  p := dyn.def_package("lab")!!
+  p.def("fn sum(xs: Array i32) -> i32 { xs match { case [] => 0, case [first, ...rest] => first + sum(rest) } }")!!
+  dynimport lab.{sum::dsum}
+  print(dsum([1, 2, 3]))
+}
