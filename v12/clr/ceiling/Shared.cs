@@ -49,6 +49,7 @@ static class Host {
     }
 
     static int Main(string[] args) {
+        double start = Environment.TickCount64 / 1000.0;
         var body = Programs.find(args[0]);
         int runs = int.Parse(args[1]);
         var rest = args[2..];
@@ -60,6 +61,8 @@ static class Host {
                 for (int i = 0; i < runs; i++) { body(rest); Out.flush(); mark?.WriteByte(1); }
             } catch (Exception e) { failed = e; }
         }).Join();
+        if (Environment.GetEnvironmentVariable("CEILING_GC") != null)
+            Console.Error.WriteLine($"gc: {GC.CollectionCount(0)} {GC.CollectionCount(1)} {GC.CollectionCount(2)} collections, paused {GC.GetTotalPauseDuration().TotalSeconds:F2} of {Environment.TickCount64 / 1000.0 - start:F2} s, {GC.GetTotalAllocatedBytes() >> 20} MB allocated");
         if (failed != null) { Console.Error.WriteLine(failed); return 1; }
         return 0;
     }
