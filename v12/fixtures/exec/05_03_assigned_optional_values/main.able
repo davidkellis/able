@@ -1,0 +1,13 @@
+struct Node { value: i64, next: ?Node }
+
+## The value of an assignment is what was assigned, so it needs no unwrapping
+## (spec 5.3 item 6).
+fn main() -> void {
+  best: ?i64 := nil
+  print((best = 4_i64) + 1)
+  node := Node { value: 1, next: nil }
+  print((node.next = Node { value: 2, next: nil }).value)
+  cells: Array ?i64 := [nil]
+  print(((cells[0] = 7_i64) or { 0 }) + 1)
+  print(best or { 0 })
+}

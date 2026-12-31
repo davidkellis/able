@@ -1,0 +1,13 @@
+{
+  "description": "A package variable has the type its declaration gives, a literal its default",
+  "expect": {
+    "stdout": [
+      "4",
+      "7",
+      "2.0",
+      "1",
+      "[a, a]"
+    ],
+    "exit": 0
+  }
+}

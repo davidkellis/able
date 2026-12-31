@@ -1239,5 +1239,14 @@
   {"id": "exec/05_01_package_variables_any_order", "status": "seeded", "spec_sections": ["5.1.4"], "focus": "Package variables above their declaration"},
   {"id": "exec/05_01_package_variables_any_order_diag", "status": "seeded", "spec_sections": ["5.1.4"], "focus": "Package variables above their declaration"},
   {"id": "exec/08_02_range_declarations", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "Methods and implementations for ranges of every integer type"},
-  {"id": "exec/08_02_range_declarations_diag", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "Methods and implementations for ranges of every integer type"}
+  {"id": "exec/08_02_range_declarations_diag", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "Methods and implementations for ranges of every integer type"},
+  {"id": "exec/05_01_package_variable_declared_types", "status": "seeded", "spec_sections": ["5.1.2", "5.1.4"], "focus": "A package variable has the type its declaration gives, a literal its default"},
+  {"id": "exec/05_01_package_variable_declared_types_diag", "status": "seeded", "spec_sections": ["5.1.2", "5.1.4"], "focus": "A literal package variable does not wait for a wider assignment; open type arguments need an annotation"},
+  {"id": "exec/11_05_void_result_branches", "status": "seeded", "spec_sections": ["4.1.7", "11.5"], "focus": "Branches of a !void body complete with void, a bare return or an Error"},
+  {"id": "exec/11_05_void_result_branches_diag", "status": "seeded", "spec_sections": ["4.1.7", "11.5"], "focus": "A branch of a !void body that ends in a value is named with its type"},
+  {"id": "exec/06_08_joined_number_types", "status": "seeded", "spec_sections": ["6.8", "8.1.1", "11.2.4", "11.3.2"], "focus": "Numbers of two types that meet in an array, or, or rescue keep their types"},
+  {"id": "exec/06_08_joined_number_types_diag", "status": "seeded", "spec_sections": ["6.8", "8.1.1"], "focus": "Numbers of two types in an array form a union, which is not Numeric"},
+  {"id": "exec/06_01_range_literal_type_arguments", "status": "seeded", "spec_sections": ["6.1.1", "6.8", "7.1.4"], "focus": "Literal ranges and arrays take type arguments from the other arguments and the context"},
+  {"id": "exec/06_01_range_literal_type_arguments_diag", "status": "seeded", "spec_sections": ["6.1.1", "7.1.4"], "focus": "A literal must fit the type the range or the other argument fixed"},
+  {"id": "exec/05_03_assigned_optional_values", "status": "seeded", "spec_sections": ["5.3"], "focus": "Assigning to an optional place yields the value that was given"}
 ]

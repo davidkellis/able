@@ -1,0 +1,22 @@
+import able.collections.hash_set.{HashSet}
+
+## No use of a package variable changes its type or completes it (spec 5.1.4).
+count := 0
+steps := 0
+limit := 1
+seen := HashSet.new()
+log := []
+
+fn set(n: i64) -> void { count = n }
+fn walk(n: i64) -> void { steps += n }
+limit = 5_i64
+
+fn main() -> void {
+  set(4)
+  walk(2)
+  log.push("a")
+  seen.add("b")
+  local := 0
+  local = 7_i64       ## a local literal still takes the first value's type
+  print(local)
+}

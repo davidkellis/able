@@ -1,0 +1,10 @@
+{
+  "description": "A literal must fit the type the range or the other argument fixed",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_01_range_literal_type_arguments_diag/main.able:5:23 typechecker: type parameter T inferred as u8 but argument 2 has type i32",
+      "typechecker: v12/fixtures/exec/06_01_range_literal_type_arguments_diag/main.able:5:23 typechecker: literal 300 does not fit in u8",
+      "typechecker: v12/fixtures/exec/06_01_range_literal_type_arguments_diag/main.able:6:14 typechecker: literal 300 does not fit in u8"
+    ]
+  }
+}

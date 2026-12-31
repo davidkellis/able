@@ -1,0 +1,25 @@
+struct Boom {}
+impl Error for Boom { fn message(self: Self) -> String { "boom" } }
+
+fn kind(value: i32 | i64 | f64) -> String {
+  value match { case _: i32 => "i32", case _: i64 => "i64", case _: f64 => "f64" }
+}
+fn risky(n: i32) -> i32 { if n == 0 { raise Boom {} }; n }
+
+fn main() -> void {
+  a: i32 := 1
+  b: i64 := 2
+  for value in [a, b] { print(kind(value)) }
+  for value in [1.5, 2] { print(kind(value)) }
+  none: ?i32 := nil
+  print(kind(none or { b }))
+  print(kind(risky(0) rescue { case _ => b }))
+  wide: Array i64 := [a, b]                     ## the expected type converts
+  print(wide)
+  big: ?i64 := nil
+  count := big or { 0 }                         ## a literal adopts i64
+  count = b
+  print(count)
+  total: i64 := none or { b }
+  print(total)
+}

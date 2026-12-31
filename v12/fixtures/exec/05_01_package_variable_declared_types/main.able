@@ -1,0 +1,26 @@
+import able.collections.hash_set.{HashSet}
+
+## A package variable takes its type from its declaration alone (spec 5.1.4).
+total: i64 := 0
+hits := 0_i64
+ratio := 1.5
+seen: HashSet String := HashSet.new()
+log: Array String := []
+
+fn note(name: String, n: i64) -> void {
+  total = n
+  hits += n
+  ratio = n as f64 / 2
+  seen.add(name)
+  log.push(name)
+}
+
+fn main() -> void {
+  note("a", 3)
+  note("a", 4)
+  print(total)
+  print(hits)
+  print(ratio)
+  print(seen.len())
+  print(log)
+}

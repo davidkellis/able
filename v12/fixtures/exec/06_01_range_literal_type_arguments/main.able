@@ -1,0 +1,33 @@
+## A range of literals is a literal-only expression: it takes the type the
+## other arguments give the parameter, in either order (spec 6.1.1, 7.1.4).
+fn near<T>(range: Range T, other: T) -> T { other }
+fn within<T>(value: T, range: Range T) -> bool where T: Ord { value >= range.start && value <= range.end }
+fn keep<T>(values: Array T, value: T) -> Array T { values.push(value); values }
+fn ends(ranges: Array (Range i64)) -> i64 {
+  total: i64 := 0
+  for range in ranges { total += range.end }
+  total
+}
+
+struct Slot T { value: ?T }
+fn held<T>(slot: Slot T, other: T) -> T { slot.value or { other } }
+
+fn main() -> void {
+  n: i64 := 5
+  print(near(1_i64..9, 4))
+  print(near(0..3, n))
+  print(near(0..n, 4))
+  print(within(n, 0..9))
+  print(within(12, 0..n))
+  print(3.within(1_i64..4))
+  print(keep([1_i64], 4))
+  print(keep([], 4_u8))
+  print(keep([1], n))
+  print(ends([1..2, 0..n]))
+  range: Range i64 := 0..3
+  print(range.end + n)
+  print(held(Slot { value: nil }, n))      ## the open literal waits for n
+  empty: ?(Slot i64) := nil
+  slot := empty or { Slot { value: nil } } ## and takes the success type here
+  print(slot.value or { 6 })
+}
