@@ -92,8 +92,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
   as it may call a later function? Now: rejected as undefined.
 - Import cycles: rejected, not mentioned.
 - `5..4` counts down (8.2.5), not mentioned.
-- May a bound fix a type parameter (`C: Src V` fixing `V`, 7.1.4)? Now: no, the
-  message asks for the type argument.
 - May the outer expected type bind an inner call's parameter before its argument is
   inferred (`m: Any1 u8 := one(eq(1))`, 7.1.4)? Now: no.
 - Does `[]` in one branch of `if` or `match` take the other branch's type?

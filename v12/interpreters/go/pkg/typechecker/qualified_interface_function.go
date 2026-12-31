@@ -76,60 +76,6 @@ func interfaceSelfReceiver(typ Type) bool {
 	return false
 }
 
-// inferQualifiedInterfaceArguments completes the interface arguments that a
-// call such as `Mul.mul(v, 2_i64)` does not mention, here Output, from the
-// one implementation for the receiver that agrees with the known ones.
-func (c *Checker) inferQualifiedInterfaceArguments(fn FunctionType, subst map[string]Type) {
-	receiver := subst[fn.receiverParam]
-	if fn.receiverParam == "" || receiver == nil || isUnknownType(receiver) {
-		return
-	}
-	for _, obligation := range fn.Obligations {
-		parameter, ok := obligation.Subject.(TypeParameterType)
-		if !ok || parameter.ParameterName != fn.receiverParam {
-			continue
-		}
-		iface, declared, ok := interfaceFromType(obligation.Constraint)
-		if !ok || len(declared) == 0 {
-			continue
-		}
-		// What the call left open is Unknown while an implementation is sought.
-		bound, undetermined := cloneTypeMap(subst), map[string]bool{}
-		for _, parameter := range fn.TypeParams {
-			if strings.HasPrefix(parameter.Name, namespaceInterfaceParameterPrefix) &&
-				(subst[parameter.Name] == nil || isUnknownType(subst[parameter.Name]) || isPendingIntegerLiteral(subst[parameter.Name])) {
-				undetermined[parameter.Name] = true
-				bound[parameter.Name] = UnknownType{}
-			}
-		}
-		known := make([]Type, len(declared))
-		open := false
-		for i, argument := range declared {
-			known[i] = substituteType(argument, bound)
-			open = open || typeMentionsParameters(argument, undetermined)
-		}
-		if !open {
-			continue
-		}
-		matches, _ := c.collectImplementationMatches(typeWithoutLiteralMetadata(receiver), iface, known)
-		if len(matches) != 1 {
-			continue
-		}
-		for i, argument := range declared {
-			if i >= len(matches[0].actualArgs) || !typeMentionsParameters(argument, undetermined) {
-				continue
-			}
-			found := map[string]Type{}
-			c.inferTypeArguments(argument, matches[0].actualArgs[i], found, nil, -1)
-			for name, typ := range found {
-				if undetermined[name] {
-					subst[name] = typ
-				}
-			}
-		}
-	}
-}
-
 // openAliasQualifier reads an alias with parameters used as a qualifier
 // (`type FromInt B = Conv i32 B; FromInt.conv(p, 1)`): the parameters are
 // inferred like the arguments an interface name leaves open. It returns them

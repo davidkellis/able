@@ -61,6 +61,7 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 		}
 		types[i], done[i] = typ, true
 	}
+	g.bindThroughBounds(tmpl, bound, params)
 	if g.hinted && tmpl.fn.ReturnType != nil {
 		candidate := copyEnv(bound)
 		previous := currentTypes()
@@ -102,6 +103,12 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 	// A generic closure waits for the arguments that fix its parameter types,
 	// wherever they stand (`apply(identity, 4)`).
 	order := literalsLast(call.Arguments)
+	if len(tmpl.openBounds(bound, params)) != 0 {
+		// A bound on another argument may decide the type of a plain literal.
+		slices.SortStableFunc(order, func(a, b int) int {
+			return boolOrder(untypedNumber(call.Arguments[a]), untypedNumber(call.Arguments[b]))
+		})
+	}
 	for waiting := true; waiting; {
 		var pending error
 		progress := false
@@ -123,6 +130,7 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 				if err := bind(i, typ); err != nil {
 					return nil, nil, err
 				}
+				g.bindThroughBounds(tmpl, bound, params)
 			}
 			types[i], done[i], progress = typ, true, true
 		}
@@ -187,6 +195,16 @@ func literalsLast(args []ast.Expression) []int {
 		}
 	}
 	return order
+}
+
+func boolOrder(a, b bool) int {
+	switch {
+	case a == b:
+		return 0
+	case b:
+		return -1
+	}
+	return 1
 }
 
 func hasTypedElement(literal *ast.ArrayLiteral) bool {

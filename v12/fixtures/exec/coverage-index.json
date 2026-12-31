@@ -1332,5 +1332,9 @@
   {"id": "exec/14_01_01_unused_index_writes", "status": "seeded", "spec_sections": ["14.1.1", "4.1.7"], "focus": "An indexed assignment whose value is unused raises the setter's error; at the end of a -> !void function it is returned"},
   {"id": "exec/14_01_01_unused_index_writes_flow", "status": "seeded", "spec_sections": ["14.1.1", "4.1.7"], "focus": "Failed index writes in branches, lambdas, generators and unions; stored errors are no failure"},
   {"id": "exec/14_01_01_unused_index_writes_runtime", "status": "seeded", "spec_sections": ["14.1.1", "4.1.7", "6.10"], "focus": "Failed index writes in code loaded at run time"},
-  {"id": "exec/14_01_01_unused_index_writes_runtime_flow", "status": "seeded", "spec_sections": ["14.1.1", "4.1.7", "6.10"], "focus": "Compound, nested and stored-error index writes at run time"}
+  {"id": "exec/14_01_01_unused_index_writes_runtime_flow", "status": "seeded", "spec_sections": ["14.1.1", "4.1.7", "6.10"], "focus": "Compound, nested and stored-error index writes at run time"},
+  {"id": "exec/07_01_04_bound_type_arguments", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "Type parameters that only the bounds of a function mention (bound_type_arguments)"},
+  {"id": "exec/07_01_04_bound_type_arguments_forms", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "Type parameters that only the bounds of a function mention (bound_type_arguments_forms)"},
+  {"id": "exec/07_01_04_bound_type_arguments_diag", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "Type parameters that only the bounds of a function mention (bound_type_arguments_diag)"},
+  {"id": "exec/07_01_04_bound_type_arguments_runtime", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "Type parameters that only the bounds of a function mention (bound_type_arguments_runtime)"}
 ]

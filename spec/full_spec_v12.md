@@ -2778,6 +2778,20 @@ fn process(x: i32) -> String {
 - **Argument positions:** When a generic call is an argument of an enclosing call, its expected type is the enclosing callee's parameter type at that position, after substituting the enclosing call's explicit type arguments, its receiver's type arguments, and the type arguments bound by earlier arguments. The argument is inferred without an expected type if that parameter type still mentions an unbound type parameter of the enclosing call, or if the enclosing call is overloaded and the candidates remaining after arity filtering (§7.7) do not all have the same parameter type at that position. Inference therefore stays local to each call; type parameters of two calls are never solved together.
 - **Expected interface types:** If the expected type is an interface application `I A1 … An` and the call's result type is a nominal type `N T1 … Tm` other than `I`, inference considers the implicit implementations of `I` for `N` (§10.2.5). If exactly one most-specific implementation `impl I B1 … Bn for N P1 … Pm` applies, unifying its `Bi` with the `Ai` binds the call's remaining type parameters, and the result is upcast through that same implementation (§10.3.4). If no implementation or no single most-specific one applies, the expected type binds nothing and ordinary assignability reports any mismatch.
 - **Precedence:** Types of the arguments bind first. The expected type binds only parameters that are still unbound and must agree with existing bindings, because inference is invariant. An unsuffixed literal argument does not bind a parameter by itself; it stays pending (§6.1.1, rule 4) and adopts the type the expected type resolves, falling back to its default only when nothing else constrains it. The same holds for an array or map literal of such literals, and for a name that one declared and no use has decided yet (§5.1.2): `same([1], [2_i64])` has `T = Array i64`.
+- **Type parameters that only bounds mention:** When the type of a bound's subject is known and the interface's arguments mention a parameter that is still open, the compiler looks for the ways in which that type has the interface: by its own bounds (for a type parameter of the enclosing function), as an interface value, or by a visible implementation (§13.5), also through an interface that extends it (§10.1.2). If exactly one agrees with what is known, it binds the open parameters, before the expected type does. If several do, the expected type or another argument has to decide; otherwise the call is an error that lists them and shows the explicit form.
+
+  ```able
+  interface Source V for T { fn next_value(self: Self) -> V }
+  impl Source i32 for Ones { ... }
+  impl Source i64 for Two { ... }
+  impl Source String for Two { ... }
+  fn take<C, V>(c: C) -> V where C: Source V { c.next_value() }
+
+  take(Ones {})                 ## V = i32
+  text: String := take(Two {})  ## V = String, from the expected type
+  # take(Two {})                ## error: Two implements Source String and Source i64
+  take<Two, i64>(Two {})        ## OK
+  ```
 - **Widening to the expected type:** If the call's result type under those bindings is not assignable to the expected type, inference is repeated with the expected type first: explicit type arguments and receiver bindings stay fixed, the expected type (including the interface rule above) binds the parameters it determines, and the arguments bind only the parameters left unbound. The repeated inference is used when every argument is assignable to its substituted parameter type, using the conversions of §4.1.7 (upcasts into a union, a nullable type, or an interface), and the new result is assignable to the expected type. Otherwise the original bindings stand and ordinary assignability reports the mismatch. A call whose result already fits keeps its argument bindings. For an overloaded callee, this step applies only to the candidate that overload resolution selected (§7.7); it never changes which candidate is selected.
 
   ```able

@@ -1,0 +1,11 @@
+interface Source V for T { fn next_value(self: Self) -> V }
+struct Two {}
+struct None {}
+impl Source i64 for Two { fn next_value(self: Self) -> i64 { 2 } }
+impl Source String for Two { fn next_value(self: Self) -> String { "two" } }
+fn take<C, V>(c: C) -> V where C: Source V { c.next_value() }
+fn main() -> void {
+  take(Two {})
+  print(take(Two {}))
+  print(take(None {}))
+}
