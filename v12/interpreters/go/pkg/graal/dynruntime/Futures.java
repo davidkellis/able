@@ -23,11 +23,8 @@ public final class Futures {
     private static final ThreadLocal<Task<?>> current = new ThreadLocal<>();
     private static final SwitchPoint singleTask = new SwitchPoint();
     private static final long quantumNanos = 1_000_000;
-    /** The most polls between two looks at the clock. */
-    private static final int MAX_SKIPPED_POLLS = 16;
     private static final class PollBudget {
-        long looked = System.nanoTime(), deadline = looked + quantumNanos;
-        int stride = 1, left = 1;
+        long deadline = System.nanoTime() + quantumNanos;
     }
     private static final ThreadLocal<PollBudget> polling = ThreadLocal.withInitial(PollBudget::new);
     /**
@@ -187,17 +184,10 @@ public final class Futures {
     }
 
     // Bounded compiler polls preserve progress without remounting a short CPU
-    // worker at every arithmetic-loop boundary. Some hosts take a microsecond
-    // to read the clock, as long as a short loop takes from poll to poll, so
-    // polls in quick succession share a look at it.
+    // worker at every arithmetic-loop boundary.
     private static void pollTask() {
         PollBudget budget = polling.get();
-        if (--budget.left > 0) return;
         long now = System.nanoTime();
-        if (now - budget.looked > quantumNanos / 8) budget.stride = 1;
-        else if (budget.stride < MAX_SKIPPED_POLLS) budget.stride <<= 1;
-        budget.left = budget.stride;
-        budget.looked = now;
         if (now - budget.deadline >= 0) {
             budget.deadline = now + quantumNanos;
             Thread.yield();
