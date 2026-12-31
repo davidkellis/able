@@ -420,7 +420,7 @@ func (ctx *parseContext) parsePostfixExpression(node *sitter.Node) (ast.Expressi
 				return nil, fmt.Errorf("parser: index expression missing index value")
 			}
 			if suffix.NamedChildCount() > 1 {
-				return nil, fmt.Errorf("parser: slice expressions are not supported yet")
+				return nil, fmt.Errorf("parser: an index is one value; a part of an array is `xs.slice(1, 3)`")
 			}
 			indexExpr, err := ctx.parseExpression(suffix.NamedChild(0))
 			if err != nil {

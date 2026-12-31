@@ -125,6 +125,15 @@ func parseTypeExpression(node *sitter.Node, source []byte) ast.TypeExpression {
 			}
 			return annotateTypeExpression(expr, node)
 		}
+	case "parenthesized_type":
+		if node.NamedChildCount() != 1 {
+			// No parameters of a function type here: the checker reports the name.
+			text := strings.Join(strings.Fields(string(source[node.StartByte():node.EndByte()])), " ")
+			return annotateTypeExpression(ast.TyID(ast.NewIdentifier(text)), node)
+		}
+		if expr := parseTypeExpression(node.NamedChild(0), source); expr != nil {
+			return annotateTypeExpression(expr, node)
+		}
 	case "type_suffix", "interface_type_suffix":
 		if node.NamedChildCount() > 1 {
 			base := parseTypeExpression(node.NamedChild(0), source)

@@ -61,7 +61,7 @@ func (c *Checker) unknownStructMessage(env *Environment, name string) string {
 			}
 		}
 	}
-	return fmt.Sprintf("typechecker: unknown struct '%s'", name)
+	return fmt.Sprintf("typechecker: unknown struct '%s'", name) + packageHint(env, name) + foreignWord(name)
 }
 
 // missingImplementationMessage explains `s: Show := value` where no

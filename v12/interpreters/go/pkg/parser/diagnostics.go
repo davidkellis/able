@@ -92,8 +92,12 @@ func syntaxError(root *sitter.Node, source []byte) *ParseError {
 		location = locationAt(source, at)
 	}
 	if errorNode != nil {
-		if hint := foreignSyntax(source, errorNode.StartByte()); hint != "" {
-			problem = hint
+		end := errorNode.StartByte() + 2 // what is missing may be missed on the next line
+		if errorNode.IsError() {
+			end = errorNode.EndByte()
+		}
+		if hint, at := foreignSyntax(source, errorNode.StartByte(), end); hint != "" {
+			problem, location = hint, locationAt(source, at)
 		}
 	}
 	message := "parser: syntax error"
@@ -126,36 +130,6 @@ func spreadInArray(source []byte, at uint) bool {
 	start := bytes.LastIndexByte(source[:min(at, uint(len(source)))], '\n') + 1
 	line, _, _ := bytes.Cut(source[start:], []byte("\n"))
 	return arrayWithSpread.Match(line) && !bytes.Contains(line, []byte("case "))
-}
-
-var (
-	inlineVariant    = regexp.MustCompile(`^[^#"]*\bunion\b[^={]*=[^{]*?(\w+)[ \t]*\{`)
-	variantLine      = regexp.MustCompile(`^[ \t]*\|[ \t]*(\w+)[ \t]*\{`)
-	alternatives     = regexp.MustCompile(`\bcase[ \t]+[^:=>|]*[^:=>| \t][ \t]*\|[^>]*=>`)
-	defaultParameter = regexp.MustCompile(`\bfn\b[^"]*\([^)"]*?(\w+)[ \t]*(?::[^,=)]*)?:?=[^)>]`)
-)
-
-// foreignSyntax explains forms of other languages in the line of an error: union
-// members with fields, a `|` before the first, alternatives in a pattern, and default
-// values of parameters.
-func foreignSyntax(source []byte, at uint) string {
-	start := bytes.LastIndexByte(source[:min(at, uint(len(source)))], '\n') + 1
-	line, _, _ := bytes.Cut(source[start:], []byte("\n"))
-	for _, pattern := range []*regexp.Regexp{inlineVariant, variantLine} {
-		if match := pattern.FindSubmatch(line); match != nil {
-			return fmt.Sprintf("a union lists types; declare `struct %s { ... }` by itself and name it here", match[1])
-		}
-	}
-	if before := bytes.TrimSpace(source[:start]); bytes.HasPrefix(bytes.TrimSpace(line), []byte("|")) && bytes.HasSuffix(before, []byte("=")) {
-		return "no `|` stands before the first member of a union"
-	}
-	if alternatives.Match(line) {
-		return "a pattern has no alternatives with `|`; write a clause for each, or a guard: `case x if x == a || x == b => ...`"
-	}
-	if match := defaultParameter.FindSubmatch(line); match != nil {
-		return fmt.Sprintf("a parameter has no default value; let `%s` be a `?T`, which a call may omit at the end, or write a second `fn` without it", match[1])
-	}
-	return ""
 }
 
 var (

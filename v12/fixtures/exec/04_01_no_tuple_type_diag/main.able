@@ -1,0 +1,12 @@
+package main
+
+## `(A, B)` lists the parameters of a function type; it is no type itself, and
+## neither is `()`.
+
+struct Table { rows: Array (String, i64) }
+
+fn split(n: i64) -> (i64, i64) { n }
+fn nothing() -> () { }
+fn apply(f: (i64, i64) -> i64, g: () -> i64) -> (i64) { f(g(), 1) }
+
+fn main() { print(apply({ a, b => a + b }) { => 1 }) }

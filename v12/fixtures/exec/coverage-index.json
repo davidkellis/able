@@ -1289,5 +1289,6 @@
   {"id": "exec/08_01_match_result_union_diag", "status": "seeded", "spec_sections": ["8.1.2"], "focus": "a match whose clauses have different types has their union where nothing is expected"},
   {"id": "exec/08_01_match_result_binds_callback", "status": "seeded", "spec_sections": ["8.1.2", "7.1.4"], "focus": "a match with a nil clause as callback result binds the parameter in ?U"},
   {"id": "exec/05_03_assignment_messages_diag", "status": "seeded", "spec_sections": ["5.3", "10.2.1", "8.1.2"], "focus": "= with a type on a name that is something else, an interface without its argument, and a match without nil say what to write"},
-  {"id": "exec/04_01_missing_name_messages_diag", "status": "seeded", "spec_sections": ["4.1.6", "5.1.2", "10.3.3"], "focus": "messages about unknown names, open types and ambiguous static methods say what to write"}
+  {"id": "exec/04_01_missing_name_messages_diag", "status": "seeded", "spec_sections": ["4.1.6", "5.1.2", "10.3.3"], "focus": "messages about unknown names, open types and ambiguous static methods say what to write"},
+  {"id": "exec/04_01_no_tuple_type_diag", "status": "seeded", "spec_sections": ["4.1"], "focus": "a list of types in parentheses is no type"}
 ]
