@@ -3093,6 +3093,27 @@ fn pong(n: i64) -> i64 { ping(n + 1) }
 -   The check looks for a path, not at the values: a path that is never taken is not found, and such a recursion ends in stack exhaustion (§11.3.3).
 -   Work that is meant to repeat forever is written with `loop { ... }` (§8.2), not as a recursion.
 
+#### 7.4.6. Tail Calls
+
+A function that calls itself as its last step repeats without using more of the call stack, however many rounds it takes. This is guaranteed; no keyword is needed.
+
+```able
+fn sum(n: i64, total: i64) -> i64 {
+  if n == 0 { total } else { sum(n - 1, total + n) }     ## a tail call
+}
+sum(100_000_000, 0)                                      ## no stack exhaustion
+
+fn sum_up(n: i64) -> i64 {
+  if n == 0 { 0 } else { n + sum_up(n - 1) }             ## not one: the addition comes after it
+}
+```
+
+-   **Last step:** the operand of `return`, the last expression of the body, and, where one of these is itself such an expression, the last expression of a `do` block, of each branch of `if` and `match`, and of the block of an `or`, and the right operand of `&&` and `||`. In a `void` function it is also a call after which nothing is left to run.
+-   **Not a last step:** a call whose result is still used (also by `!`, `!!`, `or` or `rescue`), one inside a block with an `ensure` or `rescue`, one inside a block in which a `replace` statement (§17.4) is in effect, and one in a lambda or `spawn`, which belongs to that lambda or task.
+-   **Itself:** the call's target, known at compile time, is the function or method that contains it, with the same type arguments and implementations. Functions that call each other are not covered; they use the stack as usual.
+-   **Each round is a call:** the arguments are all evaluated before the parameters take their new values, and a lambda or task created in one round keeps the parameters and variables of that round.
+-   A tail call does not make a recursion end: §7.4.5 applies to it as to any other.
+
 ### 7.5. Partial Function Application
 
 Create a new function by providing some arguments and using `@` as a placeholder for others. Numbered placeholders `@1`, `@2`, ... refer to specific parameter positions; bare `@` is equivalent to `@1`, and repeated unnumbered placeholders all reference the first argument. The arity is the maximum placeholder index present (at least 1 whenever a placeholder appears).
