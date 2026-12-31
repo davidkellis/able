@@ -1,0 +1,10 @@
+{
+  "description": "a lambda result that is a member of the type an earlier argument gave a parameter widens to it",
+  "expect": {
+    "stdout": [
+      "App { callee: Var { name: f }, arg: Var { name: x } }",
+      "7",
+      "3"
+    ]
+  }
+}

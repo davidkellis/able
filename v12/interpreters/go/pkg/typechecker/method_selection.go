@@ -25,6 +25,7 @@ type MethodSelection struct {
 	// InterfaceArguments marks Overloads that are one interface's method for
 	// different interface arguments, such as Shl i32 i32 and Shl u8 i32.
 	InterfaceArguments bool
+	spec               *ImplementationSpec // of a selected implementation
 }
 
 // MethodSelectionMap tracks selections by member-access AST node.
@@ -67,6 +68,7 @@ func methodSelectionForImplementation(spec ImplementationSpec) MethodSelection {
 		Kind:           MethodSelectionImplementation,
 		Implementation: spec.Definition,
 		Target:         spec.Target,
+		spec:           &spec,
 	}
 }
 

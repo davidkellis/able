@@ -1,0 +1,10 @@
+{
+  "description": "a call of an interface method, default bodies and callbacks included, gives a local its type",
+  "expect": {
+    "stdout": [
+      "2",
+      "5",
+      "[3]"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+import able.collections.array
+import able.collections.hash_map
+import able.kernel.{HashMap}
+
+fn main() {
+  counts := HashMap.new()
+  for word in ["ab", "c", "ab"] { counts.update(word) { n => (n or { 0 }) + 1 } }
+  print(counts["ab"]!!)
+
+  sizes := HashMap.new()
+  sizes.get_or_insert_with("a") { => 0 }
+  sizes["b"] = 5_i64
+  print(sizes["b"]!!)
+
+  bytes := []
+  bytes.extend(3_u8)
+  print(bytes)
+}

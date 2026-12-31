@@ -486,6 +486,7 @@ loop:
 
 func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment, e *ast.FunctionCall, expectedReturn Type) (diags []Diagnostic, resultType Type) {
 	safeCall := false
+	writtenExpectation := expectedReturn
 	defer func() {
 		if safeCall {
 			resultType = safeAccessValueType(resultType)
@@ -672,11 +673,25 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			lambdaDiags, _ = c.checkCallableArguments(env, argsForCheck, argTypesForCheck, c.callbackParameters(instantiated), open)
 			remaining = next
 		}
+		if retyped && len(instDiags) > 0 {
+			// `args.fold(expr) { tree, arg => App { tree, arg } }`: the lambda got
+			// its result type before `expr` fixed B, and has another one now.
+			inferred := e.TypeArguments
+			e.TypeArguments = explicitTypeArgs
+			if again, againDiags := c.instantiateFunctionCall(fnType, e, argTypesForCheck, expectedReturn); len(againDiags) == 0 {
+				instantiated, instDiags = again, nil
+			} else {
+				e.TypeArguments = inferred
+			}
+		}
 		diags = append(diags, instDiags...)
 		c.recordCallableSelection(e, instantiated.Definition)
 		c.narrowLocalsFromArguments(env, argsForCheck, instantiated.Params)
 		if member, ok := e.Callee.(*ast.MemberAccessExpression); ok {
-			c.narrowLocalFromMethodCall(env, member, argsForCheck, argTypesForCheck, expectedReturn)
+			if c.narrowLocalFromMethodCall(env, member, argsForCheck, argTypesForCheck, expectedReturn) {
+				e.TypeArguments = explicitTypeArgs
+				return c.checkFunctionCallExpressionWithExpectedReturn(env, e, writtenExpectation)
+			}
 		}
 		diags = append(diags, c.checkCallObligations(env, e, instantiated)...)
 		diags = append(diags, lambdaDiags...)

@@ -1,0 +1,14 @@
+struct Var { name: String }
+struct App { callee: Expr, arg: Expr }
+union Expr = Var | App
+
+fn apply_all(callee: Expr, args: Array Expr) { args.fold(callee) { f, arg => App { callee: f, arg } } }
+
+fn choose<T>(first: T, next: T -> T) -> T { next(first) }
+
+fn main() {
+  print(apply_all(Var { name: "f" }, [Var { name: "x" }]))
+  start: ?i32 := nil
+  print(choose(start) { _ => 7 })
+  print([1, 2].fold(start) { total, n => (total or { 0 }) + n })
+}
