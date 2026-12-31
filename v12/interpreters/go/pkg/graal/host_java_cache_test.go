@@ -41,7 +41,7 @@ func newHostJavaCacheCheck(t *testing.T) *hostJavaCacheCheck {
 	c.cache, c.log, c.wrapper = filepath.Join(c.dir, "host-java"), filepath.Join(c.dir, "adapter-calls"), filepath.Join(c.dir, "javac")
 	t.Setenv("ABLEGRAAL_RUNTIME_CACHE", filepath.Join(c.dir, "runtime"))
 	t.Setenv("ABLEGRAAL_HOST_JAVA_CACHE", c.cache)
-	hostJavaRuntime.once.Do(func() { hostJavaRuntime.classes, hostJavaRuntime.err = compileDynClasses() })
+	hostJavaRuntime.once.Do(func() { hostJavaRuntime.classes, hostJavaRuntime.err = compileDynClasses(false) })
 	if hostJavaRuntime.err != nil {
 		t.Fatal(hostJavaRuntime.err)
 	}

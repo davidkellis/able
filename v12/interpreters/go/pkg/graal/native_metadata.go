@@ -1,6 +1,7 @@
 package graal
 
 import (
+	"bytes"
 	_ "embed"
 	"encoding/json"
 	"fmt"
@@ -123,7 +124,14 @@ func (c *closedBuild) addNativeMetadata(r *reachAnalysis, files map[string][]byt
 		return err
 	}
 	files[nativeMetadataPath] = body
-	files[nativeOptionsPath] = []byte("Args = --initialize-at-build-time=able.prog.NativeImage\n")
+	options := ""
+	for name := range c.hosts {
+		if known := r.classes[strings.TrimSuffix(name, ".class")]; known != nil && known.inUse && namesCharsets(files[name]) {
+			options = "Args = -H:+UnlockExperimentalVMOptions -H:+AddAllCharsets"
+			break
+		}
+	}
+	files[nativeOptionsPath] = []byte(options)
 	return nil
 }
 
@@ -157,6 +165,12 @@ func (r *reachAnalysis) nativeType(class *reachClass) *nativeType {
 	outer, _, nested := strings.Cut(class.name, "$")
 	row.JNI = class.native || nested && r.classes[outer] != nil && r.classes[outer].native
 	row.Constructors = row.Constructors || row.JNI
+	if system := r.classes["able/prog/NativeOS"]; system != nil && system.inUse && class.holdsHandle() {
+		row.JNI = true
+		for _, name := range handleFields {
+			row.Fields = append(row.Fields, nativeMember{Name: name}) // or that it has none
+		}
+	}
 	if strings.HasPrefix(class.name, programClass) {
 		return nil // called directly
 	}
@@ -167,7 +181,7 @@ func (r *reachAnalysis) nativeType(class *reachClass) *nativeType {
 		}
 	}
 	for _, field := range class.fields {
-		if r.named[field.name] {
+		if r.named[field.name] && !slices.ContainsFunc(row.Fields, func(listed nativeMember) bool { return listed.Name == field.name }) {
 			row.Fields = append(row.Fields, nativeMember{Name: field.name})
 		}
 	}
@@ -175,6 +189,25 @@ func (r *reachAnalysis) nativeType(class *reachClass) *nativeType {
 		return nil
 	}
 	return row
+}
+
+// namesCharsets says that Java code of a package may choose a charset by its
+// name. Executables have only the standard ones otherwise: all take 6 MB.
+func namesCharsets(class []byte) bool {
+	has := func(text string) bool { return bytes.Contains(class, []byte(text)) }
+	return has("java/nio/charset/Charset") && (has("forName") || has("isSupported") || has("availableCharsets")) ||
+		has("java/lang/String") && (has("(Ljava/lang/String;)[B") || has("([BLjava/lang/String;)V") || has("([BIILjava/lang/String;)V")) ||
+		has("java/io/") && (has("(Ljava/io/InputStream;Ljava/lang/String;)V") || has("(Ljava/io/OutputStream;Ljava/lang/String;)V"))
+}
+
+var handleFields = []string{"fd", "channel", "ch", "in", "out"}
+
+// holdsHandle says that native_os.c may look into an object of the class for
+// the system's number of an open file (descriptor there).
+func (c *reachClass) holdsHandle() bool {
+	return slices.ContainsFunc(c.fields, func(field reachField) bool {
+		return field.access&0x0008 == 0 && slices.Contains(handleFields, field.name)
+	})
 }
 
 // javaParameterNames are the types of a method's parameters as Java source

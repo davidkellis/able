@@ -76,9 +76,6 @@ fn main() -> !void {
 	if !fieldless["able.prog.S_None"] || fieldless["able.prog.S_Lost"] {
 		t.Errorf("structs without fields: %v", names)
 	}
-	if options := jarEntry(t, jar, nativeOptionsPath); !strings.Contains(options, "able.prog.NativeImage") {
-		t.Errorf("options %q", options)
-	}
 }
 
 func TestJavaParameterNames(t *testing.T) {

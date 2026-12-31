@@ -186,8 +186,10 @@ public final class Futures {
     public static boolean polling() { return tasks; }
 
     private static void enablePolling() {
-        tasks = true;
-        if (NativeImage.IMAGE) return;
+        if (NativeImage.IMAGE) {
+            tasks = true;
+            return;
+        }
         if (!singleTask.hasBeenInvalidated()) SwitchPoint.invalidateAll(new SwitchPoint[]{singleTask});
     }
 

@@ -1,8 +1,11 @@
 package able.prog;
 
-/** Whether this code runs in a native executable, where nothing is linked or loaded at run time. */
+/**
+ * Whether this is the runtime of a native executable, where nothing is linked
+ * or loaded at run time. The compiler replaces the constant for those
+ * (compileDynClassesUncached), so that javac leaves out the other branches.
+ */
 final class NativeImage {
     private NativeImage() {}
-    // The image builder initializes this class, so the branches that ask are decided when it compiles them.
-    static final boolean IMAGE = System.getProperty("org.graalvm.nativeimage.imagecode") != null;
+    static final boolean IMAGE = false;
 }

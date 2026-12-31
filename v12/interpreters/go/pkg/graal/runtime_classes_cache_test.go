@@ -26,7 +26,7 @@ func newRuntimeCacheCheck(t *testing.T) *runtimeCacheCheck {
 	// Exercise real cache files and compiler processes with verified runtime
 	// classfiles as the compiler output. Rebuilding the whole Java runtime twice
 	// obscures cache-protocol failures and exceeds the per-test time budget.
-	classes, err := compileDynClasses()
+	classes, err := compileDynClasses(false)
 	if err != nil {
 		t.Fatal(err)
 	}

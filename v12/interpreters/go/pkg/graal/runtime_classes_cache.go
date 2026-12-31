@@ -16,7 +16,7 @@ import (
 
 const runtimeCacheFormat = "able-graal-runtime-v4:-source=21:-target=21:-proc:none"
 
-func compileDynClasses() (map[string][]byte, error) {
+func compileDynClasses(image bool) (map[string][]byte, error) {
 	javac := findJavac()
 	if javac == "" {
 		return nil, fmt.Errorf("javac is required to build the dynamic runtime")
@@ -25,13 +25,17 @@ func compileDynClasses() (map[string][]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	path, key, cacheErr := runtimeClassesCachePath(javac, nativeABI)
+	variant := []string{nativeABI}
+	if image {
+		variant = append(variant, "native executable")
+	}
+	path, key, cacheErr := runtimeClassesCachePath(javac, variant...)
 	if cacheErr == nil {
 		if classes, err := readRuntimeClassesCache(path, key); err == nil {
 			return classes, nil
 		}
 	}
-	classes, err := compileDynClassesUncached(javac)
+	classes, err := compileDynClassesUncached(javac, image)
 	if err != nil {
 		return nil, err
 	}

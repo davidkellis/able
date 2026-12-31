@@ -63,7 +63,8 @@ func init() {
 		&pendingImplRoutes, &designationRegionOf, &releaseRootOnce, &releaseRoot, &releaseRootError,
 		&releaseDeclarationPaths, &closedJar, &nativeImage, &expansionVerdicts, &smallBodies,
 	}
-	toolchainState = []any{&nativeOSOnce, &nativeOSBinary, &nativeOSError, &dynClassesOnce, &dynClasses, &dynClassesErr}
+	toolchainState = []any{&nativeOSOnce, &nativeOSBinary, &nativeOSError, &dynClassesOnce, &dynClasses, &dynClassesErr,
+		&imageClassesOnce, &imageClasses, &imageClassesErr}
 	startValues = map[any]reflect.Value{}
 	for _, variable := range slices.Concat(compilerState, toolchainState) {
 		value := reflect.New(reflect.TypeOf(variable).Elem()).Elem()

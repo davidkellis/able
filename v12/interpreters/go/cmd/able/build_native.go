@@ -33,7 +33,7 @@ func nativeImageOptions(config buildConfig, jar string) []string {
 		"-H:+UnlockExperimentalVMOptions",
 		"-H:-ParseRuntimeOptions", // the arguments are all the program's
 		"-H:TrackDynamicAccess=path=" + jar,
-		"-H:+AddAllCharsets",
+		"-H:IncludeLocales=en", // the zones' names, whatever the builder's locale is
 	}
 	switch {
 	case config.Quick:

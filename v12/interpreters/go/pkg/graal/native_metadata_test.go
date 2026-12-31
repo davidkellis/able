@@ -2,6 +2,8 @@ package graal
 
 import (
 	"encoding/json"
+	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -87,16 +89,6 @@ func (m tracedMetadata) lists(name string) bool {
 	return names[name] || names[owner+".*"] && !strings.Contains(member, "(") || names[owner+".<init>*"] && strings.HasPrefix(member, "<init>(")
 }
 
-// classOnly says that nothing is recorded of a class but its use.
-func (m tracedMetadata) classOnly(name string) bool {
-	for _, row := range m.Reflection {
-		if row.Type == name {
-			return len(row.Methods)+len(row.Fields) == 0 && !row.JNI
-		}
-	}
-	return false
-}
-
 func cutLast(text, separator string) (string, string, bool) {
 	bracket := strings.IndexByte(text, '(')
 	if bracket < 0 {
@@ -111,8 +103,8 @@ func cutLast(text, separator string) (string, string, bool) {
 
 // Names that an executable does not look up, or that the image builder lists
 // by itself: how the JVM reads jars and Strings, and the services of
-// java.security.
-var nativeAutomatic = regexp.MustCompile(`^(jni )?(sun\.security\.|com\.sun\.crypto\.|java\.security\.|sun\.net\.www\.protocol\.` +
+// java.security, and the texts of its locales.
+var nativeAutomatic = regexp.MustCompile(`^(jni )?(sun\.security\.|sun\.(text|util)\.resources\.|com\.sun\.crypto\.|java\.security\.|sun\.net\.www\.protocol\.` +
 	`|java\.lang\.(String|StringCoding|StringLatin1|Boolean)\b|resource META-INF/services/)|^resource META-INF/services/`)
 
 func (n *nativeRun) check(t *testing.T, jar string) {
@@ -134,9 +126,6 @@ func (n *nativeRun) check(t *testing.T, jar string) {
 		t.Fatal(err)
 	}
 	for _, name := range sortedKeys(used.names()) {
-		if fieldlessQuestion := strings.HasPrefix(name, "able.prog.") && used.classOnly(name); fieldlessQuestion {
-			continue // Identity asks the JVM for the fields and an executable for a list
-		}
 		if !listed.lists(name) && !nativeAutomatic.MatchString(name) {
 			t.Errorf("found by name but not in the metadata of the executable: %s", name)
 		}
@@ -145,5 +134,53 @@ func (n *nativeRun) check(t *testing.T, jar string) {
 		if len(listed.Foreign[kind]) == 0 {
 			t.Errorf("no metadata for foreign %s", kind)
 		}
+	}
+}
+
+// ABLE_GRAAL_NATIVE_LIBRARY=<directory> compiles every test file of a library
+// for native-image, runs it on the JVM and compares what it finds by name with
+// the metadata made for it. With ABLE_GRAAL_NATIVE_RUN=<command> it gives the
+// jar to that command, which makes an executable of it and runs that.
+func TestNativeLibraryMetadata(t *testing.T) {
+	root := os.Getenv("ABLE_GRAAL_NATIVE_LIBRARY")
+	if root == "" {
+		t.Skip("set ABLE_GRAAL_NATIVE_LIBRARY to a directory of tests")
+	}
+	java, command := graalJava(t), os.Getenv("ABLE_GRAAL_NATIVE_RUN")
+	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || !strings.HasSuffix(path, ".test.able") {
+			return err
+		}
+		name, err := filepath.Rel(root, path)
+		if err != nil {
+			return err
+		}
+		t.Run(name, func(t *testing.T) {
+			trace := nativeTrace(t, java)
+			jar, wrapper := filepath.Join(trace.dir, "tests.jar"), filepath.Join(trace.dir, "java")
+			script := fmt.Sprintf("#!/bin/sh\ncp \"$2\" '%s'\nexec '%s' '%s' \"$@\"\n", jar, java, trace.option())
+			if command != "" {
+				script = fmt.Sprintf("#!/bin/sh\ncp \"$2\" '%s'\nexec '%s' '%s'\n", jar, command, jar)
+			}
+			if err := os.WriteFile(wrapper, []byte(script), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			nativeImage = true
+			defer func() { nativeImage = false }()
+			code := RunTests("able test", wrapper, nil, []string{path})
+			if _, err := os.Stat(jar); err != nil {
+				t.Skip("not compiled, status", code) // refused, or without tests
+			}
+			if code != 0 {
+				t.Errorf("status %d", code)
+			}
+			if command == "" {
+				trace.check(t, jar)
+			}
+		})
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }

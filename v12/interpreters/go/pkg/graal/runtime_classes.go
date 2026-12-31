@@ -122,28 +122,45 @@ var (
 	dynClassesOnce sync.Once
 	dynClasses     map[string][]byte
 	dynClassesErr  error
+
+	// The runtime of native executables, from the same sources with
+	// NativeImage.IMAGE true. javac leaves out what the constant excludes, so
+	// neither kind of program holds code of the other.
+	imageClassesOnce sync.Once
+	imageClasses     map[string][]byte
+	imageClassesErr  error
 )
 
 func ensureDynClasses() (map[string][]byte, error) {
+	if nativeImage {
+		imageClassesOnce.Do(func() { imageClasses, imageClassesErr = withNativeOSLibrary(compileDynClasses(true)) })
+		return imageClasses, imageClassesErr
+	}
 	dynClassesOnce.Do(func() {
 		if releaseassets.Available() {
 			dynClasses, dynClassesErr = embeddedRuntimeClasses()
 			return
 		}
-		dynClasses, dynClassesErr = compileDynClasses()
-		if dynClassesErr == nil {
-			native, err := nativeOSLibrary(findJavac())
-			if err != nil {
-				dynClassesErr = err
-			} else if len(native) != 0 {
-				dynClasses[nativeOSResource] = native
-			}
-		}
+		dynClasses, dynClassesErr = withNativeOSLibrary(compileDynClasses(false))
 	})
 	return dynClasses, dynClassesErr
 }
 
-func compileDynClassesUncached(javac string) (map[string][]byte, error) {
+func withNativeOSLibrary(classes map[string][]byte, err error) (map[string][]byte, error) {
+	if err != nil {
+		return nil, err
+	}
+	native, err := nativeOSLibrary(findJavac())
+	if err != nil {
+		return nil, err
+	}
+	if len(native) != 0 {
+		classes[nativeOSResource] = native
+	}
+	return classes, nil
+}
+
+func compileDynClassesUncached(javac string, image bool) (map[string][]byte, error) {
 	dir, err := os.MkdirTemp("", "able-dyn-classes")
 	if err != nil {
 		return nil, err
@@ -165,6 +182,9 @@ func compileDynClassesUncached(javac string) (map[string][]byte, error) {
 				return nil, err
 			}
 			data = []byte(strings.ReplaceAll(string(data), "@ABLE_NATIVE_ABI@", digest))
+		}
+		if name == "NativeImage.java" && image {
+			data = []byte(strings.Replace(string(data), "IMAGE = false", "IMAGE = true", 1))
 		}
 		if err := os.WriteFile(filepath.Join(srcDir, name), data, 0o644); err != nil {
 			return nil, err

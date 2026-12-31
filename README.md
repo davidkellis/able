@@ -79,6 +79,40 @@ trimmed Java runtime next to the launcher. Programs that compile Able
 source at runtime also need the JDK and the `ablegraal` link to the CLI
 that the build creates next to the launcher.
 
+### Native executables
+
+`able build --native app.able` writes one executable file, `target/native/app`,
+that needs no Java. It starts in 3 to 35 ms, where a jar takes 80 to 1000, and
+uses between a half and a seventh of the memory. Long computations take about
+1.2 times as long as in the jar, whose code the JVM optimizes as it runs.
+
+- `--quick` builds faster, for a slower executable: use it while you try things.
+  `--small` makes a smaller and slower one.
+- Building takes 20 to 120 seconds and 1 to 5 GB of memory. It needs GraalVM
+  Community Edition 25, a C compiler and the headers of zlib. The file is 6 MB
+  for a small program, 33 MB with SQLite or HTTPS, and needs glibc and zlib.
+- An executable cannot load code. A program that reaches `dyn`, `dynimport` or
+  a value whose type is known only at run time is refused, with the place:
+
+  ```text
+  able build: app.able:3:9 uses dyn.eval, which needs the compiler at run time.
+  A native executable cannot load code. Build without --native.
+  ```
+- Java code in `extern java` works. When it finds classes, methods, fields or
+  resources by names that are computed, the build refuses it, unless the package lists
+  them in a constant of its `prelude java`, as GraalVM's
+  [reachability metadata](https://www.graalvm.org/latest/reference-manual/native-image/metadata/):
+
+  ```java
+  final class Names {
+    static final String NATIVE_IMAGE_METADATA = """
+      {"reflection": [{"type": "java.util.TreeMap", "methods": [{"name": "<init>", "parameterTypes": []}]}]}
+      """;
+  }
+  ```
+
+  What such a list lacks is an error when the program uses it.
+
 ## Write a small program
 
 This receipt calculator loops over an array of prices in cents.
