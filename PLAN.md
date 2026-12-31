@@ -96,7 +96,8 @@ page in `docs/` of `able-stdlib` whose examples were run.
    programs need at most 1.2 times the jar's cycles; sudoku needs 1.6, fib 1.3. Next: size, and a nightly run of
    `v12/graal/test_native.py`.
 
-On hold: .NET as a second target (maintainer, 2026-12-30). It is viable but no
+Later: .NET as a second target, on a branch of its own in parallel, once the
+JVM version has the decisions of 2026-12-31 and is green (maintainer, 2026-12-31). It is viable but no
 faster than the JVM; findings and a plan are in `v12/design/clr-backend.md`.
 
 ## Cleanup backlog

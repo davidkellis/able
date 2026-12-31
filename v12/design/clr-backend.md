@@ -1,8 +1,10 @@
 # Able on .NET (CLR)
 
-Status: **on hold** (maintainer, 2026-12-30). Checked for viability, not built.
-The JVM is the only target. This document holds what was found and how to build
-the .NET target if the decision changes. Measurements and their conditions:
+Status: **to be built after the JVM version** (maintainer, 2026-12-31; on hold
+before). Checked for viability, not built. Work starts on a branch of its own, in
+parallel, once the JVM version has the language decisions of 2026-12-31 merged and
+all checks green. Until then the JVM is the only target. This document holds what was found and how to build
+the .NET target. Measurements and their conditions:
 `v12/clr/ceiling/RESULTS.md`; the C# programs behind them are beside it.
 
 ## The finding
