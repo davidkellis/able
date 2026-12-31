@@ -82,10 +82,12 @@ page in `docs/` of `able-stdlib` whose examples were run.
    77 KB with `import able.std`, which still costs 0.19 s more CPU, for
    checking. First builds of programs with HTTP take 2 to 3 s.
    When imports cost little enough, `able.std` could be imported automatically.
-6. Startup: a training-run AOT cache for built programs. (`able run` already
-   reuses the jar of unchanged sources.) Runtime-defined code links the compiled library and shares
-   one compiler process; the slowest fixture takes 8 s.
-7. A native-executable target for programs that use dynamic code sparingly.
+6. Startup. (`able run` already reuses the jar of unchanged sources.) A training-run
+   AOT cache was measured and does not help with the Graal JIT. Runtime-defined code links
+   the compiled library and shares one compiler process; the slowest fixture takes 8 s.
+7. Native executables for programs that load no code: 3 ms to start in place of 78,
+   about 1.2 times the running time. Checked, with a plan, in
+   `v12/design/native-executables.md`; the maintainer decides.
 
 On hold: .NET as a second target (maintainer, 2026-12-30). It is viable but no
 faster than the JVM; findings and a plan are in `v12/design/clr-backend.md`.
