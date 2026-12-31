@@ -1,0 +1,19 @@
+import able.collections.deque.{Deque}
+import able.kernel.{Clone, Default}
+struct P { x: i64 }
+derive Clone, Default for P
+struct Q { x: i64 }
+impl Clone for Q { fn clone(self: Self) -> Q { Q { x: self.x + 1 } } }
+## Code defined at run time clones values of types that it does not know.
+fn main() {
+  p := dyn.def_package("dd")!!
+  p.def("fn open(x) { print(x.clone()) }\nfn iface(x: Clone) -> void { y := x.clone(); print(y) }")!!
+  dynimport dd.{open, iface}
+  open(P { x: 1 })
+  iface(P { x: 1 })
+  open(Q { x: 1 })
+  iface(Q { x: 1 })
+  open(Deque.from([1]))
+  iface(Deque.from([1]))
+  open([1])
+}

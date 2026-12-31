@@ -1222,5 +1222,7 @@
   {"id": "exec/14_01_clone_items", "status": "seeded", "spec_sections": ["14.1.7", "10.2.6"], "focus": "clone copies items of arrays, maps and options; types that can never change are copied in bulk"},
   {"id": "exec/14_01_clone_named_hash", "status": "seeded", "spec_sections": ["10.2.5", "14.1.7"], "focus": "clones of collections keep their named Hash and Eq"},
   {"id": "exec/14_01_clone_runtime", "status": "seeded", "spec_sections": ["6.10", "14.1.7"], "focus": "clone in code defined at run time"},
-  {"id": "exec/14_01_clone_missing_diag", "status": "seeded", "spec_sections": ["10.2.6", "14.1.7"], "focus": "items without Clone, with the hint to clone_shallow"}
+  {"id": "exec/14_01_clone_missing_diag", "status": "seeded", "spec_sections": ["10.2.6", "14.1.7"], "focus": "items without Clone, with the hint to clone_shallow"},
+  {"id": "exec/14_01_clone_runtime_values", "status": "seeded", "spec_sections": ["6.10", "13.5", "14.1.7"], "focus": "clone of values of other packages in code defined at run time"},
+  {"id": "exec/14_01_map_keys_with_more_bounds", "status": "seeded", "spec_sections": ["10.3.6", "14.1.7"], "focus": "a map finds its keys from code with more bounds on the key type"}
 ]

@@ -1,0 +1,42 @@
+import able.collections.hash_map
+import able.collections.hash_set.{HashSet}
+import able.core.interfaces.{Hash, Hasher, Eq, Clone, Display}
+
+## A map finds its keys wherever the code that asks knows more of the key type
+## than the code that stored them.
+struct User { name: String }
+derive Eq, Hash, Clone for User
+impl Display for User { fn to_string(self: Self) -> String { self.name } }
+struct Box T { value: T }
+derive Eq, Hash, Clone for Box T
+struct Other { id: i64 }
+derive Eq, Hash, Clone for Other
+union Key = User | Other
+derive Hash for Key
+
+fn store<K>(key: K) -> HashMap K i64 where K: Hash + Eq {
+  map: HashMap K i64 := HashMap.new()
+  map.set(key, 1)
+  map
+}
+fn finds<K>(map: HashMap K i64, key: K) -> bool where K: Hash + Eq + Clone { map.contains(key.clone()) }
+fn copied<K>(map: HashMap K i64, key: K) -> bool where K: Hash + Eq + Clone { map.clone().contains(key) }
+fn boxed<T>(map: HashMap (Box T) i64, value: T) -> bool where T: Hash + Eq + Clone + Display { map.contains(Box { value: value }) }
+fn listed<T>(map: HashMap (Array T) i64, value: T) -> bool where T: Hash + Eq + Clone { map.contains([value]) }
+
+fn check<K>(key: K) -> void where K: Hash + Eq + Clone {
+  map := store(key)
+  print(`${finds(map, key)} ${copied(map, key)} ${map.contains(key)} ${map.clone().len()}`)
+}
+
+fn main() {
+  user := User { name: "a" }
+  check(user)
+  check(Box { value: user })
+  check([user])
+  check([Box { value: [user] }])
+  key: Key := user
+  check(key)
+  print(boxed(store(Box { value: user }), user))
+  print(listed(store([user]), user))
+}

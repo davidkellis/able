@@ -1,0 +1,15 @@
+{
+  "description": "code that knows Clone of a key finds what code with Hash and Eq stored",
+  "expect": {
+    "stdout": [
+      "true true true 1",
+      "true true true 1",
+      "true true true 1",
+      "true true true 1",
+      "true true true 1",
+      "true",
+      "true"
+    ],
+    "exit": 0
+  }
+}

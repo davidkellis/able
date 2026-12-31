@@ -4,7 +4,7 @@ import able.collections.hash_set.{HashSet}
 import able.core.interfaces.{Hash, Hasher, Eq}
 
 struct User { name: String, email: String }
-derive Eq, Hash for User
+derive Eq, Hash, Clone for User
 
 ByEmailEq = impl Eq for User {
   fn eq(self: Self, other: Self) -> bool { self.email == other.email }
