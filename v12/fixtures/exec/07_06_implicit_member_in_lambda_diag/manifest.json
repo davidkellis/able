@@ -1,0 +1,10 @@
+{
+  "description": "# in a lambda; functions behind an import",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_06_implicit_member_in_lambda_diag/main.able:12:28 typechecker: implicit member '#names' requires an enclosing function with a first parameter; in a lambda `#` belongs to the lambda's own first parameter, for self write `self.names`",
+      "typechecker: v12/fixtures/exec/07_06_implicit_member_in_lambda_diag/main.able:11:38 typechecker: String has no member 'sizes'; in a lambda `#` belongs to the lambda's own first parameter, for self write `self.sizes`",
+      "typechecker: v12/fixtures/exec/07_06_implicit_member_in_lambda_diag/main.able:19:9 typechecker: cannot access member 'sqrt' on type f64; `sqrt` is a function: add `import able.math.{sqrt}`"
+    ]
+  }
+}

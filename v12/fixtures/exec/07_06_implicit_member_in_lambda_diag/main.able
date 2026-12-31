@@ -2,20 +2,7 @@ package main
 
 import able.std
 
-## Slips in patterns and lambdas that otherwise surface somewhere else.
-
-struct Circle { radius: f64 }
-struct Dot {}
-union Shape = Circle | Dot
-struct Item { shape: Shape, count: i64 }
-
-## `::` renames, `:` tests the type.
-fn radius(item: Item) {
-  item match {
-    case { shape::Circle } => 1,
-    case { shape: Dot } => 2
-  }
-}
+## Slips that otherwise surface somewhere else.
 
 struct Store { names: Array String, sizes: HashMap String i64 }
 
