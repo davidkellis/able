@@ -8,7 +8,7 @@ fn run_0() -> void {
   bs := Array.new()
   for p in lib.each_of([1, 2], { x => lib.wrap(x) }) { bs.push(p) }
   print(bs.map({ p => p.x }).sum())
-  ms := [1, "a", 2.5]
+  ms := [1_i32, "a", 2.5]
   print(ms.map({ v => v match { case i: i32 => `i${i}`, case s: String => s, case _ => "f" } }).join(","))
   gs := ms.filter({ v => v match { case _: String => false, case _ => true } })
   print(gs.len())

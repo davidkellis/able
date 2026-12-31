@@ -23,6 +23,9 @@ func (g *gen) contextualFloatLiteralType(lit *ast.FloatLiteral) valType {
 			return typ
 		}
 	}
+	if typ, ok := g.adoptedLiterals[lit]; ok {
+		return typ
+	}
 	return floatLiteralType(lit)
 }
 

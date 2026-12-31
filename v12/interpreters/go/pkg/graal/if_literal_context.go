@@ -72,5 +72,10 @@ func (g *gen) ifValueArmTypes(expr *ast.IfExpression, blocks []*ast.BlockExpress
 		}
 		types[i] = typ
 	}
+	results := make([]ast.Expression, len(blocks))
+	for i, block := range blocks {
+		results[i] = resultExpression(block)
+	}
+	g.adoptFloatSiblings(results, types)
 	return types, nil
 }

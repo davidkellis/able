@@ -82,6 +82,9 @@ func (g *gen) integerLiteralType(lit *ast.IntegerLiteral) (valType, error) {
 			return typ, nil
 		}
 	}
+	if typ, ok := g.adoptedLiterals[lit]; ok {
+		return typ, nil
+	}
 	return integerType(32, false), nil
 }
 

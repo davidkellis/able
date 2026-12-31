@@ -2,8 +2,7 @@
   "description": "Numbers of two types in an array form a union, which is not Numeric",
   "expect": {
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/06_08_joined_number_types_diag/main.able:8:9 typechecker: fn count constraint on T is not satisfied: f64 | i32 does not implement Numeric",
-      "typechecker: v12/fixtures/exec/06_08_joined_number_types_diag/main.able:9:9 typechecker: fn count constraint on T is not satisfied: f64 | i32 does not implement Numeric"
+      "typechecker: v12/fixtures/exec/06_08_joined_number_types_diag/main.able:8:9 typechecker: fn count constraint on T is not satisfied: f64 | i32 does not implement Numeric"
     ]
   }
 }

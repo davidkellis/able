@@ -7,7 +7,8 @@ fn choice()->Error|f32 {15}
 fn choose(flag:bool)->f32 {if flag {16} else {17.0_f32}}
 fn early(n:i32)->f32 {if n<=1_i32 {return 20};21}
 fn exact(flag:bool)->String {
- value:=if flag {1} else {2.0}
+ one:=1
+ value:=if flag {one} else {2.0}
  value match {case _:i32=>"integer",case _:f64=>"double"}
 }
 ## An unsuffixed integer branch adopts its typed f32 sibling (spec 6.1.1).

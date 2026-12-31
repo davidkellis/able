@@ -34,6 +34,7 @@ func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 			elements = append(elements, typ)
 			inferred = append(inferred, expression)
 		}
+		g.adoptFloatSiblings(inferred, elements)
 		g.hint, g.hinted = previous, hinted
 		if len(elements) == 0 {
 			return valType{}, pending

@@ -139,7 +139,7 @@ func (c *Checker) checkRescueExpression(env *Environment, expr *ast.RescueExpres
 		c.popRescueContext()
 	}
 
-	types, adoptDiags := c.adoptBranchSiblings(branches, types)
+	types, adoptDiags := c.adoptBranchSiblings(branches, types, nil)
 	diags = append(diags, adoptDiags...)
 	resultType := types[0]
 	for _, typ := range types[1:] {
@@ -195,7 +195,7 @@ func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpres
 	if !handlerReturns && !isUnknownType(exprType) {
 		// An unknown left side stays unknown: merging would drop it and claim
 		// the handler's type alone.
-		merged, adoptDiags := c.adoptBranchSiblings([]ast.Expression{expr.Expression, expr.Handler}, []Type{successType, handlerType})
+		merged, adoptDiags := c.adoptBranchSiblings([]ast.Expression{expr.Expression, expr.Handler}, []Type{successType, handlerType}, expected)
 		diags = append(diags, adoptDiags...)
 		resultType = mergeTypesAllowUnion(merged[0], merged[1])
 	}

@@ -94,7 +94,7 @@ func (c *Checker) checkMatchExpressionWithExpectedType(env *Environment, expr *a
 			})
 		}
 	}
-	branchTypes, adoptDiags := c.adoptBranchSiblings(branches, branchTypes)
+	branchTypes, adoptDiags := c.adoptBranchSiblings(branches, branchTypes, expected)
 	diags = append(diags, adoptDiags...)
 	resultType := mergeBranchTypes(c.withoutOpenDuplicates(branchTypes))
 	if hasExpected {

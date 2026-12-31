@@ -1406,7 +1406,8 @@ Literals are the source code representation of fixed values.
     *   **Operands:** An unsuffixed literal that is an operand of a binary arithmetic (`+`, `-`, `*`, `/`, `//`, `%`, `/%`), comparison (`==`, `!=`, `<`, `<=`, `>`, `>=`), bitwise (`.&`, `.|`, `.^`) or range (`..`, `...`) operator adopts the other operand's type when that type is a primitive numeric type. An integer literal adopts integer and float types. A float literal adopts only float types; next to an integer operand it keeps `f64`, and §6.3.2 makes the expression `f64`. The typed operand decides; an expected type for the whole expression does not override it.
     *   **Operator implementations:** When the other operand has a non-primitive type `L`, the literal adopts the operand type `R` of `L`'s implementation of the operator's interface (`impl Mul R for L`, §14.1) if `L` has exactly one such implementation. If `L` has several, the literal keeps its default type (`i32` for an integer literal, `f64` for a float literal) when one of them takes that type, and otherwise the expression is ambiguous (compile-time error). `d * 3` with only `impl Mul i64 for Duration` multiplies by `3_i64`.
     *   **Literal-only expressions:** An expression built only from unsuffixed literals, parentheses, unary `-` and the operators above is adopted as a unit: every literal in it adopts the same type as an operand would (so a float literal adopts only a float type), whether that type comes from a typed operand next to the expression or from an expected numeric type of the expression (annotation, parameter, field, return). Arithmetic on the adopted literals is ordinary typed arithmetic of that type.
-    *   **Siblings:** In the result branches of `if`/`match` and the elements of an array literal (and the keys or values of a map literal), an unsuffixed literal or literal-only expression adopts the type of its typed siblings when they all have the same primitive numeric type, under the same rules as operands. `if c { b } else { 0 }` and `[b, 0]` with `b: u8` are `u8` and `Array u8`. When the siblings are themselves all untyped, the defaults apply (`[1, 2.0]` stays `Array (i32 | f64)`, §6.1.7).
+    *   **Siblings:** In the results of the branches of `if`, `match`, `rescue` and `or`, the values a `loop` or `breakpoint` may give, and the elements of an array literal (and the keys or values of a map literal), an unsuffixed literal or literal-only expression adopts the type of its typed siblings when they all have the same primitive numeric type, under the same rules as operands. `if c { b } else { 0 }` and `[b, 0]` with `b: u8` are `u8` and `Array u8`.
+    *   **Whole numbers beside floats:** When no sibling has a numeric type of its own and one of the unsuffixed literals or literal-only expressions is a float, the others are `f64` too: `[1.5, 2]` and `[1, 2.0]` are `Array f64`, and `if c { 1.5 } else { 2 }` is `f64`. A sibling that is no number takes no part (`[1.5, 2, nil]` holds `f64` and `nil`). Array literals made only of such literals adopt together: `[[1.5], [2]]` is `Array (Array f64)`. A variable, a call or a suffixed literal has a type of its own, which does not change: with `n: i32`, `[1.5, n]` and `[1.5, 2_i32]` are `Array (f64 | i32)`. Without a float the literals keep their default, `i32`. An expected type goes before this rule.
     *   **Counts:** The right operand of `.<<`, `.>>` and `^` is a count, not a value. Types never flow between a count and the value it applies to; each takes its type from its own context or its default.
     *   **Negative literals:** A unary `-` applied directly to an integer literal forms a negative literal for fitting, so `-128` fits `i8`, and `-1` fits no unsigned type.
     *   **Examples:**
@@ -1487,7 +1488,7 @@ Literals are the source code representation of fixed values.
 
 -   **Syntax:** `[Expression, ...]` with optional trailing commas/newlines. Empty arrays use `[]`.
 -   **Evaluation order:** Elements evaluate left-to-right and each value is stored into a fresh `Array` allocation. The literal expression's value is the fully populated array.
--   **Typing:** Every element must be assignable to a single element type `T`. Mixed literals form the least upper bound (e.g., `[1, 2.0]` infers `T = i32 | f64`); an unsuffixed literal element first adopts the type of its typed siblings (§6.1.1), so `[b, 0]` with `b: u8` is `Array u8`. An empty literal requires contextual typing or an explicit annotation (e.g., `values: Array String = []`).
+-   **Typing:** Every element must be assignable to a single element type `T`. Elements of different types form the least upper bound (e.g., `[1, "a"]` infers `T = i32 | String`); an unsuffixed literal element first adopts the type of its siblings (§6.1.1), so `[b, 0]` with `b: u8` is `Array u8`, and `[1, 2.0]` is `Array f64`. An empty literal requires contextual typing or an explicit annotation (e.g., `values: Array String = []`).
 -   **Examples:**
     ```able
     evens := [0, 2, 4, 6]
@@ -1974,7 +1975,8 @@ Resizable contiguous sequence of elements of type `T`.
 ```able
 []                    ## Array never-typed literal; requires context or annotation
 [1, 2, 3]             ## Array i32
-[1, 2.0]              ## Array (i32 | f64) unless context fixes to float
+[1, 2.0]              ## Array f64: a whole number beside a float (§6.1.1)
+[n, 2.0]              ## Array (i32 | f64) with n: i32
 arr: Array i32 = []   ## Explicit type annotation
 ```
 
@@ -3288,7 +3290,7 @@ if Condition1 { ExpressionList1 }
         -   Common supertype via union (C1). If branches yield unrelated types `A` and `B`, the chain type is `A | B`.
         -   Nil special-case (N1). If one branch is `nil` and the other is `T`, the chain type is `?T`.
         -   Result special-cases (R1/R2). If branches are `T` and `!U`, upcast to `!T`/`!U` and unify (overall `!(T | U)` if needed). If branches are `!A` and `!B`, result is `!(A | B)`.
-        -   Numeric exactness (E1). No implicit numeric coercions here beyond global operator rules; if numeric types differ and are not otherwise coerced, the unified type is a union (e.g., `i32 | f64`). Unsuffixed literal branches adopt their siblings' type first (§6.1.1), so `if c { b } else { 0 }` with `b: u8` is `u8`.
+        -   Numeric exactness (E1). No implicit numeric coercions here beyond global operator rules; if numeric types differ and are not otherwise coerced, the unified type is a union (e.g., `i32 | f64`). Unsuffixed literal branches adopt their siblings' type first (§6.1.1), so `if c { b } else { 0 }` with `b: u8` is `u8`, and `if c { 1.5 } else { 2 }` is `f64`.
 
     Examples:
     ```able
@@ -3296,7 +3298,8 @@ if Condition1 { ExpressionList1 }
     if c1 { nil } else { v: T }             ## ?T
     if c1 { v: T } elsif c2 { w: U } else { read() } ## T | U
     if c1 { ok: T } else { read() }         ## if read() -> !U, then !(T | U)
-    if c1 { 1 } else { 2.0 }                ## i32 | f64 (E1)
+    if c1 { 1 } else { 2.0 }                ## f64: the literals are siblings (§6.1.1)
+    if c1 { n } else { 2.0 }                ## i32 | f64 with n: i32 (E1)
     ```
 6.  **Declarations in conditions:** A condition may be a declaration or assignment (`if s: String = v { ... }`); its pattern may be refutable. The condition is true when the pattern matched and the value is truthy (§6.11). New names it introduces are in scope only in that branch's block; `=` to a name that already exists updates that binding.
 

@@ -92,7 +92,7 @@ func (c *Checker) breakTargetType(target *breakTarget) ([]Diagnostic, Type) {
 	contextual := target.expected != nil && !isUnknownType(target.expected)
 	var diags []Diagnostic
 	if !contextual {
-		types, diags = c.adoptBranchSiblings(target.values, types)
+		types, diags = c.adoptBranchSiblings(target.values, types, nil)
 	}
 	if target.ends {
 		types = append(slices.Clone(types), StructType{StructName: "void"})

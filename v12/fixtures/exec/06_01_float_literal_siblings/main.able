@@ -1,0 +1,96 @@
+package exec_06_01_float_literal_siblings
+
+import able.collections.hash_map.*
+
+## Whole-number literals beside float literals are floats (spec 6.1.1). Each
+## result prints as a float.
+
+struct Failure {}
+impl Error for Failure {
+  fn message(self: Self) -> String { "failure" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn fail(really: bool) -> void { if really { raise Failure {} } }
+
+fn by_match(k: i32) { k match { case 1 => 1.5, case _ => 2 } }
+
+fn kind(value: i32 | f64 | nil) -> String {
+  value match { case i: i32 => `i32 ${i}`, case f: f64 => `f64 ${f}`, case nil => "nil" }
+}
+
+fn main() -> void {
+  yes := true
+  no := false
+  n := 2
+
+  ## arrays
+  first := [1.5, 2]
+  second := [1, 2.0]
+  floats: Array f64 := first
+  print(floats)
+  floats = second
+  print(floats)
+  parts := [1.5, -2, 1 + 2, 2 ^ 3]
+  floats = parts
+  print(floats)
+  nested := [[1.5], [2, 3], []]
+  rows: Array (Array f64) := nested
+  print(rows)
+
+  ## branches
+  a := if no { 1.5 } else { 2 }
+  f: f64 := a
+  print(f)
+  b := if no { 1.5 } elsif no { 2 } else { 3 }
+  f = b
+  print(f)
+  c := if yes { 4 } elsif no { 1.5 }
+  maybe: ?f64 := c
+  print(maybe)
+  d := n match { case 1 => 1.5, case 2 => { print("two"); 5 }, case _ => 6 }
+  f = d
+  print(f)
+  f = by_match(2)
+  print(f)
+  e := do { fail(true); 1.5 } rescue { case _ => 7 }
+  f = e
+  print(f)
+  g := do { fail(true); 1 } rescue { case _ => 8.5 }
+  f = g
+  print(f)
+  h := (if yes { nil } else { 1.5 }) or { 9 }
+  f = h
+  print(f)
+  i := loop { if no { break 1.5 }; break 10 }
+  f = i
+  print(f)
+  arrays := if no { [1.5] } else { [11] }
+  floats = arrays
+  print(floats)
+
+  ## maps
+  m := #{ "a": 1.5, "b": 2 }
+  prices: HashMap String f64 := m
+  print(prices["b"]!!)
+
+  ## Siblings that are no numbers take no part.
+  for value in [1.5, 2, nil] { print(kind(value)) }
+
+  ## Whole numbers with a type of their own keep it.
+  for value in [1.5, n] { print(kind(value)) }
+  for value in [1.5, 2_i32] { print(kind(value)) }
+  print(kind(if no { 1.5 } else { n }))
+
+  ## So do literals with an expected type, and those without a float.
+  expected: Array (i32 | f64) := [1.5, 2]
+  for value in expected { print(kind(value)) }
+  print([1, 2])
+
+  ## Code defined at run time follows the same rule.
+  p := dyn.def_package("float.siblings") or { e => raise e }
+  p.def("fn list() -> Array f64 { xs := [1.5, 2]; xs }; fn pick(c: bool) -> f64 { x := if c { 1.5 } else { 2 }; x }") or { e => raise e }
+  dynimport float.siblings.{list, pick}
+  print(list())
+  print(pick(false))
+}
