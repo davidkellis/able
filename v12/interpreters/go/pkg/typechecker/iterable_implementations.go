@@ -1,5 +1,10 @@
 package typechecker
 
+import (
+	"slices"
+	"strings"
+)
+
 // Syntax uses visible nominal protocol evidence, including the substitutions
 // and constraints used for ordinary implementation selection.
 func (c *Checker) checkedIterableElement(t Type) (Type, bool, string) {
@@ -69,6 +74,24 @@ func (c *Checker) unionIterableElement(t Type) (Type, bool) {
 		}
 	}
 	return nil, false
+}
+
+// differingElementsNote explains why a union of iterable members is none.
+func (c *Checker) differingElementsNote(t Type) string {
+	var elements []string
+	for _, member := range c.followedMembers(t) {
+		element, ok, _ := c.checkedIterableElement(member)
+		if !ok {
+			return ""
+		}
+		if name := typeName(element); !slices.Contains(elements, name) {
+			elements = append(elements, name)
+		}
+	}
+	if len(elements) < 2 {
+		return ""
+	}
+	return "; its members have different elements: " + strings.Join(elements, ", ") + " (use `match`, or annotate one type for all)"
 }
 
 // stringWithoutIteration reports a String where no implementation of Iterable

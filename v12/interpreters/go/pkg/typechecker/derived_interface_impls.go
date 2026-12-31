@@ -19,6 +19,12 @@ func (c *Checker) implementsThroughDerivedInterface(subject Type, iface Interfac
 			continue
 		}
 		childArgs := substituteTypes(spec.InterfaceArgs, bindings)
+		// `impl Enumerable A for Array` leaves A to the subject: `Array String`
+		// implements `Enumerable String`, and no other.
+		arity := interfaceConstructorArity(spec.Interface)
+		if _, holes, applied := c.interfaceSelfConstructor(subject, arity); applied && len(childArgs) >= arity {
+			copy(childArgs[len(childArgs)-arity:], holes)
+		}
 		if !baseInterfacesInclude(spec.Interface, childArgs, subject, iface, args, 0) {
 			continue
 		}

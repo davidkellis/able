@@ -71,6 +71,9 @@ func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop, expected Typ
 			}
 			note := c.hiddenNote(iterableType, []Type{element}, "Iterable", "Iterator")
 			if note == "" {
+				note = c.differingElementsNote(iterableType)
+			}
+			if note == "" {
 				note = "; no implementation of Iterable for it is declared or imported here"
 			}
 			message := fmt.Sprintf("typechecker: for-loop iterable must be array, range, String, or iterator, got %s%s", typeName(iterableType), note)

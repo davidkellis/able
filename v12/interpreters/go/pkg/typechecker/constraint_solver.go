@@ -303,11 +303,6 @@ func (c *Checker) typeImplementsInterfaceUncached(subject Type, iface InterfaceT
 	if isAmbiguousImplementationDetail(implDetail) {
 		return false, implDetail
 	}
-	if ok, detail := c.methodSetProvidesInterface(subject, iface, args); ok {
-		return true, ""
-	} else if detail != "" && (implDetail == "" || !strings.HasSuffix(detail, "' not provided")) {
-		return false, detail // else the implementation that nearly fits says more
-	}
 	return false, implDetail
 }
 

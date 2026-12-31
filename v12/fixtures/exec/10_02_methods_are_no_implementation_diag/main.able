@@ -1,0 +1,16 @@
+import able.collections.array
+
+struct Box { n: i32 }
+methods Box { fn hello(self: Self) -> i32 { self.n } }
+interface Hello for T { fn hello(self: Self) -> i32 }
+interface Shown for T { fn shown(self: Self) -> String { "x" } }
+
+fn greet(value: Hello) -> void { print(value.hello()) }
+fn show(value: Shown) -> void { print(value.shown()) }
+fn numbers(values: Iterable i32) -> void { for n in values { print(n) } }
+
+fn main() {
+  greet(Box { n: 1 })
+  show(Box { n: 1 })
+  numbers(["a"])
+}

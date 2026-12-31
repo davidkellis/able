@@ -1,0 +1,10 @@
+{
+  "description": "equally named methods or default bodies do not make a type implement an interface, nor another element type an Iterable",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_methods_are_no_implementation_diag/main.able:13:9 typechecker: argument 1 has type Box, expected Hello",
+      "typechecker: v12/fixtures/exec/10_02_methods_are_no_implementation_diag/main.able:14:8 typechecker: argument 1 has type Box, expected Shown",
+      "typechecker: v12/fixtures/exec/10_02_methods_are_no_implementation_diag/main.able:15:11 typechecker: argument 1 has type Array String, expected Iterable i32"
+    ]
+  }
+}
