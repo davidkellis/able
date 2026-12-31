@@ -16,7 +16,8 @@ import java.util.concurrent.locks.AbstractQueuedSynchronizer;
  * the task that is working with the mutex, so tasks that try again at once
  * slow down the very task they wait for, and take the mutex over after one or
  * two of its rounds. With the pause a short critical section stays on one
- * processor for many rounds.
+ * processor for many rounds. The first locker to wait queues without a pause:
+ * a mutex that is seldom contended is usually free again by then.
  */
 public final class Mutex {
     /** State 0 is unlocked, 1 is locked; there is no owner. */
@@ -28,7 +29,7 @@ public final class Mutex {
         /** The synchronizer calls this once more before it queues and parks a locker, and after each wake-up. */
         @Override protected boolean tryAcquire(int ignored) {
             if (tryLock()) return true;
-            Spinning.pause(KEEP_AWAY);
+            if (hasQueuedThreads()) Spinning.pause(KEEP_AWAY);
             return false;
         }
         @Override protected boolean tryRelease(int ignored) { return compareAndSetState(1, 0); }
