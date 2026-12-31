@@ -14,6 +14,29 @@ import (
 // builder (native_metadata.go). See v12/design/native-executables.md.
 var nativeImage bool
 
+// The compiler's own package for hints to it, which NativeHint uses.
+const graalModule, graalDirectives = "jdk.graal.compiler", "jdk.graal.compiler.api.directives"
+
+// NativeImageOptions are the options of native-image that generated code and
+// the runtime rely on.
+var NativeImageOptions = []string{
+	"--add-exports=" + graalModule + "/" + graalDirectives + "=ALL-UNNAMED",
+	"--initialize-at-build-time=able.prog.NativeImage",
+}
+
+// runtimeVariant is a source file of the runtime for one kind of program.
+func runtimeVariant(name string, source []byte, image bool) []byte {
+	text := string(source)
+	switch {
+	case name == "NativeImage.java" && image:
+		text = strings.Replace(text, "IMAGE = false", "IMAGE = true", 1)
+	case name == "NativeHint.java" && !image: // other JDKs lack the module
+		text = strings.Replace(text, "import "+graalDirectives+".GraalDirectives;", "", 1)
+		text = strings.Replace(text, "GraalDirectives.injectBranchProbability(0.0001, condition)", "condition", 1)
+	}
+	return []byte(text)
+}
+
 // siteNodes are the syntax of sourceSites, for messages about them.
 var siteNodes []siteNode
 
@@ -118,4 +141,18 @@ func (s siteNode) dynamicUse() string {
 		use = "uses a value whose type is known only at run time"
 	}
 	return use
+}
+
+// noTasksClass replaces NativeTasks in a program that never starts a task, so
+// that the image builder leaves out the polls in its loops.
+func noTasksClass() ([]byte, error) {
+	pool := newConstPool()
+	a := newAssembler(pool)
+	a.iconst(0)
+	a.ireturn()
+	polling, err := a.finish(0x0009, "polling", "()Z")
+	if err != nil {
+		return nil, err
+	}
+	return (&classImage{name: nativeTasksClass, access: 0x0021, super: "java/lang/Object", pool: pool, methods: []methodInfo{polling}}).bytes(), nil
 }

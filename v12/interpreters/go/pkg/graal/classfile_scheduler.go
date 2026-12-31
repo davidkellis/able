@@ -7,7 +7,7 @@ import "encoding/binary"
 // invalidates optimized code which relied on the single-task assumption.
 func (a *assembler) pollingEnabled() {
 	if nativeImage {
-		a.invoke(0xb8, futuresClass, "polling", "()Z", false)
+		a.invoke(0xb8, nativeTasksClass, "polling", "()Z", false)
 		return
 	}
 	p := a.pool

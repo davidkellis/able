@@ -36,6 +36,7 @@ func nativeImageOptions(config buildConfig, jar string) []string {
 		"-H:TrackDynamicAccess=path=" + jar,
 		"-H:IncludeLocales=en", // the zones' names, whatever the builder's locale is
 	}
+	options = append(options, graal.NativeImageOptions...)
 	switch {
 	case config.Quick:
 		return append(options, "-Ob")

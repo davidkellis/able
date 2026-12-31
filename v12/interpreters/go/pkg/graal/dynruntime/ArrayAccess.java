@@ -28,7 +28,8 @@ public final class ArrayAccess {
 
     /** Whether index is negative, or not below both size and length. */
     public static boolean outside(long index, int size, int length) {
-        return Long.compareUnsigned(index, length(size, length)) >= 0;
+        boolean outside = Long.compareUnsigned(index, length(size, length)) >= 0;
+        return NativeImage.IMAGE ? NativeImage.rare(outside) : outside;
     }
 
     private static final long BASE_BYTE = UNSAFE == null ? 0 : UNSAFE.arrayBaseOffset(byte[].class);

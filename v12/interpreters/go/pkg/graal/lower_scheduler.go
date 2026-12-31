@@ -47,7 +47,14 @@ func (g *gen) initializeSchedulerBudget() {
 		g.a.iadd()
 		g.a.istore(g.schedulerBudget)
 		g.a.iload(g.schedulerBudget)
-		g.a.ifBranch(0x9d, skip) // ifgt
+		if nativeImage {
+			poll := skip + "_now"
+			g.a.rarely(0x9e, poll) // ifle
+			g.a.branch(0xa7, skip)
+			g.a.label(poll)
+		} else {
+			g.a.ifBranch(0x9d, skip) // ifgt
+		}
 		g.a.invoke(0xb8, "able/prog/Futures", "poll", "()V", false)
 		g.a.iconst(schedulerQuantum)
 		g.a.istore(g.schedulerBudget)

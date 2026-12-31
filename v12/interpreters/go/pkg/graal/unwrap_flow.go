@@ -18,7 +18,7 @@ func (g *gen) emitUnwrap(expr *ast.UnwrapExpression) (valType, error) {
 		return valType{}, err
 	}
 	done := g.fresh("unwrapped_success")
-	prefix, err := g.dispatchProduced(sink, inner, func(value valType) error {
+	prefix, err := g.dispatchLeaving(sink, inner, func(value valType) error {
 		if err := g.coerce(value, result, expr); err != nil {
 			return err
 		}

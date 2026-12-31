@@ -189,13 +189,9 @@ public final class Futures {
                 MethodHandles.constant(boolean.class, false), MethodHandles.constant(boolean.class, true)));
     }
 
-    // A native executable has no call sites to relink: its code asks this.
-    private static boolean tasks;
-    public static boolean polling() { return tasks; }
-
     private static void enablePolling() {
         if (NativeImage.IMAGE) {
-            tasks = true;
+            NativeTasks.started = true; // no call sites to relink
             return;
         }
         if (!singleTask.hasBeenInvalidated()) SwitchPoint.invalidateAll(new SwitchPoint[]{singleTask});

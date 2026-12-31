@@ -385,9 +385,7 @@ func (g *gen) emitLoadedInteger(op string, typ valType, at ast.Node) (valType, e
 			name := map[string]string{"+": "addExact", "-": "subtractExact", "*": "multiplyExact"}[op]
 			g.a.invoke(0xb8, "java/lang/Math", name, "(JJ)J", false)
 		} else {
-			g.integerShape(typ)
-			name := map[string]string{"+": "add", "-": "subtract", "*": "multiply"}[op]
-			g.a.invoke(0xb8, "able/prog/Numerics", name, "(JJIZ)J", false)
+			g.checkedArithmetic(map[string]string{"+": "add", "-": "subtract", "*": "multiply"}[op], typ)
 		}
 	case "//", "%", "/%":
 		if op == "/%" && !typ.same(longType()) {
@@ -460,6 +458,10 @@ func (g *gen) emitIntegerComparison(expr *ast.BinaryExpression) error {
 
 func (g *gen) checkIntegerRange(typ valType) {
 	if typ.same(longType()) {
+		return
+	}
+	if nativeImage && typ.bits() < 64 {
+		g.checkNativeInteger(typ)
 		return
 	}
 	g.integerShape(typ)
