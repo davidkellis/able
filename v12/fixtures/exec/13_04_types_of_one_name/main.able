@@ -1,0 +1,25 @@
+package main
+
+import able.random
+import able.std
+import able.time
+import namesakes.dice.{Duration, Point, Random, roll}
+import namesakes.tools.*
+import namesakes.shapes.{Point::Corner}
+
+## Types that share a name with one of another loaded package: the imported one
+## has its own methods and implementations. A package's imports are not among
+## its public names, so `tools.*` brings no `Point` or `Random` (spec 13.4).
+
+fn main() {
+  a := Random.seeded(7)
+  print(a)
+  print(a.clone().next_below(10))
+  print(roll(a))
+  print(Duration.new().add("x").add("y"))
+  print(Duration.new() == Duration.new())
+  print(measure())
+  print(Point { sides: 6 })
+  print(Corner { x: 1 })
+  print(random.Random.seeded(1).next_i64() == random.Random.seeded(1).next_i64())
+}

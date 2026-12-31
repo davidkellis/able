@@ -1300,5 +1300,7 @@
   {"id": "exec/08_02_pattern_condition_with_nested_blocks", "status": "seeded", "spec_sections": ["8.2.1", "5.2.3"], "focus": "pattern conditions whose bodies have matches, literals and loops"},
   {"id": "exec/14_01_05_derive_beside_other_equalities", "status": "seeded", "spec_sections": ["14.1.5", "10.2.6"], "focus": "derived and qualified comparison beside other PartialEq and PartialOrd implementations"},
   {"id": "exec/07_06_implicit_member_in_lambda_diag", "status": "seeded", "spec_sections": ["7.6.2", "9.4"], "focus": "# in a lambda; functions behind an import"},
-  {"id": "exec/08_01_struct_pattern_after_error_clause", "status": "seeded", "spec_sections": ["8.1.2", "5.2.3"], "focus": "a struct pattern without a type name after the clause for errors"}
+  {"id": "exec/08_01_struct_pattern_after_error_clause", "status": "seeded", "spec_sections": ["8.1.2", "5.2.3"], "focus": "a struct pattern without a type name after the clause for errors"},
+  {"id": "exec/13_04_types_of_one_name", "status": "seeded", "spec_sections": ["13.4", "9.4"], "focus": "types of one name in several packages; selective before wildcard imports; imports are not re-exported"},
+  {"id": "exec/07_07_overload_by_literal_variable", "status": "seeded", "spec_sections": ["7.7", "6.1.1"], "focus": "overloads for values that literals gave"}
 ]

@@ -549,6 +549,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 	pc.eachHomeImplementation(imports, currentPackage, addImplementation)
 	methods = append(methods, pc.homeMethodSets(currentPackage)...)
 	methods = dedupeMethodSets(methods)
+	impls, methods = pc.withoutNamesakes(imports, impls, methods)
 
 	if !hasScope {
 		env = nil

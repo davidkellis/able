@@ -1,0 +1,5 @@
+package tools
+
+import namesakes.shapes.{Point, Random}
+
+fn measure() { Point { x: Random { bits: 2 }.bits }.x }

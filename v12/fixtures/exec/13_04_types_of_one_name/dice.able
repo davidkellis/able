@@ -1,0 +1,29 @@
+package dice
+
+import able.std
+
+struct Point { sides: i64 }
+struct Random { state: i64 }
+
+methods Random {
+  fn seeded(seed: i64) { Random { state: seed } }
+  fn #next_below(n: i64) -> i64 {
+    #state = (#state * 31 + 7) % 1000
+    #state % n
+  }
+}
+
+impl Display for Random { fn to_string(self: Self) { `random ${self.state}` } }
+impl Clone for Random { fn clone(self: Self) -> Self { Random { state: self.state } } }
+
+struct Duration { rows: Array String }
+
+methods Duration {
+  fn new() { Duration { rows: [] } }
+  fn #add(row: String) { #rows.push(row); self }
+}
+
+impl Display for Duration { fn to_string(self: Self) { self.rows.join("|") } }
+impl PartialEq Duration for Duration { fn eq(self: Self, other: Duration) -> bool { self.rows == other.rows } }
+
+fn roll(random: Random) { random.next_below(6) + 1 }

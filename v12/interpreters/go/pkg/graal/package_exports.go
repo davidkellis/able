@@ -1,6 +1,10 @@
 package graal
 
-import "fmt"
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // Runtime fallback layouts are ambient language context, not declarations in
 // every package that uses them. Explicit source declarations keep their identity.
@@ -31,12 +35,13 @@ func collectPackageExports(scope *pkgScope, units map[string]*pkgScope) error {
 	for name := range scope.kernelNames {
 		view.removeName(name)
 	}
-	// Generic structs the package only imported are not its public names
-	// (only an explicit export below re-exports them): `import pkg.*` must not
-	// bring in the `Pair` that pkg imports and meet a local `struct Pair`.
-	for name, template := range view.types.structTemplates {
-		if template.home != nil && template.home != scope {
-			delete(view.types.structTemplates, name)
+	// What the package only imported is not its public name (only an explicit
+	// export below re-exports it): `import pkg.*` must not bring in the `Pair`
+	// that pkg imports and meet a local `struct Pair`.
+	own := ast.OwnNames(scope.ast)
+	for name := range importedNames(scope, units) {
+		if !own[name] {
+			view.removeName(name)
 		}
 	}
 	if err := exportPackageGlobals(view, scope); err != nil {
@@ -98,4 +103,52 @@ func exportPackageGlobals(dst, src *pkgScope) error {
 		}
 	}
 	return nil
+}
+
+// importedNames are the names of types and functions that the imports of a
+// package bind in it.
+func importedNames(scope *pkgScope, units map[string]*pkgScope) map[string]bool {
+	names := map[string]bool{}
+	for _, imp := range scope.ast.Imports {
+		if imp == nil {
+			continue
+		}
+		for _, selected := range imp.Selectors {
+			if selected != nil && selected.Name != nil && selected.Alias == nil {
+				names[selected.Name.Name] = true
+			} else if selected != nil && selected.Alias != nil {
+				names[selected.Alias.Name] = true
+			}
+		}
+		if source := publicPackageScope(units[joinPath(imp.PackagePath)]); imp.IsWildcard && source != nil {
+			for name := range source.structs {
+				names[name] = true
+			}
+			for name := range source.ifaces {
+				names[name] = true
+			}
+			for name := range source.types.structTemplates {
+				names[name] = true
+			}
+			for name := range source.types.unions {
+				names[name] = true
+			}
+			for name := range source.types.unionTemplates {
+				names[name] = true
+			}
+			for name := range source.types.aliases {
+				names[name] = true
+			}
+			for name := range source.types.aliasTemplates {
+				names[name] = true
+			}
+			for name := range source.fnByName {
+				names[name] = true
+			}
+			for name := range source.generics {
+				names[name] = true
+			}
+		}
+	}
+	return names
 }

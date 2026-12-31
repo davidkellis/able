@@ -142,6 +142,7 @@ func TestNamedImplementationImportAliasesWildcardAndPrivacy(t *testing.T) {
 	entry := namedImportProgram(t, `import named_imports.a::left
 import named_imports.a.{Fancy::A,own::private_a}
 import named_imports.b.*
+import named_imports.defs.{Item}
 fn main() {
  item:=Item {};print(left.Fancy.describe(item));print(A.describe(item))
  print(Fancy.describe(item));describe:=left.Fancy.describe;print(describe(item))

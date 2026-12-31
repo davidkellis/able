@@ -1,0 +1,4 @@
+package shapes
+
+struct Point { x: i64 }
+struct Random { bits: i64 }
