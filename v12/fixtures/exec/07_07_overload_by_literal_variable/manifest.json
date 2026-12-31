@@ -1,0 +1,13 @@
+{
+  "description": "overloads for values that literals gave",
+  "expect": {
+    "stdout": [
+      "i64",
+      "i64",
+      "[i64, i64]",
+      "i64",
+      "i64",
+      "u64"
+    ]
+  }
+}

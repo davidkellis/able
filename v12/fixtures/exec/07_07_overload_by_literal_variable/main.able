@@ -1,0 +1,18 @@
+package main
+
+import able.std
+
+## A variable, element or lambda parameter that a literal gave is an i32 where
+## an overload must be chosen, as the literal itself is.
+
+fn f(x: u64) { "u64" }
+fn f(x: i64) { "i64" }
+
+fn main() {
+  y := 1
+  print(f(1))
+  print(f(y))
+  print([1, 2].map { s => f(s) })
+  (1..2).each { s => print(f(s)) }
+  print(f(2_u64))
+}
