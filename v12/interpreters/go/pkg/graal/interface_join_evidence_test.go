@@ -17,7 +17,7 @@ interface Read Value:Score for Self {
  fn scored(self:Self)->i64 {self.get().score()}
 }
 struct Box Item {value:Item}
-impl Read Item for Box Item where Item:Score {fn get(self:Self)->Item {self.value}}
+impl Read T for Box T where T:Score {fn get(self:Self)->T {self.value}}
 fn scored<T:Score>(value:T)->T {value}
 fn extra<T:Extra>(value:T)->T {value}
 fn lens<T:Score>(value:T)->Read T {Box {value:value}}`

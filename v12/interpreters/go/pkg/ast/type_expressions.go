@@ -90,6 +90,13 @@ func NewWildcardTypeExpression() *WildcardTypeExpression {
 
 // Generics and constraints
 
+// IsTypeParameterName reports the usual short form of a type parameter: a
+// capital letter, with a digit or without (T, K, T1). Only such a name declares
+// a type parameter by its use alone (spec 7.1.5).
+func IsTypeParameterName(name string) bool {
+	return len(name) >= 1 && len(name) <= 2 && name[0] >= 'A' && name[0] <= 'Z' && (len(name) == 1 || name[1] >= '0' && name[1] <= '9')
+}
+
 type InterfaceConstraint struct {
 	nodeImpl
 

@@ -21,6 +21,9 @@ func (c *declarationCollector) functionTypeFromDefinitionWithOptions(
 ) FunctionType {
 	scope := copyTypeScope(parentScope)
 	c.ensureFunctionGenericInference(def, scope)
+	outer := c.parameterOwner
+	c.parameterOwner = functionParameterOwner(def.ID)
+	defer func() { c.parameterOwner = outer }()
 	typeParams, localScope := c.convertGenericParams(def.GenericParams)
 	for name, typ := range localScope {
 		scope[name] = typ
@@ -132,6 +135,10 @@ func (c *declarationCollector) collectImplementationDefinition(def *ast.Implemen
 		return nil, nil
 	}
 
+	c.parameterOwner = "impl<%s> ..."
+	if def.Derived {
+		c.parameterOwner = "derive ... T (a capital letter, not %s)"
+	}
 	c.ensureImplementationGenericInference(def)
 	separateMethodParameters(def.GenericParams, def.Definitions)
 
@@ -428,6 +435,7 @@ func (c *declarationCollector) collectMethodsDefinition(def *ast.MethodsDefiniti
 		return nil, nil
 	}
 
+	c.parameterOwner = "methods<%s> ..."
 	c.ensureMethodsGenericInference(def)
 	separateMethodParameters(def.GenericParams, def.Definitions)
 

@@ -9,7 +9,10 @@ import (
 
 // Checker traverses Able AST nodes and records diagnostics.
 type Checker struct {
-	reportedUnknownTypes   map[*ast.SimpleTypeExpression]bool // unknown_type_names.go
+	unknownTypes           map[*ast.SimpleTypeExpression]bool // reported, unknown_type_names.go
+	constraintNames        map[*ast.SimpleTypeExpression]bool // interfaces of constraints
+	parameterOwner         typeParameterOwner
+	foreignTypes           bool                               // see resolveForeignType
 	conditionAssignments   map[*ast.AssignmentExpression]bool // refutable_patterns.go
 	negatedLiterals        map[*ast.IntegerLiteral]bool       // suffixed_integer_literals.go
 	infer                  InferenceMap

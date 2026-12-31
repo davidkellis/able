@@ -17,7 +17,7 @@ interface Read Value:Score for Self {
  fn scored(self:Self)->i64 {self.get().score()}
 }
 struct Box Item {value:Item}
-impl Read Item for Box Item where Item:Score {fn get(self:Self)->Item {self.value}}
+impl Read T for Box T where T:Score {fn get(self:Self)->T {self.value}}
 ` + contracts,
 		"values.able": `package values
 struct Key {value:i64}`,
@@ -115,7 +115,7 @@ func TestParameterizedInterfaceAliasKeepsArgumentEvidence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	source := strings.Replace(string(body), "impl Read Item for Box Item", "type Lens A = Read A\nimpl Lens Item for Box Item", 1)
+	source := strings.Replace(string(body), "impl Read T for Box T", "type Lens A = Read A\nimpl Lens T for Box T", 1)
 	writeImplementationVariant(t, entry, "contracts.able", source)
 	for _, name := range []string{"a", "b"} {
 		path := filepath.Join(filepath.Dir(entry), name+".able")
@@ -153,7 +153,7 @@ interface More Element:Score for Self: Read Element {
  fn same(self:Self)->Self {self}
  fn generic_score<U>(self:Self,item:U)->i64 {self.get().score()}
 }
-impl More Item for Box Item where Item:Score {}
+impl More T for Box T where T:Score {}
 `, `fn main() {
  left:=a();right:=b()
  print(left.same().twice());print(right.same().twice())

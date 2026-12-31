@@ -32,7 +32,7 @@ func (c *Checker) qualifiedTypeDiagnostics(module *ast.Module) []Diagnostic {
 	}
 	ast.Walk(module, func(node ast.Node) bool {
 		simple, ok := node.(*ast.SimpleTypeExpression)
-		if !ok || simple.Name == nil || simple.Name.Name == dynamicPackageName || c.reportedUnknownTypes[simple] {
+		if !ok || simple.Name == nil || simple.Name.Name == dynamicPackageName || c.unknownTypes[simple] {
 			return true
 		}
 		dot := strings.LastIndexByte(simple.Name.Name, '.')
@@ -102,7 +102,7 @@ func unknownInterfaceMessage(env *Environment, name string) string {
 		}
 		return fmt.Sprintf("unknown package '%s' in %s: import it first", name[:dot], name)
 	}
-	return fmt.Sprintf("impl references unknown interface '%s'", name)
+	return fmt.Sprintf("impl references unknown interface '%s'", name) + similarInterfaceNote(env, name)
 }
 
 func missingPackageSymbol(pkg PackageType, name, kind string) string {

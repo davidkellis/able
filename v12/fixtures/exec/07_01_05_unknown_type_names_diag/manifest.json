@@ -1,0 +1,34 @@
+{
+  "description": "A type name that nothing in scope has is an error in declarations, lambdas, annotations, casts, patterns and type arguments",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:9:22 typechecker: unknown type 'Strng'; did you mean String?",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:10:29 typechecker: unknown type 'Item'; declare or import it, or declare a type parameter: struct Shelf Item { ... }",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:11:38 typechecker: unknown type 'U'; declare or import it, or declare a type parameter: struct Declared T U { ... }",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:12:21 typechecker: unknown type 'Strng'; did you mean String?",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:13:20 typechecker: unknown type 'Strng'; did you mean String?",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:26:21 typechecker: unknown type 'Elem'; declare or import it, or declare a type parameter: for T (a capital letter, not Elem)",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:27:48 typechecker: unknown type 'Bxo'; declare or import it, or declare a type parameter: fn fits<Bxo>(...)",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:15:16 typechecker: unknown type 'Strng'; did you mean String?",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:16:19 typechecker: unknown type 'Item'; declare or import it, or declare a type parameter: fn give<Item>(...)",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:17:13 typechecker: unknown type 'item'; declare or import it, or declare a type parameter: fn lower<item>(...)",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:17:22 typechecker: unknown type 't'; declare or import it, or declare a type parameter: fn lower<t>(...)",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:18:17 typechecker: unknown type 'T12'; declare or import it, or declare a type parameter: fn long_form<T12>(...)",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:20:23 typechecker: unknown type 'HashSet'; declare or import it, or declare a type parameter: fn missing_import<HashSet>(...)",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:21:18 typechecker: package 'able.collections.set' has no type 'Sett'",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:22:19 typechecker: unknown package 'nope' in nope.Set: import it first",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:24:18 typechecker: unknown type 'helper'; declare or import it, or declare a type parameter: fn not_a_type<helper>(...)",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:29:13 typechecker: unknown type 'Item'; declare or import it, or declare a type parameter: methods<Item> ...",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:30:22 typechecker: unknown type 'Item'; declare or import it, or declare a type parameter: impl<Item> ...",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:31:22 typechecker: unknown type 'Item'; declare or import it, or declare a type parameter: derive ... T (a capital letter, not Item)",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:19:34 typechecker: fn bounded constraint on T references unknown interface 'Displya'; did you mean Display?",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:36:15 typechecker: unknown type 'Strng'; did you mean String?",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:34:17 typechecker: unknown type 'Strng'; did you mean String?",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:35:17 typechecker: unknown type 'T'; declare or import it, or declare a type parameter: fn<T>(...)",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:37:10 typechecker: unknown type 'Strng'; did you mean String?",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:38:18 typechecker: unknown type 'Integr'; declare or import it",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:39:23 typechecker: unknown type 'Strng'; did you mean String?",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:40:13 typechecker: unknown type 'Strng'; did you mean String?"
+    ]
+  }
+}

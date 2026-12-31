@@ -89,7 +89,7 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 						c.diags = append(c.diags, typeArgumentArityDiagnostic(name, expected, 0, t))
 					}
 				}
-				if decl, ok := lookupTypeNameIn(c.env, name); ok {
+				if decl, ok := lookupTypeNameIn(c.env, name); ok && declaresType(c.env, name, decl) {
 					if alias, ok := decl.(AliasType); ok {
 						if !opts.allowTypeConstructors && typeExpressionContainsUnboundParameter(alias.Definition.TargetType) {
 							c.diags = append(c.diags, unboundValueTypeDiagnostic(t))
@@ -99,7 +99,7 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 					}
 					return decl
 				}
-				return StructType{StructName: name}
+				return c.unknownTypeName(t, typeParams)
 			}
 		}
 	case *ast.GenericTypeExpression:
@@ -388,7 +388,7 @@ func (c *declarationCollector) convertGenericParams(params []*ast.GenericParamet
 			if constraint.InterfaceType == nil {
 				continue
 			}
-			constraints = append(constraints, c.resolveTypeExpressionWithOptions(constraint.InterfaceType, typeScope, typeResolutionOptions{skipArityCheck: true}))
+			constraints = append(constraints, c.resolveConstraint(constraint.InterfaceType, typeScope))
 			constraintNodes = append(constraintNodes, constraint.InterfaceType)
 		}
 		specs = append(specs, GenericParamSpec{
@@ -421,7 +421,7 @@ func (c *declarationCollector) convertWhereClause(where []*ast.WhereClauseConstr
 			if constraint.InterfaceType == nil {
 				continue
 			}
-			constraints = append(constraints, c.resolveTypeExpressionWithOptions(constraint.InterfaceType, typeParams, typeResolutionOptions{skipArityCheck: true}))
+			constraints = append(constraints, c.resolveConstraint(constraint.InterfaceType, typeParams))
 			constraintNodes = append(constraintNodes, constraint.InterfaceType)
 		}
 		specs = append(specs, WhereConstraintSpec{
@@ -596,6 +596,9 @@ func (c *declarationCollector) shouldSkipUnknownInterfaceBase(name string, scope
 func (c *declarationCollector) convertFunctionSignature(sig *ast.FunctionSignature, baseScope map[string]Type) (FunctionType, []Diagnostic) {
 	scope := copyTypeScope(baseScope)
 	c.ensureSignatureGenericInference(sig, scope)
+	outer := c.parameterOwner
+	c.parameterOwner = functionParameterOwner(sig.Name)
+	defer func() { c.parameterOwner = outer }()
 	typeParams, localScope := c.convertGenericParams(sig.GenericParams)
 	for name, typ := range localScope {
 		scope[name] = typ

@@ -29,7 +29,7 @@ func (c *Checker) callableGenericSignature(parameters []*ast.GenericParameter, w
 				if constraint == nil || constraint.InterfaceType == nil {
 					continue
 				}
-				constraints = append(constraints, c.resolveTypeReference(constraint.InterfaceType))
+				constraints = append(constraints, c.resolveConstraint(constraint.InterfaceType))
 				constraintNodes = append(constraintNodes, constraint.InterfaceType)
 			}
 			typeParams = append(typeParams, GenericParamSpec{
@@ -51,7 +51,7 @@ func (c *Checker) callableGenericSignature(parameters []*ast.GenericParameter, w
 				if constraint == nil || constraint.InterfaceType == nil {
 					continue
 				}
-				constraints = append(constraints, c.resolveTypeReference(constraint.InterfaceType))
+				constraints = append(constraints, c.resolveConstraint(constraint.InterfaceType))
 				constraintNodes = append(constraintNodes, constraint.InterfaceType)
 			}
 			whereSpecs = append(whereSpecs, WhereConstraintSpec{

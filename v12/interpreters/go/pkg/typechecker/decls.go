@@ -29,6 +29,9 @@ type declarationCollector struct {
 	// interface implementation being collected (`impl Mappable A for Opt`):
 	// there `Self` is `Opt A`, and `Self B` applies the constructor to B.
 	hktSelfConstructor Type
+	unknownTypes       map[*ast.SimpleTypeExpression]bool // reported, unknown_type_names.go
+	constraintNames    map[*ast.SimpleTypeExpression]bool // interfaces of constraints
+	parameterOwner     typeParameterOwner
 }
 
 var primitiveNumericTypeNames = []string{"i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128", "f32", "f64"}
@@ -80,7 +83,9 @@ func (c *Checker) collectDeclarations(module *ast.Module) []Diagnostic {
 		functionDecls:    make(map[*ast.FunctionDefinition]FunctionType),
 		localTypeNames:   make(map[string]struct{}),
 		importedBindings: importedBindings,
+		unknownTypes:     map[*ast.SimpleTypeExpression]bool{},
 	}
+	c.unknownTypes = collector.unknownTypes
 	// Register built-in primitives in the global scope for convenience.
 	collector.env.Define("true", PrimitiveType{Kind: PrimitiveBool})
 	collector.env.Define("false", PrimitiveType{Kind: PrimitiveBool})
@@ -253,6 +258,7 @@ func (c *declarationCollector) registerTypeDeclaration(stmt ast.Statement) {
 	switch s := stmt.(type) {
 	case *ast.StructDefinition:
 		if s.ID != nil {
+			c.parameterOwner = nominalParameterOwner("struct", s.ID, s.GenericParams, "{ ... }")
 			c.ensureStructGenericInference(s)
 			params, paramScope := c.convertGenericParams(s.GenericParams)
 			where := c.convertWhereClause(s.WhereClause, paramScope)
@@ -268,6 +274,7 @@ func (c *declarationCollector) registerTypeDeclaration(stmt ast.Statement) {
 		}
 	case *ast.UnionDefinition:
 		if s.ID != nil {
+			c.parameterOwner = nominalParameterOwner("union", s.ID, s.GenericParams, "= ...")
 			params, paramScope := c.convertGenericParams(s.GenericParams)
 			where := c.convertWhereClause(s.WhereClause, paramScope)
 			unionType := UnionType{
@@ -305,6 +312,7 @@ func (c *declarationCollector) registerTypeDeclaration(stmt ast.Statement) {
 		}
 	case *ast.InterfaceDefinition:
 		if s.ID != nil {
+			c.parameterOwner = nominalParameterOwner("interface", s.ID, s.GenericParams, "{ ... }")
 			params, paramScope := c.convertGenericParams(s.GenericParams)
 			if paramScope == nil {
 				paramScope = make(map[string]Type)
@@ -328,12 +336,16 @@ func (c *declarationCollector) registerTypeDeclaration(stmt ast.Statement) {
 				SelfTypePattern: s.SelfTypePattern,
 				Composite:       len(s.Signatures) == 0 && len(s.BaseInterfaces) > 0,
 			}
+			c.parameterOwner = "" // a base is no place for a parameter
 			for _, base := range s.BaseInterfaces {
 				ifaceType.Bases = append(ifaceType.Bases, c.resolveTypeExpression(base, paramScope))
 			}
 			c.declare(s.ID.Name, ifaceType, s)
 		}
 	case *ast.TypeAliasDefinition:
+		if s.ID != nil {
+			c.parameterOwner = nominalParameterOwner("type", s.ID, s.GenericParams, "= ...")
+		}
 		c.collectTypeAliasDefinition(s)
 	}
 }

@@ -303,6 +303,11 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	if err != nil {
 		return nil, err
 	}
+	if runtimeSourceFlag(dynamicSource) {
+		if err := rejectUndeclaredTypeNames(filename, module, structs, ifaces); err != nil {
+			return nil, err
+		}
+	}
 	if err := defineInterfaceMethods(filename, module, ifaces, structs); err != nil {
 		return nil, err
 	}

@@ -21,7 +21,7 @@ func (c *Checker) speculativeChecker() *Checker {
 	s.callableSelections = maps.Clone(c.callableSelections)
 	s.patternCoverage = maps.Clone(c.patternCoverage)
 	s.inferredTypeLabels = maps.Clone(c.inferredTypeLabels)
-	s.reportedUnknownTypes = maps.Clone(c.reportedUnknownTypes)
+	s.unknownTypes = maps.Clone(c.unknownTypes)
 	s.conditionAssignments = maps.Clone(c.conditionAssignments)
 	s.completing = maps.Clone(c.completing)
 	s.negatedLiterals = maps.Clone(c.negatedLiterals)

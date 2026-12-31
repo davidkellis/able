@@ -145,7 +145,7 @@ func compileDynamicImportedSource(file string, module *ast.Module, dynamicSource
 		if !needed {
 			continue
 		}
-		home, err := compilePackage(file, module, "", nil)
+		home, err := compilePackage(file, module, "", nil, true)
 		if err != nil {
 			return nil, true, err
 		}
@@ -287,7 +287,7 @@ func (context *dynamicTypeImportContext) restore(record dynamicTypeImport, units
 		compilingDynamicGlobals, dynamicDeclarationContext = previousGlobals, previousDeclarations
 		incomingDynamicTypeImports = previousImports
 	}()
-	scope, err := compilePackage(file, module, "import_"+id, units)
+	scope, err := compilePackage(file, module, "import_"+id, units, false)
 	if err != nil {
 		return nil, fmt.Errorf("imported declarations from %s: %w", record.pkg, err)
 	}

@@ -94,7 +94,7 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 				noteNominalPrefixes(mod, "")
 			}
 		}
-		scope, err := compilePackage(mod.Package, mod.AST, prefix, units)
+		scope, err := compilePackage(mod.Package, mod.AST, prefix, units, runtimeSourceFlag(dynamicSource) && mod.Package == program.Entry.Package)
 		if err != nil {
 			return nil, err
 		}
@@ -143,7 +143,9 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 	return finishProgram(program.Entry.Package, fns, nil, structs, structOrder, ifaces)
 }
 
-func compilePackage(full string, module *ast.Module, prefix string, units map[string]*pkgScope) (*pkgScope, error) {
+// compilePackage lowers the declarations of a package. dynamic says that its
+// source was supplied at run time and not checked.
+func compilePackage(full string, module *ast.Module, prefix string, units map[string]*pkgScope, dynamic bool) (*pkgScope, error) {
 	nameWildcardParameters(module)
 	supplyKernelPrimitiveClone(full, module)
 	supplyKernelPrimitiveDisplay(full, module)
@@ -209,6 +211,11 @@ func compilePackage(full string, module *ast.Module, prefix string, units map[st
 	}
 	if err := rejectHostHandleCapabilityRedefinitions(scope, module); err != nil {
 		return nil, err
+	}
+	if dynamic {
+		if err := rejectUndeclaredTypeNames(full, module, structs, ifaces); err != nil {
+			return nil, err
+		}
 	}
 	if err := defineInterfaceMethods(full, module, ifaces, structs); err != nil {
 		return nil, err

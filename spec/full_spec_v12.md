@@ -511,7 +511,7 @@ struct Identifier [GenericParamList] [where <ConstraintList>] {
 }
 ```
 -   **`Identifier`**: Struct type name.
--   **`[GenericParamList]`**: Optional space-delimited generics (e.g., `T`, `K V: Display`). Constraints can be inline or in the `where` clause. When omitted, Able infers generic parameters from free type names appearing in the field types (see §7.1.5). For example, `struct Box { value: T }` implicitly declares `struct Box T { value: T }`.
+-   **`[GenericParamList]`**: Optional space-delimited generics (e.g., `T`, `K V: Display`). Constraints can be inline or in the `where` clause. When omitted, Able infers generic parameters from free type names of the short form (`T`, `K1`) appearing in the field types (see §7.1.5). For example, `struct Box { value: T }` implicitly declares `struct Box T { value: T }`.
 -   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `GenericParamList`. The constraints must hold wherever the struct is named with concrete type arguments (`Sorted Person` is an error when `Sorted` requires `T: Ord` and `Person` does not implement it). Naming the struct with a type parameter in a function, method or struct signature implies the constraints inside that declaration (implied bounds); its callers must still satisfy them. A value of the struct keeps the implementations that satisfied these constraints where it was constructed (§10.3.6).
 -   A named field may not share its name with a method of the struct's `methods` blocks; an interface method may have a field's name (§9.4).
 -   **`FieldName: Type`**: Defines a field with a unique name within the struct.
@@ -610,7 +610,7 @@ struct Identifier [GenericParamList] [where <ConstraintList>] {
 }
 ```
 -   **`Identifier`**: Struct type name (e.g., `IntPair`, `Coord3D`).
--   **`[GenericParamList]`**: Optional space-delimited generics. Constraints can be inline or in the `where` clause. Free type names inside the field list implicitly become generic parameters when no list is provided.
+-   **`[GenericParamList]`**: Optional space-delimited generics. Constraints can be inline or in the `where` clause. Free type names of the short form (`T`, `K1`) inside the field list implicitly become generic parameters when no list is provided (see §7.1.5).
 -   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `GenericParamList`.
 -   **`Type`**: Defines a field by its type at a specific zero-based position.
 
@@ -2790,13 +2790,16 @@ expect(x).to(eq<?i32>(y))   ## OK: explicit type argument
 
 #### 7.1.5. Optional Generic Parameter Declarations
 
-Able infers function-level type parameters when the signature uses free type names that are not already defined in the surrounding scope. This allows concise definitions without `<T, U>` headers when the type variables are obvious from context.
+Able infers function-level type parameters when the signature uses free type names of the usual short form: one capital letter, optionally followed by one digit (`T`, `K`, `V`, `T1`). This allows concise definitions without `<T, U>` headers when the type variables are obvious from context.
 
 **Detection rules:**
 
 1.  Collect every type identifier used in the parameter list, return type, and `where` clause.
-2.  Remove identifiers that refer to known types in scope (structs, aliases, interfaces, type parameters from enclosing scopes, etc.).
-3.  Any remaining identifiers are treated as inferred generic parameters. The compiler synthesizes a `<...>` list in lexical order of first appearance and applies the same constraint rules as if the parameters had been declared explicitly.
+2.  Remove identifiers that refer to known types in scope (structs, aliases, interfaces, type parameters from enclosing scopes, etc.). A single letter that names a type in scope is that type.
+3.  Any remaining identifiers of the short form are treated as inferred generic parameters. The compiler synthesizes a `<...>` list in lexical order of first appearance and applies the same constraint rules as if the parameters had been declared explicitly.
+4.  Any other remaining identifier is a compile-time error, so that a misspelled type name never becomes a type parameter. A type parameter with a longer name must be declared: `fn first<Item>(xs: Array Item) -> ?Item`.
+
+The same rule holds wherever type parameters are inferred: in functions and methods, in the fields of a struct (§4.5.2), in the signatures of an interface and its self type pattern (§10.1.2), and in the targets and interface arguments of `methods`, `impl` and `derive` (§§9.1, 10.2.1, 10.2.6). Everywhere else, such as in union declarations, type aliases, lambdas, annotations and casts, every type name must be a type in scope or a declared type parameter, single letters included. Runtime-defined code (§6.10) follows the same rule; there a definition with an unknown type name fails with an `Error`.
 
 **Constraints:**
 
@@ -2818,10 +2821,15 @@ fn render(item: T) -> String where T: Display { item.to_string() }
 
 ## Mixed explicit + implicit: OK but redundant; prefer one style
 fn map<T>(value: T, map_fn: (T) -> U) -> Array T { [ map_fn(value) ] }
+
+## A longer name must be declared
+fn pick<Item>(xs: Array Item, i: i64) -> !Item { xs[i] }
+# fn shout(text: Strng) -> String { ... }  ## Error: unknown type 'Strng'; did you mean String?
 ```
 
 **Diagnostics:**
 
+- An unknown type name is reported with the types in scope that have a similar name: “unknown type 'Strng'; did you mean String?”. Without a similar name, the message says how to declare a type parameter.
 - If the compiler cannot infer all type arguments at call sites, it reports “cannot infer type for parameter `<T>`” just as if `<T>` had been written explicitly.
 - If an inferred name collides with a type imported into the same scope, the spec requires the author to disambiguate via explicit `<>` syntax. Implementations should point to both declarations in the error message.
 
@@ -3685,7 +3693,7 @@ methods [GenericParams] TypeName [GenericArgs] {
 }
 ```
 -   **`methods`**: Keyword initiating the block for defining inherent methods.
--   **`[GenericParams]`**: Optional generics `<...>` for the block itself (rare).
+-   **`[GenericParams]`**: Optional generics `<...>` for the block itself (rare). Free type names of the short form in the target are inferred (§7.1.5).
 -   **`TypeName`**: The struct type name (e.g., `Point`, `User`).
 -   **`[GenericArgs]`**: Generic arguments if `TypeName` is generic (e.g., `methods Pair A B { ... }`).
 -   **`{ [FunctionDefinitionList] }`**: Contains standard `fn` definitions.
@@ -3866,11 +3874,11 @@ interface InterfaceName [GenericParamList] for SelfTypePattern [where <Constrain
 
 -   **`interface`**: Keyword.
 -   **`InterfaceName`**: The identifier naming the interface (e.g., `Display`, `Mappable`).
--   **`[GenericParamList]`**: Optional space-delimited generic parameters for the interface itself (e.g., `T`, `K V`). Constraints use `Param: Bound` inline or in the `where` clause. Free type names inside the signature list implicitly become parameters when no list is provided.
+-   **`[GenericParamList]`**: Optional space-delimited generic parameters for the interface itself (e.g., `T`, `K V`). Constraints use `Param: Bound` inline or in the `where` clause. Free type names of the short form (`T`, `K1`) inside the signature list implicitly become parameters when no list is provided (see §7.1.5).
 -   **`for`**: Keyword introducing the self type pattern (mandatory in this form).
 -   **`SelfTypePattern`**: Specifies the structure of the type(s) that can implement this interface. This defines the meaning of `Self` (see Section [10.1.3](#1013-self-keyword-interpretation)).
     *   **Concrete Type:** `TypeName [TypeArguments]` (e.g., `for Point`, `for Array i32`).
-    *   **Generic Type Variable:** `TypeVariable` (e.g., `for T`).
+    *   **Generic Type Variable:** `TypeVariable` (e.g., `for T`), a name of the short form of §7.1.5, as is the constructor variable below.
     *   **Type Constructor (HKT):** `TypeConstructor _ ...` (e.g., `for M _`, `for Map K _`). `_` denotes unbound parameters.
     *   **Generic Type Constructor:** `TypeConstructor TypeVariable ...` (e.g., `for Array T`).
 -   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on generic parameters used in `GenericParamList` or `SelfTypePattern`.
@@ -3888,7 +3896,7 @@ interface InterfaceName [GenericParamList] [where <ConstraintList>] {
 ```
 
 -   This form omits the `for SelfTypePattern` clause.
--   **`[GenericParamList]`**: Optional space-delimited generic parameters for the interface itself. Constraints use `Param: Bound` inline or in the `where` clause. When omitted, Able infers generics from free type names inside the signature list (mirroring §7.1.5).
+-   **`[GenericParamList]`**: Optional space-delimited generic parameters for the interface itself. Constraints use `Param: Bound` inline or in the `where` clause. When omitted, Able infers generics from free type names of the short form inside the signature list (mirroring §7.1.5).
 -   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `GenericParamList`.
 -   **Semantics:**
     *   The `Self` type within the `FunctionSignatureList` refers directly to the concrete type that implements the interface.
@@ -4035,7 +4043,7 @@ Provides bodies for interface methods. Can use `fn #method` shorthand if desired
 
 -   **`[ImplName =]`**: Optional name for the implementation, used for explicit selection (§10.3.3, §10.3.5). Followed by `=`.
 -   **`impl`**: Keyword.
--   **`[<ImplGenericParams>]`**: Optional comma-separated generics for the implementation itself (e.g., `<T: Numeric>`). Use `<>` delimiters. Constraints can be specified inline here or in the `where` clause.
+-   **`[<ImplGenericParams>]`**: Optional comma-separated generics for the implementation itself (e.g., `<T: Numeric>`). Use `<>` delimiters. Constraints can be specified inline here or in the `where` clause. Free type names of the short form in the header are inferred (§7.1.5).
 -   **`InterfaceName`**: The name of the interface being implemented.
 -   **`[InterfaceArgs]`**: Space-delimited type expressions for the interface's generic parameters (if any), one argument per parameter. Space-delimited generic applications are only formed when parenthesized; otherwise each term is parsed as its own argument. Parenthesized or prefixed types (`?`/`!`) count as a single argument only when the generic application is parenthesized. Example: for a single-parameter interface, `impl Foo (Map K V) for ...` is valid while `impl Foo Map K V for ...` supplies three arguments and will fail arity checks. For a two-parameter interface, `impl Foo (Map K V) (Array T) for ...` supplies two arguments.
 -   **`for`**: Keyword (mandatory).
@@ -4244,7 +4252,7 @@ Name = derive Interface [Args] for Target [where <ConstraintList>]
 -   The interfaces that can be derived are the seven below, and any interface whose package declares a derive rule. The seven take no `Args`. For the others, a compound argument stands in parentheses: `derive Encode (Array u8) for Point`.
 -   `Interface` and `Target` may be aliases (§4.7). In a `derive` and in an `impl` the interface may be named with its package: `import able.json` allows `derive json.ToJson for User`, `import able.json::j` allows `derive j.ToJson for User`, and `impl show.Show for User` names `Show` of package `show`.
 -   A `derive` stands where an `impl` may: at the top level of a package, before or after the type, also in dynamic code (§6.10). It cannot stand in a function body.
--   `Target` is a struct or a union, with its type arguments. Free type names in it are type parameters, as in an `impl` (§7.1.5).
+-   `Target` is a struct or a union, with its type arguments. Free type names of the short form in it are type parameters, as in an `impl` (§7.1.5).
 
 **What each interface needs and does.** The fields are taken in the order of their declaration; the fields of a positional struct by position. Every field type (or union member) must implement the interface, with the implementations in scope at the `derive`.
 

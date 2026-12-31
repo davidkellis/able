@@ -170,7 +170,7 @@ func (c *declarationCollector) shouldInferGenericParameter(name string, known ma
 			}
 		}
 	}
-	return true, skipNone
+	return ast.IsTypeParameterName(name), skipNone
 }
 
 func newInferredGenericParameter(name string, node ast.Node) *ast.GenericParameter {
@@ -239,6 +239,7 @@ func (c *declarationCollector) addSelfPatternParamsToScope(def *ast.InterfaceDef
 	}
 	var occs []typeIdentifierOccurrence
 	collectTypeExpressionOccurrences(def.SelfTypePattern, &occs)
+	c.undeclaredSelfPatternNames(occs, scope)
 	if len(occs) == 0 {
 		return
 	}
@@ -266,6 +267,20 @@ func (c *declarationCollector) addSelfPatternParamsToScope(def *ast.InterfaceDef
 	}
 }
 
+// undeclaredSelfPatternNames reports the longer names in the pattern after
+// `for` that no type has.
+func (c *declarationCollector) undeclaredSelfPatternNames(occs []typeIdentifierOccurrence, scope map[string]Type) {
+	for _, occ := range occs {
+		_, bound := scope[occ.name]
+		id, simple := occ.node.(*ast.Identifier)
+		if _, declared := lookupTypeNameIn(c.env, occ.name); bound || declared || !simple || ast.IsTypeParameterName(occ.name) || c.typeNameKnown(occ.name) {
+			continue
+		}
+		scope[occ.name] = UnknownType{}
+		c.diags = append(c.diags, Diagnostic{Message: unknownTypeMessage(c.env, sortedNames(scope), occ.name, "for T (a capital letter, not %s)"), Node: id})
+	}
+}
+
 func collectFunctionTypeOccurrences(def *ast.FunctionDefinition) []typeIdentifierOccurrence {
 	var occs []typeIdentifierOccurrence
 	if def == nil {
@@ -278,12 +293,7 @@ func collectFunctionTypeOccurrences(def *ast.FunctionDefinition) []typeIdentifie
 		collectTypeExpressionOccurrences(param.ParamType, &occs)
 	}
 	collectTypeExpressionOccurrences(def.ReturnType, &occs)
-	for _, clause := range def.WhereClause {
-		if clause == nil || clause.TypeParam == nil {
-			continue
-		}
-		collectTypeExpressionOccurrencesWithFlag(clause.TypeParam, &occs, true)
-	}
+	collectWhereClauseOccurrences(def.WhereClause, &occs)
 	return occs
 }
 
@@ -299,12 +309,7 @@ func collectSignatureTypeOccurrences(sig *ast.FunctionSignature) []typeIdentifie
 		collectTypeExpressionOccurrences(param.ParamType, &occs)
 	}
 	collectTypeExpressionOccurrences(sig.ReturnType, &occs)
-	for _, clause := range sig.WhereClause {
-		if clause == nil || clause.TypeParam == nil {
-			continue
-		}
-		collectTypeExpressionOccurrencesWithFlag(clause.TypeParam, &occs, true)
-	}
+	collectWhereClauseOccurrences(sig.WhereClause, &occs)
 	return occs
 }
 
@@ -380,7 +385,11 @@ func collectWhereClauseOccurrences(where []*ast.WhereClauseConstraint, occs *[]t
 			if constraint == nil || constraint.InterfaceType == nil {
 				continue
 			}
-			collectTypeExpressionOccurrences(constraint.InterfaceType, occs)
+			if applied, ok := constraint.InterfaceType.(*ast.GenericTypeExpression); ok {
+				for _, arg := range applied.Arguments { // the interface is no parameter
+					collectTypeExpressionOccurrences(arg, occs)
+				}
+			}
 		}
 	}
 }
@@ -428,11 +437,7 @@ func (c *declarationCollector) ensureStructGenericInference(def *ast.StructDefin
 			collectTypeExpressionOccurrences(field.FieldType, &occs)
 		}
 	}
-	for _, clause := range def.WhereClause {
-		if clause != nil && clause.TypeParam != nil {
-			collectTypeExpressionOccurrencesWithFlag(clause.TypeParam, &occs, true)
-		}
-	}
+	collectWhereClauseOccurrences(def.WhereClause, &occs)
 	scope := map[string]Type{}
 	if def.ID != nil {
 		scope[def.ID.Name] = UnknownType{}

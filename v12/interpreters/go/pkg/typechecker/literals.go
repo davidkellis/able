@@ -206,7 +206,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		if e.TypeReceiver != nil {
 			typ := c.resolveTypeReference(e.TypeReceiver)
 			c.infer.set(e, typ)
-			return c.unknownTypeNameDiagnostics(env, e.TypeReceiver), typ
+			return nil, typ
 		}
 		if typ, ok := env.Lookup(e.Name); ok {
 			c.infer.set(e, typ)
@@ -242,7 +242,6 @@ func (c *Checker) checkTypeCastExpression(env *Environment, expr *ast.TypeCastEx
 	valueDiags, valueType := c.checkExpression(env, expr.Expression)
 	diags = append(diags, valueDiags...)
 	targetType := c.resolveTypeReference(expr.TargetType)
-	diags = append(diags, c.unknownTypeNameDiagnostics(env, expr.TargetType)...)
 	c.infer.set(expr, targetType)
 	if isUnknownType(valueType) || isUnknownType(targetType) {
 		return diags, targetType

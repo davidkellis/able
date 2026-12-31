@@ -335,13 +335,13 @@ func (c *Checker) narrowLocalFromMethodCall(env *Environment, member *ast.Member
 	for i := range argTypes {
 		var typ Type
 		if index := i + offset; index < len(fnParams) && fnParams[index] != nil && fnParams[index].ParamType != nil {
-			typ = c.resolveTypeReference(fnParams[index].ParamType)
+			typ = c.resolveForeignType(fnParams[index].ParamType)
 		}
 		paramTypes = append(paramTypes, typ)
 	}
 	var result Type
 	if selection.Function.ReturnType != nil {
-		result = c.resolveTypeReference(selection.Function.ReturnType)
+		result = c.resolveForeignType(selection.Function.ReturnType)
 	}
 	subst, weak := c.solveReceiverParameters(paramTypes, result, args, argTypes, expectedReturn)
 	for _, param := range params {
@@ -349,7 +349,7 @@ func (c *Checker) narrowLocalFromMethodCall(env *Environment, member *ast.Member
 			return
 		}
 	}
-	narrowed := substituteType(c.resolveTypeReference(block.TargetType), subst)
+	narrowed := substituteType(c.resolveForeignType(block.TargetType), subst)
 	c.narrowLocal(pending, ident, narrowed, weak)
 }
 
