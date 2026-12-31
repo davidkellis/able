@@ -140,3 +140,20 @@ fn main(){
 		t.Fatalf("loop proof boundary: exact=%d ladd=%d lsub=%d", strings.Count(string(dump), "java/lang/Math.addExact"), strings.Count(string(dump), "ladd"), strings.Count(string(dump), "lsub"))
 	}
 }
+
+// A jar keeps the check in loops that the JIT writes out completely.
+func TestStepProofLeavesShortLoopsToTheJIT(t *testing.T) {
+	compile := func(bound string) string {
+		jar := compileJar(t, "short_loop.able", "fn count(n:i32)->i32 {i:=0;loop {if i >= "+bound+" {break};i=i+1};i+n-n}\nfn main(){print(count(700))}")
+		dump, err := exec.Command(filepath.Join(filepath.Dir(graalJava(t)), "javap"), "-c", "-p", "-classpath", jar, "able.prog.Program").CombinedOutput()
+		if err != nil {
+			t.Fatalf("javap: %v", err)
+		}
+		return string(dump)
+	}
+	short, long, variable := compile("9"), compile("601"), compile("n")
+	checks := func(dump string) int { return strings.Count(dump, "Numerics.add:(JJIZ)J") }
+	if checks(short) != checks(long)+1 || checks(long) != checks(variable) {
+		t.Fatalf("checked additions: bound 9: %d, 601: %d, variable: %d", checks(short), checks(long), checks(variable))
+	}
+}

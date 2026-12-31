@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"strings"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // A strict bound proves that a unit step toward it cannot overflow: with i < n
 // no number lies between i + 1 and n, and the counter's type holds n.
@@ -45,7 +49,7 @@ func leavesLoop(body *ast.BlockExpression) bool {
 
 func (g *gen) addStepProof(body *ast.BlockExpression, condition *ast.BinaryExpression, operator string) {
 	node, op := g.proveConditionStep(body, condition, operator)
-	if node == nil {
+	if node == nil || strings.HasPrefix(op, provenNarrow) && unrolledByJIT(condition) {
 		return
 	}
 	previous := g.provenIntegerSteps
@@ -54,6 +58,23 @@ func (g *gen) addStepProof(body *ast.BlockExpression, condition *ast.BinaryExpre
 		g.provenIntegerSteps[node] = op
 	}
 	g.provenIntegerSteps[node] = op
+}
+
+// unrolledByJIT reports a loop that counts to a small number. Graal writes
+// all its rounds out (at most 600, FullUnrollMaxIterations) and calculates the
+// counter and its check while doing so. Leaving the check out gains nothing
+// there, but changes what Graal unrolls: sudoku took 14% more cycles. The
+// builder of executables does not depend on it.
+func unrolledByJIT(condition *ast.BinaryExpression) bool {
+	if nativeImage {
+		return false
+	}
+	for _, bound := range []ast.Expression{condition.Left, condition.Right} {
+		if value := integerLiteralValue(bound); value != nil && value.IsInt64() && value.Int64() >= -600 && value.Int64() <= 600 {
+			return true
+		}
+	}
+	return false
 }
 
 // provenStep marks a proof for a step of a variable of typ.
