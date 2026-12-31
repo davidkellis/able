@@ -70,7 +70,23 @@ func (c *Checker) ambiguityNote(actual, expected Type) string {
 	if note := c.unhandledFailureNote(actual, expected); note != "" {
 		return note
 	}
-	return c.hiddenAssignmentNote(actual, expected)
+	if note := c.hiddenAssignmentNote(actual, expected); note != "" {
+		return note
+	}
+	return c.unmetImplementationNote(actual, expected)
+}
+
+// unmetImplementationNote names the bound that keeps an implementation of the
+// expected interface from applying: `impl Show for Box T where T: Show`.
+func (c *Checker) unmetImplementationNote(actual, expected Type) string {
+	iface, args, ok := interfaceFromType(expected)
+	if !ok || actual == nil || isUnknownType(actual) {
+		return ""
+	}
+	if met, detail := c.implementationProvidesInterface(actual, iface, args); !met && strings.Contains(detail, " does not implement ") {
+		return ": " + detail
+	}
+	return ""
 }
 
 // sameSpellingNote tells two different types with one spelling apart: a name

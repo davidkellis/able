@@ -251,9 +251,6 @@ func bindInterfaceOnlyParameters(substitution map[string]Type, spec Implementati
 		if arg == nil || isUnknownType(arg) || isTypeParameter(arg) {
 			continue
 		}
-		if _, bare := spec.InterfaceArgs[i].(TypeParameterType); bare {
-			continue // compatible with anything already
-		}
 		if ok, _ := matchTypeArgument(arg, spec.InterfaceArgs[i], bound); !ok {
 			return
 		}

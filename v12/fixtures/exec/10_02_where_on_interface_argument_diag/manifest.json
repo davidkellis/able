@@ -1,0 +1,10 @@
+{
+  "description": "a where clause on a parameter that only the interface argument mentions is checked, and the message names the bound",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_where_on_interface_argument_diag/main.able:17:3 typechecker: Audit does not implement Projection Paid here: impl Projection Paid for Audit: Paid does not implement Display",
+      "typechecker: v12/fixtures/exec/10_02_where_on_interface_argument_diag/main.able:18:8 typechecker: argument 1 has type Audit, expected Projection Paid: impl Projection Paid for Audit: Paid does not implement Display",
+      "typechecker: v12/fixtures/exec/10_02_where_on_interface_argument_diag/main.able:19:3 typechecker: fn feed constraint on P is not satisfied: Audit does not implement Projection Paid: impl Projection Paid for Audit: Paid does not implement Display"
+    ]
+  }
+}

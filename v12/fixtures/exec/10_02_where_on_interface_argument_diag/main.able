@@ -1,0 +1,20 @@
+package main
+
+interface Projection E for Self { fn apply(self: Self, event: E) -> void }
+
+struct Paid {}
+struct Audit { lines: i64 }
+
+## Only the interface argument mentions E, and its bound counts all the same.
+impl Projection E for Audit where E: Display {
+  fn apply(self: Self, event: E) -> void { print(`${event}`) }
+}
+
+fn take(p: Projection Paid) { p.apply(Paid {}) }
+fn feed<P>(p: P) where P: Projection Paid { p.apply(Paid {}) }
+
+fn main() {
+  p: Projection Paid := Audit { lines: 1 }
+  take(Audit { lines: 1 })
+  feed(Audit { lines: 1 })
+}
