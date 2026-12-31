@@ -9,6 +9,7 @@ import (
 	"able/interpreter-go/pkg/interpreter"
 	"able/interpreter-go/pkg/runtime"
 	testclipkg "able/interpreter-go/pkg/testcli"
+	"able/interpreter-go/pkg/testcli/events"
 )
 
 func buildDiscoveryRequest(interp *interpreter.Interpreter, cli *testCliModule, config TestCliConfig) (runtime.Value, error) {
@@ -118,7 +119,7 @@ func createTestReporter(
 	if cli == nil {
 		return nil, fmt.Errorf("missing CLI module")
 	}
-	emitter := testclipkg.NewEventEmitter(testclipkg.ReporterFormat(format), os.Stdout, state)
+	emitter := events.NewEventEmitter(testclipkg.ReporterFormat(format), os.Stdout, state)
 	emitFn := runtime.NativeFunctionValue{
 		Name:  "__able_test_cli_emit",
 		Arity: 1,
@@ -197,7 +198,7 @@ func finishProgressReporter(interp *interpreter.Interpreter, reporter runtime.Va
 }
 
 func emitTestPlanList(interp *interpreter.Interpreter, descriptors runtime.Value, config TestCliConfig) {
-	items, err := testclipkg.DecodeDescriptorArray(interp, descriptors)
+	items, err := events.DecodeDescriptorArray(interp, descriptors)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "able test: %v\n", err)
 		return
@@ -232,7 +233,7 @@ func emitTestPlanList(interp *interpreter.Interpreter, descriptors runtime.Value
 			fmt.Sprintf("tags=%s", tags),
 		}
 		if config.DryRun {
-			parts = append(parts, fmt.Sprintf("metadata=%s", testclipkg.FormatMetadata(item.Metadata)))
+			parts = append(parts, fmt.Sprintf("metadata=%s", events.FormatMetadata(item.Metadata)))
 		}
 		fmt.Fprintln(os.Stdout, strings.Join(parts, " | "))
 	}

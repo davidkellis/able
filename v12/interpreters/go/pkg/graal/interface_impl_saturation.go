@@ -3,6 +3,7 @@ package graal
 import (
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 )
 
@@ -14,8 +15,9 @@ import (
 // does not bind, so the repeated passes find nothing new.
 //
 // The evidence a pass reads changes only when a template is added or one is
-// applied (a new materialization or selection). implementationGeneration
-// counts those changes. A pass that made no change at generation g, without
+// materialized. implementationGeneration counts those changes. (That a further
+// receiver selects a dictionary that exists already is evidence about that
+// receiver only, and whoever needs it runs the receiver's own pass.) A pass that made no change at generation g, without
 // meeting a recursion guard that rejects for the moment only, is recorded as
 // saturated; asking again at generation g returns at once.
 //
@@ -44,7 +46,8 @@ var implementationMemo = implementationMemoMode()
 func resetImplementationSaturation() {
 	saturatedImplementations = map[string]implementationSaturation{}
 	resetImplementationGuards()
-	bridgedGenericImpls = map[genericImplKey]genericImplProgress{}
+	resetImplementationCandidates()
+	genericImplClasses = nil
 }
 
 // A receiver-only pass also covers concrete interface requests unless an
@@ -84,11 +87,11 @@ func noteImplementationPass(key string, generation, transients uint64, needsCont
 
 // verifyImplementationPass panics when a pass that the memo would have
 // skipped changed implementation evidence.
-func verifyImplementationPass(key string, generation uint64, hit bool, err error) {
+func verifyImplementationPass(key string, generation uint64, selected, hit bool, err error) {
 	if implementationMemo != "verify" {
 		return
 	}
-	if hit && (err != nil || implementationGeneration != generation) {
+	if hit && (err != nil || implementationGeneration != generation || selected) {
 		panic(fmt.Sprintf("ablegraal: saturated implementation request %q changed on a repeated pass (err=%v)", key, err))
 	}
 }
@@ -102,42 +105,51 @@ func verifyImplementationPass(key string, generation uint64, hit bool, err error
 // owner's (and constructor context's) specializations are already bridged.
 // ABLE_GRAAL_IMPL_MEMO governs this memo too.
 
-type genericImplKey struct {
-	layout *structLayout
-	index  int
-}
+// genericImplProgress has how many specializations of the owner and of the
+// constructor context are bridged; for a layout, how many there were in all and
+// how many generic methods it had, when all were.
+type genericImplProgress struct{ owner, extra int }
 
-type genericImplProgress struct {
-	key          genericImplKey
-	ownerLength  int // specializations of the owner in this pass
-	owner, extra int // bridged owner and constructor context entries
-}
+// genericImplClasses are the classes of the layouts with generic methods, sorted.
+var genericImplClasses []string
 
-var bridgedGenericImpls map[genericImplKey]genericImplProgress
-
-func genericImplProgressFor(layout *structLayout, index, ownerLength int) *genericImplProgress {
-	key := genericImplKey{layout: layout, index: index}
-	progress := bridgedGenericImpls[key]
-	if implementationMemo == "off" {
-		progress = genericImplProgress{}
+func (layout *structLayout) addGenericImpls(impls ...genericImpl) {
+	for _, impl := range impls {
+		impl.bridged = genericImplProgress{}
+		layout.genericImpls = append(layout.genericImpls, impl)
 	}
-	progress.key, progress.ownerLength = key, ownerLength
-	return &progress
+	if len(layout.genericImpls) == 0 {
+		return
+	}
+	if at, found := slices.BinarySearch(genericImplClasses, layout.className); !found {
+		genericImplClasses = slices.Insert(genericImplClasses, at, layout.className)
+	}
 }
 
-// bridged reports whether the specialization at position of this pass's
-// list (owner entries first, then constructor context entries) was bridged.
-func (p *genericImplProgress) bridged(position int) bool {
-	if position < p.ownerLength {
-		return position < p.owner
+// genericImplLayouts are those of allImplementationLayouts with generic methods.
+func genericImplLayouts(structs map[string]*structLayout) []*structLayout {
+	copies := map[string]*structLayout{}
+	for _, layout := range structs {
+		if layout.ambient {
+			copies[layout.className] = layout
+		}
 	}
-	return position-p.ownerLength < p.extra
+	layouts := make([]*structLayout, 0, len(genericImplClasses))
+	for _, class := range genericImplClasses {
+		layout := copies[class]
+		if layout == nil {
+			layout = allStructs[class]
+		}
+		if layout == nil {
+			layout = nativeImplLayout(class)
+		}
+		if layout != nil {
+			layouts = append(layouts, layout)
+		}
+	}
+	return layouts
 }
 
-// finish records a completed pass over length entries.
-func (p *genericImplProgress) finish(length int) {
-	if bridgedGenericImpls == nil {
-		bridgedGenericImpls = map[genericImplKey]genericImplProgress{}
-	}
-	bridgedGenericImpls[p.key] = genericImplProgress{owner: p.ownerLength, extra: length - p.ownerLength}
+func nativeImplLayout(class string) *structLayout {
+	return primitiveImplLayouts[strings.TrimPrefix(class, "able/native/")]
 }

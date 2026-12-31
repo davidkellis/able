@@ -55,7 +55,7 @@ func addBuiltinErrors(structs map[string]*structLayout, order []*structLayout) [
 		// a package that declares the name (the kernel declares the standard
 		// errors) still registers it, and its formatting must stay the
 		// runtime codec rather than source-level member lookup.
-		layout.ambient = true
+		layout.makeAmbient()
 		if allStructs[layout.className] == nil {
 			allStructs[layout.className] = layout
 		}
@@ -78,7 +78,8 @@ func addBuiltinErrors(structs map[string]*structLayout, order []*structLayout) [
 
 func ensureIterStep(structs map[string]*structLayout, order []*structLayout) []*structLayout {
 	if _, ok := structs["IteratorEnd"]; !ok {
-		layout := &structLayout{name: "IteratorEnd", className: iterEndClass, singleton: true, ambient: true}
+		layout := &structLayout{name: "IteratorEnd", className: iterEndClass, singleton: true}
+		layout.makeAmbient()
 		structs["IteratorEnd"] = layout
 		order = append(order, layout)
 	}

@@ -3,6 +3,7 @@ package graal
 import (
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -29,6 +30,7 @@ type memberReceiverFrame struct {
 	done    bool
 	typ     valType
 	objects []memberObjectAnswer
+	methods []memberCallableAnswer
 }
 
 // memberObjectAnswer is the type of the member's object expression under one
@@ -36,6 +38,15 @@ type memberReceiverFrame struct {
 type memberObjectAnswer struct {
 	context string
 	typ     valType
+}
+
+// memberCallableAnswer is the method that a call selects for one receiver.
+// Planning asks for it to see that the call is complete, inference for its type.
+type memberCallableAnswer struct {
+	receiver, context string
+	designated        ast.Node
+	search            bool
+	candidate         callableCandidate
 }
 
 var receiverReuse = receiverReuseMode()
@@ -147,4 +158,46 @@ func (g *gen) valueContextKey() string {
 		key += "|future:" + receiverAnswer(*g.futureExpected, nil)
 	}
 	return key
+}
+
+// reusedCallable is search's answer for the method and arguments of the
+// current call, asked for once for each receiver.
+func (g *gen) reusedCallable(site ast.Node, value valType, args []ast.Expression, explicit []ast.TypeExpression, search func() (*callableCandidate, bool, error)) (*callableCandidate, bool, error) {
+	member, _ := site.(*ast.MemberAccessExpression)
+	frame := g.topReceiverFrame(member)
+	if member == nil || frame == nil || !slices.Equal(args, frame.call.Arguments) || !slices.Equal(explicit, frame.call.TypeArguments) {
+		return search()
+	}
+	asked := memberCallableAnswer{receiver: receiverAnswer(value, nil), context: g.valueContextKey(), search: g.openArgumentSearch}
+	if g.staticSite != nil && designationRegionOf[g.staticSite] != nil {
+		asked.designated = g.staticSite
+	}
+	for i := range frame.methods {
+		known := &frame.methods[i]
+		if known.receiver != asked.receiver || known.context != asked.context || known.designated != asked.designated || known.search != asked.search {
+			continue
+		}
+		candidate := known.candidate
+		if receiverReuse == "verify" {
+			again, found, err := search()
+			if err != nil || !found || again == nil || callableAnswer(again) != callableAnswer(&candidate) {
+				panic(fmt.Sprintf("ablegraal: reused method differs: %s vs %v %v", callableAnswer(&candidate), again, err))
+			}
+		}
+		return &candidate, true, nil
+	}
+	candidate, found, err := search()
+	if candidate != nil && found && err == nil {
+		asked.candidate = *candidate
+		frame.methods = append(frame.methods, asked)
+	}
+	return candidate, found, err
+}
+
+func callableAnswer(c *callableCandidate) string {
+	jvm := ""
+	if c.bound != nil {
+		jvm = c.bound.jvm
+	}
+	return fmt.Sprintf("%p %p %p %s %s %d", c.declaration, c.sig, c.field, jvm, receiverAnswer(c.ret, nil), len(c.arguments))
 }

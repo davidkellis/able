@@ -18,7 +18,8 @@ func ensureKernelErrorTypes(structs map[string]*structLayout) {
 		class := "able/prog/" + name
 		layout := allStructs[class]
 		if layout == nil {
-			layout = &structLayout{name: name, className: class, ambient: true, implementsError: true, fields: []structField{{name: "message", typ: stringType()}}}
+			layout = &structLayout{name: name, className: class, implementsError: true, fields: []structField{{name: "message", typ: stringType()}}}
+			layout.makeAmbient()
 			allStructs[class] = layout
 			pendingStructs = append(pendingStructs, layout)
 		}

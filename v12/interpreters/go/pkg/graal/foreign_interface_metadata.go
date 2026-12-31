@@ -189,6 +189,7 @@ func foreignCapturedInterfaces(iface *ifaceLayout) []*ifaceLayout {
 
 func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string]*structLayout) []byte {
 	var rows []string
+	offered := map[*interfaceImplTemplate]string{}
 	for _, layout := range allImplementationLayouts(structs) {
 		if layout.primitiveType != nil {
 			continue
@@ -196,7 +197,7 @@ func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string
 		carrier := strings.ReplaceAll(layout.className, "/", ".")
 		origin := foreignCarrierOrigin(layout, map[string]bool{})
 		rows = append(rows, "N\t"+carrier+"\t"+origin)
-		rows = append(rows, unresolvedForeignProofs(carrier, layout, origin)...)
+		rows = append(rows, unresolvedForeignProofs(carrier, layout, origin, offered)...)
 		seen := layoutImplementations(layout)
 		for _, iface := range distinctImplementations(seen) {
 			impl := iface.implementation
@@ -318,7 +319,7 @@ func mentionsNamedEvidence(typ valType) bool {
 
 // Do not instantiate unrelated library bodies merely to serialize an inventory.
 // Unmaterialized generic evidence stays explicit: absence is not nonconformance.
-func unresolvedForeignProofs(carrier string, layout *structLayout, origin string) []string {
+func unresolvedForeignProofs(carrier string, layout *structLayout, origin string, offered map[*interfaceImplTemplate]string) []string {
 	var rows []string
 	actual := layoutSelfType(layout)
 	// An instance is named after its arguments as well (`Box_i32`).
@@ -327,11 +328,17 @@ func unresolvedForeignProofs(carrier string, layout *structLayout, origin string
 		own = layout.template.name
 	}
 	own = own[strings.LastIndex(own, ".")+1:]
+	key := implementationEligibilityKey(actual)
 	for _, template := range interfaceImplTemplates {
-		if template.target != nil || template.applied[implementationEligibilityKey(actual)] {
+		if template.target != nil || template.applied[key] {
 			continue
 		}
-		if target := offeredTarget(template); target != "*" && target != own {
+		target, known := offered[template]
+		if !known {
+			target = offeredTarget(template)
+			offered[template] = target
+		}
+		if target != "*" && target != own {
 			continue // written for another struct, which this program may not use
 		}
 		covered := false

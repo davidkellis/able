@@ -2,6 +2,7 @@ package graal
 
 import (
 	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"sort"
@@ -11,7 +12,8 @@ import (
 // declaration provenance and logical arguments, independently of JVM prefixes.
 func foreignIdentity(parts []string) string {
 	encoded, _ := json.Marshal(parts)
-	return fmt.Sprintf("%x", sha256.Sum256(encoded))
+	sum := sha256.Sum256(encoded)
+	return hex.EncodeToString(sum[:])
 }
 
 func foreignCarrierOrigin(layout *structLayout, seen map[string]bool) string {

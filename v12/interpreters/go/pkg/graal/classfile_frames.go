@@ -46,6 +46,7 @@ func (a *assembler) stackMapAttribute() ([]byte, error) {
 	var buf bytes.Buffer
 	writeU2(&buf, uint16(len(needed)))
 	prev := -1
+	var locals []vinfo
 	for _, frame := range needed {
 		delta := frame.pc
 		if prev >= 0 {
@@ -57,7 +58,8 @@ func (a *assembler) stackMapAttribute() ([]byte, error) {
 		}
 		buf.WriteByte(255)
 		writeU2(&buf, uint16(delta))
-		locals, err := encodeLocals(frame.locals)
+		var err error
+		locals, err = encodeLocals(locals[:0], frame.locals)
 		if err != nil {
 			return nil, err
 		}
@@ -71,8 +73,8 @@ func (a *assembler) stackMapAttribute() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-func encodeLocals(slots []vinfo) ([]vinfo, error) {
-	var out []vinfo
+// encodeLocals appends the entries of a frame to out.
+func encodeLocals(out, slots []vinfo) ([]vinfo, error) {
 	for i := 0; i < len(slots); {
 		switch slots[i].kind {
 		case vtLong, vtDouble:

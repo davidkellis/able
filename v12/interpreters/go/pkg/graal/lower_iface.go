@@ -37,6 +37,8 @@ type genericImpl struct {
 	via    *ifaceLayout
 	source *ifaceLayout
 	subst  map[string]valType
+
+	bridged genericImplProgress // see missingGenericImpls
 }
 
 type specializedMethod struct {
@@ -479,7 +481,7 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 		def := defs[method.name]
 		if def == nil {
 			if delegated, ok := inherited.generics[method.name]; ok {
-				layout.genericImpls = append(layout.genericImpls, delegated)
+				layout.addGenericImpls(delegated)
 				continue
 			}
 			if method.sig == nil || method.sig.DefaultImpl == nil {

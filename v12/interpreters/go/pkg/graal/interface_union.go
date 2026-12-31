@@ -1,7 +1,6 @@
 package graal
 
 import (
-	"fmt"
 	"slices"
 	"sort"
 
@@ -14,7 +13,7 @@ func bindImplementationTarget(expr ast.TypeExpression, value valType, bound map[
 		if value.kind == kindUnit {
 			return nil
 		}
-		return fmt.Errorf("implementation target does not match %s", value)
+		return implementationTargetMismatch{value}
 	}
 	if err := bindTypeExpr(expr, value, bound, params, structs, ifaces, nil); err != nil {
 		return err
@@ -24,7 +23,7 @@ func bindImplementationTarget(expr ast.TypeExpression, value valType, bound map[
 		return err
 	}
 	if !unionTargetContains(target, value) {
-		return fmt.Errorf("implementation target does not match %s", value)
+		return implementationTargetMismatch{value}
 	}
 	return nil
 }
@@ -38,11 +37,15 @@ func unionTargetContains(target, value valType) bool {
 	if target.kind != kindUnion {
 		return false
 	}
+	return unionHasMembers(target, patternAlternatives(value))
+}
+
+func unionHasMembers(target valType, members []valType) bool {
 	layout := unionValueLayout(target)
 	if layout == nil {
 		return false
 	}
-	for _, actual := range patternAlternatives(value) {
+	for _, actual := range members {
 		found := false
 		for _, member := range layout.variants {
 			found = found || member.same(actual)
@@ -76,11 +79,16 @@ func implementationLayoutsWithCarrier(value valType, direct *structLayout) []*st
 	if direct != nil {
 		layouts = append(layouts, direct)
 	}
+	var members []valType
 	for _, layout := range unionImplLayouts {
 		if layout == direct || len(layout.methodImpls)+len(layout.genericImpls) == 0 {
 			continue
 		}
-		if unionTargetContains(*layout.primitiveType, value) {
+		target := *layout.primitiveType
+		if target.kind == kindUnion && members == nil {
+			members = patternAlternatives(value)
+		}
+		if target.same(value) || target.kind == kindUnion && unionHasMembers(target, members) {
 			layouts = append(layouts, layout)
 		}
 	}
