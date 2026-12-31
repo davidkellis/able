@@ -1,0 +1,12 @@
+{
+  "description": "messages of a derive of an unknown qualified interface",
+  "expect": {
+    "stdout": [
+      "derive, no such interface",
+      "derive, through an alias",
+      "derive, a struct",
+      "derive, unknown package"
+    ],
+    "exit": 0
+  }
+}

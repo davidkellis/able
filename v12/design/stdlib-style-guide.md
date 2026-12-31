@@ -130,6 +130,17 @@ depend on collections); use `seen: HashSet T := xs.collect()`. There is no
 `T: Numeric` (spec 14.1.4, added 2026-11-12); `abs`, `sign`, `min`, `max`
 and `clamp` on numbers come from the stdlib `Number` interface.
 
+**Copies** (decided 2026-12-30, spec 14.1.7). `clone()` gives an independent
+copy: it asks `T: Clone` of the items and clones them, keys included, and keeps
+order, limits and comparators. A type that cannot be copied (file, connection,
+lock, channel, task, running iterator, anything that holds a function) has no
+`Clone`; never return `self` for it. Every mutable collection also has
+`clone_shallow()`, a new collection with the same items. A persistent collection
+has only `clone()`, which is the collection itself when
+`__able_clone_is_same<T>()` says that its items can never change. Library code
+that needs a working copy of its own structure calls `clone_shallow()`: it is
+faster and asks nothing of `T`. Plain data types `derive Clone`.
+
 **Documentation.** Every public function has a `##` comment; collection
 operations state their complexity (`## O(log n)`).
 

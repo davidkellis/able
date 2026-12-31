@@ -1,0 +1,13 @@
+{
+  "description": "runtime code clones values whose types it does not know",
+  "expect": {
+    "stdout": [
+      "P { x: 1 }",
+      "<interface Clone>",
+      "Q { x: 2 }",
+      "<interface Clone>",
+      "[1]"
+    ],
+    "exit": 0
+  }
+}

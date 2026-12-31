@@ -3,6 +3,7 @@ package derive
 import (
 	"fmt"
 	"slices"
+	"strings"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -111,6 +112,29 @@ func noRuleError(name string, iface *ast.InterfaceDefinition, owner string) erro
 		where = "package " + owner
 	}
 	return fmt.Errorf("%s is not derivable: %s, which declares it, has no `derive rule %s`", name, where, iface.ID.Name)
+}
+
+// unknownQualified explains an interface name with a package before the dot
+// (`json.ToJson`) that means nothing.
+func (set *packageSet) unknownQualified(name string) error {
+	dot := strings.LastIndexByte(name, '.')
+	if dot < 0 {
+		return nil
+	}
+	qualifier, member := name[:dot], name[dot+1:]
+	for _, imp := range set.module.Imports {
+		if imp == nil || len(imp.PackagePath) == 0 {
+			continue
+		}
+		bound := imp.PackagePath[len(imp.PackagePath)-1].Name
+		if imp.Alias != nil {
+			bound = imp.Alias.Name
+		}
+		if bound == qualifier {
+			return fmt.Errorf("package '%s' has no public interface '%s'", pathName(imp.PackagePath), member)
+		}
+	}
+	return fmt.Errorf("unknown package '%s' in %s: import it first", qualifier, name)
 }
 
 // applyRule fills impl with the methods that a rule writes for its target.

@@ -1,0 +1,42 @@
+import able.std.*
+struct A { x: i64 }
+struct B { x: i64 }
+derive Clone for A
+derive Clone for B
+union S = A | B
+interface Twice for T { fn twice(self: Self) -> Self; fn both<U>(self: Self, u: U) -> Self { self.twice() } }
+impl Twice for A { fn twice(self: Self) -> A { A { x: self.x * 2 } } }
+impl Twice for B { fn twice(self: Self) -> B { B { x: self.x * 3 } } }
+interface Copy for T = Clone + Twice
+struct H { s: S, o: nil | A | B, n: i64 | String, items: Array (i64 | A) }
+derive Clone for H
+fn dup<T>(x: T) -> T where T: Clone { x.clone() }
+fn show(s: S) -> void { s match { case a: A => print(`A ${a.x}`), case b: B => print(`B ${b.x}`) } }
+fn all<T>(x: T) -> T where T: Copy { x.clone().twice() }
+struct Leaf { v: i64 }
+struct Node { kids: Array Tree }
+union Tree = Leaf | Node
+derive Clone for Leaf
+derive Clone for Node
+fn main() {
+  s: S := A { x: 1 }
+  t := s.clone()
+  t match { case a: A => { a.x = 5 }, case b: B => void }
+  show(s); show(t); show(dup(s)); show(t.twice()); show(t.both("u")); show(all(t))
+  xs: Array S := [A { x: 1 }, B { x: 2 }]
+  ys := xs.clone()
+  for y in ys { y match { case a: A => { a.x = 7 }, case b: B => { b.x = 8 } } }
+  for x in xs { show(x) }
+  o: nil | A | B := A { x: 1 }
+  p := o.clone()
+  p match { case nil => print("nil"), case a: A => { a.x = 9 }, case b: B => void }
+  o match { case nil => print("nil"), case a: A => print(a.x), case b: B => void }
+  c: Clone := s
+  d := c.clone()
+  tree: Tree := Node { kids: [Leaf { v: 1 }] }
+  copy := tree.clone()
+  copy match { case n: Node => n.kids.push(Leaf { v: 2 }), case _ => void }
+  tree match { case n: Node => print(n.kids.len()), case _ => void }
+  m: i64 | String := "a"
+  print(m.clone())
+}

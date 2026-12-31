@@ -1,0 +1,18 @@
+{
+  "description": "items without Clone, in clone and derive",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/14_01_clone_missing_diag/main.able:9:1 typechecker: cannot derive Clone for Server: field 'conns' of type Array Socket does not implement Clone",
+      "typechecker: v12/fixtures/exec/14_01_clone_missing_diag/main.able:12:1 typechecker: cannot derive Clone for Client: field 'conn' of type ?Socket does not implement Clone",
+      "typechecker: v12/fixtures/exec/14_01_clone_missing_diag/main.able:15:1 typechecker: cannot derive Clone for Button: field 'press' of type () -> void does not implement Clone",
+      "typechecker: v12/fixtures/exec/14_01_clone_missing_diag/main.able:17:64 typechecker: impl Clone for Array T constraint on T is not satisfied: T does not implement Clone; clone_shallow() makes a new collection with the same items",
+      "typechecker: v12/fixtures/exec/14_01_clone_missing_diag/main.able:21:8 typechecker: impl Clone for Array Socket: Socket does not implement Clone; clone_shallow() makes a new collection with the same items",
+      "typechecker: v12/fixtures/exec/14_01_clone_missing_diag/main.able:24:8 typechecker: impl Clone for Array ((i64) -> i64): (i64) -> i64 does not implement Clone; clone_shallow() makes a new collection with the same items",
+      "typechecker: v12/fixtures/exec/14_01_clone_missing_diag/main.able:26:8 typechecker: impl Clone for ?Socket: Socket does not implement Clone",
+      "typechecker: v12/fixtures/exec/14_01_clone_missing_diag/main.able:28:8 typechecker: impl Clone for TreeMap String Socket: Socket does not implement Clone; clone_shallow() makes a new collection with the same items",
+      "typechecker: v12/fixtures/exec/14_01_clone_missing_diag/main.able:30:8 typechecker: impl Clone for Vector Socket: Socket does not implement Clone",
+      "typechecker: v12/fixtures/exec/14_01_clone_missing_diag/main.able:32:8 typechecker: impl Clone for HashMap String (Array Socket): impl Clone for Array Socket: Socket does not implement Clone; clone_shallow() makes a new collection with the same items",
+      "typechecker: v12/fixtures/exec/14_01_clone_missing_diag/main.able:33:8 typechecker: struct 'Mutex' has no member 'clone'"
+    ]
+  }
+}

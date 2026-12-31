@@ -129,7 +129,6 @@ func (c *Checker) initBuiltinInterfaces() {
 		})
 	}
 	cloneTypes := []Type{PrimitiveType{Kind: PrimitiveString}, PrimitiveType{Kind: PrimitiveBool},
-		PrimitiveType{Kind: PrimitiveIoHandle}, PrimitiveType{Kind: PrimitiveProcHandle},
 		PrimitiveType{Kind: PrimitiveChar}, PrimitiveType{Kind: PrimitiveNil},
 		FloatType{Suffix: "f32"}, FloatType{Suffix: "f64"}}
 	for _, suffix := range []string{"i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128"} {

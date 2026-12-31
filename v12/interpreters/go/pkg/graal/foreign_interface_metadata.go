@@ -221,7 +221,7 @@ func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string
 			if impl.site != nil {
 				home = impl.site.home
 			}
-			rows = append(rows, strings.Join([]string{"P", carrier, foreignInterfaceIdentity(iface), foreignScopeName(home), foreignAccess(home, impl.definition), impl.name, strings.ReplaceAll(viewName, "/", "."), implementationIdentity(iface), strings.Join(dominated, ","), origin, foreignProofSymbol(iface)}, "\t"))
+			rows = append(rows, strings.Join([]string{"P", carrier, foreignInterfaceIdentity(iface), foreignScopeName(home), foreignAccess(home, impl.definition), impl.name, strings.ReplaceAll(viewName, "/", "."), implementationIdentity(iface), strings.Join(slices.Compact(dominated), ","), origin, foreignProofSymbol(iface)}, "\t"))
 		}
 	}
 	for name, view := range interfaceViews {
@@ -332,6 +332,9 @@ func unresolvedForeignProofs(carrier string, layout *structLayout, origin string
 	for _, template := range interfaceImplTemplates {
 		if template.target != nil || template.applied[key] {
 			continue
+		}
+		if _, nullable := template.definition.TargetType.(*ast.NullableTypeExpression); nullable || template.staticallyRejects(actual) {
+			continue // a struct is no `?T` and no `void`
 		}
 		target, known := offered[template]
 		if !known {

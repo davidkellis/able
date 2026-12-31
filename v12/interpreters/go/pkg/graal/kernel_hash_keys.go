@@ -212,22 +212,24 @@ func (g *gen) customHashKeyOps(key valType, at ast.Node) (string, error) {
 		leaf = "$a == $b" // The union rule (spec 14.1.5).
 	}
 	hashSource, equality := keyHashSource(depth), keyEqualitySource(depth, leaf)
-	var evidence []*ifaceLayout
-	if depth > 0 || structural {
-		evidence = append([]*ifaceLayout{hashDictionary}, memberProofs...)
-		if eqDictionary != nil {
-			evidence = append(evidence, eqDictionary)
-		}
+	evidence := append([]*ifaceLayout{hashDictionary}, memberProofs...)
+	if eqDictionary != nil {
+		evidence = append(evidence, eqDictionary)
+	}
+	// A map finds a key only through the adapter that stored it, so code that
+	// knows more of the key (`K: Hash + Eq + Clone`) has the same one.
+	id := typeKey(key)
+	for _, proof := range evidence {
+		id += "$" + implementationIdentity(proof)
 	}
 	if depth == 0 {
-		key.dictionaries = append(append([]*ifaceLayout(nil), key.dictionaries...), hashDictionary)
+		key.dictionaries = []*ifaceLayout{hashDictionary}
 		if eqDictionary != nil {
 			key.dictionaries = append(key.dictionaries, eqDictionary)
 		}
-	}
-	id := typeKey(key) + dictionarySpecKey(key)
-	for _, proof := range evidence {
-		id += "$" + implementationIdentity(proof)
+		if !structural {
+			evidence = nil
+		}
 	}
 	if class := kernelHashAdapters[id]; class != "" {
 		return class, nil

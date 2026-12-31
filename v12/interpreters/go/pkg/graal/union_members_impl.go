@@ -49,7 +49,7 @@ func followedMembers(value valType) []valType {
 }
 
 // interfaceFollowsMembers reports an interface whose methods all have Self
-// only as their receiver. The language's equality, order and Error have their
+// only as their receiver and as their whole result. The language's equality, order and Error have their
 // own rules for unions.
 func interfaceFollowsMembers(iface *ifaceLayout) bool {
 	if iface == nil || iface.className == errorClass || iface.composite || len(iface.methods)+len(iface.genericMethods) == 0 {
@@ -76,7 +76,7 @@ func interfaceFollowsMembers(iface *ifaceLayout) bool {
 }
 
 func methodFollowsMembers(method ifaceMethod) bool {
-	if method.static || method.staticOnly || method.selfRet || method.sig == nil || len(method.sig.Params) == 0 {
+	if method.static || method.staticOnly || method.sig == nil || len(method.sig.Params) == 0 {
 		return false
 	}
 	owner := method.owner
@@ -85,7 +85,7 @@ func methodFollowsMembers(method ifaceMethod) bool {
 			return false
 		}
 	}
-	if containsInterfaceSelf(method.sig.ReturnType, owner) {
+	if containsInterfaceSelf(method.sig.ReturnType, owner) && !interfaceSelfType(method.sig.ReturnType, owner) {
 		return false
 	}
 	for _, clause := range method.sig.WhereClause {
@@ -346,7 +346,9 @@ func followingMethod(method ifaceMethod, members int, subst map[string]valType) 
 		arguments = append(arguments, ast.ID(name))
 	}
 	result := method.sig.ReturnType
-	if !method.generic && result != nil {
+	if interfaceSelfType(result, method.owner) {
+		result = ast.Ty("Self") // The member's Self is a value of the union.
+	} else if !method.generic && result != nil {
 		label := fmt.Sprintf("$Type_%s", method.name)
 		subst[label] = method.ret
 		result = ast.Ty(label)

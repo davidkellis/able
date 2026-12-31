@@ -1,0 +1,41 @@
+import able.json
+import able.json::j
+import able.core.interfaces
+import able.kernel::k
+import able.collections.hash_map
+
+struct User { id: i64, name: String }
+derive json.ToJson, j.FromJson for User
+derive interfaces.Eq for User
+impl interfaces.Display for User { fn to_string(self: Self) -> String { self.name } }
+Loud = impl interfaces.Display for User { fn to_string(self: Self) -> String { "LOUD" } }
+
+struct P { x: i64 }
+derive k.Eq, k.Hash, k.Clone, k.Default, k.Ord for P
+Backwards = derive k.Ord for P
+
+struct Box T { x: T }
+derive k.Clone, json.ToJson for Box T
+
+## An alias of the interface, itself with its package.
+type Json = json.ToJson
+struct R { x: i64 }
+derive Json for R
+
+struct Key { parts: Array i64 }
+derive k.Eq, k.Hash for Key
+
+fn main() {
+  user := User { id: 1, name: "ann" }
+  print(user.to_json())
+  print(user)
+  print(user == User { id: 1, name: "ann" })
+  print(Loud.to_string(user))
+  p := P { x: 1 }
+  print(`${p == p.clone()} ${P.default().x} ${p < P { x: 2 }} ${Backwards.cmp(p, p)}`)
+  print(Box { x: 1 }.clone().to_json())
+  print(R { x: 3 }.to_json())
+  map: HashMap Key i64 := HashMap.new()
+  map.set(Key { parts: [1] }, 4)
+  print(map.get(Key { parts: [1] }) or { 0 })
+}

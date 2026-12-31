@@ -180,7 +180,7 @@ func expectedInterfaceCandidates(ifaceName, nominal string) []*ast.Implementatio
 	seen := map[*ast.ImplementationDefinition]bool{}
 	var found []*ast.ImplementationDefinition
 	consider := func(def *ast.ImplementationDefinition) {
-		if def == nil || seen[def] || def.ImplName != nil || def.InterfaceName == nil || def.InterfaceName.Name != ifaceName {
+		if def == nil || seen[def] || def.ImplName != nil || def.InterfaceName == nil || nameInPackage(def.InterfaceName.Name) != ifaceName {
 			return
 		}
 		if typeExprBaseName(def.TargetType) != nominal {

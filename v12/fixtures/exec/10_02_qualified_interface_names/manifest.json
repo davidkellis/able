@@ -1,0 +1,16 @@
+{
+  "description": "an interface named with its package in derive and impl",
+  "expect": {
+    "stdout": [
+      "{\"id\":1,\"name\":\"ann\"}",
+      "ann",
+      "true",
+      "LOUD",
+      "true 0 true Equal { }",
+      "{\"x\":1}",
+      "{\"x\":3}",
+      "4"
+    ],
+    "exit": 0
+  }
+}

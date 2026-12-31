@@ -1,0 +1,22 @@
+import able.text.string.{contains}
+
+## check defines a wrong package at run time and looks for the message.
+fn check(label: String, code: String, message: String) -> void {
+  p := dyn.def_package("wrong") match { case e: Error => { raise e }, case p => p }
+  p.def(`import able.json
+import able.json::j
+struct User { id: i64 }
+${code}`) match {
+    case e: Error => {
+      if e.message().contains(message) { print(label) } else { print(`${label}: ${e.message()}`) }
+    },
+    case void => print(`${label}: accepted`)
+  }
+}
+
+fn main() {
+  check("derive, no such interface", "derive json.Nope for User", "package 'able.json' has no public interface 'Nope'")
+  check("derive, through an alias", "derive j.Nope for User", "package 'able.json' has no public interface 'Nope'")
+  check("derive, a struct", "derive json.JsonError for User", "package 'able.json' has no public interface 'JsonError'")
+  check("derive, unknown package", "derive nope.ToJson for User", "unknown package 'nope' in nope.ToJson: import it first")
+}

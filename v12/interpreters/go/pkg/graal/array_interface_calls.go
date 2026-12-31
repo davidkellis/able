@@ -151,9 +151,9 @@ func moduleNamesHash(module *ast.Module) bool {
 		}
 		switch n := node.(type) {
 		case *ast.ImplementationDefinition:
-			found = n.Derived && n.InterfaceName != nil && n.InterfaceName.Name == "Hash"
+			found = n.Derived && n.InterfaceName != nil && nameInPackage(n.InterfaceName.Name) == "Hash"
 		case *ast.Identifier:
-			found = n.Name == "Hash"
+			found = nameInPackage(n.Name) == "Hash"
 		case *ast.MemberAccessExpression:
 			member, named := n.Member.(*ast.Identifier)
 			found = named && member.Name == "hash"

@@ -15,6 +15,12 @@ func bindImplementationTarget(expr ast.TypeExpression, value valType, bound map[
 		}
 		return implementationTargetMismatch{value}
 	}
+	if nullable, ok := expr.(*ast.NullableTypeExpression); ok && value.kind == kindUnion {
+		// `nil | A | B` is `?(A | B)`: T of `impl X for ?T` is A | B.
+		if rest, found := withoutNil(value); found {
+			return bindTypeExpr(nullable.InnerType, rest, bound, params, structs, ifaces, nil)
+		}
+	}
 	if err := bindTypeExpr(expr, value, bound, params, structs, ifaces, nil); err != nil {
 		return err
 	}
@@ -26,6 +32,16 @@ func bindImplementationTarget(expr ast.TypeExpression, value valType, bound map[
 		return implementationTargetMismatch{value}
 	}
 	return nil
+}
+
+// withoutNil is the union of the other members of one that has nil.
+func withoutNil(union valType) (valType, bool) {
+	members := patternAlternatives(union)
+	rest := slices.DeleteFunc(slices.Clone(members), func(member valType) bool { return member.kind == kindNil })
+	if len(rest) == 0 || len(rest) == len(members) {
+		return union, false
+	}
+	return internInlineUnionOrMember(rest), true
 }
 
 // Union implementations retain their declared receiver carrier. Membership

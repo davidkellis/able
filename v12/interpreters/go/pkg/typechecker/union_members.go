@@ -39,7 +39,8 @@ func (c *Checker) followedMembers(object Type) []Type {
 }
 
 // interfaceFollowsMembers reports an interface whose methods all have Self
-// only as their receiver. Equality, order and Error have their own rules for
+// only as their receiver and as their whole result: what a member gives as
+// its Self is a value of the union as well. Equality, order and Error have their own rules for
 // unions (§14.1.5, §11.2).
 func interfaceFollowsMembers(iface InterfaceType) bool {
 	switch iface.InterfaceName {
@@ -53,7 +54,7 @@ func interfaceFollowsMembers(iface InterfaceType) bool {
 		return false
 	}
 	for _, method := range iface.Methods {
-		if safe, _ := interfaceMethodDynamicSafety(method); !safe || !isExactSelfType(method.Params[0]) || typeContainsSelf(method.Return) {
+		if safe, _ := interfaceMethodDynamicSafety(method); !safe || !isExactSelfType(method.Params[0]) || typeContainsSelf(method.Return) && !isExactSelfType(method.Return) {
 			return false
 		}
 	}
@@ -199,5 +200,5 @@ func (c *Checker) missingMemberMethodNote(object Type, name string) string {
 	case missing != "":
 		return fmt.Sprintf(": its member %s does not have it", missing)
 	}
-	return ": its members do not have it from the same interface, or with one signature that uses Self only for the receiver"
+	return ": its members do not have it from the same interface, or with one signature that uses Self only for the receiver and the result"
 }

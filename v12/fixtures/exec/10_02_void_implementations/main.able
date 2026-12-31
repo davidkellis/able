@@ -1,0 +1,20 @@
+import able.std.*
+struct Cell T { v: T }
+derive Clone for Cell T
+fn copy<T>(x: T) -> T where T: Clone { x.clone() }
+interface Tag for T { fn tag(self: Self) -> i64 }
+impl Tag for void { fn tag(self: Self) -> i64 { 4 } }
+impl Tag for Array T where T: Tag { fn tag(self: Self) -> i64 { 5 } }
+interface Again for T { fn again(self: Self) -> Self }
+impl Again for void { fn again(self: Self) -> void { void } }
+fn tagged<T>(x: T) -> i64 where T: Tag { x.tag() }
+fn main() {
+  print(tagged(void))
+  copy(void)
+  c := Cell { v: void }
+  d := c.clone()
+  a: Array void := [void]
+  print(a.clone().len())
+  print(a.tag())
+  void.again()
+}

@@ -12,7 +12,7 @@ type scalarBridge struct {
 	operation string
 }
 
-var scalarKernelNames = []string{"__able_char_to_codepoint", "__able_char_from_codepoint", "__able_char_simple_fold_next", "__able_f32_bits", "__able_f64_bits", "__able_f64_sqrt", "__able_u64_mul", "__able_String_from_builtin", "__able_String_to_builtin", "__able_ratio_from_float"}
+var scalarKernelNames = []string{"__able_char_to_codepoint", "__able_char_from_codepoint", "__able_char_simple_fold_next", "__able_f32_bits", "__able_f64_bits", "__able_f64_sqrt", "__able_u64_mul", "__able_String_from_builtin", "__able_String_to_builtin", "__able_ratio_from_float", cloneIsSameName}
 
 func scalarKernelBridge(call *ast.FunctionCall, qualified bool) (scalarBridge, bool, error) {
 	id, ok := call.Callee.(*ast.Identifier)

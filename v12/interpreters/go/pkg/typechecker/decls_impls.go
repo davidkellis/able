@@ -164,7 +164,7 @@ func (c *declarationCollector) collectImplementationDefinition(def *ast.Implemen
 
 	var ifaceType InterfaceType
 	if interfaceName != "" {
-		if decl, ok := c.env.Lookup(interfaceName); ok {
+		if decl, ok := lookupTypeNameIn(c.env, interfaceName); ok {
 			if typed, resolvedArgs, ok := resolveInterfaceDecl(decl, interfaceArgs); ok {
 				ifaceType = typed
 				if resolvedArgs != nil {
@@ -178,7 +178,7 @@ func (c *declarationCollector) collectImplementationDefinition(def *ast.Implemen
 			}
 		} else {
 			c.diags = append(c.diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: impl references unknown interface '%s'", interfaceName),
+				Message: "typechecker: " + unknownInterfaceMessage(c.env, interfaceName),
 				Node:    def,
 			})
 		}

@@ -92,6 +92,19 @@ func (c *Checker) missingImplementationMessage(pattern ast.Pattern, value Type) 
 	return fmt.Sprintf("typechecker: %s does not implement %s here: %s", typeName(value), typeName(annotation), advice)
 }
 
+// unknownInterfaceMessage explains the interface name of an impl that means
+// nothing; with a package before the dot, which of the two is unknown.
+func unknownInterfaceMessage(env *Environment, name string) string {
+	if dot := strings.LastIndexByte(name, '.'); dot > 0 {
+		owner, _ := env.Lookup(name[:dot])
+		if pkg, ok := owner.(PackageType); ok {
+			return missingPackageSymbol(pkg, name[dot+1:], "interface")
+		}
+		return fmt.Sprintf("unknown package '%s' in %s: import it first", name[:dot], name)
+	}
+	return fmt.Sprintf("impl references unknown interface '%s'", name)
+}
+
 func missingPackageSymbol(pkg PackageType, name, kind string) string {
 	if pkg.PrivateSymbols[name] != nil {
 		return fmt.Sprintf("package '%s' symbol '%s' is private", pkg.Package, name)

@@ -405,6 +405,10 @@ func (i *Interpreter) evaluateImplementationDefinition(def *ast.ImplementationDe
 	canonicalDef.InterfaceArgs = ifaceArgs
 	canonicalDef.TargetType = canonicalTarget
 	receiverTarget := implementationReceiverTarget(&canonicalDef, ifaceDef, env)
+	if _, optional := expandTypeAliases(receiverTarget, i.typeAliases, nil).(*ast.NullableTypeExpression); optional {
+		// A value of `?T` is nil or a T here and has their implementations.
+		return runtime.NilValue{}, nil
+	}
 	variants, unionSignatures, err := expandImplementationTargetVariants(receiverTarget, i.typeAliases)
 	if err != nil {
 		return nil, err
