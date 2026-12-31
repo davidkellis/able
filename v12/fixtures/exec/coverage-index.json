@@ -1268,5 +1268,7 @@
   {"id": "exec/14_03_partial_cmp_return_diag", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "partial_cmp that returns Ordering is an error that says what to write"},
   {"id": "exec/06_01_integer_operator_siblings", "status": "seeded", "spec_sections": ["6.1.1"], "focus": "an expression with an integer operator keeps its own type beside a float: arrays, branches, breaks, map values"},
   {"id": "exec/10_01_self_type_with_bases", "status": "seeded", "spec_sections": ["10.1.5", "10.1.3"], "focus": "for Self beside base interfaces means the same as for T"},
-  {"id": "exec/10_01_self_type_with_bases_diag", "status": "seeded", "spec_sections": ["10.1.5"], "focus": "bases that do not admit every type are rejected beside for Self"}
+  {"id": "exec/10_01_self_type_with_bases_diag", "status": "seeded", "spec_sections": ["10.1.5"], "focus": "bases that do not admit every type are rejected beside for Self"},
+  {"id": "exec/05_02_struct_field_literal_patterns", "status": "seeded", "spec_sections": ["5.2.3"], "focus": "literals for named fields of struct patterns"},
+  {"id": "exec/05_02_struct_field_literal_patterns_diag", "status": "seeded", "spec_sections": ["5.2.3", " 5.2.8"], "focus": "literal fields are refutable or impossible"}
 ]

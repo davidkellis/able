@@ -963,7 +963,8 @@ Pattern binding forms (named-field contexts) follow these rules (the same gramma
 - `field::binding` binds the field to the specified binding name.
 - `field: Type` binds the field to a same-named local with a type annotation. `:` never renames.
 - `field::binding: Type` combines a rename with a type annotation.
-- Any of the above may be followed by a nested pattern to destructure the field value, e.g., `field::b: Address { street, city }` destructures the field value after binding/annotating `b`.
+- `field: Literal` compares the field and binds nothing (§5.2.3).
+- Any of the binding forms may be followed by a nested pattern to destructure the field value, e.g., `field::b: Address { street, city }` destructures the field value after binding/annotating `b`.
 
 **Where patterns appear and what failure means.** Patterns appear in `match`/`rescue` clauses, on the left of `:=`/`=`, in `for` loops, and in the conditions of `if`, `elsif` and `while`. Relative to the static type of the value being matched, a pattern is *irrefutable* (it matches every value), *impossible* (it matches no value), or *refutable* (otherwise); §5.2.7 defines these.
 
@@ -1129,7 +1130,8 @@ Destructures instances of structs defined with named fields.
         - `field::binding` — binds the field to `binding` (rename). `::` is reserved for pattern renames, never for namespace traversal.
         - `field: Type` — binds the field to a same-named local with a type annotation (`:` never renames).
         - `field::binding: Type` — binds to `binding` with a type annotation.
-        - Any of the above may be followed by a nested pattern to destructure the field value, e.g., `address::addr: Address { street, city }`. The type name is optional: `address { street, city }` takes it from the field.
+        - `field: Literal` — compares the field with a literal pattern (number, negative number, string, character, `true`, `false` or `nil`) and binds nothing. `field: nil` is the literal, not a type.
+        - Any of the binding forms above may be followed by a nested pattern to destructure the field value, e.g., `address::addr: Address { street, city }`. The type name is optional: `address { street, city }` takes it from the field.
     *   `...` is not supported; unmentioned fields are ignored, extra pattern fields still error.
 
 *   **Example**:
@@ -1159,9 +1161,12 @@ Destructures instances of structs defined with named fields.
     Point { x::existing_x, y::existing_y } = p ## reassigns existing_x, existing_y
 
     ## Match/rescue patterns use the same grammar
-    p match { case Point { x, y } => `Point: ${x}, ${y}` }
+    p match {
+      case Point { x: 0, y } => `on the y axis at ${y}`,  ## a literal: only where x == 0
+      case Point { x, y } => `Point: ${x}, ${y}`
+    }
     ```
-*   **Semantics**: Matches fields by name. If `StructTypeName` is present, the pattern matches only instances of that struct type; whether that can fail is decided statically (§5.2). Each referenced field must exist (`"Missing field 'name' during destructuring"`); extra pattern fields are an error and unmentioned fields are ignored. Type annotations on fields are typed patterns (§5.2.7): widening is irrefutable, narrowing makes the pattern refutable. The same rules apply in assignment (`=`), declaration (`:=`), and pattern positions in `match`/`rescue`.
+*   **Semantics**: Matches fields by name. If `StructTypeName` is present, the pattern matches only instances of that struct type; whether that can fail is decided statically (§5.2). Each referenced field must exist (`"Missing field 'name' during destructuring"`); extra pattern fields are an error and unmentioned fields are ignored. Type annotations on fields are typed patterns (§5.2.7): widening is irrefutable, narrowing makes the pattern refutable. A literal is compared as `field == literal` is (§5.2, §10.3.5), so an integer literal takes the type of a float field; it makes the pattern refutable, or impossible where the field's type holds no such literal (§5.2.8). The same rules apply in assignment (`=`), declaration (`:=`), and pattern positions in `match`/`rescue`.
 
 #### 5.2.4. Struct Pattern (Positional Fields / Named Tuples)
 
@@ -4895,7 +4900,7 @@ fn steps(xs: Array Point, a: Point, b: Point) -> void {
     smaller_i32(3, 5)               ## "true false"
     ```
 -   A per-call `using` clause overrides a designation for that call's bounds.
--   A literal pattern (`case "a"`, `case 3`) matches when the subject equals the literal under the `PartialEq` implementation in scope, exactly as `subject == literal` there would; with the kernel implementations this is exact equality.
+-   A literal pattern (`case "a"`, `case 3`) matches when the subject equals the literal under the `PartialEq` implementation in scope, exactly as `subject == literal` there would, with an integer literal without a suffix taking the type of a float subject; with the kernel implementations this is exact equality.
 
 #### 10.3.6. Implementations Captured by Values
 

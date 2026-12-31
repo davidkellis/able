@@ -58,7 +58,11 @@ func (g *gen) emitFieldValuePattern(pat ast.Pattern, miss string, load func()) (
 			}
 			load()
 			g.a.ldcString(integer.Value.String())
-			g.a.invoke(0xb6, fieldValueClass, "integerEquals", "(Ljava/lang/String;)Z", true)
+			test := "numberEquals"
+			if integer.IntegerType != nil {
+				test = "integerEquals"
+			}
+			g.a.invoke(0xb6, fieldValueClass, test, "(Ljava/lang/String;)Z", true)
 			g.a.ifBranch(0x99, miss)
 			return true, nil
 		}

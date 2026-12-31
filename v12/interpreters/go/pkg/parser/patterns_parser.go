@@ -313,6 +313,17 @@ func (ctx *parseContext) parseStructPatternField(node *sitter.Node) (*ast.Struct
 		fieldName = name
 	}
 
+	// `x: 0` compares the field; it binds nothing.
+	if literalNode := childByFieldName(node, "literal"); literalNode != nil {
+		pattern, err := ctx.parsePattern(literalNode)
+		if err != nil {
+			return nil, err
+		}
+		field := ast.NewStructPatternField(pattern, fieldName, nil, nil)
+		annotateSpan(field, node)
+		return field, nil
+	}
+
 	var binding *ast.Identifier
 	if bindingNode := childByFieldName(node, "binding"); bindingNode != nil {
 		id, err := parseIdentifier(bindingNode, ctx.source)
@@ -327,6 +338,15 @@ func (ctx *parseContext) parseStructPatternField(node *sitter.Node) (*ast.Struct
 		if typeExpr := ctx.parseTypeExpression(typeNode); typeExpr != nil {
 			typeAnnotation = typeExpr
 		}
+	}
+
+	if simple, ok := typeAnnotation.(*ast.SimpleTypeExpression); ok && simple.Name != nil && simple.Name.Name == "nil" &&
+		binding == nil && childByFieldName(node, "value") == nil {
+		// `x: nil` reads as a type; it is the literal.
+		pattern := annotatePattern(ast.NewLiteralPattern(ast.Nil()), childByFieldName(node, "type"))
+		field := ast.NewStructPatternField(pattern, fieldName, nil, nil)
+		annotateSpan(field, node)
+		return field, nil
 	}
 
 	raw := strings.TrimSpace(sliceContent(node, ctx.source))

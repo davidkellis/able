@@ -1,0 +1,13 @@
+{
+  "description": "A literal for a named field makes a struct pattern refutable or impossible",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_02_struct_field_literal_patterns_diag/main.able:10:8 typechecker: non-exhaustive match: no clause covers every value of Point; add those cases or `case _ =>`, or use `match?` (spec 8.1.2)",
+      "typechecker: v12/fixtures/exec/05_02_struct_field_literal_patterns_diag/main.able:11:49 typechecker: unreachable clause: earlier clauses already match these values",
+      "typechecker: v12/fixtures/exec/05_02_struct_field_literal_patterns_diag/main.able:13:3 typechecker: this pattern does not match every value of type Point; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)",
+      "typechecker: v12/fixtures/exec/05_02_struct_field_literal_patterns_diag/main.able:15:23 typechecker: pattern can never match a value of type Small",
+      "typechecker: v12/fixtures/exec/05_02_struct_field_literal_patterns_diag/main.able:16:31 typechecker: struct pattern field 'z' not found",
+      "typechecker: v12/fixtures/exec/05_02_struct_field_literal_patterns_diag/main.able:17:23 typechecker: pattern can never match a value of type Point"
+    ]
+  }
+}

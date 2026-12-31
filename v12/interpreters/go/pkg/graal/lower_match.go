@@ -207,7 +207,7 @@ func literalMatches(lit ast.Literal, expect valType) bool {
 		}
 		return false
 	case *ast.IntegerLiteral:
-		return expect.integer()
+		return expect.integer() || lit.(*ast.IntegerLiteral).IntegerType == nil && expect.floating()
 	case *ast.FloatLiteral:
 		return floatPatternMatches(lit.(*ast.FloatLiteral), expect)
 	case *ast.CharLiteral:
@@ -719,6 +719,10 @@ func (g *gen) emitLiteralTest(lit ast.Literal, next string, types ...valType) er
 		g.a.ifNonNull(next)
 		return nil
 	case *ast.IntegerLiteral:
+		if len(types) > 0 && types[0].floating() {
+			// As in `subject == 1`, the literal takes the subject's type.
+			return g.emitFloatLiteralTest(n, types[0], next)
+		}
 		if len(types) > 0 && types[0].kind == kindWide {
 			typ := types[0]
 			got, err := g.emitExpected(n, typ)

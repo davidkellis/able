@@ -209,6 +209,13 @@ public final class FieldValue {
         return new BigInteger(number).equals(new BigInteger(literal));
     }
 
+    /** An integer literal without a suffix takes a float's type, as in {@code value == 3}. */
+    public boolean numberEquals(String literal) {
+        if (kind == 2) return (Float)value == Float.parseFloat(literal);
+        if (kind == 3) return (Double)value == Double.parseDouble(literal);
+        return integerEquals(literal);
+    }
+
     public FieldValue field(String name, boolean safe) {
         if (view != null && view.hasMember(name)) {
             FieldValue method = view.member(this, name);
