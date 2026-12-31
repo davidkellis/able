@@ -82,7 +82,7 @@ func linkKernelScope(scope *pkgScope, units map[string]*pkgScope) error {
 	declared := declaredNames(scope.ast.Body)
 	for _, name := range kernelScopeNames(units[kernelPackage].ast) {
 		// bindKernelBridges handles the host bridges.
-		if strings.HasPrefix(name, "__able_") || declared[name] || scope.names(name) {
+		if strings.HasPrefix(name, "__able_") || declared[name] || scope.names(name) || len(activeGlobals.ambiguous[name]) != 0 {
 			continue
 		}
 		if err := exportOne(scope, kernel, name, name); err != nil {
@@ -181,7 +181,7 @@ func bindKernelBridges(scope *globalScope, module *ast.Module, units map[string]
 	declared := declaredNames(module.Body)
 	for _, name := range kernelScopeNames(kernel.ast) {
 		canonical := kernel.types.globals.bridgeNames[name]
-		if canonical == "" || declared[name] || scope.functionNames[name] || scope.bridgeNames[name] != "" {
+		if canonical == "" || declared[name] || len(scope.ambiguous[name]) != 0 || scope.functionNames[name] || scope.bridgeNames[name] != "" {
 			continue
 		}
 		if scope.bridgeNames == nil {

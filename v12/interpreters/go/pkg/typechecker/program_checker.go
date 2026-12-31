@@ -75,6 +75,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		checker.hiddenImplementations = pc.hiddenImplementations(impls)
 		checker.hiddenMethodSets = pc.hiddenMethodSets(methods)
 		checker.importBinder = pc.blockImportBinder(mod.Package, localTypes)
+		checker.wildcardsDisagree = pc.wildcardsDisagree
 		checker.SetNodeOrigins(mod.NodeOrigins)
 		checker.packageName = mod.Package
 		checker.genericLiterals = genericLiterals
@@ -84,6 +85,10 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		if err != nil {
 			return CheckResult{Diagnostics: diagnostics}, err
 		}
+		if env != nil {
+			explainAmbiguousImports(moduleDiags, env.ambiguousImports)
+		}
+		explainAmbiguousImports(moduleDiags, checker.ambiguousImports)
 		if mod == program.Entry && !pc.LibraryEntry {
 			moduleDiags = append(moduleDiags, checkPrivateMain(mod.AST)...)
 		}
@@ -362,7 +367,7 @@ func (pc *ProgramChecker) clonePackageSummaries() map[string]PackageSummary {
 }
 
 // buildPrelude binds what the imports bring. A wildcard import leaves out the
-// names in own.
+// names in own and those of wildcardNames.
 func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPackage string, own map[string]bool) (*Environment, []ImplementationSpec, []MethodSetSpec, []Diagnostic) {
 	env := NewEnvironment(nil)
 	var (
@@ -380,6 +385,9 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 			impls = append(impls, *spec)
 		}
 	}
+	names := pc.wildcardNames(imports, own)
+	env.ambiguousImports = names.ambiguous
+	hasScope = len(names.ambiguous) != 0
 	seen := make(map[string]struct{})
 	methodFunctions := map[string]Type{} // bound by wildcard imports
 	bindImport := func(name string, typ Type, node ast.Node, namespace bool) bool {
@@ -404,7 +412,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 	if currentPackage != kernelPackageName {
 		if kernel, ok := pc.exports[kernelPackageName]; ok && kernel != nil {
 			for _, name := range kernel.declared {
-				if typ, ok := kernel.symbols[name]; ok && typ != nil {
+				if typ, ok := kernel.symbols[name]; ok && typ != nil && len(names.ambiguous[name]) == 0 {
 					env.Define(name, typ)
 					if pc.exportTypeNamespace(kernelPackageName, name) {
 						env.typeNamespaces[name] = true
@@ -451,7 +459,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 
 		if imp.IsWildcard {
 			for name, typ := range export.symbols {
-				if own[name] {
+				if names.hidden[name] {
 					continue
 				}
 				if typ == nil {
@@ -469,7 +477,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 				methodFunctions[name] = method
 				bindImport(name, typ, imp, pc.exportTypeNamespace(pkgName, name))
 			}
-			pc.addReexportsToEnv(pkgName, env, own)
+			pc.addReexportsToEnv(pkgName, env, names.hidden)
 			continue
 		}
 

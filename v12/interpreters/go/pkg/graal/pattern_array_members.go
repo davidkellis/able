@@ -130,7 +130,7 @@ func (g *gen) commitArrayMembers(pattern *ast.ArrayPattern, plan *arrayMemberPla
 	}
 	bound, ok := g.lookupBinding(rest.Name)
 	if !ok {
-		return g.fail(rest, "unknown name %s", rest.Name)
+		return g.fail(rest, "%s", unknownName("unknown name "+rest.Name, rest.Name))
 	}
 	g.load(plan.rest.slot, plan.rest.typ)
 	return g.storePatternBinding(plan.rest.typ, bound, rest)

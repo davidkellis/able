@@ -1,6 +1,7 @@
 package graal
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -96,7 +97,7 @@ func unknownTypeError(name string, declared, known map[string]bool, structs map[
 	noteKeys(note, typeAliases)
 	noteKeys(note, aliasTemplates)
 	if len(found) == 0 || len(found) > 4 {
-		return fmt.Errorf("unknown type '%s'; declare or import it, or declare a type parameter with that name", name)
+		return errors.New(unknownName("unknown type '"+name+"'; declare or import it, or declare a type parameter with that name", name))
 	}
 	var similar []string
 	for candidate := range found {

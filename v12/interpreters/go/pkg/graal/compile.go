@@ -977,7 +977,7 @@ func (g *gen) prepareCall(call *ast.FunctionCall) (*fnSig, error) {
 			}
 			return method, g.emitCallArguments(method, call)
 		}
-		return nil, g.fail(call, "unknown function %s", id.Name)
+		return nil, g.fail(call, "%s", unknownName("unknown function "+id.Name, id.Name))
 	}
 	if err := g.emitCallArguments(sig, normalized); err != nil {
 		return nil, err

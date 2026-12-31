@@ -1309,6 +1309,8 @@
   {"id": "exec/06_01_01_literals_at_every_depth_diag", "status": "seeded", "spec_sections": ["6.1.1", "6.1.7", "5.1.2"], "focus": "typed values, suffixed literals and literals that do not fit do not adopt"},
   {"id": "exec/05_01_02_types_from_assignment", "status": "seeded", "spec_sections": ["5.1.2", "6.3.5", "6.1.7", "6.1.9"], "focus": "an empty literal takes its type from a later assignment or from a cast"},
   {"id": "exec/05_01_02_types_from_assignment_diag", "status": "seeded", "spec_sections": ["5.1.2", "6.3.5"], "focus": "assignments that disagree and casts that a literal does not fit"},
+  {"id": "exec/13_04_wildcard_imports", "status": "seeded", "spec_sections": ["13.4"], "focus": "Two wildcard imports may bring one name; own names and selective imports come first"},
+  {"id": "exec/13_04_wildcard_imports_diag", "status": "seeded", "spec_sections": ["13.4"], "focus": "Using a name that two wildcard imports bring is an error naming both packages"},
   {"id": "exec/14_01_05_primitive_left_comparison", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "Comparison operators with a primitive on the left use the implementation for it"},
   {"id": "exec/10_01_equality_through_bases", "status": "seeded", "spec_sections": ["10.1.5", "14.1.5"], "focus": "== and .eq through interfaces whose bases include Eq"},
   {"id": "exec/10_01_interface_without_methods", "status": "seeded", "spec_sections": ["10.1.2"], "focus": "An interface without methods as bound, base and type"},

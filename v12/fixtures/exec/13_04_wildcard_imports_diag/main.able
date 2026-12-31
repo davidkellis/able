@@ -1,0 +1,17 @@
+import wild.red.*
+import wild.blue.*
+
+fn f(t: Tint, i: Id, s: Shade) -> void {}
+impl Glow for i32 { fn glow(self: Self) -> String { "g" } }
+
+fn main() -> void {
+  print(paint())
+  print(limit)
+  t := Tint { n: 1 }
+  print(Loud.glow(1))
+}
+fn g() -> void {
+  import wild.red.*
+  import wild.blue.*
+  print(paint)
+}

@@ -2,6 +2,7 @@ package graal
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -15,7 +16,7 @@ import (
 // to the whole package rather than the rest of the block; the checker has
 // already rejected uses outside it, so this only matters when two inherent
 // methods compete for one call.
-func hoistBlockImports(module *ast.Module, modules map[string]*ast.Module) error {
+func hoistBlockImports(module *ast.Module, units map[string]*pkgScope) error {
 	if module == nil {
 		return nil
 	}
@@ -34,19 +35,24 @@ func hoistBlockImports(module *ast.Module, modules map[string]*ast.Module) error
 	count := 0
 	for i := len(blocks) - 1; i >= 0; i-- {
 		block := blocks[i]
+		declared := map[string]bool{} // by the statements of the block so far
 		for index := 0; index < len(block.Body); index++ {
 			imp, ok := block.Body[index].(*ast.ImportStatement)
 			if !ok || imp == nil {
+				noteBlockDeclaration(declared, block.Body[index])
 				continue
 			}
 			region := blockImportRegions[imp]
 			wildcard := imp.IsWildcard
 			if wildcard {
 				var err error
-				imp, err = blockWildcardSelectors(imp, block.Body[index+1:], modules)
+				imp, err = blockWildcardSelectors(imp, block.Body[index+1:], units)
 				if err != nil {
 					return err
 				}
+				imp.Selectors = slices.DeleteFunc(imp.Selectors, func(selector *ast.ImportSelector) bool {
+					return declared[selector.Name.Name] // the block's own names win
+				})
 			}
 			count++
 			hoisted, renames := blockImportHoist(imp, count)
@@ -55,6 +61,9 @@ func hoistBlockImports(module *ast.Module, modules map[string]*ast.Module) error
 			}
 			blockImportRegions[hoisted] = region
 			module.Imports = append(module.Imports, hoisted)
+			if wildcard {
+				renameUntilSelected(block.Body[index+1:], renames)
+			}
 			renameBlockNames(block.Body[index+1:], renames)
 			if index == len(block.Body)-1 {
 				block.Body[index] = ast.ID("void") // the block's value stays void
@@ -67,11 +76,44 @@ func hoistBlockImports(module *ast.Module, modules map[string]*ast.Module) error
 	return nil
 }
 
+func noteBlockDeclaration(declared map[string]bool, statement ast.Statement) {
+	switch n := statement.(type) {
+	case *ast.FunctionDefinition:
+		if n.ID != nil {
+			declared[n.ID.Name] = true
+		}
+	case *ast.AssignmentExpression:
+		if n.Operator == ast.AssignmentDeclare {
+			for _, name := range ast.PatternNames(n.Left) {
+				declared[name.Name] = true
+			}
+		}
+	}
+}
+
+// renameUntilSelected renames the names of a wildcard import that a later
+// import of the block brings by name, up to that import (spec 13.4), and takes
+// them out of renames.
+func renameUntilSelected(rest []ast.Statement, renames map[string]string) {
+	for index, statement := range rest {
+		later, ok := statement.(*ast.ImportStatement)
+		if !ok || later == nil {
+			continue
+		}
+		for _, name := range ast.SelectedNames(later) {
+			if renamed, ok := renames[name]; ok {
+				renameBlockNames(rest[:index], map[string]string{name: renamed})
+				delete(renames, name)
+			}
+		}
+	}
+}
+
 // Expand only referenced public names; unused exports need no fresh bindings.
-func blockWildcardSelectors(imp *ast.ImportStatement, rest []ast.Statement, modules map[string]*ast.Module) (*ast.ImportStatement, error) {
+func blockWildcardSelectors(imp *ast.ImportStatement, rest []ast.Statement, units map[string]*pkgScope) (*ast.ImportStatement, error) {
 	name := joinPath(imp.PackagePath)
-	module := modules[name]
-	if module == nil {
+	scope := units[name]
+	if scope == nil {
 		return nil, fmt.Errorf("wildcard import inside a function or block: package %s is not loaded", name)
 	}
 	used := map[string]bool{}
@@ -80,7 +122,7 @@ func blockWildcardSelectors(imp *ast.ImportStatement, rest []ast.Statement, modu
 		return name
 	})
 	selectors := []*ast.ImportSelector{}
-	for _, name := range blockImportPublicNames(module) {
+	for _, name := range blockImportNames(scope) {
 		if used[name] {
 			selectors = append(selectors, ast.NewImportSelector(ast.ID(name), nil))
 		}
@@ -88,42 +130,13 @@ func blockWildcardSelectors(imp *ast.ImportStatement, rest []ast.Statement, modu
 	return ast.NewImportStatement(imp.PackagePath, false, selectors, nil), nil
 }
 
-// Match the declaration names exportAll/exportOne expose, including public
-// instance methods as unqualified functions. Static methods stay on their type.
-func blockImportPublicNames(module *ast.Module) []string {
-	private := privateNames(module)
-	seen := map[string]bool{}
+// blockImportNames lists what a wildcard import of a compiled package brings.
+func blockImportNames(scope *pkgScope) []string {
+	scope = publicPackageScope(scope)
 	var names []string
-	add := func(id *ast.Identifier, hidden bool) {
-		if id != nil && !hidden && !private[id.Name] && !seen[id.Name] {
-			seen[id.Name] = true
-			names = append(names, id.Name)
-		}
-	}
-	for _, statement := range module.Body {
-		switch n := statement.(type) {
-		case *ast.FunctionDefinition:
-			add(n.ID, n.IsPrivate)
-		case *ast.ExternFunctionBody:
-			if n.Target == ast.HostTargetJava && n.Signature != nil {
-				add(n.Signature.ID, n.Signature.IsPrivate)
-			}
-		case *ast.StructDefinition:
-			add(n.ID, n.IsPrivate)
-		case *ast.UnionDefinition:
-			add(n.ID, n.IsPrivate)
-		case *ast.InterfaceDefinition:
-			add(n.ID, n.IsPrivate)
-		case *ast.TypeAliasDefinition:
-			add(n.ID, n.IsPrivate)
-		case *ast.ImplementationDefinition:
-			add(n.ImplName, n.IsPrivate)
-		case *ast.MethodsDefinition:
-			for _, fn := range n.Definitions {
-				if fn != nil && !methodIsStatic(fn, n.TargetType) {
-					add(fn.ID, fn.IsPrivate)
-				}
-			}
+	for _, name := range sortedKeys(publicNames(scope)) {
+		if !scope.private[name] && publicMeaning(scope, name) != nil {
+			names = append(names, name)
 		}
 	}
 	return names

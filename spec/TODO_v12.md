@@ -75,10 +75,8 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
   annotated lambda (6.1.7, 7.1.4)? Now: it needs an annotation.
 - `v := x or { e => ... e ... }` where `x` may be nil and `e` is then unbound
   (11.2.4): reject it? Now: fails when `e` is read.
-- Two wildcard imports with the same name that nothing uses, or a local definition
-  with a wildcard's name (13.4): an error? Now: yes, both.
 - Two wildcard imports that bring aliases of the same name for one type
-  (`type Id = i32` in both packages): a conflict (13.4)? Now: no, unless the
+  (`type Id = i32` in both packages): is a use of it an error (13.4)? Now: no, unless the
   types differ or the aliases have type parameters.
 - 14.2.2 writes `Result Regex RegexError`, but `Result` takes one parameter (4.6).
 - `RegexError.UnsupportedFeature` (14.2.1): are union-qualified variant names meant?
@@ -93,8 +91,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
   (`money * n` with `Mul i64` and an `i32`)? Now: no.
 - 17.2 lists test exit codes 0, 1 and 2; a selection that matches no test exits
   with 3.
-- Do names from two wildcard imports conflict with each other or with local
-  definitions? Now: no diagnostic.
 - May a manifest name be dotted (`bench.x`)? Now: yes.
 - Two visible unnamed implementations (13.5): reported where used, or always?
 - A bound inside a blanket named implementation under an outer `using`

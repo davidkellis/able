@@ -56,11 +56,9 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		return nil, err
 	}
 	units := map[string]*pkgScope{}
-	modules := map[string]*ast.Module{}
 	for _, mod := range program.Modules {
 		if mod != nil {
 			derive.DropRules(mod.AST)
-			modules[mod.Package] = mod.AST
 		}
 	}
 	setLibraryHashes(program)
@@ -84,7 +82,7 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 			sourceOrigins[node] = path
 		}
 		desugarSyntax(mod.AST)
-		if err := hoistBlockImports(mod.AST, modules); err != nil {
+		if err := hoistBlockImports(mod.AST, units); err != nil {
 			return nil, fmt.Errorf("%s: %w", mod.Package, err)
 		}
 		prefix := ""
@@ -289,6 +287,12 @@ func privateNames(module *ast.Module) map[string]bool {
 			if n.ID != nil && n.IsPrivate {
 				priv[n.ID.Name] = true
 			}
+		case *ast.AssignmentExpression:
+			if n.IsPrivate {
+				for _, name := range ast.PatternNames(n.Left) {
+					priv[name.Name] = true
+				}
+			}
 		case *ast.ImplementationDefinition:
 			if n.ImplName != nil && n.IsPrivate {
 				priv[n.ImplName.Name] = true
@@ -364,7 +368,7 @@ func linkImports(scope *pkgScope, units map[string]*pkgScope) error {
 			continue
 		}
 		if imp.IsWildcard {
-			if err := exportAll(scope, target, ast.OwnNames(scope.ast)); err != nil {
+			if err := exportAll(scope, target, scope.types.globals.hiddenByWildcards); err != nil {
 				return err
 			}
 		}

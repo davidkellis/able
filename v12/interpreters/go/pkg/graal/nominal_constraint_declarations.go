@@ -2,6 +2,7 @@ package graal
 
 import (
 	"able/interpreter-go/pkg/ast"
+	"errors"
 	"fmt"
 )
 
@@ -32,7 +33,7 @@ func validateNominalConstraintSyntax(names []string, parameters []*ast.GenericPa
 				base = applied.Base
 			}
 			if name, ok := typeNameOf(base); ok && !known[name] && ifaces[name] == nil && typeAliases[name] == nil && aliasTemplates[name] == nil {
-				return fmt.Errorf("unknown bound interface %s", name)
+				return errors.New(unknownName("unknown bound interface "+name, name))
 			}
 			return nil
 		}

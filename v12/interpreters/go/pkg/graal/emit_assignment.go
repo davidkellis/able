@@ -60,7 +60,7 @@ func (g *gen) emitAssign(expr *ast.AssignmentExpression) error {
 	}
 	b, ok := g.assignmentBinding(expr, id.Name)
 	if !ok {
-		return g.fail(expr, "unknown name %s", id.Name)
+		return g.fail(expr, "%s", unknownName("unknown name "+id.Name, id.Name))
 	}
 	_, err := g.emitBindingAssignment(expr, b, false)
 	return err

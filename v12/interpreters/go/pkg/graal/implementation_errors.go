@@ -15,7 +15,7 @@ import (
 func unknownInterface(name string, module *ast.Module, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) string {
 	dot := strings.LastIndexByte(name, '.')
 	if dot < 0 {
-		return fmt.Sprintf("impl references unknown interface '%s'", name)
+		return unknownName("impl references unknown interface '"+name+"'", name)
 	}
 	qualifier, member := name[:dot], name[dot+1:]
 	for _, imported := range module.Imports {

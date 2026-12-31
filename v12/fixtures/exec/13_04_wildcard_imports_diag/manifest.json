@@ -1,0 +1,16 @@
+{
+  "description": "Using a name that two wildcard imports bring is an error naming both packages",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/13_04_wildcard_imports_diag/main.able:4:9 typechecker: 'Tint' comes from the wildcard imports of wild.blue and wild.red; import the one you mean by name (`import wild.red.{Tint}`), or import the package and write `red.Tint`",
+      "typechecker: v12/fixtures/exec/13_04_wildcard_imports_diag/main.able:4:18 typechecker: 'Id' comes from the wildcard imports of wild.blue and wild.red; import the one you mean by name (`import wild.red.{Id}`), or import the package and write `red.Id`",
+      "typechecker: v12/fixtures/exec/13_04_wildcard_imports_diag/main.able:4:25 typechecker: 'Shade' comes from the wildcard imports of wild.blue and wild.red; import the one you mean by name (`import wild.red.{Shade}`), or import the package and write `red.Shade`",
+      "typechecker: v12/fixtures/exec/13_04_wildcard_imports_diag/main.able:5:1 typechecker: 'Glow' comes from the wildcard imports of wild.blue and wild.red; import the one you mean by name (`import wild.red.{Glow}`), or import the package and write `red.Glow`",
+      "typechecker: v12/fixtures/exec/13_04_wildcard_imports_diag/main.able:8:9 typechecker: 'paint' comes from the wildcard imports of wild.blue and wild.red; import the one you mean by name (`import wild.red.{paint}`), or import the package and write `red.paint`",
+      "typechecker: v12/fixtures/exec/13_04_wildcard_imports_diag/main.able:9:9 typechecker: 'limit' comes from the wildcard imports of wild.blue and wild.red; import the one you mean by name (`import wild.red.{limit}`), or import the package and write `red.limit`",
+      "typechecker: v12/fixtures/exec/13_04_wildcard_imports_diag/main.able:10:8 typechecker: 'Tint' comes from the wildcard imports of wild.blue and wild.red; import the one you mean by name (`import wild.red.{Tint}`), or import the package and write `red.Tint`",
+      "typechecker: v12/fixtures/exec/13_04_wildcard_imports_diag/main.able:11:9 typechecker: 'Loud' comes from the wildcard imports of wild.blue and wild.red; import the one you mean by name (`import wild.red.{Loud}`), or import the package and write `red.Loud`",
+      "typechecker: v12/fixtures/exec/13_04_wildcard_imports_diag/main.able:16:9 typechecker: 'paint' comes from the wildcard imports of wild.blue and wild.red; import the one you mean by name (`import wild.red.{paint}`), or import the package and write `red.paint`"
+    ]
+  }
+}

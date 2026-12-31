@@ -161,9 +161,7 @@ fn main() {
 	}
 	for _, imports := range []string{
 		"import named_imports.a.{Fancy}\nimport named_imports.b.{Fancy}",
-		"import named_imports.a.*\nimport named_imports.b.*",
-		"import named_imports.a.{Fancy}\nimport named_imports.collision.*",
-		"import named_imports.collision.*\nimport named_imports.a.{Fancy}",
+		"import named_imports.a.*\nimport named_imports.b.*\nfn invalid() {Fancy.name(1)}",
 		"import named_imports.a.{Hidden}",
 		"import named_imports.a::scope\nfn invalid() {scope.Hidden.name(1)}",
 		"import named_imports.a.*\nfn invalid() {Hidden.name(1)}",

@@ -652,7 +652,7 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 				}
 				return method.ret, nil
 			}
-			return valType{}, g.fail(n, "unknown function %s", id.Name)
+			return valType{}, g.fail(n, "%s", unknownName("unknown function "+id.Name, id.Name))
 		}
 		return g.functionReturn(sig)
 	case *ast.SpawnExpression:

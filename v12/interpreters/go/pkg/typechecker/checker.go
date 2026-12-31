@@ -86,6 +86,10 @@ type Checker struct {
 	// blockImports records method sets and impls added by imports inside the
 	// block currently being checked, so they can be removed when it ends.
 	blockImports []blockImportFrame
+	// Wildcard imports in blocks: whether two packages bring different things
+	// under one name, and the names where they do.
+	wildcardsDisagree func(name, left, right string) bool
+	ambiguousImports  map[string][]string
 	// importBinder resolves block-scoped imports; set by ProgramChecker.
 	importBinder         func(env *Environment, imp *ast.ImportStatement) ([]ImplementationSpec, []MethodSetSpec, []Diagnostic)
 	constraintProofs     map[string]*constraintProof
