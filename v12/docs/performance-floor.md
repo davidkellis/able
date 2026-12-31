@@ -72,6 +72,10 @@ waits for that. Of five differences between Able's bytecode and plain Java, trie
 (poll, line numbers, constant, square root, increment), only the increment mattered. The proof
 now covers every counter whose type holds all values of the limit's type.
 
+Jars keep the test in loops that count to a constant of at most 600. Graal writes such loops out
+completely, so the test costs nothing. Leaving it out there changed what Graal unrolls,
+and sudoku took 14% more cycles.
+
 ## Not a floor: nbody
 
 nbody was listed here as limited by square roots and divisions, because plain
