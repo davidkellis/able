@@ -11,7 +11,10 @@ public final class NativeImage {
 
     // The image builder runs this initializer. On the JVM, where the tests run
     // the same jars, there is no NativeHint.
-    private static final boolean HINTS = IMAGE && "buildtime".equals(System.getProperty("org.graalvm.nativeimage.imagecode"));
+    public static final boolean HINTS = IMAGE && "buildtime".equals(System.getProperty("org.graalvm.nativeimage.imagecode"));
+
+    /** The number, which is not negative: the builder is told, and needs no mask. */
+    static int positive(int number) { return HINTS ? NativeHint.positive(number) : number & Integer.MAX_VALUE; }
 
     /**
      * The condition, which almost never holds. The JVM counts how often each

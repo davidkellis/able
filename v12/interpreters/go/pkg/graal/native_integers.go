@@ -1,32 +1,6 @@
 package graal
 
-import "fmt"
-
-const (
-	nativeImageClass    = "able/prog/NativeImage"
-	nativeIntegersClass = "able/prog/NativeIntegers"
-	nativeTasksClass    = "able/prog/NativeTasks"
-)
-
-// rarely is ifBranch for a branch that is almost never taken, which the image
-// builder has to be told (NativeImage.rare).
-func (a *assembler) rarely(op byte, label string) {
-	if !nativeImage {
-		a.ifBranch(op, label)
-		return
-	}
-	taken, known := fmt.Sprintf("rare_taken_%d", len(a.code)), fmt.Sprintf("rare_known_%d", len(a.code))
-	below := append([]vinfo(nil), a.stack[:len(a.stack)-1]...)
-	a.ifBranch(op, taken)
-	a.iconst(0)
-	a.branch(0xa7, known)
-	a.setStack(below)
-	a.label(taken)
-	a.iconst(1)
-	a.label(known)
-	a.invoke(0xb8, nativeImageClass, "rare", "(Z)Z", false)
-	a.ifBranch(0x9a, label)
-}
+const nativeIntegersClass = "able/prog/NativeIntegers"
 
 // checkedArithmetic is an operation of the runtime's Numerics on two integers
 // of typ: "add", "subtract" or "multiply". Native executables get short code

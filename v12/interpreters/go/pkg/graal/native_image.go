@@ -33,6 +33,7 @@ func runtimeVariant(name string, source []byte, image bool) []byte {
 	case name == "NativeHint.java" && !image: // other JDKs lack the module
 		text = strings.Replace(text, "import "+graalDirectives+".GraalDirectives;", "", 1)
 		text = strings.Replace(text, "GraalDirectives.injectBranchProbability(0.0001, condition)", "condition", 1)
+		text = strings.Replace(text, "GraalDirectives.positivePi(number)", "number", 1)
 	}
 	return []byte(text)
 }

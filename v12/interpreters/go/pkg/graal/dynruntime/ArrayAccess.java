@@ -23,13 +23,12 @@ public final class ArrayAccess {
 
     /** The number of elements: never negative, which the mask tells the JIT. */
     public static long length(int size, int length) {
-        return Math.min(size & Integer.MAX_VALUE, length);
+        return Math.min(NativeImage.IMAGE ? NativeImage.positive(size) : size & Integer.MAX_VALUE, length);
     }
 
     /** Whether index is negative, or not below both size and length. */
     public static boolean outside(long index, int size, int length) {
-        boolean outside = Long.compareUnsigned(index, length(size, length)) >= 0;
-        return NativeImage.IMAGE ? NativeImage.rare(outside) : outside;
+        return Long.compareUnsigned(index, length(size, length)) >= 0;
     }
 
     private static final long BASE_BYTE = UNSAFE == null ? 0 : UNSAFE.arrayBaseOffset(byte[].class);
