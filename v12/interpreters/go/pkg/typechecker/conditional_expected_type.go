@@ -161,7 +161,7 @@ func (c *Checker) typeAssignableAsWhole(actual, expected Type) bool {
 	if success, ok := resultSuccessType(expandAliasForUnion(expected)); ok {
 		return c.resultMemberAssignable(actual, success)
 	}
-	if typeAssignable(actual, expected) {
+	if typeAssignable(actual, expected) || c.functionConverts(actual, expected) {
 		return true
 	}
 	if _, ok := normalizeResultReturn(actual, expected); ok {

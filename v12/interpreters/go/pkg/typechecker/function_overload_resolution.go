@@ -17,7 +17,7 @@ type overloadCandidate struct {
 	specificity      int
 	inferredTypeArgs []ast.TypeExpression
 	diags            []Diagnostic
-	lambdaFits       []int // per argument, -1 for others; see overload_lambdas.go
+	lambdaFits       []int // per lambda or function argument, -1 for others; see overload_lambdas.go
 }
 
 func cloneFunctionCall(call *ast.FunctionCall) *ast.FunctionCall {
@@ -321,7 +321,7 @@ func compareOverloadCandidates(a, b overloadCandidate) int {
 
 // parametersNarrower reports that every parameter of a fits b's at the same
 // position. Summing positions would order signatures that are incomparable.
-// A lambda has no type to compare: the closer fit of its result is narrower.
+// For a lambda or another function value the closer fit is narrower.
 func parametersNarrower(left, right overloadCandidate) bool {
 	a, b := left.inst.Params, right.inst.Params
 	for i := range a {
@@ -531,6 +531,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 			specificity:      specificity,
 			inferredTypeArgs: inferred,
 			diags:            instDiags,
+			lambdaFits:       functionFits(argTypes, params),
 		})
 	}
 	if len(candidates) > 0 {

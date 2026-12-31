@@ -100,7 +100,7 @@ func (c *Checker) checkArrayLiteralWithElement(env *Environment, expr *ast.Array
 			continue
 		}
 		if allFit && (c.rejectsParameterValue(elemType, expectedElement, nil) || !typeAssignable(elemType, expectedElement) &&
-			!c.typeAssignableToExpectedInterfaceMember(elemType, expectedElement)) {
+			!c.typeAssignableToExpectedInterfaceMember(elemType, expectedElement) && !c.functionConverts(elemType, expectedElement)) {
 			allFit = false
 		}
 		if isUnknownType(elementType) {

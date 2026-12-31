@@ -1,0 +1,104 @@
+import able.collections.array.{Array}
+import able.collections.hash_map.{HashMap}
+
+## Spec 7.2.4: a function value is accepted where a lambda that only calls it
+## would be.
+
+fn twice(n: i64) -> i64 { n * 2 }
+fn keep<T>(value: T) -> T { value }
+fn words(text: String) -> Array String { [text, text] }
+fn text(n: i64) -> String { `<${n}>` }
+fn make(n: i64) -> (i64 -> i64) { { m => m + n } }
+fn hello() -> String { "hello" }
+fn describe(n: ?i64) -> String { `${n}` }
+
+fn may_fail(f: i64 -> !i64) -> i64 { f(4) or { -1 } }
+fn maybe(f: i64 -> ?i64) -> String { `${f(5)}` }
+fn each_word(f: String -> Iterable String) -> i64 { f("a").count { w => w == "a" } }
+fn small(f: i32 -> i64) -> i64 { f(6) }
+fn drops(f: i64 -> void) -> void { f(1) }
+fn nested(f: i64 -> (i64 -> !i64)) -> i64 { f(1)(2) or { 0 } }
+fn late(f: () -> !String) -> String { f() or { "?" } }
+fn give(f: i64 -> String) -> String { f(9) }
+fn optional(f: ?(i64 -> !i64)) -> i64 {
+  f match { case nil => 0, case g: (i64 -> !i64) => g(3) or { 1 } }
+}
+fn try_all<T, U>(items: Array T, f: T -> !U) -> !Array U {
+  out: Array U := []
+  for item in items { out.push(f(item)!) }
+  out
+}
+
+fn both(handler: i64 -> !i64) -> String { "may fail" }
+fn both(handler: i64 -> i64) -> String { "exact" }
+fn two(handler: i64 -> !i64) -> String { "may fail" }
+fn two(handler: i64 -> void) -> String { "drops" }
+fn over(n: i64) -> i64 { n + 1 }
+fn over(s: String) -> i64 { 0 }
+
+struct Counter { total: i64 }
+methods Counter {
+  fn #add(n: i64) -> i64 { #total += n; #total }
+}
+struct Handler { run: i64 -> !i64, back: ?(i64 -> ?i64) }
+
+interface Runner for T { fn run(self: Self, job: i64 -> !i64) -> i64 }
+struct Pool { extra: i64 }
+impl Runner for Pool {
+  fn run(self: Self, job: i64 -> !i64) -> i64 { (job(self.extra) or { 0 }) + 1 }
+}
+
+fn choose(flag: bool) -> (i64 -> !i64) { if flag { twice } else { over } }
+
+fn main() -> void {
+  ## The result converts as at a `return`.
+  print(`${may_fail(twice)} ${maybe(twice)} ${each_word(words)} ${late(hello)}`)
+  print(`${nested(make)} ${optional(twice)} ${optional(nil)}`)
+  print(try_all([1_i64, 2], text)!!)
+
+  ## What the caller passes converts as an argument.
+  print(`${small(twice)} ${give(describe)}`)
+
+  ## A discarded result: `void` takes every function.
+  counter := Counter { total: 0 }
+  drops(counter.add)
+  [2_i64, 3].each(counter.add)
+  print(counter.total)
+
+  ## Variables, methods, partial applications, generic and overloaded functions.
+  f := twice
+  add := { a: i64, b: i64 => a + b }
+  print(`${may_fail(f)} ${may_fail(counter.add)} ${may_fail(add(1, @))} ${may_fail(keep)} ${may_fail(over)}`)
+
+  ## Declarations, fields, elements, results and interface methods.
+  g: i64 -> !i64 := twice
+  handler := Handler { run: twice, back: twice }
+  handler.run = counter.add
+  print(`${g(1)!!} ${handler.run(1)!!} ${choose(true)(1)!!} ${choose(false)(1)!!}`)
+  steps: Array (i64 -> !i64) := [twice, counter.add]
+  steps.push(f)
+  steps[1] = over
+  print(steps.map({ step => step(10) or { 0 } }))
+  table: HashMap String (i64 -> !i64) := HashMap.new()
+  table["twice"] = twice
+  print(table["twice"]!!(8)!!)
+  runner: Runner := Pool { extra: 5 }
+  print(runner.run(twice))
+
+  ## An overload that takes the function as it is comes first.
+  print(`${both(twice)}, ${two(twice)}`)
+
+  ## A converted function is a new value, as a lambda would be.
+  h: i64 -> !i64 := twice
+  same_type: i64 -> i64 := f
+  print(`${same(g, g)} ${same(g, h)} ${same(same_type, f)}`)
+
+  unit := dyn.def_package("run_time")!!
+  unit.def("fn local() -> i64 {
+  half := { n: i64 => n // 2 }
+  f: i64 -> !i64 := half
+  f(8) or { 0 }
+}")!!
+  dynimport run_time.{local}
+  print(local())
+}

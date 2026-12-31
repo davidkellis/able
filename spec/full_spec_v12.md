@@ -59,6 +59,7 @@
         *   [7.2.1. Verbose Anonymous Function Syntax](#721-verbose-anonymous-function-syntax)
         *   [7.2.2. Lambda Expression Syntax](#722-lambda-expression-syntax)
         *   [7.2.3. Closures](#723-closures)
+        *   [7.2.4. Function Values of Another Type](#724-function-values-of-another-type)
     *   [7.3. Explicit `return` Statement](#73-explicit-return-statement)
     *   [7.4. Function Invocation](#74-function-invocation)
         *   [7.4.1. Standard Call](#741-standard-call)
@@ -365,7 +366,7 @@ Type constraints restrict the types that can be used for a generic type paramete
 #### 4.1.7. Variance, Coercion, and Higher-Kinded Types (minimal rules)
 
 - Variance:
-  - All type parameters are invariant in v12. V12 provides no syntax for declaring covariance or contravariance, so no type can opt out of invariance. A conversion valid for `A` to `B` does not imply a conversion from `F A` to `F B`; this includes stdlib containers (`Array T` is invariant in `T`). Function types likewise require equivalent complete signatures; v12 defines neither parameter contravariance nor result covariance.
+  - All type parameters are invariant in v12. V12 provides no syntax for declaring covariance or contravariance, so no type can opt out of invariance. A conversion valid for `A` to `B` does not imply a conversion from `F A` to `F B`; this includes stdlib containers (`Array T` is invariant in `T`). Function types are invariant in the same way: an `Array (i64 -> i64)` is not an `Array (i64 -> !i64)`. A function *value* converts to another function type under §7.2.4, which makes a new function.
 - Coercion:
   - There is no implicit subtyping-based coercion. Coercions occur only via explicit constructors/conversions, upcasts into a union, or upcasts of a concrete value into an interface type (§10.3.4). Numeric widening follows operator rules in §6.3.2; no silent narrowing.
   - Discard to `void` applies only where the expected type is exactly `void`: the expression is evaluated and its value dropped. A union that contains `void` does not discard. A value is upcast into a union only when it fits one of the members as it is, so a value that fits no member is a type error rather than becoming `void`:
@@ -2865,6 +2866,37 @@ add_5 = make_adder(5)
 result = add_5(10) ## result is 15
 ```
 
+#### 7.2.4. Function Values of Another Type
+
+A function value is accepted for a function type if a lambda that only passes its arguments on would be. Where an `i64 -> !i64` is expected, `twice: i64 -> i64` stands for `{ n => twice(n) }`:
+
+```able
+fn twice(n: i64) -> i64 { n * 2 }
+fn words(text: String) -> Array String { text.split(" ") }
+
+fn retry(step: i64 -> !i64) -> !i64 { step(1) or { step(1)! } }
+fn count(split: String -> Iterable String, text: String) -> i64 { split(text).count { w => true } }
+
+retry(twice)                         ## i64 converts to !i64
+count(words, "a b")                  ## Array String converts to Iterable String
+step: i32 -> ?i64 := twice           ## the i32 it is given widens to i64
+[1_i64, 2].each(twice)               ## `each` expects `T -> void`: the result is dropped
+```
+
+A value of type `(P1, ..., Pn) -> R` converts to `(Q1, ..., Qn) -> S` when
+
+-   both take the same number of parameters,
+-   a value of each type `Qi`, which the caller passes, converts to `Pi` as an argument does (§7.4.1), and
+-   a value of type `R` converts to `S` as at a `return`: it widens, becomes a member of an optional, result or other union, is seen through an interface, is discarded if `S` is `void`, or, being a function, converts by this rule.
+
+Nothing converts that would not there: an `i64 -> !i64` is no `i64 -> i64`, and an `i32 -> i64` is no `i64 -> i64`.
+
+The rule holds for every function value (a named, generic or overloaded function, a local variable, a method as a value, a partial application, a field) and wherever a value converts to an expected type: arguments, declarations, assignments, fields, elements of a literal and results. The expected type may also be `?F` or `!F`. In any other union a function has to have the type of a member as it is.
+
+Only the value itself converts. An array, struct or other value that holds functions keeps its type (§4.1.7), and so does a value of an interface type such as `Apply`. In code that is compiled at run time, a function passed to a parameter of a function defined there must have the parameter's type (§6.10).
+
+**Identity.** Where the types are the same, the value is passed as it is. Otherwise each conversion makes a new function, as writing the lambda would: with `f: i64 -> !i64 := twice` and `g: i64 -> !i64 := twice`, `same(f, f)` is `true` and `same(f, g)` is `false` (§14.1.5). Functions have no `==`.
+
 ### 7.3. Explicit `return` Statement
 
 Provides early exit from a function. (See also Section [11.1](#111-explicit-return-statement)).
@@ -3154,7 +3186,7 @@ both { n => n + 1 }                      ## "exact"
 both { n => i64.parse(`${n}`)! }         ## "may fail"
 ```
 
-This looks at the result of the lambda, not at that of the overloaded function, which never takes part.
+This looks at the result of the lambda, not at that of the overloaded function, which never takes part. Other function values follow the same order (§7.2.4): a candidate that takes the function as it is comes first, then one that converts its result, then one that drops it. `both(twice)` is `"exact"`.
 
 **Diagnostics**
 - If no overloads match: “no overloads match call” (or the existing missing/argument-mismatch diagnostic).
