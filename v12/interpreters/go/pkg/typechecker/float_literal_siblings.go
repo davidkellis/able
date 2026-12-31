@@ -10,7 +10,8 @@ import (
 // and literal-only expressions among siblings: beside one that is a float, the
 // whole numbers are floats too. The siblings may also be array literals of such
 // values (`[[1.5], [2]]`). It returns the numeric expressions, which all have
-// type f64, and how many array literals deep they lie. A sibling that is neither
+// type f64, and how many array literals deep they lie. An expression with an
+// integer operator (`7 // 2`) has a type of its own here. A sibling that is neither
 // hinders the rule unless aside says that its value is no number and no array.
 // Compilers apply the rule themselves.
 func FloatLiteralSiblings(siblings []ast.Expression, aside func(int) bool) (numbers []ast.Expression, depth int, ok bool) {
@@ -22,7 +23,7 @@ func FloatLiteralSiblings(siblings []ast.Expression, aside func(int) bool) (numb
 			if array, isArray := expr.(*ast.ArrayLiteral); isArray {
 				arrays++
 				elements = append(elements, array.Elements...)
-			} else if untypedNumericExpression(expr) {
+			} else if untypedNumericExpression(expr) && !IntegerOnlyExpression(expr) {
 				numbers = append(numbers, expr)
 				floats = floats || untypedFloatExpression(expr)
 			} else if depth != 0 || !aside(i) {
@@ -50,6 +51,33 @@ func FloatLiteralSibling(expr ast.Expression) bool {
 func UntypedNumericLiterals(expr ast.Expression) bool {
 	numbers, _, _ := FloatLiteralSiblings([]ast.Expression{expr}, func(int) bool { return false })
 	return len(numbers) != 0
+}
+
+// IntegerOnlyExpression reports a literal-only expression that no float can
+// replace, as an operator in it needs integers.
+func IntegerOnlyExpression(expr ast.Expression) bool {
+	switch e := expr.(type) {
+	case *ast.UnaryExpression:
+		return IntegerOnlyExpression(e.Operand)
+	case *ast.BinaryExpression:
+		switch e.Operator {
+		case "+", "-", "*", "/":
+			return IntegerOnlyExpression(e.Left) || IntegerOnlyExpression(e.Right)
+		case "^":
+			return IntegerOnlyExpression(e.Left)
+		}
+		return true
+	}
+	return false
+}
+
+// HindersFloatSiblings reports siblings among which literals do not take the
+// type of a typed float: one of them is an integer-only expression, which keeps
+// its own type, so that the siblings have different ones.
+func HindersFloatSiblings(siblings []ast.Expression) bool {
+	return slices.ContainsFunc(siblings, func(expr ast.Expression) bool {
+		return untypedNumericExpression(expr) && IntegerOnlyExpression(expr)
+	})
 }
 
 // untypedFloatExpression reports a literal-only expression that has a float

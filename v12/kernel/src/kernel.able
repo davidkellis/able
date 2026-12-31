@@ -73,12 +73,15 @@ interface Eq for T : PartialEq T {
   fn ne(self: Self, other: Self) -> bool { !self.eq(other) }
 }
 
+## nil: the two cannot be compared, so `<`, `<=`, `>` and `>=` are all false.
 interface PartialOrd Rhs for T {
-  fn partial_cmp(self: Self, other: Rhs) -> Ordering;
+  fn partial_cmp(self: Self, other: Rhs) -> ?Ordering;
 }
 
+## An `impl Ord` writes only `cmp`; `partial_cmp` follows from it.
 interface Ord for T : PartialOrd T {
   fn cmp(self: Self, other: Self) -> Ordering;
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { self.cmp(other) }
 }
 
 private fn ordering_equal(left: Ordering, right: Ordering) -> bool {
@@ -197,7 +200,7 @@ impl Eq for bool {
 }
 
 impl PartialOrd bool for bool {
-  fn partial_cmp(self: Self, other: Self) -> Ordering {
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering {
     if self {
       if other { return Equal {} }
       return Greater {}
@@ -208,7 +211,6 @@ impl PartialOrd bool for bool {
 }
 
 impl Ord for bool {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering {
     if self {
       if other { return Equal {} }
@@ -236,7 +238,7 @@ impl Eq for char {
 }
 
 impl PartialOrd char for char {
-  fn partial_cmp(self: Self, other: Self) -> Ordering {
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering {
     if __able_char_to_codepoint(self) < __able_char_to_codepoint(other) { return Less {} }
     if __able_char_to_codepoint(self) > __able_char_to_codepoint(other) { return Greater {} }
     Equal {}
@@ -244,7 +246,6 @@ impl PartialOrd char for char {
 }
 
 impl Ord for char {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering {
     if __able_char_to_codepoint(self) < __able_char_to_codepoint(other) { return Less {} }
     if __able_char_to_codepoint(self) > __able_char_to_codepoint(other) { return Greater {} }
@@ -280,7 +281,7 @@ impl Eq for String {
 }
 
 impl PartialOrd String for String {
-  fn partial_cmp(self: Self, other: Self) -> Ordering {
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
     Equal {}
@@ -288,7 +289,6 @@ impl PartialOrd String for String {
 }
 
 impl Ord for String {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
@@ -323,14 +323,13 @@ impl Eq for u64 { fn eq(self: Self, other: Self) -> bool { self == other } }
 impl Eq for u128 { fn eq(self: Self, other: Self) -> bool { self == other } }
 
 impl PartialOrd i8 for i8 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering {
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
     Equal {}
   }
 }
 impl Ord for i8 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
@@ -338,14 +337,13 @@ impl Ord for i8 {
   }
 }
 impl PartialOrd i16 for i16 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering {
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
     Equal {}
   }
 }
 impl Ord for i16 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
@@ -353,14 +351,13 @@ impl Ord for i16 {
   }
 }
 impl PartialOrd i32 for i32 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering {
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
     Equal {}
   }
 }
 impl Ord for i32 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
@@ -368,14 +365,13 @@ impl Ord for i32 {
   }
 }
 impl PartialOrd i64 for i64 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering {
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
     Equal {}
   }
 }
 impl Ord for i64 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
@@ -383,14 +379,13 @@ impl Ord for i64 {
   }
 }
 impl PartialOrd i128 for i128 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering {
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
     Equal {}
   }
 }
 impl Ord for i128 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
@@ -398,14 +393,13 @@ impl Ord for i128 {
   }
 }
 impl PartialOrd u8 for u8 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering {
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
     Equal {}
   }
 }
 impl Ord for u8 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
@@ -413,14 +407,13 @@ impl Ord for u8 {
   }
 }
 impl PartialOrd u16 for u16 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering {
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
     Equal {}
   }
 }
 impl Ord for u16 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
@@ -428,14 +421,13 @@ impl Ord for u16 {
   }
 }
 impl PartialOrd u32 for u32 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering {
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
     Equal {}
   }
 }
 impl Ord for u32 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
@@ -443,14 +435,13 @@ impl Ord for u32 {
   }
 }
 impl PartialOrd u64 for u64 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering {
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
     Equal {}
   }
 }
 impl Ord for u64 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
@@ -458,14 +449,13 @@ impl Ord for u64 {
   }
 }
 impl PartialOrd u128 for u128 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering {
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
     Equal {}
   }
 }
 impl Ord for u128 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
@@ -502,29 +492,33 @@ impl PartialEq f64 for f64 {
   fn eq(self: Self, other: f64) -> bool { self == other }
 }
 impl PartialOrd f32 for f32 {
-  fn partial_cmp(self: Self, other: f32) -> Ordering {
+  fn partial_cmp(self: Self, other: f32) -> ?Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
-    Equal {}
+    if self == other { return Equal {} }
+    nil
   }
 }
 impl PartialOrd f64 for f64 {
-  fn partial_cmp(self: Self, other: f64) -> Ordering {
+  fn partial_cmp(self: Self, other: f64) -> ?Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
-    Equal {}
+    if self == other { return Equal {} }
+    nil
   }
 }
 
-## `<` and `==` between floats follow IEEE 754, as does `partial_cmp`. `cmp` is
+## `<` and `==` between floats follow IEEE 754, as does `partial_cmp`, which is
+## nil when a NaN takes part. `cmp` is
 ## the total order that sorting needs: numbers in order, `-0.0` equal to `0.0`,
 ## and NaN after everything and equal to itself. Generic code that knows only
 ## `T: Ord` compares floats this way, also with `<` (spec 14.1.5).
 impl Ord for f32 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering {
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
-    Equal {}
+    if self == other { return Equal {} }
+    nil
   }
   fn cmp(self: Self, other: Self) -> Ordering {
     if self < other { return Less {} }
@@ -536,10 +530,11 @@ impl Ord for f32 {
   }
 }
 impl Ord for f64 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering {
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering {
     if self < other { return Less {} }
     if self > other { return Greater {} }
-    Equal {}
+    if self == other { return Equal {} }
+    nil
   }
   fn cmp(self: Self, other: Self) -> Ordering {
     if self < other { return Less {} }

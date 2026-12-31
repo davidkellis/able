@@ -2,11 +2,11 @@
 ## type parameters and those of its `where` clause on the interface's or the
 ## receiver's parameters, per call and per scope (spec 10.3.5).
 Desc = impl<T> Ord for T where T: Ord {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { other.cmp(self) }
   fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
 }
 ByLast = impl Ord for i32 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering { (self % 10).cmp(other % 10) }
 }
 interface Pick T for Self {

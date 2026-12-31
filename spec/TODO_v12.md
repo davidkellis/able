@@ -49,7 +49,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - The literal in `x * x + 1` when `x * x` is a type parameter bound to
   `Numeric`. Now: converted to that type.
 - `:=` in a later `def` of a dynamic package: may it redefine a variable?
-- Matching a literal in a named field of a struct pattern: how is it written?
 - `if @ > 2 { ... }`: is it one placeholder lambda? Now: rejected.
 - `Channel String |> new(2)`: does a pipe reach a static method? Now: no.
 - `Apply` for functions whose arity is not one.

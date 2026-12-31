@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
 )
 
 type ifaceMethod struct {
@@ -605,7 +606,7 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 			return nil, placeError(filename, fn, err)
 		}
 		if !actual.same(ret) {
-			return nil, fmt.Errorf("%s:%d: %s return type expected %s, got %s", filename, lineOf(fn), implementationMethodLabel(iface, self, method.name), ret, actual)
+			return nil, fmt.Errorf("%s:%d: %s return type expected %s, got %s%s", filename, lineOf(fn), implementationMethodLabel(iface, self, method.name), ret, actual, typechecker.OptionalOrderingHint(iface.name, method.name))
 		}
 	}
 	// Implementations of distinct interfaces may intentionally share a name and

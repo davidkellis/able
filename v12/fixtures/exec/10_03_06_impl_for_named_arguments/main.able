@@ -15,7 +15,7 @@ impl Size for Two String B where B: Ord + Size {
 }
 fn less<T: Ord>(a: T, b: T) -> bool { a < b }
 Desc = impl<T> Ord for T where T: Ord {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { other.cmp(self) }
   fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
 }
 fn two<A: Ord, B: Ord>(a: A, b: B) -> Two A B { Two { a, b } }

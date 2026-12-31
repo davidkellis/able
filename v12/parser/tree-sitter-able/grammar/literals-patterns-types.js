@@ -54,6 +54,14 @@ module.exports = {
     $.void_literal,
   ),
 
+  field_literal_pattern: $ => choice(
+    $.number_literal,
+    seq("-", $.number_literal),
+    $.character_literal,
+    $.string_literal,
+    $.boolean_literal,
+  ),
+
   array_literal: $ => seq(
     "[",
     choice(
@@ -208,6 +216,8 @@ module.exports = {
         field("type", $.type_expression),
         optional(field("value", $.pattern)),
       ),
+      // `nil` reads as a type here; the parser makes it a literal.
+      seq(":", field("literal", alias($.field_literal_pattern, $.literal_pattern))),
     )),
   ),
 

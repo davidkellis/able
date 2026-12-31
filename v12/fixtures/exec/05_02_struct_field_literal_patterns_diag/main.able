@@ -1,0 +1,18 @@
+package main
+
+## A literal field makes a pattern refutable (spec 5.2.3, 5.2.8).
+
+struct Point { x: i64, y: i64 }
+struct Small { b: u8, s: String }
+
+fn main() -> void {
+  p := Point { x: 1, y: 2 }
+  a := p match { case Point { x: 0, y } => y, case Point { x, y: 0 } => x }
+  b := p match { case Point { x, y } => x, case Point { x: 0 } => 0 }
+  c := p match { case Point { x: 0 } => 1, case { x: 0 } => 2, case _ => 3 }
+  Point { x: 0, y } := p
+  s := Small { b: 1, s: "a" }
+  e := s match { case Small { s: 1 } => 1, case _ => 2 }
+  f := p match { case Point { z: 0 } => 1, case _ => 2 }
+  g := p match { case Point { x: nil } => 1, case _ => 2 }
+}

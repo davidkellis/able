@@ -6,12 +6,12 @@ struct Pair A B { first: A, second: B }
 derive Eq, Ord for Pair A B
 
 FirstInt = impl<U> Ord for Pair i32 U where U: Ord {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { Greater }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { Greater }
   fn cmp(self: Self, other: Self) -> Ordering { Greater }
 }
 
 SecondInt = impl<T> Ord for Pair T i32 where T: Ord {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { Less }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { Less }
   fn cmp(self: Self, other: Self) -> Ordering { Less }
 }
 

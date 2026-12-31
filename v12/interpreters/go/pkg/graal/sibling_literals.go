@@ -36,6 +36,9 @@ func siblingLiteralType(exprs []ast.Expression, types []valType) (valType, bool)
 	if !found || !untyped {
 		return valType{}, false
 	}
+	if shared.floating() && typechecker.HindersFloatSiblings(exprs) {
+		return valType{}, false
+	}
 	if shared.integer() {
 		// A float literal never adopts an integer type; ordinary joining applies.
 		for _, expr := range exprs {

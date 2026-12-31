@@ -97,7 +97,6 @@ impl Hash for Point {
   fn hash(self: Self, hasher: Hasher) -> void { self.x.hash(hasher); self.y.hash(hasher) }
 }
 impl Ord for Point {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering {
     self.x.cmp(other.x) match {
       case Equal => self.y.cmp(other.y),
@@ -143,7 +142,7 @@ so a local function named `hash` cannot capture it; see Implementation.)
    (see open question 3).
 7. **Base interfaces.** Deriving `Eq` also gives `PartialEq Self`, and `Ord`
    also gives `PartialOrd Self`, through the one derived impl: its `eq`
-   serves both, and the derived `Ord` impl writes `partial_cmp` as well as
+   serves both, and `partial_cmp` has a default in `Ord` that follows from
    `cmp`. This is how a hand-written `impl Eq for R` already behaves in the
    checker (it makes `R` a `PartialEq R`). Listing both (`derive PartialEq,
    Eq`) is the same as listing `Eq`. If the package already declares an

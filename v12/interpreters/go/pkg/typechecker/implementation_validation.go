@@ -256,10 +256,11 @@ func compareImplementationMethodSignature(label string, spec ImplementationSpec,
 	if !signatureTypesMatch(expected.Return, actual.Return, params) {
 		diags = append(diags, Diagnostic{
 			Message: fmt.Sprintf(
-				"typechecker: %s method '%s' return type expected %s, got %s",
+				"typechecker: %s method '%s' return type expected %s, got %s%s",
 				label, methodName,
 				formatTypeForMessage(expected.Return),
 				formatTypeForMessage(actual.Return),
+				OptionalOrderingHint(spec.InterfaceName, methodName),
 			),
 			Node: node,
 		})
@@ -805,4 +806,16 @@ func signatureTypesMatch(a, b Type, params *signatureParameters) bool {
 	}
 
 	return a.Name() == b.Name()
+}
+
+// OptionalOrderingHint says how to bring a `partial_cmp(...) -> Ordering` up to
+// date (spec 14.1.5).
+func OptionalOrderingHint(iface, method string) string {
+	if method != "partial_cmp" {
+		return ""
+	}
+	if iface == "Ord" {
+		return "; remove this method, it follows from cmp"
+	}
+	return "; write `-> ?Ordering`, where nil means that the two cannot be compared"
 }

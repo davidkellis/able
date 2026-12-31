@@ -963,7 +963,8 @@ Pattern binding forms (named-field contexts) follow these rules (the same gramma
 - `field::binding` binds the field to the specified binding name.
 - `field: Type` binds the field to a same-named local with a type annotation. `:` never renames.
 - `field::binding: Type` combines a rename with a type annotation.
-- Any of the above may be followed by a nested pattern to destructure the field value, e.g., `field::b: Address { street, city }` destructures the field value after binding/annotating `b`.
+- `field: Literal` compares the field and binds nothing (§5.2.3).
+- Any of the binding forms may be followed by a nested pattern to destructure the field value, e.g., `field::b: Address { street, city }` destructures the field value after binding/annotating `b`.
 
 **Where patterns appear and what failure means.** Patterns appear in `match`/`rescue` clauses, on the left of `:=`/`=`, in `for` loops, and in the conditions of `if`, `elsif` and `while`. Relative to the static type of the value being matched, a pattern is *irrefutable* (it matches every value), *impossible* (it matches no value), or *refutable* (otherwise); §5.2.7 defines these.
 
@@ -1129,7 +1130,8 @@ Destructures instances of structs defined with named fields.
         - `field::binding` — binds the field to `binding` (rename). `::` is reserved for pattern renames, never for namespace traversal.
         - `field: Type` — binds the field to a same-named local with a type annotation (`:` never renames).
         - `field::binding: Type` — binds to `binding` with a type annotation.
-        - Any of the above may be followed by a nested pattern to destructure the field value, e.g., `address::addr: Address { street, city }`. The type name is optional: `address { street, city }` takes it from the field.
+        - `field: Literal` — compares the field with a literal pattern (number, negative number, string, character, `true`, `false` or `nil`) and binds nothing. `field: nil` is the literal, not a type.
+        - Any of the binding forms above may be followed by a nested pattern to destructure the field value, e.g., `address::addr: Address { street, city }`. The type name is optional: `address { street, city }` takes it from the field.
     *   `...` is not supported; unmentioned fields are ignored, extra pattern fields still error.
 
 *   **Example**:
@@ -1159,9 +1161,12 @@ Destructures instances of structs defined with named fields.
     Point { x::existing_x, y::existing_y } = p ## reassigns existing_x, existing_y
 
     ## Match/rescue patterns use the same grammar
-    p match { case Point { x, y } => `Point: ${x}, ${y}` }
+    p match {
+      case Point { x: 0, y } => `on the y axis at ${y}`,  ## a literal: only where x == 0
+      case Point { x, y } => `Point: ${x}, ${y}`
+    }
     ```
-*   **Semantics**: Matches fields by name. If `StructTypeName` is present, the pattern matches only instances of that struct type; whether that can fail is decided statically (§5.2). Each referenced field must exist (`"Missing field 'name' during destructuring"`); extra pattern fields are an error and unmentioned fields are ignored. Type annotations on fields are typed patterns (§5.2.7): widening is irrefutable, narrowing makes the pattern refutable. The same rules apply in assignment (`=`), declaration (`:=`), and pattern positions in `match`/`rescue`.
+*   **Semantics**: Matches fields by name. If `StructTypeName` is present, the pattern matches only instances of that struct type; whether that can fail is decided statically (§5.2). Each referenced field must exist (`"Missing field 'name' during destructuring"`); extra pattern fields are an error and unmentioned fields are ignored. Type annotations on fields are typed patterns (§5.2.7): widening is irrefutable, narrowing makes the pattern refutable. A literal is compared as `field == literal` is (§5.2, §10.3.5), so an integer literal takes the type of a float field; it makes the pattern refutable, or impossible where the field's type holds no such literal (§5.2.8). The same rules apply in assignment (`=`), declaration (`:=`), and pattern positions in `match`/`rescue`.
 
 #### 5.2.4. Struct Pattern (Positional Fields / Named Tuples)
 
@@ -1408,6 +1413,7 @@ Literals are the source code representation of fixed values.
     *   **Literal-only expressions:** An expression built only from unsuffixed literals, parentheses, unary `-` and the operators above is adopted as a unit: every literal in it adopts the same type as an operand would (so a float literal adopts only a float type), whether that type comes from a typed operand next to the expression or from an expected numeric type of the expression (annotation, parameter, field, return). Arithmetic on the adopted literals is ordinary typed arithmetic of that type.
     *   **Siblings:** In the results of the branches of `if`, `match`, `rescue` and `or`, the values a `loop` or `breakpoint` may give, and the elements of an array literal (and the keys or values of a map literal), an unsuffixed literal or literal-only expression adopts the type of its typed siblings when they all have the same primitive numeric type, under the same rules as operands. `if c { b } else { 0 }` and `[b, 0]` with `b: u8` are `u8` and `Array u8`.
     *   **Whole numbers beside floats:** When no sibling has a numeric type of its own and one of the unsuffixed literals or literal-only expressions is a float, the others are `f64` too: `[1.5, 2]` and `[1, 2.0]` are `Array f64`, and `if c { 1.5 } else { 2 }` is `f64`. A sibling that is no number takes no part (`[1.5, 2, nil]` holds `f64` and `nil`). Array literals made only of such literals adopt together: `[[1.5], [2]]` is `Array (Array f64)`. A variable, a call or a suffixed literal has a type of its own, which does not change: with `n: i32`, `[1.5, n]` and `[1.5, 2_i32]` are `Array (f64 | i32)`. Without a float the literals keep their default, `i32`. An expected type goes before this rule.
+    *   **Integer operators beside floats:** `//`, `%`, `/%`, `.&`, `.|`, `.^`, `.<<` and `.>>` need integers. A literal-only expression with one of them, as `7 // 2`, therefore never becomes a float because of a sibling. It has a type of its own there, `i32`, as a variable would: `[1.5, 7 // 2]` is `Array (f64 | i32)` and holds `1.5` and `3`, and `if c { x } else { 7 % 4 }` with `x: f64` is `f64 | i32`. Beside integers it adopts their type (`[b, 7 // 2]` with `b: u8` is `Array u8`). The values of a map literal must have one type (§6.1.9), so `#{ "a": 1.5, "b": 7 // 2 }` needs an annotation such as `HashMap String (f64 | i32)`.
     *   **Counts:** The right operand of `.<<`, `.>>` and `^` is a count, not a value. Types never flow between a count and the value it applies to; each takes its type from its own context or its default.
     *   **Negative literals:** A unary `-` applied directly to an integer literal forms a negative literal for fitting, so `-128` fits `i8`, and `-1` fits no unsigned type.
     *   **Examples:**
@@ -3996,9 +4002,11 @@ Define an interface as a combination of other interfaces.
 interface NewInterfaceName [GenericParams] [for SelfTypePattern] = Interface1 [Args] + Interface2 [Args] + ...
 ```
 -   Implementing `NewInterfaceName` requires implementing all constituent interfaces (`Interface1`, `Interface2`, etc.).
--   A missing `for` clause and the trivial pattern `for Self` both use the
-    **implicit self form**. Any other `for SelfTypePattern` uses the
-    **explicit self form**.
+-   `for Self` admits every type and means the same as `for T`:
+    `interface Shape for Self : Display { ... }` is accepted.
+-   A missing `for` clause uses the **implicit self form**, `for
+    SelfTypePattern` the **explicit self form**. As a constituent of another
+    interface, one declared `for Self` counts as implicit.
 -   An implicit composite may contain only implicit constituents. It does not
     silently inherit an explicit constituent's target restriction. If any
     constituent has an explicit self pattern, the composite must declare its
@@ -4025,6 +4033,9 @@ interface ReadWrite = Reader + Writer
 
 ## Display and Clone are both declared `for T`.
 interface DisplayClone for T = Display + Clone
+
+## The same with `for Self`, here with a body.
+interface Shape for Self : Display { fn area(self: Self) -> f64 }
 
 ## An explicit composite may add an implicit constituent.
 interface DisplayGreeter for T = Display + Greeter
@@ -4239,7 +4250,6 @@ impl Hash for Point {
   fn hash(self: Self, hasher: Hasher) -> void { self.x.hash(hasher); self.y.hash(hasher) }
 }
 impl Ord for Point {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering {
     self.x.cmp(other.x) match {
       case Equal => self.y.cmp(other.y),
@@ -4276,7 +4286,7 @@ Name = derive Interface [Args] for Target [where <ConstraintList>]
 | `Hash` | `hash` gives each field to the hasher | hashes the held member; `nil` hashes as one fixed value |
 | `Clone` | `clone` makes a new struct from the `clone()` of each field | clones the held member, which it also does without a `derive` when every member has `Clone` (§10.2.8) |
 | `Default` | `default` makes a struct from the `default()` of each field type | not derivable |
-| `PartialOrd` | `partial_cmp` is the first field comparison that is not `Equal`, or `Equal` | not derivable |
+| `PartialOrd` | `partial_cmp` is the first field comparison that is not `Equal` (`nil` if that field cannot be compared), or `Equal` | not derivable |
 | `Ord` | the same with `cmp`, and `PartialOrd` too (§10.2.2) | not derivable |
 
 `Eq` does not follow from `Ord`, and `Hash` does not bring `Eq`: a key of a `HashMap` derives both `Eq` and `Hash`.
@@ -4420,7 +4430,6 @@ impl Clone for Note {                            ## beside it: another interface
 struct Task { priority: i64, title: String }
 derive Eq for Task
 impl Ord for Task {                              ## the usual order
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering { self.title.cmp(other.title) }
 }
 ByPriority = derive Ord for Task                 ## a second one needs a name
@@ -4811,7 +4820,6 @@ Generic code receives, for each bound of its type parameters, the implicit imple
 struct Point { x: i64, y: i64 }
 derive Eq, Hash, Ord for Point                  ## the usual meaning
 ByX = impl Ord for Point {                      ## a second ordering
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
   fn cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
 }
 
@@ -4823,7 +4831,6 @@ points.max() using ByX                     ## method calls too
 s: HashSet User := HashSet.new() using ByEmailEq, ByEmailHash   ## static calls
 
 Desc = impl<T> Ord for T where T: Ord {    ## reverse any ordering
-  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
   fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
 }
 sort(numbers) using Desc                   ## largest first
@@ -4893,7 +4900,7 @@ fn steps(xs: Array Point, a: Point, b: Point) -> void {
     smaller_i32(3, 5)               ## "true false"
     ```
 -   A per-call `using` clause overrides a designation for that call's bounds.
--   A literal pattern (`case "a"`, `case 3`) matches when the subject equals the literal under the `PartialEq` implementation in scope, exactly as `subject == literal` there would; with the kernel implementations this is exact equality.
+-   A literal pattern (`case "a"`, `case 3`) matches when the subject equals the literal under the `PartialEq` implementation in scope, exactly as `subject == literal` there would, with an integer literal without a suffix taking the type of a float subject; with the kernel implementations this is exact equality.
 
 #### 10.3.6. Implementations Captured by Values
 
@@ -6451,6 +6458,8 @@ Each built-in method computes exactly what the operator computes on same-type op
 - The kernel implements `Eq` and `Hash` for `Array T` when `T` does, and `PartialEq` when `T` implements only `PartialEq`: two arrays are equal when they have the same length and pairwise-equal elements in order. `HashMap K V` implements `Eq` when `V: Eq` (`PartialEq` when `V: PartialEq`): the same number of entries and, for every key, an equal value. Its `Hash` (when `V: Hash`) does not depend on iteration order.
 - Other structs (including positional structs) and other user-defined types have `==` only through an implementation of `PartialEq` or `Eq`, written by hand or derived (§10.2.6): `derive Eq, Hash for Point`.
 - `<`, `<=`, `>`, `>=` require `PartialOrd` (or `Ord`).
+  - `Ord` is a complete order: `cmp` puts any two values in order. An implementation writes only `cmp`; `partial_cmp` has a default that returns its result, and the operators use `cmp`.
+  - `PartialOrd` is for types with values that cannot be compared with each other. For two such values `partial_cmp` returns `nil`, and then `<`, `<=`, `>` and `>=` are all `false`.
 - Hash-based containers use `Hash` together with `Eq`; kernel `HashMap` and stdlib `HashSet` use the `Hash`/`Eq` implementations captured when the map or set was created (§10.3.6); select others with `HashMap.new() using KeyEq, KeyHash`.
 
 ```able
@@ -6497,8 +6506,11 @@ interface PartialEq Rhs for Self { fn eq(self: Self, other: Rhs) -> bool }
 interface Eq for Self : PartialEq Self { fn eq(self: Self, other: Self) -> bool } ## Total equality
 
 enum Ordering = Less | Equal | Greater
-interface PartialOrd Rhs for Self { fn partial_cmp(self: Self, other: Rhs) -> Ordering }
-interface Ord for Self : PartialOrd Self { fn cmp(self: Self, other: Self) -> Ordering }
+interface PartialOrd Rhs for Self { fn partial_cmp(self: Self, other: Rhs) -> ?Ordering } ## nil: cannot be compared
+interface Ord for Self : PartialOrd Self {
+  fn cmp(self: Self, other: Self) -> Ordering;
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { self.cmp(other) }
+}
 
 interface Hasher for Self {
   fn finish(self: Self) -> u64;
@@ -6531,6 +6543,24 @@ bytes obtained from `__able_String_from_builtin`.
 
 `PartialOrd` and `Ord` implementations must satisfy the usual ordering laws (antisymmetry, transitivity; totality for `Ord`); as with the `Eq` contract above, violations make language-provided containers behave unpredictably.
 
+```able
+struct Amount { value: i64, currency: String }
+
+impl PartialOrd Amount for Amount {
+  fn partial_cmp(self: Self, other: Amount) -> ?Ordering {
+    if self.currency != other.currency { return nil }
+    self.value.cmp(other.value)
+  }
+}
+
+euro := Amount { value: 5, currency: "EUR" }
+yen := Amount { value: 5, currency: "JPY" }
+euro < Amount { value: 9, currency: "EUR" }   ## true
+euro < yen                                    ## false
+euro >= yen                                   ## false too: they cannot be compared
+euro.partial_cmp(yen)                         ## nil
+```
+
 **Numeric comparisons (intrinsic):**
 - Integer and `Ratio` equality are exact and agree across widths after promotion.
 - Float equality uses IEEE `==` semantics (`NaN != NaN`, `+0 == -0`).
@@ -6562,7 +6592,7 @@ partly_less(1.0, NaN)  ## false
 less(1.0, NaN)         ## true: NaN comes last
 ```
 
-`partial_cmp` on a float gives `Equal` when a `NaN` takes part, also through `T: Ord`.
+`partial_cmp` on a float gives `nil` when a `NaN` takes part, also through `T: Ord`; `cmp` always gives an `Ordering`.
 
 #### 14.1.6. Display & Errors
 

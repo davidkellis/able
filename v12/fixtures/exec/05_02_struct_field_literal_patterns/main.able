@@ -1,0 +1,126 @@
+package main
+
+## A literal for a named field of a struct pattern (spec 5.2.3).
+import able.collections.array
+
+struct Point { x: i64, y: i64 }
+struct Reading { value: f64, unit: char, name: String, good: bool, note: ?String }
+struct Line { from: Point, to: Point }
+struct Byte { b: u8 }
+struct Pair T { left: T, right: T }
+struct Two { i64, i64 }
+struct Fault { code: i32, text: String }
+impl Error for Fault { fn message(self: Self) -> String { self.text } }
+union Shape = Point | Line
+
+fn where_is(p: Point) -> String {
+  p match {
+    case Point { x: 0, y: 0 } => "origin",
+    case Point { x: 0, y } => `on the y axis at ${y}`,
+    case { x, y: 0 } => `on the x axis at ${x}`,
+    case Point { x: -1, y::other } => `left of it, ${other}`,
+    case Point { x, y } => `${x}, ${y}`
+  }
+}
+
+fn read(r: Reading) -> String {
+  r match {
+    case Reading { good: false } => "bad",
+    case Reading { note: nil, name: "probe" } => "a probe without a note",
+    case Reading { unit: 'C', value: 0.0 } => "freezing",
+    case Reading { value: -1.5, unit } => `minus one and a half ${unit}`,
+    case Reading { value: 100, unit: 'C' } => "boiling",
+    case Reading { note::text: String } => text,
+    case _ => "other"
+  }
+}
+
+fn line(l: Line) -> String {
+  l match {
+    case Line { from: Point { x: 0, y: 0 }, to } => `from the origin to ${where_is(to)}`,
+    case Line { from { x: 1 }, to { x: 1, y } } => `upright to ${y}`,
+    case Line { from, to: _ } if from.x > 5 => "far",
+    case _ => "a line"
+  }
+}
+
+fn shape(s: Shape) -> String {
+  s match {
+    case Point { x: 7 } => "seven",
+    case Line { from: Point { x: 7 } } => "from seven",
+    case p: Point => where_is(p),
+    case l: Line => line(l)
+  }
+}
+
+fn risky(code: i32) -> String {
+  do { raise Fault { code, text: "f" }; "none" } rescue {
+    case Fault { code: 1, text } => `one ${text}`,
+    case Fault { code } => `code ${code}`,
+    case e: Error => e.message()
+  }
+}
+
+fn pair(p: Pair i32) -> String { p match { case Pair { left: 1, right } => `1 and ${right}`, case _ => "pair" } }
+
+fn main() -> void {
+  for p in [Point { x: 0, y: 0 }, Point { x: 0, y: 4 }, Point { x: 3, y: 0 }, Point { x: -1, y: 2 }, Point { x: 5, y: 6 }] { print(where_is(p)) }
+
+  base := Reading { value: 0.0, unit: 'C', name: "probe", good: true, note: nil }
+  print(read(Reading { ...base, good: false }))
+  print(read(base))
+  print(read(Reading { ...base, name: "air" }))
+  print(read(Reading { ...base, value: -1.5, name: "air", unit: 'F' }))
+  print(read(Reading { ...base, value: 100.0, note: "steam" }))
+  print(read(Reading { ...base, value: 3.0, note: "a note" }))
+  print(read(Reading { ...base, value: 3.0, name: "x" }))
+
+  a := Point { x: 0, y: 0 }
+  b := Point { x: 1, y: 9 }
+  print(read(Reading { ...base, value: 100.0, name: "x" }))
+  print(line(Line { from: a, to: b }))
+  print(line(Line { from: Point { x: 1, y: 1 }, to: b }))
+  print(line(Line { from: Point { x: 6, y: 1 }, to: b }))
+  print(line(Line { from: b, to: a }))
+  print(shape(Point { x: 7, y: 1 }))
+  print(shape(Line { from: Point { x: 7, y: 0 }, to: a }))
+  print(shape(b))
+  print(risky(1))
+  print(risky(2))
+  print(pair(Pair { left: 1, right: 2 }))
+  print(pair(Pair { left: 2, right: 2 }))
+  print(Byte { b: 200 } match { case Byte { b: 200 } => "200", case _ => "other" })
+  print(Two { 0, 5 } match { case Two { 0, n } => n, case _ => -1 })
+
+  ## Refutable, so it is a condition or has an else.
+  print(b match? { case Point { x: 1 } => "one" })
+  print(b match? { case Point { x: 2 } => "two" })
+  if Point { x: 1, y } := b { print(`y is ${y}`) }
+  if { x: 2, y } := b { print(y) } else { print("no") }
+  Point { x: 1, y } := b else { return }
+  print(y)
+  y = 0
+  matched := if Point { x: 3, y } = b { true } else { false }
+  print(`${matched} ${y}`)
+  items := [Point { x: 0, y: 1 }, Point { x: 2, y: 1 }, Point { x: 0, y: 3 }]
+  print(items.filter { p => p match { case Point { x: 0 } => true, case _ => false } }.len())
+
+  unit := dyn.def_package("literal_fields") or { e => raise e }
+  unit.def("
+struct Move { dir: String, by: i64 }
+fn go(m) { m match { case Move { dir: \"up\", by: 1 } => \"step up\", case Move { dir: \"up\", by } => `up ${by}`, case { dir, by: -1 } => `back ${dir}`, case _ => \"stay\" } }
+fn all() { [go(Move { dir: \"up\", by: 1 }), go(Move { dir: \"up\", by: 3 }), go(Move { dir: \"left\", by: -1 }), go(Move { dir: \"left\", by: 4 })] }
+fn axis(p) { p match { case { x: 0, y } => y, case _ => nil } }
+fn three(x) { x match { case 3 => true, case _ => false } }
+") or { e => raise e }
+  dynimport literal_fields.{all, axis, three}
+  print(all())
+  print(axis(Point { x: 0, y: 8 }))
+  print(axis(Point { x: 1, y: 8 }))
+  ## An integer literal takes the type of a float, as in `value == 3`.
+  print([three(3.0), three(3.5), three(3)])
+  open: f64 | String := 3.0
+  print(open match { case 3 => "three", case _ => "no" })
+  view: Display := 3.0
+  print(view match { case 3 => "three", case _ => "no" })
+}

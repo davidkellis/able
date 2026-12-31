@@ -317,6 +317,9 @@ func (c *Checker) adoptTypedSiblings(exprs []ast.Expression, types []Type) ([]Ty
 	if target == nil || untyped == 0 {
 		return types, nil
 	}
+	if isFloatType(target) && HindersFloatSiblings(exprs) {
+		return types, nil
+	}
 	result := append([]Type(nil), types...)
 	var diags []Diagnostic
 	for idx, expr := range exprs {

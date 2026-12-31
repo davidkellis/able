@@ -6,7 +6,7 @@ import able.collections.hash_set.{HashSet}
 
 struct P { x: i32, tag: String }
 impl Eq for P { fn eq(self: Self, o: P) -> bool { self.x == o.x } }
-impl Ord for P { fn cmp(self: Self, o: P) -> Ordering { self.x.cmp(o.x) } fn partial_cmp(self: Self, o: P) -> Ordering { self.x.cmp(o.x) } }
+impl Ord for P { fn cmp(self: Self, o: P) -> Ordering { self.x.cmp(o.x) } fn partial_cmp(self: Self, o: P) -> ?Ordering { self.x.cmp(o.x) } }
 impl Hash for P { fn hash(self: Self, h: Hasher) -> void { self.x.hash(h) } }
 impl Display for P { fn to_string(self: Self) -> String { `${self.tag}${self.x}` } }
 

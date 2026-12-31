@@ -1,0 +1,9 @@
+{
+  "description": "partial_cmp that returns Ordering is an error that says what to write",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/14_03_partial_cmp_return_diag/main.able:7:27 typechecker: impl PartialOrd for A method 'partial_cmp' return type expected ?Ordering, got Ordering; write `-> ?Ordering`, where nil means that the two cannot be compared",
+      "typechecker: v12/fixtures/exec/14_03_partial_cmp_return_diag/main.able:12:3 typechecker: impl Ord for B method 'partial_cmp' return type expected ?Ordering, got Ordering; remove this method, it follows from cmp"
+    ]
+  }
+}

@@ -34,7 +34,7 @@ impl Sub R R for R { fn sub(self: Self, rhs: R) -> R { self.sub(rhs) } }
 impl Mul R R for R { fn mul(self: Self, rhs: R) -> R { self.mul(rhs) } }
 impl PartialEq R for R { fn eq(self: Self, other: R) -> bool { self.n == other.n } }
 impl PartialOrd R for R {
-  fn partial_cmp(self: Self, other: R) -> Ordering {
+  fn partial_cmp(self: Self, other: R) -> ?Ordering {
     if self.n < other.n { Less {} } elsif self.n > other.n { Greater {} } else { Equal {} }
   }
 }

@@ -14,7 +14,7 @@ fn count_keys<K, V>(m: HashMap K V) -> i64 { m.raw_size() }
 struct S { n: i32 }
 impl PartialEq S for S { fn eq(self: Self, o: S) -> bool { self.n == o.n } }
 impl PartialOrd S for S {
-  fn partial_cmp(self: Self, o: S) -> Ordering { if self.n < o.n { Less } else { Equal } }
+  fn partial_cmp(self: Self, o: S) -> ?Ordering { if self.n < o.n { Less } else { Equal } }
 }
 
 fn main() -> void {

@@ -18,7 +18,7 @@ func floatPatternMatches(lit *ast.FloatLiteral, expect valType) bool {
 	return expect.kind == kindDouble
 }
 
-func (g *gen) emitFloatLiteralTest(lit *ast.FloatLiteral, subject valType, next string) error {
+func (g *gen) emitFloatLiteralTest(lit ast.Literal, subject valType, next string) error {
 	got, err := g.emitExpected(lit, subject)
 	if err != nil {
 		return err

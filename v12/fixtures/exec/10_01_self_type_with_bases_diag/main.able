@@ -1,0 +1,16 @@
+package main
+
+## `for Self` admits every type, so a base must do so too (spec 10.1.5).
+
+interface IntegerOnly for i32 { fn half(self: Self) -> i32 }
+interface Listed for Array T { fn first(self: Self) -> ?T }
+interface A for Self : IntegerOnly {}
+interface B for Self : Listed {}
+## Without `for` the interface names no self type (unchanged).
+interface C = Display + Clone
+
+struct S {}
+interface D for Self : Display {}
+impl D for S {}
+
+fn main() {}

@@ -1,6 +1,10 @@
 package derive
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 const defaultHelperName = "$deriveDefault"
 
@@ -15,16 +19,20 @@ func defaultHelper() *ast.FunctionDefinition {
 }
 
 func derivedMethod(name, result string, body ...ast.Statement) *ast.FunctionDefinition {
+	var returned ast.TypeExpression = ast.Ty(result)
 	params := []*ast.FunctionParameter{ast.Param("self", ast.Ty("Self"))}
 	switch name {
 	case "eq", "cmp", "partial_cmp":
 		params = append(params, ast.Param("other", ast.Ty("Self")))
+		if name == "partial_cmp" {
+			returned = ast.NewNullableTypeExpression(returned)
+		}
 	case "hash":
 		params = append(params, ast.Param("hasher", ast.Ty(kernelName("Hasher"))))
 	case "default":
 		params = nil
 	}
-	return ast.Fn(name, params, body, ast.Ty(result), nil, nil, false, false)
+	return ast.Fn(name, params, body, returned, nil, nil, false, false)
 }
 
 func ifaceMethod(iface, method string, args ...ast.Expression) *ast.FunctionCall {
@@ -78,9 +86,9 @@ func structMethods(target ast.TypeExpression, recipe string, decl *ast.StructDef
 		}
 		methods = append(methods, derivedMethod(method, "Self", value))
 	case "PartialOrd":
-		methods = append(methods, structureComparison(iface, "partial_cmp", "partial_cmp", decl))
+		methods = append(methods, structureComparison(iface, "partial_cmp", decl))
 	case "Ord":
-		methods = append(methods, structureComparison(iface, "cmp", "cmp", decl), structureComparison(iface, "partial_cmp", "cmp", decl))
+		methods = append(methods, structureComparison(iface, "cmp", decl)) // partial_cmp follows from it
 	}
 	return methods
 }
@@ -108,13 +116,25 @@ func equalityUsesUnionRule(typ ast.TypeExpression, lookup Lookup) bool {
 	return false
 }
 
-func structureComparison(iface, method, fieldMethod string, decl *ast.StructDefinition) *ast.FunctionDefinition {
-	var result ast.Expression = ast.ID(kernelName("Equal"))
-	for index := len(decl.Fields) - 1; index >= 0; index-- {
-		comparison := ifaceMethod(iface, fieldMethod, fieldMember("self", decl, index), fieldMember("other", decl, index))
-		result = ast.Match(comparison, ast.Mc(ast.StructP(nil, false, kernelName("Equal")), result), ast.Mc(ast.ID("ordering"), ast.ID("ordering")))
+// structureComparison compares field by field. Each field's own result is
+// returned as it is, which costs less than joining the results of a match.
+func structureComparison(iface, method string, decl *ast.StructDefinition) *ast.FunctionDefinition {
+	var body []ast.Statement
+	for index := range decl.Fields {
+		comparison := ifaceMethod(iface, method, fieldMember("self", decl, index), fieldMember("other", decl, index))
+		if index == len(decl.Fields)-1 {
+			body = append(body, comparison)
+			break
+		}
+		name := fmt.Sprintf("ordering%d", index)
+		body = append(body, ast.Assign(ast.ID(name), comparison), ast.Match(ast.ID(name),
+			ast.Mc(ast.StructP(nil, false, kernelName("Equal")), ast.Block()),
+			ast.Mc(ast.NewWildcardPattern(), ast.Block(ast.Ret(ast.ID(name))))))
 	}
-	return derivedMethod(method, kernelName("Ordering"), result)
+	if len(body) == 0 {
+		body = append(body, ast.ID(kernelName("Equal")))
+	}
+	return derivedMethod(method, kernelName("Ordering"), body...)
 }
 
 func memberPattern(member ast.TypeExpression, binding string) ast.Pattern {

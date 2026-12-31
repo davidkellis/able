@@ -25,7 +25,7 @@ func (c *declarationCollector) validateCompositeInterfaceSelfPattern(def *ast.In
 	scope := compositeInterfaceTypeScope(def)
 	c.addSelfPatternParamsToScope(def, scope)
 
-	compositePattern := explicitSelfTypePattern(def.SelfTypePattern)
+	compositePattern := def.SelfTypePattern // `for Self` admits every type, as `for T`
 	for _, baseExpr := range def.BaseInterfaces {
 		if baseExpr == nil {
 			continue

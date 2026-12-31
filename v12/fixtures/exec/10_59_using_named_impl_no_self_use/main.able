@@ -3,12 +3,12 @@ package main
 import able.kernel.{Ordering, Less, Equal, Greater}
 
 ByLastDigit = impl Ord for i32 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { (self % 10).cmp(other % 10) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { (self % 10).cmp(other % 10) }
   fn cmp(self: Self, other: Self) -> Ordering { (self % 10).cmp(other % 10) }
 }
 
 Rev = impl Ord for i32 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { other.cmp(self) }
   fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
 }
 
