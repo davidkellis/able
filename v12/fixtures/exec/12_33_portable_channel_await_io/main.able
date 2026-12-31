@@ -9,7 +9,7 @@ fn channel_test()->void {
  sender:=spawn do {channel.send(1_i64);channel.send(2_i64);channel.close()}
  receiver:=spawn do {
   total:=0_i64
-  loop {value:=channel.receive();if value==nil {break};total+=value or {raise RaisedText { message: "closed" }}}
+  loop {value:=channel.receive();if value==nil {break};total+=value}
   total
  }
  sender.value() or {e=>raise e}

@@ -3,7 +3,7 @@
   "expect": {
     "typecheckDiagnostics": [
       "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:37:3 typechecker: cannot access member 'area' on type ABC: its member C does not have it",
-      "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:39:3 typechecker: cannot access member 'area' on type ?A",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:39:3 typechecker: cannot access member 'area' on type ?A; it may be nil: check it with `if value := maybe() { ... }`, or write `?.`",
       "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:40:3 typechecker: cannot access member 'area' on !A; handle the error first (`!`, `!!` or match)",
       "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:42:3 typechecker: cannot access member 'held' on type AB: its members do not have it from the same interface, or with one signature that uses Self only for the receiver and the result",
       "typechecker: v12/fixtures/exec/10_02_08_union_members_diag/main.able:43:3 typechecker: cannot access member 'same_as' on type AB: its members do not have it from the same interface, or with one signature that uses Self only for the receiver and the result",
