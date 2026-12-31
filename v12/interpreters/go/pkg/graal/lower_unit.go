@@ -26,6 +26,7 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 		defer g.source(expr)()
 		return g.emitEvaluationFailure(expr, message)
 	}
+	defer g.inWantedType(expr)()
 	if receiver := g.nilSafeReceiver(expr); receiver != nil {
 		return g.emitTransferExpr(receiver)
 	}
@@ -102,6 +103,7 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 	if _, failed := g.evaluationFailureOf(expr); failed {
 		return valType{kind: kindNever}, nil
 	}
+	defer g.inWantedType(expr)()
 	if receiver := g.nilSafeReceiver(expr); receiver != nil {
 		return g.inferType(receiver)
 	}

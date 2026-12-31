@@ -2775,7 +2775,28 @@ fn process(x: i32) -> String {
 
 - Generic parameters in `fn` definitions may be omitted at call sites; the compiler infers them from argument types and, when needed, the expected return type at the call site.
 - The expected type may come from assignment targets, explicit type annotations, return positions (explicit `return` or implicit final-expression returns), or argument positions. This expected type participates in generic inference for the call expression so chained calls (e.g., `iter.collect()`) can infer their output type from the enclosing context.
-- **Argument positions:** When a generic call is an argument of an enclosing call, its expected type is the enclosing callee's parameter type at that position, after substituting the enclosing call's explicit type arguments, its receiver's type arguments, and the type arguments bound by earlier arguments. The argument is inferred without an expected type if that parameter type still mentions an unbound type parameter of the enclosing call, or if the enclosing call is overloaded and the candidates remaining after arity filtering (§7.7) do not all have the same parameter type at that position. Inference therefore stays local to each call; type parameters of two calls are never solved together.
+- **Argument positions:** When a generic call is an argument of an enclosing call, its expected type is the enclosing callee's parameter type at that position, after substituting the enclosing call's explicit type arguments, its receiver's type arguments, and the type arguments bound by earlier arguments. If that parameter type still mentions an unbound type parameter of the enclosing call, the enclosing call's own expected type binds it for this purpose, where it can (`b: Box u8 := same(box(1))`). The argument is inferred without an expected type if a parameter is open after that, or if the enclosing call is overloaded and the candidates remaining after arity filtering (§7.7) do not all have the same parameter type at that position. Type parameters of two calls are never solved together.
+- **Open calls:** A generic call without written type arguments whose type arguments come from unsuffixed literals alone, such as `box(1)`, is as open as they are, however deep they stand. So is a struct literal like `Box { v: 1 }`, a member or method of such a value, and an `if`, `match` or `do` that results in one. Like a literal (§6.1.1, rule 4), it takes the type that its surroundings need and has the default types otherwise. Needed types come from
+  - the expected type, through any number of nested calls, pipes and method calls;
+  - other arguments that fix the same type parameter, before or after it;
+  - the other operand, array elements, or branches beside it;
+  - the target of `as`, unless that is a number type, to which the result is converted (§6.3.5).
+
+  A receiver has no expected type of its own. If the call or member access on an open receiver fails, or its result does not have the expected type, the literals of the receiver take the number type with which it does. The result of an operator is not open: `box(1).v + 5` is an `i32`.
+
+  ```able
+  fn box<T>(v: T) -> Box T { Box { v: v } }
+  fn same<T>(x: T) -> T { x }
+
+  a: Box u8 := same(same(box(1)))
+  b: Array u8 := [1, 2].map { x => x + 1 }.filter { x => x > 2 }
+  n: u8 := 7
+  c := [box(1), box(n)]           ## Array (Box u8)
+  d := box(1).same()              ## Box i32: nothing asks for another type
+  # e: Box u8 := same(box(300))   ## error: 300 is no u8, so this is a Box i32
+  m := box(1)
+  # f: Box u8 := m                ## error: m is a Box i32; only literals stay open in a name (§5.1.2)
+  ```
 - **Expected interface types:** If the expected type is an interface application `I A1 … An` and the call's result type is a nominal type `N T1 … Tm` other than `I`, inference considers the implicit implementations of `I` for `N` (§10.2.5). If exactly one most-specific implementation `impl I B1 … Bn for N P1 … Pm` applies, unifying its `Bi` with the `Ai` binds the call's remaining type parameters, and the result is upcast through that same implementation (§10.3.4). If no implementation or no single most-specific one applies, the expected type binds nothing and ordinary assignability reports any mismatch.
 - **Precedence:** Types of the arguments bind first. The expected type binds only parameters that are still unbound and must agree with existing bindings, because inference is invariant. An unsuffixed literal argument does not bind a parameter by itself; it stays pending (§6.1.1, rule 4) and adopts the type the expected type resolves, falling back to its default only when nothing else constrains it. The same holds for an array or map literal of such literals, and for a name that one declared and no use has decided yet (§5.1.2): `same([1], [2_i64])` has `T = Array i64`.
 - **Type parameters that only bounds mention:** When the type of a bound's subject is known and the interface's arguments mention a parameter that is still open, the compiler looks for the ways in which that type has the interface: by its own bounds (for a type parameter of the enclosing function), as an interface value, or by a visible implementation (§13.5), also through an interface that extends it (§10.1.2). If exactly one agrees with what is known, it binds the open parameters, before the expected type does. If several do, the expected type or another argument has to decide; otherwise the call is an error that lists them and shows the explicit form.

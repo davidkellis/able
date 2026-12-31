@@ -70,6 +70,8 @@ type Checker struct {
 	structBoundsChecked        map[ast.TypeExpression]bool
 	structBoundFailures        map[string]bool
 	pendingLocals              []pendingLocal
+	openCallTrials             map[openCallTrial]bool
+	openCallScopes             map[ast.Expression]*Environment    // see noteOpenExpression
 	openLiteralLocals          map[*ast.Identifier]ast.Expression // arguments, see openCollectionArgument
 	openValues                 []ast.Expression                   // open_values.go
 	// laterUseTypes maps a pending declaration's name to the type a later
@@ -98,6 +100,7 @@ type Checker struct {
 	placeholderArguments map[*ast.PlaceholderExpression]bool
 	// placeholderTypes has the placeholders of the lambda bodies under check.
 	placeholderTypes map[*ast.PlaceholderExpression]Type
+	retyping         map[*ast.MemberAccessExpression]bool // see retypeReceiver
 	receiverChecks   map[ast.Expression]receiverCheck
 	// designations holds the `using` designations in effect (§10.3.5).
 	designations       *designationSet
@@ -250,6 +253,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.laterUseTypes = make(InferenceMap)
 	c.boundReceivers = make(BoundReceiverMap)
 	c.literalTypes = make(LiteralTypeMap)
+	c.openCallTrials = map[openCallTrial]bool{}
 	c.droppedAssignments = make(map[*ast.AssignmentExpression]string)
 	c.methodSelections = make(MethodSelectionMap)
 	c.callableSelections = make(CallableSelectionMap)

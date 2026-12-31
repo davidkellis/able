@@ -289,6 +289,7 @@ func (c *Checker) adoptUntypedExpected(expr ast.Expression, expected Type) (Type
 // elements: adoptTypedSiblings, or when no sibling has a number type of its
 // own, adoptFloatLiteralSiblings.
 func (c *Checker) adoptUntypedSiblings(exprs []ast.Expression, types []Type) ([]Type, []Diagnostic) {
+	types = c.adoptOpenCallSiblings(exprs, types)
 	types, diags := c.adoptCollectionSiblings(exprs, types)
 	if adopted, ok := c.adoptFloatLiteralSiblings(exprs, types); ok {
 		return adopted, diags

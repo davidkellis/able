@@ -1,0 +1,15 @@
+## What a nested literal cannot be (spec 7.1.4).
+import able.collections.array
+
+struct Box T { v: T }
+fn box<T>(v: T) -> Box T { Box { v: v } }
+fn same<T>(x: T) -> T { x }
+
+fn main() -> void {
+  a: Box u8 := same(box(300))
+  b: Array u8 := [1, 300].filter { x => x > 1 }
+  n := 1_i32
+  c: Box u8 := same(box(n))
+  m := box(1)
+  d: Box u8 := m
+}

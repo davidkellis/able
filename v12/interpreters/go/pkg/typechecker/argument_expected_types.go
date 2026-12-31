@@ -28,23 +28,28 @@ func argumentNeedsExpectedType(arg ast.Expression) bool {
 		return argumentNeedsExpectedType(v.Expression)
 	case *ast.UnwrapExpression:
 		return argumentNeedsExpectedType(v.Expression)
-	case *ast.OrElseExpression:
+	case *ast.OrElseExpression, *ast.MatchExpression, *ast.BlockExpression,
+		*ast.RescueExpression, *ast.EnsureExpression:
 		return true
+	case *ast.IfExpression:
+		return v != nil && v.ElseBody != nil
+	case *ast.MemberAccessExpression:
+		return OpenReceiver(v.Object)
 	}
 	return false
 }
 
-func (c *Checker) argumentExpectedType(callee Type, call *ast.FunctionCall, index int, prior []Type) Type {
+func (c *Checker) argumentExpectedType(callee Type, call *ast.FunctionCall, index int, prior []Type, outer Type) Type {
 	switch fn := callee.(type) {
 	case FunctionType:
-		return c.functionArgumentExpectedType(fn, call, index, prior)
+		return c.functionArgumentExpectedType(fn, call, index, prior, outer)
 	case FunctionOverloadType:
 		var agreed Type
 		for _, overload := range fn.Overloads {
 			if !overloadArityAccepts(overload, len(call.Arguments)) {
 				continue
 			}
-			expected := c.functionArgumentExpectedType(overload, call, index, prior)
+			expected := c.functionArgumentExpectedType(overload, call, index, prior, nil)
 			if expected == nil {
 				return nil
 			}
@@ -95,7 +100,7 @@ func overloadArityAccepts(fn FunctionType, args int) bool {
 	return params-1 == args && hasOptionalLastParam(fn.Params)
 }
 
-func (c *Checker) functionArgumentExpectedType(fn FunctionType, call *ast.FunctionCall, index int, prior []Type) Type {
+func (c *Checker) functionArgumentExpectedType(fn FunctionType, call *ast.FunctionCall, index int, prior []Type, outer Type) Type {
 	if isUnknownFunctionSignature(fn) || index >= len(fn.Params) {
 		return nil
 	}
@@ -142,6 +147,12 @@ func (c *Checker) functionArgumentExpectedType(fn FunctionType, call *ast.Functi
 		}
 	}
 	expected := substituteType(param, subst)
+	if typeMentionsParameters(expected, names) && outer != nil && !typeMentionsUnknown(outer) {
+		// What the arguments leave open, the call's own expected type may give:
+		// so it reaches the 1 in `b: Box u8 := same(box(1))`.
+		c.bindExpectedReturn(fn, call, subst, outer)
+		expected = substituteType(param, subst)
+	}
 	if typeMentionsParameters(expected, names) || typeMentionsUnknown(expected) {
 		return nil
 	}
@@ -233,11 +244,11 @@ func typeMentionsUnknown(t Type) bool {
 	return false
 }
 
-func (c *Checker) callArgumentExpectedType(callee Type, call *ast.FunctionCall, index int, prior []Type, arg ast.Expression) Type {
+func (c *Checker) callArgumentExpectedType(callee Type, call *ast.FunctionCall, index int, prior []Type, arg ast.Expression, outer Type) Type {
 	if !argumentNeedsExpectedType(arg) {
 		return nil
 	}
-	return c.argumentExpectedType(callee, call, index, prior)
+	return c.argumentExpectedType(callee, call, index, prior, outer)
 }
 
 // overloadedFunctionArgument is a bare name of an overloaded function passed

@@ -157,6 +157,10 @@ func (g *gen) inferNumericOperands(expr *ast.BinaryExpression) (valType, valType
 		}
 	}
 	left, right = adoptLiteralOperands(expr, left, right)
+	if left.numeric() && right.numeric() && !left.same(right) {
+		right = g.openOperandType(expr.Right, right, left)
+		left = g.openOperandType(expr.Left, left, right)
+	}
 	return left, right, nil
 }
 

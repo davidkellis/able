@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
 )
 
 type pipePlan struct {
@@ -127,8 +128,40 @@ func (g *gen) pipeType(pipe *ast.BinaryExpression) (valType, error) {
 	if err != nil {
 		return valType{}, err
 	}
+	g.typePipeSubject(pipe, plan)
 	defer g.pipeScope(plan)()
 	return g.inferHandleType(plan.call)
+}
+
+// typePipeSubject gives an open subject the number type with which the call has
+// the expected type: `b: Box u8 := 1 |> box` calls box with a u8.
+func (g *gen) typePipeSubject(pipe *ast.BinaryExpression, plan *pipePlan) {
+	if !g.hinted || plan.scanned || !typechecker.OpenLiteral(pipe.Left) && !typechecker.OpenCallExpression(pipe.Left) {
+		return
+	}
+	fits := func() bool {
+		defer g.pipeScope(plan)()
+		typ, err := g.inferHandleType(plan.call)
+		return err == nil && g.assignable(typ, g.hint)
+	}
+	if fits() {
+		return
+	}
+	own := plan.subject.typ
+	for _, number := range g.numberTypesIn(g.hint, nil) {
+		want, ok := g.withDefaultNumbersAs(own, number)
+		if !ok || want.same(own) {
+			continue
+		}
+		if typ, err := g.inferReceiverExpected(pipe.Left, want); err != nil || !typ.same(want) {
+			continue
+		}
+		if plan.subject.typ = want; fits() {
+			g.wantType(pipe.Left, want)
+			return
+		}
+	}
+	plan.subject.typ = own
 }
 
 func (g *gen) scanPipe(pipe *ast.BinaryExpression) error {
@@ -136,6 +169,7 @@ func (g *gen) scanPipe(pipe *ast.BinaryExpression) error {
 	if err != nil || plan.scanned {
 		return err
 	}
+	g.typePipeSubject(pipe, plan)
 	saved, hinted := g.hint, g.hinted
 	g.hinted = false
 	err = g.scanExpr(pipe.Left)

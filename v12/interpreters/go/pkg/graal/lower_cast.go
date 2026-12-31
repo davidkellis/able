@@ -19,11 +19,23 @@ func (g *gen) castType(expr *ast.TypeCastExpression) (valType, error) {
 // castOperandContext is the expected type of the operand: the target types an
 // array or map literal that is open.
 func (g *gen) castOperandContext(expr *ast.TypeCastExpression) (valType, bool) {
-	if !typechecker.CastTypesLiteral(expr.Expression) {
+	if typechecker.CastTypesLiteral(expr.Expression) {
+		target, err := g.typeOf(expr.TargetType)
+		return target, err == nil
+	}
+	if !typechecker.OpenCallExpression(expr.Expression) {
 		return valType{}, false
 	}
 	target, err := g.typeOf(expr.TargetType)
-	return target, err == nil
+	if err != nil || target.numeric() {
+		return valType{}, false
+	}
+	own, err := g.inferHandleType(expr.Expression)
+	if err != nil || own.kind == kindFieldValue || g.assignable(own, target) {
+		return valType{}, false
+	}
+	typed, err := g.inferReceiverExpected(expr.Expression, target)
+	return target, err == nil && typed.same(target)
 }
 
 func (g *gen) emitCast(expr *ast.TypeCastExpression) (valType, error) {

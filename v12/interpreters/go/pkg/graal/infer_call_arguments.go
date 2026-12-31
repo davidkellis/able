@@ -47,7 +47,7 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 	// Concrete arguments constrain the call before its result context. Untyped
 	// literals, empty aggregates and lambdas receive the remaining context later.
 	for i, arg := range call.Arguments {
-		if untypedNumber(arg) || contextualCallArgument(arg) {
+		if untypedNumber(arg) || contextualCallArgument(arg) || typechecker.OpenCallExpression(arg) {
 			continue
 		}
 		typ, err := g.inferGenericArgument(tmpl, arg, i, bound, fixed)
@@ -61,48 +61,31 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 		}
 		types[i], done[i] = typ, true
 	}
+	for _, i := range openCallArguments(call.Arguments) {
+		if g.awaitsFloatLiteral(tmpl, call.Arguments, i, bound, params) {
+			continue
+		}
+		typ, err := g.inferOpenCallArgument(tmpl, call.Arguments[i], i, bound, fixed, params)
+		if err != nil {
+			continue
+		}
+		if i < len(tmpl.fn.Params) {
+			if err := bind(i, typ); err != nil {
+				return nil, nil, err
+			}
+		}
+		types[i], done[i] = typ, true
+	}
 	g.bindThroughBounds(tmpl, bound, params)
 	if g.hinted && tmpl.fn.ReturnType != nil {
-		candidate := copyEnv(bound)
-		previous := currentTypes()
-		structs, ifaces := g.structs, g.ifaces
-		if tmpl.home != nil {
-			tmpl.home.types.activate()
-			structs, ifaces = tmpl.home.structs, tmpl.home.ifaces
-		}
-		err := bindTypeExpr(tmpl.fn.ReturnType, g.liftedHint(tmpl, bound), candidate, params, structs, ifaces, nil)
-		if err != nil {
-			candidate = copyEnv(bound)
-			if g.bindThroughExpectedInterface(tmpl, g.hint, candidate, params, structs, ifaces) {
-				err = nil
-			}
-		}
-		if err != nil && comparisonOutcome(g.hint) {
-			// A union expectation binds through the one member the result
-			// type can match (`HashMap.new()` expecting `HashMap K V | String`).
-			var matched map[string]valType
-			for _, member := range patternAlternatives(g.hint) {
-				attempt := copyEnv(bound)
-				if member.kind != kindNil && bindTypeExpr(tmpl.fn.ReturnType, member, attempt, params, structs, ifaces, nil) == nil {
-					if matched != nil {
-						matched = nil
-						break
-					}
-					matched = attempt
-				}
-			}
-			if matched != nil {
-				candidate, err = matched, nil
-			}
-		}
-		previous.activate()
-		if err == nil {
-			bound = candidate
-		}
+		bound = g.bindExpectedReturn(tmpl, bound, params)
 	}
 	// A generic closure waits for the arguments that fix its parameter types,
 	// wherever they stand (`apply(identity, 4)`).
 	order := literalsLast(call.Arguments)
+	slices.SortStableFunc(order, func(a, b int) int {
+		return boolOrder(typechecker.OpenCallExpression(call.Arguments[a]), typechecker.OpenCallExpression(call.Arguments[b]))
+	})
 	if len(tmpl.openBounds(bound, params)) != 0 {
 		// A bound on another argument may decide the type of a plain literal.
 		slices.SortStableFunc(order, func(a, b int) int {

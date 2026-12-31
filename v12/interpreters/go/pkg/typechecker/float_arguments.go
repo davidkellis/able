@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"maps"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -37,7 +38,7 @@ func (c *Checker) openCollectionArgument(call *ast.FunctionCall, index int) ast.
 	if ident, ok := arg.(*ast.Identifier); ok {
 		return c.openLiteralLocals[ident]
 	}
-	if openCollection(arg) {
+	if openCollection(arg) || c.openCallArgument(arg) {
 		return arg
 	}
 	return nil
@@ -47,6 +48,9 @@ func (c *Checker) openCollectionArgument(call *ast.FunctionCall, index int) ast.
 // argument for param (spec 6.1.1 rule 4). adopted is false for its own type.
 func (c *Checker) waitingArgumentType(call *ast.FunctionCall, index int, param, literal Type, subst map[string]Type) (typ Type, adopted bool) {
 	if collection := c.openCollectionArgument(call, index); collection != nil {
+		if c.openCallScopes[collection] != nil && c.parameterOpen(param, subst) {
+			return literal, false
+		}
 		fixed := maps.Clone(subst)
 		maps.DeleteFunc(fixed, func(_ string, typ Type) bool { return isPendingIntegerLiteral(typ) })
 		if want := substituteType(param, fixed); c.literalCanAdopt(collection, want, true) {
@@ -61,20 +65,24 @@ func (c *Checker) waitingArgumentType(call *ast.FunctionCall, index int, param, 
 }
 
 // waitingArguments orders the waiting arguments: a float in one decides for the
-// whole numbers in another.
+// whole numbers in another, and a typed value inside a call for both.
 func (c *Checker) waitingArguments(call *ast.FunctionCall, count int) []int {
-	var floats, others []int
+	var typed, floats, others []int
 	for i := range count {
 		if !c.waitingArgument(call, i) {
 			continue
 		}
-		if collection := c.openCollectionArgument(call, i); collection != nil && !floatLiteralInit(collection) {
-			others = append(others, i)
+		if collection := c.openCollectionArgument(call, i); collection != nil && !MentionsFloatLiteral(collection) {
+			if PartlyTypedCall(collection) {
+				typed = append(typed, i)
+			} else {
+				others = append(others, i)
+			}
 		} else {
 			floats = append(floats, i)
 		}
 	}
-	return append(floats, others...)
+	return slices.Concat(typed, floats, others)
 }
 
 // inferFromExpectedReturn binds the parameters that the typed arguments left
@@ -114,7 +122,7 @@ func (c *Checker) bindExpectedReturn(fn FunctionType, call *ast.FunctionCall, su
 		if bound, ok := subst[param.Name]; ok && !isPendingIntegerLiteral(bound) {
 			continue
 		}
-		expected = c.liftedExpectation(fn, expected, subst)
+		expected = c.liftedExpectation(fn, matchingMember(fn.Return, expected), subst)
 		if !c.inferThroughExpectedInterface(fn.Return, expected, subst) {
 			_ = c.inferTypeArguments(fn.Return, expected, subst, call, -1)
 		}

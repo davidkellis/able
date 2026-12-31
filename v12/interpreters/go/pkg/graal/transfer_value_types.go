@@ -1,6 +1,9 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
+)
 
 // transferredValues are the values that a loop or breakpoint may give: their
 // types, the expressions that produce them (nil if none here does), and the
@@ -17,6 +20,7 @@ func (v *transferredValues) add(typ valType, result ast.Expression) {
 
 // transferValueTypes returns the values that breaks carry out of body.
 func (g *gen) transferValueTypes(body *ast.BlockExpression, label string) (transferredValues, error) {
+	g.noteBreakContext(body, label)
 	var values transferredValues
 	var failure error
 	g.walkFlowSyntax(body, func(node ast.Node) bool {
@@ -49,7 +53,9 @@ func (g *gen) transferValueTypes(body *ast.BlockExpression, label string) (trans
 				return false
 			}
 			if !ok {
+				leave := g.inBreakContext(n)
 				typ, failure = g.inferType(n.Value)
+				leave()
 			}
 			values.add(typ, resultExpression(n.Value))
 			return false
@@ -57,6 +63,45 @@ func (g *gen) transferValueTypes(body *ast.BlockExpression, label string) (trans
 		return true
 	})
 	return values, failure
+}
+
+// noteBreakContext gives the values that breaks leave body with the type that
+// is expected of the loop or breakpoint, where they are open.
+func (g *gen) noteBreakContext(body *ast.BlockExpression, label string) {
+	if !g.hinted || g.hint.kind == kindVoid {
+		return
+	}
+	want := g.hint
+	g.walkFlowSyntax(body, func(node ast.Node) bool {
+		switch n := node.(type) {
+		case *ast.FunctionDefinition, *ast.LambdaExpression, *ast.SpawnExpression, *ast.IteratorLiteral:
+			return false
+		case *ast.LoopExpression, *ast.WhileLoop, *ast.ForLoop:
+			return label != ""
+		case *ast.BreakpointExpression:
+			return n.Label == nil || n.Label.Name != label
+		case *ast.BreakStatement:
+			ours := n.Label == nil && label == "" || n.Label != nil && n.Label.Name == label
+			if ours && n.Value != nil && (typechecker.OpenCallExpression(n.Value) || openCollection(n.Value)) {
+				if g.breakContexts == nil {
+					g.breakContexts = map[*ast.BreakStatement]valType{}
+				}
+				g.breakContexts[n] = want
+			}
+			return false
+		}
+		return true
+	})
+}
+
+func (g *gen) inBreakContext(stmt *ast.BreakStatement) func() {
+	want, ok := g.breakContexts[stmt]
+	if !ok {
+		return func() {}
+	}
+	hint, hinted := g.hint, g.hinted
+	g.hint, g.hinted = want, true
+	return func() { g.hint, g.hinted = hint, hinted }
 }
 
 // joinTransferred gives the literals among the values the type of their siblings and joins

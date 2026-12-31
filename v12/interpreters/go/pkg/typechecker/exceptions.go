@@ -105,13 +105,13 @@ func (c *Checker) checkRaiseStatement(env *Environment, stmt *ast.RaiseStatement
 	return diags
 }
 
-func (c *Checker) checkRescueExpression(env *Environment, expr *ast.RescueExpression) ([]Diagnostic, Type) {
+func (c *Checker) checkRescueExpression(env *Environment, expr *ast.RescueExpression, expected Type) ([]Diagnostic, Type) {
 	if expr == nil {
 		return nil, UnknownType{}
 	}
 
 	var diags []Diagnostic
-	monitoredDiags, monitoredType := c.checkExpression(env, expr.MonitoredExpression)
+	monitoredDiags, monitoredType := c.checkExpressionWithExpectedType(env, expr.MonitoredExpression, expected)
 	diags = append(diags, monitoredDiags...)
 
 	branches, types := []ast.Expression{expr.MonitoredExpression}, []Type{monitoredType}
@@ -133,13 +133,13 @@ func (c *Checker) checkRescueExpression(env *Environment, expr *ast.RescueExpres
 			guardDiags, _ := c.checkExpression(clauseEnv, clause.Guard)
 			diags = append(diags, guardDiags...)
 		}
-		bodyDiags, bodyType := c.checkExpression(clauseEnv, clause.Body)
+		bodyDiags, bodyType := c.checkExpressionWithExpectedType(clauseEnv, clause.Body, expected)
 		diags = append(diags, bodyDiags...)
 		branches, types = append(branches, clause.Body), append(types, bodyType)
 		c.popRescueContext()
 	}
 
-	types, adoptDiags := c.adoptBranchSiblings(branches, types, nil)
+	types, adoptDiags := c.adoptBranchSiblings(branches, types, expected)
 	diags = append(diags, adoptDiags...)
 	resultType := types[0]
 	for _, typ := range types[1:] {
@@ -203,12 +203,12 @@ func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpres
 	return diags, resultType
 }
 
-func (c *Checker) checkEnsureExpression(env *Environment, expr *ast.EnsureExpression) ([]Diagnostic, Type) {
+func (c *Checker) checkEnsureExpression(env *Environment, expr *ast.EnsureExpression, expected Type) ([]Diagnostic, Type) {
 	if expr == nil {
 		return nil, UnknownType{}
 	}
 	var diags []Diagnostic
-	tryDiags, tryType := c.checkExpression(env, expr.TryExpression)
+	tryDiags, tryType := c.checkExpressionWithExpectedType(env, expr.TryExpression, expected)
 	diags = append(diags, tryDiags...)
 
 	if expr.EnsureBlock != nil {

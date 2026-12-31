@@ -265,6 +265,7 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 	if _, failed := g.evaluationFailureOf(expr); failed {
 		return g.scanEvaluationFailure(expr)
 	}
+	defer g.inWantedType(expr)()
 	defer g.inRegion(expr)()
 	if receiver := g.nilSafeReceiver(expr); receiver != nil {
 		return g.scanExpr(receiver)

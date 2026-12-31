@@ -130,6 +130,7 @@ func (c *Checker) checkArrayLiteralSiblings(env *Environment, expr *ast.ArrayLit
 			continue
 		}
 		elemDiags, elemType := c.checkExpression(env, element)
+		c.noteOpenExpression(env, element)
 		diags = append(diags, elemDiags...)
 		elements = append(elements, element)
 		types = append(types, elemType)

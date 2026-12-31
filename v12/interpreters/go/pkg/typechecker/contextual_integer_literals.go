@@ -13,6 +13,9 @@ func (c *Checker) adoptNumericLiteralContext(expr ast.Expression, actual Type, e
 	case *ast.MapLiteral:
 		return c.adoptMapLiteralContext(literal, actual, expected)
 	}
+	if c.openCallScopes[expr] != nil {
+		return c.adoptCallContext(expr, actual, expected)
+	}
 	if ranged := literalRange(expr); ranged != nil {
 		return c.adoptRangeLiteralContext(expr, ranged, actual, expected)
 	}
@@ -258,6 +261,9 @@ func (c *Checker) literalCanAdopt(expr ast.Expression, want Type, elementLevel b
 	current, known := c.infer.get(expr)
 	if !known || current == nil {
 		return false
+	}
+	if c.openCallScopes[expr] != nil && c.openCallAdopts(expr, want) {
+		return true
 	}
 	literal, ok := expr.(*ast.IntegerLiteral)
 	negative := false
