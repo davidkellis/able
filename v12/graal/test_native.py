@@ -3,8 +3,8 @@
 
     test_native.py --able <able> [--stdlib <able-stdlib>] [--jobs N] [--memory GB] [name...]
 
-Without names it runs the fixtures of FIXTURES and every program of the
-standard library's examples/. Output, error output and exit status must be the
+Without names it runs the fixtures of FIXTURES, the programs in native/ and
+every program of the standard library's examples/. Output, error output and exit status must be the
 same. One build takes 1 to 3 minutes on 4 cores and --memory GB (default 2.5);
 --jobs builds run at a time. For the night, and before a change of
 `able build --native`; the quick tests are in cmd/able and pkg/graal.
@@ -70,6 +70,10 @@ FIXTURES = """
 """.split()
 
 
+# Programs whose failure is a matter of luck run this many times.
+REPEATED = {"native/echo": 200}
+
+
 class Failure(Exception):
     pass
 
@@ -80,6 +84,7 @@ def programs(stdlib):
     for name in FIXTURES:
         manifest = json.loads((fixtures / name / "manifest.json").read_text())
         found[name] = (fixtures / name / manifest.get("entry", "main.able"), manifest.get("env", {}))
+    found["native/echo"] = (ROOT / "v12" / "graal" / "native" / "echo.able", {})
     for path in sorted((stdlib / "examples").glob("*.able")):
         found["examples/" + path.stem] = (path, {})
     return found
@@ -94,7 +99,7 @@ def run(command, directory, environment, limit):
     return done.returncode, done.stdout, done.stderr
 
 
-def check(args, source, extra):
+def check(args, source, extra, times=1):
     """Returns the size of the executable and the seconds that building it took."""
     environment = {**os.environ, **extra}
     builder = {**environment, "NATIVE_IMAGE_OPTIONS": f"-J-Xmx{int(args.memory * 1000)}m --parallelism={args.cores}"}
@@ -109,10 +114,11 @@ def check(args, source, extra):
         if code != 0:
             raise Failure("not built: " + (out + err).decode(errors="replace")[-1500:])
         want = run([jar], source.parent, environment, 120)
-        got = run([image], source.parent, environment, 120)
-        for what, wanted, have in zip(("exit status", "output", "error output"), want, got):
-            if wanted != have:
-                raise Failure(f"another {what} than the jar\n--- jar\n{show(wanted)}\n--- native\n{show(have)}")
+        for _ in range(times):
+            got = run([image], source.parent, environment, 120 if times == 1 else 10)
+            for what, wanted, have in zip(("exit status", "output", "error output"), want, got):
+                if wanted != have:
+                    raise Failure(f"another {what} than the jar\n--- jar\n{show(wanted)}\n--- native\n{show(have)}")
         return image.stat().st_size, seconds
 
 
@@ -140,7 +146,7 @@ def main():
     chosen = args.names or list(known)
     failed = []
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-        waiting = {pool.submit(check, args, *known[name]): name for name in chosen}
+        waiting = {pool.submit(check, args, *known[name], REPEATED.get(name, 1)): name for name in chosen}
         for done in concurrent.futures.as_completed(waiting):
             name = waiting[done]
             try:

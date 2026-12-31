@@ -103,8 +103,8 @@ func cutLast(text, separator string) (string, string, bool) {
 
 // Names that an executable does not look up, or that the image builder lists
 // by itself: how the JVM reads jars and Strings, and the services of
-// java.security, and the texts of its locales.
-var nativeAutomatic = regexp.MustCompile(`^(jni )?(sun\.security\.|sun\.(text|util)\.resources\.|com\.sun\.crypto\.|java\.security\.|sun\.net\.www\.protocol\.` +
+// java.security, the texts of its locales, and Unsafe, which it replaces.
+var nativeAutomatic = regexp.MustCompile(`^(jni )?(sun\.security\.|sun\.(text|util)\.resources\.|jdk\.internal\.misc\.Unsafe$|com\.sun\.crypto\.|java\.security\.|sun\.net\.www\.protocol\.` +
 	`|java\.lang\.(String|StringCoding|StringLatin1|Boolean)\b|resource META-INF/services/)|^resource META-INF/services/`)
 
 func (n *nativeRun) check(t *testing.T, jar string) {

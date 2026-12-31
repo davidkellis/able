@@ -1,0 +1,37 @@
+package echo
+
+## Tasks that wait for sockets. The poller threads of the JDK lost such a wait in
+## executables, in 4 of 10 runs (dynruntime/DeepStacks.java).
+
+import able.collections.array
+import able.net.{TcpListener, TcpStream, SocketAddr, ShutdownWrite}
+
+fn echo_once(listener: TcpListener) -> i64 {
+  conn := listener.accept()!!
+  total := 0_i64
+  loop {
+    chunk := conn.read(4096)!!
+    if chunk.is_empty() { break }
+    conn.write(chunk)!!
+    total = total + chunk.len()
+  }
+  conn.close()!!
+  total
+}
+
+fn main() -> void {
+  for i in 0..3 {
+    listener := TcpListener.bind(SocketAddr.localhost(0))!!
+    server := spawn { echo_once(listener) }
+    print("bound")
+    client := TcpStream.connect(listener.local_addr())!!
+    print("connected")
+    client.write_string("héllo ")!!
+    client.shutdown(ShutdownWrite {})!!
+    print("sent")
+    print(client.read_to_end()!!.len())
+    print(server.value()!!)
+    client.close()!!
+    listener.close()!!
+  }
+}

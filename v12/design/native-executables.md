@@ -78,6 +78,11 @@ the hidden flag `-native` (`pkg/graal/native_image.go`).
   the constant, with the place of the `extern`. Whether a declared list is complete is not
   checked.
 
+- **Sockets.** With GraalVM CE 25.5 the JDK's virtual poller threads sometimes miss that
+  a socket is ready, and the waiting task sleeps for ever: 4 of 10 runs of an echo server on
+  our scheduler, 1 of 200 in plain Java on the default one, never on the JVM. Executables
+  set `jdk.pollerMode=1` (platform threads poll): 0 of 1000. Try again with each GraalVM.
+
 A jar made with `-native` also runs on the JVM. The tests use that.
 
 Speed is stage 3: larger inlining limits are on for `-O3`. Open: short arithmetic helpers,
@@ -93,8 +98,10 @@ objects of `get(i)!` (`inline-small-functions.md`).
   `-native` and run on the JVM under GraalVM's tracing agent. What the agent saw must be
   in the metadata. No image is built, so all fixtures take about ten minutes.
   `ABLE_GRAAL_NATIVE_LIBRARY=<tests>` does the same for the standard library. The agent
-  does not report lookups that find nothing.
-- `v12/graal/test_native.py`: real executables of 42 fixtures and all examples, compared with
+  does not report lookups that find nothing. With `ABLE_GRAAL_NATIVE_RUN=<command>` the
+  command gets each jar of the library's tests, to make and run an executable of it.
+- `v12/graal/test_native.py`: real executables of 42 fixtures, all examples and
+  `v12/graal/native`, compared with
   their jars. About 45 minutes one at a time; for the night.
 
 ## Stages
@@ -105,8 +112,7 @@ objects of `get(i)!` (`inline-small-functions.md`).
 4. **Size.** A SQLite program carries all of TLS, because `Database.open` can also
    mean PostgreSQL.
 
-Not tried: signals, raw terminal, PostgreSQL, WebSocket, time zones, static linking, other
-operating systems. Not explained: why channel_rollup and future_pipeline need
+Not tried: a real PostgreSQL server, static linking, other operating systems. Not explained: why channel_rollup and future_pipeline need
 over twice the cycles.
 
 ## Start-up of the jar: what does not help

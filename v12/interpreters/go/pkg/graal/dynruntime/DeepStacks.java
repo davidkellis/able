@@ -29,6 +29,11 @@ final class DeepStacks {
     private DeepStacks() {}
 
     static Thread.Builder.OfVirtual virtualThreads() {
+        // In executables of GraalVM CE 25.5 the JDK's virtual poller threads
+        // now and then miss that a socket is ready, and its task sleeps for
+        // ever. That also happens to plain Java, though less often than on this
+        // scheduler. Platform threads as pollers do not miss it.
+        if (NativeImage.IMAGE && System.getProperty("jdk.pollerMode") == null) System.setProperty("jdk.pollerMode", "1");
         try {
             Constructor<?> carrier = Class.forName("jdk.internal.misc.CarrierThread")
                     .getConstructor(ForkJoinPool.class);
