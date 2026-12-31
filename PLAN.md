@@ -87,6 +87,9 @@ page in `docs/` of `able-stdlib` whose examples were run.
    one compiler process; the slowest fixture takes 8 s.
 7. A native-executable target for programs that use dynamic code sparingly.
 
+On hold: .NET as a second target (maintainer, 2026-12-30). It is viable but no
+faster than the JVM; findings and a plan are in `v12/design/clr-backend.md`.
+
 ## Cleanup backlog
 
 - Replace the `v12/graal/bench_*.py` wrappers with `v12/benchmarks/run.py`.
