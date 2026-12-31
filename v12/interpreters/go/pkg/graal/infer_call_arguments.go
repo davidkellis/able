@@ -127,6 +127,10 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 			types[i], done[i], progress = typ, true, true
 		}
 		if pending != nil && !progress {
+			if candidate, ok := g.bindThroughInferredReturn(tmpl, bound, params); ok {
+				bound = candidate
+				continue
+			}
 			return nil, nil, pending
 		}
 		waiting = pending != nil

@@ -1,0 +1,16 @@
+package main
+
+struct Box T { xs: Array T }
+
+## No return type is written: it is Box T.
+fn wrap<T>(xs: Array T) { Box { xs } }
+
+fn make() -> Box i64 { wrap([]) }
+
+fn main() {
+  box := make()
+  box.xs.push(4_000_000_000)
+  print(`${box.xs.len()} ${box.xs[0]!!}`)
+  names: Box String := wrap([])
+  print(names.xs.is_empty())
+}

@@ -37,6 +37,9 @@ var checkedLaterUse struct {
 	// unsuffixed literal (literal_types.go).
 	literals     map[boundReceiverKey]ast.TypeExpression
 	loadLiterals func() (typechecker.CheckResult, error)
+	// returns has the inferred return types of generic functions and of methods
+	// (inferred_return_facts.go); it loads with literals.
+	returns map[boundReceiverKey]ast.TypeExpression
 	// dropped has the assignments whose value the checker drops
 	// (completing_assignments.go); it loads with literals.
 	dropped map[boundReceiverKey]bool
@@ -54,7 +57,8 @@ func useCheckedLaterUse(result typechecker.CheckResult) func() {
 	previous := checkedLaterUse
 	checkedLaterUse.table, checkedLaterUse.load, checkedLaterUse.program = laterUseTable(result), nil, &result
 	checkedLaterUse.bound, checkedLaterUse.loadBound = boundReceiverTable(result), nil
-	checkedLaterUse.literals, checkedLaterUse.loadLiterals = literalTypeTable(result), nil
+	checkedLaterUse.literals, checkedLaterUse.loadLiterals = checkedTypeTable(result.Literals), nil
+	checkedLaterUse.returns = checkedTypeTable(result.Returns)
 	checkedLaterUse.dropped = droppedAssignmentTable(result)
 	return func() { checkedLaterUse = previous }
 }

@@ -11,9 +11,9 @@ import (
 // supplies the type when the look-ahead cannot infer one, as for a value that
 // depends on names bound by the clauses around it.
 
-func literalTypeTable(result typechecker.CheckResult) map[boundReceiverKey]ast.TypeExpression {
+func checkedTypeTable(packages map[string]typechecker.LiteralTypeMap) map[boundReceiverKey]ast.TypeExpression {
 	table := map[boundReceiverKey]ast.TypeExpression{}
-	for _, facts := range result.Literals {
+	for _, facts := range packages {
 		for node, fact := range facts {
 			id, ok := node.(*ast.Identifier)
 			if !ok || id == nil || id.Span().Start.Line == 0 {
@@ -41,7 +41,7 @@ func (g *gen) checkedLiteralType(name string) (valType, bool) {
 		load := checkedLaterUse.loadLiterals
 		checkedLaterUse.literals = map[boundReceiverKey]ast.TypeExpression{}
 		if result, err := load(); err == nil {
-			checkedLaterUse.literals = literalTypeTable(result)
+			checkedLaterUse.literals = checkedTypeTable(result.Literals)
 		}
 	}
 	expr, ok := checkedLaterUse.literals[g.checkedFactKey(id)]

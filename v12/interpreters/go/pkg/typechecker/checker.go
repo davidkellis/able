@@ -105,6 +105,7 @@ type Checker struct {
 	// body results a speculative check records, and whether the module is
 	// the program's entry package.
 	inferredReturns  map[*ast.FunctionDefinition]struct{}
+	returnTypes      LiteralTypeMap // InferredReturns
 	packageVariables *packageVariables // package_variables.go
 	methodOwners     map[*ast.FunctionDefinition]ast.Statement
 	// implicitMembers holds the member access each `#name` stands for
@@ -277,6 +278,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.duplicateFunctions = nil
 	c.functionDecls = nil
 	c.inferredReturns = nil
+	c.returnTypes = nil
 	c.methodOwners = nil
 	c.bodyResults = nil
 	declDiags := c.collectDeclarations(module)

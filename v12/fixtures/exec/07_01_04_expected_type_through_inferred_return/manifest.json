@@ -1,0 +1,9 @@
+{
+  "description": "the expected type fixes the type parameters of a callee whose return type is inferred",
+  "expect": {
+    "stdout": [
+      "1 4000000000",
+      "true"
+    ]
+  }
+}

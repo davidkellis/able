@@ -184,6 +184,8 @@ type CheckResult struct {
 	// by type parameters (§9.4).
 	Bound    map[string]BoundReceiverMap
 	Literals map[string]LiteralTypeMap
+	// Returns holds, per package, what InferredReturns gives.
+	Returns map[string]LiteralTypeMap
 	// DroppedAssignments maps each package to the assignments in generic code
 	// that end a callable and whose value is dropped (spec 4.1.7), with their files.
 	DroppedAssignments map[string]map[*ast.AssignmentExpression]string
