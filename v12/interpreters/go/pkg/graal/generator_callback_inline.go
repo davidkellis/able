@@ -83,7 +83,7 @@ func (g *gen) inlineGeneratorCall(call *ast.FunctionCall, driver, prefix string)
 		return nil
 	}
 	fn := group[0]
-	if fn.fn == nil || fn.fn.Body == nil || len(fn.fn.Params) != len(fn.params) || fn.home != g.fn.home || fn.generic || fn.inferReturn || fn.ret.kind != kindVoid || len(fn.captureTypes) != 0 || len(fn.fn.Body.Body) > 64 {
+	if fn.fn == nil || fn.fn.Body == nil || len(fn.fn.Params) != len(fn.params) || fn.home != g.fn.home || fn.generic || replaceable(fn) || fn.inferReturn || fn.ret.kind != kindVoid || len(fn.captureTypes) != 0 || len(fn.fn.Body.Body) > 64 {
 		return nil
 	}
 	args := completeCallArguments(fn.params, call.Arguments)

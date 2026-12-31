@@ -1,0 +1,9 @@
+{
+  "description": "`replace` is an error outside test modules, in a block and at the top level",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/17_04_replace_outside_tests_diag/main.able:4:1 typechecker: `replace` is only for test modules (files that end in .test.able or .spec.able)",
+      "typechecker: v12/fixtures/exec/17_04_replace_outside_tests_diag/main.able:6:3 typechecker: `replace` is only for test modules (files that end in .test.able or .spec.able)"
+    ]
+  }
+}

@@ -55,6 +55,9 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 	if err := captureScopedProgram(program, dynamicSource...); err != nil {
 		return nil, err
 	}
+	if err := prepareReplacements(program, runtimeSourceFlag(dynamicSource)); err != nil {
+		return nil, err
+	}
 	units := map[string]*pkgScope{}
 	modules := map[string]*ast.Module{}
 	for _, mod := range program.Modules {
@@ -100,6 +103,7 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		}
 		scope.dynamicSource = runtimeSourceFlag(dynamicSource) && mod.Package == program.Entry.Package
 		units[mod.Package] = scope
+		setReplacementHomes(scope)
 		order = append(order, scope)
 	}
 	entry := units[program.Entry.Package]

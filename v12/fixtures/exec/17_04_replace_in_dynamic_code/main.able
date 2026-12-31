@@ -1,0 +1,10 @@
+package exec_17_04_replace_in_dynamic_code
+
+fn main() -> void {
+  print(dyn.eval("fn g() -> i64 { 1 }\nfn h() -> i64 {\n  replace g with { => 2 }\n  g()\n}\nh()") match {
+    case e: Error => e.message(),
+    case _ => "none"
+  })   ## line 3: `replace` is only for test modules (files that end in .test.able or .spec.able)
+  replace := "is an ordinary name"
+  print(replace)   ## is an ordinary name
+}

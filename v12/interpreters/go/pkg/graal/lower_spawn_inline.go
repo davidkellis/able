@@ -14,6 +14,9 @@ func (g *gen) canRunBoundedSpawn(root *fnSig) bool {
 }
 
 func (g *gen) proveBoundedSpawn(root *fnSig, contextHelpers bool, kernels ...map[*ast.FunctionCall]bool) bool {
+	if len(replacedIn) != 0 {
+		return false
+	}
 	active := map[*fnSig]bool{}
 	costs := map[*fnSig]int{}
 	var prove func(*fnSig) bool

@@ -80,6 +80,7 @@ const (
 	NodeDeriveRuleDefinition     NodeType = "DeriveRuleDefinition"
 	NodeEachStatement            NodeType = "EachStatement"
 	NodeEachField                NodeType = "EachField"
+	NodeReplaceStatement         NodeType = "ReplaceStatement"
 	NodeUsingDeclaration         NodeType = "UsingDeclaration"
 	NodeExportStatement          NodeType = "ExportStatement"
 	NodeModule                   NodeType = "Module"

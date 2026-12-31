@@ -1331,5 +1331,7 @@
   {"id": "exec/10_03_05_using_not_used_diag", "status": "seeded", "spec_sections": ["10.3.5"], "focus": "a listed implementation that the call does not use; two for one obligation"},
   {"id": "exec/10_03_05_using_listed_prerequisites", "status": "seeded", "spec_sections": ["10.3.5"], "focus": "what a listed implementation requires comes from the other listed ones"},
   {"id": "exec/10_03_05_using_call_forms", "status": "seeded", "spec_sections": ["10.3.5", "7.5"], "focus": "using at partial, statement, spawned, overloaded and static calls and calls with a trailing lambda"},
-  {"id": "exec/10_03_05_using_calls_in_dynamic_code", "status": "seeded", "spec_sections": ["10.3.5", "6.10"], "focus": "using at calls in code loaded at run time"}
+  {"id": "exec/10_03_05_using_calls_in_dynamic_code", "status": "seeded", "spec_sections": ["10.3.5", "6.10"], "focus": "using at calls in code loaded at run time"},
+  {"id": "exec/17_04_replace_in_dynamic_code", "status": "seeded", "spec_sections": ["17.4"], "focus": "replace"},
+  {"id": "exec/17_04_replace_outside_tests_diag", "status": "seeded", "spec_sections": ["17.4"], "focus": "replace"}
 ]

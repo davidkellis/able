@@ -313,6 +313,25 @@ func NewImportStatement(packagePath []*Identifier, isWildcard bool, selectors []
 	return &ImportStatement{nodeImpl: newNodeImpl(NodeImportStatement), PackagePath: packagePath, IsWildcard: isWildcard, Selectors: selectors, Alias: alias}
 }
 
+// ReplaceStatement is `replace Target with Replacement` in a test (§17.4).
+// The target is a function or, with Interface set, the unnamed implementation
+// of Interface for Target. The statement holds until the end of its block.
+type ReplaceStatement struct {
+	nodeImpl
+	statementMarker
+
+	Function      Expression       `json:"function,omitempty"` // an identifier or member access
+	InterfaceName *Identifier      `json:"interfaceName,omitempty"`
+	InterfaceArgs []TypeExpression `json:"interfaceArgs,omitempty"`
+	Target        TypeExpression   `json:"target,omitempty"`
+	// Replacement is a lambda or the name of a function or implementation.
+	Replacement Expression `json:"replacement"`
+}
+
+func NewReplaceStatement(function Expression, replacement Expression) *ReplaceStatement {
+	return &ReplaceStatement{nodeImpl: newNodeImpl(NodeReplaceStatement), Function: function, Replacement: replacement}
+}
+
 type UsingDeclaration struct {
 	nodeImpl
 	statementMarker

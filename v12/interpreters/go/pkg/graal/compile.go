@@ -65,6 +65,7 @@ type fnSig struct {
 	noExpansion         bool   // see expand_call.go
 	localName           string // of a local function
 	nextRound           *splitRound
+	emittedAs           string // the method's name when it is not jvm (replacements.go)
 	shared              *fnSig // the specialization this signature is a caller's view of
 }
 
@@ -535,6 +536,8 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		}
 		g.discard(typ)
 		return false, nil
+	case *ast.ReplaceStatement:
+		return false, g.fail(n, "%v", errReplaceOutsideTest)
 	case *ast.ReturnStatement:
 		return g.emitReturn(n)
 	case *ast.EnsureExpression, *ast.RescueExpression, *ast.OrElseExpression:

@@ -114,6 +114,9 @@ func (g *gen) findSendElem(binding string) (valType, error) {
 		if block, ok := expr.(*ast.BlockExpression); ok {
 			return walkStmts(block.Body)
 		}
+		if ensured, ok := expr.(*ast.EnsureExpression); ok {
+			return walkExpr(ensured.TryExpression)
+		}
 		if await, ok := expr.(*ast.AwaitExpression); ok {
 			return walkExpr(await.Expression)
 		}

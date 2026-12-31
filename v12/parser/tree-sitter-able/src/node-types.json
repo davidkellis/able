@@ -146,6 +146,10 @@
         "named": true
       },
       {
+        "type": "replace_statement",
+        "named": true
+      },
+      {
         "type": "rethrow_statement",
         "named": true
       },
@@ -2930,6 +2934,101 @@
     }
   },
   {
+    "type": "replace_statement",
+    "named": true,
+    "fields": {
+      "keyword": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "replacement": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "lambda_expression",
+            "named": true
+          },
+          {
+            "type": "replaced_function",
+            "named": true
+          }
+        ]
+      },
+      "target": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "replaced_function",
+            "named": true
+          },
+          {
+            "type": "replaced_implementation",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "replaced_function",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "replaced_implementation",
+    "named": true,
+    "fields": {
+      "interface": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "qualified_identifier",
+            "named": true
+          }
+        ]
+      },
+      "interface_args": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "interface_argument_clause",
+            "named": true
+          }
+        ]
+      },
+      "target": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "type_expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "rescue_block",
     "named": true,
     "fields": {},
@@ -4525,6 +4624,10 @@
   },
   {
     "type": "while",
+    "named": false
+  },
+  {
+    "type": "with",
     "named": false
   },
   {

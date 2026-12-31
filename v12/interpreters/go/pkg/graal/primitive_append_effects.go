@@ -58,7 +58,7 @@ func (g *gen) appendStaticCall(call *ast.FunctionCall) bool {
 }
 
 func (g *gen) appendGetterBody(sig *fnSig, array valType) bool {
-	if sig.fn == nil || sig.fn.Body == nil || len(sig.fn.Body.Body) != 4 || len(sig.fn.Params) != 2 || len(sig.captureNames) != 0 || len(sig.polyCaptures) != 0 {
+	if sig.fn == nil || sig.fn.Body == nil || len(sig.fn.Body.Body) != 4 || len(sig.fn.Params) != 2 || len(sig.captureNames) != 0 || len(sig.polyCaptures) != 0 || replaceable(sig) {
 		return false
 	}
 	defer enterFunctionTypes(sig)()

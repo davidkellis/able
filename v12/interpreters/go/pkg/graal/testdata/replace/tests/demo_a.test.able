@@ -1,0 +1,39 @@
+package demo_tests
+
+import demo.shop
+import demo.shop.{Cat, Noise}
+import able.spec.*
+
+Loud = impl Noise for Cat { fn noise(self: Self) -> String { `LOUD ${self.noise()}` } }
+fn second<T: Display>(x: T, y: T) -> T { y }
+
+describe("replace") { suite =>
+  suite.it("a function") { _ =>
+    sent: Array String := []
+    do {
+      replace shop.send_mail with { text => sent.push(text) }
+      shop.order("tea")
+    }
+    shop.order("coffee")
+    expect(sent).to(eq(["order tea"]))
+    replace shop.price with { n => shop.price(n) + 100 }
+    expect(shop.total(1)).to(eq(103))
+    replace shop.pick with second
+    expect(shop.first(1, 2)).to(eq(2))
+    replace Cat.label with { c => `dog ${c.name}` }
+    expect(shop.show(Cat { name: "a" })).to(eq("dog a"))
+    replace Cat.make with { name => Cat { name: name + "!" } }
+    expect(Cat.make("a").name).to(eq("a!"))
+  }
+  suite.it("an implementation") { _ =>
+    cat := Cat { name: "tom" }
+    value: Noise := cat
+    expect(shop.hear(cat)).to(eq("meow"))
+    replace impl Noise for Cat with Loud
+    expect(shop.hear(cat)).to(eq("LOUD meow"))
+    expect(shop.hear_value(value)).to(eq("LOUD meow"))
+    expect(value.noise()).to(eq("LOUD meow"))
+    expect(cat.noise()).to(eq("LOUD meow"))
+    expect(shop.hear_twice(cat)).to(eq("LOUD meowLOUD meow"))
+  }
+}

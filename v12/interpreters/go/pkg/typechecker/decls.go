@@ -252,7 +252,7 @@ func (c *declarationCollector) registerExternFunction(def *ast.ExternFunctionBod
 	)
 	// Extern signatures are capability/builtin declarations, not executable
 	// Able function bodies with program-image function IDs.
-	fnType.Definition = nil
+	fnType.Definition, fnType.external = nil, sig
 	if c.coalesceFunctionBody(name, fnType, sig, def.Target) {
 		return
 	}

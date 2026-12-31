@@ -515,6 +515,17 @@ func (c *copier) fields(node Node) Node {
 		d.Start = copyNode(c, d.Start)
 		d.End = copyNode(c, d.End)
 		return &d
+	case *ReplaceStatement:
+		if n == nil {
+			return n
+		}
+		d := *n
+		d.Function = copyNode(c, d.Function)
+		d.InterfaceName = copyNode(c, d.InterfaceName)
+		d.InterfaceArgs = copyNodes(c, d.InterfaceArgs)
+		d.Target = copyNode(c, d.Target)
+		d.Replacement = copyNode(c, d.Replacement)
+		return &d
 	case *RescueExpression:
 		if n == nil {
 			return n
@@ -542,6 +553,13 @@ func (c *copier) fields(node Node) Node {
 		}
 		d := *n
 		d.Argument = copyNode(c, d.Argument)
+		return &d
+	case *ScopedImplicitMember:
+		if n == nil {
+			return n
+		}
+		d := *n
+		d.ImplicitMemberExpression = copyNode(c, d.ImplicitMemberExpression)
 		return &d
 	case *SimpleTypeExpression:
 		if n == nil {

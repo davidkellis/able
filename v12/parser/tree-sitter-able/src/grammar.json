@@ -692,6 +692,10 @@
             },
             {
               "type": "SYMBOL",
+              "name": "replace_statement"
+            },
+            {
+              "type": "SYMBOL",
               "name": "rethrow_statement"
             },
             {
@@ -2802,6 +2806,131 @@
           "content": {
             "type": "SYMBOL",
             "name": "block"
+          }
+        }
+      ]
+    },
+    "replace_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "keyword",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "target",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "replaced_function"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "replaced_implementation"
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "with"
+        },
+        {
+          "type": "FIELD",
+          "name": "replacement",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "replaced_function"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "lambda_expression"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "replaced_function": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "."
+              },
+              {
+                "type": "RESERVED",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "identifier"
+                },
+                "context_name": "callable_names"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "replaced_implementation": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "impl"
+        },
+        {
+          "type": "FIELD",
+          "name": "interface",
+          "content": {
+            "type": "SYMBOL",
+            "name": "qualified_identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "interface_args",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "interface_argument_clause"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "for"
+        },
+        {
+          "type": "FIELD",
+          "name": "target",
+          "content": {
+            "type": "SYMBOL",
+            "name": "type_expression"
           }
         }
       ]
@@ -10218,6 +10347,11 @@
     ],
     [
       "each_statement",
+      "replace_statement",
+      "qualified_identifier"
+    ],
+    [
+      "replaced_function",
       "qualified_identifier"
     ],
     [
@@ -10226,6 +10360,7 @@
     ],
     [
       "each_statement",
+      "replace_statement",
       "struct_pattern_field",
       "qualified_identifier"
     ],
@@ -10446,6 +10581,10 @@
     {
       "type": "SYMBOL",
       "name": "_type_application_sep"
+    },
+    {
+      "type": "STRING",
+      "value": "with"
     }
   ],
   "inline": [],
