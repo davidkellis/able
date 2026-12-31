@@ -1,6 +1,9 @@
 package graal
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 func selectTypeInterfaceImplementation(value valType, want *ifaceLayout, structs map[string]*structLayout) (*ifaceLayout, error) {
 	defer seekImplementation(value, want.className)()
@@ -108,6 +111,7 @@ func selectInterfaceImplementation(layouts []*structLayout, want *ifaceLayout, v
 	if len(exact) != 0 {
 		candidates = exact
 	}
+	candidates = withoutDelegates(layouts, candidates, want)
 	var selected *ifaceLayout
 	for _, candidate := range candidates {
 		mostSpecific := true
@@ -132,4 +136,38 @@ func selectInterfaceImplementation(layouts []*structLayout, want *ifaceLayout, v
 		return nil, fmt.Errorf("missing implementation of %s", want.name)
 	}
 	return selected, nil
+}
+
+// withoutDelegates leaves out a dictionary that has all its methods of want
+// from another one (`impl Keyed for Square` takes `to_string` from
+// `impl Solid for Square`): the two are one implementation of want.
+func withoutDelegates(layouts []*structLayout, candidates []*ifaceLayout, want *ifaceLayout) []*ifaceLayout {
+	if len(candidates) < 2 || len(want.methods) == 0 || len(want.genericMethods) != 0 {
+		return candidates
+	}
+	supply := func(iface *ifaceLayout) map[string]*fnSig {
+		functions := map[string]*fnSig{}
+		for _, layout := range layouts {
+			for _, bound := range layout.methodImpls {
+				if bound.iface == iface && bound.sig != nil {
+					functions[bound.method.name] = bound.sig
+				}
+			}
+		}
+		return functions
+	}
+	var kept []*ifaceLayout
+	var supplies []map[string]*fnSig
+	for _, candidate := range candidates {
+		functions := supply(candidate)
+		delegate := slices.ContainsFunc(supplies, func(other map[string]*fnSig) bool {
+			return !slices.ContainsFunc(want.methods, func(method ifaceMethod) bool {
+				return functions[method.name] == nil || functions[method.name] != other[method.name]
+			})
+		})
+		if !delegate {
+			kept, supplies = append(kept, candidate), append(supplies, functions)
+		}
+	}
+	return kept
 }

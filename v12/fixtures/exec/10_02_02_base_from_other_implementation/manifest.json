@@ -1,0 +1,15 @@
+{
+  "description": "A base interface's method comes from a bounded or another derived implementation",
+  "expect": {
+    "stdout": [
+      "<box 3> has area 9",
+      "square 4 has area 16",
+      "<box 3>",
+      "square 4",
+      "title square 4",
+      "square 4",
+      "square 4 4"
+    ],
+    "exit": 0
+  }
+}

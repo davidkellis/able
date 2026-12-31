@@ -50,7 +50,7 @@ func inheritedImplementationMethods(value valType, child *ifaceLayout, definitio
 			}
 		}
 		if !found {
-			if baseImplementationUnpublished(value, owner) {
+			if baseImplementationUnpublished(value, owner) || baseMethodUnpublished(value, method) {
 				return nil, errImplementationDeferred
 			}
 			return nil, nil
@@ -120,7 +120,7 @@ var errImplementationDeferred = errors.New("base implementation is not published
 func baseImplementationUnpublished(value valType, owner *ifaceLayout) bool {
 	key := "target:" + typeKey(value) + dictionarySpecKey(value)
 	for _, template := range interfaceImplTemplates {
-		if !template.resolving[key] && (owner == nil || !template.resolving[key+implementationContractKey(owner)]) {
+		if !template.implementing(key, owner) {
 			continue
 		}
 		// An alias impl (`impl Numeric for M`, Numeric = CoreNumeric) resolves
@@ -130,4 +130,32 @@ func baseImplementationUnpublished(value valType, owner *ifaceLayout) bool {
 		}
 	}
 	return false
+}
+
+// baseMethodUnpublished reports a required method of a base interface that an
+// implementation of another interface with that base supplies for the same
+// target (`impl Solid for Square` defines the `to_string` that
+// `impl Keyed for Square` lacks) and that is still being collected.
+func baseMethodUnpublished(value valType, method ifaceMethod) bool {
+	if method.sig == nil || method.sig.DefaultImpl != nil {
+		return false
+	}
+	key := "target:" + typeKey(value) + dictionarySpecKey(value)
+	for _, template := range interfaceImplTemplates {
+		if template.iface == nil || !template.implementing(key, method.owner) || !ifaceExtends(template.iface.className, method.owner.className) {
+			continue
+		}
+		for _, definition := range template.definition.Definitions {
+			if definition != nil && definition.ID != nil && definition.ID.Name == method.name {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// implementing reports an implementation being collected for the target with
+// this key.
+func (template *interfaceImplTemplate) implementing(key string, owner *ifaceLayout) bool {
+	return template.resolving[key] || owner != nil && template.resolving[key+implementationContractKey(owner)]
 }

@@ -1274,5 +1274,7 @@
   {"id": "exec/05_02_08_literal_out_of_range", "status": "seeded", "spec_sections": ["5.2.8", "5.2.3"], "focus": "literals that only some values of the subject's type can equal"},
   {"id": "exec/05_02_08_literal_out_of_range_diag", "status": "seeded", "spec_sections": ["5.2.8", "5.2.3"], "focus": "literals outside the subject's type are impossible patterns"},
   {"id": "exec/06_01_07_arrays_of_arrays_as_elements", "status": "seeded", "spec_sections": ["6.1.7", "4.1.7"], "focus": "array literals of different types as elements"},
-  {"id": "exec/06_01_01_integer_sibling_beside_float", "status": "seeded", "spec_sections": ["6.1.1"], "focus": "integer literal beside a typed integer and a float"}
+  {"id": "exec/06_01_01_integer_sibling_beside_float", "status": "seeded", "spec_sections": ["6.1.1"], "focus": "integer literal beside a typed integer and a float"},
+  {"id": "exec/10_02_02_base_from_other_implementation", "status": "seeded", "spec_sections": ["10.2.2", "10.1.3"], "focus": "base methods from another implementation in scope"},
+  {"id": "exec/10_02_02_base_from_no_implementation_diag", "status": "seeded", "spec_sections": ["10.2.2"], "focus": "two implementations lacking the same base method"}
 ]

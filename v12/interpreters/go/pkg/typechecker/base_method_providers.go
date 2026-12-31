@@ -5,7 +5,8 @@ package typechecker
 // of that base: `impl Numeric for i8` needs only zero and one when
 // `impl Add i8 i8 for i8` and the other base implementations exist. The
 // implementation being checked does not count: it would supply the method to
-// itself (`impl Ord for T` without `partial_cmp`, spec 10.2.2).
+// itself (`impl Ord for T` without `partial_cmp`, spec 10.2.2). Neither does
+// another one that lacks the method and needs it from elsewhere too.
 func (c *Checker) baseImplementationProvides(spec ImplementationSpec, iface InterfaceType, subst map[string]Type, method string) bool {
 	if len(iface.Bases) == 0 {
 		return false
@@ -14,12 +15,23 @@ func (c *Checker) baseImplementationProvides(spec ImplementationSpec, iface Inte
 	c.constraintProofs, c.constraintProofStack = nil, nil
 	c.implementations = make([]ImplementationSpec, 0, len(implementations))
 	for _, other := range implementations {
-		if other.Definition != spec.Definition {
+		if other.Definition != spec.Definition && !leavesMethodOpen(other, method) {
 			c.implementations = append(c.implementations, other)
 		}
 	}
 	defer func() { c.implementations, c.constraintProofs, c.constraintProofStack = implementations, proofs, stack }()
 	return c.otherImplementationProvides(spec, iface, subst, method, map[string]bool{})
+}
+
+// leavesMethodOpen reports an implementation in the module being checked whose
+// interface requires a method that it does not define.
+func leavesMethodOpen(spec ImplementationSpec, method string) bool {
+	if spec.Package != "" || spec.IsBuiltin {
+		return false
+	}
+	_, declared := spec.Interface.Methods[method]
+	_, defined := spec.Methods[method]
+	return declared && !defined && !spec.Interface.DefaultMethods[method]
 }
 
 func (c *Checker) otherImplementationProvides(spec ImplementationSpec, iface InterfaceType, subst map[string]Type, method string, seen map[string]bool) bool {

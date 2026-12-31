@@ -1,0 +1,9 @@
+{
+  "description": "Two implementations that lack the same base method",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_02_base_from_no_implementation_diag/main.able:10:1 typechecker: impl Shape for Square missing method 'to_string'",
+      "typechecker: v12/fixtures/exec/10_02_02_base_from_no_implementation_diag/main.able:11:1 typechecker: impl Keyed for Square missing method 'to_string'"
+    ]
+  }
+}
