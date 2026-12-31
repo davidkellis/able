@@ -141,16 +141,26 @@ fn boot(path: String) -> !void {
 Capture errors when you need context.
 
 ```able
-payload := read_file(path) or { |err|
+payload := read_file(path) or { err =>
   log(`fallback: ${err.message()}`)
   default_payload()
 }
 ```
 
-Avoid relying on truthiness for error-aware values; `Error` is falsy.
+Check an optional value with a plain condition; inside, the variable is not
+`nil`. Give a field or a call's result a name in the condition.
 
 ```able
-# Prefer explicit handling
+if age == nil { return "unknown" }
+if email := user.email { send(email, message)! }
+while line := lines.next() { print(line) }
+```
+
+A value that may be an error cannot be a condition. Say what happens to it.
+
+```able
+if allowed(user)! { open_door() }               ## return the error
+if page := load(url) or { nil } { show(page) }  ## the reason does not matter
 value := maybe_value or { default_value() }
 ```
 

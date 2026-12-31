@@ -74,7 +74,7 @@ public final class ErrorMembers {
         if (!result.ok) return new FieldValue(null,bound.nilType,6,false,false,
             bound.receiver.transportOwner(),null).asOutcome();
         Error value=(Error)result.value;
-        return new FieldValue(value,bound.errorType,0,false,false,
+        return new FieldValue(value,bound.errorType,0,false,true,
             bound.receiver.transportOwner(),value).withValueView(bound.receiver.operations()).asOutcome();
     }
 

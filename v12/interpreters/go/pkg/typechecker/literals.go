@@ -209,6 +209,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 			return nil, typ
 		}
 		if typ, ok := env.Lookup(e.Name); ok {
+			typ = nilCheckedType(e, typ)
 			c.infer.set(e, typ)
 			c.notePackageUse(env, e)
 			return append(c.typeNameValueDiagnostics(env, e, typ), c.earlyPackageVariable(env, e)...), typ

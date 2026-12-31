@@ -384,7 +384,7 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 		}
 		if g.overlay != nil {
 			if b, ok := g.overlay[n.Name]; ok {
-				return b.typ, nil
+				return g.nilCheckedType(n, b.typ)
 			}
 		}
 		b, ok := g.bindings[n.Name]
@@ -403,7 +403,7 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 			}
 			return g.namedFuncType(n)
 		}
-		return b.typ, nil
+		return g.nilCheckedType(n, b.typ)
 	case *ast.NilLiteral:
 		return nilType(), nil
 	case *ast.LambdaExpression:

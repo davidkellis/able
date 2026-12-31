@@ -5,7 +5,7 @@
       "chain zero",
       "no_else nil",
       "void truthy",
-      "err falsy"
+      "err truthy"
     ],
     "exit": 0
   }

@@ -59,8 +59,9 @@ user.email = "ada@example.com"</code></pre>
 [head, ...tail] := scores
 Container { items: [Data { id, ... }, ...others] } := payload</code></pre>
         <p>
-          Pattern mismatches yield <code>Error</code> (falsy). Typed patterns act
-          as guards: the match fails if the runtime type is incompatible.
+          A pattern that may fail to match needs a condition, a
+          <code>match</code> or an <code>else</code> block. Typed patterns act as
+          guards: the match fails if the type is incompatible.
         </p>
         <h2 id="functional-update">3.3 Functional Updates</h2>
         <p>

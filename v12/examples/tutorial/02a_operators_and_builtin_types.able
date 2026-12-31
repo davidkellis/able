@@ -45,12 +45,18 @@ fn bitwise_operators() -> void {
   print(`bitwise AND: ${anded}, OR: ${ored}, XOR: ${xored}, shift: ${shifted}`)
 }
 
-## Logical operators use bool operands and short-circuit.
+## Logical operators short-circuit. Any value can be a condition: only false and
+## nil are falsy.
 fn logical_truthiness() -> void {
   left := false
   right := true
   print(`|| picks first true: ${left || right}`)
   print(`&& evaluates both when first is true: ${right && left}`)
+  print(`zero is truthy: ${if 0 { "yes" } else { "no" }}`)
+
+  ## A condition that excludes nil gives the variable its type without nil.
+  count: ?i32 := 3
+  if count { print(`one more: ${count + 1}`) }
 }
 
 fn main() -> void {

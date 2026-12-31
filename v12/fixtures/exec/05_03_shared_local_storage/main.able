@@ -7,12 +7,12 @@ impl Error for Stop {
 fn choose(flag: bool) -> bool {
   value: Stop | i32 := Stop {}
   if flag { value = 11 }
-  !value
+  value match { case _: Stop => true, case _ => false }
 }
 
 fn main() {
   value: Stop | i32 := Stop {}
-  read := fn() -> bool { !value }
+  read := fn() -> bool { value match { case _: Stop => true, case _ => false } }
   alias := read
   print(read())
   assigned := (value = 11)
@@ -23,13 +23,13 @@ fn main() {
 
   deferred: Stop | i32 := Stop {}
   write := fn() -> void { deferred = 13 }
-  see := fn() -> bool { !deferred }
+  see := fn() -> bool { deferred match { case _: Stop => true, case _ => false } }
   print(see())
   write()
   print(see())
 
   topic: Stop | i32 := Stop {}
-  short := @ || !topic
+  short := @ || (topic match { case _: Stop => true, case _ => false })
   print(short(false))
   topic = 17
   print(short(false))
@@ -61,5 +61,5 @@ fn main() {
   print(any_and(false))
   print(any_and(3))
   print(any_and(nil))
-  print(!any_and(Stop {}))
+  print(any_and(Stop {}))
 }

@@ -15,8 +15,8 @@ func (c *Checker) checkWhileLoop(env *Environment, loop *ast.WhileLoop, expected
 	// Names a condition introduces are scoped to the loop body (spec 8.2.1).
 	condEnv := env.Extend()
 	c.markConditionAssignment(loop.Condition)
-	condDiags, _ := c.checkExpression(condEnv, loop.Condition)
-	diags = append(diags, condDiags...)
+	condDiags, condType := c.checkExpression(condEnv, loop.Condition)
+	diags = append(append(diags, condDiags...), c.checkCondition("while", loop.Condition, condType)...)
 
 	c.pushLoop(expected, !conditionAlwaysTrue(loop.Condition))
 	if loop.Body != nil {

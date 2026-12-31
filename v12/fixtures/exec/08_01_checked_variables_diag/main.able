@@ -1,0 +1,24 @@
+## Where the check of a condition does not last (spec 8.1.1 item 7).
+struct User { name: String, age: ?i32, boss: ?User }
+limit: ?i32 = 3
+
+fn field(u: User) -> i32 { if u.age != nil { u.age + 1 } else { 0 } }
+fn member(u: User) -> String { if u.boss != nil { u.boss.name } else { "" } }
+fn element(xs: Array (?i32)) -> i32 { if xs.get(0) { xs.get(0) + 1 } else { 0 } }
+fn global() -> i32 { if limit != nil { limit + 1 } else { 0 } }
+fn assigned_by_lambda(a: ?i32) -> i32 {
+  forget := { => a = nil }
+  if a != nil { forget(); a + 1 } else { 0 }
+}
+fn assigned(a: ?i32) -> i32 { if a != nil { a = nil; a + 1 } else { 0 } }
+fn assigned_in_loop(a: ?i32) -> void { if a != nil { for i in 0..2 { print(a + 1); a = nil } } }
+fn stays(a: ?i32) -> i32 { if a == nil { print("no value") }; a + 1 }
+fn read_later(a: ?i32) -> i32 {
+  if a == nil { return 0 }
+  add := { x: i32 => x + a }
+  a = nil
+  add(1)
+}
+fn needless(a: ?i32) -> i32 { if a { a!! } else { 0 } }
+
+fn main() -> void { print(field(User { name: "Ann", age: 1, boss: nil })) }

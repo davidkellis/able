@@ -20,7 +20,7 @@ func (c *Checker) checkUnaryExpression(env *Environment, expr *ast.UnaryExpressi
 
 	resultType := Type(UnknownType{})
 	if expr.Operator != ast.UnaryOperatorNot && isNullableOperandType(operandType) {
-		diags = append(diags, nullableOperandDiagnostic(string(expr.Operator), operandType, expr))
+		diags = append(diags, c.nullableOperandDiagnostic(string(expr.Operator), expr.Operand, operandType, expr))
 		c.infer.set(expr, resultType)
 		return diags, resultType
 	}
@@ -56,6 +56,7 @@ func (c *Checker) checkUnaryExpression(env *Environment, expr *ast.UnaryExpressi
 			resultType = literal
 		}
 	case ast.UnaryOperatorNot:
+		diags = append(diags, c.checkCondition("!", expr.Operand, operandType)...)
 		boolType := PrimitiveType{Kind: PrimitiveBool}
 		resultType = boolType
 	case ast.UnaryOperatorBitNot:
@@ -147,7 +148,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 	}
 	rightType, adoptDiags = c.adoptOperatorImplOperand(expr, leftType, rightType)
 	diags = append(diags, adoptDiags...)
-	if nullableDiags := nullableBinaryOperandDiagnostics(expr, leftType, rightType); len(nullableDiags) > 0 {
+	if nullableDiags := c.nullableBinaryOperandDiagnostics(expr, leftType, rightType); len(nullableDiags) > 0 {
 		return append(diags, nullableDiags...), UnknownType{}
 	}
 	// Numeric's same-type arithmetic: `T op T` is T (spec 14.1.4).
@@ -177,6 +178,7 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 
 	switch expr.Operator {
 	case "&&", "||":
+		diags = append(diags, c.checkCondition(expr.Operator, expr.Left, leftType)...)
 		resultType = c.logicalResultType(expr, leftType, rightType)
 	case "+": // string concatenation or numeric addition
 		switch {

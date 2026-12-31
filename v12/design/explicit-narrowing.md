@@ -1,5 +1,10 @@
 # Explicit narrowing and impossible patterns (decided)
 
+Changed 2026-12-31 (spec 6.11, 8.1.1 item 7): a condition that checks a local
+variable for nil gives its reads the type without nil, and only nil and false
+are falsy; a condition that may be an error is refused. `ast.MarkNilChecks`
+marks the reads by syntax and scope, for the checker and the JVM compiler alike.
+
 Status: decided and written into spec/full_spec_v12.md 2026-11-13 (text in
 explicit-narrowing-spec.md, approved). Implemented 2026-11-14 in the
 checker, both Go runtimes and Graal: impossible patterns and unreachable

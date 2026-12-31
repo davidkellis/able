@@ -19,7 +19,7 @@ fn main() -> void {
   print(`5 / 2 = ${5 / 2}`)
   print(`6 / 3 = ${6 / 3}`)
 
-  ## Truthiness: only false, nil, and Error values are falsy.
+  ## Truthiness: only false and nil are falsy.
   if true { print("true truthy") } else { print("true falsy") }
   if false { print("false truthy") } else { print("false falsy") }
   if nil { print("nil truthy") } else { print("nil falsy") }

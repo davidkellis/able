@@ -1,0 +1,27 @@
+## A condition may not hide an error (spec 6.11 item 3).
+struct Oops {}
+impl Error for Oops {
+  fn message(self: Self) -> String { "oops" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+fn load() -> !String { Oops {} }
+fn next_line() -> !(?String) { nil }
+fn allowed() -> !bool { false }
+fn save() -> !void { void }
+fn parse() -> Oops | i32 { 3 }
+fn generic<T>(plain: T, tried: !T) -> bool { if plain { true } elsif tried { true } else { false } }
+
+fn main() -> void {
+  if load() { print("if") }
+  if page := load() { print(page) }
+  if false { } elsif line := next_line() { print("elsif") }
+  while line := next_line() { print("while") }
+  while save() { print("while") }
+  if allowed() { print("bool") }
+  if !allowed() { print("not") }
+  if parse() { print("union") }
+  print(load() || "empty")
+  print(allowed() && true)
+  if true && allowed() { print("right operand") }
+  3 match { case n if allowed() => print("guard"), case _ => print("none") }
+}

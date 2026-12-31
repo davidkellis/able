@@ -1,0 +1,17 @@
+{
+  "description": "fields, elements, package variables, assignments and lambdas that assign: a check for nil does not last; the messages say what to write",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/08_01_checked_variables_diag/main.able:5:46 typechecker: '+' requires a non-nullable operand (got ?i32): check it with `if age := u.age { ... }`, or take the value with `or { ... }`, `!`, `!!` or `match` (spec 4.6.2)",
+      "typechecker: v12/fixtures/exec/08_01_checked_variables_diag/main.able:6:51 typechecker: cannot access member 'name' on type ?User; it may be nil: check it with `if boss := u.boss { ... }`, or write `?.`",
+      "typechecker: v12/fixtures/exec/08_01_checked_variables_diag/main.able:7:54 typechecker: '+' requires a non-nullable operand (got ?i32): check it with `if value := xs.get(...) { ... }`, or take the value with `or { ... }`, `!`, `!!` or `match` (spec 4.6.2)",
+      "typechecker: v12/fixtures/exec/08_01_checked_variables_diag/main.able:8:40 typechecker: '+' requires a non-nullable operand (got ?i32): check it with `if value := limit { ... }`, or take the value with `or { ... }`, `!`, `!!` or `match` (spec 4.6.2)",
+      "typechecker: v12/fixtures/exec/08_01_checked_variables_diag/main.able:11:27 typechecker: '+' requires a non-nullable operand (got ?i32): check it with `if copy := a { ... }` (the check of `a` does not last, since a lambda, task or generator assigns it), or take the value with `or { ... }`, `!`, `!!` or `match` (spec 4.6.2)",
+      "typechecker: v12/fixtures/exec/08_01_checked_variables_diag/main.able:13:54 typechecker: '+' requires a non-nullable operand (got ?i32): check it with `if a { ... }`, or take the value with `or { ... }`, `!`, `!!` or `match` (spec 4.6.2)",
+      "typechecker: v12/fixtures/exec/08_01_checked_variables_diag/main.able:14:76 typechecker: '+' requires a non-nullable operand (got ?i32): check it with `if a { ... }`, or take the value with `or { ... }`, `!`, `!!` or `match` (spec 4.6.2)",
+      "typechecker: v12/fixtures/exec/08_01_checked_variables_diag/main.able:15:63 typechecker: '+' requires a non-nullable operand (got ?i32): check it with `if a { ... }`, or take the value with `or { ... }`, `!`, `!!` or `match` (spec 4.6.2)",
+      "typechecker: v12/fixtures/exec/08_01_checked_variables_diag/main.able:18:22 typechecker: '+' requires a non-nullable operand (got ?i32): check it with `if a { ... }`, or take the value with `or { ... }`, `!`, `!!` or `match` (spec 4.6.2)",
+      "typechecker: v12/fixtures/exec/08_01_checked_variables_diag/main.able:22:38 typechecker: remove the '!!': a condition checked `a`, so it is not nil here (its type is i32)"
+    ]
+  }
+}

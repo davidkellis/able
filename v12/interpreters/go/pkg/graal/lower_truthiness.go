@@ -11,12 +11,7 @@ func (g *gen) knownTruth(typ valType) (bool, bool) {
 	case kindNil:
 		return false, true
 	case kindInterface:
-		if implementsErrorType(typ, g.structs) {
-			return false, true
-		}
-		return false, false
-	case kindStruct:
-		return !implementsErrorType(typ, g.structs), true
+		return true, typ.class == errorClass
 	default:
 		return true, true
 	}
@@ -135,28 +130,32 @@ func emitTruthClass() ([]byte, error) {
 	a.label("outcome")
 	a.aload(0)
 	a.instanceof(outcomeClass)
-	a.ifBranch(0x99, "error")
+	a.ifBranch(0x99, "leaf")
 	a.aload(0)
 	a.checkcast(outcomeClass)
 	a.getfield(outcomeClass, "ok", "Z")
-	a.ifBranch(0x99, "false")
+	a.ifBranch(0x99, "failure")
 	a.aload(0)
 	a.checkcast(outcomeClass)
 	a.getfield(outcomeClass, "value", "Ljava/lang/Object;")
 	a.invoke(0xb8, truthClass, "of", "(Ljava/lang/Object;)Z", false)
 	a.ireturn()
-	a.label("error")
+	a.label("failure") // nil, or an error, which is truthy
+	a.aload(0)
+	a.checkcast(outcomeClass)
+	a.getfield(outcomeClass, "error", "Ljava/lang/Object;")
+	a.ifNull("false")
+	a.iconst(1)
+	a.ireturn()
+	a.label("leaf")
 	a.aload(0)
 	a.instanceof(fieldValueClass)
-	a.ifBranch(0x99, "plain_error")
+	a.ifBranch(0x99, "true")
 	a.aload(0)
 	a.checkcast(fieldValueClass)
 	a.getfield(fieldValueClass, "truth", "Z")
 	a.ireturn()
-	a.label("plain_error")
-	a.aload(0)
-	a.instanceof(errorClass)
-	a.ifBranch(0x9a, "false")
+	a.label("true")
 	a.iconst(1)
 	a.ireturn()
 	a.label("false")
@@ -169,16 +168,17 @@ func emitTruthClass() ([]byte, error) {
 	return (&classImage{name: truthClass, super: "java/lang/Object", pool: pool, methods: []methodInfo{method}}).bytes(), nil
 }
 
-// Outcome carriers are representation only. Successful false/nil/Error values
-// keep their ordinary truth value; common always-true payloads need only ok.
+// Outcome carriers are representation only: an absent value is nil, or an error,
+// which is truthy; a present one has its own truth. An option of an always-true
+// payload needs only ok.
 func (g *gen) truthyOutcome(value valType) {
-	if truth, known := g.knownTruth(*value.elem); known {
-		if truth {
-			g.a.getfield(outcomeClass, "ok", "Z")
-		} else {
-			g.discard(value)
-			g.a.iconst(0)
-		}
+	failed := value.kind == kindResult
+	if truth, known := g.knownTruth(*value.elem); known && truth == failed {
+		g.discard(value)
+		g.a.iconst(boolInt(failed))
+		return
+	} else if known && !failed {
+		g.a.getfield(outcomeClass, "ok", "Z")
 		return
 	}
 	prefix := append([]vinfo(nil), g.a.stack[:len(g.a.stack)-1]...)
@@ -193,7 +193,7 @@ func (g *gen) truthyOutcome(value valType) {
 	g.a.setStack(append(append([]vinfo(nil), prefix...), value.vinfo()))
 	g.a.label(absent)
 	g.a.popCat1()
-	g.a.iconst(0)
+	g.a.iconst(boolInt(failed))
 	g.a.setStack(append(prefix, boolType().vinfo()))
 	g.a.label(done)
 }

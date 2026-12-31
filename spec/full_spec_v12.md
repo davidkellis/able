@@ -430,7 +430,7 @@ Type constraints restrict the types that can be used for a generic type paramete
 | `String` | Immutable sequence of Unicode chars (UTF-8) | `"hello"`, `""`, `` `interp ${val}` `` | Double quotes or backticks (interpolation). String literals evaluate to `String` directly.      |
 | `bool`   | Boolean logical values                        | `true`, `false`                     |                                                 |
 | `char`   | Single Unicode code point        | `'a'`, `'π'`, `'💡'`, `'\n'`, `'\u{1F604}'` | Single quotes. Supports escape sequences.       |
-| `nil`    | Singleton type representing **absence of data**. | `nil`                               | **Type and value are both `nil` (lowercase)**. Often used with `?Type`. Falsy. |
+| `nil`    | Singleton type representing **absence of data**. | `nil`                               | **Type and value are both `nil` (lowercase)**. Often used with `?Type`. Falsy, as only `false` is besides (§6.11). |
 | `void`   | Singleton unit type with exactly one value.   | `void`                              | Represents successful completion without data. Distinct from `nil`. Truthy. Where the expected type is exactly `void`, any expression may be implicitly coerced to it; the produced value is discarded (§4.1.7). |
 
 *(See Section [6.1](#61-literals) for detailed literal syntax.)*
@@ -730,7 +730,7 @@ Provides concise syntax for types that can be either a specific type or `nil`.
 -   **`Type`**: Any valid type expression.
 
 ##### Equivalence
-`?Type` is syntactic sugar for the union `nil | Type`. This follows the `FailureVariant | SuccessVariant` convention. The `?` operator applies only to type positions (it does not prefix expressions or constructors). Able has no flow narrowing, so a `?Type` value is assignable only where both `nil` and `Type` are (`?i64` fits `i32 | i64 | nil`, but `?i32` does not fit `i32`, even after an `x != nil` test), and it cannot be an operand of any operator except the member comparisons `==` and `!=` (§14.1.5) and the truthiness operators `&&`, `||`, `!` (§6.3.2); unwrap it first with `!` or `!!` (§11.2.2, §11.2.3), `as` (§6.3.5), `match`, `or` (§11.2.4), or a condition binding such as `if v: Type = x` (§8.1.1).
+`?Type` is syntactic sugar for the union `nil | Type`. This follows the `FailureVariant | SuccessVariant` convention. The `?` operator applies only to type positions (it does not prefix expressions or constructors). A `?Type` value is assignable only where both `nil` and `Type` are (`?i64` fits `i32 | i64 | nil`, but `?i32` does not fit `i32`), and it cannot be an operand of any operator except the member comparisons `==` and `!=` (§14.1.5) and the truthiness operators `&&`, `||`, `!` (§6.3.2). Check it with a condition, `if age { age + 1 }` or `if age := user.age { age + 1 }` (§8.1.1 item 7), or take its value with `!` or `!!` (§11.2.2, §11.2.3), `or` (§11.2.4), `match` or `as` (§6.3.5).
 
 ##### Examples
 ```able
@@ -1315,7 +1315,7 @@ No pattern is impossible against an interface component, a type parameter, or a 
 4.  **Scope**: `:=` introduces bindings into the current lexical scope. `=` operates on existing bindings/locations found according to lexical scoping rules.
 5.  **Type Checking**: The compiler checks for compatibility between the type of the `Expression` and the structure expected by the `Pattern`/`LHS`. Type inference applies where possible. A binding keeps the type it was declared with (§5.1.3).
 6.  **Result Value and Truthiness**:
-    *   Success: A simple assignment or declaration of a single value evaluates to the **RHS value assigned to the LHS location**, including a variable, field, or indexed location. Required language-level conversions are applied before both storage and the successful assignment result. For example, `x: i64 := 0; r := (x = 13_i32)` stores an `i64` in `x` and yields an `i64` for `r`: the explicit suffix fixes the literal's source type, and assignment then widens that value. Indexed assignment returns that value after `IndexMut.set` succeeds; it does not return the setter's `void` success value (§14.1.1). Destructuring continues to return the original RHS after the entire pattern succeeds; it does not return the individual bindings created by the pattern. In boolean contexts, the result is truthy unless the value itself is falsy by §6.11 (e.g., `nil`, `false`, or an `Error`).
+    *   Success: A simple assignment or declaration of a single value evaluates to the **RHS value assigned to the LHS location**, including a variable, field, or indexed location. Required language-level conversions are applied before both storage and the successful assignment result. For example, `x: i64 := 0; r := (x = 13_i32)` stores an `i64` in `x` and yields an `i64` for `r`: the explicit suffix fixes the literal's source type, and assignment then widens that value. Indexed assignment returns that value after `IndexMut.set` succeeds; it does not return the setter's `void` success value (§14.1.1). Destructuring continues to return the original RHS after the entire pattern succeeds; it does not return the individual bindings created by the pattern. As a condition, the result has the truth of that value (§6.11).
     *   Failure: see item 2.
 
 #### 5.3.1. Mutable Reassignment (`=`)
@@ -1685,7 +1685,7 @@ Operators are evaluated in a specific order determined by precedence (higher bin
             corresponding operators.
 *   **Comparison (`>`, `<`, `>=`, `<=`, `==`, `!=`):** Compare values, result `bool`. Two integers compare by mathematical value whatever their widths and signedness (`-1_i32 < 1_u32` is `true`; `i128` against `u128` needs no wider type). An integer compared with a float, or two floats, convert per P1 step 2 first. Other equality/ordering behavior relies on standard library interfaces (`PartialEq`, `Eq`, `PartialOrd`, `Ord`). See §14.
 *   **Logical (`&&`, `||`, `!`):**
-    *   Truthiness-based semantics (see §6.11). All operands are accepted; values are interpreted for truthiness.
+    *   The operands need not be `bool`: `nil` and `false` are falsy, every other value is truthy (§6.11). The left operand of `&&` and `||` and the operand of `!` are conditions: they may not be of a type with an error beside another value. A value to use after a failure is written with `or`: `load() or { "" }`, not `load() || ""`.
     *   `a && b` (AND):
         -   Evaluate `a`. If `a` is falsy, result is `a` (no evaluation of `b`).
         -   Otherwise, evaluate `b` and return `b`.
@@ -2360,38 +2360,30 @@ This facility deliberately avoids static type guarantees; it offers a clear, exp
 
 ### 6.11. Truthiness and Boolean Contexts
 
-Able adopts Ruby-like truthiness with explicit integration into the type system and error model.
+A condition may be a value of any type, not only a `bool`. Conditions are those of `if`, `elsif` and `while`, the guards of `match` and `rescue` clauses, the left operand of `&&` and `||`, and the operand of prefix `!`.
 
-1. Boolean contexts are expressions expecting a `bool` (e.g., `if`/`or` conditions, `while` conditions, guards in `match`/`rescue`). Any value used in a boolean context is first interpreted for truthiness.
-2. Truthiness rules:
-   - Falsy values: `false`, `nil`, any value implementing the `Error` interface.
-   - Truthy values: all other values, including the singleton `void` value.
-3. Interface participation: Explicit interface conversion ("Booleanish") is not required; the above rules apply uniformly. Libraries may provide an opt-in `ToBool` interface and adapter functions, but the core language defines truthiness by value kind, not by an interface.
-4. Unions in boolean contexts:
-   - `?T` (`nil | T`): falsy when its actual value is `false`, `nil`, or an `Error`; otherwise truthy.
-   - `!T` (`Error | T`): falsy when its actual value is `false`, `nil`, or an `Error`; otherwise truthy.
-   - General unions: falsy iff the runtime value is `nil`, `false`, or an `Error`.
-5. Short-circuiting operators:
-   - `&&` and `||` operate on truthiness and return one of their operands (see §6.3.2).
-   - `!` returns a `bool` based on truthiness.
-6. Examples:
+1. `nil` and `false` are falsy. Every other value is truthy, `0`, `""`, an empty array, `void` and errors included.
+2. `&&` and `||` return one of their operands; `!` returns a `bool` (§6.3.2).
+3. **A condition may not hide an error.** It is a compile-time error when the type of a condition has an error beside a value other than `nil`: `!T`, `!bool`, `!void`, `MyError | T`. The error would count as true, and nobody would see it. The program says what is to happen with it:
+   - `or { nil }` or `or { false }` when the reason does not matter: `if page := load() or { nil } { ... }`, `if allowed(user) or { false } { ... }`;
+   - postfix `!` to return the error to the caller: `if allowed(user)! { ... }`;
+   - `match` to treat each case on its own. In a loop that reads until `nil`, use `loop` with `match`: with `or { nil }` a `while` would end at an error as it does at the end of the data.
+
+   In generic code the declared type decides: `T` is allowed, `!T` is not.
+4. `?Error` is allowed: it is true when there is an error. So is a type that has only errors, which is always true.
+5. A declaration with a typed or destructuring pattern asks whether the pattern matches, and may be used with any type: `if page: String := load() { ... }` runs its block when `load()` gave a `String`, and `else` otherwise. If the pattern matches a `nil` or a `false`, the condition is false (use `match` to tell them apart).
+
 ```able
-## Option
-if maybe_user { login(maybe_user!) } else { show_login() }
-
-## Result
-if data = load() { render(data) } else { show_empty() }
-
-## A declaration in a condition (§8.1.1)
-if { x, y } = try_pair() { use(x, y) } else { handle_fail() }
-
-## void is truthy
-if do { log("side-effect"); void } { ok() } else { unreachable() }
+if user { greet(user) } else { show_login() }                      ## user: ?User
+if page := load() or { nil } { render(page) } else { show_empty() }
+if page: String := load() { render(page) } else { show_empty() }
+if { x, y } := try_pair() { use(x, y) } else { handle_fail() }
+if load() { ... }        ## error: this condition may be an error (its type is !String)
 ```
 
-A declaration in a condition is truthy when its pattern matched and the bound value is truthy; a matched `false` or `nil` takes the `else` branch (use `match` to tell them apart). `or { }` handles a `nil`/`Error` value (§11.2.4) and is not a substitute for `else`: it would also run when the `if` body evaluates to `nil`.
+`or { }` handles a `nil` or an error (§11.2.4) and is not a substitute for `else`: after the `if` it would also run when the block evaluates to `nil`.
 
-Note: Empty collections (e.g., `Array T` with size 0) are truthy. Only `false`, `nil`, and any value implementing `Error` are falsy.
+Code loaded at run time has the same falsy values. It is not checked, so a condition there may be an error, which is truthy.
 
 ### 6.12. Standard Library API (Required)
 
@@ -3363,6 +3355,20 @@ if Condition1 { ExpressionList1 }
     if c1 { n } else { 2.0 }                ## i32 | f64 with n: i32 (E1)
     ```
 6.  **Declarations in conditions:** A condition may be a declaration or assignment (`if s: String = v { ... }`); its pattern may be refutable. The condition is true when the pattern matched and the value is truthy (§6.11). New names it introduces are in scope only in that branch's block; `=` to a name that already exists updates that binding.
+7.  **Checked variables:** Where a condition guarantees that a local variable or a parameter is not `nil`, reading it gives its type without `nil`:
+    ```able
+    fn next(age: ?i32) -> i32 { if age { age + 1 } else { 0 } }       ## also `if age != nil`
+    fn older(age: ?i32) -> i32 { if age == nil { return 0 }; age + 1 } ## the other branch leaves
+    fn adult(age: ?i32) -> bool { age != nil && age >= 18 }
+    if age := user.age { print(age + 1) }                              ## a variable of the condition
+    while node { print(node.value); node = node.next }
+    ```
+    *   The conditions are `x`, `x == nil`, `x != nil`, a declaration or assignment of `x`, and these combined with `!`, `&&` and `||`. The guarantee holds in the block of the condition, in the operand after `&&` or `||`, in a guard's clause, in the following `elsif` and `else` blocks, and after the `if` when each branch without the guarantee leaves (`return`, `raise`, `break`, `continue`).
+    *   An assignment to the variable ends the guarantee from there on; in a loop, an assignment anywhere in the body ends it from the start of the body, unless the loop's own condition checks the variable.
+    *   The variable keeps its declared type: `age = nil` is allowed inside the block.
+    *   A variable that a lambda, a task or a generator assigns is never guaranteed, since the assignment can happen at any time. Reading a checked variable in a lambda is fine as long as nothing assigns it later.
+    *   A field, an element and a package variable are not guaranteed either: other code may change them between the check and the use. Give the value a name in the condition: `if age := user.age { ... }`.
+    *   `!`, `!!` and `or` after a checked variable are errors, as after any other value that is never `nil` or an error.
 
 ##### Example
 
@@ -3471,7 +3477,7 @@ while Condition {
 ```
 
 -   **`while`**: Keyword.
--   **`Condition`**: condition as in §8.1.1, evaluated before each iteration. It may be a declaration: `while [a, b] := next_pair() { ... }` repeats while the pattern matches and the value is truthy; new names are scoped to the body and bound afresh each iteration.
+-   **`Condition`**: condition as in §8.1.1, evaluated before each iteration. It may be a declaration: `while [a, b] := next_pair() { ... }` repeats while the pattern matches and the value is truthy; new names are scoped to the body and bound afresh each iteration. In the body a checked variable has its type without `nil` (§8.1.1 item 7).
 -   **`{ BodyExpressionList }`**: Loop body executed if `Condition` is true.
 
 ##### Semantics

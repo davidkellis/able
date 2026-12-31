@@ -1,10 +1,10 @@
 {
-  "description": "`if x: T = call` binds and tests the call's result: values, nil, errors, widening, falsy values and captured variables",
+  "description": "`if x: T = call` binds and tests the call's result: values, nil, errors, widening, nil and false and captured variables",
   "expect": {
     "stdout": [
       "no flag",
       "no tried",
-      "no error",
+      "neg",
       "no small",
       "not maybe",
       "1",

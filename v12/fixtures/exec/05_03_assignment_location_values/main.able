@@ -41,7 +41,7 @@ fn main() {
   indexed := (xs[0] = 11)
   print(take(indexed!!))
   failed := (xs[2] = 13)
-  print(!failed)
+  print(failed match { case _: Error => true, case _ => false })
   print(xs[0]!! match { case n: i32 => n, case _ => -1 })
   ys: Array Value := [0]
   address := fn() -> Array Value { hits += 1; ys }

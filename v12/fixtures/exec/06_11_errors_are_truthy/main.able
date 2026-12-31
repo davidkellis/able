@@ -1,0 +1,52 @@
+## Only nil and false are falsy (spec 6.11); conditions about failures.
+struct Oops { why: String }
+impl Error for Oops {
+  fn message(self: Self) -> String { self.why }
+  fn cause(self: Self) -> ?Error { nil }
+}
+fn load(ok: bool) -> !String { if ok { "page" } else { Oops { why: "offline" } } }
+fn allowed(n: i32) -> !bool { if n < 0 { return Oops { why: "no such user" } }; n > 0 }
+fn enter(n: i32) -> !String { if allowed(n)! { "in" } else { "out" } }
+fn problem(n: i32) -> ?Error { if n > 0 { Oops { why: `problem ${n}` } } else { nil } }
+fn kind<T>(value: T) -> String { if value { "true" } else { "false" } }
+
+fn main() -> !void {
+  failed: ?Error := problem(1)
+  print(if failed { failed.message() } else { "none" })
+  print(if problem(0) { "some" } else { "none" })
+  print(if !problem(1) { "none" } else { "some" })
+  either: ?Error := problem(0) || Oops { why: "second" }
+  if either { print(either.message()) }
+  print(problem(2) match { case nil => "nil", case e: Error if e => e.message(), case _ => "falsy" })
+
+  if page: String := load(true) { print(page) } else { print("no page") }
+  if page: String := load(false) { print(page) } else { print("no page") }
+  if e: Error := load(false) { print(e.message()) } else { print("loaded") }
+  if Oops { why } := Oops { why: "matched" } { print(why) } else { print("no match") }
+  if page := load(false) or { nil } { print(page) } else { print("nil") }
+  for n in -1..1 { print(if allowed(n) or { false } { "yes" } else { "no" }) }
+  for n in -1..1 { print(enter(n) or { e => e.message() }) }
+  print(`${kind(Oops { why: "x" })} ${kind(0)} ${kind("")} ${kind(nil)} ${kind(false)} ${kind(problem(0))} ${kind(problem(1))} ${kind(load(false))}`)
+
+  p := dyn.def_package("dynamic.truth")!
+  p.def("struct Bad {}
+impl Error for Bad { fn message(self: Self) -> String { \"bad\" } fn cause(self: Self) -> ?Error { nil } }
+struct Holder { value: !i32 }
+fn tried(ok: bool) -> !bool { if ok { false } else { Bad {} } }
+fn say(value: bool) -> String { if value { \"true\" } else { \"false\" } }
+fn run() -> void {
+  bad := Bad {}
+  print(say(if bad { true } else { false }))
+  print(say(!bad))
+  print(say(if tried(false) { true } else { false }))
+  print(say(if tried(true) { true } else { false }))
+  print((bad || 3).message())
+  print(bad && 3)
+  h := Holder { value: bad }
+  print(say(if h.value { true } else { false }))
+  h.value = 0
+  print(say(if h.value { true } else { false }))
+}")!
+  p.eval("run()")!
+  void
+}

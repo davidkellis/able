@@ -123,6 +123,11 @@ func (c *Checker) notePackageUse(env *Environment, id *ast.Identifier) {
 	v.uses[id] = owner == v.env || owner == c.global
 }
 
+// namesPackageVariable reports a name that a variable of this package has.
+func (c *Checker) namesPackageVariable(id *ast.Identifier) bool {
+	return c.packageVariables != nil && c.packageVariables.declarations[id.Name] != nil
+}
+
 // earlyPackageVariable reports a package-level statement that reads or writes a
 // variable declared below it. Function, lambda and `spawn` bodies run later, or
 // raise an error when they do not.

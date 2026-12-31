@@ -77,9 +77,11 @@
         </ul>
         <h2 id="truthiness">2.6 Truthiness</h2>
         <p>
-          Only <code>false</code>, <code>nil</code>, and values of type
-          <code>Error</code> are falsy. Everything else (including
-          <code>void</code>) is truthy.
+          Only <code>false</code> and <code>nil</code> are falsy. Everything
+          else, <code>0</code>, <code>void</code> and errors included, is
+          truthy. A condition that may be an error (<code>!T</code>) is refused:
+          say what happens to the error with <code>or { nil }</code>,
+          <code>!</code> or <code>match</code>.
         </p>
         <footer class="manual-footer">
           Able v12 manual · Syntax &amp; Expressions

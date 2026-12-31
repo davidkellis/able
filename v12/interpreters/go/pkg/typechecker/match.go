@@ -53,8 +53,8 @@ func (c *Checker) checkMatchExpressionWithExpectedType(env *Environment, expr *a
 			}
 		}
 		if clause.Guard != nil {
-			guardDiags, _ := c.checkExpression(clauseEnv, clause.Guard)
-			diags = append(diags, guardDiags...)
+			guardDiags, guardType := c.checkExpression(clauseEnv, clause.Guard)
+			diags = append(append(diags, guardDiags...), c.checkCondition("guard", clause.Guard, guardType)...)
 		}
 		var bodyDiags []Diagnostic
 		var bodyType Type

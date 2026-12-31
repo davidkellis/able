@@ -6,8 +6,8 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
-// Able has no flow narrowing, so an operator never sees through `?T`: the
-// operand must be unwrapped first. Equality (`x == nil`, `opt == 5`) is a
+// An operator never sees through `?T`: the operand must be unwrapped first, or
+// be a variable that a condition checked. Equality (`x == nil`, `opt == 5`) is a
 // member comparison (spec 14.1.5) and stays legal, as do the truthiness
 // operators `&&`, `||`, and `!`.
 var nullableOperandAllowedOperators = map[string]bool{
@@ -30,23 +30,27 @@ func isNullableOperandType(t Type) bool {
 	return false
 }
 
-func nullableOperandDiagnostic(operator string, operand Type, node ast.Node) Diagnostic {
+func (c *Checker) nullableOperandDiagnostic(operator string, operand ast.Expression, typ Type, node ast.Node) Diagnostic {
+	advice := nilCheckAdvice(operand)
+	if id, ok := operand.(*ast.Identifier); ok && id.NilCheck == ast.NilUnchecked && c.namesPackageVariable(id) {
+		advice = fmt.Sprintf("`if value := %s { ... }`", id.Name)
+	}
 	return Diagnostic{
-		Message: fmt.Sprintf("typechecker: '%s' requires a non-nullable operand (got %s); unwrap it with `!`, `!!`, `as`, `match`, `or`, or an `if v: T = x` condition binding (spec 4.6.2)", operator, typeName(operand)),
+		Message: fmt.Sprintf("typechecker: '%s' requires a non-nullable operand (got %s): check it with %s, or take the value with `or { ... }`, `!`, `!!` or `match` (spec 4.6.2)", operator, typeName(typ), advice),
 		Node:    node,
 	}
 }
 
 // nullableBinaryOperandDiagnostics rejects a nullable operand on either side
 // of an operator other than equality and the truthiness operators.
-func nullableBinaryOperandDiagnostics(expr *ast.BinaryExpression, leftType, rightType Type) []Diagnostic {
+func (c *Checker) nullableBinaryOperandDiagnostics(expr *ast.BinaryExpression, leftType, rightType Type) []Diagnostic {
 	if expr == nil || nullableOperandAllowedOperators[expr.Operator] {
 		return nil
 	}
 	var diags []Diagnostic
-	for _, operand := range []Type{leftType, rightType} {
-		if isNullableOperandType(operand) {
-			diags = append(diags, nullableOperandDiagnostic(expr.Operator, operand, binaryDiagnosticNode(expr)))
+	for i, operand := range []ast.Expression{expr.Left, expr.Right} {
+		if typ := []Type{leftType, rightType}[i]; isNullableOperandType(typ) {
+			diags = append(diags, c.nullableOperandDiagnostic(expr.Operator, operand, typ, binaryDiagnosticNode(expr)))
 		}
 	}
 	return diags

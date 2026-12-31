@@ -4,7 +4,7 @@
     "stdout": [
       "true", "11", "false", "true", "false", "true", "false",
       "true", "false", "23", "i64", "now", "12", "stop",
-      "fallback", "3", "fallback", "false", "next", "nil", "true"
+      "fallback", "3", "fallback", "false", "next", "nil", "next"
     ],
     "exit": 0
   }

@@ -43,5 +43,9 @@ func (c *Checker) unhandledFailureNote(actual, expected Type) string {
 	if !fits || failure == "" {
 		return ""
 	}
-	return fmt.Sprintf(" (it may be %s: take the value with `or { ... }`, `!`, `!!`, `match` or `if value: %s := ...`)", failure, typeName(expected))
+	declared := "value"
+	if failure != "nil" {
+		declared += ": " + typeName(expected)
+	}
+	return fmt.Sprintf(" (it may be %s: take the value with `or { ... }`, `!`, `!!`, `match` or `if %s := ...`)", failure, declared)
 }

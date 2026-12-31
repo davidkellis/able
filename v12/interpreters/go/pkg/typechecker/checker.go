@@ -251,6 +251,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	if err := derive.Expand(module, nil, c.nodeOrigins); err != nil {
 		return nil, err
 	}
+	ast.MarkNilChecks(module)
 	// Reset inference map between runs.
 	c.infer = make(InferenceMap)
 	c.laterUseTypes = make(InferenceMap)

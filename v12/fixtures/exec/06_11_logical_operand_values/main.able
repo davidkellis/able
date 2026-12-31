@@ -6,10 +6,10 @@ struct P { x: i32 }
 fn r(ok: bool) -> !i32 { if ok { 3 } else { Bad {} } }
 fn o(ok: bool) -> ?i32 { if ok { 4 } else { nil } }
 fn main() -> void {
-  a: i32 := Bad {} || 5
+  a: i32 := (Bad {} && 5)
   print(a)
   b := P { x: 1 } && 6; print(b + 1)
-  print((r(false) || 7) match { case n: i32 => n, case e: Error => -1 })
+  print(r(false) or { 7 })
   c: ?i32 := o(true) || 8; print(c)
   d := o(false) || r(true); print(d!!)
 }

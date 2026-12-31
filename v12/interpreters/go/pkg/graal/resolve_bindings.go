@@ -28,6 +28,7 @@ func resolveModuleBindings(file string, module *ast.Module) error {
 	for _, function := range ast.MisplacedMethodShorthands(module) {
 		return fmt.Errorf("%s:%d: 'fn #%s' is only allowed in a methods or impl block", file, lineOf(function), function.ID.Name)
 	}
+	ast.MarkNilChecks(module)
 	if err := inferLambdaParameters(file, module); err != nil {
 		return err
 	}
@@ -123,6 +124,7 @@ func resolvedID(id *ast.Identifier, name string) *ast.Identifier {
 	}
 	out := ast.NewIdentifier(name)
 	ast.SetSpan(out, id.Span())
+	out.NilCheck = id.NilCheck
 	inheritDesignationRegion(id, out)
 	return out
 }

@@ -128,7 +128,18 @@ msg := do {
 
 ### 2.4 Truthiness
 
-Only `false`, `nil`, and values of type `Error` are falsy. Everything else is truthy (`void` is truthy).
+Only `false` and `nil` are falsy. Everything else is truthy, `0`, `void` and errors included.
+
+A condition checks a local variable for `nil`; its reads then have the type without `nil`:
+
+```able
+if age { print(age + 1) }                    ## age: ?i32
+if age := user.age { print(age + 1) }        ## a field needs a name of its own
+if age == nil { return 0 }
+age + 1
+```
+
+A condition that may be an error (`!T`) is refused, since the error would go unseen: `if page := load() or { nil } { ... }`, `if allowed(user)! { ... }`, or `match`.
 
 ### 2.5 Operators & Precedence
 
@@ -168,7 +179,7 @@ Patterns work in `:=`, `=`, `for`, `match`, parameter lists, and `else` handlers
 - Array: `[first, ...rest]`
 - Nested and typed patterns: `case Err { msg: String }`
 
-Pattern mismatch yields an `Error` (falsy). Typed patterns act as guards and fail if the runtime type does not conform.
+A pattern that may fail to match needs a condition, a `match`, or an `else` block: `[first, ...rest] := xs else { return }`. Typed patterns act as guards and fail if the type does not conform.
 
 ### 3.3 Functional Updates & Mutation
 

@@ -2,8 +2,8 @@
   "description": "?T is not assignable to T and is not an operator operand; x != nil does not narrow x",
   "expect": {
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/04_06_02_nullable_assignability_diag/main.able:13:5 typechecker: '+' requires a non-nullable operand (got ?i32); unwrap it with `!`, `!!`, `as`, `match`, `or`, or an `if v: T = x` condition binding (spec 4.6.2)",
-      "typechecker: v12/fixtures/exec/04_06_02_nullable_assignability_diag/main.able:20:8 typechecker: argument 1 has type ?i32, expected i32 (it may be nil: take the value with `or { ... }`, `!`, `!!`, `match` or `if value: i32 := ...`)"
+      "typechecker: v12/fixtures/exec/04_06_02_nullable_assignability_diag/main.able:11:3 typechecker: '+' requires a non-nullable operand (got ?i32): check it with `if x { ... }`, or take the value with `or { ... }`, `!`, `!!` or `match` (spec 4.6.2)",
+      "typechecker: v12/fixtures/exec/04_06_02_nullable_assignability_diag/main.able:15:8 typechecker: argument 1 has type ?i32, expected i32 (it may be nil: take the value with `or { ... }`, `!`, `!!`, `match` or `if value := ...`)"
     ]
   }
 }

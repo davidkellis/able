@@ -748,7 +748,7 @@ func (g *gen) emitRawExpr(expr ast.Expression) (_ valType, err error) {
 		if g.overlay != nil {
 			if b, ok := g.overlay[n.Name]; ok {
 				g.load(b.slot, b.typ)
-				return b.typ, nil
+				return g.emitNilChecked(n, b.typ)
 			}
 		}
 		b, ok := g.bindings[n.Name]
@@ -766,7 +766,7 @@ func (g *gen) emitRawExpr(expr ast.Expression) (_ valType, err error) {
 			return g.emitNamedFunc(n)
 		}
 		g.load(b.slot, b.typ)
-		return b.typ, nil
+		return g.emitNilChecked(n, b.typ)
 	case *ast.UnaryExpression:
 		if result, handled, err := g.emitDynamicUnary(n); handled || err != nil {
 			return result, err

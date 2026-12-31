@@ -353,7 +353,7 @@ func (c *Checker) checkMemberOf(env *Environment, expr *ast.MemberAccessExpressi
 			return diags, final
 		}
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: cannot access member '%s' on type %s%s", memberName, typeName(objectType), c.hiddenMemberNote(objectType, memberName)),
+			Message: fmt.Sprintf("typechecker: cannot access member '%s' on type %s%s", memberName, typeName(objectType), c.hiddenMemberNote(objectType, memberName)+nilMemberNote(expr, objectType)),
 			Node:    expr,
 		})
 	case PrimitiveType:
@@ -401,7 +401,7 @@ func (c *Checker) checkMemberOf(env *Environment, expr *ast.MemberAccessExpressi
 				return diags, final
 			}
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: String has no member '%s'%s", memberName, c.hiddenMemberNote(objectType, memberName)),
+				Message: fmt.Sprintf("typechecker: String has no member '%s'%s", memberName, c.hiddenMemberNote(objectType, memberName)+nilMemberNote(expr, objectType)),
 				Node:    expr,
 			})
 			break
@@ -416,7 +416,7 @@ func (c *Checker) checkMemberOf(env *Environment, expr *ast.MemberAccessExpressi
 			return diags, final
 		}
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: cannot access member '%s' on type %s%s", memberName, typeName(objectType), c.hiddenMemberNote(objectType, memberName)),
+			Message: fmt.Sprintf("typechecker: cannot access member '%s' on type %s%s", memberName, typeName(objectType), c.hiddenMemberNote(objectType, memberName)+nilMemberNote(expr, objectType)),
 			Node:    expr,
 		})
 	case InterfaceType:
@@ -494,7 +494,7 @@ func (c *Checker) checkMemberOf(env *Environment, expr *ast.MemberAccessExpressi
 					return diags, c.finalizeMemberAccessType(expr, wrapType, ufcsType)
 				}
 				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: cannot access member '%s' on type %s%s", memberName, typeName(objectType), c.hiddenMemberNote(objectType, memberName)),
+					Message: fmt.Sprintf("typechecker: cannot access member '%s' on type %s%s", memberName, typeName(objectType), c.hiddenMemberNote(objectType, memberName)+nilMemberNote(expr, objectType)),
 					Node:    expr,
 				})
 				break
@@ -675,7 +675,7 @@ func (c *Checker) checkMemberOf(env *Environment, expr *ast.MemberAccessExpressi
 			diags = append(diags, Diagnostic{Message: c.arrayMissingMemberMessage(objectType, memberName), Node: expr})
 		} else if base, ok := ty.Base.(StructType); ok &&
 			(base.Fields != nil || base.Positional != nil || len(base.TypeParams) > 0) {
-			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: type '%s' has no member '%s'%s", typeName(ty), memberName, c.hiddenMemberNote(objectType, memberName)), Node: expr})
+			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: type '%s' has no member '%s'%s", typeName(ty), memberName, c.hiddenMemberNote(objectType, memberName)+nilMemberNote(expr, objectType)), Node: expr})
 		}
 	case IteratorType:
 		if positionalAccess {

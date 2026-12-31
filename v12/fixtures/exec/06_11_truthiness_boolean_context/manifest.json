@@ -5,19 +5,19 @@
       "bang_nil true",
       "bang_zero false",
       "bang_void false",
-      "bang_err true",
+      "bang_err false",
       "and_false false",
       "and_nil nil",
       "and_zero 7",
-      "and_err error",
+      "and_err 7",
       "or_false 9",
       "or_nil 9",
       "or_zero 0",
-      "or_err 9",
+      "or_err division by zero",
       "opt falsy",
       "opt2 truthy",
-      "res falsy",
-      "res2 truthy"
+      "problem truthy",
+      "problem2 falsy"
     ],
     "exit": 0
   }

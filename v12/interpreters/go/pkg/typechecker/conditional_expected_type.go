@@ -15,8 +15,8 @@ func (c *Checker) checkIfExpressionWithExpectedType(
 	// Names a condition introduces are scoped to its branch (spec 8.1.1).
 	ifEnv := env.Extend()
 	c.markConditionAssignment(expr.IfCondition)
-	conditionDiagnostics, _ := c.checkExpression(ifEnv, expr.IfCondition)
-	diagnostics = append(diagnostics, conditionDiagnostics...)
+	conditionDiagnostics, conditionType := c.checkExpression(ifEnv, expr.IfCondition)
+	diagnostics = append(append(diagnostics, conditionDiagnostics...), c.checkCondition("if", expr.IfCondition, conditionType)...)
 
 	branchTypes := make([]Type, 0, 2+len(expr.ElseIfClauses))
 	branches := make([]ast.Expression, 0, 2+len(expr.ElseIfClauses))
@@ -44,8 +44,8 @@ func (c *Checker) checkIfExpressionWithExpectedType(
 		}
 		clauseEnv := env.Extend()
 		c.markConditionAssignment(clause.Condition)
-		clauseDiagnostics, _ := c.checkExpression(clauseEnv, clause.Condition)
-		diagnostics = append(diagnostics, clauseDiagnostics...)
+		clauseDiagnostics, clauseType := c.checkExpression(clauseEnv, clause.Condition)
+		diagnostics = append(append(diagnostics, clauseDiagnostics...), c.checkCondition("if", clause.Condition, clauseType)...)
 		checkBranch(clauseEnv, clause.Body)
 	}
 	if expr.ElseBody != nil {

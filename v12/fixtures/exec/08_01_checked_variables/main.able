@@ -1,0 +1,106 @@
+## A condition that checks a local variable for nil gives its reads the type
+## without nil (spec 8.1.1 item 7).
+
+struct Node { value: i32, next: ?Node }
+struct User { name: String, age: ?i32 }
+struct Oops { why: String }
+impl Error for Oops {
+  fn message(self: Self) -> String { self.why }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn pick(a: i32) -> String { "inner" }
+fn pick(a: ?i32) -> String { "nullable" }
+fn find(n: i32) -> ?i32 { if n > 0 { n } else { nil } }
+fn load(ok: bool) -> !String { if ok { "page" } else { Oops { why: "offline" } } }
+
+fn truthy(age: ?i32) -> i32 { if age { age + 1 } else { 0 } }
+fn differs(age: ?i32) -> i32 { if age != nil { age + 1 } else { 0 } }
+fn otherwise(age: ?i32) -> i32 { if age == nil { 0 } else { age + 1 } }
+fn chain(age: ?i32) -> i32 { if age == nil { 0 } elsif age < 0 { -1 } else { age + 3 } }
+fn leaves(age: ?i32) -> i32 { if nil == age { return 0 }; age + 1 }
+fn raises(age: ?i32) -> i32 { if !age { raise Oops { why: "no age" } }; age + 1 }
+fn both(a: ?i32, b: ?i32) -> i32 { if a != nil && b != nil { a + b } else { 0 } }
+fn neither(a: ?i32, b: ?i32) -> i32 { if a == nil || b == nil { return -1 }; a * b }
+fn operand(a: ?i32) -> bool { a != nil && a > 2 }
+fn negated(a: ?i32) -> i32 { if !(a == nil) { a + 4 } else { 0 } }
+fn guarded(n: i32, a: ?i32) -> i32 { n match { case 1 if a != nil => a + 10, case _ => 0 } }
+fn total(node: ?Node) -> i32 {
+  sum := 0
+  while node { sum = sum + node.value; node = node.next }
+  sum
+}
+fn first_even(limit: i32) -> i32 {
+  found: ?i32 := nil
+  for n in 1..limit { if n % 2 == 0 { found = n; break } }
+  if found == nil { return -1 }
+  found
+}
+fn skips(xs: Array (?i32)) -> i32 {
+  sum := 0
+  for x in xs { if x == nil { continue }; sum = sum + x }
+  sum
+}
+fn reassigned(a: ?i32) -> String {
+  if a {
+    before := pick(a)
+    a = nil
+    `${before} ${pick(a)}`
+  } else { "none" }
+}
+fn read_by_lambda(a: ?i32) -> i32 {
+  if a == nil { return 0 }
+  add := { x: i32 => x + a }
+  add(2)
+}
+fn read_by_task(a: ?i32) -> i32 {
+  if a == nil { return 0 }
+  task := spawn { a * 2 }
+  task.value() or { -1 }
+}
+fn of_union(v: i32 | String | nil) -> String {
+  if v == nil { return "nil" }
+  v match { case n: i32 => `int ${n}`, case s: String => s }
+}
+fn failure(e: ?Error) -> String { if e { e.message() } else { "fine" } }
+fn generic<T>(v: ?T, fallback: T) -> T { if v == nil { fallback } else { v } }
+
+fn main() -> !void {
+  print(`${truthy(4)} ${truthy(nil)} ${differs(4)} ${otherwise(4)} ${chain(1)} ${chain(-5)} ${leaves(4)} ${leaves(nil)}`)
+  print(do { raises(nil) } rescue { case e => e.message() })
+  print(`${both(1, 2)} ${both(1, nil)} ${neither(3, 4)} ${neither(nil, 4)}`)
+  print(`${operand(3)} ${operand(nil)} ${negated(1)} ${guarded(1, 5)} ${guarded(1, nil)}`)
+  print(`${total(Node { value: 1, next: Node { value: 2, next: nil } })} ${first_even(4)} ${first_even(1)} ${skips([1, nil, 3])}`)
+  print(reassigned(5))
+  print(`${read_by_lambda(3)} ${read_by_task(3)}`)
+  print(`${of_union(3)} ${of_union("s")} ${of_union(nil)}`)
+  print(`${failure(nil)} ${failure(Oops { why: "broken" })}`)
+  print(`${generic(3, 9)} ${generic(nil, 9)} ${generic("a", "b")}`)
+
+  ## a variable that the condition declares
+  if x := find(0) { print(x + 1) } elsif y := find(4) { print(y + 1) }
+  user := User { name: "Ann", age: 30 }
+  if age := user.age { print(age + 1) }
+  for ok in [true, false] {
+    if page := load(ok) or { nil } { print(page) } else { print("no page") }
+  }
+  n := 3
+  while v := find(n) { print(v * 2); n = n - 1 }
+
+  p := dyn.def_package("dynamic.checked.variables")!
+  p.def("struct Point { x: i32, y: i32 }
+methods Point { fn sum(self: Self) -> i32 { self.x + self.y } }
+fn pick(a: i32) -> String { \"inner\" }
+fn pick(a: ?i32) -> String { \"nullable\" }
+fn take(a: i32) -> i32 { a * 10 }
+fn find(n: i32) -> ?i32 { if n > 0 { n } else { nil } }
+fn run(x: ?i32, p: ?Point) -> void {
+  if x != nil { print(x + 1); print(take(x)); print(pick(x)); x = nil; print(pick(x)) }
+  if p { print(p.x + p.y); print(p.sum()) }
+}
+fn early(x: ?i32) -> i32 { if x == nil { return 0 }; x + 1 }
+fn declared(n: i32) -> i32 { if x := find(n) { x + 1 } else { 0 } }")!
+  p.eval("run(4, Point { x: 3, y: 4 })")!
+  p.eval("print(early(nil)); print(early(1)); print(declared(7))")!
+  void
+}

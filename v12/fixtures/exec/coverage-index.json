@@ -23,7 +23,7 @@
   {"id": "exec/04_06_01_union_payload_patterns","status": "seeded","spec_sections": ["4.6.1","4.6.3","4.6.4","8.1.2","4.7.2"],"focus": "payload-bearing union variants matched via struct patterns with generic alias expansion"},
   {"id": "exec/04_06_02_nullable_truthiness","status": "seeded","spec_sections": ["4.6.2","6.11"],"focus": "nullable sugar maps to nil | T and truthiness treats nil as falsy"},
   {"id": "exec/04_06_02_nullable_assignability_diag","status": "seeded","spec_sections": ["4.6.2","14.1.5"],"focus": "?T is not assignable to T or an operator operand; x != nil does not narrow"},
-  {"id": "exec/04_06_02_no_flow_narrowing","status": "seeded","spec_sections": ["4.6.2","6.10"],"focus": "x != nil, a nil match arm or an early return leaves ?T unnarrowed for overloads, array element inference and copies; dynamic operators, field reads and method calls apply to a non-nil ?T value and fail on nil"},
+  {"id": "exec/08_01_checked_variables","status": "seeded","spec_sections": ["8.1.1","8.2.1","4.6.2","6.10"],"focus": "A condition that excludes nil gives a local variable its type without nil"},
   {"id": "exec/04_06_03_union_construction_result_option","status": "seeded","spec_sections": ["4.6.3"],"focus": "construct Option/Result unions directly and consume via match without propagation"},
   {"id": "exec/04_06_04_union_guarded_match_exhaustive","status": "seeded","spec_sections": ["4.6.4","8.1.2"],"focus": "union match ordering with guards and exhaustive coverage"},
   {"id": "exec/04_06_04_union_guarded_match_exhaustive_diag","status": "seeded","spec_sections": ["4.6.4","8.1.2"],"focus": "non-exhaustive match over union raises a runtime error"},
@@ -787,7 +787,7 @@
   {"id": "exec/14_01_operator_impl_operand_selection","status": "seeded","spec_sections": ["6.1.1","6.3.3","14.1"],"focus": "the right operand's type selects among operator implementations"},
   {"id": "exec/15_03_os_exit_from_task","status": "seeded","spec_sections": ["15.3"],"focus": "os.exit inside a spawned task ends the program with its code"},
   {"id": "exec/16_07_extern_result_error_values","status": "seeded","spec_sections": ["16.2","16.3","16.7"],"focus": "extern !T returns host errors as Error values; host_error infers its type"},
-  {"id": "exec/08_12_no_flow_narrowing_diag","status": "seeded","spec_sections": ["4.6.2"],"focus": "x != nil does not narrow ?T to T"},
+  {"id": "exec/08_01_checked_variables_diag","status": "seeded","spec_sections": ["8.1.1","4.6.2"],"focus": "Where a check for nil does not last, and the messages"},
   {"id": "exec/11_13_error_message_on_report","status": "seeded","spec_sections": ["11.3"],"focus": "raising a user error does not call message() or cause(); they run when asked for"},
   {"id": "exec/14_72_hash_map_remove_order","status": "seeded","spec_sections": ["14"],"focus": "HashMap removal keeps insertion order, clones stay independent, removing every key empties the map"},
   {"id": "exec/14_73_hash_map_iteration_changes","status": "seeded","spec_sections": ["14"],"focus": "HashMap/HashSet iterators and each over a changing map: each starting entry once unless removed first, added entries skipped, compaction"},
@@ -1334,5 +1334,7 @@
   {"id": "exec/10_03_05_using_calls_in_dynamic_code", "status": "seeded", "spec_sections": ["10.3.5", "6.10"], "focus": "using at calls in code loaded at run time"},
   {"id": "exec/17_04_replace_in_dynamic_code", "status": "seeded", "spec_sections": ["17.4"], "focus": "replace"},
   {"id": "exec/17_04_replace_outside_tests_diag", "status": "seeded", "spec_sections": ["17.4"], "focus": "replace"},
-  {"id": "exec/07_04_05_imported_name_in_dynamic_code", "status": "seeded", "spec_sections": ["7.4.5"], "focus": "dynimport"}
+  {"id": "exec/07_04_05_imported_name_in_dynamic_code", "status": "seeded", "spec_sections": ["7.4.5"], "focus": "dynimport"},
+  {"id": "exec/06_11_error_conditions_diag", "status": "seeded", "spec_sections": ["6.11", "8.1.1", "8.2.1"], "focus": "Conditions that may be an error"},
+  {"id": "exec/06_11_errors_are_truthy", "status": "seeded", "spec_sections": ["6.11", "6.3.2", "8.1.1"], "focus": "Errors are truthy; conditions about failures"}
 ]

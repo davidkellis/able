@@ -16,7 +16,7 @@
       "nil falsy",
       "zero truthy",
       "void truthy",
-      "error falsy"
+      "error truthy"
     ],
     "exit": 0
   }

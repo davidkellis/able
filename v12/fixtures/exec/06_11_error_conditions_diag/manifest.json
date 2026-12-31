@@ -1,0 +1,20 @@
+{
+  "description": "a condition whose type has an error beside another value is refused, with what to write instead",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_11_error_conditions_diag/main.able:12:70 typechecker: this condition may be an error (its type is !T), and an error is neither nil nor false: write `tried or { ... }` to handle it, `tried!` to return it, or use `match`",
+      "typechecker: v12/fixtures/exec/06_11_error_conditions_diag/main.able:15:6 typechecker: this condition may be an error (its type is !String), and an error is neither nil nor false: write `load() or { ... }` to handle it, `load()!` to return it, or use `match`",
+      "typechecker: v12/fixtures/exec/06_11_error_conditions_diag/main.able:16:6 typechecker: this condition may be an error (its type is !String), and an error is neither nil nor false: write `page := load() or { nil }` if the error does not matter, `page := load()!` to return it, `page: String := load()` to ask for that type, or use `match`",
+      "typechecker: v12/fixtures/exec/06_11_error_conditions_diag/main.able:17:22 typechecker: this condition may be an error (its type is !(?String)), and an error is neither nil nor false: write `line := next_line() or { nil }` if the error does not matter, or use `match`",
+      "typechecker: v12/fixtures/exec/06_11_error_conditions_diag/main.able:18:9 typechecker: this condition may be an error (its type is !(?String)), and an error is neither nil nor false: use `loop { next_line() match { ... } }` with a case for the error (`or { nil }` would end the loop at an error)",
+      "typechecker: v12/fixtures/exec/06_11_error_conditions_diag/main.able:19:9 typechecker: this condition may be an error (its type is !void), and an error is neither nil nor false: use `loop { save() match { ... } }` with a case for the error (`or { nil }` would end the loop at an error)",
+      "typechecker: v12/fixtures/exec/06_11_error_conditions_diag/main.able:20:6 typechecker: this condition may be an error (its type is !bool), and an error is neither nil nor false: write `allowed() or { false }` if the error does not matter, or `allowed()!` to return it",
+      "typechecker: v12/fixtures/exec/06_11_error_conditions_diag/main.able:21:7 typechecker: this condition may be an error (its type is !bool), and an error is neither nil nor false: write `allowed() or { false }` if the error does not matter, or `allowed()!` to return it",
+      "typechecker: v12/fixtures/exec/06_11_error_conditions_diag/main.able:22:6 typechecker: this condition may be an error (its type is Oops | i32), and an error is neither nil nor false: write `parse() or { ... }` to handle it, `parse()!` to return it, or use `match`",
+      "typechecker: v12/fixtures/exec/06_11_error_conditions_diag/main.able:23:9 typechecker: this condition may be an error (its type is !String), and an error is neither nil nor false: write `load() or { ... }` for a value to use after a failure",
+      "typechecker: v12/fixtures/exec/06_11_error_conditions_diag/main.able:24:9 typechecker: this condition may be an error (its type is !bool), and an error is neither nil nor false: write `allowed() or { false }` if the error does not matter, or `allowed()!` to return it",
+      "typechecker: v12/fixtures/exec/06_11_error_conditions_diag/main.able:25:14 typechecker: this condition may be an error (its type is !bool), and an error is neither nil nor false: write `allowed() or { false }` if the error does not matter, or `allowed()!` to return it",
+      "typechecker: v12/fixtures/exec/06_11_error_conditions_diag/main.able:26:23 typechecker: this condition may be an error (its type is !bool), and an error is neither nil nor false: write `allowed() or { false }` if the error does not matter, or `allowed()!` to return it"
+    ]
+  }
+}

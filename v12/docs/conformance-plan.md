@@ -43,7 +43,7 @@ its conventions.
 | 2, 6.9 | Lexical comments/identifiers, placeholder tokens, delimiter-based line joining | `exec/02_lexical_comments_identifiers` | Seeded; comments ignored, placeholders vs identifiers, and trailing commas |
 | 6.9 | Line joining and trailing commas | `exec/06_09_lexical_trailing_commas_line_join` | Seeded; joins within delimiters with trailing commas in arrays/structs/imports |
 | 6.10 | Dynamic package objects + late-bound imports | `exec/06_10_dynamic_metaprogramming_package_object` | Seeded; dyn.def_package/def and dynimport observe redefinitions |
-| 6.11, 6.3.2 | Truthiness + logical operators in boolean contexts | `exec/06_11_truthiness_boolean_context` | Seeded; nil/false/error falsy with `!`, `&&`, `||` returning operands |
+| 6.11, 6.3.2 | Truthiness + logical operators in boolean contexts | `exec/06_11_truthiness_boolean_context` | Seeded; nil and false falsy with `!`, `&&`, `||` returning operands |
 | 6.12.1 | String helper API (lengths, substring, split, replace, prefix/suffix) | `exec/06_12_01_stdlib_string_helpers` | Seeded; byte/char/grapheme counts, substring bounds, split/replace helpers |
 | 6.12.2 | Array helper API (size, push/pop, get/set, clear) | `exec/06_12_02_stdlib_array_helpers` | Seeded; bounds checks, pop nil, and clear resets size |
 | 6.12.3 | Numeric helpers (Ratio normalization, divmod) | `exec/06_12_03_stdlib_numeric_ratio_divmod` | Seeded; Ratio normalization and Euclidean /% results |

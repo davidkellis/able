@@ -270,6 +270,7 @@ func (c *codec) fields(node Node) {
 		c.int(&n.nodeImpl.span.End.Column)
 		codeText(c, &n.Name)
 		codeNode(c, &n.TypeReceiver)
+		c.int(&n.NilCheck)
 	case *IfExpression:
 		codeText(c, &n.nodeImpl.Type)
 		c.int(&n.nodeImpl.span.Start.Line)

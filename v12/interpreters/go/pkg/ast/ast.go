@@ -167,6 +167,8 @@ type Identifier struct {
 	// TypeReceiver is the type an expression qualifies a call with, as in
 	// `(Array f64).zero()` or `Self.make()`; Name is then its label.
 	TypeReceiver TypeExpression `json:"typeReceiver,omitempty"`
+	// NilCheck is NilExcluded or NilCheckShared on a read that MarkNilChecks marked.
+	NilCheck int `json:"-"`
 }
 
 // NewTypeReceiver names a type in the receiver position of a call.

@@ -38,8 +38,10 @@
         <h2 id="conditionals">6.1 Conditionals</h2>
         <p>
           <code>if/elsif/else</code> chains return their expression value.
-          Only <code>false</code>, <code>nil</code>, and values of type
-          <code>Error</code> are falsy.
+          Only <code>false</code> and <code>nil</code> are falsy. Inside
+          <code>if age { ... }</code>, <code>if age != nil { ... }</code> and
+          <code>if age := user.age { ... }</code> the variable has its type
+          without <code>nil</code>.
         </p>
         <pre><code class="language-able">grade = if score >= 90 { "A" }
         elsif score >= 80 { "B" }

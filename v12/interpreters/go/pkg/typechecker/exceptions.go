@@ -130,8 +130,8 @@ func (c *Checker) checkRescueExpression(env *Environment, expr *ast.RescueExpres
 		}
 		c.pushRescueContext()
 		if clause.Guard != nil {
-			guardDiags, _ := c.checkExpression(clauseEnv, clause.Guard)
-			diags = append(diags, guardDiags...)
+			guardDiags, guardType := c.checkExpression(clauseEnv, clause.Guard)
+			diags = append(append(diags, guardDiags...), c.checkCondition("guard", clause.Guard, guardType)...)
 		}
 		bodyDiags, bodyType := c.checkExpression(clauseEnv, clause.Body)
 		diags = append(diags, bodyDiags...)

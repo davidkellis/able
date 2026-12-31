@@ -1,0 +1,14 @@
+{
+  "description": "errors are truthy in every condition, in generic and run-time code; or, ! and typed patterns decide about failures",
+  "expect": {
+    "stdout": [
+      "problem 1", "none", "some", "second", "problem 2",
+      "page", "no page", "offline", "matched", "nil",
+      "no", "no", "yes",
+      "no such user", "out", "in",
+      "true true true false false false true true",
+      "true", "false", "true", "false", "bad", "3", "true", "true"
+    ],
+    "exit": 0
+  }
+}

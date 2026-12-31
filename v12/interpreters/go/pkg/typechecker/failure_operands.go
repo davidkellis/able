@@ -58,6 +58,9 @@ func (c *Checker) checkFailureOperand(node ast.Node, operator string, operand Ty
 	if isVoidType(expandAliasForUnion(operand)) || c.mayFail(operand, map[string]bool{}) {
 		return nil
 	}
+	if id := operandVariable(node); id != nil && id.NilCheck == ast.NilExcluded {
+		return []Diagnostic{{Message: fmt.Sprintf("typechecker: remove the %s: a condition checked `%s`, so it is not nil here (its type is %s)", operator, id.Name, typeName(operand)), Node: node}}
+	}
 	return []Diagnostic{{Message: fmt.Sprintf("typechecker: %s requires an Option or Result value, got %s", operator, typeName(operand)), Node: node}}
 }
 

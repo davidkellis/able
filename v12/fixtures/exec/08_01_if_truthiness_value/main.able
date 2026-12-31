@@ -9,8 +9,8 @@ fn main() -> void {
 
   chain := if nil { "nil" }
            elsif false { "false" }
-           elsif err { "error" }
            elsif 0 { "zero" }
+           elsif err { "error" }
            else { "fallback" }
   print(`chain ${chain}`)
 

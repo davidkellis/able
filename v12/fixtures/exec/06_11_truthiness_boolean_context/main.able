@@ -16,23 +16,20 @@ fn main() -> void {
   print(`and_nil ${nil && 7}`)
   print(`and_zero ${0 && 7}`)
   and_err := err && 7
-  and_err match {
-    case _: DivisionByZeroError => print("and_err error"),
-    case _ => print("and_err other")
-  }
+  print(`and_err ${and_err}`)
 
   print(`or_false ${false || 9}`)
   print(`or_nil ${nil || 9}`)
   print(`or_zero ${0 || 9}`)
-  print(`or_err ${err || 9}`)
+  print(`or_err ${(err || 9).message()}`)
 
   opt: ?i32 = nil
   if opt { print("opt truthy") } else { print("opt falsy") }
   opt = 5
   if opt { print("opt2 truthy") } else { print("opt2 falsy") }
 
-  res: DivisionByZeroError | i32 := err
-  if res { print("res truthy") } else { print("res falsy") }
-  res = 11
-  if res { print("res2 truthy") } else { print("res2 falsy") }
+  problem: ?DivisionByZeroError := err
+  if problem { print("problem truthy") } else { print("problem falsy") }
+  problem = nil
+  if problem { print("problem2 truthy") } else { print("problem2 falsy") }
 }
