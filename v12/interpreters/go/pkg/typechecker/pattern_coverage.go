@@ -77,8 +77,11 @@ func (c *Checker) patternUniversallyIrrefutable(env *Environment, pattern ast.Pa
 }
 
 func (c *Checker) patternIrrefutableForType(env *Environment, pattern ast.Pattern, subject Type) bool {
-	if pattern == nil || subject == nil || isUnknownType(subject) {
+	if pattern == nil || subject == nil {
 		return false
+	}
+	if isUnknownType(subject) {
+		return c.patternUniversallyIrrefutable(env, pattern) // a name takes any value
 	}
 	switch pat := pattern.(type) {
 	case *ast.WildcardPattern:
@@ -192,8 +195,11 @@ func (c *Checker) structPatternIrrefutableForType(env *Environment, pattern *ast
 }
 
 func (c *Checker) structFieldPatternIrrefutable(env *Environment, field *ast.StructPatternField, fieldType Type) bool {
-	if field == nil || fieldType == nil || isUnknownType(fieldType) {
+	if field == nil || fieldType == nil {
 		return false
+	}
+	if isUnknownType(fieldType) {
+		return field.Pattern == nil || c.patternUniversallyIrrefutable(env, field.Pattern)
 	}
 	if field.TypeAnnotation != nil && !inferredTypeAnnotation(field.TypeAnnotation) {
 		annotation := c.resolveTypeReference(field.TypeAnnotation)

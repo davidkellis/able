@@ -38,6 +38,7 @@ var primitiveNumericTypeNames = []string{"i8", "i16", "i32", "i64", "i128", "u8"
 
 func (c *Checker) collectDeclarations(module *ast.Module) []Diagnostic {
 	builtinEnv := NewEnvironment(nil)
+	builtinEnv.declaring = c.declaring
 	registerBuiltins(builtinEnv)
 	for name, typ := range builtinEnv.symbols {
 		if _, _, ok := resolveInterfaceDecl(typ, nil); ok {

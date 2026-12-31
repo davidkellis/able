@@ -43,6 +43,7 @@ type Checker struct {
 	constraintStack        []map[string][]Type
 	allowDynamicLookups    bool
 	preludeEnv             *Environment
+	declaring              func(name string) []string // package_hints.go
 	preludeImpls           []ImplementationSpec
 	preludeMethodSets      []MethodSetSpec
 	preludeImplCount       int

@@ -104,7 +104,10 @@ func checkRules(module *ast.Module) (*ast.DeriveRuleDefinition, error) {
 // noRuleError explains why an interface cannot be derived.
 func noRuleError(name string, iface *ast.InterfaceDefinition, owner string) error {
 	const builtin = "PartialEq, Eq, Hash, Clone, Default, PartialOrd, Ord"
-	if iface == nil || owner == "able.kernel" {
+	if iface == nil {
+		return fmt.Errorf("%s is not derivable here (derivable: %s, and imported interfaces with a derive rule, as after `import able.json.{ToJson}`)", name, builtin)
+	}
+	if owner == "able.kernel" {
 		return fmt.Errorf("%s is not derivable (derivable: %s)", name, builtin)
 	}
 	where := "this package"

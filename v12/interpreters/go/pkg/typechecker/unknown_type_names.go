@@ -120,6 +120,9 @@ func similarTypeNames(env *Environment, params []string, name string) []string {
 
 // similarInterfaceNote is an addition to a message about an unknown interface.
 func similarInterfaceNote(env *Environment, name string) string {
+	if hint := packageHint(env, name); hint != "" {
+		return hint
+	}
 	var similar []string
 	for _, candidate := range similarTypeNames(env, nil, name) {
 		typ, _ := env.Lookup(candidate)

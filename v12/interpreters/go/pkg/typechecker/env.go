@@ -19,6 +19,9 @@ type Environment struct {
 	// literalInits holds unannotated bindings declared from an unsuffixed
 	// numeric literal whose type is not yet constrained (spec 6.1.1).
 	literalInits map[string]literalInit
+	// declaring, in the outermost environment, lists packages not imported here
+	// that declare a public name, for messages.
+	declaring func(name string) []string
 }
 
 type localLambdaBinding struct {

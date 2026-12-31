@@ -1,0 +1,18 @@
+{
+  "description": "a union's own Display gives its text everywhere, and its members do not get it",
+  "expect": {
+    "stdout": [
+      "broken by a",
+      "ok after 3",
+      "broken by [2]",
+      "Passed { runs: 1 }",
+      "shape",
+      "circle",
+      "Square { side: 2 }",
+      "[shape, shape]",
+      "Holder { shape: shape, shapes: [shape] }",
+      "<shape>",
+      "perhaps a square"
+    ]
+  }
+}

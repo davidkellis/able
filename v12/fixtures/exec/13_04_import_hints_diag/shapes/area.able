@@ -1,0 +1,4 @@
+package area
+
+struct Square { side: i64 }
+private struct Hidden { side: i64 }

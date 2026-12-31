@@ -1,0 +1,44 @@
+package main
+
+## The Display of a union gives the text of its values, in print, interpolation
+## and inside other values. Its members do not get it (spec 10.2.8).
+
+struct Passed { runs: i64 }
+struct Broken T { value: T }
+union Outcome T = Passed | Broken T
+
+impl Display for Outcome T where T: Display {
+  fn to_string(self: Self) {
+    self match { case Passed { runs } => `ok after ${runs}`, case Broken { value } => `broken by ${value}` }
+  }
+}
+
+struct Circle { r: i64 }
+struct Square { side: i64 }
+union Shape = Circle | Square
+impl Display for Circle { fn to_string(self: Self) { "circle" } }
+impl Display for Shape { fn to_string(self: Self) { "shape" } }
+impl Display for ?Square { fn to_string(self: Self) { "perhaps a square" } }
+
+struct Holder { shape: Shape, shapes: Array Shape }
+
+fn check<T>(value: T, good: bool) -> Outcome T { if good { Passed { runs: 3 } } else { Broken { value } } }
+fn show<T>(value: T) { `<${value}>` }
+
+fn main() {
+  print(check("a", false))
+  print(check(1, true))
+  print(`${check([2], false)}`)
+  print(Passed { runs: 1 })
+
+  shape: Shape := Circle { r: 1 }
+  other: Shape := Square { side: 2 }
+  print(shape)
+  print(Circle { r: 1 })
+  print(Square { side: 2 })
+  print([shape, other])
+  print(Holder { shape, shapes: [other] })
+  print(show(other))
+  square: ?Square := nil
+  print(square)
+}

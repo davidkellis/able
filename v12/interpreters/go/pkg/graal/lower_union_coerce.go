@@ -34,6 +34,21 @@ func (g *gen) mapUnion(got, want valType, at ast.Node) error {
 	return nil
 }
 
+// hasOwnText reports a union, an optional or an array whose text its own
+// implementation gives, rather than its members or elements (spec 10.2.8).
+func (g *gen) hasOwnText(typ valType) (bool, error) {
+	if err := ensureInterfaceImpls(typ, g.structs); err != nil {
+		return false, err
+	}
+	for _, method := range implementedMethods(typ, "to_string", g.structs) {
+		implementation := method.iface.implementation
+		if implementation != nil && !implementation.follows && !kernelImplementation(method.iface) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
 func (g *gen) stringifyUnion(typ valType) error {
 	layout := unionValueLayout(typ)
 	prefix := append([]vinfo(nil), g.a.stack[:len(g.a.stack)-1]...)

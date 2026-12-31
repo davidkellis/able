@@ -1,0 +1,12 @@
+{
+  "description": "an unknown name that a package declares is reported with its import",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/13_04_import_hints_diag/main.able:8:23 typechecker: unknown type 'TreeMap'; write `import able.collections.tree_map.{TreeMap}`",
+      "typechecker: v12/fixtures/exec/13_04_import_hints_diag/main.able:10:1 typechecker: impl references unknown interface 'ToJson'; write `import able.json.{ToJson}`",
+      "typechecker: v12/fixtures/exec/13_04_import_hints_diag/main.able:12:17 typechecker: unknown type 'Square'; write `import hints.shapes.area.{Square}`",
+      "typechecker: v12/fixtures/exec/13_04_import_hints_diag/main.able:12:33 typechecker: unknown type 'Hidden'; declare or import it, or declare a type parameter: fn area<Hidden>(...)",
+      "typechecker: v12/fixtures/exec/13_04_import_hints_diag/main.able:17:19 typechecker: undefined identifier 'sqrt'; write `import able.math.{sqrt}`"
+    ]
+  }
+}

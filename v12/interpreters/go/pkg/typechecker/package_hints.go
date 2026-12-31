@@ -18,11 +18,47 @@ func packageHint(env *Environment, name string) string {
 			forms = append(forms, fmt.Sprintf("`%s.%s`, or import it with `import %s.{%s}`", alias, name, pkg.Package, name))
 		}
 	})
-	if len(forms) == 0 || len(forms) > 2 {
+	if len(forms) == 0 {
+		return env.importHint(name)
+	}
+	if len(forms) > 2 {
 		return ""
 	}
 	slices.Sort(forms)
 	return "; write " + strings.Join(forms, ", or ")
+}
+
+// importHint names the packages of the program and of the library that declare
+// a name nothing here imports.
+func (e *Environment) importHint(name string) string {
+	for e.parent != nil {
+		e = e.parent
+	}
+	if e.declaring == nil {
+		return ""
+	}
+	packages := e.declaring(name)
+	if len(packages) == 0 || len(packages) > 3 {
+		return ""
+	}
+	forms := make([]string, len(packages))
+	for i, pkg := range packages {
+		forms[i] = fmt.Sprintf("`import %s.{%s}`", pkg, name)
+	}
+	return "; write " + strings.Join(forms, " or ")
+}
+
+// packagesDeclaring lists the checked packages other than current that declare
+// a public name.
+func (pc *ProgramChecker) packagesDeclaring(name, current string) []string {
+	var found []string
+	for _, pkg := range pc.packageNames() {
+		export := pc.exports[pkg]
+		if pkg != current && pkg != "" && pkg != kernelPackageName && export.visibility != "private" && slices.Contains(export.declared, name) {
+			found = append(found, pkg)
+		}
+	}
+	return found
 }
 
 // foreignWords are words of other languages that Able reads as names.

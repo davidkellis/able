@@ -158,6 +158,15 @@ func (g *gen) stringify(at ast.Node, typ valType) error {
 		return nil
 	}
 	switch typ.kind {
+	case kindArray, kindUnion, kindOption, kindResult:
+		if own, err := g.hasOwnText(typ); err != nil {
+			return err
+		} else if own {
+			_, _, err := g.emitMemberCallable(typ, "to_string", nil, nil, at)
+			return err
+		}
+	}
+	switch typ.kind {
 	case kindArray:
 		return g.stringifyComposite(at, typ)
 	case kindFunc, kindPolyFunc, kindFuture, kindChannel, kindMutex, kindIter, kindDyn:

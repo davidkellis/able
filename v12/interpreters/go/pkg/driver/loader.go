@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -53,7 +54,8 @@ type Program struct {
 type LoadOptions struct {
 	IncludePackages []string
 	IncludeTests    bool
-	// IncludeLibrary adds every package of the installed library.
+	// IncludeLibrary adds every package of the installed library and of the
+	// project.
 	IncludeLibrary bool
 	// KernelProvided is for backends that install kernel capabilities themselves.
 	// Explicit kernel imports remain dependencies and are always loaded.
@@ -323,6 +325,15 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 	entryModule, err := loadPackage(entryPackage)
 	if err != nil {
 		return nil, err
+	}
+	if options.IncludeLibrary {
+		// The packages of the project too, except those that cannot be read:
+		// they serve the messages only.
+		for _, name := range slices.Sorted(maps.Keys(finder.index)) {
+			if loc := finder.index[name]; loc.kind == RootUser && loc.rootDir == finder.index[entryPackage].rootDir {
+				_, _ = loadPackage(name)
+			}
+		}
 	}
 
 	program := &Program{

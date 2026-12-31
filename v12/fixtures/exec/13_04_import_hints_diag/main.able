@@ -1,0 +1,17 @@
+package main
+
+import able.std
+
+## A name that no import brings, but a package of the program or the library
+## declares: the message says which import.
+
+struct Report { rows: TreeMap String i64 }
+
+impl ToJson for Report { fn to_json(self: Self) { 1 } }
+
+fn area(square: Square, hidden: Hidden) { square }
+
+## The type of rows is reported once, not again here.
+fn count(report: Report) { { rows } := report }
+
+fn main() { print(sqrt(2.0)) }
