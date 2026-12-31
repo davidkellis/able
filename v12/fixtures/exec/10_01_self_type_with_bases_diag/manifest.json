@@ -1,0 +1,12 @@
+{
+  "description": "for Self with base interfaces that not every type can implement",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_01_self_type_with_bases_diag/main.able:7:24 typechecker: composite interface 'A' self type 'Self' is incompatible with base interface 'IntegerOnly' self type 'i32'",
+      "typechecker: v12/fixtures/exec/10_01_self_type_with_bases_diag/main.able:8:24 typechecker: composite interface 'B' self type 'Self' is incompatible with base interface 'Listed' self type 'Array T'",
+      "typechecker: v12/fixtures/exec/10_01_self_type_with_bases_diag/main.able:10:15 typechecker: composite interface 'C' must declare a self type because base interface 'Display' declares self type 'T'",
+      "typechecker: v12/fixtures/exec/10_01_self_type_with_bases_diag/main.able:10:25 typechecker: composite interface 'C' must declare a self type because base interface 'Clone' declares self type 'T'",
+      "typechecker: v12/fixtures/exec/10_01_self_type_with_bases_diag/main.able:14:1 typechecker: impl D for S missing method 'to_string'"
+    ]
+  }
+}

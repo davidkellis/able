@@ -1,0 +1,58 @@
+package main
+
+## `for Self` beside base interfaces means the same as `for T` (spec 10.1.5).
+
+interface Shape for Self : Display {
+  fn area(self: Self) -> i64
+  fn describe(self: Self) -> String { `${self.to_string()} of ${self.area()}` }
+  fn larger(self: Self, other: Self) -> Self { if other.area() > self.area() { other } else { self } }
+}
+interface Solid for Self : Shape + Clone { fn height(self: Self) -> i64; fn volume(self: Self) -> i64 { self.area() * self.height() } }
+interface Printed for Self = Display + Clone
+interface Keyed K for Self : Display { fn key(self: Self) -> K }
+## An interface without `for` may still be a base.
+interface Plain { fn plain(self: Self) -> String }
+interface Mixed for Self : Plain + Display { fn mixed(self: Self) -> String { self.plain() + self.to_string() } }
+
+struct Square { side: i64 }
+derive Clone for Square
+impl Display for Square { fn to_string(self: Self) -> String { `square ${self.side}` } }
+impl Solid for Square {
+  fn area(self: Self) -> i64 { self.side * self.side }
+  fn height(self: Self) -> i64 { 2 }
+}
+impl Keyed i64 for Square { fn key(self: Self) -> i64 { self.side } }
+struct Tag { text: String }
+impl Mixed for Tag { fn plain(self: Self) -> String { "plain " } fn to_string(self: Self) -> String { self.text } }
+
+struct Box T { value: T }
+impl Shape for Box T where T: Display {
+  fn to_string(self: Self) -> String { `box of ${self.value.to_string()}` }
+  fn area(self: Self) -> i64 { 1 }
+}
+
+fn show<T: Shape>(shape: T) -> String { shape.describe() }
+fn twice<T: Printed>(value: T) -> String { value.clone().to_string() + value.to_string() }
+fn keyed<T: Keyed i64>(value: T) -> i64 { value.key() }
+
+fn main() -> void {
+  square := Square { side: 3 }
+  print(square)
+  print(show(square))
+  print(square.larger(Square { side: 4 }).side)
+  print(square.volume())
+  print(show(Box { value: 7 }))
+  shapes: Array Shape := [square, Box { value: "x" }]
+  for shape in shapes { print(shape.describe()) }
+  print(twice("ab"))
+  print(keyed(square))
+  print(Tag { text: "tag" }.mixed())
+
+  p := dyn.def_package("self.bases") or { e => raise e }
+  p.def("interface Named for Self : Display { fn name(self: Self) -> String { `<${self.to_string()}>` } }
+struct Dot { x: i64 }
+impl Named for Dot { fn to_string(self: Self) -> String { `dot ${self.x}` } }
+fn go() { print(Dot { x: 1 }.name()) }") or { e => raise e }
+  dynimport self.bases.{go}
+  go()
+}

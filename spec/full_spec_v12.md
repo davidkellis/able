@@ -3997,9 +3997,11 @@ Define an interface as a combination of other interfaces.
 interface NewInterfaceName [GenericParams] [for SelfTypePattern] = Interface1 [Args] + Interface2 [Args] + ...
 ```
 -   Implementing `NewInterfaceName` requires implementing all constituent interfaces (`Interface1`, `Interface2`, etc.).
--   A missing `for` clause and the trivial pattern `for Self` both use the
-    **implicit self form**. Any other `for SelfTypePattern` uses the
-    **explicit self form**.
+-   `for Self` admits every type and means the same as `for T`:
+    `interface Shape for Self : Display { ... }` is accepted.
+-   A missing `for` clause uses the **implicit self form**, `for
+    SelfTypePattern` the **explicit self form**. As a constituent of another
+    interface, one declared `for Self` counts as implicit.
 -   An implicit composite may contain only implicit constituents. It does not
     silently inherit an explicit constituent's target restriction. If any
     constituent has an explicit self pattern, the composite must declare its
@@ -4026,6 +4028,9 @@ interface ReadWrite = Reader + Writer
 
 ## Display and Clone are both declared `for T`.
 interface DisplayClone for T = Display + Clone
+
+## The same with `for Self`, here with a body.
+interface Shape for Self : Display { fn area(self: Self) -> f64 }
 
 ## An explicit composite may add an implicit constituent.
 interface DisplayGreeter for T = Display + Greeter
