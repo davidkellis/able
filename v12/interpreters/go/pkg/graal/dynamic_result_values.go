@@ -139,8 +139,9 @@ func comparedWithNil(expr *ast.BinaryExpression) (ast.Expression, bool) {
 
 // emitOpenComparison compares operands by the types their values have.
 func (g *gen) emitOpenComparison(expr *ast.BinaryExpression) error {
-	if operand, absence := comparedWithNil(expr); absence {
-		// No implementation decides it, so no value's own code is looked up.
+	if operand, absence := comparedWithNil(expr); absence && !dynamicCode && activeDeadCode != nil && !activeDeadCode.keepsEntries() {
+		// Without dynamic code no value brings its own `PartialEq nil`, so
+		// nothing is looked up.
 		if err := g.emitComparisonValue(operand); err != nil {
 			return err
 		}
