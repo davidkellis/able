@@ -7,7 +7,16 @@ import "fmt"
 //
 //	n := counts.get(word)
 //	total(n)               // ?i64 where i64 is expected
+//
+// It also ends one about a function whose result would fit: a call with fewer
+// arguments than parameters gives a function (`xs.count()`).
 func (c *Checker) unhandledFailureNote(actual, expected Type) string {
+	if fn, ok := actual.(FunctionType); ok && expected != nil && !isUnknownType(expected) && !isUnknownType(fn.Return) {
+		if _, function := expected.(FunctionType); !function && c.typeAssignableInExpectedContext(fn.Return, expected) {
+			return " (it is a function: a call without all its arguments gives one that takes the rest)"
+		}
+		return ""
+	}
 	members, union := callArgumentMembers(c, normalizeSpecialType(expandAliasForUnion(actual)))
 	if !union || expected == nil {
 		return ""

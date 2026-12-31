@@ -286,8 +286,18 @@ func (c *Checker) checkTypeCastExpression(env *Environment, expr *ast.TypeCastEx
 	if c.castNarrows(valueType, targetType) {
 		return diags, targetType
 	}
+	note := ""
+	if result, ok := expr.TargetType.(*ast.ResultTypeExpression); ok {
+		note = "; a cast has no `!`: write `as " + typeName(c.resolveTypeReference(result.InnerType)) + "`"
+	}
+	switch {
+	case typeName(targetType) == "char" && isIntegerType(valueType):
+		note = "; write `char.from_code(n)`, a method of able.text.string"
+	case typeName(valueType) == "char" && isIntegerType(targetType):
+		note = "; write `c.code()`, a method of able.text.string"
+	}
 	diags = append(diags, Diagnostic{
-		Message: fmt.Sprintf("typechecker: cannot cast %s to %s", typeName(valueType), typeName(targetType)),
+		Message: fmt.Sprintf("typechecker: cannot cast %s to %s%s", typeName(valueType), typeName(targetType), note),
 		Node:    expr,
 	})
 	return diags, targetType
