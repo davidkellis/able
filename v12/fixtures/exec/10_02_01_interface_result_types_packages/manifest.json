@@ -1,0 +1,13 @@
+{
+  "description": "The result type may name a type that the implementing package does not import",
+  "expect": {
+    "stdout": [
+      "5",
+      "text",
+      "Mark { n: 5 }",
+      "[1, 2]",
+      "6"
+    ],
+    "exit": 0
+  }
+}

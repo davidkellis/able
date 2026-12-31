@@ -1,0 +1,14 @@
+fn main() -> void {
+  p := dyn.def_package("lab")!!
+  p.def([
+    "interface Src V for S { fn pull(self: Self) -> V; fn map_all<R>(self: Self, f: V -> R) -> Array R; fn go(self: Self) -> void; fn may(self: Self) -> !V }",
+    "struct Bx T { v: T }",
+    "impl<T> Src T for Bx T { fn pull(self: Self) { self.v }; fn map_all<R>(self: Self, f: T -> R) { [f(self.v)] }; fn go(self: Self) { 5 }; fn may(self: Self) { self.v } }",
+    "struct N { n: i32 }",
+    "impl Src i64 for N { fn pull(self: Self) { 1 }; fn map_all<R>(self: Self, f: i64 -> R) { xs := []; xs.push(f(4)); xs }; fn go(self: Self) { self.n }; fn may(self: Self) { 2 } }",
+    "fn f() { [Bx { v: 3_i64 }.pull(), N { n: 1 }.pull(), Bx { v: 3_i64 }.may()!!, N { n: 1 }.may()!!] }",
+    "fn g() { N { n: 1 }.go(); N { n: 1 }.map_all({ x => x + 1 }) }"
+  ].join("\n"))!!
+  dynimport lab.{f, g}
+  print(f()); print(g())
+}

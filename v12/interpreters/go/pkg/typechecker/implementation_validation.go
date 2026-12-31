@@ -22,23 +22,8 @@ func (c *Checker) validateImplementations() []Diagnostic {
 		start = len(c.implementations)
 	}
 	for _, spec := range c.implementations[start:] {
-		if spec.InterfaceName == "" {
-			continue
-		}
-
-		iface := spec.Interface
-		if iface.InterfaceName == "" {
-			decl, ok := c.global.Lookup(spec.InterfaceName)
-			if !ok {
-				continue
-			}
-			var resolved bool
-			iface, _, resolved = resolveInterfaceDecl(decl, spec.InterfaceArgs)
-			if !resolved {
-				continue
-			}
-		}
-		if len(iface.Methods) == 0 {
+		iface, ok := c.implementedInterface(spec)
+		if !ok || len(iface.Methods) == 0 {
 			continue
 		}
 
@@ -71,6 +56,19 @@ func (c *Checker) validateImplementations() []Diagnostic {
 		}
 	}
 	return diags
+}
+
+// implementedInterface is the interface that spec implements.
+func (c *Checker) implementedInterface(spec ImplementationSpec) (InterfaceType, bool) {
+	if spec.InterfaceName == "" || spec.Interface.InterfaceName != "" {
+		return spec.Interface, spec.InterfaceName != ""
+	}
+	decl, ok := c.global.Lookup(spec.InterfaceName)
+	if !ok {
+		return InterfaceType{}, false
+	}
+	iface, _, ok := resolveInterfaceDecl(decl, spec.InterfaceArgs)
+	return iface, ok
 }
 
 func buildImplementationSubstitution(c *Checker, spec ImplementationSpec, iface InterfaceType) map[string]Type {

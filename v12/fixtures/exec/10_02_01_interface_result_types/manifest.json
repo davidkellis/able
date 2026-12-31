@@ -1,0 +1,25 @@
+{
+  "description": "An impl method without a result type takes the interface's",
+  "expect": {
+    "stdout": [
+      "7",
+      "[<7>]",
+      "7",
+      "division by zero",
+      "0",
+      "9000000000",
+      "[3]",
+      "true",
+      "5",
+      "-1",
+      "9000000000",
+      "9000000005",
+      "14",
+      "true",
+      "2",
+      "0",
+      "100"
+    ],
+    "exit": 0
+  }
+}

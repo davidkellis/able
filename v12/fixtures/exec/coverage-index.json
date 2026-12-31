@@ -1321,5 +1321,9 @@
   {"id": "exec/06_03_03_operand_conversion", "status": "seeded", "spec_sections": ["6.3.3", "14.1.4"], "focus": "The right operand of a user-written operator converts like an argument"},
   {"id": "exec/06_03_03_operand_conversion_diag", "status": "seeded", "spec_sections": ["6.3.3", "14.1.4"], "focus": "Two implementations that fit an operand equally well"},
   {"id": "exec/06_01_01_divmod_literals", "status": "seeded", "spec_sections": ["6.1.1", "6.12.3"], "focus": "Literal operands of /% take the type of an expected DivMod"},
-  {"id": "exec/16_05_dynamic_preludes", "status": "seeded", "spec_sections": ["16.5"], "focus": "Dynamic source with a prelude is refused like one with an extern body"}
+  {"id": "exec/16_05_dynamic_preludes", "status": "seeded", "spec_sections": ["16.5"], "focus": "Dynamic source with a prelude is refused like one with an extern body"},
+  {"id": "exec/10_02_01_interface_result_types", "status": "seeded", "spec_sections": ["10.2.1", "7.1.1"], "focus": "An impl method without a result type takes the interface's"},
+  {"id": "exec/10_02_01_interface_result_types_diag", "status": "seeded", "spec_sections": ["10.2.1"], "focus": "Bodies of such methods are checked against the interface's result type"},
+  {"id": "exec/10_02_01_interface_result_types_runtime", "status": "seeded", "spec_sections": ["10.2.1"], "focus": "Interface result types in definitions made at run time"},
+  {"id": "exec/10_02_01_interface_result_types_packages", "status": "seeded", "spec_sections": ["10.2.1", "13.4"], "focus": "The result type may name a type that the implementing package does not import"}
 ]

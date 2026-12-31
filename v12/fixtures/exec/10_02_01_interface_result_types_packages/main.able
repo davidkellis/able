@@ -1,0 +1,12 @@
+import rtn.shapes.{Marks, see, read}
+import rtn.shapes
+struct P { n: i64 }
+impl Marks i64 for P {
+  fn mark(self: Self) { shapes.Mark { n: self.n } }
+  fn out(self: Self, b: bool) { if b { "text" } else { self.mark() } }
+  fn list(self: Self) { [1, 2] }
+}
+fn main() -> void {
+  p := P { n: 5 }
+  print(read(p.mark())); print(p.out(true)); print(p.out(false)); print(p.list()); print(see(p))
+}

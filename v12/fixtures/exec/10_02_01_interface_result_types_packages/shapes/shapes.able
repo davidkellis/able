@@ -1,0 +1,9 @@
+struct Mark { n: i64 }
+union Out = Mark | String
+interface Marks T for S {
+  fn mark(self: Self) -> Mark
+  fn out(self: Self, b: bool) -> Out
+  fn list(self: Self) -> Array T
+}
+fn read(m: Mark) -> i64 { m.n }
+fn see<S: Marks i64>(s: S) -> i64 { s.mark().n + s.list()[0]!! }

@@ -1,0 +1,48 @@
+import able.std
+struct Bx T { v: T }
+interface Src V for S {
+  fn pull(self: Self) -> V
+  fn map_all<R>(self: Self, f: V -> R) -> Array R
+  fn wrap(self: Self) -> ?(Bx V)
+  fn make(v: V) -> Self
+  fn twice(self: Self) -> Array V { [self.pull(), self.pull()] }
+  fn fail(self: Self, bad: bool) -> !V
+  fn each_one(self: Self, f: V -> void)
+}
+impl<T> Src T for Bx T {
+  fn pull(self: Self) { self.v }
+  fn map_all<Q>(self: Self, f: T -> Q) { [f(self.v)] }
+  fn wrap(self: Self) { self }
+  fn make(v: T) { Bx { v } }
+  fn fail(self: Self, bad: bool) { if bad { return DivisionByZeroError {} }; self.v }
+  fn each_one(self: Self, f: T -> void) { f(self.v) }
+}
+struct N { n: u8 }
+impl Src i64 for N {
+  fn pull(self: Self) { if self.n > 3 { 1 } else { 9_000_000_000 } }
+  fn map_all<R>(self: Self, f: i64 -> R) { xs := []; xs.push(f(self.n)); xs }
+  fn wrap(self: Self) { nil }
+  fn make(v: i64) { N { n: 1 } }
+  fn fail(self: Self, bad: bool) { if bad { return DivisionByZeroError {} }; 5 }
+  fn each_one(self: Self, f: i64 -> void) { f(self.pull()) }
+}
+impl Ord for N { fn cmp(self: Self, o: Self) { self.n.cmp(o.n) } }
+union Tree = Leaf | Bx i32
+struct Leaf
+interface Depth for T { fn depth(self: Self) -> i64 }
+struct Nd { kids: Array Nd }
+impl Depth for Nd { fn depth(self: Self) { best := 0; for k in self.kids { d := k.depth(); if d > best { best = d } }; best + 1 } }
+impl Depth for Tree { fn depth(self: Self) { self match { case Leaf => 0, case _ => 1 } } }
+named = impl Depth for i32 { fn depth(self: Self) { 100 } }
+fn total<S: Src i64>(s: S) -> i64 { s.pull() + s.fail(false)!! }
+fn main() -> void {
+  b := Bx { v: 7_i64 }
+  print(b.pull()); print(b.map_all({ x => `<${x}>` })); print(b.wrap()?.v); print(b.fail(true) or { e => print(e.message()); 0 })
+  n := N { n: 2 }
+  print(n.pull()); print(n.map_all({ x => x + 1 })); print(n.wrap() == nil); print(n.fail(false)!!); print(n.fail(true) or { e => -1 })
+  n.each_one({ x => print(x) })
+  print(total(n)); print(total(b)); print(n < N { n: 3 })
+  print(Nd { kids: [Nd { kids: [] }] }.depth())
+  t: Tree := Leaf
+  print(t.depth()); print(named.depth(3))
+}

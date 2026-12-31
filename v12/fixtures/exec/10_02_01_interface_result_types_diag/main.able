@@ -1,0 +1,4 @@
+interface Sh for T { fn area(self: Self) -> f64; fn name(self: Self) -> String; fn go(self: Self) -> !void }
+struct Sq { a: f64 }
+impl Sh for Sq { fn area(self: Self) { "x" }; fn name(self: Self) { if self.a > 1.0 { return 5 }; "sq" }; fn go(self: Self) { 5 } }
+fn main() -> void { Sq { a: 1.0 }.area() + "x" }
