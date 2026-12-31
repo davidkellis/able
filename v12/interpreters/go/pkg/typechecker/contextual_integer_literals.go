@@ -16,6 +16,9 @@ func (c *Checker) adoptNumericLiteralContext(expr ast.Expression, actual Type, e
 	if ranged := literalRange(expr); ranged != nil {
 		return c.adoptRangeLiteralContext(expr, ranged, actual, expected)
 	}
+	if pair, ok := expr.(*ast.BinaryExpression); ok && pair.Operator == "/%" {
+		return c.adoptDivModContext(pair, actual, expected)
+	}
 	if adopted, ok := c.adoptUntypedExpected(expr, expected); ok {
 		return adopted, true
 	}

@@ -1,0 +1,12 @@
+{
+  "description": "Dynamic source with a prelude is refused like one with an extern body",
+  "expect": {
+    "stdout": [
+      "line 1: host preludes are not permitted in dynamic packages",
+      "line 1: host preludes are not permitted in dynamic packages",
+      "line 1: host extern bodies are not permitted in dynamic packages",
+      "line 1: host preludes are not permitted in dynamic packages"
+    ],
+    "exit": 0
+  }
+}

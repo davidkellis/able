@@ -21,8 +21,11 @@ var javaExternDefinitions map[*ast.FunctionDefinition]*javaExtern
 
 func rejectDynamicModuleExterns(name string, module *ast.Module) error {
 	for _, statement := range module.Body {
-		if external, ok := statement.(*ast.ExternFunctionBody); ok {
-			return fmt.Errorf("%s:%d: host extern bodies are not permitted in dynamic packages", name, lineOf(external))
+		switch host := statement.(type) {
+		case *ast.ExternFunctionBody:
+			return fmt.Errorf("%s:%d: host extern bodies are not permitted in dynamic packages", name, lineOf(host))
+		case *ast.PreludeStatement:
+			return fmt.Errorf("%s:%d: host preludes are not permitted in dynamic packages", name, lineOf(host))
 		}
 	}
 	return nil

@@ -1319,5 +1319,7 @@
   {"id": "exec/11_02_04_or_failure_types_diag", "status": "seeded", "spec_sections": ["11.2.4"], "focus": "or on a value that cannot fail; e may be nil"},
   {"id": "exec/11_02_04_or_runtime_definitions", "status": "seeded", "spec_sections": ["11.2.4", "6.10"], "focus": "or on a value that cannot fail in run-time code"},
   {"id": "exec/06_03_03_operand_conversion", "status": "seeded", "spec_sections": ["6.3.3", "14.1.4"], "focus": "The right operand of a user-written operator converts like an argument"},
-  {"id": "exec/06_03_03_operand_conversion_diag", "status": "seeded", "spec_sections": ["6.3.3", "14.1.4"], "focus": "Two implementations that fit an operand equally well"}
+  {"id": "exec/06_03_03_operand_conversion_diag", "status": "seeded", "spec_sections": ["6.3.3", "14.1.4"], "focus": "Two implementations that fit an operand equally well"},
+  {"id": "exec/06_01_01_divmod_literals", "status": "seeded", "spec_sections": ["6.1.1", "6.12.3"], "focus": "Literal operands of /% take the type of an expected DivMod"},
+  {"id": "exec/16_05_dynamic_preludes", "status": "seeded", "spec_sections": ["16.5"], "focus": "Dynamic source with a prelude is refused like one with an extern body"}
 ]

@@ -1,0 +1,17 @@
+{
+  "description": "Literal operands of /% take the type of an expected DivMod",
+  "expect": {
+    "stdout": [
+      "2",
+      "4",
+      "1",
+      "9223372036854775807",
+      "2",
+      "2",
+      "14285714285",
+      "2250000000",
+      "DivMod { quotient: 127, remainder: 1 }"
+    ],
+    "exit": 0
+  }
+}
