@@ -94,8 +94,12 @@ func (c *Checker) nonExhaustiveMatchDiagnostic(env *Environment, expr *ast.Match
 	for _, component := range r.remaining {
 		names = append(names, typeName(component))
 	}
+	missing := "every value of " + strings.Join(names, " | ") + "; add those cases"
+	if len(names) == 1 && names[0] == "nil" {
+		missing = "nil; add `case nil =>`"
+	}
 	return []Diagnostic{{
-		Message: fmt.Sprintf("typechecker: non-exhaustive match: no clause covers every value of %s; add those cases or `case _ =>`, or use `match?` (spec 8.1.2)", strings.Join(names, " | ")),
+		Message: fmt.Sprintf("typechecker: non-exhaustive match: no clause covers %s or `case _ =>`, or use `match?` (spec 8.1.2)", missing),
 		Node:    expr,
 	}}
 }

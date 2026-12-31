@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"sort"
+	"strings"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -208,9 +209,13 @@ func (c *declarationCollector) collectImplementationDefinition(def *ast.Implemen
 		if explicitParams > 0 {
 			if providedArgs == 0 {
 				c.diags = append(c.diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: impl %s for %s requires %d interface type argument(s)", interfaceName, typeName(targetType), explicitParams),
-					Node:    def,
+					Message: fmt.Sprintf("typechecker: impl %s for %s requires %d interface type argument(s): impl %s for %s, with a type for %s", interfaceName, typeName(targetType), explicitParams,
+						interfaceName+" "+strings.Join(interfaceParameterNames(ifaceType, explicitParams), " "), typeName(targetType), strings.Join(interfaceParameterNames(ifaceType, explicitParams), " and ")),
+					Node: def,
 				})
+				for range explicitParams { // the methods are checked as far as they can be
+					interfaceArgs = append(interfaceArgs, UnknownType{})
+				}
 			} else if providedArgs != explicitParams {
 				c.diags = append(c.diags, Diagnostic{
 					Message: fmt.Sprintf("typechecker: impl %s for %s expected %d interface type argument(s), got %d", interfaceName, typeName(targetType), explicitParams, providedArgs),
@@ -802,4 +807,12 @@ func untypedSelfDiagnostics(definitions []*ast.FunctionDefinition) []Diagnostic 
 		})
 	}
 	return diags
+}
+
+func interfaceParameterNames(iface InterfaceType, count int) []string {
+	names := make([]string, 0, count)
+	for _, param := range iface.TypeParams[:min(count, len(iface.TypeParams))] {
+		names = append(names, param.Name)
+	}
+	return names
 }

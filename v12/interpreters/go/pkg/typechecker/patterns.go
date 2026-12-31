@@ -111,7 +111,15 @@ func (c *Checker) bindPattern(env *Environment, target ast.AssignmentTarget, val
 						existing = declared
 					}
 					if !isUnknownType(expected) && c.assignmentGuardCanFail(expected, existing) {
-						diags = append(diags, Diagnostic{Message: "typechecker: annotation is incompatible with declared binding type", Node: pat})
+						advice := fmt.Sprintf("write `:=` to declare another %s of type %s", id.Name, formatType(expected))
+						if env.HasInCurrentScope(id.Name) {
+							advice = "give the new variable another name"
+						}
+						diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: %s has type %s here, and `=` assigns to it; %s", id.Name, formatType(existing), advice), Node: pat})
+						if _, function := existing.(FunctionType); function {
+							env.Define(id.Name, expected) // what follows means the new variable
+							existing = expected
+						}
 					}
 					innerType = existing
 				} else if !found {

@@ -1,0 +1,11 @@
+{
+  "description": "= with a type on a name that is something else, an interface without its argument, and a match without nil say what to write",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_03_assignment_messages_diag/main.able:6:1 typechecker: impl PartialEq for Job requires 1 interface type argument(s): impl PartialEq Rhs for Job, with a type for Rhs",
+      "typechecker: v12/fixtures/exec/05_03_assignment_messages_diag/main.able:16:9 typechecker: job has type (Plan, String) -> Plan here, and `=` assigns to it; write `:=` to declare another job of type Job",
+      "typechecker: v12/fixtures/exec/05_03_assignment_messages_diag/main.able:18:3 typechecker: count has type i32 here, and `=` assigns to it; give the new variable another name",
+      "typechecker: v12/fixtures/exec/05_03_assignment_messages_diag/main.able:20:3 typechecker: non-exhaustive match: no clause covers nil; add `case nil =>` or `case _ =>`, or use `match?` (spec 8.1.2)"
+    ]
+  }
+}

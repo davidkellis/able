@@ -98,7 +98,7 @@ func buildImplementationSubstitution(c *Checker, spec ImplementationSpec, iface 
 			continue
 		}
 		var replacement Type = TypeParameterType{ParameterName: param.Name}
-		if idx < len(spec.InterfaceArgs) && spec.InterfaceArgs[idx] != nil && !isUnknownType(spec.InterfaceArgs[idx]) {
+		if idx < len(spec.InterfaceArgs) && spec.InterfaceArgs[idx] != nil {
 			replacement = spec.InterfaceArgs[idx]
 		}
 		subst[param.Name] = replacement

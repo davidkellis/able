@@ -1,0 +1,21 @@
+package main
+
+struct Job { name: String }
+
+## Without its argument the interface has no meaning; that is the one mistake.
+impl PartialEq for Job { fn eq(self: Self, other: Self) -> bool { self.name == other.name } }
+
+struct Plan { jobs: Array Job }
+methods Plan {
+  fn #job(name: String) -> Plan { #jobs.push(Job { name }); self }
+}
+
+fn main() {
+  plan := Plan { jobs: [] }.job("a")
+  ## `job` is the method above, which is a function too.
+  while job: Job = plan.jobs.pop() { print(job.name) }
+  count := 1
+  count: String = "one"
+  last := plan.jobs.pop()
+  last match { case job: Job => print(job.name) }
+}
