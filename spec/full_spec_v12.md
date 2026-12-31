@@ -5277,6 +5277,27 @@ data = load_data() or { ## Assuming load_data returns !Array T
 }
 ```
 
+#### 11.2.5. Unused Errors
+
+An expression whose value may be an error is an error of the compiler where that value is not used. An error that is dropped in silence hides the failure: the program goes on as if the file had been written. The program says what it wants with one of four forms:
+
+```able
+fn save(path: String, text: String) -> !void { ... }
+
+save(path, text)                                       ## error: the value may be an error, and nothing uses it
+save(path, text) or { e => log(e.message()) }          ## handle it
+save(path, text)!                                      ## return it (the function returns a Result)
+save(path, text)!!                                     ## raise it
+save(path, text) or {}                                 ## ignore it, on purpose
+```
+
+-   *May be an error* means that the static type has an error among its values: `!T`, `Error`, a type that implements `Error`, or a union with such a member. A `?T` alone is not meant: a missing value is no failure.
+-   *Not used* is the value of every statement but the last of a block, and of the last one too where the block's own value is not used: in the body of a `-> void` function or lambda, of a loop or a generator, in an `ensure` block, and at the end of an `if`, `match`, `do`, `rescue` or `ensure` that is itself such a statement. In a function that returns `!void` the last expression is the result, so its error reaches the caller.
+-   The rule holds for every expression, calls of methods and operators included. An omitted return type counts as inferred: `fn first(xs: Array i64, n: i64) { xs[0] = n }` returns the error of the write, and `-> void` raises it instead (§14.1.1).
+-   An assignment is not such an expression. What it does with an error is told in §5.3 and §14.1.1.
+-   A task keeps its failure, so `spawn { save(path, text)! }` alone is allowed. Waiting for its end takes one of the forms: `task.value()!!` raises the failure, `task.value() or {}` only waits.
+-   A value of an unknown type, from code that is defined at run time, is not checked. Within such code the rule holds for the types it knows, and the definition fails.
+
 ### 11.3. Exceptions (`raise` / `rescue`)
 
 For handling truly *exceptional* situations that disrupt normal control flow, often originating from deeper library levels or representing programming errors discovered at runtime. Division/Modulo by zero raises an exception. Exceptions are orthogonal to `Option`/`Result`: the `!` propagation operator does not interact with exceptions; use `rescue` to handle them.

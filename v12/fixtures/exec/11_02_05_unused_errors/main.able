@@ -1,0 +1,44 @@
+import able.collections.array.*
+
+struct Full {}
+impl Error for Full {
+  fn message(self: Self) -> String { "full" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn save(n: i64) -> !void { if n > 1 { return Full {} } }
+fn find(xs: Array i64, n: i64) -> ?i64 {
+  for x in xs { if x == n { return x } }
+  nil
+}
+fn each(xs: Array i64, visit: i64 -> void) -> void { for x in xs { visit(x) } }
+fn each_until(xs: Array i64, visit: i64 -> !void) -> !void { for x in xs { visit(x)! } }
+
+## The last expression of a `-> !void` body is the result.
+fn twice(n: i64) -> !void {
+  save(n)!
+  save(n + 1)
+}
+
+fn main() -> void {
+  xs := [1_i64, 2]
+  save(2) or { e => print(`handled ${e.message()}`) }
+  do { save(2)!! } rescue { case e: Error => print(`raised ${e.message()}`) }
+  save(2) or {}
+  twice(1) or { e => print(`returned ${e.message()}`) }
+
+  ## A missing value is no failure.
+  find(xs, 7)
+  ## A task keeps its error; `value()` gives it.
+  task := spawn { save(2)! }
+  spawn { save(1)! }
+  task.value() or {}
+  task.value() or { e => print(`task ${e.message()}`) }
+  ## An assignment raises its own.
+  each(xs) { x => xs[0] = x }
+  print(xs)
+
+  each_until(xs) { x => save(x) } or { e => print(`stopped: ${e.message()}`) }
+  outcome := save(2)
+  print(outcome match { case e: Error => e.message(), case _ => "saved" })
+}

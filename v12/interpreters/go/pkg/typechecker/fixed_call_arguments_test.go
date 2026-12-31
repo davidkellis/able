@@ -15,15 +15,15 @@ type Completion = !void
 union Finished = void | Error
 `
 	for _, test := range []struct{ name, source, want string }{
-		{"result error", `fn main(){identity<!void>(Problem{code:7_i64})}`, ""},
-		{"alias error", `fn main(){identity<Completion>(Problem{code:7_i64})}`, ""},
-		{"union error", `fn main(){identity<Finished>(Problem{code:7_i64})}`, ""},
-		{"literal error", `fn main(){identity<(Error|void)>(Problem{code:7_i64})}`, ""},
-		{"result void", `fn main(){identity<!void>(void)}`, ""},
-		{"union void", `fn main(){identity<Finished>(void)}`, ""},
-		{"error view", `fn main(){p:Error:=Problem{code:7_i64};identity<!void>(p)}`, ""},
+		{"result error", `fn main(){identity<!void>(Problem{code:7_i64}) or {}}`, ""},
+		{"alias error", `fn main(){identity<Completion>(Problem{code:7_i64}) or {}}`, ""},
+		{"union error", `fn main(){identity<Finished>(Problem{code:7_i64}) or {}}`, ""},
+		{"literal error", `fn main(){identity<(Error|void)>(Problem{code:7_i64}) or {}}`, ""},
+		{"result void", `fn main(){identity<!void>(void) or {}}`, ""},
+		{"union void", `fn main(){identity<Finished>(void) or {}}`, ""},
+		{"error view", `fn main(){p:Error:=Problem{code:7_i64};identity<!void>(p) or {}}`, ""},
 		{"error union", `union Failures = Problem | FutureError
-fn main(){p:Failures:=Problem{code:7_i64};identity<!void>(p)}`, ""},
+fn main(){p:Failures:=Problem{code:7_i64};identity<!void>(p) or {}}`, ""},
 		{"ambient parameter", `fn relay<T>(value:T)->T{identity<T>(value)}`, ""},
 		{"numeric conversion", `fn main(){identity<i64>(7_i32)}`, ""},
 		{"nullable conversion", `fn main(){identity<?i64>(7_i32)}`, ""},

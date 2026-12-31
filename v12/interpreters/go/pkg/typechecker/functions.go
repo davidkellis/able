@@ -147,6 +147,7 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 		diags = append(diags, bodyDiags...)
 
 		if isVoidType(expectedReturn) {
+			diags = append(diags, c.unusedError(def.Body)...)
 			bodyType = expectedReturn
 		}
 		if def.Body != nil && len(def.Body.Body) == 0 && !isVoidType(expectedReturn) {
@@ -444,6 +445,7 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 	bodyType = inferredReturn
 
 	if isVoidType(expectedReturn) {
+		diags = append(diags, c.unusedError(expr.Body)...)
 		bodyType = expectedReturn
 	}
 
@@ -526,6 +528,9 @@ func (c *Checker) checkReturnStatement(env *Environment, stmt *ast.ReturnStateme
 	}
 
 	if isVoidType(expected) {
+		if stmt.Argument != nil {
+			diags = append(diags, c.unusedError(stmt.Argument)...)
+		}
 		returnType = expected
 	}
 

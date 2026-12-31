@@ -512,7 +512,7 @@ func TestArrayIndexExpressionInfersElementType(t *testing.T) {
 	checker := New()
 	assign := ast.Assign(ast.ID("items"), ast.Arr(ast.Int(1), ast.Int(2)))
 	index := ast.Index(ast.ID("items"), ast.Int(1))
-	module := ast.NewModule([]ast.Statement{assign, index}, nil, nil)
+	module := ast.NewModule([]ast.Statement{assign, ast.OrElse(index, nil)}, nil, nil)
 	diags, err := checker.CheckModule(module)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)

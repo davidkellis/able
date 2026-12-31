@@ -67,7 +67,7 @@ fn main() -> void {
         callback: fn(found: Match) -> String { raise ReplaceCallbackError {}; "unreachable" }
       }
       status := do {
-        regex.replace("a", replacement)
+        regex.replace("a", replacement)!!
         "not-raised"
       } rescue {
         case _: Error => "raised"

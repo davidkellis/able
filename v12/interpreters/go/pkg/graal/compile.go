@@ -514,6 +514,9 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		return true, err
 	}
 	if expr, ok := stmt.(ast.Expression); ok {
+		if err := g.checkUnusedError(expr); err != nil {
+			return false, err
+		}
 		if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {
 			if err != nil {
 				return false, err

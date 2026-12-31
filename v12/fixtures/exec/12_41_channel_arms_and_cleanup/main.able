@@ -17,6 +17,6 @@ fn main() {
   }
   started.receive()
   task.cancel()
-  task.value()
+  task.value() or {}
   print(log.receive())
 }

@@ -347,6 +347,9 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 			c.designations = c.topLevelDesignationsFor(fileDesignations, stmt)
 			c.packageVariables.begin(stmt)
 			found[i] = c.checkStatement(env, stmt)
+			if value, ok := stmt.(ast.Expression); ok {
+				found[i] = append(found[i], c.unusedError(value)...)
+			}
 			if len(found[i]) == 0 && !declarations {
 				found[i] = c.openValueDiagnostics(0, stmt, StructType{StructName: "void"})
 			}

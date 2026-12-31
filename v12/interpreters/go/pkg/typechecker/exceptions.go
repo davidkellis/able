@@ -214,6 +214,7 @@ func (c *Checker) checkEnsureExpression(env *Environment, expr *ast.EnsureExpres
 	if expr.EnsureBlock != nil {
 		blockDiags, _ := c.checkExpression(env, expr.EnsureBlock)
 		diags = append(diags, blockDiags...)
+		diags = append(diags, c.unusedError(expr.EnsureBlock)...)
 	}
 
 	if tryType == nil {

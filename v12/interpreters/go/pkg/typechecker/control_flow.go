@@ -23,6 +23,7 @@ func (c *Checker) checkWhileLoop(env *Environment, loop *ast.WhileLoop, expected
 		bodyEnv := condEnv.Extend()
 		bodyDiags, _ := c.checkExpression(bodyEnv, loop.Body)
 		diags = append(diags, bodyDiags...)
+		diags = append(diags, c.unusedError(loop.Body)...)
 	}
 	// The loop's value is its exiting break's, or void when it completes
 	// (spec 8.2.1, 8.2.2); the body's own value is discarded.
@@ -112,6 +113,7 @@ func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop, expected Typ
 	if loop.Body != nil {
 		bodyDiags, _ := c.checkExpression(loopEnv, loop.Body)
 		diags = append(diags, bodyDiags...)
+		diags = append(diags, c.unusedError(loop.Body)...)
 	}
 	// The loop's value is its exiting break's, or void when it completes
 	// (spec 8.2.1, 8.2.2); the body's own value is discarded.
@@ -131,6 +133,7 @@ func (c *Checker) checkLoopExpression(env *Environment, loop *ast.LoopExpression
 	if loop.Body != nil {
 		bodyDiags, _ := c.checkExpression(bodyEnv, loop.Body)
 		diags = append(diags, bodyDiags...)
+		diags = append(diags, c.unusedError(loop.Body)...)
 	}
 	// A loop's value is its exiting break's (spec 8.2.3); the body's own value
 	// is discarded. Without a break the loop never completes normally.

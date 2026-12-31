@@ -30,4 +30,4 @@ fn exercise()->!void{
  do {}
 }
 
-fn main(){exercise()}
+fn main(){exercise()!!}

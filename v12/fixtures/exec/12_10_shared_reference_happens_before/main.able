@@ -22,7 +22,7 @@ fn main() -> void {
     case value: Box => {
       ## Future completion publishes the post-send mutation. Because the
       ## channel retained the same reference, both aliases now observe 42.
-      worker.value()
+      worker.value()!!
       print(`received ${value.value}`)
       value.value = value.value + 1
       print(`shared ${box.value}`)

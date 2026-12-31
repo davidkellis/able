@@ -44,11 +44,11 @@ fn cancel_while_waiting() -> void {
   blocked := spawn do { never.receive() }
   waiter := spawn do {
     cleaned := false
-    do { blocked.value() } ensure { cleaned = true }
+    do { blocked.value() or {} } ensure { cleaned = true }
     cleaned
   }
   settle := spawn do { await [Await.sleep(20, fn() -> bool { true })] }
-  settle.value()
+  settle.value()!!
   waiter.cancel()
   print(waiter.value() match {
     case _: Error => "waiter cancelled",

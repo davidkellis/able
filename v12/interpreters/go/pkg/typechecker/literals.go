@@ -472,6 +472,7 @@ loop:
 			}
 		}
 	}
+	diags = append(diags, c.unusedErrors(e.Body)...)
 	if last := len(e.Body) - 1; last >= 0 {
 		if value, ok := e.Body[last].(ast.Expression); ok {
 			c.noteOpenExpression(blockEnv, value)

@@ -24,7 +24,7 @@ fn main() {
   print(present.value())
   print(describe(present.status()))
   broken := spawn fail()
-  broken.value()
+  broken.value() or {}
   print(describe(broken.status()))
   do { _ = broken; print("not reached") } rescue { case _: Error => print("raised") }
   number := 5

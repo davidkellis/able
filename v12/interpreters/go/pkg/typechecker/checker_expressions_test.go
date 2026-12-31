@@ -385,7 +385,7 @@ func TestNestedArrayGenericInference(t *testing.T) {
 			ast.Arr(ast.Int(3), ast.Int(4)),
 		),
 	)
-	module := ast.NewModule([]ast.Statement{fn, call}, nil, nil)
+	module := ast.NewModule([]ast.Statement{fn, ast.OrElse(call, nil)}, nil, nil)
 
 	diags, err := checker.CheckModule(module)
 	if err != nil {

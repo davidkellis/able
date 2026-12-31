@@ -53,7 +53,7 @@ fn main() -> void {
   }
 
   future_flush()
-  canceller.value()
+  canceller.value()!!
   cancelled := probe.status() match {
     case Cancelled {} => 1_i64,
     case _ => 0_i64

@@ -29,7 +29,7 @@ fn requested_steps() -> i32 {
   500000
 }
 
-fn offset_momentum(vx: Array f64, vy: Array f64, vz: Array f64, mass: Array f64, solar_mass: f64) {
+fn offset_momentum(vx: Array f64, vy: Array f64, vz: Array f64, mass: Array f64, solar_mass: f64) -> void {
   px := 0.0
   py := 0.0
   pz := 0.0
@@ -37,14 +37,14 @@ fn offset_momentum(vx: Array f64, vy: Array f64, vz: Array f64, mass: Array f64,
   i := 0
   loop {
     if i >= n { break }
-    px = px + vx.get(i)! * mass.get(i)!
-    py = py + vy.get(i)! * mass.get(i)!
-    pz = pz + vz.get(i)! * mass.get(i)!
+    px = px + vx.get(i)!! * mass.get(i)!!
+    py = py + vy.get(i)!! * mass.get(i)!!
+    pz = pz + vz.get(i)!! * mass.get(i)!!
     i = i + 1
   }
-  vx.set(0, -px / solar_mass)
-  vy.set(0, -py / solar_mass)
-  vz.set(0, -pz / solar_mass)
+  vx.set(0, -px / solar_mass)!!
+  vy.set(0, -py / solar_mass)!!
+  vz.set(0, -pz / solar_mass)!!
 }
 
 fn energy(x: Array f64, y: Array f64, z: Array f64, vx: Array f64, vy: Array f64, vz: Array f64, mass: Array f64) -> f64 {
@@ -70,44 +70,44 @@ fn energy(x: Array f64, y: Array f64, z: Array f64, vx: Array f64, vy: Array f64
   e
 }
 
-fn advance(x: Array f64, y: Array f64, z: Array f64, vx: Array f64, vy: Array f64, vz: Array f64, mass: Array f64, dt: f64) {
+fn advance(x: Array f64, y: Array f64, z: Array f64, vx: Array f64, vy: Array f64, vz: Array f64, mass: Array f64, dt: f64) -> void {
   n := x.len()
   i := 0
   loop {
     if i >= n - 1 { break }
-    ivx := vx.get(i)!
-    ivy := vy.get(i)!
-    ivz := vz.get(i)!
-    mi := mass.get(i)!
+    ivx := vx.get(i)!!
+    ivy := vy.get(i)!!
+    ivz := vz.get(i)!!
+    mi := mass.get(i)!!
     j := i + 1
     loop {
       if j >= n { break }
-      dx := x.get(i)! - x.get(j)!
-      dy := y.get(i)! - y.get(j)!
-      dz := z.get(i)! - z.get(j)!
+      dx := x.get(i)!! - x.get(j)!!
+      dy := y.get(i)!! - y.get(j)!!
+      dz := z.get(i)!! - z.get(j)!!
       d_squared := dx * dx + dy * dy + dz * dz
       dist := math.sqrt(d_squared)
       mag := dt / (d_squared * dist)
-      mj := mass.get(j)!
+      mj := mass.get(j)!!
       ivx = ivx - dx * mj * mag
       ivy = ivy - dy * mj * mag
       ivz = ivz - dz * mj * mag
-      vx.set(j, vx.get(j)! + dx * mi * mag)
-      vy.set(j, vy.get(j)! + dy * mi * mag)
-      vz.set(j, vz.get(j)! + dz * mi * mag)
+      vx.set(j, vx.get(j)!! + dx * mi * mag)!!
+      vy.set(j, vy.get(j)!! + dy * mi * mag)!!
+      vz.set(j, vz.get(j)!! + dz * mi * mag)!!
       j = j + 1
     }
-    vx.set(i, ivx)
-    vy.set(i, ivy)
-    vz.set(i, ivz)
+    vx.set(i, ivx)!!
+    vy.set(i, ivy)!!
+    vz.set(i, ivz)!!
     i = i + 1
   }
   i = 0
   loop {
     if i >= n { break }
-    x.set(i, x.get(i)! + dt * vx.get(i)!)
-    y.set(i, y.get(i)! + dt * vy.get(i)!)
-    z.set(i, z.get(i)! + dt * vz.get(i)!)
+    x.set(i, x.get(i)!! + dt * vx.get(i)!!)!!
+    y.set(i, y.get(i)!! + dt * vy.get(i)!!)!!
+    z.set(i, z.get(i)!! + dt * vz.get(i)!!)!!
     i = i + 1
   }
 }

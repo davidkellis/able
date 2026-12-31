@@ -139,16 +139,16 @@ fn solve_with_masks(
     loop {
       if digit > 9 || solved { break }
       if (choices .& bit) != 0 {
-        board.get(row)!!.set(col, digit)
-        row_masks.set(row, row_masks.get(row)!! .| bit)
-        col_masks.set(col, col_masks.get(col)!! .| bit)
-        square_masks.set(square, square_masks.get(square)!! .| bit)
+        board.get(row)!!.set(col, digit)!!
+        row_masks.set(row, row_masks.get(row)!! .| bit)!!
+        col_masks.set(col, col_masks.get(col)!! .| bit)!!
+        square_masks.set(square, square_masks.get(square)!! .| bit)!!
         solved = solve_with_masks(board, row_masks, col_masks, square_masks)
         if !solved {
-          board.get(row)!!.set(col, 0)
-          row_masks.set(row, row_masks.get(row)!! .^ bit)
-          col_masks.set(col, col_masks.get(col)!! .^ bit)
-          square_masks.set(square, square_masks.get(square)!! .^ bit)
+          board.get(row)!!.set(col, 0)!!
+          row_masks.set(row, row_masks.get(row)!! .^ bit)!!
+          col_masks.set(col, col_masks.get(col)!! .^ bit)!!
+          square_masks.set(square, square_masks.get(square)!! .^ bit)!!
         }
       }
       digit = digit + 1
@@ -172,9 +172,9 @@ fn solve(board: Array (Array i32)) -> bool {
       if digit > 0 {
         bit := 1_i32 .<< (digit - 1)
         square := square_index(row, col)
-        row_masks.set(row, row_masks.get(row)!! .| bit)
-        col_masks.set(col, col_masks.get(col)!! .| bit)
-        square_masks.set(square, square_masks.get(square)!! .| bit)
+        row_masks.set(row, row_masks.get(row)!! .| bit)!!
+        col_masks.set(col, col_masks.get(col)!! .| bit)!!
+        square_masks.set(square, square_masks.get(square)!! .| bit)!!
       }
       col = col + 1
     }

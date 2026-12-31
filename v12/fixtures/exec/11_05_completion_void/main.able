@@ -37,7 +37,7 @@ fn main()->void{
  a.set(0,7) or{e=>raise e}
  print(assign_nil(a) match{case nil=>true,case _=>false})
  print(a.get(0) match{case nil=>true,case _=>false})
- a.set(99,nil);print("returned failure ignored")
+ a.set(99,nil) or {};print("returned failure ignored")
 }
 
 struct RaisedText { message: String }
