@@ -86,6 +86,8 @@ func (c *Checker) missingImplementationMessage(pattern ast.Pattern, value Type) 
 	advice := "no implementation that applies to it is in scope (spec 13.5)"
 	if hint := c.hiddenImplementationHint(value, iface, args); hint != "" {
 		advice = hint
+	} else if _, detail := c.typeImplementsInterface(value, iface, args); detail != "" {
+		advice = detail
 	}
 	return fmt.Sprintf("typechecker: %s does not implement %s here: %s", typeName(value), typeName(annotation), advice)
 }

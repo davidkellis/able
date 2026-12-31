@@ -6464,6 +6464,14 @@ less(1.0, NaN)         ## true: NaN comes last
 #### 14.1.6. Display & Errors
 
 -   `Display` supplies `fn to_string(self: Self) -> String` (or similar) so values can appear in string interpolation and diagnostic output.
+-   An array implements `Display` when its elements do (`impl Display for Array T where T: Display`), and a hash map always does. `to_string` gives the text that `print` and interpolation write (§6.12.0), which every array has, also one whose elements have no `Display`.
+
+    ```able
+    fn label<T: Display>(value: T) -> String { `<${value}>` }
+
+    label([1, 2])           ## "<[1, 2]>"
+    [[1, 2], [3]].join("; ")  ## "[1, 2]; [3]"
+    ```
 -   `Error` defines the minimum surface for throwable/reportable errors (`fn message(self: Self) -> String`; `fn cause(self: Self) -> ?Error`, which is `nil` unless written). Runtime-raised exceptions must produce values implementing `Error`.
 
 #### 14.1.7. Clone, Default, Range, Concurrency
