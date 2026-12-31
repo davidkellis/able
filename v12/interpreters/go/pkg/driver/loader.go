@@ -379,7 +379,7 @@ func (l *Loader) indexAdditionalRoots(finder *packageFinder, entryRoot rootInfo,
 		listed := false
 		for seen, seenKind := range used {
 			listed = listed || pathsOverlap(seen, clean) &&
-				(kind != RootStdlib || seenKind == RootStdlib || entryRoot.kind == RootStdlib) ||
+				(kind != RootStdlib || seenKind == RootStdlib) ||
 				isSourceDirectoryOf(seen, clean) || isSourceDirectoryOf(clean, seen)
 		}
 		if listed {
