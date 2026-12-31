@@ -232,8 +232,7 @@ public final class FieldValue {
         FieldValue result = fields.$field(name);
         if (result == null) result = DynReferences.declaredMethod(receiver, name);
         if (result == null) result = DynReferences.implementationMethod(receiver, name, DynReferences.KERNEL);
-        if (result == null)
-            throw new KernelFailure("FieldError", "missing field '" + name + "'");
+        if (result == null) throw Dyn.missingField(receiver.value, name);
         return safe ? result.asOutcome() : result;
     }
 

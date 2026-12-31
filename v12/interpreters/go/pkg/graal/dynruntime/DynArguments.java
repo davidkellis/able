@@ -55,8 +55,8 @@ public final class DynArguments {
             MethodHandle factory = MethodHandles.publicLookup().findStatic(helper, "omitted$" + supplied,
                 MethodType.methodType(target.type().parameterType(supplied)));
             return new Completed(MethodHandles.collectArguments(target, supplied, factory), declaration);
-        } catch (NoSuchMethodException absent) { return null; }
-        catch (ReflectiveOperationException | LinkageError failure) { throw unlinked(owner, failure); }
+        } catch (ReflectiveOperationException absent) { return null; }
+        catch (LinkageError failure) { throw unlinked(owner, failure); }
     }
 
     private static Decoder checkedDecoder(MethodType original, String declaration, Class<?> owner, String name) {
@@ -122,8 +122,8 @@ public final class DynArguments {
                 projections[i] = projector;
             }
             return projections;
-        } catch (NoSuchMethodException absent) { return null; }
-        catch (ReflectiveOperationException | LinkageError failure) { throw unlinked(owner, failure); }
+        } catch (ReflectiveOperationException absent) { return null; }
+        catch (LinkageError failure) { throw unlinked(owner, failure); }
     }
 
     private static boolean needsProjection(Class<?> from, Class<?> to) {
@@ -141,8 +141,8 @@ public final class DynArguments {
             java.util.Arrays.fill(parameters, FieldValue.class);
             return MethodHandles.publicLookup().findStatic(ownedHelper(decoder, owner), "prepare$" + arity,
                 MethodType.methodType(java.util.concurrent.Callable.class, parameters));
-        } catch (NoSuchMethodException absent) { return null; }
-        catch (ReflectiveOperationException | LinkageError failure) { throw unlinked(owner, failure); }
+        } catch (ReflectiveOperationException absent) { return null; }
+        catch (LinkageError failure) { throw unlinked(owner, failure); }
     }
     public static Completed partial(MethodType original, String publishedDeclaration,
             Class<?> owner, String name, int supplied) {
@@ -156,8 +156,8 @@ public final class DynArguments {
             MethodHandle factory = MethodHandles.publicLookup().findStatic(helper, "partial$" + supplied,
                 MethodType.methodType(FieldValue.class, parameters));
             return new Completed(factory, "(" + String.join(",", java.util.Collections.nCopies(supplied, "encoded")) + ")->encoded");
-        } catch (NoSuchMethodException absent) { return null; }
-        catch (ReflectiveOperationException | LinkageError failure) { throw unlinked(owner, failure); }
+        } catch (ReflectiveOperationException absent) { return null; }
+        catch (LinkageError failure) { throw unlinked(owner, failure); }
     }
 
 }

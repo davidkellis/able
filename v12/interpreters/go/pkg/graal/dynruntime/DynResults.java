@@ -79,6 +79,7 @@ public final class DynResults {
             target = MethodHandles.filterReturnValue(target, pack);
             if (declaration != null) declaration = declaration.substring(0, declaration.indexOf(")->") + 3) + "encoded";
             return new Encoded(target, declaration);
-        } catch (ReflectiveOperationException | LinkageError failure) { throw DynArguments.unlinked(owner, failure); }
+        } catch (ReflectiveOperationException absent) { return null;
+        } catch (LinkageError failure) { throw DynArguments.unlinked(owner, failure); }
     }
 }

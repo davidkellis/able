@@ -83,3 +83,42 @@ fn queue(items: LinkedList u8) -> void { print(items.iterator().map(fn(x: u8) ->
 		compare(name, jar)
 	}
 }
+
+// What fails while a package is read at run time is part of the error that
+// its missing methods give, not hidden by it.
+func TestUnreadablePackageIsNamedInTheError(t *testing.T) {
+	testCompilerEnvironment(t)
+	compiler := os.Getenv("ABLEGRAAL")
+	if compiler == "" {
+		compiler = buildAblegraal(t)
+	}
+	dir := t.TempDir()
+	broken := filepath.Join(dir, "compiler")
+	script := "#!/bin/sh\ncase \" $* \" in *\" -dynamic-package \"*) echo disk full; exit 1;; esac\nexec '" + compiler + "' \"$@\"\n"
+	if err := os.WriteFile(broken, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	entry, jar := filepath.Join(dir, "main.able"), filepath.Join(dir, "main.jar")
+	source := `struct P { x: i32 }
+methods P { fn twice(self: Self) -> i32 { self.x * 2 } }
+fn main() {
+  p := dyn.def_package("other")!!
+  p.def("fn double(x) { x.twice() }")!!
+  dynimport other.{double}
+  do { print(double(P { x: 1 })) } rescue { case e: Error => print(e.message()) }
+}
+`
+	if err := os.WriteFile(entry, []byte(source), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	forgetCompilation()
+	defer forgetCompilation()
+	if code := Run([]string{"-quiet", "-o", jar, entry}); code != 0 {
+		t.Fatalf("exit %d", code)
+	}
+	t.Setenv("ABLE_GRAAL_SERVE", "off")
+	t.Setenv("ABLEGRAAL", broken)
+	if got := runJar(t, graalJava(t), jar); !strings.Contains(got, "missing field 'twice'") || !strings.Contains(got, "disk full") {
+		t.Fatalf("output %q", got)
+	}
+}
