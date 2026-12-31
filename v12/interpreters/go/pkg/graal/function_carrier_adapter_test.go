@@ -39,24 +39,19 @@ func TestEquivalentFunctionCarriers(t *testing.T) {
 	}
 }
 
-func TestEquivalentFunctionCarriersRemainInvariant(t *testing.T) {
+// What spec 7.2.4 does not convert: the caller's argument would not convert to
+// the parameter, the result not to the expected one, or the arity differs.
+func TestFunctionCarriersRejectOtherSignatures(t *testing.T) {
 	for _, source := range []string{
-		`fn use(f:()->i64){};fn main(){f:=fn()->i32{1_i32};use(f)}`,
-		`fn use(f:()->void){};fn main(){f:=fn()->i64{1_i64};use(f)}`,
 		`fn use(f:(i64)->i64){};fn main(){f:=fn(x:i32)->i64{1_i64};use(f)}`,
 		`fn use(f:(void)->i64){};fn main(){f:=fn(x:i64)->i64{x};use(f)}`,
-		`fn use(f:()->(void|i64|String)){};fn main(){f:=fn()->(i64|void){1_i64};use(f)}`,
-		`fn use(f:()->(void|i64)){};fn main(){f:=fn()->(void|i32){1_i32};use(f)}`,
-		`fn use(f:(void|i64)->String){};fn main(){f:=fn(x:void|i64|String)->String{"x"};use(f)}`,
-		`union First=i64|void;union Second=i64|void;fn use(f:()->First){};fn main(){f:=fn()->Second{1_i64};use(f)}`,
-		`union Named=i64|void;fn use(f:()->Named){};fn main(){f:=fn()->(i64|void){1_i64};use(f)}`,
 		`fn use(f:()->Array i64){};fn main(){f:=fn()->Array i32{[1_i32]};use(f)}`,
 		`fn use(f:(i64)->i64){};fn main(){f:=fn()->i64{1_i64};use(f)}`,
 		`fn use(f:(?i64)->i64){};fn main(){f:=fn(x:?i32)->i64{1_i64};use(f)}`,
 		`fn use(f:(!i64)->i64){};fn main(){f:=fn(x:!i32)->i64{1_i64};use(f)}`,
 	} {
 		if _, err := compileSource("invalid_function_carrier.able", []byte(source)); err == nil {
-			t.Fatalf("non-equivalent callable accepted: %s", source)
+			t.Fatalf("callable of another signature accepted: %s", source)
 		}
 	}
 }
