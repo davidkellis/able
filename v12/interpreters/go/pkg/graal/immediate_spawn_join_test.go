@@ -48,7 +48,7 @@ func TestImmediateNativeJoinPreservesPreparedAliasesAndFailures(t *testing.T) {
 }
 
 func TestJoinedRuntimeRestoresCancelledParentAndWakesObservers(t *testing.T) {
-	jar := compileJar(t, "joined_context.able", `fn main(){}`)
+	jar := compileJar(t, "joined_context.able", `fn slow()->i64{future_yield();1};fn main(){spawn slow()}`)
 	root := t.TempDir()
 	source := `import able.prog.Futures;
 import java.util.concurrent.*;

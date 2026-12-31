@@ -26,13 +26,14 @@ func TestRecursiveArrayFormattingCarriers(t *testing.T) {
 }
 
 func TestArrayFormattingDisplayAndRaisedErrors(t *testing.T) {
-	source := `struct Counter {value:i64}
+	source := `interface Display {fn to_string(self:Self)->String}
+struct Counter {value:i64}
 struct Item {value:i64}
-methods Item {fn to_string(self:Self)->String {"item"}}
+impl Display for Item {fn to_string(self:Self)->String {"item"}}
 struct FormattingError;
 impl Error for FormattingError {fn message(self:Self)->String {"format failed"} fn cause(self:Self)->?Error {nil}}
 struct Bad;
-methods Bad {fn to_string(self:Self)->String {raise FormattingError{}}}
+impl Display for Bad {fn to_string(self:Self)->String {raise FormattingError{}}}
 fn values(counter:Counter)->Array Item {counter.value+=1_i64;[Item{value:7_i64},Item{value:9_i64}]}
 fn main(){
  counter:=Counter{value:0_i64};print(values(counter));print(counter.value)

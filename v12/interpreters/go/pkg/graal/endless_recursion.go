@@ -78,8 +78,23 @@ func (m *moduleCallees) resolve(fn *ast.FunctionDefinition) {
 			bind(param.Name)
 		}
 	}
+	unknown := false // a wildcard import can bring any name
+	imported := func(wildcard bool, selectors []*ast.ImportSelector) {
+		unknown = unknown || wildcard
+		for _, selector := range selectors {
+			for _, name := range []*ast.Identifier{selector.Name, selector.Member, selector.Alias} {
+				if name != nil {
+					bound[name.Name] = true
+				}
+			}
+		}
+	}
 	ast.Walk(fn.Body, func(node ast.Node) bool {
 		switch n := node.(type) {
+		case *ast.ImportStatement:
+			imported(n.IsWildcard, n.Selectors)
+		case *ast.DynImportStatement:
+			imported(n.IsWildcard, n.Selectors)
 		case *ast.AssignmentExpression:
 			if _, member := n.Left.(*ast.MemberAccessExpression); !member {
 				bind(n.Left)
@@ -99,7 +114,7 @@ func (m *moduleCallees) resolve(fn *ast.FunctionDefinition) {
 		if local[name] != nil {
 			candidates = []*ast.FunctionDefinition{local[name]}
 		}
-		if bound[name] || len(candidates) != 1 || len(candidates[0].Params) != arguments {
+		if unknown || bound[name] || len(candidates) != 1 || len(candidates[0].Params) != arguments {
 			return nil
 		}
 		return candidates[0]

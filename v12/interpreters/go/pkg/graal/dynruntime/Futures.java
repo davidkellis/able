@@ -321,7 +321,7 @@ public final class Futures {
             super(body);
             this.inline=inline;
             this.registered=registered;
-            if (registered) this.replacements = Replacements.inherited();
+            this.replacements = Replacements.inherited();
             Task<?> parent = inline ? null : current.get();
             this.root = inline ? null : parent == null ? Thread.currentThread() : parent.root;
         }

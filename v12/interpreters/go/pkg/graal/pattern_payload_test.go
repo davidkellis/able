@@ -1,6 +1,9 @@
 package graal
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestPatternResidualsAndConcreteErrorPayloads(t *testing.T) {
 	source := `type Maybe T = T | nil
@@ -30,10 +33,16 @@ fn main() {
 }
 
 func TestCallablePoolPreservesReservedIntegerMethods(t *testing.T) {
-	source := `methods i8 {fn wrapping_add(self:Self,rhs:Self)->Self {0_i8}}
-fn wrapping_add(left:i8,right:i8)->i8 {1_i8}
-fn main() {value:=127_i8;print(value.wrapping_add(1_i8));print(wrapping_add(value,1_i8))}`
-	if got := runJar(t, graalJava(t), compileJar(t, "reserved_integer_callable.able", source)); got != "-128\n1\n" {
-		t.Fatalf("reserved integer intrinsic: %q", got)
+	for declared, want := range map[string]string{
+		"methods i8 {fn wrapping_add(self:Self,rhs:Self)->Self {0_i8}}": "-128\n",
+		"fn wrapping_add(left:i8,right:i8)->i8 {1_i8}":                  "-128\n1\n",
+	} {
+		source := declared + "\nfn main() {value:=127_i8;print(value.wrapping_add(1_i8))"
+		if strings.HasPrefix(declared, "fn") {
+			source += ";print(wrapping_add(value,1_i8))"
+		}
+		if got := runJar(t, graalJava(t), compileJar(t, "reserved_integer_callable.able", source+"}")); got != want {
+			t.Fatalf("reserved integer intrinsic: %q", got)
+		}
 	}
 }

@@ -1,0 +1,10 @@
+package exec_07_04_05_imported_name_in_dynamic_code
+
+fn main() -> void {
+  p := dyn.def_package("shop.k7")!!
+  p.def("fn run() -> i64 { 7 }")!!
+  q := dyn.def_package("shop.k7_user")!!
+  q.def("fn run() -> i64 {\n  dynimport shop.k7.{run}\n  run()\n}")!!
+  dynimport shop.k7_user.{run}
+  print(run())      ## 7
+}

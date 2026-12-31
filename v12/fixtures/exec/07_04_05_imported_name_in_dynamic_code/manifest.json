@@ -1,0 +1,9 @@
+{
+  "description": "A function that calls an imported function of its own name does not call itself, also in code loaded at run time",
+  "expect": {
+    "stdout": [
+      "7"
+    ],
+    "exit": 0
+  }
+}

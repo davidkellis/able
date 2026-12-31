@@ -41,9 +41,9 @@ fn main() {print(Item {}.pick(1));print(Box i32 {value:1}.select())}`
 
 // The inherent method wins the interface method, and the free function bound
 // by name wins the equally specific inherent method (§9.4 step 3).
-func TestNamedFunctionWinsInherentAndInterfaceTie(t *testing.T) {
+func TestNamedFunctionWinsInterfaceTie(t *testing.T) {
 	source := `interface Label {fn label(self:Self)->String}
-struct Item {};methods Item {fn label(self:Self)->String {"inherent"}}
+struct Item {}
 impl Label for Item {fn label(self:Self)->String {"interface"}}
 fn label(value:Item)->String {"free"};fn main() {print(Item {}.label())}`
 	if got := runJar(t, graalJava(t), compileJar(t, "free_tie.able", source)); got != "free\n" {

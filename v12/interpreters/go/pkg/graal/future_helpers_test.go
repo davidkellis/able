@@ -86,7 +86,7 @@ fn main() {
 }
 
 func TestFutureRuntimeScheduling(t *testing.T) {
-	jar := compileJar(t, "future_runtime.able", "fn main() {}")
+	jar := compileJar(t, "future_runtime.able", "fn slow() -> i64 { future_yield(); 1 }\nfn main() { spawn slow() }")
 	dir := t.TempDir()
 	file := filepath.Join(dir, "FutureRuntimeCheck.java")
 	if err := os.WriteFile(file, []byte(futureRuntimeCheckJava), 0o644); err != nil {
