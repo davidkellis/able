@@ -566,6 +566,24 @@ func (w *walker) children(node Node) bool {
 		if n.End != nil {
 			w.node(n.End)
 		}
+	case *ReplaceStatement:
+		if n.Function != nil {
+			w.node(n.Function)
+		}
+		if n.InterfaceName != nil {
+			w.node(n.InterfaceName)
+		}
+		for i0 := range n.InterfaceArgs {
+			if n.InterfaceArgs[i0] != nil {
+				w.node(n.InterfaceArgs[i0])
+			}
+		}
+		if n.Target != nil {
+			w.node(n.Target)
+		}
+		if n.Replacement != nil {
+			w.node(n.Replacement)
+		}
 	case *RescueExpression:
 		if n.MonitoredExpression != nil {
 			w.node(n.MonitoredExpression)
@@ -583,6 +601,10 @@ func (w *walker) children(node Node) bool {
 	case *ReturnStatement:
 		if n.Argument != nil {
 			w.node(n.Argument)
+		}
+	case *ScopedImplicitMember:
+		if n.ImplicitMemberExpression != nil {
+			w.node(n.ImplicitMemberExpression)
 		}
 	case *SimpleTypeExpression:
 		if n.Name != nil {

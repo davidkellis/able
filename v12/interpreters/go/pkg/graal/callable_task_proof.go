@@ -23,6 +23,9 @@ func (g *gen) callableTaskProof(lambda *ast.LambdaExpression, sig *fnSig) bool {
 		}
 		bound[id.Name], parameters[id.Name] = true, sig.params[i]
 	}
+	if len(replacedIn) != 0 {
+		return false // a function it calls may be replaced
+	}
 	shadowed := false
 	ast.Walk(sig.fn.Body, func(node ast.Node) bool {
 		if declaration, ok := node.(*ast.AssignmentExpression); ok && declaration.Operator == ast.AssignmentDeclare {

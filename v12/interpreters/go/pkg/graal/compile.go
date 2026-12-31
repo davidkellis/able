@@ -63,6 +63,9 @@ type fnSig struct {
 	captureRoute        *captureRoute
 	chunkLiterals       bool   // lowering again after the method grew past the JVM limit
 	noExpansion         bool   // see expand_call.go
+	localName           string // of a local function
+	nextRound           *splitRound
+	emittedAs           string // the method's name when it is not jvm (replacements.go)
 	shared              *fnSig // the specialization this signature is a caller's view of
 }
 
@@ -204,6 +207,7 @@ type gen struct {
 	hashHandleScratch      *binding
 	patternDoomed          bool
 	rangeState
+	tailCalls
 	rescues            map[*ast.RescueExpression]rescueState
 	ensures            map[*ast.EnsureExpression]ensureState
 	ensureStack        []*ensureScope
@@ -288,6 +292,11 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	var sourcePlan *deadCodePlan
 	if !runtimeSourceFlag(dynamicSource) {
 		sourcePlan = planDeadCode([]deadCodeModule{{full: filename, ast: module}}, nil)
+	}
+	if runtimeSourceFlag(dynamicSource) {
+		if err := rejectUnusableFunctions(filename, module); err != nil {
+			return nil, err
+		}
 	}
 	if err := prepareModuleGlobals(filename, module, nil); err != nil {
 		return nil, err
@@ -527,48 +536,10 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		}
 		g.discard(typ)
 		return false, nil
+	case *ast.ReplaceStatement:
+		return false, g.fail(n, "%v", errReplaceOutsideTest)
 	case *ast.ReturnStatement:
-		if n.Argument == nil {
-			if g.fn.ret.kind != kindVoid {
-				if g.fn.ret.kind == kindUnit || g.assignable(unitType(), g.fn.ret) {
-					g.emitUnit()
-					return true, g.adaptReturn(unitType(), n)
-				}
-				return false, g.fail(n, "return needs a value")
-			}
-			return true, g.returnValue(valType{kind: kindVoid})
-		}
-		if g.fn.ret.kind == kindVoid || g.fn.ret.kind == kindUnit {
-			if statement, ok := n.Argument.(ast.Statement); ok {
-				terminated, err := g.emitStmt(statement)
-				if err != nil || terminated {
-					return terminated, err
-				}
-			} else {
-				typ, err := g.emitExpr(n.Argument)
-				if err != nil {
-					return false, err
-				}
-				g.discard(typ)
-			}
-			if g.fn.ret.kind == kindUnit {
-				g.emitUnit()
-			}
-			return true, g.returnValue(g.fn.ret)
-		}
-		if err := g.noteExpectedLambda(n.Argument, g.fn.ret); err != nil {
-			return false, err
-		}
-		leave := g.offerReturn(n.Argument)
-		typ, err := g.emitExpected(n.Argument, g.fn.ret)
-		leave()
-		if err != nil {
-			return false, err
-		}
-		if err := g.adaptReturn(typ, n); err != nil {
-			return false, err
-		}
-		return true, nil
+		return g.emitReturn(n)
 	case *ast.EnsureExpression, *ast.RescueExpression, *ast.OrElseExpression:
 		typ, err := g.emitTransferExpr(n.(ast.Expression))
 		if err != nil || typ.kind == kindNever {

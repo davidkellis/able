@@ -1,0 +1,11 @@
+package exec_07_04_05_endless_recursion_in_dynamic_code
+
+fn try(source: String) -> String { dyn.eval(source) match { case e: Error => e.message(), case _ => "accepted" } }
+fn main() -> void {
+  print(try("fn count(n: i32) -> i32 { count(n + 1) }")) ## line 1: function 'count' never returns: every path calls 'count' again
+  print(try("fn ping(n: i32) -> i32 { pong(n) }\nfn pong(n: i32) -> i32 { ping(n) }")) ## line 1: function 'ping' never returns: every path calls it again (ping -> pong -> ping)
+  print(try("struct Cat {}\nmethods Cat { fn purr(self: Self) -> i32 { self.purr() } }")) ## line 2: function 'purr' never returns: every path calls 'purr' again
+  print(try("struct Cat2 {}\nfn meow(c: Cat2) -> i32 { c.meow() }")) ## line 2: function 'meow' never returns: every path calls 'meow' again
+  print(try("fn outer(n: i32) -> i32 { fn inner(k: i32) -> i32 { inner(k) }\n inner(n) }")) ## line 1: function 'inner' never returns: every path calls 'inner' again
+  print(try("fn down(n: i32) -> i32 { if n == 0 { 0 } else { down(n - 1) } }")) ## accepted
+}

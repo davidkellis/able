@@ -1,0 +1,14 @@
+{
+  "description": "recursion without an end in code loaded at run time",
+  "expect": {
+    "stdout": [
+      "line 1: function 'count' never returns: every path calls 'count' again",
+      "line 1: function 'ping' never returns: every path calls it again (ping -> pong -> ping)",
+      "line 2: function 'purr' never returns: every path calls 'purr' again",
+      "line 2: function 'meow' never returns: every path calls 'meow' again",
+      "line 1: function 'inner' never returns: every path calls 'inner' again",
+      "accepted"
+    ],
+    "exit": 0
+  }
+}

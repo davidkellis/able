@@ -1,0 +1,71 @@
+package exec_09_04_constructs_call_their_interface
+
+## Language constructs call the method of their interface; functions in scope of
+## the same name never take part (9.4).
+import able.core.interfaces.{Apply, Index, IndexMut}
+import able.collections.hash_map
+struct Cat { n: i64 }
+struct Bag { items: Array i64 }
+struct Row { cells: Array i64 }
+struct Caller {}
+impl Display for Cat { fn to_string(self: Self) -> String { `cat ${self.n}` } }
+impl Eq for Cat { fn eq(self: Self, other: Self) -> bool { self.n == other.n } }
+impl Ord for Cat { fn cmp(self: Self, other: Self) -> Ordering { self.n.cmp(other.n) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { Ord.cmp(self, other) } }
+impl Hash for Cat { fn hash(self: Self, hasher: Hasher) -> void { hasher.write_i64(self.n) } }
+impl Add Cat Cat for Cat { fn add(self: Self, other: Cat) -> Cat { Cat { n: self.n + other.n } } }
+impl Sub Cat Cat for Cat { fn sub(self: Self, other: Cat) -> Cat { Cat { n: self.n - other.n } } }
+impl Neg Cat for Cat { fn neg(self: Self) -> Cat { Cat { n: -self.n } } }
+impl Iterable i64 for Bag { fn iterator(self: Self) -> Iterator i64 { self.items.iterator() } }
+impl Index i64 i64 for Row { fn get(self: Self, at: i64) -> !i64 { self.cells[at] } }
+impl IndexMut i64 i64 for Row { fn set(self: Self, at: i64, value: i64) -> !void { self.cells[at] = value } }
+impl Apply i64 i64 for Caller { fn apply(self: Self, n: i64) -> i64 { n + 1 } }
+
+fn to_string(c: Cat) -> String { "function" }
+fn eq(a: Cat, b: Cat) -> bool { false }
+fn ne(a: Cat, b: Cat) -> bool { false }
+fn cmp(a: Cat, b: Cat) -> Ordering { Equal }
+fn partial_cmp(a: Cat, b: Cat) -> ?Ordering { nil }
+fn hash(c: Cat, hasher: Hasher) -> void { raise Bad {} }
+fn add(a: Cat, b: Cat) -> Cat { Cat { n: 1000 } }
+fn sub(a: Cat, b: Cat) -> Cat { Cat { n: 1000 } }
+fn neg(a: Cat) -> Cat { Cat { n: 1000 } }
+fn iterator(b: Bag) -> Iterator i64 { [100_i64, 200].iterator() }
+fn get(r: Row, at: i64) -> !i64 { 1000 }
+fn set(r: Row, at: i64, value: i64) -> !void { r.cells.push(7) }
+fn apply(c: Caller, n: i64) -> i64 { 1000 }
+struct Bad {}
+impl Error for Bad { fn message(self: Self) -> String { "bad" }
+  fn cause(self: Self) -> ?Error { nil } }
+fn message(b: Bad) -> String { "function" }
+
+fn main() -> void {
+  a := Cat { n: 1 }
+  b := Cat { n: 2 }
+  print(a.to_string())                     ## function
+  print(a)                                 ## cat 1
+  print(`${a} ${[a, b]}`)                  ## cat 1 [cat 1, cat 2]
+  print(`${a == Cat { n: 1 }} ${a != b} ${a.eq(a)}`)      ## true true false
+  print(`${a < b} ${a >= b} ${a.cmp(b)}`)  ## true false Equal { }
+  print(a + b)                             ## cat 3
+  print(a.add(b))                          ## cat 1000
+  print(b - a)                             ## cat 1
+  print(-a)                                ## cat -1
+  a += b
+  print(a)                                 ## cat 3
+  total := 0
+  for n in (Bag { items: [1, 2, 3] }) { total += n }
+  print(total)                             ## 6
+  row := Row { cells: [4, 5] }
+  print(row[1]!!)                          ## 5
+  row[0] = 9
+  row[1] += 1
+  print(row.cells)                         ## [9, 6]
+  caller := Caller {}
+  print(caller(1))                         ## 2
+  print(a match { case Cat { n: 3 } => "three", case _ => "other" })     ## three
+  m := #{ a: "x", b: "y" }
+  print(m[Cat { n: 2 }]!!)                 ## y
+  print([b, a, Cat { n: 1 }].sorted())     ## [cat 1, cat 2, cat 3]
+  print((do { raise Bad {} } rescue { case e: Error => `${e}` }))        ## bad
+}

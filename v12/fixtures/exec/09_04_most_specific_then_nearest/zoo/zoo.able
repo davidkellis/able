@@ -1,0 +1,9 @@
+struct Cat { n: i32 }
+struct Dog {}
+methods Cat { fn label(self: Self) -> String { "method" }
+ fn size(self: Self) -> String { "size" } }
+interface Noise for T { fn noise(self: Self) -> String }
+impl Noise for Cat { fn noise(self: Self) -> String { "meow" } }
+impl Noise for Dog { fn noise(self: Self) -> String { "woof" } }
+fn feed(c: Cat) -> String { "fed" }
+fn plain(c: Cat) -> String { c.noise() }

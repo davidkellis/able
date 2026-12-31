@@ -96,6 +96,16 @@ func (g *gen) emitDynScalarCall(call *ast.FunctionCall, mode string) (valType, b
 	var tags []string
 	var semanticArguments []valType
 	local := g.localDynamicFunction(call.Callee)
+	if len(call.Using) != 0 {
+		openCallUsing(call)
+		var params []valType
+		if local != nil {
+			params = local.params
+		}
+		if err := g.checkCarriedUsing(call, params, call.Arguments); err != nil {
+			return valType{}, true, err
+		}
+	}
 	for index, arg := range call.Arguments {
 		leave := g.withoutValueContext()
 		want := fieldValueType()
@@ -106,7 +116,7 @@ func (g *gen) emitDynScalarCall(call *ast.FunctionCall, mode string) (valType, b
 				want = parameter // Construct literals in their declared context; filters still check after all arguments.
 			}
 		}
-		got, semantic, err := g.emitDynamicArgumentShape(arg, want)
+		got, semantic, err := g.emitLocalArgument(local, index, call, want)
 		leave()
 		if err != nil {
 			return valType{}, true, err

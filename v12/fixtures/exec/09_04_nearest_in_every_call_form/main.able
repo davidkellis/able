@@ -1,0 +1,21 @@
+package exec_09_04_nearest_in_every_call_form
+
+## values, pipes and partial application choose the same function
+struct Cat { n: i32 }
+interface Noise for T { fn noise(self: Self, s: String) -> String }
+impl Noise for Cat { fn noise(self: Self, s: String) -> String { "meow" + s } }
+fn noise(c: Cat, s: String) -> String { "MINE" + s }
+fn main() -> void {
+  cat := Cat { n: 1 }
+  f := cat.noise
+  print(f("1"))                  ## MINE1
+  g := cat.noise(@)
+  print(g("2"))                  ## MINE2
+  print(cat |> noise("3"))       ## MINE3
+  h: String -> String := cat.noise
+  print(h("4"))                  ## MINE4
+  some: ?Cat := cat
+  print(some?.noise("5") or { "none" })   ## MINE5
+  t := spawn cat.noise("6")
+  print(t.value()!!)             ## MINE6
+}

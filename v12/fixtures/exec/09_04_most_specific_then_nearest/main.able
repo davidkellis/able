@@ -1,0 +1,30 @@
+package exec_09_04_most_specific_then_nearest
+
+import exec_09_04_most_specific_then_nearest.zoo.{Cat, Dog, Noise, plain}
+import exec_09_04_most_specific_then_nearest.reach
+import exec_09_04_most_specific_then_nearest.background
+
+## The package's own function is as specific as the method of `Noise` or of
+## `methods Cat`, and nearer (9.4 step 3). A more specific one wins from anywhere.
+
+fn noise(c: Cat) -> String { "MINE" }
+fn label(c: Cat) -> String { "MY LABEL" }
+fn describe<T>(x: T) -> String { "something" }
+fn hear<T: Noise>(x: T) -> String { x.noise() }
+fn main() -> void {
+  cat := Cat { n: 1 }
+  print(cat.noise())           ## MINE
+  print(noise(cat))            ## MINE
+  print(Noise.noise(cat))      ## meow
+  noises: Array Noise := [cat]
+  print(noises[0]!!.noise())   ## meow
+  print(Dog {}.noise())        ## woof
+  print(plain(cat))            ## meow
+  print(hear(cat))             ## meow
+  print(cat.label())           ## MY LABEL
+  print(Cat.label(cat))        ## method
+  print(cat.describe())        ## something
+  print(reach.by_arity(cat))   ## method, with 3, meow, loud x, count 4
+  print(reach.local(cat))      ## inner lambda
+  print(background.reach(cat)) ## meow method paint OTHER
+}

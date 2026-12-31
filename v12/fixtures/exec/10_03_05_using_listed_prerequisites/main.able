@@ -1,0 +1,19 @@
+package exec_10_03_05_using_listed_prerequisites
+
+interface Noise for T { fn noise(self: Self) -> String }
+struct Cat {}
+struct Box T { value: T }
+impl Noise for Cat { fn noise(self: Self) -> String { "meow" } }
+Loud = impl Noise for Cat { fn noise(self: Self) -> String { "MEOW" } }
+Any = impl<T> Noise for Box T where T: Noise { fn noise(self: Self) -> String { `[${self.value.noise()}]` } }
+impl<T> Display for Box T where T: Noise { fn to_string(self: Self) -> String { "x" } }
+fn announce(n: Noise) -> String { `<${n.noise()}>` }
+fn gen<T: Noise>(n: T) -> String { `<${n.noise()}>` }
+fn main() -> void {
+  b := Box { value: Cat {} }
+  print(gen(b) using Any, Loud)     ## <[MEOW]>
+  using Any, Loud
+  print(announce(b))     ## <[MEOW]>
+  print(b.noise())       ## [MEOW]
+  print(gen(b))          ## <[MEOW]>
+}

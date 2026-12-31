@@ -1,0 +1,7 @@
+package background
+
+import exec_09_04_most_specific_then_nearest.zoo.*
+import exec_09_04_most_specific_then_nearest.other.*
+
+## Functions of a wildcard import are farther than any method.
+fn reach(cat: Cat) -> String { `${cat.noise()} ${cat.label()} ${cat.paint()} ${noise(cat)}` }

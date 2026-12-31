@@ -1,0 +1,14 @@
+{
+  "description": "a function for one member is no candidate for the union; a field that may be nil is not callable",
+  "expect": {
+    "stdout": [
+      "meow",
+      "wuff",
+      "MINE",
+      "MINE",
+      "function 1",
+      "field 2"
+    ],
+    "exit": 0
+  }
+}

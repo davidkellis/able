@@ -1,0 +1,16 @@
+package exec_07_04_06_tail_calls_in_dynamic_code
+
+## Self tail calls in code loaded at run time (7.4.6).
+fn main() -> void {
+  dyn.eval("fn sum(n: i64, total: i64) -> i64 { if n == 0 { total } else { sum(n - 1, total + n) } }
+struct Acc { step: i64 }
+methods Acc { fn run(self: Self, n: i64, t: i64) -> i64 { if n == 0 { t } else { self.run(n - 1, t + self.step) } } }
+fn outer(n: i64) -> i64 { fn go(k: i64, t: i64) -> i64 { if k == 0 { t } else { go(k - 1, t + 1) } }
+ go(n, 0) }
+fn open(n, t) { if n == 0 { t } else { open(n - 1, t + 1) } }")!!
+  print(dyn.eval("sum(100000000, 0)")!!)     ## 5000000050000000
+  print(dyn.eval("sum(100000000, 1)")!!)     ## 5000000050000001
+  print(dyn.eval("Acc { step: 2 }.run(100000000, 1)")!!)     ## 200000001
+  print(dyn.eval("outer(100000000)")!!)     ## 100000000
+  print(dyn.eval("open(10000000, 0)")!!)     ## 10000000
+}

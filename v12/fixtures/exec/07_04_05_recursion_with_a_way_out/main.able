@@ -1,0 +1,47 @@
+package exec_07_04_05_recursion_with_a_way_out
+
+## Every function here has a path on which it does not call itself (7.4.5).
+interface Noise for T { fn noise(self: Self) -> String }
+struct Cat {}
+struct Node { next: ?Node }
+impl Noise for Cat { fn noise(self: Self) -> String { "meow" } }
+fn factorial(n: i64) -> i64 { if n <= 1 { 1 } else { n * factorial(n - 1) } }
+fn from(n: i32) -> Iterator i32 { Iterator i32 { gen => gen.yield(n); for x in from(n + 1) { gen.yield(x) } } }
+fn even(n: i64) -> bool { n == 0 || odd(n - 1) }
+fn odd(n: i64) -> bool { n != 0 && even(n - 1) }
+fn depth(n: Node) -> i32 { 1 + (n.next?.depth() or { 0 }) }
+fn tree(n: i32) -> void { for i in 0...n { tree(i) } }
+fn half(n: i32) -> i32 { while n < 0 { half(n + 1) }; 0 }
+fn raises(n: i32) -> i32 { if n > 3 { raise RangeError { message: "far" } }; raises(n + 1) }
+struct RangeError { message: String }
+impl Error for RangeError { fn message(self: Self) -> String { self.message }
+  fn cause(self: Self) -> ?Error { nil } }
+fn propagates(xs: Array i32, i: i32) -> !i32 { x := xs[i]!; propagates(xs, i + 1) }
+fn waits(n: i32) -> i32 { loop { if n > 1 { continue }; waits(n) } }
+fn leaves(n: i32) -> i32 { loop { if n > 1 { break n }; waits(n) } }
+fn later(n: i32) -> (() -> i32) { { => later(n)() } }
+fn spawned(n: i32) -> void { spawn { spawned(n) } }
+fn through(d: Noise) -> String { d.noise() }
+fn bounded<T: Noise>(x: T) -> String { x.noise() }
+fn bound_noise<T: Noise>(x: T) -> String { x.noise() }
+fn matches(n: ?i32) -> i32 { n match { case nil => 0, case x: i32 => matches(nil) } }
+fn forever() -> void { loop { } }
+fn more(a: i32, b: i32) -> i32 { g := more(a, @); 1 }
+fn each(xs: Array i32, f: i32 -> void) -> void { for x in xs { f(x) } }
+fn closure(n: i32, out: (i32 -> void)) -> i32 {
+  breakpoint 'done {
+    if n == 0 { out(7) }
+    next: i32 -> void := out
+    if n == 2 { next = { v => break 'done (v * 100) } }
+    closure(n - 1, next)
+  }
+}
+fn main() -> void {
+  print(factorial(5))         ## 120
+  print(even(10))             ## true
+  print(depth(Node { next: Node { next: nil } }))  ## 2
+  print(raises(1) rescue { case e: Error => 7 })   ## 7
+  print(propagates([1], 0) or { -1 })              ## -1
+  print(closure(3, { v => print(v) }))   ## 700
+  print(matches(4))           ## 0
+}

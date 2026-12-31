@@ -1,0 +1,15 @@
+{
+  "description": "recursions with a path on which the function does not call itself",
+  "expect": {
+    "stdout": [
+      "120",
+      "true",
+      "2",
+      "7",
+      "-1",
+      "700",
+      "0"
+    ],
+    "exit": 0
+  }
+}

@@ -58,13 +58,13 @@ func (g *gen) emitDynamicSpawn(expr *ast.SpawnExpression, sig *fnSig) error {
 	g.store(slots[0].slot, slots[0].typ)
 	var semantic []valType
 	local := g.localDynamicFunction(call.Callee)
-	for index, argument := range call.Arguments {
+	for index := range call.Arguments {
 		leave := g.withoutValueContext()
 		want := fieldValueType()
 		if local != nil && index < len(local.params) {
 			want = local.params[index]
 		}
-		carrier, actual, err := g.emitDynamicArgumentShape(argument, want)
+		carrier, actual, err := g.emitLocalArgument(local, index, call, want)
 		if err == nil && carrier.kind != kindFieldValue {
 			err = g.emitSemanticValue(carrier)
 		}

@@ -13,6 +13,7 @@ public abstract class GeneratorRuntime implements Runnable, AutoCloseable {
     private volatile Throwable failure;
     private final AtomicBoolean busy = new AtomicBoolean();
     private volatile Object taskContext;
+    private final Replacements.Resumer replacements = new Replacements.Resumer();
 
     protected abstract void execute();
     protected boolean direct() { return false; }
@@ -43,6 +44,7 @@ public abstract class GeneratorRuntime implements Runnable, AutoCloseable {
                 }
             }
             taskContext = Futures.generatorContext();
+            replacements.resume();
             phase = RUNNING;
             if (producer == null) {
                 producer = Thread.ofVirtual().unstarted(this);
@@ -92,6 +94,7 @@ public abstract class GeneratorRuntime implements Runnable, AutoCloseable {
             if (producer == null) { phase = DONE; return; }
             consumer = Thread.currentThread();
             taskContext = Futures.generatorContext();
+            replacements.resume();
             // The producer may see this and finish before it is unparked, so
             // only it may change the phase from here on.
             stopping = true;
@@ -106,6 +109,7 @@ public abstract class GeneratorRuntime implements Runnable, AutoCloseable {
     @Override public final void run() {
         Futures.restoreGeneratorContext(taskContext);
         Futures.generatorThread(taskContext, producer);
+        Replacements.start(replacements);
         try { execute(); }
         catch (Stop stopped) { }
         catch (Throwable error) { failure = error; }

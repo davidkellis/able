@@ -20,6 +20,8 @@ type bindingResolver struct {
 	dynamicNames     map[string]bool // Resolved names a dynimport binds.
 	breakpoints      []lexicalBreakpoint
 	functionDepth    int
+	assigned         map[string]bool // resolved names bound more than once
+	locals           []*ast.LambdaExpression
 }
 
 func resolveModuleBindings(file string, module *ast.Module) error {
@@ -29,7 +31,14 @@ func resolveModuleBindings(file string, module *ast.Module) error {
 	if err := inferLambdaParameters(file, module); err != nil {
 		return err
 	}
-	r := &bindingResolver{file: file, singletons: map[string]bool{"IteratorEnd": true}, dynamicNames: map[string]bool{}}
+	r := &bindingResolver{file: file, singletons: map[string]bool{"IteratorEnd": true}, dynamicNames: map[string]bool{}, assigned: map[string]bool{}}
+	defer func() {
+		for _, lambda := range r.locals {
+			if r.assigned[localFunctionNames[lambda]] {
+				assignedLocals[lambda] = true
+			}
+		}
+	}()
 	r.push()
 	if dynamicGlobalModule(file, module) {
 		for name := range compilingDynamicGlobals.unavailable {
@@ -124,11 +133,13 @@ func (r *bindingResolver) bind(id *ast.Identifier, fresh bool) *ast.Identifier {
 	name := id.Name
 	if !fresh {
 		if existing := r.lookup(name); existing != "" {
+			r.assigned[existing] = true
 			return resolvedID(id, existing)
 		}
 	}
 	current := r.scopes[len(r.scopes)-1]
 	if existing := current[name]; existing != "" {
+		r.assigned[existing] = true
 		return resolvedID(id, existing)
 	}
 	r.next++
@@ -247,6 +258,7 @@ func (r *bindingResolver) statements(body []ast.Statement) error {
 			lambda := &ast.LambdaExpression{Params: n.Params, Body: n.Body, ReturnType: n.ReturnType, GenericParams: n.GenericParams, WhereClause: n.WhereClause}
 			ast.SetSpan(lambda, n.Span())
 			localFunctionNames[lambda] = n.ID.Name
+			r.locals = append(r.locals, lambda)
 			declaration := ast.NewAssignmentExpression(ast.AssignmentDeclare, n.ID, lambda)
 			ast.SetSpan(declaration, n.Span())
 			body[i] = declaration

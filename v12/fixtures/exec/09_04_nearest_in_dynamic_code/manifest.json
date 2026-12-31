@@ -1,0 +1,12 @@
+{
+  "description": "code loaded at run time calls the nearest of equally specific functions",
+  "expect": {
+    "stdout": [
+      "MINE",
+      "meow",
+      "meow",
+      "7"
+    ],
+    "exit": 0
+  }
+}

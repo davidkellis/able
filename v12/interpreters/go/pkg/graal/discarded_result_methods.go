@@ -85,13 +85,18 @@ func (g *gen) canDiscardUnitResult(sig *fnSig) bool {
 		return target
 	}
 	safe := true
+	var tailCalls []ast.Expression
 	ast.Walk(fn.Body, func(node ast.Node) bool {
 		switch value := node.(type) {
 		case *ast.FunctionDefinition, *ast.LambdaExpression, *ast.IteratorLiteral, *ast.SpawnExpression, *ast.PropagationExpression, *ast.UnwrapExpression, *ast.AwaitExpression:
 			safe = false
 			return false
 		case *ast.ReturnStatement:
-			safe = safe && value.Argument == nil
+			if value.TailCall { // a call in last position, written without `return`
+				tailCalls = append(tailCalls, value.Argument)
+			} else {
+				safe = safe && value.Argument == nil
+			}
 		}
 		return safe
 	})
@@ -135,6 +140,11 @@ func (g *gen) canDiscardUnitResult(sig *fnSig) bool {
 			return callee != nil && onlyUnitOrNil(callee.ret)
 		}
 		return false
+	}
+	for _, call := range tailCalls {
+		if statement, ok := call.(ast.Statement); !ok || !tail(statement) {
+			return false
+		}
 	}
 	return block(fn.Body)
 }

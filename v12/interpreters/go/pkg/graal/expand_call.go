@@ -47,6 +47,9 @@ var expansionVerdicts map[string]*expansionVerdict
 // to the current sink.
 func (g *gen) callStatic(sig *fnSig) (valType, error) {
 	body := sig
+	if g.repeatsSelf(sig) {
+		return valType{kind: kindNever}, g.repeat(sig.params)
+	}
 	if sig.shared != nil {
 		body = sig.shared // the caller's own types say nothing about the body
 	}
@@ -86,7 +89,7 @@ func expandableForm(sig *fnSig) bool {
 		sig.captureRoute != nil || pendingImplRoutes[sig] != nil || sig.namedMethod != nil || len(sig.polyCaptures) != 0 ||
 		len(sig.captureNames) != 0 || len(sig.captureTypes) != 0 || sig.inferring || sig.spawnCallable != nil || sig.spawnTarget != nil ||
 		sig.spawnResult != nil || sig.localReturns != nil || sig.lexicalReturns != nil || len(sig.dynImports) != 0 ||
-		sig.home == nil || sig.home.dynamicSource || sig.name == spawnBlockName {
+		sig.home == nil || sig.home.dynamicSource || sig.name == spawnBlockName || replaceable(sig) {
 		return false
 	}
 	return smallBody(fn.Body)

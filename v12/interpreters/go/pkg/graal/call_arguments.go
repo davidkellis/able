@@ -16,7 +16,7 @@ func (g *gen) emitCallArguments(sig *fnSig, call *ast.FunctionCall) error {
 			g.hint = sig.params[i]
 			g.hinted = true
 		}
-		typ, err := g.emitExpected(arg, sig.params[i])
+		typ, at, err := g.emitArgument(arg, sig.params[i], call)
 		g.hint, g.hinted = prev, had
 		if err != nil {
 			return err
@@ -25,7 +25,7 @@ func (g *gen) emitCallArguments(sig *fnSig, call *ast.FunctionCall) error {
 		if err != nil {
 			return err
 		}
-		if err := g.coerce(typ, sig.params[i], arg); err != nil {
+		if err := g.coerce(typ, sig.params[i], at); err != nil {
 			return err
 		}
 	}

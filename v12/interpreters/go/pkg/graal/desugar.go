@@ -17,6 +17,10 @@ func desugarSyntax(root ast.Node) {
 	}
 	ast.Walk(root, func(node ast.Node) bool {
 		switch n := node.(type) {
+		case *ast.FunctionDefinition:
+			markTailCalls(n.ID, n.ReturnType, n.Body)
+		case *ast.FunctionSignature:
+			markTailCalls(n.Name, n.ReturnType, n.DefaultImpl)
 		case *ast.MatchExpression:
 			if n.Optional {
 				n.Optional = false

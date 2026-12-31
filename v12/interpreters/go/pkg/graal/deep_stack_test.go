@@ -40,7 +40,7 @@ func TestStackOverflowEndsProgramWithDiagnostic(t *testing.T) {
   print(task.value())`,
 		`print(do { forever(0) } rescue { case _: Error => 0 })`,
 	} {
-		source := "fn forever(n: i64) -> i64 { 1 + forever(n + 1) }\nfn main() {\n  " + body + "\n}\n"
+		source := "fn forever(n: i64) -> i64 { if n < 0 { 0 } else { 1 + forever(n + 1) } }\nfn main() {\n  " + body + "\n}\n"
 		got := smallStackFailure(t, compileJar(t, "overflow.able", source))
 		if got != "stack overflow: recursion too deep\n" {
 			t.Fatalf("overflow diagnostic %q for %s", got, body)
@@ -56,11 +56,11 @@ func TestStackOverflowEndsProgramWithDiagnostic(t *testing.T) {
 // every frame.
 func TestMutualRecursionOverflowEndsWithDiagnostic(t *testing.T) {
 	for _, call := range []string{`ping(0)`, `Walker { step: 1 }.down(0)`, `countdown(0)`} {
-		source := `fn ping(n: i64) -> i64 { 1 + pong(n + 1) }
+		source := `fn ping(n: i64) -> i64 { if n < 0 { 0 } else { 1 + pong(n + 1) } }
 fn pong(n: i64) -> i64 { 1 + ping(n + 1) }
 struct Walker { step: i64 }
 methods Walker {
-  fn #down(n: i64) -> i64 { #across(n + 1) + #step }
+  fn #down(n: i64) -> i64 { if n < 0 { 0 } else { #across(n + 1) + #step } }
   fn #across(n: i64) -> i64 { #down(n + 1) + 1 }
 }
 fn twice(f: i64 -> i64, n: i64) -> i64 { f(n) }

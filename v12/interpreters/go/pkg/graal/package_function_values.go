@@ -57,6 +57,6 @@ func (g *gen) packageFunctionValue(expr *ast.MemberAccessExpression) (*fnSig, bo
 	if len(functionGroup(pkg.fnByName[member.Name], pkg.generics[member.Name])) == 0 {
 		return g.methodValueSignature(pkg.types.globals, member)
 	}
-	sig, err := g.functionValueBinding(member, pkg.fnByName[member.Name], pkg.generics[member.Name])
+	sig, err := g.functionValueBinding(expr, member, pkg.fnByName[member.Name], pkg.generics[member.Name])
 	return sig, true, err
 }

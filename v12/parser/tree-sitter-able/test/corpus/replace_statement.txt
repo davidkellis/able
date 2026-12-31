@@ -1,0 +1,144 @@
+================================================================================
+Replace a function, a function of a type and an implementation
+================================================================================
+
+fn example() -> void {
+  replace shop.send_mail with { text => sent.push(text) }
+  replace pick with other.second
+  replace impl Noise for Cat with Loud
+  replace impl Convert (Array i64) for Box i64 with Named
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_definition
+    (identifier)
+    (parameter_list)
+    (return_type
+      (type_union
+        (type_arrow
+          (type_suffix
+            (type_prefix
+              (type_atom
+                (type_identifier)))))))
+    (block
+      (replace_statement
+        (identifier)
+        (replaced_function
+          (identifier)
+          (identifier))
+        (lambda_expression
+          (lambda_parameter_list
+            (lambda_parameter
+              (identifier)))
+          (expression_list
+            (expression_statement
+              (low_precedence_pipe_expression
+                (assignment_expression
+                  (pipe_expression
+                    (matchable_expression
+                      (pipe_operand_base
+                        (range_expression
+                          (logical_or_expression
+                            (logical_and_expression
+                              (bitwise_or_expression
+                                (bitwise_xor_expression
+                                  (bitwise_and_expression
+                                    (equality_expression
+                                      (comparison_expression
+                                        (shift_expression
+                                          (additive_expression
+                                            (multiplicative_expression
+                                              (unary_expression
+                                                (exponent_expression
+                                                  (postfix_expression
+                                                    (primary_expression
+                                                      (identifier))
+                                                    (member_access
+                                                      (identifier))
+                                                    (call_suffix
+                                                      (low_precedence_pipe_expression
+                                                        (assignment_expression
+                                                          (pipe_expression
+                                                            (matchable_expression
+                                                              (pipe_operand_base
+                                                                (range_expression
+                                                                  (logical_or_expression
+                                                                    (logical_and_expression
+                                                                      (bitwise_or_expression
+                                                                        (bitwise_xor_expression
+                                                                          (bitwise_and_expression
+                                                                            (equality_expression
+                                                                              (comparison_expression
+                                                                                (shift_expression
+                                                                                  (additive_expression
+                                                                                    (multiplicative_expression
+                                                                                      (unary_expression
+                                                                                        (exponent_expression
+                                                                                          (postfix_expression
+                                                                                            (primary_expression
+                                                                                              (identifier)))))))))))))))))))))))))))))))))))))))))))))
+      (replace_statement
+        (identifier)
+        (replaced_function
+          (identifier))
+        (replaced_function
+          (identifier)
+          (identifier)))
+      (replace_statement
+        (identifier)
+        (replaced_implementation
+          (qualified_identifier
+            (identifier))
+          (type_union
+            (type_arrow
+              (type_suffix
+                (type_prefix
+                  (type_atom
+                    (type_identifier
+                      (qualified_identifier
+                        (identifier)))))))))
+        (replaced_function
+          (identifier)))
+      (replace_statement
+        (identifier)
+        (replaced_implementation
+          (qualified_identifier
+            (identifier))
+          (interface_argument_clause
+            (interface_type_expression
+              (interface_type_union
+                (interface_type_arrow
+                  (interface_type_suffix
+                    (interface_type_prefix
+                      (interface_type_atom
+                        (parenthesized_type
+                          (type_union
+                            (type_arrow
+                              (type_suffix
+                                (type_prefix
+                                  (type_atom
+                                    (type_identifier
+                                      (qualified_identifier
+                                        (identifier)))))
+                                (type_prefix
+                                  (type_atom
+                                    (type_identifier
+                                      (qualified_identifier
+                                        (identifier))))))))))))))))
+          (type_union
+            (type_arrow
+              (type_suffix
+                (type_prefix
+                  (type_atom
+                    (type_identifier
+                      (qualified_identifier
+                        (identifier)))))
+                (type_prefix
+                  (type_atom
+                    (type_identifier
+                      (qualified_identifier
+                        (identifier)))))))))
+        (replaced_function
+          (identifier))))))

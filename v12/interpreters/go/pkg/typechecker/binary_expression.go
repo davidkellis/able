@@ -102,6 +102,7 @@ func (c *Checker) checkBinaryExpression(env *Environment, expr *ast.BinaryExpres
 		if pipeCall == nil {
 			return []Diagnostic{{Message: "typechecker: invalid pipe expression", Node: expr}}, UnknownType{}
 		}
+		c.pipeCalls[expr] = pipeCall
 		pipeDiags, pipeType := c.checkFunctionCallExpression(env, pipeCall)
 		if len(pipeCall.Using) != 0 {
 			source := expr.Right.(*ast.FunctionCall)

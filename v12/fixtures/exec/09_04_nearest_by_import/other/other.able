@@ -1,0 +1,4 @@
+import exec_09_04_nearest_by_import.zoo.{Cat, Noise}
+fn noise(c: Cat) -> String { "OTHER" }
+fn hum(c: Cat) -> String { "HUM" }
+fn generic<T>(c: T) -> String { "GEN" }

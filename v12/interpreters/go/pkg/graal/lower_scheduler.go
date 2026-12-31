@@ -15,7 +15,7 @@ func (g *gen) planSchedulerBudget() {
 	if g.fn == nil || g.fn.fn == nil || g.fn.fn.Body == nil {
 		return
 	}
-	loop := false
+	loop := g.fn.nextRound != nil || hasTailCall(g.fn.fn.Body)
 	ast.Walk(g.fn.fn.Body, func(node ast.Node) bool {
 		switch node.(type) {
 		case *ast.LambdaExpression, *ast.SpawnExpression, *ast.FunctionDefinition:

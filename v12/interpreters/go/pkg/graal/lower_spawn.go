@@ -64,11 +64,11 @@ func (g *gen) emitPreparedSpawnCall(expr *ast.SpawnExpression, sig *fnSig, resul
 	}
 	// Arguments belong to the caller and must survive nested argument calls.
 	for i, arg := range arguments {
-		got, err := g.emitExpected(arg, sig.params[i])
+		got, region, err := g.emitArgument(arg, sig.params[i], call)
 		if err != nil {
 			return err
 		}
-		if err := g.coerce(got, sig.params[i], arg); err != nil {
+		if err := g.coerce(got, sig.params[i], region); err != nil {
 			return err
 		}
 		slot := g.spawnArgs[expr][i].slot

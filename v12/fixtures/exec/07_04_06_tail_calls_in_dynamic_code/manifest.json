@@ -1,0 +1,13 @@
+{
+  "description": "self tail calls in code loaded at run time",
+  "expect": {
+    "stdout": [
+      "5000000050000000",
+      "5000000050000001",
+      "200000001",
+      "100000000",
+      "10000000"
+    ],
+    "exit": 0
+  }
+}

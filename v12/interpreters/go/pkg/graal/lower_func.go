@@ -322,6 +322,7 @@ func (g *gen) emitLambda(lambda *ast.LambdaExpression) (valType, error) {
 	if lambda != nil && len(lambda.GenericParams) != 0 {
 		return g.emitGenericLambda(lambda)
 	}
+	localName := fixedLocalName(lambda)
 	if contextual := g.contextualLambdas[lambda]; contextual != nil {
 		lambda = contextual
 	}
@@ -356,6 +357,8 @@ func (g *gen) emitLambda(lambda *ast.LambdaExpression) (valType, error) {
 		home:              g.fn.home,
 		defaultIface:      g.fn.defaultIface,
 		lexicalReturns:    g.localReturnContext(),
+		localName:         localName,
+		nextRound:         splitRounds[lambda],
 	}
 	sig.desc = closureDesc(caps, sig.params, sig.ret)
 	info, err := emitFunction(g.file, g.a.pool, sig, g.fns, g.spawns, g.structs, g.arrays, g.ifaces, g.generics, g.specs)
@@ -447,6 +450,9 @@ func (g *gen) funcCallValueType(call *ast.FunctionCall) (valType, bool, error) {
 }
 
 func (g *gen) emitFuncCall(call *ast.FunctionCall) (valType, bool, error) {
+	if done, err := g.repeatLocal(g.repeated(), call); done || err != nil {
+		return valType{kind: kindNever}, true, err
+	}
 	if g.openCallableValue(call) {
 		result, err := g.emitOpenCallable(call)
 		return result, true, err
@@ -457,6 +463,9 @@ func (g *gen) emitFuncCall(call *ast.FunctionCall) (valType, bool, error) {
 	if plan, sig, found, err := g.genericLambdaCall(call); found || err != nil {
 		if err != nil {
 			return valType{}, true, err
+		}
+		if done, err := g.repeatLocal(sig, call); done || err != nil {
+			return valType{kind: kindNever}, true, err
 		}
 		return sig.ret, true, g.emitGenericLambdaCall(plan, sig, call)
 	}

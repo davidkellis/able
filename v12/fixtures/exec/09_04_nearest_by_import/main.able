@@ -1,0 +1,28 @@
+package exec_09_04_nearest_by_import
+
+import exec_09_04_nearest_by_import.zoo.{Cat, Noise}
+import exec_09_04_nearest_by_import.selected
+import exec_09_04_nearest_by_import.mine
+
+## An import by name is as near as the package's own functions, one of a block
+## for that block. The method that `mine` adds to Cat is farther than those and
+## nearer than the interface's (9.4 step 3).
+
+fn main() -> void {
+  cat := Cat { n: 1 }
+  print(selected.all(cat))   ## OTHER HUM GEN
+  print(mine.all(cat))       ## my method, method, interface
+  do {
+    import exec_09_04_nearest_by_import.other.{noise}
+    print(cat.noise())       ## OTHER
+    other: Noise := cat
+    print(other.noise())     ## meow
+  }
+  do {
+    import exec_09_04_nearest_by_import.other.{generic::noise, hum::label}
+    print(cat.noise())       ## my method
+    print(noise(cat))        ## GEN
+    print(cat.label())       ## HUM
+  }
+  print(cat.noise())         ## my method
+}

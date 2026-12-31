@@ -1,0 +1,15 @@
+{
+  "description": "using at calls in code loaded at run time",
+  "expect": {
+    "stdout": [
+      "function",
+      "MEOW",
+      "<MEOW>",
+      "cat MEOW",
+      "<MEOW>",
+      "line 1: Loud (Noise for Cat) is not used by this call",
+      "line 1: Shown (Display for Cat) is not used by this call"
+    ],
+    "exit": 0
+  }
+}

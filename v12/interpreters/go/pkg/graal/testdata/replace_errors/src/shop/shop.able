@@ -1,0 +1,56 @@
+
+struct Cat { name: String }
+interface Noise for T {
+  fn noise(self: Self) -> String
+  fn twice(self: Self) -> String { self.noise() + self.noise() }
+}
+impl Noise for Cat { fn noise(self: Self) -> String { "meow" } }
+methods Cat {
+  fn #label() -> String { `cat ${self.name}` }
+  fn make(name: String) -> Cat { Cat { name } }
+}
+fn send_mail(text: String) -> void { print(`mail ${text}`) }
+fn order(item: String) -> void { send_mail(`order ${item}`) }
+fn price(n: i64) { n * 2 }
+fn total(n: i64) -> i64 { price(n) + 1 }
+fn pick<T: Display>(x: T, y: T) -> T { x }
+fn first(a: i64, b: i64) -> i64 { pick(a, b) }
+fn show(c: Cat) -> String { c.label() }
+fn hear<T: Noise>(x: T) -> String { x.noise() }
+fn hear_value(x: Noise) -> String { x.noise() }
+fn hear_twice(c: Cat) -> String { c.twice() }
+
+import able.fs.{read_text}
+import able.collections.array
+import able.collections.set.{Set}
+
+struct Box T { value: T }
+methods Box T { fn #get() -> T { self.value }
+  fn of(value: T) -> Box T { Box { value } } }
+impl<T> Noise for Box T where T: Noise { fn noise(self: Self) -> String { `[${self.value.noise()}]` } }
+struct Money { cents: i64 }
+impl Add Money Money for Money { fn add(self: Self, other: Self) -> Self { Money { cents: self.cents + other.cents } } }
+derive Eq, Hash, Ord for Money
+impl Display for Money { fn to_string(self: Self) -> String { `${self.cents} ct` } }
+fn sum_up(a: Money, b: Money) -> Money { a + b }
+fn text(m: Money) -> String { `${m}` }
+fn equal(a: Money, b: Money) -> bool { a == b }
+fn below(a: Money, b: Money) -> bool { a < b }
+fn unbox(b: Box i64) -> i64 { b.get() }
+fn boxed(n: i64) -> i64 { Box.of(n).value }
+fn count_down(n: i64, acc: i64) -> i64 { if n == 0 { acc } else { count_down(n - 1, acc + 1) } }
+fn add(a: i64, b: i64) -> i64 { a + b }
+fn add(a: String, b: String) -> String { a + b }
+fn add_both() -> String { `${add(1, 2)} ${add("a", "b")}` }
+private fn secret(n: i64) -> i64 { n }
+fn use_secret(n: i64) -> i64 { secret(n) }
+fn config(path: String) -> !String { read_text(path) }
+fn later(n: i64) -> Future i64 { spawn price(n) }
+fn numbers(n: i64) -> Iterator i64 { Iterator i64 { gen => for i in 0..n { gen.yield(price(i)) } } }
+extern java fn clock() -> i64 { return System.nanoTime(); }
+fn now() -> i64 { clock() }
+fn fails(n: i64) -> !i64 { if n == 0 { MathError { message: "zero" } } else { n } }
+struct MathError { message: String }
+impl Error for MathError { fn message(self: Self) -> String { self.message } }
+fn plan(xs: Array i64) -> String { xs.map(price).join(",") }
+fn hello() -> void { print("hello") }

@@ -229,10 +229,10 @@ func (g *gen) callableMoreSpecific(a, b *callableCandidate) bool {
 		// (spec 7.4.1): the exact arity is the closer match (spec 9.4).
 		return len(a.params) < len(b.params)
 	}
-	if g.ownMethodOverFunction(a, b) {
+	if g.exactOverConverting(a, b) {
 		return true
 	}
-	if g.ownMethodOverFunction(b, a) {
+	if g.exactOverConverting(b, a) {
 		return false
 	}
 	if a.generic != b.generic {
@@ -269,25 +269,21 @@ func (g *gen) callableMoreSpecific(a, b *callableCandidate) bool {
 	return false
 }
 
-// ownMethodOverFunction reports a method of the receiver's own type beside a
-// free function that the receiver only converts to, by joining a union or
-// becoming an interface value (spec 9.4). `Box T` as the method's target is
+// exactOverConverting reports a callable for the type of the first argument, or
+// of the receiver, beside one that it must be converted for: by joining a union
+// or becoming an interface value (spec 9.4). `Box T` as the first parameter is
 // Box i64 itself for such a receiver, so its type parameter does not make it
-// the looser one; a blanket `impl I for T` is no type's own.
-func (g *gen) ownMethodOverFunction(method, function *callableCandidate) bool {
-	if !method.isMethod() || function.isMethod() || len(method.patterns) == 0 || method.patterns[0].wild || len(method.params) != len(function.params) {
+// the looser one; a bare T and a blanket `impl I for T` are for no type.
+func (g *gen) exactOverConverting(exact, other *callableCandidate) bool {
+	if exact.field != nil || other.field != nil || len(exact.patterns) == 0 || exact.patterns[0].wild || len(exact.params) != len(other.params) {
 		return false
 	}
-	for i := range method.params {
-		if !g.assignable(method.params[i], function.params[i]) {
+	for i := range exact.params {
+		if !g.assignable(exact.params[i], other.params[i]) {
 			return false
 		}
 	}
-	return !g.assignable(function.params[0], method.params[0])
-}
-
-func (c *callableCandidate) isMethod() bool {
-	return c.declaration != nil || c.bound != nil || c.exported
+	return !g.assignable(other.params[0], exact.params[0])
 }
 
 // defaultLiteralCandidates keeps the candidates that accept every unsuffixed
@@ -363,10 +359,10 @@ func (g *gen) undominatedCallable(candidates []*callableCandidate) (*callableCan
 	return selected, false
 }
 
-func (g *gen) selectCallable(candidates []*callableCandidate, name string) (*callableCandidate, error) {
+func (g *gen) selectCallable(candidates []*callableCandidate, names ...string) (*callableCandidate, error) {
 	selected, ambiguous := g.mostSpecificCallable(candidates)
 	if ambiguous {
-		selected = g.namedFunctionTieWinner(candidates, name)
+		selected = g.nearestCallable(candidates, names...)
 		if selected == nil {
 			return nil, g.ambiguousCallable(candidates, nil)
 		}

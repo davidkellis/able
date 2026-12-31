@@ -1,0 +1,5 @@
+package wild
+import exec_07_07_package_functions_and_methods.zoo.*
+struct Own {}
+methods Own { fn label(self: Self) -> String { "mine" } }
+fn all(cat: Cat) -> String { `${label(cat)} ${label(2)} ${label(Own {})} ${only(1)}` }

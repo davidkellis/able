@@ -182,8 +182,10 @@ type CheckResult struct {
 	LaterUse map[string]InferenceMap
 	// Bound holds, per package, the bounds that supply members of values typed
 	// by type parameters (§9.4).
-	Bound    map[string]BoundReceiverMap
-	Literals map[string]LiteralTypeMap
+	Bound map[string]BoundReceiverMap
+	// Replacements lists what the `replace` statements of the tests name (§17.4).
+	Replacements []Replacement
+	Literals     map[string]LiteralTypeMap
 	// Returns holds, per package, what InferredReturns gives.
 	Returns map[string]LiteralTypeMap
 	// DroppedAssignments maps each package to the assignments in generic code

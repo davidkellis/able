@@ -97,3 +97,38 @@ func (template *interfaceImplTemplate) composeCallUsing(value valType, selection
 	composed.dictionaries = append([]*ifaceLayout(nil), value.dictionaries...)
 	return composed, true, nil
 }
+
+// prerequisitesFrom gives value the evidence with which impl is specialized:
+// what impl itself requires of value's parts comes from the other listed
+// implementations where they fit (spec 10.3.5).
+func prerequisitesFrom(impl *namedImplementation, value valType, selections []callUsingSelection, depth int) (valType, error) {
+	if impl.template == nil || depth >= maxCallUsingDepth || len(selections) < 2 {
+		return value, nil
+	}
+	var others []int
+	for index := range selections {
+		if selections[index].impl != impl {
+			others = append(others, index)
+		}
+	}
+	listed := make([]callUsingSelection, len(others))
+	for at, index := range others {
+		listed[at] = selections[index]
+	}
+	composed, ok, err := impl.template.composeCallUsing(value, listed, depth+1)
+	if err != nil || !ok {
+		return value, err
+	}
+	for at, index := range others {
+		selections[index].used = selections[index].used || listed[at].used
+	}
+	return composed, nil
+}
+
+func designationSelections(designations []*namedImplementation) []callUsingSelection {
+	selections := make([]callUsingSelection, len(designations))
+	for i, impl := range designations {
+		selections[i] = callUsingSelection{name: impl.definition.ImplName, impl: impl}
+	}
+	return selections
+}

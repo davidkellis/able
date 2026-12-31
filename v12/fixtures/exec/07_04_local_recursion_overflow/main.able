@@ -5,7 +5,7 @@ package exec_07_04_local_recursion_overflow
 ## not run forever. ensure blocks do not run.
 
 fn run() -> void {
-  fn spin(n: i32) -> void { spin(n + 1) }
+  fn spin(n: i32) -> i32 { if n < 0 { 0 } else { 1 + spin(n + 1) } }   ## n is never negative
   print("start")
   do { spin(0) } ensure { print("ensure") }
   print("unreachable")

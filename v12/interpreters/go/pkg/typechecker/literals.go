@@ -535,7 +535,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		}
 	}
 	if member, ok := calleeExpr.(*ast.MemberAccessExpression); ok && member != nil {
-		calleeDiags, inferred := c.checkMemberCallTarget(env, member)
+		calleeDiags, inferred := c.checkMemberCallTarget(env, member, e)
 		delete(c.receiverChecks, member.Object)
 		diags = append(diags, calleeDiags...)
 		calleeType = inferred
@@ -629,6 +629,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 	if overloads, ok := calleeType.(FunctionOverloadType); ok {
 		if selected, ok := c.overloadForLambdas(env, e, overloads.Overloads, argsForCheck, argTypesForCheck, expectedReturn); ok {
 			calleeType = selected // called like a function without overloads
+			c.notePooledReceiver(e, selected.pooled)
 		}
 	}
 	if overloads, ok := calleeType.(FunctionOverloadType); ok {
@@ -658,7 +659,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			}
 		}
 		if isUnknownFunctionSignature(fnType) {
-			diags = append(diags, c.checkCallObligations(env, e, fnType)...)
+			diags = append(diags, c.checkCallObligations(env, e, fnType, argTypesForCheck)...)
 			resultType = UnknownType{}
 			c.infer.set(e, resultType)
 			return diags, resultType
@@ -712,7 +713,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 				return c.checkFunctionCallExpressionWithExpectedReturn(env, e, writtenExpectation)
 			}
 		}
-		diags = append(diags, c.checkCallObligations(env, e, instantiated)...)
+		diags = append(diags, c.checkCallObligations(env, e, instantiated, argTypesForCheck)...)
 		diags = append(diags, lambdaDiags...)
 		expectedParams := instantiated.Params
 		for i, argument := range argsForCheck {
@@ -730,7 +731,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		if len(explicitTypeArgs) > 0 {
 			openParams = nil // written arguments leave nothing to infer
 		}
-		argMatches := c.argumentFits(openParams)
+		argMatches := c.argumentFitsCall(e, openParams)
 		argCount := len(argTypesForCheck)
 		paramCount := len(expectedParams)
 		minArgs := paramCount
@@ -775,11 +776,15 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		resultType = c.callResultType(instantiated, argTypesForCheck)
 	} else if applyReturn, applyDiags, matched := c.resolveApplyCall(calleeType, argTypesForCheck, e); matched {
 		diags = append(diags, applyDiags...)
-		diags = append(diags, c.checkCallObligations(env, e, FunctionType{})...)
+		diags = append(diags, c.checkCallObligations(env, e, FunctionType{}, nil)...)
 		resultType = applyReturn
 	} else if !isUnknownType(calleeType) {
+		note := c.uncallableFieldNote(e.Callee)
+		if typeIncludesNil(calleeType) {
+			note += "; it may be nil: test it for nil before the call"
+		}
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: cannot call non-callable value %s (missing Apply implementation)%s", typeName(calleeType), c.uncallableFieldNote(e.Callee)),
+			Message: fmt.Sprintf("typechecker: cannot call non-callable value %s (missing Apply implementation)%s", typeName(calleeType), note),
 			Node:    e.Callee,
 		})
 	}

@@ -37,6 +37,7 @@ type globalScope struct {
 	home          *pkgScope
 	dynamic       bool
 	evalBindings  []string
+	selected      map[string]bool // see selects
 }
 
 var activeGlobals *globalScope

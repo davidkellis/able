@@ -287,6 +287,7 @@ public final class Futures {
         final Thread root;
         Thread scheduled;
         volatile boolean started;
+        private Replacements.Entry replacements;
         private volatile ArrayList<Runnable> listeners;
         Runnable register(Runnable waker) {
             synchronized (this) {
@@ -316,6 +317,7 @@ public final class Futures {
             super(body);
             this.inline=inline;
             this.registered=registered;
+            this.replacements = Replacements.inherited();
             Task<?> parent = inline ? null : current.get();
             this.root = inline ? null : parent == null ? Thread.currentThread() : parent.root;
         }
@@ -335,11 +337,13 @@ public final class Futures {
             }
             if (!inline) current.set(this);
             started = true;
+            Replacements.Entry borrowed = Replacements.start(replacements);
             try { super.run(); }
             finally {
                 // The owned virtual thread has no prior task context and
                 // terminates after this runnable. Borrowed threads restore it.
                 if (!inline && !ownedThread) current.set(parent);
+                if (!ownedThread) Replacements.start(borrowed);
                 if (registered) retire(this);
             }
         }

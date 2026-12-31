@@ -1,0 +1,13 @@
+{
+  "description": "two functions, or a function and a method, with the same parameter types",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_07_defined_twice_diag/main.able:8:1 typechecker: duplicate declaration 'one' (previous declaration at v12/fixtures/exec/07_07_defined_twice_diag/main.able:7:1)",
+      "typechecker: v12/fixtures/exec/07_07_defined_twice_diag/main.able:6:15 typechecker: duplicate declaration 'label' (previous declaration at v12/fixtures/exec/07_07_defined_twice_diag/main.able:5:1)",
+      "typechecker: v12/fixtures/exec/07_07_defined_twice_diag/main.able:10:15 typechecker: duplicate declaration 'twice' (previous declaration at v12/fixtures/exec/07_07_defined_twice_diag/main.able:9:15)",
+      "typechecker: v12/fixtures/exec/07_07_defined_twice_diag/main.able:12:1 typechecker: duplicate declaration 'before' (previous declaration at v12/fixtures/exec/07_07_defined_twice_diag/main.able:11:15)",
+      "typechecker: v12/fixtures/exec/07_07_defined_twice_diag/main.able:15:1 typechecker: duplicate declaration 'get' (previous declaration at v12/fixtures/exec/07_07_defined_twice_diag/main.able:14:17)",
+      "typechecker: v12/fixtures/exec/07_07_defined_twice_diag/main.able:17:15 typechecker: duplicate declaration 'Cat.make' (previous declaration at v12/fixtures/exec/07_07_defined_twice_diag/main.able:16:15)"
+    ]
+  }
+}

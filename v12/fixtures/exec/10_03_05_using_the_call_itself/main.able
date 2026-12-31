@@ -1,0 +1,63 @@
+package exec_10_03_05_using_the_call_itself
+
+## `using` at a call selects what a `using` declaration around only this call
+## would (10.3.5, "the call itself").
+interface Noise for T { fn noise(self: Self) -> String
+  fn twice(self: Self) -> String { self.noise() + self.noise() }
+  fn mix(self: Self, other: Self) -> String { self.noise() + other.noise() } }
+struct Cat { age: i64, name: String }
+struct Dog {}
+struct Box T { value: T }
+impl Noise for Cat { fn noise(self: Self) -> String { "meow" } }
+Loud = impl Noise for Cat { fn noise(self: Self) -> String { "MEOW" } }
+Soft = impl Noise for Cat { fn noise(self: Self) -> String { "mew" } }
+Big = impl Noise for Dog { fn noise(self: Self) -> String { "WUFF" } }
+Any = impl<T> Noise for Box T where T: Noise { fn noise(self: Self) -> String { `[${self.value.noise()}]` } }
+impl Ord for Cat { fn cmp(self: Self, other: Self) -> Ordering { self.name.cmp(other.name) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { self.cmp(other) } }
+impl Eq for Cat { fn eq(self: Self, other: Self) -> bool { self.name == other.name } }
+Oldest = impl Ord for Cat { fn cmp(self: Self, other: Self) -> Ordering { other.age.cmp(self.age) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { other.age.partial_cmp(self.age) } }
+Youngest = impl Ord for Cat { fn cmp(self: Self, other: Self) -> Ordering { self.age.cmp(other.age) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { self.age.partial_cmp(other.age) } }
+fn announce(n: Noise) -> String { `<${n.noise()}>` }
+fn both(a: Noise, b: Noise) -> String { a.noise() + b.noise() }
+fn perhaps(n: ?Noise) -> String { n match { case nil => "none", case x: Noise => x.noise() } }
+fn loudest<T: Noise>(x: T, other: Noise) -> String { x.noise() + other.noise() }
+fn shape(s: String) -> String { s }
+fn names(cats: Array Cat) -> String { s := ""; for c in cats { s = s + c.name }; s }
+methods Dog { fn hear(self: Self, n: Noise) -> String { "dog hears " + n.noise() } }
+fn main() -> void {
+  cat := Cat { age: 3, name: "b" }
+  dog := Dog {}
+  cats := [cat, Cat { age: 9, name: "a" }, Cat { age: 1, name: "c" }]
+  print(cat.noise() using Loud)                       ## MEOW
+  print(cat.twice() using Loud)                       ## MEOWMEOW
+  print(cat.mix(cat) using Loud)                      ## MEOWMEOW
+  print(announce(cat) using Loud)                     ## <MEOW>
+  print(announce(cat))                                ## <meow>
+  print(both(cat, dog) using Loud, Big)               ## MEOWWUFF
+  print(perhaps(cat) using Loud)                      ## MEOW
+  print(loudest(cat, cat) using Loud)                 ## MEOWMEOW
+  print(dog.hear(cat) using Loud)                     ## dog hears MEOW
+  print(Noise.noise(cat) using Loud)                  ## MEOW
+  print(announce(Box { value: cat }) using Any)       ## <[meow]>
+  print(announce(Box { value: cat }) using Any, Loud)       ## <[MEOW]>
+  print(shape(cat.noise() using Loud))                ## MEOW
+  print(announce(if cat.age > 1 { cat } else { cat }) using Loud)       ## <MEOW>
+  maybe: ?Cat := cat
+  print((maybe?.noise() using Loud) or { "nil" })     ## MEOW
+  print(both(announce(cat) |> { s => cat }, cat) using Loud)       ## MEOWMEOW
+  using Soft, Oldest
+  print(cat.noise() using Loud)                       ## MEOW
+  print(announce(cat) using Loud)                     ## <MEOW>
+  print(announce(cat))                                ## <mew>
+  print(names(cats.sorted()))                         ## abc
+  print(names(cats.sorted() using Youngest))          ## cba
+  print(cat.cmp(cats[1]!!) using Youngest)            ## Less { }
+  fn noise(c: Cat) -> String { "function" }
+  print(cat.noise())                                  ## function
+  print(cat.noise() using Loud)                       ## MEOW
+  task := spawn { cat.noise() using Loud }
+  print(task.value()!!)                               ## MEOW
+}

@@ -128,7 +128,7 @@ func (g *gen) emitInterfaceView(got, want valType, at ast.Node) error {
 	name := interfaceViewName(got, valType{kind: kindInterface, class: iface.className}) + "_" + implementationIdentity(iface)
 	view := interfaceView{value: got, iface: iface, layout: layout, captured: true}
 	if _, iterator := iteratorElement(want); iterator {
-		candidate, found, err := g.memberCallable(got, "close", nil, nil)
+		candidate, found, err := g.memberCallable(got, "close", nil, nil, constructMember(nil, "Iterator", "close"))
 		if err != nil {
 			return err
 		}

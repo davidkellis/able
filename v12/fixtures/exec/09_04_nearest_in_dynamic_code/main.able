@@ -1,0 +1,18 @@
+package exec_09_04_nearest_in_dynamic_code
+
+## code loaded at run time
+fn main() -> void {
+  dyn.eval("struct Cat {}
+interface Noise for T { fn noise(self: Self) -> String }
+impl Noise for Cat { fn noise(self: Self) -> String { \"meow\" } }
+interface Shape for T { fn area(self: Self) -> i32 }
+impl Shape for Cat { fn area(self: Self) -> i32 { 7 } }
+fn noise(c: Cat) -> String { \"MINE\" }
+fn label<T>(x: T) -> String { \"general\" }
+fn area<T: Shape>(x: T) -> i32 { x.area() }
+fn yell(c: Cat, n: i32) -> String { \"n\" }")!!
+  print(dyn.eval("Cat {}.noise()")!!)           ## MINE
+  print(dyn.eval("Noise.noise(Cat {})")!!)      ## meow
+  print(dyn.eval("n: Noise := Cat {}; n.noise()")!!)  ## meow
+  print(dyn.eval("area(Cat {})")!!)             ## 7
+}

@@ -99,6 +99,9 @@ func (g *gen) designatedValueIn(scope *designationScope, value valType, depth in
 	}
 	for _, impl := range designations {
 		evidence := namedPrerequisiteEvidence(impl, value)
+		if composed, err := prerequisitesFrom(impl, evidence, designationSelections(designations), depth); err == nil {
+			evidence = composed
+		}
 		if err := ensureNamedImplementation(impl, evidence, g.structs); err != nil {
 			continue
 		}
@@ -113,6 +116,7 @@ func (g *gen) designatedValueIn(scope *designationScope, value valType, depth in
 			for class := range proofClasses([]*ifaceLayout{dictionary}) {
 				attached[class] = true
 			}
+			value.arguments, value.elem = evidence.arguments, evidence.elem
 			value = withSelectedCallDictionary(value, dictionary, dictionary.className)
 		}
 	}
@@ -124,7 +128,7 @@ func (g *gen) designatedValueIn(scope *designationScope, value valType, depth in
 	// obligations on the type arguments in this region too: designate them,
 	// so the implementation or method set is specialized for them.
 	var arguments []valType
-	for index, argument := range value.arguments {
+	for index, argument := range original.arguments {
 		designated := g.designatedValueIn(scope, argument, depth+1)
 		if !sameDictionaries(designated, argument) {
 			if arguments == nil {
@@ -136,8 +140,8 @@ func (g *gen) designatedValueIn(scope *designationScope, value valType, depth in
 	if arguments != nil {
 		value.arguments = arguments
 	}
-	if value.kind == kindArray && value.elem != nil {
-		if elem := g.designatedValueIn(scope, *value.elem, depth+1); !sameDictionaries(elem, *value.elem) {
+	if value.kind == kindArray && original.elem != nil {
+		if elem := g.designatedValueIn(scope, *original.elem, depth+1); !sameDictionaries(elem, *original.elem) {
 			value.elem = &elem
 		}
 	}
@@ -238,7 +242,16 @@ func (g *gen) callDesignations(call *ast.FunctionCall) func(valType) valType {
 	if site == nil {
 		return nil
 	}
-	return func(value valType) valType { return g.designatedValue(site, value) }
+	scope := designationRegionOf[site]
+	if scope.call && len(call.Using) != 0 {
+		scope = scope.parent // the clause's own selections are bound afterwards
+	}
+	return func(value valType) valType {
+		if scope == nil {
+			return value
+		}
+		return g.designatedValueIn(scope, value, 0)
+	}
 }
 
 // callDesignationSite finds the region node of a call. Lowering normalizes

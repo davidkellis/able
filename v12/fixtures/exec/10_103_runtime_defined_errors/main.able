@@ -53,7 +53,7 @@ One8 = impl Shown8 for P8 { fn show(self: Self) -> String { \"1\" } }
 Two8 = impl Shown8 for P8 { fn show(self: Self) -> String { \"2\" } }
 fn shown<T: Shown8>(x: T) -> i32 { 1 }
 "
-  check("One8 (Shown8 for P8) matches no bound of this call", named + "fn other<T: Ord>(x: T) -> i32 { 1 }
+  check("One8 (Shown8 for P8) is not used by this call", named + "fn other<T: Ord>(x: T) -> i32 { 1 }
 fn run() -> i32 { other(1) using One8 }")
   check("One8 and Two8 both match Shown8 for P8", named + "fn run() -> i32 { shown(P8 { x: 1 }) using One8, Two8 }")
   check("P8 does not implement Shown8", named + "fn run() -> i32 { shown(P8 { x: 1 }) }")

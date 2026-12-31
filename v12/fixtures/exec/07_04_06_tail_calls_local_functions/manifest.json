@@ -1,0 +1,16 @@
+{
+  "description": "self tail calls of local functions; each round has its own parameters and variables",
+  "expect": {
+    "stdout": [
+      "5000000050000000",
+      "5000000050000001",
+      "200000000",
+      "g",
+      "33 22 11",
+      "2 1 0",
+      "6 2",
+      "6"
+    ],
+    "exit": 0
+  }
+}

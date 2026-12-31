@@ -20,6 +20,8 @@ func (g *gen) futureHelperType(call *ast.FunctionCall) (valType, bool, error) {
 			return valType{}, true, g.fail(call, "same expects two arguments")
 		}
 		return boolType(), true, nil
+	case replacementStart, replacementEnd:
+		return valType{kind: kindVoid}, true, nil
 	case "future_yield", "future_flush":
 		typ = valType{kind: kindVoid}
 	case "future_cancelled":
@@ -48,6 +50,10 @@ func (g *gen) emitFutureHelper(call *ast.FunctionCall) (valType, bool, error) {
 		// A preemptive runtime may expose zero when no runnable-queue metric is
 		// available (spec 12.2.4). This does not promise task completion.
 		g.a.lconst(0)
+	case replacementStart:
+		return typ, true, g.emitReplace(call)
+	case replacementEnd:
+		g.a.invoke(0xb8, replacementsClass, "end", "()V", false)
 	case "future_flush":
 		g.a.invoke(0xb8, futuresClass, "flush", "()V", false)
 	default:
