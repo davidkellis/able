@@ -1,6 +1,7 @@
 package able.prog;
 
 import java.util.ArrayDeque;
+import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.concurrent.locks.LockSupport;
 
@@ -14,25 +15,33 @@ public final class Chan {
         public final Object value;
         Received(Object value) { this.value = value; }
     }
-    private static final class Sender {
+    /** A task in the queue of a rendezvous channel, and the value it gives or gets. */
+    private static final class Peer {
+        private static final int WAITING = 0, PARKED = 1, MET = 2;
+        private static final AtomicIntegerFieldUpdater<Peer> STATE = AtomicIntegerFieldUpdater.newUpdater(Peer.class, "state");
         final Thread thread = Thread.currentThread();
         Object value;
-        volatile boolean taken;
+        private volatile int state;
+
+        void enter(Object value) {
+            this.value = value;
+            state = WAITING;
+        }
+        boolean met() { return state == MET; }
+        /** Completes the rendezvous, `lock` held; returns the thread to unpark, or null. */
+        Thread meet() { return STATE.getAndSet(this, MET) == PARKED ? thread : null; }
+        void park(Object channel) {
+            if (state == PARKED || STATE.compareAndSet(this, WAITING, PARKED)) LockSupport.park(channel);
+        }
     }
-    private static final class Receiver {
-        final Thread thread = Thread.currentThread();
-        Object value;
-        volatile boolean received;
-    }
-    private static final ThreadLocal<Sender> senderWaiter = ThreadLocal.withInitial(Sender::new);
-    private static final ThreadLocal<Receiver> receiverWaiter = ThreadLocal.withInitial(Receiver::new);
+    private static final ThreadLocal<Peer> peers = ThreadLocal.withInitial(Peer::new);
 
     final int capacity;
     final ReentrantLock lock = new ReentrantLock();
     /** Null for a rendezvous channel. */
     private final BufferedChannel buffered;
-    private final ArrayDeque<Sender> senders = new ArrayDeque<>();
-    private final ArrayDeque<Receiver> receivers = new ArrayDeque<>();
+    private final ArrayDeque<Peer> senders = new ArrayDeque<>(2), receivers = new ArrayDeque<>(2);
+    private final Spinning spinning = new Spinning();
     private volatile boolean closed; // of a rendezvous channel
     private ChannelAwait awaiting; // guarded by `lock`
 
@@ -104,8 +113,8 @@ public final class Chan {
         try {
             if (closed) throw new KernelFailure("ChannelClosed", "close of closed channel");
             closed = true;
-            for (Sender sender : senders) LockSupport.unpark(sender.thread);
-            for (Receiver receiver : receivers) LockSupport.unpark(receiver.thread);
+            for (Peer sender : senders) LockSupport.unpark(sender.thread);
+            for (Peer receiver : receivers) LockSupport.unpark(receiver.thread);
             signalArms();
         } finally { lock.unlock(); }
     }
@@ -198,10 +207,9 @@ public final class Chan {
 
     private Received poll() {
         if (!senders.isEmpty() && !closed) {
-            Sender sender = senders.removeFirst();
+            Peer sender = senders.removeFirst();
             Object value = sender.value;
-            sender.taken = true;
-            LockSupport.unpark(sender.thread);
+            LockSupport.unpark(sender.meet());
             signalArms();
             return new Received(value);
         }
@@ -209,10 +217,9 @@ public final class Chan {
     }
     private boolean deliver(Object value) {
         if (receivers.isEmpty()) return false;
-        Receiver receiver = receivers.removeFirst();
+        Peer receiver = receivers.removeFirst();
         receiver.value = value;
-        receiver.received = true;
-        LockSupport.unpark(receiver.thread);
+        LockSupport.unpark(receiver.meet());
         signalArms();
         return true;
     }
@@ -223,69 +230,97 @@ public final class Chan {
         return new KernelFailure("ChannelSendOnClosed", "send on closed channel");
     }
 
-    // Each ordinary operation owns one reusable node on its logical virtual
-    // thread. Select registrations keep their independent reservation protocol.
-    // Flags publish the committed payload before waking the peer, allowing a
-    // completed handoff to return without reacquiring the channel state lock.
-    private void sendRendezvous(Object value) {
+    // Each ordinary operation uses the one Peer of its task. Select arms keep
+    // their own reservation protocol. A peer that completes the rendezvous
+    // writes the value before the state, so the waiting task returns without
+    // taking the lock again. It is unparked only if it parked, and only after
+    // the lock is free, or it would at once wait for that.
+    private void lockSoon() {
+        for (int i = 0; Spinning.PARALLEL && i < 100; i++) {
+            if (!lock.isLocked() && lock.tryLock()) return;
+            Thread.onSpinWait();
+        }
         lock.lock();
-        Sender sender;
+    }
+    private void sendRendezvous(Object value) {
+        Peer self;
+        lockSoon();
+        Thread met = null;
         try {
             checkOpen();
-            if (deliver(value)) return;
-            sender = senderWaiter.get();
-            sender.value = value;
-            sender.taken = false;
-            senders.addLast(sender);
-            signalArms();
-        } finally { lock.unlock(); }
-        try {
-            for (;;) {
-                if (sender.taken) return;
-                if (closed || Thread.currentThread().isInterrupted()) {
-                    lock.lock();
-                    try {
-                        if (sender.taken) return;
-                        senders.remove(sender);
-                        signalArms();
-                        if (Thread.currentThread().isInterrupted())
-                            throw new KernelFailure("FutureError", "channel send interrupted");
-                        checkOpen();
-                    } finally { lock.unlock(); }
-                }
-                LockSupport.park(this);
+            Peer receiver = receivers.pollFirst();
+            if (receiver != null) {
+                receiver.value = value;
+                met = receiver.meet();
+                signalArms();
+                return;
             }
-        } finally { sender.value = null; }
+            if (awaiting != null && awaiting.send(value)) return;
+            self = peers.get();
+            self.enter(value);
+            senders.addLast(self);
+            signalArms();
+        } finally {
+            lock.unlock();
+            if (met != null) LockSupport.unpark(met);
+        }
+        try { await(self, senders, "channel send interrupted"); }
+        finally { self.value = null; }
     }
 
     private Object receiveRendezvous() {
-        lock.lock();
-        Receiver receiver;
+        Peer self;
+        lockSoon();
+        Thread met = null;
         try {
-            Received ready = poll();
-            if (ready != null || closed) return ready;
-            receiver = receiverWaiter.get();
-            receiver.value = null;
-            receiver.received = false;
-            receivers.addLast(receiver);
-            signalArms();
-        } finally { lock.unlock(); }
-        try {
-            for (;;) {
-                if (receiver.received) return new Received(receiver.value);
-                if (closed || Thread.currentThread().isInterrupted()) {
-                    lock.lock();
-                    try {
-                        if (receiver.received) return new Received(receiver.value);
-                        receivers.remove(receiver);
-                        signalArms();
-                        if (Thread.currentThread().isInterrupted())
-                            throw new KernelFailure("FutureError", "channel receive interrupted");
-                        return null;
-                    } finally { lock.unlock(); }
-                }
-                LockSupport.park(this);
+            if (closed) return null;
+            Peer sender = senders.pollFirst();
+            if (sender != null) {
+                Received ready = new Received(sender.value);
+                met = sender.meet();
+                signalArms();
+                return ready;
             }
-        } finally { receiver.value = null; }
+            Received ready = awaiting == null ? null : awaiting.receive();
+            if (ready != null) return ready;
+            self = peers.get();
+            self.enter(null);
+            receivers.addLast(self);
+            signalArms();
+        } finally {
+            lock.unlock();
+            if (met != null) LockSupport.unpark(met);
+        }
+        try { return await(self, receivers, "channel receive interrupted") ? new Received(self.value) : null; }
+        finally { self.value = null; }
+    }
+
+    /** Waits for the rendezvous of a queued task; false when the channel was closed to a receiver. */
+    private boolean await(Peer self, ArrayDeque<Peer> queue, String interruption) {
+        spin(self);
+        for (;;) {
+            if (self.met()) return true;
+            boolean interrupted = Thread.currentThread().isInterrupted();
+            if (closed || interrupted) {
+                lock.lock();
+                try {
+                    if (self.met()) return true;
+                    queue.remove(self);
+                    signalArms();
+                    if (interrupted) throw new KernelFailure("FutureError", interruption);
+                    if (queue == senders) checkOpen();
+                    return false;
+                } finally { lock.unlock(); }
+            }
+            self.park(this);
+        }
+    }
+    private void spin(Peer self) {
+        for (int i = 0, budget = spinning.budget(); i < budget; i++) {
+            if (self.met()) { spinning.succeeded(); return; }
+            if (Spinning.crowded(i)) return;
+            Thread.onSpinWait();
+        }
+        spinning.failed();
     }
 }

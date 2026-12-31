@@ -12,13 +12,13 @@ import java.util.concurrent.atomic.AtomicIntegerArray;
 import java.util.concurrent.locks.LockSupport;
 
 /**
- * Randomized races on buffered channels. Each check would hang (a lost
+ * Randomized races on channels, most of them buffered. Each check would hang (a lost
  * wake-up), lose or duplicate a value, break the per-sender order, or see an
- * unpublished payload if the protocol in BufferedChannel were wrong.
+ * unpublished payload if the protocol in BufferedChannel or Chan were wrong.
  * usage: BufferedChannelStress MILLISECONDS [seed]
  */
 public final class BufferedChannelStress {
-    private static final int[] CAPACITIES = {1, 1, 2, 3, 7, 16, 17, 40, 200};
+    private static final int[] CAPACITIES = {0, 1, 1, 2, 3, 7, 16, 17, 40, 200};
 
     private static final boolean ONE_CARRIER = Integer.getInteger("jdk.virtualThreadScheduler.parallelism", 2) == 1;
     // Two tasks that only yield can starve a third on a single carrier.
@@ -63,6 +63,11 @@ public final class BufferedChannelStress {
             }
         };
     }
+    // Two tasks that only try never meet on a channel without a buffer.
+    private static int way(SplittableRandom random, int capacity) {
+        int way = Math.max(0, random.nextInt(6) - 3);
+        return capacity == 0 && way == 1 ? 0 : way;
+    }
     /** Sends in one of the ways a program can. */
     private static void send(Chan channel, Object value, int way) throws Exception {
         if (way == 1) while (!channel.trySend(value)) pause();
@@ -88,12 +93,13 @@ public final class BufferedChannelStress {
 
     /** Every value arrives once, in its sender's order; close ends every receiver. */
     private static void deliver(SplittableRandom random) throws Exception {
-        Chan channel = Chan.create(CAPACITIES[random.nextInt(CAPACITIES.length)]);
+        int capacity = CAPACITIES[random.nextInt(CAPACITIES.length)];
+        Chan channel = Chan.create(capacity);
         int senders = 1 + random.nextInt(6), receivers = 1 + random.nextInt(6), count = 50 + random.nextInt(400);
         AtomicIntegerArray seen = new AtomicIntegerArray(senders * count);
         List<FutureTask<Object>> sending = new ArrayList<>(), receiving = new ArrayList<>();
         for (int r = 0; r < receivers; r++) {
-            int way = Math.max(0, random.nextInt(6) - 3);
+            int way = way(random, capacity);
             receiving.add(start(null, () -> {
                 int[] last = new int[senders];
                 java.util.Arrays.fill(last, -1);
@@ -108,7 +114,7 @@ public final class BufferedChannelStress {
             }));
         }
         for (int s = 0; s < senders; s++) {
-            int sender = s, way = Math.max(0, random.nextInt(6) - 3);
+            int sender = s, way = way(random, capacity);
             sending.add(start(null, () -> {
                 for (int i = 0; i < count; i++) send(channel, new Item(sender, i), way);
                 return null;
@@ -327,7 +333,63 @@ public final class BufferedChannelStress {
         finish(receiver, "probing receiver");
     }
 
-    public static void main(String[] args) throws Exception {
+    /** What senders write and what receivers write must be on lines of their own, also for a prefetcher of pairs. */
+    @SuppressWarnings("removal")
+    private static void layout() throws Exception {
+        var field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        field.setAccessible(true);
+        var unsafe = (sun.misc.Unsafe) field.get(null);
+        long[][] range = {{Long.MAX_VALUE, 0}, {Long.MAX_VALUE, 0}, {Long.MAX_VALUE, 0}};
+        Class<?>[] owners = {ChannelState.Shared.class, ChannelState.Senders.class, ChannelState.Receivers.class};
+        for (int i = 0; i < owners.length; i++)
+            for (var member : owners[i].getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(member.getModifiers())) continue;
+                long offset = unsafe.objectFieldOffset(member);
+                range[i][0] = Math.min(range[i][0], offset);
+                range[i][1] = Math.max(range[i][1], offset);
+            }
+        for (int i = 1; i < range.length; i++)
+            check(range[i][0] - range[i - 1][1] >= 120, "fields of " + owners[i].getSimpleName() + " are too near to the others");
+    }
+
+    /** Tasks that wait for long use no processor. */
+    private static void idle() throws Exception {
+        List<Thread> threads = new ArrayList<>();
+        List<Chan> channels = new ArrayList<>();
+        for (int capacity : new int[]{0, 1, 200}) {
+            Chan empty = Chan.create(capacity), full = Chan.create(capacity);
+            for (int i = 0; i < capacity; i++) full.send("v");
+            channels.add(empty);
+            channels.add(full);
+            for (int i = 0; i < 3; i++) {
+                start(threads, () -> empty.receive());
+                start(threads, () -> { full.send("w"); return null; });
+                start(threads, () -> choose(arm(empty, false, null)));
+            }
+        }
+        var system = (com.sun.management.OperatingSystemMXBean) java.lang.management.ManagementFactory.getOperatingSystemMXBean();
+        long used = Long.MAX_VALUE;
+        // The first tries still see the compiler at work.
+        for (int i = 0; i < 20 && used > 20_000_000; i++) {
+            long before = system.getProcessCpuTime();
+            Thread.sleep(200);
+            used = system.getProcessCpuTime() - before;
+        }
+        check(used <= 20_000_000, "waiting tasks used " + used + " ns of processor time in 200 ms");
+        for (Thread thread : threads) check(thread.getState() == Thread.State.WAITING, "a waiting task is " + thread.getState());
+        for (Chan channel : channels) channel.close();
+    }
+
+    public static void main(String[] args) throws Throwable {
+        // On the scheduler of Able programs, spinning tasks heed waiting ones.
+        if (!Boolean.getBoolean("scheduler")) { run(args); return; }
+        Futures.runMain(() -> {
+            try { run(args); } catch (Exception failure) { throw new AssertionError(failure); }
+        });
+    }
+    private static void run(String[] args) throws Exception {
+        layout();
+        idle();
         long end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(Long.parseLong(args[0]));
         long seed = args.length > 1 ? Long.parseLong(args[1]) : System.nanoTime();
         SplittableRandom random = new SplittableRandom(seed);
