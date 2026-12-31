@@ -493,8 +493,8 @@ func TestEmptyArrayLiteralDefaultsToUnknownElement(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 0 {
-		t.Fatalf("expected no diagnostics, got %v", diags)
+	if len(diags) != 1 || !strings.Contains(diags[0].Message, "cannot infer the element type of []") {
+		t.Fatalf("expected the open element type to be reported, got %v", diags)
 	}
 	arrType, ok := checker.infer[arr]
 	if !ok {

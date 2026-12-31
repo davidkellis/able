@@ -88,7 +88,10 @@ func factTypeExpression(typ typechecker.Type) (ast.TypeExpression, bool) {
 	case typechecker.AliasType:
 		return factTypeExpression(t.Target)
 	case typechecker.UnionType:
-		return ast.Ty(t.UnionName), len(t.TypeParams) == 0
+		if len(t.TypeParams) != 0 {
+			return nil, false
+		}
+		return factAppliedType(ast.Ty(t.UnionName), typechecker.UnionArguments(t))
 	case typechecker.TypeParameterType:
 		return ast.Ty(t.ParameterName), true
 	case typechecker.ArrayType:

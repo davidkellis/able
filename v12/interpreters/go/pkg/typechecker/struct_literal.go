@@ -364,6 +364,9 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 		TypeArgs:   typeArgs,
 	}
 	c.infer.set(expr, instance)
+	if hasInfo && len(structInfo.TypeParams) > 0 && c.openStructValue(expr, valueTypes) {
+		c.noteOpenValue(expr, instance)
+	}
 	return diags, instance
 }
 

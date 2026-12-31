@@ -373,6 +373,9 @@ func (g *gen) prescan(fn *ast.FunctionDefinition) error {
 	g.noteReturnedBindingContexts(fn.Body)
 	err := g.scanStmts(fn.Body.Body)
 	g.hint, g.hinted = savedHint, hadHint
+	if tail := resultExpression(fn.Body); err == nil && fn.ReturnType == nil && !g.fn.inferReturn && g.openEmptyLiteral(tail) {
+		err = g.adoptSiblingType(tail, siblingTypes{g.fn.ret}) // the other results gave the type
+	}
 	if err != nil {
 		return err
 	}

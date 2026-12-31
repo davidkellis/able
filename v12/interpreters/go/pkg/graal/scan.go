@@ -120,6 +120,11 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 		if err != nil && checkedLaterUse.table != nil {
 			// What the checker found out holds; the probes below know less.
 			if context, found := g.laterUseContext(id); found {
+				if lambda, ok := n.Right.(*ast.LambdaExpression); ok && context.kind == kindFunc {
+					if err := g.noteExpectedLambda(lambda, context); err != nil {
+						return err
+					}
+				}
 				previous, hinted := g.hint, g.hinted
 				g.hint, g.hinted = context, true
 				defer func() { g.hint, g.hinted = previous, hinted }()
@@ -152,6 +157,11 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 		}
 		if err != nil {
 			if context, found := g.laterUseContext(id); found {
+				if lambda, ok := n.Right.(*ast.LambdaExpression); ok && context.kind == kindFunc {
+					if err := g.noteExpectedLambda(lambda, context); err != nil {
+						return err
+					}
+				}
 				previous, hinted := g.hint, g.hinted
 				g.hint, g.hinted = context, true
 				defer func() { g.hint, g.hinted = previous, hinted }()

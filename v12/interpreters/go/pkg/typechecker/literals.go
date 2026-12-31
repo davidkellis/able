@@ -492,6 +492,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			resultType = safeAccessValueType(resultType)
 			c.infer.set(e, resultType)
 		}
+		c.noteOpenCall(e, resultType)
 	}()
 	var builtinName string
 	if ident, ok := e.Callee.(*ast.Identifier); ok && ident != nil {
@@ -674,6 +675,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		}
 		diags = append(diags, instDiags...)
 		c.recordCallableSelection(e, instantiated.Definition)
+		c.narrowLocalsFromArguments(env, argsForCheck, instantiated.Params)
 		if member, ok := e.Callee.(*ast.MemberAccessExpression); ok {
 			c.narrowLocalFromMethodCall(env, member, argsForCheck, argTypesForCheck, expectedReturn)
 		}

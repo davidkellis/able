@@ -772,7 +772,7 @@ func emitThrowMessage(a *assembler, className, message string) {
 func (g *gen) matchValueType(expr *ast.MatchExpression) (valType, error) {
 	armTypes := make([]valType, 0, len(expr.Clauses))
 	armResults := make([]ast.Expression, 0, len(expr.Clauses))
-	var arrays siblingArray
+	var siblings siblingTypes
 	var open []*ast.MatchClause
 	clauses := g.liveClauses(expr)
 	for i := 0; i < len(clauses)+len(open); i++ {
@@ -781,7 +781,9 @@ func (g *gen) matchValueType(expr *ast.MatchExpression) (valType, error) {
 			clause = clauses[i]
 		} else {
 			clause = open[i-len(clauses)]
-			g.adoptSiblingArray(resultExpression(clause.Body), arrays)
+			if err := g.adoptSiblingType(resultExpression(clause.Body), siblings); err != nil {
+				return valType{}, err
+			}
 		}
 		if clause == nil || clause.Body == nil {
 			return valType{}, g.fail(expr, "match clause is missing")
@@ -789,7 +791,7 @@ func (g *gen) matchValueType(expr *ast.MatchExpression) (valType, error) {
 		if _, raised := raiseBlock(clause.Body); raised {
 			continue
 		}
-		if i < len(clauses) && g.openEmptyArray(resultExpression(clause.Body)) {
+		if i < len(clauses) && g.openEmptyLiteral(resultExpression(clause.Body)) {
 			open = append(open, clause)
 			continue
 		}
@@ -804,7 +806,7 @@ func (g *gen) matchValueType(expr *ast.MatchExpression) (valType, error) {
 		if err != nil {
 			return valType{}, err
 		}
-		arrays.add(typ)
+		siblings.add(typ)
 		armTypes = append(armTypes, typ)
 		armResults = append(armResults, resultExpression(clause.Body))
 	}

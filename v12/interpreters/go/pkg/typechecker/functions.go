@@ -84,6 +84,8 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 	var diags []Diagnostic
 	c.pushConstraintScope(fnType.TypeParams, fnType.Where)
 	defer c.popConstraintScope()
+	openBefore := len(c.openValues)
+	defer func() { c.openValues = c.openValues[:openBefore] }()
 	diags = append(diags, repeatedParameterDiagnostics(def.Params)...)
 
 	// Bind parameters using the collected signature when available.
@@ -151,11 +153,15 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 			// a function that returns void.
 			bodyType = UnknownType{}
 		}
+		result := expectedReturn
+		if !isVoidType(expectedReturn) {
+			result = nil // a written result determines the values returned
+		}
 		if def.ReturnType == nil && isUnknownType(expectedReturn) {
 			// A local declaration starts with an unknown result so its body can
 			// refer to itself and its peers. Publish all anchored return paths for
 			// subsequent calls and escaped values in the declaration's scope.
-			result := c.inferredBodyResult(def.Body, bodyType)
+			result = c.inferredBodyResult(def.Body, bodyType)
 			if c.bodyResults != nil {
 				c.bodyResults[def] = result
 			}
@@ -165,6 +171,9 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 				fnType.Return = result
 				env.Assign(def.ID.Name, fnType)
 			}
+		}
+		if len(diags) == 0 {
+			diags = c.openValueDiagnostics(openBefore, def.Body, result)
 		}
 
 		if expectedReturn != nil && !isUnknownType(expectedReturn) && bodyType != nil && !isUnknownType(bodyType) {

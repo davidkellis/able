@@ -64,6 +64,7 @@ type Checker struct {
 	structBoundsChecked        map[ast.TypeExpression]bool
 	structBoundFailures        map[string]bool
 	pendingLocals              []pendingLocal
+	openValues                 []ast.Expression // open_values.go
 	// laterUseTypes maps a pending declaration's name to the type a later
 	// use determined for it (spec §5.1.2), for compilers lowering the source.
 	laterUseTypes  InferenceMap
@@ -258,6 +259,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.methodSets = nil
 	c.obligations = nil
 	c.pendingGenericLiterals = nil
+	c.openValues = nil
 	c.constraintStack = nil
 	c.bodySelf = nil
 	c.allowDynamicLookups = false
@@ -325,6 +327,10 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 			c.designations = c.topLevelDesignationsFor(fileDesignations, stmt)
 			c.packageVariables.begin(stmt)
 			found[i] = c.checkStatement(env, stmt)
+			if len(found[i]) == 0 && !declarations {
+				found[i] = c.openValueDiagnostics(0, stmt, StructType{StructName: "void"})
+			}
+			c.openValues = c.openValues[:0]
 			c.recordModuleBindings(env, stmt)
 		}
 	}

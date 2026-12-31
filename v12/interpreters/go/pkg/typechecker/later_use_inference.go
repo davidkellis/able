@@ -31,10 +31,11 @@ type pendingLocal struct {
 }
 
 // openDeclaration returns the name that decl declares if its value leaves type
-// arguments undetermined.
-func (c *Checker) openDeclaration(env *Environment, decl *ast.AssignmentExpression, typ Type) (*ast.Identifier, bool) {
+// arguments undetermined. values are the open values noted before the value was
+// checked.
+func (c *Checker) openDeclaration(env *Environment, decl *ast.AssignmentExpression, typ Type, values int) (*ast.Identifier, bool) {
 	ident, ok := decl.Left.(*ast.Identifier)
-	if !ok || ident == nil || ident.Name == "" || ident.Name == "_" || !c.undeterminedConstructor(decl.Right) || !c.typeUndetermined(typ) {
+	if !ok || ident == nil || ident.Name == "" || ident.Name == "_" || !c.typeUndetermined(typ) && !c.openLambdaResult(typ) || !c.undeterminedConstructor(decl.Right) && !c.openValueReaches(values, decl.Right) {
 		return nil, false
 	}
 	// An undefined owner (`Array` without its import) is already reported.
@@ -50,8 +51,8 @@ func (c *Checker) openDeclaration(env *Environment, decl *ast.AssignmentExpressi
 }
 
 // notePendingLocal records a declaration whose type is still undetermined.
-func (c *Checker) notePendingLocal(env *Environment, decl *ast.AssignmentExpression, typ Type) bool {
-	ident, open := c.openDeclaration(env, decl, typ)
+func (c *Checker) notePendingLocal(env *Environment, decl *ast.AssignmentExpression, typ Type, values int) bool {
+	ident, open := c.openDeclaration(env, decl, typ, values)
 	if !open {
 		return false
 	}
@@ -107,7 +108,7 @@ func (c *Checker) leavesResultOpen(call *ast.FunctionCall) bool {
 		return false
 	}
 	for _, arg := range call.Arguments {
-		if typ, known := c.infer.get(arg); !known || typeMentionsUnknown(typ) {
+		if typ, known := c.infer.get(arg); !known || typeMentionsUnknown(typ) || containsUnknownType(typ) {
 			return false
 		}
 	}
@@ -156,6 +157,18 @@ func (c *Checker) typeUndetermined(t Type) bool {
 			for _, arg := range v.TypeArgs {
 				walk(arg)
 			}
+		case UnionType:
+			for _, arg := range v.arguments {
+				walk(arg)
+			}
+		case UnionLiteralType:
+			for _, member := range v.Members {
+				walk(member)
+			}
+		case FutureType:
+			walk(v.Result)
+		case IteratorType:
+			walk(v.Element)
 		}
 	}
 	walk(t)
@@ -196,7 +209,7 @@ func sameBindingType(a, b Type) bool {
 // weak narrowing (from untyped literals only) keeps the binding open to a
 // later use that differs only in numeric types.
 func (c *Checker) narrowLocal(pending *pendingLocal, ident *ast.Identifier, narrowed Type, weak bool) bool {
-	if narrowed == nil || c.typeUndetermined(narrowed) {
+	if narrowed == nil || c.typeUndetermined(narrowed) || c.openLambdaResult(narrowed) {
 		return false
 	}
 	if pending.weak != nil && !sameBindingType(pending.weak, narrowed) && !sameNumericShape(pending.weak, narrowed) {
@@ -249,6 +262,24 @@ func (c *Checker) narrowLocalFromExpected(env *Environment, expr ast.Expression,
 		return
 	}
 	c.narrowLocal(pending, ident, expected, false)
+}
+
+// narrowLocalsFromArguments determines the pending locals passed to a generic
+// function whose other arguments bind its type parameters (`put(xs, 3)` with
+// `put<T>(xs: Array T, x: T)`).
+func (c *Checker) narrowLocalsFromArguments(env *Environment, args []ast.Expression, params []Type) {
+	if len(c.pendingLocals) == 0 {
+		return
+	}
+	for i, arg := range args {
+		ident, ok := arg.(*ast.Identifier)
+		if !ok || i >= len(params) || params[i] == nil {
+			continue
+		}
+		if pending, current := c.pendingLocalRecord(env, ident.Name); pending != nil && !isTypeParameter(params[i]) && invariantTypeEquivalent(current, params[i]) {
+			c.narrowLocal(pending, ident, params[i], false)
+		}
+	}
 }
 
 // narrowLocalFromMethodCall solves a methods block's type parameters from a

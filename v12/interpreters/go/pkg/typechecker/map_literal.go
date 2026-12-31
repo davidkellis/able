@@ -133,5 +133,8 @@ func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, exp
 		}
 	}
 	c.infer.set(literal, result)
+	if len(literal.Elements) == 0 {
+		c.noteOpenValue(literal, result)
+	}
 	return diags, result
 }
