@@ -29,7 +29,7 @@ public final class DynResults {
                     result.put(row[0], new Encoder(row[1], row[2].equals("1"), new String(Base64.getUrlDecoder().decode(row[3]), StandardCharsets.UTF_8)));
                 }
                 return Map.copyOf(result);
-            } catch (Exception | LinkageError failure) { return Map.of(); }
+            } catch (Exception | LinkageError failure) { throw DynArguments.unlinked(owner, failure); }
         }
     };
 
@@ -79,6 +79,6 @@ public final class DynResults {
             target = MethodHandles.filterReturnValue(target, pack);
             if (declaration != null) declaration = declaration.substring(0, declaration.indexOf(")->") + 3) + "encoded";
             return new Encoded(target, declaration);
-        } catch (ReflectiveOperationException | LinkageError failure) { return null; }
+        } catch (ReflectiveOperationException | LinkageError failure) { throw DynArguments.unlinked(owner, failure); }
     }
 }

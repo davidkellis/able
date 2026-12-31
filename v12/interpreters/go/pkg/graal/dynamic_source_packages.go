@@ -32,9 +32,13 @@ func withSourceContext(body []byte, entry string) ([]byte, error) {
 	return withJarMetadata(body, sourceContextPath, []byte("ABLE-JVM-SOURCE-CONTEXT-1\n"+abs+"\n"+profile))
 }
 
+func compileSourcePackage(name, contextEntry string) ([]byte, error) {
+	return withDeadCodeFallback(func() ([]byte, error) { return compileSourcePackageBody(name, contextEntry) })
+}
+
 // The wrapper is a loader entry only. Its package and initializer never enter
 // the generated program; the requested package becomes the compilation entry.
-func compileSourcePackage(name, contextEntry string) ([]byte, error) {
+func compileSourcePackageBody(name, contextEntry string) ([]byte, error) {
 	resetCompileState()
 	mp, err := parser.NewModuleParser()
 	if err != nil {

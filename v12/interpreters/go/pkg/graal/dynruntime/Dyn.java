@@ -274,7 +274,8 @@ public final class Dyn {
 	/**
 	 * A public method of the package that declares the value's type: its method
 	 * set is visible wherever the value is (spec 9.4), whether or not the
-	 * calling code could name it when it was compiled.
+	 * calling code could name it when it was compiled. A package that cannot be
+	 * read raises an error that says why.
 	 */
 	static FieldValue declaredMethod(Object value, String name) {
 		Class<?> type = value.getClass();
@@ -284,7 +285,10 @@ public final class Dyn {
 		String pkg = NominalClasses.packageOf(type);
 		if (pkg == null) return null;
 		try { DynSource.load(type, pkg); }
-		catch (IllegalStateException unavailable) { return null; }
+		catch (IllegalStateException unavailable) {
+			String member = name.startsWith(IMPLEMENTATION) ? name.substring(IMPLEMENTATION.length()) : name;
+			throw new KernelFailure("FieldError", "cannot look for '" + member + "' in package " + pkg + ": " + unavailable.getMessage());
+		}
 		Symbol symbol = symbols.get(pkg + "." + name);
 		method = symbol == null ? null : symbol.method(type);
 		if (method == null) return null; // A later definition can add it.
