@@ -48,10 +48,11 @@ func (c *Checker) inferModuleReturns(env *Environment, module *ast.Module, fileD
 	c.inferredReturns = map[*ast.FunctionDefinition]struct{}{}
 	c.methodOwners = map[*ast.FunctionDefinition]ast.Statement{}
 	candidates := c.returnInferenceCandidates(module)
-	if len(candidates) == 0 {
+	variables := c.packageVariables
+	if len(candidates) == 0 && !variables.needTypesEarly(module) {
 		return nil
 	}
-	units := returnInferenceUnits(candidates)
+	units := packageInferenceUnits(variables, candidates)
 
 	spec := c.speculativeChecker()
 	spec.bodyResults = map[*ast.FunctionDefinition]Type{}
@@ -67,11 +68,13 @@ func (c *Checker) inferModuleReturns(env *Environment, module *ast.Module, fileD
 	}
 	saved := saveCallAnnotations(touched...)
 	defer saved.restore()
-	// Package-level bindings first, so bodies see their types.
-	for _, stmt := range module.Body {
-		if assignment, ok := stmt.(*ast.AssignmentExpression); ok {
-			spec.designations = spec.topLevelDesignationsFor(fileDesignations, stmt)
-			spec.checkStatement(specEnv, assignment)
+	variables.uses = map[*ast.Identifier]bool{}
+	defer func() { variables.uses = nil }()
+	for _, decl := range variables.statements {
+		if typ, ok := spec.annotatedPackageVariable(specEnv, decl); ok {
+			for _, id := range variables.names[decl] {
+				variables.publish(id, typ)
+			}
 		}
 	}
 
@@ -89,11 +92,49 @@ func (c *Checker) inferModuleReturns(env *Environment, module *ast.Module, fileD
 		method:     func(def *ast.FunctionDefinition) bool { return c.methodOwners[def] != nil },
 		selections: func() CallableSelectionMap { return spec.callableSelections },
 	}
-	var diags []Diagnostic
-	for _, unit := range units {
-		diags = append(diags, c.inferUnitReturns(host, unit)...)
+	inferVariable := func(decl *ast.AssignmentExpression) bool {
+		if inferenceBody(decl) == nil {
+			if _, typed := decl.Left.(*ast.TypedPattern).Pattern.(*ast.Identifier); typed {
+				return false
+			}
+		}
+		spec.designations = spec.topLevelDesignationsFor(fileDesignations, decl)
+		return spec.inferPackageVariable(specEnv, decl)
 	}
-	return append(diags, c.uncalledCycleDiagnostics(module, units, spec.callableSelections)...)
+	var diags []Diagnostic
+	var functionUnits []returnInferenceUnit
+	for _, unit := range units {
+		var functions []*ast.FunctionDefinition
+		var declarations []*ast.AssignmentExpression
+		for _, node := range unit {
+			switch node := node.(type) {
+			case *ast.FunctionDefinition:
+				functions = append(functions, node)
+			case *ast.AssignmentExpression:
+				declarations = append(declarations, node)
+			}
+		}
+		parts := returnInferenceUnits(functions)
+		functionUnits = append(functionUnits, parts...)
+		// Members that only share a name settle within one pass each.
+		var found []Diagnostic
+		for pass := 0; pass <= len(declarations); pass++ {
+			changed := false
+			for _, decl := range declarations {
+				changed = inferVariable(decl) || changed
+			}
+			if pass > 0 && !changed {
+				break
+			}
+			found = nil
+			for _, part := range parts {
+				found = append(found, c.inferUnitReturns(host, part)...)
+			}
+		}
+		diags = append(diags, found...)
+	}
+	diags = append(diags, spec.packageVariableCycles(units)...)
+	return append(diags, c.uncalledCycleDiagnostics(module, functionUnits, spec.callableSelections)...)
 }
 
 func (c *Checker) returnInferenceCandidates(module *ast.Module) []*ast.FunctionDefinition {
@@ -152,15 +193,15 @@ func returnInferenceUnits(candidates []*ast.FunctionDefinition) []returnInferenc
 // stronglyConnected returns the strongly connected components of the graph,
 // callee first (Tarjan's algorithm emits them that way), each in the order
 // of nodes.
-func stronglyConnected(nodes []*ast.FunctionDefinition, edges map[*ast.FunctionDefinition][]*ast.FunctionDefinition) [][]*ast.FunctionDefinition {
-	index := map[*ast.FunctionDefinition]int{}
-	low := map[*ast.FunctionDefinition]int{}
-	onStack := map[*ast.FunctionDefinition]bool{}
-	var stack []*ast.FunctionDefinition
-	var components [][]*ast.FunctionDefinition
+func stronglyConnected[N comparable](nodes []N, edges map[N][]N) [][]N {
+	index := map[N]int{}
+	low := map[N]int{}
+	onStack := map[N]bool{}
+	var stack []N
+	var components [][]N
 	next := 0
-	var visit func(def *ast.FunctionDefinition)
-	visit = func(def *ast.FunctionDefinition) {
+	var visit func(def N)
+	visit = func(def N) {
 		index[def], low[def] = next, next
 		next++
 		stack = append(stack, def)
@@ -176,7 +217,7 @@ func stronglyConnected(nodes []*ast.FunctionDefinition, edges map[*ast.FunctionD
 		if low[def] != index[def] {
 			return
 		}
-		members := map[*ast.FunctionDefinition]bool{}
+		members := map[N]bool{}
 		for {
 			top := stack[len(stack)-1]
 			stack = stack[:len(stack)-1]
@@ -187,7 +228,7 @@ func stronglyConnected(nodes []*ast.FunctionDefinition, edges map[*ast.FunctionD
 			}
 		}
 		// Source order, for stable diagnostics.
-		ordered := make([]*ast.FunctionDefinition, 0, len(members))
+		ordered := make([]N, 0, len(members))
 		for _, node := range nodes {
 			if members[node] {
 				ordered = append(ordered, node)

@@ -85,6 +85,24 @@ func (g *gen) functionCarrierAdapter(class string, got, want valType, at ast.Nod
 		methods: []methodInfo{constructor, call}}, want)
 }
 
+// convertibleFunction reports that a value of the function type got is accepted
+// where want is expected, as a lambda that only calls it would be (spec
+// 7.2.4): what the caller passes converts to got's parameters, and got's result
+// converts as at a `return`. The adapter makes both conversions.
+func convertibleFunction(got, want valType, structs map[string]*structLayout) bool {
+	from, fromOK := knownFunctionShape(got)
+	to, toOK := knownFunctionShape(want)
+	if got.kind != kindFunc || want.kind != kindFunc || !fromOK || !toOK || len(from.params) != len(to.params) {
+		return false
+	}
+	for i, passed := range to.params {
+		if (from.params[i].kind == kindUnit) != (passed.kind == kindUnit) || !assignableType(passed, from.params[i], structs) {
+			return false
+		}
+	}
+	return assignableType(from.ret, to.ret, structs)
+}
+
 // erasedFunctionCarrier reports a function value whose shape differs from
 // the expected one only where one side holds an open value: a callback
 // built at a concrete instantiation passed to an erased polymorphic

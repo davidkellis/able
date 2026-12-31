@@ -1229,5 +1229,13 @@
   {"id": "exec/11_03_error_without_cause", "status": "seeded", "spec_sections": ["11.2", "11.3"], "focus": "an Error implementation without cause has none"},
   {"id": "exec/06_12_struct_text_field_order", "status": "seeded", "spec_sections": ["6.12"], "focus": "the text of a struct has its fields in declared order"},
   {"id": "exec/13_72_own_names_before_wildcard", "status": "seeded", "spec_sections": ["13.4"], "focus": "own names win over those of a wildcard import"},
-  {"id": "exec/13_73_source_directory", "status": "seeded", "spec_sections": ["13.1", "13.2"], "focus": "src beside package.yml is where package names start"}
+  {"id": "exec/13_73_source_directory", "status": "seeded", "spec_sections": ["13.1", "13.2"], "focus": "src beside package.yml is where package names start"},
+  {"id": "exec/14_01_array_display_diag", "status": "seeded", "spec_sections": ["14.1.6"], "focus": "An array of elements without Display has no Display"},
+  {"id": "exec/14_01_array_display", "status": "seeded", "spec_sections": ["14.1.6"], "focus": "An array implements Display when its elements do, with the text print gives it"},
+  {"id": "exec/05_01_later_use_index_forms", "status": "seeded", "spec_sections": ["5.1.2", "14.1.1"], "focus": "Index reads and assignments settle a type as the calls they stand for"},
+  {"id": "exec/05_01_later_use_index_forms_diag", "status": "seeded", "spec_sections": ["5.1.2"], "focus": "Index forms that disagree or determine nothing"},
+  {"id": "exec/07_02_04_function_conversions_diag", "status": "seeded", "spec_sections": ["7.2.4", "7.7"], "focus": "Function values that do not convert, and types that hold functions"},
+  {"id": "exec/07_02_04_function_conversions", "status": "seeded", "spec_sections": ["7.2.4", "7.7"], "focus": "A function value is accepted where a lambda that only calls it would be"},
+  {"id": "exec/05_01_package_variables_any_order", "status": "seeded", "spec_sections": ["5.1.4"], "focus": "Package variables above their declaration"},
+  {"id": "exec/05_01_package_variables_any_order_diag", "status": "seeded", "spec_sections": ["5.1.4"], "focus": "Package variables above their declaration"}
 ]

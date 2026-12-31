@@ -19,8 +19,11 @@ func (c *Checker) contextualFunctionValue(expr ast.Expression, actual Type, expe
 		return nil, actual
 	}
 	best, message := c.selectContextualOverload(expr, declarations, expected.Params, expected.Return)
+	if converted, ok := c.convertedOverload(declarations, expected); ok && message != "" {
+		return nil, converted
+	}
 	if message == "" {
-		if exactTypeEquivalent(best, expected) {
+		if exactTypeEquivalent(best, expected) || c.functionConverts(best, expected) {
 			return nil, best
 		}
 		message = fmt.Sprintf("typechecker: callable value has type %s, expected %s",
@@ -28,6 +31,22 @@ func (c *Checker) contextualFunctionValue(expr ast.Expression, actual Type, expe
 	}
 	return []Diagnostic{{Severity: SeverityError, Code: DiagnosticCodeCallableSignatureMismatch,
 		Message: message, Node: expr}}, expected
+}
+
+// convertedOverload is the one declaration whose value converts to expected,
+// for the case that none has its parameter types.
+func (c *Checker) convertedOverload(declarations []FunctionType, expected FunctionType) (Type, bool) {
+	var found Type
+	for _, fn := range declarations {
+		if !c.functionConverts(fn, expected) {
+			continue
+		}
+		if found != nil {
+			return nil, false
+		}
+		found = fn
+	}
+	return found, found != nil
 }
 
 // selectContextualOverload picks the declaration with exactly these parameter

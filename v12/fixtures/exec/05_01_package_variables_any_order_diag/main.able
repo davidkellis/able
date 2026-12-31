@@ -1,0 +1,16 @@
+## Spec 5.1.4: start-up runs from top to bottom, and a type that depends on
+## itself needs an annotation.
+
+fn next() { SEED + 1 }
+FIRST := SECOND + 1
+SECOND := 2
+TALLY += 1
+STATE = "x"
+STATE := "y"
+TALLY := 1
+SEED := next()
+OWN := OWN + 1
+FAR := `${ELSEWHERE}`
+
+fn change() -> void { SECOND = "text" }
+fn main() -> void { print(FIRST) }

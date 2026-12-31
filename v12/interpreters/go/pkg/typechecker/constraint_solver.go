@@ -305,13 +305,10 @@ func (c *Checker) typeImplementsInterfaceUncached(subject Type, iface InterfaceT
 	}
 	if ok, detail := c.methodSetProvidesInterface(subject, iface, args); ok {
 		return true, ""
-	} else if detail != "" && implDetail == "" {
-		return false, detail
+	} else if detail != "" && (implDetail == "" || !strings.HasSuffix(detail, "' not provided")) {
+		return false, detail // else the implementation that nearly fits says more
 	}
-	if implDetail != "" { // An implementation whose bounds fail says more.
-		return false, implDetail
-	}
-	return false, ""
+	return false, implDetail
 }
 
 func implementsIntrinsicInterface(subject Type, interfaceName string, args []Type) bool {

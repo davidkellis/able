@@ -1,4 +1,4 @@
-## Collection equality and hashing (spec 14.1.5). `==` on an Eq type is
+## Collection equality, hashing and text (spec 14.1.5-6). `==` on an Eq type is
 ## already true for identical operands, so these bodies compare contents.
 
 impl PartialEq (Array T) for Array T where T: PartialEq T {
@@ -75,6 +75,12 @@ impl Hash for HashMap K V where K: Hash, V: Hash {
     hasher.write_i32(self.raw_size() as i32)
     hasher.write_u64(combined)
   }
+}
+
+## `[a, b]`, the text that `print` and interpolation give an array anyway: the
+## compiler writes it, and never through this implementation. O(n).
+impl Display for Array T where T: Display {
+  fn to_string(self: Self) -> String { `${self}` }
 }
 
 ## `#{k: v, ...}` in iteration order. O(n).
