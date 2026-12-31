@@ -103,6 +103,13 @@ func (g *gen) scanLocalVersionWrite(expr *ast.AssignmentExpression) error {
 			}
 		}
 	}
+	if plain && expr.Operator == ast.AssignmentAssign {
+		if target, bound := g.bindings[id.Name]; bound && g.literalTakes(expr.Right, target.typ) {
+			saved, hinted := g.hint, g.hinted
+			defer func() { g.hint, g.hinted = saved, hinted }()
+			g.hint, g.hinted = target.typ, true
+		}
+	}
 	if !plain || state == nil || !state.eligible[id.Name] || expr.Operator != ast.AssignmentAssign {
 		return g.scanExpr(expr.Right)
 	}

@@ -249,7 +249,7 @@ func (c *Checker) narrowLocal(pending *pendingLocal, ident *ast.Identifier, narr
 	if pending.weak != nil && !sameBindingType(pending.weak, narrowed) && !sameNumericShape(pending.weak, narrowed) {
 		return false
 	}
-	if pending.literal != nil && !weak && !c.literalCanAdopt(pending.literal, narrowed, true) {
+	if pending.literal != nil && !sameBindingType(pending.declared, narrowed) && !c.literalCanAdopt(pending.literal, narrowed, true) {
 		return false // a number that does not fit keeps the type
 	}
 	if !pending.env.Assign(ident.Name, narrowed) {
@@ -259,9 +259,7 @@ func (c *Checker) narrowLocal(pending *pendingLocal, ident *ast.Identifier, narr
 		c.adoptNumericLiteralContext(pending.literal, pending.declared, narrowed)
 	}
 	if weak {
-		if pending.weak == nil {
-			pending.weak = narrowed
-		}
+		pending.weak = narrowed
 	} else {
 		pending.resolved = true
 		c.resolveDeferredUsing(pending, narrowed)
@@ -302,6 +300,13 @@ func (c *Checker) narrowLocalFromExpected(env *Environment, expr ast.Expression,
 		return
 	}
 	c.narrowLocal(pending, ident, expected, false)
+}
+
+// narrowLocalFromAssignment determines a pending local from `name = value`. A
+// collection literal of unsuffixed numbers leaves the number types open.
+func (c *Checker) narrowLocalFromAssignment(env *Environment, ident *ast.Identifier, value ast.Expression, typ Type) bool {
+	pending, _ := c.pendingLocalRecord(env, ident.Name)
+	return pending != nil && c.narrowLocal(pending, ident, typeWithoutLiteralMetadata(typ), openCollection(value))
 }
 
 // narrowLocalsFromArguments determines the pending locals passed to a generic

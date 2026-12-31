@@ -1027,7 +1027,7 @@ Typed destructuring remains governed by §5.2.7; the addition here simply clarif
 
 #### 5.1.2. Types from Later Use
 
-When an unannotated `name := Expr` declares a single identifier and the type of `Expr` leaves type arguments undetermined (`Array.new()`, `HashMap.new()`, `[]`, `#{}`, or a generic call whose type parameters neither its arguments nor its context fix), the missing arguments come from later uses of `name` in the same block, including nested blocks that do not redeclare it. A use is a method call on `name`, an index form on it, passing `name` as an argument, assigning it to a typed binding, or returning it. `name[k]` and `name[k] = v` count as the calls of `Index.get` and `IndexMut.set` they stand for (§14.1.1), for every type that implements these; `name[k] op= v` counts as assigning a value of the type of `v`, if the operator gives such a value for two of them. All such uses must agree. If no use determines an argument, or two uses disagree, it is a compile-time error that asks for an annotation. Uses inside lambdas or `spawn` bodies do not count. Evaluation order is unchanged.
+When an unannotated `name := Expr` declares a single identifier and the type of `Expr` leaves type arguments undetermined (`Array.new()`, `HashMap.new()`, `[]`, `#{}`, or a generic call whose type parameters neither its arguments nor its context fix), the missing arguments come from later uses of `name` in the same block, including nested blocks that do not redeclare it. A use is a method call on `name`, an index form on it, passing `name` as an argument, assigning it to a typed binding, returning it, or a later assignment `name = value`, which gives it the type of the value. `name[k]` and `name[k] = v` count as the calls of `Index.get` and `IndexMut.set` they stand for (§14.1.1), for every type that implements these; `name[k] op= v` counts as assigning a value of the type of `v`, if the operator gives such a value for two of them. All such uses must agree. If no use determines an argument, or two uses disagree, it is a compile-time error that asks for an annotation. Uses inside lambdas or `spawn` bodies do not count. Evaluation order is unchanged.
 
 The numbers of an array or map literal made only of unsuffixed literals are open in the same way (§6.1.1): `xs := [1, 2]` takes its number type from the first of these uses that decides one its literals fit, and is an `Array i32` if there is none. After that its type is fixed, and a use that disagrees is an error that names the earlier one.
 
@@ -1044,6 +1044,9 @@ xs.push("a")                       ## error: xs is Array i32 from the line above
 
 ids := [1, 2]
 ids.push(5_i64)                    ## ids: Array i64
+
+found := []
+if ready { found = ["a"] }         ## found: Array String
 ```
 
 #### 5.1.3. Binding Types
@@ -1820,6 +1823,7 @@ The `as` operator performs an **explicit, runtime cast** to a target type. It is
     -   `as` binds tighter than `*`/`+` and looser than unary operators (see §6.3.1).
     -   Parentheses are not required unless needed for grouping.
 *   **Evaluation:** Evaluate `Expression` exactly once, then attempt to convert it to `TypeExpression`.
+*   **Literals:** An array or map literal that is empty or made only of unsuffixed literals takes its type from the target, since it has none of its own: `[] as Array i32`, `[1, 2] as Array i64`. A number is converted instead (N2): `300 as u8` is `44`.
 
 **Typechecking (C1):** A cast is permitted if **any** of the following holds:
 1.  The value is already assignable to the target type (including unions, nullable types, and aliases).

@@ -161,6 +161,14 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 			}
 		}
 		if err != nil {
+			if context, found := g.assignedValueContext(id.Name, g.followingStmts); found {
+				previous, hinted := g.hint, g.hinted
+				g.hint, g.hinted = context, true
+				defer func() { g.hint, g.hinted = previous, hinted }()
+				typ, err = g.inferHandleType(n.Right)
+			}
+		}
+		if err != nil {
 			if context, found := g.laterUseContext(id); found {
 				if lambda, ok := n.Right.(*ast.LambdaExpression); ok && context.kind == kindFunc {
 					if err := g.noteExpectedLambda(lambda, context); err != nil {
@@ -349,6 +357,10 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 	case *ast.TypeCastExpression:
 		if planned := g.planNarrowingCast(n); planned != nil {
 			return g.scanExpr(planned)
+		}
+		if context, ok := g.castOperandContext(n); ok {
+			defer func(hint valType, hinted bool) { g.hint, g.hinted = hint, hinted }(g.hint, g.hinted)
+			g.hint, g.hinted = context, true
 		}
 		return g.scanExpr(n.Expression)
 	case *ast.FunctionCall:

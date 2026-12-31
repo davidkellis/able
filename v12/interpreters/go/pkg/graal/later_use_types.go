@@ -131,8 +131,17 @@ func (g *gen) openLiteralContext(id *ast.Identifier, literal ast.Expression) (va
 			return valType{}, false
 		}
 	}
-	typ, err := g.inferReceiverExpected(literal, context)
-	return context, err == nil && typ.same(context) && g.openLiteralFits(literal, context)
+	return context, g.literalTakes(literal, context)
+}
+
+// literalTakes reports whether an array or map literal without a type of its
+// own can have the type want.
+func (g *gen) literalTakes(literal ast.Expression, want valType) bool {
+	if !typechecker.CastTypesLiteral(literal) {
+		return false
+	}
+	typ, err := g.inferReceiverExpected(literal, want)
+	return err == nil && typ.same(want) && g.openLiteralFits(literal, want)
 }
 
 // openLiteralFits reports whether the numbers of an open literal can have the

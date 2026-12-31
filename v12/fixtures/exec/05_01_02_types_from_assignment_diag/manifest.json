@@ -1,0 +1,10 @@
+{
+  "description": "assignments that disagree and casts that a literal does not fit",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_01_02_types_from_assignment_diag/main.able:4:3 typechecker: cannot assign Array String to 'a' of type Array i32 (a binding keeps the type it was declared with; annotate a union to hold both)",
+      "typechecker: v12/fixtures/exec/05_01_02_types_from_assignment_diag/main.able:5:8 typechecker: cannot cast Array i32 to Array String",
+      "typechecker: v12/fixtures/exec/05_01_02_types_from_assignment_diag/main.able:6:8 typechecker: cannot cast Array i32 to Array u8"
+    ]
+  }
+}

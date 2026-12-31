@@ -79,6 +79,35 @@ func (g *gen) arrayWriteContext(name string, initializer ast.Expression, followi
 	return g.trackArray(arrayType(element)), true
 }
 
+// assignedValueContext reads the type of a declaration that stays open from the
+// first `name = value` after it (spec 5.1.2).
+func (g *gen) assignedValueContext(name string, following []ast.Statement) (typ valType, found bool) {
+	previous, hinted := g.hint, g.hinted
+	g.hinted = false
+	defer func() { g.hint, g.hinted = previous, hinted }()
+	for _, statement := range following {
+		ast.Walk(statement, func(node ast.Node) bool {
+			switch value := node.(type) {
+			case *ast.FunctionDefinition, *ast.LambdaExpression, *ast.IteratorLiteral, *ast.SpawnExpression:
+				return false
+			case *ast.AssignmentExpression:
+				target, ok := value.Left.(*ast.Identifier)
+				if !ok || target.Name != name || value.Operator != ast.AssignmentAssign {
+					break
+				}
+				if assigned, err := g.inferHandleType(value.Right); err == nil {
+					typ, found = assigned, true
+				}
+			}
+			return !found
+		})
+		if found {
+			return typ, true
+		}
+	}
+	return valType{}, false
+}
+
 func patternNames(node ast.Node, name string) bool {
 	found := false
 	ast.Walk(node, func(child ast.Node) bool {

@@ -239,9 +239,13 @@ func (c *Checker) checkTypeCastExpression(env *Environment, expr *ast.TypeCastEx
 		return c.checkOptionalCast(env, expr)
 	}
 	var diags []Diagnostic
-	valueDiags, valueType := c.checkExpression(env, expr.Expression)
-	diags = append(diags, valueDiags...)
 	targetType := c.resolveTypeReference(expr.TargetType)
+	var expected Type
+	if CastTypesLiteral(expr.Expression) {
+		expected = targetType
+	}
+	valueDiags, valueType := c.checkExpressionWithExpectedType(env, expr.Expression, expected)
+	diags = append(diags, valueDiags...)
 	c.infer.set(expr, targetType)
 	if isUnknownType(valueType) || isUnknownType(targetType) {
 		return diags, targetType

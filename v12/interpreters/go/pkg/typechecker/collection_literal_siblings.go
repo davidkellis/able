@@ -34,6 +34,23 @@ func OpenLiteral(expr ast.Expression) bool {
 	return false
 }
 
+// CastTypesLiteral reports an array or map literal that takes its type from the
+// target of a cast: an empty one, or one of such literals and open ones (spec
+// 6.3.5). A number is converted instead.
+func CastTypesLiteral(expr ast.Expression) bool {
+	items := func(items []ast.Expression) bool {
+		return !slices.ContainsFunc(items, func(item ast.Expression) bool { return !OpenLiteral(item) && !CastTypesLiteral(item) })
+	}
+	switch literal := expr.(type) {
+	case *ast.ArrayLiteral:
+		return items(literal.Elements)
+	case *ast.MapLiteral:
+		keys, values, plain := MapLiteralParts(literal)
+		return plain && (items(values) || items(keys))
+	}
+	return false
+}
+
 func openCollection(expr ast.Expression) bool {
 	return OpenLiteral(expr) && !untypedNumericExpression(expr)
 }
