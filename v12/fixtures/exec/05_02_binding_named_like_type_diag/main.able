@@ -1,0 +1,33 @@
+package main
+
+import able.std
+
+## Slips in patterns and lambdas that otherwise surface somewhere else.
+
+struct Circle { radius: f64 }
+struct Dot {}
+union Shape = Circle | Dot
+struct Item { shape: Shape, count: i64 }
+
+## `::` renames, `:` tests the type.
+fn radius(item: Item) {
+  item match {
+    case { shape::Circle } => 1,
+    case { shape: Dot } => 2
+  }
+}
+
+struct Store { names: Array String, sizes: HashMap String i64 }
+
+methods Store {
+  ## In a lambda `#` is the lambda's own first parameter.
+  fn #total() { #names.map { name => #sizes[name]!! }.sum() }
+  fn #later() { fn_of { => #names } }
+}
+
+fn fn_of(action: () -> Array String) { action() }
+
+fn main() {
+  ## Functions of packages that are not imported.
+  print((2.0).sqrt())
+}

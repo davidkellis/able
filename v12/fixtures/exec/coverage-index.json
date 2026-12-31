@@ -1296,5 +1296,8 @@
   {"id": "exec/07_01_inferred_generic_struct_result", "status": "seeded", "spec_sections": ["7.1.1"], "focus": "omitted result types that are generic structs take the types of each call"},
   {"id": "exec/05_01_later_use_disagrees_diag", "status": "seeded", "spec_sections": ["5.1.2"], "focus": "disagreeing later uses name the annotation; nothing follows from an unknown callback result"},
   {"id": "exec/07_01_builtin_function_values", "status": "seeded", "spec_sections": ["7.6.6", "2.5"], "focus": "built-in functions as values"},
-  {"id": "exec/10_91_open_interface_argument", "status": "seeded", "spec_sections": ["10.2.5", "7.1.4"], "focus": "interface arguments that an implementation leaves open; struct literals take arguments from an expected interface"}
+  {"id": "exec/10_91_open_interface_argument", "status": "seeded", "spec_sections": ["10.2.5", "7.1.4"], "focus": "interface arguments that an implementation leaves open; struct literals take arguments from an expected interface"},
+  {"id": "exec/08_02_pattern_condition_with_nested_blocks", "status": "seeded", "spec_sections": ["8.2.1", "5.2.3"], "focus": "pattern conditions whose bodies have matches, literals and loops"},
+  {"id": "exec/14_01_05_derive_beside_other_equalities", "status": "seeded", "spec_sections": ["14.1.5", "10.2.6"], "focus": "derived and qualified comparison beside other PartialEq and PartialOrd implementations"},
+  {"id": "exec/05_02_binding_named_like_type_diag", "status": "seeded", "spec_sections": ["5.2.3", "7.6.2", "9.4"], "focus": "a renamed field named like a type; # in a lambda; functions behind an import"}
 ]

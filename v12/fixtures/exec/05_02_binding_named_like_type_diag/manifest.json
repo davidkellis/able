@@ -1,0 +1,11 @@
+{
+  "description": "a renamed field named like a type; # in a lambda; functions behind an import",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_02_binding_named_like_type_diag/main.able:25:28 typechecker: implicit member '#names' requires an enclosing function with a first parameter; in a lambda `#` belongs to the lambda's own first parameter, for self write `self.names`",
+      "typechecker: v12/fixtures/exec/05_02_binding_named_like_type_diag/main.able:14:3 typechecker: non-exhaustive match: no clause covers every value of Item; add those cases or `case _ =>`, or use `match?` (spec 8.1.2)",
+      "typechecker: v12/fixtures/exec/05_02_binding_named_like_type_diag/main.able:24:38 typechecker: String has no member 'sizes'; in a lambda `#` belongs to the lambda's own first parameter, for self write `self.sizes`",
+      "typechecker: v12/fixtures/exec/05_02_binding_named_like_type_diag/main.able:32:9 typechecker: cannot access member 'sqrt' on type f64; `sqrt` is a function: add `import able.math.{sqrt}`"
+    ]
+  }
+}

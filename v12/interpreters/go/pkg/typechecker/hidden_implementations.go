@@ -163,9 +163,34 @@ func (c *Checker) hiddenMethodHint(object Type, name string) string {
 func (c *Checker) hiddenMemberNote(object Type, name string) string {
 	packages := c.hiddenMethodSetPackages(object, name)
 	if len(packages) == 0 {
+		if note := c.functionForNote(object, name); note != "" {
+			return note
+		}
 		return c.similarMemberNote(object, name)
 	}
 	return "; " + importSuggestion(packages) + " for the method"
+}
+
+// functionForNote names the functions called name that take object first and
+// are not imported here: `import able.math.{sqrt}` permits `x.sqrt()` (spec 9.4).
+func (c *Checker) functionForNote(object Type, name string) string {
+	if c.declaring == nil || c.declaration == nil {
+		return ""
+	}
+	var forms []string
+	for _, pkg := range c.declaring(name) {
+		fn, ok := c.declaration(pkg, name).(FunctionType)
+		if !ok || len(fn.Params) == 0 || fn.Params[0] == nil {
+			continue
+		}
+		if _, _, fits := matchMethodTarget(object, fn.Params[0], fn.TypeParams); fits && !isTypeParameter(fn.Params[0]) || typeAssignable(object, fn.Params[0]) && !isTypeParameter(fn.Params[0]) {
+			forms = append(forms, fmt.Sprintf("`import %s.{%s}`", pkg, name))
+		}
+	}
+	if len(forms) == 0 || len(forms) > 3 {
+		return ""
+	}
+	return fmt.Sprintf("; `%s` is a function: add %s", name, strings.Join(forms, " or "))
 }
 
 // hiddenMethodSetPackages lists the packages whose method sets give object

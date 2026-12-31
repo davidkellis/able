@@ -70,6 +70,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		impls = excludeShadowedImplementations(impls, mod.Package, mod.AST)
 		checker := New()
 		checker.declaring = func(name string) []string { return pc.packagesDeclaring(name, mod.Package) }
+		checker.declaration = func(pkg, name string) Type { return pc.exports[pkg].symbols[name] }
 		checker.SetPrelude(env, impls, methods)
 		checker.hiddenImplementations = pc.hiddenImplementations(impls)
 		checker.hiddenMethodSets = pc.hiddenMethodSets(methods)

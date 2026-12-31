@@ -4,9 +4,9 @@
     "typecheckDiagnostics": [
       "typechecker: v12/fixtures/exec/05_01_later_use_index_forms_diag/main.able:7:17 typechecker: index assignment expects value type String, got bool",
       "typechecker: v12/fixtures/exec/05_01_later_use_index_forms_diag/main.able:8:10 typechecker: index expects type String, got i32",
-      "typechecker: v12/fixtures/exec/05_01_later_use_index_forms_diag/main.able:9:19 typechecker: argument 2 has type i32, expected String",
+      "typechecker: v12/fixtures/exec/05_01_later_use_index_forms_diag/main.able:9:19 typechecker: argument 2 has type i32, expected String; `counts` is HashMap String String by an earlier use: annotate it if that is not meant (`counts: Type := ...`)",
       "typechecker: v12/fixtures/exec/05_01_later_use_index_forms_diag/main.able:11:3 typechecker: cannot infer the type of read from its later uses; annotate it (read: Type := ...)",
-      "typechecker: v12/fixtures/exec/05_01_later_use_index_forms_diag/main.able:14:3 typechecker: cannot infer the type of later from its later uses; annotate it (later: Type := ...)",
+      "typechecker: v12/fixtures/exec/05_01_later_use_index_forms_diag/main.able:14:3 typechecker: cannot infer the type of later from its later uses; annotate it (later: Type := ...); its use in a lambda or `spawn` does not count (spec 5.1.2)",
       "typechecker: v12/fixtures/exec/05_01_later_use_index_forms_diag/main.able:17:3 typechecker: cannot infer the type of shorter from its later uses; annotate it (shorter: Type := ...)"
     ]
   }

@@ -1,6 +1,11 @@
 package typechecker
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"fmt"
+	"strings"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // `#name` is a member of the implicit receiver: the first parameter of the
 // nearest enclosing function or lambda, or the receiver of a `fn #` method
@@ -48,4 +53,27 @@ func (c *Checker) implicitMemberAccess(env *Environment, expr *ast.ImplicitMembe
 	}
 	c.implicitMembers[expr] = member
 	return member
+}
+
+// explainLambdaMembers completes the reports about a `#name` that a lambda's
+// first parameter does not have: often `self.name` was meant.
+func (c *Checker) explainLambdaMembers(module *ast.Module, diagnostics []Diagnostic) {
+	if len(diagnostics) == 0 {
+		return
+	}
+	advice := map[ast.Node]string{}
+	for _, member := range ast.LambdaImplicitMembers(module) {
+		if access := c.implicitMembers[member.ImplicitMemberExpression]; access != nil && member.Outer != "" {
+			advice[access] = lambdaMemberAdvice(member)
+		}
+	}
+	for i, diagnostic := range diagnostics {
+		if note := advice[diagnostic.Node]; note != "" && strings.Contains(diagnostic.Message, " member '") {
+			diagnostics[i].Message += note
+		}
+	}
+}
+
+func lambdaMemberAdvice(member ast.ScopedImplicitMember) string {
+	return fmt.Sprintf("; in a lambda `#` belongs to the lambda's own first parameter, for %s write `%s.%s`", member.Outer, member.Outer, member.Member.Name)
 }

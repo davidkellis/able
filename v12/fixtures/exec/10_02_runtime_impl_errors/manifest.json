@@ -5,7 +5,7 @@
       "a1: line 3: package 'able.json' has no interface 'Nope'",
       "a2: line 3: package 'able.json' has no public interface 'Nope'",
       "a3: line 2: impl references unknown interface 'Nope'",
-      "a4: line 2: Nope is not derivable (derivable: PartialEq, Eq, Hash, Clone, Default, PartialOrd, Ord)",
+      "a4: line 2: Nope is not derivable (derivable: PartialEq, Eq, Hash, Clone, Default, PartialOrd, Ord); an interface of a package needs its import, such as `import able.json.{ToJson}`",
       "a5: line 2: impl Display for P: wrong is not a method of Display",
       "a6: line 2: impl Display for P method 'to_string' return type expected String, got i32",
       "a7: line 2: unknown package 'jason' in jason.ToJson: import it first",

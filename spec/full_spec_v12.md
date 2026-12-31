@@ -4462,7 +4462,7 @@ fn main() {
 | a named `derive` with several interfaces | `a named derive must list exactly one interface` |
 | a package without that interface | `package 'able.json' has no public interface 'Nope'` |
 | a package that is not imported | `unknown package 'nope' in nope.ToJson: import it first` |
-| an interface without a rule | `Display is not derivable (derivable: PartialEq, Eq, Hash, Clone, Default, PartialOrd, Ord)` for one of the kernel or an unknown name; for one of another package ``Show is not derivable: package show, which declares it, has no `derive rule Show` `` |
+| an interface without a rule | `Display is not derivable (derivable: PartialEq, Eq, Hash, Clone, Default, PartialOrd, Ord)` for one of the kernel; an unknown name adds that an interface of a package needs its import; for one of another package ``Show is not derivable: package show, which declares it, has no `derive rule Show` `` |
 | a `derive` in a function body | a syntax error |
 
 #### 10.2.7. Derive Rules

@@ -3,28 +3,59 @@ package ast
 // UnboundImplicitMembers finds #member expressions without a lexical first
 // parameter. A pipe keeps the enclosing function's context; nested functions
 // establish their own, including the absence of parameters.
-func UnboundImplicitMembers(root Node) []*ImplicitMemberExpression {
-	var result []*ImplicitMemberExpression
-	var walk func(Node, bool)
-	walk = func(root Node, hasParameter bool) {
+func UnboundImplicitMembers(root Node) []ScopedImplicitMember {
+	return implicitMembers(root, false)
+}
+
+// LambdaImplicitMembers finds the #member expressions of a lambda's own first
+// parameter.
+func LambdaImplicitMembers(root Node) []ScopedImplicitMember {
+	return implicitMembers(root, true)
+}
+
+func implicitMembers(root Node, ofLambdas bool) []ScopedImplicitMember {
+	var result []ScopedImplicitMember
+	var walk func(Node, bool, bool, string)
+	walk = func(root Node, hasParameter, inLambda bool, outer string) {
 		Walk(root, func(node Node) bool {
 			switch n := node.(type) {
 			case *FunctionDefinition:
-				walk(n.Body, n.IsMethodShorthand || len(n.Params) > 0)
+				walk(n.Body, n.IsMethodShorthand || len(n.Params) > 0, false, firstParameterName(n))
 				return false
 			case *LambdaExpression:
-				walk(n.Body, len(n.Params) > 0)
+				walk(n.Body, len(n.Params) > 0, true, outer)
 				return false
 			case *ImplicitMemberExpression:
-				if !hasParameter && n.Member != nil {
-					result = append(result, n)
+				if n.Member != nil && (ofLambdas && hasParameter && inLambda || !ofLambdas && !hasParameter) {
+					result = append(result, ScopedImplicitMember{n, outer})
 				}
 			}
 			return true
 		})
 	}
-	walk(root, false)
+	walk(root, false, false, "")
 	return result
+}
+
+// ScopedImplicitMember is a `#name` in its function.
+type ScopedImplicitMember struct {
+	*ImplicitMemberExpression
+	// Outer is the first parameter of the named function around it, if any.
+	Outer string
+}
+
+func firstParameterName(function *FunctionDefinition) string {
+	if function.IsMethodShorthand {
+		return "self"
+	}
+	if len(function.Params) == 0 || function.Params[0] == nil {
+		return ""
+	}
+	name, _ := function.Params[0].Name.(*Identifier)
+	if name == nil {
+		return ""
+	}
+	return name.Name
 }
 
 // MisplacedMethodShorthands finds `fn #name` definitions outside methods and

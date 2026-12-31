@@ -14,7 +14,7 @@
       "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:17:13 typechecker: unknown type 'item'; declare or import it, or declare a type parameter: fn lower<item>(...)",
       "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:17:22 typechecker: unknown type 't'; declare or import it, or declare a type parameter: fn lower<t>(...)",
       "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:18:17 typechecker: unknown type 'T12'; declare or import it, or declare a type parameter: fn long_form<T12>(...)",
-      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:20:23 typechecker: unknown type 'HashSet'; declare or import it, or declare a type parameter: fn missing_import<HashSet>(...)",
+      "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:20:23 typechecker: unknown type 'HashSet'; write `import able.collections.hash_set.{HashSet}`",
       "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:21:18 typechecker: package 'able.collections.set' has no type 'Sett'",
       "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:22:19 typechecker: unknown package 'nope' in nope.Set: import it first",
       "typechecker: v12/fixtures/exec/07_01_05_unknown_type_names_diag/main.able:24:18 typechecker: unknown type 'helper'; declare or import it, or declare a type parameter: fn not_a_type<helper>(...)",

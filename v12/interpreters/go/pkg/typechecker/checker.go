@@ -43,7 +43,8 @@ type Checker struct {
 	constraintStack        []map[string][]Type
 	allowDynamicLookups    bool
 	preludeEnv             *Environment
-	declaring              func(name string) []string // package_hints.go
+	declaring              func(name string) []string  // package_hints.go
+	declaration            func(pkg, name string) Type // its type; both nil outside a program
 	preludeImpls           []ImplementationSpec
 	preludeMethodSets      []MethodSetSpec
 	preludeImplCount       int
@@ -286,10 +287,11 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	var diagnostics []Diagnostic
 	diagnostics = append(diagnostics, declDiags...)
 	for _, member := range ast.UnboundImplicitMembers(module) {
-		diagnostics = append(diagnostics, Diagnostic{
-			Message: fmt.Sprintf("typechecker: implicit member '#%s' requires an enclosing function with a first parameter", member.Member.Name),
-			Node:    member,
-		})
+		message := fmt.Sprintf("typechecker: implicit member '#%s' requires an enclosing function with a first parameter", member.Member.Name)
+		if member.Outer != "" {
+			message += lambdaMemberAdvice(member)
+		}
+		diagnostics = append(diagnostics, Diagnostic{Message: message, Node: member.ImplicitMemberExpression})
 	}
 	for _, function := range ast.MisplacedMethodShorthands(module) {
 		diagnostics = append(diagnostics, Diagnostic{
@@ -363,6 +365,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	if len(c.pendingDiagnostics) > 0 {
 		diagnostics = append(diagnostics, c.pendingDiagnostics...)
 	}
+	c.explainLambdaMembers(module, diagnostics)
 	return c.withoutRepeatedRangeDiagnostics(module, diagnostics), nil
 }
 

@@ -424,6 +424,7 @@ func (c *Checker) bindStructPattern(env *Environment, pat *ast.StructPattern, va
 				effective = resolved
 			}
 		}
+		diags = append(diags, bindingNamedLikeType(env, field)...)
 		if field.Binding != nil {
 			diags = append(diags, c.bindPattern(env, field.Binding, effective, allowDefine, intent)...)
 		}
@@ -597,4 +598,27 @@ func (c *Checker) namedStructPatternOnOpenValue(valueType Type, pat *ast.StructP
 		return StructType{}, false
 	}
 	return c.lookupStructType(pat.StructType.Name)
+}
+
+// bindingNamedLikeType warns that `{ item::Circle { r } }` binds a variable
+// Circle to any value: the author wrote `::` for the `:` of a type.
+func bindingNamedLikeType(env *Environment, field *ast.StructPatternField) []Diagnostic {
+	target := field.FieldTarget()
+	if field.FieldName == nil || target == nil || target.Name == field.FieldName.Name {
+		return nil
+	}
+	name := target.Name
+	if name == "" || name[0] < 'A' || name[0] > 'Z' {
+		return nil
+	}
+	typ, declared := env.Lookup(name)
+	if !declared {
+		return nil
+	}
+	switch typ.(type) {
+	case StructType, UnionType, InterfaceType, AliasType:
+		return []Diagnostic{{Severity: SeverityWarning, Node: field,
+			Message: fmt.Sprintf("typechecker: `%[1]s::%[2]s` names the value %[2]s and does not test its type; for a value of the type %[2]s write `%[1]s: %[2]s`", field.FieldName.Name, name)}}
+	}
+	return nil
 }
