@@ -1,0 +1,14 @@
+{
+  "description": "Package variables above their declaration",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_01_package_variables_any_order_diag/main.able:11:1 typechecker: the type of package variable 'SEED' depends on itself through 'next'; annotate it (SEED: Type := ...) (spec 5.1.4)",
+      "typechecker: v12/fixtures/exec/05_01_package_variables_any_order_diag/main.able:5:10 typechecker: package variable 'SECOND' is used before its declaration at line 6; package-level statements run in source order (spec 5.1.4)",
+      "typechecker: v12/fixtures/exec/05_01_package_variables_any_order_diag/main.able:7:1 typechecker: package variable 'TALLY' is used before its declaration at line 10; package-level statements run in source order (spec 5.1.4)",
+      "typechecker: v12/fixtures/exec/05_01_package_variables_any_order_diag/main.able:8:1 typechecker: package variable 'STATE' is used before its declaration at line 9; package-level statements run in source order (spec 5.1.4)",
+      "typechecker: v12/fixtures/exec/05_01_package_variables_any_order_diag/main.able:12:8 typechecker: package variable 'OWN' is used in its own declaration; package-level statements run in source order (spec 5.1.4)",
+      "typechecker: v12/fixtures/exec/05_01_package_variables_any_order_diag/main.able:13:11 typechecker: package variable 'ELSEWHERE' is used before its declaration at other.able, line 1; package-level statements run in source order (spec 5.1.4)",
+      "typechecker: v12/fixtures/exec/05_01_package_variables_any_order_diag/main.able:15:23 typechecker: cannot assign String to 'SECOND' of type i32 (a binding keeps the type it was declared with; annotate a union to hold both)"
+    ]
+  }
+}

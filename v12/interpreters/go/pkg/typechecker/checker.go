@@ -98,8 +98,9 @@ type Checker struct {
 	// return type was inferred, the block owning each inferred method, the
 	// body results a speculative check records, and whether the module is
 	// the program's entry package.
-	inferredReturns map[*ast.FunctionDefinition]struct{}
-	methodOwners    map[*ast.FunctionDefinition]ast.Statement
+	inferredReturns  map[*ast.FunctionDefinition]struct{}
+	packageVariables *packageVariables // package_variables.go
+	methodOwners     map[*ast.FunctionDefinition]ast.Statement
 	// implicitMembers holds the member access each `#name` stands for
 	// (implicit_members.go).
 	implicitMembers map[*ast.ImplicitMemberExpression]*ast.MemberAccessExpression
@@ -305,21 +306,30 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 		c.preludeMethodCount = 0
 	}
 
-	env := c.global.Extend()
+	c.packageVariables = declarePackageVariables(c.global, module)
+	env := c.packageVariables.env.Extend()
 	c.moduleEnv = env
 	c.applyImports(env, module.Imports)
 	c.designations = nil
 	fileDesignations, designationDiags := c.topLevelDesignations(env, module)
 	diagnostics = append(diagnostics, designationDiags...)
 	diagnostics = append(diagnostics, c.inferModuleReturns(env, module, fileDesignations)...)
-	for _, stmt := range module.Body {
-		if _, ok := stmt.(*ast.UsingDeclaration); ok {
-			continue
+	// What runs at start-up comes first: functions and methods see the
+	// package's variables wherever they stand (package_variables.go).
+	found := make([][]Diagnostic, len(module.Body))
+	for _, declarations := range []bool{false, true} {
+		for i, stmt := range module.Body {
+			if _, ok := stmt.(*ast.UsingDeclaration); ok || packageDeclaration(stmt) != declarations {
+				continue
+			}
+			c.designations = c.topLevelDesignationsFor(fileDesignations, stmt)
+			c.packageVariables.begin(stmt)
+			found[i] = c.checkStatement(env, stmt)
+			c.recordModuleBindings(env, stmt)
 		}
-		c.designations = c.topLevelDesignationsFor(fileDesignations, stmt)
-		stDiags := c.checkStatement(env, stmt)
+	}
+	for _, stDiags := range found {
 		diagnostics = append(diagnostics, stDiags...)
-		c.recordModuleBindings(env, stmt)
 	}
 	c.designations = nil
 

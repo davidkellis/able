@@ -1224,5 +1224,7 @@
   {"id": "exec/05_01_later_use_index_forms", "status": "seeded", "spec_sections": ["5.1.2", "14.1.1"], "focus": "Index reads and assignments settle a type as the calls they stand for"},
   {"id": "exec/05_01_later_use_index_forms_diag", "status": "seeded", "spec_sections": ["5.1.2"], "focus": "Index forms that disagree or determine nothing"},
   {"id": "exec/07_02_04_function_conversions_diag", "status": "seeded", "spec_sections": ["7.2.4", "7.7"], "focus": "Function values that do not convert, and types that hold functions"},
-  {"id": "exec/07_02_04_function_conversions", "status": "seeded", "spec_sections": ["7.2.4", "7.7"], "focus": "A function value is accepted where a lambda that only calls it would be"}
+  {"id": "exec/07_02_04_function_conversions", "status": "seeded", "spec_sections": ["7.2.4", "7.7"], "focus": "A function value is accepted where a lambda that only calls it would be"},
+  {"id": "exec/05_01_package_variables_any_order", "status": "seeded", "spec_sections": ["5.1.4"], "focus": "Package variables above their declaration"},
+  {"id": "exec/05_01_package_variables_any_order_diag", "status": "seeded", "spec_sections": ["5.1.4"], "focus": "Package variables above their declaration"}
 ]

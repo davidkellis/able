@@ -62,7 +62,7 @@ first := read_later() rescue {case err:Error=>do {print(err.message()); 0}}
 later := 7
 fn read_later()->i32 { later }
 fn main() { print(later) }
-`, "Undefined variable 'later'\n7\n"},
+`, "Undefined variable 'later': its declaration has not run yet\n7\n"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

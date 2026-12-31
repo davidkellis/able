@@ -1,0 +1,3 @@
+fn other() { `${LOCAL} ${RATE + 1.0}` }
+RATE := 0.5
+LOCAL := COUNT + 40

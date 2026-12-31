@@ -157,7 +157,7 @@ public final class NativeModules {
                 MethodHandle value = owner.findStaticGetter(program,field.jvm(),carrier);
                 MethodHandle defined = owner.findStaticGetter(program,field.jvm()+"$defined",boolean.class);
                 MethodHandle failure = owner.findStatic(program,"$uninitialized",MethodType.methodType(void.class,String.class))
-                    .bindTo("Undefined variable '"+name+"'");
+                    .bindTo("Undefined variable '"+name+"': its declaration has not run yet");
                 MethodHandle absent = MethodHandles.foldArguments(MethodHandles.empty(type),failure);
                 target = MethodHandles.guardWithTest(defined,value,absent);
             } else if (operation.equals("write") || operation.equals("define")) {

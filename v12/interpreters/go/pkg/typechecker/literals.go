@@ -210,7 +210,8 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		}
 		if typ, ok := env.Lookup(e.Name); ok {
 			c.infer.set(e, typ)
-			return c.typeNameValueDiagnostics(env, e, typ), typ
+			c.notePackageUse(env, e)
+			return append(c.typeNameValueDiagnostics(env, e, typ), c.earlyPackageVariable(env, e)...), typ
 		}
 		if c.bodySelf.named(e.Name) && c.bodySelf.self != nil {
 			c.infer.set(e, c.bodySelf.self)
@@ -542,6 +543,8 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		if typ, ok := env.Lookup(ident.Name); ok {
 			calleeType = typ
 			c.infer.set(e.Callee, typ)
+			c.notePackageUse(env, ident)
+			diags = append(diags, c.earlyPackageVariable(env, ident)...)
 		} else if c.allowDynamicLookups {
 			calleeType = UnknownType{}
 			c.infer.set(e.Callee, UnknownType{})

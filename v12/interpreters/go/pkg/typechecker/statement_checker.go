@@ -73,7 +73,10 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			c.infer.set(s, assignmentValueType(rhsType, memberType))
 			return diags
 		}
-		var diags []Diagnostic
+		diags := c.earlyAssignment(env, s)
+		if len(diags) != 0 {
+			return diags
+		}
 		var intent *patternIntent
 		if s.Operator == ast.AssignmentDeclare {
 			newNames, hasAny := analyzeAssignmentTargets(env, s.Left)

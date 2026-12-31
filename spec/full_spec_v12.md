@@ -1060,6 +1060,34 @@ An unannotated declaration from `nil` is a compile-time error, since it would de
 
 Dynamic code (§6.10) is not statically checked: an unannotated binding there accepts any value, and assigning a value that does not fit an annotated binding or a struct field raises an error.
 
+#### 5.1.4. Package Variables
+
+A variable declared at package level is visible in the whole package, in every file, as functions and types are. Functions, methods, implementations, tests and lambdas may use it above its declaration:
+
+```able
+fn over(n: i64) -> bool { n > LIMIT }
+
+LIMIT := 100_i64
+```
+
+**Which statement declares it.** The first `:=` with the name, or, if there is none, the first `=` with the name at package level (§5.3.1), unless the name is imported. An `=` in a function assigns the package variable wherever that is declared; it declares a local only if the package has no such name.
+
+**Start-up.** The package-level statements of a package run once, from top to bottom, file by file in the order of the file names, after those of the packages it imports. A statement that reads or writes a later variable itself, outside every function, lambda and `spawn` body, is a compile-time error; so is a declaration that reads its own variable. A read inside a function that runs before the declaration raises an `Error` that names the variable. What such an early call assigns is replaced when the declaration runs.
+
+```able
+DOUBLE := RATE * 2                   ## compile-time error: RATE is declared below
+START := first()                     ## raises: Undefined variable 'RATE'
+fn first() -> i64 { RATE }
+RATE := 5_i64
+```
+
+**Types.** The type comes from the declaration (§5.1.3), in which functions with an omitted return type (§7.1.1) may appear, and those may use other variables. A variable whose type depends on itself this way is a compile-time error that asks for an annotation:
+
+```able
+SEED := next()                       ## error: annotate SEED (SEED: i64 := next())
+fn next() { SEED + 1 }
+```
+
 #### 5.2.2. Wildcard Pattern (`_`)
 
 The wildcard `_` matches any value but does not bind it to any identifier. It's used to ignore parts of a value during destructuring.
