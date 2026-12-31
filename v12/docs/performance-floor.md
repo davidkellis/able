@@ -55,29 +55,22 @@ Java 4.01, plain Java with the overflow tests that Able's arithmetic has 4.07,
 Able 4.13. Writing the inner loops two, three, four or eight times in a row, so that a poll
 comes once for several rounds, removes the instructions but saves no cycles.
 
-## Not a floor, but open: two variables that change places in an unrolled loop
+## Not a floor, solved: distance_field and the overflow check of its counter
 
 | distance_field, 500 million rounds | billions of cycles |
 |---|---|
-| Go, `math.Sqrt(dx*dx + dy*dy)` | 4.51 |
-| plain Java, the same | 4.50 |
-| Able, `math.hypot` | 5.46 |
-| plain Java with Able's `hypot` | 5.46 |
-| Able, `-Djdk.graal.PartialUnroll=false` | 4.55 |
+| Go | 4.51 |
+| plain Java, twelve ways to write the loop | 4.50 |
+| Able until 2026-12-31 | 5.38 (1.19x) |
+| Able now | 4.50 (1.00x) |
 
-Graal writes the loop body twice in a row, and its register allocation can leave two of the
-variables in each other's register at the end. To exchange them it stores one on the stack
-and loads it again, and the next round has to wait for that. Which loops this
-happens to is an accident: with a checked `i + 1` in the plain Java program Graal writes the
-body four times, and the loss is gone. That is also why a process first runs at 4.8: the
-loop is compiled twice, first while it runs, then as a whole method, and only the
-second version has the exchange. The switch that turns unrolling off costs monte_carlo_pi 2%,
-so it stays off.
-
-Until 2026-12-31 Able's program called `math.hypot`, which also tests that the squares neither
-overflow nor vanish, and Go's did not. Now both take the plain square root. Able still
-needs 1.13 to 1.19 times Go's time, so the tests were not the reason. What in
-our form of the loop leads to the exchange has to be found.
+The loop counts an `i32` up to a limit, and Able tested each `i + 1` for overflow. The proof
+that `i < n` makes the test superfluous covered `i64` only. The test itself is cheap, but it
+changed the loop so that Graal, which writes the body twice in a row, left two variables in each
+other's register. To exchange them it stores one and loads it again, and the next round
+waits for that. Of five differences between Able's bytecode and plain Java, tried one at a time
+(poll, line numbers, constant, square root, increment), only the increment mattered. The proof
+now covers every counter whose type holds all values of the limit's type.
 
 ## Not a floor: nbody
 
