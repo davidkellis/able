@@ -411,6 +411,18 @@ func (c *Checker) inferredTypeLabel(typ Type) ast.TypeExpression {
 	return label
 }
 
+// writtenTypeArguments drops the type arguments that an earlier check of the
+// same expression inferred and noted there: a lambda's body is checked again when
+// its parameter or result types are known.
+func (c *Checker) writtenTypeArguments(args []ast.TypeExpression) []ast.TypeExpression {
+	for _, arg := range args {
+		if _, inferred := c.inferredTypeLabels[arg]; inferred {
+			return nil
+		}
+	}
+	return args
+}
+
 func (c *Checker) resolveCallTypeArgument(expr ast.TypeExpression) Type {
 	if c != nil && expr != nil {
 		if typ, ok := c.inferredTypeLabels[expr]; ok {

@@ -1281,5 +1281,9 @@
   {"id": "exec/07_01_04_lambda_result_widens_to_bound_parameter", "status": "seeded", "spec_sections": ["7.1.4", "7.2.4"], "focus": "a lambda result that is a member of the type an earlier argument gave a parameter widens to it"},
   {"id": "exec/05_01_02_interface_methods_as_later_uses", "status": "seeded", "spec_sections": ["5.1.2"], "focus": "a call of an interface method, default bodies and callbacks included, gives a local its type"},
   {"id": "exec/10_02_methods_are_no_implementation_diag", "status": "seeded", "spec_sections": ["10.2.1", "4.1.7"], "focus": "equally named methods or default bodies do not make a type implement an interface, nor another element type an Iterable"},
-  {"id": "exec/04_06_02_unhandled_nil_messages_diag", "status": "seeded", "spec_sections": ["4.6.2", "11.2"], "focus": "a mismatch that only a nil or an error causes says how to take the value, and where"}
+  {"id": "exec/04_06_02_unhandled_nil_messages_diag", "status": "seeded", "spec_sections": ["4.6.2", "11.2"], "focus": "a mismatch that only a nil or an error causes says how to take the value, and where"},
+  {"id": "exec/07_01_04_expected_type_through_inferred_return", "status": "seeded", "spec_sections": ["7.1.4", "7.1.1"], "focus": "the expected type fixes the parameters of a callee with an inferred return type"},
+  {"id": "exec/10_02_where_on_interface_argument_diag", "status": "seeded", "spec_sections": ["10.2.1", "7.1.5"], "focus": "a where clause on a parameter that only the interface argument mentions is checked and named"},
+  {"id": "exec/11_02_error_methods_without_return_types", "status": "seeded", "spec_sections": ["10.2.1", "11.2.3"], "focus": "message and cause of an Error implementation without return types"},
+  {"id": "exec/07_01_04_callback_results_take_expected_type", "status": "seeded", "spec_sections": ["7.1.4", "7.2.4"], "focus": "the expected type of a call reaches the results of its lambdas"}
 ]

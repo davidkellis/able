@@ -1,0 +1,36 @@
+package main
+
+import able.std
+import able.std.{HashMap}
+
+## A callback converts its own result, so the type expected of the whole chain
+## decides what the callbacks in it return.
+
+struct Parser T { run: () -> T }
+
+methods Parser T {
+  fn #map<U>(f: T -> U) -> Parser U { Parser { run: { => f(self.run()) } } }
+  fn #then<U>(f: T -> Parser U) -> Parser U { Parser { run: { => f(self.run()).run() } } }
+  fn #many() -> Parser (Array T) { Parser { run: { => [self.run()] } } }
+}
+
+union Json = i64 | String | HashMap String Json
+
+fn pure(v: T) -> Parser T { Parser { run: { => v } } }
+
+fn number() -> Parser Json { pure('c').then { x => pure(x).many().map { y => 1_i64 } } }
+
+fn text() -> Parser Json {
+  pure('c').then { x => pure(x).many().map { y => [x].concat(y).join("") } }
+}
+
+## MapEntry is not imported by name, and generic: its literal has a type that
+## only its fields complete.
+fn object() -> Parser Json {
+  field := number().map { value => MapEntry { key: "a", value } }
+  field.many().map { es => HashMap.from(es) }
+}
+
+fn main() {
+  for parser in [number(), text(), object()] { print(parser.run()) }
+}

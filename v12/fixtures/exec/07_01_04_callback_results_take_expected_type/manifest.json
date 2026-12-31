@@ -1,0 +1,10 @@
+{
+  "description": "the expected type of a call reaches the results of its lambdas, through nested generic calls",
+  "expect": {
+    "stdout": [
+      "1",
+      "cc",
+      "#{a: 1}"
+    ]
+  }
+}

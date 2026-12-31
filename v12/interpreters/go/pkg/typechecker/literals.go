@@ -485,6 +485,7 @@ loop:
 }
 
 func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment, e *ast.FunctionCall, expectedReturn Type) (diags []Diagnostic, resultType Type) {
+	e.TypeArguments = c.writtenTypeArguments(e.TypeArguments)
 	safeCall := false
 	writtenExpectation := expectedReturn
 	defer func() {
@@ -683,6 +684,9 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			} else {
 				e.TypeArguments = inferred
 			}
+		}
+		if again, againDiags, ok := c.callbacksForExpectedReturn(env, fnType, e, explicitTypeArgs, instantiated, argTypesForCheck, expectedReturn); ok {
+			instantiated, instDiags, lambdaDiags = again, nil, againDiags
 		}
 		diags = append(diags, instDiags...)
 		c.recordCallableSelection(e, instantiated.Definition)

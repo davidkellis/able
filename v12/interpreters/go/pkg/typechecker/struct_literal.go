@@ -33,6 +33,7 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 	if expr == nil {
 		return nil, UnknownType{}
 	}
+	expr.TypeArguments = c.writtenTypeArguments(expr.TypeArguments)
 
 	var (
 		structName  string
@@ -362,6 +363,11 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 		Fields:     fields,
 		Positional: positional,
 		TypeArgs:   typeArgs,
+	}
+	if !hasInfo && c.importsMissing && len(typeArgs) == 0 {
+		// An imported struct may be generic: `MapEntry` alone is no type.
+		c.infer.set(expr, UnknownType{})
+		return diags, UnknownType{}
 	}
 	c.infer.set(expr, instance)
 	if hasInfo && len(structInfo.TypeParams) > 0 && c.openStructValue(expr, valueTypes) {
