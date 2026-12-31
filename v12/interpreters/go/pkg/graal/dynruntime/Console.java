@@ -10,13 +10,16 @@ import java.io.PrintStream;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.locks.LockSupport;
 
 /**
  * Standard output and error of an Able program, both UTF-8.
  *
  * `print`, the io module's stdout handle and System.out share one buffer, so
  * their output keeps program order. Writes to a terminal are flushed after
- * each line; other destinations get a block buffer. The buffer is flushed
+ * each line; other destinations get a block buffer. Output waits there for at
+ * most about 200 ms: a daemon thread writes what stayed that long, so the log of
+ * a server can be followed through a pipe or file. The buffer is also flushed
  * before anything is written to standard error, before standard input is
  * read, before a child process starts, when main ends, on os.exit and on the
  * fatal stack-overflow abort (shutdown hook or explicit flush), so output
@@ -32,6 +35,11 @@ public final class Console {
     private static final Object lock = new Object();
     private static final byte[] buffer = new byte[CAPACITY];
     private static int used;
+    /** Counts the times the buffer was emptied, so the flusher knows how old its contents are. */
+    private static int drains;
+    /** Nothing waits in the buffer that the flusher knows of; the next write that stays there wakes it. */
+    private static boolean flusherIdle = true;
+    private static Flusher flusher;
     private static final FileOutputStream stdout = new FileOutputStream(FileDescriptor.out);
     private static final FileOutputStream stderr = new FileOutputStream(FileDescriptor.err);
     private static final boolean lineMode = terminal();
@@ -80,7 +88,7 @@ public final class Console {
                 // Advanced only once the line is complete (a stack overflow
                 // may interrupt this method), so lines are never torn.
                 used = end + 1;
-                if (lineMode) drain();
+                settle();
             } catch (IOException failed) {
                 used = 0;
             }
@@ -119,7 +127,7 @@ public final class Console {
                 int end = putLong(buffer, used, value);
                 buffer[end] = '\n';
                 used = end + 1;
-                if (lineMode) drain();
+                settle();
             } catch (IOException failed) {
                 used = 0;
             }
@@ -134,7 +142,7 @@ public final class Console {
                 int end = FloatDisplay.write(value, buffer, used);
                 buffer[end] = '\n';
                 used = end + 1;
-                if (lineMode) drain();
+                settle();
             } catch (IOException failed) {
                 used = 0;
             }
@@ -148,7 +156,7 @@ public final class Console {
                 int end = FloatDisplay.write(value, buffer, used);
                 buffer[end] = '\n';
                 used = end + 1;
-                if (lineMode) drain();
+                settle();
             } catch (IOException failed) {
                 used = 0;
             }
@@ -162,7 +170,7 @@ public final class Console {
                 if (CAPACITY - used < bytes.length) drain();
                 System.arraycopy(bytes, 0, buffer, used, bytes.length);
                 used += bytes.length;
-                if (lineMode) drain();
+                settle();
             } catch (IOException failed) {
                 used = 0;
             }
@@ -205,7 +213,30 @@ public final class Console {
         if (used == 0) return;
         int size = used;
         used = 0;
+        drains++;
         stdout.write(buffer, 0, size);
+    }
+
+    /** After a line was put into the buffer: shows it, or sees to it that it does not wait for long. */
+    private static void settle() throws IOException {
+        if (lineMode) drain();
+        else if (flusherIdle) wakeFlusher();
+    }
+
+    private static void wakeFlusher() throws IOException {
+        if (flusher == null) {
+            Flusher started = new Flusher();
+            try {
+                started.start();
+            } catch (OutOfMemoryError noThread) {
+                drain();
+                return;
+            }
+            flusher = started;
+        } else {
+            LockSupport.unpark(flusher);
+        }
+        flusherIdle = false;
     }
 
     private static void write(byte[] bytes, int offset, int size) throws IOException {
@@ -219,6 +250,7 @@ public final class Console {
             }
             System.arraycopy(bytes, offset, buffer, used, size);
             used += size;
+            if (flusherIdle && size > 0) wakeFlusher();
         }
     }
 
@@ -226,6 +258,44 @@ public final class Console {
     private static final class FlushHook extends Thread {
         FlushHook() { super("able-stdout-flush"); }
         @Override public void run() { flush(); }
+    }
+
+    /**
+     * Writes what has waited in the buffer for FLUSH_MILLIS. It has no timer
+     * while the buffer is empty, and leaves a buffer alone that was emptied
+     * meanwhile: a program that prints a lot writes full blocks itself.
+     */
+    private static final class Flusher extends Thread {
+        private static final long FLUSH_MILLIS = 100;
+
+        Flusher() {
+            super(null, null, "able-stdout-flusher", 0, false);
+            setDaemon(true);
+        }
+
+        @Override public void run() {
+            while (true) {
+                int seen;
+                boolean idle;
+                synchronized (lock) {
+                    seen = drains;
+                    idle = flusherIdle = used == 0;
+                }
+                if (idle) {
+                    LockSupport.park();
+                    continue;
+                }
+                try {
+                    Thread.sleep(FLUSH_MILLIS);
+                } catch (InterruptedException ignored) {
+                    // Only wakes it early.
+                }
+                synchronized (lock) {
+                    if (drains != seen) continue;
+                    Console.flush();
+                }
+            }
+        }
     }
 
     /** Standard output as System.out and the io stdout handle see it. */
