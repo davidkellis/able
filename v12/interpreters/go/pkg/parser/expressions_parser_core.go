@@ -336,6 +336,14 @@ func parseExpressionInternal(ctx *parseContext, node *sitter.Node) (ast.Expressi
 		return annotateExpression(id, node), nil
 	}
 
+	if node.IsError() {
+		// An error node without text, which the module's check let pass.
+		root := node
+		for parent := root.Parent(); parent != nil; parent = root.Parent() {
+			root = parent
+		}
+		return nil, syntaxError(root, ctx.source)
+	}
 	return nil, fmt.Errorf("parser: unsupported expression kind %q", nodeKind(node))
 }
 

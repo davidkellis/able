@@ -87,6 +87,10 @@ func syntaxError(root *sitter.Node, source []byte) *ParseError {
 	if errorNode != nil && spreadInArray(source, errorNode.StartByte()) {
 		problem = "an array literal takes no `...`; join arrays with `xs.concat(ys)`"
 	}
+	if at, found := spawnWithoutCall(root, source, span); found {
+		problem = "`spawn` starts a call or a block: `spawn f(x)` or `spawn do { ... }`"
+		location = locationAt(source, at)
+	}
 	message := "parser: syntax error"
 	if problem != "" {
 		message += ": " + problem
@@ -117,6 +121,42 @@ func spreadInArray(source []byte, at uint) bool {
 	start := bytes.LastIndexByte(source[:min(at, uint(len(source)))], '\n') + 1
 	line, _, _ := bytes.Cut(source[start:], []byte("\n"))
 	return arrayWithSpread.Match(line) && !bytes.Contains(line, []byte("case "))
+}
+
+var (
+	spawnWord     = regexp.MustCompile(`\bspawn\b[ \t]*([^\n]*)`)
+	spawnedLambda = regexp.MustCompile(`^\{[^{}]*=>`)
+	spawnedCall   = regexp.MustCompile(`[\w\])>][ \t]*[({]`)
+	controlWord   = regexp.MustCompile(`^(?:if|match|while|for|loop|fn)\b`)
+)
+
+// spawnWithoutCall finds a `spawn` in or before the unreadable text whose
+// operand, up to the end of its line, is neither a call nor a block.
+func spawnWithoutCall(root *sitter.Node, source []byte, span *sitter.Node) (uint, bool) {
+	if span == nil {
+		return 0, false
+	}
+	start := bytes.LastIndexByte(source[:min(span.StartByte(), uint(len(source)))], '\n') + 1
+	for _, match := range spawnWord.FindAllSubmatchIndex(source[start:min(span.EndByte(), uint(len(source)))], -1) {
+		at := uint(start + match[0])
+		if leaf := root.DescendantForByteRange(at, at+1); leaf != nil {
+			if kind := leaf.Kind(); strings.Contains(kind, "string") || strings.Contains(kind, "comment") {
+				continue
+			}
+		}
+		operand, _, _ := bytes.Cut(source[start+match[2]:], []byte("\n"))
+		block := bytes.HasPrefix(operand, []byte("{")) || bytes.HasPrefix(operand, []byte("do"))
+		if spawnedLambda.Match(operand) || !block && (controlWord.Match(operand) || !spawnedCall.Match(operand)) {
+			return at, true
+		}
+	}
+	return 0, false
+}
+
+func locationAt(source []byte, at uint) SourceLocation {
+	line := bytes.Count(source[:at], []byte("\n")) + 1
+	column := int(at) - bytes.LastIndexByte(source[:at], '\n')
+	return SourceLocation{Line: line, Column: column, EndLine: line, EndColumn: column + len("spawn")}
 }
 
 // lineFrom returns the rest of the source line at an offset, shortened.
