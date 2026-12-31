@@ -48,9 +48,10 @@ than 2% where one core works.
 The jar here is that of the same day before the changes. The jar's compiler works on another
 core, so its cycles are more than its time shows.
 
-**`--small` and `--quick` are for programs that wait, not for those that calculate.** With both,
-`native-image` makes every allocation a call, and does not remove the result objects of
-`xs.get(i)!`. Times the default's time, one run each: nbody 58 and 15, matrixmultiply 30 and 6, sudoku over
+**`--small` and `--quick` are for programs that wait, not for those that calculate.** In a profile of
+nbody with `--small` most of the time goes into allocation: the result objects of `xs.get(i)!` are not
+removed, and each is made by a call. With `--quick` memory use shows the same objects; it was not
+profiled. Multiples of the default's time, mostly from one run: nbody 58 and 15, matrixmultiply 30 and 6, sudoku over
 18 and 8, binarytrees 4.4 and 2.5, the text programs 2 to 3 and 1.7 to 2.7, the others 0.9 to 1.6.
 The default stays `-O3`.
 
