@@ -207,7 +207,11 @@ func literalMatches(lit ast.Literal, expect valType) bool {
 		}
 		return false
 	case *ast.IntegerLiteral:
-		return expect.integer() || lit.(*ast.IntegerLiteral).IntegerType == nil && expect.floating()
+		integer := lit.(*ast.IntegerLiteral)
+		if expect.integer() {
+			return integer.Value == nil || integerFits(integer.Value, expect)
+		}
+		return integer.IntegerType == nil && expect.floating()
 	case *ast.FloatLiteral:
 		return floatPatternMatches(lit.(*ast.FloatLiteral), expect)
 	case *ast.CharLiteral:
@@ -735,7 +739,8 @@ func (g *gen) emitLiteralTest(lit ast.Literal, next string, types ...valType) er
 			g.a.ifBranch(0x9a, next)
 			return nil
 		}
-		if n.Value == nil || !n.Value.IsInt64() {
+		// A u64 is held in a long with the same bits.
+		if unsigned := len(types) > 0 && types[0].unsigned; n.Value == nil || !n.Value.IsInt64() && !(unsigned && n.Value.IsUint64()) {
 			return g.fail(n, "integer pattern does not fit in i64")
 		}
 		g.a.lconst(n.Value.Int64())

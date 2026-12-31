@@ -1,0 +1,13 @@
+{
+  "description": "A literal that one member of a union, a type argument or a dynamic value cannot hold does not match",
+  "expect": {
+    "stdout": [
+      "44 300 -1 other",
+      "false true true false",
+      "none second first",
+      "true false",
+      "44"
+    ],
+    "exit": 0
+  }
+}

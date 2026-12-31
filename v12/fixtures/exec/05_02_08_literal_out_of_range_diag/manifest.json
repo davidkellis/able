@@ -1,0 +1,19 @@
+{
+  "description": "A literal that no member of the subject's type can hold",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_02_08_literal_out_of_range_diag/main.able:13:24 typechecker: pattern can never match a value of type u8",
+      "typechecker: v12/fixtures/exec/05_02_08_literal_out_of_range_diag/main.able:14:24 typechecker: pattern can never match a value of type u8",
+      "typechecker: v12/fixtures/exec/05_02_08_literal_out_of_range_diag/main.able:15:24 typechecker: pattern can never match a value of type u8",
+      "typechecker: v12/fixtures/exec/05_02_08_literal_out_of_range_diag/main.able:16:24 typechecker: pattern can never match a value of type u8",
+      "typechecker: v12/fixtures/exec/05_02_08_literal_out_of_range_diag/main.able:17:28 typechecker: pattern can never match a value of type i8",
+      "typechecker: v12/fixtures/exec/05_02_08_literal_out_of_range_diag/main.able:17:75 typechecker: pattern can never match a value of type i8",
+      "typechecker: v12/fixtures/exec/05_02_08_literal_out_of_range_diag/main.able:18:24 typechecker: pattern can never match a value of type P",
+      "typechecker: v12/fixtures/exec/05_02_08_literal_out_of_range_diag/main.able:18:48 typechecker: pattern can never match a value of type P",
+      "typechecker: v12/fixtures/exec/05_02_08_literal_out_of_range_diag/main.able:19:28 typechecker: pattern can never match a value of type u8 | i8 | nil",
+      "typechecker: v12/fixtures/exec/05_02_08_literal_out_of_range_diag/main.able:20:43 typechecker: pattern can never match a value of type u8 | i64",
+      "typechecker: v12/fixtures/exec/05_02_08_literal_out_of_range_diag/main.able:21:26 typechecker: pattern can never match a value of type Array u8",
+      "typechecker: v12/fixtures/exec/05_02_08_literal_out_of_range_diag/main.able:22:6 typechecker: pattern can never match a value of type P (spec 5.2.8)"
+    ]
+  }
+}

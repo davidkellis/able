@@ -1,0 +1,30 @@
+package main
+
+## A literal is impossible only when no member of the subject's type can hold it
+## (spec 5.2.8). A type argument or a dynamic value that cannot does not match.
+
+struct Pair T { first: T, second: T }
+
+fn wide(n: u8 | i64) -> String {
+  n match { case 44 => "44", case 300 => "300", case -1 => "-1", case _ => "other" }
+}
+
+fn three_hundred<T>(value: T) -> bool { value match { case 300 => true, case _ => false } }
+
+fn in_pair<T>(pair: Pair T) -> String {
+  pair match { case Pair { first: -1 } => "first", case Pair { second: 300 } => "second", case _ => "none" }
+}
+
+fn largest(n: u64) -> bool { n match { case 18_446_744_073_709_551_615 => true, case _ => false } }
+
+fn main() -> void {
+  byte: u8 := 44
+  long: i64 := 300
+  minus: i64 := -1
+  print(`${wide(byte)} ${wide(long)} ${wide(minus)} ${wide(255_u8)}`)
+  print(`${three_hundred(byte)} ${three_hundred(300)} ${three_hundred(long)} ${three_hundred("300")}`)
+  print(`${in_pair(Pair { first: 255_u8, second: byte })} ${in_pair(Pair { first: 0, second: 300 })} ${in_pair(Pair { first: minus, second: minus })}`)
+  print(`${largest(18_446_744_073_709_551_615)} ${largest(1)}`)
+  value := dyn.eval("44_u8")!!
+  print(value match { case 300 => "300", case -1 => "-1", case 44 => "44", case _ => "other" })
+}

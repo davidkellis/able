@@ -1,0 +1,23 @@
+package main
+
+## A literal that the type of the subject cannot hold is impossible (spec 5.2.8).
+
+struct P { x: u8, y: ?f32 }
+
+fn main() -> void {
+  b: u8 := 44
+  small: i8 := 1
+  p := P { x: b, y: nil }
+  mixed: u8 | i8 | nil := b
+  whole: u8 | i64 := b
+  a1 := b match { case 300 => 1, case _ => 0 }
+  a2 := b match { case -1 => 1, case _ => 0 }
+  a3 := b match { case 1.0 => 1, case _ => 0 }
+  a4 := b match { case 300_i32 => 1, case _ => 0 }
+  a5 := small match { case -129 => 1, case -128 => 2, case 127 => 3, case 128 => 4, case _ => 0 }
+  a6 := p match { case P { x: 300 } => 1, case P { y: 1e39 } => 2, case P { x: 255, y: 1 } => 3, case _ => 0 }
+  a7 := mixed match { case 256 => 1, case -128 => 2, case 255 => 3, case _ => 0 }
+  a8 := whole match { case 300 => 1, case 1.5 => 2, case _ => 0 }
+  a9 := [b] match { case [300] => 1, case [3] => 2, case _ => 0 }
+  if P { x: -1 } := p { print("never") }
+}

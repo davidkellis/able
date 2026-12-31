@@ -269,9 +269,11 @@ func arrayLikeComponent(typ Type) bool {
 	return false
 }
 
+// literalMayMatch reports whether a value of the component can equal the
+// literal: `300` and `-1` equal no u8, whatever the literal's own type.
 func literalMayMatch(literal ast.Literal, component Type) bool {
 	primitive, isPrimitive := component.(PrimitiveType)
-	switch literal.(type) {
+	switch lit := literal.(type) {
 	case *ast.NilLiteral:
 		return isPrimitive && primitive.Kind == PrimitiveNil
 	case *ast.StringLiteral:
@@ -283,12 +285,13 @@ func literalMayMatch(literal ast.Literal, component Type) bool {
 	case *ast.IntegerLiteral:
 		switch component.(type) {
 		case IntegerType, FloatType:
-			return true
+			_, misfit := integerLiteralFit(lit, lit.Value, component)
+			return misfit == ""
 		}
 		return false
 	case *ast.FloatLiteral:
 		_, ok := component.(FloatType)
-		return ok
+		return ok && len(floatLiteralFitDiagnostics(lit, component)) == 0
 	}
 	return true
 }
