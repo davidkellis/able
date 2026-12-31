@@ -110,7 +110,7 @@ func noteBlanketImpl(filename string, impl *ast.ImplementationDefinition, iface 
 			knownMethod[sig.Name.Name] = true
 			if defs[sig.Name.Name] == nil {
 				if sig.DefaultImpl == nil {
-					return fmt.Errorf("impl %s for %s is missing %s", iface.name, name, sig.Name.Name)
+					return fmt.Errorf("impl %s for %s missing method '%s'", iface.name, name, sig.Name.Name)
 				}
 				defs[sig.Name.Name] = ast.NewFunctionDefinition(sig.Name, sig.Params, sig.DefaultImpl, sig.ReturnType, sig.GenericParams, sig.WhereClause, false, false)
 			}
@@ -118,14 +118,14 @@ func noteBlanketImpl(filename string, impl *ast.ImplementationDefinition, iface 
 		}
 		knownMethod[sig.Name.Name] = true
 		if defs[sig.Name.Name] == nil && sig.DefaultImpl == nil {
-			return fmt.Errorf("impl %s for %s is missing %s", iface.name, name, sig.Name.Name)
+			return fmt.Errorf("impl %s for %s missing method '%s'", iface.name, name, sig.Name.Name)
 		}
 	}
 	for _, method := range iface.genericMethods {
 		knownMethod[method.name] = true
 		if defs[method.name] == nil {
 			if method.sig == nil || method.sig.DefaultImpl == nil {
-				return fmt.Errorf("impl %s for %s is missing %s", iface.name, name, method.name)
+				return fmt.Errorf("impl %s for %s missing method '%s'", iface.name, name, method.name)
 			}
 			defs[method.name] = ast.NewFunctionDefinition(method.sig.Name, method.sig.Params, method.sig.DefaultImpl, method.sig.ReturnType, method.sig.GenericParams, method.sig.WhereClause, false, false)
 		}
@@ -137,13 +137,13 @@ func noteBlanketImpl(filename string, impl *ast.ImplementationDefinition, iface 
 			continue
 		}
 		if !knownMethod[methodName] {
-			return fmt.Errorf("%s is not a method of %s", methodName, iface.name)
+			return fmt.Errorf("impl %s for %s: %s is not a method of %s", iface.name, name, methodName, iface.name)
 		}
 	}
 	for _, method := range iface.methods {
 		if defs[method.name] == nil {
 			if method.sig == nil || method.sig.DefaultImpl == nil {
-				return fmt.Errorf("impl %s for %s is missing %s", iface.name, name, method.name)
+				return fmt.Errorf("impl %s for %s missing method '%s'", iface.name, name, method.name)
 			}
 			defs[method.name] = ast.NewFunctionDefinition(method.sig.Name, method.sig.Params, method.sig.DefaultImpl, method.sig.ReturnType, nil, nil, false, false)
 		}
@@ -239,7 +239,7 @@ func applyBlanketImpls(layout *structLayout, tmpl *structTemplate, args []valTyp
 			def := impl.defs[method.name]
 			if def == nil {
 				if method.sig == nil || method.sig.DefaultImpl == nil {
-					return fmt.Errorf("impl %s for %s is missing %s", target.name, layout.name, method.name)
+					return fmt.Errorf("impl %s for %s missing method '%s'", target.name, layout.name, method.name)
 				}
 				def = ast.NewFunctionDefinition(method.sig.Name, method.sig.Params, method.sig.DefaultImpl, method.sig.ReturnType, nil, nil, false, false)
 			}
@@ -259,7 +259,7 @@ func applyBlanketImpls(layout *structLayout, tmpl *structTemplate, args []valTyp
 			def := impl.defs[method.name]
 			if def == nil {
 				if method.sig == nil || method.sig.DefaultImpl == nil {
-					return fmt.Errorf("impl %s for %s is missing %s", target.name, layout.name, method.name)
+					return fmt.Errorf("impl %s for %s missing method '%s'", target.name, layout.name, method.name)
 				}
 				def = ast.NewFunctionDefinition(method.sig.Name, method.sig.Params, method.sig.DefaultImpl, method.sig.ReturnType, method.sig.GenericParams, method.sig.WhereClause, false, false)
 			}

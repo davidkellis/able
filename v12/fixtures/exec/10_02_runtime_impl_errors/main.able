@@ -1,0 +1,26 @@
+package main
+import able.std.*
+import able.json
+## An implementation in a runtime package that is wrong says what it would say in a file.
+fn tryit(name: String, source: String) -> void {
+  p := dyn.def_package(name)!!
+  r := p.def(source)
+  r match { case e: Error => print(`${name}: ${e.message()}`), case _ => print(`${name}: ok`) }
+}
+fn main() {
+  tryit("a1", "import able.json\nstruct P { x: i32 }\nimpl json.Nope for P { fn f(self: Self) -> i32 { 1 } }")
+  tryit("a2", "import able.json\nstruct P { x: i32 }\nderive json.Nope for P")
+  tryit("a3", "struct P { x: i32 }\nimpl Nope for P { fn f(self: Self) -> i32 { 1 } }")
+  tryit("a4", "struct P { x: i32 }\nderive Nope for P")
+  tryit("a5", "struct P { x: i32 }\nimpl Display for P { fn wrong(self: Self) -> i32 { 1 } }")
+  tryit("a6", "struct P { x: i32 }\nimpl Display for P { fn to_string(self: Self) -> i32 { 1 } }")
+  tryit("a7", "struct P { x: i32 }\nimpl jason.ToJson for P { fn f(self: Self) -> i32 { 1 } }")
+  tryit("a8", "import able.json\nstruct P { x: i32 }\nderive json.JsonValue for P")
+  tryit("a9", "struct Q { f: i32 -> i32 }\nderive Eq for Q")
+  tryit("c1", "interface I for Self { fn m(self: Self, a: i32) -> i32\n fn k(self: Self) -> i32 }\nstruct P { x: i32 }\nimpl I for P { fn m(self: Self, a: String) -> i32 { 1 }\n fn k(self: Self) -> i32 { 1 } }")
+  tryit("c2", "interface I for Self { fn m(self: Self, a: i32) -> i32 }\nstruct P { x: i32 }\nimpl I for P { fn m(self: Self) -> i32 { 1 } }")
+  tryit("c3", "interface I for Self { fn m(self: Self) -> i32 }\nstruct P { x: i32 }\nimpl I for P { }")
+  tryit("c4", "interface I for Self { fn m(self: Self) -> i32 }\nstruct P T { x: T }\nimpl<T> I for P T { }")
+  tryit("c5", "struct P { x: i32 }\nimpl Error for P { fn message(self: Self) -> i32 { 1 } }")
+  tryit("c6", "struct P { x: i32 }\nimpl Error for P { fn text(self: Self) -> i32 { 1 } }")
+}

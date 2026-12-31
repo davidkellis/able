@@ -173,7 +173,7 @@ func errorMethodSig(filename string, structs map[string]*structLayout, ifaces ma
 		return nil, placeError(filename, fn, err)
 	}
 	if !actual.same(ret) {
-		return nil, fmt.Errorf("%s:%d: %s has the wrong return type", filename, lineOf(fn), method)
+		return nil, fmt.Errorf("%s:%d: impl Error for %s method '%s' return type expected %s, got %s", filename, lineOf(fn), self, method, ret, actual)
 	}
 	jvm := "impl_Error_" + typeKey(self) + "_" + method
 	return &fnSig{
