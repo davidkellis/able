@@ -301,6 +301,7 @@ func (c *codec) fields(node Node) {
 		})
 		codeNodes(c, &n.DerivedBounds)
 		codeText(c, &n.DerivedRule)
+		c.bool(&n.I32Range)
 	case *ImplicitMemberExpression:
 		codeText(c, &n.nodeImpl.Type)
 		c.int(&n.nodeImpl.span.Start.Line)
@@ -466,6 +467,7 @@ func (c *codec) fields(node Node) {
 		codeNodes(c, &n.GenericParams)
 		codeNodes(c, &n.Definitions)
 		codeNodes(c, &n.WhereClause)
+		c.bool(&n.I32Range)
 	case *Module:
 		codeText(c, &n.nodeImpl.Type)
 		c.int(&n.nodeImpl.span.Start.Line)

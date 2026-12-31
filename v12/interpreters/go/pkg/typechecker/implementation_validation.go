@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/derive"
 )
 
 func (c *Checker) validateImplementations() []Diagnostic {
@@ -302,6 +303,9 @@ func implementationMethodNode(def *ast.ImplementationDefinition, name string) as
 
 func describeImplTarget(c *Checker, spec ImplementationSpec) string {
 	if c != nil && spec.Definition != nil && spec.Definition.TargetType != nil {
+		if element, ok := derive.RangeTarget(spec.Definition.TargetType); ok {
+			return "Range " + formatTypeExpressionNode(element)
+		}
 		implParams := collectGenericParamNameSet(spec.TypeParams)
 		expr := c.expandTypeAliasesForLabel(spec.Definition.TargetType, make(map[string]struct{}))
 		expr = c.canonicalizeTypeExpressionForLabel(expr, implParams)

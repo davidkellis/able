@@ -42,12 +42,14 @@ func TestCanonicalCallableABI(t *testing.T) {
 	}
 }
 
+// A function in an existing container never converts (spec 4.1.7), nor does one
+// in a new container whose signature does not fit (7.2.4).
 func TestCanonicalCallableABIRejectsVariantSignatures(t *testing.T) {
 	for _, source := range []string{
 		`struct Box T{value:T};fn use(b:Box ((void|i64)->String)){};fn main(){use(Box{value:fn(x:i32|void)->String{"wrong"}})}`,
-		`struct Box T{value:T};fn use(b:Box ((void|i64)->String)){};fn main(){use(Box{value:fn(x:i64|bool|void)->String{"wrong"}})}`,
+		`struct Box T{value:T};fn use(b:Box ((void|i64)->String)){print(b.value(2_i64))};fn main(){b:=Box{value:fn(x:i64|bool|void)->String{"x"}};use(b)}`,
 		`struct Box T{value:T};fn use(b:Box ((void|i64)->String)){};fn main(){use(Box{value:fn(x:i64|void)->void{void}})}`,
-		`union A=i64|void;union B=i64|void;struct Box T{value:T};fn use(b:Box (A->String)){};fn main(){use(Box{value:fn(x:B)->String{"wrong"}})}`,
+		`union A=i64|void;union B=i64|void;struct Box T{value:T};fn use(b:Box (A->String)){print(b.value(4_i64))};fn main(){b:=Box{value:fn(x:B)->String{"x"}};use(b)}`,
 		`fn use(xs:Array ((void|i64)->String)){};fn main(){xs:=[fn(x:i32|void)->String{"wrong"}];use(xs)}`,
 	} {
 		if _, err := compileSource("invalid_callable_abi.able", []byte(source)); err == nil {

@@ -1,0 +1,22 @@
+{
+  "description": "A function value is accepted where a lambda that only calls it would be",
+  "expect": {
+    "stdout": [
+      "8 10 2 hello",
+      "3 6 0",
+      "[<1>, <2>]",
+      "12 9",
+      "6",
+      "8 10 5 4 5",
+      "[2, 4]",
+      "2 11 2 2",
+      "[20, 11, 20]",
+      "16",
+      "11",
+      "exact, may fail",
+      "true false true",
+      "4"
+    ],
+    "exit": 0
+  }
+}

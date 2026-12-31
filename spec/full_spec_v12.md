@@ -59,6 +59,7 @@
         *   [7.2.1. Verbose Anonymous Function Syntax](#721-verbose-anonymous-function-syntax)
         *   [7.2.2. Lambda Expression Syntax](#722-lambda-expression-syntax)
         *   [7.2.3. Closures](#723-closures)
+        *   [7.2.4. Function Values of Another Type](#724-function-values-of-another-type)
     *   [7.3. Explicit `return` Statement](#73-explicit-return-statement)
     *   [7.4. Function Invocation](#74-function-invocation)
         *   [7.4.1. Standard Call](#741-standard-call)
@@ -365,7 +366,7 @@ Type constraints restrict the types that can be used for a generic type paramete
 #### 4.1.7. Variance, Coercion, and Higher-Kinded Types (minimal rules)
 
 - Variance:
-  - All type parameters are invariant in v12. V12 provides no syntax for declaring covariance or contravariance, so no type can opt out of invariance. A conversion valid for `A` to `B` does not imply a conversion from `F A` to `F B`; this includes stdlib containers (`Array T` is invariant in `T`). Function types likewise require equivalent complete signatures; v12 defines neither parameter contravariance nor result covariance.
+  - All type parameters are invariant in v12. V12 provides no syntax for declaring covariance or contravariance, so no type can opt out of invariance. A conversion valid for `A` to `B` does not imply a conversion from `F A` to `F B`; this includes stdlib containers (`Array T` is invariant in `T`). Function types are invariant in the same way: an `Array (i64 -> i64)` is not an `Array (i64 -> !i64)`. A function *value* converts to another function type under §7.2.4, which makes a new function.
 - Coercion:
   - There is no implicit subtyping-based coercion. Coercions occur only via explicit constructors/conversions, upcasts into a union, or upcasts of a concrete value into an interface type (§10.3.4). Numeric widening follows operator rules in §6.3.2; no silent narrowing.
   - Discard to `void` applies only where the expected type is exactly `void`: the expression is evaluated and its value dropped. A union that contains `void` does not discard. A value is upcast into a union only when it fits one of the members as it is, so a value that fits no member is a type error rather than becoming `void`:
@@ -1015,11 +1016,14 @@ Typed destructuring remains governed by §5.2.7; the addition here simply clarif
 
 #### 5.1.2. Types from Later Use
 
-When an unannotated `name := Expr` declares a single identifier and the type of `Expr` leaves type arguments undetermined (`Array.new()`, `HashMap.new()`, `[]`, `#{}`, or a generic call whose type parameters neither its arguments nor its context fix), the missing arguments come from later uses of `name` in the same block, including nested blocks that do not redeclare it. A use is a method call on `name`, passing `name` as an argument, assigning it to a typed binding, or returning it. All such uses must agree. If no use determines an argument, or two uses disagree, it is a compile-time error that asks for an annotation. Uses inside lambdas or `spawn` bodies do not count. Evaluation order is unchanged.
+When an unannotated `name := Expr` declares a single identifier and the type of `Expr` leaves type arguments undetermined (`Array.new()`, `HashMap.new()`, `[]`, `#{}`, or a generic call whose type parameters neither its arguments nor its context fix), the missing arguments come from later uses of `name` in the same block, including nested blocks that do not redeclare it. A use is a method call on `name`, an index form on it, passing `name` as an argument, assigning it to a typed binding, or returning it. `name[k]` and `name[k] = v` count as the calls of `Index.get` and `IndexMut.set` they stand for (§14.1.1), for every type that implements these; `name[k] op= v` counts as assigning a value of the type of `v`, if the operator gives such a value for two of them. All such uses must agree. If no use determines an argument, or two uses disagree, it is a compile-time error that asks for an annotation. Uses inside lambdas or `spawn` bodies do not count. Evaluation order is unchanged.
 
 ```able
 counts := HashMap.new()            ## HashMap String i32
 for w in words { counts.set(w, 1) }
+
+ages := HashMap.new()              ## HashMap String i64
+ages["Ada"] = 36_i64
 
 xs := Array.new()
 xs.push(3)                         ## xs: Array i32
@@ -1055,6 +1059,34 @@ n = "x"         ## error: n is i64
 An unannotated declaration from `nil` is a compile-time error, since it would declare a binding that can only hold `nil`: write `found: ?Item := nil`.
 
 Dynamic code (§6.10) is not statically checked: an unannotated binding there accepts any value, and assigning a value that does not fit an annotated binding or a struct field raises an error.
+
+#### 5.1.4. Package Variables
+
+A variable declared at package level is visible in the whole package, in every file, as functions and types are. Functions, methods, implementations, tests and lambdas may use it above its declaration:
+
+```able
+fn over(n: i64) -> bool { n > LIMIT }
+
+LIMIT := 100_i64
+```
+
+**Which statement declares it.** The first `:=` with the name, or, if there is none, the first `=` with the name at package level (§5.3.1), unless the name is imported. An `=` in a function assigns the package variable wherever that is declared; it declares a local only if the package has no such name.
+
+**Start-up.** The package-level statements of a package run once, from top to bottom, file by file in the order of the file names, after those of the packages it imports. A statement that reads or writes a later variable itself, outside every function, lambda and `spawn` body, is a compile-time error; so is a declaration that reads its own variable. A read inside a function that runs before the declaration raises an `Error` that names the variable. What such an early call assigns is replaced when the declaration runs.
+
+```able
+DOUBLE := RATE * 2                   ## compile-time error: RATE is declared below
+START := first()                     ## raises: Undefined variable 'RATE'
+fn first() -> i64 { RATE }
+RATE := 5_i64
+```
+
+**Types.** The type comes from the declaration (§5.1.3), in which functions with an omitted return type (§7.1.1) may appear, and those may use other variables. A variable whose type depends on itself this way is a compile-time error that asks for an annotation:
+
+```able
+SEED := next()                       ## error: annotate SEED (SEED: i64 := next())
+fn next() { SEED + 1 }
+```
 
 #### 5.2.2. Wildcard Pattern (`_`)
 
@@ -2862,6 +2894,37 @@ add_5 = make_adder(5)
 result = add_5(10) ## result is 15
 ```
 
+#### 7.2.4. Function Values of Another Type
+
+A function value is accepted for a function type if a lambda that only passes its arguments on would be. Where an `i64 -> !i64` is expected, `twice: i64 -> i64` stands for `{ n => twice(n) }`:
+
+```able
+fn twice(n: i64) -> i64 { n * 2 }
+fn words(text: String) -> Array String { text.split(" ") }
+
+fn retry(step: i64 -> !i64) -> !i64 { step(1) or { step(1)! } }
+fn count(split: String -> Iterable String, text: String) -> i64 { split(text).count { w => true } }
+
+retry(twice)                         ## i64 converts to !i64
+count(words, "a b")                  ## Array String converts to Iterable String
+step: i32 -> ?i64 := twice           ## the i32 it is given widens to i64
+[1_i64, 2].each(twice)               ## `each` expects `T -> void`: the result is dropped
+```
+
+A value of type `(P1, ..., Pn) -> R` converts to `(Q1, ..., Qn) -> S` when
+
+-   both take the same number of parameters,
+-   a value of each type `Qi`, which the caller passes, converts to `Pi` as an argument does (§7.4.1), and
+-   a value of type `R` converts to `S` as at a `return`: it widens, becomes a member of an optional, result or other union, is seen through an interface, is discarded if `S` is `void`, or, being a function, converts by this rule.
+
+Nothing converts that would not there: an `i64 -> !i64` is no `i64 -> i64`, and an `i32 -> i64` is no `i64 -> i64`.
+
+The rule holds for every function value (a named, generic or overloaded function, a local variable, a method as a value, a partial application, a field) and wherever a value converts to an expected type: arguments, declarations, assignments, fields, elements of a literal and results. The expected type may also be `?F` or `!F`. In any other union a function has to have the type of a member as it is.
+
+Only the value itself converts. An array, struct or other value that holds functions keeps its type (§4.1.7), and so does a value of an interface type such as `Apply`. In code that is compiled at run time, a function passed to a parameter of a function defined there must have the parameter's type (§6.10).
+
+**Identity.** Where the types are the same, the value is passed as it is. Otherwise each conversion makes a new function, as writing the lambda would: with `f: i64 -> !i64 := twice` and `g: i64 -> !i64 := twice`, `same(f, f)` is `true` and `same(f, g)` is `false` (§14.1.5). Functions have no `==`.
+
 ### 7.3. Explicit `return` Statement
 
 Provides early exit from a function. (See also Section [11.1](#111-explicit-return-statement)).
@@ -3151,7 +3214,7 @@ both { n => n + 1 }                      ## "exact"
 both { n => i64.parse(`${n}`)! }         ## "may fail"
 ```
 
-This looks at the result of the lambda, not at that of the overloaded function, which never takes part.
+This looks at the result of the lambda, not at that of the overloaded function, which never takes part. Other function values follow the same order (§7.2.4): a candidate that takes the function as it is comes first, then one that converts its result, then one that drops it. `both(twice)` is `"exact"`.
 
 **Diagnostics**
 - If no overloads match: “no overloads match call” (or the existing missing/argument-mismatch diagnostic).
@@ -3490,6 +3553,22 @@ Ranges implement `Eq` and `Hash`: two are equal when `start`, `end`, `inclusive`
 (0..10).step_by(0)                      ## raises RangeError
 print(5.down_to(2))                     ## 5.down_to(2)
 ```
+
+**Methods and implementations.** `methods Range T { ... }` and `impl Interface for Range T { ... }`, with `T` a type parameter, serve the ranges of every integer type, `i32` included. Bounds restrict them as for other types: `methods Range T where T: ToJson` serves ranges whose integers implement `ToJson`. `methods Range` and `impl Interface for Range` serve `Range i32` only, `Range i64` only ranges of `i64`. A declaration for `Range` or `Range i32` in the same package takes precedence over one for `Range T`. A named implementation (§10.3) cannot be written for `Range T`; write it for the ranges of one type.
+
+```able
+methods Range T where T: Numeric {
+  fn #width() -> T { #end - #start }
+}
+
+impl Describe for Range T { fn describe(self: Self) -> String { `the numbers ${self}` } }
+
+(1..4).width()                          ## 3
+(1_i64..4).width()                      ## 3_i64
+10.down_to(1).describe()                ## "the numbers 10.down_to(1)"
+```
+
+The library adds `map`, `filter`, `filter_map` and `flat_map`, which give an `Array`, in `able.collections.ranges`.
 
 ### 8.3. Non-Local Jumps (`breakpoint` / `break`)
 
@@ -6467,6 +6546,14 @@ less(1.0, NaN)         ## true: NaN comes last
 #### 14.1.6. Display & Errors
 
 -   `Display` supplies `fn to_string(self: Self) -> String` (or similar) so values can appear in string interpolation and diagnostic output.
+-   An array implements `Display` when its elements do (`impl Display for Array T where T: Display`), and a hash map always does. `to_string` gives the text that `print` and interpolation write (§6.12.0), which every array has, also one whose elements have no `Display`.
+
+    ```able
+    fn label<T: Display>(value: T) -> String { `<${value}>` }
+
+    label([1, 2])           ## "<[1, 2]>"
+    [[1, 2], [3]].join("; ")  ## "[1, 2]; [3]"
+    ```
 -   `Error` defines the minimum surface for throwable/reportable errors (`fn message(self: Self) -> String`; `fn cause(self: Self) -> ?Error`, which is `nil` unless written). Runtime-raised exceptions must produce values implementing `Error`.
 
 #### 14.1.7. Clone, Default, Range, Concurrency

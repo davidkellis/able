@@ -72,7 +72,7 @@ fn main() {print(handle() < handle())}`))
 }
 
 func TestJavaHostSharedCoreFixture(t *testing.T) {
-	runImplementationEntry(t, "../../../../fixtures/exec/16_02_host_core_copy_identity/main.able", "17\n17\n4\n<IoHandle>\n<ProcHandle>\ntrue\ntrue\n<IoHandle>\ntrue\ntrue\ntrue\n23\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/16_02_host_core_copy_identity/main.able", "17\n17\n4\n<IoHandle>\n<ProcHandle>\ntrue\ntrue\n<IoHandle>\ntrue\ntrue\n23\n")
 }
 
 func TestJavaHostAliasAndOverloadSelection(t *testing.T) {

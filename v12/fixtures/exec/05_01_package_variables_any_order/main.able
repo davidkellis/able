@@ -1,0 +1,52 @@
+import able.collections.array.{Array}
+
+## Spec 5.1.4: package variables are visible in the whole package, also above
+## their declaration and in its other files.
+
+fn limit() -> i64 { LIMIT }
+fn doubled() { LIMIT * 2 }
+fn bump() -> void { COUNT += 1; LAST = "set" }
+fn table_size() { TABLE.size() }
+fn total() { TOTAL }
+
+struct Meter { at: i64 }
+methods Meter { fn #over() -> bool { #at > LIMIT } }
+impl Display for Meter { fn to_string(self: Self) -> String { `${#at} of ${LIMIT}` } }
+interface Titled for T { fn title(self: Self) -> String { TITLE } }
+impl Titled for Meter {}
+
+## A lambda may name a later variable; it runs later.
+show := { => `${LIMIT} ${TITLE}` }
+
+fn early() -> i64 { LIMIT }
+CAUGHT := early() rescue { case e => { print(e.message()); -1_i64 } }
+
+LIMIT := 3_i64
+COUNT := 0
+LAST := "none"
+TITLE = "meter" ## `=` declares it: no `:=` does
+TABLE := [doubled(), limit()]
+TOTAL: ?i64 := TABLE.sum()
+
+fn main() -> void {
+  print(`${CAUGHT} ${limit()} ${doubled()}`)
+  bump()
+  bump()
+  print(`${COUNT} ${LAST}`)
+  m := Meter { at: 5 }
+  print(`${m.over()} ${m} ${m.title()} ${show()}`)
+  print(`${table_size()} ${total()} ${factorial(5)}`)
+  LOCAL := "a local of its own"
+  print(`${other()} ${LOCAL}`)
+
+  unit := dyn.def_package("run_time_variables")!!
+  unit.def("fn read() -> i64 { SIZE }
+fn twice() { SIZE * 2 }
+fn grow(n: i64) -> void { SIZE = n }
+SIZE := 3_i64")!!
+  dynimport run_time_variables.{read, twice, grow}
+  grow(read() + 5)
+  print(`${read()} ${twice()}`)
+}
+
+factorial := { n: i64 -> i64 => if n <= 1 { 1_i64 } else { n * factorial(n - 1) } }

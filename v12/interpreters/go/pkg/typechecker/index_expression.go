@@ -11,6 +11,7 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 		return nil, UnknownType{}
 	}
 
+	c.narrowLocalFromIndexRead(env, expr, nil)
 	var diags []Diagnostic
 	wrapResult := func(inner Type) Type {
 		if inner == nil {
@@ -142,6 +143,7 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 // checkIndexAssignment checks `object[index] = value` and its compound forms.
 // The value is checked against the element type, so a literal adopts it.
 func (c *Checker) checkIndexAssignment(env *Environment, assignment *ast.AssignmentExpression, expr *ast.IndexExpression) []Diagnostic {
+	c.narrowLocalFromIndexAssignment(env, assignment, expr)
 	checked := false
 	value := func(expected Type) ([]Diagnostic, Type) {
 		checked = true

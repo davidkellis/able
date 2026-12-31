@@ -288,12 +288,36 @@ func (c *Checker) narrowLocalFromMethodCall(env *Environment, member *ast.Member
 	if selection.Function.IsMethodShorthand {
 		offset = 0
 	}
-	subst := map[string]Type{}
-	weak := false
+	paramTypes := make([]Type, 0, len(argTypes))
+	for i := range argTypes {
+		var typ Type
+		if index := i + offset; index < len(fnParams) && fnParams[index] != nil && fnParams[index].ParamType != nil {
+			typ = c.resolveTypeReference(fnParams[index].ParamType)
+		}
+		paramTypes = append(paramTypes, typ)
+	}
+	var result Type
+	if selection.Function.ReturnType != nil {
+		result = c.resolveTypeReference(selection.Function.ReturnType)
+	}
+	subst, weak := c.solveReceiverParameters(paramTypes, result, args, argTypes, expectedReturn)
+	for _, param := range params {
+		if bound, ok := subst[param.Name]; !ok || bound == nil || typeMentionsUnknown(bound) {
+			return
+		}
+	}
+	narrowed := substituteType(c.resolveTypeReference(block.TargetType), subst)
+	c.narrowLocal(pending, ident, narrowed, weak)
+}
+
+// solveReceiverParameters solves the type parameters in scope from a call's
+// arguments and expected result. weak reports that only untyped integer
+// literals determined one of them.
+func (c *Checker) solveReceiverParameters(params []Type, result Type, args []ast.Expression, argTypes []Type, expectedReturn Type) (subst map[string]Type, weak bool) {
+	subst = map[string]Type{}
 	for _, strongPass := range []bool{true, false} {
 		for i, argType := range argTypes {
-			index := i + offset
-			if index >= len(fnParams) || fnParams[index] == nil || fnParams[index].ParamType == nil || argType == nil || c.typeUndetermined(argType) {
+			if i >= len(params) || params[i] == nil || argType == nil || c.typeUndetermined(argType) {
 				continue
 			}
 			// An argument built only from unsuffixed integer literals
@@ -303,27 +327,20 @@ func (c *Checker) narrowLocalFromMethodCall(env *Environment, member *ast.Member
 			if literal == strongPass {
 				continue
 			}
-			expected := c.resolveTypeReference(fnParams[index].ParamType)
 			before := len(subst)
 			if literal {
 				argType = IntegerType{Suffix: "i32"}
 			}
-			_ = c.inferTypeArguments(expected, argType, subst, nil, i)
+			_ = c.inferTypeArguments(params[i], argType, subst, nil, i)
 			if literal && len(subst) > before {
 				weak = true
 			}
 		}
 	}
-	if expectedReturn != nil && !c.typeUndetermined(expectedReturn) && selection.Function.ReturnType != nil {
-		_ = c.inferTypeArguments(c.resolveTypeReference(selection.Function.ReturnType), expectedReturn, subst, nil, len(argTypes))
+	if expectedReturn != nil && result != nil && !c.typeUndetermined(expectedReturn) {
+		_ = c.inferTypeArguments(result, expectedReturn, subst, nil, len(argTypes))
 	}
-	for _, param := range params {
-		if bound, ok := subst[param.Name]; !ok || bound == nil || typeMentionsUnknown(bound) {
-			return
-		}
-	}
-	narrowed := substituteType(c.resolveTypeReference(block.TargetType), subst)
-	c.narrowLocal(pending, ident, narrowed, weak)
+	return subst, weak
 }
 
 // undeterminedLocalDiagnostics reports pending locals recorded since mark

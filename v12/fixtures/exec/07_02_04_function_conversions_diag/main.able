@@ -1,0 +1,29 @@
+## Spec 7.2.4: only a function value converts, and only where the lambda that
+## calls it would be accepted.
+
+fn twice(n: i64) -> i64 { n * 2 }
+fn parse(n: i64) -> !i64 { n }
+fn narrow(n: i32) -> i64 { n }
+fn text(n: i64) -> String { `${n}` }
+
+struct Job { run: i64 -> !i64 }
+struct Box T { value: T }
+
+fn take(f: i64 -> i64) -> i64 { f(1) }
+fn both(f: i64 -> !i64, g: i64 -> i64) -> String { "first" }
+fn both(f: i64 -> i64, g: i64 -> !i64) -> String { "second" }
+
+fn either(f: (i64 -> !i64) | String) -> String { "a union member as it is" }
+
+fn main() -> void {
+  print(take(parse))
+  print(take(narrow))
+  print(take(text))
+  print(take({ => 1 }))
+  job := Job { run: text }
+  exact := [twice]
+  loose: Array (i64 -> !i64) := exact
+  box: Box (i64 -> !i64) := Box (i64 -> i64) { value: twice }
+  print(either(twice))
+  print(both(twice, twice))
+}

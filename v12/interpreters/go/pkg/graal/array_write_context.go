@@ -19,6 +19,13 @@ func (g *gen) arrayWriteContext(name string, initializer ast.Expression, followi
 	g.hinted = false
 	defer func() { g.hint, g.hinted = previous, hinted }()
 	var elements []valType
+	note := func(value ast.Expression) {
+		if typ, err := g.inferHandleType(value); err == nil {
+			elements = append(elements, typ)
+		} else if typ, ok := g.spawnTailStructType(value); ok {
+			elements = append(elements, typ)
+		}
+	}
 	for _, statement := range following {
 		ast.Walk(statement, func(node ast.Node) bool {
 			switch value := node.(type) {
@@ -50,10 +57,10 @@ func (g *gen) arrayWriteContext(name string, initializer ast.Expression, followi
 				if !ok || !named || owner.Name != name || method.Name != "push" {
 					break
 				}
-				if typ, err := g.inferHandleType(value.Arguments[0]); err == nil {
-					elements = append(elements, typ)
-				} else if typ, ok := g.spawnTailStructType(value.Arguments[0]); ok {
-					elements = append(elements, typ)
+				note(value.Arguments[0])
+			case *ast.AssignmentExpression:
+				if target, ok := value.Left.(*ast.IndexExpression); ok && isIdentifierNamed(target.Object, name) {
+					note(value.Right)
 				}
 			}
 			return true

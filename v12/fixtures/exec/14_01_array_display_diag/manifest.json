@@ -1,0 +1,11 @@
+{
+  "description": "An array of elements without Display has no Display",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/14_01_array_display_diag/main.able:10:9 typechecker: impl Display for Array Plain: Plain does not implement Display",
+      "typechecker: v12/fixtures/exec/14_01_array_display_diag/main.able:11:3 typechecker: Array (Array Plain) does not implement Display here: impl Display for Array (Array Plain): impl Display for Array Plain: Plain does not implement Display",
+      "typechecker: v12/fixtures/exec/14_01_array_display_diag/main.able:9:9 typechecker: fn show constraint on T is not satisfied: Array Plain does not implement Display: impl Display for Array Plain: Plain does not implement Display",
+      "typechecker: v12/fixtures/exec/14_01_array_display_diag/main.able:13:9 typechecker: fn show constraint on T is not satisfied: Array ?i32 does not implement Display: impl Display for Array ?i32: ?i32 does not implement Display"
+    ]
+  }
+}

@@ -88,6 +88,9 @@ func (c *Checker) checkMemberAccessWithOptions(env *Environment, expr *ast.Membe
 		}
 	}
 
+	if ranged, ok := normalizeSpecialType(objectType).(RangeType); ok {
+		objectType = ranged // `Range T` as a program writes it
+	}
 	switch ty := objectType.(type) {
 	case StructType:
 		if positionalAccess {

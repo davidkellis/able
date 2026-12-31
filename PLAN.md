@@ -68,7 +68,8 @@ page in `docs/` of `able-stdlib` whose examples were run.
 
 1. The defects that library work and everyday programs find. Write such
    programs in kinds not tried yet; it finds more than another spec pass.
-2. The language decisions of 2026-12-30 are done: widening, ranges, `Ord` for
+2. The language decisions of 2026-12-30: `clone()` as an independent copy, `src/` as
+   the root of names and own names over `import x.*` are done, as are widening, ranges, `Ord` for
    floats, interfaces and methods common to union members (spec 10.2.8),
    `derive` for libraries (10.2.7), and `import able.std`, a bundle of the
    everyday packages (13.4). The kernel stays small.
@@ -78,13 +79,16 @@ page in `docs/` of `able-stdlib` whose examples were run.
    features land.
 5. Build time and size. A program that loads no code holds only what it
    reaches (`v12/design/graalvm-closed-programs.md`): hello is 67 KB, and
-   77 KB with `import able.std`, which still costs 0.38 s more CPU, for
-   checking. First builds of programs with HTTP take 5 to 13 s: lowering.
+   77 KB with `import able.std`, which still costs 0.19 s more CPU, for
+   checking. First builds of programs with HTTP take 2 to 3 s.
    When imports cost little enough, `able.std` could be imported automatically.
 6. Startup: a training-run AOT cache for built programs. (`able run` already
    reuses the jar of unchanged sources.) Runtime-defined code links the compiled library and shares
    one compiler process; the slowest fixture takes 8 s.
 7. A native-executable target for programs that use dynamic code sparingly.
+
+On hold: .NET as a second target (maintainer, 2026-12-30). It is viable but no
+faster than the JVM; findings and a plan are in `v12/design/clr-backend.md`.
 
 ## Cleanup backlog
 

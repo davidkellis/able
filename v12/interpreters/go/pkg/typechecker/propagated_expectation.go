@@ -17,6 +17,11 @@ func (successExpectation) Name() string { return "Success" }
 // value has the expected type.
 func (c *Checker) checkOutcomeOperand(env *Environment, operand ast.Expression, expected Type) ([]Diagnostic, Type) {
 	call, ok := operand.(*ast.FunctionCall)
+	if index, read := operand.(*ast.IndexExpression); read && expected != nil && !isUnknownType(expected) {
+		if success := stripOptionOrResultType(c, expected); success != nil && !isUnknownType(success) && !isVoidType(success) {
+			c.narrowLocalFromIndexRead(env, index, successExpectation{success: success})
+		}
+	}
 	if !ok || expected == nil || isUnknownType(expected) || isVoidType(expected) {
 		return c.checkExpression(env, operand)
 	}
