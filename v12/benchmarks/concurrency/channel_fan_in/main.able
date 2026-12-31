@@ -1,0 +1,49 @@
+## Many producers, one consumer: 8 tasks each send 250_000 structs into one
+## channel of capacity 64. 10 rounds.
+import able.concurrency.{Channel, WaitGroup}
+import able.time.{Instant}
+
+struct Reading { source: i64, value: i64 }
+
+fn fan_in(tasks: i64, per_task: i64) -> i64 {
+  readings: Channel Reading := Channel.new(64)
+  group := WaitGroup.new()
+  t: i64 := 0
+  while t < tasks {
+    source := t
+    group.add(1)
+    spawn do {
+      i: i64 := 0
+      while i < per_task {
+        readings.send(Reading { source: source, value: i })
+        i = i + 1
+      }
+      group.done()
+    }
+    t = t + 1
+  }
+  spawn do {
+    group.wait()
+    readings.close()
+  }
+  total: i64 := 0
+  loop {
+    readings.receive() match {
+      case nil => { break },
+      case reading: Reading => { total = total + reading.source * reading.value }
+    }
+  }
+  total
+}
+
+fn main() -> void {
+  check: i64 := 0
+  round := 0
+  while round < 10 {
+    start := Instant.now()
+    check = check + fan_in(8, 250000)
+    print(`round ${round} ns ${start.elapsed().as_nanos()}`)
+    round = round + 1
+  }
+  print(`check ${check}`)
+}

@@ -1,0 +1,42 @@
+## Waiting for several channels: two producers send 100_000 numbers each into
+## their own channel of capacity 16, and one task takes whichever is ready with
+## `await`. 10 rounds.
+import able.concurrency.{Channel}
+import able.time.{Instant}
+
+fn produce(target: Channel i64, count: i64) -> void {
+  i: i64 := 0
+  while i < count {
+    target.send(i)
+    i = i + 1
+  }
+}
+
+fn select(count: i64) -> i64 {
+  left: Channel i64 := Channel.new(16)
+  right: Channel i64 := Channel.new(16)
+  spawn produce(left, count)
+  spawn produce(right, count)
+  total: i64 := 0
+  taken: i64 := 0
+  while taken < 2 * count {
+    total = total + await [
+      left.await_receive(fn(value: ?i64) -> i64 { value or { 0 } }),
+      right.await_receive(fn(value: ?i64) -> i64 { (value or { 0 }) * 2 })
+    ]
+    taken = taken + 1
+  }
+  total
+}
+
+fn main() -> void {
+  check: i64 := 0
+  round := 0
+  while round < 10 {
+    start := Instant.now()
+    check = check + select(100000)
+    print(`round ${round} ns ${start.elapsed().as_nanos()}`)
+    round = round + 1
+  }
+  print(`check ${check}`)
+}

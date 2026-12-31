@@ -9,8 +9,6 @@ final class ChannelState {
         final ChannelBuffer buffer;
         /** Set once, with both `lock` and the sender lock held. */
         volatile boolean closed;
-        /** Parked receivers (senders) plus registered await arms; written with `lock` held. */
-        volatile int receiversWaiting, sendersWaiting;
 
         Shared(int capacity, ChannelBuffer buffer) {
             this.capacity = capacity;
@@ -24,6 +22,7 @@ final class ChannelState {
     abstract static class Senders extends Pad0 {
         volatile int senderLock;
         int tail;            // the next slot to fill
+        int receiversWaiting; // queued receivers and await arms; guarded by this side's lock
         int sendWaits = 2;   // see BufferedChannel.settle
         long takenSeen;      // a past value of `taken`
         volatile long sent;  // values ever sent
@@ -36,6 +35,7 @@ final class ChannelState {
     abstract static class Receivers extends Pad1 {
         volatile int receiverLock;
         int head;             // the next slot to empty
+        int sendersWaiting;
         int receiveWaits = 2;
         long sentSeen;        // a past value of `sent`
         volatile long taken;  // values ever received

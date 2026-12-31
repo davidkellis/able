@@ -1,0 +1,46 @@
+## Unbuffered hand-over: 500_000 numbers pass through two tasks over unbuffered
+## channels. 10 rounds.
+import able.concurrency.{Channel}
+import able.time.{Instant}
+
+fn hand_over(count: i64) -> i64 {
+  numbers: Channel i64 := Channel.new(0)
+  doubled: Channel i64 := Channel.new(0)
+  spawn do {
+    i: i64 := 0
+    while i < count {
+      numbers.send(i)
+      i = i + 1
+    }
+    numbers.close()
+  }
+  spawn do {
+    loop {
+      numbers.receive() match {
+        case nil => { break },
+        case value: i64 => { doubled.send(value * 2) }
+      }
+    }
+    doubled.close()
+  }
+  total: i64 := 0
+  loop {
+    doubled.receive() match {
+      case nil => { break },
+      case value: i64 => { total = total + value }
+    }
+  }
+  total
+}
+
+fn main() -> void {
+  check: i64 := 0
+  round := 0
+  while round < 10 {
+    start := Instant.now()
+    check = check + hand_over(500000)
+    print(`round ${round} ns ${start.elapsed().as_nanos()}`)
+    round = round + 1
+  }
+  print(`check ${check}`)
+}

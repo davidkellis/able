@@ -11,31 +11,35 @@ import java.util.concurrent.locks.ReentrantLock;
  * under a receiver lock, so a sender and a receiver never wait for each other.
  *
  * Order. A value takes its place in the FIFO when `sent` is raised and leaves
- * it when `taken` is, each with its side's lock held. Both are volatile, so a
- * receiver that sees `sent` sees the payload and all the sender did before,
- * and a sender that sees `taken` sees the slot free. close() sets `closed`
+ * it when `taken` is, each with its side's lock held. Both are published with
+ * release and read with acquire, so a receiver that sees `sent` sees the payload
+ * and all the sender did before, and a sender that sees `taken` sees the slot
+ * free. close() sets `closed`
  * with the sender lock held: a send is wholly before or after it, and a
  * receiver that reads `closed` and then finds nothing has drained the channel.
  *
  * Waiting. A task that has to wait enters its queue and raises the waiting
- * count, and only then tries again before it parks. The other side publishes
- * its operation and then reads the count. These accesses are volatile, hence
- * totally ordered, so either the retry sees the operation or the operation
- * sees the waiter. An operation wakes one waiter. A waiter that leaves for any
- * reason (success, close or cancellation) wakes the next one if the channel
- * is still ready, so a wake-up is never lost with the task that received it.
+ * count, and only then tries again before it parks. The count belongs to the
+ * lock of the other side: an operation there is wholly before the change, and
+ * the retry sees it, or after it, and sees the waiter. So one atomic instruction
+ * per operation is enough. An operation wakes one waiter. A waiter that was
+ * woken and then succeeds has used up that wake-up; one that leaves otherwise
+ * (on its own, by close or by cancellation) wakes the next if the channel is
+ * still ready, so a wake-up is never lost with the task that received it.
  *
  * Lock order: `lock`, senderLock, receiverLock. The last two are spin locks
  * around a few memory accesses (and a rare growth of the ring); no code that
  * can park or call out runs inside them.
  */
 final class BufferedChannel extends ChannelState.Pad2 {
-    private static final VarHandle SENDER_LOCK, RECEIVER_LOCK;
+    private static final VarHandle SENDER_LOCK, RECEIVER_LOCK, SENT, TAKEN;
     static {
         try {
             var lookup = MethodHandles.lookup();
             SENDER_LOCK = lookup.findVarHandle(ChannelState.Senders.class, "senderLock", int.class);
             RECEIVER_LOCK = lookup.findVarHandle(ChannelState.Receivers.class, "receiverLock", int.class);
+            SENT = lookup.findVarHandle(ChannelState.Senders.class, "sent", long.class);
+            TAKEN = lookup.findVarHandle(ChannelState.Receivers.class, "taken", long.class);
         } catch (ReflectiveOperationException error) { throw new ExceptionInInitializerError(error); }
     }
     /** No value now, and none ever again; both distinct from a queued nil. */
@@ -79,6 +83,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
 
     /** Appends a value unless the channel is full. */
     boolean offer(Object value) {
+        boolean waiting;
         acquire(SENDER_LOCK);
         try {
             if (closed) throw Chan.sendOnClosed();
@@ -90,9 +95,10 @@ final class BufferedChannel extends ChannelState.Pad2 {
             int slot = tail;
             buffer.put(slot, value);
             tail = ++slot == buffer.length ? 0 : slot;
-            sent = count + 1;
+            SENT.setRelease(this, count + 1);
+            waiting = receiversWaiting != 0;
         } finally { release(SENDER_LOCK); }
-        if (receiversWaiting != 0) wakeReceiver();
+        if (waiting) wakeOne(receivers);
         return true;
     }
 
@@ -113,6 +119,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
     /** Removes the first value, or returns EMPTY. */
     private Object take() {
         Object value;
+        boolean waiting;
         acquire(RECEIVER_LOCK);
         try {
             long count = taken;
@@ -120,9 +127,10 @@ final class BufferedChannel extends ChannelState.Pad2 {
             int slot = head;
             value = buffer.take(slot);
             head = ++slot == buffer.length ? 0 : slot;
-            taken = count + 1;
+            TAKEN.setRelease(this, count + 1);
+            waiting = sendersWaiting != 0;
         } finally { release(RECEIVER_LOCK); }
-        if (sendersWaiting != 0) wakeSender();
+        if (waiting) wakeOne(senders);
         return value;
     }
     /** take(), or END when the channel is closed and drained. */
@@ -152,13 +160,15 @@ final class BufferedChannel extends ChannelState.Pad2 {
         for (int tries = 0; tries < 8 && settle(true); tries++)
             if (offer(value)) return;
         Waiter self = new Waiter();
+        boolean leaving = true;
         try {
             for (;;) {
                 enqueue(senders, self);
                 if (offer(value)) return;
                 park(self, "channel send interrupted");
+                if (!self.queued && offer(value)) { leaving = false; return; }
             }
-        } finally { leave(senders, self); }
+        } finally { if (leaving) leave(senders, self); }
     }
 
     /** The next value as Chan.Received, or null once closed and drained. */
@@ -172,13 +182,15 @@ final class BufferedChannel extends ChannelState.Pad2 {
         for (int tries = 0; tries < 8 && settle(false); tries++)
             if ((value = takeOrEnd()) != EMPTY) return value;
         Waiter self = new Waiter();
+        boolean leaving = true;
         try {
             for (;;) {
                 enqueue(receivers, self);
                 if ((value = takeOrEnd()) != EMPTY) return value;
                 park(self, "channel receive interrupted");
+                if (!self.queued && (value = takeOrEnd()) != EMPTY) { leaving = false; return value; }
             }
-        } finally { leave(receivers, self); }
+        } finally { if (leaving) leave(receivers, self); }
     }
 
     /** A value if there is one, else null. */
@@ -241,6 +253,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
         } finally { lock.unlock(); }
     }
     private void leave(ArrayDeque<Waiter> queue, Waiter self) {
+        Waiter next = null;
         lock.lock();
         try {
             if (self.queued) {
@@ -248,30 +261,37 @@ final class BufferedChannel extends ChannelState.Pad2 {
                 self.queued = false;
                 countWaiting();
             }
-            if (!queue.isEmpty() && (queue == senders ? writable() : readable())) wake(queue);
+            if (!queue.isEmpty() && (queue == senders ? writable() : readable())) next = first(queue);
         } finally { lock.unlock(); }
+        if (next != null) LockSupport.unpark(next.thread);
     }
-    private void wake(ArrayDeque<Waiter> queue) {
+    /** Takes the next waiter out of its queue; the caller unparks it, best after it has let go of `lock`. */
+    private Waiter first(ArrayDeque<Waiter> queue) {
         Waiter next = queue.pollFirst();
-        if (next == null) return;
-        next.queued = false;
+        if (next == null) return null;
         next.woken = true;
+        next.queued = false;
         countWaiting();
-        LockSupport.unpark(next.thread);
+        return next;
     }
-    private void wakeReceiver() { wakeOne(receivers); }
-    private void wakeSender() { wakeOne(senders); }
     private void wakeOne(ArrayDeque<Waiter> queue) {
+        Waiter next;
         lock.lock();
         try {
-            wake(queue);
+            next = first(queue);
             if (awaiting != null) awaiting.signal();
         } finally { lock.unlock(); }
+        if (next != null) LockSupport.unpark(next.thread);
     }
     private void countWaiting() {
         int arms = awaiting == null ? 0 : awaiting.size();
-        receiversWaiting = receivers.size() + arms;
-        sendersWaiting = senders.size() + arms;
+        int receiving = receivers.size() + arms, sending = senders.size() + arms;
+        acquire(SENDER_LOCK);
+        receiversWaiting = receiving;
+        release(SENDER_LOCK);
+        acquire(RECEIVER_LOCK);
+        sendersWaiting = sending;
+        release(RECEIVER_LOCK);
     }
     /** The set of registered await arms changed; `lock` is held. */
     void armsChanged(ChannelAwait arms) {
@@ -287,8 +307,8 @@ final class BufferedChannel extends ChannelState.Pad2 {
                 if (closed) throw new KernelFailure("ChannelClosed", "close of closed channel");
                 closed = true;
             } finally { release(SENDER_LOCK); }
-            while (!senders.isEmpty()) wake(senders);
-            while (!receivers.isEmpty()) wake(receivers);
+            for (Waiter next; (next = first(senders)) != null; ) LockSupport.unpark(next.thread);
+            for (Waiter next; (next = first(receivers)) != null; ) LockSupport.unpark(next.thread);
             if (awaiting != null) awaiting.signal();
         } finally { lock.unlock(); }
     }

@@ -1,0 +1,36 @@
+## One producer, one consumer: 5 * 10^6 numbers through a channel of capacity
+## 128. 10 rounds.
+import able.concurrency.{Channel}
+import able.time.{Instant}
+
+fn pair(count: i64) -> i64 {
+  numbers: Channel i64 := Channel.new(128)
+  spawn do {
+    i: i64 := 0
+    while i < count {
+      numbers.send(i)
+      i = i + 1
+    }
+    numbers.close()
+  }
+  total: i64 := 0
+  loop {
+    numbers.receive() match {
+      case nil => { break },
+      case value: i64 => { total = total + value }
+    }
+  }
+  total
+}
+
+fn main() -> void {
+  check: i64 := 0
+  round := 0
+  while round < 10 {
+    start := Instant.now()
+    check = check + pair(5000000)
+    print(`round ${round} ns ${start.elapsed().as_nanos()}`)
+    round = round + 1
+  }
+  print(`check ${check}`)
+}
