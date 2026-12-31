@@ -32,9 +32,43 @@ func (c *Checker) noteOpenCall(call *ast.FunctionCall, result Type) {
 	if _, function := result.(FunctionType); function || result == nil || isUnknownType(result) {
 		return // a partial application, or a dynamic value
 	}
-	if c.typeUndetermined(result) && c.undeterminedConstructor(call) && c.ownParameterOpen(call, result) {
+	if c.typeUndetermined(result) && c.undeterminedConstructor(call) && c.ownParameterOpen(call, result) || c.openNilArgument(call) {
 		c.openValues = append(c.openValues, call)
 	}
+}
+
+// openNilArgument reports a call of `fn take<T>(x: ?T)` that passes nil alone:
+// nothing binds T, whether or not the result mentions it.
+func (c *Checker) openNilArgument(call *ast.FunctionCall) bool {
+	callee, _ := c.infer.get(call.Callee)
+	fn, ok := callee.(FunctionType)
+	if !ok || len(fn.TypeParams) == 0 || len(call.Arguments) != len(fn.Params) {
+		return false
+	}
+	bound := map[string]Type{}
+	null := false
+	for i, arg := range call.Arguments {
+		typ, known := c.infer.get(arg)
+		if !known || containsUnknownType(typ) || c.typeUndetermined(typ) {
+			return false
+		}
+		null = null || isNilType(typ)
+		_ = c.inferTypeArguments(fn.Params[i], typ, bound, arg, i)
+	}
+	if !null || len(call.TypeArguments) != 0 && !slices.ContainsFunc(call.TypeArguments, func(arg ast.TypeExpression) bool {
+		_, wildcard := arg.(*ast.WildcardTypeExpression)
+		return wildcard
+	}) {
+		return false
+	}
+	for _, param := range sourceCallTypeParameters(fn) {
+		name := map[string]bool{param.Name: true}
+		if bound[param.Name] == nil && !typeMentionsParameters(fn.Return, name) &&
+			slices.ContainsFunc(fn.Params, func(typ Type) bool { return typeMentionsParameters(typ, name) }) && c.ownParameterOpen(call, TypeParameterType{ParameterName: param.Name}) {
+			return true
+		}
+	}
+	return false
 }
 
 // ownParameterOpen excludes a call that leaves only a parameter of its
@@ -86,6 +120,10 @@ func (c *Checker) openValueDiagnostics(mark int, body ast.Node, result Type) []D
 	for _, value := range noted {
 		// Checking a value again with its context determines it.
 		if typ, ok := c.infer.get(value); !ok || !c.typeUndetermined(typ) {
+			if call, isCall := value.(*ast.FunctionCall); isCall && !seen[value] && c.openNilArgument(call) {
+				seen[value] = true
+				diags = append(diags, Diagnostic{Message: c.openValueMessage(value), Node: value})
+			}
 			continue
 		}
 		end, open := flow.end(value)
@@ -140,7 +178,8 @@ func (c *Checker) openArgumentNames(call *ast.FunctionCall) string {
 	callee, _ := c.infer.get(call.Callee)
 	if fn, ok := callee.(FunctionType); ok {
 		for _, param := range sourceCallTypeParameters(fn) {
-			if typeMentionsParameters(fn.Return, map[string]bool{param.Name: true}) {
+			name := map[string]bool{param.Name: true}
+			if typeMentionsParameters(fn.Return, name) || slices.ContainsFunc(fn.Params, func(typ Type) bool { return typeMentionsParameters(typ, name) }) && len(sourceCallTypeParameters(fn)) == 1 {
 				return "type argument " + strings.TrimSuffix(param.Name, ownParameterMark)
 			}
 		}
@@ -295,11 +334,13 @@ func (f openValueFlow) open(node ast.Node) bool {
 // determined reports that the type of node is known and says more than nil.
 func (f openValueFlow) determined(node ast.Node) bool {
 	typ, ok := f.c.infer.get(node)
-	return !ok || !f.c.typeUndetermined(typ) && !isNilType(typ)
+	return !ok || !f.c.typeUndetermined(typ) && !containsUnknownType(typ) && !isNilType(typ)
 }
 
+// passesIfOpen judges a parent whose type shows what became of the value. A
+// type that is wholly unknown shows nothing.
 func (f openValueFlow) passesIfOpen(parent ast.Node) verdict {
-	if f.open(parent) {
+	if typ, _ := f.c.infer.get(parent); !isUnknownType(typ) && f.open(parent) {
 		return passes
 	}
 	return settles
@@ -459,8 +500,19 @@ func (f openValueFlow) argument(node ast.Node, call *ast.FunctionCall) verdict {
 		return settles
 	}
 	for i, arg := range call.Arguments {
-		if i != index && i < len(fn.Params) && typeMentionsParameters(fn.Params[i], names) && f.determined(arg) {
-			return settles
+		typ, known := f.c.infer.get(arg)
+		if i == index || i >= len(fn.Params) || !typeMentionsParameters(fn.Params[i], names) {
+			continue
+		}
+		if !known || isUnknownType(typ) {
+			return settles // a dynamic value
+		}
+		other := map[string]Type{}
+		_ = f.c.inferTypeArguments(fn.Params[i], f.c.withoutUnboundParameters(typ), other, arg, i)
+		for name := range names {
+			if other[name] != nil && !containsUnknownType(other[name]) {
+				return settles
+			}
 		}
 	}
 	if _, partial := f.resultType(call).(FunctionType); partial {
