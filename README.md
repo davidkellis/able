@@ -82,16 +82,17 @@ that the build creates next to the launcher.
 ### Native executables
 
 `able build --native app.able` writes one executable file, `target/native/app`,
-that needs no Java. It starts in 3 to 35 ms, where a jar takes 80 to 1000, and
-uses between a half and a seventh of the memory. Long computations take about
-1.2 times as long as in the jar, whose code the JVM optimizes as it runs.
+that needs no Java. It starts in 4 to 45 ms, where a jar takes 100 to 1100, and
+uses between a half and a seventh of the memory. Long computations take up to
+twice as long as in the jar, whose code the JVM optimizes as it runs.
 
 - `--quick` builds faster, for a slower executable: use it while you try things.
   `--small` makes a smaller and slower one.
-- Building takes 20 to 120 seconds and 1 to 5 GB of memory. It needs GraalVM
-  Community Edition 25, a C compiler and the headers of zlib. The file is 6 MB
-  for a small program, 33 MB with SQLite or HTTPS, and needs glibc,
-  zlib and a processor of 2015 or later (x86-64-v3).
+- Building takes 20 seconds to 3 minutes and 1 to 5 GB of memory. It needs
+  GraalVM Community Edition 25, a C compiler and the headers of zlib.
+- The file is 10 MB for a small program and 70 MB with SQLite or HTTPS; with
+  `--small` 5 and 31. It needs glibc, zlib and a processor of 2015 or later
+  (x86-64-v3).
 - An executable cannot load code. A program that reaches `dyn`, `dynimport` or
   a value whose type is known only at run time is refused, with the place:
 

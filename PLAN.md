@@ -86,8 +86,8 @@ page in `docs/` of `able-stdlib` whose examples were run.
    AOT cache was measured and does not help with the Graal JIT. Runtime-defined code links
    the compiled library and shares one compiler process; the slowest fixture takes 8 s.
 7. Native executables: `able build --native` makes them for programs that load no code
-   (`v12/design/native-executables.md`). 3 ms to start in place of 78, about 1.2 times
-   the running time. Next: speed, then size, and a nightly run of
+   (`v12/design/native-executables.md`). 4 ms to start in place of 98, up to
+   twice the running time. Next: speed (the prototype reached 1.2 times), then size, and a nightly run of
    `v12/graal/test_native.py`.
 
 On hold: .NET as a second target (maintainer, 2026-12-30). It is viable but no

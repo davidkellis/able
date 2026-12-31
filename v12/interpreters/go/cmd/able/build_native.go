@@ -224,7 +224,7 @@ func newBuildProgress(out *os.File, what string) *buildProgress {
 		p.terminal = info.Mode()&os.ModeCharDevice != 0
 	}
 	if !p.terminal {
-		fmt.Fprintln(out, what+"; this takes 20 to 120 seconds")
+		fmt.Fprintln(out, what+"; this takes 20 seconds to 3 minutes")
 		return p
 	}
 	p.stopped.Add(1)

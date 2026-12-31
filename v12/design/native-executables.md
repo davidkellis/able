@@ -12,7 +12,19 @@ loads code at run time.
 
 ## What it gives and costs
 
-Measured on asusrog (Ryzen 9 5900HS), 4 cores. Milliseconds and peak MB; 14 is the smallest value the
+`able build --native` today, on asusrog, 4 cores, with other work on the rest; medians of
+20 starts and 7 runs. Start in ms / peak MB, size in MB, build in seconds on 12 cores:
+
+| | jar | default (`-O3`) | `--small` | `--quick` |
+|---|---|---|---|---|
+| hello | 98 / 79 | 3.7 / 14, 9.6 MB, 46 s | 3.6 / 14, 5.0 MB, 24 s | 3.7 / 14, 6.0 MB, 22 s |
+| SQLite | 315 / 119 | 11 / 26, 66 MB, 146 s | 13 / 20, 31 MB, 65 s | 12 / 22, 38 MB, 58 s |
+| HTTP and HTTPS | 1153 / 158 | 44 / 43, 69 MB, 160 s | 49 / 27, 31 MB, 64 s | 49 / 32, 39 MB, 74 s |
+
+Whole runs take longer than the prototype's, because its other changes to the code (stage 3)
+are not made: fib 1.79 times the jar, nbody 1.95, word_frequency 0.9, channel_rollup 1.7 to 1.9.
+
+The prototype, measured on asusrog (Ryzen 9 5900HS), 4 cores. Milliseconds and peak MB; 14 is the smallest value the
 measurement can show, and `hello` really takes 7 to 9.
 
 | Start-up | hello | SQLite | HTTP and HTTPS |
