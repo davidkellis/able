@@ -11,13 +11,12 @@ import java.util.concurrent.locks.AbstractQueuedSynchronizer;
  * contended lockers queue and park in the synchronizer, which lets newcomers
  * barge as Go's mutex does in its normal mode.
  *
- * A locker that finds the mutex locked keeps away from it for some
+ * The first task in the queue keeps away from a locked mutex for some
  * microseconds before each further look. Every look takes the cache line from
- * the task that is working with the mutex, so tasks that try again at once
- * slow down the very task they wait for, and take the mutex over after one or
- * two of its rounds. With the pause a short critical section stays on one
- * processor for many rounds. The first locker to wait queues without a pause:
- * a mutex that is seldom contended is usually free again by then.
+ * the task that is working with the mutex, so a waiter that tries again at once
+ * slows down the very task it waits for. With the pause a short critical section
+ * stays on one processor for many rounds. Newcomers do not pause: they would
+ * then overtake the queue so often that a task in it can wait 20 times as long.
  */
 public final class Mutex {
     /** State 0 is unlocked, 1 is locked; there is no owner. */
@@ -29,7 +28,7 @@ public final class Mutex {
         /** The synchronizer calls this once more before it queues and parks a locker, and after each wake-up. */
         @Override protected boolean tryAcquire(int ignored) {
             if (tryLock()) return true;
-            if (hasQueuedThreads()) Spinning.pause(KEEP_AWAY);
+            if (hasQueuedThreads() && !hasQueuedPredecessors()) Spinning.pause(KEEP_AWAY); // first in the queue
             return false;
         }
         @Override protected boolean tryRelease(int ignored) { return compareAndSetState(1, 0); }
