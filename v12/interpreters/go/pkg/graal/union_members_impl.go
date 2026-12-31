@@ -25,6 +25,11 @@ var followingFamilies map[string]*interfaceImplTemplate
 var followingUnions map[string]bool
 var unfollowedUnions map[string]uint64 // no such implementation, as of a generation
 
+func resetFollowedUnions() {
+	followedUnions, followingUnions, unfollowedUnions = nil, nil, nil
+	followingFamilies, waitingUnions = nil, nil
+}
+
 // followedMembers lists the members of a union whose interfaces its values
 // have. `?T` and `!T` have none: nil and errors are handled first.
 func followedMembers(value valType) []valType {

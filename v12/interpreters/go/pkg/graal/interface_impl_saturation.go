@@ -47,6 +47,7 @@ func resetImplementationSaturation() {
 	saturatedImplementations = map[string]implementationSaturation{}
 	resetImplementationGuards()
 	resetImplementationCandidates()
+	resetFollowedUnions()
 	genericImplClasses = nil
 }
 

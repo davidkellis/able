@@ -88,6 +88,8 @@ func resetCompileState() {
 	interfaceImplTemplates = nil
 	interfaceImplErrors = map[string]error{}
 	resetImplementationSaturation()
+	ambientClasses = map[string]bool{}
+	classLimits = map[string]string{}
 	allFunctionSpecs = map[string]*fnSig{}
 	specViews = map[string]*fnSig{}
 	activeGlobals = nil
