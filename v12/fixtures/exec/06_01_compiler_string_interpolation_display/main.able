@@ -1,11 +1,11 @@
 package exec_06_01_compiler_string_interpolation_display
 
-## Semantics: compiler interpolation uses Display/to_string for structs.
+## Semantics: compiler interpolation uses Display for structs.
 
 struct Counter { value: i32 }
 
-methods Counter {
-  fn #to_string() -> String { `Counter(${#value})` }
+impl Display for Counter {
+  fn to_string(self: Self) -> String { `Counter(${self.value})` }
 }
 
 fn main() -> void {

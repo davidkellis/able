@@ -1,7 +1,10 @@
 {
   "description": "a value or field that may be nil is not callable; a function for one member takes no union",
   "expect": {
-    "stdout": [],
-    "exit": 0
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_04_04_optional_callable_diag/main.able:12:9 typechecker: cannot call non-callable value ?((i64) -> String) (missing Apply implementation); 'on_click' is a field of Button, which has no method of that name here; it may be nil: test it for nil before the call",
+      "typechecker: v12/fixtures/exec/07_04_04_optional_callable_diag/main.able:14:9 typechecker: cannot call non-callable value ?((i64) -> String) (missing Apply implementation); it may be nil: test it for nil before the call",
+      "typechecker: v12/fixtures/exec/07_04_04_optional_callable_diag/main.able:16:9 typechecker: cannot access member 'noise' on type Pet"
+    ]
   }
 }
