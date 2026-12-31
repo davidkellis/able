@@ -118,7 +118,7 @@ func (c *Checker) literalBoundsPlaceholders(expr ast.Expression, expected Type) 
 		}
 		arguments := map[string]Type{}
 		if expected != nil {
-			for i, argument := range expectedStructArguments(info, expected) {
+			for i, argument := range c.expectedLiteralArguments(info, expected) {
 				if i < len(info.TypeParams) && argument != nil {
 					arguments[info.TypeParams[i].Name] = argument
 				}

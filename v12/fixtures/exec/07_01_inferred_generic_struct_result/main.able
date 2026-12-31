@@ -1,0 +1,27 @@
+package main
+
+## A function without a written result type that makes a generic struct from its
+## parameters: each call gives the type of its own arguments (spec 7.1.1).
+
+struct Box T { value: T }
+struct Entry K V { key: K, values: Array V, make: () -> V }
+struct City { name: String }
+
+fn wrap<T>(value: T) { Box { value } }
+fn entry<K, V>(key: K, value: V) { Entry { key, values: [value], make: { => value } } }
+
+methods Box T {
+  fn of(value: T) { Box { value } }
+  fn #get() { #value }
+  fn #then<U>(f: T -> U) { Box { value: f(#value) } }
+  fn #pair() { Box { value: [#value, #value] } }
+}
+
+fn main() {
+  print(wrap(City { name: "Oslo" }).value.name)
+  print(Box.of(City { name: "Lima" }).get().name)
+  print(Box.of(City { name: "Pune" }).then { city => city.name }.get())
+  print(Box.of(20).then { n => n + 1 }.pair().value[1]!! * 2)
+  found := entry("k", City { name: "Cusco" })
+  print(`${found.key} ${found.values[0]!!.name} ${(found.make)().name}`)
+}

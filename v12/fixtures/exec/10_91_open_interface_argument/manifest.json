@@ -1,0 +1,12 @@
+{
+  "description": "interface arguments that an implementation leaves open; struct literals take arguments from an expected interface",
+  "expect": {
+    "stdout": [
+      "2",
+      "1",
+      "[2]",
+      "7",
+      "14"
+    ]
+  }
+}

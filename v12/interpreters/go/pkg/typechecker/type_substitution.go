@@ -114,6 +114,19 @@ func substituteType(t Type, subst map[string]Type) Type {
 		return UnionLiteralType{Members: members}
 	case FutureType:
 		return FutureType{Result: substituteType(v.Result, subst)}
+	case IteratorType:
+		return IteratorType{Element: substituteType(v.Element, subst)}
+	case MapType:
+		return MapType{Key: substituteType(v.Key, subst), Value: substituteType(v.Value, subst)}
+	case StructInstanceType:
+		if len(v.TypeArgs) == 0 {
+			return v
+		}
+		fields := make(map[string]Type, len(v.Fields))
+		for name, field := range v.Fields {
+			fields[name] = substituteType(field, subst)
+		}
+		return StructInstanceType{StructName: v.StructName, Fields: fields, Positional: substituteTypes(v.Positional, subst), TypeArgs: substituteTypes(v.TypeArgs, subst)}
 	}
 	return t
 }

@@ -1,0 +1,9 @@
+## The functions that the compiler writes in place, for uses as a value:
+## `xs.each(print)` passes `__able_print`.
+
+fn __able_print<T>(value: T) -> void { print(value) }
+fn __able_same<T>(left: T, right: T) -> bool { same(left, right) }
+fn __able_future_yield() -> void { future_yield() }
+fn __able_future_cancelled() -> bool { future_cancelled() }
+fn __able_future_flush() -> void { future_flush() }
+fn __able_future_pending_tasks() -> i64 { future_pending_tasks() }

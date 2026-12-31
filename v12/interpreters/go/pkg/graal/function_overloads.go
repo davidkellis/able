@@ -260,7 +260,8 @@ func (g *gen) namedFunctionValue(id *ast.Identifier) (*fnSig, error) {
 			return nil, nil
 		}
 	}
-	return g.functionValueBinding(id, g.fns[id.Name], g.generics[id.Name])
+	concrete, template := g.functionNamed(id.Name)
+	return g.functionValueBinding(id, concrete, template)
 }
 
 func (g *gen) functionValueBinding(id *ast.Identifier, concrete, template *fnSig) (*fnSig, error) {

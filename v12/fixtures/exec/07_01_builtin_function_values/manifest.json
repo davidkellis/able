@@ -1,0 +1,13 @@
+{
+  "description": "built-in functions as values",
+  "expect": {
+    "stdout": [
+      "1",
+      "2",
+      "text",
+      "4.5",
+      "true",
+      "false"
+    ]
+  }
+}

@@ -143,7 +143,7 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 	var contextArgs []Type
 	var contextSubst map[string]Type
 	if hasInfo && len(typeArgs) == 0 && len(expectedType) != 0 {
-		contextArgs = expectedStructArguments(structInfo, expectedType[0])
+		contextArgs = c.expectedLiteralArguments(structInfo, expectedType[0])
 		for i, param := range structInfo.TypeParams {
 			if param.Name == "" || i >= len(contextArgs) {
 				continue
@@ -306,7 +306,7 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 					label = fmt.Sprintf("#%d", idx)
 				}
 				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: struct field '%s' expects %s, got %s%s", label, typeName(expected), typeName(valueType), c.ambiguityNote(valueType, expected)),
+					Message: fmt.Sprintf("typechecker: struct field '%s' expects %s, got %s%s", label, typeName(expected), typeName(valueType), c.ambiguityNote(valueType, expected)+c.earlierUseNote(env, valueExpr)),
 					Node:    valueExpr,
 				})
 			}
@@ -388,6 +388,29 @@ func describeStructSource(t Type) string {
 		}
 	}
 	return typeName(t)
+}
+
+// expectedLiteralArguments also reads them from the one implementation through
+// which the struct is the expected interface, as for a call (spec 7.1.4).
+func (c *Checker) expectedLiteralArguments(st StructType, expected Type) []Type {
+	if args := expectedStructArguments(st, expected); args != nil || len(st.TypeParams) == 0 {
+		return args
+	}
+	literal := AppliedType{Base: st, Arguments: make([]Type, len(st.TypeParams))}
+	for i, param := range st.TypeParams {
+		literal.Arguments[i] = TypeParameterType{ParameterName: param.Name}
+	}
+	bound := map[string]Type{}
+	if !c.inferThroughExpectedInterface(literal, expected, bound) {
+		return nil
+	}
+	args := make([]Type, len(st.TypeParams))
+	for i, param := range st.TypeParams {
+		if args[i] = bound[param.Name]; args[i] == nil {
+			args[i] = UnknownType{}
+		}
+	}
+	return args
 }
 
 // expectedStructArguments returns the type arguments an expected type gives a

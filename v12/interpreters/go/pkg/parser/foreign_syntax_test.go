@@ -18,6 +18,9 @@ func TestForeignSyntaxIsExplained(t *testing.T) {
 		"fn f() { xs.map(n => n + 1) }":                    "in braces",
 		"fn f() { x match { case { p: { a } } => 1 } }":    "without a colon: `p { ... }`",
 		"fn f() {\n  // text\n}":                           "starts with `##`",
+		"fn f() { xs.sort { p => (p.a, -p.b) } }":          "no tuples",
+		"fn f() { x := (1, g(2)) }":                        "no tuples",
+		"fn f() { xs.map { { a, b } => a } }":              "takes names, not patterns",
 		"fn f() { \"a ?? b\" + }":                          "near",
 	} {
 		parser, err := NewModuleParser()

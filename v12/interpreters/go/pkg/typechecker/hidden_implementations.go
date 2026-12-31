@@ -102,6 +102,10 @@ func (c *Checker) hiddenAssignmentNote(actual, expected Type) string {
 	return c.hiddenNote(actual, args, iface.InterfaceName)
 }
 
+// primitiveOperatorMethods are the usual methods of other numbers for the
+// operators that no interface provides (spec 14.1.4).
+var primitiveOperatorMethods = map[string]string{"//": "div_mod", "/%": "div_mod", "^": "pow"}
+
 // hiddenOperatorNote is hiddenNote for the interface behind an operator.
 func (c *Checker) hiddenOperatorNote(operator string, left, right Type) string {
 	switch operator {
@@ -110,6 +114,12 @@ func (c *Checker) hiddenOperatorNote(operator string, left, right Type) string {
 			return note
 		}
 		return c.hiddenNote(left, nil, "Ord")
+	}
+	if method := primitiveOperatorMethods[operator]; method != "" {
+		if _, ok, _ := c.lookupMethod(left, method, true, true); ok {
+			return fmt.Sprintf("; `%s` is for primitive numbers alone, use `a.%s(b)`", operator, method)
+		}
+		return ""
 	}
 	if iface, ok := operatorInterfaces[operator]; ok {
 		return c.hiddenNote(left, []Type{right, UnknownType{}}, iface[0])

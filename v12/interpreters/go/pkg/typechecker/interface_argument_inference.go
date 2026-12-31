@@ -39,17 +39,20 @@ func (c *Checker) implementedInterfaceArguments(expected, actual Type) ([]Type, 
 	if len(args) != len(expectedArgs) {
 		return nil, nil, false
 	}
-	for _, match := range matches {
-		if len(match.actualArgs) != len(args) {
-			return nil, nil, false
+	// `impl Fold T i64 for Count` leaves T to the other arguments.
+	var known, found []Type
+	for i, arg := range args {
+		if arg == nil || typeMentionsUnknown(arg) || containsUnknownType(arg) {
+			continue
 		}
-		for i, arg := range match.actualArgs {
-			if arg == nil || isUnknownType(arg) || !sameType(arg, args[i]) {
+		for _, match := range matches {
+			if len(match.actualArgs) != len(args) || match.actualArgs[i] == nil || !sameType(match.actualArgs[i], arg) {
 				return nil, nil, false
 			}
 		}
+		known, found = append(known, expectedArgs[i]), append(found, arg)
 	}
-	return expectedArgs, args, true
+	return known, found, len(found) != 0
 }
 
 // followedInterfaceArguments are those with which every member of a union

@@ -1,0 +1,11 @@
+{
+  "description": "disagreeing later uses name the annotation; nothing follows from an unknown callback result",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_01_later_use_disagrees_diag/main.able:16:13 typechecker: argument 1 has type Dog, expected Cat; `pets` is Array Cat by an earlier use: annotate it if that is not meant (`pets: Type := ...`)",
+      "typechecker: v12/fixtures/exec/05_01_later_use_disagrees_diag/main.able:17:10 typechecker: struct field 'pets' expects Array Pet, got Array Cat; `pets` is Array Cat by an earlier use: annotate it if that is not meant (`pets: Type := ...`)",
+      "typechecker: v12/fixtures/exec/05_01_later_use_disagrees_diag/main.able:23:3 typechecker: return expects Array Pet, got Array Cat; `pets` is Array Cat by an earlier use: annotate it if that is not meant (`pets: Type := ...`)",
+      "typechecker: v12/fixtures/exec/05_01_later_use_disagrees_diag/main.able:27:33 typechecker: Array has no member 'no_such_method'"
+    ]
+  }
+}

@@ -357,6 +357,7 @@ func planDeadCode(modules []deadCodeModule, seed *deadCodePlan) *deadCodePlan {
 					dynamic = true
 				}
 				mark(v.Name)
+				mark(builtinFunctionValue(v.Name))
 			case *ast.DynImportStatement:
 				dynamic = true
 			case *ast.BinaryExpression:

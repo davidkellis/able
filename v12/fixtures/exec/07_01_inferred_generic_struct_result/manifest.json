@@ -1,0 +1,12 @@
+{
+  "description": "omitted result types that are generic structs take the types of each call",
+  "expect": {
+    "stdout": [
+      "Oslo",
+      "Lima",
+      "Pune",
+      "42",
+      "k Cusco Cusco"
+    ]
+  }
+}

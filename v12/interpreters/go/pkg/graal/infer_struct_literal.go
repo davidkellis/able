@@ -10,6 +10,8 @@ func (g *gen) inferStructLiteral(expr *ast.StructLiteral, template *structTempla
 	}
 	if g.hinted && context.kind == kindStruct {
 		contextual = template.specs[context.class]
+	} else if typ, found := g.structAsExpectedInterface(template, g.hint); g.hinted && found {
+		context, contextual = typ, template.specs[typ.class]
 	}
 	if len(expr.FunctionalUpdateSources) != 0 {
 		// Copy the source's already established nominal instantiation. The
@@ -187,6 +189,38 @@ func (g *gen) inferStructLiteral(expr *ast.StructLiteral, template *structTempla
 	}
 	g.noteStructLiteralType(expr, valType{kind: kindStruct, class: layout.className, arguments: args})
 	return layout, nil
+}
+
+// structAsExpectedInterface gives the instance of template that is the expected
+// interface through its one most specific implementation, as for the result of a
+// call (spec 7.1.4), when that settles every argument.
+func (g *gen) structAsExpectedInterface(template *structTemplate, want valType) (valType, bool) {
+	if want.kind != kindInterface || len(template.typeParams) == 0 {
+		return valType{}, false
+	}
+	params := map[string]bool{}
+	names := make([]ast.TypeExpression, len(template.typeParams))
+	for i, name := range template.typeParams {
+		params[name], names[i] = true, ast.Ty(name)
+	}
+	result := ast.NewFunctionDefinition(nil, nil, nil, ast.NewGenericTypeExpression(ast.Ty(template.name), names), nil, nil, false, false)
+	bound := map[string]valType{}
+	if !g.bindThroughExpectedInterface(&fnSig{fn: result}, want, bound, params, g.structs, g.ifaces) {
+		return valType{}, false
+	}
+	args := make([]valType, len(template.typeParams))
+	for i, name := range template.typeParams {
+		arg, found := bound[name]
+		if !found {
+			return valType{}, false
+		}
+		args[i] = arg
+	}
+	layout, err := instantiateStruct(template, args, g.structs, g.ifaces)
+	if err != nil {
+		return valType{}, false
+	}
+	return valType{kind: kindStruct, class: layout.className, arguments: args}, true
 }
 
 // enter activates the template's declaring scope until the returned function runs.

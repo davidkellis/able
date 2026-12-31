@@ -565,7 +565,7 @@ func (c *Checker) checkReturnStatement(env *Environment, stmt *ast.ReturnStateme
 					}
 				}
 				if !assignable {
-					message := fmt.Sprintf("typechecker: return expects %s, got %s%s", typeName(expected), typeName(returnType), c.ambiguityNote(returnType, expected))
+					message := fmt.Sprintf("typechecker: return expects %s, got %s%s", typeName(expected), typeName(returnType), c.ambiguityNote(returnType, expected)+c.earlierUseNote(env, stmt.Argument))
 					if msg, ok := literalMismatchMessage(returnType, expected); ok {
 						message = fmt.Sprintf("typechecker: %s", msg)
 					}

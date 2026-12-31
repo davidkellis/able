@@ -1292,5 +1292,9 @@
   {"id": "exec/04_01_missing_name_messages_diag", "status": "seeded", "spec_sections": ["4.1.6", "5.1.2", "10.3.3"], "focus": "messages about unknown names, open types and ambiguous static methods say what to write"},
   {"id": "exec/04_01_no_tuple_type_diag", "status": "seeded", "spec_sections": ["4.1"], "focus": "a list of types in parentheses is no type"},
   {"id": "exec/13_04_import_hints_diag", "status": "seeded", "spec_sections": ["13.4"], "focus": "an unknown name that a package declares is reported with its import"},
-  {"id": "exec/10_02_union_own_display", "status": "seeded", "spec_sections": ["10.2.8", "6.6"], "focus": "a union's own Display gives its text everywhere, and its members do not get it"}
+  {"id": "exec/10_02_union_own_display", "status": "seeded", "spec_sections": ["10.2.8", "6.6"], "focus": "a union's own Display gives its text everywhere, and its members do not get it"},
+  {"id": "exec/07_01_inferred_generic_struct_result", "status": "seeded", "spec_sections": ["7.1.1"], "focus": "omitted result types that are generic structs take the types of each call"},
+  {"id": "exec/05_01_later_use_disagrees_diag", "status": "seeded", "spec_sections": ["5.1.2"], "focus": "disagreeing later uses name the annotation; nothing follows from an unknown callback result"},
+  {"id": "exec/07_01_builtin_function_values", "status": "seeded", "spec_sections": ["7.6.6", "2.5"], "focus": "built-in functions as values"},
+  {"id": "exec/10_91_open_interface_argument", "status": "seeded", "spec_sections": ["10.2.5", "7.1.4"], "focus": "interface arguments that an implementation leaves open; struct literals take arguments from an expected interface"}
 ]

@@ -1,0 +1,46 @@
+package main
+
+## An implementation may leave an argument of its interface to each use:
+## `impl Fold T i64 for Count` counts values of any type. A call takes that
+## argument from its other parameters and the rest from the implementation. A
+## struct literal takes its type arguments from the interface expected of it.
+
+interface Fold T A for Self {
+  fn start(self: Self) -> A
+  fn step(self: Self, state: A, item: T) -> A
+}
+
+struct Count
+impl Fold T i64 for Count {
+  fn start(self: Self) { 0_i64 }
+  fn step(self: Self, state: i64, item: T) { state + 1 }
+}
+
+struct Sum T { of: T -> i64 }
+impl Fold T i64 for Sum T {
+  fn start(self: Self) { 0_i64 }
+  fn step(self: Self, state: i64, item: T) { state + (self.of)(item) }
+}
+
+struct City { people: i64 }
+
+fn fold<T, A>(items: Array T, by: Fold T A) -> A {
+  state := by.start()
+  for item in items { state = by.step(state, item) }
+  state
+}
+
+struct Query T { items: Array T }
+methods Query T {
+  fn #fold<A>(by: Fold T A) -> Array A { [fold(#items, by)] }
+}
+
+fn main() {
+  cities := [City { people: 3 }, City { people: 4 }]
+  print(fold(["a", "b"], Count))
+  print(fold([1.5], Count))
+  print(Query { items: cities }.fold(Count))
+  total: Fold City i64 := Sum { of: { city => city.people } }
+  print(fold(cities, total))
+  print(fold(cities, Sum { of: { city: City => city.people * 2 } }))
+}

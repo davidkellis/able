@@ -24,6 +24,7 @@ const (
 	declareAdvice = "a name is declared with `x := value` or `x: Type := value`"
 	commentAdvice = "a comment starts with `##`"
 	rangeAdvice   = "a pattern has no ranges; write a guard: `case n if n >= 1 && n <= 3 => ...`"
+	tupleAdvice   = "there are no tuples: write a struct such as `Pair { first: a, second: b }`, or an array"
 	valueAdvice   = "a function returns one value: a struct such as `Pair { first: a, second: b }`, or an array"
 )
 
@@ -92,11 +93,13 @@ var foreignForms = []foreignForm{
 	form(`\s(<<|>>)\s`, "the operators on bits are `.&`, `.|`, `.^`, `.~`, `.<<` and `.>>`"),
 	form(`(?:^|[\s(])(~)\w`, "the operators on bits are `.&`, `.|`, `.^`, `.~`, `.<<` and `.>>`"),
 	form(`(\.\.<)`, "`a...b` is the range without b, `a..b` the one with it"),
+	form(`\{\s*((?:[A-Z]\w*\s*)?\{[^{}=]*\})\s*(?:,[^{}=]*)?=>`, "a lambda takes names, not patterns: `{ x => { a, b } := x; ... }`, or `{ x => x.a }`"),
 	form(`(?:[=,(])\s*(\(\s*\w+(?:\s*,\s*\w+)*\s*\)\s*=>)`, lambdaAdvice),
 	form(`\(\s*(\w+\s*=>)`, lambdaAdvice),
 	form(`[({=]\s*(\|[\w, ]*\|)\s*\w`, lambdaAdvice),
 	form(`:=\s*(\\?\w+\s*->)`, lambdaAdvice),
 	form(`\(\s*(\\\w+[\w ]*->)`, lambdaAdvice),
+	form(`(?:[=,({]|=>|\breturn)\s*(\((?:[^(),]|\([^()]*\))+,(?:[^()]|\([^()]*\))*\))\s*(?:$|[^=\s-]|\s[^=-])`, tupleAdvice),
 	form(`\b(new)\s+[A-Z]\w*\(`, "a struct is made with its fields, `Point { x: 1, y: 2 }`, or by a function of its type"),
 	form(`(?:^\s*|[=({,]\s*|=>\s*|\breturn\s+)([A-Z]\w*)\(\s*\w+\s*:\s*[^:]`, "a struct is made with braces: `% { x: 1, y: 2 }`"),
 	form(`[\w)]\s+(is|instanceof)\s+[A-Z]`, "the type of a value is asked with `match`: `x match { case s: String => ..., case _ => ... }`"),

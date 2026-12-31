@@ -20,6 +20,9 @@ func implementedInterfaceArguments(name string, got valType, structs map[string]
 		}
 		return bridgedInterfaceArguments(name, got, structs)
 	}
+	if args := openImplementationArguments(name, got); args != nil {
+		return args
+	}
 	if name == "Iterable" && got.elem != nil && (got.kind == kindArray || got.kind == kindIter) {
 		return []valType{*got.elem}
 	}

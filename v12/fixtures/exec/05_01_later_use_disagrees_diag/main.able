@@ -1,0 +1,28 @@
+package main
+
+## The first use of a name decides its type; a later one that does not fit is
+## told so. What follows from an unknown value is not reported again.
+
+import able.collections.array
+
+struct Cat { name: String }
+struct Dog { name: String }
+union Pet = Cat | Dog
+struct Home { pets: Array Pet }
+
+fn both() -> Home {
+  pets := []
+  pets.push(Cat { name: "Mia" })
+  pets.push(Dog { name: "Rex" })
+  Home { pets }
+}
+
+fn cats() -> Array Pet {
+  pets := []
+  pets.push(Cat { name: "Mia" })
+  return pets
+}
+
+fn main() {
+  both().pets.flat_map { pet => [pet].no_such_method().map { p => p } }.map { p => p.first }.each { p => print(p.second) }
+}

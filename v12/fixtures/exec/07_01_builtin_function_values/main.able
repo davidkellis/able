@@ -1,0 +1,20 @@
+package main
+
+## `print`, `same` and the functions of a task are values like other functions.
+
+import able.collections.array
+
+fn apply<T>(value: T, act: T -> void) { act(value) }
+fn compare(left: String, right: String, how: (String, String) -> bool) { how(left, right) }
+
+fn main() {
+  [1, 2].each(print)
+  apply("text", print)
+  show := print
+  show(4.5)
+  word := "tea"
+  print(compare(word, word, same))
+  waiting: () -> bool := future_cancelled
+  task := spawn waiting()
+  print(task.value()!!)
+}

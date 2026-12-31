@@ -503,7 +503,12 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			resultType = safeAccessValueType(resultType)
 			c.infer.set(e, resultType)
 		}
+		if result, unknown := c.resultOfUnknownArguments(e, resultType); unknown {
+			resultType = result
+			c.infer.set(e, resultType)
+		}
 		c.noteOpenCall(e, resultType)
+		c.explainEarlierUse(env, e, diags)
 	}()
 	var builtinName string
 	if ident, ok := e.Callee.(*ast.Identifier); ok && ident != nil {
