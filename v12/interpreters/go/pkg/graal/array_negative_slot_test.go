@@ -40,7 +40,7 @@ do{writer(do{print("value");9_i64});print("wrong")}rescue{case _:Error=>print("p
 b:?Array i64:=a
 do{b?.write_slot(event(-1),9_i64);print("wrong")}rescue{case _:Error=>print("safe write")}
 task:=spawn a.write_slot(event(-1),9_i64)
-print(task.value()or{e=>e.message().contains("non-negative")})
+print(task.value()or{e=>text:String:=e.message();text.contains("non-negative")})
 print(a.len());print(a.read_slot(0))
 }`
 	runScopedSource(t, source, "-1\nbound read\nvalue\npartial write\n-1\nsafe write\n-1\ntrue\n1\n7\n", false)

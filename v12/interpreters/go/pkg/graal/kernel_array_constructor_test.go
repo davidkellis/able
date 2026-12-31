@@ -24,7 +24,7 @@ func TestKernelArrayConstructorSpawnContextAndFailures(t *testing.T) {
   task:Future(Array i32):=spawn Array.with_capacity(count());a:=task.value()or{e=>raise e}
   print(a.allocated);print(a.len())
   empty:Future(Array i32):=spawn Array.new();print((empty.value()or{e=>raise e}).len())
-  failed:Future(Array i32):=spawn Array.with_capacity(-1);print(failed.value()or{e=>e.message().contains("capacity")})
+  failed:Future(Array i32):=spawn Array.with_capacity(-1);print(failed.value()or{e=>text:String:=e.message();text.contains("capacity")})
   do{bad:Future(Array i32):=spawn Array.with_capacity(do{raise "argument";0});print("wrong")}rescue{case e:Error=>print(e.message())}
  }`
 	runScopedSource(t, source, "count\n3\n0\n0\ntrue\nargument\n", false)

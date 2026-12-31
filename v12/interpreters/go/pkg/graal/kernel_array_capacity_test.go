@@ -57,7 +57,7 @@ func TestKernelArrayCapacityDynamicFailuresAndFutures(t *testing.T) {
 	runDynamicArrayTests(t, []dynamicArrayTest{
 		{"failures", "", "", `saved:=a.reserve;do{saved(-1)}rescue{case _:Error=>print("negative")};do{saved(0_u64)}rescue{case _:Error=>print("width")};print(a.len());print(a.read_slot(0))`, "negative\nwidth\n1\n7\n"},
 		{"safe", "", "", `missing:=dyn.eval("nil")or{nil};missing?.reserve(do{print("wrong");9});saved:=a?.reserve;saved(9);print(a.allocated>=9)`, "true\n"},
-		{"spawn", "", "", `task:=spawn a.reserve(do{print("count");-1});print(task.value()or{e=>e.message().contains("capacity")});do{bad:=spawn a.reserve(0_u64);print("submitted")}rescue{case _:Error=>print("caller")};print(a.len())`, "count\ntrue\ncaller\n1\n"},
+		{"spawn", "", "", `task:=spawn a.reserve(do{print("count");-1});print(task.value()or{e=>text:String:=e.message();text.contains("capacity")});do{bad:=spawn a.reserve(0_u64);print("submitted")}rescue{case _:Error=>print("caller")};print(a.len())`, "count\ntrue\ncaller\n1\n"},
 		{"future_element", "", `fn make()->Array(Future i64){[]}`, `h:=spawn do{7_i64};a.push(h);a.reserve(9);saved:Future i64:=a.read_slot(0);print(saved.value()or{e=>raise e});print(a.len())`, "7\n1\n"},
 	})
 }

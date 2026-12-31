@@ -42,7 +42,7 @@ func TestDynamicImportedCallableSpawn(t *testing.T) {
 		{"ref_spawn_snapshot", "", concreteIdentity, `saved:=identity;task:=spawn saved(do{p.def("fn identity(n:i64)->i64{107_i64};fn identity(n:bool)->bool{n}")or{e=>raise e};7_i64});print(task.value()or{e=>raise e});print(saved(7_i64))`, "8\n107\n"},
 		{"ref_spawn_private", "", dynamicIdentity, `saved:=identity;p.def("private fn identity<T>(n:T)->T{n}")or{e=>raise e};do{task:=spawn saved(do{print("wrong argument");7_i64});print("wrong task")}rescue{case _:Error=>print("caller")}`, "caller\n"},
 		{"ref_spawn_argument", "", `fn identity(n:i64)->i64{n}`, `saved:=identity;do{task:=spawn saved(do{print("argument");"wrong"});print("wrong")}rescue{case _:Error=>print("caller")}`, "argument\ncaller\n"},
-		{"ref_spawn_raise", "", `fn identity<T>(n:T)->T{raise "raised"}`, `saved:=identity;task:=spawn saved(7_i64);print("submitted");print(task.value()or{e=>e.message().contains("raised")})`, "submitted\ntrue\n"},
+		{"ref_spawn_raise", "", `fn identity<T>(n:T)->T{raise "raised"}`, `saved:=identity;task:=spawn saved(7_i64);print("submitted");print(task.value()or{e=>text:String:=e.message();text.contains("raised")})`, "submitted\ntrue\n"},
 	})
 }
 
