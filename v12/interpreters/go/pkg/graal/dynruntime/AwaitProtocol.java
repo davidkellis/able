@@ -80,7 +80,7 @@ public final class AwaitProtocol {
         for (;;) {
             checkCancellation();
             int winner = select(arms, defaults, ready);
-            if (winner < 0) winner = fallback;
+            if (winner < 0) winner = fallback >= 0 ? fallback : settle(arms, defaults, ready);
             if (winner >= 0) {
                 Object value = commit(arms[winner]);
                 if (!Futures.awaitRetry(value)) return value;
@@ -121,6 +121,28 @@ public final class AwaitProtocol {
             // Every wake retires its registrations. Another task can consume
             // the resource before our next probe; a new wait needs new ones.
         }
+    }
+
+    private static final Spinning settling = new Spinning();
+    private static final int LOOK = 16;
+    /**
+     * Waits a few microseconds for an arm to become ready; -1 if none did. To
+     * register with every channel, be woken and withdraw again costs more than
+     * most waits between tasks that work closely together. The looks are some
+     * pauses apart, as each takes cache lines from the tasks awaited.
+     */
+    private static int settle(Arm[] arms, boolean[] defaults, int[] ready) throws Throwable {
+        for (int spent = LOOK, budget = settling.budget(); spent <= budget; spent += LOOK) {
+            if (Spinning.crowded(spent)) return -1;
+            Spinning.pause(LOOK);
+            int winner = select(arms, defaults, ready);
+            if (winner >= 0) {
+                settling.succeeded();
+                return winner;
+            }
+        }
+        settling.failed();
+        return -1;
     }
 
     private static int select(Arm[] arms, boolean[] defaults, int[] ready) throws Throwable {

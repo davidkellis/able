@@ -197,6 +197,9 @@ public final class Chan {
         } finally { lock.unlock(); }
     }
     private void retire(Object owner, boolean sending) {
+        // A task sees its own registrations without the lock, and only those matter here.
+        ChannelAwait arms = awaiting;
+        if (arms == null || arms.size() == 0) return;
         lock.lock();
         try { if (awaiting != null) awaiting.retire(owner, sending); }
         finally { lock.unlock(); }
