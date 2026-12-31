@@ -3065,6 +3065,34 @@ If `value` implements the `Apply` interface, `value(args...)` desugars to `value
 # thirty = 5(6) ## Calls 5.apply(6)
 ```
 
+#### 7.4.5. Recursive Functions
+
+A function may call itself, directly or through other functions. It needs a way to end: at least one path through its body on which it does not call itself. A function without one can never return, so it is a compile-time error.
+
+```able
+fn factorial(n: i64) -> i64 { if n <= 1 { 1 } else { n * factorial(n - 1) } }   ## fine
+
+fn count(n: i64) -> i64 { count(n + 1) }          ## error: every path calls `count`
+
+fn ping(n: i64) -> i64 { pong(n + 1) }            ## error: ping -> pong -> ping
+fn pong(n: i64) -> i64 { ping(n + 1) }
+```
+
+-   **Paths:** The branches of `if`, `match`, `or`, `&&`, `||` and `?.` are paths of their own, and so are a loop body that may run zero times, and what follows a `return`, `raise`, `break` or a propagating `!` that may leave the function first. An error that a called function may raise is not a path.
+-   **Code that runs later does not count:** a call inside a lambda, a `spawn` or the body of a generator is not made by the function itself. A generator may therefore continue with itself without an end, since it runs only as far as values are asked for:
+
+    ```able
+    fn from(n: i32) -> Iterator i32 {
+      Iterator i32 { gen =>
+        gen.yield(n)
+        for x in from(n + 1) { gen.yield(x) }
+      }
+    }
+    ```
+-   **Calls that count** are those whose target is known at compile time. A call through an interface value, a bound of a type parameter or a function value may reach another function.
+-   The check looks for a path, not at the values: a path that is never taken is not found, and such a recursion ends in stack exhaustion (§11.3.3).
+-   Work that is meant to repeat forever is written with `loop { ... }` (§8.2), not as a recursion.
+
 ### 7.5. Partial Function Application
 
 Create a new function by providing some arguments and using `@` as a placeholder for others. Numbered placeholders `@1`, `@2`, ... refer to specific parameter positions; bare `@` is equivalent to `@1`, and repeated unnumbered placeholders all reference the first argument. The arity is the maximum placeholder index present (at least 1 whenever a placeholder appears).
@@ -3234,7 +3262,7 @@ A call without a receiver, `name(value)`, considers the functions whose name is 
 
 **Defined twice.** Two functions of one package that share a name in scope and have the same parameter types are a compile-time error at the second one. A method with a receiver counts with its receiver as the first parameter, so `fn label(c: Cat)` and `methods Cat { fn label(self: Self) }` in one package are defined twice.
 
-**Always calling itself.** A function that calls itself with its own parameters, unchanged and in order, on every path through its body can never return. It is a compile-time error. A function becomes one when its own name is nearer than the method it meant: `fn first(xs: Array i32) -> ?i32 { xs.first() }` or `fn noise(c: Cat) -> String { "loud " + c.noise() }`. The diagnostic names the qualified form, `Array.first(xs)` or `Noise.noise(c)`.
+**Forwarders.** A function whose own name is nearer than the method it means calls itself: `fn first(xs: Array i32) -> ?i32 { xs.first() }`. That is an error by §7.4.5; the diagnostic names the qualified form, `Array.first(xs)`.
 
 **Lambda arguments.** A lambda fits a parameter when it would fit that of a function without overloads: by its number of parameters, their declared types, and a result that the parameter's result type accepts. If several candidates are left only because of a lambda, the one whose result type is the lambda's own is chosen:
 
