@@ -1,0 +1,25 @@
+{
+  "description": "Free type names of the short form are type parameters; longer ones are declared or are types in scope; runtime-defined code follows the same rule",
+  "expect": {
+    "stdout": [
+      "4",
+      "1 one",
+      "b",
+      "k",
+      "x",
+      "8",
+      "9",
+      "named true",
+      "beside",
+      "short: defined",
+      "declared: defined",
+      "parameter: line 1: unknown type 'Strng'; did you mean String?",
+      "method: line 1: unknown type 'Strng'; did you mean String?",
+      "target: line 1: unknown type 'Item'; declare or import it, or declare a type parameter with that name",
+      "body: line 1: unknown type 'Strng'; did you mean String?",
+      "3",
+      "dynamic"
+    ],
+    "exit": 0
+  }
+}

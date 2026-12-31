@@ -1,0 +1,26 @@
+package exec_06_01_float_literal_siblings_diag
+
+## Only literals without a type become floats beside float literals (spec 6.1.1).
+
+fn count() -> i32 { 2 }
+
+fn main() -> void {
+  n := 2
+  k := 1
+  variable := [1.5, n]
+  a: Array f64 := variable
+  call := [1.5, count()]
+  b: Array f64 := call
+  suffixed := [1.5, 2_i32]
+  c: Array f64 := suffixed
+  sum := [1.5, n + 1]
+  d: Array f64 := sum
+  nested := [[1.5], [n]]
+  e: Array (Array f64) := nested
+
+  ## The literals are floats, so an integer context no longer fits.
+  floats := [1, 2.5]
+  f: Array i32 := floats
+  whole := if k == 1 { 1 } else { 2.5 }
+  whole match { case i: i32 => print(i), case _ => print("float") }
+}

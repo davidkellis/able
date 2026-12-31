@@ -1255,5 +1255,11 @@
   {"id": "exec/13_75_runtime_errors_are_one_type", "status": "seeded", "spec_sections": ["11.2", "6.10"], "focus": "An Error struct is one type for a program and its runtime code"},
   {"id": "exec/06_01_open_values_diag", "status": "seeded", "spec_sections": ["4.1.6 5.1.2 6.1.7 6.1.8 6.1.9"], "focus": "a value whose type arguments nothing determines is reported at the value"},
   {"id": "exec/05_01_later_use_of_open_parts", "status": "seeded", "spec_sections": ["5.1.2"], "focus": "a declaration whose value holds an open part waits for later uses"},
-  {"id": "exec/06_01_empty_literal_siblings", "status": "seeded", "spec_sections": ["5.1.2 6.1.7 6.1.9"], "focus": "an empty literal takes the type of the values it joins"}
+  {"id": "exec/06_01_empty_literal_siblings", "status": "seeded", "spec_sections": ["5.1.2 6.1.7 6.1.9"], "focus": "an empty literal takes the type of the values it joins"},
+  {"id": "exec/07_01_05_type_parameter_names", "status": "seeded", "spec_sections": ["7.1.5", "4.5.2", "9.1", "10.1.2", "10.2.1", "6.10"], "focus": "Free type names of the short form are type parameters; longer ones are declared or are types in scope; runtime-defined code follows the same rule"},
+  {"id": "exec/07_01_05_unknown_type_names_diag", "status": "seeded", "spec_sections": ["7.1.5", "4.5.2", "4.6.1", "4.7.1", "9.1", "10.1.2", "10.2.1", "10.2.6"], "focus": "A type name that nothing in scope has is an error in declarations, lambdas, annotations, casts, patterns and type arguments"},
+  {"id": "exec/11_05_void_union_assignments", "status": "seeded", "spec_sections": ["4.1.7", "11.5"], "focus": "An assignment that ends a body returning a union with void completes with void when its value fits no other member"},
+  {"id": "exec/11_05_void_union_assignments_diag", "status": "seeded", "spec_sections": ["4.1.7", "11.5"], "focus": "Values other than those of ending assignments, and assigned values that fit another member only in part, are not dropped into a union with void"},
+  {"id": "exec/06_01_float_literal_siblings", "status": "seeded", "spec_sections": ["6.1.1", "6.1.7", "6.8", "8.1.1"], "focus": "Whole-number literals beside float literals are f64 in arrays, maps and the results of branches; variables and suffixed literals keep their type"},
+  {"id": "exec/06_01_float_literal_siblings_diag", "status": "seeded", "spec_sections": ["6.1.1", "6.1.7", "6.8", "8.1.1"], "focus": "A variable, call or suffixed literal beside a float keeps its own type, and whole numbers beside a float are no longer i32"}
 ]

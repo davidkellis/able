@@ -95,10 +95,11 @@ type spawnSite struct {
 
 type gen struct {
 	completingIfs          map[*ast.IfExpression]bool // see noteCompletingIfs
-	failed                 failedNode                 // the last error and where it arose
-	adaptingReturn         bool                       // coercing a function result (mismatch wording)
-	region                 *designationScope          // designations in effect at the code being lowered
-	staticSite             ast.Node                   // the type-qualified call being lowered, for its designations
+	completingAssignments  map[*ast.AssignmentExpression]bool
+	failed                 failedNode        // the last error and where it arose
+	adaptingReturn         bool              // coercing a function result (mismatch wording)
+	region                 *designationScope // designations in effect at the code being lowered
+	staticSite             ast.Node          // the type-qualified call being lowered, for its designations
 	arrayReserves          *privateArrayReserveState
 	loopRemainders         map[*ast.BinaryExpression]binding
 	preserveRuntimeCodec   bool
@@ -223,6 +224,7 @@ type gen struct {
 	openArgumentSearch bool // see openArguments
 	liveMatchClauses   map[*ast.MatchExpression][]*ast.MatchClause
 	comparedLiterals   map[ast.Expression]valType // see typeComparedLiteral
+	adoptedLiterals    map[ast.Expression]valType // unsuffixed literals with the type of their siblings
 	pipes              map[*ast.BinaryExpression]*pipePlan
 	generators         map[*ast.IteratorLiteral]*generatorPlan
 	generatorFusions   map[*ast.IteratorLiteral]*ast.ForLoop
@@ -303,6 +305,11 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	if err != nil {
 		return nil, err
 	}
+	if runtimeSourceFlag(dynamicSource) {
+		if err := rejectUndeclaredTypeNames(filename, module, structs, ifaces); err != nil {
+			return nil, err
+		}
+	}
 	if err := defineInterfaceMethods(filename, module, ifaces, structs); err != nil {
 		return nil, err
 	}
@@ -370,6 +377,7 @@ func (g *gen) prescan(fn *ast.FunctionDefinition) error {
 		g.hint, g.hinted = g.fn.ret, true
 	}
 	g.noteCompletingIfs(fn.Body)
+	g.noteCompletingAssignments(fn.Body)
 	g.noteReturnedBindingContexts(fn.Body)
 	err := g.scanStmts(fn.Body.Body)
 	g.hint, g.hinted = savedHint, hadHint

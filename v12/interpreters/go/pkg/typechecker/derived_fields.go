@@ -21,7 +21,7 @@ func (c *Checker) checkDerivedFields(spec *ImplementationSpec) []Diagnostic {
 		if len(def.InterfaceArgs) != 0 {
 			args = []Type{typ}
 		}
-		if c.derivedFieldImplements(typ, spec.Interface, args) {
+		if isUnknownType(typ) || c.derivedFieldImplements(typ, spec.Interface, args) {
 			continue
 		}
 		label := "member " + typeName(typ)
@@ -47,7 +47,7 @@ func (c *Checker) checkRuleFields(def *ast.ImplementationDefinition) []Diagnosti
 		}
 		for _, field := range def.DerivedFields {
 			typ := c.resolveTypeReference(field.Type)
-			if c.derivedFieldImplements(typ, iface, args) {
+			if isUnknownType(typ) || c.derivedFieldImplements(typ, iface, args) { // an unknown name is reported
 				continue
 			}
 			diagnostics = append(diagnostics, Diagnostic{

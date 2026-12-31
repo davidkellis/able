@@ -1,0 +1,17 @@
+{
+  "description": "Values other than those of ending assignments, and assigned values that fit another member only in part, are not dropped into a union with void",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/11_05_void_union_assignments_diag/main.able:8:23 typechecker: function 'literal' body returns i32, expected !void; end the body with `void` or a bare `return` to drop the value",
+      "typechecker: v12/fixtures/exec/11_05_void_union_assignments_diag/main.able:9:33 typechecker: function 'call' body returns ?i64, expected !void; end the body with `void` or a bare `return` to drop the value",
+      "typechecker: v12/fixtures/exec/11_05_void_union_assignments_diag/main.able:10:39 typechecker: function 'branch' body returns void | i32, expected !void; the branch at line 10 gives i32: end it with `void` or a bare `return` to drop the value",
+      "typechecker: v12/fixtures/exec/11_05_void_union_assignments_diag/main.able:11:34 typechecker: return expects !void, got i64",
+      "typechecker: v12/fixtures/exec/11_05_void_union_assignments_diag/main.able:12:31 typechecker: function 'operand' body returns i64, expected !void; end the body with `void` or a bare `return` to drop the value",
+      "typechecker: v12/fixtures/exec/11_05_void_union_assignments_diag/main.able:15:41 typechecker: function 'some_fit' body returns ?i64, expected ?void; end the body with `void` or a bare `return` to drop the value",
+      "typechecker: v12/fixtures/exec/11_05_void_union_assignments_diag/main.able:16:43 typechecker: function 'errors_fit' body returns !i64, expected !void; end the body with `void` or a bare `return` to drop the value",
+      "typechecker: v12/fixtures/exec/11_05_void_union_assignments_diag/main.able:17:51 typechecker: function 'text_fits' body returns !String, expected String | void; end the body with `void` or a bare `return` to drop the value",
+      "typechecker: v12/fixtures/exec/11_05_void_union_assignments_diag/main.able:23:8 typechecker: argument 1 has type i64, expected !void",
+      "typechecker: v12/fixtures/exec/11_05_void_union_assignments_diag/main.able:24:3 typechecker: this pattern does not match every value of type i64; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)"
+    ]
+  }
+}

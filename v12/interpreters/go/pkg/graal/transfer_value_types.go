@@ -2,11 +2,22 @@ package graal
 
 import "able/interpreter-go/pkg/ast"
 
-// transferValueTypes returns the types of the values that breaks carry out of
-// body, and the empty literals among them that the others may type.
-func (g *gen) transferValueTypes(body *ast.BlockExpression, label string) ([]valType, []ast.Expression, error) {
-	var types []valType
-	var open []ast.Expression
+// transferredValues are the values that a loop or breakpoint may give: their
+// types, the expressions that produce them (nil if none here does), and the
+// empty literals that the others may type.
+type transferredValues struct {
+	types   []valType
+	results []ast.Expression
+	open    []ast.Expression
+}
+
+func (v *transferredValues) add(typ valType, result ast.Expression) {
+	v.types, v.results = append(v.types, typ), append(v.results, result)
+}
+
+// transferValueTypes returns the values that breaks carry out of body.
+func (g *gen) transferValueTypes(body *ast.BlockExpression, label string) (transferredValues, error) {
+	var values transferredValues
 	var failure error
 	g.walkFlowSyntax(body, func(node ast.Node) bool {
 		if failure != nil {
@@ -24,7 +35,7 @@ func (g *gen) transferValueTypes(body *ast.BlockExpression, label string) ([]val
 				return false
 			}
 			if n.Value == nil {
-				types = append(types, nilType())
+				values.add(nilType(), nil)
 				return false
 			}
 			typ, ok := g.breakTypes[n]
@@ -34,33 +45,38 @@ func (g *gen) transferValueTypes(body *ast.BlockExpression, label string) ([]val
 						return false
 					}
 				}
-				open = append(open, result)
+				values.open = append(values.open, result)
 				return false
 			}
 			if !ok {
 				typ, failure = g.inferType(n.Value)
 			}
-			types = append(types, typ)
+			values.add(typ, resultExpression(n.Value))
 			return false
 		}
 		return true
 	})
-	return types, open, failure
+	return values, failure
 }
 
-// completeOpenLiterals gives the empty literals in open the type of their
-// siblings and adds their types.
-func (g *gen) completeOpenLiterals(types []valType, open []ast.Expression) ([]valType, error) {
+// joinTransferred gives the literals among the values the type of their siblings and joins
+// the types.
+func (g *gen) joinTransferred(values transferredValues) (valType, error) {
+	g.adoptLiteralSiblings(values.results, values.types)
+	types := values.types
 	siblings := siblingTypes(types)
-	for _, literal := range open {
+	for _, literal := range values.open {
 		if err := g.adoptSiblingType(literal, siblings); err != nil {
-			return nil, err
+			return valType{}, err
 		}
 		typ, err := g.inferType(literal)
 		if err != nil {
-			return nil, err
+			return valType{}, err
 		}
 		types = append(types, typ)
 	}
-	return types, nil
+	if len(types) == 0 {
+		return valType{kind: kindNever}, nil
+	}
+	return g.joinFlowTypes(types)
 }

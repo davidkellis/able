@@ -60,7 +60,7 @@ func (c *Checker) checkIfExpressionWithExpectedType(
 	}
 	if expected == nil || isUnknownType(expected) {
 		var adoptDiagnostics []Diagnostic
-		branchTypes, adoptDiagnostics = c.adoptBranchSiblings(branches, branchTypes)
+		branchTypes, adoptDiagnostics = c.adoptBranchSiblings(branches, branchTypes, expected)
 		diagnostics = append(diagnostics, adoptDiagnostics...)
 	}
 

@@ -369,7 +369,7 @@ Type constraints restrict the types that can be used for a generic type paramete
   - All type parameters are invariant in v12. V12 provides no syntax for declaring covariance or contravariance, so no type can opt out of invariance. A conversion valid for `A` to `B` does not imply a conversion from `F A` to `F B`; this includes stdlib containers (`Array T` is invariant in `T`). Function types are invariant in the same way: an `Array (i64 -> i64)` is not an `Array (i64 -> !i64)`. A function *value* converts to another function type under §7.2.4, which makes a new function.
 - Coercion:
   - There is no implicit subtyping-based coercion. Coercions occur only via explicit constructors/conversions, upcasts into a union, or upcasts of a concrete value into an interface type (§10.3.4). Numeric widening follows operator rules in §6.3.2; no silent narrowing.
-  - Discard to `void` applies only where the expected type is exactly `void`: the expression is evaluated and its value dropped. A union that contains `void` does not discard. A value is upcast into a union only when it fits one of the members as it is, so a value that fits no member is a type error rather than becoming `void`:
+  - Discard to `void` applies only where the expected type is exactly `void`: the expression is evaluated and its value dropped. A union that contains `void` does not discard, except the value of an assignment that ends a body (below). A value is upcast into a union only when it fits one of the members as it is, so a value that fits no member is a type error rather than becoming `void`:
     ```able
     fn log_it() -> void { 42 }             ## valid: 42 is discarded
     fn done() -> !void { void }            ## valid: success
@@ -377,6 +377,16 @@ Type constraints restrict the types that can be used for a generic type paramete
     fn label() -> (String | void) { "x" }  ## valid: fits String
     fn bad() -> (String | void) { 42 }     ## error: 42 fits neither member
     ```
+  - An assignment or declaration may end the body of a function or lambda whose result is a union with `void`, such as `!void` or `?void`, also as the end of a branch, a `match` clause, a `rescue` clause or an inner block that gives the body's value. When the assigned value fits no other member, it is dropped and the body completes with `void`. A value that fits another member is the result, as for any expression, and one of whose alternatives only some fit is a type error. A value of a type parameter's type fits a member only if every type the parameter may stand for does. Only assignments are treated this way: a call or any other expression there must fit a member.
+    ```able
+    fn put(xs: Array i64) -> !void { xs[0] = 7 }             ## void
+    fn rename(u: User, name: String, really: bool) -> !void {
+      if really { u.name = name }                            ## void either way
+    }
+    fn keep(last: Slot, e: IOError) -> !void { last.error = e }  ## the Error: it fits
+    fn bad_pop(xs: Array i64) -> !void { xs.pop() }          ## error: ?i64 fits no member
+    ```
+    The error of an indexed assignment that fails (§14.1.1) is ignored here as it is after an assignment in the middle of a body: `put([])` returns `void`. To report it, propagate it (`(xs[0] = 7)!`) or call the setter (`xs.set(0, 7)`, a method of `able.collections.array`, returns `!void`).
 - HKTs (higher-kinded interfaces):
   - V12 has one higher-kinded form: an explicit interface self pattern such as
     `for M _` (or a multi-parameter pattern containing additional `_`
@@ -511,7 +521,7 @@ struct Identifier [GenericParamList] [where <ConstraintList>] {
 }
 ```
 -   **`Identifier`**: Struct type name.
--   **`[GenericParamList]`**: Optional space-delimited generics (e.g., `T`, `K V: Display`). Constraints can be inline or in the `where` clause. When omitted, Able infers generic parameters from free type names appearing in the field types (see §7.1.5). For example, `struct Box { value: T }` implicitly declares `struct Box T { value: T }`.
+-   **`[GenericParamList]`**: Optional space-delimited generics (e.g., `T`, `K V: Display`). Constraints can be inline or in the `where` clause. When omitted, Able infers generic parameters from free type names of the short form (`T`, `K1`) appearing in the field types (see §7.1.5). For example, `struct Box { value: T }` implicitly declares `struct Box T { value: T }`.
 -   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `GenericParamList`. The constraints must hold wherever the struct is named with concrete type arguments (`Sorted Person` is an error when `Sorted` requires `T: Ord` and `Person` does not implement it). Naming the struct with a type parameter in a function, method or struct signature implies the constraints inside that declaration (implied bounds); its callers must still satisfy them. A value of the struct keeps the implementations that satisfied these constraints where it was constructed (§10.3.6).
 -   A named field may not share its name with a method of the struct's `methods` blocks; an interface method may have a field's name (§9.4).
 -   **`FieldName: Type`**: Defines a field with a unique name within the struct.
@@ -610,7 +620,7 @@ struct Identifier [GenericParamList] [where <ConstraintList>] {
 }
 ```
 -   **`Identifier`**: Struct type name (e.g., `IntPair`, `Coord3D`).
--   **`[GenericParamList]`**: Optional space-delimited generics. Constraints can be inline or in the `where` clause. Free type names inside the field list implicitly become generic parameters when no list is provided.
+-   **`[GenericParamList]`**: Optional space-delimited generics. Constraints can be inline or in the `where` clause. Free type names of the short form (`T`, `K1`) inside the field list implicitly become generic parameters when no list is provided (see §7.1.5).
 -   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `GenericParamList`.
 -   **`Type`**: Defines a field by its type at a specific zero-based position.
 
@@ -1396,7 +1406,8 @@ Literals are the source code representation of fixed values.
     *   **Operands:** An unsuffixed literal that is an operand of a binary arithmetic (`+`, `-`, `*`, `/`, `//`, `%`, `/%`), comparison (`==`, `!=`, `<`, `<=`, `>`, `>=`), bitwise (`.&`, `.|`, `.^`) or range (`..`, `...`) operator adopts the other operand's type when that type is a primitive numeric type. An integer literal adopts integer and float types. A float literal adopts only float types; next to an integer operand it keeps `f64`, and §6.3.2 makes the expression `f64`. The typed operand decides; an expected type for the whole expression does not override it.
     *   **Operator implementations:** When the other operand has a non-primitive type `L`, the literal adopts the operand type `R` of `L`'s implementation of the operator's interface (`impl Mul R for L`, §14.1) if `L` has exactly one such implementation. If `L` has several, the literal keeps its default type (`i32` for an integer literal, `f64` for a float literal) when one of them takes that type, and otherwise the expression is ambiguous (compile-time error). `d * 3` with only `impl Mul i64 for Duration` multiplies by `3_i64`.
     *   **Literal-only expressions:** An expression built only from unsuffixed literals, parentheses, unary `-` and the operators above is adopted as a unit: every literal in it adopts the same type as an operand would (so a float literal adopts only a float type), whether that type comes from a typed operand next to the expression or from an expected numeric type of the expression (annotation, parameter, field, return). Arithmetic on the adopted literals is ordinary typed arithmetic of that type.
-    *   **Siblings:** In the result branches of `if`/`match` and the elements of an array literal (and the keys or values of a map literal), an unsuffixed literal or literal-only expression adopts the type of its typed siblings when they all have the same primitive numeric type, under the same rules as operands. `if c { b } else { 0 }` and `[b, 0]` with `b: u8` are `u8` and `Array u8`. When the siblings are themselves all untyped, the defaults apply (`[1, 2.0]` stays `Array (i32 | f64)`, §6.1.7).
+    *   **Siblings:** In the results of the branches of `if`, `match`, `rescue` and `or`, the values a `loop` or `breakpoint` may give, and the elements of an array literal (and the keys or values of a map literal), an unsuffixed literal or literal-only expression adopts the type of its typed siblings when they all have the same primitive numeric type, under the same rules as operands. `if c { b } else { 0 }` and `[b, 0]` with `b: u8` are `u8` and `Array u8`.
+    *   **Whole numbers beside floats:** When no sibling has a numeric type of its own and one of the unsuffixed literals or literal-only expressions is a float, the others are `f64` too: `[1.5, 2]` and `[1, 2.0]` are `Array f64`, and `if c { 1.5 } else { 2 }` is `f64`. A sibling that is no number takes no part (`[1.5, 2, nil]` holds `f64` and `nil`). Array literals made only of such literals adopt together: `[[1.5], [2]]` is `Array (Array f64)`. A variable, a call or a suffixed literal has a type of its own, which does not change: with `n: i32`, `[1.5, n]` and `[1.5, 2_i32]` are `Array (f64 | i32)`. Without a float the literals keep their default, `i32`. An expected type goes before this rule.
     *   **Counts:** The right operand of `.<<`, `.>>` and `^` is a count, not a value. Types never flow between a count and the value it applies to; each takes its type from its own context or its default.
     *   **Negative literals:** A unary `-` applied directly to an integer literal forms a negative literal for fitting, so `-128` fits `i8`, and `-1` fits no unsigned type.
     *   **Examples:**
@@ -1477,7 +1488,7 @@ Literals are the source code representation of fixed values.
 
 -   **Syntax:** `[Expression, ...]` with optional trailing commas/newlines. Empty arrays use `[]`.
 -   **Evaluation order:** Elements evaluate left-to-right and each value is stored into a fresh `Array` allocation. The literal expression's value is the fully populated array.
--   **Typing:** Every element must be assignable to a single element type `T`. Mixed literals form the least upper bound (e.g., `[1, 2.0]` infers `T = i32 | f64`); an unsuffixed literal element first adopts the type of its typed siblings (§6.1.1), so `[b, 0]` with `b: u8` is `Array u8`. An empty literal requires contextual typing or an explicit annotation (e.g., `values: Array String = []`).
+-   **Typing:** Every element must be assignable to a single element type `T`. Elements of different types form the least upper bound (e.g., `[1, "a"]` infers `T = i32 | String`); an unsuffixed literal element first adopts the type of its siblings (§6.1.1), so `[b, 0]` with `b: u8` is `Array u8`, and `[1, 2.0]` is `Array f64`. An empty literal requires contextual typing or an explicit annotation (e.g., `values: Array String = []`).
 -   **Examples:**
     ```able
     evens := [0, 2, 4, 6]
@@ -1964,7 +1975,8 @@ Resizable contiguous sequence of elements of type `T`.
 ```able
 []                    ## Array never-typed literal; requires context or annotation
 [1, 2, 3]             ## Array i32
-[1, 2.0]              ## Array (i32 | f64) unless context fixes to float
+[1, 2.0]              ## Array f64: a whole number beside a float (§6.1.1)
+[n, 2.0]              ## Array (i32 | f64) with n: i32
 arr: Array i32 = []   ## Explicit type annotation
 ```
 
@@ -2790,13 +2802,16 @@ expect(x).to(eq<?i32>(y))   ## OK: explicit type argument
 
 #### 7.1.5. Optional Generic Parameter Declarations
 
-Able infers function-level type parameters when the signature uses free type names that are not already defined in the surrounding scope. This allows concise definitions without `<T, U>` headers when the type variables are obvious from context.
+Able infers function-level type parameters when the signature uses free type names of the usual short form: one capital letter, optionally followed by one digit (`T`, `K`, `V`, `T1`). This allows concise definitions without `<T, U>` headers when the type variables are obvious from context.
 
 **Detection rules:**
 
 1.  Collect every type identifier used in the parameter list, return type, and `where` clause.
-2.  Remove identifiers that refer to known types in scope (structs, aliases, interfaces, type parameters from enclosing scopes, etc.).
-3.  Any remaining identifiers are treated as inferred generic parameters. The compiler synthesizes a `<...>` list in lexical order of first appearance and applies the same constraint rules as if the parameters had been declared explicitly.
+2.  Remove identifiers that refer to known types in scope (structs, aliases, interfaces, type parameters from enclosing scopes, etc.). A single letter that names a type in scope is that type.
+3.  Any remaining identifiers of the short form are treated as inferred generic parameters. The compiler synthesizes a `<...>` list in lexical order of first appearance and applies the same constraint rules as if the parameters had been declared explicitly.
+4.  Any other remaining identifier is a compile-time error, so that a misspelled type name never becomes a type parameter. A type parameter with a longer name must be declared: `fn first<Item>(xs: Array Item) -> ?Item`.
+
+The same rule holds wherever type parameters are inferred: in functions and methods, in the fields of a struct (§4.5.2), in the signatures of an interface and its self type pattern (§10.1.2), and in the targets and interface arguments of `methods`, `impl` and `derive` (§§9.1, 10.2.1, 10.2.6). Everywhere else, such as in union declarations, type aliases, lambdas, annotations and casts, every type name must be a type in scope or a declared type parameter, single letters included. Runtime-defined code (§6.10) follows the same rule; there a definition with an unknown type name fails with an `Error`.
 
 **Constraints:**
 
@@ -2818,10 +2833,15 @@ fn render(item: T) -> String where T: Display { item.to_string() }
 
 ## Mixed explicit + implicit: OK but redundant; prefer one style
 fn map<T>(value: T, map_fn: (T) -> U) -> Array T { [ map_fn(value) ] }
+
+## A longer name must be declared
+fn pick<Item>(xs: Array Item, i: i64) -> !Item { xs[i] }
+# fn shout(text: Strng) -> String { ... }  ## Error: unknown type 'Strng'; did you mean String?
 ```
 
 **Diagnostics:**
 
+- An unknown type name is reported with the types in scope that have a similar name: “unknown type 'Strng'; did you mean String?”. Without a similar name, the message says how to declare a type parameter.
 - If the compiler cannot infer all type arguments at call sites, it reports “cannot infer type for parameter `<T>`” just as if `<T>` had been written explicitly.
 - If an inferred name collides with a type imported into the same scope, the spec requires the author to disambiguate via explicit `<>` syntax. Implementations should point to both declarations in the error message.
 
@@ -3270,7 +3290,7 @@ if Condition1 { ExpressionList1 }
         -   Common supertype via union (C1). If branches yield unrelated types `A` and `B`, the chain type is `A | B`.
         -   Nil special-case (N1). If one branch is `nil` and the other is `T`, the chain type is `?T`.
         -   Result special-cases (R1/R2). If branches are `T` and `!U`, upcast to `!T`/`!U` and unify (overall `!(T | U)` if needed). If branches are `!A` and `!B`, result is `!(A | B)`.
-        -   Numeric exactness (E1). No implicit numeric coercions here beyond global operator rules; if numeric types differ and are not otherwise coerced, the unified type is a union (e.g., `i32 | f64`). Unsuffixed literal branches adopt their siblings' type first (§6.1.1), so `if c { b } else { 0 }` with `b: u8` is `u8`.
+        -   Numeric exactness (E1). No implicit numeric coercions here beyond global operator rules; if numeric types differ and are not otherwise coerced, the unified type is a union (e.g., `i32 | f64`). Unsuffixed literal branches adopt their siblings' type first (§6.1.1), so `if c { b } else { 0 }` with `b: u8` is `u8`, and `if c { 1.5 } else { 2 }` is `f64`.
 
     Examples:
     ```able
@@ -3278,7 +3298,8 @@ if Condition1 { ExpressionList1 }
     if c1 { nil } else { v: T }             ## ?T
     if c1 { v: T } elsif c2 { w: U } else { read() } ## T | U
     if c1 { ok: T } else { read() }         ## if read() -> !U, then !(T | U)
-    if c1 { 1 } else { 2.0 }                ## i32 | f64 (E1)
+    if c1 { 1 } else { 2.0 }                ## f64: the literals are siblings (§6.1.1)
+    if c1 { n } else { 2.0 }                ## i32 | f64 with n: i32 (E1)
     ```
 6.  **Declarations in conditions:** A condition may be a declaration or assignment (`if s: String = v { ... }`); its pattern may be refutable. The condition is true when the pattern matched and the value is truthy (§6.11). New names it introduces are in scope only in that branch's block; `=` to a name that already exists updates that binding.
 
@@ -3685,7 +3706,7 @@ methods [GenericParams] TypeName [GenericArgs] {
 }
 ```
 -   **`methods`**: Keyword initiating the block for defining inherent methods.
--   **`[GenericParams]`**: Optional generics `<...>` for the block itself (rare).
+-   **`[GenericParams]`**: Optional generics `<...>` for the block itself (rare). Free type names of the short form in the target are inferred (§7.1.5).
 -   **`TypeName`**: The struct type name (e.g., `Point`, `User`).
 -   **`[GenericArgs]`**: Generic arguments if `TypeName` is generic (e.g., `methods Pair A B { ... }`).
 -   **`{ [FunctionDefinitionList] }`**: Contains standard `fn` definitions.
@@ -3866,11 +3887,11 @@ interface InterfaceName [GenericParamList] for SelfTypePattern [where <Constrain
 
 -   **`interface`**: Keyword.
 -   **`InterfaceName`**: The identifier naming the interface (e.g., `Display`, `Mappable`).
--   **`[GenericParamList]`**: Optional space-delimited generic parameters for the interface itself (e.g., `T`, `K V`). Constraints use `Param: Bound` inline or in the `where` clause. Free type names inside the signature list implicitly become parameters when no list is provided.
+-   **`[GenericParamList]`**: Optional space-delimited generic parameters for the interface itself (e.g., `T`, `K V`). Constraints use `Param: Bound` inline or in the `where` clause. Free type names of the short form (`T`, `K1`) inside the signature list implicitly become parameters when no list is provided (see §7.1.5).
 -   **`for`**: Keyword introducing the self type pattern (mandatory in this form).
 -   **`SelfTypePattern`**: Specifies the structure of the type(s) that can implement this interface. This defines the meaning of `Self` (see Section [10.1.3](#1013-self-keyword-interpretation)).
     *   **Concrete Type:** `TypeName [TypeArguments]` (e.g., `for Point`, `for Array i32`).
-    *   **Generic Type Variable:** `TypeVariable` (e.g., `for T`).
+    *   **Generic Type Variable:** `TypeVariable` (e.g., `for T`), a name of the short form of §7.1.5, as is the constructor variable below.
     *   **Type Constructor (HKT):** `TypeConstructor _ ...` (e.g., `for M _`, `for Map K _`). `_` denotes unbound parameters.
     *   **Generic Type Constructor:** `TypeConstructor TypeVariable ...` (e.g., `for Array T`).
 -   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on generic parameters used in `GenericParamList` or `SelfTypePattern`.
@@ -3888,7 +3909,7 @@ interface InterfaceName [GenericParamList] [where <ConstraintList>] {
 ```
 
 -   This form omits the `for SelfTypePattern` clause.
--   **`[GenericParamList]`**: Optional space-delimited generic parameters for the interface itself. Constraints use `Param: Bound` inline or in the `where` clause. When omitted, Able infers generics from free type names inside the signature list (mirroring §7.1.5).
+-   **`[GenericParamList]`**: Optional space-delimited generic parameters for the interface itself. Constraints use `Param: Bound` inline or in the `where` clause. When omitted, Able infers generics from free type names of the short form inside the signature list (mirroring §7.1.5).
 -   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `GenericParamList`.
 -   **Semantics:**
     *   The `Self` type within the `FunctionSignatureList` refers directly to the concrete type that implements the interface.
@@ -4035,7 +4056,7 @@ Provides bodies for interface methods. Can use `fn #method` shorthand if desired
 
 -   **`[ImplName =]`**: Optional name for the implementation, used for explicit selection (§10.3.3, §10.3.5). Followed by `=`.
 -   **`impl`**: Keyword.
--   **`[<ImplGenericParams>]`**: Optional comma-separated generics for the implementation itself (e.g., `<T: Numeric>`). Use `<>` delimiters. Constraints can be specified inline here or in the `where` clause.
+-   **`[<ImplGenericParams>]`**: Optional comma-separated generics for the implementation itself (e.g., `<T: Numeric>`). Use `<>` delimiters. Constraints can be specified inline here or in the `where` clause. Free type names of the short form in the header are inferred (§7.1.5).
 -   **`InterfaceName`**: The name of the interface being implemented.
 -   **`[InterfaceArgs]`**: Space-delimited type expressions for the interface's generic parameters (if any), one argument per parameter. Space-delimited generic applications are only formed when parenthesized; otherwise each term is parsed as its own argument. Parenthesized or prefixed types (`?`/`!`) count as a single argument only when the generic application is parenthesized. Example: for a single-parameter interface, `impl Foo (Map K V) for ...` is valid while `impl Foo Map K V for ...` supplies three arguments and will fail arity checks. For a two-parameter interface, `impl Foo (Map K V) (Array T) for ...` supplies two arguments.
 -   **`for`**: Keyword (mandatory).
@@ -4244,7 +4265,7 @@ Name = derive Interface [Args] for Target [where <ConstraintList>]
 -   The interfaces that can be derived are the seven below, and any interface whose package declares a derive rule. The seven take no `Args`. For the others, a compound argument stands in parentheses: `derive Encode (Array u8) for Point`.
 -   `Interface` and `Target` may be aliases (§4.7). In a `derive` and in an `impl` the interface may be named with its package: `import able.json` allows `derive json.ToJson for User`, `import able.json::j` allows `derive j.ToJson for User`, and `impl show.Show for User` names `Show` of package `show`.
 -   A `derive` stands where an `impl` may: at the top level of a package, before or after the type, also in dynamic code (§6.10). It cannot stand in a function body.
--   `Target` is a struct or a union, with its type arguments. Free type names in it are type parameters, as in an `impl` (§7.1.5).
+-   `Target` is a struct or a union, with its type arguments. Free type names of the short form in it are type parameters, as in an `impl` (§7.1.5).
 
 **What each interface needs and does.** The fields are taken in the order of their declaration; the fields of a positional struct by position. Every field type (or union member) must implement the interface, with the implementations in scope at the `derive`.
 

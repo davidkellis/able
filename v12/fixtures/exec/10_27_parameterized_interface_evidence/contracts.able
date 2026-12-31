@@ -8,5 +8,5 @@ interface Read Value:Score for Self {
  fn same(self:Self)->Self {self}
 }
 struct Box Item {value:Item}
-impl Read Item for Box Item where Item:Score {fn get(self:Self)->Item {self.value}}
+impl Read T for Box T where T:Score {fn get(self:Self)->T {self.value}}
 fn pass<T:Score>(value:Read T)->Read T {value}

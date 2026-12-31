@@ -279,6 +279,7 @@ func (g *gen) scanRescue(expr *ast.RescueExpression) error {
 		return err
 	}
 	types, handles := []valType{monitored}, []valType{}
+	results := []ast.Expression{resultExpression(expr.MonitoredExpression)}
 	if handles, err = g.appendFutureHandle(handles, expr.MonitoredExpression); err != nil {
 		return err
 	}
@@ -332,7 +333,7 @@ func (g *gen) scanRescue(expr *ast.RescueExpression) error {
 			return err
 		}
 		if clause.Guard == nil || !g.statementTerminates(clause.Guard) {
-			types = append(types, typ)
+			types, results = append(types, typ), append(results, resultExpression(clause.Body))
 			if handles, err = g.appendFutureHandle(handles, clause.Body); err != nil {
 				return err
 			}
@@ -344,6 +345,7 @@ func (g *gen) scanRescue(expr *ast.RescueExpression) error {
 	if state.handles = len(handles) == len(types) && slices.ContainsFunc(handles, func(typ valType) bool { return typ.kind == kindFuture }); state.handles {
 		types = handles
 	}
+	g.adoptLiteralSiblings(results, types)
 	state.result, err = g.joinFlowTypes(types)
 	g.rescues[expr] = state
 	return err

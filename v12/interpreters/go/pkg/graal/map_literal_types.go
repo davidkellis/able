@@ -226,8 +226,9 @@ func (g *gen) mapLiteralType(literal *ast.MapLiteral) (valType, error) {
 }
 
 // joinMapComponent joins map keys or values; untyped literal entries first
-// adopt their typed siblings' type (spec 6.1.1).
+// adopt their siblings' type (spec 6.1.1).
 func (g *gen) joinMapComponent(exprs []ast.Expression, types []valType) (valType, error) {
+	g.adoptFloatSiblings(exprs, types)
 	if shared, ok := siblingLiteralType(exprs, types); ok {
 		for idx, expr := range exprs {
 			if expr != nil && typechecker.UntypedNumericExpression(expr) {

@@ -1,17 +1,17 @@
-## Spec 4.1.7: `!void` does not drop a value. The message names the branch.
+## Spec 4.1.7: `!void` drops only the value of an assignment. The message names the branch.
 fn put(cells: Array i64, at: i64, value: i64) -> !void {
-  if at == cells.len() { cells.push(value) } else { cells[at] = value }
+  if at == cells.len() { cells.push(value) } else { cells[at] }
 }
 
 fn step(cells: Array i64, command: String) -> !void {
   count := 0
   command match {
     case "push" => cells.push(1),
-    case _ => count += 1
+    case _ => count + 1
   }
 }
 
-fn last(cells: Array i64) -> !void { cells[0] = 4 }
+fn last(cells: Array i64) -> !void { cells[0] }
 
 fn main() -> !void {
   cells := [1_i64]
@@ -20,6 +20,6 @@ fn main() -> !void {
   last(cells)!
   cells.len() match {
     case 1 => cells.push(2),
-    case _ => cells[0] = 3
+    case _ => cells[0]
   }
 }

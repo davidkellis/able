@@ -1,0 +1,25 @@
+package exec_11_05_void_union_assignments_diag
+
+## Only the value of an assignment that ends a body is dropped into a union with
+## void, and only when none of its alternatives fits another member (spec 4.1.7).
+
+struct Point { x: i64, maybe: ?i64, last: !i64 }
+
+fn literal() -> !void { 42 }
+fn call(xs: Array i64) -> !void { xs.pop() }
+fn branch(p: Point, k: bool) -> !void { if k { p.x = 1 } else { 42 } }
+fn returned(p: Point) -> !void { return (p.x = 1) }
+fn operand(p: Point) -> !void { (p.x = 1) + 1 }
+
+## nil fits ?void and an Error fits !void, but an i64 fits neither.
+fn some_fit(p: Point, v: ?i64) -> ?void { p.maybe = v }
+fn errors_fit(p: Point, v: !i64) -> !void { p.last = v }
+fn text_fits(xs: Array String) -> (String | void) { xs[0] = "x" }
+
+## An argument, a field and a binding do not end a body.
+fn take(value: !void) -> void {}
+fn main() -> void {
+  p := Point { x: 1, maybe: nil, last: 1 }
+  take(p.x = 2)
+  r: !void := (p.x = 3)
+}

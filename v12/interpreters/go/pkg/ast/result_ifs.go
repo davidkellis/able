@@ -4,7 +4,12 @@ package ast
 // callable with this body: in its tail position, also inside other branching
 // expressions, or as the operand of `return`.
 func ResultIfs(body Expression, visit func(*IfExpression)) {
-	resultIfs(body, visit)
+	ifs := func(value Node) {
+		if expr, ok := value.(*IfExpression); ok {
+			visit(expr)
+		}
+	}
+	resultTails(body, ifs)
 	if body == nil {
 		return
 	}
@@ -13,44 +18,58 @@ func ResultIfs(body Expression, visit func(*IfExpression)) {
 		case *FunctionDefinition, *LambdaExpression, *IteratorLiteral, *SpawnExpression:
 			return false
 		case *ReturnStatement:
-			resultIfs(n.Argument, visit)
+			resultTails(n.Argument, ifs)
 		}
 		return true
 	})
 }
 
-func resultIfs(value Node, visit func(*IfExpression)) {
+// ResultAssignments visits each assignment that ends the callable with this
+// body, also as the end of a branch.
+func ResultAssignments(body Expression, visit func(*AssignmentExpression)) {
+	resultTails(body, func(value Node) {
+		if expr, ok := value.(*AssignmentExpression); ok {
+			visit(expr)
+		}
+	})
+}
+
+// resultTails visits the `if`s without `else` and the assignments that give
+// the value of a body.
+func resultTails(value Node, visit func(Node)) {
 	switch n := value.(type) {
 	case *BlockExpression:
 		if n != nil && len(n.Body) != 0 {
-			resultIfs(n.Body[len(n.Body)-1], visit)
+			resultTails(n.Body[len(n.Body)-1], visit)
 		}
 	case *IfExpression:
-		resultIfs(n.IfBody, visit)
+		resultTails(n.IfBody, visit)
 		for _, clause := range n.ElseIfClauses {
 			if clause != nil {
-				resultIfs(clause.Body, visit)
+				resultTails(clause.Body, visit)
 			}
 		}
 		if n.ElseBody != nil {
-			resultIfs(n.ElseBody, visit)
+			resultTails(n.ElseBody, visit)
 		} else {
 			visit(n)
 		}
+	case *AssignmentExpression:
+		visit(n)
 	case *MatchExpression:
 		for _, clause := range n.Clauses {
 			if clause != nil {
-				resultIfs(clause.Body, visit)
+				resultTails(clause.Body, visit)
 			}
 		}
 	case *RescueExpression:
-		resultIfs(n.MonitoredExpression, visit)
+		resultTails(n.MonitoredExpression, visit)
 		for _, clause := range n.Clauses {
 			if clause != nil {
-				resultIfs(clause.Body, visit)
+				resultTails(clause.Body, visit)
 			}
 		}
 	case *EnsureExpression:
-		resultIfs(n.TryExpression, visit)
+		resultTails(n.TryExpression, visit)
 	}
 }

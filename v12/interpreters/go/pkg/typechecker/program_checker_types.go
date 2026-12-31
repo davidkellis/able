@@ -184,9 +184,12 @@ type CheckResult struct {
 	// by type parameters (§9.4).
 	Bound    map[string]BoundReceiverMap
 	Literals map[string]LiteralTypeMap
-	Methods  map[string]MethodSelectionMap
-	Calls    map[string]CallableSelectionMap
-	Coverage map[string]PatternCoverageMap
+	// DroppedAssignments maps each package to the assignments in generic code
+	// that end a callable and whose value is dropped (spec 4.1.7), with their files.
+	DroppedAssignments map[string]map[*ast.AssignmentExpression]string
+	Methods            map[string]MethodSelectionMap
+	Calls              map[string]CallableSelectionMap
+	Coverage           map[string]PatternCoverageMap
 }
 
 type packageExports struct {

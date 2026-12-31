@@ -1,0 +1,41 @@
+package exec_07_01_05_unknown_type_names_diag
+
+## A type name that nothing in scope has is an error wherever it stands; only a
+## name of the short form (T, K1) declares a type parameter by its use.
+
+import able.collections.set
+
+struct Box X { value: X }
+struct Label { text: Strng }
+struct Shelf { items: Array Item }
+struct Declared T { value: T, other: U }
+union Maybe = nil | Strng
+type Names = Array Strng
+
+fn shout(text: Strng) -> i64 { 1 }
+fn give(xs: Array Item) -> ?Item { xs.first() }
+fn lower(x: item, y: t) -> i64 { 1 }
+fn long_form(x: T12) -> i64 { 1 }
+fn bounded(x: T) -> i64 where T: Displya { 1 }
+fn missing_import(xs: HashSet i64) -> i64 { 1 }
+fn qualified(xs: set.Sett i64) -> i64 { 1 }
+fn no_package(xs: nope.Set i64) -> i64 { 1 }
+fn helper() -> i64 { 1 }
+fn not_a_type(x: helper) -> i64 { 1 }
+
+interface Named for Elem { fn name(self: Self) -> String }
+interface Sized for T { fn fits(self: Self, x: Bxo i64) -> bool }
+
+methods Box Item { fn #get() -> Item { self.value } }
+impl Sized for Array Item { fn fits(self: Self, x: Box i64) -> bool { true } }
+derive Clone for Box Item
+
+fn main() -> void {
+  typed := { x: Strng => 1 }
+  free := fn(x: T) -> i64 { 1 }
+  fn inner(x: Strng) -> i64 { 1 }
+  value: Strng := "a"
+  number := 1 as Integr
+  "a" match { case s: Strng => 1, case _ => 2 }
+  Array.new<Strng>()
+}

@@ -2,6 +2,10 @@ interface CustomDisplay {
   fn to_string(self: Self) -> String;
 }
 
+interface Sized {
+  fn size(self: Self) -> i64;
+}
+
 interface Feed<T> = Iterable String + Sized
 
 nil

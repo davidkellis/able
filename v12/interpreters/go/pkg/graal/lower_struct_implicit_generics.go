@@ -5,7 +5,8 @@ import "able/interpreter-go/pkg/ast"
 // A struct declared without a generic parameter list takes one parameter per
 // free type name in its field types and where clause, in order of first
 // appearance (spec 4.5.2, 7.1.5): `struct Box { value: T }` is
-// `struct Box T { value: T }`. The typechecker applies the same rule.
+// `struct Box T { value: T }`. Only names of the usual short form (T, K1) are
+// parameters. The typechecker applies the same rule.
 
 // moduleTypeNames lists the type names a module declares or imports by name.
 func moduleTypeNames(module *ast.Module) map[string]bool {
@@ -61,13 +62,8 @@ func inferStructFreeGenerics(def *ast.StructDefinition, declared map[string]bool
 				return
 			}
 			name := n.Name.Name
-			if name == "" || name == "_" || known[name] || declared[name] || typeNameInScope(name, structs, ifaces) {
+			if !ast.IsTypeParameterName(name) || known[name] || declared[name] || typeNameInScope(name, structs, ifaces) {
 				return
-			}
-			for _, r := range name {
-				if r == '.' {
-					return
-				}
 			}
 			known[name] = true
 			inferred = append(inferred, ast.NewGenericParameter(ast.NewIdentifier(name), nil))
@@ -110,8 +106,16 @@ func inferStructFreeGenerics(def *ast.StructDefinition, declared map[string]bool
 		}
 	}
 	for _, clause := range def.WhereClause {
-		if clause != nil {
-			visit(clause.TypeParam)
+		if clause == nil {
+			continue
+		}
+		visit(clause.TypeParam)
+		for _, constraint := range clause.Constraints {
+			if applied, ok := constraint.InterfaceType.(*ast.GenericTypeExpression); ok {
+				for _, arg := range applied.Arguments {
+					visit(arg)
+				}
+			}
 		}
 	}
 	if len(inferred) == 0 {

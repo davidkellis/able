@@ -136,6 +136,7 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 
 	if def.Body != nil {
 		c.noteCompletingIfs(def.Body, expectedReturn)
+		c.noteCompletingAssignments(def.Body, expectedReturn)
 		var bodyDiags []Diagnostic
 		var bodyType Type
 		if expectedReturn != nil && !isUnknownType(expectedReturn) && !isVoidType(expectedReturn) {
@@ -255,6 +256,7 @@ func (c *Checker) localFunctionSignature(def *ast.FunctionDefinition) FunctionTy
 	for _, diagnostic := range collector.diags {
 		c.addDiagnostic(diagnostic)
 	}
+	defer c.declaringParameters(functionParameterOwner(def.ID))()
 	typeParams, whereSpecs := c.callableGenericSignature(def.GenericParams, def.WhereClause)
 	c.pushConstraintScope(typeParams, whereSpecs)
 	defer c.popConstraintScope()
@@ -379,7 +381,9 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 		}
 		paramType := Type(UnknownType{})
 		if param.ParamType != nil {
+			restore := c.declaringParameters("fn<%s>(...)")
 			paramType = c.resolveTypeReference(param.ParamType)
+			restore()
 		} else if expected != nil && idx < len(expected.Params) {
 			paramType = expected.Params[idx]
 		}
@@ -413,7 +417,9 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 		bodyType       Type = UnknownType{}
 	)
 	if expr.ReturnType != nil {
+		restore := c.declaringParameters("fn<%s>(...)")
 		expectedReturn = c.resolveTypeReference(expr.ReturnType)
+		restore()
 	} else if expected != nil {
 		expectedReturn = expected.Return
 	}
@@ -421,6 +427,7 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 	defer c.enterFunctionBody()()
 	c.pushReturnType(expectedReturn)
 	c.noteCompletingIfs(expr.Body, expectedReturn)
+	c.noteCompletingAssignments(expr.Body, expectedReturn)
 	var bodyDiags []Diagnostic
 	var inferredReturn Type
 	if block, ok := expr.Body.(*ast.BlockExpression); ok {

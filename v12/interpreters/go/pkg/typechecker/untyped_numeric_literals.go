@@ -278,11 +278,20 @@ func (c *Checker) adoptUntypedExpected(expr ast.Expression, expected Type) (Type
 	return c.adoptUntypedNumeric(expr, target), true
 }
 
-// adoptUntypedSiblings applies the sibling rule of spec 6.1.1 to if/match
-// branches and array/map elements: when every typed sibling has the same
+// adoptUntypedSiblings applies the sibling rule of spec 6.1.1 to array and map
+// elements: adoptTypedSiblings, or when no sibling has a number type of its
+// own, adoptFloatLiteralSiblings.
+func (c *Checker) adoptUntypedSiblings(exprs []ast.Expression, types []Type) ([]Type, []Diagnostic) {
+	if adopted, ok := c.adoptFloatLiteralSiblings(exprs, types); ok {
+		return adopted, nil
+	}
+	return c.adoptTypedSiblings(exprs, types)
+}
+
+// adoptTypedSiblings is the rule for literals beside typed values: when every typed sibling has the same
 // primitive numeric type, the literal-only siblings adopt it. It returns the
 // sibling types after adoption.
-func (c *Checker) adoptUntypedSiblings(exprs []ast.Expression, types []Type) ([]Type, []Diagnostic) {
+func (c *Checker) adoptTypedSiblings(exprs []ast.Expression, types []Type) ([]Type, []Diagnostic) {
 	var target Type
 	untyped := 0
 	for idx, expr := range exprs {
@@ -345,8 +354,9 @@ func branchResult(expr ast.Expression) (ast.Expression, []*ast.BlockExpression) 
 	}
 }
 
-// adoptBranchSiblings applies the sibling rule to if/match branches.
-func (c *Checker) adoptBranchSiblings(branches []ast.Expression, types []Type) ([]Type, []Diagnostic) {
+// adoptBranchSiblings applies the sibling rule to if/match branches with the
+// expected type, if any.
+func (c *Checker) adoptBranchSiblings(branches []ast.Expression, types []Type, expected Type) ([]Type, []Diagnostic) {
 	results := make([]ast.Expression, len(branches))
 	enclosing := make([][]*ast.BlockExpression, len(branches))
 	for idx, branch := range branches {
@@ -355,7 +365,11 @@ func (c *Checker) adoptBranchSiblings(branches []ast.Expression, types []Type) (
 		}
 		results[idx], enclosing[idx] = branchResult(branch)
 	}
-	adopted, diags := c.adoptUntypedSiblings(results, types)
+	adopt := c.adoptUntypedSiblings
+	if expected != nil && !isUnknownType(expected) {
+		adopt = c.adoptTypedSiblings // each literal has its context
+	}
+	adopted, diags := adopt(results, types)
 	adopted = c.adoptEmptyLiteralSiblings(results, adopted)
 	for idx := range adopted {
 		if idx >= len(types) || adopted[idx] == nil || sameType(adopted[idx], types[idx]) {

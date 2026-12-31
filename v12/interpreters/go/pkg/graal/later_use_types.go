@@ -37,7 +37,10 @@ var checkedLaterUse struct {
 	// unsuffixed literal (literal_types.go).
 	literals     map[boundReceiverKey]ast.TypeExpression
 	loadLiterals func() (typechecker.CheckResult, error)
-	path         string // of the program that loadBound checks
+	// dropped has the assignments whose value the checker drops
+	// (completing_assignments.go); it loads with literals.
+	dropped map[boundReceiverKey]bool
+	path    string // of the program that loadBound checks
 }
 
 func laterUseKeyOf(id *ast.Identifier) laterUseKey {
@@ -52,6 +55,7 @@ func useCheckedLaterUse(result typechecker.CheckResult) func() {
 	checkedLaterUse.table, checkedLaterUse.load, checkedLaterUse.program = laterUseTable(result), nil, &result
 	checkedLaterUse.bound, checkedLaterUse.loadBound = boundReceiverTable(result), nil
 	checkedLaterUse.literals, checkedLaterUse.loadLiterals = literalTypeTable(result), nil
+	checkedLaterUse.dropped = droppedAssignmentTable(result)
 	return func() { checkedLaterUse = previous }
 }
 

@@ -189,7 +189,7 @@ func (c *Checker) interfaceFromName(name string) interfaceResolution {
 	}
 	decl, ok := lookupTypeNameIn(c.global, name)
 	if !ok {
-		return interfaceResolution{err: fmt.Sprintf("references unknown interface '%s'", name), name: name}
+		return interfaceResolution{err: fmt.Sprintf("references unknown interface '%s'", name) + similarInterfaceNote(c.global, name), name: name}
 	}
 	iface, args, ok := resolveInterfaceDecl(decl, nil)
 	if !ok {

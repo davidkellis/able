@@ -1,6 +1,9 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
+)
 
 func (g *gen) allocSlot(typ valType) binding {
 	b := binding{slot: g.nextSlot, typ: typ}
@@ -62,7 +65,11 @@ func (g *gen) scanMatch(expr *ast.MatchExpression) error {
 		}
 		// Retain each resolved arm type before the common result becomes a
 		// union. Re-inferring generic calls under that union can retarget or
-		// reject an already concrete argument such as identity(1).
+		// reject an already concrete argument such as identity(1). Number
+		// literals have no type until the result is known.
+		if typechecker.UntypedNumericLiterals(resultExpression(clause.Body)) {
+			continue
+		}
 		if typ, err := g.matchArmType(expr, clause); err == nil && typ.kind != kindNever {
 			if g.matchContexts == nil {
 				g.matchContexts = map[*ast.MatchClause]valType{}
@@ -813,6 +820,7 @@ func (g *gen) matchValueType(expr *ast.MatchExpression) (valType, error) {
 	if len(armTypes) == 0 {
 		return valType{}, g.fail(expr, "match must produce a value")
 	}
+	g.adoptFloatSiblings(armResults, armTypes)
 	if shared, ok := siblingLiteralType(armResults, armTypes); ok {
 		return shared, nil
 	}

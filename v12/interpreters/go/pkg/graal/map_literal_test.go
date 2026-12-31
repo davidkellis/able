@@ -49,7 +49,7 @@ func TestMapLiteralRejectsInvalidStaticInputs(t *testing.T) {
 
 func TestMixedArrayLiteralRetainsVariantTypes(t *testing.T) {
 	source := `fn main() {
- values:=[1,true,2.5]
+ values:=[1_i32,true,2.5]
  for value in values {print(value match {case n:i32=>"int",case b:bool=>"bool",case f:f64=>"float"})}
  nested:=[[],[1,2]];print(nested[0]!.len());print(nested[1]![1]!)
 }`

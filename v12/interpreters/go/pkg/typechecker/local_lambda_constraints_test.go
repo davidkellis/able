@@ -236,9 +236,9 @@ func TestLocalLambdaExplicitDynamicUseRemainsUnconstrained(t *testing.T) {
 		t,
 		ast.Fn(
 			"retain",
-			[]*ast.FunctionParameter{ast.Param("value", ast.Ty("any"))},
+			[]*ast.FunctionParameter{ast.Param("value", ast.Ty("T"))},
 			[]ast.Statement{ast.ID("value")},
-			ast.Ty("any"),
+			ast.Ty("T"),
 			nil,
 			nil,
 			false,

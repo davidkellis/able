@@ -1,0 +1,14 @@
+{
+  "description": "A variable, call or suffixed literal beside a float keeps its own type, and whole numbers beside a float are no longer i32",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_01_float_literal_siblings_diag/main.able:11:3 typechecker: a value of type Array (f64 | i32) can never have type Array f64 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/06_01_float_literal_siblings_diag/main.able:13:3 typechecker: a value of type Array (f64 | i32) can never have type Array f64 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/06_01_float_literal_siblings_diag/main.able:15:3 typechecker: a value of type Array (f64 | i32) can never have type Array f64 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/06_01_float_literal_siblings_diag/main.able:17:3 typechecker: a value of type Array (f64 | i32) can never have type Array f64 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/06_01_float_literal_siblings_diag/main.able:19:3 typechecker: a value of type Array (Array f64 | Array i32) can never have type Array (Array f64) (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/06_01_float_literal_siblings_diag/main.able:23:3 typechecker: a value of type Array f64 can never have type Array i32 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/06_01_float_literal_siblings_diag/main.able:25:22 typechecker: pattern can never match a value of type f64"
+    ]
+  }
+}

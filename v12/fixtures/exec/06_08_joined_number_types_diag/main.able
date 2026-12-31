@@ -6,6 +6,6 @@ fn main() -> void {
   a := 1.5
   b: i32 := 2
   print(count([a, b]))
-  print(count([1.5, 2]))
+  print(count([1.5, 2]))      ## a whole number beside a float is one too
   print(count([a, 2]))        ## the literal adopts f64
 }
