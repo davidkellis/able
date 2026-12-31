@@ -111,6 +111,7 @@ func (g *gen) lowerBody(pool *constPool) (method methodInfo, err error) {
 	g.planScratchInitializers()
 	g.emitCaptureCheck()
 	g.initializeSchedulerBudget()
+	g.beginRounds()
 	g.zeroFrame()
 	g.emitPolymorphicCaptures()
 	if fn.formatting != nil {

@@ -1,0 +1,22 @@
+{
+  "description": "self tail calls through default methods, qualified names, interface values and in cancelled tasks",
+  "expect": {
+    "stdout": [
+      "bare",
+      "100",
+      "3",
+      "5",
+      "3",
+      "7",
+      "v",
+      "w",
+      "150000000.0",
+      "[1]",
+      "2",
+      "9",
+      "11",
+      "cancelled"
+    ],
+    "exit": 0
+  }
+}

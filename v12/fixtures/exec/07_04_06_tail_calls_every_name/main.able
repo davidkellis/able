@@ -1,0 +1,51 @@
+package exec_07_04_06_tail_calls_every_name
+
+## Self tail calls in every way to name the function (7.4.6), and a task whose
+## endless last step can be cancelled and leaves time for others.
+interface Count for T {
+  fn start(self: Self) -> i64
+  fn down(self: Self, n: i64) -> i64 { if n == 0 { self.start() } else { self.down(n - 1) } }
+}
+interface Make for T { fn make(n: i64) -> Self }
+struct Plain { n: i64 }
+struct Held T { value: T }
+impl Count for Plain { fn start(self: Self) -> i64 { self.n } }
+impl Make for Plain {
+  fn make(n: i64) -> Self { if n <= 7 { Plain { n } } else { Plain.make(n - 1) } } }
+impl Count for Held T { fn start(self: Self) -> i64 { 2 }
+  fn down(self: Self, n: i64) -> i64 { if n == 0 { 3 } else { Count.down(self, n - 1) } } }
+methods Held T {
+  fn #back(n: i64) -> T { if n == 0 { #value } else { Held.back(self, n - 1) } }
+  fn other(self: Self, n: i64) -> Held T { if n == 0 { self } else { (Held { value: self.value }).other(n - 1) } }
+}
+fn sum<T: Add T T>(x: T, total: T, n: i64) -> T { if n == 0 { total } else { sum(x, total + x, n - 1) } }
+fn grown(xs: Array i64, n: i64) -> Array i64 { if n == 0 { return xs }; ys := [n]; grown(ys, n - 1) }
+fn spin(n: i64, on: bool) -> i64 { if on { spin(n + 1, on) } else { n } }
+fn pick(n: i64, tag: String | i64) -> String { tag match { case s: String => if n == 0 { s } else { pick(n - 1, n) }, case i: i64 => pick(n - 1, `${i}`) } }
+done: Array String := []
+fn bare(n: i64) -> void { if n > 0 { bare(n - 1); return }; done.push("bare") }
+fn main() -> void {
+  fn shadow(n: i64, shadow: i64) -> i64 { if n == 0 { shadow } else { n + shadow } }
+  bare(100000000)
+  print(done[0]!!)                               ## bare
+  fn moved(n: i64) -> i64 { if n == 0 { 1 } else { moved(n - 1) } }
+  kept := moved
+  moved = { n: i64 => 100 }
+  print(kept(3))                                 ## 100
+  print(shadow(1, 2))                            ## 3
+  print(Plain { n: 5 }.down(100000000))          ## 5
+  print(Held { value: "v" }.down(100000000))     ## 3
+  print(Plain.make(100000000).n)                 ## 7
+  print(Held { value: "v" }.back(100000000))     ## v
+  print(Held { value: "w" }.other(10000000).value)     ## w
+  print(sum(1.5, 0.0, 100000000))                ## 150000000.0
+  print(grown([], 10000000))                     ## [1]
+  print(pick(2000001, 5))                        ## 2
+  value: Count := Plain { n: 9 }
+  print(value.down(100000000))                   ## 9
+  task := spawn spin(0, true)
+  other := spawn { 11 }
+  print(other.value()!!)                         ## 11
+  task.cancel()
+  print(task.value() match { case n: i64 => "value", case _: Error => "cancelled" })     ## cancelled
+}

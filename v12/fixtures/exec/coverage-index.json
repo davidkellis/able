@@ -1315,5 +1315,11 @@
   {"id": "exec/07_07_functions_and_methods_in_dynamic_code", "status": "seeded", "spec_sections": ["7.7", "6.10"], "focus": "functions and methods of one name in code loaded at run time; defined twice is an error there too"},
   {"id": "exec/07_04_05_endless_recursion_diag", "status": "seeded", "spec_sections": ["7.4.5", "7.7"], "focus": "functions, methods and local functions that call themselves on every path"},
   {"id": "exec/07_04_05_recursion_with_a_way_out", "status": "seeded", "spec_sections": ["7.4.5"], "focus": "recursions with a path on which the function does not call itself"},
-  {"id": "exec/07_04_05_endless_recursion_in_dynamic_code", "status": "seeded", "spec_sections": ["7.4.5", "6.10"], "focus": "recursion without an end in code loaded at run time"}
+  {"id": "exec/07_04_05_endless_recursion_in_dynamic_code", "status": "seeded", "spec_sections": ["7.4.5", "6.10"], "focus": "recursion without an end in code loaded at run time"},
+  {"id": "exec/07_04_06_tail_calls", "status": "seeded", "spec_sections": ["7.4.6"], "focus": "self tail calls of functions, methods and generic functions run in constant stack"},
+  {"id": "exec/07_04_06_tail_calls_local_functions", "status": "seeded", "spec_sections": ["7.4.6"], "focus": "self tail calls of local functions; each round has its own parameters and variables"},
+  {"id": "exec/07_04_06_not_tail_calls", "status": "seeded", "spec_sections": ["7.4.6"], "focus": "calls that are no last step are ordinary calls"},
+  {"id": "exec/07_04_06_tail_calls_in_dynamic_code", "status": "seeded", "spec_sections": ["7.4.6", "13.5"], "focus": "self tail calls in code loaded at run time"},
+  {"id": "exec/07_04_06_tail_calls_every_name", "status": "seeded", "spec_sections": ["7.4.6"], "focus": "self tail calls through default methods, qualified names, interface values and in cancelled tasks"},
+  {"id": "exec/07_04_06_tail_calls_split_methods", "status": "seeded", "spec_sections": ["7.4.6"], "focus": "self tail calls in functions too large for one JVM method"}
 ]

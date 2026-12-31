@@ -1,0 +1,38 @@
+package exec_07_04_06_not_tail_calls
+
+## Calls whose result is still used, or after which a cleanup, a handler or
+## another function runs, are ordinary calls (7.4.6).
+import able.text.string
+log: Array String := []
+struct Boom { n: i32 }
+impl Error for Boom { fn message(self: Self) -> String { `boom ${self.n}` }
+  fn cause(self: Self) -> ?Error { nil } }
+fn ensured(n: i32) -> i32 { do { if n == 0 { 0 } else { ensured(n - 1) } } ensure { log.push(`e${n}`) } }
+fn rescued(n: i32) -> i32 { do { if n == 0 { raise Boom { n: 1 } } else { rescued(n - 1) } } rescue { case e: Error => if n == 2 { 40 } else { raise Boom { n: n + 10 } } } }
+fn propagated(n: i32) -> !i32 { if n == 0 { return Boom { n: 3 } }; x := propagated(n - 1)!; x }
+fn unwrapped(n: i32) -> i32 { if n == 0 { 1 } else { handled(n - 1) or { 5 } } }
+fn handled(n: i32) -> ?i32 { if n == 0 { nil } else { (handled(n - 1)) or { 7 } } }
+fn in_lambda(n: i32) -> i32 { f := { => if n == 0 { 3 } else { in_lambda(n - 1) } }; f() }
+fn in_task(n: i32) -> i32 { if n == 0 { 4 } else { t := spawn in_task(n - 1); t.value()!! } }
+fn added(n: i32) -> i32 { if n == 0 { 0 } else { 1 + added(n - 1) } }
+fn converted(n: i32) -> ?i32 { if n == 0 { 6 } else { converted(n - 1) } }
+fn nested(n: i32) -> i32 { if n > 5 { n } else { nested(nested(n + 1)) } }
+fn other<T>(x: T, n: i32) -> String { if n == 0 { `${n}` } else { other([n], n - 1) } }
+fn in_loop(n: i32) -> i32 { for i in 0...3 { if i == 1 { if n == 0 { return 8 }; return in_loop(n - 1) } }; 9 }
+fn operand(n: i32) -> i32 { x := 1 + (if n == 0 { 2 } else { return operand(n - 1) }); x }
+fn main() -> void {
+  print(ensured(2))                 ## 0
+  print(log.join(","))              ## e0,e1,e2
+  print(rescued(3))                 ## 40
+  print(propagated(2) match { case e: Error => e.message(), case n: i32 => `${n}` })   ## boom 3
+  print(unwrapped(2))               ## 7
+  print(handled(3) or { -1 })       ## 7
+  print(in_lambda(3))               ## 3
+  print(in_task(3))                 ## 4
+  print(added(1000))                ## 1000
+  print(converted(3) or { -1 })     ## 6
+  print(nested(1))                  ## 6
+  print(other("a", 0) + other("a", 1))   ## 00
+  print(in_loop(1000000))           ## 8
+  print(operand(1000000))           ## 3
+}

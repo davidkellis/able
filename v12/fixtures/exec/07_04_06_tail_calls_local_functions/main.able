@@ -1,0 +1,43 @@
+package exec_07_04_06_tail_calls_local_functions
+
+## Self tail calls of local functions; closures and tasks keep the parameters and
+## variables of the round that made them (7.4.6).
+struct Boom { m: String }
+impl Error for Boom { fn message(self: Self) -> String { self.m }
+  fn cause(self: Self) -> ?Error { nil } }
+fn collect(n: i32, fs: Array (() -> i32)) -> Array (() -> i32) {
+  if n == 0 { return fs }
+  local := n * 10
+  fs.push({ => n + local })
+  n = n
+  collect(n - 1, fs)
+}
+fn changed(n: i32, fs: Array (() -> i32)) -> Array (() -> i32) {
+  if n == 0 { return fs }
+  fs.push({ => n })
+  n -= 1
+  changed(n, fs)
+}
+fn tasks(n: i32, out: Array (Future i32)) -> Array (Future i32) {
+  if n == 0 { out } else { out.push(spawn { n * 2 }); tasks(n - 1, out) }
+}
+fn late(n: i32, x: i32) -> i32 { y: i32 := 0; if n == 3 { y = 5 }; if n == 0 { x + y } else { late(n - 1, x + y) } }
+fn main() -> void {
+  fn loop_sum(n: i64, t: i64) -> i64 { if n == 0 { t } else { loop_sum(n - 1, t + n) } }
+  step := 2_i64
+  fn stepping(n: i64, t: i64) -> i64 { if n == 0 { t } else { stepping(n - 1, t + step) } }
+  fn gen_local<T>(x: T, n: i64) -> T { if n == 0 { x } else { gen_local(x, n - 1) } }
+  fn void_local(n: i64) -> void { if n > 0 { void_local(n - 1) } }
+  print(loop_sum(100000000, 0))        ## 5000000050000000
+  print(loop_sum(100000000, 1))        ## 5000000050000001
+  print(stepping(100000000, 0))        ## 200000000
+  print(gen_local("g", 100000000))     ## g
+  void_local(100000000)
+  fs := collect(3, [])
+  print(`${fs[0]!!()} ${fs[1]!!()} ${fs[2]!!()}`)     ## 33 22 11
+  gs := changed(3, [])
+  print(`${gs[0]!!()} ${gs[1]!!()} ${gs[2]!!()}`)     ## 2 1 0
+  ts := tasks(3, [])
+  print(`${ts[0]!!.value()!!} ${ts[2]!!.value()!!}`)  ## 6 2
+  print(late(5, 1))                    ## 6
+}

@@ -366,6 +366,9 @@ type ReturnStatement struct {
 	statementMarker
 
 	Argument Expression `json:"argument,omitempty"`
+	// TailCall marks a `return` whose operand calls the function itself as its
+	// last step (spec 7.4.6); the compiler sets it.
+	TailCall bool `json:"-"`
 }
 
 func NewReturnStatement(argument Expression) *ReturnStatement {

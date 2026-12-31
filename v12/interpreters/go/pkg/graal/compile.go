@@ -63,6 +63,8 @@ type fnSig struct {
 	captureRoute        *captureRoute
 	chunkLiterals       bool   // lowering again after the method grew past the JVM limit
 	noExpansion         bool   // see expand_call.go
+	localName           string // of a local function
+	nextRound           *splitRound
 	shared              *fnSig // the specialization this signature is a caller's view of
 }
 
@@ -204,6 +206,7 @@ type gen struct {
 	hashHandleScratch      *binding
 	patternDoomed          bool
 	rangeState
+	tailCalls
 	rescues            map[*ast.RescueExpression]rescueState
 	ensures            map[*ast.EnsureExpression]ensureState
 	ensureStack        []*ensureScope
@@ -533,6 +536,9 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		g.discard(typ)
 		return false, nil
 	case *ast.ReturnStatement:
+		if round := roundJumps[n]; round != nil {
+			return true, g.emitRoundJump(round)
+		}
 		if n.Argument == nil {
 			if g.fn.ret.kind != kindVoid {
 				if g.fn.ret.kind == kindUnit || g.assignable(unitType(), g.fn.ret) {
@@ -543,16 +549,19 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 			}
 			return true, g.returnValue(valType{kind: kindVoid})
 		}
+		if n.TailCall {
+			defer g.offerJump(n.Argument)()
+		}
 		if g.fn.ret.kind == kindVoid || g.fn.ret.kind == kindUnit {
-			if statement, ok := n.Argument.(ast.Statement); ok {
+			if statement, ok := n.Argument.(ast.Statement); ok && !n.TailCall {
 				terminated, err := g.emitStmt(statement)
 				if err != nil || terminated {
 					return terminated, err
 				}
 			} else {
 				typ, err := g.emitExpr(n.Argument)
-				if err != nil {
-					return false, err
+				if err != nil || typ.kind == kindNever {
+					return typ.kind == kindNever, err
 				}
 				g.discard(typ)
 			}
@@ -569,6 +578,9 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		leave()
 		if err != nil {
 			return false, err
+		}
+		if n.TailCall && typ.kind == kindNever {
+			return true, nil
 		}
 		if err := g.adaptReturn(typ, n); err != nil {
 			return false, err

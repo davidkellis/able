@@ -196,7 +196,7 @@ func (g *gen) specializeGenericLambda(plan *genericLambdaPlan, bound map[string]
 	if err != nil {
 		return nil, err
 	}
-	sig.self = plan.template.self
+	sig.self, sig.localName = plan.template.self, fixedLocalName(plan.source)
 	sig.captureNames, sig.captureTypes = captureNames(plan.captures), captureTypes(plan.captures)
 	sig.undefinedCaptures, sig.dynImports = captureUndefined(plan.captures), plan.template.dynImports
 	sig.desc = closureDesc(plan.captures, sig.params, sig.ret)

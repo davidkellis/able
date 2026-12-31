@@ -1,0 +1,27 @@
+{
+  "description": "self tail calls of functions, methods and generic functions run in constant stack",
+  "expect": {
+    "stdout": [
+      "5000000050000000",
+      "5000000050000001",
+      "500500",
+      "5000000050000000",
+      "5000000050000001",
+      "7",
+      "zero",
+      "true",
+      "5",
+      "x",
+      "1.5",
+      "21",
+      "done",
+      "1.5 2 false s 200",
+      "200000001",
+      "2",
+      "3",
+      "4",
+      "9"
+    ],
+    "exit": 0
+  }
+}

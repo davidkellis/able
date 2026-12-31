@@ -1,0 +1,46 @@
+package exec_07_04_06_tail_calls
+
+## A function that calls itself as its last step uses no more stack (7.4.6).
+fn sum(n: i64, total: i64) -> i64 { if n == 0 { total } else { sum(n - 1, total + n) } }
+fn sum_up(n: i64) -> i64 { if n == 0 { 0 } else { n + sum_up(n - 1) } }
+fn checked(n: i64, total: i64) -> !i64 { if n == 0 { return total }; checked(n - 1, total + n) }
+fn count(n: i64) -> void { if n > 0 { count(n - 1) } }
+fn explicit(n: i64) -> i64 { if n > 0 { return explicit(n - 1) }; 7 }
+fn matched(n: i64) -> String { n match { case 0 => "zero", case _ => matched(n - 1) } }
+fn anded(n: i64) -> bool { n >= 0 && (n == 0 || anded(n - 1)) }
+fn handled(n: i64) -> i64 { x: ?i64 := if n == 0 { 5_i64 } else { nil }; x or { handled(n - 1) } }
+fn general<T>(x: T, n: i64) -> T { if n == 0 { x } else { general(x, n - 1) } }
+fn swapped(a: i64, b: i64, n: i64) -> i64 { if n == 0 { a * 10 + b } else { swapped(b, a, n - 1) } }
+fn inferred(n: i64) { if n == 0 { "done" } else { inferred(n - 1) } }
+fn mixed(a: f64, b: i32, c: bool, d: String, e: u8, n: i64) -> String { if n == 0 { `${a} ${b} ${c} ${d} ${e}` } else { mixed(a, b, !c, d, e, n - 1) } }
+struct Acc { step: i64 }
+methods Acc {
+  fn run(self: Self, n: i64, t: i64) -> i64 { if n == 0 { t } else { self.run(n - 1, t + self.step) } }
+  fn #walk(n: i64) -> i64 { if n == 0 { #step } else { #walk(n - 1) } }
+  fn make(n: i64) -> Acc { if n == 0 { Acc { step: 3 } } else { Acc.make(n - 1) } }
+}
+interface Down for T { fn down(self: Self, n: i64) -> i64 }
+impl Down for Acc { fn down(self: Self, n: i64) -> i64 { if n == 0 { self.step } else { self.down(n - 1) } } }
+fn piped(n: i64) -> i64 { if n == 0 { 9 } else { (n - 1) |> piped } }
+fn main() -> void {
+  print(sum(100000000, 0))       ## 5000000050000000
+  print(sum(100000000, 1))       ## 5000000050000001
+  print(sum_up(1000))            ## 500500
+  print(checked(100000000, 0))   ## 5000000050000000
+  print(checked(100000000, 1))   ## 5000000050000001
+  count(100000000)
+  print(explicit(100000000))     ## 7
+  print(matched(100000000))      ## zero
+  print(anded(100000000))        ## true
+  print(handled(100000000))      ## 5
+  print(general("x", 100000000)) ## x
+  print(general(1.5, 100000000)) ## 1.5
+  print(swapped(1, 2, 100000001)) ## 21
+  print(inferred(100000000))     ## done
+  print(mixed(1.5, 2, true, "s", 200, 100000001))   ## 1.5 2 false s 200
+  print(Acc { step: 2 }.run(100000000, 1))   ## 200000001
+  print(Acc { step: 2 }.walk(100000000))     ## 2
+  print(Acc.make(100000000).step)            ## 3
+  print(Acc { step: 4 }.down(100000000))     ## 4
+  print(piped(100000000))        ## 9
+}

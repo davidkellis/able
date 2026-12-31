@@ -47,6 +47,9 @@ var expansionVerdicts map[string]*expansionVerdict
 // to the current sink.
 func (g *gen) callStatic(sig *fnSig) (valType, error) {
 	body := sig
+	if g.repeatsSelf(sig) {
+		return valType{kind: kindNever}, g.repeat(sig.params)
+	}
 	if sig.shared != nil {
 		body = sig.shared // the caller's own types say nothing about the body
 	}
