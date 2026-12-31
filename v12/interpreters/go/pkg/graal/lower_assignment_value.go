@@ -2,7 +2,18 @@ package graal
 
 import "able/interpreter-go/pkg/ast"
 
+// assignmentType is the type of an assignment's value. Where it completes a
+// callable (noteCompletingAssignments), a value the result cannot hold is
+// dropped, and the assignment gives void.
 func (g *gen) assignmentType(expr *ast.AssignmentExpression) (valType, error) {
+	typ, err := g.assignedValueType(expr)
+	if err == nil && g.dropsAssignedValue(expr, typ) {
+		return unitType(), nil
+	}
+	return typ, err
+}
+
+func (g *gen) assignedValueType(expr *ast.AssignmentExpression) (valType, error) {
 	if err := g.scanStmt(expr); err != nil {
 		return valType{}, err
 	}
@@ -90,6 +101,13 @@ func (g *gen) emitAssignmentValue(expr *ast.AssignmentExpression) (valType, erro
 	typ, err := g.assignmentType(expr)
 	if err != nil {
 		return valType{}, err
+	}
+	if typ.kind == kindUnit && g.completingAssignments[expr] {
+		if err := g.emitAssign(expr); err != nil {
+			return valType{}, err
+		}
+		g.emitUnit()
+		return typ, nil
 	}
 	if discardAssign(expr) {
 		return g.emitExpr(expr.Right)

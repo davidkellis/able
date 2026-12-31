@@ -123,7 +123,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 				diags = append(diags, c.checkStatement(blockEnv, s)...)
 				break loop
 			case *ast.AssignmentExpression:
-				assignDiags := c.checkStatement(blockEnv, s)
+				assignDiags := c.checkAssignmentValue(blockEnv, s)
 				diags = append(diags, assignDiags...)
 				if idx == len(e.Body)-1 {
 					if inferred, ok := c.infer.get(s); ok {
@@ -159,7 +159,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 	case *ast.FunctionCall:
 		return c.checkFunctionCallExpression(env, e)
 	case *ast.AssignmentExpression:
-		diags := c.checkStatement(env, e)
+		diags := c.checkAssignmentValue(env, e)
 		result, ok := c.infer.get(e)
 		if !ok {
 			result = UnknownType{}
@@ -449,7 +449,7 @@ loop:
 			diags = append(diags, c.checkStatement(blockEnv, s)...)
 			break loop
 		case *ast.AssignmentExpression:
-			assignDiags := c.checkStatement(blockEnv, s)
+			assignDiags := c.checkAssignmentValue(blockEnv, s)
 			diags = append(diags, assignDiags...)
 			if idx == len(e.Body)-1 {
 				// The value stored, as converted; an index write may fail (14.1.1).

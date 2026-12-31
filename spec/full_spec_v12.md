@@ -369,7 +369,7 @@ Type constraints restrict the types that can be used for a generic type paramete
   - All type parameters are invariant in v12. V12 provides no syntax for declaring covariance or contravariance, so no type can opt out of invariance. A conversion valid for `A` to `B` does not imply a conversion from `F A` to `F B`; this includes stdlib containers (`Array T` is invariant in `T`). Function types are invariant in the same way: an `Array (i64 -> i64)` is not an `Array (i64 -> !i64)`. A function *value* converts to another function type under §7.2.4, which makes a new function.
 - Coercion:
   - There is no implicit subtyping-based coercion. Coercions occur only via explicit constructors/conversions, upcasts into a union, or upcasts of a concrete value into an interface type (§10.3.4). Numeric widening follows operator rules in §6.3.2; no silent narrowing.
-  - Discard to `void` applies only where the expected type is exactly `void`: the expression is evaluated and its value dropped. A union that contains `void` does not discard. A value is upcast into a union only when it fits one of the members as it is, so a value that fits no member is a type error rather than becoming `void`:
+  - Discard to `void` applies only where the expected type is exactly `void`: the expression is evaluated and its value dropped. A union that contains `void` does not discard, except the value of an assignment that ends a body (below). A value is upcast into a union only when it fits one of the members as it is, so a value that fits no member is a type error rather than becoming `void`:
     ```able
     fn log_it() -> void { 42 }             ## valid: 42 is discarded
     fn done() -> !void { void }            ## valid: success
@@ -377,6 +377,16 @@ Type constraints restrict the types that can be used for a generic type paramete
     fn label() -> (String | void) { "x" }  ## valid: fits String
     fn bad() -> (String | void) { 42 }     ## error: 42 fits neither member
     ```
+  - An assignment or declaration may end the body of a function or lambda whose result is a union with `void`, such as `!void` or `?void`, also as the end of a branch, a `match` clause, a `rescue` clause or an inner block that gives the body's value. When the assigned value fits no other member, it is dropped and the body completes with `void`. A value that fits another member is the result, as for any expression, and one of whose alternatives only some fit is a type error. A value of a type parameter's type fits a member only if every type the parameter may stand for does. Only assignments are treated this way: a call or any other expression there must fit a member.
+    ```able
+    fn put(xs: Array i64) -> !void { xs[0] = 7 }             ## void
+    fn rename(u: User, name: String, really: bool) -> !void {
+      if really { u.name = name }                            ## void either way
+    }
+    fn keep(last: Slot, e: IOError) -> !void { last.error = e }  ## the Error: it fits
+    fn bad_pop(xs: Array i64) -> !void { xs.pop() }          ## error: ?i64 fits no member
+    ```
+    The error of an indexed assignment that fails (§14.1.1) is ignored here as it is after an assignment in the middle of a body: `put([])` returns `void`. To report it, propagate it (`(xs[0] = 7)!`) or call the setter (`xs.set(0, 7)`, a method of `able.collections.array`, returns `!void`).
 - HKTs (higher-kinded interfaces):
   - V12 has one higher-kinded form: an explicit interface self pattern such as
     `for M _` (or a multi-parameter pattern containing additional `_`

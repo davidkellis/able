@@ -52,6 +52,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 	laterUse := make(map[string]InferenceMap)
 	bound := make(map[string]BoundReceiverMap)
 	literals := make(map[string]LiteralTypeMap)
+	dropped := map[string]map[*ast.AssignmentExpression]string{}
 	methodSelections := make(map[string]MethodSelectionMap)
 	callableSelections := make(map[string]CallableSelectionMap)
 	patternCoverage := make(map[string]PatternCoverageMap)
@@ -92,6 +93,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		laterUse[mod.Package] = checker.LaterUseTypes()
 		bound[mod.Package] = checker.BoundReceivers()
 		literals[mod.Package] = checker.LiteralTypes()
+		dropped[mod.Package] = checker.droppedAssignments
 		if mod.Package != "" {
 			inferred[mod.Package] = checker.Inference()
 			methodSelections[mod.Package] = checker.MethodSelections()
@@ -134,15 +136,16 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		diagnostics[i].Diagnostic.Message = shadow.SourceName(diagnostics[i].Diagnostic.Message)
 	}
 	return CheckResult{
-		Diagnostics: withoutRepeats(diagnostics),
-		Packages:    shadow.SourceNames(pc.clonePackageSummaries()),
-		Inferred:    inferred,
-		LaterUse:    laterUse,
-		Bound:       bound,
-		Literals:    literals,
-		Methods:     methodSelections,
-		Calls:       callableSelections,
-		Coverage:    patternCoverage,
+		Diagnostics:        withoutRepeats(diagnostics),
+		Packages:           shadow.SourceNames(pc.clonePackageSummaries()),
+		Inferred:           inferred,
+		LaterUse:           laterUse,
+		Bound:              bound,
+		Literals:           literals,
+		DroppedAssignments: dropped,
+		Methods:            methodSelections,
+		Calls:              callableSelections,
+		Coverage:           patternCoverage,
 	}, nil
 }
 

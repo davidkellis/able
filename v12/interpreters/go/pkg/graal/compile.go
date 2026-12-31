@@ -95,10 +95,11 @@ type spawnSite struct {
 
 type gen struct {
 	completingIfs          map[*ast.IfExpression]bool // see noteCompletingIfs
-	failed                 failedNode                 // the last error and where it arose
-	adaptingReturn         bool                       // coercing a function result (mismatch wording)
-	region                 *designationScope          // designations in effect at the code being lowered
-	staticSite             ast.Node                   // the type-qualified call being lowered, for its designations
+	completingAssignments  map[*ast.AssignmentExpression]bool
+	failed                 failedNode        // the last error and where it arose
+	adaptingReturn         bool              // coercing a function result (mismatch wording)
+	region                 *designationScope // designations in effect at the code being lowered
+	staticSite             ast.Node          // the type-qualified call being lowered, for its designations
 	arrayReserves          *privateArrayReserveState
 	loopRemainders         map[*ast.BinaryExpression]binding
 	preserveRuntimeCodec   bool
@@ -375,6 +376,7 @@ func (g *gen) prescan(fn *ast.FunctionDefinition) error {
 		g.hint, g.hinted = g.fn.ret, true
 	}
 	g.noteCompletingIfs(fn.Body)
+	g.noteCompletingAssignments(fn.Body)
 	g.noteReturnedBindingContexts(fn.Body)
 	err := g.scanStmts(fn.Body.Body)
 	g.hint, g.hinted = savedHint, hadHint

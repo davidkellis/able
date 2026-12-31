@@ -1,0 +1,122 @@
+package exec_11_05_void_union_assignments
+
+import able.collections.hash_map.*
+
+## An assignment may end a body whose result is a union with void. Its value is
+## dropped when it fits no other member (spec 4.1.7).
+
+struct Point { x: i64, note: String }
+struct Failure { code: i64 }
+impl Error for Failure {
+  fn message(self: Self) -> String { `failure ${self.code}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+struct Slot T { value: T }
+
+total := 0
+
+fn put(xs: Array i64) -> !void { xs[0] = 7 }
+fn put_far(xs: Array i64) -> !void { xs[10] = 7 }
+fn put_far_checked(xs: Array i64) -> !void { (xs[10] = 7)!; void }
+fn put_key(m: HashMap String i64) -> !void { m["k"] = 5 }
+fn add(xs: Array i64) -> !void { xs[0] += 5 }
+fn field(p: Point) -> !void { p.x = 5 }
+fn grow(p: Point) -> !void { p.x += 5 }
+fn variable() -> ?void { total = 9 }
+fn declared() -> !void { x := 4 }
+
+fn by_if(p: Point, change: bool) -> !void {
+  if change { p.x = 20 }
+}
+fn by_else(p: Point, change: bool) -> !void {
+  if change { p.x = 21 } else { print("unchanged") }
+}
+fn by_match(p: Point, k: i32) -> !void {
+  k match {
+    case 1 => p.x = 31,
+    case 2 => {
+      print("two")
+      p.x = 32
+    },
+    case _ => { return Failure { code: 3 } }
+  }
+}
+fn by_rescue(p: Point) -> !void {
+  do { p.x = 41 // (p.x - p.x) } rescue { case _ => p.x = 42 }
+}
+
+## A value that fits another member is the result.
+fn text(p: Point) -> (String | void) { p.note = "kept" }
+fn error(slot: Slot Failure) -> !void { slot.value = Failure { code: 8 } }
+
+## In generic code a value of type T is dropped, whatever T is in a call.
+fn store(slot: Slot T, value: T) -> !void { slot.value = value }
+methods Slot T {
+  fn #set(value: T) -> !void { self.value = value }
+}
+
+fn run(action: () -> !void) -> void { say("lambda", action()) }
+
+fn say(name: String, result: !void) -> void {
+  result match {
+    case e: Error => print(`${name}: ${e.message()}`),
+    case _: void => print(`${name}: done`)
+  }
+}
+
+fn main() -> void {
+  xs := [1_i64, 2]
+  say("put", put(xs))
+  print(xs[0]!!)
+  say("add", add(xs))
+  print(xs[0]!!)
+  ## The error of the failed write is ignored, as after any other assignment.
+  say("put_far", put_far(xs))
+  say("put_far_checked", put_far_checked(xs))
+  m := #{ "k": 1_i64 }
+  say("put_key", put_key(m))
+  print(m["k"]!!)
+
+  p := Point { x: 1, note: "" }
+  say("field", field(p))
+  say("grow", grow(p))
+  print(p.x)
+  print(variable() == nil)
+  print(total)
+  say("declared", declared())
+  say("if", by_if(p, false))
+  print(p.x)
+  say("if", by_if(p, true))
+  print(p.x)
+  say("else", by_else(p, false))
+  say("else", by_else(p, true))
+  print(p.x)
+  say("match", by_match(p, 1))
+  print(p.x)
+  say("match", by_match(p, 2))
+  print(p.x)
+  say("match", by_match(p, 3))
+  say("rescue", by_rescue(p))
+  print(p.x)
+
+  text(p) match { case s: String => print(s), case _: void => print("void") }
+  slot := Slot { value: Failure { code: 1 } }
+  say("error", error(slot))
+  say("store", store(slot, Failure { code: 9 }))
+  say("set", slot.set(Failure { code: 10 }))
+  print(slot.value.code)
+
+  run({ => p.x = 50 })
+  print(p.x)
+  action := fn() -> !void { p.x = 51 }
+  run(action)
+  print(p.x)
+
+  ## Code defined at run time follows the same rule.
+  q := dyn.def_package("void.assignments") or { e => raise e }
+  q.def("fn put(xs: Array i64) -> !void { xs[0] = 70 }; fn open(xs) -> !void { xs[1] = 80 }") or { e => raise e }
+  dynimport void.assignments.{put::put_dynamic, open}
+  say("dynamic", put_dynamic(xs))
+  say("dynamic", open(xs))
+  print(`${xs[0]!!} ${xs[1]!!}`)
+}

@@ -1257,5 +1257,7 @@
   {"id": "exec/05_01_later_use_of_open_parts", "status": "seeded", "spec_sections": ["5.1.2"], "focus": "a declaration whose value holds an open part waits for later uses"},
   {"id": "exec/06_01_empty_literal_siblings", "status": "seeded", "spec_sections": ["5.1.2 6.1.7 6.1.9"], "focus": "an empty literal takes the type of the values it joins"},
   {"id": "exec/07_01_05_type_parameter_names", "status": "seeded", "spec_sections": ["7.1.5", "4.5.2", "9.1", "10.1.2", "10.2.1", "6.10"], "focus": "Free type names of the short form are type parameters; longer ones are declared or are types in scope; runtime-defined code follows the same rule"},
-  {"id": "exec/07_01_05_unknown_type_names_diag", "status": "seeded", "spec_sections": ["7.1.5", "4.5.2", "4.6.1", "4.7.1", "9.1", "10.1.2", "10.2.1", "10.2.6"], "focus": "A type name that nothing in scope has is an error in declarations, lambdas, annotations, casts, patterns and type arguments"}
+  {"id": "exec/07_01_05_unknown_type_names_diag", "status": "seeded", "spec_sections": ["7.1.5", "4.5.2", "4.6.1", "4.7.1", "9.1", "10.1.2", "10.2.1", "10.2.6"], "focus": "A type name that nothing in scope has is an error in declarations, lambdas, annotations, casts, patterns and type arguments"},
+  {"id": "exec/11_05_void_union_assignments", "status": "seeded", "spec_sections": ["4.1.7", "11.5"], "focus": "An assignment that ends a body returning a union with void completes with void when its value fits no other member"},
+  {"id": "exec/11_05_void_union_assignments_diag", "status": "seeded", "spec_sections": ["4.1.7", "11.5"], "focus": "Values other than those of ending assignments, and assigned values that fit another member only in part, are not dropped into a union with void"}
 ]

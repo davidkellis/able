@@ -20,13 +20,14 @@ type Checker struct {
 	moduleEnv              *Environment
 	nodeOrigins            map[ast.Node]string
 	returnTypeStack        []Type
-	propagatedFailureStack []failureFrame             // context.go
-	taskBodyDepth          int                        // spawn and iterator bodies
-	generatorFrame         int                        // len(returnTypeStack)+1 directly inside a generator body
-	deferredDepth          int                        // lambda and spawn bodies
-	completing             map[*ast.IfExpression]bool // see noteCompletingIfs
-	openLambdas            int                        // lambda bodies checked before their parameter types are known
-	typeNameReceiver       ast.Expression             // where a type's name is allowed
+	propagatedFailureStack []failureFrame                     // context.go
+	taskBodyDepth          int                                // spawn and iterator bodies
+	generatorFrame         int                                // len(returnTypeStack)+1 directly inside a generator body
+	deferredDepth          int                                // lambda and spawn bodies
+	completing             map[*ast.IfExpression]bool         // see noteCompletingIfs
+	completingAssignments  map[*ast.AssignmentExpression]Type // the result expected there, completing_assignments.go
+	openLambdas            int                                // lambda bodies checked before their parameter types are known
+	typeNameReceiver       ast.Expression                     // where a type's name is allowed
 	functionGenericStack   []functionGenericContext
 	rescueDepth            int
 	breakTargets           []*breakTarget
@@ -76,8 +77,9 @@ type Checker struct {
 	importsMissing bool                   // open_call_parameters.go
 	importedName   func(name string) bool // with importsMissing
 	// boundReceivers says which bounds supply members of type parameters.
-	boundReceivers BoundReceiverMap
-	literalTypes   LiteralTypeMap // binding_types.go
+	boundReceivers     BoundReceiverMap
+	literalTypes       LiteralTypeMap                       // binding_types.go
+	droppedAssignments map[*ast.AssignmentExpression]string // completing_assignments.go
 	// blockImports records method sets and impls added by imports inside the
 	// block currently being checked, so they can be removed when it ends.
 	blockImports []blockImportFrame
@@ -240,6 +242,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.laterUseTypes = make(InferenceMap)
 	c.boundReceivers = make(BoundReceiverMap)
 	c.literalTypes = make(LiteralTypeMap)
+	c.droppedAssignments = make(map[*ast.AssignmentExpression]string)
 	c.methodSelections = make(MethodSelectionMap)
 	c.callableSelections = make(CallableSelectionMap)
 	c.patternCoverage = make(PatternCoverageMap)
