@@ -1,12 +1,15 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
+)
 
 // Infer an otherwise untyped empty array from later writes in this lexical
 // block. This changes only typing; allocation and every write retain their
 // source evaluation order and ordinary type/error checks.
 func (g *gen) arrayWriteContext(name string, initializer ast.Expression, following []ast.Statement) (valType, bool) {
-	if literal, ok := initializer.(*ast.ArrayLiteral); !ok || len(literal.Elements) != 0 {
+	if literal, ok := initializer.(*ast.ArrayLiteral); !ok || len(literal.Elements) != 0 && !typechecker.OpenLiteral(literal) {
 		call, ok := initializer.(*ast.FunctionCall)
 		if !ok {
 			return valType{}, false

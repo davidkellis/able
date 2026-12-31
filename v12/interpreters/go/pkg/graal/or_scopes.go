@@ -181,7 +181,11 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 	}
 	// A literal-only handler adopts the success type, as a branch result adopts
 	// its sibling's (spec 6.1.1).
-	shared, adopts := siblingLiteralType([]ast.Expression{expr.Expression, resultExpression(expr.Handler)}, types[:min(len(types), 2)])
+	results := []ast.Expression{expr.Expression, resultExpression(expr.Handler)}[:min(len(types), 2)]
+	if !g.hinted {
+		g.adoptCollectionSiblings(results, types[:len(results)], nil)
+	}
+	shared, adopts := siblingLiteralType(results, types[:len(results)])
 	if fromSuccess && g.allAssignable(types[1:], success) {
 		plan.result, plan.literalHandler = success, true
 	} else if adopts && !g.hinted {

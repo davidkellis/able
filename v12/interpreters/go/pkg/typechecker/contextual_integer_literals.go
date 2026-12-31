@@ -7,8 +7,11 @@ import "able/interpreter-go/pkg/ast"
 // explicitly suffixed source, but its inference fact carries the runtime and
 // compiler carrier selected by the valid context.
 func (c *Checker) adoptNumericLiteralContext(expr ast.Expression, actual Type, expected Type) (Type, bool) {
-	if array, isArray := expr.(*ast.ArrayLiteral); isArray && array != nil {
-		return c.adoptArrayLiteralContext(array, actual, expected)
+	switch literal := expr.(type) {
+	case *ast.ArrayLiteral:
+		return c.adoptArrayLiteralContext(literal, actual, expected)
+	case *ast.MapLiteral:
+		return c.adoptMapLiteralContext(literal, actual, expected)
 	}
 	if ranged := literalRange(expr); ranged != nil {
 		return c.adoptRangeLiteralContext(expr, ranged, actual, expected)
@@ -124,6 +127,24 @@ func (c *Checker) adoptArrayLiteralContext(array *ast.ArrayLiteral, actual Type,
 	return result, true
 }
 
+// adoptMapLiteralContext does the same for the keys and values of a map literal.
+func (c *Checker) adoptMapLiteralContext(literal *ast.MapLiteral, actual Type, expected Type) (Type, bool) {
+	key, value, ok := mapLiteralArguments(expected)
+	if !ok || !openCollection(literal) || !c.literalCanAdopt(literal, expected, true) {
+		return actual, false
+	}
+	keys, values, _ := MapLiteralParts(literal)
+	for i := range keys {
+		current, _ := c.infer.get(keys[i])
+		c.adoptNumericLiteralContext(keys[i], current, key)
+		current, _ = c.infer.get(values[i])
+		c.adoptNumericLiteralContext(values[i], current, value)
+	}
+	result := c.hashMapType(key, value)
+	c.infer.set(literal, result)
+	return result, true
+}
+
 // literalRange returns the range that expr denotes if both of its bounds are
 // literal-only expressions, else nil.
 func literalRange(expr ast.Expression) *ast.RangeExpression {
@@ -199,8 +220,28 @@ func (c *Checker) literalCanAdopt(expr ast.Expression, want Type, elementLevel b
 		}
 		return true
 	}
-	if _, single := expr.(*ast.IntegerLiteral); !single && untypedNumericExpression(expr) {
-		if target, ok := primitiveNumericTarget(c.numericLiteralContext(want)); ok {
+	if literal, ok := expr.(*ast.MapLiteral); ok && openCollection(literal) {
+		key, value, ok := mapLiteralArguments(want)
+		if !ok || c.typeUndetermined(key) || c.typeUndetermined(value) {
+			return false
+		}
+		keys, values, _ := MapLiteralParts(literal)
+		for i := range keys {
+			if !c.literalCanAdopt(keys[i], key, true) || !c.literalCanAdopt(values[i], value, true) {
+				return false
+			}
+		}
+		return true
+	}
+	_, single := expr.(*ast.IntegerLiteral)
+	if typ, _ := c.infer.get(expr); single {
+		if _, adopted := typ.(FloatType); adopted {
+			single = false // as the 2 in `[1.5, 2]`
+		}
+	}
+	if !single && untypedNumericExpression(expr) {
+		target, ok := primitiveNumericTarget(c.numericLiteralContext(want))
+		if _, integer := target.(IntegerType); ok && !(integer && UntypedFloatExpression(expr)) {
 			if _, msg := untypedLiteralFit(expr, target); msg == "" {
 				return true
 			}

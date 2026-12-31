@@ -31,6 +31,9 @@ type pendingLocal struct {
 	// (`bytes.push(0xC0)`); a later use may still choose the numeric types.
 	weak  Type
 	using *deferredUsing // later_use_using.go
+	// literal is the collection literal of unsuffixed numbers that declares the
+	// local. Its default type is weak from the start.
+	literal ast.Expression
 }
 
 // openDeclaration returns the name that decl declares if its value leaves type
@@ -61,6 +64,31 @@ func (c *Checker) notePendingLocal(env *Environment, decl *ast.AssignmentExpress
 	}
 	c.pendingLocals = append(c.pendingLocals, pendingLocal{name: ident.Name, env: env, node: ident, declared: typ, deferred: c.deferredDepth})
 	return true
+}
+
+// noteOpenLiteralLocal records `name := [1, 2]`, whose number types a later use
+// may still choose (spec 5.1.2).
+func (c *Checker) noteOpenLiteralLocal(env *Environment, decl *ast.AssignmentExpression, typ Type) {
+	ident, ok := decl.Left.(*ast.Identifier)
+	if ok && ident.Name != "_" && openCollection(decl.Right) && !c.typeUndetermined(typ) {
+		c.pendingLocals = append(c.pendingLocals, pendingLocal{name: ident.Name, env: env, node: ident,
+			declared: typ, weak: typ, literal: decl.Right, deferred: c.deferredDepth})
+	}
+}
+
+// noteOpenLiteralArgument remembers that an argument names such a local.
+func (c *Checker) noteOpenLiteralArgument(env *Environment, arg ast.Expression) {
+	ident, ok := arg.(*ast.Identifier)
+	if !ok {
+		return
+	}
+	delete(c.openLiteralLocals, ident)
+	if pending, _ := c.pendingLocalRecord(env, ident.Name); pending != nil && pending.literal != nil {
+		if c.openLiteralLocals == nil {
+			c.openLiteralLocals = map[*ast.Identifier]ast.Expression{}
+		}
+		c.openLiteralLocals[ident] = pending.literal
+	}
 }
 
 // undeterminedConstructor reports initializers that can leave type arguments
@@ -221,8 +249,14 @@ func (c *Checker) narrowLocal(pending *pendingLocal, ident *ast.Identifier, narr
 	if pending.weak != nil && !sameBindingType(pending.weak, narrowed) && !sameNumericShape(pending.weak, narrowed) {
 		return false
 	}
+	if pending.literal != nil && !weak && !c.literalCanAdopt(pending.literal, narrowed, true) {
+		return false // a number that does not fit keeps the type
+	}
 	if !pending.env.Assign(ident.Name, narrowed) {
 		return false
+	}
+	if pending.literal != nil && !weak {
+		c.adoptNumericLiteralContext(pending.literal, pending.declared, narrowed)
 	}
 	if weak {
 		if pending.weak == nil {
@@ -272,8 +306,8 @@ func (c *Checker) narrowLocalFromExpected(env *Environment, expr ast.Expression,
 
 // narrowLocalsFromArguments determines the pending locals passed to a generic
 // function whose other arguments bind its type parameters (`put(xs, 3)` with
-// `put<T>(xs: Array T, x: T)`).
-func (c *Checker) narrowLocalsFromArguments(env *Environment, args []ast.Expression, params []Type) {
+// `put<T>(xs: Array T, x: T)`), and updates the types of the arguments.
+func (c *Checker) narrowLocalsFromArguments(env *Environment, args []ast.Expression, types, params []Type) {
 	if len(c.pendingLocals) == 0 {
 		return
 	}
@@ -282,8 +316,10 @@ func (c *Checker) narrowLocalsFromArguments(env *Environment, args []ast.Express
 		if !ok || i >= len(params) || params[i] == nil {
 			continue
 		}
-		if pending, current := c.pendingLocalRecord(env, ident.Name); pending != nil && !isTypeParameter(params[i]) && invariantTypeEquivalent(current, params[i]) {
-			c.narrowLocal(pending, ident, params[i], false)
+		if pending, current := c.pendingLocalRecord(env, ident.Name); pending != nil && !isTypeParameter(params[i]) && (pending.literal != nil || invariantTypeEquivalent(current, params[i])) {
+			if c.narrowLocal(pending, ident, params[i], false) && pending.literal != nil {
+				types[i] = params[i]
+			}
 		}
 	}
 }

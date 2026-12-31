@@ -1304,5 +1304,7 @@
   {"id": "exec/07_07_overload_by_literal_variable", "status": "seeded", "spec_sections": ["7.7", "6.1.1"], "focus": "overloads for values that literals gave"},
   {"id": "exec/05_03_targets_that_start_with_a_block", "status": "seeded", "spec_sections": ["5.3", "8.2.1"], "focus": "assignment targets that start with a block, if or loop"},
   {"id": "exec/14_01_05_nil_check", "status": "seeded", "spec_sections": ["14.1.5", "6.10"], "focus": "`== nil` for every type, static and run-time; no implementation decides it"},
-  {"id": "exec/14_01_05_nil_equality_impl_diag", "status": "seeded", "spec_sections": ["14.1.5", "5.2.8"], "focus": "an implementation, a bound and a base `PartialEq nil` are refused"}
+  {"id": "exec/14_01_05_nil_equality_impl_diag", "status": "seeded", "spec_sections": ["14.1.5", "5.2.8"], "focus": "an implementation, a bound and a base `PartialEq nil` are refused"},
+  {"id": "exec/06_01_01_literals_at_every_depth", "status": "seeded", "spec_sections": ["6.1.1", "6.1.7", "5.1.2", "7.1.4"], "focus": "unsuffixed numbers inside array and map literals take the type their surroundings need"},
+  {"id": "exec/06_01_01_literals_at_every_depth_diag", "status": "seeded", "spec_sections": ["6.1.1", "6.1.7", "5.1.2"], "focus": "typed values, suffixed literals and literals that do not fit do not adopt"}
 ]

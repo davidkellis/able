@@ -88,6 +88,7 @@ func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, exp
 			if contextual && (!typeAssignable(k, key) || !typeAssignable(v, value)) {
 				diags = append(diags, Diagnostic{Message: "typechecker: map spread does not match its key/value context", Node: entry.Expression})
 			}
+			keyExpr, valueExpr = typedSibling, typedSibling
 		default:
 			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: unsupported map literal element %T", element), Node: literal})
 			continue
@@ -121,7 +122,7 @@ func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, exp
 			diags = append(diags, issues...)
 		}
 	}
-	result := StructInstanceType{StructName: "HashMap", TypeArgs: []Type{key, value}}
+	result := c.hashMapType(key, value)
 	if !isUnknownType(key) && !isTypeParameter(key) && !implementationTargetUsesTypeParams(key) {
 		for _, name := range []string{"Hash", "Eq"} {
 			iface := InterfaceType{InterfaceName: name}
@@ -135,11 +136,6 @@ func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, exp
 			if ok, _ := c.typeImplementsInterface(key, iface, nil); !ok {
 				diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: map literal key must implement %s%s", name, c.hiddenNote(key, nil, name)), Node: literal})
 			}
-		}
-	}
-	if declaration, ok := c.global.Lookup("HashMap"); ok {
-		if instance, ok := literalStructInstance(declaration, result.TypeArgs); ok {
-			result = instance
 		}
 	}
 	c.infer.set(literal, result)

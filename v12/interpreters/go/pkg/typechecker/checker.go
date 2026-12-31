@@ -70,7 +70,8 @@ type Checker struct {
 	structBoundsChecked        map[ast.TypeExpression]bool
 	structBoundFailures        map[string]bool
 	pendingLocals              []pendingLocal
-	openValues                 []ast.Expression // open_values.go
+	openLiteralLocals          map[*ast.Identifier]ast.Expression // arguments, see openCollectionArgument
+	openValues                 []ast.Expression                   // open_values.go
 	// laterUseTypes maps a pending declaration's name to the type a later
 	// use determined for it (spec §5.1.2), for compilers lowering the source.
 	laterUseTypes  InferenceMap

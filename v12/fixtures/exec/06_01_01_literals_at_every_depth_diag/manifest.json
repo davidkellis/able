@@ -1,0 +1,12 @@
+{
+  "description": "typed values, suffixed literals and literals that do not fit do not adopt",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_01_01_literals_at_every_depth_diag/main.able:5:3 typechecker: a value of type Array (Array i32 | Array i64) can never have type Array (Array i64) (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/06_01_01_literals_at_every_depth_diag/main.able:7:17 typechecker: literal 5_i64 has type i64, expected i32",
+      "typechecker: v12/fixtures/exec/06_01_01_literals_at_every_depth_diag/main.able:11:15 typechecker: literal 300 does not fit in u8",
+      "typechecker: v12/fixtures/exec/06_01_01_literals_at_every_depth_diag/main.able:16:11 typechecker: argument 1 has type String, expected i64; `xs` is Array i64 by an earlier use: annotate it if that is not meant (`xs: Type := ...`)",
+      "typechecker: v12/fixtures/exec/06_01_01_literals_at_every_depth_diag/main.able:20:3 typechecker: a value of type Array f64 can never have type Array i32 (spec 5.2.8)"
+    ]
+  }
+}

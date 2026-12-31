@@ -1,0 +1,21 @@
+fn main() -> void {
+  ## A value that has a type keeps it, and so does a suffixed literal.
+  small: Array i32 := [1, 2]
+  mixed := [small, [3_i64]]
+  a: Array (Array i64) := mixed
+  suffixed := [1_i32, 2]
+  suffixed.push(5_i64)
+
+  ## A literal that does not fit is not widened.
+  b: u8 := 3
+  c := [[b], [300]]
+
+  ## The first use that decides the type is named.
+  xs := [1, 2]
+  xs.push(5_i64)
+  xs.push("a")
+
+  ## A float never becomes an integer.
+  floats := [1, 2.5]
+  d: Array i32 := floats
+}

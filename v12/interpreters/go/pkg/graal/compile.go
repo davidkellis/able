@@ -225,6 +225,7 @@ type gen struct {
 	openArgumentSearch bool // see openArguments
 	liveMatchClauses   map[*ast.MatchExpression][]*ast.MatchClause
 	comparedLiterals   map[ast.Expression]valType // see typeComparedLiteral
+	mapLocals          int                        // map literals planned so far
 	adoptedLiterals    map[ast.Expression]valType // unsuffixed literals with the type of their siblings
 	pipes              map[*ast.BinaryExpression]*pipePlan
 	generators         map[*ast.IteratorLiteral]*generatorPlan

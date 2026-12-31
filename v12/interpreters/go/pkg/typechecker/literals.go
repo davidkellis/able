@@ -595,6 +595,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		if fn, ok := calleeType.(FunctionType); ok && i < len(fn.Params) && fn.Params[i] != nil && !c.typeUndetermined(fn.Params[i]) {
 			c.narrowLocalFromExpected(env, arg, fn.Params[i])
 		}
+		c.noteOpenLiteralArgument(env, arg)
 		expected := c.callArgumentExpectedType(calleeType, e, i, argTypes, arg)
 		if _, open := expected.(TypeParameterType); open {
 			// The callee's own parameter, or the caller's of the same name;
@@ -705,7 +706,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		}
 		diags = append(diags, instDiags...)
 		c.recordCallableSelection(e, instantiated.Definition)
-		c.narrowLocalsFromArguments(env, argsForCheck, instantiated.Params)
+		c.narrowLocalsFromArguments(env, argsForCheck, argTypesForCheck, instantiated.Params)
 		if member, ok := e.Callee.(*ast.MemberAccessExpression); ok {
 			if c.narrowLocalFromMethodCall(env, member, argsForCheck, argTypesForCheck, expectedReturn) {
 				e.TypeArguments = explicitTypeArgs

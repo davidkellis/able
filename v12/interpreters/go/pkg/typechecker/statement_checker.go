@@ -204,6 +204,8 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			noted := c.notePendingLocal(env, s, typ, openBefore)
 			if noted {
 				c.pendingLocals[len(c.pendingLocals)-1].reported = hasErrors(rhsDiags)
+			} else if !c.declaresPackageVariable(s) {
+				c.noteOpenLiteralLocal(env, s, typ)
 			}
 			using, usingDiags := c.takeDeferredUsing(noted)
 			diags = append(diags, usingDiags...)

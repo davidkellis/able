@@ -131,7 +131,7 @@ func (c *Checker) functionArgumentExpectedType(fn FunctionType, call *ast.Functi
 		_ = c.inferTypeArguments(receiver.parameter, receiver.value, subst, nil, -1)
 	}
 	for i := 0; i < index && i < len(prior) && i < len(fn.Params); i++ {
-		if prior[i] == nil || isUnknownType(prior[i]) {
+		if prior[i] == nil || isUnknownType(prior[i]) || c.openCollectionArgument(call, i) != nil {
 			continue
 		}
 		_ = c.inferTypeArguments(fn.Params[i], prior[i], subst, nil, i)

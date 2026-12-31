@@ -90,7 +90,7 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 				argNode = node
 			}
 		}
-		if untypedFloatArgument(call, i) {
+		if c.waitingArgument(call, i) {
 			continue // Like an integer literal, it waits for what fixes its type.
 		}
 		actual := c.fixedCallArgument(fnType.Params[i], argTypes[i], fixed, fnType.TypeParams)
