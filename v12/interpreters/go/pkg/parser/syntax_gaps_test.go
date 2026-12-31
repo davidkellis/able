@@ -115,6 +115,7 @@ func TestStaticImportScopes(t *testing.T) {
 // A syntax error says where it is and what it could not read.
 func TestSyntaxErrorsNameTheirPlace(t *testing.T) {
 	for _, check := range []struct{ source, want string }{
+		{"fn main() {\n  a := [1]\n  b := [...a, 2]\n}\n", "parser: syntax error: an array literal takes no `...`; join arrays with `xs.concat(ys)` (line 3, column 3)"},
 		{"union Kind =\n  | String\n  | i32\n", "parser: syntax error: near `| String` (line 2, column 3)"},
 		{"fn main() {\n  y := x +* 2\n}\n", "parser: syntax error: expected identifier (line 2, column 11)"},
 		{"fn main() {\n  c := 'ab'\n}\n", "parser: syntax error: near `'ab'` (line 2, column 8)"},

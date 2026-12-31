@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"regexp"
 	"strings"
 	"unicode"
 
@@ -83,6 +84,9 @@ func syntaxError(root *sitter.Node, source []byte) *ParseError {
 			}
 		}
 	}
+	if errorNode != nil && spreadInArray(source, errorNode.StartByte()) {
+		problem = "an array literal takes no `...`; join arrays with `xs.concat(ys)`"
+	}
 	message := "parser: syntax error"
 	if problem != "" {
 		message += ": " + problem
@@ -102,6 +106,17 @@ func syntaxError(root *sitter.Node, source []byte) *ParseError {
 	})
 	result.IsIncomplete = result.IsIncomplete && !invalidDelimiterPrefix(root, source)
 	return result
+}
+
+// arrayWithSpread matches an array literal with an element `...xs`: not an index
+// before it, nor the `:=` or `=` of a pattern behind it.
+var arrayWithSpread = regexp.MustCompile(`(?:^|[^\w\])])\[(?:[^\[\]]*,)?\s*\.\.\.[^\[\]]*\]\s*(?:$|[^\s:=])`)
+
+// spreadInArray reports such a literal in the source line of an offset.
+func spreadInArray(source []byte, at uint) bool {
+	start := bytes.LastIndexByte(source[:min(at, uint(len(source)))], '\n') + 1
+	line, _, _ := bytes.Cut(source[start:], []byte("\n"))
+	return arrayWithSpread.Match(line) && !bytes.Contains(line, []byte("case "))
 }
 
 // lineFrom returns the rest of the source line at an offset, shortened.
