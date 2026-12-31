@@ -175,7 +175,7 @@ func (g *gen) inferStructLiteral(expr *ast.StructLiteral, template *structTempla
 			}
 		}
 		if !ok {
-			return nil, g.fail(expr, "cannot infer %s for %s", name, template.name)
+			return nil, &openStructLiteral{g.fail(expr, "cannot infer %s for %s", name, template.name)}
 		}
 	}
 	layout, err := instantiateStruct(template, args, g.structs, g.ifaces)

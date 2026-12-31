@@ -539,6 +539,13 @@ func mergeTypesAllowUnion(a, b Type) Type {
 	if b == nil || isUnknownType(b) {
 		return a
 	}
+	// Where values meet, numbers keep their types (spec 6.8, 8.1.1 E1); literals
+	// have adopted their siblings' type by now.
+	left, numeric := primitiveNumericTarget(a)
+	right, both := primitiveNumericTarget(b)
+	if numeric && both && !sameType(left, right) {
+		return buildUnionType(left, right)
+	}
 	if typeFits(b, a) {
 		return a
 	}

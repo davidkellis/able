@@ -202,7 +202,7 @@ func (g *gen) handlerNeedsContext(handler *ast.BlockExpression) bool {
 		return len(result.Elements) == 0
 	case *ast.MapLiteral:
 		return len(result.Elements) == 0
-	case *ast.FunctionCall:
+	case *ast.FunctionCall, *ast.StructLiteral:
 		if len(handler.Body) != 1 {
 			return false
 		}

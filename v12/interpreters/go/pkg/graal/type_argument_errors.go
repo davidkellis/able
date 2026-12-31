@@ -67,6 +67,12 @@ func (e *pendingTypeArgument) locate(file string, node ast.Node) {
 
 func (e *pendingTypeArgument) Error() string { return e.prefix() + openArgumentText(e.name, e.callee) }
 
+// openStructLiteral is a literal whose fields leave a type argument open
+// (`Box { v: nil }`). As an argument it waits for the others.
+type openStructLiteral struct{ error }
+
+func (e *openStructLiteral) Unwrap() error { return e.error }
+
 // uninferredTypeArgument is one that a type in the callee's signature needs.
 type uninferredTypeArgument struct {
 	sourcePlace

@@ -112,7 +112,7 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 			}
 			typ, err := g.inferGenericArgument(tmpl, arg, i, bound, fixed)
 			var open *pendingTypeArgument
-			if errors.As(err, &open) {
+			if errors.As(err, &open) || errors.As(err, new(*openStructLiteral)) {
 				pending = err
 				continue
 			}
