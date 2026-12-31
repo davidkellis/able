@@ -14,9 +14,9 @@ import java.util.concurrent.locks.ReentrantLock;
  * it when `taken` is, each with its side's lock held. Both are published with
  * release and read with acquire, so a receiver that sees `sent` sees the payload
  * and all the sender did before, and a sender that sees `taken` sees the slot
- * free. close() sets `closed`
- * with the sender lock held: a send is wholly before or after it, and a
- * receiver that reads `closed` and then finds nothing has drained the channel.
+ * free. close() sets `closed` with the sender lock held: a send is wholly
+ * before or after it, and a receiver that reads `closed` and then finds nothing
+ * has drained the channel.
  *
  * Waiting. A task that has to wait enters its queue, sets the flag that asks
  * the other side for a wake-up, and only then tries again before it parks. The
@@ -82,13 +82,19 @@ final class BufferedChannel extends ChannelState.Pad2 {
         if (!side.compareAndSet(this, 0, 1)) acquireContended(side);
     }
     private void acquireContended(VarHandle side) {
-        for (int spins = 1; ; spins++) {
+        // Looking at the lock takes its cache line, with the counters on it,
+        // from the task that is at work. So look less and less often: the
+        // lock then stays with one task for several values.
+        for (int tries = 1, wait = 1; ; tries++) {
+            if (Spinning.PARALLEL) {
+                Spinning.pause(wait);
+                if (wait < 64) wait <<= 1;
+            }
             if ((int) side.getOpaque(this) == 0 && side.compareAndSet(this, 0, 1)) return;
             // The holder is a few instructions from done, unless the system
             // suspended its processor: then give this one away.
-            if (Spinning.PARALLEL && (spins & 255) != 0) Thread.onSpinWait();
-            else if (spins < 4096) Thread.yield();
-            else LockSupport.parkNanos(this, 50_000);
+            if (tries >= 256) LockSupport.parkNanos(this, 50_000);
+            else if (!Spinning.PARALLEL || tries >= 16) Thread.yield();
         }
     }
     private void release(VarHandle side) { side.setRelease(this, 0); }
@@ -96,7 +102,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
     /** Appends a value unless the channel is full. */
     boolean offer(Object value) {
         boolean waiting;
-        if (sendThin == GATHER && sent - takenSeen >= buffer.length) pause(look);
+        if (sendThin == GATHER && sent - takenSeen >= buffer.length) Spinning.pause(look);
         acquire(SENDER_LOCK);
         try {
             if (closed) throw Chan.sendOnClosed();
@@ -134,7 +140,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
     private Object take() {
         Object value;
         boolean waiting;
-        if (receiveThin == GATHER && taken == sentSeen) pause(look);
+        if (receiveThin == GATHER && taken == sentSeen) Spinning.pause(look);
         acquire(RECEIVER_LOCK);
         try {
             long count = taken;
@@ -233,7 +239,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
         Spinning spinning = sending ? sendSpinning : receiveSpinning;
         for (int spent = look, budget = Math.max(spinning.budget(), look); spent <= budget; spent += look) {
             if (Spinning.crowded(spent)) return false;
-            pause(look);
+            Spinning.pause(look);
             if (sending ? writable() : readable()) {
                 spinning.succeeded();
                 return true;
@@ -241,10 +247,6 @@ final class BufferedChannel extends ChannelState.Pad2 {
         }
         spinning.failed();
         return false;
-    }
-
-    private static void pause(int count) {
-        for (int k = 0; k < count; k++) Thread.onSpinWait();
     }
 
     /**
@@ -263,7 +265,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
     private static int thin(int state, long found) {
         if (state == GATHER) return found >= 4 * THIN ? found > 64 * THIN ? 0 : GATHER : -THIN_LOOKS * 32;
         if (found == 0 || found >= THIN) return Math.min(state, 0);
-        return state + 1 == THIN_LOOKS ? GATHER : state + 1;
+        return state + 1 < THIN_LOOKS ? state + 1 : Spinning.PARALLEL ? GATHER : 0;
     }
     private static final int THIN = 8, THIN_LOOKS = 8, GATHER = Integer.MAX_VALUE;
 

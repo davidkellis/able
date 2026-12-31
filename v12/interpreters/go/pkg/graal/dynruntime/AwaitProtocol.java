@@ -111,7 +111,7 @@ public final class AwaitProtocol {
                     // peer claimed one while readiness was being probed.
                     if (signal.fired && signal.retireIfUnselected()) break;
                     if (signal.fired) continue;
-                    LockSupport.park(signal);
+                    if (!signal.spin()) LockSupport.park(signal);
                 }
             } finally {
                 signal.retire();
@@ -156,6 +156,20 @@ public final class AwaitProtocol {
         private Object reservation;
         volatile boolean active = true;
         volatile boolean fired;
+        private boolean spun;
+        private static final Spinning spinning = new Spinning();
+        /** Waits a little for a waker, once; true when one has fired. */
+        boolean spin() {
+            if (spun) return false;
+            spun = true;
+            for (int i = 0, budget = spinning.budget(); i < budget; i++) {
+                if (fired) { spinning.succeeded(); return true; }
+                if (Spinning.crowded(i)) return false;
+                Thread.onSpinWait();
+            }
+            spinning.failed();
+            return false;
+        }
         Signal(Thread waiter) { this.waiter = waiter; }
         Choice choice(int index) {
             return new Choice() {

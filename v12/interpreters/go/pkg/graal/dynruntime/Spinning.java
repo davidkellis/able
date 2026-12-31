@@ -25,7 +25,11 @@ final class Spinning {
 
     private static final int LEAST = 32, MOST = 512;
     private int budget = 64, waits;
-    long p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15; // away from other objects
+    long p0, p1, p2, p3, p4, p5, p6, p7; // away from other objects
+
+    static void pause(int count) {
+        for (int i = 0; i < count; i++) Thread.onSpinWait();
+    }
 
     /** The number of pauses that the next wait may take. */
     int budget() {
