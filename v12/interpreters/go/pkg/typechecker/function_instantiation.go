@@ -222,9 +222,10 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 			}
 		}
 		switch act := actual.(type) {
-		case FutureType:
-			if future, ok := normalizeSpecialType(exp).(FutureType); ok {
-				return c.inferTypeArguments(future.Result, act.Result, subst, node, index)
+		case FutureType, RangeType, IteratorType, MapType:
+			// A parameter written `Range T` against the type of a range value.
+			if special := normalizeSpecialType(exp); !isAppliedType(special) {
+				return c.inferTypeArguments(special, actual, subst, node, index)
 			}
 		case AppliedType:
 			expName, expNamed := structName(exp.Base)
@@ -292,8 +293,22 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 		if rng, ok := actual.(RangeType); ok {
 			return c.inferTypeArguments(exp.Element, rng.Element, subst, node, index)
 		}
+	case IteratorType:
+		if iterator, ok := actual.(IteratorType); ok {
+			return c.inferTypeArguments(exp.Element, iterator.Element, subst, node, index)
+		}
+	case MapType:
+		if m, ok := actual.(MapType); ok {
+			result := c.inferTypeArguments(exp.Key, m.Key, subst, node, index)
+			return append(result, c.inferTypeArguments(exp.Value, m.Value, subst, node, index)...)
+		}
 	}
 	return nil
+}
+
+func isAppliedType(typ Type) bool {
+	_, applied := typ.(AppliedType)
+	return applied
 }
 
 // resultInferenceView pairs a Result with a type that is not one through the

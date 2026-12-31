@@ -192,11 +192,12 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 				if !assignable {
 					diags = append(diags, assignabilityDiagnostic(
 						fmt.Sprintf(
-							"typechecker: function '%s' body returns %s, expected %s%s",
+							"typechecker: function '%s' body returns %s, expected %s%s%s",
 							defName(def),
 							formatType(bodyType),
 							formatType(expectedReturn),
 							c.ambiguityNote(bodyType, expectedReturn),
+							c.droppedValueHint(def.Body, expectedReturn),
 						),
 						def.Body,
 						bodyType,
@@ -457,7 +458,7 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 			} else if !c.typeAssignableInExpectedContext(bodyType, expectedReturn) &&
 				!c.typeAssignableToExpectedInterfaceMember(bodyType, expectedReturn) {
 				diags = append(diags, assignabilityDiagnostic(
-					fmt.Sprintf("typechecker: lambda body returns %s, expected %s%s", typeName(bodyType), typeName(expectedReturn), c.ambiguityNote(bodyType, expectedReturn)),
+					fmt.Sprintf("typechecker: lambda body returns %s, expected %s%s%s", typeName(bodyType), typeName(expectedReturn), c.ambiguityNote(bodyType, expectedReturn), c.droppedValueHint(expr.Body, expectedReturn)),
 					expr.Body,
 					bodyType,
 					expectedReturn,

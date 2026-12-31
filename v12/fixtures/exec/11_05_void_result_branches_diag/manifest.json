@@ -1,0 +1,11 @@
+{
+  "description": "A branch of a !void body that ends in a value is named with its type",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/11_05_void_result_branches_diag/main.able:2:56 typechecker: function 'put' body returns void | !i64, expected !void; the branch at line 3 gives !i64: end it with `void` or a bare `return` to drop the value",
+      "typechecker: v12/fixtures/exec/11_05_void_result_branches_diag/main.able:6:53 typechecker: function 'step' body returns void | i32, expected !void; the branch at line 10 gives i32: end it with `void` or a bare `return` to drop the value",
+      "typechecker: v12/fixtures/exec/11_05_void_result_branches_diag/main.able:14:36 typechecker: function 'last' body returns !i64, expected !void; end the body with `void` or a bare `return` to drop the value",
+      "typechecker: v12/fixtures/exec/11_05_void_result_branches_diag/main.able:16:20 typechecker: function 'main' body returns void | !i64, expected !void; the branch at line 23 gives !i64: end it with `void` or a bare `return` to drop the value"
+    ]
+  }
+}

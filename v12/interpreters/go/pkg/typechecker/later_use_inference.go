@@ -30,20 +30,30 @@ type pendingLocal struct {
 	using *deferredUsing // later_use_using.go
 }
 
-// notePendingLocal records a declaration whose type is still undetermined.
-func (c *Checker) notePendingLocal(env *Environment, decl *ast.AssignmentExpression, typ Type) bool {
+// openDeclaration returns the name that decl declares if its value leaves type
+// arguments undetermined.
+func (c *Checker) openDeclaration(env *Environment, decl *ast.AssignmentExpression, typ Type) (*ast.Identifier, bool) {
 	ident, ok := decl.Left.(*ast.Identifier)
 	if !ok || ident == nil || ident.Name == "" || ident.Name == "_" || !c.undeterminedConstructor(decl.Right) || !c.typeUndetermined(typ) {
-		return false
+		return nil, false
 	}
 	// An undefined owner (`Array` without its import) is already reported.
 	if call, isCall := decl.Right.(*ast.FunctionCall); isCall && env != nil {
 		if owner, constructor := constructorOwner(call); constructor {
 			owned, defined := env.Lookup(owner.Name)
 			if !defined || isUnknownType(owned) { // an open type (`dynimport p.{W}`) gives open values
-				return false
+				return nil, false
 			}
 		}
+	}
+	return ident, true
+}
+
+// notePendingLocal records a declaration whose type is still undetermined.
+func (c *Checker) notePendingLocal(env *Environment, decl *ast.AssignmentExpression, typ Type) bool {
+	ident, open := c.openDeclaration(env, decl, typ)
+	if !open {
+		return false
 	}
 	c.pendingLocals = append(c.pendingLocals, pendingLocal{name: ident.Name, env: env, node: ident, declared: typ, deferred: c.deferredDepth})
 	return true

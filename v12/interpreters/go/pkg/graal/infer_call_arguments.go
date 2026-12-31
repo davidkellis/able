@@ -2,8 +2,10 @@ package graal
 
 import (
 	"errors"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
 )
 
 func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, initial ...map[string]valType) (_ []valType, _ map[string]valType, err error) {
@@ -99,16 +101,18 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 	}
 	// A generic closure waits for the arguments that fix its parameter types,
 	// wherever they stand (`apply(identity, 4)`).
+	order := literalsLast(call.Arguments)
 	for waiting := true; waiting; {
 		var pending error
 		progress := false
-		for i, arg := range call.Arguments {
+		for _, i := range order {
+			arg := call.Arguments[i]
 			if done[i] {
 				continue
 			}
 			typ, err := g.inferGenericArgument(tmpl, arg, i, bound, fixed)
 			var open *pendingTypeArgument
-			if errors.As(err, &open) {
+			if errors.As(err, &open) || errors.As(err, new(*openStructLiteral)) {
 				pending = err
 				continue
 			}
@@ -166,6 +170,30 @@ func namedValue(expr ast.Expression) bool {
 // which declaration is meant.
 type overloadContextError struct{ error }
 
+// literalsLast orders arguments so that an array literal with an element of a
+// known type comes before the others: `find(3, [n])` takes T from n.
+func literalsLast(args []ast.Expression) []int {
+	order := make([]int, 0, len(args))
+	for _, first := range []bool{true, false} {
+		for i, arg := range args {
+			literal, ok := arg.(*ast.ArrayLiteral)
+			if (ok && hasTypedElement(literal)) == first {
+				order = append(order, i)
+			}
+		}
+	}
+	return order
+}
+
+func hasTypedElement(literal *ast.ArrayLiteral) bool {
+	return slices.ContainsFunc(literal.Elements, func(element ast.Expression) bool {
+		if inner, ok := element.(*ast.ArrayLiteral); ok {
+			return hasTypedElement(inner)
+		}
+		return !typechecker.UntypedNumericExpression(element) && !contextualCallArgument(element) && !untypedCallback(element)
+	})
+}
+
 func contextualCallArgument(expr ast.Expression) bool {
 	switch value := expr.(type) {
 	case *ast.LambdaExpression:
@@ -175,7 +203,7 @@ func contextualCallArgument(expr ast.Expression) bool {
 	case *ast.ArrayLiteral:
 		return true
 	}
-	return false
+	return literalRange(expr)
 }
 
 func (g *gen) withoutValueContext() func() {
@@ -249,6 +277,9 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 		}
 	}
 	if wantErr != nil && index < len(tmpl.fn.Params) {
+		if literal, ok := arg.(*ast.ArrayLiteral); ok && len(literal.Elements) == 0 {
+			return valType{}, &pendingTypeArgument{name: "the element type of an empty array literal"} // the other arguments may fix it
+		}
 		if typ, ok := g.upcastArrayArgument(tmpl, arg, index, bound); ok {
 			return typ, nil
 		}
@@ -266,7 +297,7 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 	}
 	// So does an array literal, which is inferred after the result context
 	// (`wrap([1, 2])` where `Holder ?(Array i32)` is expected binds T first).
-	if _, literal := arg.(*ast.ArrayLiteral); literal && err == nil && wantErr == nil && !typ.same(want) && want.kind != kindInterface && g.assignable(typ, want) {
+	if _, literal := arg.(*ast.ArrayLiteral); (literal || literalRange(arg)) && err == nil && wantErr == nil && !typ.same(want) && want.kind != kindInterface && g.assignable(typ, want) {
 		typ = want
 	}
 	// Explicit/ambient bindings fix a parameter before local inference begins.

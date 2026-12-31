@@ -1,0 +1,12 @@
+{
+  "description": "A literal package variable does not wait for a wider assignment; open type arguments need an annotation",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_01_package_variable_declared_types_diag/main.able:7:1 typechecker: cannot infer the type of package variable 'seen' from its declaration; annotate it (seen: Type := ...) (spec 5.1.4)",
+      "typechecker: v12/fixtures/exec/05_01_package_variable_declared_types_diag/main.able:8:1 typechecker: cannot infer the type of package variable 'log' from its declaration; annotate it (log: Type := ...) (spec 5.1.4)",
+      "typechecker: v12/fixtures/exec/05_01_package_variable_declared_types_diag/main.able:10:26 typechecker: cannot assign i64 to 'count' of type i32; give the declaration the wider type: count: i64 := ...",
+      "typechecker: v12/fixtures/exec/05_01_package_variable_declared_types_diag/main.able:11:27 typechecker: '+=' produces i64, which cannot be assigned back to i32; give the declaration the wider type: steps: i64 := ...",
+      "typechecker: v12/fixtures/exec/05_01_package_variable_declared_types_diag/main.able:12:1 typechecker: cannot assign i64 to 'limit' of type i32; give the declaration the wider type: limit: i64 := ..."
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "description": "Numbers of two types that meet in an array, or, or rescue keep their types",
+  "expect": {
+    "stdout": [
+      "i32",
+      "i64",
+      "f64",
+      "i32",
+      "i64",
+      "i64",
+      "[1, 2]",
+      "2",
+      "2"
+    ],
+    "exit": 0
+  }
+}

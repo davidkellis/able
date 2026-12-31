@@ -1,0 +1,37 @@
+struct Refused {}
+impl Error for Refused { fn message(self: Self) -> String { "refused" } }
+
+## Only `void` drops a value, so a branch of a `!void` body that ends in one
+## says so (spec 4.1.7).
+fn store(cells: Array i64, at: i64, value: i64) -> !void {
+  if at < 0 {
+    Refused {}
+  } elsif at == cells.len() {
+    cells.push(value)
+  } else {
+    cells[at] = value
+    void
+  }
+}
+
+fn apply(cells: Array i64, command: String) -> !void {
+  command match {
+    case "push" => cells.push(9),
+    case "set" => { cells[0] = 8; return },
+    case _ => Refused {}
+  }
+}
+
+fn main() -> !void {
+  cells := [1_i64]
+  store(cells, 0, 5)!
+  store(cells, 1, 6)!
+  store(cells, -1, 7) or { e => print(e.message()) }
+  apply(cells, "push")!
+  apply(cells, "set")!
+  apply(cells, "?") or { e => print(e.message()) }
+  print(cells)
+  set := fn(n: i64) -> void { cells[0] = n }   ## void itself drops it
+  set(3)
+  cells.len() match { case 3 => print(cells[0]!), case _ => cells.push(2) }
+}

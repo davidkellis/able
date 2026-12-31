@@ -56,8 +56,9 @@ func (g *gen) noteRange(expr *ast.RangeExpression) error {
 	if expr == nil {
 		return g.fail(nil, "range is missing")
 	}
-	if _, ok := g.rangeParts[expr]; ok {
-		return nil
+	context, adopts := g.rangeLiteralContext(expr)
+	if known, ok := g.rangeParts[expr]; ok && (!adopts || known.elem.same(context)) {
+		return nil // Inference without a context may have come first, or come later.
 	}
 	// `x: i64 := (0..n).map(..).sum()` expects i64 of the sum, not the bounds.
 	defer g.withoutValueContext()()
@@ -81,6 +82,9 @@ func (g *gen) noteRange(expr *ast.RangeExpression) error {
 	}
 	// Bounds of two integer types are promoted as the operands of `+`.
 	elem := integerPromotion(start, end)
+	if adopts {
+		elem = context
+	}
 	if elem.bits() > 128 {
 		return g.fail(expr, "range has no element type for bounds of types %s and %s; cast a bound with `as`", start.integerName(), end.integerName())
 	}
@@ -90,6 +94,43 @@ func (g *gen) noteRange(expr *ast.RangeExpression) error {
 	}
 	g.rangeParts[expr] = rangeParts{start: g.allocSlot(carrier), end: g.allocSlot(carrier), elem: elem}
 	return nil
+}
+
+// rangeLiteralContext is the element type that an expected `Range T`, also as
+// the only range of an option, result or union, gives a range whose bounds are
+// both unsuffixed literals (spec 6.1.1).
+func (g *gen) rangeLiteralContext(expr *ast.RangeExpression) (valType, bool) {
+	if start, end := literalRangeBounds(expr); !g.hinted || !start || !end {
+		return valType{}, false
+	}
+	return expectedRangeElement(g.hint)
+}
+
+func expectedRangeElement(want valType) (valType, bool) {
+	var found valType
+	for _, member := range patternAlternatives(want) {
+		if elem, ok := rangeArgument(member); ok && elem.integer() {
+			if found.integer() {
+				return valType{}, false
+			}
+			found = elem
+		}
+	}
+	return found, found.integer()
+}
+
+// literalRange reports a range that takes the element type its context gives.
+func literalRange(expr ast.Expression) bool {
+	ranged, ok := expr.(*ast.RangeExpression)
+	if call, isCall := expr.(*ast.FunctionCall); isCall {
+		ranged = ast.RangeCall(call)
+		ok = ranged != nil
+	}
+	if !ok {
+		return false
+	}
+	start, end := literalRangeBounds(ranged)
+	return start && end
 }
 
 func literalRangeBounds(expr *ast.RangeExpression) (start, end bool) {
@@ -150,7 +191,7 @@ func (g *gen) emitRangeBounds(expr *ast.RangeExpression, parts rangeParts) error
 		return g.emitWideRangeBounds(expr, parts)
 	}
 	startLiteral, endLiteral := literalRangeBounds(expr)
-	start, err := g.emitRangeBound(expr.Start, startLiteral && !endLiteral, parts.elem)
+	start, err := g.emitRangeBound(expr.Start, startLiteral, parts.elem)
 	if err != nil {
 		return err
 	}
@@ -158,7 +199,7 @@ func (g *gen) emitRangeBounds(expr *ast.RangeExpression, parts rangeParts) error
 		return g.fail(expr.Start, "range endpoints must be i64")
 	}
 	g.store(parts.start.slot, longType())
-	end, err := g.emitRangeBound(expr.End, endLiteral && !startLiteral, parts.elem)
+	end, err := g.emitRangeBound(expr.End, endLiteral, parts.elem)
 	if err != nil {
 		return err
 	}

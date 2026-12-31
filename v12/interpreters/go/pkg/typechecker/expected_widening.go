@@ -81,13 +81,13 @@ func (c *Checker) widenToExpectedReturn(fn FunctionType, call *ast.FunctionCall,
 	return trial, true
 }
 
-// arrayLiteralAdopts reports whether expr is an array literal that takes the
-// array type param from its context.
+// arrayLiteralAdopts reports whether expr is an array or range literal that takes
+// the type param from its context.
 //
 //	xs: Array i64 := identity([1, 2])
 func (c *Checker) arrayLiteralAdopts(expr ast.Expression, param Type) bool {
 	_, ok := expr.(*ast.ArrayLiteral)
-	return ok && c.literalCanAdopt(expr, param, true)
+	return (ok || literalRange(expr) != nil) && c.literalCanAdopt(expr, param, true)
 }
 
 func (c *Checker) argumentConvertsTo(actual, param Type) bool {

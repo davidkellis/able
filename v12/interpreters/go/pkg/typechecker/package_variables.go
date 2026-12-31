@@ -67,6 +67,23 @@ func (c *Checker) annotatedPackageVariable(env *Environment, decl *ast.Assignmen
 	return c.resolveLocalTypeReference(env, typed.TypeAnnotation), true
 }
 
+// declaresPackageVariable reports the statement that declares a package
+// variable. The type comes from that statement alone (spec 5.1.4): a literal
+// has its default type and does not wait for an assignment, which may stand in
+// any function of any file.
+func (c *Checker) declaresPackageVariable(decl *ast.AssignmentExpression) bool {
+	return c.packageVariables != nil && len(c.packageVariables.names[decl]) != 0
+}
+
+// openPackageVariable reports a declaration that leaves type arguments open:
+// its uses, in any function of any file, do not settle them.
+func (c *Checker) openPackageVariable(name *ast.Identifier) Diagnostic {
+	return Diagnostic{
+		Message: fmt.Sprintf("typechecker: cannot infer the type of package variable '%s' from its declaration; annotate it (%s: Type := ...) (spec 5.1.4)", name.Name, name.Name),
+		Node:    name,
+	}
+}
+
 func (v *packageVariables) publish(id *ast.Identifier, typ Type) {
 	v.env.Define(id.Name, typ)
 }

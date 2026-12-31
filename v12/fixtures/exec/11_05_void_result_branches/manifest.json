@@ -1,0 +1,12 @@
+{
+  "description": "Branches of a !void body complete with void, a bare return or an Error",
+  "expect": {
+    "stdout": [
+      "refused",
+      "refused",
+      "[8, 6, 9]",
+      "3"
+    ],
+    "exit": 0
+  }
+}

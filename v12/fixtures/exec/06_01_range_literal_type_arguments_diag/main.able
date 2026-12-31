@@ -1,0 +1,7 @@
+fn near<T>(range: Range T, other: T) -> T { other }
+
+fn main() -> void {
+  n: u8 := 3
+  print(near(0_u8..3, 300))
+  print(near(0..300, n))
+}

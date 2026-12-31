@@ -1,0 +1,11 @@
+## `[a, b]` is an `Array (f64 | i32)`: elements are not converted to the
+## widest of them (spec 6.8).
+fn count<T>(values: Array T) -> i64 where T: Numeric { values.len() }
+
+fn main() -> void {
+  a := 1.5
+  b: i32 := 2
+  print(count([a, b]))
+  print(count([1.5, 2]))
+  print(count([a, 2]))        ## the literal adopts f64
+}

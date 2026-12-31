@@ -114,7 +114,7 @@ func (c *Checker) checkRescueExpression(env *Environment, expr *ast.RescueExpres
 	monitoredDiags, monitoredType := c.checkExpression(env, expr.MonitoredExpression)
 	diags = append(diags, monitoredDiags...)
 
-	resultType := monitoredType
+	branches, types := []ast.Expression{expr.MonitoredExpression}, []Type{monitoredType}
 	errorType := c.lookupErrorType()
 	reach := c.newClauseReachability(errorType)
 	for _, clause := range expr.Clauses {
@@ -135,10 +135,16 @@ func (c *Checker) checkRescueExpression(env *Environment, expr *ast.RescueExpres
 		}
 		bodyDiags, bodyType := c.checkExpression(clauseEnv, clause.Body)
 		diags = append(diags, bodyDiags...)
-		resultType = mergeTypesAllowUnion(resultType, bodyType)
+		branches, types = append(branches, clause.Body), append(types, bodyType)
 		c.popRescueContext()
 	}
 
+	types, adoptDiags := c.adoptBranchSiblings(branches, types)
+	diags = append(diags, adoptDiags...)
+	resultType := types[0]
+	for _, typ := range types[1:] {
+		resultType = mergeTypesAllowUnion(resultType, typ)
+	}
 	if isUnknownType(monitoredType) && !blockExits(expr.MonitoredExpression) {
 		resultType = monitoredType // the handlers do not say what dynamic code returns
 	}
@@ -189,7 +195,9 @@ func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpres
 	if !handlerReturns && !isUnknownType(exprType) {
 		// An unknown left side stays unknown: merging would drop it and claim
 		// the handler's type alone.
-		resultType = mergeTypesAllowUnion(successType, handlerType)
+		merged, adoptDiags := c.adoptBranchSiblings([]ast.Expression{expr.Expression, expr.Handler}, []Type{successType, handlerType})
+		diags = append(diags, adoptDiags...)
+		resultType = mergeTypesAllowUnion(merged[0], merged[1])
 	}
 	c.infer.set(expr, resultType)
 	return diags, resultType

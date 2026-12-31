@@ -159,6 +159,11 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 		saved := g.overlay
 		g.overlay = g.withOverlay("$ufcs_receiver", binding{typ: value})
 		found, actuals, err := g.functionCandidates(g.fns[function], g.generics[function], call)
+		if literal := literalReceiver(site); err != nil && literal != nil {
+			// `3.plus(n)` is `plus(3, n)`: the literal takes the type n gives T.
+			call.Arguments[0] = literal
+			found, actuals, err = g.functionCandidates(g.fns[function], g.generics[function], call)
+		}
 		g.overlay = saved
 		if err != nil {
 			failure = err
@@ -286,6 +291,17 @@ func (g *gen) candidateFailure(failure error, args []ast.Expression) error {
 		return cause
 	}
 	return failure
+}
+
+// literalReceiver is the receiver of a member call if it is an unsuffixed
+// numeric literal.
+func literalReceiver(site []ast.Node) ast.Expression {
+	for _, node := range site {
+		if member, ok := node.(*ast.MemberAccessExpression); ok && untypedInteger(member.Object) {
+			return member.Object
+		}
+	}
+	return nil
 }
 
 // UFCS supplies a receiver argument. A zero-parameter free function cannot

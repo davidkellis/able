@@ -6,7 +6,7 @@ import "able/interpreter-go/pkg/ast"
 // staged before evaluating the address; success exposes the original value.
 func (g *gen) planIndexAssignmentValue(target *ast.IndexExpression, value ast.Expression, storage valType) error {
 	logical := storage
-	if !g.checkedAssignmentNeeded(value, storage) && (storage.kind == kindUnion || storage.kind == kindInterface) {
+	if !g.checkedAssignmentNeeded(value, storage) && (storage.kind == kindUnion || storage.kind == kindOption || storage.kind == kindInterface) {
 		previous, hinted := g.hint, g.hinted
 		g.hint, g.hinted = storage, true
 		got, err := g.inferType(value)

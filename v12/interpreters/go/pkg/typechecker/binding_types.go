@@ -9,10 +9,30 @@ import (
 // Binding types (spec 5.1.3): fixed where a binding is declared.
 
 func bindingMismatchDiagnostic(name string, value, binding Type, node ast.Node) Diagnostic {
+	if hint := widerAnnotationHint(name, value, binding); hint != "" {
+		return Diagnostic{
+			Message: fmt.Sprintf("typechecker: cannot assign %s to '%s' of type %s%s", typeName(value), name, typeName(binding), hint),
+			Node:    node,
+		}
+	}
 	return Diagnostic{
 		Message: fmt.Sprintf("typechecker: cannot assign %s to '%s' of type %s (a binding keeps the type it was declared with; annotate a union to hold both)", typeName(value), name, typeName(binding)),
 		Node:    node,
 	}
+}
+
+// widerAnnotationHint suggests declaring a numeric binding with the wider type
+// of the value assigned to it.
+func widerAnnotationHint(name string, value, binding Type) string {
+	wider, numeric := primitiveNumericTarget(value)
+	if !numeric {
+		return ""
+	}
+	if narrow, ok := primitiveNumericTarget(binding); !ok || sameType(narrow, wider) || isFloatType(narrow) && isIntegerType(wider) ||
+		isFloatType(narrow) == isFloatType(wider) && !typeFits(narrow, wider) {
+		return ""
+	}
+	return fmt.Sprintf("; give the declaration the wider type: %s: %s := ...", name, typeName(wider))
 }
 
 // bindingTypeDiagnostics checks a plain `x = v` against x's type and an
