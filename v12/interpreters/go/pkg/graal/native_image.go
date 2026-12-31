@@ -22,6 +22,9 @@ const graalModule, graalDirectives = "jdk.graal.compiler", "jdk.graal.compiler.a
 var NativeImageOptions = []string{
 	"--add-exports=" + graalModule + "/" + graalDirectives + "=ALL-UNNAMED",
 	"--initialize-at-build-time=able.prog.NativeImage",
+	// The builder makes instructions only of the VarHandles that it finds in
+	// initialized classes. It would look up the others at run time.
+	"--initialize-at-build-time=able.prog.BufferedChannel,able.prog.ChannelState",
 }
 
 // runtimeVariant is a source file of the runtime for one kind of program.

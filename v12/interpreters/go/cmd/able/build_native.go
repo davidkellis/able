@@ -35,6 +35,9 @@ func nativeImageOptions(config buildConfig, jar string) []string {
 		"-H:-ParseRuntimeOptions", // the arguments are all the program's
 		"-H:TrackDynamicAccess=path=" + jar,
 		"-H:IncludeLocales=en", // the zones' names, whatever the builder's locale is
+		// From its default of 128 MB the heap grows by collections of all that
+		// lives. The memory is only taken when the program allocates that much.
+		"-R:MinHeapSize=512m",
 	}
 	options = append(options, graal.NativeImageOptions...)
 	switch {
