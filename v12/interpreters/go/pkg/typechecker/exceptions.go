@@ -141,8 +141,8 @@ func (c *Checker) checkRescueExpression(env *Environment, expr *ast.RescueExpres
 
 	types, adoptDiags := c.adoptBranchSiblings(branches, types)
 	diags = append(diags, adoptDiags...)
-	resultType := monitoredType
-	for _, typ := range types {
+	resultType := types[0]
+	for _, typ := range types[1:] {
 		resultType = mergeTypesAllowUnion(resultType, typ)
 	}
 	if isUnknownType(monitoredType) && !blockExits(expr.MonitoredExpression) {
