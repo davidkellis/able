@@ -45,7 +45,11 @@ public final class ChannelWaiterCheck {
       int count=0;
       for (String name:new String[]{"senders","receivers"}) {
         var queue=owner.getClass().getDeclaredField(name);queue.setAccessible(true);
-        count+=((Collection<?>)queue.get(owner)).size();
+        Object waiting=queue.get(owner);
+        if (!(waiting instanceof Collection<?>)) {
+          var tasks=waiting.getClass().getDeclaredField("queue");tasks.setAccessible(true);waiting=tasks.get(waiting);
+        }
+        count+=((Collection<?>)waiting).size();
       }
       return count;
     } catch (ReflectiveOperationException failure) {throw new AssertionError(failure);}

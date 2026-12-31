@@ -11,88 +11,114 @@ import java.util.concurrent.locks.ReentrantLock;
  * under a receiver lock, so a sender and a receiver never wait for each other.
  *
  * Order. A value takes its place in the FIFO when `sent` is raised and leaves
- * it when `taken` is, each with its side's lock held. Both are volatile, so a
- * receiver that sees `sent` sees the payload and all the sender did before,
- * and a sender that sees `taken` sees the slot free. close() sets `closed`
- * with the sender lock held: a send is wholly before or after it, and a
- * receiver that reads `closed` and then finds nothing has drained the channel.
+ * it when `taken` is, each with its side's lock held. Both are published with
+ * release and read with acquire, so a receiver that sees `sent` sees the payload
+ * and all the sender did before, and a sender that sees `taken` sees the slot
+ * free. close() sets `closed` with the sender lock held: a send is wholly
+ * before or after it, and a receiver that reads `closed` and then finds nothing
+ * has drained the channel.
  *
- * Waiting. A task that has to wait enters its queue and raises the waiting
- * count, and only then tries again before it parks. The other side publishes
- * its operation and then reads the count. These accesses are volatile, hence
- * totally ordered, so either the retry sees the operation or the operation
- * sees the waiter. An operation wakes one waiter. A waiter that leaves for any
- * reason (success, close or cancellation) wakes the next one if the channel
- * is still ready, so a wake-up is never lost with the task that received it.
+ * Waiting. A task that has to wait enters its queue, sets the flag that asks
+ * the other side for a wake-up, and only then tries again before it parks. The
+ * flag belongs to the lock of the other side: an operation there is wholly
+ * before the change, and the retry sees it, or after it, and sees the flag. So
+ * one atomic instruction per operation is enough.
+ *
+ * Waking. In each direction at most one woken task is on its way. While it is,
+ * the flag is down, and the side that is ahead works on undisturbed. The woken
+ * task tries its operation, and then wakes the next one if the channel is still
+ * ready. It also does so when it gives up because it was cancelled. So a ready
+ * channel with a waiting task always has a task on its way, and a wake-up is
+ * never lost with the task that received it.
  *
  * Lock order: `lock`, senderLock, receiverLock. The last two are spin locks
  * around a few memory accesses (and a rare growth of the ring); no code that
  * can park or call out runs inside them.
  */
 final class BufferedChannel extends ChannelState.Pad2 {
-    private static final VarHandle SENDER_LOCK, RECEIVER_LOCK;
+    private static final VarHandle SENDER_LOCK, RECEIVER_LOCK, SENT, TAKEN;
     static {
         try {
             var lookup = MethodHandles.lookup();
             SENDER_LOCK = lookup.findVarHandle(ChannelState.Senders.class, "senderLock", int.class);
             RECEIVER_LOCK = lookup.findVarHandle(ChannelState.Receivers.class, "receiverLock", int.class);
+            SENT = lookup.findVarHandle(ChannelState.Senders.class, "sent", long.class);
+            TAKEN = lookup.findVarHandle(ChannelState.Receivers.class, "taken", long.class);
         } catch (ReflectiveOperationException error) { throw new ExceptionInInitializerError(error); }
     }
     /** No value now, and none ever again; both distinct from a queued nil. */
     private static final Object EMPTY = new Object(), END = new Object();
-    // Waiting for another task by spinning is futile on one processor.
-    private static final boolean PARALLEL = Runtime.getRuntime().availableProcessors() > 1
-        && Integer.getInteger("jdk.virtualThreadScheduler.parallelism", 2) > 1;
-    private static final int MAX_WAITS = 4;
-    private static final long FIRST_WAIT_NANOS = 500;
+    /**
+     * Pauses between looks at the other side's counter: at most 2 to 4
+     * microseconds, and less than it takes to fill or drain a small ring.
+     */
+    private final int look;
 
     private static final class Waiter {
         final Thread thread = Thread.currentThread();
         volatile boolean queued; // written with `lock` held
-        boolean woken;           // guarded by `lock`
+        boolean woken;           // guarded by `lock`: taken out of the queue and not yet done
+    }
+    /** The parked tasks of one side; guarded by `lock`. */
+    private static final class Waiters {
+        final ArrayDeque<Waiter> queue = new ArrayDeque<>(2);
+        boolean waking; // a woken task is on its way
+        boolean wanted() { return !waking && !queue.isEmpty(); }
     }
 
     /** Guards the waiter queues and await arms. */
     private final ReentrantLock lock;
-    private final ArrayDeque<Waiter> senders = new ArrayDeque<>(2), receivers = new ArrayDeque<>(2);
+    private final Waiters senders = new Waiters(), receivers = new Waiters();
     private ChannelAwait awaiting; // guarded by `lock`
+    private final Spinning sendSpinning = new Spinning(), receiveSpinning = new Spinning();
 
     BufferedChannel(int capacity, ChannelBuffer buffer, ReentrantLock lock) {
         super(capacity, buffer);
         this.lock = lock;
+        look = Math.clamp(capacity / 4, 1, 128);
     }
 
     private void acquire(VarHandle side) {
         if (!side.compareAndSet(this, 0, 1)) acquireContended(side);
     }
     private void acquireContended(VarHandle side) {
-        for (int spins = 1; ; spins++) {
+        // Looking at the lock takes its cache line, with the counters on it,
+        // from the task that is at work. So look less and less often: the
+        // lock then stays with one task for several values.
+        for (int tries = 1, wait = 1; ; tries++) {
+            if (Spinning.PARALLEL) {
+                Spinning.pause(wait);
+                if (wait < 64) wait <<= 1;
+            }
             if ((int) side.getOpaque(this) == 0 && side.compareAndSet(this, 0, 1)) return;
             // The holder is a few instructions from done, unless the system
             // suspended its processor: then give this one away.
-            if (PARALLEL && (spins & 255) != 0) Thread.onSpinWait();
-            else if (spins < 4096) Thread.yield();
-            else LockSupport.parkNanos(this, 50_000);
+            if (tries >= 256) LockSupport.parkNanos(this, 50_000);
+            else if (!Spinning.PARALLEL || tries >= 16) Thread.yield();
         }
     }
     private void release(VarHandle side) { side.setRelease(this, 0); }
 
     /** Appends a value unless the channel is full. */
     boolean offer(Object value) {
+        boolean waiting;
+        if (sendThin == GATHER && sent - takenSeen >= buffer.length) Spinning.pause(look);
         acquire(SENDER_LOCK);
         try {
             if (closed) throw Chan.sendOnClosed();
             long count = sent;
             if (count - takenSeen >= buffer.length) {
                 takenSeen = taken;
+                sendThin = thin(sendThin, buffer.length - (count - takenSeen));
                 if (count - takenSeen >= buffer.length && !grow(count)) return false;
             }
             int slot = tail;
             buffer.put(slot, value);
             tail = ++slot == buffer.length ? 0 : slot;
-            sent = count + 1;
+            SENT.setRelease(this, count + 1);
+            waiting = receiverWanted;
         } finally { release(SENDER_LOCK); }
-        if (receiversWaiting != 0) wakeReceiver();
+        if (waiting) wakeOne(receivers);
         return true;
     }
 
@@ -113,16 +139,23 @@ final class BufferedChannel extends ChannelState.Pad2 {
     /** Removes the first value, or returns EMPTY. */
     private Object take() {
         Object value;
+        boolean waiting;
+        if (receiveThin == GATHER && taken == sentSeen) Spinning.pause(look);
         acquire(RECEIVER_LOCK);
         try {
             long count = taken;
-            if (count == sentSeen && count == (sentSeen = sent)) return EMPTY;
+            if (count == sentSeen) {
+                sentSeen = sent;
+                receiveThin = thin(receiveThin, sentSeen - count);
+                if (count == sentSeen) return EMPTY;
+            }
             int slot = head;
             value = buffer.take(slot);
             head = ++slot == buffer.length ? 0 : slot;
-            taken = count + 1;
+            TAKEN.setRelease(this, count + 1);
+            waiting = senderWanted;
         } finally { release(RECEIVER_LOCK); }
-        if (sendersWaiting != 0) wakeSender();
+        if (waiting) wakeOne(senders);
         return value;
     }
     /** take(), or END when the channel is closed and drained. */
@@ -157,6 +190,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
                 enqueue(senders, self);
                 if (offer(value)) return;
                 park(self, "channel send interrupted");
+                if (!self.queued && offer(value)) return;
             }
         } finally { leave(senders, self); }
     }
@@ -177,6 +211,7 @@ final class BufferedChannel extends ChannelState.Pad2 {
                 enqueue(receivers, self);
                 if ((value = takeOrEnd()) != EMPTY) return value;
                 park(self, "channel receive interrupted");
+                if (!self.queued && (value = takeOrEnd()) != EMPTY) return value;
             }
         } finally { leave(receivers, self); }
     }
@@ -195,32 +230,44 @@ final class BufferedChannel extends ChannelState.Pad2 {
 
     /**
      * Waits a few microseconds for the channel to become ready; false if it did
-     * not. Parking costs more than that. The wait also looks at the other
-     * side's counter only now and then: a receiver just faster than its sender
-     * would otherwise take the cache line from it for every single value,
-     * while after a pause it finds several. The number of waits follows their
-     * success, so a channel that is mostly idle soon parks after the first.
+     * not. The wait looks at the other side's counter only now and then: a
+     * receiver just faster than its sender would otherwise take the cache line
+     * from it for every single value, while after a pause it finds several. A
+     * small ring cannot hold several, so there the looks are closer together.
      */
     private boolean settle(boolean sending) {
-        if (!PARALLEL) return false;
-        int waits = sending ? sendWaits : receiveWaits;
-        long nanos = FIRST_WAIT_NANOS;
-        for (int i = 0; i < waits; i++, nanos <<= 1) {
-            long start = System.nanoTime();
-            do Thread.onSpinWait(); while (System.nanoTime() - start < nanos);
+        Spinning spinning = sending ? sendSpinning : receiveSpinning;
+        for (int spent = look, budget = Math.max(spinning.budget(), look); spent <= budget; spent += look) {
+            if (Spinning.crowded(spent)) return false;
+            Spinning.pause(look);
             if (sending ? writable() : readable()) {
-                adapt(sending, Math.min(waits + 1, MAX_WAITS));
+                spinning.succeeded();
                 return true;
             }
         }
-        adapt(sending, Math.max(waits - 1, 1));
+        spinning.failed();
         return false;
     }
-    // An unlocked heuristic: a lost update is harmless.
-    private void adapt(boolean sending, int waits) {
-        if (sending) { if (sendWaits != waits) sendWaits = waits; }
-        else if (receiveWaits != waits) receiveWaits = waits;
+
+    /**
+     * One look at the other side's counter shows a side how many operations it
+     * can do before it has to look again. When both sides are equally fast and
+     * the channel is nearly empty (or full), that is one or two each time, and
+     * the cache lines go back and forth for every value. Then the side that is
+     * ahead does better to pause before it looks, as long as many values do
+     * gather in that time. Where they do not, because the senders wait for
+     * answers for example, the next attempts are ever further apart.
+     *
+     * Takes the state after the last look and what this one found, gives the
+     * next state: GATHER to pause before the next look, a number up to
+     * THIN_LOOKS counts poor looks, and negative ones postpone.
+     */
+    private static int thin(int state, long found) {
+        if (state == GATHER) return found >= 4 * THIN ? found > 64 * THIN ? 0 : GATHER : -THIN_LOOKS * 32;
+        if (found == 0 || found >= THIN) return Math.min(state, 0);
+        return state + 1 < THIN_LOOKS ? state + 1 : Spinning.PARALLEL ? GATHER : 0;
     }
+    private static final int THIN = 8, THIN_LOOKS = 8, GATHER = Integer.MAX_VALUE;
 
     // Cancellation interrupts an operation that has to wait, not one that can
     // complete at once (spec 12.5): the caller has just tried it. The attempt
@@ -230,53 +277,68 @@ final class BufferedChannel extends ChannelState.Pad2 {
         if (Thread.currentThread().isInterrupted()) throw new KernelFailure("FutureError", interruption);
         if (self.queued) LockSupport.park(this);
     }
-    private void enqueue(ArrayDeque<Waiter> queue, Waiter self) {
+    private void enqueue(Waiters side, Waiter self) {
         lock.lock();
         try {
             if (self.queued) return;
             self.queued = true;
             // One that was woken but found nothing left keeps its turn.
-            if (self.woken) queue.addFirst(self); else queue.addLast(self);
-            countWaiting();
+            if (self.woken) {
+                self.woken = side.waking = false;
+                side.queue.addFirst(self);
+            } else side.queue.addLast(self);
+            askForWaking();
         } finally { lock.unlock(); }
     }
-    private void leave(ArrayDeque<Waiter> queue, Waiter self) {
+    private void leave(Waiters side, Waiter self) {
+        Waiter next = null;
         lock.lock();
         try {
             if (self.queued) {
-                queue.remove(self);
+                side.queue.remove(self);
                 self.queued = false;
-                countWaiting();
-            }
-            if (!queue.isEmpty() && (queue == senders ? writable() : readable())) wake(queue);
+            } else if (self.woken) side.waking = false;
+            // The flag goes up before the look, as for a task that waits.
+            askForWaking();
+            if (side.wanted() && (side == senders ? writable() : readable())) next = first(side);
         } finally { lock.unlock(); }
+        if (next != null) LockSupport.unpark(next.thread);
     }
-    private void wake(ArrayDeque<Waiter> queue) {
-        Waiter next = queue.pollFirst();
-        if (next == null) return;
+    /** Takes the first waiter out; the caller unparks it, best after it has let go of `lock`. */
+    private Waiter first(Waiters side) {
+        Waiter next = side.queue.pollFirst();
+        next.woken = side.waking = true;
         next.queued = false;
-        next.woken = true;
-        countWaiting();
-        LockSupport.unpark(next.thread);
+        askForWaking();
+        return next;
     }
-    private void wakeReceiver() { wakeOne(receivers); }
-    private void wakeSender() { wakeOne(senders); }
-    private void wakeOne(ArrayDeque<Waiter> queue) {
+    private void wakeOne(Waiters side) {
+        Waiter next = null;
         lock.lock();
         try {
-            wake(queue);
+            if (side.wanted()) next = first(side);
             if (awaiting != null) awaiting.signal();
         } finally { lock.unlock(); }
+        if (next != null) LockSupport.unpark(next.thread);
     }
-    private void countWaiting() {
-        int arms = awaiting == null ? 0 : awaiting.size();
-        receiversWaiting = receivers.size() + arms;
-        sendersWaiting = senders.size() + arms;
+    private void askForWaking() {
+        boolean arms = awaiting != null && awaiting.size() > 0;
+        boolean receiver = arms || receivers.wanted(), sender = arms || senders.wanted();
+        if (receiverWanted != receiver) {
+            acquire(SENDER_LOCK);
+            receiverWanted = receiver;
+            release(SENDER_LOCK);
+        }
+        if (senderWanted != sender) {
+            acquire(RECEIVER_LOCK);
+            senderWanted = sender;
+            release(RECEIVER_LOCK);
+        }
     }
     /** The set of registered await arms changed; `lock` is held. */
     void armsChanged(ChannelAwait arms) {
         awaiting = arms;
-        countWaiting();
+        askForWaking();
     }
 
     void close() {
@@ -287,8 +349,9 @@ final class BufferedChannel extends ChannelState.Pad2 {
                 if (closed) throw new KernelFailure("ChannelClosed", "close of closed channel");
                 closed = true;
             } finally { release(SENDER_LOCK); }
-            while (!senders.isEmpty()) wake(senders);
-            while (!receivers.isEmpty()) wake(receivers);
+            // Each woken task finds the channel ready and wakes the next.
+            if (senders.wanted()) LockSupport.unpark(first(senders).thread);
+            if (receivers.wanted()) LockSupport.unpark(first(receivers).thread);
             if (awaiting != null) awaiting.signal();
         } finally { lock.unlock(); }
     }

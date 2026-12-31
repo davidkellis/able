@@ -104,6 +104,7 @@ var (
 		"RuntimeABI.java",
 		"ScopedCalls.java",
 		"Sizes.java",
+		"Spinning.java",
 		"ScopedGlobals.java",
 		"SemanticTextLinker.java",
 		"ShortBytes.java",

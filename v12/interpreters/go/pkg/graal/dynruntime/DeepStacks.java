@@ -49,7 +49,10 @@ final class DeepStacks {
                     throw new IllegalStateException(unavailable);
                 }
             };
-            return (Thread.Builder.OfVirtual) builder.newInstance(scheduler(factory));
+            ForkJoinPool pool = scheduler(factory);
+            var threads = (Thread.Builder.OfVirtual) builder.newInstance(pool);
+            Spinning.scheduler = pool;
+            return threads;
         } catch (Throwable unavailable) {
             return Thread.ofVirtual();
         }

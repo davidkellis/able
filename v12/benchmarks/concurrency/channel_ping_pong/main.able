@@ -1,0 +1,52 @@
+## Request and reply: 4 clients each ask one server 50_000 questions over
+## buffered channels and wait for every answer. 10 rounds.
+import able.concurrency.{AtomicI64, Channel, WaitGroup}
+import able.time.{Instant}
+
+struct Question { value: i64, answer: Channel i64 }
+
+fn ask(clients: i64, per_client: i64) -> i64 {
+  questions: Channel Question := Channel.new(16)
+  total := AtomicI64.new(0)
+  group := WaitGroup.new()
+  c: i64 := 0
+  while c < clients {
+    group.add(1)
+    spawn do {
+      answer: Channel i64 := Channel.new(1)
+      sum: i64 := 0
+      i: i64 := 0
+      while i < per_client {
+        questions.send(Question { value: i, answer: answer })
+        sum = sum + (answer.receive() or { 0 })
+        i = i + 1
+      }
+      total.fetch_add(sum)
+      group.done()
+    }
+    c = c + 1
+  }
+  spawn do {
+    loop {
+      questions.receive() match {
+        case nil => { break },
+        case question: Question => { question.answer.send(question.value + 1) }
+      }
+    }
+  }
+  group.wait()
+  questions.close()
+  total.load()
+}
+
+fn main() -> void {
+  check: i64 := 0
+  round := 0
+  while round < 10 {
+    start := Instant.now()
+    check = check + ask(4, 50000)
+    print(`round ${round} ns ${start.elapsed().as_nanos()}`)
+    round = round + 1
+  }
+  print(`check ${check}`)
+}
