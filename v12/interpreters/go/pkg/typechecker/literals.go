@@ -226,7 +226,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 			c.infer.set(e, UnknownType{})
 			return nil, UnknownType{}
 		}
-		diag := Diagnostic{Message: fmt.Sprintf("typechecker: undefined identifier '%s'", e.Name), Node: expr}
+		diag := Diagnostic{Message: undefinedIdentifierMessage(env, e.Name), Node: expr}
 		return []Diagnostic{diag}, UnknownType{}
 	default:
 		diag := Diagnostic{Message: fmt.Sprintf("typechecker: unsupported expression %T", expr), Node: expr}
@@ -553,7 +553,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			c.infer.set(e.Callee, UnknownType{})
 		} else {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: undefined identifier '%s'", ident.Name),
+				Message: undefinedIdentifierMessage(env, ident.Name),
 				Node:    e.Callee,
 			})
 		}

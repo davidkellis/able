@@ -1,0 +1,25 @@
+package main
+
+import able.std
+
+## What to write is said where a name means nothing, or a type stays open.
+
+struct Point { left: i64, top: i64 }
+
+interface Unit for Self { fn unit() -> Self }
+interface Other for Self { fn unit() -> Self }
+impl Unit for Point { fn unit() { Point { left: 1, top: 1 } } }
+impl Other for Point { fn unit() { Point { left: 0, top: 1 } } }
+
+fn first_of<T>(items: Array T) -> T { items[0]!! }
+
+fn main() {
+  seen := HashSet.new()
+  given: HashSet String := std.HashSet.new()
+  Point { left: 1, top: 2 } match { case { left: x } => print("matched") }
+  log := []
+  [1, 2].each { n => log.push(n) }
+  print(Point.unit())
+  ## One report: the open T of the refused call is not taken for a type here.
+  print(first_of("text") + 1)
+}

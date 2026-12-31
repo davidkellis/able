@@ -123,6 +123,7 @@ func TestSyntaxErrorsNameTheirPlace(t *testing.T) {
 		{"union State =\n  Waiting\n  | Done { value: String }\n", "parser: syntax error: a union lists types; declare `struct Done { ... }` by itself and name it here (line 3, column 3)"},
 		{"fn f(a: i64, b := 3) { a + b }\n", "parser: syntax error: a parameter has no default value; let `b` be a `?T`, which a call may omit at the end, or write a second `fn` without it (line 1, column 16)"},
 		{"fn f(a: i64, b: i64 = 3) { a + b }\n", "parser: syntax error: a parameter has no default value; let `b` be a `?T`, which a call may omit at the end, or write a second `fn` without it (line 1, column 21)"},
+		{"fn f(s: String) {\n  s match { case \"a\" | \"b\" => 1, case _ => 2 }\n}\n", "parser: syntax error: a pattern has no alternatives with `|`; write a clause for each, or a guard: `case x if x == a || x == b => ...` (line 2, column 22)"},
 		{"fn f(a: i64) { a + }\n", "parser: syntax error: near `+ }` (line 1, column 18)"},
 		{"union Kind =\n  | String\n  | i32\n", "parser: syntax error: no `|` stands before the first member of a union (line 2, column 3)"},
 		{"fn main() {\n  y := x +* 2\n}\n", "parser: syntax error: expected identifier (line 2, column 11)"},

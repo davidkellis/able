@@ -63,10 +63,16 @@ func unknownTypeMessage(env *Environment, params []string, name string, owner ty
 		return fmt.Sprintf("typechecker: unknown package '%s' in %s: import it first", name[:dot], name)
 	}
 	message := fmt.Sprintf("typechecker: unknown type '%s'", name)
+	if hint := packageHint(env, name); hint != "" {
+		return message + hint
+	}
 	if similar := similarTypeNames(env, params, name); len(similar) != 0 {
 		return message + "; did you mean " + strings.Join(similar, ", ") + "?"
 	}
 	if owner == "" {
+		if first := name[0]; first >= 'a' && first <= 'z' {
+			return message + "; declare or import it, or write `field::" + name + "` in a pattern to bind a field under another name"
+		}
 		return message + "; declare or import it"
 	}
 	return message + "; declare or import it, or declare a type parameter: " + fmt.Sprintf(string(owner), name)

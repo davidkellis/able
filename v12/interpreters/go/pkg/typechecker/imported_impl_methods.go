@@ -20,6 +20,10 @@ func (c *Checker) ambiguousImplementationMethod(contenders []implementationMetho
 		for _, match := range matches {
 			labels = append(labels, formatImplementationCandidateLabelForAmbiguity(match.spec, object, nil))
 		}
+		if res := c.interfaceFromName(matches[0].spec.InterfaceName); res.err == "" && c.interfaceStaticMethod(res.iface, name) {
+			return fmt.Sprintf("ambiguous method '%s' for %s: %s; only code with one of the bounds can choose: `fn %s_of<T>() where T: %s { T.%s() }`",
+				name, formatType(object), strings.Join(uniqueSortedStrings(labels), ", "), name, matches[0].spec.InterfaceName, name)
+		}
 		return fmt.Sprintf("ambiguous method '%s' for %s: %s; call it through its interface, as in `%s.%s(value, ...)`",
 			name, formatType(object), strings.Join(uniqueSortedStrings(labels), ", "), matches[0].spec.InterfaceName, name)
 	}

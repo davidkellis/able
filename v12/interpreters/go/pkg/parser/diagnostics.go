@@ -131,11 +131,13 @@ func spreadInArray(source []byte, at uint) bool {
 var (
 	inlineVariant    = regexp.MustCompile(`^[^#"]*\bunion\b[^={]*=[^{]*?(\w+)[ \t]*\{`)
 	variantLine      = regexp.MustCompile(`^[ \t]*\|[ \t]*(\w+)[ \t]*\{`)
+	alternatives     = regexp.MustCompile(`\bcase[ \t]+[^:=>|]*[^:=>| \t][ \t]*\|[^>]*=>`)
 	defaultParameter = regexp.MustCompile(`\bfn\b[^"]*\([^)"]*?(\w+)[ \t]*(?::[^,=)]*)?:?=[^)>]`)
 )
 
 // foreignSyntax explains forms of other languages in the line of an error: union
-// members with fields, a `|` before the first, and default values of parameters.
+// members with fields, a `|` before the first, alternatives in a pattern, and default
+// values of parameters.
 func foreignSyntax(source []byte, at uint) string {
 	start := bytes.LastIndexByte(source[:min(at, uint(len(source)))], '\n') + 1
 	line, _, _ := bytes.Cut(source[start:], []byte("\n"))
@@ -146,6 +148,9 @@ func foreignSyntax(source []byte, at uint) string {
 	}
 	if before := bytes.TrimSpace(source[:start]); bytes.HasPrefix(bytes.TrimSpace(line), []byte("|")) && bytes.HasSuffix(before, []byte("=")) {
 		return "no `|` stands before the first member of a union"
+	}
+	if alternatives.Match(line) {
+		return "a pattern has no alternatives with `|`; write a clause for each, or a guard: `case x if x == a || x == b => ...`"
 	}
 	if match := defaultParameter.FindSubmatch(line); match != nil {
 		return fmt.Sprintf("a parameter has no default value; let `%s` be a `?T`, which a call may omit at the end, or write a second `fn` without it", match[1])

@@ -25,7 +25,8 @@ type pendingLocal struct {
 	reported bool // the value has errors of its own; its open type follows from them
 	// deferred is the checker's deferredDepth at the declaration: uses inside
 	// a lambda or spawn body nested in the declaring one do not count.
-	deferred int
+	deferred   int
+	inDeferred bool // such a use was seen, to explain the report
 	// weak holds a type determined only by untyped numeric literals
 	// (`bytes.push(0xC0)`); a later use may still choose the numeric types.
 	weak  Type
@@ -192,6 +193,9 @@ func (c *Checker) pendingLocalRecord(env *Environment, name string) (*pendingLoc
 		if pending.name != name {
 			continue
 		}
+		if pending.deferred < c.deferredDepth {
+			pending.inDeferred = true
+		}
 		if pending.resolved || pending.deferred != c.deferredDepth || !sameBindingType(pending.declared, typ) && (pending.weak == nil || !sameBindingType(pending.weak, typ)) {
 			return nil, nil
 		}
@@ -304,8 +308,12 @@ func (c *Checker) undeterminedLocalDiagnostics(mark int) []Diagnostic {
 		if pending.resolved || pending.reported || pending.weak != nil || !ok || !sameBindingType(pending.declared, typ) {
 			continue
 		}
+		note := ""
+		if pending.inDeferred {
+			note = "; its use in a lambda or `spawn` does not count (spec 5.1.2)"
+		}
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: cannot infer the type of %s from its later uses; annotate it (%s: Type := ...)", pending.name, pending.name),
+			Message: fmt.Sprintf("typechecker: cannot infer the type of %s from its later uses; annotate it (%s: Type := ...)%s", pending.name, pending.name, note),
 			Node:    pending.node,
 		})
 	}

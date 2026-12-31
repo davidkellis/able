@@ -458,6 +458,7 @@ func (c *Checker) applyFunctionCallSignature(
 	if paramCount < compareCount {
 		compareCount = paramCount
 	}
+	fitting := len(diags)
 	for i := 0; i < compareCount; i++ {
 		expected := expectedParams[i]
 		if !argMatches(argTypes[i], expected) {
@@ -473,6 +474,9 @@ func (c *Checker) applyFunctionCallSignature(
 				})
 			}
 		}
+	}
+	if len(diags) > fitting && functionMentionsParameters(fn, functionTypeParameterNames(fn)) {
+		return diags, UnknownType{} // reported: a parameter left open is no type of the caller's
 	}
 	return diags, c.callResultType(fn, argTypes)
 }
