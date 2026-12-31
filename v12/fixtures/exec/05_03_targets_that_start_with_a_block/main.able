@@ -1,0 +1,23 @@
+package main
+
+import able.std
+
+struct Cell { n: i64 }
+
+## A block, `if` or loop gives the value whose element or field is assigned.
+fn main() {
+  xs := [1, 2, 3]
+  do { print("receiver"); xs }[0] += 10
+  loop { break xs }[1] = 20
+  print(xs)
+  a := Cell { n: 1 }
+  b := Cell { n: 2 }
+  if xs.len() > 5 { a } else { b }.n = 7
+  do { a }.n += 1
+  print(`${a} ${b}`)
+
+  ## The same start without a suffix is a condition with a pattern.
+  queue := [Cell { n: 3 }, Cell { n: 4 }]
+  while Cell { n } := queue.pop() { print(if n > 3 { "big" } else { "small" }) }
+  if Cell { n } := [a].first() { print(n) } else { print("no cell") }
+}

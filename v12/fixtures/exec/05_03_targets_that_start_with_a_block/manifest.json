@@ -1,0 +1,13 @@
+{
+  "description": "assignment targets that start with a block, if or loop",
+  "expect": {
+    "stdout": [
+      "receiver",
+      "[11, 20, 3]",
+      "Cell { n: 2 } Cell { n: 7 }",
+      "big",
+      "small",
+      "2"
+    ]
+  }
+}

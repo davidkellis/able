@@ -172,9 +172,13 @@ module.exports = {
     alias($._target_expression, $.postfix_expression),
   ),
 
-  // A postfix expression that does not start with an `if` or a loop: the text
-  // `while N { v } := next() { ... }` holds no assignment to `while N { v }`.
-  _target_expression: $ => seq($.primary_expression, repeat(postfixSuffix($))),
+  // An `if`, a loop or a block is a target only with a suffix (`do { xs }[0]`):
+  // the text `while N { v } := next() { ... }` holds no assignment to
+  // `while N { v }`.
+  _target_expression: $ => choice(
+    seq($.primary_expression, repeat(postfixSuffix($))),
+    seq(alias($._block_primary, $.primary_expression), repeat1(postfixSuffix($))),
+  ),
 
   assignment_operator: _ => choice(...ASSIGN_OPERATORS),
 

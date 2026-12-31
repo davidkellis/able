@@ -4514,60 +4514,128 @@
       ]
     },
     "_target_expression": {
-      "type": "SEQ",
+      "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "primary_expression"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "primary_expression"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "type_arguments"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "call_suffix"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "index_suffix"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "unwrap_suffix"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "propagate_suffix"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "member_access"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "lambda_expression"
+                  },
+                  {
+                    "type": "PREC_DYNAMIC",
+                    "value": -1,
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "block"
+                      },
+                      "named": true,
+                      "value": "source_block"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         },
         {
-          "type": "REPEAT",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
                 "type": "SYMBOL",
-                "name": "type_arguments"
+                "name": "_block_primary"
               },
-              {
-                "type": "SYMBOL",
-                "name": "call_suffix"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "index_suffix"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "unwrap_suffix"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "propagate_suffix"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "member_access"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "lambda_expression"
-              },
-              {
-                "type": "PREC_DYNAMIC",
-                "value": -1,
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
+              "named": true,
+              "value": "primary_expression"
+            },
+            {
+              "type": "REPEAT1",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
                     "type": "SYMBOL",
-                    "name": "block"
+                    "name": "type_arguments"
                   },
-                  "named": true,
-                  "value": "source_block"
-                }
+                  {
+                    "type": "SYMBOL",
+                    "name": "call_suffix"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "index_suffix"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "unwrap_suffix"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "propagate_suffix"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "member_access"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "lambda_expression"
+                  },
+                  {
+                    "type": "PREC_DYNAMIC",
+                    "value": -1,
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "block"
+                      },
+                      "named": true,
+                      "value": "source_block"
+                    }
+                  }
+                ]
               }
-            ]
-          }
+            }
+          ]
         }
       ]
     },
@@ -10118,12 +10186,6 @@
     ],
     [
       "_implementation_references"
-    ],
-    [
-      "pipe_operand_base",
-      "_target_expression",
-      "postfix_expression",
-      "_postfix_expression_without_match"
     ],
     [
       "pipe_operand_base",
