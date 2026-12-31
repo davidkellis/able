@@ -20,7 +20,7 @@ public final class Futures {
     private static final ConcurrentHashMap<Task<?>, Thread> pending = new ConcurrentHashMap<>();
     private static final AtomicInteger activeTasks = new AtomicInteger();
     private static final ThreadLocal<Task<?>> current = new ThreadLocal<>();
-    private static final SwitchPoint singleTask = new SwitchPoint();
+    private static final SwitchPoint singleTask = NativeImage.IMAGE ? null : new SwitchPoint();
     private static final long quantumNanos = 1_000_000;
     private static final class PollBudget {
         long deadline = System.nanoTime() + quantumNanos;
@@ -181,7 +181,13 @@ public final class Futures {
                 MethodHandles.constant(boolean.class, false), MethodHandles.constant(boolean.class, true)));
     }
 
+    // A native executable has no call sites to relink: its code asks this.
+    private static boolean tasks;
+    public static boolean polling() { return tasks; }
+
     private static void enablePolling() {
+        tasks = true;
+        if (NativeImage.IMAGE) return;
         if (!singleTask.hasBeenInvalidated()) SwitchPoint.invalidateAll(new SwitchPoint[]{singleTask});
     }
 

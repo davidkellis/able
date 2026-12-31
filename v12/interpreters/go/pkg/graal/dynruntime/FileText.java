@@ -74,8 +74,6 @@ public final class FileText {
         }
         return Integer.compare(left.length(), right.length());
     }
-    private static final java.lang.invoke.VarHandle WORDS =
-        java.lang.invoke.MethodHandles.byteArrayViewVarHandle(long[].class, java.nio.ByteOrder.LITTLE_ENDIAN);
     private static final long ONES = 0x0101010101010101L, HIGHS = 0x8080808080808080L, LF = 0x0A * ONES, CR = 0x0D * ONES;
 
     /** Chunk-scanned UTF-8 lines; read-ahead belongs to one buffered reader. */
@@ -125,7 +123,7 @@ public final class FileText {
             // Eight bytes per step: a zero byte in word ^ LF or word ^ CR marks
             // a terminator. The lowest flagged byte is always a real match.
             for (; limit - index >= 8; index += 8) {
-                long word = (long) WORDS.get(data, index);
+                long word = StringStorage.word(data, index);
                 long lf = word ^ LF, cr = word ^ CR;
                 long hits = ((lf - ONES) & ~lf | (cr - ONES) & ~cr) & HIGHS;
                 if (hits != 0) {

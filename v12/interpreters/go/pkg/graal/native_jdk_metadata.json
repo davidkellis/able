@@ -1,0 +1,34 @@
+{
+  "reflection": [
+    {"condition": {"typeReached": "able.prog.DeepStacks"}, "type": "jdk.internal.misc.CarrierThread", "methods": [{"name": "<init>", "parameterTypes": ["java.util.concurrent.ForkJoinPool"]}]},
+    {"condition": {"typeReached": "able.prog.DeepStacks"}, "type": "java.lang.Thread", "fields": [{"name": "holder"}]},
+    {"condition": {"typeReached": "able.prog.DeepStacks"}, "type": "java.lang.Thread$FieldHolder", "fields": [{"name": "stackSize"}]},
+    {"condition": {"typeReached": "able.prog.DeepStacks"}, "type": "java.lang.ThreadBuilders$VirtualThreadBuilder", "methods": [{"name": "<init>", "parameterTypes": ["java.util.concurrent.Executor"]}]},
+
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "java.lang.NoSuchFieldError", "jniAccessible": true},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "java.lang.NoSuchMethodError", "jniAccessible": true},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "java.lang.String", "jniAccessible": true, "methods": [{"name": "<init>", "parameterTypes": ["byte[]", "java.nio.charset.Charset"]}]},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "java.nio.charset.StandardCharsets", "jniAccessible": true, "fields": [{"name": "UTF_8"}]},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "java.io.FileDescriptor", "jniAccessible": true, "fields": [{"name": "fd"}], "methods": [{"name": "<init>", "parameterTypes": []}]},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "java.nio.channels.spi.SelectorProvider", "jniAccessible": true, "methods": [{"name": "provider", "parameterTypes": []}]},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "sun.nio.ch.FileChannelImpl", "jniAccessible": true, "allDeclaredFields": true, "methods": [
+      {"name": "open", "parameterTypes": ["java.io.FileDescriptor", "java.lang.String", "boolean", "boolean", "boolean", "boolean", "java.io.Closeable"]},
+      {"name": "setUninterruptible", "parameterTypes": []}]},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "sun.nio.ch.SourceChannelImpl", "jniAccessible": true, "allDeclaredFields": true, "methods": [{"name": "<init>", "parameterTypes": ["java.nio.channels.spi.SelectorProvider", "java.io.FileDescriptor"]}]},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "sun.nio.ch.SinkChannelImpl", "jniAccessible": true, "allDeclaredFields": true, "methods": [{"name": "<init>", "parameterTypes": ["java.nio.channels.spi.SelectorProvider", "java.io.FileDescriptor"]}]},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "sun.nio.ch.ChannelInputStream", "jniAccessible": true, "allDeclaredFields": true},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "sun.nio.ch.ChannelOutputStream", "jniAccessible": true, "allDeclaredFields": true},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "java.io.FileInputStream", "jniAccessible": true, "allDeclaredFields": true},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "java.io.FileOutputStream", "jniAccessible": true, "allDeclaredFields": true},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "java.io.FilterInputStream", "jniAccessible": true, "allDeclaredFields": true},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "java.io.FilterOutputStream", "jniAccessible": true, "allDeclaredFields": true},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "java.io.BufferedInputStream", "jniAccessible": true, "allDeclaredFields": true},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "java.io.BufferedOutputStream", "jniAccessible": true, "allDeclaredFields": true},
+    {"condition": {"typeReached": "able.prog.NativeOS"}, "type": "java.io.PrintStream", "jniAccessible": true, "allDeclaredFields": true}
+  ],
+  "resources": [
+    {"glob": "META-INF/services/*"},
+    {"condition": {"typeReached": "java.net.IDN"}, "module": "java.base", "glob": "sun/net/idn/uidna.spp"},
+    {"condition": {"typeReached": "java.net.IDN"}, "module": "java.base", "glob": "jdk/internal/icu/impl/data/icudt76b/*"}
+  ]
+}

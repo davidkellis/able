@@ -19,7 +19,7 @@ func runJVMBuild(config buildConfig, program executable) int {
 	if launcher == "" {
 		outputDir := config.OutputDir
 		if outputDir == "" {
-			outputDir = defaultBuildOutputDir(program, config.WithTests)
+			outputDir = defaultBuildOutputDir(program, config)
 		}
 		launcher = filepath.Join(outputDir, sanitizePathSegment(program.pkg))
 	}

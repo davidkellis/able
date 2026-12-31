@@ -10,8 +10,9 @@ import (
 
 // Static package instances are shared across independently compiled dynamic
 // consumers. Dynamic declarations keep their existing generation-owned cells.
+// A native executable has no such consumers: its code uses the fields.
 func nativeModuleKey(scope *globalScope) string {
-	if scope == nil || scope.dynamic || scope.home == nil || scopedProgram == nil {
+	if nativeImage || scope == nil || scope.dynamic || scope.home == nil || scopedProgram == nil {
 		return ""
 	}
 	// Reparsed helpers may see the producing dynamic entry as a static scope.

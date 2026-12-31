@@ -32,6 +32,7 @@ func Run(args []string) int {
 	checkMode := fs.String("typecheck", "off", "source checking: off, warn, or strict (runtime source remains dynamic)")
 	withTests := fs.Bool("with-tests", false, "include test modules in the package build/check profile")
 	quiet := fs.Bool("quiet", false, "do not report the written jar")
+	native := fs.Bool("native", false, "write the jar for native-image; refuse a program that loads code at run time")
 	contextEntry := fs.String("context-entry", "", "entry whose module resolution context is inherited")
 	dynamicRoute := fs.String("dynamic-route", "", "parse the destination of a runtime package definition")
 	dynamicPackage := fs.String("dynamic-package", "", "compile a source-backed dynamic package at runtime")
@@ -77,6 +78,9 @@ func Run(args []string) int {
 	previousProfile := compilerIncludeTests
 	compilerIncludeTests = *withTests
 	defer func() { compilerIncludeTests = previousProfile }()
+	previousNative := nativeImage
+	nativeImage = *native
+	defer func() { nativeImage = previousNative }()
 	previousGeneric := incomingDynamicGeneric
 	defer func() { incomingDynamicGeneric = previousGeneric }()
 	var genericErr error
@@ -159,7 +163,10 @@ func Run(args []string) int {
 				fmt.Fprintln(os.Stderr, diagnosticErr)
 			}
 		}
-		if incomingScopedProgram != nil || *dynamicSource || *dynamicEval || *dynamicRoute != "" || *dynamicPackage != "" {
+		var refused *notNativeError
+		if errors.As(err, &refused) {
+			fmt.Fprintf(os.Stderr, "able build: %v\n", err)
+		} else if incomingScopedProgram != nil || *dynamicSource || *dynamicEval || *dynamicRoute != "" || *dynamicPackage != "" {
 			fmt.Fprintln(os.Stderr, err)
 		} else {
 			fmt.Fprintln(os.Stderr, describeCompileFailure(err))

@@ -13,17 +13,13 @@ public final class Diagnostics {
     private static final ConcurrentHashMap<String, String[]> sources = new ConcurrentHashMap<>();
 
     public static void register(Class<?> program) {
-        ClassLoader loader = program.getClassLoader();
-        String name = loader == null ? "" : loader.getName();
-        sources.computeIfAbsent(name == null ? "" : name, ignored -> {
+        sources.computeIfAbsent(loaderName(NativeImage.IMAGE || program.getClassLoader() == null ? null : program.getClassLoader().getName()), ignored -> {
             ArrayList<String> positions = new ArrayList<>();
             positions.add("");
             // A parent-first resource lookup could select another artifact's
             // unrelated numeric site IDs. Read the defining JAR directly.
             try {
-                var location = program.getProtectionDomain().getCodeSource().getLocation();
-                var resource = new java.net.URL("jar:" + location.toExternalForm() + "!/META-INF/able-source-sites");
-                try (var input = resource.openStream();
+                try (var input = sites(program);
                      var reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
                     if (!"ABLE-SOURCE-SITES-1".equals(reader.readLine())) return new String[0];
                     for (String line; (line = reader.readLine()) != null;) {
@@ -35,6 +31,15 @@ public final class Diagnostics {
             }
             return positions.toArray(String[]::new);
         });
+    }
+
+    // A native executable has one program and no loaders to tell apart.
+    private static String loaderName(String name) { return NativeImage.IMAGE || name == null ? "" : name; }
+
+    private static java.io.InputStream sites(Class<?> program) throws java.io.IOException {
+        if (NativeImage.IMAGE) return Diagnostics.class.getResourceAsStream("/META-INF/able-source-sites");
+        var location = program.getProtectionDomain().getCodeSource().getLocation();
+        return new java.net.URL("jar:" + location.toExternalForm() + "!/META-INF/able-source-sites").openStream();
     }
 
     public static void uncaught(Throwable error, Class<?> program) {
@@ -53,8 +58,7 @@ public final class Diagnostics {
             if ((!ProgramParts.programClass(frame.getClassName()) &&
                  !frame.getClassName().startsWith("able.prog.Program$ArgumentProfile$")) ||
                 frame.getMethodName().equals("main")) continue;
-            String loader = frame.getClassLoaderName();
-            String[] positions = sources.get(loader == null ? "" : loader);
+            String[] positions = sources.get(loaderName(frame.getClassLoaderName()));
             int site = frame.getLineNumber();
             if (positions == null || site <= 0 || site >= positions.length) continue;
             for (String position : positions[site].split("\n")) {

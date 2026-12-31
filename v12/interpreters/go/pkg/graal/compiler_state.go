@@ -57,11 +57,11 @@ func init() {
 		&splitSerial, &methodTargets, &methodTargetNames, &callableKeys, &visibleMethods, &methodValues, &namedGenericValues, &nominalViews, &breakResults,
 		&openArraysNeeded, &openTextPrepared, &nilHandlerScopes, &allFunctionSpecs, &checkerSpoke, &recursiveBodies,
 		&sourceDirectory, &scopedProgram, &incomingScopedProgram, &scopedCallsNeeded, &semanticProjectionClasses,
-		&compoundOperands, &sourceSites, &sourceSiteIDs, &sourceOrigins, &inlineSourceOrigins, &specViews,
+		&compoundOperands, &sourceSites, &siteNodes, &sourceSiteIDs, &sourceOrigins, &inlineSourceOrigins, &specViews,
 		&callingLambdas, &testAudit, &compilerIncludeTests, &definitionValues, &definitionKinds, &definitionTypes,
 		&allUnions, &allStructs, &bodyEvidence, &captureBoundCache, &captureCombos, &captureRoutes, &implCaptureFns,
 		&pendingImplRoutes, &designationRegionOf, &releaseRootOnce, &releaseRoot, &releaseRootError,
-		&releaseDeclarationPaths, &closedJar, &expansionVerdicts, &smallBodies,
+		&releaseDeclarationPaths, &closedJar, &nativeImage, &expansionVerdicts, &smallBodies,
 	}
 	toolchainState = []any{&nativeOSOnce, &nativeOSBinary, &nativeOSError, &dynClassesOnce, &dynClasses, &dynClassesErr}
 	startValues = map[any]reflect.Value{}

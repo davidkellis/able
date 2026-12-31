@@ -71,7 +71,7 @@ func (g *gen) projectSemanticMode(want valType, at ast.Node, mode semanticProjec
 		result = outcomeType(kindResult, want)
 	}
 	desc := methodDesc([]valType{fieldValueType()}, result)
-	if g.nominalClass != "" {
+	if g.nominalClass != "" && !nativeImage {
 		g.a.linkGenerated("$project", desc, g.nameNominalView("project", want, class))
 		return nil
 	}

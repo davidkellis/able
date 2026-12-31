@@ -20,14 +20,25 @@ public final class SemanticTextLinker {
 
     // The defining archive, not a parent-first resource lookup.
     private static java.util.Map<String, String> read(Class<?> owner) {
-        var views = new java.util.HashMap<String, String>();
+        if (NativeImage.IMAGE) {
+            try (var input = SemanticTextLinker.class.getResourceAsStream("/META-INF/able-jvm-nominal-views")) {
+                return views(input);
+            } catch (java.io.IOException failure) {
+                throw new IllegalStateException("cannot read nominal views", failure);
+            }
+        }
         try (var jar = new java.util.zip.ZipFile(java.nio.file.Path.of(owner.getProtectionDomain().getCodeSource().getLocation().toURI()).toFile());
                 var input = jar.getInputStream(jar.getEntry("META-INF/able-jvm-nominal-views"))) {
-            for (String line : new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\n"))
-                if (!line.isEmpty()) views.put(line.substring(0, line.indexOf('\t')), line.substring(line.indexOf('\t') + 1));
+            return views(input);
         } catch (java.io.IOException | java.net.URISyntaxException failure) {
             throw new IllegalStateException("cannot read nominal views", failure);
         }
+    }
+
+    private static java.util.Map<String, String> views(java.io.InputStream input) throws java.io.IOException {
+        var views = new java.util.HashMap<String, String>();
+        for (String line : new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\n"))
+            if (!line.isEmpty()) views.put(line.substring(0, line.indexOf('\t')), line.substring(line.indexOf('\t') + 1));
         return views;
     }
 

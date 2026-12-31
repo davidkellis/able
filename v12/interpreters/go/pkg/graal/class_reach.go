@@ -33,13 +33,24 @@ type reachMethod struct {
 	name, desc string
 	access     uint16
 	code       []int // the constants its code names
+	at         []int // where, for each
+	lines      []sourcePosition
 	casts      []int // the classes its code only tests for, or makes arrays of
 	reached    bool
 	source     *byte // the bytes it was read from
 }
 
+type reachField struct {
+	name   string
+	access uint16
+}
+
 type reachClass struct {
 	name     string
+	access   uint16
+	fields   []reachField
+	file     string // where Java code was written
+	metadata string // hostMetadataField
 	super    string
 	supers   []string // superclass and interfaces
 	methods  []*reachMethod
@@ -73,6 +84,7 @@ type reachAnalysis struct {
 
 	classes    map[string]*reachClass
 	entries    map[string][]byte // reached jar entries
+	byName     map[string]bool   // classes that strings name
 	called     map[string]bool   // name and type of virtual calls
 	named      map[string]bool   // strings, true if they can name any method
 	calls      int               // grows with called, named and Program
@@ -82,21 +94,30 @@ type reachAnalysis struct {
 	absent     map[string][3]string // owner, name and type of methods of classes that load does not know
 	everything string               // why the program can reach everything
 	err        error
-	current    string
-	why        map[string]string // by what each thing was reached, when debugging
+	current    reachCause
+	why        map[string]reachCause // by what each thing was reached, when asked for
+}
+
+// reachCause is a thing that reaches another: a method, at an instruction, or
+// something found by its name.
+type reachCause struct {
+	name   string
+	class  *reachClass
+	method *reachMethod
+	pc     int
 }
 
 func newReachAnalysis() *reachAnalysis {
-	r := &reachAnalysis{classes: map[string]*reachClass{}, entries: map[string][]byte{}, called: map[string]bool{},
+	r := &reachAnalysis{classes: map[string]*reachClass{}, entries: map[string][]byte{}, byName: map[string]bool{}, called: map[string]bool{},
 		named: map[string]bool{}, missing: map[string]string{}, absent: map[string][3]string{}, calls: 1}
-	if deadCodeDebug() {
-		r.why = map[string]string{}
+	if deadCodeDebug() || nativeImage {
+		r.why = map[string]reachCause{}
 	}
 	return r
 }
 
 func (r *reachAnalysis) note(name string) {
-	if r.why != nil && r.why[name] == "" {
+	if r.why != nil && r.why[name].name == "" {
 		r.why[name] = r.current
 	}
 }
@@ -180,7 +201,7 @@ func (r *reachAnalysis) javaTypes(class, at *reachClass, seen map[string]bool) {
 
 // main reaches the program's entry.
 func (r *reachAnalysis) main() {
-	r.current = "(entry)"
+	r.current = reachCause{name: "(entry)"}
 	r.member(programClass, "main", "([Ljava/lang/String;)V")
 }
 
@@ -190,7 +211,7 @@ func (r *reachAnalysis) run() {
 		if len(r.pending) != 0 {
 			next := r.pending[len(r.pending)-1]
 			r.pending = r.pending[:len(r.pending)-1]
-			r.current = next.class.name + "." + next.method.name + next.method.desc
+			r.current = reachCause{next.class.name + "." + next.method.name + next.method.desc, next.class, next.method, 0}
 			r.follow(next)
 			continue
 		}
@@ -220,12 +241,12 @@ func (r *reachAnalysis) dispatch(class *reachClass) {
 		key := method.name + method.desc
 		switch virtual := class.made && method.access&0x000a == 0 && method.name[0] != '<'; {
 		case virtual && r.called[key]:
-			r.current = "call " + key
+			r.current = reachCause{name: "call " + key}
 		case r.nameable(class, method.name):
-			r.current = "name " + method.name
+			r.current = reachCause{name: "name " + method.name}
 		case virtual && (class.javaWide || class.java[method.name] || objectMethods[key]), method.name == "<clinit>",
 			class.super == "java/lang/Enum" && method.name == "values": // Enum.valueOf and EnumMap call it
-			r.current = class.name
+			r.current = reachCause{name: class.name}
 		default:
 			continue
 		}
@@ -285,6 +306,7 @@ func (r *reachAnalysis) make(name string) *reachClass {
 
 // whole reaches a class that the runtime uses through reflection.
 func (r *reachAnalysis) whole(name string) {
+	r.byName[name] = true
 	if class := r.make(name); class != nil && class.name != programClass {
 		for _, method := range class.methods {
 			r.reach(class, method)
@@ -343,7 +365,7 @@ func (r *reachAnalysis) retry() {
 	}
 	missing, absent := r.missing, r.absent
 	r.missing, r.absent = map[string]string{}, map[string][3]string{}
-	r.current = "(late)"
+	r.current = reachCause{name: "(late)"}
 	for _, name := range sortedKeys(missing) {
 		r.member(programClass, name, missing[name])
 	}
@@ -398,7 +420,8 @@ func (r *reachAnalysis) follow(next reachedMethod) {
 			}
 		}
 	}
-	for _, index := range next.method.code {
+	for i, index := range next.method.code {
+		r.current.pc = next.method.at[i]
 		visit(index)
 	}
 	for _, index := range next.method.casts {
@@ -465,11 +488,24 @@ func (r *reachAnalysis) jarEntry(name string) {
 	}
 }
 
+// causes are the steps by which the analysis came to name, the last one first.
+func (r *reachAnalysis) causes(name string) []reachCause {
+	var steps []reachCause
+	for seen := map[string]bool{name: true}; ; {
+		cause := r.why[name]
+		if cause.name == "" || seen[cause.name] || len(steps) == 60 {
+			return steps
+		}
+		steps = append(steps, cause)
+		name, seen[cause.name] = cause.name, true
+	}
+}
+
 // chain says how the analysis came to name.
 func (r *reachAnalysis) chain(name string) string {
 	parts := []string{name}
-	for at := r.why[name]; at != "" && len(parts) < 60 && !slices.Contains(parts, at); at = r.why[at] {
-		parts = append(parts, at)
+	for _, cause := range r.causes(name) {
+		parts = append(parts, cause.name)
 	}
 	return strings.Join(parts, "\n    <- ")
 }

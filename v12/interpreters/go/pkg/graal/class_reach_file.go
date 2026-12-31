@@ -88,7 +88,7 @@ func readReachClass(body []byte) (_ *reachClass, err error) {
 		}
 	}
 	class.mentions = pool.classes()
-	in.u2() // access
+	class.access = uint16(in.u2())
 	class.name = pool.text(pool.first(in.u2()))
 	if super := in.u2(); super != 0 {
 		class.super = pool.text(pool.first(super))
@@ -98,8 +98,14 @@ func readReachClass(body []byte) (_ *reachClass, err error) {
 		class.supers = append(class.supers, pool.text(pool.first(in.u2())))
 	}
 	for range in.u2() {
-		in.at += 6
-		in.attributes(pool, func(string) {})
+		field := reachField{access: uint16(in.u2()), name: pool.text(in.u2())}
+		class.fields = append(class.fields, field)
+		in.at += 2
+		in.attributes(pool, func(name string) {
+			if name == "ConstantValue" && field.name == hostMetadataField {
+				class.metadata = pool.text(pool.first(in.u2()))
+			}
+		})
 	}
 	for range in.u2() {
 		method := &reachMethod{access: uint16(in.u2())}
@@ -107,12 +113,15 @@ func readReachClass(body []byte) (_ *reachClass, err error) {
 		class.native = class.native || method.access&0x0100 != 0
 		in.attributes(pool, func(name string) {
 			if name == "Code" {
-				method.readCode(body[in.at:], 0, nil)
+				method.readCode(pool, body[in.at:], 0, nil)
 			}
 		})
 		class.methods = append(class.methods, method)
 	}
 	in.attributes(pool, func(name string) {
+		if name == "SourceFile" {
+			class.file = pool.text(in.u2())
+		}
 		if name != "BootstrapMethods" {
 			return
 		}
@@ -163,7 +172,7 @@ func (p *reachPool) classes() []string {
 // readCode reads which constants the content of a Code attribute names. wide
 // gives the indices past the 16 bits of a class file by their offset, which
 // counts from base bytes before the content.
-func (m *reachMethod) readCode(body []byte, base int, wide map[int]int) {
+func (m *reachMethod) readCode(pool *reachPool, body []byte, base int, wide map[int]int) {
 	index := func(at int) int {
 		if index, found := wide[base+at]; found {
 			return index
@@ -179,9 +188,9 @@ func (m *reachMethod) readCode(body []byte, base int, wide map[int]int) {
 		}
 		switch op := code[pc]; {
 		case op == 0x12:
-			m.code = append(m.code, int(code[pc+1]))
+			m.code, m.at = append(m.code, int(code[pc+1])), append(m.at, pc)
 		case op == 0x13 || op == 0x14 || op >= 0xb2 && op <= 0xbb:
-			m.code = append(m.code, index(8+pc+1))
+			m.code, m.at = append(m.code, index(8+pc+1)), append(m.at, pc)
 		case op == 0xbd || op == 0xc0 || op == 0xc1 || op == 0xc5:
 			m.casts = append(m.casts, index(8+pc+1))
 		}
@@ -194,6 +203,19 @@ func (m *reachMethod) readCode(body []byte, base int, wide map[int]int) {
 			m.casts = append(m.casts, caught)
 		}
 		at += 8
+	}
+	in := &classReader{body, at}
+	for count := in.u2(); count > 0; count-- {
+		name := pool.text(index(in.at))
+		in.at += 2
+		end := in.u4()
+		end += in.at
+		if name == "LineNumberTable" {
+			for range in.u2() {
+				m.lines = append(m.lines, sourcePosition{pc: in.u2(), site: in.u2()})
+			}
+		}
+		in.at = end
 	}
 }
 

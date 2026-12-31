@@ -60,6 +60,7 @@ func (g *gen) source(node ast.Node) func() {
 	id := sourceSiteIDs[location]
 	if id == 0 {
 		sourceSites = append(sourceSites, location)
+		g.noteSiteNode(node)
 		id = len(sourceSites)
 		sourceSiteIDs[location] = id
 	}

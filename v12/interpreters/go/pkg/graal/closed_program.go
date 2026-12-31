@@ -33,6 +33,7 @@ type closedBuild struct {
 	hosts    map[string][]byte // compiled host classes
 	externs  map[string]*javaExtern
 	compiled map[*javaExtern]bool
+	refused  error // why the program is open, for a native executable
 }
 
 // closedJar says that the jar of the last compilation is that of a closed
@@ -44,7 +45,7 @@ var closedJar bool
 func closedProgram(build *programBuild, fns []*fnSig) ([]byte, bool, error) {
 	closedJar = false
 	if activeDeadCode == nil {
-		return nil, false, nil
+		return nil, false, notNative("the compiler could not work out what the program reaches.")
 	}
 	c := &closedBuild{programBuild: build, pool: &reachPool{},
 		externs: map[string]*javaExtern{}, compiled: map[*javaExtern]bool{}}
@@ -54,9 +55,18 @@ func closedProgram(build *programBuild, fns []*fnSig) ([]byte, bool, error) {
 		if err != nil || jar != nil {
 			return jar, true, err
 		}
+		if nativeImage {
+			if c.refused != nil {
+				return nil, false, c.refused
+			}
+			return nil, false, notNative("the compiler could not work out what the program reaches (" + reason + ").")
+		}
 		if deadCodeDebug() {
 			fmt.Fprintf(os.Stderr, "ablegraal: open program: %s\n", reason)
 		}
+	}
+	if nativeImage {
+		return nil, false, notNative("the compiler could not work out what the program reaches.")
 	}
 	build.closed = false
 	blanketPending = append(blanketPending, activeDeadCode.demand.takeAdmitted()...)
@@ -117,6 +127,9 @@ func (c *closedBuild) complete(r *reachAnalysis) (open string, err error) {
 			if deadCodeDebug() {
 				fmt.Fprintf(os.Stderr, "ablegraal: %s\n", r.chain(r.everything))
 			}
+			if r.everything != "" {
+				c.refused = r.refusal()
+			}
 			return r.everything, r.err
 		}
 		lowered := false
@@ -158,7 +171,7 @@ func (c *closedBuild) update(r *reachAnalysis) {
 			continue
 		}
 		next := &reachMethod{name: method.name, desc: method.desc, access: method.access, source: &method.attribute[0]}
-		next.readCode(method.attribute[6:], 6, method.wide)
+		next.readCode(c.pool, method.attribute[6:], 6, method.wide)
 		if i == len(program.methods) {
 			program.methods = append(program.methods, next)
 			continue
@@ -280,6 +293,11 @@ func (c *closedBuild) jar(r *reachAnalysis) ([]byte, string, error) {
 	}
 	for name, body := range r.entries {
 		files[name] = body
+	}
+	if nativeImage {
+		if err := c.addNativeMetadata(r, files); err != nil {
+			return nil, "", err
+		}
 	}
 	if len(sourceSites) > 65535 {
 		return nil, "", fmt.Errorf("%s: program exceeds JVM source site limit", c.file)

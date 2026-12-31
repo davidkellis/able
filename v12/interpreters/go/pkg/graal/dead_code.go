@@ -434,6 +434,9 @@ func planDeadCode(modules []deadCodeModule, seed *deadCodePlan) *deadCodePlan {
 			fmt.Fprintf(os.Stderr, "ablegraal: reachable %s\n", strings.Join(chain, " <- "))
 		}
 	}
+	if nativeImage {
+		dynamic = false // The closed build finds whether main reaches it, and where.
+	}
 	if dynamic || mode == "late" || seed != nil && seed.late != nil {
 		plan.late = &lateBodies{}
 		plan.libraries = activeLinkedLibraries()

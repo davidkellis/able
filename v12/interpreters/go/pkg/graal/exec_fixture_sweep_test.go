@@ -29,6 +29,9 @@ import (
 //
 // It takes several minutes, so it runs only with ABLE_GRAAL_FIXTURE_SWEEP=1.
 // ABLE_GRAAL_FIXTURE_FILTER limits it to fixture names containing a substring.
+// ABLE_GRAAL_FIXTURE_NATIVE=1 compiles for native-image and runs that jar on the
+// JVM: it tests the code and the metadata made for native executables without
+// building them (native_metadata_test.go), and skips programs that are refused.
 // ABLEGRAAL must name a built ablegraal binary.
 func TestGraalExecFixtureSweep(t *testing.T) {
 	if os.Getenv("ABLE_GRAAL_FIXTURE_SWEEP") != "1" {
@@ -133,7 +136,12 @@ func runGraalExecFixture(t *testing.T, compiler, java, dir string) {
 	jar := filepath.Join(t.TempDir(), "fixture.jar")
 	expectDiagnostics := len(manifest.Expect.TypecheckDiagnostics) > 0
 	entry := cmp.Or(manifest.Entry, "main.able")
-	compile := exec.Command(compiler, "-o", jar, "-typecheck", "strict", entry)
+	arguments := []string{"-o", jar, "-typecheck", "strict", entry}
+	native := os.Getenv("ABLE_GRAAL_FIXTURE_NATIVE") == "1"
+	if native {
+		arguments = append([]string{"-native"}, arguments...)
+	}
+	compile := exec.Command(compiler, arguments...)
 	compile.Dir, compile.Env = dir, env
 	compileOutput, compileErr := compile.CombinedOutput()
 	if expectDiagnostics {
@@ -147,12 +155,21 @@ func runGraalExecFixture(t *testing.T, compiler, java, dir string) {
 		}
 		return
 	}
+	if native && compileErr != nil && strings.Contains(string(compileOutput), "A native executable cannot load code.") {
+		t.Skipf("refused: %s", firstLines(string(compileOutput), 3))
+	}
 	if compileErr != nil {
 		t.Fatalf("compile: %v\n%s", compileErr, firstLines(string(compileOutput), 5))
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	run := exec.CommandContext(ctx, java, "-jar", jar)
+	runArguments := []string{"-jar", jar}
+	if native {
+		trace := nativeTrace(t, java)
+		runArguments = append([]string{trace.option()}, runArguments...)
+		defer trace.check(t, jar)
+	}
+	run := exec.CommandContext(ctx, java, runArguments...)
 	run.Dir, run.Env = dir, env
 	var stdout, stderr bytes.Buffer
 	run.Stdout, run.Stderr = &stdout, &stderr

@@ -17,6 +17,9 @@ type buildConfig struct {
 	BundleRuntime bool
 	SkipTypecheck bool
 	ShowHelp      bool
+	Native        bool   // one executable file, made with native-image
+	Small         bool   // optimize it for size
+	Quick         bool   // build it fast
 	Target        string // "jvm" (default): the Graal compiler
 }
 
@@ -44,6 +47,11 @@ func runBuild(args []string) int {
 		return 1
 	}
 
+	if err := checkNativeOptions(config); err != nil {
+		fmt.Fprintf(os.Stderr, "able build: %v\n", err)
+		return 1
+	}
+
 	programs, err := resolveBuildPrograms(remaining)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "able build: %v\n", err)
@@ -55,7 +63,11 @@ func runBuild(args []string) int {
 		return 1
 	}
 	for _, program := range programs {
-		if code := runJVMBuild(config, program); code != 0 {
+		build := runJVMBuild
+		if config.Native {
+			build = runNativeBuild
+		}
+		if code := build(config, program); code != 0 {
 			return code
 		}
 	}
@@ -88,6 +100,12 @@ func parseBuildArguments(args []string) (buildConfig, []string, error) {
 			config.Target = strings.TrimPrefix(arg, "--target=")
 		case arg == "--with-tests":
 			config.WithTests = true
+		case arg == "--native":
+			config.Native = true
+		case arg == "--small":
+			config.Small = true
+		case arg == "--quick":
+			config.Quick = true
 		case arg == "--bundle-runtime":
 			config.BundleRuntime = true
 		case arg == "--no-typecheck":
@@ -170,16 +188,20 @@ func resolveBuildPrograms(args []string) ([]executable, error) {
 	return []executable{{pkg: name, file: entry}}, nil
 }
 
-func defaultBuildOutputDir(program executable, withTests bool) string {
+func defaultBuildOutputDir(program executable, config buildConfig) string {
 	base := filepath.Dir(program.file)
 	if envRoot := strings.TrimSpace(os.Getenv("ABLE_BUILD_ROOT")); envRoot != "" {
 		base = envRoot
 	} else if cwd, err := os.Getwd(); err == nil && cwd != "" {
 		base = cwd
 	}
-	subdir := filepath.Join("target", "jvm")
-	if withTests {
-		subdir = filepath.Join("target", "test", "jvm")
+	kind := "jvm"
+	if config.Native {
+		kind = "native"
+	}
+	subdir := filepath.Join("target", kind)
+	if config.WithTests {
+		subdir = filepath.Join("target", "test", kind)
 	}
 	if program.target {
 		subdir = filepath.Join(subdir, sanitizePathSegment(program.pkg))
@@ -196,7 +218,14 @@ func printBuildUsage() {
 	fmt.Fprintln(os.Stderr, "Compiles with the Graal compiler to <out>/<name>.jar plus an executable")
 	fmt.Fprintln(os.Stderr, "launcher <out>/<name>. (The legacy Go target is archived.)")
 	fmt.Fprintln(os.Stderr, "Options:")
-	fmt.Fprintln(os.Stderr, "  -o, --out <dir>   output directory (default: ./target/jvm[/<target>])")
+	fmt.Fprintln(os.Stderr, "      --native      write one executable file <out>/<name> that needs no Java and starts")
+	fmt.Fprintln(os.Stderr, "                    in milliseconds. Building takes 20 to 120 seconds and up to 5 GB of")
+	fmt.Fprintln(os.Stderr, "                    memory, and needs GraalVM CE and gcc. Long computations run about")
+	fmt.Fprintln(os.Stderr, "                    1.2 times as long as in the jar. A program that loads code at run")
+	fmt.Fprintln(os.Stderr, "                    time (dyn, dynimport, values of unknown type) is refused.")
+	fmt.Fprintln(os.Stderr, "      --small       with --native: a smaller and slower executable")
+	fmt.Fprintln(os.Stderr, "      --quick       with --native: build faster, for a slower executable")
+	fmt.Fprintln(os.Stderr, "  -o, --out <dir>   output directory (default: ./target/jvm[/<target>], or ./target/native)")
 	fmt.Fprintln(os.Stderr, "      --bin <path>  launcher path (default: <out>/<name>); the jar is <path>.jar")
 	fmt.Fprintln(os.Stderr, "      --target jvm  the only target (default)")
 	fmt.Fprintln(os.Stderr, "      --with-tests  include test modules in the build")

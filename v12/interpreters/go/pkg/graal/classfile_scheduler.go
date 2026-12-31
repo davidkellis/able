@@ -6,6 +6,10 @@ import "encoding/binary"
 // budget updates before the first spawn. Invalidating that switch point also
 // invalidates optimized code which relied on the single-task assumption.
 func (a *assembler) pollingEnabled() {
+	if nativeImage {
+		a.invoke(0xb8, futuresClass, "polling", "()Z", false)
+		return
+	}
 	p := a.pool
 	if p.dynamic == nil {
 		p.dynamic = map[string]int{}

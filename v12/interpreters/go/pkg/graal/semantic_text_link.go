@@ -14,10 +14,14 @@ func (g *gen) semanticTextConstant(typ valType, standalone bool) (binding, error
 	if err != nil {
 		return binding{}, err
 	}
-	if g.nominalClass != "" {
-		class = g.nameNominalView("text", typ, class)
+	if nativeImage {
+		g.a.getstatic(class, "INSTANCE", "L"+class+";")
+	} else {
+		if g.nominalClass != "" {
+			class = g.nameNominalView("text", typ, class)
+		}
+		g.a.linkGenerated("$text", "()L"+semanticTextClass+";", class)
 	}
-	g.a.linkGenerated("$text", "()L"+semanticTextClass+";", class)
 	slot := g.fieldTransportSlot(nilType(), standalone)
 	g.a.astore(slot.slot, semanticTextClass)
 	return slot, nil

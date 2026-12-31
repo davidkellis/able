@@ -24,7 +24,7 @@ public final class StringStorage {
 
     static {
         VarHandle value = null, coder = null;
-        try {
+        if (!NativeImage.IMAGE) try {
             MethodHandles.Lookup lookup = MethodHandles.privateLookupIn(String.class, MethodHandles.lookup());
             value = lookup.findVarHandle(String.class, "value", byte[].class);
             coder = lookup.findVarHandle(String.class, "coder", byte.class);
@@ -40,7 +40,7 @@ public final class StringStorage {
         VALUE = value;
         CODER = coder;
         MethodHandle positives = null, indexOf = null;
-        try {
+        if (!NativeImage.IMAGE) try {
             MethodHandles.Lookup lookup = MethodHandles.privateLookupIn(String.class, MethodHandles.lookup());
             MethodType scan = MethodType.methodType(int.class, byte[].class, int.class, int.class);
             positives = lookup.findStatic(Class.forName("java.lang.StringCoding"), "countPositives", scan);
@@ -68,13 +68,14 @@ public final class StringStorage {
     }
 
     /** True when the JDK byte scans below are available. */
-    static boolean scans() { return INDEX_OF != null; }
+    static boolean scans() { return NativeImage.IMAGE || INDEX_OF != null; }
 
     /**
      * The index of the first `value` byte in data[from, to), else -1.
      * Requires scans().
      */
     static int indexOf(byte[] data, int value, int from, int to) {
+        if (NativeImage.IMAGE) return NativeText.indexOf(data, value, from, to);
         try { return (int) INDEX_OF.invokeExact(data, value, from, to); }
         catch (Throwable impossible) { throw new IllegalStateException(impossible); }
     }
@@ -85,16 +86,19 @@ public final class StringStorage {
      * first other byte. Requires scans().
      */
     static int countPositives(byte[] data, int from, int length) {
+        if (NativeImage.IMAGE) return NativeText.countPositives(data, from, length);
         try { return (int) COUNT_POSITIVES.invokeExact(data, from, length); }
         catch (Throwable impossible) { throw new IllegalStateException(impossible); }
     }
 
     /** HostSupport may run in a child loader. Only expose the representation test. */
     public static boolean isCompactLatin1(String value) {
+        if (NativeImage.IMAGE) return NativeText.latin1(value);
         return CODER != null && (byte) CODER.get(value) == 0;
     }
 
     private static byte[] latin1(String value) {
+        if (NativeImage.IMAGE) return NativeText.latin1(value) ? NativeText.value(value) : null;
         return isCompactLatin1(value) ? (byte[]) VALUE.get(value) : null;
     }
 
@@ -112,7 +116,7 @@ public final class StringStorage {
         byte[] bytes = latin1(value);
         if (bytes == null) return utf16Length(value);
         if (bytes.length <= 32) return bytes.length + shortHighs(bytes);
-        int ascii = COUNT_POSITIVES == null ? 0 : countPositives(bytes, 0, bytes.length);
+        int ascii = !scans() ? 0 : countPositives(bytes, 0, bytes.length);
         // A branch-free sum of sign bits over the rest.
         int high = 0;
         for (int index = ascii; index < bytes.length; index++) high -= bytes[index] >> 7;
@@ -128,9 +132,9 @@ public final class StringStorage {
         int count = bytes.length;
         if (count <= 15) return Long.bitCount(shortHead(bytes) & ~LOWS) + Long.bitCount(shortTail(bytes) & ~LOWS << 8 >>> 8);
         int high = 0, at = 0;
-        for (; at <= count - 8; at += 8) high += Long.bitCount((long) LONGS.get(bytes, at) & ~LOWS);
+        for (; at <= count - 8; at += 8) high += Long.bitCount(word(bytes, at) & ~LOWS);
         // The last eight bytes, without those counted already.
-        return at == count ? high : high + Long.bitCount((long) LONGS.get(bytes, count - 8) >>> (8 * (at + 8 - count)) & ~LOWS);
+        return at == count ? high : high + Long.bitCount(word(bytes, count - 8) >>> (8 * (at + 8 - count)) & ~LOWS);
     }
 
     /**
@@ -140,7 +144,7 @@ public final class StringStorage {
      */
     public static int putUtf8(String value, byte[] dst, int at) {
         byte[] bytes = latin1(value);
-        if (bytes != null && COUNT_POSITIVES != null && countPositives(bytes, 0, bytes.length) == bytes.length) {
+        if (bytes != null && scans() && countPositives(bytes, 0, bytes.length) == bytes.length) {
             if (bytes.length > dst.length - at) return -1;
             System.arraycopy(bytes, 0, dst, at, bytes.length);
             return at + bytes.length;
@@ -151,8 +155,12 @@ public final class StringStorage {
         return at + encoded.length;
     }
 
-    private static final VarHandle LONGS = MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
-    private static final VarHandle INTS = MethodHandles.byteArrayViewVarHandle(int[].class, ByteOrder.LITTLE_ENDIAN);
+    private static final VarHandle LONGS = NativeImage.IMAGE ? null : MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
+    private static final VarHandle INTS = NativeImage.IMAGE ? null : MethodHandles.byteArrayViewVarHandle(int[].class, ByteOrder.LITTLE_ENDIAN);
+
+    /** Eight bytes from data[at], little-endian. */
+    static long word(byte[] data, int at) { return NativeImage.IMAGE ? NativeText.word(data, at) : (long) LONGS.get(data, at); }
+    private static int half(byte[] data, int at) { return NativeImage.IMAGE ? NativeText.half(data, at) : (int) INTS.get(data, at); }
 
     /**
      * shortHead and shortTail hold a Latin-1 String of at most 15 chars whole:
@@ -169,7 +177,7 @@ public final class StringStorage {
         int count = bytes.length;
         long length = (long) (count + 1) << 56;
         if (ShortBytes.available()) return length | ShortBytes.rest(bytes);
-        return count <= 8 ? length : length | (long) LONGS.get(bytes, count - 8) >>> (128 - 8 * count);
+        return count <= 8 ? length : length | word(bytes, count - 8) >>> (128 - 8 * count);
     }
 
     static long shortHead(String value) { return shortHead(latin1(value)); }
@@ -177,10 +185,10 @@ public final class StringStorage {
     private static long shortHead(byte[] bytes) {
         if (ShortBytes.available()) return ShortBytes.head(bytes);
         int count = bytes.length;
-        if (count >= 8) return (long) LONGS.get(bytes, 0);
+        if (count >= 8) return word(bytes, 0);
         if (count >= 4) {
-            return (int) INTS.get(bytes, 0) & 0xffffffffL
-                    | ((int) INTS.get(bytes, count - 4) & 0xffffffffL) << (8 * (count - 4));
+            return half(bytes, 0) & 0xffffffffL
+                    | (half(bytes, count - 4) & 0xffffffffL) << (8 * (count - 4));
         }
         if (count == 0) return 0;
         int middle = count >>> 1, last = count - 1;
@@ -209,12 +217,12 @@ public final class StringStorage {
         if (wanted > 0xff) return new String[] {value};
         long pattern = wanted * ONES;
         int length = bytes.length, words = length & ~7, count = 1;
-        for (int at = 0; at < words; at += 8) count += Long.bitCount(matches((long) LONGS.get(bytes, at), pattern));
+        for (int at = 0; at < words; at += 8) count += Long.bitCount(matches(word(bytes, at), pattern));
         for (int at = words; at < length; at++) if (bytes[at] == (byte) wanted) count++;
         String[] parts = new String[count];
         int start = 0, next = 0;
         for (int at = 0; at < words; at += 8) {
-            for (long hits = matches((long) LONGS.get(bytes, at), pattern); hits != 0; hits &= hits - 1) {
+            for (long hits = matches(word(bytes, at), pattern); hits != 0; hits &= hits - 1) {
                 int hit = at + (Long.numberOfTrailingZeros(hits) >>> 3);
                 parts[next++] = latin1String(bytes, start, hit - start);
                 start = hit + 1;

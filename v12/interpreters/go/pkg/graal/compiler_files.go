@@ -5,6 +5,7 @@ import (
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/parser"
+	"errors"
 	"fmt"
 	"os"
 )
@@ -92,6 +93,8 @@ func compileFileBody(path string, source []byte, module *ast.Module, searchPaths
 				body, err = loaded, nil
 			} else if runtimeSourceFlag(dynamicSource) {
 				err = kernelEvaluationFailure(err, loadedErr)
+			} else if refused := (*notNativeError)(nil); errors.As(loadedErr, &refused) {
+				err = loadedErr // the program compiles, but for a jar only
 			}
 		} else if kernelRequired {
 			body, err = compileLoaded(path, searchPaths, dynamicSource...)

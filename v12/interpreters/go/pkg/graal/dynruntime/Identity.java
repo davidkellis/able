@@ -40,6 +40,7 @@ public final class Identity {
             if (!type.getName().startsWith("able.")) {
                 return false;
             }
+            if (NativeImage.IMAGE) return Fieldless.NAMES.contains(type.getName());
             for (java.lang.reflect.Field field : type.getDeclaredFields()) {
                 if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
                     return false;
@@ -48,6 +49,20 @@ public final class Identity {
             return true;
         }
     };
+
+    // A native executable keeps no lists of fields to ask for; the compiler
+    // names the classes that have none.
+    private static final class Fieldless {
+        static final java.util.Set<String> NAMES = names();
+
+        private static java.util.Set<String> names() {
+            try (var input = Identity.class.getResourceAsStream("/META-INF/native-able-fieldless")) {
+                return java.util.Set.of(new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\n"));
+            } catch (java.io.IOException failure) {
+                throw new IllegalStateException(failure);
+            }
+        }
+    }
 
     private static Object unwrap(Object value) {
         // Each upcast or optional wraps the object anew; the held value counts.
