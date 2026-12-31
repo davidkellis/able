@@ -158,7 +158,7 @@ func errorMethodSig(filename string, structs map[string]*structLayout, ifaces ma
 	if len(bindings) > 0 {
 		subst = bindings[0]
 	}
-	if fn.Body == nil || len(fn.GenericParams) > 0 || len(fn.Params) != 1 || fn.ReturnType == nil {
+	if fn.Body == nil || len(fn.GenericParams) > 0 || len(fn.Params) != 1 {
 		return nil, fmt.Errorf("%s:%d: %s must be fn %s(self: Self)", filename, lineOf(fn), method, method)
 	}
 	_, got, err := paramType(fn.Params[0], structs, self, ifaces, subst)
@@ -168,9 +168,11 @@ func errorMethodSig(filename string, structs map[string]*structLayout, ifaces ma
 	if !got.same(self) {
 		return nil, fmt.Errorf("%s:%d: %s receiver must be Self", filename, lineOf(fn), method)
 	}
-	actual, err := resolveTypeEnv(fn.ReturnType, structs, ifaces, subst)
-	if err != nil {
-		return nil, placeError(filename, fn, err)
+	actual := ret // the interface's, unless it is written again
+	if fn.ReturnType != nil {
+		if actual, err = resolveTypeEnv(fn.ReturnType, structs, ifaces, subst); err != nil {
+			return nil, placeError(filename, fn, err)
+		}
 	}
 	if !actual.same(ret) {
 		return nil, fmt.Errorf("%s:%d: impl Error for %s method '%s' return type expected %s, got %s", filename, lineOf(fn), self, method, ret, actual)

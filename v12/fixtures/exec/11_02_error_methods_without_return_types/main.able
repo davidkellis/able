@@ -1,0 +1,25 @@
+package main
+
+struct Quit {}
+impl Error for Quit { fn message(self: Self) { "bye" } }
+
+struct Bad T { value: T }
+impl Error for Bad T {
+  fn #message() { `bad ${#value}` }
+  fn #cause() -> ?Error { Quit {} }
+}
+
+struct Worse { inner: Error }
+impl Error for Worse {
+  fn #message() { `worse: ${#inner.message()}` }
+  fn #cause() -> ?Error { #inner }
+}
+
+fn main() {
+  errors: Array Error := [Quit {}, Bad { value: 3 }, Worse { inner: Quit {} }]
+  for e in errors {
+    cause := e.cause()
+    print(`${e.message()} / ${if cause == nil { "no cause" } else { "caused" }}`)
+  }
+  do { raise Worse { inner: Bad { value: "x" } } } rescue { case e => print(e.message()) }
+}

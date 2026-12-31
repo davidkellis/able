@@ -1,0 +1,11 @@
+{
+  "description": "message and cause of an Error implementation need no return type, as methods of other interfaces do not",
+  "expect": {
+    "stdout": [
+      "bye / no cause",
+      "bad 3 / caused",
+      "worse: bye / caused",
+      "worse: bad x"
+    ]
+  }
+}
