@@ -62,7 +62,7 @@ def command(side, name, args, n):
         return [B + 'go/' + name] + args
     if side == 'jvm':
         if n == 1:
-            return [B + f'able/{name}/{name}'] + args
+            return [B + ('startup/bin/empty' if name == 'empty' else f'able/{name}/{name}')] + args
         return JAVA + ['-cp', f'{B}able/{name}/{name}.jar:{A}', 'MarkDriver', 'able.prog.Program', str(n)] + args
     host = [net + '/ceiling'] if os.path.exists(net + '/aot') else ['/var/tmp/able-work/dotnet/dotnet', net + '/ceiling.dll']
     return host + [name + '-' + side if name != 'empty' else name, str(n)] + args
