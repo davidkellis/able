@@ -8,7 +8,7 @@
       "Node { value: 9, next: Node { value: 7, next: nil, children: [] }, children: [Node { value: 7, next: nil, children: [] }] }",
       "Box { value: [Node { value: 9, next: Node { value: 7, next: nil, children: [] }, children: [Node { value: 7, next: nil, children: [] }] }] }",
       "Pair { 13, hi }",
-      "Empty { }",
+      "Empty",
       "prefix Box { value: Node { value: 7, next: nil, children: [] } } suffix"
     ],
     "exit": 0

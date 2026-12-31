@@ -6,7 +6,7 @@
       "ann",
       "true",
       "LOUD",
-      "true 0 true Equal { }",
+      "true 0 true Equal",
       "{\"x\":1}",
       "{\"x\":3}",
       "4"

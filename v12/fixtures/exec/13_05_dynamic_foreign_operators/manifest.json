@@ -9,7 +9,7 @@
       "Money { cents: 4 }",
       "Money { cents: 2 }",
       "true",
-      "Equal { }",
+      "Equal",
       "6",
       "money",
       "true false",

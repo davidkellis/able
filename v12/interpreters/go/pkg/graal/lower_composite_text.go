@@ -76,6 +76,11 @@ func (g *gen) stringifyStructFields(at ast.Node, typ valType) error {
 		return err
 	}
 	fields := layout.fields
+	if len(fields) == 0 { // `Keep` (spec 6.12.0)
+		g.a.popCat1()
+		g.a.ldcString(lexicalSourceName(layout.name))
+		return nil
+	}
 	value := g.fieldTransportSlot(typ, true)
 	builder := g.fieldTransportSlot(nilType(), true)
 	g.a.astore(value.slot, typ.class)

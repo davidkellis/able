@@ -2485,7 +2485,7 @@ type MutexHandle = i64
   - `char`: the character itself
   - `nil`: `nil`
   - Arrays: `[el1, el2, el3]` with recursive formatting of elements
-  - Structs: if the struct implements `Display` (has `to_string() -> string`), call it; otherwise `Name { field1: val1, field2: val2 }` with the fields in the order of their declaration
+  - Structs: if the struct implements `Display` (has `to_string() -> string`), call it; otherwise `Name { field1: val1, field2: val2 }` with the fields in the order of their declaration, `Name { val1, val2 }` for a positional struct, and `Name` alone for a struct without fields
   - A struct or array reached again while its own default text is being built (`n.next = n`) is written as `Name { ... }` or `[...]` there
   - Errors: the error message string
   - Functions/interfaces: `<function>`, `<interface Name>`, etc.
@@ -4475,7 +4475,7 @@ fn main() {
   a := Task { priority: 2, title: "a" }
   b := Task { priority: 1, title: "b" }
   print(a < b)                                               ## true
-  print(ByPriority.cmp(a, b))                                ## Greater { }
+  print(ByPriority.cmp(a, b))                                ## Greater
 }
 ```
 

@@ -7,7 +7,7 @@
       "[[1], [2, 3]]",
       "Node { z: 7, next: Node { z: 9, next: nil } }",
       "Pair { 11, second }",
-      "Marker { }",
+      "Marker",
       "<function>",
       "[<function>]",
       "[void, void]",
