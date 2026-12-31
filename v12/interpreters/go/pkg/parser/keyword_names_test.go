@@ -12,6 +12,7 @@ func TestKeywordAsNameDiagnostics(t *testing.T) {
 		{"struct A { name: String, type: String }\n", "type"},
 		{"fn f(end: i64, type: i64) -> i64 { end }\n", "type"},
 		{"fn main() {\n  a := A { x: 1, type: 2 }\n}\n", "type"},
+		{"fn main() {\n  a := A { x: 1, y: \"type: \" 2 }\n}\n", ""},
 		{"fn main() {\n  for := 3\n}\n", "for"},
 		{"fn main() {\n  match = 3\n}\n", "match"},
 		{"fn main() {\n  x := 1\n  in: i64 := 3\n}\n", "in"},

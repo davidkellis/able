@@ -22,11 +22,18 @@ func wordSet(text string) map[string]bool {
 // A word before `:`, `:=` or a single `=`.
 var namedWord = regexp.MustCompile(`(?:^|[\s({,\[|])([A-Za-z_]\w*)\s*(?::|=(?:[^=>~]|$))`)
 
+var quotedText = regexp.MustCompile(`"[^"]*"|\x60[^\x60]*\x60`)
+
 // keywordName finds a keyword in the position of a name in text the parser
-// could not read (`type: String`).
+// could not read (`type: String`, `a := A { x: 1, type: 2 }`).
 func keywordName(text string) string {
-	if match := namedWord.FindStringSubmatch(text); match != nil && reservedWords[match[1]] {
-		return match[1]
+	for i, match := range namedWord.FindAllStringSubmatch(quotedText.ReplaceAllString(text, `""`), -1) {
+		word := match[1]
+		// After another name these are its type: `x: nil = f()`.
+		isType := i > 0 && (word == "nil" || word == "void" || word == "Self")
+		if reservedWords[word] && !isType {
+			return word
+		}
 	}
 	return ""
 }
