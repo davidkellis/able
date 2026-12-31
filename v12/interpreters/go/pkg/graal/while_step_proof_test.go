@@ -37,6 +37,15 @@ func TestWhileStepProofBoundaries(t *testing.T) {
 		{name: "capture", condition: "i<n", body: "i=i+1", captured: true},
 		{name: "global", condition: "i<n", body: "i=i+1", global: true},
 		{name: "narrow-counter", condition: "i<n", body: "i=i+1", counter: integerType(32, false)},
+		{name: "i32", condition: "i<n", body: "i=i+1", counter: integerType(32, false), bound: integerType(32, false), want: "narrow+"},
+		{name: "i32-literal", condition: "i<2147483647", body: "i=i+1", counter: integerType(32, false), want: "narrow+"},
+		{name: "i32-large-literal", condition: "i<2147483648", body: "i=i+1", counter: integerType(32, false)},
+		{name: "i32-down", condition: "n<i", body: "i=i-1", counter: integerType(32, false), bound: integerType(16, false), want: "narrow-"},
+		{name: "i32-u32", condition: "i<n", body: "i=i+1", counter: integerType(32, false), bound: integerType(32, true)},
+		{name: "i32-u16", condition: "i<n", body: "i=i+1", counter: integerType(32, false), bound: integerType(16, true), want: "narrow+"},
+		{name: "u8-down", condition: "i>n", body: "i=i-1", counter: integerType(8, true), bound: integerType(8, true), want: "narrow-"},
+		{name: "u8-i8", condition: "i>n", body: "i=i-1", counter: integerType(8, true), bound: integerType(8, false)},
+		{name: "u64", condition: "i<n", body: "i=i+1", counter: integerType(64, true), bound: integerType(64, true)},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			p, err := parser.NewModuleParser()
@@ -84,6 +93,11 @@ func TestWhileStepProofBoundaries(t *testing.T) {
 
 func TestBoundedWhileStepsPreserveOverflow(t *testing.T) {
 	source := `
+fn up32(i:i32,n:i32)->i32 {loop {if i >= n {break};i=i+1};i}
+fn down8(i:u8,n:u8)->u8 {while i > n {i=i-1};i}
+fn below8(i:u8,n:i32)->u8 {while i > n {i=i-1};i}
+fn wide32(i:i32,n:i64)->i32 {while i < n {i=i+1};i}
+fn mutate32(i:i32,n:i32)->i32 {while i < n {i=2147483647;i=i+1};i}
 fn up(i:i64,n:i64)->i64 {while i < n {i=i+1};i}
 fn down(i:i64,n:i64)->i64 {while n < i {i=i-1};i}
 fn compound(i:i64,n:i64)->i64 {while n > i {i+=1};i}
@@ -104,10 +118,15 @@ fn main(){
   print(wide(9223372036854775807_i64,9223372036854775808_u64) rescue {case OverflowError {}=>0_i64})
   print(mutate(0,1) rescue {case OverflowError {}=>0_i64})
   print(captured(0,1) rescue {case OverflowError {}=>0_i64})
+  print(up32(2147483640,2147483647))
+  print(down8(9_u8,0_u8))
+  print(below8(9_u8,-1) rescue {case OverflowError {}=>77_u8})
+  print(wide32(2147483640,2147483648_i64) rescue {case OverflowError {}=>0})
+  print(mutate32(0,1) rescue {case OverflowError {}=>0})
 }`
 	java := graalJava(t)
 	jar := compileJar(t, "while_step_boundaries.able", source)
-	want := "9223372036854775807\n-9223372036854775808\n9223372036854775807\n0\n0\n0\n0\n0\n"
+	want := "9223372036854775807\n-9223372036854775808\n9223372036854775807\n0\n0\n0\n0\n0\n2147483647\n0\n77\n0\n0\n"
 	if got := runJar(t, java, jar); got != want {
 		t.Fatalf("bounded step results %q, want %q", got, want)
 	}

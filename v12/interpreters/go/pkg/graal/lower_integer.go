@@ -360,7 +360,7 @@ func (g *gen) emitIntegerBinary(expr *ast.BinaryExpression, left, right valType)
 func (g *gen) emitLoadedInteger(op string, typ valType, at ast.Node) (valType, error) {
 	switch op {
 	case "+", "-", "*":
-		if typ.same(integerType(32, false)) && g.provenIntegerSteps[at] == provenI32+op {
+		if typ.bits() < 64 && g.provenIntegerSteps[at] == provenNarrow+op {
 			if op == "+" {
 				g.a.ladd()
 			} else {
