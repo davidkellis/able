@@ -1,0 +1,64 @@
+import able.collections.array.{Array}
+
+## Spec 8.2.5: `methods Range T` and `impl I for Range T` serve the ranges of
+## every integer type.
+
+methods Range T where T: Numeric + Ord {
+  fn middle(self: Self) -> ?T { if self.is_empty() { nil } else { self.start + T.one() } }
+  fn copies(self: Self, times: i64) -> Array T {
+    out: Array T := []
+    for number in self { for time in 1..times { out.push(number) } }
+    out
+  }
+  fn #width() -> T { #end - #start }
+}
+
+interface Sized for T {
+  fn size_text(self: Self) -> String { `${self.count_all()} items` }
+  fn count_all(self: Self) -> i64
+}
+impl<T: Ord> Sized for Range T { fn count_all(self: Self) -> i64 { self.len() } }
+
+interface Source A for T { fn all(self: Self) -> Array A }
+impl Source T for Range T where T: Numeric + Ord + Eq {
+  fn all(self: Self) -> Array T { out: Array T := []; for x in self { out.push(x) }; out }
+}
+
+## One for `Range` (i32) comes before the general one.
+interface Tagged for T { fn tag(self: Self) -> String }
+impl Tagged for Range T { fn tag(self: Self) -> String { "any" } }
+impl Tagged for Range { fn tag(self: Self) -> String { "i32" } }
+
+## Only the ranges of one type.
+interface Only for T { fn only(self: Self) -> String }
+impl Only for Range u8 { fn only(self: Self) -> String { "bytes" } }
+Fancy = impl Only for Range i64 { fn only(self: Self) -> String { `fancy ${self}` } }
+
+## A bound that i32 does not meet leaves its ranges out.
+interface Wide for T { fn wide(self: Self) -> bool }
+impl Wide for i64 { fn wide(self: Self) -> bool { true } }
+methods Range T where T: Wide { fn starts_wide(self: Self) -> bool { self.start.wide() } }
+
+fn describe<T>(r: Range T) -> String { `${r.middle()} ${r.tag()} ${r.len()}` }
+fn below<T>(r: Range T, top: T) -> i64 where T: Ord + Numeric { r.count { n => n < top } }
+fn sizes(values: Array Sized) -> String { values.map({ x => x.size_text() }).join(", ") }
+fn total<S: Source i64>(source: S) -> i64 { source.all().sum() }
+
+fn main() -> void {
+  print(`${(1..9).middle()} ${(1_i64..9).middle()} ${(2_u8...9).middle()} ${(3_i128..3).middle()} ${5.up_to(1).middle()}`)
+  print(12.down_to(9).copies(1))
+  print(3_i64.down_to(2).copies(2))
+  print(`${(1..4).width()} ${(1_u16..4).width()}`)
+  print(sizes([1..3, 1_i64..8]))
+  print(`${(1..3).all()} ${total(1_i64..4)}`)
+  print(`${(1..3).tag()} ${(1_i64..3).tag()}`)
+  print(`${(1_u8..3).only()} ${Fancy.only(1_i64..2)}`)
+  print((1_i64..3).starts_wide())
+  print(`${describe(1..5)}, ${describe(1_i64..5)}, ${below(1..9, 4)}`)
+
+  unit := dyn.def_package("run_time_ranges")!!
+  unit.def("methods Range T { fn first(self: Self) -> T { self.start } }
+fn firsts() -> String { `${(1..3).first()} ${(2_i64..3).first()}` }")!!
+  dynimport run_time_ranges.{firsts}
+  print(firsts())
+}

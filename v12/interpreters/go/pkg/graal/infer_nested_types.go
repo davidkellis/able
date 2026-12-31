@@ -53,7 +53,12 @@ func bindNestedType(expr ast.TypeExpression, got valType, bound map[string]valTy
 			}
 			for i, expr := range t.ParamTypes {
 				if err := bind(expr, shape.params[i]); err != nil {
-					return true, err
+					// A function whose parameter accepts what the caller
+					// passes converts (spec 7.2.4).
+					passed, known := resolveTypeEnv(expr, structs, ifaces, bound)
+					if known != nil || !assignableType(passed, shape.params[i], structs) {
+						return true, err
+					}
 				}
 			}
 			return true, bind(t.ReturnType, shape.ret)
@@ -100,6 +105,8 @@ func bindNestedType(expr ast.TypeExpression, got valType, bound map[string]valTy
 				(name == "Iterator" && got.kind == kindIter) ||
 				(name == "Array" && got.kind == kindArray)) {
 			args = []valType{*got.elem}
+		} else if element, ok := rangeArgument(got); ok && name == "Range" && structTemplates[name] == nil && len(t.Arguments) == 1 {
+			args = []valType{element}
 		} else if tmpl := structTemplates[name]; tmpl != nil && got.kind == kindStruct {
 			layout := tmpl.specs[got.class]
 			if layout != nil {

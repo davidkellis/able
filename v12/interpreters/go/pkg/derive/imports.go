@@ -16,6 +16,9 @@ func ExpandPackage(module *ast.Module, packages map[string]*ast.Module, origins 
 	kernelNames := map[string]bool{}
 	if owner := packages["able.kernel"]; owner != nil {
 		addSingletonImplementations(module, origins, kernelNames, owner == module)
+		if owner != module && expandRangeTargets(module, moduleScope(module, packageLookup{packages: packages}.importScope(module)), packages, origins) {
+			module.Imports = append(module.Imports, integerRangeImport())
+		}
 	}
 	if len(kernelNames) == 0 && !hasDerives(module) && len(moduleRules(module)) == 0 {
 		return nil

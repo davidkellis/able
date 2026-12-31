@@ -570,6 +570,9 @@ func normalizeSpecialType(t Type) Type {
 				return converted
 			}
 		}
+		if element, ok := integerRangeElement(v); ok {
+			return RangeType{Element: element}
+		}
 		if name, ok := structName(v); ok {
 			if converted, ok := convertSpecialAppliedType(name, v.Arguments); ok {
 				return converted

@@ -39,8 +39,14 @@ func TestSharedHandleStorage(t *testing.T) {
 					quoted, _ := json.Marshal(strings.Replace(source, "fn main()", "fn run()", 1))
 					source = `fn main(){p:=dyn.def_package("shared.handles")!;p.def(` + string(quoted) + `)!;dynimport shared.handles.{run};run()}`
 				}
-				if got := runJar(t, graalJava(t), compileJar(t, "shared_handles.able", source)); got != test.want {
-					t.Fatalf("got %q, want %q", got, test.want)
+				want := test.want
+				if test.name == "unit_return" && !dynamic {
+					// A static x stays an i32 -> void: the assigned function
+					// converts and its result is dropped (spec 7.2.4).
+					want = "unit\ndone\ndone\n"
+				}
+				if got := runJar(t, graalJava(t), compileJar(t, "shared_handles.able", source)); got != want {
+					t.Fatalf("got %q, want %q", got, want)
 				}
 			})
 		}

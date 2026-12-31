@@ -132,8 +132,12 @@ func kernelRangeField(t RangeType, name string) (Type, bool) {
 }
 
 // rangeStructName is the kernel struct a range value is: Range holds i32
-// bounds, IntegerRange those of every other integer type.
+// bounds, IntegerRange those of every other integer type. A type parameter
+// stands for all of them: IntegerRange has the general signatures.
 func rangeStructName(typ RangeType) string {
+	if _, ok := normalizeSpecialType(typ.Element).(TypeParameterType); ok {
+		return "IntegerRange"
+	}
 	if suffix, ok := integerSuffixForType(normalizeSpecialType(typ.Element)); ok && suffix != "i32" {
 		return "IntegerRange"
 	}

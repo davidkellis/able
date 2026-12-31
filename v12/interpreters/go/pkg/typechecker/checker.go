@@ -348,7 +348,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	if len(c.pendingDiagnostics) > 0 {
 		diagnostics = append(diagnostics, c.pendingDiagnostics...)
 	}
-	return diagnostics, nil
+	return c.withoutRepeatedRangeDiagnostics(module, diagnostics), nil
 }
 
 func (c *Checker) applyImports(env *Environment, imports []*ast.ImportStatement) {

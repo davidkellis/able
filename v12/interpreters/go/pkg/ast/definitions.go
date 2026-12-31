@@ -204,6 +204,8 @@ type ImplementationDefinition struct {
 	DerivedBounds []TypeExpression `json:"-"`
 	// DerivedRule says, for messages, which derive rule wrote the methods.
 	DerivedRule string `json:"-"`
+	// I32Range marks the copy of an `impl I for Range T` for i32 ranges.
+	I32Range bool `json:"-"`
 }
 
 // DeriveRuleDefinition is `derive rule Interface Args for struct Parameter
@@ -258,6 +260,8 @@ type MethodsDefinition struct {
 	GenericParams []*GenericParameter      `json:"genericParams,omitempty"`
 	Definitions   []*FunctionDefinition    `json:"definitions"`
 	WhereClause   []*WhereClauseConstraint `json:"whereClause,omitempty"`
+	// I32Range marks the copy of a `methods Range T` for i32 ranges.
+	I32Range bool `json:"-"`
 }
 
 func NewMethodsDefinition(targetType TypeExpression, definitions []*FunctionDefinition, generics []*GenericParameter, whereClause []*WhereClauseConstraint) *MethodsDefinition {
