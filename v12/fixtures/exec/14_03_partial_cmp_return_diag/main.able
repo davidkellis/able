@@ -1,0 +1,15 @@
+package main
+
+## `partial_cmp` returned an Ordering before it could say "not comparable".
+import able.kernel.{Ord, Ordering, PartialOrd}
+
+struct A { x: i64 }
+impl PartialOrd A for A { fn partial_cmp(self: Self, other: A) -> Ordering { self.x.cmp(other.x) } }
+
+struct B { x: i64 }
+impl Ord for B {
+  fn cmp(self: Self, other: B) -> Ordering { self.x.cmp(other.x) }
+  fn partial_cmp(self: Self, other: B) -> Ordering { self.cmp(other) }
+}
+
+fn main() {}

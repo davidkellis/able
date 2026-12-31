@@ -8,7 +8,7 @@ import able.collections.array
 struct P { x: i32, y: i32 }
 derive Eq, Ord for P
 ByY = impl Ord for P {
-  fn partial_cmp(self: Self, o: Self) -> Ordering { self.y.cmp(o.y) }
+  fn partial_cmp(self: Self, o: Self) -> ?Ordering { self.y.cmp(o.y) }
   fn cmp(self: Self, o: Self) -> Ordering { self.y.cmp(o.y) }
 }
 

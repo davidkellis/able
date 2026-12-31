@@ -1261,5 +1261,9 @@
   {"id": "exec/11_05_void_union_assignments", "status": "seeded", "spec_sections": ["4.1.7", "11.5"], "focus": "An assignment that ends a body returning a union with void completes with void when its value fits no other member"},
   {"id": "exec/11_05_void_union_assignments_diag", "status": "seeded", "spec_sections": ["4.1.7", "11.5"], "focus": "Values other than those of ending assignments, and assigned values that fit another member only in part, are not dropped into a union with void"},
   {"id": "exec/06_01_float_literal_siblings", "status": "seeded", "spec_sections": ["6.1.1", "6.1.7", "6.8", "8.1.1"], "focus": "Whole-number literals beside float literals are f64 in arrays, maps and the results of branches; variables and suffixed literals keep their type"},
-  {"id": "exec/06_01_float_literal_siblings_diag", "status": "seeded", "spec_sections": ["6.1.1", "6.1.7", "6.8", "8.1.1"], "focus": "A variable, call or suffixed literal beside a float keeps its own type, and whole numbers beside a float are no longer i32"}
+  {"id": "exec/06_01_float_literal_siblings_diag", "status": "seeded", "spec_sections": ["6.1.1", "6.1.7", "6.8", "8.1.1"], "focus": "A variable, call or suffixed literal beside a float keeps its own type, and whole numbers beside a float are no longer i32"},
+  {"id": "exec/14_03_ord_from_cmp", "status": "seeded", "spec_sections": ["14.1.5", "10.2.2"], "focus": "partial_cmp follows from cmp in an Ord implementation"},
+  {"id": "exec/14_03_partial_cmp_nil", "status": "seeded", "spec_sections": ["14.1.5", "10.2.6"], "focus": "partial_cmp gives nil for values that cannot be compared, and the operators are then false: written, derived, floats"},
+  {"id": "exec/14_03_partial_cmp_nil_dynamic", "status": "seeded", "spec_sections": ["14.1.5", "13.5"], "focus": "nil from partial_cmp in runtime-defined code"},
+  {"id": "exec/14_03_partial_cmp_return_diag", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "partial_cmp that returns Ordering is an error that says what to write"}
 ]

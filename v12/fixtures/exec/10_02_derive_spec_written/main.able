@@ -14,7 +14,7 @@ impl Clone for Note {                            ## beside it: another interface
 struct Task { priority: i64, title: String }
 derive Eq for Task
 impl Ord for Task {                              ## the usual order
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering { self.title.cmp(other.title) }
 }
 ByPriority = derive Ord for Task                 ## a second one needs a name

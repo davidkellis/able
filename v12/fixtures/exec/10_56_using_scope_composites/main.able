@@ -10,7 +10,7 @@ impl Show for Point { fn show(self: Self) -> String { "plain" } }
 Fancy = impl Show for Point { fn show(self: Self) -> String { "fancy" } }
 
 ByX = impl Ord for Point {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { self.x.cmp(other.x) }
   fn cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
 }
 

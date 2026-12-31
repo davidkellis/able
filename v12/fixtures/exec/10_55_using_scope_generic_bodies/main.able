@@ -3,12 +3,12 @@ package main
 import able.kernel.{Ordering, Less, Equal, Greater}
 
 Desc = impl<T> Ord for T where T: Ord {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { other.cmp(self) }
   fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
 }
 
 DescI32 = impl Ord for i32 {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { other.cmp(self) }
   fn cmp(self: Self, other: Self) -> Ordering {
     if self < other { Greater } elsif self > other { Less } else { Equal }
   }

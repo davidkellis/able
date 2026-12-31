@@ -1,7 +1,7 @@
 import able.collections.array
 import able.collections.hash_set.{HashSet}
 Desc = impl<T> Ord for T where T: Ord {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { other.cmp(self) }
   fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
 }
 ## Default methods of the library whose clause bounds the element type.

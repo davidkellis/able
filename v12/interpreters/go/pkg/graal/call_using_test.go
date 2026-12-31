@@ -12,7 +12,7 @@ import able.kernel.{Ordering}
 
 Descending = impl Ord for i32 {
   fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
-  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { other.cmp(self) }
 }
 
 fn report<T: Ord>(first: T, second: T) -> void {

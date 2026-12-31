@@ -5,7 +5,7 @@ import able.collections.tree_set.{TreeSet}
 import able.collections.heap.{Heap}
 
 Desc = impl<T> Ord for T where T: Ord {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { other.cmp(self) }
   fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
 }
 

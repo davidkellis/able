@@ -4239,7 +4239,6 @@ impl Hash for Point {
   fn hash(self: Self, hasher: Hasher) -> void { self.x.hash(hasher); self.y.hash(hasher) }
 }
 impl Ord for Point {
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering {
     self.x.cmp(other.x) match {
       case Equal => self.y.cmp(other.y),
@@ -4276,7 +4275,7 @@ Name = derive Interface [Args] for Target [where <ConstraintList>]
 | `Hash` | `hash` gives each field to the hasher | hashes the held member; `nil` hashes as one fixed value |
 | `Clone` | `clone` makes a new struct from the `clone()` of each field | clones the held member, which it also does without a `derive` when every member has `Clone` (§10.2.8) |
 | `Default` | `default` makes a struct from the `default()` of each field type | not derivable |
-| `PartialOrd` | `partial_cmp` is the first field comparison that is not `Equal`, or `Equal` | not derivable |
+| `PartialOrd` | `partial_cmp` is the first field comparison that is not `Equal` (`nil` if that field cannot be compared), or `Equal` | not derivable |
 | `Ord` | the same with `cmp`, and `PartialOrd` too (§10.2.2) | not derivable |
 
 `Eq` does not follow from `Ord`, and `Hash` does not bring `Eq`: a key of a `HashMap` derives both `Eq` and `Hash`.
@@ -4420,7 +4419,6 @@ impl Clone for Note {                            ## beside it: another interface
 struct Task { priority: i64, title: String }
 derive Eq for Task
 impl Ord for Task {                              ## the usual order
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
   fn cmp(self: Self, other: Self) -> Ordering { self.title.cmp(other.title) }
 }
 ByPriority = derive Ord for Task                 ## a second one needs a name
@@ -4811,7 +4809,6 @@ Generic code receives, for each bound of its type parameters, the implicit imple
 struct Point { x: i64, y: i64 }
 derive Eq, Hash, Ord for Point                  ## the usual meaning
 ByX = impl Ord for Point {                      ## a second ordering
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
   fn cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
 }
 
@@ -4823,7 +4820,6 @@ points.max() using ByX                     ## method calls too
 s: HashSet User := HashSet.new() using ByEmailEq, ByEmailHash   ## static calls
 
 Desc = impl<T> Ord for T where T: Ord {    ## reverse any ordering
-  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
   fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
 }
 sort(numbers) using Desc                   ## largest first
@@ -6451,6 +6447,8 @@ Each built-in method computes exactly what the operator computes on same-type op
 - The kernel implements `Eq` and `Hash` for `Array T` when `T` does, and `PartialEq` when `T` implements only `PartialEq`: two arrays are equal when they have the same length and pairwise-equal elements in order. `HashMap K V` implements `Eq` when `V: Eq` (`PartialEq` when `V: PartialEq`): the same number of entries and, for every key, an equal value. Its `Hash` (when `V: Hash`) does not depend on iteration order.
 - Other structs (including positional structs) and other user-defined types have `==` only through an implementation of `PartialEq` or `Eq`, written by hand or derived (§10.2.6): `derive Eq, Hash for Point`.
 - `<`, `<=`, `>`, `>=` require `PartialOrd` (or `Ord`).
+  - `Ord` is a complete order: `cmp` puts any two values in order. An implementation writes only `cmp`; `partial_cmp` has a default that returns its result, and the operators use `cmp`.
+  - `PartialOrd` is for types with values that cannot be compared with each other. For two such values `partial_cmp` returns `nil`, and then `<`, `<=`, `>` and `>=` are all `false`.
 - Hash-based containers use `Hash` together with `Eq`; kernel `HashMap` and stdlib `HashSet` use the `Hash`/`Eq` implementations captured when the map or set was created (§10.3.6); select others with `HashMap.new() using KeyEq, KeyHash`.
 
 ```able
@@ -6497,8 +6495,11 @@ interface PartialEq Rhs for Self { fn eq(self: Self, other: Rhs) -> bool }
 interface Eq for Self : PartialEq Self { fn eq(self: Self, other: Self) -> bool } ## Total equality
 
 enum Ordering = Less | Equal | Greater
-interface PartialOrd Rhs for Self { fn partial_cmp(self: Self, other: Rhs) -> Ordering }
-interface Ord for Self : PartialOrd Self { fn cmp(self: Self, other: Self) -> Ordering }
+interface PartialOrd Rhs for Self { fn partial_cmp(self: Self, other: Rhs) -> ?Ordering } ## nil: cannot be compared
+interface Ord for Self : PartialOrd Self {
+  fn cmp(self: Self, other: Self) -> Ordering;
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { self.cmp(other) }
+}
 
 interface Hasher for Self {
   fn finish(self: Self) -> u64;
@@ -6531,6 +6532,24 @@ bytes obtained from `__able_String_from_builtin`.
 
 `PartialOrd` and `Ord` implementations must satisfy the usual ordering laws (antisymmetry, transitivity; totality for `Ord`); as with the `Eq` contract above, violations make language-provided containers behave unpredictably.
 
+```able
+struct Amount { value: i64, currency: String }
+
+impl PartialOrd Amount for Amount {
+  fn partial_cmp(self: Self, other: Amount) -> ?Ordering {
+    if self.currency != other.currency { return nil }
+    self.value.cmp(other.value)
+  }
+}
+
+euro := Amount { value: 5, currency: "EUR" }
+yen := Amount { value: 5, currency: "JPY" }
+euro < Amount { value: 9, currency: "EUR" }   ## true
+euro < yen                                    ## false
+euro >= yen                                   ## false too: they cannot be compared
+euro.partial_cmp(yen)                         ## nil
+```
+
 **Numeric comparisons (intrinsic):**
 - Integer and `Ratio` equality are exact and agree across widths after promotion.
 - Float equality uses IEEE `==` semantics (`NaN != NaN`, `+0 == -0`).
@@ -6562,7 +6581,7 @@ partly_less(1.0, NaN)  ## false
 less(1.0, NaN)         ## true: NaN comes last
 ```
 
-`partial_cmp` on a float gives `Equal` when a `NaN` takes part, also through `T: Ord`.
+`partial_cmp` on a float gives `nil` when a `NaN` takes part, also through `T: Ord`; `cmp` always gives an `Ordering`.
 
 #### 14.1.6. Display & Errors
 

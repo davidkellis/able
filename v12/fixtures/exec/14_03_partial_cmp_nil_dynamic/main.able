@@ -1,0 +1,56 @@
+package main
+
+## nil from `partial_cmp` in code defined at run time: with a type of the
+## program, whose implementation that code does not see, and with its own.
+import able.text.string
+import able.kernel.{Ordering, PartialOrd}
+
+struct Amount { value: i64, currency: String }
+impl PartialOrd Amount for Amount {
+  fn partial_cmp(self: Self, other: Amount) -> ?Ordering {
+    if self.currency != other.currency { return nil }
+    self.value.cmp(other.value)
+  }
+}
+
+fn main() -> void {
+  unit := dyn.def_package("partial_order")!!
+  unit.def("
+struct Point { x: f64, y: f64 }
+derive PartialEq, PartialOrd for Point
+struct Set { bits: i64 }
+impl PartialOrd Set for Set {
+  fn partial_cmp(self: Self, other: Set) -> ?Ordering {
+    if self.bits == other.bits { return Equal }
+    both := self.bits .& other.bits
+    if both == self.bits { Less } elsif both == other.bits { Greater } else { nil }
+  }
+}
+struct Rank { n: i64 }
+impl Ord for Rank { fn cmp(self: Self, other: Self) -> Ordering { other.n.cmp(self.n) } }
+fn order(a, b) { print(`${a < b} ${a <= b} ${a > b} ${a >= b}`) }
+fn points() { nan := 0.0 / 0.0
+  order(Point { x: 1.0, y: nan }, Point { x: 2.0, y: 0.0 })
+  order(Point { x: 1.0, y: nan }, Point { x: 1.0, y: 0.0 })
+  print(Point { x: nan, y: 1.0 } >= Point { x: nan, y: 1.0 })
+  print(nan.partial_cmp(1.0) == nil) }
+fn sets() { order(Set { bits: 1 }, Set { bits: 3 })
+  order(Set { bits: 1 }, Set { bits: 2 })
+  print(Set { bits: 1 } < Set { bits: 2 }) }
+fn ranks() { order(Rank { n: 1 }, Rank { n: 2 })
+  print(Rank { n: 1 }.partial_cmp(Rank { n: 2 }) == Greater) }
+")!!
+  dynimport partial_order.{order, points, sets, ranks}
+  euro := Amount { value: 5, currency: "EUR" }
+  order(euro, Amount { value: 9, currency: "EUR" })
+  order(euro, Amount { value: 9, currency: "JPY" })
+  old := dyn.def_package("partial_order_old")!!
+  old.def("struct A { x: i64 }
+impl PartialOrd A for A { fn partial_cmp(self: Self, other: A) -> Ordering { self.x.cmp(other.x) } }") match {
+    case e: Error => print(e.message().split("; ").read_slot(1)),
+    case _ => print("defined")
+  }
+  points()
+  sets()
+  ranks()
+}

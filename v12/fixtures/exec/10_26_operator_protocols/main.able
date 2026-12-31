@@ -19,7 +19,7 @@ impl Display for Box {
   fn to_string(self: Self) -> String { `Box(${self.value})` }
 }
 impl PartialOrd i32 for Box {
-  fn partial_cmp(self: Self, rhs: i32) -> Ordering {
+  fn partial_cmp(self: Self, rhs: i32) -> ?Ordering {
     if self.value < rhs { return Less {} }
     if self.value > rhs { return Greater {} }
     Equal {}

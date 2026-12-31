@@ -34,7 +34,9 @@ public final class ForeignOperators {
         FieldValue order = call("cmp", receiver, rhs);
         if (order == null) order = call("partial_cmp", receiver, rhs);
         if (order == null) return 2;
-        String name = NominalClasses.localName(order.valueView().value.getClass());
+        FieldValue held = order.valueView();
+        if (held.kind == 6) return 0; // nil: they cannot be compared
+        String name = NominalClasses.localName(held.value.getClass());
         return switch (op) {
             case "<" -> name.equals("Less"); case "<=" -> !name.equals("Greater");
             case ">" -> name.equals("Greater"); default -> !name.equals("Less");

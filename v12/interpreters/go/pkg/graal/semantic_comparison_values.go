@@ -48,16 +48,5 @@ func (g *gen) emitSemanticComparisonResult(result valType, op string) error {
 	if err != nil {
 		return err
 	}
-	g.a.getfield(result.class, "tag", "I")
-	tag, comparison := less, "=="
-	switch op {
-	case ">":
-		tag = greater
-	case "<=":
-		tag, comparison = greater, "!="
-	case ">=":
-		comparison = "!="
-	}
-	g.a.iconst(tag)
-	return g.emitBoolCompare(comparison)
+	return g.emitOrderingTest(result, op, less, greater)
 }

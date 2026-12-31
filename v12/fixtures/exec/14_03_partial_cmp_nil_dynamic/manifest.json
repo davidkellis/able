@@ -1,0 +1,20 @@
+{
+  "description": "nil from partial_cmp in runtime-defined code",
+  "expect": {
+    "stdout": [
+      "true true false false",
+      "false false false false",
+      "write `-> ?Ordering`, where nil means that the two cannot be compared",
+      "true true false false",
+      "false false false false",
+      "false",
+      "true",
+      "true true false false",
+      "false false false false",
+      "false",
+      "false false true true",
+      "true"
+    ],
+    "exit": 0
+  }
+}

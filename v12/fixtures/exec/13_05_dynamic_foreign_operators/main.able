@@ -12,7 +12,7 @@ impl Named for Money { fn name(self: Self) -> String { "money" } }
 impl Eq for Money { fn eq(self: Self, other: Self) -> bool { self.cents == other.cents } }
 impl Ord for Money {
   fn cmp(self: Self, other: Self) -> Ordering { self.cents.cmp(other.cents) }
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.cmp(other) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { self.cmp(other) }
 }
 impl Add Money Money for Money { fn add(self: Self, other: Money) -> Money { Money { cents: self.cents + other.cents } } }
 impl Neg Money for Money { fn neg(self: Self) -> Money { Money { cents: -self.cents } } }

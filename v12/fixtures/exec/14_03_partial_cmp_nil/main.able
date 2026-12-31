@@ -1,0 +1,59 @@
+package main
+
+## `partial_cmp` gives nil for two values that cannot be compared; then `<`,
+## `<=`, `>` and `>=` are all false (spec 14.1.5).
+import able.numbers.float
+import able.kernel.{Array, Ord, Ordering, PartialOrd}
+
+struct Amount { value: i64, currency: String }
+impl PartialOrd Amount for Amount {
+  fn partial_cmp(self: Self, other: Amount) -> ?Ordering {
+    if self.currency != other.currency { return nil }
+    self.value.cmp(other.value)
+  }
+}
+impl PartialOrd i64 for Amount {
+  fn partial_cmp(self: Self, other: i64) -> ?Ordering {
+    if self.currency == "" { self.value.cmp(other) } else { nil }
+  }
+}
+
+struct Point { x: f64, y: f64 }
+derive PartialEq, PartialOrd for Point
+
+struct Pair T { left: T, right: T }
+derive PartialEq, PartialOrd for Pair T
+
+struct Total { x: f64, y: i64 }
+derive Ord for Total
+
+fn all<T: PartialOrd T>(a: T, b: T) -> String { `${a < b} ${a <= b} ${a > b} ${a >= b}` }
+fn show(o: ?Ordering) -> String { o match { case nil => "none", case Less => "less", case Equal => "equal", case Greater => "greater" } }
+
+fn main() -> void {
+  euro := Amount { value: 5, currency: "EUR" }
+  more := Amount { value: 9, currency: "EUR" }
+  yen := Amount { value: 5, currency: "JPY" }
+  print(`${euro < more} ${euro <= more} ${euro > more} ${euro >= more}`)
+  print(`${euro < yen} ${euro <= yen} ${euro > yen} ${euro >= yen}`)
+  print(all(more, euro))
+  print(all(euro, yen))
+  print(`${euro < 7_i64} ${euro >= 7_i64} ${Amount { value: 5, currency: "" } < 7_i64}`)
+  if !(euro < yen) && !(euro >= yen) { print("not comparable") }
+
+  nan := f64.nan()
+  print(show(nan.partial_cmp(1.0)) + " " + show(1.0.partial_cmp(nan)) + " " + show(nan.partial_cmp(nan)))
+  print(show((-0.0).partial_cmp(0.0)) + " " + show(1.5_f32.partial_cmp(2.5_f32)) + " " + show(f32.nan().partial_cmp(1.0_f32)))
+  print(show(nan.cmp(1.0)) + " " + show(nan.cmp(nan)))
+
+  ## The first field that differs decides, also when it cannot be compared.
+  print(all(Point { x: 1.0, y: nan }, Point { x: 2.0, y: 0.0 }))
+  print(all(Point { x: 1.0, y: nan }, Point { x: 1.0, y: 0.0 }))
+  print(all(Point { x: nan, y: 1.0 }, Point { x: nan, y: 2.0 }))
+  print(show(Point { x: 1.0, y: 2.0 }.partial_cmp(Point { x: 1.0, y: 2.0 })))
+  print(all(Pair { left: euro, right: euro }, Pair { left: euro, right: yen }))
+  print(all(Pair { left: euro, right: yen }, Pair { left: more, right: euro }))
+  print(show(Total { x: nan, y: 1 }.partial_cmp(Total { x: nan, y: 2 })))
+  view: PartialOrd i64 := Amount { value: 5, currency: "" }
+  print(show(view.partial_cmp(5)))
+}

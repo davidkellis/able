@@ -4,7 +4,7 @@ import able.kernel.{Ordering, Less}
 
 Descending = impl<T> Ord for T where T: Ord {
   fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
-  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
+  fn partial_cmp(self: Self, other: Self) -> ?Ordering { other.cmp(self) }
 }
 
 fn before<T: Ord>(first: T, second: T) -> bool { first < second }

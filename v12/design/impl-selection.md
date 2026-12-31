@@ -22,7 +22,6 @@ can only use the unnamed one:
 struct Point { x: i64, y: i64 }
 derive Eq, Hash, Ord for Point                  ## the usual meaning
 ByX = impl Ord for Point {                      ## a second ordering
-  fn partial_cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
   fn cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) }
 }
 
@@ -45,7 +44,6 @@ points.max() using ByX                     ## method calls too
 s: HashSet User := HashSet.new() using ByEmailEq, ByEmailHash   ## static calls
 
 Desc = impl<T> Ord for T where T: Ord {    ## reverse any ordering
-  fn partial_cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
   fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) }
 }
 sort(numbers) using Desc                   ## largest first

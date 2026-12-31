@@ -4,7 +4,7 @@ import able.kernel.{Ordering, Less, Equal, Greater}
 
 struct P { x: i32 }
 derive Eq, Ord for P
-Rv = impl Ord for P { fn cmp(self: Self, o: Self) -> Ordering { o.x.cmp(self.x) } fn partial_cmp(self: Self, o: Self) -> Ordering { self.cmp(o) } }
+Rv = impl Ord for P { fn cmp(self: Self, o: Self) -> Ordering { o.x.cmp(self.x) } fn partial_cmp(self: Self, o: Self) -> ?Ordering { self.cmp(o) } }
 struct Store T where T: Ord { items: Array T }
 methods Store T where T: Ord {
   fn new() -> Store T { Store { items: [] } }
