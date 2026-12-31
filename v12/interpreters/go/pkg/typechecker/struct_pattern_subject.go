@@ -177,3 +177,8 @@ func instantiateStructFields(info StructType, arguments []Type) StructType {
 	info.Fields, info.Positional = fields, positional
 	return info
 }
+
+func unnamedStructPattern(pattern ast.Pattern) bool {
+	p, ok := pattern.(*ast.StructPattern)
+	return ok && (p.StructType == nil || p.StructType.Name == "")
+}

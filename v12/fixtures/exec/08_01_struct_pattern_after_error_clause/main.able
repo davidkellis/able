@@ -1,0 +1,44 @@
+package main
+
+import able.std
+
+## Once earlier clauses took the errors, a struct pattern without a type name
+## reads the fields of what is left, with their types.
+
+struct Token { kind: String, at: i64 }
+struct Mark { at: i64 }
+struct Text { body: String }
+struct Boom { n: i64 }
+impl Error for Boom { fn #message() { `boom ${#n}` } }
+
+fn place(token: !Token) -> i64 {
+  token match { case error: Error => -1, case { at } => at }
+}
+
+fn weigh(value: !(Token | Mark | Text)) -> i64 {
+  value match {
+    case error: Error => 0,
+    case { at } if at > 5 => 50,
+    case { at } => at + 1,
+    case { body } => body.len_bytes()
+  }
+}
+
+fn mark(at: i64) -> !Mark { if at < 0 { Boom { n: at } } else { Mark { at } } }
+
+## Before that clause an error may have the field too.
+fn early(value: !Mark) -> String {
+  value match { case { n } => `n ${n}`, case error: Error => error.message(), case { at } => `at ${at}` }
+}
+
+fn main() {
+  print(place(Token { kind: "a", at: 4 }))
+  print(place(Boom { n: 1 }))
+  values: Array (!(Token | Mark | Text)) := [Token { kind: "b", at: 9 }, Mark { at: 2 }, Text { body: "abc" }, Boom { n: 2 }]
+  for value in values {
+    print(weigh(value))
+  }
+  for at in [3_i64, -1] { print(mark(at) match { case error: Error => error.message(), case { at } => at * at }) }
+  print(early(Boom { n: 3 }))
+  print(early(Mark { at: 5 }))
+}

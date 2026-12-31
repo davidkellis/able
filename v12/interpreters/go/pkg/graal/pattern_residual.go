@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 func patternAlternatives(subject valType) []valType {
 	var alternatives []valType
@@ -89,6 +93,19 @@ func (g *gen) residualPatternTypes(pattern ast.Pattern, alternatives []valType) 
 		}
 	}
 	return remaining
+}
+
+// closedByEarlierClauses reports a struct pattern without a type name whose
+// subject had an open alternative that earlier clauses took: `case { at }`
+// after `case e: Error` on a `!Token` reads the fields of a Token.
+func (g *gen) closedByEarlierClauses(pattern ast.Pattern, subject valType, remaining []valType) bool {
+	p, ok := pattern.(*ast.StructPattern)
+	return ok && (p.StructType == nil || p.StructType.Name == "") && len(remaining) != 0 &&
+		slices.ContainsFunc(patternAlternatives(subject), openAlternative) && !slices.ContainsFunc(remaining, openAlternative)
+}
+
+func openAlternative(typ valType) bool {
+	return typ.kind == kindInterface || typ.kind == kindFieldValue
 }
 
 func (g *gen) emitResidualBinding(expect, narrowed valType) error {

@@ -1,0 +1,17 @@
+{
+  "description": "a struct pattern without a type name after the clause for errors",
+  "expect": {
+    "stdout": [
+      "4",
+      "-1",
+      "50",
+      "3",
+      "3",
+      "0",
+      "9",
+      "boom -1",
+      "n 3",
+      "at 5"
+    ]
+  }
+}

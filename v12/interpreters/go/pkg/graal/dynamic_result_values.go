@@ -125,8 +125,29 @@ func (g *gen) emitDynamicComparison(expr *ast.BinaryExpression) (bool, error) {
 	return true, g.emitOpenComparison(expr)
 }
 
+// comparedWithNil is the other operand of `x == nil`, `nil != x`.
+func comparedWithNil(expr *ast.BinaryExpression) (ast.Expression, bool) {
+	if expr.Operator != "==" && expr.Operator != "!=" {
+		return nil, false
+	}
+	if _, ok := expr.Right.(*ast.NilLiteral); ok {
+		return expr.Left, true
+	}
+	_, ok := expr.Left.(*ast.NilLiteral)
+	return expr.Right, ok
+}
+
 // emitOpenComparison compares operands by the types their values have.
 func (g *gen) emitOpenComparison(expr *ast.BinaryExpression) error {
+	if operand, absence := comparedWithNil(expr); absence {
+		// No implementation decides it, so no value's own code is looked up.
+		if err := g.emitComparisonValue(operand); err != nil {
+			return err
+		}
+		g.a.getfield(fieldValueClass, "kind", "I")
+		g.a.iconst(6) // nil
+		return g.emitBoolCompare(expr.Operator)
+	}
 	if integerLiteralValue(expr.Left) != nil && untypedInteger(expr.Left) {
 		if err := g.emitBoundaryValue(expr.Left); err != nil {
 			return err

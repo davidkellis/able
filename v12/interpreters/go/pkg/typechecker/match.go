@@ -44,6 +44,8 @@ func (c *Checker) checkMatchExpressionWithExpectedType(env *Environment, expr *a
 			} else if member, found := c.remainingMember(subjectType, remaining); found {
 				patternSubject = member
 			}
+		} else if rest := buildUnionType(remaining...); knownAlternatives && len(remaining) != 0 && unnamedStructPattern(clause.Pattern) && c.mayHoldAnyStruct(subjectType) && !c.mayHoldAnyStruct(rest) {
+			patternSubject = rest // `case { at }` after `case e: Error` on a `!Token`
 		}
 		if clause.Pattern != nil {
 			if target, ok := clause.Pattern.(ast.AssignmentTarget); ok {

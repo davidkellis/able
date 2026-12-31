@@ -228,6 +228,14 @@ func (g *gen) closeMatchFlow(flow *matchFlow) {
 func (g *gen) emitClauseTest(flow *matchFlow, index int, clause *ast.MatchClause, subject binding, next string, stack []vinfo) (bool, error) {
 	if flow == nil {
 		g.renewPatternCells(clause.Pattern)
+		if rest, ok := g.clauseSubjects[clause]; ok {
+			g.load(subject.slot, subject.typ)
+			if err := g.emitResidualBinding(subject.typ, rest.typ); err != nil {
+				return true, err
+			}
+			g.store(rest.slot, rest.typ)
+			subject = rest
+		}
 		return true, g.emitPattern(clause.Pattern, subject, next)
 	}
 	locals := append([]vinfo(nil), g.a.locals...)

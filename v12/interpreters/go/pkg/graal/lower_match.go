@@ -44,6 +44,15 @@ func (g *gen) scanMatch(expr *ast.MatchExpression) error {
 			if err != nil {
 				return err
 			}
+		} else if g.closedByEarlierClauses(clause.Pattern, subj, remaining) {
+			patternType, err = g.joinFlowTypes(groupAlternatives(subj, remaining))
+			if err != nil {
+				return err
+			}
+			if g.clauseSubjects == nil {
+				g.clauseSubjects = map[*ast.MatchClause]binding{}
+			}
+			g.clauseSubjects[clause] = g.allocSlot(patternType)
 		}
 		if err := g.scanPattern(clause.Pattern, patternType); err != nil {
 			return err

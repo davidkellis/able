@@ -29,7 +29,7 @@ func (g *gen) scanUnionStructPattern(p *ast.StructPattern, expect valType) (bool
 		return true, nil
 	}
 	for _, typ := range patternAlternatives(expect) {
-		if typ.kind == kindInterface || typ.kind == kindFieldValue {
+		if openAlternative(typ) {
 			if named {
 				return false, nil
 			}
