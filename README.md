@@ -90,7 +90,8 @@ uses between a half and a seventh of the memory. Long computations take about
   `--small` makes a smaller and slower one.
 - Building takes 20 to 120 seconds and 1 to 5 GB of memory. It needs GraalVM
   Community Edition 25, a C compiler and the headers of zlib. The file is 6 MB
-  for a small program, 33 MB with SQLite or HTTPS, and needs glibc and zlib.
+  for a small program, 33 MB with SQLite or HTTPS, and needs glibc,
+  zlib and a processor of 2015 or later (x86-64-v3).
 - An executable cannot load code. A program that reaches `dyn`, `dynimport` or
   a value whose type is known only at run time is refused, with the place:
 

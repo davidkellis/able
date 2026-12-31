@@ -16,6 +16,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"able/interpreter-go/pkg/graal"
@@ -80,6 +81,10 @@ func checkNativeOptions(config buildConfig) error {
 
 func runNativeBuild(config buildConfig, program executable) int {
 	if err := buildNative(config, program); err != nil {
+		var stopped interruptedError
+		if errors.As(err, &stopped) {
+			return int(stopped)
+		}
 		var reported reportedError
 		if !errors.As(err, &reported) {
 			fmt.Fprintf(os.Stderr, "able build: %v\n", err)
@@ -93,6 +98,11 @@ func runNativeBuild(config buildConfig, program executable) int {
 type reportedError struct{}
 
 func (reportedError) Error() string { return "compilation failed" }
+
+// interruptedError is the exit status after a signal such as Ctrl-C.
+type interruptedError int
+
+func (interruptedError) Error() string { return "interrupted" }
 
 func buildNative(config buildConfig, program executable) error {
 	tool, err := nativeTools()
@@ -134,7 +144,7 @@ func buildNative(config buildConfig, program executable) error {
 	started := time.Now()
 	command := exec.Command(tool, append(nativeImageOptions(config, jar), "-jar", jar, "-o", image)...)
 	command.Dir = dir
-	log := target + ".log"
+	log := target + ".native-image.log"
 	if err := runNativeImage(command, log, filepath.Base(target)); err != nil {
 		return err
 	}
@@ -164,8 +174,11 @@ func runNativeImage(command *exec.Cmd, log, name string) error {
 	if err != nil {
 		return err
 	}
-	if code == 0 {
+	switch code {
+	case 0:
 		return nil
+	case 128 + int(syscall.SIGHUP), 128 + int(syscall.SIGINT), 128 + int(syscall.SIGTERM):
+		return interruptedError(code)
 	}
 	if err := os.WriteFile(log, output.Bytes(), 0o644); err != nil {
 		return fmt.Errorf("native-image failed: %s", nativeImageFailure(output.String()))
