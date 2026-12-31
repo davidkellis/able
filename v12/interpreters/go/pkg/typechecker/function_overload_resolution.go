@@ -431,7 +431,7 @@ func (c *Checker) applyFunctionCallSignature(
 ) ([]Diagnostic, Type) {
 	expectedParams := fn.Params
 	optionalLast := hasOptionalLastParam(expectedParams)
-	argMatches := c.argumentFits(openCallParameters(fn))
+	argMatches := c.argumentFitsCall(call, openCallParameters(fn))
 	argCount := len(argTypes)
 	paramCount := len(expectedParams)
 	minArgs := paramCount
@@ -575,7 +575,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 		if call != nil && len(call.TypeArguments) == 0 && len(best.inferredTypeArgs) > 0 {
 			call.TypeArguments = best.inferredTypeArgs
 		}
-		diags = append(diags, c.checkCallObligations(env, call, best.inst)...)
+		diags = append(diags, c.checkCallObligations(env, call, best.inst, argTypes)...)
 		c.recordCallableSelection(call, best.fn.Definition)
 		c.notePooledReceiver(call, best.fn.pooled)
 		return c.applyFunctionCallSignature(call, best.inst, args, argTypes, diags)
@@ -586,7 +586,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 		if call != nil && len(call.TypeArguments) == 0 && len(partial.inferredTypeArgs) > 0 {
 			call.TypeArguments = partial.inferredTypeArgs
 		}
-		diags = append(diags, c.checkCallObligations(env, call, partial.inst)...)
+		diags = append(diags, c.checkCallObligations(env, call, partial.inst, argTypes)...)
 		c.recordCallableSelection(call, partial.fn.Definition)
 		return c.applyFunctionCallSignature(call, partial.inst, args, argTypes, diags)
 	}

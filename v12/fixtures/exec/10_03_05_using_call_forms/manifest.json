@@ -1,0 +1,24 @@
+{
+  "description": "using at partial, statement, spawned, overloaded and static calls and calls with a trailing lambda",
+  "expect": {
+    "stdout": [
+      "inherent",
+      "MEOW",
+      "MEOWmeow",
+      "<MEOW>",
+      "MEOW,MEOW",
+      "<MEOW>",
+      "MEOW?",
+      "MEOW",
+      "one MEOW",
+      "two MEOW",
+      "MEOW",
+      "5",
+      "MEOW",
+      "<3!>",
+      "inherent",
+      "true"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,23 @@
+package exec_10_03_05_using_not_used_diag
+
+## A listed implementation that the call does not use is an error (10.3.5).
+interface Noise for T { fn noise(self: Self) -> String }
+struct Cat { age: i64 }
+struct Dog {}
+impl Noise for Cat { fn noise(self: Self) -> String { "meow" } }
+Loud = impl Noise for Cat { fn noise(self: Self) -> String { "MEOW" } }
+Large = impl Noise for Cat { fn noise(self: Self) -> String { "ROAR" } }
+Shown = impl Display for Cat { fn to_string(self: Self) -> String { "cat" } }
+fn plain(c: Cat) -> String { c.noise() }
+fn shape(s: String) -> String { s }
+fn announce(n: Noise) -> String { n.noise() }
+fn main() -> void {
+  cat := Cat { age: 1 }
+  print(plain(cat) using Loud)
+  print(cat.noise() using Shown)
+  print(announce(cat) using Loud, Shown)
+  print(announce(cat) using Loud, Large)
+  print(shape(announce(cat)) using Loud)
+  f := { c: Cat => c.noise() }
+  print(f(cat) using Loud)
+}

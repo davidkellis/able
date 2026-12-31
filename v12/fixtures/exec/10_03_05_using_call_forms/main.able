@@ -1,0 +1,47 @@
+package exec_10_03_05_using_call_forms
+
+## `using` at calls in other forms (10.3.5, 7.5).
+interface Noise for T { fn noise(self: Self) -> String
+  fn speak(self: Self) -> void { log.push(self.noise()) } }
+log: Array String := []
+struct Cat {}
+struct Dog {}
+impl Noise for Cat { fn noise(self: Self) -> String { "meow" } }
+Loud = impl Noise for Cat { fn noise(self: Self) -> String { "MEOW" } }
+Big = impl Noise for Dog { fn noise(self: Self) -> String { "WUFF" } }
+Int = impl Noise for i64 { fn noise(self: Self) -> String { `${self}!` } }
+fn announce(n: Noise) -> String { `<${n.noise()}>` }
+fn both(a: Noise, b: Noise) -> String { a.noise() + b.noise() }
+fn note(n: Noise) -> void { log.push(n.noise()) }
+fn with(n: Noise, f: String -> String) -> String { f(n.noise()) }
+fn many(n: ?Noise, k: i64) -> String { if k == 0 { n match { case x: Noise => x.noise(), case nil => "nil" } } else { many(n, k - 1) } }
+fn over(n: Noise) -> String { "one " + n.noise() }
+fn over(n: Noise, m: i64) -> String { "two " + n.noise() }
+struct Pen T { value: T }
+methods Pen T { fn put(self: Self, n: Noise) -> String { n.noise() }
+  fn of(n: Noise, value: T) -> Pen T { log.push(n.noise()); Pen { value } } }
+methods Cat { fn noise(self: Self) -> String { "inherent" } }
+fn main() -> void {
+  cat := Cat {}
+  print(cat.noise())                                 ## inherent
+  print(cat.noise() using Loud)                      ## MEOW
+  g := both(cat, @) using Loud
+  print(g(cat))                                      ## MEOWmeow
+  print(cat.announce() using Loud)                   ## <MEOW>
+  note(cat) using Loud
+  cat.speak() using Loud
+  print(log.join(","))                               ## MEOW,MEOW
+  task := spawn announce(cat) using Loud
+  print(task.value()!!)                              ## <MEOW>
+  print(with(cat) { s => s + "?" } using Loud)       ## MEOW?
+  print(many(cat, 3) using Loud)                     ## MEOW
+  print(over(cat) using Loud)                        ## one MEOW
+  print(over(cat, 1) using Loud)                     ## two MEOW
+  print(Pen { value: 1 }.put(cat) using Loud)        ## MEOW
+  print((Pen.of(cat, 5) using Loud).value)           ## 5
+  print(log[2]!!)                                    ## MEOW
+  print(announce(3_i64) using Int)                   ## <3!>
+  h := cat.noise
+  print(h())                                         ## inherent
+  print((cat |> announce) == "<meow>")               ## true
+}

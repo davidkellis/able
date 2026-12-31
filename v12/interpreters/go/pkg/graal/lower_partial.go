@@ -268,7 +268,7 @@ func (g *gen) partialNamedCall(call *ast.FunctionCall, concrete, template *fnSig
 	if usingDeclarations != nil {
 		declaration := usingDeclarations[sig]
 		if !declaration.generic {
-			return nil, g.fail(call.Using[0], "%s matches no bound of this call", g.designationImplementation(call.Using[0]).label(call.Using[0].Name))
+			return nil, g.fail(call.Using[0], "%s is not used by this call", g.designationImplementation(call.Using[0]).label(call.Using[0].Name))
 		}
 		err := g.withPartialArguments(selected.params, call.Arguments, func(args []ast.Expression) error {
 			full := *call

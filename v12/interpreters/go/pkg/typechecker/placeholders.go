@@ -76,7 +76,7 @@ func (c *Checker) placeholderCalleeType(env *Environment, call *ast.FunctionCall
 		if ast.ContainsPlaceholder(callee.Object) {
 			c.keepReceiverCheck(env, callee.Object)
 		}
-		_, typ := c.checkMemberCallTarget(env, callee, len(call.Arguments))
+		_, typ := c.checkMemberCallTarget(env, callee, call)
 		if selection, ok := c.methodSelections[callee]; ok && len(selection.Overloads) > 1 {
 			return FunctionOverloadType{Overloads: selection.Overloads}
 		}

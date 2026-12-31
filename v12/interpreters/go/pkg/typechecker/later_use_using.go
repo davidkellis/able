@@ -8,16 +8,17 @@ type deferredUsing struct {
 	call         *ast.FunctionCall
 	env          *Environment
 	fn           FunctionType
+	argTypes     []Type
 	designations *designationSet
 }
 
 // deferCallUsing keeps the `using` of the constructor call being declared for
 // later when the call leaves type parameters open.
-func (c *Checker) deferCallUsing(env *Environment, call *ast.FunctionCall, fn FunctionType) bool {
+func (c *Checker) deferCallUsing(env *Environment, call *ast.FunctionCall, fn FunctionType, argTypes []Type) bool {
 	if call == nil || call != c.declaredCall || len(call.Using) == 0 || len(fn.TypeParams) == 0 || !c.undeterminedConstructor(call) {
 		return false
 	}
-	c.callUsingLater = &deferredUsing{call: call, env: env, fn: fn, designations: c.designations}
+	c.callUsingLater = &deferredUsing{call: call, env: env, fn: fn, argTypes: argTypes, designations: c.designations}
 	return true
 }
 
@@ -29,7 +30,7 @@ func (c *Checker) takeDeferredUsing(pending bool) (*deferredUsing, []Diagnostic)
 	if later == nil || pending {
 		return later, nil
 	}
-	return nil, c.checkCallObligations(later.env, later.call, later.fn)
+	return nil, c.checkCallObligations(later.env, later.call, later.fn, later.argTypes)
 }
 
 // resolveDeferredUsing checks a deferred `using` against the type the
@@ -44,6 +45,6 @@ func (c *Checker) resolveDeferredUsing(pending *pendingLocal, typ Type) {
 	_ = c.inferTypeArguments(later.fn.Return, typ, subst, nil, -1)
 	previous := c.designations
 	c.designations = later.designations
-	c.pendingDiagnostics = append(c.pendingDiagnostics, c.checkCallObligations(later.env, later.call, substituteFunctionType(later.fn, subst))...)
+	c.pendingDiagnostics = append(c.pendingDiagnostics, c.checkCallObligations(later.env, later.call, substituteFunctionType(later.fn, subst), later.argTypes)...)
 	c.designations = previous
 }

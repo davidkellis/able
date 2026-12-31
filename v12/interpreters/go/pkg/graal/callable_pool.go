@@ -46,6 +46,7 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 	if len(site) != 0 {
 		value = g.designatedValue(site[0], value)
 	}
+	defer g.inCallUsing(site...)()
 	construct := constructOf(site)
 	receiver, bounded := g.boundReceiver(site, value)
 	if bounded && len(receiver.Interfaces) == 1 && receiver.Interfaces[0] == "Error" && value.kind != kindInterface {

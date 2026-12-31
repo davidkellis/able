@@ -35,7 +35,16 @@ func (p *pooledCallable) open() bool { return isTypeParameter(p.receiver) }
 // method and a function in scope of that name both fit the value, the more
 // specific one is meant, and between equals the nearer one (spec 9.4).
 func (c *Checker) checkNamedMember(env *Environment, expr *ast.MemberAccessExpression, member memberKey, objectType, wrapType Type, preferMethods bool, diags []Diagnostic) ([]Diagnostic, Type) {
+	if method, ok := c.usingMember(env, expr, member.name, objectType); ok {
+		return diags, c.finalizeMemberAccessType(expr, wrapType, method)
+	}
 	functions := c.competingFunctions(env, expr, member.name, objectType, preferMethods)
+	if len(c.memberCallUsing) != 0 && c.activeMemberCall == expr {
+		if c.usingFunctions == nil {
+			c.usingFunctions = map[*ast.MemberAccessExpression][]FunctionType{}
+		}
+		c.usingFunctions[expr] = functions
+	}
 	if len(functions) == 0 {
 		return c.checkMemberOf(env, expr, member, objectType, wrapType, preferMethods, diags)
 	}

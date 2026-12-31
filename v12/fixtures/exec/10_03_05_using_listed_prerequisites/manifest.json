@@ -1,0 +1,12 @@
+{
+  "description": "what a listed implementation requires comes from the other listed ones",
+  "expect": {
+    "stdout": [
+      "<[MEOW]>",
+      "<[MEOW]>",
+      "[MEOW]",
+      "<[MEOW]>"
+    ],
+    "exit": 0
+  }
+}

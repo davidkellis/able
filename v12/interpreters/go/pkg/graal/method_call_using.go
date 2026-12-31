@@ -43,6 +43,13 @@ func (g *gen) prepareUsingMethodCall(expr ast.Expression) (*usingMethodPlan, err
 	if !ok {
 		return nil, g.fail(call.Using[0], "using requires a named method")
 	}
+	openCallUsing(call)
+	if iface, _, _ := g.interfaceQualifier(member.Object); iface != nil {
+		// `Noise.noise(cat) using Loud`
+		designationRegionOf[member.Object] = callUsingScope(call)
+		call.Using = nil
+		return nil, nil
+	}
 	var candidate *callableCandidate
 	var err error
 	static := false
@@ -67,6 +74,13 @@ func (g *gen) prepareUsingMethodCall(expr ast.Expression) (*usingMethodPlan, err
 	if !static {
 		var receiver valType
 		receiver, err = g.inferMemberReceiver(member, call)
+		if err == nil && member.Construct == "" {
+			var selected string
+			if selected, err = g.usingMember(receiver, name.Name, call); selected != "" {
+				// A function or an inherent method of the name takes no part.
+				member.Construct = selected
+			}
+		}
 		if err == nil {
 			candidate, _, err = g.memberCallable(receiver, name.Name, call.Arguments, call.TypeArguments, member, call)
 		}
@@ -80,6 +94,7 @@ func (g *gen) prepareUsingMethodCall(expr ast.Expression) (*usingMethodPlan, err
 		// `f(value, args) using Impl`.
 		direct := *call
 		direct.Callee = resolvedID(name, function)
+		designationRegionOf[direct.Callee] = callUsingScope(call)
 		direct.Arguments = append([]ast.Expression{member.Object}, call.Arguments...)
 		sig, normalized, err := g.namedFunction(g.fns[function], g.generics[function], &direct)
 		if err != nil {
@@ -90,12 +105,11 @@ func (g *gen) prepareUsingMethodCall(expr ast.Expression) (*usingMethodPlan, err
 	if candidate != nil && candidate.bound != nil {
 		// An interface method takes its bounds from its receiver's type and its
 		// own parameters: the call is written where these are designated.
-		designationRegionOf[call.Callee] = &designationScope{parent: designationRegionOf[call.Callee], names: call.Using, call: true}
 		call.Using = nil
 		return nil, nil
 	}
 	if candidate == nil || candidate.methodBinding == nil {
-		return nil, g.fail(call.Using[0], "using requires a method declaration with generic bounds")
+		return nil, g.fail(call.Using[0], "%s is not used by this call", g.designationImplementation(call.Using[0]).label(call.Using[0].Name))
 	}
 	sig, err := g.bindUsingMethodCandidate(candidate, call)
 	if err != nil {
@@ -116,6 +130,17 @@ func (g *gen) bindUsingMethodCandidate(candidate *callableCandidate, call *ast.F
 	}
 	sig, err := g.specializeMethodTarget(candidate.declaration, candidate.methodBinding, selections)
 	if err != nil {
+		return nil, err
+	}
+	params := sig.params
+	if len(params) == len(candidate.methodBinding.arguments)+1 {
+		params = params[1:] // the receiver
+	}
+	if !g.inDynamicRealm() {
+		for i := range selections {
+			selections[i].used = true // the checker reports one that is not
+		}
+	} else if err := g.noteCarriedUsing(selections, params, candidate.methodBinding.arguments); err != nil {
 		return nil, err
 	}
 	if err := checkUnusedCallUsing(selections); err != nil {

@@ -839,11 +839,11 @@ func (g *gen) emitIfaceMethod(obj valType, name string, args []ast.Expression, t
 		}
 	}
 	for i, arg := range args {
-		typ, err := g.emitExpected(arg, bound.method.params[i])
+		typ, region, err := g.emitArgument(arg, bound.method.params[i], at)
 		if err != nil {
 			return valType{}, true, err
 		}
-		if err := g.coerce(typ, bound.method.params[i], arg); err != nil {
+		if err := g.coerce(typ, bound.method.params[i], region); err != nil {
 			return valType{}, true, err
 		}
 	}

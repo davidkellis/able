@@ -58,9 +58,13 @@ type Checker struct {
 	patternCoverage        PatternCoverageMap
 	activeMemberAccess     *ast.MemberAccessExpression
 	activeMemberCall       *ast.MemberAccessExpression
-	memberCallArguments    int                                    // of activeMemberCall
-	memberFunctionUsed     bool                                   // see checkNamedMember
-	hiddenMethods          map[*ast.MemberAccessExpression]string // see noteHiddenMethod
+	memberCallArguments    int                                            // of activeMemberCall
+	memberCallUsing        []*ast.Identifier                              // of activeMemberCall
+	callSelections         map[*ast.FunctionCall][]designation            // of its `using` clause
+	usingFunctions         map[*ast.MemberAccessExpression][]FunctionType // see proveCallItself
+	usingReceivers         map[*ast.MemberAccessExpression]Type           // see call_using_call.go
+	memberFunctionUsed     bool                                           // see checkNamedMember
+	hiddenMethods          map[*ast.MemberAccessExpression]string         // see noteHiddenMethod
 	pipeCalls              map[ast.Node]*ast.FunctionCall
 	nearNames              map[string]bool // namesNearby
 	memberAccessEnv        *Environment    // where activeMemberAccess is written
@@ -255,7 +259,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.callableSelections = make(CallableSelectionMap)
 	c.patternCoverage = make(PatternCoverageMap)
 	c.activeMemberAccess = nil
-	c.activeMemberCall = nil
+	c.activeMemberCall, c.memberCallUsing, c.usingReceivers, c.callSelections, c.usingFunctions = nil, nil, nil, nil, nil
 	c.lastMethodSelection = MethodSelection{}
 	c.constraintProofs = make(map[string]*constraintProof)
 	c.constraintProofStack = nil

@@ -30,10 +30,12 @@ func safeAccessValueType(typ Type) Type {
 	return nullableOf(typ)
 }
 
-func (c *Checker) checkMemberCallTarget(env *Environment, member *ast.MemberAccessExpression, arguments int) ([]Diagnostic, Type) {
-	previous, previousArguments := c.activeMemberCall, c.memberCallArguments
-	c.activeMemberCall, c.memberCallArguments = member, arguments
-	defer func() { c.activeMemberCall, c.memberCallArguments = previous, previousArguments }()
+func (c *Checker) checkMemberCallTarget(env *Environment, member *ast.MemberAccessExpression, call *ast.FunctionCall) ([]Diagnostic, Type) {
+	previous, previousArguments, using := c.activeMemberCall, c.memberCallArguments, c.memberCallUsing
+	c.activeMemberCall, c.memberCallArguments, c.memberCallUsing = member, len(call.Arguments), call.Using
+	defer func() {
+		c.activeMemberCall, c.memberCallArguments, c.memberCallUsing = previous, previousArguments, using
+	}()
 	// Check the present receiver's ordinary callable. The caller adds nil to
 	// the completed call/partial value, while member inference retains ?T.
 	return c.checkMemberAccessWithOptions(env, member, true)

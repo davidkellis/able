@@ -227,6 +227,8 @@ func (s *globalScope) hasMethodNamed(name string) bool {
 // Parameter contexts do not require evaluating the selected function's body.
 func (g *gen) selectFunction(concrete, template *fnSig, call *ast.FunctionCall) (*fnSig, *ast.FunctionCall, error) {
 	g.forgetArgumentCauses(call.Arguments)
+	openCallUsing(call)
+	defer g.inCallUsing(call)()
 	candidates, actuals, err := g.functionCandidates(concrete, template, call)
 	exported := g.fn != nil && g.fn.exportedEntry
 	scope, name := g.methodsBesideFunctions(concrete, template, call)
@@ -266,7 +268,7 @@ func (g *gen) selectFunction(concrete, template *fnSig, call *ast.FunctionCall) 
 	}
 	if len(call.Using) != 0 {
 		if !selected.generic {
-			return nil, call, g.fail(call.Using[0], "%s matches no bound of this call", g.designationImplementation(call.Using[0]).label(call.Using[0].Name))
+			return selected.sig, actuals[selected.sig], g.checkCarriedUsing(call, selected.params, actuals[selected.sig].Arguments)
 		}
 		if group := functionGroup(concrete, template); len(group) > 1 {
 			for _, declaration := range group {

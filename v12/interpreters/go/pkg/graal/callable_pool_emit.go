@@ -30,11 +30,11 @@ func (g *gen) emitCandidate(candidate *callableCandidate, value valType, at ast.
 		if err := g.noteExpectedLambda(arg, want); err != nil {
 			return valType{}, true, err
 		}
-		got, err := g.emitExpected(arg, want)
+		got, region, err := g.emitArgument(arg, want, at)
 		if err != nil {
 			return valType{}, true, err
 		}
-		if err := g.coerce(methodPrerequisiteType(got, candidate), want, arg); err != nil {
+		if err := g.coerce(methodPrerequisiteType(got, candidate), want, region); err != nil {
 			return valType{}, true, err
 		}
 	}

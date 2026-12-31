@@ -1326,5 +1326,10 @@
   {"id": "exec/09_04_constructs_and_other_methods", "status": "seeded", "spec_sections": ["9.4", "10.3.5"], "focus": "constructs ignore inherent methods and imported or generic functions; using changes them"},
   {"id": "exec/09_04_constructs_in_dynamic_code", "status": "seeded", "spec_sections": ["9.4", "6.10"], "focus": "constructs in code loaded at run time ignore functions of the same name; a function for one member takes no union"},
   {"id": "exec/10_02_08_function_for_one_member", "status": "seeded", "spec_sections": ["10.2.8", "9.4", "7.4.4"], "focus": "a function for one member is no candidate for the union; a field that may be nil is not callable"},
-  {"id": "exec/07_04_04_optional_callable_diag", "status": "seeded", "spec_sections": ["7.4.4", "10.2.8"], "focus": "a value or field that may be nil is not callable; a function for one member takes no union"}
+  {"id": "exec/07_04_04_optional_callable_diag", "status": "seeded", "spec_sections": ["7.4.4", "10.2.8"], "focus": "a value or field that may be nil is not callable; a function for one member takes no union"},
+  {"id": "exec/10_03_05_using_the_call_itself", "status": "seeded", "spec_sections": ["10.3.5", "9.4"], "focus": "a using clause selects the receiver's method and what arguments carry into interface parameters, over designations and nearer functions"},
+  {"id": "exec/10_03_05_using_not_used_diag", "status": "seeded", "spec_sections": ["10.3.5"], "focus": "a listed implementation that the call does not use; two for one obligation"},
+  {"id": "exec/10_03_05_using_listed_prerequisites", "status": "seeded", "spec_sections": ["10.3.5"], "focus": "what a listed implementation requires comes from the other listed ones"},
+  {"id": "exec/10_03_05_using_call_forms", "status": "seeded", "spec_sections": ["10.3.5", "7.5"], "focus": "using at partial, statement, spawned, overloaded and static calls and calls with a trailing lambda"},
+  {"id": "exec/10_03_05_using_calls_in_dynamic_code", "status": "seeded", "spec_sections": ["10.3.5", "6.10"], "focus": "using at calls in code loaded at run time"}
 ]
