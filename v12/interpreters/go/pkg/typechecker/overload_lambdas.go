@@ -54,7 +54,7 @@ func (c *Checker) overloadForLambdas(env *Environment, call *ast.FunctionCall, o
 		candidates = append(candidates, candidate)
 	}
 	if len(candidates) > 1 {
-		candidates = c.lambdaBodyCandidates(env, args, candidates)
+		candidates = c.lambdaBodyCandidates(env, args, settled, candidates)
 	}
 	if len(candidates) == 0 {
 		return FunctionType{}, false
@@ -96,14 +96,13 @@ func (c *Checker) lambdasTakeParameters(args []ast.Expression, argTypes, params 
 
 // lambdaBodyCandidates keeps the candidates whose parameters the bodies of the
 // lambdas fit, and notes how closely.
-func (c *Checker) lambdaBodyCandidates(env *Environment, args []ast.Expression, candidates []overloadCandidate) []overloadCandidate {
+func (c *Checker) lambdaBodyCandidates(env *Environment, args []ast.Expression, settled []Type, candidates []overloadCandidate) []overloadCandidate {
 	var kept []overloadCandidate
 	for _, candidate := range candidates {
 		open := functionTypeParameterNames(candidate.fn)
-		candidate.lambdaFits = make([]int, len(args))
+		candidate.lambdaFits = functionFits(settled, candidate.params)
 		fits := true
 		for i, arg := range args {
-			candidate.lambdaFits[i] = -1
 			lambda, ok := arg.(*ast.LambdaExpression)
 			if !ok || !fits {
 				continue

@@ -1,0 +1,14 @@
+## `print` takes every array; Display needs elements that have it.
+
+struct Plain { x: i32 }
+
+fn show<T: Display>(value: T) -> String { value.to_string() }
+
+fn main() -> void {
+  print([Plain { x: 1 }])
+  print(show([Plain { x: 1 }]))
+  print([Plain { x: 1 }].to_string())
+  shown: Display := [[Plain { x: 1 }]]
+  maybe: Array ?i32 := [1, nil]
+  print(show(maybe))
+}

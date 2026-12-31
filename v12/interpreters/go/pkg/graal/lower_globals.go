@@ -52,6 +52,10 @@ const dynamicEvaluationEntry = "$eval"
 
 const globalErrorClass = "able/prog/UninitializedBindingError"
 
+func uninitializedMessage(name string) string {
+	return "Undefined variable '" + name + "': its declaration has not run yet"
+}
+
 func (field *globalField) binding() binding { return binding{slot: field.slot, typ: field.typ} }
 
 func globalPatternNames(target ast.AssignmentTarget) []*ast.Identifier {
@@ -363,7 +367,7 @@ func (g *gen) loadGlobal(field *globalField) {
 	ready := g.fresh("global_ready")
 	g.a.getstatic(programClass, field.jvm+"$defined", "Z")
 	g.a.ifBranch(0x9a, ready)
-	g.a.ldcString("Undefined variable '" + field.name + "'")
+	g.a.ldcString(uninitializedMessage(field.name))
 	g.a.invoke(0xb8, programClass, "$uninitialized", "(Ljava/lang/String;)V", false)
 	g.a.label(ready)
 	g.a.getstatic(programClass, field.jvm, field.typ.descriptor())

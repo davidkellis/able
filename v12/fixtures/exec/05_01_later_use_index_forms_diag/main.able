@@ -1,0 +1,19 @@
+import able.collections.hash_map.{HashMap}
+
+## Spec 5.1.2: index forms that disagree, say too little, or stand in a lambda.
+fn main() -> void {
+  counts := HashMap.new()
+  counts["a"] = "one"
+  counts["b"] = true
+  counts[3] = "three"
+  counts.set("c", 4)
+
+  read := HashMap.new()
+  value := read["k"]
+
+  later := HashMap.new()
+  put := { key: String => later[key] = 1 }
+
+  shorter := HashMap.new()
+  shorter["k"] = []
+}

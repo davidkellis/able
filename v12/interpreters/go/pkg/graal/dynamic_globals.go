@@ -154,7 +154,7 @@ func (g *gen) loadDynamicGlobal(field *globalField) {
 	g.a.dup()
 	g.a.getfield(class, "defined", "Z")
 	g.a.ifBranch(0x9a, ready)
-	g.a.ldcString("Undefined variable '" + field.name + "'")
+	g.a.ldcString(uninitializedMessage(field.name))
 	g.a.invoke(0xb8, programClass, "$uninitialized", "(Ljava/lang/String;)V", false)
 	g.a.label(ready)
 	g.a.invoke(0xb8, dynamicGlobalsClass, "read", "(L"+class+";)"+cellField(field.typ), false)

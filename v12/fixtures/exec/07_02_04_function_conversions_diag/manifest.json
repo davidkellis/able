@@ -1,0 +1,16 @@
+{
+  "description": "Function values that do not convert, and types that hold functions",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_02_04_function_conversions_diag/main.able:19:14 typechecker: argument 1 has type (i64) -> !i64, expected (i64) -> i64",
+      "typechecker: v12/fixtures/exec/07_02_04_function_conversions_diag/main.able:20:14 typechecker: argument 1 has type (i32) -> i64, expected (i64) -> i64",
+      "typechecker: v12/fixtures/exec/07_02_04_function_conversions_diag/main.able:21:14 typechecker: argument 1 has type (i64) -> String, expected (i64) -> i64",
+      "typechecker: v12/fixtures/exec/07_02_04_function_conversions_diag/main.able:22:14 typechecker: argument 1 has type () -> i64, expected (i64) -> i64",
+      "typechecker: v12/fixtures/exec/07_02_04_function_conversions_diag/main.able:23:21 typechecker: callable value has type (i64) -> String, expected (i64) -> !i64",
+      "typechecker: v12/fixtures/exec/07_02_04_function_conversions_diag/main.able:25:3 typechecker: a value of type Array ((i64) -> i64) can never have type Array ((i64) -> !i64) (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_02_04_function_conversions_diag/main.able:26:3 typechecker: a value of type Box ((i64) -> i64) can never have type Box ((i64) -> !i64) (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_02_04_function_conversions_diag/main.able:27:16 typechecker: argument 1 has type (i64) -> i64, expected ((i64) -> !i64) | String",
+      "typechecker: v12/fixtures/exec/07_02_04_function_conversions_diag/main.able:28:9 typechecker: ambiguous overload; candidates: both((i64) -> !i64, (i64) -> i64) -> String, both((i64) -> i64, (i64) -> !i64) -> String"
+    ]
+  }
+}

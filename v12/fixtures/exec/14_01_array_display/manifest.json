@@ -1,0 +1,29 @@
+{
+  "description": "An array implements Display when its elements do, with the text print gives it",
+  "expect": {
+    "stdout": [
+      "[(1, 2), (3, 4)]",
+      "[(1, 2), (3, 4)]",
+      "[(1, 2), (3, 4)]",
+      "<[(1, 2), (3, 4)]>",
+      "[[1, 2], [3]]",
+      "[a, b]",
+      "[]",
+      "route=[(1, 2), (3, 4)]",
+      "numbers=[1.5, 2.0]",
+      "[true, false]",
+      "[true, false]",
+      "[1, two, [3, 4]]",
+      "[1, two, [3, 4]]",
+      "[1, 2]; [3]",
+      "25c in all",
+      "[Plain { x: 1 }]",
+      "Route { name: r, stops: [(1, 2), (3, 4)] }",
+      "Node { name: a, next: [Node { ... }] }",
+      "[Node { name: a, next: [...] }]",
+      "[1, 2]",
+      "[[a], [b, c]]"
+    ],
+    "exit": 0
+  }
+}

@@ -91,7 +91,7 @@ public final class ScopedGlobals {
                 getter = cell.value(); defined = cell.defined();
             }
             MethodHandle failure = owner.findStatic(program, "$uninitialized",
-                MethodType.methodType(void.class, String.class)).bindTo("Undefined variable '" + name + "'");
+                MethodType.methodType(void.class, String.class)).bindTo("Undefined variable '" + name + "': its declaration has not run yet");
             MethodHandle absent = MethodHandles.foldArguments(MethodHandles.empty(type), failure);
             target = MethodHandles.guardWithTest(defined, getter, absent);
         } else if (operation.equals("write") && type.parameterCount() == 1 && type.returnType() == void.class) {

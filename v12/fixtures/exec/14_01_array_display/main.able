@@ -1,0 +1,66 @@
+## An array implements Display when its elements do (spec 14.1.6). Its text is
+## the one that print and interpolation give every array.
+
+struct Point { x: i32, y: i32 }
+impl Display for Point {
+  fn to_string(self: Self) -> String { `(${self.x}, ${self.y})` }
+}
+
+struct Plain { x: i32 }
+struct Route { name: String, stops: Array Point }
+struct Node { name: String, next: Array Node }
+
+struct Tagged T { tag: String, value: T }
+impl Display for Tagged T where T: Display {
+  fn to_string(self: Self) -> String { `${self.tag}=${self.value.to_string()}` }
+}
+
+## An implementation for one kind of array is more specific than the kernel's.
+struct Coin { cents: i64 }
+impl Display for Coin { fn to_string(self: Self) -> String { `${self.cents}c` } }
+impl Display for Array Coin {
+  fn to_string(self: Self) -> String { `${self.fold(0_i64, { sum, coin => sum + coin.cents })}c in all` }
+}
+
+fn show<T: Display>(value: T) -> String { value.to_string() }
+fn frame<T>(value: T) -> String where T: Display { `<${value}>` }
+
+fn main() -> void {
+  points := [Point { x: 1, y: 2 }, Point { x: 3, y: 4 }]
+  print(points)
+  print(points.to_string())
+  print(show(points))
+  print(frame(points))
+  print(show([[1, 2], [3]]))
+  print(show(["a", "b"]))
+  empty: Array String := []
+  print(show(empty))
+  print(Tagged { tag: "route", value: points })
+  print(show(Tagged { tag: "numbers", value: [1.5, 2.0] }))
+
+  shown: Display := [true, false]
+  print(shown)
+  print(shown.to_string())
+  several: Array Display := [1, "two", [3, 4]]
+  print(several)
+  print(show(several))
+  print([[1, 2], [3]].join("; "))
+  print(show([Coin { cents: 5 }, Coin { cents: 20 }]))
+
+  ## Unchanged: every array has a text, with or without Display.
+  print([Plain { x: 1 }])
+  print(Route { name: "r", stops: points })
+  a := Node { name: "a", next: [] }
+  a.next.push(a)
+  print(a)
+  print(a.next)
+
+  unit := dyn.def_package("run_time")!!
+  unit.def("fn show<T: Display>(value: T) -> String { value.to_string() }
+fn lines() -> void {
+  print(show([1, 2]))
+  print([['a'], ['b', 'c']].to_string())
+}")!!
+  dynimport run_time.{lines}
+  lines()
+}

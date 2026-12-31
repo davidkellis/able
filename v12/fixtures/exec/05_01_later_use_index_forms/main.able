@@ -1,0 +1,118 @@
+import able.collections.hash_map.{HashMap}
+import able.collections.tree_map.{TreeMap}
+import able.core.interfaces.{Index, IndexMut}
+
+## Spec 5.1.2: `m[k] = v` and `m[k]` settle a type like the calls they stand
+## for, for every type that implements IndexMut or Index.
+
+struct Grid T { cells: Array T }
+methods Grid T {
+  fn new() -> Grid T { Grid { cells: [] } }
+}
+impl IndexMut i64 T for Grid T {
+  fn set(self: Self, idx: i64, value: T) -> !void {
+    if idx < self.cells.len() {
+      self.cells[idx] = value
+      return
+    }
+    self.cells.push(value)
+  }
+}
+impl Index i64 T for Grid T {
+  fn get(self: Self, idx: i64) -> !T { self.cells[idx] }
+}
+
+## Reading is all it can do, and its key says everything.
+struct Marks K { seen: Array K }
+methods Marks K {
+  fn new() -> Marks K { Marks { seen: [] } }
+}
+impl Index K bool for Marks K where K: PartialEq K {
+  fn get(self: Self, key: K) -> !bool {
+    known := self.seen.any({ k => k == key })
+    self.seen.push(key)
+    known
+  }
+}
+
+fn count<K>(keys: Array K) -> HashMap K i64 where K: Hash + Eq {
+  totals := HashMap.new()
+  for key in keys { totals[key] = (totals[key] or { 0_i64 }) + 1 }
+  totals
+}
+
+fn main() -> void {
+  counts := HashMap.new()
+  counts["a"] = 1
+  more: HashMap String i32 := counts
+  print(more)
+
+  words := HashMap.new()
+  for word in ["x", "y", "x"] { words[word] = (words[word] or { 0 }) + 1 }
+  print(`${words["x"]!!} ${words["y"]!!}`)
+  print(count(["k", "k"]))
+
+  sorted := TreeMap.new()
+  for n in 1..3 { if n > 1 { sorted[n] = `n${n}` } else { sorted[n] = "one" } }
+  for entry in sorted { print(`${entry.key} ${entry.value}`) }
+
+  ## An unsuffixed literal leaves the numeric type open, as in `set(k, 1)`.
+  bytes := HashMap.new()
+  bytes['a'] = 1
+  bytes['b'] = 2_u8
+  small: u8 := bytes['a']!!
+  print(small)
+
+  grid := Grid.new()
+  grid[0] = 1.5
+  grid[0] += 2.0
+  print(grid.cells)
+
+  ## A compound form alone suggests values of the type of its right side.
+  sums := HashMap.new()
+  if !sums.is_empty() { sums["t"] += 5_i64 }
+  fill(sums)
+  print(sums)
+
+  xs := []
+  first: ?String := xs.first()
+  ys := Array.with_capacity(3)
+  ys.push('c')
+  ys[0] = 'd'
+  print(ys)
+
+  marks := Marks.new()
+  print(marks["p"]!!)
+  print(marks["p"]!!)
+
+  ## The context of a read determines what the read alone leaves open.
+  ages := HashMap.new()
+  age: i64 := ages["none"] or { -1 }
+  ages["some"] = 3
+  print(age + ages["some"]!!)
+
+  nested := HashMap.new()
+  nested["k"] = [1_i64]
+  nested["k"]!!.push(2)
+  print(nested)
+
+  ## A lambda has its own locals.
+  build := { key: String =>
+    inner := HashMap.new()
+    inner[key] = true
+    inner
+  }
+  print(build("q"))
+
+  unit := dyn.def_package("run_time")!!
+  unit.def("import able.collections.hash_map.{HashMap}
+fn tally(words: Array String) -> String {
+  seen := HashMap.new()
+  for word in words { seen[word] = (seen[word] or { 0 }) + 1 }
+  `${seen[\"a\"]!!}`
+}")!!
+  dynimport run_time.{tally}
+  print(tally(["a", "b", "a"]))
+}
+
+fn fill(sums: HashMap String i64) -> void { sums["t"] = 1 }

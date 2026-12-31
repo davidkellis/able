@@ -284,7 +284,7 @@ func assignableType(got, want valType, structs map[string]*structLayout) bool {
 		return true
 	}
 	if got.kind == kindFunc && want.kind == kindFunc {
-		return equivalentFunctionCarrier(got, want, structs)
+		return equivalentFunctionCarrier(got, want, structs) || convertibleFunction(got, want, structs)
 	}
 	if sameCallableRepresentation(got, want) && equivalentCallableMember(got, want, structs) {
 		return true

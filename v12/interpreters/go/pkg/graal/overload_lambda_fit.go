@@ -25,6 +25,11 @@ func (g *gen) closerLambdaFits(candidates []*callableCandidate) []*callableCandi
 			if lambda, ok := arg.(*ast.LambdaExpression); ok && candidate.params[offset+j].kind == kindFunc {
 				fits[i][offset+j] = g.lambdaFit(lambda, candidate.params[offset+j])
 				found = true
+			} else if candidate.params[offset+j].kind == kindFunc {
+				if typ, err := g.inferType(arg); err == nil && typ.kind == kindFunc {
+					fits[i][offset+j] = functionValueFit(typ, candidate.params[offset+j], g.structs)
+					found = true
+				}
 			}
 		}
 	}
@@ -60,6 +65,18 @@ func (g *gen) closerLambdaFits(candidates []*callableCandidate) []*callableCandi
 		}
 	}
 	return kept
+}
+
+// functionValueFit is lambdaFit for a function value, whose type is known.
+func functionValueFit(got, want valType, structs map[string]*structLayout) int {
+	if got.same(want) || equivalentFunctionCarrier(got, want, structs) {
+		return lambdaExact
+	}
+	from, to := functionShape(got).ret, functionShape(want).ret
+	if (to.kind == kindVoid || to.kind == kindUnit) && from.kind != kindVoid && from.kind != kindUnit {
+		return lambdaDiscards
+	}
+	return lambdaConverts
 }
 
 func (g *gen) lambdaFit(lambda *ast.LambdaExpression, want valType) int {

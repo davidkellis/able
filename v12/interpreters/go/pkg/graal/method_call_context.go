@@ -3,7 +3,7 @@ package graal
 import "able/interpreter-go/pkg/ast"
 
 // Infer an otherwise untyped generic factory result (`m := HashMap.new()`)
-// from later method calls on the local in this lexical block, the way
+// from later method calls and index forms on the local in this lexical block, the way
 // inferMemberReceiver infers `HashMap.new().set(k, v)`. Every call must agree
 // on one receiver type. This changes only typing; evaluation order and the
 // ordinary checks of each call are unchanged.
@@ -16,6 +16,13 @@ func (g *gen) methodCallContext(name string, initializer ast.Expression, followi
 	defer func() { g.hint, g.hinted = previous, hinted }()
 	var selected valType
 	have, conflict := false, false
+	note := func(typ valType) bool {
+		conflict = have && (!selected.same(typ) || conflictingTypeEvidence(selected, typ))
+		if !conflict {
+			selected, have = typ, true
+		}
+		return !conflict
+	}
 	var visit func(node ast.Node) bool
 	visit = func(node ast.Node) bool {
 		if conflict {
@@ -78,11 +85,17 @@ func (g *gen) methodCallContext(name string, initializer ast.Expression, followi
 					break
 				}
 			}
-			if have && (!selected.same(typ) || conflictingTypeEvidence(selected, typ)) {
-				conflict = true
-				return false
+			return note(typ)
+		case *ast.AssignmentExpression:
+			if owner, ok := g.indexAssignmentOwner(name, initializer, value); ok {
+				return note(owner)
 			}
-			selected, have = typ, true
+		case *ast.IndexExpression:
+			if isIdentifierNamed(value.Object, name) {
+				if owner, ok := g.indexUseOwner(initializer, "Index", "get", []ast.Expression{value.Index}); ok {
+					return note(owner)
+				}
+			}
 		}
 		return true
 	}

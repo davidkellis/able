@@ -1,0 +1,24 @@
+{
+  "description": "Index reads and assignments settle a type as the calls they stand for",
+  "expect": {
+    "stdout": [
+      "#{a: 1}",
+      "2 1",
+      "#{k: 2}",
+      "1 one",
+      "2 n2",
+      "3 n3",
+      "1",
+      "[3.5]",
+      "#{t: 1}",
+      "[d]",
+      "false",
+      "true",
+      "2",
+      "#{k: [1, 2]}",
+      "#{q: true}",
+      "2"
+    ],
+    "exit": 0
+  }
+}

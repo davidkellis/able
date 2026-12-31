@@ -117,6 +117,15 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 			defer func() { g.hint, g.hinted = previous, hinted }()
 			typ, err = g.inferHandleType(n.Right)
 		}
+		if err != nil && checkedLaterUse.table != nil {
+			// What the checker found out holds; the probes below know less.
+			if context, found := g.laterUseContext(id); found {
+				previous, hinted := g.hint, g.hinted
+				g.hint, g.hinted = context, true
+				defer func() { g.hint, g.hinted = previous, hinted }()
+				typ, err = g.inferHandleType(n.Right)
+			}
+		}
 		if err != nil {
 			if context, found := g.arrayWriteContext(id.Name, n.Right, g.followingStmts); found {
 				previous, hinted := g.hint, g.hinted
