@@ -81,7 +81,7 @@ page in `docs/` of `able-stdlib` whose examples were run.
    reaches (`v12/design/graalvm-closed-programs.md`): hello is 67 KB, and
    77 KB with `import able.std`, which still costs 0.19 s more CPU, for
    checking. First builds of programs with HTTP take 2 to 3 s.
-   When imports cost little enough, `able.std` could be imported automatically.
+   `able.std` is imported by hand; only the kernel is implicit (decided 2026-12-31).
 6. Startup. (`able run` already reuses the jar of unchanged sources.) A training-run
    AOT cache was measured and does not help with the Graal JIT. Runtime-defined code links
    the compiled library and shares one compiler process; the slowest fixture takes 8 s.
