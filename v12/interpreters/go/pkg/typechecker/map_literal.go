@@ -104,7 +104,17 @@ func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, exp
 		diags = append(diags, issues...)
 		valueTypes, issues = c.adoptUntypedSiblings(valueExprs, valueTypes)
 		diags = append(diags, issues...)
-		for idx, element := range elementNodes {
+		valueTypes = c.adoptEmptyLiteralSiblings(valueExprs, valueTypes)
+		order := make([]int, 0, len(elementNodes))
+		for _, open := range []bool{false, true} { // the types of open values say least
+			for idx, typ := range valueTypes {
+				if c.typeUndetermined(typ) == open {
+					order = append(order, idx)
+				}
+			}
+		}
+		for _, idx := range order {
+			element := elementNodes[idx]
 			key, issues = mergeMapComponentType(key, keyTypes[idx], "map key", element)
 			diags = append(diags, issues...)
 			value, issues = mergeMapComponentType(value, valueTypes[idx], "map value", element)

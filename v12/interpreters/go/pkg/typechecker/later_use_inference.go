@@ -3,6 +3,7 @@ package typechecker
 import (
 	"fmt"
 	"regexp"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -21,6 +22,7 @@ type pendingLocal struct {
 	node     ast.Node
 	declared Type
 	resolved bool
+	reported bool // the value has errors of its own; its open type follows from them
 	// deferred is the checker's deferredDepth at the declaration: uses inside
 	// a lambda or spawn body nested in the declaring one do not count.
 	deferred int
@@ -384,6 +386,10 @@ func (c *Checker) solveReceiverParameters(params []Type, result Type, args []ast
 	return subst, weak
 }
 
+func hasErrors(diags []Diagnostic) bool {
+	return slices.ContainsFunc(diags, func(diag Diagnostic) bool { return diag.Severity != SeverityWarning })
+}
+
 // undeterminedLocalDiagnostics reports pending locals recorded since mark
 // whose type no use determined, and forgets them.
 func (c *Checker) undeterminedLocalDiagnostics(mark int) []Diagnostic {
@@ -397,7 +403,7 @@ func (c *Checker) undeterminedLocalDiagnostics(mark int) []Diagnostic {
 		if pending.weak != nil {
 			c.resolveDeferredUsing(pending, typ)
 		}
-		if pending.resolved || pending.weak != nil || !ok || !sameBindingType(pending.declared, typ) {
+		if pending.resolved || pending.reported || pending.weak != nil || !ok || !sameBindingType(pending.declared, typ) {
 			continue
 		}
 		diags = append(diags, Diagnostic{

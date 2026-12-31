@@ -1,0 +1,37 @@
+## A value whose type arguments nothing determines is reported at the value, with
+## what to write instead (spec 4.1.6, 5.1.2, 6.1.7, 6.1.8, 6.1.9).
+import able.collections.hash_map.{HashMap}
+struct Box T { v: ?T }
+fn none<T>() -> ?T { nil }
+fn take<T>(x: ?T) -> i64 { 1 }
+fn count<T>(xs: Array T) -> i64 { xs.len() }
+
+fn receiver() -> void { print([].len()) }
+fn iterable() -> void { for x in [] { print(x) } }
+fn printed() -> void { print(none()) }
+fn field() -> void { print(Box { v: nil }.v) }
+fn map() -> void { print(#{}.size()) }
+fn argument() -> void { print(count([])) }
+fn null() -> void { print(take(nil)) }
+fn compared() -> void { print([] == []) }
+fn interpolated() -> void { print(`${[]}`) }
+fn inferred() { [] }
+fn branches(b: bool) -> void { print((if b { [] } else { [] }).len()) }
+fn nested() -> void { print([[], []].len()) }
+fn leaving() -> void { loop { break [] } }
+fn local() -> void { rows := [[]]
+  print(rows.len()) }
+fn boxed() -> void { b := Box { v: nil }
+  print(b.v == nil) }
+fn made() -> void { f := { => [] }
+  print(f().len()) }
+
+## None of these is open: nil has a type, and a context or a later use gives one.
+fn fine() -> i64 {
+  print(nil)
+  xs := []
+  xs.push(1)
+  b: Box String := Box { v: nil }
+  count<String>([]) + take<i32>(nil) + [[], xs].len()
+}
+fn main() -> void { print(fine()) }

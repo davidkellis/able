@@ -54,8 +54,13 @@ type siblingTypes []valType
 
 func (s *siblingTypes) add(typ valType) { *s = append(*s, typ) }
 
-// openEmptyLiteral reports an empty array or map literal without a type yet.
+// openEmptyLiteral reports an empty array or map literal without a type yet
+// where nothing is expected.
 func (g *gen) openEmptyLiteral(expr ast.Expression) bool {
+	return !g.hinted && g.untypedEmptyLiteral(expr)
+}
+
+func (g *gen) untypedEmptyLiteral(expr ast.Expression) bool {
 	switch literal := expr.(type) {
 	case *ast.ArrayLiteral:
 		if len(literal.Elements) != 0 {
@@ -69,7 +74,7 @@ func (g *gen) openEmptyLiteral(expr ast.Expression) bool {
 		return false
 	}
 	_, typed := g.comparedLiterals[expr]
-	return !g.hinted && !typed
+	return !typed
 }
 
 // adoptSiblingType gives literal the type of its siblings. A map literal passed

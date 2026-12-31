@@ -296,7 +296,7 @@ func (f openValueFlow) end(value ast.Node) (ast.Node, bool) {
 		if node == f.body {
 			return node, f.bodyLeavesOpen(node)
 		}
-		parent := f.parents[node]
+		parent := f.outer(node)
 		if parent == nil {
 			return node, false
 		}
@@ -310,9 +310,37 @@ func (f openValueFlow) end(value ast.Node) (ast.Node, bool) {
 	}
 }
 
+// outer is the parent of node, or for the value of a break the expression that
+// the break leaves with it. A break in a nested function is not followed.
+func (f openValueFlow) outer(node ast.Node) ast.Node {
+	stmt, ok := f.parents[node].(*ast.BreakStatement)
+	if !ok {
+		return f.parents[node]
+	}
+	for outer := f.parents[stmt]; outer != nil; outer = f.parents[outer] {
+		switch target := outer.(type) {
+		case *ast.LambdaExpression, *ast.IteratorLiteral, *ast.SpawnExpression:
+			return nil
+		case *ast.WhileLoop, *ast.ForLoop:
+			if stmt.Label == nil {
+				return nil
+			}
+		case *ast.LoopExpression:
+			if stmt.Label == nil {
+				return target
+			}
+		case *ast.BreakpointExpression:
+			if stmt.Label != nil && target.Label != nil && target.Label.Name == stmt.Label.Name {
+				return target
+			}
+		}
+	}
+	return nil
+}
+
 func (f openValueFlow) reaches(value ast.Node) bool {
-	for node := value; node != f.body; node = f.parents[node] {
-		if parent := f.parents[node]; parent == nil || f.use(node, parent) != passes {
+	for node := value; node != f.body; node = f.outer(node) {
+		if parent := f.outer(node); parent == nil || f.use(node, parent) != passes {
 			return false
 		}
 	}
@@ -383,7 +411,12 @@ func (f openValueFlow) use(node, parent ast.Node) verdict {
 		if !slices.ContainsFunc(p.Clauses, func(clause *ast.MatchClause) bool { return namesType(clause.Pattern) }) {
 			return leaves
 		}
-	case *ast.RescueExpression, *ast.EnsureExpression:
+	case *ast.LoopExpression:
+		if node == ast.Node(p.Body) {
+			return leaves
+		}
+		return f.passesIfOpen(parent)
+	case *ast.RescueExpression, *ast.EnsureExpression, *ast.BreakpointExpression:
 		return f.passesIfOpen(parent)
 	case *ast.OrElseExpression:
 		if node == ast.Node(p.Expression) {

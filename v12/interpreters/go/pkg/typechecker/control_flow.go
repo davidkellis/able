@@ -69,7 +69,11 @@ func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop, expected Typ
 			if known, native := iterableElementType(iterableType); native {
 				element = known // a String is iterated by byte
 			}
-			message := fmt.Sprintf("typechecker: for-loop iterable must be array, range, String, or iterator, got %s; no implementation of Iterable for it is declared or imported here%s", typeName(iterableType), c.hiddenNote(iterableType, []Type{element}, "Iterable", "Iterator"))
+			note := c.hiddenNote(iterableType, []Type{element}, "Iterable", "Iterator")
+			if note == "" {
+				note = "; no implementation of Iterable for it is declared or imported here"
+			}
+			message := fmt.Sprintf("typechecker: for-loop iterable must be array, range, String, or iterator, got %s%s", typeName(iterableType), note)
 			if iterableDetail != "" {
 				message = iterableDetail
 			}

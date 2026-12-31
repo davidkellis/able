@@ -185,8 +185,8 @@ func (g *gen) scanBreak(stmt *ast.BreakStatement) error {
 	if err := g.scanExpr(stmt.Value); err != nil {
 		return err
 	}
-	if stmt.Value == nil {
-		return nil
+	if stmt.Value == nil || g.untypedEmptyLiteral(resultExpression(stmt.Value)) {
+		return nil // an empty literal takes the type of the other results
 	}
 	typ, err := g.inferType(stmt.Value)
 	if err != nil {
@@ -303,8 +303,11 @@ func (g *gen) scanLoop(loop *ast.LoopExpression, asValue bool) error {
 }
 
 func (g *gen) loopBreakType(loop *ast.LoopExpression) (valType, error) {
-	types, err := g.transferValueTypes(loop.Body, "")
+	types, open, err := g.transferValueTypes(loop.Body, "")
 	if err != nil {
+		return valType{}, err
+	}
+	if types, err = g.completeOpenLiterals(types, open); err != nil {
 		return valType{}, err
 	}
 	if len(types) == 0 {
@@ -410,7 +413,7 @@ func (g *gen) scanBreakpoint(expr *ast.BreakpointExpression, asValue bool) error
 }
 
 func (g *gen) breakpointType(expr *ast.BreakpointExpression) (valType, error) {
-	types, err := g.transferValueTypes(expr.Body, expr.Label.Name)
+	types, open, err := g.transferValueTypes(expr.Body, expr.Label.Name)
 	if err != nil {
 		return valType{}, err
 	}
@@ -421,12 +424,17 @@ func (g *gen) breakpointType(expr *ast.BreakpointExpression) (valType, error) {
 		}
 		types = append(types, nested...)
 	}
-	if !g.statementTerminates(expr.Body) {
+	if tail := resultExpression(expr.Body); g.openEmptyLiteral(tail) {
+		open = append(open, tail)
+	} else if !g.statementTerminates(expr.Body) {
 		typ, err := g.blockValueType(expr.Body)
 		if err != nil {
 			return valType{}, err
 		}
 		types = append(types, typ)
+	}
+	if types, err = g.completeOpenLiterals(types, open); err != nil {
+		return valType{}, err
 	}
 	if len(types) == 0 {
 		return valType{kind: kindNever}, nil
