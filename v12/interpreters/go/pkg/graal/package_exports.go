@@ -38,13 +38,20 @@ func collectPackageExports(scope *pkgScope, units map[string]*pkgScope) error {
 	// What the package only imported is not its public name (only an explicit
 	// export below re-exports it): `import pkg.*` must not bring in the `Pair`
 	// that pkg imports and meet a local `struct Pair`.
-	own := ast.OwnNames(scope.ast)
-	for name := range importedNames(scope, units) {
-		if !own[name] {
-			view.removeName(name)
+	imported := importedNames(scope, units)
+	for name := range ast.OwnNames(scope.ast) {
+		delete(imported, name)
+	}
+	for name := range imported {
+		view.removeName(name)
+	}
+	exported := map[string]bool{}
+	for _, export := range scope.ast.Exports {
+		if export != nil && !export.IsWildcard && export.Name != nil {
+			exported[export.Name.Name] = true
 		}
 	}
-	if err := exportPackageGlobals(view, scope); err != nil {
+	if err := exportPackageGlobals(view, scope, func(name string) bool { return imported[name] && !exported[name] }); err != nil {
 		return err
 	}
 	for _, export := range scope.ast.Exports {
@@ -69,7 +76,7 @@ func collectPackageExports(scope *pkgScope, units map[string]*pkgScope) error {
 		if err := exportAll(view, target, nil); err != nil {
 			return err
 		}
-		if err := exportPackageGlobals(view, target); err != nil {
+		if err := exportPackageGlobals(view, target, nil); err != nil {
 			return err
 		}
 		view.imports = append(view.imports, target)
@@ -78,13 +85,16 @@ func collectPackageExports(scope *pkgScope, units map[string]*pkgScope) error {
 	return nil
 }
 
-func exportPackageGlobals(dst, src *pkgScope) error {
+// exportPackageGlobals adds the values and methods of src to dst, but for its
+// private names and those that hidden reports.
+func exportPackageGlobals(dst, src *pkgScope, hidden func(string) bool) error {
 	from, to := src.types.globals, dst.types.globals
 	if from == nil {
 		return nil
 	}
+	skip := func(name string) bool { return src.private[name] || hidden != nil && hidden(name) }
 	for name, field := range from.byName {
-		if src.private[name] {
+		if skip(name) {
 			continue
 		}
 		if prior := to.byName[name]; prior != nil && prior != field {
@@ -93,20 +103,19 @@ func exportPackageGlobals(dst, src *pkgScope) error {
 		to.byName[name], to.byID[field.id] = field, field
 	}
 	for name, canonical := range from.bridgeNames {
-		if !src.private[name] {
+		if !skip(name) {
 			to.bridgeNames[name] = canonical
 		}
 	}
 	for name := range from.methodNames {
-		if !src.private[name] {
+		if !skip(name) {
 			importMethodBindings(to, from, name, name)
 		}
 	}
 	return nil
 }
 
-// importedNames are the names of types and functions that the imports of a
-// package bind in it.
+// importedNames are the names that the imports of a package bind in it.
 func importedNames(scope *pkgScope, units map[string]*pkgScope) map[string]bool {
 	names := map[string]bool{}
 	for _, imp := range scope.ast.Imports {
@@ -147,6 +156,14 @@ func importedNames(scope *pkgScope, units map[string]*pkgScope) map[string]bool 
 			}
 			for name := range source.generics {
 				names[name] = true
+			}
+			if values := source.types.globals; values != nil {
+				for name := range values.byName {
+					names[name] = true
+				}
+				for name := range values.methodNames {
+					names[name] = true
+				}
 			}
 		}
 	}
