@@ -31,7 +31,7 @@ impl A3 for S3 { fn a(self: Self) -> i32 { 1 } }")
   check("impl Functor4 for P4 must match interface self type 'F _'", "interface Functor4 A for F _ { fn fmap<B>(self: Self A, f: A -> B) -> Self B }
 struct P4 { v: i32 }
 impl Functor4 i32 for P4 { fn fmap<B>(self: Self, f: i32 -> B) -> Self { self } }")
-  check("is missing fmap", "interface Functor5 A for F _ { fn fmap<B>(self: Self A, f: A -> B) -> Self B }
+  check("missing method 'fmap'", "interface Functor5 A for F _ { fn fmap<B>(self: Self A, f: A -> B) -> Self B }
 struct Box5 T { v: T }
 impl Functor5 A for Box5 {}")
   check("ambiguous implementation of Shown6", "interface Shown6 { fn show(self: Self) -> String }

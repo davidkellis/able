@@ -44,6 +44,7 @@ func resetCompileState() {
 	breakResults = map[string]*valType{}
 	scopedProgram, scopedCallsNeeded = nil, false
 	libraryHashes = nil
+	packageSources = nil
 	dynamicGenericRequests = nil
 	dynamicSemanticTypes = nil
 	nominalViews = nil

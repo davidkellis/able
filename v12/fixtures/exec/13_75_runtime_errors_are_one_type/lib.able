@@ -1,0 +1,5 @@
+package lib
+import able.std.*
+import prog.errs.{Fail, Wrap}
+fn work(n: i64) -> !i64 { if n > 1 { return Fail { why: "lib" } }; n }
+fn wrapped() -> !i64 { Wrap { v: 7 } }

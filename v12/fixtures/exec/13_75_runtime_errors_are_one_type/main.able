@@ -1,0 +1,37 @@
+package main
+import able.std.*
+import prog.errs.{Fail, Wrap, bump}
+struct Own { n: i32 }
+impl Error for Own { fn message(self: Self) -> String { `own ${self.n}` } }
+fn say(label: String, r: !i64) -> void {
+  r match { case f: Fail => print(`${label}: fail ${f.why} ${f.message()}`), case o: Own => print(`${label}: own ${o.n}`), case w: Wrap i32 => print(`${label}: wrap ${w.v}`), case e: Error => print(`${label}: error ${e.message()}`), case v: i64 => print(v) }
+}
+## An Error struct of a source package is one type for the program and for
+## code loaded or defined at run time, however its values cross.
+fn main() {
+  print(bump())
+  dynimport prog.lib.{work, wrapped}
+  r1: !i64 := work(3)
+  say("lib", r1)
+  r2: !i64 := wrapped()
+  say("wrapped", r2)
+  print(bump())
+  dynimport prog.errs.{direct}
+  r3: !i64 := direct(3)
+  say("direct", r3)
+  p := dyn.def_package("prog.dd")!!
+  p.def("import able.std.*\nimport prog.errs.{Wrap}\nfn wrap() -> !i64 { Wrap { v: 8 } }\nfn list() -> Array Error { [Wrap { v: 9 }] }")!!
+  dynimport prog.dd.{wrap, list}
+  r4: !i64 := wrap()
+  say("wrap", r4)
+  list() match { case a: Array Error => a[0] match { case w: Wrap i32 => print(`list ${w.v}`), case e => print("other") }, case _ => print("no list") }
+  print(bump())
+  p.def("import prog.errs.{Fail}\nfn work(n: i64) -> !i64 { if n > 1 { return Fail { why: \"big\" } }; n }\nfn blow() -> void { raise Fail { why: \"raised\" } }\nfn open(n) { if n > 1 { return Fail { why: \"open\" } }; n }")!!
+  dynimport prog.dd.{work::defined, blow, open}
+  defined(3) match { case f: Fail => print(f.why), case e: Error => print("another error"), case v => print(v) }
+  open(3) match { case f: Fail => print(f.why), case e: Error => print("another error"), case v => print(v) }
+  do { blow() } rescue { case f: Fail => print(f.why), case e: Error => print("another error") }
+  do { defined(4)!! } rescue { case f: Fail => print(f.why), case e: Error => print("another error") }
+  p.eval("work(5)") match { case f: Fail => print(f.why), case e: Error => print("another error"), case v => print(v) }
+  p.eval("blow()") match { case f: Fail => print(f.why), case e: Error => print("another error"), case v => print(v) }
+}

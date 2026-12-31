@@ -53,6 +53,7 @@ public final class NominalClasses {
         String codeContext;
         final Set<String> libraryCallers = new HashSet<>(); // classes that call only library functions of Program
         String library = "";
+        final Map<String, String> sharedCallers = new HashMap<>(); // what else calls Program, and the sources of the functions
         Artifact(URL source) {
             this.source = source;
             try (ZipFile archive = open()) {
@@ -66,6 +67,11 @@ public final class NominalClasses {
                     String[] rows = new String(archive.getInputStream(functions).readAllBytes(), StandardCharsets.UTF_8).split("\n");
                     library = rows[1]; // the compiler
                     for (String row : rows) if (row.startsWith("C\t")) libraryCallers.add(row.substring(2).replace('/', '.'));
+                }
+                var callers = archive.getEntry("META-INF/able-jvm-shared-callers");
+                if (callers != null) for (String line : new String(archive.getInputStream(callers).readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
+                    String[] row = line.split("\t");
+                    if (row.length == 2) sharedCallers.put(row[0], row[1]);
                 }
                 var entry = archive.getEntry(metadata);
                 if (entry == null) return;
@@ -261,9 +267,10 @@ public final class NominalClasses {
         byte[] bytes = local.image(name);
         if (!digest(bytes).equals(mine.digest()) || !digest(ancestor.image(name)).equals(mine.digest())) return false;
         pending.add(name);
-        // Equal library functions run the same in either Program.
+        // Equal functions of the library or of source packages can run in either Program.
         boolean library = linked && local.library.equals(ancestor.library)
-            && local.libraryCallers.contains(name) && ancestor.libraryCallers.contains(name);
+            && local.libraryCallers.contains(name) && ancestor.libraryCallers.contains(name)
+            || local.sharedCallers.containsKey(name) && local.sharedCallers.get(name).equals(ancestor.sharedCallers.get(name));
         for (String dependency : dependencies(bytes)) {
             if (library && (dependency.equals("able.prog.Program") || dependency.startsWith("able.prog.Program$"))) continue;
             if (!verify(dependency, pending, ancestor)) return false;
