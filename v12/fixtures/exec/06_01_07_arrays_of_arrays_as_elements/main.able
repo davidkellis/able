@@ -1,0 +1,30 @@
+package main
+
+## Array literals of different types beside each other form a union, wherever the
+## outer literal stands (spec 6.1.7, 4.1.7).
+
+type Words = Array String
+type Numbers = Array i32
+
+fn count(rows: Array (Words | Numbers)) -> i64 { rows.len() }
+fn rows(both: bool) -> Array (Words | Numbers) { if both { [["a"], [3]] } else { [[3]] } }
+
+fn main() -> void {
+  k := [["a"], [3]]
+  print(k)
+  for row in k { print(row match { case words: Words => `words ${words}`, case numbers: Numbers => `numbers ${numbers}` }) }
+  numbers: Numbers := []
+  declared: Array (Words | Numbers) := [["b", "c"], numbers]
+  print(declared)
+  k = [[4], ["z"]]
+  print(k)
+  print([["a"], [3]])
+  print(count([["a"], [3]]))
+  print(rows(true))
+  print([[["a"], [3]], [[1.5]]])
+  mixed := [["a"], 3, [nil, 4]]
+  print(mixed)
+  number := 7
+  floats := [[1.5], [number]]
+  print(floats)
+}

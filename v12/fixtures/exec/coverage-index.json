@@ -1272,5 +1272,6 @@
   {"id": "exec/05_02_struct_field_literal_patterns", "status": "seeded", "spec_sections": ["5.2.3"], "focus": "literals for named fields of struct patterns"},
   {"id": "exec/05_02_struct_field_literal_patterns_diag", "status": "seeded", "spec_sections": ["5.2.3", " 5.2.8"], "focus": "literal fields are refutable or impossible"},
   {"id": "exec/05_02_08_literal_out_of_range", "status": "seeded", "spec_sections": ["5.2.8", "5.2.3"], "focus": "literals that only some values of the subject's type can equal"},
-  {"id": "exec/05_02_08_literal_out_of_range_diag", "status": "seeded", "spec_sections": ["5.2.8", "5.2.3"], "focus": "literals outside the subject's type are impossible patterns"}
+  {"id": "exec/05_02_08_literal_out_of_range_diag", "status": "seeded", "spec_sections": ["5.2.8", "5.2.3"], "focus": "literals outside the subject's type are impossible patterns"},
+  {"id": "exec/06_01_07_arrays_of_arrays_as_elements", "status": "seeded", "spec_sections": ["6.1.7", "4.1.7"], "focus": "array literals of different types as elements"}
 ]
