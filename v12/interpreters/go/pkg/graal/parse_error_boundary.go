@@ -25,7 +25,7 @@ func addParseErrorLayouts(structs map[string]*structLayout, order []*structLayou
 		if allStructs[layout.className] == nil {
 			allStructs[layout.className] = layout
 		}
-		layout.ambient = true
+		layout.makeAmbient()
 		name := layout.name
 		if _, exists := structs[name]; exists {
 			name = "$runtime:" + name

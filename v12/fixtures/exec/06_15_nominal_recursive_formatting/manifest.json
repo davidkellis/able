@@ -3,13 +3,13 @@
   "executor": "serial",
   "expect": {
     "stdout": [
-      "Record { a: false, z: 7 }",
-      "Node { children: [], next: nil, value: 7 }",
-      "Node { children: [Node { children: [], next: nil, value: 7 }], next: Node { children: [], next: nil, value: 7 }, value: 9 }",
-      "Box { value: [Node { children: [Node { children: [], next: nil, value: 7 }], next: Node { children: [], next: nil, value: 7 }, value: 9 }] }",
+      "Record { z: 7, a: false }",
+      "Node { value: 7, next: nil, children: [] }",
+      "Node { value: 9, next: Node { value: 7, next: nil, children: [] }, children: [Node { value: 7, next: nil, children: [] }] }",
+      "Box { value: [Node { value: 9, next: Node { value: 7, next: nil, children: [] }, children: [Node { value: 7, next: nil, children: [] }] }] }",
       "Pair { 13, hi }",
       "Empty { }",
-      "prefix Box { value: Node { children: [], next: nil, value: 7 } } suffix"
+      "prefix Box { value: Node { value: 7, next: nil, children: [] } } suffix"
     ],
     "exit": 0
   }

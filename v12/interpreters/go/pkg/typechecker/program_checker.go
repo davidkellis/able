@@ -28,6 +28,8 @@ type ProgramChecker struct {
 	notLoaded map[string]bool
 	// brokenRules has the notes of derive rules with a mistake in them.
 	brokenRules []string
+	// visibleImpls is the largest number of implementations a module saw.
+	visibleImpls int
 }
 
 // NewProgramChecker constructs a session that can typecheck entire programs.
@@ -60,7 +62,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		if mod == nil || mod.AST == nil {
 			continue
 		}
-		env, impls, methods, importDiags := pc.buildPrelude(mod.AST.Imports, mod.Package)
+		env, impls, methods, importDiags := pc.buildPrelude(mod.AST.Imports, mod.Package, ast.OwnNames(mod.AST))
 		localTypes := moduleNominalTypeNames(mod.AST)
 		methods = excludeShadowedMethodSets(methods, mod.Package, localTypes)
 		impls = excludeShadowedImplementations(impls, mod.Package, mod.AST)
@@ -351,7 +353,9 @@ func (pc *ProgramChecker) clonePackageSummaries() map[string]PackageSummary {
 	return result
 }
 
-func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPackage string) (*Environment, []ImplementationSpec, []MethodSetSpec, []Diagnostic) {
+// buildPrelude binds what the imports bring. A wildcard import leaves out the
+// names in own.
+func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPackage string, own map[string]bool) (*Environment, []ImplementationSpec, []MethodSetSpec, []Diagnostic) {
 	env := NewEnvironment(nil)
 	var (
 		impls    []ImplementationSpec
@@ -359,6 +363,15 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		diags    []Diagnostic
 		hasScope bool
 	)
+	impls = make([]ImplementationSpec, 0, pc.visibleImpls)
+	defer func() { pc.visibleImpls = max(pc.visibleImpls, len(impls)) }()
+	known := map[*ast.ImplementationDefinition]bool{}
+	addImplementation := func(spec *ImplementationSpec) {
+		if spec.Definition == nil || !known[spec.Definition] {
+			known[spec.Definition] = true
+			impls = append(impls, *spec)
+		}
+	}
 	seen := make(map[string]struct{})
 	methodFunctions := map[string]Type{} // bound by wildcard imports
 	bindImport := func(name string, typ Type, node ast.Node, namespace bool) bool {
@@ -417,7 +430,10 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 			continue
 		}
 		if !imp.ForRule {
-			impls = append(impls, pc.exposedImplementations(pkgName)...)
+			exposed := pc.exposedImplementations(pkgName)
+			for i := range exposed {
+				addImplementation(&exposed[i])
+			}
 		}
 		if _, already := seen[pkgName]; !already && !imp.ForRule {
 			seen[pkgName] = struct{}{}
@@ -427,6 +443,9 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 
 		if imp.IsWildcard {
 			for name, typ := range export.symbols {
+				if own[name] {
+					continue
+				}
 				if typ == nil {
 					typ = UnknownType{}
 				}
@@ -442,7 +461,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 				methodFunctions[name] = method
 				bindImport(name, typ, imp, pc.exportTypeNamespace(pkgName, name))
 			}
-			pc.addReexportsToEnv(pkgName, env)
+			pc.addReexportsToEnv(pkgName, env, own)
 			continue
 		}
 
@@ -519,7 +538,7 @@ func (pc *ProgramChecker) buildPrelude(imports []*ast.ImportStatement, currentPa
 		bindImport(alias, pkgType, imp, false)
 	}
 
-	impls = dedupeImplementations(append(impls, pc.homeImplementations(imports, currentPackage)...))
+	pc.eachHomeImplementation(imports, currentPackage, addImplementation)
 	methods = append(methods, pc.homeMethodSets(currentPackage)...)
 	methods = dedupeMethodSets(methods)
 
@@ -629,6 +648,7 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 			impl.Package = mod.Package
 		}
 		impl.HomePackage = mod.Package == kernelPackageName || driver.HomeImplementation(mod.AST, impl.Definition)
+		impl.methodNames = implementationMethodNames(&impl)
 		export.impls = append(export.impls, impl)
 	}
 	// Note: impl methods are not exported as standalone symbols. They are

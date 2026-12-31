@@ -26,7 +26,7 @@ var keptState = map[string]string{
 	"parser.modules":                               "keyed by source hash; hands out copies",
 	"parser.moduleStore":                           "process setting; keyed by source hash",
 	"ast.walkPlans":                                "derived from Go types",
-	"ast.moduleSets":                               "empty between uses",
+	"ast.nodeSlots":                                "empty between uses",
 	"moduleenv.releaseStdlibFallbackOnce":          "reset by RepeatNotes",
 	"releaseassets.bundle":                         "content of this binary",
 	"releaseassets.digest":                         "content of this binary",
@@ -195,7 +195,7 @@ func TestForgetCompilationRestoresStart(t *testing.T) {
 	noteClassLimit("able/prog/Large", "test")
 	lambdaSerial, implementationGeneration, storedJars = 7, 9, true
 	allIfaces = map[string]*ifaceLayout{"x": nil}
-	implementationGuards["x"] = 1
+	implementationGuards[implementationGuard{key: "x"}] = 1
 	forgetCompilation()
 	for _, variable := range compilerState {
 		value := reflect.ValueOf(variable).Elem()

@@ -74,6 +74,7 @@ func implementationCarrierFor(layout *structLayout) *structLayout {
 // An implementation under construction needs its carrier without recursively
 // demanding every other dictionary for the same value.
 func implementationCarrierLayout(typ valType, structs map[string]*structLayout) *structLayout {
+	evidenceReads++
 	typ = voidCarrier(typ)
 	if typ.kind == kindStruct {
 		return implementationCarrierFor(layoutByClassName(structs, typ.class))

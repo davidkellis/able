@@ -1,0 +1,13 @@
+{
+  "description": "src beside package.yml is where package names start, for imports, declared packages and run-time imports",
+  "entry": "src/main.able",
+  "expect": {
+    "stdout": [
+      "7",
+      "2 kinds, 7 pieces",
+      "tools",
+      "7"
+    ],
+    "exit": 0
+  }
+}

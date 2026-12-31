@@ -5,7 +5,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"slices"
-	"sort"
+	"strconv"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -66,6 +66,7 @@ func implementationInterface(iface *ifaceLayout, definition *ast.ImplementationD
 }
 
 func implementationVisible(iface *ifaceLayout) bool {
+	evidenceReads++
 	if iface == nil || iface.implementation == nil {
 		return true
 	}
@@ -101,34 +102,36 @@ func implementationIdentity(iface *ifaceLayout) string {
 	return ""
 }
 
+// carriesDictionaries reports whether value or a part of it has any.
+func carriesDictionaries(value valType) bool {
+	return len(value.dictionaries) != 0 || slices.ContainsFunc(value.arguments, carriesDictionaries) ||
+		slices.ContainsFunc(value.variants, carriesDictionaries) || value.elem != nil && carriesDictionaries(*value.elem)
+}
+
 func dictionarySpecKey(value valType) string {
-	set := map[string]bool{}
+	if !carriesDictionaries(value) {
+		return ""
+	}
+	var keys []string
 	for _, dictionary := range value.dictionaries {
-		set[dictionary.className+":"+implementationIdentity(dictionary)] = true
+		keys = append(keys, dictionary.className+":"+implementationIdentity(dictionary))
 	}
 	for index, argument := range value.arguments {
 		if key := dictionarySpecKey(argument); key != "" {
-			set[fmt.Sprintf("argument:%d:%s", index, key)] = true
+			keys = append(keys, "argument:"+strconv.Itoa(index)+":"+key)
 		}
 	}
 	for index, variant := range value.variants {
 		if key := dictionarySpecKey(variant); key != "" {
-			set[fmt.Sprintf("variant:%d:%s", index, key)] = true
+			keys = append(keys, "variant:"+strconv.Itoa(index)+":"+key)
 		}
 	}
 	if value.elem != nil {
 		if key := dictionarySpecKey(*value.elem); key != "" {
-			set["element:"+key] = true
+			keys = append(keys, "element:"+key)
 		}
 	}
-	if len(set) == 0 {
-		return ""
-	}
-	keys := make([]string, 0, len(set))
-	for key := range set {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	digest := sha256.Sum256([]byte(strings.Join(keys, "\n")))
+	slices.Sort(keys)
+	digest := sha256.Sum256([]byte(strings.Join(slices.Compact(keys), "\n")))
 	return "_dict_" + hex.EncodeToString(digest[:16])
 }

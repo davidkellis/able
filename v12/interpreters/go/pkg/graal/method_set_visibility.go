@@ -28,6 +28,24 @@ func (g *gen) methodSetVisible(m *methodTarget) bool {
 	if m.site == nil || m.site.home == nil || caller == nil || caller.full == "" {
 		return m.visible()
 	}
+	use := methodUse{caller, m}
+	visible, known := visibleMethods[use]
+	if !known {
+		visible = methodSetVisibleIn(caller, m)
+		visibleMethods[use] = visible
+	}
+	return visible
+}
+
+type methodUse struct {
+	caller *pkgScope
+	method *methodTarget
+}
+
+// visibleMethods is forgotten with implementationCandidates.
+var visibleMethods = map[methodUse]bool{}
+
+func methodSetVisibleIn(caller *pkgScope, m *methodTarget) bool {
 	decl := m.site.home.full
 	if decl == caller.full || decl == kernelPackage {
 		return true

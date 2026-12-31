@@ -62,8 +62,8 @@ fn main() -> void {
 	if program == nil || program.Entry == nil {
 		t.Fatalf("program entry missing: %#v", program)
 	}
-	if program.Entry.Package != "app.src.main" {
-		t.Fatalf("entry package = %q, want app.src.main", program.Entry.Package)
+	if program.Entry.Package != "app.main" {
+		t.Fatalf("entry package = %q, want app.main", program.Entry.Package)
 	}
 
 	foundDep := false

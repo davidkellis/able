@@ -20,7 +20,7 @@ func (pc *ProgramChecker) checkDeriveRules(mod *driver.Module, packages map[stri
 		return nil // an error was reported when the rules were expanded
 	}
 	name := mod.Package + "$rule"
-	env, impls, methods, diags := pc.buildPrelude(probe.Imports, name)
+	env, impls, methods, diags := pc.buildPrelude(probe.Imports, name, nil)
 	checker := New()
 	checker.SetPrelude(env, impls, methods)
 	checker.importBinder = pc.blockImportBinder(name, moduleNominalTypeNames(probe))

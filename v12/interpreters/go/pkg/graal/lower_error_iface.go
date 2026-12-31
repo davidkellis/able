@@ -134,10 +134,23 @@ func errorImplMethods(filename string, impl *ast.ImplementationDefinition, targe
 		methods[def.ID.Name] = def
 	}
 	message, cause := methods["message"], methods["cause"]
-	if message == nil || cause == nil || len(methods) != 2 {
-		return nil, nil, fmt.Errorf("%s:%d: impl Error for %s needs message and cause", filename, lineOf(impl), target)
+	if cause == nil {
+		cause = defaultErrorCause(impl)
+		methods["cause"] = cause
+	}
+	if message == nil || len(methods) != 2 {
+		return nil, nil, fmt.Errorf("%s:%d: impl Error for %s needs message, and may have cause", filename, lineOf(impl), target)
 	}
 	return message, cause, nil
+}
+
+// defaultErrorCause is the kernel's `fn cause(self: Self) -> ?Error { nil }`
+// for an implementation that does not write one.
+func defaultErrorCause(impl *ast.ImplementationDefinition) *ast.FunctionDefinition {
+	fn := ast.Fn("cause", []*ast.FunctionParameter{ast.Param("self", ast.Ty("Self"))},
+		[]ast.Statement{ast.NewNilLiteral()}, ast.Nullable(ast.Ty("Error")), nil, nil, false, false)
+	ast.SetSpan(fn, impl.Span())
+	return fn
 }
 
 func errorMethodSig(filename string, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, layout *structLayout, fn *ast.FunctionDefinition, self, ret valType, method string, bindings ...map[string]valType) (*fnSig, error) {

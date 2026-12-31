@@ -157,6 +157,8 @@ func compilePackage(full string, module *ast.Module, prefix string, units map[st
 	supplyKernelHostHandles(full, module)
 	previous := currentTypes()
 	defer previous.activate()
+	resetImplementationCandidates()
+	defer resetImplementationCandidates()
 	emptyTypes().activate()
 	if err := prepareModuleGlobals(full, module, units); err != nil {
 		return nil, err
@@ -354,7 +356,7 @@ func linkImports(scope *pkgScope, units map[string]*pkgScope) error {
 			continue
 		}
 		if imp.IsWildcard {
-			if err := exportAll(scope, target); err != nil {
+			if err := exportAll(scope, target, ast.OwnNames(scope.ast)); err != nil {
 				return err
 			}
 		}

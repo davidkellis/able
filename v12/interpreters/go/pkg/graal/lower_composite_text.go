@@ -2,7 +2,6 @@ package graal
 
 import (
 	"fmt"
-	"sort"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -76,10 +75,7 @@ func (g *gen) stringifyStructFields(at ast.Node, typ valType) error {
 	if err != nil {
 		return err
 	}
-	fields := append([]structField(nil), layout.fields...)
-	if !layout.positional {
-		sort.Slice(fields, func(i, j int) bool { return fields[i].name < fields[j].name })
-	}
+	fields := layout.fields
 	value := g.fieldTransportSlot(typ, true)
 	builder := g.fieldTransportSlot(nilType(), true)
 	g.a.astore(value.slot, typ.class)

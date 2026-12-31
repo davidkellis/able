@@ -70,10 +70,10 @@ func (pc *ProgramChecker) reexportedTypes(pkg string) map[string]bool {
 	return types
 }
 
-// homeImplementations returns every loaded implementation that a module with
+// eachHomeImplementation adds every loaded implementation that a module with
 // these imports sees without importing its package: those at home, for the
 // interfaces of its direct and indirect dependencies.
-func (pc *ProgramChecker) homeImplementations(imports []*ast.ImportStatement, currentPackage string) []ImplementationSpec {
+func (pc *ProgramChecker) eachHomeImplementation(imports []*ast.ImportStatement, currentPackage string, add func(*ImplementationSpec)) {
 	reached := map[string]bool{kernelPackageName: true, "": true}
 	var reach func(string)
 	reach = func(name string) {
@@ -92,18 +92,23 @@ func (pc *ProgramChecker) homeImplementations(imports []*ast.ImportStatement, cu
 			reach(joinImportPath(imp.PackagePath))
 		}
 	}
-	var out []ImplementationSpec
 	for _, name := range pc.packageNames() {
 		if pc.outsideProgram(name, currentPackage) {
 			continue
 		}
-		for _, spec := range pc.exports[name].impls {
-			if spec.HomePackage && reached[pc.interfacePackage(name, spec)] {
-				out = append(out, spec)
+		export := pc.exports[name]
+		if export.interfacePackages == nil {
+			export.interfacePackages = make([]string, len(export.impls))
+			for i, spec := range export.impls {
+				export.interfacePackages[i] = pc.interfacePackage(name, spec)
+			}
+		}
+		for i := range export.impls {
+			if spec := &export.impls[i]; spec.HomePackage && reached[export.interfacePackages[i]] {
+				add(spec)
 			}
 		}
 	}
-	return out
 }
 
 // interfacePackage is the package that declares the interface of an
@@ -161,8 +166,8 @@ func (pc *ProgramChecker) packageNames() []string {
 // module does not see.
 func (pc *ProgramChecker) hiddenImplementations(visible []ImplementationSpec) []ImplementationSpec {
 	seen := make(map[*ast.ImplementationDefinition]bool, len(visible))
-	for _, spec := range visible {
-		seen[spec.Definition] = true
+	for i := range visible {
+		seen[visible[i].Definition] = true
 	}
 	var out []ImplementationSpec
 	for _, name := range pc.packageNames() {

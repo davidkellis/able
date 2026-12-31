@@ -1,0 +1,11 @@
+{
+  "description": "an Error implementation without cause has none",
+  "expect": {
+    "stdout": [
+      "one nil",
+      "two one",
+      "tagged nil"
+    ],
+    "exit": 0
+  }
+}

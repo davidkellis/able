@@ -151,7 +151,7 @@ func compositeImplementationFromChoices(value valType, want *ifaceLayout, choice
 		generics = append(generics, *selected)
 	}
 	layout.methodImpls = append(layout.methodImpls, methods...)
-	layout.genericImpls = append(layout.genericImpls, generics...)
+	layout.addGenericImpls(generics...)
 	compositeDictionaries[key] = &copyIface
 	return &copyIface, nil
 }

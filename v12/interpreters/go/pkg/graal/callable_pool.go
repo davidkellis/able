@@ -25,9 +25,15 @@ type callableCandidate struct {
 // Selection and emission share one pool. A candidate's category supplies its
 // calling convention, never a priority over another applicable signature.
 func (g *gen) memberCallable(value valType, name string, args []ast.Expression, explicit []ast.TypeExpression, site ...ast.Node) (*callableCandidate, bool, error) {
-	return g.openArguments(func() (*callableCandidate, bool, error) {
-		return g.memberCandidate(value, name, args, explicit, site...)
-	})
+	search := func() (*callableCandidate, bool, error) {
+		return g.openArguments(func() (*callableCandidate, bool, error) {
+			return g.memberCandidate(value, name, args, explicit, site...)
+		})
+	}
+	if len(site) != 1 {
+		return search()
+	}
+	return g.reusedCallable(site[0], value, args, explicit, search)
 }
 
 func (g *gen) memberCandidate(value valType, name string, args []ast.Expression, explicit []ast.TypeExpression, site ...ast.Node) (*callableCandidate, bool, error) {

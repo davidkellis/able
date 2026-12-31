@@ -514,12 +514,8 @@ func (c *Checker) checkReturnStatement(env *Environment, stmt *ast.ReturnStateme
 
 	if expected != nil && !isUnknownType(expected) {
 		if stmt.Argument == nil {
-			if !isVoidType(expected) {
-				message := fmt.Sprintf("typechecker: return expects %s, got void", typeName(expected))
-				if typeAssignable(voidType, expected) {
-					message += "; write `return void`"
-				}
-				diags = append(diags, Diagnostic{Message: message, Node: stmt})
+			if !isVoidType(expected) && !typeAssignable(voidType, expected) {
+				diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: return expects %s, got void", typeName(expected)), Node: stmt})
 			}
 			returnType = expected
 		} else if returnType != nil && !isUnknownType(returnType) {

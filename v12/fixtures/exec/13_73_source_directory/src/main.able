@@ -1,0 +1,14 @@
+## `src` beside package.yml is where package names start; another `src` is a
+## segment like any other, and files outside `src` are named from the root.
+import exec_13_73_source_directory.store.{Item, total}
+import exec_13_73_source_directory.store.report
+import exec_13_73_source_directory.tools.src.{sign}
+dynimport exec_13_73_source_directory.store.{total::late_total}
+
+fn main() -> void {
+  items := [Item { name: "tea", count: 3 }, Item { name: "jam", count: 4 }]
+  print(total(items))
+  print(report.line(items))
+  print(sign())
+  print(late_total(items))
+}

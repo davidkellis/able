@@ -13,6 +13,7 @@ func implementedInterfaceArguments(name string, got valType, structs map[string]
 	if template == nil || len(template.typeParams) == 0 {
 		return nil
 	}
+	evidenceReads++
 	if got.kind == kindInterface {
 		if args := interfaceArgsNamed(allIfaces[got.class], name); args != nil {
 			return args

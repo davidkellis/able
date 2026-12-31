@@ -5,7 +5,8 @@
 ## Error values participate in raise/rescue.
 interface Error for T {
   fn message(self: Self) -> String;
-  fn cause(self: Self) -> ?Error;
+  ## The error that led to this one; an implementation need not write it.
+  fn cause(self: Self) -> ?Error { nil }
 }
 
 ## Raised by integer division or remainder by zero.

@@ -149,6 +149,7 @@ func spawnFrees(block *ast.BlockExpression) []string {
 	for name := range found {
 		names = append(names, name)
 	}
+	sort.Strings(names) // the order of the slots of their cells
 	return names
 }
 

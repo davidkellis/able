@@ -10,13 +10,19 @@ import (
 // lexical block. Counting the entire function rejects aliases, captures and
 // any observable iterator identity or subsequent next/close operation.
 func generatorFusionCandidates(body *ast.BlockExpression) map[*ast.IteratorLiteral]*ast.ForLoop {
-	uses := map[string]int{}
+	uses, generates := map[string]int{}, false
 	ast.Walk(body, func(node ast.Node) bool {
+		if _, ok := node.(*ast.IteratorLiteral); ok {
+			generates = true
+		}
 		if id, ok := node.(*ast.Identifier); ok {
 			uses[id.Name]++
 		}
 		return true
 	})
+	if !generates {
+		return nil
+	}
 	result := map[*ast.IteratorLiteral]*ast.ForLoop{}
 	ast.Walk(body, func(node ast.Node) bool {
 		switch node.(type) {

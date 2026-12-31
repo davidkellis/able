@@ -46,13 +46,20 @@ func TestCompletionPropagationRejectsVoidOnlyContracts(t *testing.T) {
 	for _, source := range []string{
 		`fn done()->!void{void};fn main()->void{done()!}`,
 		`fn done()->!void{void};fn wrong()->void{done()!};fn main(){}`,
-		`fn wrong()->!void{return};fn main(){}`,
-		`fn wrong()->Error|void{return};fn main(){}`,
 		`fn nil_result()->!nil{nil};fn wrong()->!void{nil_result()!;void};fn main(){}`,
 		`type Maybe=nil|Error|i32;fn read()->Maybe{nil};fn wrong()->Error|void{read()!;void};fn main(){}`,
 	} {
 		if _, err := compileSource("completion_contract.able", []byte(source)); err == nil || strings.Contains(err.Error(), "parser:") {
 			t.Fatalf("invalid completion contract accepted: %v", err)
+		}
+	}
+	// A bare return completes a function that returns void or an error (§7.3).
+	for _, source := range []string{
+		`fn done()->!void{return};fn main(){}`,
+		`fn done()->Error|void{return};fn main(){}`,
+	} {
+		if _, err := compileSource("completion_contract.able", []byte(source)); err != nil {
+			t.Fatalf("bare return rejected: %v", err)
 		}
 	}
 }

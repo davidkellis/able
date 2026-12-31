@@ -293,8 +293,11 @@ type implementationMethodBuild struct {
 	actualArgs   []Type
 }
 
-func (c *Checker) buildImplementationMethodCandidate(spec ImplementationSpec, object Type, name string) (implementationMethodBuild, int, bool, string) {
-	if !c.implicitImplementationVisible(&spec, object) {
+func (c *Checker) buildImplementationMethodCandidate(spec *ImplementationSpec, object Type, name string) (implementationMethodBuild, int, bool, string) {
+	if _, written := spec.Methods[name]; !written && spec.Interface.InterfaceName != "" && !spec.Interface.DefaultMethods[name] {
+		return implementationMethodBuild{}, 0, false, "" // Most implementations, for most names.
+	}
+	if !c.implicitImplementationVisible(spec, object) {
 		return implementationMethodBuild{}, 0, false, ""
 	}
 	iface := spec.Interface
@@ -329,7 +332,7 @@ func (c *Checker) buildImplementationMethodCandidate(spec ImplementationSpec, ob
 	}
 	if iface.InterfaceName != "" {
 		extendImplementationSubstitution(substitution, iface, spec.InterfaceArgs)
-		applySelfPatternBindings(c, substitution, spec, iface)
+		applySelfPatternBindings(c, substitution, *spec, iface)
 		c.applySelfPatternConstructorSubstitution(substitution, iface, object)
 		selfType := method
 		if c.interfaceStaticMethod(iface, name) {
@@ -350,7 +353,7 @@ func (c *Checker) buildImplementationMethodCandidate(spec ImplementationSpec, ob
 		}
 	}
 	interfaceScope := cloneTypeMap(substitution)
-	restoreImplementationParams(substitution, spec, subst)
+	restoreImplementationParams(substitution, *spec, subst)
 	actualArgs := make([]Type, len(spec.InterfaceArgs))
 	for i, arg := range spec.InterfaceArgs {
 		actualArgs[i] = substituteType(arg, substitution)
@@ -360,7 +363,7 @@ func (c *Checker) buildImplementationMethodCandidate(spec ImplementationSpec, ob
 		populated := populateObligationSubjects(spec.Obligations, object)
 		substitutedObligations = substituteObligations(populated, substitution)
 		if ok, detail, ob := c.obligationSetSatisfied(substitutedObligations); !ok {
-			annotated := annotateImplementationFailure(detail, spec, object, substitution, actualArgs, ob)
+			annotated := annotateImplementationFailure(detail, *spec, object, substitution, actualArgs, ob)
 			return implementationMethodBuild{}, 0, false, annotated + c.shallowCopyNote(object, name)
 		}
 	}
@@ -399,7 +402,13 @@ func (c *Checker) lookupMethodInImplementations(object Type, name string, allow 
 		candidates []implementationMethodCandidate
 		bestDetail string
 	)
-	for _, spec := range c.implementations {
+	implementations := c.implementations
+	bit := nameBit(name)
+	for i := range implementations {
+		spec := &implementations[i]
+		if spec.methodNames != 0 && spec.methodNames&bit == 0 {
+			continue
+		}
 		method, score, ok, detail := c.buildImplementationMethodCandidate(spec, object, name)
 		if !ok {
 			if detail != "" && len(detail) > len(bestDetail) {
@@ -409,11 +418,11 @@ func (c *Checker) lookupMethodInImplementations(object Type, name string, allow 
 		}
 		candidates = append(candidates, implementationMethodCandidate{
 			match: implementationMatch{
-				spec:           spec,
+				spec:           *spec,
 				substitution:   method.substitution,
 				actualArgs:     method.actualArgs,
-				specificity:    computeImplementationSpecificity(spec),
-				constraintKeys: buildImplementationConstraintKeySet(spec),
+				specificity:    computeImplementationSpecificity(*spec),
+				constraintKeys: buildImplementationConstraintKeySet(*spec),
 				isConcrete:     !implementationTargetUsesTypeParams(spec.Target),
 			},
 			method: method.fn,

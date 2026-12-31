@@ -1,0 +1,18 @@
+package exec_11_03_error_without_cause
+
+struct Oops { why: String }
+impl Error for Oops { fn message(self: Self) -> String { self.why } }
+struct Wrapped { why: String, inner: Error }
+impl Error for Wrapped {
+  fn message(self: Self) -> String { self.why }
+  fn cause(self: Self) -> ?Error { self.inner }
+}
+struct Tagged T { tag: T }
+impl Error for Tagged T { fn message(self: Self) -> String { "tagged" } }
+fn show(e: Error) -> void { print(`${e.message()} ${e.cause()}`) }
+fn fails() -> !i64 { Tagged { tag: 1 } }
+fn main() -> void {
+  show(Oops { why: "one" })
+  show(Wrapped { why: "two", inner: Oops { why: "one" } })
+  fails() or { e => show(e); 0 }
+}

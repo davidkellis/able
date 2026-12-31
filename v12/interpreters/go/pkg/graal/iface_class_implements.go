@@ -1,6 +1,7 @@
 package graal
 
 func implementsErrorType(typ valType, structs map[string]*structLayout) bool {
+	evidenceReads++
 	if typ.kind == kindInterface && typ.class == errorClass || extendsError(typ) {
 		return true
 	}
@@ -9,6 +10,7 @@ func implementsErrorType(typ valType, structs map[string]*structLayout) bool {
 }
 
 func typeImplementsClass(got valType, class string, structs map[string]*structLayout) bool {
+	evidenceReads++
 	for _, dictionary := range got.dictionaries {
 		if interfaceProvides(dictionary, class) {
 			return true
@@ -54,11 +56,27 @@ func typeImplementsClass(got valType, class string, structs map[string]*structLa
 	return follows && err == nil
 }
 
+// ambientClasses are the classes of the runtime of which each package has its
+// own layout.
+var ambientClasses = map[string]bool{}
+
+func (layout *structLayout) makeAmbient() {
+	layout.ambient = true
+	ambientClasses[layout.className] = true
+}
+
 func layoutByClassName(structs map[string]*structLayout, class string) *structLayout {
-	for _, layout := range structs {
-		if layout.className == class {
-			return layout
+	layout := allStructs[class]
+	if layout != nil && !ambientClasses[class] {
+		if own := structs[layout.name]; own != nil && own.className == class {
+			return own
+		}
+		return layout
+	}
+	for _, own := range structs {
+		if own.className == class {
+			return own
 		}
 	}
-	return allStructs[class]
+	return layout
 }

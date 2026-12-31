@@ -41,7 +41,7 @@ func TestDiscoverPackagesDeduplicatesManifestRoots(t *testing.T) {
 	writeFile(t, filepath.Join(root, "package.yml"), "name: sample\n")
 	writeFile(t, filepath.Join(root, "src", "value.able"), "package value\n")
 	got, err := DiscoverPackages([]SearchPath{{Path: root, Kind: RootUser}, {Path: filepath.Join(root, "src"), Kind: RootUser}, {Path: root, Kind: RootUser}}, true)
-	if err != nil || len(got) != 1 || got[0].Name != "sample.src.value" {
+	if err != nil || len(got) != 1 || got[0].Name != "sample.value" {
 		t.Fatalf("%+v %v", got, err)
 	}
 }

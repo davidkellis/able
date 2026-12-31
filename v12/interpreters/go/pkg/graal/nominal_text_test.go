@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func TestNominalFallbackSortedRecursiveFields(t *testing.T) {
+func TestNominalFallbackRecursiveFields(t *testing.T) {
 	source := `struct Node {value:i64,next:?Node,children:Array Node}
 struct Box T {value:T}
 struct Empty;
@@ -18,8 +18,8 @@ fn main()->void {
  print(root);print(Box{value:[root]});print(Empty{});print(Pair{13_i64,"hi"})
  print(` + "`" + `prefix ${Box{value:leaf}} suffix` + "`" + `)
 }`
-	leaf := "Node { children: [], next: nil, value: 7 }"
-	root := "Node { children: [" + leaf + "], next: " + leaf + ", value: 9 }"
+	leaf := "Node { value: 7, next: nil, children: [] }"
+	root := "Node { value: 9, next: " + leaf + ", children: [" + leaf + "] }"
 	want := root + "\nBox { value: [" + root + "] }\nEmpty { }\nPair { 13, hi }\nprefix Box { value: " + leaf + " } suffix\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "nominal_recursive.able", source)); got != want {
 		t.Fatalf("nominal formatting: got %q, want %q", got, want)
@@ -42,7 +42,7 @@ fn main()->void {
  do {print(Wrapper{z:3_i64,a:Bad{}})} rescue {case err:Failed=>print(err.code)}
  print("after")
 }`
-	want := "Pair { a: first, z: 9 }\n1\n17\nafter\n"
+	want := "Pair { z: 2, a: first }\n1\n17\nafter\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "nominal_effects.able", source)); got != want {
 		t.Fatalf("nominal formatting effects: got %q, want %q", got, want)
 	}
@@ -61,7 +61,7 @@ fn main()->void {
  job.value() or {err=>raise err}
  print(task.value() or {err=>raise err})
 }`
-	want := "Values { b: false, c: 😀, f: <function>, n: nil, task: [future], z: void }\nBox { value: text }\nValues { b: false, c: 😀, f: <function>, n: nil, task: [future], z: void }\nBox { value: [Box { value: 255 }] }\n7\n"
+	want := "Values { z: void, n: nil, c: 😀, b: false, f: <function>, task: [future] }\nBox { value: text }\nValues { z: void, n: nil, c: 😀, b: false, f: <function>, task: [future] }\nBox { value: [Box { value: 255 }] }\n7\n"
 	jar := compileJar(t, "nominal_carriers.able", source)
 	runSingleCarrierJar(t, "nominal_carriers", jar, want)
 }
@@ -102,8 +102,8 @@ func TestNominalFormattingSharedStrict(t *testing.T) {
 	if code := Run([]string{"-typecheck", "strict", "-o", jar, entry}); code != 0 {
 		t.Fatalf("strict nominal fallback rejected: %d", code)
 	}
-	leaf := "Node { children: [], next: nil, value: 7 }"
-	root := "Node { children: [" + leaf + "], next: " + leaf + ", value: 9 }"
-	want := "Record { a: false, z: 7 }\n" + leaf + "\n" + root + "\nBox { value: [" + root + "] }\nPair { 13, hi }\nEmpty { }\nprefix Box { value: " + leaf + " } suffix\n"
+	leaf := "Node { value: 7, next: nil, children: [] }"
+	root := "Node { value: 9, next: " + leaf + ", children: [" + leaf + "] }"
+	want := "Record { z: 7, a: false }\n" + leaf + "\n" + root + "\nBox { value: [" + root + "] }\nPair { 13, hi }\nEmpty { }\nprefix Box { value: " + leaf + " } suffix\n"
 	runSingleCarrierJar(t, "shared_nominal_text", jar, want)
 }

@@ -1,0 +1,20 @@
+{
+  "description": "own functions, types, interfaces, unions, aliases and variables win over those of a wildcard import",
+  "expect": {
+    "stdout": [
+      "my x",
+      "2",
+      "7",
+      "0",
+      "mine",
+      "mine",
+      "7",
+      "lib point 3",
+      "lib number 4",
+      "5",
+      "3",
+      "true"
+    ],
+    "exit": 0
+  }
+}

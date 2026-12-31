@@ -296,7 +296,7 @@ func publicMethodSetView(spec MethodSetSpec) (MethodSetSpec, bool) {
 // using the same rules as package-level imports.
 func (pc *ProgramChecker) blockImportBinder(currentPackage string, localTypes map[string]struct{}) func(*Environment, *ast.ImportStatement) ([]ImplementationSpec, []MethodSetSpec, []Diagnostic) {
 	return func(env *Environment, imp *ast.ImportStatement) ([]ImplementationSpec, []MethodSetSpec, []Diagnostic) {
-		scope, impls, methods, diags := pc.buildPrelude([]*ast.ImportStatement{imp}, currentPackage)
+		scope, impls, methods, diags := pc.buildPrelude([]*ast.ImportStatement{imp}, currentPackage, nil)
 		methods = excludeShadowedMethodSets(methods, currentPackage, localTypes)
 		if scope != nil && env != nil {
 			scope.ForEach(func(name string, typ Type) {

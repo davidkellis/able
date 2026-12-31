@@ -2,6 +2,7 @@ package graal
 
 import (
 	"errors"
+	"fmt"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -28,6 +29,8 @@ type interfaceImplTemplate struct {
 	supplies         map[string]bool // canSupply's interface names; "" when unknown
 	contract         uint8           // contractFree's answer once known: 1 yes, 2 no
 	concrete         bool            // interfaceTargetBlanket: for values other than views
+	unfit            bool            // the last apply found that the types differ
+	targetName       *targetName     // declaredTarget's answer, once asked
 }
 
 var interfaceImplTemplates []*interfaceImplTemplate
@@ -128,6 +131,7 @@ func applyInterfaceImpls(value valType, structs map[string]*structLayout, reques
 	if value.kind == kindVoid || value.kind == kindNever {
 		return nil
 	}
+	evidenceReads++
 	receiverKey := implementationEligibilityKey(value)
 	key := receiverKey
 	var want *ifaceLayout
@@ -158,25 +162,17 @@ func applyInterfaceImpls(value valType, structs map[string]*structLayout, reques
 		return nil
 	}
 	startGeneration, startTransients := implementationPassStart()
-	source := allIfaces[value.class]
-	base := source
-	if base != nil && base.template != nil {
-		base = base.template
-	}
+	selected := false
 	var passGeneration, passTransients uint64
 	var needsContract bool
 	for progress := true; progress; {
 		progress = false
 		needsContract = false
 		passGeneration, passTransients = implementationPassStart()
-		for _, template := range interfaceImplTemplates {
-			// Generic named implementations are materialized by their own name,
-			// only for the receiver for which the caller requests them.
-			if template.definition.ImplName != nil && len(template.definition.GenericParams) != 0 {
-				continue
-			}
-			if (template.target != nil && base != template.target) || template.concrete && value.kind == kindInterface || template.staticallyRejects(value) ||
-				template.applied[receiverKey] || template.applied[key] {
+		candidates := candidatesFor(value)
+		var unfit []*interfaceImplTemplate
+		for _, template := range candidates.templates {
+			if template.applied[receiverKey] || template.applied[key] {
 				continue
 			}
 			if goal != nil && !template.canSupply(goal) {
@@ -191,20 +187,27 @@ func applyInterfaceImpls(value valType, structs map[string]*structLayout, reques
 				continue
 			}
 			release := template.guard(guardKey)
+			reads := evidenceReads
 			applied, err := template.apply(value, receiverKey, want, &needsContract)
 			release()
+			if template.unfit && reads == evidenceReads {
+				unfit = append(unfit, template)
+			} else if applied && candidates.excluded[template] {
+				panic(fmt.Sprintf("ablegraal: %sapplies to %s after it was found not to fit", template.identity(), value))
+			}
 			if err != nil {
 				interfaceImplErrors[key] = err
-				verifyImplementationPass(key, startGeneration, hit, err)
+				verifyImplementationPass(key, startGeneration, selected, hit, err)
 				return err
 			}
 			if applied {
 				template.applied[key] = true
-				progress = true
+				progress, selected = true, true
 			}
 		}
+		candidates.exclude(unfit)
 	}
-	verifyImplementationPass(key, startGeneration, hit, nil)
+	verifyImplementationPass(key, startGeneration, selected, hit, nil)
 	if goal == nil {
 		noteImplementationPass(key, passGeneration, passTransients, needsContract)
 	}
@@ -234,10 +237,12 @@ func ensureNamedImplementation(impl *namedImplementation, value valType, structs
 
 func (template *interfaceImplTemplate) apply(value valType, receiverKey string, want *ifaceLayout, needsContract *bool) (applied bool, err error) {
 	applyingImplementations++
+	template.unfit = false
+	known := false
 	defer func() {
 		applyingImplementations--
-		if applied {
-			implementationGeneration++ // a new selection or materialization
+		if applied && !known {
+			implementationGeneration++
 		}
 		if err == nil {
 			err = template.materializeDemandedSlots()
@@ -272,12 +277,14 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 	for _, name := range implParameterNames(impl) {
 		parameters[name] = true
 	}
-	if structTargetCannotMatch(impl.TargetType, value, parameters, structs) {
+	if implementationMemo != "verify" && structTargetCannotMatch(impl.TargetType, value, parameters, structs) {
+		template.unfit = true
 		return false, nil
 	}
 	bound := map[string]valType{}
 	if err := bindImplementationTarget(impl.TargetType, value, bound, parameters, structs, ifaces); err != nil {
 		// A nonmatching instantiation supplies no evidence.
+		template.unfit = len(aliasResolving) == 0 && targetNeverFits(err, parameters)
 		return false, nil
 	}
 	var contractKey string
@@ -370,10 +377,12 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 	// bounds could be read as when it was first materialized.
 	fullKey := "full:" + typeKey(target) + dictionarySpecKey(target) + materializationContract
 	if dictionary := template.materializations[key]; dictionary != nil {
+		known = true
 		template.selections[requestKey] = dictionary
 		return true, nil
 	}
 	if dictionary := template.materializations[fullKey]; dictionary != nil {
+		known = true
 		template.materializations[key] = dictionary
 		template.selections[requestKey] = dictionary
 		return true, nil

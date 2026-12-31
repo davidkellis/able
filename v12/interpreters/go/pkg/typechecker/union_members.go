@@ -161,7 +161,7 @@ func (c *Checker) interfacesWithMethod(object Type, name string) []interfaceReso
 	}
 	var found []interfaceResolution
 	for _, spec := range c.implementations {
-		build, _, ok, _ := c.buildImplementationMethodCandidate(spec, object, name)
+		build, _, ok, _ := c.buildImplementationMethodCandidate(&spec, object, name)
 		if !ok {
 			continue
 		}

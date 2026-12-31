@@ -466,7 +466,7 @@ func adoptGenericImpl(filename string, layout *structLayout, via *ifaceLayout, m
 	if _, arity := interfaceConstructor(method.owner); arity > 0 {
 		method.context = via
 	}
-	layout.genericImpls = append(layout.genericImpls, genericImpl{layout: layout, method: method, fn: fn, via: via, subst: subst})
+	layout.addGenericImpls(genericImpl{layout: layout, method: method, fn: fn, via: via, subst: subst})
 	return nil
 }
 
@@ -743,6 +743,7 @@ func (w *specState) materializeMethod(tmpl ifaceMethod, bound map[string]valType
 	for name, typ := range bound {
 		copied[name] = typ
 	}
+	specializedSlots++
 	slots.specialized = append(slots.specialized, specializedMethod{tmpl: tmpl, bound: copied, concrete: concrete, scope: currentTypes(), evidence: bodyEvidence})
 	seen := map[string]bool{}
 	for _, layout := range allImplementationLayouts(w.structs) {
@@ -892,33 +893,49 @@ func (spec specializedMethod) build(filename string, impl genericImpl, structs m
 	return buildImplSpec(filename, impl, spec.concrete, spec.bound, structs, ifaces)
 }
 
+// specializedSlots counts the specializations of all interfaces, so that a
+// layout is looked at again only after a new one.
+var specializedSlots int
+
 func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) ([]*fnSig, error) {
 	var fresh []*fnSig
-	seen := map[string]bool{}
-	for _, layout := range allImplementationLayouts(structs) {
-		if layout == nil || seen[layout.className] {
+	for _, layout := range genericImplLayouts(structs) {
+		done := genericImplProgress{specializedSlots, len(layout.genericImpls)}
+		if layout.bridged == done && implementationMemo == "" {
 			continue
 		}
-		seen[layout.className] = true
-		for index, impl := range layout.genericImpls {
+		for index := range layout.genericImpls {
+			impl := &layout.genericImpls[index]
 			owner := impl.method.owner
 			if owner == nil {
 				continue
 			}
-			specializations := owner.specialized
+			var constructed []specializedMethod
 			if concreteConstructorContext(impl.method) {
-				specializations = append(append([]specializedMethod(nil), specializations...), impl.method.context.specialized...)
+				constructed = impl.method.context.specialized
 			}
-			progress := genericImplProgressFor(layout, index, len(owner.specialized))
+			now, before := genericImplProgress{len(owner.specialized), len(constructed)}, impl.bridged
+			if implementationMemo == "off" {
+				before = genericImplProgress{}
+			} else if now == before && implementationMemo != "verify" {
+				continue
+			}
+			specializations := owner.specialized
+			if len(constructed) != 0 {
+				specializations = append(append([]specializedMethod(nil), specializations...), constructed...)
+			}
 			for position, spec := range specializations {
 				if spec.tmpl.name != impl.method.name || spec.tmpl.owner != impl.method.owner {
 					continue
 				}
-				bridged := progress.bridged(position)
+				bridged := position < before.owner
+				if position >= now.owner {
+					bridged = position-now.owner < before.extra
+				}
 				if bridged && implementationMemo != "verify" {
 					continue
 				}
-				sig, err := spec.build(filename, impl, structs, ifaces)
+				sig, err := spec.build(filename, *impl, structs, ifaces)
 				if unmetSelfBound(err) {
 					layout.noteUnmetMethod(impl.method.name, err)
 					continue
@@ -950,8 +967,9 @@ func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[s
 				stored = implementationMethodSignature(stored, sig)
 				layout.methodImpls = append(layout.methodImpls, boundMethod{iface: via, method: stored, jvm: sig.jvm, sig: sig})
 			}
-			progress.finish(len(specializations))
+			layout.genericImpls[index].bridged = now
 		}
+		layout.bridged = done
 	}
 	return fresh, nil
 }

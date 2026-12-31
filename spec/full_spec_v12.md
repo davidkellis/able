@@ -2416,7 +2416,7 @@ type MutexHandle = i64
   - `char`: the character itself
   - `nil`: `nil`
   - Arrays: `[el1, el2, el3]` with recursive formatting of elements
-  - Structs: if the struct implements `Display` (has `to_string() -> string`), call it; otherwise `Name { field1: val1, field2: val2 }` with fields sorted alphabetically
+  - Structs: if the struct implements `Display` (has `to_string() -> string`), call it; otherwise `Name { field1: val1, field2: val2 }` with the fields in the order of their declaration
   - A struct or array reached again while its own default text is being built (`n.next = n`) is written as `Name { ... }` or `[...]` there
   - Errors: the error message string
   - Functions/interfaces: `<function>`, `<interface Name>`, etc.
@@ -2869,15 +2869,20 @@ Provides early exit from a function. (See also Section [11.1](#111-explicit-retu
 #### Syntax
 ```able
 return Expression
-return ## Equivalent to 'return void' if function returns void
+return ## Returns void, where void is a possible result
 ```
 
 #### Semantics
 -   Immediately terminates the execution of the current function.
--   If the surrounding function's return type is `void`, `return` with no expression is equivalent to `return void`; any expression used with `return` is coerced to `void` before the function completes.
--   The value of `Expression` is returned to the caller. Omitting it is valid
-    only for a function returning `void`, where the returned value is `void`.
-    A `!void` function uses explicit `void` or `return void` for success.
+-   The value of `Expression` is returned to the caller.
+-   `return` with no expression is equivalent to `return void`. It is valid where `void` is a possible result: in functions returning `void`, `!void`, `?void` or another union with `void`. In a `!void` function it means success:
+    ```able
+    fn save(changed: bool) -> !void {
+      if !changed { return }
+      fs.write_text("notes.txt", "...")!
+    }
+    ```
+-   If the surrounding function's return type is `void`, any expression used with `return` is coerced to `void` before the function completes.
 -   If used within nested blocks (like loops or `do` blocks) inside a function, it still returns from the *function*, not just the inner block.
 
 ### 7.4. Function Invocation
@@ -4824,12 +4829,12 @@ Functions can return a value before reaching the end of their body using the `re
 #### Syntax
 ```able
 return Expression
-return ## Equivalent to 'return void' if function returns void
+return ## Returns void, where void is a possible result
 ```
 
 -   **`return`**: Keyword initiating an early return.
 -   **`Expression`**: Optional expression whose value is returned from the function. Its type must match the function's declared or inferred return type.
--   If `Expression` is omitted, the function must have a `void` return type, and `void` is implicitly returned.
+-   If `Expression` is omitted, `void` is returned; it must be a possible result of the function (`void`, `!void`, `?void`; §7.3).
 
 #### Semantics
 -   Immediately terminates the execution of the current function.
@@ -4874,7 +4879,7 @@ Policy:
     ## able.core.interfaces provides its canonical standard-library definition.
     interface Error {
         fn message(self: Self) -> String
-        fn cause(self: Self) -> ?Error
+        fn cause(self: Self) -> ?Error { nil }
     }
 
     ## Result T is implicitly: union Result T = Error | T
@@ -5157,14 +5162,14 @@ value = risky_operation() rescue { case _ => default_value } ## Provide default 
 
 ##### Error Interface
 
-Errors must implement the `Error` interface. An optional `cause` enables error chaining.
+Errors must implement the `Error` interface. `cause` names the error that led to this one; an implementation that does not write it has none (`nil`).
 
 `void` and `nil` may not implement `Error`: `impl Error for void` and `impl Error for nil` are compile errors. `void` means successful completion in `!void` (§11.2.2) and `nil` means absence in `?T`; an implementation would give the same value both meanings. An Error without a payload is a named empty struct, such as `struct Cancelled {}`.
 
 ```able
 interface Error {
   fn message(self: Self) -> String
-  fn cause(self: Self) -> ?Error
+  fn cause(self: Self) -> ?Error { nil }
 }
 
 Runtime-generated errors (raised by the interpreter or stdlib helpers) automatically implement these members. They also expose a `value` field that returns the underlying payload used to construct the error (or `nil` when no payload exists). This enables Able programs to write handlers such as `err.value match? { case ChannelClosed {} => ... }` (`match?`, since the payload may be anything) without needing to reify the channel helper structs manually.
@@ -5771,11 +5776,25 @@ Packages form a tree of namespaces rooted at the name of the library, and the hi
 *   **Qualified Names**: Package paths are composed of segments delimited by periods (`.`), e.g., `root_package.sub_dir.module_name`.
 *   **Directory Mapping**: Directory names containing source files are part of the package path. Hyphens (`-`) in directory names are treated as underscores (`_`) when used in the package path. Example: A directory `my-utils` becomes `my_utils` in the package path.
     -   Imports use the mapped identifier form. For a directory `my-utils`, write `import my_utils;` (not `import my-pkg;`).
+*   **Source directory**: when a directory `src` lies beside `package.yml`, package names start in it: `src/store/item.able` belongs to `inventory.store`, just as `store/item.able` does in a project without `src`. Only that directory is left out of names; a `src` further down (`tools/src`) is a segment like any other, and so is one without a `package.yml` beside it.
+    -   Files outside `src` keep their names from the project's root: `tests/store.test.able` belongs to `inventory.tests`.
+    -   A package has its files either inside `src` or outside it. `store/` together with `src/store/`, or a `main.able` beside `package.yml` together with files directly in `src`, is a compile-time error that names both files.
+
+    ```
+    inventory/
+    ├── package.yml          (name: inventory)
+    ├── src/
+    │   ├── main.able        inventory
+    │   └── store/
+    │       └── item.able    inventory.store
+    └── tests/
+        └── store.test.able  inventory.tests
+    ```
 
 ### 13.2. Package Declaration in Source Files
 
 *   **Single-segment declaration**: `package` accepts exactly one identifier segment (e.g., `package math;`). Qualified names such as `package util.math;` or any use of `::` are invalid; nested packages must be expressed via directories.
-*   **Directory prefix always included**: The directory path of the file (relative to the package root, after hyphens are normalized to underscores) always prefixes the package path. A package declaration appends one additional segment; it never skips or replaces the directory-derived prefix.
+*   **Directory prefix always included**: The directory path of the file (relative to the package root, or to its source directory `src` (§13.1), after hyphens are normalized to underscores) always prefixes the package path. A package declaration appends one additional segment; it never skips or replaces the directory-derived prefix.
 *   **Optional Declaration**: A source file can optionally declare which sub-package its contents belong to using `package <unqualified-name>;`.
 *   **Implicit vs. explicit package**:
     *   If a file `src/foo/bar.able` contains `package my_bar;`, and the root package name is `my_pkg`, its fully qualified package is `my_pkg.foo.my_bar`.
@@ -5839,6 +5858,11 @@ The `import` statement makes identifiers from other packages available in the cu
     *   `::` in imports is the rename operator only; package traversal continues to use dot (`.`). Outside imports and struct patterns, `::` has no meaning.
 *   **Scope**: Imports can occur at the top level of a file (package scope) or within any local scope (e.g., inside a function).
 *   **Binding Semantics**: Importing an identifier creates a new binding in the current scope. This binding refers to the same underlying definition (function, type, etc.) as the original identifier in the imported package.
+*   **Own names win over wildcard imports**: a name that the package declares at package level takes precedence over the same name from `import pkg.*`, so a name added to a library does not break the packages that use it. The library's definition stays reachable as `pkg.name` through a package import, and methods are not affected (§9.4). A selective import is a request for that very name: declaring it as well is a compile-time error.
+    ```able
+    import able.spec.*                             ## has a `describe` too
+    fn describe(s: String) -> String { `my ${s}` } ## `describe` means this one
+    ```
 *   **Qualified Access Is First-Class**: A package alias binding supports member access (`pkg.name`) that yields the exported runtime value. The resulting value can be passed around like any other value (e.g., `iter.map(pkg.to_ascii_lower)` or `fn f = pkg.some_helper`). Type aliases remain type-only and do not introduce runtime values.
 *   **Imports do not re-export**: names a package imports (selectively or by wildcard) are bindings in that package only. Another package that imports it sees them only if it `export`s them (`export Box`, `export * from pkg`).
 *   **Bundles**: a package may consist of `export * from` statements only. One import of it stands for an import of each of those packages: their methods and implementations are visible, and their public names are names of the bundle. The standard library's bundle for everyday code is `able.std`:
@@ -6077,7 +6101,7 @@ Implementations SHOULD report concrete canonicalized source paths so the user ca
     - resolver-selected roots from lockfile sources,
     - kernel roots discovered from tool installation paths or embedded-kernel extraction.
 
-Each search root is normalised to an absolute directory, verified to exist, and assigned a root package name. If a `package.yml` is present, its `name` field (after sanitising hyphen → underscore) becomes the root segment; otherwise the directory name is used. All `.able` files under the root participate in package assembly, and `package` statements inside those files may append further segments. For package paths other than `able.*`, if the same package path appears in multiple roots, the loader reports a collision rather than silently shadowing one with another. `able.*` is resolved through the canonical-root selection rule in §13.6 rather than by generic root-order competition.
+Each search root is normalised to an absolute directory, verified to exist, and assigned a root package name. If a `package.yml` is present, its `name` field (after sanitising hyphen → underscore) becomes the root segment; otherwise the directory name is used. A root and its own source directory `src` (§13.1) are one root, whichever is listed. All `.able` files under the root participate in package assembly, and `package` statements inside those files may append further segments. For package paths other than `able.*`, if the same package path appears in multiple roots, the loader reports a collision rather than silently shadowing one with another. `able.*` is resolved through the canonical-root selection rule in §13.6 rather than by generic root-order competition.
 
 `dynimport` uses the same ordered search list. At runtime it scans each root for the requested package path, falling back to later roots when a module is absent. For `able.*`, `dynimport` follows the same canonical stdlib-root rule as static imports and MUST NOT select a distinct stdlib root merely because it appears later or earlier in the generic search list. This makes it possible to host production packages under the workspace root while letting tests or REPL sessions inject overrides via `ABLE_MODULE_PATHS=/tmp/able-overrides` without changing the selected stdlib accidentally.
 
@@ -6443,7 +6467,7 @@ less(1.0, NaN)         ## true: NaN comes last
 #### 14.1.6. Display & Errors
 
 -   `Display` supplies `fn to_string(self: Self) -> String` (or similar) so values can appear in string interpolation and diagnostic output.
--   `Error` defines the minimum surface for throwable/reportable errors (`fn message(self: Self) -> String`, `fn cause(self: Self) -> ?Error`). Runtime-raised exceptions must produce values implementing `Error`.
+-   `Error` defines the minimum surface for throwable/reportable errors (`fn message(self: Self) -> String`; `fn cause(self: Self) -> ?Error`, which is `nil` unless written). Runtime-raised exceptions must produce values implementing `Error`.
 
 #### 14.1.7. Clone, Default, Range, Concurrency
 

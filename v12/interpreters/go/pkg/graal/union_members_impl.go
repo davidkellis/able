@@ -127,10 +127,10 @@ func followUnionMembers(value valType, want *ifaceLayout, structs map[string]*st
 		followingFamilies = map[string]*interfaceImplTemplate{}
 	}
 	followingUnions[key] = false
-	implementationGuards["follow:"+key]++ // what is found meanwhile holds for now
+	implementationGuards[implementationGuard{"follow:", key}]++ // what is found meanwhile holds for now
 	defer func() {
 		delete(followingUnions, key)
-		delete(implementationGuards, "follow:"+key)
+		delete(implementationGuards, implementationGuard{"follow:", key})
 	}()
 	transients := implementationTransients
 	bound, err := provenMembers(members, want, structs)

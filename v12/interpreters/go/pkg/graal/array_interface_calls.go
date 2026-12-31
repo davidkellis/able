@@ -2,7 +2,6 @@ package graal
 
 import (
 	"able/interpreter-go/pkg/ast"
-	"able/interpreter-go/pkg/parser"
 )
 
 // Graal stores arrays natively and withholds the kernel's Array PartialEq,
@@ -136,16 +135,11 @@ func supplyArrayHashHelper(module *ast.Module, kernelLoaded bool) error {
 	if !kernelLoaded || module == nil || !moduleNamesHash(module) {
 		return nil
 	}
-	p, err := parser.NewModuleParser()
+	helper, err := helperStatements(arrayHashHelperSource)
 	if err != nil {
 		return err
 	}
-	defer p.Close()
-	helper, err := p.ParseModule([]byte(arrayHashHelperSource))
-	if err != nil {
-		return err
-	}
-	module.Body = append(module.Body, helper.Body...)
+	module.Body = append(module.Body, helper...)
 	return nil
 }
 

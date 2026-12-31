@@ -6,15 +6,15 @@ import (
 
 	"able/interpreter-go/pkg/interpreter"
 	"able/interpreter-go/pkg/runtime"
-	testclipkg "able/interpreter-go/pkg/testcli"
+	"able/interpreter-go/pkg/testcli/events"
 )
 
 func decodeTestEvent(interp *interpreter.Interpreter, value runtime.Value) (*testEvent, error) {
-	return testclipkg.DecodeTestEvent(interp, value)
+	return events.DecodeTestEvent(interp, value)
 }
 
 func decodeDescriptorArray(interp *interpreter.Interpreter, value runtime.Value) ([]testDescriptor, error) {
-	return testclipkg.DecodeDescriptorArray(interp, value)
+	return events.DecodeDescriptorArray(interp, value)
 }
 
 func decodeDescriptor(interp *interpreter.Interpreter, value runtime.Value) (*testDescriptor, error) {
@@ -247,5 +247,5 @@ func runtimeValueToString(value runtime.Value) string {
 }
 
 func formatMetadata(entries []metadataEntry) string {
-	return testclipkg.FormatMetadata(entries)
+	return events.FormatMetadata(entries)
 }

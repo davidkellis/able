@@ -11,5 +11,5 @@ func TestRuntimeCompositeFormattingSharedStrict(t *testing.T) {
 	if code := Run([]string{"-typecheck", "strict", "-o", jar, entry}); code != 0 {
 		t.Fatalf("strict runtime composite source rejected: %d", code)
 	}
-	runSingleCarrierJar(t, "runtime_composite_text", jar, "[1, -2, 3]\n[[1], [2, 3]]\nNode { next: Node { next: nil, z: 9 }, z: 7 }\nPair { 11, second }\nMarker { }\n<function>\n[<function>]\n[void, void]\n[true, false]\n[nil, 7]\n")
+	runSingleCarrierJar(t, "runtime_composite_text", jar, "[1, -2, 3]\n[[1], [2, 3]]\nNode { z: 7, next: Node { z: 9, next: nil } }\nPair { 11, second }\nMarker { }\n<function>\n[<function>]\n[void, void]\n[true, false]\n[nil, 7]\n")
 }

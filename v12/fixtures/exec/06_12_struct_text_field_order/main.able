@@ -1,0 +1,10 @@
+package exec_06_12_struct_text_field_order
+
+struct Account { owner: String, balance: i64 }
+struct Box T { zeta: T, alpha: ?Account }
+fn main() -> void {
+  ann := Account { balance: 30, owner: "Ann" }
+  print(ann)
+  print(Box { alpha: ann, zeta: 1 })
+  print(`${[ann]}`)
+}
