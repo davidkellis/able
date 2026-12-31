@@ -50,6 +50,11 @@ func (g *gen) ifValueArmTypes(expr *ast.IfExpression, blocks []*ast.BlockExpress
 			consistent = false
 		}
 	}
+	results := make([]ast.Expression, len(blocks))
+	for i, block := range blocks {
+		results[i] = resultExpression(block)
+	}
+	consistent = consistent && !(anchor.floating() && typechecker.HindersFloatSiblings(results))
 	for i, block := range blocks {
 		if cutoff >= 0 && i >= cutoff {
 			continue
@@ -71,10 +76,6 @@ func (g *gen) ifValueArmTypes(expr *ast.IfExpression, blocks []*ast.BlockExpress
 			return nil, err
 		}
 		types[i] = typ
-	}
-	results := make([]ast.Expression, len(blocks))
-	for i, block := range blocks {
-		results[i] = resultExpression(block)
 	}
 	g.adoptFloatSiblings(results, types)
 	return types, nil

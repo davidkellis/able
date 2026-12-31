@@ -1,0 +1,69 @@
+package exec_06_01_integer_operator_siblings
+
+import able.collections.hash_map.*
+
+## `7 // 2` needs integers, so it cannot become a float beside one: it keeps
+## its own type (spec 6.1.1).
+
+struct Failure {}
+impl Error for Failure {
+  fn message(self: Self) -> String { "failure" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn kind(value: i32 | f64 | nil) -> String {
+  value match { case i: i32 => `i32 ${i}`, case f: f64 => `f64 ${f}`, case nil => "nil" }
+}
+
+fn main() -> void {
+  yes := true
+  no := false
+  x := 2.5
+
+  ## arrays
+  for value in [1.5, 7 // 2] { print(kind(value)) }
+  for value in [7 % 4, 1.5] { print(kind(value)) }
+  for value in [1.5, 6 .& 3, 6 .| 1, 6 .^ 2, 1 .<< 4, 16 .>> 2] { print(kind(value)) }
+  for value in [1.5, -(7 // 2), 1 + 7 // 2, (7 // 2) ^ 2] { print(kind(value)) }
+  for value in [1.5, nil, 7 // 2] { print(kind(value)) }
+  mixed: Array (f64 | i32) := [1.5, 7 // 2]
+  print(mixed)
+
+  ## It counts as a sibling with a type of its own, as a variable would.
+  for value in [1.5, 7 // 2, 2] { print(kind(value)) }
+  for value in [x, 7 // 2, 2] { print(kind(value)) }
+  print([[1.5], [7 // 2]])
+
+  ## A count on the right is no value.
+  floats: Array f64 := do { values := [1.5, 2 ^ (7 // 2)]; values }
+  print(floats)
+
+  ## branches
+  print(kind(if no { 1.5 } else { 7 // 2 }))
+  print(kind(if no { x } else { 7 % 4 }))
+  print(kind(if yes { x } elsif no { 7 % 4 } else { 2 }))
+  print(kind(2 match { case 1 => 1.5, case 2 => 7 // 2, case _ => 3 }))
+  print(kind(2 match { case 1 => x, case _ => { 1 .<< 3 } }))
+  print(kind(do { raise Failure {}; 1.5 } rescue { case _ => 7 // 2 }))
+  print(kind(loop { if no { break 1.5 }; break 7 // 2 }))
+  print(kind(loop { if no { break x }; break 7 // 2 }))
+  maybe: ?f64 := nil
+  print(kind(maybe or { 7 // 2 }))
+
+  ## The values of a map literal need one type, so here it is written.
+  values: HashMap String (f64 | i32) := #{ "a": 1.5, "b": 7 // 2 }
+  print(kind(values["b"]!!))
+  print(kind(values["a"]!!))
+
+  ## Beside integers it takes their type as before.
+  b: u8 := 9
+  bytes: Array u8 := do { small := [b, 7 // 2]; small }
+  print(bytes)
+
+  ## Code defined at run time follows the same rule.
+  p := dyn.def_package("integer.siblings") or { e => raise e }
+  p.def("fn list() { [1.5, 7 // 2] }; fn pick(c: bool) { if c { 1.5 } else { 7 // 2 } }") or { e => raise e }
+  dynimport integer.siblings.{list, pick}
+  print(list())
+  print(pick(false))
+}

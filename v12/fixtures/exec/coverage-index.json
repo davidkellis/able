@@ -1265,5 +1265,6 @@
   {"id": "exec/14_03_ord_from_cmp", "status": "seeded", "spec_sections": ["14.1.5", "10.2.2"], "focus": "partial_cmp follows from cmp in an Ord implementation"},
   {"id": "exec/14_03_partial_cmp_nil", "status": "seeded", "spec_sections": ["14.1.5", "10.2.6"], "focus": "partial_cmp gives nil for values that cannot be compared, and the operators are then false: written, derived, floats"},
   {"id": "exec/14_03_partial_cmp_nil_dynamic", "status": "seeded", "spec_sections": ["14.1.5", "13.5"], "focus": "nil from partial_cmp in runtime-defined code"},
-  {"id": "exec/14_03_partial_cmp_return_diag", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "partial_cmp that returns Ordering is an error that says what to write"}
+  {"id": "exec/14_03_partial_cmp_return_diag", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "partial_cmp that returns Ordering is an error that says what to write"},
+  {"id": "exec/06_01_integer_operator_siblings", "status": "seeded", "spec_sections": ["6.1.1"], "focus": "an expression with an integer operator keeps its own type beside a float: arrays, branches, breaks, map values"}
 ]
