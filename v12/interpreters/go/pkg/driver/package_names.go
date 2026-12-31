@@ -57,6 +57,38 @@ func isPackageRoot(dir string) bool {
 	return err == nil && !info.IsDir()
 }
 
+// sourceDirectory beside a package.yml holds the project's sources: package
+// names start in it, as they do beside the manifest (spec 13.1).
+const sourceDirectory = "src"
+
+func isSourceDirectory(rootDir string) bool {
+	return isPackageRoot(rootDir) && !isPackageRoot(filepath.Join(rootDir, sourceDirectory))
+}
+
+// isSourceDirectoryOf reports whether dir is the source directory of the
+// package in root: both hold the same packages.
+func isSourceDirectoryOf(root, dir string) bool {
+	return dir == filepath.Join(root, sourceDirectory) && isSourceDirectory(root)
+}
+
+// checkSourceDirectory rejects a package with files both in the project's
+// source directory and outside it (`src/store` and `store`).
+func checkSourceDirectory(rootDir, name string, files []string) error {
+	source := filepath.Join(rootDir, sourceDirectory)
+	var inside, outside string
+	for _, file := range files {
+		if containsPathPrefix(source, file) {
+			inside = file
+		} else {
+			outside = file
+		}
+	}
+	if inside == "" || outside == "" {
+		return nil
+	}
+	return fmt.Errorf("loader: package %s has files inside and outside of %s/, where package names start: %s and %s; keep it in one place", name, sourceDirectory, inside, outside)
+}
+
 // checkDirectorySegments checks the directories between a project's root and
 // a source file in it. Hidden directories hold no importable packages, and a
 // nested project's names are its own.
@@ -83,6 +115,7 @@ func indexSourceFiles(rootDir, rootPackage string, kind RootKind, includeTests b
 	packages := make(map[string][]string)
 	fileToPackage := make(map[string]string)
 	project := kind != RootStdlib && isPackageRoot(rootDir)
+	hasSource := isSourceDirectory(rootDir)
 	err := filepath.WalkDir(rootDir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -118,6 +151,11 @@ func indexSourceFiles(rootDir, rootPackage string, kind RootKind, includeTests b
 	for pkg, files := range packages {
 		sort.Strings(files)
 		packages[pkg] = files
+		if hasSource {
+			if err := checkSourceDirectory(rootDir, pkg, files); err != nil {
+				return nil, nil, err
+			}
+		}
 	}
 	return packages, fileToPackage, nil
 }
@@ -215,7 +253,11 @@ func buildPackageSegmentsWithBase(base []string, rootDir, filePath string, decla
 
 	segments := append([]string{}, base...)
 	if relDir != "." && relDir != "/" {
-		for _, part := range strings.Split(relDir, "/") {
+		parts := strings.Split(relDir, "/")
+		if parts[0] == sourceDirectory && isSourceDirectory(rootDir) {
+			parts = parts[1:]
+		}
+		for _, part := range parts {
 			part = strings.TrimSpace(part)
 			if part == "" || part == "." {
 				continue

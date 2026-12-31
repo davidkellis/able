@@ -51,5 +51,5 @@ func TestNominalFormattingRuntimeCompiledSource(t *testing.T) {
  print(render())
  print(p.eval(%s))
 }`, strconv.Quote(producer), strconv.Quote("n:=Node{z:9_i64,next:nil};`${n}`"))
-	runScopedSource(t, source, "value Node { next: nil, z: 7 }\nNode { next: nil, z: 9 }\n", true)
+	runScopedSource(t, source, "value Node { z: 7, next: nil }\nNode { z: 9, next: nil }\n", true)
 }

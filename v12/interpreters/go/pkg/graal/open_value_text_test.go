@@ -13,7 +13,7 @@ func TestRuntimeCompositeFormattingValues(t *testing.T) {
 	for _, expression := range cases {
 		body += `print(p.eval(` + strconv.Quote(expression) + `));`
 	}
-	runScopedSource(t, `fn main()->void{`+body+`}`, "[]\n[1, -2, 3]\n[[1], [2, 3]]\n[nil, 7]\n[true, false]\n[a, 😀]\n[255, 128]\n[340282366920938463463374607431768211455]\nNode { next: Node { next: nil, z: 9 }, z: 7 }\nPair { 11, second }\nMarker { }\n<function>\n[<function>]\n[void, void]\n", true)
+	runScopedSource(t, `fn main()->void{`+body+`}`, "[]\n[1, -2, 3]\n[[1], [2, 3]]\n[nil, 7]\n[true, false]\n[a, 😀]\n[255, 128]\n[340282366920938463463374607431768211455]\nNode { z: 7, next: Node { z: 9, next: nil } }\nPair { 11, second }\nMarker { }\n<function>\n[<function>]\n[void, void]\n", true)
 }
 
 func TestRuntimeCompositeFormattingDefersEffectsAndFailures(t *testing.T) {
@@ -30,7 +30,7 @@ func TestRuntimeCompositeFormattingCapturedViews(t *testing.T) {
 func TestRuntimeCompositeFormattingFutureAndCompletionLeaves(t *testing.T) {
 	definitions := `struct Issue{code:i64};impl Error for Issue{fn message(self:Self)->String{"issue"};fn cause(self:Self)->?Error{nil}};struct Leaves{task:Future i64,callback:fn(i64)->i64,empty:nil,done:void,flag:bool};fn callback(n:i64)->i64{n};fn fail()->i64{raise Issue{code:7_i64}};fn make()->Leaves{task:=spawn fail();Leaves{task:task,callback:callback,empty:nil,done:void,flag:false}};fn unit()->!void{void};fn empty()->?i64{nil}`
 	source := fmt.Sprintf(`fn main()->void{p:=dyn.def_package("format.runtime.leaves")or{e=>raise e};p.def(%q)or{e=>raise e};print(p.eval("make()"));print(p.eval("[unit(),unit()]"));print(p.eval("[empty(),empty()]"));print(p.eval("[Issue{code:9_i64}]"));print("after")}`, definitions)
-	runScopedSource(t, source, "Leaves { callback: <function>, done: void, empty: nil, flag: false, task: [future] }\n[void, void]\n[nil, nil]\n[issue]\nafter\n", true)
+	runScopedSource(t, source, "Leaves { task: [future], callback: <function>, empty: nil, done: void, flag: false }\n[void, void]\n[nil, nil]\n[issue]\nafter\n", true)
 }
 
 func TestRuntimeFormattingKeepsCallableAndIndexCapabilities(t *testing.T) {

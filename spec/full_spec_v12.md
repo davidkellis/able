@@ -5773,11 +5773,25 @@ Packages form a tree of namespaces rooted at the name of the library, and the hi
 *   **Qualified Names**: Package paths are composed of segments delimited by periods (`.`), e.g., `root_package.sub_dir.module_name`.
 *   **Directory Mapping**: Directory names containing source files are part of the package path. Hyphens (`-`) in directory names are treated as underscores (`_`) when used in the package path. Example: A directory `my-utils` becomes `my_utils` in the package path.
     -   Imports use the mapped identifier form. For a directory `my-utils`, write `import my_utils;` (not `import my-pkg;`).
+*   **Source directory**: when a directory `src` lies beside `package.yml`, package names start in it: `src/store/item.able` belongs to `inventory.store`, just as `store/item.able` does in a project without `src`. Only that directory is left out of names; a `src` further down (`tools/src`) is a segment like any other, and so is one without a `package.yml` beside it.
+    -   Files outside `src` keep their names from the project's root: `tests/store.test.able` belongs to `inventory.tests`.
+    -   A package has its files either inside `src` or outside it. `store/` together with `src/store/`, or a `main.able` beside `package.yml` together with files directly in `src`, is a compile-time error that names both files.
+
+    ```
+    inventory/
+    ├── package.yml          (name: inventory)
+    ├── src/
+    │   ├── main.able        inventory
+    │   └── store/
+    │       └── item.able    inventory.store
+    └── tests/
+        └── store.test.able  inventory.tests
+    ```
 
 ### 13.2. Package Declaration in Source Files
 
 *   **Single-segment declaration**: `package` accepts exactly one identifier segment (e.g., `package math;`). Qualified names such as `package util.math;` or any use of `::` are invalid; nested packages must be expressed via directories.
-*   **Directory prefix always included**: The directory path of the file (relative to the package root, after hyphens are normalized to underscores) always prefixes the package path. A package declaration appends one additional segment; it never skips or replaces the directory-derived prefix.
+*   **Directory prefix always included**: The directory path of the file (relative to the package root, or to its source directory `src` (§13.1), after hyphens are normalized to underscores) always prefixes the package path. A package declaration appends one additional segment; it never skips or replaces the directory-derived prefix.
 *   **Optional Declaration**: A source file can optionally declare which sub-package its contents belong to using `package <unqualified-name>;`.
 *   **Implicit vs. explicit package**:
     *   If a file `src/foo/bar.able` contains `package my_bar;`, and the root package name is `my_pkg`, its fully qualified package is `my_pkg.foo.my_bar`.
@@ -6084,7 +6098,7 @@ Implementations SHOULD report concrete canonicalized source paths so the user ca
     - resolver-selected roots from lockfile sources,
     - kernel roots discovered from tool installation paths or embedded-kernel extraction.
 
-Each search root is normalised to an absolute directory, verified to exist, and assigned a root package name. If a `package.yml` is present, its `name` field (after sanitising hyphen → underscore) becomes the root segment; otherwise the directory name is used. All `.able` files under the root participate in package assembly, and `package` statements inside those files may append further segments. For package paths other than `able.*`, if the same package path appears in multiple roots, the loader reports a collision rather than silently shadowing one with another. `able.*` is resolved through the canonical-root selection rule in §13.6 rather than by generic root-order competition.
+Each search root is normalised to an absolute directory, verified to exist, and assigned a root package name. If a `package.yml` is present, its `name` field (after sanitising hyphen → underscore) becomes the root segment; otherwise the directory name is used. A root and its own source directory `src` (§13.1) are one root, whichever is listed. All `.able` files under the root participate in package assembly, and `package` statements inside those files may append further segments. For package paths other than `able.*`, if the same package path appears in multiple roots, the loader reports a collision rather than silently shadowing one with another. `able.*` is resolved through the canonical-root selection rule in §13.6 rather than by generic root-order competition.
 
 `dynimport` uses the same ordered search list. At runtime it scans each root for the requested package path, falling back to later roots when a module is absent. For `able.*`, `dynimport` follows the same canonical stdlib-root rule as static imports and MUST NOT select a distinct stdlib root merely because it appears later or earlier in the generic search list. This makes it possible to host production packages under the workspace root while letting tests or REPL sessions inject overrides via `ABLE_MODULE_PATHS=/tmp/able-overrides` without changing the selected stdlib accidentally.
 

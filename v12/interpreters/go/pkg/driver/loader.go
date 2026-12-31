@@ -350,12 +350,10 @@ func (l *Loader) indexAdditionalRoots(finder *packageFinder, entryRoot rootInfo,
 	if len(l.searchPaths) == 0 {
 		return nil
 	}
-	used := make(map[string]struct{}, len(l.searchPaths)+1)
-	usedList := make([]string, 0, len(l.searchPaths)+1)
+	used := make(map[string]RootKind, len(l.searchPaths)+1)
 	if entryRoot.rootDir != "" {
 		clean := filepath.Clean(entryRoot.rootDir)
-		used[clean] = struct{}{}
-		usedList = append(usedList, clean)
+		used[clean] = entryRoot.kind
 	}
 
 	for _, root := range l.searchPaths {
@@ -365,23 +363,18 @@ func (l *Loader) indexAdditionalRoots(finder *packageFinder, entryRoot rootInfo,
 		}
 		kind, source := determineSearchRootMetadata(root, abs, rootName)
 		clean := filepath.Clean(abs)
-		overlaps := false
-		for _, seen := range usedList {
-			if pathsOverlap(seen, clean) {
-				overlaps = true
-				break
-			}
+		// A library inside a user's directory is a root of its own; a second
+		// path into the same library (`kernel` and `kernel/src`) is not.
+		listed := false
+		for seen, seenKind := range used {
+			listed = listed || pathsOverlap(seen, clean) &&
+				(kind != RootStdlib || seenKind == RootStdlib || entryRoot.kind == RootStdlib) ||
+				isSourceDirectoryOf(seen, clean) || isSourceDirectoryOf(clean, seen)
 		}
-		if overlaps {
-			if kind == RootStdlib && entryRoot.kind == RootStdlib {
-				continue
-			}
-			if kind != RootStdlib {
-				continue
-			}
+		if listed {
+			continue
 		}
-		used[clean] = struct{}{}
-		usedList = append(usedList, clean)
+		used[clean] = kind
 		info := rootInfo{
 			rootDir:      abs,
 			rootName:     rootName,

@@ -122,6 +122,9 @@ dependencies:
     version: ~>0.16.0                      # the best matching vX.Y.Z tag
 ```
 
+- Sources can lie beside `package.yml` or in a `src` folder beside it, which is
+  not part of package names: `store/item.able` and `src/store/item.able` are
+  both `hello_world.store`. Keep each package in one of the two.
 - `able deps install` fetches the dependencies and records them in
   `package.lock`.
 - `able run` runs the project's program; with several, name one:

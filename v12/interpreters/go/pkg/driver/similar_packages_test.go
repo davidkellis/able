@@ -7,7 +7,7 @@ import (
 
 func TestSimilarPackages(t *testing.T) {
 	index := map[string]*packageLocation{}
-	for _, name := range []string{"able.numbers.decimal", "able.collections.array", "able.kernel", "shop.src.store", "shop.main"} {
+	for _, name := range []string{"able.numbers.decimal", "able.collections.array", "able.kernel", "shop.data.store", "shop.main"} {
 		index[name] = &packageLocation{files: []string{"x.able"}}
 	}
 	finder := &packageFinder{index: index}
@@ -19,7 +19,7 @@ func TestSimilarPackages(t *testing.T) {
 		{"able.colections.array", []string{"able.collections.array"}},
 		{"collections.array", []string{"able.collections.array"}},
 		{"able.kernal", []string{"able.kernel"}},
-		{"shop.store", []string{"shop.src.store"}},
+		{"shop.store", []string{"shop.data.store"}},
 		{"able.nothing.here", nil},
 	} {
 		if got := finder.similar(test.name); !slices.Equal(got, test.want) {

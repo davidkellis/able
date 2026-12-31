@@ -2,6 +2,7 @@ package graal
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -103,6 +104,7 @@ func TestGraalSweepFixturesFailsWhenEmpty(t *testing.T) {
 }
 
 type graalFixtureManifest struct {
+	Entry  string            `json:"entry"`
 	Env    map[string]string `json:"env"`
 	Expect struct {
 		Stdout               []string          `json:"stdout"`
@@ -128,7 +130,8 @@ func runGraalExecFixture(t *testing.T, compiler, java, dir string) {
 	}
 	jar := filepath.Join(t.TempDir(), "fixture.jar")
 	expectDiagnostics := len(manifest.Expect.TypecheckDiagnostics) > 0
-	compile := exec.Command(compiler, "-o", jar, "-typecheck", "strict", "main.able")
+	entry := cmp.Or(manifest.Entry, "main.able")
+	compile := exec.Command(compiler, "-o", jar, "-typecheck", "strict", entry)
 	compile.Dir, compile.Env = dir, env
 	compileOutput, compileErr := compile.CombinedOutput()
 	if expectDiagnostics {

@@ -1,0 +1,7 @@
+struct Item { name: String, count: i64 }
+
+fn total(items: Array Item) -> i64 {
+  sum := 0_i64
+  for item in items { sum = sum + item.count }
+  sum
+}

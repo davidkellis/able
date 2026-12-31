@@ -1,0 +1,5 @@
+package report
+
+import exec_13_73_source_directory.store.{Item, total}
+
+fn line(items: Array Item) -> String { `${items.len()} kinds, ${total(items)} pieces` }
