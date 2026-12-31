@@ -171,7 +171,7 @@ func (c *declarationCollector) resolveTypeExpressionWithOptions(expr ast.TypeExp
 		if unionBase, ok := base.(UnionType); ok && len(args) >= len(unionBase.TypeParams) {
 			return c.instantiateUnionType(unionBase, args)
 		}
-		if base == nil {
+		if base == nil || isUnknownType(base) { // reported
 			return UnknownType{}
 		}
 		return AppliedType{Base: base, Arguments: args}

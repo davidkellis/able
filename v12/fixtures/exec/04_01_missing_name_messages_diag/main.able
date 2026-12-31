@@ -1,8 +1,11 @@
 package main
 
 import able.std
+import able.std.{TreeMap}
 
 ## What to write is said where a name means nothing, or a type stays open.
+
+struct Index { places: TreeMap String i64 }
 
 struct Point { left: i64, top: i64 }
 
@@ -12,6 +15,8 @@ impl Unit for Point { fn unit() { Point { left: 1, top: 1 } } }
 impl Other for Point { fn unit() { Point { left: 0, top: 1 } } }
 
 fn first_of<T>(items: Array T) -> T { items[0]!! }
+
+fn show(index: Index) { for place in index.places { print(place) } }
 
 fn main() {
   seen := HashSet.new()

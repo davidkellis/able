@@ -2,13 +2,14 @@
   "description": "messages about unknown names, open types and ambiguous static methods say what to write",
   "expect": {
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:17:11 typechecker: undefined identifier 'HashSet'; write `std.HashSet`, or import it with `import able.std.{HashSet}`",
-      "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:19:3 typechecker: non-exhaustive match: no clause covers every value of Point; add those cases or `case _ =>`, or use `match?` (spec 8.1.2)",
-      "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:22:9 typechecker: ambiguous method 'unit' for Point: impl Other for Point (line 12), impl Unit for Point (line 11); only code with one of the bounds can choose: `fn unit_of<T>() where T: Unit { T.unit() }`",
-      "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:24:18 typechecker: argument 1 has type String, expected Array T",
-      "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:20:3 typechecker: cannot infer the type of log from its later uses; annotate it (log: Type := ...); its use in a lambda or `spawn` does not count (spec 5.1.2)",
-      "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:18:10 typechecker: unknown type 'HashSet'; write `std.HashSet`, or import it with `import able.std.{HashSet}`",
-      "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:19:50 typechecker: unknown type 'x'; declare or import it, or write `field::x` in a pattern to bind a field under another name"
+      "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:4:18 typechecker: package 'able.std' has no symbol 'TreeMap'",
+      "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:22:11 typechecker: undefined identifier 'HashSet'; write `std.HashSet`, or import it with `import able.std.{HashSet}`",
+      "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:24:3 typechecker: non-exhaustive match: no clause covers every value of Point; add those cases or `case _ =>`, or use `match?` (spec 8.1.2)",
+      "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:27:9 typechecker: ambiguous method 'unit' for Point: impl Other for Point (line 15), impl Unit for Point (line 14); only code with one of the bounds can choose: `fn unit_of<T>() where T: Unit { T.unit() }`",
+      "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:29:18 typechecker: argument 1 has type String, expected Array T",
+      "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:25:3 typechecker: cannot infer the type of log from its later uses; annotate it (log: Type := ...); its use in a lambda or `spawn` does not count (spec 5.1.2)",
+      "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:23:10 typechecker: unknown type 'HashSet'; write `std.HashSet`, or import it with `import able.std.{HashSet}`",
+      "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:24:50 typechecker: unknown type 'x'; declare or import it, or write `field::x` in a pattern to bind a field under another name"
     ]
   }
 }

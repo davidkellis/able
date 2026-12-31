@@ -290,7 +290,7 @@ func (c *Checker) resolveTypeReferenceWithOptions(expr ast.TypeExpression, skipA
 		if unionBase, ok := base.(UnionType); ok {
 			return instantiateUnionTypeArgs(unionBase, args)
 		}
-		if base == nil {
+		if base == nil || isUnknownType(base) { // reported
 			return UnknownType{}
 		}
 		return AppliedType{

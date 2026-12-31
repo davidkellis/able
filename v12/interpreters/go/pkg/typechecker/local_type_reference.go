@@ -56,7 +56,7 @@ func (c *Checker) resolveLocalTypeReference(
 		if union, ok := base.(UnionType); ok {
 			return instantiateUnionTypeArgs(union, arguments)
 		}
-		if base == nil {
+		if base == nil || isUnknownType(base) { // reported
 			return UnknownType{}
 		}
 		return AppliedType{Base: base, Arguments: arguments}
