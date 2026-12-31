@@ -1,7 +1,7 @@
 # Native executables
 
-Status: checked for viability on 2026-12-30, not built. Proposed as
-`able build --native`; the jar stays the default. Waiting for the maintainer.
+Status: checked for viability on 2026-12-30; approved the same day, not built yet. It will be
+`able build --native`; the jar stays the default.
 
 GraalVM's `native-image` (Community Edition 25.5) turns an Able program that loads no code
 at run time into one file. A prototype rewrote finished jars the way the
@@ -40,7 +40,8 @@ vary by up to 17%. Memory falls to between a half and a seventh.
 - **File:** 5 to 8 MB for hello, 25 to 48 MB with HTTPS. It needs the system's
   glibc and zlib. The jar needs a 153 MB runtime beside it.
 - **Build:** 19 s (`-Ob`) to 37 s (`-O3`) for hello, 54 to 115 s with HTTPS, on 12 cores;
-  1 to 5 GB of memory. It needs GraalVM CE (730 MB) and a C compiler.
+  1 to 5 GB of memory. `native-image` is part of the GraalVM CE that `able` already
+  needs; a C compiler is needed too.
 - **Speed is mostly the shape of our code.** nbody in plain Java takes 1.28 s natively,
   less than Go. With default flags ours took 11.9 s.
 - Community Edition has neither profile-guided optimization nor G1 here. Rare branches

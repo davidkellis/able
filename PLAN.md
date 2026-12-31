@@ -87,7 +87,8 @@ page in `docs/` of `able-stdlib` whose examples were run.
    the compiled library and shares one compiler process; the slowest fixture takes 8 s.
 7. Native executables for programs that load no code: 3 ms to start in place of 78,
    about 1.2 times the running time. Checked, with a plan, in
-   `v12/design/native-executables.md`; the maintainer decides.
+   `v12/design/native-executables.md`. Approved 2026-12-30; programs with dynamic
+   features are refused.
 
 On hold: .NET as a second target (maintainer, 2026-12-30). It is viable but no
 faster than the JVM; findings and a plan are in `v12/design/clr-backend.md`.
