@@ -63,8 +63,11 @@ func (g *gen) inferStructLiteral(expr *ast.StructLiteral, template *structTempla
 	for pass := 0; pass < 3; pass++ {
 		for i, value := range values {
 			_, nilLiteral := value.(*ast.NilLiteral)
+			array, _ := value.(*ast.ArrayLiteral)
 			rank := 0
-			if untypedNumber(value) || nilLiteral || contextualCallArgument(value) && !untypedCallback(value) {
+			if array != nil && hasTypedElement(array) {
+				rank = 0 // `{ a: 0, b: [n] }` takes T from n
+			} else if untypedNumber(value) || nilLiteral || contextualCallArgument(value) && !untypedCallback(value) {
 				rank = 1
 			} else if _, callable := template.fields[i].typ.(*ast.FunctionTypeExpression); callable && untypedCallback(value) {
 				rank = 2

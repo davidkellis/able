@@ -190,7 +190,7 @@ func hasTypedElement(literal *ast.ArrayLiteral) bool {
 		if inner, ok := element.(*ast.ArrayLiteral); ok {
 			return hasTypedElement(inner)
 		}
-		return !typechecker.UntypedNumericExpression(element) && !contextualCallArgument(element)
+		return !typechecker.UntypedNumericExpression(element) && !contextualCallArgument(element) && !untypedCallback(element)
 	})
 }
 
