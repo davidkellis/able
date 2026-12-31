@@ -3,8 +3,6 @@ package typechecker
 import (
 	"fmt"
 	"strings"
-
-	"able/interpreter-go/pkg/ast"
 )
 
 func (c *Checker) lookupMethod(object Type, name string, allowMethodSets bool, allowTypeQualified bool) (FunctionType, bool, string) {
@@ -157,7 +155,7 @@ func (c *Checker) lookupMethodInMethodSets(object Type, name string, allowMethod
 	best := candidates[bestIdx]
 	named := -1 // the tied method whose name the call site binds (spec 9.4)
 	for idx, cand := range candidates {
-		if cand.score == best.score && functionSignaturesEquivalent(cand.fn, best.fn) && c.methodNameInScope(name, cand.selection.Function) {
+		if cand.score == best.score && functionSignaturesEquivalent(cand.fn, best.fn) && c.memberAccessEnv != nil && c.methodNearness(c.memberAccessEnv, name, cand.selection.Function) == nearOwn {
 			if named >= 0 {
 				named = -1
 				break
@@ -206,29 +204,6 @@ func overloadPoolHides(pool []FunctionType, method FunctionType, lessSpecific bo
 	for _, known := range pool {
 		if functionSignaturesEquivalent(known, method) || lessSpecific && len(known.Params) == len(method.Params) {
 			return true
-		}
-	}
-	return false
-}
-
-// methodNameInScope reports whether the member access being checked could also
-// name this method directly: it was imported by name or is declared here.
-func (c *Checker) methodNameInScope(name string, def *ast.FunctionDefinition) bool {
-	if c.memberAccessEnv == nil || def == nil {
-		return false
-	}
-	typ, ok := c.memberAccessEnv.Lookup(name)
-	if !ok {
-		return false
-	}
-	switch fn := typ.(type) {
-	case FunctionType:
-		return fn.Definition == def
-	case FunctionOverloadType:
-		for _, overload := range fn.Overloads {
-			if overload.Definition == def {
-				return true
-			}
 		}
 	}
 	return false
@@ -565,6 +540,13 @@ func (c *Checker) lookupUfcsInherentMethod(object Type, name string) (FunctionTy
 	return bestFn, found
 }
 
+func (c *Checker) functionWithoutMethod(env *Environment, object Type, name string, methodFound bool) (Type, bool) {
+	if methodFound {
+		return nil, false
+	}
+	return c.lookupUfcsFreeFunction(env, object, name)
+}
+
 func (c *Checker) lookupUfcsFreeFunction(env *Environment, object Type, name string) (Type, bool) {
 	if env == nil {
 		return nil, false
@@ -576,10 +558,10 @@ func (c *Checker) lookupUfcsFreeFunction(env *Environment, object Type, name str
 	switch fnType := typ.(type) {
 	case FunctionType:
 		if bound, ok := c.bindUfcsReceiver(fnType, object); ok {
+			c.memberFunctionUsed = true
 			return bound, true
-		} else {
-			return nil, false
 		}
+		return nil, false
 	case FunctionOverloadType:
 		matches := make([]FunctionType, 0, len(fnType.Overloads))
 		origins := make([]FunctionType, 0, len(fnType.Overloads))
@@ -604,6 +586,7 @@ func (c *Checker) lookupUfcsFreeFunction(env *Environment, object Type, name str
 		if len(matches) == 0 {
 			return nil, false
 		}
+		c.memberFunctionUsed = true
 		if len(matches) == 1 {
 			return matches[0], true
 		}

@@ -1,0 +1,6 @@
+package selected
+
+import exec_09_04_nearest_by_import.zoo.{Cat, Noise}
+import exec_09_04_nearest_by_import.other.{noise, hum::label, generic::anything}
+
+fn all(cat: Cat) -> String { `${cat.noise()} ${cat.label()} ${cat.anything()}` }

@@ -1,0 +1,11 @@
+{
+  "description": "a function over an interface is nearer than the interface's own method",
+  "expect": {
+    "stdout": [
+      "showing A",
+      "showing A",
+      "A"
+    ],
+    "exit": 0
+  }
+}

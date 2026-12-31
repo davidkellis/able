@@ -1,0 +1,18 @@
+package exec_09_04_interface_value_nearest
+
+## On an interface value the interface's method and a function over that
+## interface have the same first parameter; the package's own function is nearer
+## (spec 9.4 step 3). For a value of a type of its own the method is more specific.
+
+interface Showy for T { fn show(self: Self) -> String }
+struct A { n: i64 }
+impl Showy for A { fn show(self: Self) -> String { "A" } }
+
+fn show(d: Showy) -> String { `showing ${Showy.show(d)}` }
+fn both(d: Showy) -> String { d.show() }
+
+fn main() -> void {
+  print(show(A { n: 1 }))
+  print(both(A { n: 1 }))
+  print(A { n: 1 }.show())
+}

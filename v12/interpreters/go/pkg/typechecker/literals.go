@@ -535,7 +535,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		}
 	}
 	if member, ok := calleeExpr.(*ast.MemberAccessExpression); ok && member != nil {
-		calleeDiags, inferred := c.checkMemberCallTarget(env, member)
+		calleeDiags, inferred := c.checkMemberCallTarget(env, member, len(e.Arguments))
 		delete(c.receiverChecks, member.Object)
 		diags = append(diags, calleeDiags...)
 		calleeType = inferred
@@ -629,6 +629,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 	if overloads, ok := calleeType.(FunctionOverloadType); ok {
 		if selected, ok := c.overloadForLambdas(env, e, overloads.Overloads, argsForCheck, argTypesForCheck, expectedReturn); ok {
 			calleeType = selected // called like a function without overloads
+			c.notePooledReceiver(e, selected.pooled)
 		}
 	}
 	if overloads, ok := calleeType.(FunctionOverloadType); ok {

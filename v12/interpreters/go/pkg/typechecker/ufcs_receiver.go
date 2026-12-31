@@ -22,35 +22,37 @@ func (c *Checker) bindUfcsReceiver(fn FunctionType, object Type) (FunctionType, 
 	return bound, true
 }
 
-// typeParameterUfcsFunction resolves `value.name(...)` for a receiver of type
-// parameter type: the function must accept every type the parameter allows.
+// parameterReceiverFits reports a function that `value.name(...)` may mean for a
+// receiver of type parameter type: it must accept every type the parameter
+// allows.
+func (c *Checker) parameterReceiverFits(object TypeParameterType, fn FunctionType) bool {
+	if len(fn.Params) == 0 {
+		return false
+	}
+	if isTypeParameter(fn.Params[0]) || len(fn.TypeParams) != 0 {
+		return true // its bounds are checked with the call
+	}
+	for _, bound := range c.typeParamConstraints(object.ParameterName) {
+		if typeAssignable(bound, fn.Params[0]) || c.typeAssignableToExpectedInterfaceMember(bound, fn.Params[0]) {
+			return true
+		}
+	}
+	return false
+}
+
 func (c *Checker) typeParameterUfcsFunction(env *Environment, object TypeParameterType, name string) (Type, bool) {
 	declared, ok := env.Lookup(name)
 	if !ok {
 		return nil, false
 	}
-	accepts := func(fn FunctionType) bool {
-		if len(fn.Params) == 0 {
-			return false
-		}
-		if isTypeParameter(fn.Params[0]) || len(fn.TypeParams) != 0 {
-			return true // its bounds are checked with the call
-		}
-		for _, bound := range c.typeParamConstraints(object.ParameterName) {
-			if typeAssignable(bound, fn.Params[0]) || c.typeAssignableToExpectedInterfaceMember(bound, fn.Params[0]) {
-				return true
-			}
-		}
-		return false
-	}
 	switch fn := declared.(type) {
 	case FunctionType:
-		if !accepts(fn) {
+		if !c.parameterReceiverFits(object, fn) {
 			return nil, false
 		}
 	case FunctionOverloadType:
 		for _, overload := range fn.Overloads {
-			if !accepts(overload) {
+			if !c.parameterReceiverFits(object, overload) {
 				return nil, false
 			}
 		}

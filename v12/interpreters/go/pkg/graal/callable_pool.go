@@ -19,7 +19,8 @@ type callableCandidate struct {
 	patterns      []callableShape
 	arguments     []ast.Expression
 	inherent      bool
-	exported      bool // a method called by its unqualified name
+	exported      bool          // a method called by its unqualified name
+	function      *methodTarget // that method
 }
 
 // Selection and emission share one pool. A candidate's category supplies its
@@ -264,7 +265,7 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 	if g.carrierMethodHidden(value, name, candidates) {
 		return nil, false, nil
 	}
-	selected, err := g.selectCallable(candidates, name)
+	selected, err := g.selectCallable(candidates, name, function)
 	return selected, true, err
 }
 

@@ -1,0 +1,21 @@
+{
+  "description": "own functions, methods, interface methods and wildcard imports of one name",
+  "expect": {
+    "stdout": [
+      "MINE",
+      "MINE",
+      "meow",
+      "meow",
+      "woof",
+      "meow",
+      "meow",
+      "MY LABEL",
+      "method",
+      "something",
+      "method, with 3, meow, loud x, count 4",
+      "inner lambda",
+      "meow method paint OTHER"
+    ],
+    "exit": 0
+  }
+}

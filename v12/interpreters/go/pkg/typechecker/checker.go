@@ -58,7 +58,10 @@ type Checker struct {
 	patternCoverage        PatternCoverageMap
 	activeMemberAccess     *ast.MemberAccessExpression
 	activeMemberCall       *ast.MemberAccessExpression
-	memberAccessEnv        *Environment // where activeMemberAccess is written
+	memberCallArguments    int             // of activeMemberCall
+	memberFunctionUsed     bool            // see checkNamedMember
+	nearNames              map[string]bool // namesNearby
+	memberAccessEnv        *Environment    // where activeMemberAccess is written
 	lastMethodSelection    MethodSelection
 	// typeQualifiedSelfLookup selects Self methods unbound for Type.m(receiver).
 	typeQualifiedSelfLookup bool
@@ -283,6 +286,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.returnTypes = nil
 	c.methodOwners = nil
 	c.bodyResults = nil
+	c.nearNames = namesNearby(module)
 	declDiags := c.collectDeclarations(module)
 	var diagnostics []Diagnostic
 	diagnostics = append(diagnostics, declDiags...)

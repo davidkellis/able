@@ -1,0 +1,14 @@
+{
+  "description": "method values, partial calls, pipes, safe calls and spawn choose the same nearest function",
+  "expect": {
+    "stdout": [
+      "MINE1",
+      "MINE2",
+      "MINE3",
+      "MINE4",
+      "MINE5",
+      "MINE6"
+    ],
+    "exit": 0
+  }
+}

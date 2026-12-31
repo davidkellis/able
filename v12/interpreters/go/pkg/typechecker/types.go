@@ -161,6 +161,7 @@ type FunctionType struct {
 	boundReceivers   []boundFunctionReceiver
 	receiverParam    string // Inferred namespace receiver; never a source type argument.
 	receiverConcrete bool
+	pooled           *pooledCallable // see member_nearness.go
 }
 
 type boundFunctionReceiver struct {

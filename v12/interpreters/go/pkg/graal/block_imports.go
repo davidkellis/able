@@ -215,8 +215,15 @@ func rewriteBlockNames(statements []ast.Statement, rename func(string) string) {
 			case *ast.ImportStatement:
 				return false
 			case *ast.MemberAccessExpression:
-				if member, ok := n.Member.(*ast.Identifier); ok && !callees[n] {
-					skip[member] = true // a field, not a function found through the receiver
+				if member, ok := n.Member.(*ast.Identifier); ok {
+					skip[member] = true
+					if callees[n] && n.FreeName == "" {
+						// A method of the receiver keeps its name; only a function
+						// found through the receiver has the import's.
+						if renamed := rename(member.Name); renamed != member.Name {
+							n.FreeName = renamed
+						}
+					}
 				}
 			case *ast.Identifier:
 				if skip[n] {

@@ -1,0 +1,16 @@
+{
+  "description": "an import by name, also in a block, is as near as an own function",
+  "expect": {
+    "stdout": [
+      "OTHER HUM GEN",
+      "my method, method, interface",
+      "OTHER",
+      "meow",
+      "my method",
+      "GEN",
+      "HUM",
+      "my method"
+    ],
+    "exit": 0
+  }
+}

@@ -288,13 +288,19 @@ func compareOverloadCandidates(a, b overloadCandidate) int {
 		}
 		return -1
 	}
-	if a.isGeneric != b.isGeneric {
-		if !a.isGeneric && b.isGeneric {
-			return 1
-		}
+	if exactOverConverting(a, b) {
+		return 1
+	}
+	if exactOverConverting(b, a) {
 		return -1
 	}
-	if a.isGeneric && b.isGeneric {
+	aGeneric := a.isGeneric || a.fn.pooled != nil && a.fn.pooled.generic
+	bGeneric := b.isGeneric || b.fn.pooled != nil && b.fn.pooled.generic
+	if aGeneric != bGeneric {
+		return order(!aGeneric, !bGeneric)
+	}
+	receivers := compareReceivers(a.fn.pooled, b.fn.pooled)
+	if aGeneric && receivers == 0 {
 		if a.specificity > b.specificity {
 			return 1
 		}
@@ -305,6 +311,15 @@ func compareOverloadCandidates(a, b overloadCandidate) int {
 	// Between signatures of one kind the narrower parameter types win: an i32
 	// overload over an i64 or a `?i32` one that the argument also fits.
 	narrower, wider := parametersNarrower(a, b), parametersNarrower(b, a)
+	if receivers != 0 {
+		switch {
+		case receivers > 0 && narrower:
+			return 1
+		case receivers < 0 && wider:
+			return -1
+		}
+		return 0
+	}
 	switch {
 	case narrower && !wider:
 		return 1
@@ -339,21 +354,23 @@ func parametersNarrower(left, right overloadCandidate) bool {
 }
 
 func (c *Checker) selectBestOverload(candidates []overloadCandidate) (overloadCandidate, bool) {
-	best, found := candidates[0], false
+	var kept []overloadCandidate
 	for i, candidate := range candidates {
 		beaten := false
 		for j, other := range candidates {
 			beaten = beaten || i != j && compareOverloadCandidates(other, candidate) > 0
 		}
-		if beaten {
-			continue
+		if !beaten {
+			kept = append(kept, candidate)
 		}
-		if found {
-			return best, true
-		}
-		best, found = candidate, true
 	}
-	return best, !found
+	switch len(kept) {
+	case 0:
+		return candidates[0], true
+	case 1:
+		return kept[0], false
+	}
+	return nearestOverload(kept)
 }
 
 func (c *Checker) selectPartialOverload(
@@ -560,6 +577,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 		}
 		diags = append(diags, c.checkCallObligations(env, call, best.inst)...)
 		c.recordCallableSelection(call, best.fn.Definition)
+		c.notePooledReceiver(call, best.fn.pooled)
 		return c.applyFunctionCallSignature(call, best.inst, args, argTypes, diags)
 	}
 	if partial, ok := c.selectPartialOverload(overloads, call, argTypes, expectedReturn, explicitTypeArgs); ok {

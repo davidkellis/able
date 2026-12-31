@@ -1144,7 +1144,7 @@
   {"id": "exec/07_01_04_diverging_callbacks", "status": "seeded", "spec_sections": ["7.1.4", "11.3"], "focus": "callbacks that never return do not determine a type parameter"},
   {"id": "exec/12_02_future_type_as_type_argument", "status": "seeded", "spec_sections": ["12.2", "10.2.5"], "focus": "Future T from spawn and from an annotation select the same implementation"},
   {"id": "exec/09_04_own_method_over_converting_function", "status": "seeded", "spec_sections": ["7.4.3", "9.4"], "focus": "a method of the receiver's own type beats functions and union methods it converts to"},
-  {"id": "exec/09_04_interface_parameter_tie_diag", "status": "seeded", "spec_sections": ["9.4"], "focus": "an interface's method and a function over the interface are equally specific"},
+  {"id": "exec/09_04_interface_value_nearest", "status": "seeded", "spec_sections": ["9.4"], "focus": "a function over an interface is nearer than the interface's own method"},
   {"id": "exec/14_01_hash_map_display", "status": "seeded", "spec_sections": ["14.1.6", "6.12.0"], "focus": "a HashMap prints as its literal without an import"},
   {"id": "exec/05_02_array_pattern_over_array_union", "status": "seeded", "spec_sections": ["5.2.5"], "focus": "array pattern in a declaration over a union of array types"},
   {"id": "exec/07_01_array_literal_adopts_expected_result", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "array literal argument adopts the element type of the call's expected result"},
@@ -1303,5 +1303,10 @@
   {"id": "exec/08_01_struct_pattern_after_error_clause", "status": "seeded", "spec_sections": ["8.1.2", "5.2.3"], "focus": "a struct pattern without a type name after the clause for errors"},
   {"id": "exec/13_04_types_of_one_name", "status": "seeded", "spec_sections": ["13.4", "9.4"], "focus": "types of one name in several packages; selective before wildcard imports; imports are not re-exported"},
   {"id": "exec/07_07_overload_by_literal_variable", "status": "seeded", "spec_sections": ["7.7", "6.1.1"], "focus": "overloads for values that literals gave"},
-  {"id": "exec/05_03_targets_that_start_with_a_block", "status": "seeded", "spec_sections": ["5.3", "8.2.1"], "focus": "assignment targets that start with a block, if or loop"}
+  {"id": "exec/05_03_targets_that_start_with_a_block", "status": "seeded", "spec_sections": ["5.3", "8.2.1"], "focus": "assignment targets that start with a block, if or loop"},
+  {"id": "exec/09_04_most_specific_then_nearest", "status": "seeded", "spec_sections": ["9.4", "7.7", "7.4.3"], "focus": "own functions, methods, interface methods and wildcard imports of one name"},
+  {"id": "exec/09_04_nearest_by_import", "status": "seeded", "spec_sections": ["9.4", "13.4"], "focus": "an import by name, also in a block, is as near as an own function"},
+  {"id": "exec/09_04_nearest_after_generic_ranking", "status": "seeded", "spec_sections": ["9.4", "7.7", "7.4.3"], "focus": "generic owners, bounds, converting functions and two interfaces beside a function of the same name"},
+  {"id": "exec/09_04_nearest_in_every_call_form", "status": "seeded", "spec_sections": ["9.4", "7.6"], "focus": "method values, partial calls, pipes, safe calls and spawn choose the same nearest function"},
+  {"id": "exec/09_04_nearest_in_dynamic_code", "status": "seeded", "spec_sections": ["9.4", "6.10"], "focus": "code loaded at run time calls the nearest of equally specific functions"}
 ]
