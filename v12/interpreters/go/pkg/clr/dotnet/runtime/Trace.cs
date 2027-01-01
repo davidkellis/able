@@ -81,7 +81,7 @@ namespace able.net {
                 if (m.Module == program && table.TryGetValue(name(m.DeclaringType, m.Name, m.GetParameters().Select(p => p.ParameterType)), out var sites)) {
                     bool again = above != null && above.DeclaringType == typeof(Trace) && above.Name == nameof(rethrow) && before?.DeclaringType == typeof(ExceptionDispatchInfo);
                     int place = again ? 0 : first && error is Placed { place: not 0 } p ? (int)p.place
-                        : first && above == null && error is OverflowException ? sites.FirstOrDefault(s => s.callee == "!").place
+                        : first && above == null && error is OverflowException && Array.Find(sites, s => s.callee == "!") is { callee: not null } only ? only.place
                         : choose(sites, frame.GetILOffset(), above, program);
                     if (place > 0) foreach (string position in all[place - 1].Split('\n')) yield return position;
                     first = first && again;

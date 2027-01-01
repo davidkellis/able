@@ -171,15 +171,48 @@ the array when nothing between them can change it.
 
 ### Tasks
 
-- A task is a runtime async method (`MethodImplOptions.Async`), run by our own
-  scheduler on threads with large stacks. Microsoft's C# page still called this
-  a preview feature in December 2026: check again.
-- Such calls cost about five times a plain call. So the compiler must know
-  which functions can pause and emit two versions where both are needed, library functions
-  that take callbacks included. What cannot be known (interfaces, code
-  defined at run time) takes the pausing form. How much of a real program that is, is open.
-- .NET allows no pause inside `catch` and `finally`: the bodies of `rescue`
-  and `ensure` move behind the handler, as the C# compiler does it.
+**Base: runtime async** (`MethodImplOptions.Async`): the runtime keeps the locals of a waiting call, the
+compiler emits plain code. Status on 2027-01-01: Microsoft's .NET 11 runtime page, updated for the
+release, no longer calls it a preview, needs no preview switch, and the .NET libraries are built with
+it; the C# page of the same date still says "preview feature". The C# compiler needs `runtime-async=on`
+for it, Able's CIL only the flag on the method. Forbidden: a pause inside `catch` or `finally`, and a
+`Span` or reference into an array kept over a pause. Able's handlers leave the `catch` at once, and a view of
+an array never lives across a call that could pause.
+
+**Which functions can pause.** A program is closed (code loaded at run time is refused), so the
+compiler knows it exactly. Pausing are the runtime's operations that say so beside them (`channel.send`,
+`receive`, `lock`, `value()`, `await`, `future_yield`, a generator's `yield`), and every function that
+calls a pausing one. A call through an interface, a callback or an overridden method pauses when any
+function of the program that it could reach does. Nothing else pauses; most programs have no such function.
+
+**One form for each function.** A pausing function exists in the pausing form only, another in the
+plain form only. Two gaps are closed by small adapters, not by second copies:
+
+- *A plain function called where its neighbours pause* (an interface with one pausing implementation) gets
+  an entry that wraps its result.
+- *A pausing function called from code that cannot pause*: the C# runtime calls back (an
+  `Ord` during a sort, a `Hash` inside a map). The task then waits with its thread, and the scheduler starts
+  another thread if work is waiting. Correct, just dearer; it is what the JVM does for pinned threads.
+
+A second copy of library functions like `map` would keep their plain callers fast when some other
+callback of the same type pauses. Measure first; the analysis per call path is the place to add it.
+
+**The fast path stays plain.** A pausing operation has two halves: one that tries (`offer`, `take`) and one that
+waits. The compiler emits `if (!offer(v)) await wait(v)`, so a channel that is ready costs a plain call.
+
+**A task ("fiber") is an object of our own**, not a .NET `Task`: it holds what to do next, a mark that it was woken,
+and its cancellation. `park()` and `unpark(task)` work as in `java.util.concurrent`, so channels, mutexes
+and `await` are the JVM's algorithms line by line. `main` is a task that keeps the first thread. A generator is
+its body's continuation, run on the thread of whoever asks for the next value.
+
+**Loops without a pause hold their thread**; there are no polls. The scheduler has as many threads as
+processors. When work is waiting and no task has finished or paused for 10 ms, a watcher adds threads, twice
+as many each time, and they leave again when nothing waits. So every ready task runs eventually (spec 12.2);
+with a thousand endless loops the thousand-and-first task waits for about ten such steps.
+The limit is the number of threads the system allows, where the JVM version needs none.
+
+**Stacks:** tasks run on threads that reserve a large stack and touch only what they use, so recursion inside a task is
+as deep as in `main`.
 
 ### The rest of the runtime
 

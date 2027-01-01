@@ -170,9 +170,27 @@ namespace able.prog {
             }
         }
         public static Str format(WideInteger value, bool unsigned) => Str.of(unsigned ? value.bits.ToString() : value.signed.ToString());
-        public static WideInteger fromFloat(double value, bool unsigned) => unsigned ? of(checked((UInt128)value)) : of(checked((Int128)value));
-        public static double toDouble(WideInteger value, bool unsigned) => unsigned ? (double)value.bits : (double)value.signed;
-        public static float toFloat(WideInteger value, bool unsigned) => unsigned ? (float)value.bits : (float)value.signed;
+        public static WideInteger fromFloat(double value, bool unsigned, Place at) {
+            double whole = Math.Truncate(value), limit = unsigned ? 340282366920938463463374607431768211456.0 : 170141183460469231731687303715884105728.0;
+            if (!(whole < limit && whole >= (unsigned ? 0 : -limit))) Trace.overflow(at);
+            return unsigned ? of((UInt128)whole) : of((Int128)whole);
+        }
+        /** Rounded once; .NET goes through a double to a float. */
+        static double rounded(WideInteger value, bool unsigned, int precision) {
+            bool negative = !unsigned && value.high < 0;
+            var n = negative ? (UInt128)(-value.signed) : value.bits;
+            int shift = 128 - (int)UInt128.LeadingZeroCount(n) - precision;
+            double result = (double)(ulong)n;
+            if (shift > 0) {
+                ulong mantissa = (ulong)(n >> shift);
+                UInt128 half = UInt128.One << (shift - 1), rest = n & ((half << 1) - 1);
+                if (rest > half || rest == half && (mantissa & 1) != 0) mantissa++;
+                result = Math.ScaleB(mantissa, shift);
+            }
+            return negative ? -result : result;
+        }
+        public static double toDouble(WideInteger value, bool unsigned) => rounded(value, unsigned, 53);
+        public static float toFloat(WideInteger value, bool unsigned) => (float)rounded(value, unsigned, 24);
 
         /** Euclidean: the remainder is never negative. */
         internal static (WideInteger, WideInteger) divide(WideInteger a, WideInteger b, bool unsigned, bool quotient) {
