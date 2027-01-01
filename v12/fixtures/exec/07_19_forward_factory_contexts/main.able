@@ -61,7 +61,7 @@ fn make_wrap<T>()->Wrap T {Wrap {channel:Channel.new(identity(1))}}
 fn run_channel(){value:=make_wrap<String>();print(value.channel.try_send("ok"));print(value.channel.receive() or {"missing"})}
 fn identity<T>(value:T)->T {value}
 struct Numeric {value:f64}
-fn run_numeric(){source:=Numeric {value:1.5};value:=false match {case true=>source.value,case _=>identity(1)};value match {case _:i32=>print("i32"),case _=>print("wrong")}}
+fn run_numeric(){source:=Numeric {value:1.5};value:=false match {case true=>source.value,case _=>identity(1)};value match {case _:i32=>print("i32"),case _=>print("f64")}}
 fn capacity_value<T>(value:T)->T {print("capacity");value}
 fn run_capacity(){bytes:Array u8:=Array.with_capacity(capacity_value(1));bytes.write_slot(0,255);print(bytes.read_slot(0))}
 fn main(){run_fields();print(copy_known(Item i32 {value:1}));run_match();run_arrays();run_channel();run_numeric();run_capacity()}

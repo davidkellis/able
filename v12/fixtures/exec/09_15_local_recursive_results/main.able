@@ -46,5 +46,5 @@ fn main() -> void {
   first_visit := factory("first")
   second_visit := factory(true)
   print(first_visit(2)); print(second_visit(1)); print(first_visit(0))
-  iterate()
+  iterate()!!
 }
