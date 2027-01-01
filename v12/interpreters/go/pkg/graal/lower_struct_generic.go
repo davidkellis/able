@@ -110,9 +110,15 @@ func resetCompileState() {
 	genericLambdaFamilyOrder = nil
 	unionMethodTemplates = nil
 	structMethodTemplates = nil
+	if incomingDynamicTypeImports != nil {
+		// A second attempt must declare the types again.
+		clear(incomingDynamicTypeImports.scopes)
+		clear(incomingDynamicTypeImports.used)
+	}
 	allUnions = map[string]*unionLayout{}
 	allStructs = map[string]*structLayout{}
 	sourceSites, siteNodes, partSites = nil, nil, nil
+	packageReach, placeholderFree = nil, nil
 	sourceSiteIDs = map[string]int{}
 	sourceOrigins = map[ast.Node]string{}
 	inlineSourceOrigins = map[ast.Node][]ast.Node{}
