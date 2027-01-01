@@ -46,12 +46,14 @@ namespace able.host {
             for (string p = Path.GetDirectoryName(path); !string.IsNullOrEmpty(p); p = Path.GetDirectoryName(p)) if (File.Exists(p)) return true;
             return false;
         }
-        public static Error of(Exception error, string path) {
+        public static Error of(Exception error, string path, bool named = true) {
             var (kind, message) = tell(error, path);
+            // What the JVM asks the system itself comes without the path.
+            if (!named && message.StartsWith(path + ": ")) message = char.ToLowerInvariant(message[path.Length + 2]) + message[(path.Length + 3)..];
             return new MessageError { message_ = Str.of(kind + "\n" + message) };
         }
         /** Every failure of a host function is a value of the program. */
-        public static Result<T> attempt<T>(string path, Func<string, T> run) {
+        public static Result<T> attempt<T>(string path, Func<string, T> run, bool named = true) {
             string full = null;
             try {
                 if (path != null) {
@@ -60,7 +62,7 @@ namespace able.host {
                 }
                 return Result<T>.success(run(full));
             } catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) {
-                return Result<T>.failure(of(error, full));
+                return Result<T>.failure(of(error, full, named));
             }
         }
     }
@@ -295,7 +297,7 @@ namespace able.host {
                 var stream = new FileStream(p, options);
                 if (truncate && write) stream.SetLength(0);
                 return (HostHandles.IoHandle)new OpenFile(stream, read, change, append);
-            });
+            }, false);
     }
 
     static class FileText {

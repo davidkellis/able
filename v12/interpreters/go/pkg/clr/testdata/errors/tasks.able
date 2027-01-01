@@ -1,0 +1,17 @@
+package clr_error_tasks
+
+## An error crosses from a task to the one that asks for its value, and out of main.
+struct Broken { n: i32 }
+impl Error for Broken { fn message(self: Self) -> String { `broken ${self.n}` } }
+
+fn part(n: i32) -> i32 { if n > 2 { raise(Broken { n: n }) }; n }
+fn work(n: i32) -> i32 { part(n) + 1 }
+
+fn main() -> void {
+  first := spawn work(1)
+  print(first.value()!!)
+  second := spawn { work(3) }
+  print(second.value() match { case e: Error => e.message(), case n: i32 => `${n}` })
+  third := spawn { inner := spawn work(4); inner.value()!! + 1 }
+  print(third.value()!!)
+}

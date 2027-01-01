@@ -143,7 +143,7 @@ method C:x static show void r8
 func TestProgramsOnNet(t *testing.T) {
 	tools := toolchain(t)
 	for _, name := range []string{"arrays", "numbers", "views", "trick", "endless", "thousand", "errors/caused", "errors/divides",
-		"errors/index", "errors/passes", "errors/returned", "errors/status"} {
+		"errors/index", "errors/passes", "errors/returned", "errors/status", "errors/tasks"} {
 		t.Run(name, func(t *testing.T) {
 			source := testdata(t, name+".able")
 			text, err := Translate(lower(t, source), tools.Manifest)

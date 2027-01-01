@@ -55,10 +55,11 @@ namespace able.host {
             parts[count] = value.part(start, b.Length - start);
             return new Array<Str>(parts);
         }
-        // A String is not UTF-16 here: the library then reads its bytes.
-        public static int string_utf16_length(Str value) => -1;
-        public static int string_utf16_scalar_at(Str value, int offset) => throw new NotSupportedException();
-        public static long string_utf16_scalar_count(Str value, int offset, int limit) => throw new NotSupportedException();
+        // A String is not UTF-16 here, but ASCII has the same positions. Of other
+        // Strings the library reads the bytes.
+        public static int string_utf16_length(Str value) => System.Text.Ascii.IsValid(value.bytes) ? value.length : -1;
+        public static int string_utf16_scalar_at(Str value, int offset) => value.bytes[offset];
+        public static long string_utf16_scalar_count(Str value, int offset, int limit) => limit - offset;
 
         public static Str string_trim(Str value, bool leading, bool trailing) {
             int start = leading ? first(value.bytes) : 0;

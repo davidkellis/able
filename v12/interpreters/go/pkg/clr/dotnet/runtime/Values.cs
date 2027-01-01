@@ -152,7 +152,7 @@ namespace able.net {
             d.AsSpan(0, copy.size).CopyTo(copy.data);
             return copy;
         }
-        [Effect("resizes 0")] public void clear() => size = 0;
+        [Effect("resizes 0 stores 0")] public void clear() => size = 0;
         public bool is_empty() => size == 0;
     }
 }

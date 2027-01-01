@@ -84,7 +84,7 @@ namespace able.host {
                 cells.push(mark(!isLink && !directory && (at.at.Attributes & FileAttributes.Device) == 0)); cells.push(mark(isLink));
             }
             return cells;
-        });
+        }, false);
 
         static void directories(string p) {
             for (string up = p; up != null; up = Path.GetDirectoryName(up)) if (File.Exists(up)) throw new HostFailure("NotADirectory", up + ": not a directory");
