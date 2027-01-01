@@ -170,7 +170,7 @@ func kernelEvaluationFailure(alone, loaded error) error {
 func (g *gen) evaluationOperands(expr ast.Node) []ast.Expression {
 	var operands []ast.Expression
 	add := func(operand ast.Expression) {
-		if operand == nil {
+		if operand == nil || g.namesType(operand) {
 			return
 		}
 		if _, err := g.inferType(operand); err == nil {
@@ -215,7 +215,66 @@ func (g *gen) scanEvaluationFailure(expr ast.Node) error {
 	return nil
 }
 
+// missingTypeMember is the message for a member that a type does not have, used
+// as `Type.name`, and for one that arrays do not have here.
+func (g *gen) missingTypeMember(expr ast.Node) (string, bool) {
+	if call, ok := expr.(*ast.FunctionCall); ok {
+		expr = call.Callee
+	}
+	access, ok := expr.(*ast.MemberAccessExpression)
+	if !ok {
+		return "", false
+	}
+	member, ok := access.Member.(*ast.Identifier)
+	if !ok {
+		return "", false
+	}
+	name := member.Name
+	if !g.namesType(access.Object) {
+		if typ, err := g.inferType(access.Object); err == nil && typ.kind == kindArray {
+			return ownImportAdvice("Array", name), true
+		}
+		return "", false
+	}
+	owner := access.Object.(*ast.Identifier).Name
+	if g.declaresType(owner) {
+		return fmt.Sprintf("%s has no method '%s'", owner, name), true
+	}
+	return ownImportAdvice(owner, name), true
+}
+
+// namesType reports a name that stands for a type and for no value.
+func (g *gen) namesType(expr ast.Node) bool {
+	id, ok := expr.(*ast.Identifier)
+	if !ok || !knownTypeName(id.Name, g.structs, g.ifaces) || len(functionGroup(g.fns[id.Name], g.generics[id.Name])) != 0 {
+		return false
+	}
+	bound, found := g.lookupBinding(id.Name)
+	return !found || bound.typ.kind == kindDefinition
+}
+
+// declaresType reports a type of the code's own package.
+func (g *gen) declaresType(name string) bool {
+	if g.fn == nil || g.fn.home == nil || g.fn.home.ast == nil {
+		return g.structs[name] != nil
+	}
+	for _, node := range g.fn.home.ast.Body {
+		switch node.(type) {
+		case *ast.StructDefinition, *ast.UnionDefinition, *ast.InterfaceDefinition, *ast.TypeAliasDefinition:
+			if dynamicDeclarationKey(node) == "type:"+name {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (g *gen) emitEvaluationFailure(expr ast.Node, message string) (valType, error) {
+	if strings.HasPrefix(message, "missing field ") {
+		if text, found := g.missingTypeMember(expr); found {
+			message = text
+		}
+	}
 	for _, operand := range g.evaluationOperands(expr) {
 		typ, err := g.emitExpr(operand)
 		if err != nil {

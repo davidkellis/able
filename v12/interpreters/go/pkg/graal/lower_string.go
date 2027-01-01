@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"fmt"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 const stringClass = "able/prog/Str"
 const stringArrayClass = "able/prog/Array_String"
@@ -38,7 +42,11 @@ func (g *gen) emitStringField(expr *ast.MemberAccessExpression) (valType, error)
 // needsOwnImport reports a method that the package of the code does not see.
 // Programs are refused by the checker; code loaded at run time comes here.
 func (g *gen) needsOwnImport(at ast.Node, typ, name string) error {
-	return g.fail(at, "%s has no method '%s' here; import the package that defines it, such as `import able.std`: code loaded at run time needs its own imports", typ, name)
+	return g.fail(at, "%s", ownImportAdvice(typ, name))
+}
+
+func ownImportAdvice(typ, name string) string {
+	return fmt.Sprintf("%s has no method '%s' here; import the package that defines it, such as `import able.std`: code loaded at run time needs its own imports", typ, name)
 }
 
 func (g *gen) stringMethodType(name string, call *ast.FunctionCall) (valType, error) {

@@ -270,8 +270,21 @@ func (field *globalField) infer() error {
 			return fmt.Errorf("%s: missing module binding %s", scope.home.full, item.name)
 		}
 		item.typ, item.ready = bound.typ, true
+		if bound.typ.kind == kindNever {
+			item.typ = dynamicValueType() // its value always raises
+		}
 	}
 	return nil
+}
+
+// variableSourceName is a variable's name in the source, also a package variable's.
+func variableSourceName(name string) string {
+	if activeGlobals != nil {
+		if field := activeGlobals.byID[name]; field != nil {
+			name = field.name
+		}
+	}
+	return lexicalSourceName(name)
 }
 
 func (g *gen) globalDeclaration(expr *ast.AssignmentExpression) bool {
