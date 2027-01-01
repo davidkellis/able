@@ -109,7 +109,7 @@ func (g *gen) scanPattern(pat ast.Pattern, expect valType) error {
 	case *ast.LiteralPattern:
 		return nil // One that cannot match is an error of the checker, or a miss for this type argument.
 	case *ast.TypedPattern:
-		typ, err := g.typeOf(p.TypeAnnotation)
+		typ, err := g.testedType(p.TypeAnnotation)
 		typ = valueType(typ)
 		if err != nil {
 			return err
@@ -532,7 +532,7 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		}
 	}
 	if p, typed := pat.(*ast.TypedPattern); typed {
-		typ, err := g.typeOf(p.TypeAnnotation)
+		typ, err := g.testedType(p.TypeAnnotation)
 		if err != nil {
 			return err
 		}
@@ -582,7 +582,7 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		load()
 		return g.emitLiteralTest(p.Literal, next, expect)
 	case *ast.TypedPattern:
-		typ, err := g.typeOf(p.TypeAnnotation)
+		typ, err := g.testedType(p.TypeAnnotation)
 		typ = valueType(typ)
 		if err != nil {
 			return err

@@ -13,7 +13,7 @@ func (g *gen) scanTypedDecl(expr *ast.AssignmentExpression, typed *ast.TypedPatt
 	if !ok {
 		return g.fail(expr, "declaration target must be a name")
 	}
-	declared, err := g.typeOf(typed.TypeAnnotation)
+	declared, err := g.testedType(typed.TypeAnnotation)
 	declared = valueType(declared)
 	if err != nil {
 		return g.fail(expr, "%v", err)

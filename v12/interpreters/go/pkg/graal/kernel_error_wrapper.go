@@ -10,7 +10,7 @@ const kernelErrorWrapperClass = "able/prog/KernelError"
 func (g *gen) errorPatternUsesPayload(pattern ast.Pattern) (bool, error) {
 	switch p := pattern.(type) {
 	case *ast.TypedPattern:
-		typ, err := g.typeOf(p.TypeAnnotation)
+		typ, err := g.testedType(p.TypeAnnotation)
 		if err != nil {
 			return false, err
 		}

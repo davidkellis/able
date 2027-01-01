@@ -1,0 +1,47 @@
+## §8.1.2: a pattern or `as?` may name a type that no value of the program has. It matches nothing.
+import able.collections.hash_map.{HashMap}
+
+struct Box T { v: T }
+struct Nested { xs: Array i8 }
+union Shape = Box i8 | Array (Box i16)
+
+fn of_display(v: Display) -> String {
+  v match {
+    case _: Array u16 => "u16",
+    case _: Array (Array f32) => "nested",
+    case _: Nested => "struct",
+    case _: HashMap u8 f32 => "map",
+    case _: Shape => "union",
+    case _: ?Array i8 => "option",
+    case _: !Array i16 => "result",
+    case _ => "no"
+  }
+}
+fn of_any<T>(v: T) -> String {
+  v match {
+    case _: Array (i32 -> u8) => "functions",
+    case _: Array (Box u8) => "boxes",
+    case _: Array (?i16) => "options",
+    case _: HashMap String (Array i64) => "map",
+    case _: (i32 -> u16) => "function",
+    case _ => "no"
+  }
+}
+fn of_union(v: i32 | Display) -> String { v match { case _: Array char => "c", case _ => "no" } }
+fn narrowed(v: Display) -> String {
+  if v as? Array (Box i8) { return "box" }
+  if _: Array bool := v { return "bool" }
+  v as Array u64
+  "cast"
+}
+fn main() {
+  print(of_display(3))
+  print(of_any(3))
+  print(of_any("x"))
+  print(of_any([1]))
+  print(of_union(3))
+  print(narrowed(3) rescue { case e => e.message() })
+  print(dyn.eval("struct Q { n: i32 }\n1")!!)
+  print(dyn.eval("fn f(v: Display) -> bool { v match { case _: Array Q => true, case _: Array u32 => true, case _ => false } }\nf(3)")!!)
+  print(dyn.eval("fn g<T>(v: T) -> bool { v match { case _: Array (Array Q) => true, case _: (Q -> Q) => true, case _ => false } }\ng(3)")!!)
+}

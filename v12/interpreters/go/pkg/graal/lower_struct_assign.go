@@ -292,7 +292,7 @@ func (g *gen) emitDestructureAs(expr *ast.AssignmentExpression, use destructureU
 	previousExpected := g.dynamicGenericExpected
 	defer func() { g.dynamicGenericExpected = previousExpected }()
 	if pattern, ok := expr.Left.(*ast.TypedPattern); ok {
-		if typ, err := g.typeOf(pattern.TypeAnnotation); err == nil {
+		if typ, err := g.testedType(pattern.TypeAnnotation); err == nil {
 			g.dynamicGenericExpected = &typ
 		}
 	}

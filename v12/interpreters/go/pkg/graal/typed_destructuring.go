@@ -17,7 +17,7 @@ func typedComposite(expr *ast.AssignmentExpression) (*ast.TypedPattern, bool) {
 }
 
 func (g *gen) scanTypedDestructure(expr *ast.AssignmentExpression, typed *ast.TypedPattern) error {
-	declared, err := g.typeOf(typed.TypeAnnotation)
+	declared, err := g.testedType(typed.TypeAnnotation)
 	declared = valueType(declared)
 	if err != nil {
 		return g.fail(typed, "%v", err)

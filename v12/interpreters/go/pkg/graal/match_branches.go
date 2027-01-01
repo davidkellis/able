@@ -108,7 +108,7 @@ func (g *gen) leafMatches(pattern ast.Pattern, leaf valType) (may, always, ok bo
 		}
 		return literalMayMatch(p.Literal, leaf), false, true
 	case *ast.TypedPattern:
-		typ, err := g.typeOf(p.TypeAnnotation)
+		typ, err := g.testedType(p.TypeAnnotation)
 		if err != nil {
 			return false, false, false
 		}

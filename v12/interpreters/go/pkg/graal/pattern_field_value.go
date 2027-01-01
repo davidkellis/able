@@ -14,7 +14,7 @@ func fieldPatternPrimitives() []valType {
 func (g *gen) emitFieldValuePattern(pat ast.Pattern, miss string, load func()) (bool, error) {
 	switch p := pat.(type) {
 	case *ast.TypedPattern:
-		typ, err := g.typeOf(p.TypeAnnotation)
+		typ, err := g.testedType(p.TypeAnnotation)
 		if err != nil {
 			return true, err
 		}

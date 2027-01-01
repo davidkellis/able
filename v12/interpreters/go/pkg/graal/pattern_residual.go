@@ -67,7 +67,7 @@ func (g *gen) patternCovers(pattern ast.Pattern, variant valType) bool {
 		layout, ok := g.singletonByName(p.Name)
 		return ok && variant.same(layout)
 	case *ast.TypedPattern:
-		typ, err := g.typeOf(p.TypeAnnotation)
+		typ, err := g.testedType(p.TypeAnnotation)
 		typ = valueType(typ)
 		return err == nil && (typ.same(variant) || numericPatternWidening(variant, typ)) && g.catchallPattern(p.Pattern)
 	case *ast.StructPattern:

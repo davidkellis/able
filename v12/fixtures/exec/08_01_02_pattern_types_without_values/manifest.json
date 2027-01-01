@@ -1,0 +1,17 @@
+{
+  "description": "spec 8.1.2: patterns and casts that name types which the program never makes, in static and loaded code",
+  "expect": {
+    "stdout": [
+      "no",
+      "no",
+      "no",
+      "no",
+      "no",
+      "cannot cast i32 to Array u64",
+      "1",
+      "false",
+      "false"
+    ],
+    "exit": 0
+  }
+}
