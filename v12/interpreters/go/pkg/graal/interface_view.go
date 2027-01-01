@@ -16,6 +16,7 @@ type interfaceView struct {
 	iface         *ifaceLayout
 	layout        *structLayout
 	iteratorClose *callableCandidate
+	errorView     string // the class of the Error that an interface built on Error views
 }
 
 const interfaceViewClass = "able/prog/InterfaceView"
@@ -102,26 +103,36 @@ func implementationCarrierLayout(typ valType, structs map[string]*structLayout) 
 }
 
 func (g *gen) emitInterfaceView(got, want valType, at ast.Node) error {
+	name, got, err := g.interfaceViewOf(got, want, at)
+	if err == nil {
+		g.constructView(name, got)
+	}
+	return err
+}
+
+// interfaceViewOf plans the view class of a value and converts the value on the
+// stack, if need be, to the union whose implementation it uses.
+func (g *gen) interfaceViewOf(got, want valType, at ast.Node) (string, valType, error) {
 	iface, err := interfaceValueLayout(want, g.structs, g.ifaces)
 	if err != nil {
-		return g.fail(at, "%v", err)
+		return "", got, g.fail(at, "%v", err)
 	}
 	if iface == nil {
-		return g.fail(at, "interface %s is not available", want)
+		return "", got, g.fail(at, "interface %s is not available", want)
 	}
 	selected, err := selectTypeInterfaceImplementation(got, iface, g.structs)
 	if err != nil {
-		return g.fail(at, "%v", err)
+		return "", got, g.fail(at, "%v", err)
 	}
 	iface = selected
 	layout := implementationOwnerLayout(got, iface, g.structs)
 	if layout == nil {
-		return g.fail(at, "missing implementation carrier for %s", iface.name)
+		return "", got, g.fail(at, "missing implementation carrier for %s", iface.name)
 	}
 	carrier := implementationReceiverType(layout, iface)
 	if carrier.kind == kindUnion && !carrier.same(got) {
 		if err := g.coerce(got, carrier, at); err != nil {
-			return err
+			return "", got, err
 		}
 		got = carrier
 	}
@@ -130,13 +141,23 @@ func (g *gen) emitInterfaceView(got, want valType, at ast.Node) error {
 	if _, iterator := iteratorElement(want); iterator {
 		candidate, found, err := g.memberCallable(got, "close", nil, nil, constructMember(nil, "Iterator", "close"))
 		if err != nil {
-			return err
+			return "", got, err
 		}
 		if found && candidate.field == nil && len(candidate.params) > 0 && candidate.params[0].same(got) {
 			view.iteratorClose = candidate
 		}
 	}
+	if want.class != namedErrorClass() && extendsError(valType{kind: kindInterface, class: iface.className}) && valueError(got, g.structs) {
+		if view.errorView, _, err = g.interfaceViewOf(got, valType{kind: kindInterface, class: namedErrorClass()}, at); err != nil {
+			return "", got, err
+		}
+	}
 	interfaceViews[name] = view
+	return name, got, nil
+}
+
+// constructView replaces the value on the stack with a view of it.
+func (g *gen) constructView(name string, got valType) {
 	g.box(got)
 	g.a.astore(g.scratchObj, "java/lang/Object")
 	g.a.newObject(name)
@@ -144,7 +165,6 @@ func (g *gen) emitInterfaceView(got, want valType, at ast.Node) error {
 	g.a.aload(g.scratchObj)
 	g.unbox(got)
 	g.a.invoke(0xb7, name, "<init>", "("+got.descriptor()+")V", true)
-	return nil
 }
 
 func loadNative(a *assembler, slot int, typ valType) {
@@ -356,7 +376,31 @@ func emitInterfaceViewClass(name string, view interfaceView) ([]byte, error) {
 			methods = append(methods, method)
 		}
 	}
+	if view.errorView != "" {
+		implemented = append(implemented, "java/util/function/Supplier") // see Identity.errorOf
+		a := newAssembler(pool)
+		a.noteLocal(0, vinfo{kind: vtObject, class: name})
+		a.newObject(view.errorView)
+		a.dup()
+		a.aload(0)
+		a.getfield(name, "value", view.value.descriptor())
+		a.invoke(0xb7, view.errorView, "<init>", "("+view.value.descriptor()+")V", true)
+		a.areturn()
+		get, err := a.finish(0x0001, "get", "()Ljava/lang/Object;")
+		if err != nil {
+			return nil, err
+		}
+		methods = append(methods, get)
+	}
 	implemented = append(append(implemented, view.iface.concreteBases...), slotClasses(slots)...)
+	if view.iface.className == namedErrorClass() {
+		implemented = append(implemented, errorClass) // its methods are those of Error
+		payload, err := emitViewedErrorPayload(pool, name, view.value)
+		if err != nil {
+			return nil, err
+		}
+		methods = append(methods, payload)
+	}
 	image := &classImage{name: name, super: "java/lang/Object", interfaces: implemented, fields: []fieldInfo{{access: 0x0011, name: "value", desc: view.value.descriptor()}}, methods: methods, pool: pool}
 	return image.bytes(), nil
 }

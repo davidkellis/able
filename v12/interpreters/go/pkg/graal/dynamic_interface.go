@@ -209,7 +209,7 @@ func (g *gen) adaptInterfaceView(value, target valType, at ast.Node) error {
 		next := g.fresh("adapt_view_next")
 		g.load(saved.slot, value)
 		if value.class == errorClass {
-			g.a.instanceof(actual.class)
+			g.testErrorHolds(actual)
 		} else {
 			g.a.checkcast(interfaceViewClass)
 			g.a.invokeInterface(interfaceViewClass, "$typeIdentity", "()Ljava/lang/String;")
@@ -218,11 +218,13 @@ func (g *gen) adaptInterfaceView(value, target valType, at ast.Node) error {
 		}
 		g.a.ifBranch(0x99, next)
 		g.load(saved.slot, value)
-		if value.class != errorClass {
+		if value.class == errorClass {
+			g.takeFromError(actual)
+		} else {
 			g.a.checkcast(interfaceViewClass)
 			g.a.invokeInterface(interfaceViewClass, "$payload", "()Ljava/lang/Object;")
+			g.unbox(actual)
 		}
-		g.unbox(actual)
 		if err := g.adaptInterfaceValue(actual, target, at, true); err != nil {
 			return err
 		}

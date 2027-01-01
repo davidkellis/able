@@ -55,7 +55,7 @@ func init() {
 		&typeAliases, &aliasTemplates, &aliasResolving, &aliasHomes, &compileUnions, &unionTemplates, &unionTargets,
 		&unionMethodTemplates, &unionMethodInfos, &unionMethodSeen, &mapLiteralHelpers, &mapLiteralInterface,
 		&splitSerial, &assignedLocals, &splitRounds, &roundJumps, &methodTargets, &methodTargetNames, &callableKeys, &visibleMethods, &methodValues, &namedGenericValues, &nominalViews, &breakResults,
-		&openArraysNeeded, &openTextPrepared, &allFunctionSpecs, &checkerSpoke, &recursiveBodies,
+		&openArraysNeeded, &valueErrorImpls, &openTextPrepared, &allFunctionSpecs, &checkerSpoke, &recursiveBodies,
 		&sourceDirectory, &scopedProgram, &incomingScopedProgram, &scopedCallsNeeded, &semanticProjectionClasses,
 		&compoundOperands, &sourceSites, &partSites, &packageReach, &placeholderFree, &siteNodes, &sourceSiteIDs, &sourceOrigins, &inlineSourceOrigins, &specViews,
 		&callingLambdas, &testAudit, &compilerIncludeTests, &definitionValues, &definitionKinds, &definitionTypes,

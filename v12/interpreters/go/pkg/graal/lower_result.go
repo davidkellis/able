@@ -173,8 +173,14 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 		g.a.numericConvert(got, want)
 		return nil
 	}
-	if want.kind == kindInterface && want.class == errorClass && extendsError(got) {
-		g.emitErrorOfView()
+	if want.kind == kindInterface && want.class == errorClass && isError(got, g.structs) {
+		return g.emitAsError(got, at)
+	}
+	if want.kind == kindResult && valueError(got, g.structs) {
+		if err := g.emitAsError(got, at); err != nil {
+			return err
+		}
+		g.packFailure()
 		return nil
 	}
 	if called := g.calledAsFunction(got, want); called != nil {
@@ -245,9 +251,9 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 		}
 	}
 	if want.kind == kindResult && want.elem != nil {
-		if implementsErrorType(got, g.structs) {
-			if extendsError(got) {
-				g.emitErrorOfView()
+		if isError(got, g.structs) {
+			if err := g.emitAsError(got, at); err != nil {
+				return err
 			}
 			g.packFailure()
 			return nil

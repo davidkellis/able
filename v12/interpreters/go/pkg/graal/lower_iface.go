@@ -2,6 +2,7 @@ package graal
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -289,16 +290,18 @@ func collectUserImpls(filename string, module *ast.Module, structs map[string]*s
 	if err := rejectNilEqualities(filename, module, structs, ifaces); err != nil {
 		return nil, err
 	}
-	for index, stmt := range module.Body {
+	for index, stmt := range append(slices.Clone(module.Body), valueErrorParts(module, structs, ifaces)...) {
 		impl, ok := stmt.(*ast.ImplementationDefinition)
 		if !ok || impl.InterfaceName == nil {
 			continue
 		}
 		iface := ifaceNamed(impl.InterfaceName.Name, ifaces, structs)
 		if iface != nil && iface.className == errorClass {
-			if iface = namedErrorInterface(); impl.ImplName == nil || iface == nil {
+			value := impl.ImplName == nil && valueErrorTarget(impl.TargetType, len(impl.GenericParams) > 0, structs, ifaces)
+			if iface = namedErrorInterface(); impl.ImplName == nil && !value || iface == nil {
 				continue
 			}
+			valueErrorImpls = valueErrorImpls || value
 		}
 		if iface == nil && aliasTemplates[impl.InterfaceName.Name] == nil {
 			return nil, fmt.Errorf("%s:%d: %s", filename, lineOf(impl), unknownInterface(impl.InterfaceName.Name, module, structs, ifaces))

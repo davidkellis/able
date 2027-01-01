@@ -62,11 +62,11 @@ func noteGenericErrorImpl(filename string, impl *ast.ImplementationDefinition, i
 		return fmt.Errorf("this impl is not lowered yet")
 	}
 	name, ok := typeNameOf(target.Base)
-	if !ok || structTemplates == nil || structTemplates[name] == nil {
+	tmpl := namedStructTemplate(name)
+	if !ok || tmpl == nil {
 		return fmt.Errorf("this impl is not lowered yet")
 	}
-	tmpl := structTemplates[name]
-	if len(target.Arguments) != len(tmpl.typeParams) {
+	if aliasTemplates[name] == nil && len(target.Arguments) != len(tmpl.typeParams) {
 		return fmt.Errorf("%s expects %d type arguments", name, len(tmpl.typeParams))
 	}
 	message, cause, err := errorImplMethods(filename, impl, name)
@@ -76,6 +76,33 @@ func noteGenericErrorImpl(filename string, impl *ast.ImplementationDefinition, i
 	errorBlankets = append(errorBlankets, errorBlanket{filename: filename, params: params, constraints: constraints,
 		template: tmpl, types: currentTypes(), structs: structs, ifaces: ifaces, target: target, pattern: typeCallableShape(target, shapeVariables(names, constraints), structs, ifaces, 0),
 		inherited: inherited, message: message, cause: cause})
+	return nil
+}
+
+// namedStructTemplate is the generic struct that a name, or an alias with that
+// name, applies.
+func namedStructTemplate(name string) *structTemplate {
+	types := currentTypes()
+	for range 16 {
+		if template := types.structTemplates[name]; template != nil {
+			return template
+		}
+		alias := types.aliasTemplates[name]
+		if alias == nil {
+			return nil
+		}
+		target, applied := alias.target.(*ast.GenericTypeExpression)
+		if !applied {
+			return nil
+		}
+		name, applied = typeNameOf(target.Base)
+		if !applied {
+			return nil
+		}
+		if alias.home != nil {
+			types = alias.home.types
+		}
+	}
 	return nil
 }
 

@@ -56,6 +56,9 @@ func (g *gen) emitOpenStructPattern(p *ast.StructPattern, plan *structPatternPla
 			g.load(plan.semantic.slot, plan.semantic.typ)
 		} else {
 			load()
+			if valueErrorImpls && expect.same(errorType()) {
+				g.emitHeldByError()
+			}
 		}
 		if expect.kind == kindFieldValue {
 			g.a.getfield(fieldValueClass, "value", "Ljava/lang/Object;")

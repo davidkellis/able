@@ -1,0 +1,58 @@
+## §10, §11: every type except `void` and `nil` may implement Error: unions, primitives and arrays too.
+import able.collections.array
+
+struct Missing {}
+struct Denied { code: u16 }
+union Failure = Missing | Denied
+impl Error for Failure {
+  fn message(self: Self) -> String { self match { case Missing => "missing", case Denied { code } => `denied ${code}` } }
+  fn cause(self: Self) -> ?Error { self match { case Missing => nil, case Denied { code } => code } }
+}
+impl Error for String { fn message(self: Self) -> String { `text ${self}` } }
+impl Error for u16 { fn message(self: Self) -> String { `code ${self}` } }
+impl<T: Display> Error for Array T { fn message(self: Self) -> String { `several ${self}` } }
+
+fn open(n: u16) -> !bool {
+  failure: Failure := if n == 0 { Missing } else { Denied { code: n } }
+  if n < 2 { return failure }
+  true
+}
+fn texts(n: i32) -> !bool { if n == 0 { "zero" } elsif n == 1 { ["a", "b"] } elsif n == 2 { [1_u8] } else { false } }
+fn passes(n: u16) -> !bool { open(n)! }
+fn raised<T: Error>(e: T) -> String { do { raise e } rescue { case e => e.message() } }
+fn kind(e: Error) -> String {
+  e match {
+    case m: Missing => "a missing",
+    case f: Failure => `a failure: ${f.message()}`,
+    case s: String => `a string ${s}`,
+    case n: u16 => `a number ${n + 1}`,
+    case xs: Array String => `strings ${xs.len()}`,
+    case xs: Array u8 => `bytes ${xs.len()}`,
+    case _ => "other"
+  }
+}
+fn main() {
+  f: Failure := Denied { code: 4 }
+  e: Error := f
+  print(e.message())
+  print(e.cause() match { case c: Error => c.message(), case nil => "no cause" })
+  print(f.message())
+  print(`${e}`)
+  for n in [0, 1, 2] { print(open(n as u16) match { case e: Error => e.message(), case b: bool => `${b}` }) }
+  for n in [0, 1, 2, 3] { print(texts(n) match { case e: Error => kind(e), case b: bool => `${b}` }) }
+  print(passes(0) or { e => e.message() })
+  print(raised(f)); print(raised("t")); print(raised([1, 2])); print(raised(3_u16))
+  x: Failure := Missing
+  for e in [e, x, "s", 7_u16, [9_u8]] { print(kind(e)) }
+  print(do { raise "direct" } rescue { case s: String => s })
+  print(do { raise f } rescue { case Denied { code } => code, case _ => 0 })
+  print(do { raise x } rescue { case Denied { code } => code, case _ => 0 })
+  print("abc".message())
+  g: String | bool := "u"
+  print(g or { e => print(e.message()); true })
+  c := f as Error
+  print(c.message())
+  t := spawn { raise f; true }
+  print(t.value() match { case e: Error => e.message(), case b: bool => "n" })
+  raise f
+}

@@ -312,7 +312,7 @@ func assignableType(got, want valType, structs map[string]*structLayout) bool {
 		}
 	}
 	if want.kind == kindResult && want.elem != nil {
-		return implementsErrorType(got, structs) || outcomeMemberAssignable(got, *want.elem, structs)
+		return isError(got, structs) || outcomeMemberAssignable(got, *want.elem, structs)
 	}
 	if want.kind == kindUnit {
 		return true
@@ -332,6 +332,9 @@ func assignableType(got, want valType, structs map[string]*structLayout) bool {
 // unionViewOf reports a union that converts to the interface in want through
 // an implementation of its own (spec 10.2.5).
 func unionViewOf(union, want valType, structs map[string]*structLayout) bool {
+	if want.kind == kindResult && valueError(union, structs) {
+		return true
+	}
 	if (want.kind == kindOption || want.kind == kindResult) && want.elem != nil {
 		want = *want.elem
 	}

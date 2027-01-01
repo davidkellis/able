@@ -27,9 +27,9 @@ func (g *gen) emitFutureValue(payload valType) (valType, error) {
 		return valType{}, err
 	}
 	if payload.kind != kindResult {
-		if implementsErrorType(payload, g.structs) {
-			if extendsError(payload) {
-				g.emitErrorOfView()
+		if isError(payload, g.structs) {
+			if err := g.emitAsError(payload, nil); err != nil {
+				return valType{}, err
 			}
 			g.packFailure()
 		} else {

@@ -1,0 +1,41 @@
+{
+  "description": "spec 10.2, 11: errors of such types in raise, results, casts and interfaces built on Error",
+  "expect": {
+    "stdout": [
+      "0: u",
+      "1: u",
+      "2: bool true",
+      "3: fn 2",
+      "4: map 1",
+      "5: char x",
+      "6: f64 2.5",
+      "7: some 5",
+      "8: some 5",
+      "void",
+      "3",
+      "3",
+      "3",
+      "3",
+      "5.0",
+      "opt",
+      "char c",
+      "char z",
+      "1",
+      "bool true",
+      "bool true",
+      "z",
+      "nil",
+      "s",
+      "s",
+      "u8 7",
+      "u8 7",
+      "E u8 7",
+      "7",
+      "8",
+      "bool true",
+      "u8 7",
+      "char q"
+    ],
+    "exit": 0
+  }
+}

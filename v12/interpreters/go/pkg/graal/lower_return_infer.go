@@ -239,11 +239,15 @@ func (g *gen) propagatedFailureTypes(expr *ast.PropagationExpression) ([]valType
 			failed = append(failed, errorType())
 			visit(*value.elem)
 		case kindUnion:
+			if valueError(value, g.structs) {
+				failed = append(failed, value)
+				return
+			}
 			for _, variant := range unionValueLayout(value).variants {
 				visit(variant)
 			}
 		default:
-			if value.kind == kindNil || implementsErrorType(value, g.structs) {
+			if value.kind == kindNil || isError(value, g.structs) {
 				failed = append(failed, value)
 			}
 		}

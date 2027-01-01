@@ -42,7 +42,7 @@ func (g *gen) projectSemanticMode(want valType, at ast.Node, mode semanticProjec
 		identity += "\nassignment_outcome"
 	}
 	for _, target := range patternAlternatives(want) {
-		if target.kind == kindInterface && target.class != errorClass {
+		if target.kind == kindInterface && (target.class != errorClass || valueErrorImpls) {
 			identity += "\n" + g.foreignAdapterScope()
 			break
 		}
@@ -84,6 +84,7 @@ type projectionAttempt struct {
 	actuals  []valType
 	widening bool
 	called   bool // a value that is called through its method `apply`
+	viewed   bool // values that become an Error in a view (value_error.go)
 }
 
 // projectionAttempts orders the types an open value may have. A union's own
@@ -153,7 +154,7 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 	}
 	entry := append([]vinfo(nil), a.locals...)
 	total := false
-	for _, attempt := range projectionAttempts(want) {
+	for _, attempt := range append(projectionAttempts(want), g.valueErrorAttempts(want)...) {
 		target := attempt.target
 		for _, actual := range attempt.actuals {
 			next := context.fresh("semantic_type_next")
@@ -196,7 +197,11 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 					context.unbox(actual)
 				}
 			}
-			if !actual.same(target) {
+			if attempt.viewed {
+				if err := context.coerce(actual, target, at); err != nil {
+					return nil, err
+				}
+			} else if !actual.same(target) {
 				a.numericConvert(actual, target)
 			}
 			if err := context.coerce(target, want, at); err != nil {

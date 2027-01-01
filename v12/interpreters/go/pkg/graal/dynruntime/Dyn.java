@@ -244,7 +244,8 @@ public final class Dyn {
 			if (exc.getClass().getName().equals("able.prog.Raised")) {
 				try {
 					Object error = exc.getClass().getField("value").get(exc);
-					Object value = error.getClass().getMethod("$errorValue").invoke(error);
+					// A String or a union that is an error is one only in a view; its value alone is none.
+					Object value = error instanceof InterfaceView ? null : error.getClass().getMethod("$errorValue").invoke(error);
 					if (value instanceof FieldValue field && field.kind != 6) return field.asOutcome();
 					return error.getClass().getMethod("message").invoke(error);
 				} catch (ReflectiveOperationException failure) { return "dynamic eval error"; }

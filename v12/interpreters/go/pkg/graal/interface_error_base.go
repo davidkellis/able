@@ -68,7 +68,11 @@ func errorPart(impl *ast.ImplementationDefinition, iface *ifaceLayout, structs m
 
 // emitErrorOfView replaces a view on the stack with the Error it views.
 func (g *gen) emitErrorOfView() {
-	g.a.checkcast(interfaceViewClass)
-	g.a.invokeInterface(interfaceViewClass, "$payload", "()Ljava/lang/Object;")
+	if valueErrorImpls {
+		g.a.invoke(0xb8, "able/prog/Identity", "errorOf", "(Ljava/lang/Object;)Ljava/lang/Object;", false)
+	} else {
+		g.a.checkcast(interfaceViewClass)
+		g.a.invokeInterface(interfaceViewClass, "$payload", "()Ljava/lang/Object;")
+	}
 	g.a.checkcast(errorClass)
 }

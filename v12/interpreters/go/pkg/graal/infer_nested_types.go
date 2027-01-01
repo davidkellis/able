@@ -149,13 +149,13 @@ func bindNestedType(expr ast.TypeExpression, got valType, bound map[string]valTy
 // without its Error members (`BadText | i32` is an i32), or nothing when every
 // value is an Error.
 func unionSuccess(got valType, structs map[string]*structLayout) (valType, bool) {
-	if got.kind != kindUnion {
-		return got, !implementsErrorType(got, structs)
+	if got.kind != kindUnion || valueError(got, structs) {
+		return got, !isError(got, structs)
 	}
 	variants := unionValueLayout(got).variants
 	var successes []valType
 	for _, variant := range variants {
-		if !implementsErrorType(variant, structs) {
+		if !isError(variant, structs) {
 			successes = append(successes, variant)
 		}
 	}

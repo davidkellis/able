@@ -116,7 +116,7 @@ func UnusedErrorMessage(typ, wait string) string {
 
 // holdsError reports a type that is known to have an error among its values.
 func (c *Checker) holdsError(t Type, active map[string]bool) bool {
-	members, open := failureMembers(t)
+	members, open := c.failureMembers(t)
 	if open || members == nil {
 		return !open && !isNilType(normalizeSpecialType(expandAliasForUnion(t))) && isFailureType(c, t)
 	}

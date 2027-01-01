@@ -64,6 +64,19 @@ func (c *Checker) reservedErrorImpls() []Diagnostic {
 			continue
 		}
 		reserved := ""
+		_, every := spec.Target.(TypeParameterType)
+		_, _, iface := interfaceFromType(spec.Target)
+		if every || iface {
+			reason := "it would cover void and nil too, which cannot be an Error"
+			if iface {
+				reason = "an error has the implementation of its own type"
+			}
+			diags = append(diags, Diagnostic{
+				Message: fmt.Sprintf("typechecker: impl Error for %s is not allowed: %s; write one for each type", typeName(spec.Target), reason),
+				Node:    spec.Definition,
+			})
+			continue
+		}
 		if c.targetCoversMember(spec.Target, isVoidType) {
 			reserved = "void is successful completion"
 		} else if c.targetCoversMember(spec.Target, isNilType) {

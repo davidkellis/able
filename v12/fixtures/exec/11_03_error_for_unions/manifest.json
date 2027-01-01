@@ -1,0 +1,26 @@
+{
+  "description": "spec 11: a union with its own implementation of Error is an error as a whole",
+  "expect": {
+    "stdout": [
+      "3",
+      "nil",
+      "cd",
+      "c",
+      "sc",
+      "3",
+      "4",
+      "ab",
+      "ab",
+      "ab",
+      "cd",
+      "c",
+      "ab",
+      "cd",
+      "c"
+    ],
+    "stderr": [
+      "runtime: v12/fixtures/exec/11_03_error_for_unions/main.able:31:3 ab"
+    ],
+    "exit": 1
+  }
+}

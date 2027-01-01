@@ -34,13 +34,16 @@ func (g *gen) outcomeFailures(typ valType) (nilFailure, errorFailure bool) {
 		nilFailure, errorFailure = g.outcomeFailures(*typ.elem)
 		return nilFailure || typ.kind == kindOption, errorFailure || typ.kind == kindResult
 	case kindUnion:
+		if valueError(typ, g.structs) {
+			return false, true
+		}
 		for _, variant := range unionValueLayout(typ).variants {
 			n, e := g.outcomeFailures(variant)
 			nilFailure, errorFailure = nilFailure || n, errorFailure || e
 		}
 		return
 	default:
-		return typ.kind == kindNil, implementsErrorType(typ, g.structs)
+		return typ.kind == kindNil, isError(typ, g.structs)
 	}
 }
 
@@ -220,7 +223,10 @@ func (g *gen) certainSuccess(typ valType) bool {
 	case kindNever, kindFieldValue, kindInterface, kindDyn, kindNil, kindOption, kindResult:
 		return false
 	case kindUnion:
+		if valueError(typ, g.structs) {
+			return false
+		}
 		return !slices.ContainsFunc(unionMembers(typ), func(member valType) bool { return !g.certainSuccess(member) })
 	}
-	return !implementsErrorType(typ, g.structs)
+	return !isError(typ, g.structs)
 }

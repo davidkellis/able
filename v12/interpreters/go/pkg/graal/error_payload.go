@@ -75,3 +75,17 @@ func emitErrorPayload(pool *constPool, layout *structLayout) (methodInfo, bool, 
 	method, err := a.finish(0x0001, errorPayloadMethod, "()"+fieldValueType().descriptor())
 	return method, true, err
 }
+
+// emitViewedErrorPayload is emitErrorPayload for the view of a value that has
+// no class of its own (value_error.go).
+func emitViewedErrorPayload(pool *constPool, name string, value valType) (methodInfo, error) {
+	a := newAssembler(pool)
+	a.noteLocal(0, vinfo{kind: vtObject, class: name})
+	a.aload(0)
+	a.getfield(name, "value", value.descriptor())
+	if err := nominalCodecContext(&structLayout{name: name, className: name}, a, 1).emitFieldValue(value); err != nil {
+		return methodInfo{}, err
+	}
+	a.areturn()
+	return a.finish(0x0001, errorPayloadMethod, "()"+fieldValueType().descriptor())
+}

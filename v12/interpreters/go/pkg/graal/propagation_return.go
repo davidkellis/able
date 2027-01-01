@@ -15,7 +15,7 @@ func (g *gen) propagationFailureFits(failed, want valType, active map[string]boo
 	defer delete(active, key)
 	switch want.kind {
 	case kindResult:
-		return implementsErrorType(failed, g.structs) || want.elem != nil && g.propagationFailureFits(failed, *want.elem, active)
+		return isError(failed, g.structs) || want.elem != nil && g.propagationFailureFits(failed, *want.elem, active)
 	case kindOption:
 		return failed.kind == kindNil || want.elem != nil && g.propagationFailureFits(failed, *want.elem, active)
 	case kindUnion:

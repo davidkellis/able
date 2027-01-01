@@ -8,6 +8,21 @@ package able.prog;
 public final class Identity {
     private Identity() {}
 
+    /** The object that an Error is, or the value that it views. */
+    public static Object held(Object error) {
+        return error instanceof InterfaceView view ? view.$payload() : error;
+    }
+
+    /** Whether an Error views a value of the type with that identity. */
+    public static boolean holds(Object error, String identity) {
+        return error instanceof InterfaceView view && view.$typeIdentity().equals(identity);
+    }
+
+    /** The Error that a view of an interface built on Error has. */
+    public static Object errorOf(Object view) {
+        return view instanceof java.util.function.Supplier<?> value ? value.get() : ((InterfaceView) view).$payload();
+    }
+
     public static boolean same(Object left, Object right) {
         left = unwrap(left);
         right = unwrap(right);

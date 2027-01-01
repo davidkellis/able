@@ -1,0 +1,18 @@
+{
+  "description": "spec 11, 13: Error implementations for other types than structs in loaded code",
+  "expect": {
+    "stdout": [
+      "text u 1",
+      "text char",
+      "text caught",
+      "bool",
+      "1",
+      "bool",
+      "bool",
+      "bool",
+      "text a",
+      "bool"
+    ],
+    "exit": 0
+  }
+}

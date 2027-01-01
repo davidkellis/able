@@ -1,0 +1,17 @@
+## §11, §13: implementations of Error for String, unions and primitives in loaded code.
+impl Error for String { fn message(self: Self) -> String { `text ${self}` } }
+union U = bool | i32
+impl Error for U { fn message(self: Self) -> String { `u ${self}` } }
+fn thrower(n: i32) -> !i32 { u: U := n; if n > 0 { return u }; "static" }
+fn main() {
+  print(dyn.eval("import value_errors.*\nfn f() { thrower(1) match { case e: Error => e.message(), case n: i32 => \"n\" } }\nf()") match { case e: Error => e.message(), case v => `${v}` })
+  print(dyn.eval("impl Error for char { fn message(self: Self) -> String { \"char\" } }\nfn g() -> !i32 { 'x' }\ng() match { case e: Error => e.message(), case n: i32 => \"n\" }") match { case e: Error => e.message(), case v => `${v}` })
+  print(dyn.eval("impl Error for bool { fn message(self: Self) -> String { \"bool\" } }\ndo { raise true } rescue { case b: bool => \"caught\", case e => e.message() }") match { case e: Error => e.message(), case v => `${v}` })
+  print(dyn.eval("raise false") rescue { case e => e.message() })
+  print(dyn.eval("impl Error for bool { fn message(self: Self) -> String { \"bool\" } }\n1")!!)
+  print(dyn.eval("raise false") rescue { case e => e.message() })
+  print(dyn.eval("x := false\nraise x") rescue { case e => e.message() })
+  print(dyn.eval("fn f(x: bool) { raise x }\nf(false)") rescue { case e => e.message() })
+  print(dyn.eval("raise \"a\"") rescue { case e => e.message() })
+  print(dyn.eval("fn f(x: bool) -> !i32 { return x }\nf(false)") match { case e: Error => e.message(), case _ => "no" })
+}

@@ -1,0 +1,10 @@
+{
+  "description": "spec 11.3.1: implementations of Error that are not allowed",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/11_03_error_for_every_type_diag/main.able:3:1 typechecker: impl Error for T is not allowed: it would cover void and nil too, which cannot be an Error; write one for each type",
+      "typechecker: v12/fixtures/exec/11_03_error_for_every_type_diag/main.able:4:1 typechecker: impl Error for Named is not allowed: an error has the implementation of its own type; write one for each type",
+      "typechecker: v12/fixtures/exec/11_03_error_for_every_type_diag/main.able:5:1 typechecker: impl Error for ?i32 is not allowed: nil marks absence and cannot be an Error"
+    ]
+  }
+}
