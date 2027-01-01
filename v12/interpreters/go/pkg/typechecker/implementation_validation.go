@@ -41,7 +41,7 @@ func (c *Checker) validateImplementations() []Diagnostic {
 					continue
 				}
 				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: %s missing method '%s'", label, name),
+					Message: fmt.Sprintf("typechecker: %s missing method '%s'%s", label, name, c.weakerProviderNote(spec, iface, subst, name)),
 					Node:    implementationMethodNode(spec.Definition, name),
 				})
 				continue

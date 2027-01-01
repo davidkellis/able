@@ -1,0 +1,13 @@
+## A literal beside a typed value takes that value's type, not the annotation's.
+struct Box T { v: T }
+fn box<T>(v: T) -> Box T { Box { v } }
+
+fn main() {
+  n := 1_i32
+  a: u8 := n + 5
+  b: u8 := 5 * n
+  c: i16 := box(n).v + 5
+  d: u8 := -box(1).v
+  e: i64 := n + 5
+  print(e)
+}

@@ -1,0 +1,21 @@
+## A task is an `Awaitable (!T)`: as a bound and as a parameter type.
+import able.kernel.{Awaitable}
+
+struct Lost {}
+impl Error for Lost { fn message(self: Self) -> String { "lost" } }
+
+fn bounded<T, F: Awaitable T>(source: F) -> T { await(source) }
+fn viewed<T>(source: Awaitable T) -> T { await(source) }
+fn through<T, F: Awaitable T>(source: F) -> T { viewed(source) }
+fn same<T, F: Awaitable T>(source: F) -> F { source }
+fn failing() -> i32 { raise Lost {} }
+
+fn main() {
+  task := spawn { 7 }
+  a: !i32 := bounded(task)
+  print(a!!)
+  print(viewed(task)!!)
+  print(through(task)!!)
+  print(same(task).value()!!)
+  print(bounded(spawn failing()) or { e => print(e.message()); 0 })
+}

@@ -573,7 +573,12 @@ interface Iterable T for Self {
   ## and returns it: `rows.try_map { row => i64.parse(row) }!`.
   fn try_map<U>(self: Self, f: T -> !U) -> !Array U {
     result: Array U := Array.new()
-    for value in self { result.push(f(value)!) }
+    for value in self {
+      f(value) match { ## not `!`: a U can be nil, which is a result
+        case error: Error => { return error },
+        case made => result.push(made)
+      }
+    }
     result
   }
 

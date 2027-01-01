@@ -20,6 +20,9 @@ func implementedInterfaceArguments(name string, got valType, structs map[string]
 		}
 		return bridgedInterfaceArguments(name, got, structs)
 	}
+	if got.kind == kindFuture && name == "Awaitable" {
+		return []valType{futureValueType(got.futureResult())} // awaited like value()
+	}
 	if args := openImplementationArguments(name, got); args != nil {
 		return args
 	}

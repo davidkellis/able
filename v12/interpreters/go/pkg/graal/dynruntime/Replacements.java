@@ -1,5 +1,11 @@
 package able.prog;
 
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * The functions that `replace` statements of tests have replaced, for each
  * task. A task starts with those in effect where it was spawned; as the lists
@@ -35,6 +41,39 @@ public final class Replacements {
     public static void replace(int target, int statement, Object function) {
         used = true;
         current.set(new Entry(target, statement, function, null, current.get()));
+    }
+
+    /** What the statements name, as written, and the program they are in. */
+    private static final Map<Integer, String> names = new ConcurrentHashMap<>();
+    private static volatile Class<?> tests;
+    private static final Set<Integer> warned = ConcurrentHashMap.newKeySet();
+
+    public static void describe(int target, String name, Class<?> program) {
+        names.put(target, name);
+        tests = program;
+    }
+
+    /**
+     * Warns when a program loaded at run time has its own copy of a function
+     * that is replaced now: the replacement does not reach it (spec 17.4).
+     */
+    static void loaded(Class<?> program) {
+        if (!used || current.get() == null || program == tests) return;
+        Set<Integer> targets = new TreeSet<>();
+        for (Entry entry = current.get(); entry != null; entry = entry.previous)
+            if (entry.statement != 0) targets.add(entry.target);
+        targets.removeAll(warned);
+        if (targets.isEmpty()) return;
+        Set<String> methods = new HashSet<>();
+        for (var method : ProgramParts.declaredMethods(program)) methods.add(method.getName());
+        for (var method : ProgramParts.declaredMethods(tests)) {
+            String name = method.getName();
+            for (int target : targets) {
+                String own = "$own" + target;
+                if (name.endsWith(own) && methods.contains(name.substring(0, name.length() - own.length())) && warned.add(target))
+                    System.err.println("warning: `replace " + names.get(target) + "` does not reach code loaded at run time, which calls its own copy (spec 17.4)");
+            }
+        }
     }
 
     /**

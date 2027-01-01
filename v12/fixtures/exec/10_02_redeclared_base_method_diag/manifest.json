@@ -1,0 +1,8 @@
+{
+  "description": "The method of a weaker interface does not serve the one that declares it again",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_redeclared_base_method_diag/main.able:6:1 typechecker: impl Key for Half missing method 'eq': Half has the one of PartialEq, but Key includes Eq: write `impl Eq for Half` instead"
+    ]
+  }
+}

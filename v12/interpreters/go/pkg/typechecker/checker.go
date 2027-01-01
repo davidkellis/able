@@ -28,7 +28,7 @@ type Checker struct {
 	completingAssignments  map[*ast.AssignmentExpression]Type // the result expected there, completing_assignments.go
 	openLambdas            int                                // lambda bodies checked before their parameter types are known
 	typeNameReceiver       ast.Expression                     // where a type's name is allowed
-	functionGenericStack   []functionGenericContext
+	functionGenericStack   []*ast.FunctionDefinition
 	rescueDepth            int
 	breakTargets           []*breakTarget
 	implementations        []ImplementationSpec
@@ -175,12 +175,6 @@ type Diagnostic struct {
 type exportRecord struct {
 	name string
 	node ast.Node
-}
-
-type functionGenericContext struct {
-	def      *ast.FunctionDefinition
-	label    string
-	inferred map[string]*ast.GenericParameter
 }
 
 // ExportedSymbol describes a public binding produced by a module.

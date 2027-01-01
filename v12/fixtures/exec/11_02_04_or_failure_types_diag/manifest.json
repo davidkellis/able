@@ -2,7 +2,7 @@
   "description": "or on a value that cannot fail; e may be nil",
   "expect": {
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/11_02_04_or_failure_types_diag/main.able:9:34 typechecker: cannot access member 'message' on type ?Error",
+      "typechecker: v12/fixtures/exec/11_02_04_or_failure_types_diag/main.able:9:34 typechecker: cannot access member 'message' on type ?Error; it may be nil: check it with `if e { ... }`, or write `?.`",
       "typechecker: v12/fixtures/exec/11_02_04_or_failure_types_diag/main.able:10:32 typechecker: cannot access member 'message' on type nil",
       "typechecker: v12/fixtures/exec/11_02_04_or_failure_types_diag/main.able:11:3 typechecker: save() cannot fail, so `or` never runs; declare it `-> !void` if it can",
       "typechecker: v12/fixtures/exec/11_02_04_or_failure_types_diag/main.able:12:3 typechecker: size() cannot fail, so `or` never runs; declare it `-> !i32` if it can",

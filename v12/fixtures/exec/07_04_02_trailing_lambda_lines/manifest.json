@@ -1,0 +1,10 @@
+{
+  "description": "a trailing lambda starts on the line where its call ends, also inside parentheses; its own lines are free",
+  "expect": {
+    "exit": 0,
+    "stdout": [
+      "10",
+      "18"
+    ]
+  }
+}

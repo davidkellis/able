@@ -1,0 +1,9 @@
+## A nil that `try_map` gets is an element, an error ends it.
+import able.numbers.parse
+
+fn parse(text: String) -> !(?i64) { if text == "" { nil } else { i64.parse(text)! } }
+fn main() {
+  print(["1", "", "3"].try_map(parse)!!)
+  print((["1", "", "x"].try_map(parse) or { e => print(e.message()); [] }))
+  print(["4"].try_map { t => i64.parse(t) }!!)
+}

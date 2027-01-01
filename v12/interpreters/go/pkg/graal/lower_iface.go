@@ -285,7 +285,7 @@ func resolveIfaceMethod(filename string, sig *ast.FunctionSignature, structs map
 }
 
 func collectUserImpls(filename string, module *ast.Module, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) ([]*fnSig, error) {
-	var concrete []*ast.ImplementationDefinition
+	var concrete, added []*ast.ImplementationDefinition
 	if err := rejectNilEqualities(filename, module, structs, ifaces); err != nil {
 		return nil, err
 	}
@@ -317,12 +317,16 @@ func collectUserImpls(filename string, module *ast.Module, structs map[string]*s
 		if err := noteInterfaceImpl(filename, impl, iface, index, structs, ifaces); err != nil {
 			return nil, placeError(filename, impl, err)
 		}
+		added = append(added, impl)
 		if name := missingImplementationMethod(impl, iface); name != "" {
 			return nil, fmt.Errorf("%s:%d: impl %s for %s missing method '%s'", filename, lineOf(impl), iface.name, ast.TypeLabel(impl.TargetType), name)
 		}
 		if len(impl.GenericParams) == 0 && interfaceImplTarget(impl.TargetType, ifaces) == nil {
 			concrete = append(concrete, impl)
 		}
+	}
+	if err := rejectSecondEquality(filename, added, structs, ifaces); err != nil {
+		return nil, err
 	}
 	// Register every declaration before forcing concrete evidence. A child's
 	// inherited slot may demand a parent declared later in the same package.

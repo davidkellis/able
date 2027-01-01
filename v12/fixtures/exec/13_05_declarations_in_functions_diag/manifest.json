@@ -1,0 +1,13 @@
+{
+  "description": "declarations of types, implementations and methods inside a function are refused",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/13_05_declarations_in_functions_diag/main.able:6:3 typechecker: a struct can only be declared at package level: move `struct Cat` out of the function (spec 13.5)",
+      "typechecker: v12/fixtures/exec/13_05_declarations_in_functions_diag/main.able:8:5 typechecker: a union can only be declared at package level: move `union Pet` out of the function (spec 13.5)",
+      "typechecker: v12/fixtures/exec/13_05_declarations_in_functions_diag/main.able:9:5 typechecker: an interface can only be declared at package level: move `interface Loud` out of the function (spec 13.5)",
+      "typechecker: v12/fixtures/exec/13_05_declarations_in_functions_diag/main.able:10:5 typechecker: a type alias can only be declared at package level: move `type Number` out of the function (spec 13.5)",
+      "typechecker: v12/fixtures/exec/13_05_declarations_in_functions_diag/main.able:11:5 typechecker: an implementation can only be declared at package level: move `impl Display for Cat` out of the function (spec 13.5)",
+      "typechecker: v12/fixtures/exec/13_05_declarations_in_functions_diag/main.able:12:5 typechecker: a `methods` block can only be declared at package level: move `methods Cat` out of the function (spec 13.5)"
+    ]
+  }
+}

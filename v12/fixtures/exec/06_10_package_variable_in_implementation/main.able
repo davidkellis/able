@@ -1,0 +1,29 @@
+## Implementations in a run-time package use its variables, also when they raise.
+fn main() {
+  p := dyn.def_package("runtime_faults")!!
+  p.def([
+    "struct Counter { n: i64 }",
+    "counter := Counter { n: 0 }",
+    "struct Item { n: i64 }",
+    "struct Container { value: Item }",
+    "impl Display for Item { fn to_string(self: Self) -> String { counter.n += 1; `item${self.n}` } }",
+    "struct Fault { code: i64 }",
+    "impl Error for Fault { fn message(self: Self) -> String { \"failed\" } }",
+    "failure := Fault { code: 17 }",
+    "struct Bad",
+    "impl Display for Bad { fn to_string(self: Self) -> String { raise failure } }",
+    "fn read() -> i64 { counter.n }",
+    "fn code(e: Error) -> i64 { e match { case f: Fault => f.code, case _ => 0 } }",
+    "fn touch(e: Error) -> void { e match { case f: Fault => { f.code = 19 }, case _ => {} } }"
+  ].join("\n")) or { e => print(e.message()) }
+  dynimport runtime_faults.{read, code, touch}
+  value := p.eval("[Item { n: 7 }, Item { n: 9 }]")
+  print(read())
+  print(value)
+  print(read())
+  bad := p.eval("[Bad {}]")
+  print("stored")
+  do { print(bad) } rescue { case e: Error => { print(code(e)); touch(e) } }
+  do { print(bad) } rescue { case e: Error => print(code(e)) }
+  print(p.eval("failure"))
+}

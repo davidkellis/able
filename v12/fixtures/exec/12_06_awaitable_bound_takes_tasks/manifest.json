@@ -1,0 +1,14 @@
+{
+  "description": "A task satisfies Awaitable of its outcome, as a bound and as a parameter",
+  "expect": {
+    "exit": 0,
+    "stdout": [
+      "7",
+      "7",
+      "7",
+      "7",
+      "lost",
+      "0"
+    ]
+  }
+}

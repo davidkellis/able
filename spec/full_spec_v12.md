@@ -1511,7 +1511,7 @@ Literals are the source code representation of fixed values.
 
 -   **Syntax:** `nil`.
 -   **Type:** `nil`. The type `nil` has only one value, also written `nil`.
--   **Usage:** Represents the absence of meaningful data. Often used with the `?Type` (equivalent to `nil | Type`) union shorthand. `nil` itself *only* has type `nil`, but can be assigned to variables of type `?SomeType`.
+-   **Usage:** Represents the absence of meaningful data. Often used with the `?Type` (equivalent to `nil | Type`) union shorthand. `nil` itself *only* has type `nil`, but can be assigned to variables of type `?SomeType`. As the type of a result it says that a function gives `nil` and nothing else: `fn nothing() -> nil { nil }`. A function that gives no value at all returns `void`.
 
 #### 6.1.7. Array Literals
 
@@ -2160,6 +2160,11 @@ Able supports a dynamic, interpreted metaprogramming mode that lets you define p
 
 Because dynamic items are not statically checked, the static pattern rules (§5.2, §8.1.2) become run-time checks that fail loudly: a declaration, assignment or `for` pattern that fails to match, and a `match` with no matching clause, raise `MatchError` (a standard error in `able.core.errors`, alongside `UnwrapError`; its message says which). `match?`, `as?`, conditions and `else` blocks behave as in static code.
 
+Code loaded at run time otherwise follows the rules of a file:
+
+-   A second `:=` for a name in one scope is an error (§5.1), also in a later `def` of the same package: `count = 5` gives the variable another value, `count := 5` fails. Functions, types and implementations are replaced by a later `def`.
+-   It sees methods and implementations of a package only through an `import` of its own (§13.4); the imports of the program that loads it do not count. Each package remembers its imports from one `def` to the next.
+
 #### Static vs Dynamic Realms
 
 -   Static realm: compile-time symbol table (types/functions/packages) resolved by `import`; used for static typing and dispatch; immutable at runtime.
@@ -2792,7 +2797,7 @@ fn process(x: i32) -> String {
   small: u8 := check(8) or { 3 }     ## T is u8
   ```
 - **Argument positions:** When a generic call is an argument of an enclosing call, its expected type is the enclosing callee's parameter type at that position, after substituting the enclosing call's explicit type arguments, its receiver's type arguments, and the type arguments bound by earlier arguments. If that parameter type still mentions an unbound type parameter of the enclosing call, the enclosing call's own expected type binds it for this purpose, where it can (`b: Box u8 := same(box(1))`). The argument is inferred without an expected type if a parameter is open after that, or if the enclosing call is overloaded and the candidates remaining after arity filtering (§7.7) do not all have the same parameter type at that position. Type parameters of two calls are never solved together.
-- **Open calls:** A generic call without written type arguments whose type arguments come from unsuffixed literals alone, such as `box(1)`, is as open as they are, however deep they stand. So is a struct literal like `Box { v: 1 }`, a member or method of such a value, and an `if`, `match` or `do` that results in one. Like a literal (§6.1.1, rule 4), it takes the type that its surroundings need and has the default types otherwise. Needed types come from
+- **Open calls:** A generic call without written type arguments whose type arguments come from unsuffixed literals alone, such as `box(1)`, is as open as they are, however deep they stand. So is a struct literal like `Box { v: 1 }`, a member or method of such a value, arithmetic on them and literals (`box(1).v + 5`), and an `if`, `match` or `do` that results in one. Like a literal (§6.1.1, rule 4), it takes the type that its surroundings need and has the default types otherwise. Needed types come from
   - the expected type, through any number of nested calls, pipes and method calls;
   - other arguments that fix the same type parameter, before or after it;
   - the other operand, array elements, or branches beside it;
@@ -3081,11 +3086,16 @@ Function ( [OtherArgs] ) LambdaExpr
 Function LambdaExpr ## If lambda is only argument
 ```
 
-If the last argument is a lambda, it can follow the closing parenthesis. If it's the *only* argument, parentheses can be omitted. The call is complete after the lambda and can be chained like any other call.
+If the last argument is a lambda, it can follow the closing parenthesis. It starts on the line where the call ends, also inside parentheses, where other line breaks are free; the lines inside its braces are its own. A lambda on a line of its own is another expression. If it's the *only* argument, parentheses can be omitted. The call is complete after the lambda and can be chained like any other call.
 ```able
 items.fold(0) { acc, x => acc + x }
 items.map { item => item.process() }
 items.lazy().filter { x => x > 0 }.map { x => x * 2 }.to_array()
+total := add(
+  items.fold(0) { acc, x =>   ## the brace stands on the line where `fold(0)` ends
+    acc + x
+  },
+  1)
 ```
 
 #### 7.4.3. Method Call Syntax
@@ -3324,6 +3334,7 @@ Placeholders in expression positions create anonymous functions.
 *   Nesting: Placeholders inside an explicit lambda (`{ ... }`), iterator body, or `spawn` are scoped to that construct; they do not implicitly convert the outer expression into a placeholder lambda.
 *   Errors:
     *   Using `@`/`@n` where a named identifier is required (outside expression placeholders) is a compile-time error.
+    *   `@` in the condition of an `if`, or in the head of a `while` or `for`, does not make a function of the whole: a compile-time error. Write the lambda: `xs.map { x => if x > 2 { "big" } else { "small" } }`, not `xs.map(if @ > 2 { ... })`.
     *   Arity mismatches between inferred placeholder lambdas and the expected function type at the call site are compile-time errors.
 
 Example (nested placeholders remain local):
@@ -3365,6 +3376,8 @@ Able allows multiple functions (or inherent methods) with the same name in the *
 A call without a receiver, `name(value)`, considers the functions whose name is in scope. These include the methods with a receiver of the package's own `methods` blocks and those imported by name (§9.3), so for them `name(value)` and `value.name()` select the same function. Interface methods are not functions in scope: the name belongs to the interface, and `Interface.name(value)` calls one without receiver syntax.
 
 **Defined twice.** Two functions of one package that share a name in scope and have the same parameter types are a compile-time error at the second one. The names of type parameters and their bounds make no difference, since a call chooses by parameter types only: `fn show<T: Display>(x: T)` and `fn show<T: Hash>(x: T)` are defined twice. A method with a receiver counts with its receiver as the first parameter, so `fn label(c: Cat)` and `methods Cat { fn label(self: Self) }` in one package are defined twice.
+
+**Literal arguments.** A literal without a suffix, a list of them and an open call (§7.1.4) have their default type (§6.1.1) where candidates differ, if one of these takes it: with `width(b: Box i64)` and `width(b: Box i32)`, both `width(box(7))` and `width(Box { v: 7 })` call the second. The literal takes another type only where no candidate takes the default.
 
 **Forwarders.** A function whose own name is nearer than the method it means calls itself: `fn first(xs: Array i32) -> ?i32 { xs.first() }`. That is an error by §7.4.5; the diagnostic names the qualified form, `Array.first(xs)`.
 
@@ -4013,7 +4026,7 @@ noises[0]!!.noise()     ## "meow": a Noise is not a Cat, so only the interface m
 **Precedence and Error Handling:**
 
 *   A field and an inherent method of one type may not share a name: a method of a `methods` block that takes a receiver (§9.3) and is named like a field of the target struct is a compile-time error at the method, whichever package declares the block. An interface method may be named like a field, since the interface chooses its name (`struct ParseError { message: String }` with `impl Error for ParseError`), and so may a type-qualified function (`Type.name(...)`), which receiver syntax never finds.
-*   If a callable field is usable, it wins. Otherwise, resolution uses the unified pool. No match yields "method not found".
+*   If a callable field is usable, it wins. Otherwise, resolution uses the unified pool. No match is a compile-time error. When a package of the program or of the standard library that is not imported has such a method, the error names the import to add: "String has no member 'split'; add `import able.text.string` for the method".
 *   Operators, `print`, string interpolation, `for` and the other constructs defined through an interface call the method of that interface. Functions in scope never take part, whatever their names: with `fn to_string(c: Cat) -> String` in scope, `cat.to_string()` calls it, while `print(cat)` and `` `${cat}` `` use `Display`. A `using` declaration (§10.3.5) changes both.
 *   Named implementations still require explicit selection or a `using` designation (§10.3.5) where applicable; visibility rules apply (visible method sets for inherent methods, per step 2; names in scope for free functions; interface impls must be in scope). Type-qualified functions require type qualification; they are never candidates for receiver syntax.
 
@@ -4292,7 +4305,7 @@ Provides bodies for interface methods. Can use `fn #method` shorthand if desired
 *   **Method Lookup Table:** Conceptually, the compiler maintains a mapping: for each pair `(InterfaceName, TargetType)`, it knows the location of the function implementations provided by the corresponding `impl` block. This mapping is crucial for method resolution (Section [9.4](#94-method-call-syntax-resolution)).
 *   **Visibility:** An `impl` block follows the visibility rules of where it is defined, and the association it creates is used only where the implementation is in scope: in its own package, in packages that import it, and, when it is declared with the interface or with the target type, everywhere (§13.5). Several packages can therefore implement one interface for one type, and each module chooses by its imports. Private types or implementations for private interfaces are restricted.
 *   **Dispatch:** When an interface method is called (e.g., `receiver.interface_method()`), the compiler uses the type of `receiver` and the method name to look up the correct implementation via the `(InterfaceName, TargetType)` mapping established by the `impl` block (details in Section [9.4](#94-method-call-syntax-resolution) and Section [10.3](#103-usage)).
-*   **Base interfaces:** An implementation of an interface declared with base interfaces (`interface Eq for Self : PartialEq Self`) also implements those bases for the same target. Its methods supply the bases' methods (an `Eq` impl's `eq` serves `PartialEq`); a base method it does not define comes from a default or is a compile-time error. When a separate implementation of the base for the same target is in scope, that implementation is used for the base instead. `Eq` and `PartialEq` are the exception: a type has one equality, so the two do not stand beside each other for the same type, and where containers have both, the one of `Eq` is used wherever it holds (§14.1.5).
+*   **Base interfaces:** An implementation of an interface declared with base interfaces (`interface Eq for Self : PartialEq Self`) also implements those bases for the same target. Its methods supply the bases' methods (an `Eq` impl's `eq` serves `PartialEq`); a base method it does not define comes from a default or is a compile-time error. When a separate implementation of the base for the same target is in scope, that implementation is used for the base instead. It then supplies the methods that the derived interface takes over from that base, but none that an interface between them declares again: an `impl Key` with `interface Key for T: Eq` needs an `eq`, from itself or from an `impl Eq`, and a `PartialEq` of the type does not serve. `Eq` and `PartialEq` are the exception: a type has one equality, so the two do not stand beside each other for the same type, and where containers have both, the one of `Eq` is used wherever it holds (§14.1.5).
 
 #### 10.2.3. HKT Implementation Syntax (Refined)
 
@@ -6083,7 +6096,7 @@ interface Awaitable Output for SelfType {
 -   `commit()` executes exactly once for the winning arm and returns the result of `await`; an arm made with a callback invokes it here. Any buffered value captured during `is_ready()` is consumed here.
 -   `is_default()` returns `true` only for the default arm returned by `Await.default`; the default implementation returns `false` so other awaitables do not opt in accidentally.
 
-A `Future T` is an `Awaitable (!T)`: a task can be kept and passed where such an arm is wanted. A `Channel T` is no `Awaitable`, as several tasks may wait for the same channel; `await` makes an arm for each channel it is given.
+A `Future T` is an `Awaitable (!T)`: a task can be kept and passed where such an arm is wanted, and it satisfies a bound `F: Awaitable (!T)`. A `Channel T` is no `Awaitable`, as several tasks may wait for the same channel; `await` makes an arm for each channel it is given.
 
 #### 12.6.4. Examples
 
@@ -6215,6 +6228,7 @@ The `import` statement makes identifiers from other packages available in the cu
     *   Renamed selective import: `import io.{puts::print_line, gets};` (imports specific items with optional renames)
     *   `::` in imports is the rename operator only; package traversal continues to use dot (`.`). Outside imports and struct patterns, `::` has no meaning.
 *   **Scope**: Imports can occur at the top level of a file (package scope) or within any local scope (e.g., inside a function).
+*   **No circles**: packages may not import each other, directly or through others, as it would be unclear which one starts first. The compile-time error lists the circle: `import cycle: app.a -> app.b -> app.a`. Move what both need to a third package.
 *   **Binding Semantics**: Importing an identifier creates a new binding in the current scope. This binding refers to the same underlying definition (function, type, etc.) as the original identifier in the imported package.
 *   **Own names and selective imports win over wildcard imports**: a name that the package declares at package level, or that a selective import binds, takes precedence over the same name from `import pkg.*`, so a name added to a library does not break the packages that use it. The library's definition stays reachable as `pkg.name` through a package import, and methods are not affected (§9.4). A selective import is a request for that very name: declaring it as well is a compile-time error.
     ```able
@@ -6267,11 +6281,13 @@ The `dynimport` statement binds identifiers from dynamically defined packages (c
     *   Fails at runtime with `Error` if the package or names do not exist.
 *   **Scope**: May appear at top level or in local scopes of interpreted execution.
 *   **Interoperability**: Dynamic imports can coexist with static imports; identical names follow normal shadowing rules (innermost wins).
+*   **The same package imported both ways**: `import counter` and `dynimport counter` give two copies of the package's variables, each with its own start-up, since loaded code may be redefined while the program runs. The types are the same: a `counter.Mark` made by one is a `counter.Mark` for the other.
 
 ### 13.5. Visibility and Exports (`private`)
 
 *   **Default**: All identifiers defined at the top level (package scope) are public and exported by default.
 *   **`private` Keyword**: Prefixing a top-level definition with `private` restricts its visibility to the current package only. Private identifiers cannot be imported or accessed directly from other packages.
+*   **Where declarations stand:** types (`struct`, `union`, `interface`, `type`), implementations and `methods` blocks are declared at package level only. Inside a function, a lambda (a test example too) or any other block they are a compile-time error.
 *   **Implementations Visibility:**
     -   `impl` and `derive` (§10.2.6) are top-level definitions and follow the same visibility rules as other top-level items.
         *   Default: public (exported).
@@ -6283,7 +6299,7 @@ The `dynimport` statement binds identifiers from dynamically defined packages (c
     -   No fallback: an implementation that is merely loaded, because some other package imports it, is not used. The error at the use says that the type does not implement the interface here and names the packages whose import would provide it. A dependency therefore never chooses an implementation for the packages that use it.
     -   Generic code: a function's body uses the implementations chosen at the call that satisfied its bounds (§10.3.5), whatever its own package imports. Values that captured an implementation keep it (§10.3.4, §10.3.6).
     -   Interface-typed values (dynamic dispatch) carry their implementation dictionary. If a package constructs a value of type `Interface` using a visible `impl` and returns it, consumers can call interface methods on that value even if the `impl` is not in scope in the consumer package.
-    -   Unnamed coherence (per package scope): For any visible pair `(Interface, TargetType)`, at most one unnamed (default) `impl` may be in scope, those at home included, not counting unnamed impls hidden by a `using` designation (§10.3.5). If multiple unnamed implementations are in scope, it is a compile-time error in that package until imports are adjusted.
+    -   Unnamed coherence (per package scope): A package declares at most one unnamed (default) `impl` for a pair `(Interface, TargetType)`; a second one is a compile-time error. Packages that a module imports may each have one. That is no error by itself, as with a name that two wildcard imports bring (§13.4): each of those packages uses its own. Where the module needs an implementation for the pair, for a method call, an operator, a bound or a conversion to the interface type, more than one in scope, those at home included, is a compile-time error that lists them, unless one is more specific (see below) or a `using` designation hides the others (§10.3.5).
     -   Named implementations are chosen only explicitly: in function position (§10.3.3), by a `using` clause, or by a `using` designation (§10.3.5). A designation is local to its scope; it is not exported and binds no name. Named implementations follow the same visibility/import rules as other top-level items. Named impl identifiers must be unique within the importing scope; if collisions occur, use selective import with renaming (`import pkg.{ImplName::Alias}`).
     -   No orphan restriction: Packages may define `impl Interface for TargetType` even if they do not own the interface or the type. Which implementation is used is determined by what impls are in scope in the using package (via its imports) and by its `using` clauses and designations (§10.3.5), except that values keep the implementations captured where they were built (§10.3.4, §10.3.6).
 
@@ -7253,8 +7269,10 @@ Able programs may define one or more executables via `main` functions located in
 -   Returning normally from a `void` or `!void` `main` exits with code 0.
 -   Returning an `i32` from an `i32` or `!i32` `main` exits with that code.
 -   Returning an `Error` from a `!void` or `!i32` `main`, or an exception that
-    no `rescue` handles, prints the error's message to standard error and
-    exits with the error's exit status: `exit_code()` when the error's type
+    no `rescue` handles, prints the error's message to standard error, for an
+    exception with the file, line and column where it was raised, then a line
+    `caused by: <message>` for its `cause()`, for the cause of that, and so on,
+    and exits with the error's exit status: `exit_code()` when the error's type
     implements `ExitStatus`, otherwise 1. The rule is the same whether the
     error was returned or raised.
 -   `ExitStatus` is defined in `able.core.interfaces`:
@@ -7549,6 +7567,11 @@ while its block does.
   implementation, whichever way it is reached: receiver syntax, operators,
   bounds, and interface values, also ones created before the statement. Code
   that selects a named implementation with `using` keeps that one.
+- **Code loaded at run time** (§6.10) has its own copies of the packages it
+  imports, as far as it uses them. A replacement does not reach those copies;
+  when code with such a copy is loaded while the replacement is in effect, a
+  warning on stderr names the target. Pass the function or value as an argument
+  there.
 - **Not replaceable:** the kernel's implementations for primitive types and
   functions the compiler itself provides; the diagnostic says so.
 

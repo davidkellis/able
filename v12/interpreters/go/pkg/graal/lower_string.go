@@ -35,7 +35,19 @@ func (g *gen) emitStringField(expr *ast.MemberAccessExpression) (valType, error)
 	return sizeType(), nil
 }
 
+// needsOwnImport reports a method that the package of the code does not see.
+// Programs are refused by the checker; code loaded at run time comes here.
+func (g *gen) needsOwnImport(at ast.Node, typ, name string) error {
+	return g.fail(at, "%s has no method '%s' here; import the package that defines it, such as `import able.std`: code loaded at run time needs its own imports", typ, name)
+}
+
 func (g *gen) stringMethodType(name string, call *ast.FunctionCall) (valType, error) {
+	if g.inDynamicRealm() {
+		if typ, found, err := g.methodTypeFor(stringType(), name, call.Arguments, call.TypeArguments); found || err != nil {
+			return typ, err
+		}
+		return valType{}, g.needsOwnImport(call, "String", name)
+	}
 	switch name {
 	case "len_bytes", "len_chars", "len_graphemes":
 		if len(call.Arguments) != 0 {
@@ -88,6 +100,9 @@ func (g *gen) stringMethodType(name string, call *ast.FunctionCall) (valType, er
 }
 
 func (g *gen) emitStringMethod(obj valType, name string, args []ast.Expression, typeArgs []ast.TypeExpression, at ast.Node) (valType, error) {
+	if g.inDynamicRealm() {
+		return valType{}, g.needsOwnImport(at, "String", name)
+	}
 	switch name {
 	case "len_bytes":
 		if len(args) != 0 {

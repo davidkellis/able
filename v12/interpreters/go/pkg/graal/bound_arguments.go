@@ -217,9 +217,6 @@ func (g *gen) interfaceApplications(family *ifaceLayout, value valType) [][]valT
 			}
 		}
 	}
-	if value.kind == kindFuture && family.name == "Awaitable" {
-		return [][]valType{{futureValueType(value.futureResult())}} // awaited like value()
-	}
 	if len(found) == 0 {
 		// Arrays, iterators and bridges between interfaces.
 		if args := implementedInterfaceArguments(family.name, value, g.structs, map[string]*ifaceLayout{family.name: family}); args != nil {

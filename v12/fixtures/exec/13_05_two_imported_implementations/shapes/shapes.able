@@ -1,0 +1,2 @@
+struct Dot { v: i32 }
+interface Show for T { fn show(self: Self) -> String }

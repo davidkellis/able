@@ -1,0 +1,10 @@
+{
+  "description": "`@` in an if condition or the head of a loop is refused; a lambda is the form",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_06_03_placeholder_in_if_and_loops_diag/main.able:5:26 typechecker: a placeholder in an `if` condition does not make the `if` a function; write a lambda, `{ x => if ... { ... } }` (spec 7.6.3)",
+      "typechecker: v12/fixtures/exec/07_06_03_placeholder_in_if_and_loops_diag/main.able:6:9 typechecker: a placeholder in the head of a `while` does not make the loop a function; write a lambda, `{ x => while ... { ... } }` (spec 7.6.3)",
+      "typechecker: v12/fixtures/exec/07_06_03_placeholder_in_if_and_loops_diag/main.able:7:12 typechecker: a placeholder in the head of a `for` does not make the loop a function; write a lambda, `{ x => for y in ... { ... } }` (spec 7.6.3)"
+    ]
+  }
+}

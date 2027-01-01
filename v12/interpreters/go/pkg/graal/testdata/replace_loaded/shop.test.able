@@ -1,0 +1,25 @@
+package shop_test
+
+import shopping.shop
+import able.spec.*
+import able.spec.assertions.*
+
+Loud = impl Display for shop.Cat { fn to_string(self: Self) -> String { "CAT" } }
+
+describe("replace") { suite =>
+  suite.it("does not reach a loaded copy of a function") { _ =>
+    replace shop.send_mail with { text => `fake ${text}` }
+    loaded := dyn.def_package("loaded.calls")!!
+    loaded.def("fn nothing() -> i32 { 1 }")!!
+    loaded.def("import shopping.shop\nfn go() -> String { shop.order(\"a\") }")!!
+    print(loaded.eval("go()"))
+    expect(shop.order("b")).to(eq("fake b"))
+  }
+  suite.it("does not reach a loaded copy of an implementation") { _ =>
+    replace impl Display for shop.Cat with Loud
+    loaded := dyn.def_package("loaded.implementations")!!
+    loaded.def("import shopping.shop\nfn go() -> String { `${shop.Cat {}}` }")!!
+    print(loaded.eval("go()"))
+    expect(`${shop.Cat {}}`).to(eq("CAT"))
+  }
+}

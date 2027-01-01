@@ -356,6 +356,10 @@ func (g *gen) emitReplace(call *ast.FunctionCall) error {
 		}
 	}
 	g.a.invoke(0xb8, replacementsClass, "replace", "(IILjava/lang/Object;)V", false)
+	g.a.iconst(r.target)
+	g.a.ldcString(typechecker.ReplacedText(r.statement))
+	g.a.ldcClass(programClass)
+	g.a.invoke(0xb8, replacementsClass, "describe", "(ILjava/lang/String;Ljava/lang/Class;)V", false)
 	return nil
 }
 
@@ -402,7 +406,7 @@ func emitReplaceable(filename string, pool *constPool, fn *fnSig, statements []*
 		return err
 	}
 	own := *fn
-	own.emittedAs = fn.jvm + "$own"
+	own.emittedAs = fmt.Sprintf("%s$own%d", fn.jvm, statements[0].target) // Replacements.java reads the name
 	if err := emit(&own); err != nil {
 		return methodInfo{}, err
 	}

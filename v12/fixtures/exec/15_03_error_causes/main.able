@@ -1,0 +1,17 @@
+## An error that nobody handles is printed with what caused it.
+struct Unreadable { path: String, reason: Error }
+impl Error for Unreadable {
+  fn message(self: Self) -> String { `cannot read ${self.path}` }
+  fn cause(self: Self) -> ?Error { self.reason }
+}
+
+fn share(count: i32) -> i32 { 12 // count }
+
+fn load(path: String) -> i32 {
+  share(0) rescue { case e: Error => raise Unreadable { path, reason: e } }
+}
+
+fn main() -> void {
+  print("start")
+  load("a.txt") rescue { case e: Error => raise Unreadable { path: "all files", reason: e } }
+}

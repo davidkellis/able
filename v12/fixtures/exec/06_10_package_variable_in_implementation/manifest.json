@@ -1,0 +1,15 @@
+{
+  "description": "Implementations in a run-time package use its variables and raise its error values",
+  "expect": {
+    "exit": 0,
+    "stdout": [
+      "0",
+      "[item7, item9]",
+      "2",
+      "stored",
+      "17",
+      "19",
+      "failed"
+    ]
+  }
+}

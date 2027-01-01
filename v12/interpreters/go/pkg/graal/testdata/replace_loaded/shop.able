@@ -1,0 +1,5 @@
+package shop
+fn send_mail(text: String) -> String { `mail ${text}` }
+fn order(item: String) -> String { send_mail(item) }
+struct Cat {}
+impl Display for Cat { fn to_string(self: Self) -> String { "cat" } }

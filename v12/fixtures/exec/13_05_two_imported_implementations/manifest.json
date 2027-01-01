@@ -1,0 +1,10 @@
+{
+  "description": "Two imported implementations of one interface for one type are no error while nothing needs one",
+  "expect": {
+    "exit": 0,
+    "stdout": [
+      "one 1",
+      "two 1"
+    ]
+  }
+}

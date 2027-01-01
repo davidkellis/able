@@ -342,6 +342,18 @@ func placeholderConditionDiagnostics(expr *ast.IfExpression) []Diagnostic {
 	return nil
 }
 
+// placeholderLoopDiagnostics does so for the condition or the sequence of a
+// loop.
+func (c *Checker) placeholderLoopDiagnostics(part ast.Expression, loop, shape string) []Diagnostic {
+	if c.placeholderOwned(part) || !ast.HasVisiblePlaceholder(part) {
+		return nil
+	}
+	return []Diagnostic{{
+		Message: fmt.Sprintf("typechecker: a placeholder in the head of a `%s` does not make the loop a function; write a lambda, `{ x => %s }` (spec 7.6.3)", loop, shape),
+		Node:    part,
+	}}
+}
+
 func expressionContainsPlaceholder(expr ast.Expression) bool {
 	return ast.ContainsPlaceholder(expr)
 }

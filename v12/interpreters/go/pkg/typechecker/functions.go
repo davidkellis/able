@@ -287,12 +287,7 @@ func (c *Checker) pushFunctionGenericContext(def *ast.FunctionDefinition) {
 	if def == nil {
 		return
 	}
-	ctx := functionGenericContext{
-		def:      def,
-		label:    fmt.Sprintf("fn %s", defName(def)),
-		inferred: collectInferredGenericParams(def),
-	}
-	c.functionGenericStack = append(c.functionGenericStack, ctx)
+	c.functionGenericStack = append(c.functionGenericStack, def)
 }
 
 func (c *Checker) popFunctionGenericContext() {
@@ -300,20 +295,6 @@ func (c *Checker) popFunctionGenericContext() {
 		return
 	}
 	c.functionGenericStack = c.functionGenericStack[:len(c.functionGenericStack)-1]
-}
-
-func collectInferredGenericParams(def *ast.FunctionDefinition) map[string]*ast.GenericParameter {
-	inferred := make(map[string]*ast.GenericParameter)
-	if def == nil {
-		return inferred
-	}
-	for _, param := range def.GenericParams {
-		if param == nil || !param.IsInferred || param.Name == nil || param.Name.Name == "" {
-			continue
-		}
-		inferred[param.Name.Name] = param
-	}
-	return inferred
 }
 
 func defName(def *ast.FunctionDefinition) string {

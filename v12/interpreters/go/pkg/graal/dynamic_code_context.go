@@ -110,6 +110,10 @@ func dynamicCodeContext(state dynamicDeclarationState) ([]byte, error) {
 		if _, found := dependencies[path]; found {
 			continue
 		}
+		if sources := packageSources[path]; sources != "" {
+			dependencies[path] = sources // a generated node names its package
+			continue
+		}
 		hash, err := codeContextFileHash(path)
 		if err != nil {
 			// Supplied kernel ASTs can carry logical origins such as

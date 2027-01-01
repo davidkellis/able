@@ -1,0 +1,10 @@
+## Each package uses its own implementation; this one imports both and uses none.
+import twoimpls.one.{show_one}
+import twoimpls.two.{show_two}
+import twoimpls.shapes.{Dot}
+
+fn main() {
+  dot := Dot { v: 1 }
+  print(show_one(dot))
+  print(show_two(dot))
+}

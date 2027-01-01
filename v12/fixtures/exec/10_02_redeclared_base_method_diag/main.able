@@ -1,0 +1,12 @@
+## Eq declares eq again, so the eq of a PartialEq is none for an interface on Eq.
+interface Key for T: Eq { fn key(self: Self) -> i32 }
+
+struct Half { a: f64 }
+impl PartialEq Half for Half { fn eq(self: Self, other: Half) -> bool { self.a == other.a } }
+impl Key for Half { fn key(self: Self) -> i32 { 1 } }
+
+struct Whole { a: i32 }
+impl Eq for Whole { fn eq(self: Self, other: Whole) -> bool { self.a == other.a } }
+impl Key for Whole { fn key(self: Self) -> i32 { 1 } }
+
+fn main() { print(Whole { a: 1 }.key()) }

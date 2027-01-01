@@ -1,5 +1,7 @@
 package typechecker
 
+import "fmt"
+
 // baseImplementationProvides reports whether a method a derived interface
 // takes from one of its bases is supplied by the target's own implementation
 // of that base: `impl Numeric for i8` needs only zero and one when
@@ -47,6 +49,9 @@ func (c *Checker) otherImplementationProvides(spec ImplementationSpec, iface Int
 		if implemented, _ := c.typeImplementsInterface(spec.Target, baseIface, args); implemented || c.constructorImplements(spec, baseIface) {
 			return true
 		}
+		if baseIface.ownMethods[method] {
+			continue // Eq declares eq again: the one of a PartialEq is no Eq
+		}
 		inner := map[string]Type{"Self": subst["Self"]}
 		for i, param := range baseIface.TypeParams {
 			if i < len(args) {
@@ -74,4 +79,27 @@ func (c *Checker) constructorImplements(spec ImplementationSpec, base InterfaceT
 		}
 	}
 	return false
+}
+
+// weakerProviderNote explains a missing method that the target has from a base
+// of the interface that declares it again.
+func (c *Checker) weakerProviderNote(spec ImplementationSpec, iface InterfaceType, subst map[string]Type, method string) string {
+	for _, base := range iface.Bases {
+		needed, _, ok := resolveInterfaceDecl(substituteType(base, subst), nil)
+		if !ok || !needed.ownMethods[method] {
+			continue
+		}
+		for _, weaker := range needed.Bases {
+			have, args, ok := resolveInterfaceDecl(substituteType(weaker, subst), nil)
+			if _, declares := have.Methods[method]; !ok || !declares {
+				continue
+			}
+			if implemented, _ := c.typeImplementsInterface(spec.Target, have, args); implemented {
+				target := describeImplTarget(c, spec)
+				return fmt.Sprintf(": %s has the one of %s, but %s includes %s: write `impl %s for %s` instead",
+					target, have.InterfaceName, iface.InterfaceName, needed.InterfaceName, needed.InterfaceName, target)
+			}
+		}
+	}
+	return ""
 }

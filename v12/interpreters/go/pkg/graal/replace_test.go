@@ -64,3 +64,17 @@ func TestReplaceErrors(t *testing.T) {
 		}
 	}
 }
+
+// Code loaded at run time has its own copy of a package's functions.
+func TestReplaceWarnsOfLoadedCode(t *testing.T) {
+	root, err := filepath.Abs("testdata/replace_loaded")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stdout, stderr, code := executeTestCommand(t, root)
+	want := "warning: `replace shop.send_mail` does not reach code loaded at run time, which calls its own copy (spec 17.4)\n" +
+		"warning: `replace impl Display for shop.Cat` does not reach code loaded at run time, which calls its own copy (spec 17.4)\n"
+	if code != 0 || stderr != want || !strings.Contains(stdout, "mail a\n") || !strings.Contains(stdout, "cat\n") {
+		t.Fatalf("exit %d\n%s\n%s", code, stdout, stderr)
+	}
+}

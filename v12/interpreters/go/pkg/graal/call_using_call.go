@@ -203,10 +203,11 @@ func (g *gen) checkBoundUsing(selections []callUsingSelection, tmpl *fnSig, boun
 
 // emitLocalArgument passes an argument to a function of code loaded at run time
 // that is known where it is called. What `using` selects there is attached
-// before the value crosses to the function's own conversion.
+// before the value crosses to the function's own conversion, and so is the
+// implementation that a union has: the value alone is one of its members.
 func (g *gen) emitLocalArgument(local *fnSig, index int, call *ast.FunctionCall, want valType) (valType, valType, error) {
 	arg := call.Arguments[index]
-	if local == nil || index >= len(local.params) || !holdsInterface(local.params[index]) || g.region == nil && callUsingScope(call) == nil {
+	if local == nil || index >= len(local.params) || !holdsInterface(local.params[index]) || g.region == nil && callUsingScope(call) == nil && !g.unionValue(arg) {
 		return g.emitDynamicArgumentShape(arg, want)
 	}
 	param := local.params[index]
@@ -224,4 +225,9 @@ func (g *gen) emitLocalArgument(local *fnSig, index int, call *ast.FunctionCall,
 		typ = param
 	}
 	return fieldValueType(), typ, g.emitSemanticValue(typ)
+}
+
+func (g *gen) unionValue(expr ast.Expression) bool {
+	typ, err := g.inferType(expr)
+	return err == nil && typ.kind == kindUnion
 }

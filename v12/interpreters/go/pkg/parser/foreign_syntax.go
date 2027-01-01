@@ -119,6 +119,9 @@ var foreignForms = []foreignForm{
 // unionBar matches a line with a member of a union.
 var unionBar = regexp.MustCompile(`^[ \t]*(\|)`)
 
+// lambdaLine matches a line that starts with a lambda.
+var lambdaLine = regexp.MustCompile(`^[ \t]*(\{)[ \t]*\w[\w \t,:]*=>`)
+
 // foreignSyntax explains such a form in the line of an error or, as a parser may
 // give up far before the cause, in the unreadable text up to end. It returns the
 // offset of the form.
@@ -131,6 +134,9 @@ func foreignSyntax(source []byte, at, end uint) (string, uint) {
 		line, _, _ := bytes.Cut(plain[start:], []byte("\n"))
 		if match := unionBar.FindSubmatchIndex(line); match != nil && bytes.HasSuffix(bytes.TrimSpace(plain[:start]), []byte("=")) {
 			return "no `|` stands before the first member of a union", start + uint(match[2])
+		}
+		if match := lambdaLine.FindSubmatchIndex(line); match != nil && bytes.HasSuffix(bytes.TrimSpace(plain[:start]), []byte(")")) {
+			return "a trailing lambda starts on the line where its call ends: `xs.map(...) { x => ... }`", start + uint(match[2])
 		}
 		for _, form := range foreignForms {
 			if match := form.pattern.FindSubmatchIndex(line); match != nil {

@@ -7,6 +7,9 @@ import (
 )
 
 func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnostic {
+	if diags := c.localDeclaration(env, stmt); diags != nil {
+		return diags
+	}
 	switch s := stmt.(type) {
 	case *ast.AssignmentExpression:
 		defer markTypeNamespaceAlias(env, s, assignsTypeName(env, s))
@@ -81,10 +84,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		if s.Operator == ast.AssignmentDeclare {
 			newNames, hasAny := analyzeAssignmentTargets(env, s.Left)
 			if hasAny && len(newNames) == 0 {
-				diags = append(diags, Diagnostic{
-					Message: "typechecker: ':=' requires at least one new binding",
-					Node:    s.Left,
-				})
+				diags = append(diags, Diagnostic{Message: redeclaredMessage(s.Left), Node: s.Left})
 			}
 			intent = &patternIntent{declarationNames: newNames, reportMismatch: true}
 			diags = append(diags, c.bindPattern(env, s.Left, UnknownType{}, true, intent)...)
@@ -264,21 +264,12 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		return c.checkBreakStatement(env, s)
 	case *ast.ContinueStatement:
 		return c.checkContinueStatement(s)
-	case *ast.StructDefinition:
-		return c.checkLocalTypeDeclaration(identifierName(s.ID), s)
-	case *ast.UnionDefinition:
-		return c.checkLocalTypeDeclaration(identifierName(s.ID), s)
+	case *ast.StructDefinition, *ast.UnionDefinition:
+		return nil
 	case *ast.InterfaceDefinition:
-		diags := c.checkLocalTypeDeclaration(identifierName(s.ID), s)
-		return append(diags, c.checkInterfaceDefaultBodies(env, s)...)
+		return c.checkInterfaceDefaultBodies(env, s)
 	case *ast.TypeAliasDefinition:
-		if env != c.moduleEnv && env != c.global {
-			if diags := c.checkLocalTypeDeclaration(identifierName(s.ID), s); len(diags) != 0 {
-				return diags
-			}
-			return []Diagnostic{{Message: "typechecker: a type alias can only be declared at package level (spec 4.7)", Node: s}}
-		}
-		return append(c.checkLocalTypeDeclaration(identifierName(s.ID), s), c.aliasBoundDiagnostics(s)...)
+		return c.aliasBoundDiagnostics(s)
 	case *ast.ImportStatement:
 		return c.checkBlockImport(env, s)
 	case *ast.UsingDeclaration:
@@ -338,26 +329,6 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 	default:
 		return []Diagnostic{{Message: fmt.Sprintf("typechecker: unsupported statement %T", stmt), Node: stmt}}
 	}
-}
-
-func (c *Checker) checkLocalTypeDeclaration(name string, node ast.Node) []Diagnostic {
-	if name == "" {
-		return nil
-	}
-	if len(c.functionGenericStack) == 0 {
-		return nil
-	}
-	current := c.functionGenericStack[len(c.functionGenericStack)-1]
-	if len(current.inferred) == 0 {
-		return nil
-	}
-	param, ok := current.inferred[name]
-	if !ok {
-		return nil
-	}
-	location := formatNodeLocation(param, c.nodeOrigins)
-	msg := fmt.Sprintf("typechecker: cannot redeclare inferred type parameter '%s' inside %s (inferred at %s)", name, current.label, location)
-	return []Diagnostic{{Message: msg, Node: node}}
 }
 
 func analyzeAssignmentTargets(env *Environment, target ast.AssignmentTarget) (map[string]struct{}, bool) {
@@ -435,4 +406,12 @@ func markTypeNamespaceAlias(env *Environment, s *ast.AssignmentExpression, wasTy
 			return
 		}
 	}
+}
+
+// redeclaredMessage is for a `:=` all of whose names exist in the scope.
+func redeclaredMessage(target ast.Node) string {
+	if name, ok := target.(*ast.Identifier); ok {
+		return fmt.Sprintf("typechecker: %s is already declared; `%s = ...` gives it another value", name.Name, name.Name)
+	}
+	return "typechecker: ':=' requires at least one new binding; `=` gives the existing names other values"
 }

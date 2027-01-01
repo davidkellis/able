@@ -1,0 +1,15 @@
+## Types, implementations and methods belong to the package, not to a function.
+
+fn twice(f: () -> void) -> void { f(); f() }
+
+fn main() -> void {
+  struct Cat { name: String }
+  twice { =>
+    union Pet = Cat | String
+    interface Loud for Self { fn noise(self: Self) -> String }
+    type Number = i64
+    impl Display for Cat { fn to_string(self: Self) -> String { self.name } }
+    methods Cat { fn old(self: Self) -> bool { false } }
+    print(Cat { name: "Tom" })
+  }
+}

@@ -7,6 +7,7 @@ import (
 	"able/interpreter-go/pkg/derive"
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/parser"
+	"able/interpreter-go/pkg/typechecker"
 )
 
 const (
@@ -697,6 +698,9 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 			}
 			g.discard(typ)
 			return false, nil
+		}
+		if message := typechecker.LocalDeclarationMessage(stmt); message != "" {
+			return false, g.fail(stmt, "%s", message)
 		}
 		return false, g.fail(stmt, "unsupported statement")
 	}

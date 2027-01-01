@@ -11,7 +11,7 @@
       "typechecker: v12/fixtures/exec/12_02_task_is_a_value_diag/main.able:16:3 typechecker: unary '-' requires numeric operand (got Future i32): `task.value()` waits for the task's result, a !i32",
       "typechecker: v12/fixtures/exec/12_02_task_is_a_value_diag/main.able:17:3 typechecker: '==' does not work on a task (left type Future i32, right type i32): `task.value()` waits for the task's result, a !i32",
       "typechecker: v12/fixtures/exec/12_02_task_is_a_value_diag/main.able:18:3 typechecker: '==' does not work on a task (left type Future i32, right type Future i32); `same(a, b)` asks whether two variables hold the same task: `task.value()` waits for the task's result, a !i32",
-      "typechecker: v12/fixtures/exec/12_02_task_is_a_value_diag/main.able:19:3 typechecker: 'or' requires an Option or Result value, got Future i32: `task.value()` waits for the task's result, a !i32",
+      "typechecker: v12/fixtures/exec/12_02_task_is_a_value_diag/main.able:19:3 typechecker: a value of type Future i32 is neither nil nor an error, so `or` never runs: `task.value()` waits for the task's result, a !i32",
       "typechecker: v12/fixtures/exec/12_02_task_is_a_value_diag/main.able:20:3 typechecker: '!!' requires an Option or Result value, got Future i32: `task.value()` waits for the task's result, a !i32",
       "typechecker: v12/fixtures/exec/12_02_task_is_a_value_diag/main.able:21:6 typechecker: this condition is a task, which is always true: `task.value()` waits for the task's result, a !i32",
       "typechecker: v12/fixtures/exec/12_02_task_is_a_value_diag/main.able:22:9 typechecker: this condition is a task, which is always true: `task.value()` waits for the task's result, a !i32",

@@ -208,7 +208,7 @@ func prepareModuleGlobals(file string, module *ast.Module, units map[string]*pkg
 			scope.groups[decl] = append(scope.groups[decl], field)
 		}
 		if decl.Operator == ast.AssignmentDeclare && len(seen) > 0 && len(scope.groups[decl]) == 0 {
-			return fmt.Errorf("%s:%d: := must declare a new name", file, lineOf(decl))
+			return fmt.Errorf("%s:%d: %s", file, lineOf(decl), redeclaredMessage(sortedKeys(seen)))
 		}
 	}
 	evaluating := file == dynamicEvaluationFile
@@ -437,4 +437,13 @@ func emitModuleInitialization(pool *constPool) ([]methodInfo, []fieldInfo, error
 		err = ownerErr
 	}
 	return append(dynamicMethods, init, fail, capability), fields, err
+}
+
+// redeclaredMessage is for a `:=` all of whose names exist already.
+func redeclaredMessage(names []string) string {
+	if len(names) == 1 {
+		name := sourceVariableName(names[0])
+		return fmt.Sprintf("%s is already declared; `%s = ...` gives it another value", name, name)
+	}
+	return "':=' requires at least one new binding; `=` gives the existing names other values"
 }

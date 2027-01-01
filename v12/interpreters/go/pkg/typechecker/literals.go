@@ -410,6 +410,9 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 		}
 	}
 	diags, actual := c.checkExpression(env, expr)
+	if adoptedDiags, adopted, ok := c.adoptOpenArithmetic(env, expr, actual, expected); ok {
+		return adoptedDiags, adopted
+	}
 	if callable, ok := c.overloadContext(actual, expected); ok && completeMonomorphicFunctionType(callable) {
 		contextDiags, resolved := c.contextualFunctionValue(expr, actual, callable)
 		diags = append(diags, contextDiags...)

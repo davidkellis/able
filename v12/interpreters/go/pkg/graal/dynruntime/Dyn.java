@@ -865,6 +865,7 @@ public final class Dyn {
 		if (nativeOwner != null) ScopedGlobals.bind(program,nativeOwner);
         if (sourceOwner != null) NativeModules.bind(program,sourceOwner);
 		Diagnostics.register(program);
+		Replacements.loaded(program);
 		try { program.getMethod("$initialize").invoke(null); }
         catch (java.lang.reflect.InvocationTargetException failure) {
             Throwable cause = failure.getCause();

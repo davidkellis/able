@@ -1,0 +1,14 @@
+## Where one of two imported implementations is needed, neither goes first.
+import twoimpls.one.{show_one}
+import twoimpls.two.{show_two}
+import twoimpls.shapes.{Dot, Show}
+
+fn text<T: Show>(value: T) -> String { value.show() }
+
+fn main() {
+  dot := Dot { v: 1 }
+  print(show_one(dot))
+  print(dot.show())
+  print(text(dot))
+  value: Show := dot
+}

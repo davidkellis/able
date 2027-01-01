@@ -10,7 +10,11 @@ func (c *Checker) checkWhileLoop(env *Environment, loop *ast.WhileLoop, expected
 	if loop == nil {
 		return nil, PrimitiveType{Kind: PrimitiveNil}
 	}
-	var diags []Diagnostic
+	diags := c.placeholderLoopDiagnostics(loop.Condition, "while", "while ... { ... }")
+	if diags != nil {
+		c.infer.set(loop, UnknownType{})
+		return diags, UnknownType{}
+	}
 
 	// Names a condition introduces are scoped to the loop body (spec 8.2.1).
 	condEnv := env.Extend()
@@ -57,7 +61,11 @@ func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop, expected Typ
 		return nil, PrimitiveType{Kind: PrimitiveNil}
 	}
 
-	var diags []Diagnostic
+	diags := c.placeholderLoopDiagnostics(loop.Iterable, "for", "for y in ... { ... }")
+	if diags != nil {
+		c.infer.set(loop, UnknownType{})
+		return diags, UnknownType{}
+	}
 
 	iterDiags, iterableType := c.checkExpression(env, loop.Iterable)
 	diags = append(diags, iterDiags...)

@@ -354,6 +354,18 @@ func referenceText(expr ast.Expression) string {
 	return "this"
 }
 
+// ReplacedText is what the statement replaces, as it is written.
+func ReplacedText(stmt *ast.ReplaceStatement) string {
+	if stmt.InterfaceName == nil {
+		return referenceText(stmt.Function)
+	}
+	text := "impl " + stmt.InterfaceName.Name
+	for _, arg := range stmt.InterfaceArgs {
+		text += " " + ast.TypeLabel(arg)
+	}
+	return text + " for " + ast.TypeLabel(stmt.Target)
+}
+
 func (c *Checker) noteReplacement(fact Replacement) {
 	for _, known := range c.replacements {
 		if known.Statement == fact.Statement {

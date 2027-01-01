@@ -46,7 +46,8 @@ func PartlyTypedCall(expr ast.Expression) bool {
 
 // OpenCallExpression reports a call without written type arguments that such
 // literals may have given its type, also as `call!` and `call!!`, a struct
-// literal of that kind, a member of either, and a conditional or block that results in either.
+// literal of that kind, a member of either, arithmetic on them, and a
+// conditional or block that results in either.
 func OpenCallExpression(expr ast.Expression) bool {
 	switch value := expr.(type) {
 	case *ast.StructLiteral:
@@ -58,7 +59,9 @@ func OpenCallExpression(expr ast.Expression) bool {
 	case *ast.FunctionCall:
 		return value != nil && literalRange(value) == nil && mentionsOpenLiteral(value)
 	case *ast.BinaryExpression:
-		return (value.Operator == "|>" || value.Operator == "|>>") && (OpenLiteral(value.Left) || OpenCallExpression(value.Left))
+		return (value.Operator == "|>" || value.Operator == "|>>") && (OpenLiteral(value.Left) || OpenCallExpression(value.Left)) || OpenArithmetic(value)
+	case *ast.UnaryExpression:
+		return OpenArithmetic(value)
 	case *ast.PropagationExpression:
 		return OpenCallExpression(value.Expression)
 	case *ast.UnwrapExpression:
@@ -99,7 +102,7 @@ func (c *Checker) openCallArgument(expr ast.Expression) bool {
 		case *ast.UnwrapExpression:
 			expr = value.Expression
 			continue
-		case *ast.StructLiteral, *ast.MemberAccessExpression, *ast.BinaryExpression, *ast.IfExpression, *ast.MatchExpression, *ast.BlockExpression:
+		case *ast.StructLiteral, *ast.MemberAccessExpression, *ast.BinaryExpression, *ast.IfExpression, *ast.MatchExpression, *ast.BlockExpression, *ast.UnaryExpression:
 			return true
 		case *ast.FunctionCall:
 			if len(c.writtenTypeArguments(value.TypeArguments)) != 0 {

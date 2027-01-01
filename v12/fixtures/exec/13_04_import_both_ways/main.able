@@ -1,0 +1,13 @@
+## `import` and `dynimport` of one package: two copies of its variables, the
+## same types.
+import both_ways.counter
+fn main() {
+  dynimport both_ways.counter::loaded
+  first := counter.next()
+  print(counter.count)
+  print(loaded.count)
+  print(loaded.read(first))
+  print(loaded.next() match { case m: counter.Mark => `a Mark ${m.n}`, case _ => "another type" })
+  loaded.next()
+  print(`${counter.count} ${loaded.count}`)
+}

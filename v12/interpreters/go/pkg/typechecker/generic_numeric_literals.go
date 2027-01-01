@@ -122,7 +122,7 @@ func (c *Checker) unboundedLiteralOperand(expr *ast.BinaryExpression, leftType, 
 func (c *Checker) adoptGenericLiteral(expr ast.Expression, param TypeParameterType) Type {
 	var definition *ast.FunctionDefinition
 	if n := len(c.functionGenericStack); n > 0 {
-		definition = c.functionGenericStack[n-1].def
+		definition = c.functionGenericStack[n-1]
 	}
 	c.walkGenericLiteral(expr, param, definition, false)
 	return param

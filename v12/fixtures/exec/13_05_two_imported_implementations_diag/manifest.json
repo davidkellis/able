@@ -1,0 +1,10 @@
+{
+  "description": "An error where one of two imported implementations is needed",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/13_05_two_imported_implementations_diag/main.able:11:9 typechecker: ambiguous implementations of Show for Dot: impl Show for Dot (twoimpls.one:2), impl Show for Dot (twoimpls.two:2); name an implementation, select one with `using`, or hide an import",
+      "typechecker: v12/fixtures/exec/13_05_two_imported_implementations_diag/main.able:13:18 typechecker: ambiguous implementations of Show for Dot: impl Show for Dot (twoimpls.one:2), impl Show for Dot (twoimpls.two:2); name an implementation, select one with `using`, or hide an import",
+      "typechecker: v12/fixtures/exec/13_05_two_imported_implementations_diag/main.able:12:9 typechecker: fn text constraint on T is not satisfied: Dot does not implement Show: ambiguous implementations of Show for Dot: impl Show for Dot (twoimpls.one:2), impl Show for Dot (twoimpls.two:2); name an implementation, select one with `using`, or hide an import"
+    ]
+  }
+}

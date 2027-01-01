@@ -67,7 +67,7 @@ func TestCheckedFieldAssignmentResults(t *testing.T) {
  fn bad()->i64{raise failure}
  fn run()->void{
  print(address().value=(spawn worker()).value()!!)
- do{(address().value=(spawn bad()).value()!!) or{err=>print("bad or")}}rescue{case fault:Fault=>{fault.code=19_i64;print(fault.message())}}
+ do{address().value=(spawn bad()).value()!!}rescue{case fault:Fault=>{fault.code=19_i64;print(fault.message())}}
  print(failure.code);print(box.value)
  }`, "address\n13\nfault\n19\n13\n"},
 		{"values", `struct Fault{code:i64}

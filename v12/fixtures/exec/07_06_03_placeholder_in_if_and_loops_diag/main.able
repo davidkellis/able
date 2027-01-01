@@ -1,0 +1,9 @@
+## `@` does not turn an `if` or a loop around it into a function.
+import able.std
+
+fn main() -> void {
+  print([1, 2, 3].map(if @ > 2 { "big" } else { "small" }))
+  while @ > 2 { print(1) }
+  for x in @ { print(x) }
+  print([1, 2, 3].map { x => if x > 2 { "big" } else { "small" } })
+}

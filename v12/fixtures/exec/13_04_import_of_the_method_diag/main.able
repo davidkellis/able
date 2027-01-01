@@ -1,0 +1,9 @@
+## The error for a method whose package this package does not import names the
+## import; that another package of the program imports it does not count.
+import method_imports.words
+
+fn main() -> void {
+  print(words.count("a b"))
+  print("a b".split(" "))
+  print([1, 2].map { x => x + 1 })
+}

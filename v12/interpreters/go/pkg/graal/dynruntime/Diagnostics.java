@@ -64,10 +64,14 @@ public final class Diagnostics {
             for (String position : positions[site].split("\n")) {
                 System.err.println((first ? "runtime: " : "note: ") + position +
                                    (first ? " " + message : " called from here"));
+                if (first) causes(raised(error));
                 first = false;
             }
         }
-        if (first) System.err.println("runtime: " + message);
+        if (first) {
+            System.err.println("runtime: " + message);
+            causes(raised(error));
+        }
     }
 
     private static final java.util.concurrent.atomic.AtomicBoolean overflowed = new java.util.concurrent.atomic.AtomicBoolean();
@@ -126,6 +130,7 @@ public final class Diagnostics {
         String message = errorMessage(payload);
         if (message != null) {
             System.err.println(message);
+            causes(payload);
             mainExitCode = exitStatus(payload);
         }
     }
@@ -163,6 +168,30 @@ public final class Diagnostics {
         } catch (ReflectiveOperationException unavailable) {
             return null;
         }
+    }
+
+    /** The error value of a raised exception, or null. */
+    private static Object raised(Throwable error) {
+        if (!error.getClass().getName().equals("able.prog.Raised")) return null;
+        try {
+            return error.getClass().getField("value").get(error);
+        } catch (ReflectiveOperationException unavailable) {
+            return null;
+        }
+    }
+
+    /** Prints what caused an error, the cause of that, and so on (spec 15.3). */
+    private static void causes(Object error) {
+        var seen = new java.util.IdentityHashMap<Object, Object>();
+        try {
+            while (error != null && seen.put(error, error) == null) {
+                Object cause = error.getClass().getMethod("cause").invoke(error);
+                if (cause == null || !cause.getClass().getField("ok").getBoolean(cause)) return;
+                error = cause.getClass().getField("value").get(cause);
+                String message = errorMessage(error);
+                if (message != null && !seen.containsKey(error)) System.err.println("caused by: " + message);
+            }
+        } catch (ReflectiveOperationException unavailable) { }
     }
 
     // Able's Error compiles to able.prog.Error or able.prog.I_<package>_Error.

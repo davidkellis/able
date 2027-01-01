@@ -1,0 +1,11 @@
+{
+  "description": "Arithmetic with a value of a fixed type does not fit a narrower annotation",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_02_08_arithmetic_of_fixed_type_diag/main.able:7:3 typechecker: a value of type i32 can never have type u8 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/05_02_08_arithmetic_of_fixed_type_diag/main.able:8:3 typechecker: a value of type i32 can never have type u8 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/05_02_08_arithmetic_of_fixed_type_diag/main.able:9:3 typechecker: a value of type i32 can never have type i16 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/05_02_08_arithmetic_of_fixed_type_diag/main.able:10:3 typechecker: literal -1 does not fit in u8"
+    ]
+  }
+}

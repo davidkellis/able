@@ -1,0 +1,32 @@
+## In code defined at run time a union value that becomes an interface value
+## keeps the implementation that only the union has.
+interface Show for T { fn show(self: Self) -> String }
+union Word = i32 | String
+impl Show for Word {
+  fn show(self: Self) -> String {
+    self match { case n: i32 => `number ${n}`, case s: String => `text ${s}` }
+  }
+}
+fn word() -> Word { 7 }
+
+fn main() {
+  p := dyn.def_package("union_views")!!
+  p.def([
+    "import unionviews.{Show, Word, word}",
+    "struct Held { value: Show }",
+    "fn text(x: Show) -> String { x.show() }",
+    "fn declared() { w: Word := \"a\"; text(w) }",
+    "fn called() { text(word()) }",
+    "fn annotated() { s: Show := word(); s.show() }",
+    "fn held() { h := Held { value: word() }; h.value.show() }",
+    "fn listed() { xs: Array Show := [word()]; text(xs[0]!!) }",
+    "fn spawned() { t := spawn text(word()); t.value()!! }"
+  ].join("\n"))!!
+  dynimport union_views.{declared, called, annotated, held, listed, spawned}
+  print(declared())
+  print(called())
+  print(annotated())
+  print(held())
+  print(listed())
+  print(spawned())
+}

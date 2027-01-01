@@ -30,6 +30,9 @@ func (c *Checker) implementedInterfaceArguments(expected, actual Type) ([]Type, 
 	if !ok {
 		return nil, nil, false
 	}
+	if future, task := taskType(actual); task && name == "Awaitable" {
+		return expectedArgs, []Type{futureOutcome(future.Result)}, true
+	}
 	matches, _ := c.collectImplementationMatches(actual, iface, nil)
 	if len(matches) == 0 {
 		args, ok := c.followedInterfaceArguments(expected, actual)

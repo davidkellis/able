@@ -1,0 +1,28 @@
+## `box(1).v + 5` takes the needed number type, as `1 + 5` does.
+struct Box T { v: T }
+fn box<T>(v: T) -> Box T { Box { v } }
+methods Box T { fn get(self: Self) -> T { self.v } }
+fn short(x: i16) -> i16 { x }
+
+fn main() {
+  a: u8 := box(1).v + 5
+  b: u8 := 2 * (box(3).v + 5)
+  c: i64 := box(1).get() + box(2).v
+  d: f64 := box(1).v / 2
+  e: f32 := box(1).v + 5
+  print(`${a} ${b} ${c} ${d} ${e}`)
+  print(`${short(box(1).get() + box(2).v)} ${short(-box(1).v)} ${short(-box(1).v + 3)}`)
+  n: u8 := 3
+  f: u8 := n + box(4).v
+  print(f)
+  p := dyn.def_package("open_arithmetic")!!
+  p.def([
+    "struct Box T { v: T }",
+    "fn box<T>(v: T) -> Box T { Box { v } }",
+    "fn whole() { k: u8 := box(1).v + 5; k }",
+    "fn half() { k: f64 := box(1).v / 2; k }"
+  ].join("\n"))!!
+  dynimport open_arithmetic.{whole, half}
+  print(whole())
+  print(half())
+}

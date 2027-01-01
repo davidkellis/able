@@ -1,0 +1,12 @@
+{
+  "description": "A call typed by literals alone has its default type where overloads are chosen",
+  "expect": {
+    "exit": 0,
+    "stdout": [
+      "32 32 32 32",
+      "32 32",
+      "64 64 64",
+      "[32, 32, 64]"
+    ]
+  }
+}

@@ -102,7 +102,7 @@ func (g *gen) scanDestructure(expr *ast.AssignmentExpression, pattern ast.Patter
 		}
 	}
 	if expr.Operator == ast.AssignmentDeclare && introduced == 0 && len(seen) > 0 && !g.globalDeclaration(expr) {
-		return g.fail(expr, ":= must declare a new name")
+		return g.fail(expr, "%s", redeclaredMessage(sortedKeys(seen)))
 	}
 	return nil
 }

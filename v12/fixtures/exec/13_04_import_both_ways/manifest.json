@@ -1,0 +1,13 @@
+{
+  "description": "import and dynimport of one package: separate variables, the same types",
+  "expect": {
+    "exit": 0,
+    "stdout": [
+      "1",
+      "0",
+      "100",
+      "a Mark 1",
+      "1 2"
+    ]
+  }
+}

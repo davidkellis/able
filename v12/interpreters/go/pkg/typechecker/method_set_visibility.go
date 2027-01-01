@@ -83,13 +83,21 @@ func (pc *ProgramChecker) homeMethodSets(currentPackage string) []MethodSetSpec 
 		}
 		var home []MethodSetSpec
 		for _, spec := range export.methodSets {
-			if spec.HomePackage {
+			if spec.HomePackage && !targetsPrimitive(spec) {
 				home = append(home, spec)
 			}
 		}
 		out = appendVisibleMethodSets(out, home, currentPackage)
 	}
 	return out
+}
+
+// targetsPrimitive reports the methods of a type that exists without the
+// package that declares them, such as able.text.string's for String: they take
+// an import, whatever the other packages of the program load.
+func targetsPrimitive(spec MethodSetSpec) bool {
+	_, primitive := spec.Target.(PrimitiveType)
+	return primitive
 }
 
 // outsideProgram reports a package that current's program does not load.

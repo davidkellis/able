@@ -1,0 +1,3 @@
+import twoimpls.shapes.{Dot, Show}
+impl Show for Dot { fn show(self: Self) -> String { `two ${self.v}` } }
+fn show_two(dot: Dot) -> String { dot.show() }

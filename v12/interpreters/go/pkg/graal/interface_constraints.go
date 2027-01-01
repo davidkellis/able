@@ -9,6 +9,9 @@ func bindConstraintDictionaries(value valType, classes []string, structs map[str
 		if !typeImplementsClass(value, class, structs) {
 			return valType{}, fmt.Errorf("%s does not implement %s", value, interfaceLabel(class))
 		}
+		if value.kind == kindFuture && futureIsAwaitable(value, valType{kind: kindInterface, class: class}) {
+			continue // awaited as the task it is
+		}
 		// An existential already carries its dictionary at runtime. Concrete
 		// specialization records the caller's choice in its compile-time metadata.
 		iface := interfaceLayoutForClass(ifaces, class)

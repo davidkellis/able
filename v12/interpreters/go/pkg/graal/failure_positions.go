@@ -65,7 +65,11 @@ func (g *gen) placeFailure(err error) error {
 // missingOperator reports operands without an implementation as the checker
 // does.
 func (g *gen) missingOperator(expr *ast.BinaryExpression, left valType) error {
-	if right, err := g.inferType(expr.Right); err == nil && right.kind != kindNever {
+	right, err := g.inferType(expr.Right)
+	if err != nil {
+		return err // the operand itself is wrong
+	}
+	if right.kind != kindNever {
 		return g.fail(expr, "'%s' has no implementation for %s and %s%s", expr.Operator, left, right, taskHint(left, right))
 	}
 	return g.fail(expr, "'%s' has no implementation for %s%s", expr.Operator, left, taskHint(left))

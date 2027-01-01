@@ -1,0 +1,9 @@
+{
+  "description": "an error that nobody handles is printed with its causes",
+  "expect": {
+    "exit": 1,
+    "stdout": [
+      "start"
+    ]
+  }
+}

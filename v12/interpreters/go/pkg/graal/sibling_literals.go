@@ -133,7 +133,7 @@ func (g *gen) operandContext(expr *ast.BinaryExpression) func() {
 		return func() {}
 	}
 	if !isComparison(expr.Operator) &&
-		(!arithmetic(expr.Operator) || countOperator(expr.Operator) || typechecker.UntypedNumericExpression(expr) || g.ownsPlaceholder(expr)) {
+		(!arithmetic(expr.Operator) || countOperator(expr.Operator) || typechecker.UntypedNumericExpression(expr) || g.hint.numeric() && typechecker.OpenArithmetic(expr) || g.ownsPlaceholder(expr)) {
 		return func() {}
 	}
 	previous, hinted := g.hint, g.hinted

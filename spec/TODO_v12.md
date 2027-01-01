@@ -18,11 +18,7 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 ## Silent or ambiguous
 
 - `!` and `!!` on a `void` operand. Now: accepted; `or` is refused (11.2.4).
-- `:=` in a later `def` of a dynamic package: may it redefine a variable?
-- `if @ > 2 { ... }`: is it one placeholder lambda? Now: rejected.
 - `Channel String |> new(2)`: does a pipe reach a static method? Now: no.
-- `Apply` for functions whose arity is not one.
-- A trailing lambda on a new line inside parentheses (6.9).
 - `xs.group_by(f)[key]` needs `import able.collections.hash_map`, since the
   kernel declares `HashMap` but its `Index` and its methods live there (13.5).
   Should that package count as the home of `HashMap`, or the implementations
@@ -46,20 +42,9 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
   Now: accepted, then fails when it runs.
 - A bound inside a blanket named implementation under an outer `using`
   (10.3.5). Now: the unnamed implementation.
-- May a function body use a package-level binding declared further down the file,
-  as it may call a later function? Now: rejected as undefined.
-- Import cycles: rejected, not mentioned.
 - Does `[]` in one branch of `if` or `match` take the other branch's type?
 - Character classes on multi-scalar clusters in grapheme mode. Now: every scalar
   must be in the class.
-- A raised error that leaves `main` prints `runtime: file:line:col message`;
-  15.3 says it prints the message.
-- A library package that a program imports statically and also loads by
-  `dynimport` (16.x). Now: two copies, each with its own package variables and
-  its own initialization.
-- May run-time code that imports nothing call a method of a non-kernel interface
-  (`xs.map(f)` of `Enumerable`) on a value it is given (13.5)? Now: "missing
-  field", as the interface's package is not among its dependencies.
 - The texts `<Channel>`, `<Mutex>`, `<Package>` and `<interface Iterator>` of
   values without `Display` (6.12.0; added 2026-12-29 without review).
 - `using ByLast` around a call with `using Desc`, where `Desc` itself needs an

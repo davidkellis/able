@@ -40,11 +40,12 @@ func defaultLiteralCandidates(candidates []overloadCandidate, args []ast.Express
 	return kept
 }
 
-// LiteralArgument reports a literal-only numeric argument, or an array of them.
+// LiteralArgument reports an argument whose type is open: a literal-only number,
+// an array of them, or a call or struct literal typed by them alone.
 func LiteralArgument(expr ast.Expression) bool {
 	array, ok := expr.(*ast.ArrayLiteral)
 	if !ok {
-		return untypedNumericExpression(expr)
+		return untypedNumericExpression(expr) || OpenCallExpression(expr) && !PartlyTypedCall(expr)
 	}
 	for _, element := range array.Elements {
 		if !LiteralArgument(element) {
@@ -62,6 +63,15 @@ func literalDefaultType(typ Type) Type {
 		return IntegerType{Suffix: t.Suffix}
 	case ArrayType:
 		return ArrayType{Element: literalDefaultType(t.Element)}
+	case AppliedType, StructInstanceType:
+		pattern, arguments := receiverPattern(t)
+		if pattern == nil {
+			return typ
+		}
+		for name, argument := range arguments {
+			arguments[name] = literalDefaultType(argument)
+		}
+		return substituteType(pattern, arguments)
 	}
 	return typ
 }

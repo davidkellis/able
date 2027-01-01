@@ -1,0 +1,14 @@
+{
+  "description": "A union's own implementation goes along with its value in code defined at run time",
+  "expect": {
+    "exit": 0,
+    "stdout": [
+      "text a",
+      "number 7",
+      "number 7",
+      "number 7",
+      "number 7",
+      "number 7"
+    ]
+  }
+}

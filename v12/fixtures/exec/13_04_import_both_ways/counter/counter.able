@@ -1,0 +1,4 @@
+struct Mark { n: i32 }
+count := 0
+fn next() -> Mark { count += 1; Mark { n: count } }
+fn read(mark: Mark) -> i32 { mark.n * 100 + count }

@@ -1,0 +1,26 @@
+## Code defined at run time cannot give a type a second equality.
+struct Coin { value: i32 }
+impl Eq for Coin { fn eq(self: Self, other: Coin) -> bool { self.value == other.value } }
+
+fn main() {
+  p := dyn.def_package("second_equality")!!
+  p.def([
+    "struct S { a: i32 }",
+    "impl Eq for S { fn eq(self: Self, other: S) -> bool { true } }",
+    "fn same() { S { a: 1 } == S { a: 2 } }"
+  ].join("\n"))!!
+  dynimport second_equality.{same}
+  p.def("impl PartialEq S for S { fn eq(self: Self, other: S) -> bool { false } }") or { e => print(e.message()) }
+  print(same())
+  q := dyn.def_package("foreign_equality")!!
+  q.def("import oneequality.{Coin}\nimpl PartialEq Coin for Coin { fn eq(self: Self, other: Coin) -> bool { false } }") or { e => print(e.message()) }
+  ## A name, or another right operand, makes no second equality.
+  q.def([
+    "import oneequality.{Coin}",
+    "Never = impl PartialEq Coin for Coin { fn eq(self: Self, other: Coin) -> bool { false } }",
+    "impl PartialEq i32 for Coin { fn eq(self: Self, other: i32) -> bool { self.value == other } }",
+    "fn tests() { [Coin { value: 1 } == Coin { value: 1 }, Coin { value: 1 } == 1] }"
+  ].join("\n"))!!
+  dynimport foreign_equality.{tests}
+  print(tests())
+}

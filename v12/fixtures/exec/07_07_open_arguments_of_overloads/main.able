@@ -1,0 +1,31 @@
+## Where overloads are chosen, `box(7)` is a `Box i32`, as 7 is an i32.
+struct Box T { v: T }
+fn box<T>(v: T) -> Box T { Box { v } }
+
+fn width(b: Box i64) -> i32 { 64 }
+fn width(b: Box i32) -> i32 { 32 }
+fn listed(b: Array i64) -> i32 { 64 }
+fn listed(b: Array i32) -> i32 { 32 }
+fn optional(b: ?(Box i64)) -> i32 { 64 }
+fn optional(b: ?(Box i32)) -> i32 { 32 }
+methods Box T {
+  fn wide(self: Self, b: Box i64) -> i32 { 64 }
+  fn wide(self: Self, b: Box i32) -> i32 { 32 }
+}
+
+fn main() {
+  n: i64 := 3
+  print(`${width(box(7))} ${width(Box { v: 7 })} ${listed([7])} ${listed([box(7).v])}`)
+  print(`${optional(box(7))} ${box("a").wide(box(7))}`)
+  print(`${width(box(7_i64))} ${width(box(n))} ${box("a").wide(box(n))}`)
+  p := dyn.def_package("open_overloads")!!
+  p.def([
+    "struct Box T { v: T }",
+    "fn box<T>(v: T) -> Box T { Box { v } }",
+    "fn width(b: Box i64) -> i32 { 64 }",
+    "fn width(b: Box i32) -> i32 { 32 }",
+    "fn all() { [width(box(7)), width(Box { v: 7 }), width(box(7_i64))] }"
+  ].join("\n"))!!
+  dynimport open_overloads.{all}
+  print(all())
+}

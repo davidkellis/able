@@ -1,0 +1,12 @@
+{
+  "description": "try_map keeps nil results and stops at an error",
+  "expect": {
+    "exit": 0,
+    "stdout": [
+      "[1, nil, 3]",
+      "invalid digit in i64 literal: \"x\"",
+      "[]",
+      "[4]"
+    ]
+  }
+}

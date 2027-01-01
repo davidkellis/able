@@ -1,0 +1,12 @@
+{
+  "description": "A type has one equality in code defined at run time too",
+  "expect": {
+    "exit": 0,
+    "stdout": [
+      "line 1: S already has an equality (Eq): Eq includes PartialEq, so keep one of the two or give this one a name (spec 14.1.5)",
+      "true",
+      "line 2: Coin already has an equality (Eq in oneequality): Eq includes PartialEq, so keep one of the two or give this one a name (spec 14.1.5)",
+      "[true, true]"
+    ]
+  }
+}

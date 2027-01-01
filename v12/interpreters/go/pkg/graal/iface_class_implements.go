@@ -19,6 +19,9 @@ func typeImplementsClass(got valType, class string, structs map[string]*structLa
 	if got.kind == kindInterface && (got.class == class || ifaceExtends(got.class, class)) {
 		return true
 	}
+	if futureIsAwaitable(got, valType{kind: kindInterface, class: class}) {
+		return true
+	}
 	defer seekImplementation(got, class)()
 	// Reject unrelated interfaces before checking package visibility and captured evidence.
 	for _, layout := range implementationLayoutsFor(got, structs) {

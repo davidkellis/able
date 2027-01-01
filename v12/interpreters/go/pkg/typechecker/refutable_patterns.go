@@ -252,7 +252,8 @@ func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Patte
 	if isFloatType(value) && isIntegerType(annotation) {
 		return annotation, true // a float literal never adopts an integer type
 	}
-	if containsUntypedNumericLiteral(rhs) && typeMentionsNumber(value, 0) && typeMentionsNumber(annotation, 0) {
+	_, scalar := primitiveNumericTarget(value)
+	if (!scalar || untypedNumericExpression(rhs)) && containsUntypedNumericLiteral(rhs) && typeMentionsNumber(value, 0) && typeMentionsNumber(annotation, 0) {
 		return nil, false // the literal's numbers adopt the annotation's (spec 6.1.1)
 	}
 	if from, ok := primitiveNumericTarget(value); ok {

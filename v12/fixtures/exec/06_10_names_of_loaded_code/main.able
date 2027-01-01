@@ -1,0 +1,21 @@
+## Code loaded at run time follows the rules of a file: one `:=` for a name in
+## a scope, and its own imports.
+import able.std
+
+fn main() -> void {
+  p := dyn.def_package("counting")!!
+  p.def("count := 1\nfn read() -> i32 { count }")!!
+  p.def("count := 5") or { e => print(e.message()) }
+  p.def("count = 7")!!
+  print(p.eval("read()"))
+  p.def("a := 1\na := 2") or { e => print(e.message()) }
+  p.def("fn f() -> i32 { b := 1; b := 2; b }") or { e => print(e.message()) }
+  print(dyn.eval("c := 1\nc := 2\nc") match { case e: Error => e.message(), case v => v })
+
+  loaded := dyn.def_package("loaded")!!
+  loaded.def("fn words() -> String { \"a b\".split(\" \").join(\"-\") }") or { e => print(e.message()) }
+  loaded.eval("words()") match { case e: Error => print(e.message()), case text => print(text) }
+  loaded.def("fn more() -> Array i32 { [1].map { x => x + 1 } }") or { e => print(e.message()) }
+  loaded.def("import able.std\nfn words() -> String { \"a b\".split(\" \").join(\"-\") }")!!
+  print(loaded.eval("words()"))
+}

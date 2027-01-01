@@ -137,10 +137,8 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 			Node:    expr.Object,
 		})
 	}
-
-	result := wrapResult(UnknownType{})
-	c.infer.set(expr, result)
-	return diags, result
+	c.infer.set(expr, UnknownType{})
+	return diags, UnknownType{}
 }
 
 // checkIndexAssignment checks `object[index] = value` and its compound forms.
