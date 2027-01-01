@@ -1,0 +1,14 @@
+{
+  "description": "The same in code defined at run time",
+  "expect": {
+    "stdout": [
+      "x",
+      "P6",
+      "6",
+      "q",
+      "5",
+      "true"
+    ],
+    "exit": 0
+  }
+}

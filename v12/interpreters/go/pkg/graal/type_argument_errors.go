@@ -196,5 +196,5 @@ func placeError(file string, node ast.Node, err error) error {
 		placed.locate(file, node)
 		return err
 	}
-	return fmt.Errorf("%s:%d: %w", file, lineOf(node), err)
+	return fmt.Errorf("%s:%d: %w", sourceFile(node, file), lineOf(node), err)
 }

@@ -16,6 +16,9 @@ func ExpandDerivedImplementations(program *Program) error {
 	for _, module := range packages {
 		derive.ExpandConstructorTargets(module, packages)
 	}
+	for _, module := range packages {
+		derive.FillImplementationTypes(module, packages)
+	}
 	for _, module := range program.Modules {
 		if module != nil {
 			if err := derive.ExpandPackage(module.AST, packages, module.NodeOrigins); err != nil {

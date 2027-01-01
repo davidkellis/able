@@ -162,7 +162,7 @@ func TestGenericNamedUnionMemberAccessRecordsMethodSelection(t *testing.T) {
 }
 
 // A bare self is an error (spec §9.2): `self: Self` or `fn #name` is required.
-func TestMethodsDefinitionRejectsUntypedSelf(t *testing.T) {
+func TestMethodsDefinitionTypesUntypedSelf(t *testing.T) {
 	checker := New()
 	structDef := ast.StructDef(
 		"Channel",
@@ -196,12 +196,12 @@ func TestMethodsDefinitionRejectsUntypedSelf(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 1 || !strings.Contains(diags[0].Message, "`self` needs a type") {
-		t.Fatalf("expected one untyped-self diagnostic, got %v", diags)
+	if len(diags) != 0 {
+		t.Fatalf("self without a type is a Self, got %v", diags)
 	}
 }
 
-func TestImplementationRejectsUntypedSelf(t *testing.T) {
+func TestImplementationTypesUntypedSelf(t *testing.T) {
 	checker := New()
 	iface := ast.Iface(
 		"Show",
@@ -263,8 +263,8 @@ func TestImplementationRejectsUntypedSelf(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 1 || !strings.Contains(diags[0].Message, "`self` needs a type") {
-		t.Fatalf("expected one untyped-self diagnostic, got %v", diags)
+	if len(diags) != 0 {
+		t.Fatalf("self without a type is a Self, got %v", diags)
 	}
 }
 

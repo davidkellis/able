@@ -13,6 +13,7 @@ type ModuleDiagnostic struct {
 	Files      []string
 	Diagnostic Diagnostic
 	Source     SourceHint
+	Notes      []NoteHint
 }
 
 // SourceHint provides a best-effort reference to the originating file.
@@ -38,10 +39,14 @@ func DescribeModuleDiagnostic(diag ModuleDiagnostic) string {
 	if diag.Diagnostic.Severity == SeverityWarning {
 		prefix = "warning: typechecker: "
 	}
+	text := prefix + message
 	if location != "" {
-		return fmt.Sprintf("%s%s %s", prefix, location, message)
+		text = fmt.Sprintf("%s%s %s", prefix, location, message)
 	}
-	return fmt.Sprintf("%s%s", prefix, message)
+	for _, note := range diag.Notes {
+		text += "\n" + strings.TrimSpace("note: "+formatSourceHint(note.Source)) + " " + note.Message
+	}
+	return text
 }
 
 func formatSourceHint(hint SourceHint) string {
@@ -188,6 +193,8 @@ type CheckResult struct {
 	Literals     map[string]LiteralTypeMap
 	// Returns holds, per package, what InferredReturns gives.
 	Returns map[string]LiteralTypeMap
+	// Instances has the facts about functions with untyped parameters.
+	Instances []*UntypedInstance
 	// Failures maps each package to what `!`, `!!` and `or` in generic code take
 	// for a failure.
 	Failures map[string]map[ast.Node]DeclaredFailure

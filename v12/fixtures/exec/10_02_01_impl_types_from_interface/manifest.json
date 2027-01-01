@@ -1,0 +1,19 @@
+{
+  "description": "An implementation leaves out the types that its interface says, and self needs none",
+  "expect": {
+    "stdout": [
+      "n3",
+      "#{a: 2}",
+      "[6, 1]",
+      "[2, 1]",
+      "-1",
+      "3",
+      "4",
+      "2",
+      "true",
+      "D",
+      "false"
+    ],
+    "exit": 0
+  }
+}

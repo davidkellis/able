@@ -1,0 +1,23 @@
+package main
+import able.std
+
+## A function without parameter types is checked for each kind of arguments that
+## it is called with; the call is named (spec 7.1.1).
+
+struct P { name: String }
+fn twice(x) { x + x }
+fn outer(x) { twice(x) }
+fn show(x) { x.name }
+fn first(xs, p) { p(xs[0]!!) }
+fn own(x) { y: String := 3; x + y }
+fn unused(x) { x + missing }
+methods P { fn add(self, n) { self.name + n } }
+fn main() -> void {
+  print(twice(2)); print(twice(true)); print(outer(false))
+  print(show(P { name: "p" })); print(show(3))
+  n: String := twice(3)
+  print(first([1], { x => x.len() }))
+  print(P { name: "p" }.add(1))
+  print(own(1))
+  print(twice(2.5)); print(twice(3)); print(twice(nil))
+}

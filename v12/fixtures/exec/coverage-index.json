@@ -1521,5 +1521,9 @@
   {"id": "exec/05_02_07_typed_patterns_test_diag", "status": "seeded", "spec_sections": ["5.2.8", "11.3"], "focus": "A test for a number type the value cannot have is impossible, and the message says how to convert"},
   {"id": "exec/05_02_07_dynamic_typed_patterns_test", "status": "seeded", "spec_sections": ["5.2.7", "6.10"], "focus": "The rule for typed patterns in code compiled at run time"},
   {"id": "exec/11_03_failure_text", "status": "seeded", "spec_sections": ["11.3"], "focus": "spec 11.3.2: Failure, an error that is only a text, is in scope without an import"},
-  {"id": "exec/06_01_01_literal_beside_other_operands", "status": "seeded", "spec_sections": ["6.1.1"], "focus": "a literal beside a value with several operator implementations takes the one for numbers"}
+  {"id": "exec/06_01_01_literal_beside_other_operands", "status": "seeded", "spec_sections": ["6.1.1"], "focus": "a literal beside a value with several operator implementations takes the one for numbers"},
+  {"id": "exec/07_01_01_untyped_parameters", "status": "seeded", "spec_sections": ["7.1.1", "7.1.2"], "focus": "parameters without types: results, function literals, recursion, methods"},
+  {"id": "exec/07_01_01_untyped_calls_diag", "status": "seeded", "spec_sections": ["7.1.1"], "focus": "errors of an untyped body at the call, with notes"},
+  {"id": "exec/10_02_01_impl_types_from_interface", "status": "seeded", "spec_sections": ["9.2", "10.2.1"], "focus": "types of impl methods from the interface, self without a type"},
+  {"id": "exec/10_02_01_dynamic_impl_types_from_interface", "status": "seeded", "spec_sections": ["10.2.1", "6.10"], "focus": "the same in loaded code"}
 ]

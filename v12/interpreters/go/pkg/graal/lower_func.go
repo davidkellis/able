@@ -252,6 +252,8 @@ func (g *gen) lambdaType(lambda *ast.LambdaExpression) (valType, error) {
 	written := lambda
 	if contextual := g.contextualLambdas[lambda]; contextual != nil {
 		lambda = contextual
+	} else if typed := g.instanceLambda(lambda); typed != nil {
+		lambda = typed
 	}
 	if lambda == nil {
 		return valType{}, g.fail(lambda, "this function is not lowered yet")
@@ -332,6 +334,8 @@ func (g *gen) emitLambda(lambda *ast.LambdaExpression) (valType, error) {
 	localName := fixedLocalName(lambda)
 	if contextual := g.contextualLambdas[lambda]; contextual != nil {
 		lambda = contextual
+	} else if typed := g.instanceLambda(lambda); typed != nil {
+		lambda = typed
 	}
 	if lambda == nil || len(lambda.GenericParams) != 0 || len(lambda.WhereClause) != 0 {
 		return valType{}, g.fail(lambda, "this function is not lowered yet")

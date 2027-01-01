@@ -98,3 +98,13 @@ func describeCompileFailure(err error) string {
 	}
 	return fmt.Sprintf("typechecker: %s:%s %s", file, match[2], message)
 }
+
+// failureFile is the file of node: a function of several files' package, or a
+// copy of one for its callers, may not say it itself.
+func (g *gen) failureFile(node ast.Node) string {
+	file := g.file
+	if g.fn != nil && g.fn.fn != nil {
+		file = sourceFile(g.fn.fn, file)
+	}
+	return sourceFile(node, file)
+}

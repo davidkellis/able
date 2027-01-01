@@ -405,14 +405,12 @@ func (c *Checker) speculativeBodyResult(env *Environment, def *ast.FunctionDefin
 }
 
 // InferredReturns exposes, for the last checked module, the inferred return
-// types of generic functions and of methods, keyed by the function's name.
+// types of functions and methods, keyed by the function's name.
 func (c *Checker) InferredReturns() LiteralTypeMap { return c.returnTypes }
 
 // publishInferredReturn makes callers see def's return type.
 func (c *Checker) publishInferredReturn(def *ast.FunctionDefinition, ret Type) {
-	if len(sourceCallTypeParameters(c.functionDecls[def])) != 0 || c.methodOwners[def] != nil {
-		c.returnTypes[def.ID] = LiteralType{File: c.nodeOrigins[def], Type: ret}
-	}
+	c.returnTypes[def.ID] = LiteralType{File: c.nodeOrigins[def], Type: ret}
 	if owner := c.methodOwners[def]; owner != nil {
 		c.publishMethodReturn(def, owner, ret)
 		return

@@ -182,6 +182,11 @@ type InterfaceDefinition struct {
 }
 
 func NewInterfaceDefinition(id *Identifier, signatures []*FunctionSignature, generics []*GenericParameter, selfTypePattern TypeExpression, whereClause []*WhereClauseConstraint, baseInterfaces []TypeExpression, isPrivate bool) *InterfaceDefinition {
+	for _, signature := range signatures {
+		if signature != nil {
+			typeSelf(signature.Params)
+		}
+	}
 	return &InterfaceDefinition{nodeImpl: newNodeImpl(NodeInterfaceDefinition), ID: id, Signatures: signatures, GenericParams: generics, SelfTypePattern: selfTypePattern, WhereClause: whereClause, BaseInterfaces: baseInterfaces, IsPrivate: isPrivate}
 }
 
@@ -250,6 +255,7 @@ type DerivedField struct {
 }
 
 func NewImplementationDefinition(interfaceName *Identifier, targetType TypeExpression, definitions []*FunctionDefinition, implName *Identifier, generics []*GenericParameter, interfaceArgs []TypeExpression, whereClause []*WhereClauseConstraint, isPrivate bool) *ImplementationDefinition {
+	typeSelfOf(definitions)
 	return &ImplementationDefinition{nodeImpl: newNodeImpl(NodeImplementationDefinition), InterfaceName: interfaceName, TargetType: targetType, Definitions: definitions, ImplName: implName, GenericParams: generics, InterfaceArgs: interfaceArgs, WhereClause: whereClause, IsPrivate: isPrivate}
 }
 
@@ -266,6 +272,7 @@ type MethodsDefinition struct {
 }
 
 func NewMethodsDefinition(targetType TypeExpression, definitions []*FunctionDefinition, generics []*GenericParameter, whereClause []*WhereClauseConstraint) *MethodsDefinition {
+	typeSelfOf(definitions)
 	return &MethodsDefinition{nodeImpl: newNodeImpl(NodeMethodsDefinition), TargetType: targetType, Definitions: definitions, GenericParams: generics, WhereClause: whereClause}
 }
 
@@ -445,4 +452,25 @@ type ExternFunctionBody struct {
 
 func NewExternFunctionBody(target HostTarget, signature *FunctionDefinition, body string) *ExternFunctionBody {
 	return &ExternFunctionBody{nodeImpl: newNodeImpl(NodeExternFunctionBody), Target: target, Signature: signature, Body: body}
+}
+
+// typeSelfOf gives the first parameter `self` of methods, `fn get(self)`, the
+// type Self when it is written without one (spec 9.2).
+func typeSelfOf(definitions []*FunctionDefinition) {
+	for _, method := range definitions {
+		if method != nil && !method.IsMethodShorthand {
+			typeSelf(method.Params)
+		}
+	}
+}
+
+func typeSelf(params []*FunctionParameter) {
+	if len(params) == 0 || params[0] == nil || params[0].ParamType != nil {
+		return
+	}
+	if name, ok := params[0].Name.(*Identifier); ok && name != nil && name.Name == "self" {
+		typ := Ty("Self")
+		SetSpan(typ, name.Span())
+		params[0].ParamType = typ
+	}
 }

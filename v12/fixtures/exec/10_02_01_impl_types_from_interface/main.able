@@ -1,0 +1,30 @@
+package main
+import able.std
+import able.collections.hash_map.{HashMap}
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+interface Plain A for F _ { fn plain(self: F A, f: A -> B, seed: B) -> Array B }
+struct W T { v: T }
+impl Functor A for W { fn fmap(self, f) { W { v: f(self.v) } } }
+impl Functor V for HashMap K { fn fmap(self, f) { out := HashMap.new(); for e in self { out[e.key] = f(e.value) }; out } }
+impl Plain A for W { fn plain(self, f, seed) { [f(self.v), seed] } }
+impl Plain A for Array { fn plain(self, f: A -> C, seed) -> Array C { self.map(f).concat([seed]) } }
+interface Cmp for T { fn cmpp(self, other: Self, by: (Self, Self) -> i32) -> i32 }
+impl Cmp for i32 { fn cmpp(self, other, by) { by(self, other) } }
+interface Conv T for S { fn conv(self, def: ?T) -> T }
+impl Conv String for i32 { fn conv(self, def) { def or { `${self}` } } }
+interface Base for T { fn base(self, n: i64) -> String }
+interface Derived for T : Base { fn derived(self, a: Array i32) -> i64 }
+struct D
+impl Derived for D { fn base(self, n) { `${n}` } fn derived(self, a) { a.len() } }
+interface Keyed for T { fn put<K>(self, k: K, other: K) -> bool where K: Eq }
+impl Keyed for D { fn put(self, k, other) { k == other } }
+impl Ord for D { fn cmp(self, other) { Equal } }
+impl Display for D { fn to_string(self) { "D" } }
+impl Iterator i32 for D { fn next(self) { IteratorEnd } }
+fn main() -> void {
+  print(W { v: 3 }.fmap({ n => `n${n}` }).v)
+  m := #{"a": 1}
+  print(m.fmap { n => n + 1 })
+  print(W { v: 3 }.plain({ n => n * 2 }, 1)); print([1].plain({ n => n * 2 }, 1))
+  print(3.cmpp(4, { a, b => a - b })); print(3.conv(nil)); x := D; print(x.base(4)); print(x.derived([1, 2])); print(x.put("a", "a")); print(x); print(x < x)
+}

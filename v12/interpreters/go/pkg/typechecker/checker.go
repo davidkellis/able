@@ -141,10 +141,12 @@ type Checker struct {
 	methodOwners     map[*ast.FunctionDefinition]ast.Statement
 	// implicitMembers holds the member access each `#name` stands for
 	// (implicit_members.go).
-	implicitMembers map[*ast.ImplicitMemberExpression]*ast.MemberAccessExpression
-	bodyResults     map[*ast.FunctionDefinition]Type
-	entryModule     bool
-	bodySelf        *bodySelfTypes // interface_default_bodies.go
+	implicitMembers  map[*ast.ImplicitMemberExpression]*ast.MemberAccessExpression
+	bodyResults      map[*ast.FunctionDefinition]Type
+	untyped          *untypedFunctions // untyped_calls.go
+	fileDesignations map[string]*designationSet
+	entryModule      bool
+	bodySelf         *bodySelfTypes // interface_default_bodies.go
 }
 
 // DiagnosticSeverity conveys the diagnostic level.
@@ -169,6 +171,8 @@ const (
 type DiagnosticNote struct {
 	Message string
 	Node    ast.Node
+	// Path is the node's file when it may be in another package.
+	Path string
 }
 
 // Diagnostic represents a type-checking error or warning.
@@ -178,6 +182,8 @@ type Diagnostic struct {
 	Message  string
 	Node     ast.Node
 	Notes    []DiagnosticNote
+	// cause is the message without the call that it is reported at.
+	cause string
 }
 
 type exportRecord struct {
@@ -357,7 +363,14 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.designations = nil
 	fileDesignations, designationDiags := c.topLevelDesignations(env, module)
 	diagnostics = append(diagnostics, designationDiags...)
+	c.fileDesignations = fileDesignations
+	if c.untyped == nil {
+		c.untyped = newUntypedFunctions()
+	}
+	c.noteUntypedFunctions(module)
+	c.untyped.trial = true
 	diagnostics = append(diagnostics, c.inferModuleReturns(env, module, fileDesignations)...)
+	c.untyped.trial = false
 	// What runs at start-up comes first: functions and methods see the
 	// package's variables wherever they stand (package_variables.go).
 	found := make([][]Diagnostic, len(module.Body))

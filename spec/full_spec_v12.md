@@ -2808,7 +2808,7 @@ fn Identifier[<GenericParamList>] ([ParameterList]) [-> ReturnType] [where <Cons
 -   **`Identifier`**: The function name (e.g., `add`, `process_data`).
 -   **`[<GenericParamList>]`**: Optional **comma-delimited** generic parameters and constraints enclosed in angle brackets (e.g., `<T>`, `<T: Display>`, `<A, B, C>`). Constraints can be specified inline here or in the `where` clause. `F _` declares a parameter that stands for a type with an open place, such as `Array` (§7.1.6).
 -   **`([ParameterList])`**: Required parentheses enclosing the parameter list.
-    -   **`ParameterList`**: Comma-separated list of parameters, each defined as `Identifier: Type` (e.g., `a: i32`, `user: User`). Type annotations are generally required unless future inference rules allow omission.
+    -   **`ParameterList`**: Comma-separated list of parameters, each defined as `Identifier: Type` (e.g., `a: i32`, `user: User`) or as `Identifier` alone. A parameter without a type takes the type of the argument at each call (see **Parameters without types** below). `self` is the exception: as the first parameter in `methods`, `impl` and `interface` it has the type `Self` (§9.2).
     -   May be empty: `()`.
 -   **`[-> ReturnType]`**: Optional return type annotation. If omitted, a method of an `impl` takes the interface's return type (§10.2.1); otherwise the return type is inferred from the body's final expression or explicit `return` statements, together with every failure the body propagates with `!` (§11.2.2). If the body's last expression evaluates to `void` (e.g., a loop or a function that performs only side effects), there's no explicit `return`, and nothing propagates, the return type is `void`. `main` is the exception: its omitted return type means `void` (§15.2). If the function is intended to return no data, use `-> void`. When the declared return type is `void`, the value of the last expression (or any explicit `return` expression) is ignored and the function is considered to return `void`.
     -   **Recursion.** Functions with omitted return types that call one another, directly or through a cycle of such functions, have their return types inferred together when at least one of them is called from outside the cycle; that call's argument types instantiate any generic members. Each member's return type is the smallest type containing every result its body produces (final expression, `return` values, and failures propagated with `!`, §11.2.2), where a call to a cycle member contributes that member's current return type; the types are recomputed until none grows. A member whose every path recurses into the cycle has return type `void`. If the types would grow without bound (`fn f(n: i32) { if n == 0 { 0 } else { [f(n - 1)] } }`), the cycle is a compile-time error and needs an annotation. If no member is called from outside the cycle, at least one member must declare its return type (compile-time error otherwise).
@@ -2818,6 +2818,24 @@ fn Identifier[<GenericParamList>] ([ParameterList]) [-> ReturnType] [where <Cons
         fn odd(n: i32)  { if n == 0 { false } else { even(n - 1) } } ## inferred bool
         fn main() { print(even(10)) }
         ```
+-   **Parameters without types.** A function, a method of a `methods` block and a function declared in a block may leave the types of parameters out. Such a function is checked and compiled for each kind of arguments that it is called with, as if their types were written:
+
+        ```able
+        fn twice(x) { x + x }
+        fn find(xs, wanted) { for x in xs { if wanted(x) { return x } }; nil }
+
+        twice(3)                         ## 6, an i32
+        twice("ab")                      ## "abab", a String
+        find([1, 5], { x => x > 4 })     ## ?i32
+        ## twice(true)                   ## error: twice(true): '+' has no implementation for bool and bool
+        ```
+
+    -   **Each call has its own types.** The types of one call say nothing about another one. A number literal without a suffix has its default type (§6.1.1). The result type, unless it is written, is that of the body with these types, so `twice(3)` is an `i32` and `twice("ab")` a `String`; recursive functions find it as described above.
+    -   **Function literals.** A literal without types that is given to such a parameter takes the types that the body calls it with: in `find([1, 5], { x => x > 4 })`, `x` is an `i32`. This also holds when the body passes the function on, to a parameter with a type or to another function without types. If the body never says it, or calls the function with several types, the literal needs its types written.
+    -   **Errors.** What is wrong in the body for the types of a call is an error at that call. The message begins with the call, and a note names the place in the body and the types; if the body failed in a further call of this kind, a note names each of them. What is wrong whatever the arguments are, such as a name that does not exist, is an error in the body, also when nothing calls the function.
+    -   **Generic callers.** In `fn g<T>(x: T) { twice(x) }` the type of the argument is not known until `g` is called. The body of `twice` is then checked when the program is built, and an error is reported in the body.
+    -   An exported function may leave types out as well: the other package's calls are checked in the same way, and a note points into the library's source. The types are part of what a reader learns from a signature, so the standard library writes them, and its style guide asks other libraries to.
+    -   The methods of an `interface` write their types, `self` excepted: nothing calls them with one kind of argument. The methods of an `impl` take the types that they leave out from the interface (§10.2.1). `extern` functions write theirs (§16).
 -   **`[where <ConstraintList>]`**: Optional clause placed after the return type (or parameter list if no return type) to specify constraints on `GenericParamList`.
 -   **`{ ExpressionList }`**: The function body block. Contains one or more expressions separated by newlines or semicolons.
     -   **Return Value**: The value of the *last expression* in `ExpressionList` is implicitly returned, *unless* an explicit `return` statement is encountered.
@@ -3098,6 +3116,13 @@ sum_all = { xs: Array i32 =>
   total
 }
 ```
+
+A lambda without types takes them from where it stands: from an expected function
+type, which may also be the only member with its number of parameters of a union, an
+option or a result (`String | (i32 -> i32)`); from the elements beside it in an array
+or map literal that have a function type of their own (`[{ x: i32 => x + 1 },
+{ x => x * 2 }]`); or from the calls that a function without parameter types makes of
+it (§7.1.1).
 
 An unannotated lambda stored in a local binding is monomorphic, whether the
 binding is introduced by `:=` or by the implicit-declaration behavior of `=`.
@@ -4032,7 +4057,7 @@ Within a `methods TypeName { ... }` block:
 1.  **Method-style functions (first param `Self`):** Operate on an instance of `TypeName`. Defined using:
     *   Explicit `self`: `fn method_name(self: Self, ...) { ... }`
     *   Shorthand `fn #`: `fn #method_name(...) { ... }` (implicitly adds `self: Self` as the first parameter). See Section [7.6.2](#762-implicit-self-parameter-definition-fn-method).
-    *   A first parameter named `self` without a type (`fn close(self)`) is a compile-time error in `methods` and `impl` blocks: write `self: Self` or use `fn #close()`.
+    *   `self` needs no type: a first parameter named `self` without one (`fn close(self)`) has the type `Self`, in `methods`, `impl` and `interface` blocks alike. `self: Self` means the same.
     *   The first parameter's name does not matter; its type does. It counts as `Self` when written `Self` or as a type that resolves to the same type as `Self` (`fn focus(opts: Options)` in `methods Options`, `fn get(b: Box T)` in `methods Box T`). A first parameter of any other type (`fn tag(self: String)` in `methods Options`) makes a type-qualified function, whatever its name.
     *   `Self` refers to `TypeName` (with its generic arguments, if any).
     *   **Export/name:** Unless marked `private`, these export under the unqualified name (`method_name`) and are eligible for method-call sugar/UFCS when the name is in scope.
@@ -4241,7 +4266,7 @@ interface InterfaceName [GenericParamList] for SelfTypePattern [where <Constrain
 -   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on generic parameters used in `GenericParamList` or `SelfTypePattern`.
 -   **`{ [FunctionSignatureList] }`**: Block containing function signatures (methods).
     *   Each signature follows `fn name[<MethodGenerics>]([Param1: Type1, ...]) -> ReturnType;`.
-    *   Methods can be instance methods (typically taking `self: Self` as the first parameter) or static methods (no `self: Self` parameter).
+    *   Methods can be instance methods (typically taking `self`, which is a `Self`, as the first parameter) or static methods (no such parameter).
     *   Interface definitions may include default method implementations: `fn name(...) { ... }`. Implementations of the interface are allowed to override these default definitions.
     *   The list may be empty. Such an interface states a promise that no signature can express. It is implemented like any other, never by accident, and serves as a bound, as a base and as a type.
         ```able
@@ -4441,7 +4466,12 @@ Provides bodies for interface methods. Can use `fn #method` shorthand if desired
         *   If interface is `for Array T`, `Target` must be `Array U` (where `U` might be constrained).
     *   If the interface was defined using `interface ... { ... }` (without `for`), the `Target` **must not** be a bare type constructor (like `Array` or `Map K _`). It must be a concrete type (e.g., `i32`, `Point`), a fully bound generic type (e.g., `Array i32`), or a type variable `T` constrained elsewhere. Implementing such an interface for a type constructor requires the interface to use the `for M _` pattern. **Compile-time error:** Attempting to `impl InterfaceWithoutFor for TypeConstructor` is an error.
 -   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `ImplGenericParams`.
--   **`{ [ConcreteFunctionDefinitions] }`**: Block containing the full definitions (`fn name(...) { body }`) for all functions required by the interface (unless they have defaults). Signatures must match. May override defaults. A method that leaves out its result type takes the interface's, with the interface arguments put in; the body is then checked against it, as if it were written. Parameters always need their types.
+-   **`{ [ConcreteFunctionDefinitions] }`**: Block containing the full definitions (`fn name(...) { body }`) for all functions required by the interface (unless they have defaults). Signatures must match. May override defaults. A method that leaves out its result type takes the interface's, with the interface arguments put in; the body is then checked against it, as if it were written. So do parameters: one without a type has the type of the interface's parameter in the same place, with the interface arguments, the implementing type and the method's own type parameters put in, and `self` is a `Self`. The types may come from a base interface (§10.1.5), and their names need not be imported.
+    ```able
+    interface Shape for T { fn scale(self, by: f64, unit: Unit) -> Self }
+    impl Shape for Square { fn scale(self, by, unit) { Square { side: self.side * by } } }
+    ```
+    A type that is written must be the interface's.
     ```able
     interface Source V for S { fn pull(self: Self) -> V }
     impl Source i64 for Ones { fn pull(self: Self) { 1 } }   ## -> i64, so the literal is an i64

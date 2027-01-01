@@ -20,7 +20,7 @@ func isVoidType(t Type) bool {
 func (c *Checker) checkFunctionDefinition(env *Environment, def *ast.FunctionDefinition) []Diagnostic {
 	mark := len(c.pendingLocals)
 	diags := c.checkFunctionDefinitionBody(env, def)
-	return append(diags, c.undeterminedLocalDiagnostics(mark)...)
+	return append(diags, c.undeterminedBodyLocals(def, mark)...)
 }
 
 func (c *Checker) checkFunctionDefinitionBody(env *Environment, def *ast.FunctionDefinition) []Diagnostic {

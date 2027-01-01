@@ -224,11 +224,14 @@ func fixtureDiagnostics(lines []string, fixture string) []string {
 		if strings.HasPrefix(line, "source checking failed with ") {
 			continue
 		}
-		if prefix, rest, ok := strings.Cut(line, " "); ok && prefix == "typechecker:" {
+		if prefix, rest, ok := strings.Cut(line, " "); ok && (prefix == "typechecker:" || prefix == "note:") {
 			if _, inside, found := strings.Cut(rest, fixture+"/"); found && !strings.Contains(strings.TrimSuffix(rest, inside), ": ") {
 				rest = inside
 			}
 			line = fixtureDiagnosticPackage.ReplaceAllString(rest, "$1$2")
+			if prefix == "note:" {
+				line = "note: " + line
+			}
 		}
 		out = append(out, line)
 	}
