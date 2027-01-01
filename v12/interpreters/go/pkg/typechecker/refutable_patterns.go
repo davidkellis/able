@@ -399,6 +399,9 @@ func neverHolds(value, annotation Type, rhs ast.Expression) bool {
 	element, array := arrayElementType(annotation)
 	if got, ok := arrayElementType(value); ok && array {
 		_, written := rhs.(*ast.ArrayLiteral)
+		if union, ok := normalizeSpecialType(got).(UnionLiteralType); ok && written { // each element has to fit
+			return slices.ContainsFunc(union.Members, func(member Type) bool { return neverHolds(member, element, rhs) })
+		}
 		return written && neverHolds(got, element, rhs)
 	}
 	want := builtinShape(annotation)
