@@ -102,16 +102,20 @@ func TestBuildExecutionSearchPaths_DefaultCacheLayout(t *testing.T) {
 	}
 	lock := &driver.Lockfile{
 		Packages: []*driver.LockedPackage{
-			{Name: "able_stdlib", Version: "0.1.0"},
+			{Name: "shapes", Version: "0.1.0", Source: "registry:default/shapes/0.1.0"},
 		},
 	}
 
+	if _, err := buildExecutionSearchPaths(manifest, lock); err == nil || !strings.Contains(err.Error(), "shapes 0.1.0 is not installed") {
+		t.Fatalf("missing package: %v", err)
+	}
+	writeFile(t, filepath.Join(cache, "pkg", "src", "shapes", "0.1.0", "a.able"), "A := 1\n")
 	paths, err := buildExecutionSearchPaths(manifest, lock)
 	if err != nil {
 		t.Fatalf("buildExecutionSearchPaths returned error: %v", err)
 	}
 
-	want := filepath.Join(cache, "pkg", "src", "able_stdlib", "0.1.0")
+	want := filepath.Join(cache, "pkg", "src", "shapes", "0.1.0")
 	if !containsSearchPath(paths, want) {
 		t.Fatalf("expected cache path %q in %v", want, paths)
 	}

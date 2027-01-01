@@ -23,6 +23,7 @@ var keptState = map[string]string{
 	"parser.nodeKindNamesOnce": "constant of the grammar", "parser.nodeKindNames": "constant of the grammar",
 	"parser.restoreTreeSitterDefaultAllocatorOnce": "process setting",
 	"graal.provenDerives":                          "keyed by the source hash of the library packages",
+	"graal.keptLibraryFacts":                       "keyed by the source hash of the library packages",
 	"parser.modules":                               "keyed by source hash; hands out copies",
 	"parser.moduleStore":                           "process setting; keyed by source hash",
 	"ast.walkPlans":                                "derived from Go types",

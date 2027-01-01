@@ -55,6 +55,9 @@ func runDepsInstall() int {
 	fmt.Fprintf(os.Stdout, "Manifest: %s\n", manifest.Path)
 	fmt.Fprintf(os.Stdout, "Root package: %s\n", manifest.Name)
 	fmt.Fprintf(os.Stdout, "Dependencies: %d\n", len(manifest.Dependencies))
+	if len(manifest.DevDependencies) != 0 {
+		fmt.Fprintf(os.Stdout, "Dependencies of the tests: %d\n", len(manifest.DevDependencies))
+	}
 	fmt.Fprintf(os.Stdout, "Cache directory: %s\n", cacheDir)
 
 	lockPath := filepath.Join(filepath.Dir(manifest.Path), "package.lock")
@@ -62,10 +65,6 @@ func runDepsInstall() int {
 	lockCreated := false
 	switch {
 	case err == nil:
-		if lock.Root != manifest.Name {
-			fmt.Fprintf(os.Stderr, "lockfile root %q does not match manifest name %q\n", lock.Root, manifest.Name)
-			return 1
-		}
 	case errors.Is(err, os.ErrNotExist):
 		lock = driver.NewLockfile(manifest.Name, cliToolVersion)
 		lock.Path = lockPath
@@ -134,6 +133,9 @@ func runDepsUpdate(targets []string) int {
 		for name := range manifest.Dependencies {
 			manifestDeps[sanitizeName(name)] = struct{}{}
 		}
+		for name := range manifest.DevDependencies {
+			manifestDeps[sanitizeName(name)] = struct{}{}
+		}
 		for _, target := range targets {
 			sanitized := sanitizeName(target)
 			if _, ok := manifestDeps[sanitized]; !ok {
@@ -149,10 +151,6 @@ func runDepsUpdate(targets []string) int {
 	lockCreated := false
 	switch {
 	case err == nil:
-		if lock.Root != manifest.Name {
-			fmt.Fprintf(os.Stderr, "lockfile root %q does not match manifest name %q\n", lock.Root, manifest.Name)
-			return 1
-		}
 	case errors.Is(err, os.ErrNotExist):
 		lock = driver.NewLockfile(manifest.Name, cliToolVersion)
 		lock.Path = lockPath
@@ -171,6 +169,9 @@ func runDepsUpdate(targets []string) int {
 				continue
 			}
 			if _, ok := updateSet[sanitizeName(pkg.Name)]; ok {
+				continue
+			}
+			if updatedKey(lock.Dependencies, updateSet, pkg.Name) {
 				continue
 			}
 			filtered = append(filtered, pkg)
@@ -201,4 +202,14 @@ func runDepsUpdate(targets []string) int {
 		fmt.Fprintln(os.Stdout, "Dependencies already up to date.")
 	}
 	return 0
+}
+
+// updatedKey reports a package that a dependency to update means.
+func updatedKey(edges []driver.LockedDependency, keys map[string]struct{}, name string) bool {
+	for _, edge := range edges {
+		if _, ok := keys[edge.Key]; ok && edge.Name == name {
+			return true
+		}
+	}
+	return false
 }

@@ -151,6 +151,12 @@ func (g *gen) castUnionToInterface(got, target valType, at ast.Node) error {
 		g.a.aload(g.scratchObj)
 		g.a.checkcast(got.class)
 		g.loadUnionPayload(got, i)
+		if group, grouped := g.servingGroup(layout, variant, target); grouped {
+			if err := g.coerce(variant, group, at); err != nil {
+				return err
+			}
+			variant = group
+		}
 		if g.assignable(variant, target) {
 			if err := g.coerce(variant, target, at); err != nil {
 				return err

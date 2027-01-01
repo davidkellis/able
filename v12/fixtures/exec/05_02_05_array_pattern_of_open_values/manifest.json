@@ -1,0 +1,24 @@
+{
+  "description": "An array pattern on an interface value, an Error, a type parameter or a value of loaded code is tested when the code runs",
+  "expect": {
+    "stdout": [
+      "two: 1 2",
+      "a and [b, c]",
+      "no array",
+      "empty",
+      "number 1",
+      "a, then b",
+      "nested 7",
+      "pair of u and [v]",
+      "an array",
+      "number 3",
+      "failed with 0 and 7",
+      "5",
+      "1 [2, 3] 3",
+      "three",
+      "[4-5, array]",
+      "no array"
+    ],
+    "exit": 0
+  }
+}

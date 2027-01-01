@@ -683,7 +683,7 @@ func (ctx *parseContext) parseUnaryExpression(node *sitter.Node) (ast.Expression
 		}
 		return annotateExpression(expr, node), nil
 	}
-	operatorText := strings.TrimSpace(string(ctx.source[int(node.StartByte()):int(operandNode.StartByte())]))
+	operatorText := withoutComments(string(ctx.source[int(node.StartByte()):int(operandNode.StartByte())]))
 	if operatorText == "" {
 		expr, err := ctx.parseExpression(operandNode)
 		if err != nil {
@@ -810,7 +810,7 @@ func extractOperatorBetween(left, right *sitter.Node, source []byte, allowed []s
 	if start < 0 || end < start || end > len(source) {
 		return ""
 	}
-	segment := strings.TrimSpace(string(source[start:end]))
+	segment := withoutComments(string(source[start:end]))
 	if segment == "" {
 		return ""
 	}

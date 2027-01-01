@@ -14,7 +14,7 @@ func invalidDelimiterPrefix(root *sitter.Node, source []byte) bool {
 			return
 		}
 		switch nodeKind(node) {
-		case "string_literal", "char_literal", "interpolated_string", "comment":
+		case "string_literal", "char_literal", "interpolated_string":
 			if !node.HasError() {
 				return
 			}

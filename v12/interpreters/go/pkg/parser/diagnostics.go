@@ -154,10 +154,11 @@ func spawnWithoutCall(root *sitter.Node, source []byte, span *sitter.Node) (uint
 	start := bytes.LastIndexByte(source[:min(span.StartByte(), uint(len(source)))], '\n') + 1
 	for _, match := range spawnWord.FindAllSubmatchIndex(source[start:min(span.EndByte(), uint(len(source)))], -1) {
 		at := uint(start + match[0])
-		if leaf := root.DescendantForByteRange(at, at+1); leaf != nil {
-			if kind := leaf.Kind(); strings.Contains(kind, "string") || strings.Contains(kind, "comment") {
-				continue
-			}
+		if leaf := root.DescendantForByteRange(at, at+1); leaf != nil && strings.Contains(leaf.Kind(), "string") {
+			continue
+		}
+		if bytes.Contains(source[bytes.LastIndexByte(source[:at], '\n')+1:at], []byte("##")) {
+			continue // in a comment
 		}
 		operand, _, _ := bytes.Cut(source[start+match[2]:], []byte("\n"))
 		block := bytes.HasPrefix(operand, []byte("{")) || bytes.HasPrefix(operand, []byte("do"))

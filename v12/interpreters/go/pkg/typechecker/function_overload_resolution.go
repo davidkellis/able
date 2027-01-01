@@ -451,10 +451,7 @@ func (c *Checker) applyFunctionCallSignature(
 		minArgs = paramCount - 1
 	}
 	if argCount > paramCount {
-		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: function expects %d arguments, got %d", paramCount, argCount),
-			Node:    call,
-		})
+		diags = append(diags, c.tooManyArguments(call, paramCount, argCount))
 		return diags, fn.Return
 	}
 	if argCount < minArgs {

@@ -30,16 +30,14 @@ func (g *gen) failureRule(site ast.Node, operand valType) failureRule {
 	if onNil, onError := g.outcomeFailures(operand); !onNil || !onError || hasOpenOutcome(operand) {
 		return everyFailure
 	}
-	if checkedLaterUse.failures == nil {
-		if checkedLaterUse.loadBound == nil {
-			return everyFailure
-		}
-		checkedLaterUse.failures = map[boundReceiverKey]failureRule{}
-		if result, err := checkedLaterUse.loadBound(); err == nil {
-			checkedLaterUse.failures = declaredFailureTable(result)
-		}
+	if checkedLaterUse.failures == nil && checkedLaterUse.loadBound == nil {
+		return everyFailure
 	}
-	if rule, ok := checkedLaterUse.failures[g.checkedFactKey(failureFactName(site))]; ok {
+	key := g.checkedFactKey(failureFactName(site))
+	needFacts(&checkedLaterUse.failures, &checkedLaterUse.partial.failures, key,
+		func(library *libraryFacts) map[boundReceiverKey]failureRule { return library.failures },
+		checkedLaterUse.loadBound, declaredFailureTable)
+	if rule, ok := checkedLaterUse.failures[key]; ok {
 		return rule
 	}
 	return everyFailure

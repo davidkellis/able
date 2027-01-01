@@ -246,7 +246,7 @@ func quantifyMethodOwner(fn FunctionType, spec MethodSetSpec, known map[string]T
 
 // missingMemberMessage names a type-qualified function (spec 9.3) that
 // receiver syntax cannot reach.
-func (c *Checker) missingMemberMessage(object Type, owner, name string) string {
+func (c *Checker) missingMemberMessage(source ast.Expression, object Type, owner, name string) string {
 	saved := c.lastMethodSelection
 	_, _, found, _ := c.lookupMethodInMethodSets(object, name, true, true)
 	c.lastMethodSelection = saved
@@ -254,7 +254,7 @@ func (c *Checker) missingMemberMessage(object Type, owner, name string) string {
 		return fmt.Sprintf("typechecker: %s is a type-qualified function; call %s.%s(...)", name, owner, name)
 	}
 	if owner == "void" {
-		return fmt.Sprintf("typechecker: cannot access member '%s': the expression before it has no value (void)", name)
+		return fmt.Sprintf("typechecker: cannot access member '%s': the expression before it has no value (void)%s", name, c.voidNote(source))
 	}
 	return fmt.Sprintf("typechecker: struct '%s' has no member '%s'%s", owner, name, c.hiddenMemberNote(object, name))
 }

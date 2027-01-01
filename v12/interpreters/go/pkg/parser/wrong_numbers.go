@@ -44,7 +44,7 @@ func wrongNumber(line []byte) (string, int) {
 				problem = "; `0b` is followed by the digits 0 and 1"
 			}
 		}
-		return fmt.Sprintf("`%s` is no number%s", text, problem), match[2]
+		return fmt.Sprintf("`%s` is not a number%s", text, problem), match[2]
 	}
 	return "", 0
 }

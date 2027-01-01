@@ -31,15 +31,30 @@ Dependency descriptor fields (values optional depending on source):
 
 A generated file capturing resolved dependency graph:
 
-- Header metadata: `root`, `generated` timestamp, CLI/tool version
+- Header: `root` and the CLI version. No time stamp and no place on the
+  machine: the file is shared (spec 13.3).
+- `dependencies` of the project: `{ key, name, version, dev }`, where `key` is
+  the name in `package.yml` and is left out when it equals `name`.
 - For each package:
-  - `name`
+  - `name`: the name it is loaded under. A direct dependency has its key, others
+    their key, their own name or a numbered one, whichever is free first.
+    Messages and compiled code use it; imports are translated per package
+    (`pkg/driver/import_names.go`).
   - `version`
-  - `source`: registry URL, git URL + commit, or local path id
-  - `checksum`: integrity hash of source archive
-  - `dependencies`: list of `{ name, version }` pairs actually used
+  - `source`: `path:` relative to the lockfile, `git+URL@COMMIT`,
+    `registry:REG/NAME/VERSION`, `override+URL`, or `in:PARENT/dir` for a
+    directory inside another locked package (`internal/moduleenv/locked.go`)
+  - `checksum` of the sources
+  - `dependencies`: as above
 
-Lock updates only happen via explicit commands (e.g., `able deps update`). Normal builds reuse the recorded graph for reproducibility.
+The standard library and the kernel are in it only when `package.yml` gives a
+`path` or `git` source for them. A file with a `generated` line comes from an
+earlier version of able and is written anew.
+
+`internal/moduleenv/lock_check.go` decides whether a lockfile still satisfies
+`package.yml`; `cmd/able/project_lock.go` resolves again when it does not, or
+fails with `--locked`. A git checkout in the cache is named after its URL, so
+projects that use different keys share it.
 
 ## CLI Surface
 
@@ -77,7 +92,7 @@ Project layout:
 
 1. Loader indexes local project sources per Able spec (package paths from directories + optional declarations).
 2. For imports that do not belong to the current root, consult `package.lock` for resolved package/version.
-3. Locate cached sources under `$ABLE_HOME/pkg/src/...`. If missing, instruct user to run `able deps install`.
+3. Locate cached sources under `$ABLE_HOME/pkg/src/...`. If missing, fetch the locked version.
 4. Evaluate stdlib modules via the same mechanism (stdlib published as a versioned package).
 5. Support override paths in manifest (e.g., local dev builds) before hitting global cache.
 

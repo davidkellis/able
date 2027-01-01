@@ -152,7 +152,10 @@ func dirChecksum(path string) (string, error) {
 		if err != nil {
 			return err
 		}
-		if d.IsDir() {
+		if d.Name() == ".git" && d.IsDir() {
+			return filepath.SkipDir // differs between clones of one commit
+		}
+		if d.IsDir() || d.Name() == ".git" {
 			return nil
 		}
 		data, err := os.ReadFile(p)
@@ -180,33 +183,29 @@ func newGitFetcher(cacheDir string) *gitFetcher {
 	return &gitFetcher{cacheDir: cacheDir}
 }
 
-func (g *gitFetcher) Fetch(name string, spec *driver.DependencySpec) (*driver.LockedPackage, string, error) {
-	if g == nil {
-		return nil, "", errors.New("git fetcher unavailable")
-	}
+// Fetch puts the repository's files at the wanted revision in the package
+// cache and returns their directory. A package locked before keeps its commit.
+func (g *gitFetcher) Fetch(spec *driver.DependencySpec, locked *driver.LockedPackage) (*driver.LockedPackage, string, error) {
 	url := strings.TrimSpace(spec.Git)
-	if url == "" {
-		return nil, "", fmt.Errorf("dependency %q: git URL required", name)
+	baseDir := filepath.Join(g.cacheDir, "pkg", "src", moduleenv.GitCacheName(url))
+	var version, commit string
+	var err error
+	if locked != nil {
+		version = locked.Version
+		_, commit, _ = moduleenv.GitSource(locked)
+		err = moduleenv.EnsureGitCommit(baseDir, url, version, commit)
+	} else {
+		version, commit, err = ensureGitCheckout(baseDir, url, spec)
 	}
-
-	baseDir := filepath.Join(g.cacheDir, "pkg", "src", sanitizeName(name))
-	version, commit, err := ensureGitCheckout(baseDir, url, spec)
 	if err != nil {
 		return nil, "", err
 	}
-
 	checkoutDir := filepath.Join(baseDir, sanitizePathSegment(version))
 	checksum, err := dirChecksum(checkoutDir)
 	if err != nil {
 		return nil, "", err
 	}
-
-	return &driver.LockedPackage{
-		Name:     sanitizeName(name),
-		Version:  version,
-		Source:   fmt.Sprintf("git+%s@%s", url, commit),
-		Checksum: checksum,
-	}, commit, nil
+	return &driver.LockedPackage{Version: version, Source: fmt.Sprintf("git+%s@%s", url, commit), Checksum: checksum}, checkoutDir, nil
 }
 
 func ensureGitCheckout(base, url string, spec *driver.DependencySpec) (string, string, error) {

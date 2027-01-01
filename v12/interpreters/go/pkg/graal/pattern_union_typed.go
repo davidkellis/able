@@ -7,7 +7,8 @@ func (g *gen) emitUnionTypedPattern(pattern *ast.TypedPattern, subject, annotati
 	base := append([]vinfo(nil), g.a.stack...)
 	done := g.fresh("typed_pattern_match")
 	for tag, variant := range layout.variants {
-		if !variant.same(annotation) && !numericPatternWidening(variant, annotation) &&
+		group, grouped := g.servingGroup(layout, variant, annotation)
+		if !grouped && !variant.same(annotation) && !numericPatternWidening(variant, annotation) &&
 			variant.kind != kindInterface && variant.kind != kindOption && variant.kind != kindResult && variant.kind != kindFieldValue &&
 			!((annotation.kind == kindOption || annotation.kind == kindResult || annotation.kind == kindUnion) && g.assignable(variant, annotation)) &&
 			!(annotation.kind == kindInterface && g.assignable(variant, annotation)) {
@@ -18,11 +19,21 @@ func (g *gen) emitUnionTypedPattern(pattern *ast.TypedPattern, subject, annotati
 		g.a.getfield(subject.class, "tag", "I")
 		g.a.iconst(tag)
 		g.a.ifIcmp(0xa0, next)
-		if err := g.emitPatternOn(pattern, variant, miss, func() {
+		value, failed := variant, error(nil)
+		if grouped {
+			value = group
+		}
+		if err := g.emitPatternOn(pattern, value, miss, func() {
 			load()
 			g.loadUnionPayload(subject, tag)
+			if err := g.coerce(variant, value, pattern); err != nil && failed == nil {
+				failed = err
+			}
 		}); err != nil {
 			return err
+		}
+		if failed != nil {
+			return failed
 		}
 		// A statically incompatible nested guard may already jump to miss.
 		// Its unreachable continuation still needs a verifier frame.

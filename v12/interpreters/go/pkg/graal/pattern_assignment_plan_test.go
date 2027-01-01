@@ -129,13 +129,14 @@ func TestAssignmentPatternProofRequiresSupportedSubjectDomain(t *testing.T) {
 			t.Fatalf("unsupported struct domain %v treated as a mismatch: %v, %v", typ, impossible, err)
 		}
 	}
-	for _, typ := range []valType{{kind: kindInterface, class: "example/View"}, {kind: kindUnion, class: "example/Choice"}} {
-		pattern := ast.NewArrayPattern(nil, nil)
-		if impossible, _, err := g.assignmentPatternFacts(pattern, typ); err == nil || impossible {
-			t.Fatalf("unsupported array domain %v treated as a mismatch: %v, %v", typ, impossible, err)
-		}
+	choice := valType{kind: kindUnion, class: "example/Choice"}
+	if impossible, _, err := g.assignmentPatternFacts(ast.NewArrayPattern(nil, nil), choice); err == nil || impossible {
+		t.Fatalf("unsupported array domain %v treated as a mismatch: %v, %v", choice, impossible, err)
 	}
-	// An interface value may hold any struct: tested when the code runs.
+	// An interface value may hold any array or struct: tested when the code runs.
+	if impossible, _, err := g.assignmentPatternFacts(ast.NewArrayPattern(nil, nil), valType{kind: kindInterface, class: "example/View"}); err != nil || impossible {
+		t.Fatalf("open array domain classified as impossible: %v, %v", impossible, err)
+	}
 	if impossible, _, err := g.assignmentPatternFacts(ast.NewStructPattern(nil, false, nil), valType{kind: kindInterface, class: "example/View"}); err != nil || impossible {
 		t.Fatalf("open struct domain classified as impossible: %v, %v", impossible, err)
 	}

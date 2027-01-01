@@ -48,6 +48,10 @@ var checkedLaterUse struct {
 	// (declared_failures.go); it loads with bound.
 	failures map[boundReceiverKey]failureRule
 	path     string // of the program that loadBound checks
+	// library answers for the files of the library packages where the whole
+	// program is not checked yet (library_facts.go).
+	library *libraryFacts
+	partial partialFacts
 }
 
 func laterUseKeyOf(id *ast.Identifier) laterUseKey {
@@ -87,7 +91,11 @@ func checkLaterUseOnDemand(path string, searchPaths []driver.SearchPath, runtime
 		if err != nil {
 			return typechecker.CheckResult{}, err
 		}
-		return typechecker.NewProgramChecker().Check(program)
+		result, err := typechecker.NewProgramChecker().Check(program)
+		if err == nil && runtimeSource {
+			keepLibraryFacts(program, result)
+		}
+		return result, err
 	})
 	checkedLaterUse.loadBound, checkedLaterUse.path = load, path
 	if !runtimeSource {

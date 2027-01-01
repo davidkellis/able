@@ -1,0 +1,79 @@
+## An expression may go on in a new line: outside parentheses and inside `( )`,
+## `[ ]` and call arguments alike, also below comments and empty lines.
+import able.collections.array
+
+fn grade(x: i32) -> String {
+  if x > 2 { "high" }
+  elsif x > 1 { "middle" }
+  else { "low" }
+}
+
+fn inv(v: u32) -> u32 {
+  .~v
+}
+
+fn inv_twice(v: u32) -> u32 {
+  once := .~v
+  ## a value of its own, no member of `once`
+  .~once
+}
+
+fn maybe(x: i32) -> ?String { if x > 1 { "some" } else { nil } }
+
+fn main() {
+  print(if 1 > 2 { "a" }
+    else { "b" })
+  print(
+    if grade(2) == "high" { 1 }
+
+    ## the second
+    elsif grade(2) == "middle" { 2 } ## found
+    ## or not
+    else { 3 }
+  )
+  words := [if grade(3) == "high" { "x" }
+    else { "y" },
+    (if grade(0) == "high" { "x" }
+    else { "y" })]
+  print(words)
+  words.push(if true { "z" }
+    else { "-" })
+  print(words[if words.len() > 5 { 5 }
+    else { 2 }])
+  print(maybe(1)
+    or { "none" })
+  print((grade(1) match
+    { case "low" => 1, case _ => 2 }))
+
+  doubled := [1, 2, 3] ## numbers
+    ## twice each
+    .map { x => x * 2 }
+
+    ## the big ones
+    .filter { x => x > 2 }
+  print(doubled)
+  print(1 ## one - and
+    ## then * more
+    + 2)
+  other := maybe(0)
+    ## nothing there
+    or { "zero" }
+  print(other)
+
+  found: String := maybe(2)
+    else { return }
+  print(found)
+
+  print(inv(0_u32) == 4294967295_u32)
+  print(inv_twice(7_u32))
+  print([
+    .~0,
+    .~1
+  ])
+  print(8 .|
+    .~7)
+  f := { =>
+    .~5
+  }
+  print(f())
+}

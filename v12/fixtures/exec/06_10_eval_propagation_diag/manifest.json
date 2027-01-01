@@ -2,8 +2,8 @@
   "description": "A failure of dyn.eval is propagated or handled",
   "expect": {
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/06_10_eval_propagation_diag/main.able:3:22 typechecker: enclosing return type i64 must accept propagated Error",
-      "typechecker: v12/fixtures/exec/06_10_eval_propagation_diag/main.able:4:24 typechecker: enclosing return type void must accept propagated Error",
+      "typechecker: v12/fixtures/exec/06_10_eval_propagation_diag/main.able:3:22 typechecker: enclosing return type i64 must accept propagated Error; `!!` raises it as an error instead, and `or { ... }` gives a value in its place",
+      "typechecker: v12/fixtures/exec/06_10_eval_propagation_diag/main.able:4:24 typechecker: enclosing return type void must accept propagated Error; `!!` raises it as an error instead, and `or { ... }` gives a value in its place",
       "typechecker: v12/fixtures/exec/06_10_eval_propagation_diag/main.able:8:3 typechecker: this value of type Error | Unknown may be an error, and nothing uses it: handle it with `or { e => ... }`, return it with `!`, raise it with `!!`, or ignore it with `or {}` (spec 11.2.5)"
     ]
   }

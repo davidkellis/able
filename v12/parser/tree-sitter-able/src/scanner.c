@@ -7,10 +7,11 @@ enum TokenType {
   NEWLINE,
   TYPE_APPLICATION_SEP,
   WITH,
+  COMMENTED_LINE_BREAK,
 };
 
 static bool is_ident_char(int32_t c) {
-  return isalnum(c) || c == '_';
+  return c > 127 || isalnum(c) || c == '_';
 }
 
 static size_t scan_identifier(TSLexer *lexer, char *buffer, size_t max_len) {
@@ -26,7 +27,9 @@ static size_t scan_identifier(TSLexer *lexer, char *buffer, size_t max_len) {
 static bool is_line_continuation(TSLexer *lexer) {
   switch (lexer->lookahead) {
     case '.':
-      return true;
+      // `.~x` is a value and starts a statement of its own.
+      lexer->advance(lexer, false);
+      return lexer->lookahead != '~';
     case '?':
       lexer->advance(lexer, false);
       return lexer->lookahead == '.';
@@ -60,6 +63,8 @@ static bool is_line_continuation(TSLexer *lexer) {
         scan_identifier(lexer, ident, sizeof(ident));
         return (
           strcmp(ident, "or") == 0 ||
+          strcmp(ident, "else") == 0 ||
+          strcmp(ident, "elsif") == 0 ||
           strcmp(ident, "ensure") == 0 ||
           strcmp(ident, "rescue") == 0 ||
           strcmp(ident, "where") == 0
@@ -212,13 +217,34 @@ bool tree_sitter_able_external_scanner_scan(void *payload, TSLexer *lexer, const
   }
   lexer->mark_end(lexer);
 
-  while (lexer->lookahead == ' ' || lexer->lookahead == '\t' ||
-         lexer->lookahead == '\v' || lexer->lookahead == '\f') {
-    lexer->advance(lexer, true);
-  }
-
-  if (is_line_continuation(lexer)) {
-    return false;
+  // Empty lines and comments may stand before the line that continues.
+  bool commented = false;
+  for (;;) {
+    while (is_horizontal_space(lexer->lookahead)) {
+      lexer->advance(lexer, false);
+    }
+    if (lexer->lookahead == '\n' || lexer->lookahead == '\r') {
+      lexer->advance(lexer, false);
+    } else if (lexer->lookahead == '#') {
+      lexer->advance(lexer, false);
+      if (lexer->lookahead != '#') {
+        break;
+      }
+      while (!lexer->eof(lexer) && lexer->lookahead != '\n') {
+        lexer->advance(lexer, false);
+      }
+      commented = true;
+    } else if (is_line_continuation(lexer)) {
+      // The operator's own token takes the line break before it. A line break
+      // before a comment is left out here, and the comment follows as usual.
+      if (commented && valid_symbols[NEWLINE] && valid_symbols[COMMENTED_LINE_BREAK]) {
+        lexer->result_symbol = COMMENTED_LINE_BREAK;
+        return true;
+      }
+      return false;
+    } else {
+      break;
+    }
   }
 
   if (!valid_symbols[NEWLINE]) {

@@ -1,8 +1,7 @@
 package main
 
 import (
-	"fmt"
-	"os"
+	"errors"
 	"path/filepath"
 
 	"able/interpreter-go/internal/moduleenv"
@@ -26,31 +25,29 @@ func looksLikeStdlibPathCLI(path string) bool { return moduleenv.LooksLikeStdlib
 func looksLikeKernelPathCLI(path string) bool { return moduleenv.LooksLikeKernelPath(path) }
 func collectKernelPaths(base string) []string { return moduleenv.CollectKernelPaths(base) }
 func toolKernelPaths() []string               { return moduleenv.ToolKernelPaths() }
-func collectStdlibPaths(base string) []string { return moduleenv.CollectStdlibPaths(base) }
 func findKernelRoots(base string) []string    { return moduleenv.FindKernelRoots(base) }
 func findStdlibRoots(base string) []string    { return moduleenv.FindStdlibRoots(base) }
-func resolveReplEntryPath(base string) (string, error) {
-	// Try override first.
-	overrides := loadGlobalOverrides()
-	if stdlibPath, ok := overrides[normalizeGitURL(defaultStdlibGitURL)]; ok {
-		candidate := filepath.Join(resolvePackageSrcPath(stdlibPath), "repl.able")
-		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
-			return candidate, nil
+
+// resolveReplEntryPath finds the REPL of the standard library that a program in
+// the directory base would use.
+func resolveReplEntryPath(base string, manifest *driver.Manifest, lock *driver.Lockfile) (string, error) {
+	extras, err := buildExecutionSearchPaths(manifest, lock)
+	if err != nil {
+		return "", err
+	}
+	paths, err := collectSearchPaths(base, searchPathOptions{skipStdlibDiscovery: moduleenv.SelectsLibrary(extras)}, extras...)
+	if err != nil {
+		return "", err
+	}
+	if paths, err = finalizeSearchPaths(paths, manifest != nil); err != nil {
+		return "", err
+	}
+	for _, path := range paths {
+		for _, directory := range []string{path.Path, filepath.Join(path.Path, "src")} {
+			if candidate := filepath.Join(directory, "repl.able"); path.Kind == driver.RootStdlib && isRegularFile(candidate) {
+				return candidate, nil
+			}
 		}
 	}
-	// Try cached stdlib.
-	if cachedPath, err := ensureCachedStdlib(); err == nil {
-		candidate := filepath.Join(cachedPath, "repl.able")
-		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
-			return candidate, nil
-		}
-	}
-	// Fall back to filesystem walk and env vars.
-	for _, root := range collectStdlibPaths(base) {
-		candidate := filepath.Join(root, "repl.able")
-		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
-			return candidate, nil
-		}
-	}
-	return "", fmt.Errorf("unable to locate stdlib repl.able (set ABLE_PATH or ABLE_MODULE_PATHS)")
+	return "", errors.New("the standard library in use has no repl.able")
 }

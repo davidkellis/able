@@ -1,0 +1,56 @@
+import able.concurrency.{with_tasks}
+
+## A lambda in a struct literal takes the field's type as its context, also
+## when that type mentions a type parameter of the function around it. And a
+## lambda that only gives nil says what the T of `!T` is.
+
+struct Box T { v: T }
+struct Parser T { run: String -> !(Box T) }
+
+struct Pair A B { first: () -> !A, second: String -> ?B }
+
+fn pure<T>(value: T) -> Parser T { Parser T { run: { text => Box T { v: value } } } }
+
+fn then<A, B>(parser: Parser A, next: A -> Parser B) -> Parser B {
+  Parser B { run: { text =>
+    result := (parser.run)(text)!
+    (next(result.v).run)(text)
+  } }
+}
+
+fn finder<T>(value: T) -> Parser T {
+  parser := Parser T { run: { text =>
+    if text == "" { return Box T { v: value } }
+    Box T { v: value }
+  } }
+  parser
+}
+
+fn pair<A, B>(a: A, b: B) -> Pair A B { Pair A B { first: { => a }, second: { _ => b } } }
+
+fn attempt<T>(work: () -> !T) -> String {
+  work() match { case e: Error => e.message(), case _ => "done" }
+}
+
+fn keep<T>(value: !T) -> ?T { value or { _ => nil } }
+
+fn main() -> !void {
+  parser := then(pure(3)) { n => pure(`n = ${n}`) }
+  print(((parser.run)("x")!).v)
+  print(((finder(true).run)("")!).v)
+  both := pair(1, "two")
+  print(`${(both.first)()!} ${(both.second)("") or { "none" }}`)
+
+  print(attempt { => loop { break } })
+  print(attempt { => nil })
+  print(keep(nil) == nil)
+  with_tasks { tasks =>
+    future := tasks.run { =>
+      n := 0
+      loop { n += 1; if n > 3 { break } }
+    }
+    future.value() match { case e: Error => print(e.message()), case nil => print("nil") }
+    tasks.run { => loop { break } }
+    void
+  }
+}

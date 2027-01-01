@@ -7,18 +7,21 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
-	"time"
 
 	"gopkg.in/yaml.v3"
 )
 
-// Lockfile models the package.lock contents.
+// Lockfile models the package.lock contents. Everything in it means the same
+// on every machine: paths are relative to the file, and it says nothing about
+// the standard library or the kernel in use, nor when it was written.
 type Lockfile struct {
-	Path      string
-	Root      string
-	Generated string
-	Tool      string
-	Packages  []*LockedPackage
+	Path         string
+	Root         string
+	Tool         string
+	Dependencies []LockedDependency // of the project itself
+	Packages     []*LockedPackage
+	// Obsolete says that an earlier version of able wrote the file.
+	Obsolete bool
 }
 
 // LockedPackage captures a single resolved dependency entry.
@@ -32,17 +35,31 @@ type LockedPackage struct {
 
 // LockedDependency identifies a dependency edge in the resolved graph.
 type LockedDependency struct {
-	Name    string
+	Key     string // its name in package.yml
+	Name    string // the package's name in this file
 	Version string
+	Dev     bool
+}
+
+// Package returns the package with a name, nil when there is none.
+func (l *Lockfile) Package(name string) *LockedPackage {
+	if l == nil {
+		return nil
+	}
+	for _, pkg := range l.Packages {
+		if pkg != nil && pkg.Name == name {
+			return pkg
+		}
+	}
+	return nil
 }
 
 // NewLockfile constructs a lockfile with metadata seeded for the provided root.
 func NewLockfile(root, tool string) *Lockfile {
 	return &Lockfile{
-		Root:      sanitizeSegment(root),
-		Generated: time.Now().UTC().Format(time.RFC3339),
-		Tool:      strings.TrimSpace(tool),
-		Packages:  []*LockedPackage{},
+		Root:     sanitizeSegment(root),
+		Tool:     strings.TrimSpace(tool),
+		Packages: []*LockedPackage{},
 	}
 }
 
@@ -74,7 +91,8 @@ func LoadLockfile(path string) (*Lockfile, error) {
 	return lock, nil
 }
 
-// WriteLockfile serialises the lockfile back to disk, refreshing metadata.
+// WriteLockfile serialises the lockfile back to disk. Another process never
+// sees half of it.
 func WriteLockfile(lock *Lockfile, path string) error {
 	if lock == nil {
 		return fmt.Errorf("lockfile: nil lockfile")
@@ -90,9 +108,6 @@ func WriteLockfile(lock *Lockfile, path string) error {
 		return fmt.Errorf("lockfile: resolve %s: %w", path, err)
 	}
 
-	if lock.Generated == "" {
-		lock.Generated = time.Now().UTC().Format(time.RFC3339)
-	}
 	lock.Path = abs
 	lock.normalize()
 
@@ -106,7 +121,12 @@ func WriteLockfile(lock *Lockfile, path string) error {
 	if err := enc.Close(); err != nil {
 		return fmt.Errorf("lockfile: encoder close: %w", err)
 	}
-	if err := os.WriteFile(abs, buf.Bytes(), 0o644); err != nil {
+	temporary := fmt.Sprintf("%s.%d.tmp", abs, os.Getpid())
+	if err := os.WriteFile(temporary, buf.Bytes(), 0o644); err != nil {
+		return fmt.Errorf("lockfile: write %s: %w", abs, err)
+	}
+	if err := os.Rename(temporary, abs); err != nil {
+		_ = os.Remove(temporary)
 		return fmt.Errorf("lockfile: write %s: %w", abs, err)
 	}
 	return nil
@@ -129,17 +149,46 @@ func (l *Lockfile) normalize() {
 		pkg.Version = strings.TrimSpace(pkg.Version)
 		pkg.Source = strings.TrimSpace(pkg.Source)
 		pkg.Checksum = strings.TrimSpace(pkg.Checksum)
-		sort.SliceStable(pkg.Dependencies, func(i, j int) bool {
-			if pkg.Dependencies[i].Name == pkg.Dependencies[j].Name {
-				return pkg.Dependencies[i].Version < pkg.Dependencies[j].Version
-			}
-			return pkg.Dependencies[i].Name < pkg.Dependencies[j].Name
-		})
-		for k := range pkg.Dependencies {
-			pkg.Dependencies[k].Name = sanitizeSegment(pkg.Dependencies[k].Name)
-			pkg.Dependencies[k].Version = strings.TrimSpace(pkg.Dependencies[k].Version)
+		normalizeEdges(pkg.Dependencies)
+	}
+	normalizeEdges(l.Dependencies)
+}
+
+func normalizeEdges(edges []LockedDependency) {
+	for i := range edges {
+		edges[i].Name = sanitizeSegment(edges[i].Name)
+		edges[i].Key = sanitizeSegment(edges[i].Key)
+		edges[i].Version = strings.TrimSpace(edges[i].Version)
+		if edges[i].Key == "" {
+			edges[i].Key = edges[i].Name
 		}
 	}
+	sort.SliceStable(edges, func(i, j int) bool {
+		if edges[i].Key == edges[j].Key {
+			return edges[i].Version < edges[j].Version
+		}
+		return edges[i].Key < edges[j].Key
+	})
+}
+
+func edgesToDisk(edges []LockedDependency) []lockfileDependency {
+	disk := make([]lockfileDependency, 0, len(edges))
+	for _, edge := range edges {
+		entry := lockfileDependency{Name: edge.Name, Version: edge.Version, Dev: edge.Dev}
+		if edge.Key != edge.Name {
+			entry.Key = edge.Key
+		}
+		disk = append(disk, entry)
+	}
+	return disk
+}
+
+func edgesFromDisk(disk []lockfileDependency) []LockedDependency {
+	edges := make([]LockedDependency, 0, len(disk))
+	for _, entry := range disk {
+		edges = append(edges, LockedDependency{Key: entry.Key, Name: entry.Name, Version: entry.Version, Dev: entry.Dev})
+	}
+	return edges
 }
 
 func (l *Lockfile) toDisk() lockfileDisk {
@@ -148,70 +197,60 @@ func (l *Lockfile) toDisk() lockfileDisk {
 		if pkg == nil {
 			continue
 		}
-		deps := make([]lockfileDependency, 0, len(pkg.Dependencies))
-		for _, dep := range pkg.Dependencies {
-			deps = append(deps, lockfileDependency{
-				Name:    dep.Name,
-				Version: dep.Version,
-			})
-		}
 		pkgs = append(pkgs, lockfilePackage{
 			Name:         pkg.Name,
 			Version:      pkg.Version,
 			Source:       pkg.Source,
 			Checksum:     pkg.Checksum,
-			Dependencies: deps,
+			Dependencies: edgesToDisk(pkg.Dependencies),
 		})
 	}
 	return lockfileDisk{
-		Root:      l.Root,
-		Generated: l.Generated,
-		Tool:      l.Tool,
-		Packages:  pkgs,
+		Root:         l.Root,
+		Tool:         l.Tool,
+		Dependencies: edgesToDisk(l.Dependencies),
+		Packages:     pkgs,
 	}
 }
 
 type lockfileDisk struct {
-	Root      string            `yaml:"root"`
-	Generated string            `yaml:"generated"`
-	Tool      string            `yaml:"tool"`
-	Packages  []lockfilePackage `yaml:"packages"`
+	Root         string               `yaml:"root"`
+	Generated    string               `yaml:"generated,omitempty"` // only earlier versions wrote it
+	Tool         string               `yaml:"tool"`
+	Dependencies []lockfileDependency `yaml:"dependencies"`
+	Packages     []lockfilePackage    `yaml:"packages"`
 }
 
 type lockfilePackage struct {
 	Name         string               `yaml:"name"`
 	Version      string               `yaml:"version"`
 	Source       string               `yaml:"source"`
-	Checksum     string               `yaml:"checksum"`
+	Checksum     string               `yaml:"checksum,omitempty"`
 	Dependencies []lockfileDependency `yaml:"dependencies"`
 }
 
 type lockfileDependency struct {
+	Key     string `yaml:"key,omitempty"`
 	Name    string `yaml:"name"`
 	Version string `yaml:"version"`
+	Dev     bool   `yaml:"dev,omitempty"`
 }
 
 func (d lockfileDisk) toLockfile() *Lockfile {
 	lock := &Lockfile{
-		Root:      sanitizeSegment(d.Root),
-		Generated: strings.TrimSpace(d.Generated),
-		Tool:      strings.TrimSpace(d.Tool),
-		Packages:  make([]*LockedPackage, 0, len(d.Packages)),
+		Root:         sanitizeSegment(d.Root),
+		Tool:         strings.TrimSpace(d.Tool),
+		Dependencies: edgesFromDisk(d.Dependencies),
+		Packages:     make([]*LockedPackage, 0, len(d.Packages)),
+		Obsolete:     d.Generated != "",
 	}
 	for _, pkg := range d.Packages {
-		deps := make([]LockedDependency, 0, len(pkg.Dependencies))
-		for _, dep := range pkg.Dependencies {
-			deps = append(deps, LockedDependency{
-				Name:    sanitizeSegment(dep.Name),
-				Version: strings.TrimSpace(dep.Version),
-			})
-		}
 		lock.Packages = append(lock.Packages, &LockedPackage{
 			Name:         sanitizeSegment(pkg.Name),
 			Version:      strings.TrimSpace(pkg.Version),
 			Source:       strings.TrimSpace(pkg.Source),
 			Checksum:     strings.TrimSpace(pkg.Checksum),
-			Dependencies: deps,
+			Dependencies: edgesFromDisk(pkg.Dependencies),
 		})
 	}
 	lock.normalize()

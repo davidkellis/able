@@ -1,10 +1,10 @@
 {
-  "description": "a list of types in parentheses is no type",
+  "description": "a list of types in parentheses is not a type",
   "expect": {
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/04_01_no_tuple_type_diag/main.able:6:28 typechecker: (String, i64) is no type; declare a struct, or use `Pair A B` for two values",
-      "typechecker: v12/fixtures/exec/04_01_no_tuple_type_diag/main.able:8:18 typechecker: (i64, i64) is no type; declare a struct, or use `Pair A B` for two values",
-      "typechecker: v12/fixtures/exec/04_01_no_tuple_type_diag/main.able:9:14 typechecker: () is no type; the type without a value is `void`"
+      "typechecker: v12/fixtures/exec/04_01_no_tuple_type_diag/main.able:6:28 typechecker: (String, i64) is not a type; declare a struct, or use `Pair A B` for two values",
+      "typechecker: v12/fixtures/exec/04_01_no_tuple_type_diag/main.able:8:18 typechecker: (i64, i64) is not a type; declare a struct, or use `Pair A B` for two values",
+      "typechecker: v12/fixtures/exec/04_01_no_tuple_type_diag/main.able:9:14 typechecker: () is not a type; the type without a value is `void`"
     ]
   }
 }

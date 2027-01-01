@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"able/interpreter-go/internal/moduleenv"
 	"able/interpreter-go/pkg/driver"
 
 	git "github.com/go-git/go-git/v5"
@@ -72,7 +73,7 @@ func lockedShapes(t *testing.T, project string) *driver.LockedPackage {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return requireLockedPackage(t, lock.Packages, "able_shapes")
+	return requireLockedPackage(t, lock.Packages, "collections")
 }
 
 // `git:` with `version:` picks the highest matching tag; the lockfile keeps
@@ -88,8 +89,7 @@ func TestDepsGitVersionConstraint(t *testing.T) {
 	if !strings.HasPrefix(locked.Version, "v0.16.10@") {
 		t.Fatalf("locked %#v", locked)
 	}
-	// The package is found by its own name, not by the dependency's.
-	source := filepath.Join(home, "pkg", "src", "able_shapes", sanitizePathSegment(locked.Version), "shapes.able")
+	source := filepath.Join(home, "pkg", "src", moduleenv.GitCacheName(repository), sanitizePathSegment(locked.Version), "shapes.able")
 	if text, err := os.ReadFile(source); err != nil || !strings.Contains(string(text), "v0.16.10") {
 		t.Fatalf("%s: %q %v", source, text, err)
 	}

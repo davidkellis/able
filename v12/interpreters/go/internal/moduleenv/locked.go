@@ -1,102 +1,194 @@
 package moduleenv
 
 import (
+	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 
 	"able/interpreter-go/pkg/driver"
 )
 
+// The source of a locked package says where it is without naming a place on
+// this machine:
+//
+//	path:../money            a directory relative to package.lock
+//	git+URL@COMMIT           a checkout in the package cache
+//	registry:REG/NAME/VERSION
+//	override+URL             the directory that `able override` names for URL
+//	in:PARENT/lib/money      a directory inside another locked package
+const (
+	sourcePath     = "path:"
+	sourceRegistry = "registry:"
+	sourceGit      = "git+"
+	sourceOverride = "override+"
+	sourceInside   = "in:"
+)
+
 func sanitizeName(name string) string { return strings.ReplaceAll(strings.TrimSpace(name), "-", "_") }
+
+// BuildExecutionSearchPaths returns the project's own root and those of its
+// locked dependencies, each with the names that its imports use.
 func BuildExecutionSearchPaths(manifest *driver.Manifest, lock *driver.Lockfile) ([]driver.SearchPath, error) {
-	var extras []driver.SearchPath
-	var manifestRoot string
+	var paths []driver.SearchPath
 	if manifest != nil {
-		manifestRoot = filepath.Dir(manifest.Path)
-		extras = append(extras, driver.SearchPath{
-			Path:         manifestRoot,
+		own := driver.SearchPath{
+			Path:         filepath.Dir(manifest.Path),
 			Kind:         driver.RootUser,
 			StdlibSource: driver.StdlibSourceWorkspace,
-		})
+			Project:      true,
+		}
+		if lock != nil {
+			own.Imports = importedRoots(lock.Dependencies)
+		}
+		paths = append(paths, own)
+		library, err := projectLibrary(manifest)
+		if err != nil {
+			return nil, err
+		}
+		if library != "" {
+			paths = append(paths, driver.SearchPath{Path: library, Kind: driver.RootStdlib, StdlibSource: driver.StdlibSourceCache})
+		}
 	}
-	if lock == nil || len(lock.Packages) == 0 {
-		return extras, nil
+	if lock == nil {
+		return paths, nil
 	}
-
-	cacheDir, err := ResolveAbleHome()
+	places, err := NewLockedPlaces(manifest, lock)
 	if err != nil {
 		return nil, err
 	}
-
 	for _, pkg := range lock.Packages {
 		if pkg == nil {
 			continue
 		}
-		kind := driver.RootUser
-		stdlibSource := driver.StdlibSourceUnknown
-		name := sanitizeName(pkg.Name)
-		if name == "able" || name == "kernel" {
-			kind = driver.RootStdlib
-			if name == "able" {
-				stdlibSource = driver.StdlibSourceLockfile
+		dir, err := places.Directory(pkg)
+		if err != nil {
+			return nil, err
+		}
+		if info, err := os.Stat(dir); err != nil || !info.IsDir() {
+			return nil, fmt.Errorf("dependency %s %s is not installed (%s is missing); run `able deps install`", pkg.Name, pkg.Version, dir)
+		}
+		path := driver.SearchPath{Path: dir, Kind: driver.RootUser, Name: sanitizeName(pkg.Name), Imports: importedRoots(pkg.Dependencies), Project: true}
+		if path.Name == "able" || path.Name == "kernel" {
+			path = driver.SearchPath{Path: dir, Kind: driver.RootStdlib}
+			if pkg.Name == "able" {
+				path.StdlibSource = driver.StdlibSourceLockfile
 			}
 		}
-		if sourceSpec := strings.TrimSpace(pkg.Source); sourceSpec != "" {
-			if resolved, ok := ResolvePackageSourcePath(sourceSpec, manifestRoot, cacheDir); ok {
-				extras = append(extras, driver.SearchPath{
-					Path:         resolved,
-					Kind:         kind,
-					StdlibSource: stdlibSource,
-				})
-				continue
-			}
-		}
-		if pkg.Name == "" || pkg.Version == "" {
-			continue
-		}
-		extras = append(extras, driver.SearchPath{
-			Path:         filepath.Join(cacheDir, "pkg", "src", pkg.Name, SanitizePathSegment(pkg.Version)),
-			Kind:         kind,
-			StdlibSource: stdlibSource,
-		})
+		paths = append(paths, path)
 	}
-	return extras, nil
+	return paths, nil
 }
 
-func ResolvePackageSourcePath(source, manifestRoot, cacheDir string) (string, bool) {
-	if strings.HasPrefix(source, "path:") {
-		pathSpec := strings.TrimSpace(strings.TrimPrefix(source, "path:"))
-		if pathSpec == "" {
-			return "", false
+// importedRoots lists the dependencies whose import means something else than
+// the package of that name, or that only tests may import.
+func importedRoots(edges []driver.LockedDependency) map[string]driver.ImportedRoot {
+	roots := map[string]driver.ImportedRoot{}
+	for _, edge := range edges {
+		if edge.Key != edge.Name || edge.Dev {
+			roots[edge.Key] = driver.ImportedRoot{Name: edge.Name, TestsOnly: edge.Dev}
 		}
-		if filepath.IsAbs(pathSpec) {
-			return filepath.Clean(pathSpec), true
-		}
-		base := manifestRoot
-		if base == "" {
-			base = cacheDir
-		}
-		return filepath.Join(base, filepath.FromSlash(pathSpec)), true
 	}
-	if strings.HasPrefix(source, "registry:") {
-		pathSpec := strings.TrimSpace(strings.TrimPrefix(source, "registry:"))
-		if pathSpec == "" {
-			return "", false
+	if len(roots) == 0 {
+		return nil
+	}
+	return roots
+}
+
+// SelectsLibrary reports search paths that already name the standard library
+// of a project, so that none has to be looked for.
+func SelectsLibrary(paths []driver.SearchPath) bool {
+	for _, path := range paths {
+		if path.Kind == driver.RootStdlib && (path.StdlibSource == driver.StdlibSourceLockfile || path.StdlibSource == driver.StdlibSourceCache) {
+			return true
 		}
-		parts := strings.Split(pathSpec, "/")
+	}
+	return false
+}
+
+// LockedPlaces finds the directories of locked packages on this machine.
+type LockedPlaces struct {
+	root, home string
+	lock       *driver.Lockfile
+	overrides  map[string]string
+}
+
+func NewLockedPlaces(manifest *driver.Manifest, lock *driver.Lockfile) (*LockedPlaces, error) {
+	home, err := ResolveAbleHome()
+	if err != nil {
+		return nil, err
+	}
+	places := &LockedPlaces{home: home, lock: lock, overrides: LoadGlobalOverrides()}
+	switch {
+	case manifest != nil:
+		places.root = filepath.Dir(manifest.Path)
+	case lock.Path != "":
+		places.root = filepath.Dir(lock.Path)
+	}
+	return places, nil
+}
+
+// Directory returns where a locked package is, whether it exists or not.
+func (p *LockedPlaces) Directory(pkg *driver.LockedPackage) (string, error) {
+	return p.directory(pkg, 0)
+}
+
+func (p *LockedPlaces) directory(pkg *driver.LockedPackage, depth int) (string, error) {
+	source := strings.TrimSpace(pkg.Source)
+	cache := filepath.Join(p.home, "pkg", "src")
+	if spec, ok := strings.CutPrefix(source, sourcePath); ok && spec != "" {
+		if dir := filepath.FromSlash(spec); filepath.IsAbs(dir) {
+			return filepath.Clean(dir), nil
+		} else {
+			return filepath.Join(p.root, dir), nil
+		}
+	}
+	if url, ok := strings.CutPrefix(source, sourceOverride); ok {
+		dir := p.overrides[NormalizeGitURL(url)]
+		if dir == "" {
+			return "", fmt.Errorf("package.lock takes %s from `able override`, and there is no override for %s; run `able deps install`", pkg.Name, url)
+		}
+		return dir, nil
+	}
+	if url, _, ok := GitSource(pkg); ok {
+		if dir := p.overrides[NormalizeGitURL(url)]; dir != "" {
+			return dir, nil
+		}
+		return filepath.Join(cache, GitCacheName(url), SanitizePathSegment(pkg.Version)), nil
+	}
+	if spec, ok := strings.CutPrefix(source, sourceRegistry); ok {
+		parts := strings.Split(spec, "/")
 		if len(parts) >= 2 {
-			name := parts[len(parts)-2]
-			version := parts[len(parts)-1]
-			return filepath.Join(cacheDir, "pkg", "src", filepath.FromSlash(name), filepath.FromSlash(version)), true
+			return filepath.Join(cache, parts[len(parts)-2], parts[len(parts)-1]), nil
 		}
-		return filepath.Join(cacheDir, "pkg", "src", filepath.FromSlash(pathSpec)), true
 	}
-	if strings.HasPrefix(source, "git:") {
-		pathSpec := strings.TrimSpace(strings.TrimPrefix(source, "git:"))
-		if pathSpec == "" {
-			return "", false
+	if spec, ok := strings.CutPrefix(source, sourceInside); ok {
+		name, rest, _ := strings.Cut(spec, "/")
+		parent := p.lock.Package(name)
+		if parent != nil && depth < len(p.lock.Packages) {
+			dir, err := p.directory(parent, depth+1)
+			return filepath.Join(dir, filepath.FromSlash(rest)), err
 		}
-		return filepath.Join(cacheDir, "pkg", "src", filepath.FromSlash(pathSpec)), true
 	}
-	return "", false
+	return "", fmt.Errorf("package.lock: cannot read the source %q of %s; run `able deps install`", pkg.Source, pkg.Name)
+}
+
+// Overridden reports a package that comes from a directory `able override`
+// names.
+func (p *LockedPlaces) Overridden(pkg *driver.LockedPackage) bool {
+	url, _, ok := GitSource(pkg)
+	if !ok {
+		url, ok = strings.CutPrefix(pkg.Source, sourceOverride)
+	}
+	return ok && p.overrides[NormalizeGitURL(url)] != ""
+}
+
+// GitSource splits the source of a package that comes from a git repository.
+func GitSource(pkg *driver.LockedPackage) (url, commit string, ok bool) {
+	rest, ok := strings.CutPrefix(pkg.Source, sourceGit)
+	at := strings.LastIndexByte(rest, '@')
+	if !ok || at < 0 {
+		return "", "", false
+	}
+	return rest[:at], rest[at+1:], true
 }

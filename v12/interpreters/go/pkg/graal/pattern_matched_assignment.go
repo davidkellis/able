@@ -6,32 +6,41 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
-// matchedByClause reports a struct pattern in a declaration, assignment or
-// condition whose subject has an open type that can hold any struct: an
-// interface value, or one from code loaded at run time. Which struct it is,
-// and whether it has the fields, shows only when the code runs, so the pattern
+// matchedByClause reports a struct or array pattern in a declaration, assignment or
+// condition whose subject has an open type that can hold any: an
+// interface value, or one from code loaded at run time. What it is,
+// and whether it has the parts, shows only when the code runs, so the pattern
 // is tested as a match clause is, and its names are written once it matched.
-func (g *gen) matchedByClause(p *ast.StructPattern, subject valType) bool {
+func (g *gen) matchedByClause(pattern ast.Pattern, subject valType) bool {
+	p, fields := pattern.(*ast.StructPattern)
 	open := false
 	for _, alternative := range patternAlternatives(subject) {
 		switch alternative.kind {
 		case kindFieldValue:
 			open = true
 		case kindInterface:
+			if !fields {
+				open = true
+				continue
+			}
 			if _, _, found, err := g.patternInterfaceMember(p, alternative); found || err != nil {
 				return false
 			}
 			open = open || p.StructType == nil || p.StructType.Name == ""
 		case kindStruct:
-			if g.structPatternFits(p, alternative) {
+			if fields && g.structPatternFits(p, alternative) {
 				return false // narrows to this member
+			}
+		case kindArray:
+			if !fields {
+				return false
 			}
 		}
 	}
 	return open
 }
 
-func (g *gen) declareMatched(p *ast.StructPattern, subject valType, seen map[string]bool) (int, error) {
+func (g *gen) declareMatched(p ast.Pattern, subject valType, seen map[string]bool) (int, error) {
 	bindings, before := g.bindings, g.patBind
 	g.bindings, g.patBind = make(map[string]binding, len(bindings)), map[ast.Pattern]binding{}
 	for name, bound := range bindings {
@@ -60,7 +69,7 @@ func (g *gen) declareMatched(p *ast.StructPattern, subject valType, seen map[str
 		total += added
 	}
 	if g.matchedPatterns == nil {
-		g.matchedPatterns = map[*ast.StructPattern][]*ast.Identifier{}
+		g.matchedPatterns = map[ast.Pattern][]*ast.Identifier{}
 	}
 	g.matchedPatterns[p] = names
 	return total, nil

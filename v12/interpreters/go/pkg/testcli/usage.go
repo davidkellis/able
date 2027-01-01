@@ -19,6 +19,8 @@ Run:
   --parallel N       run up to N tests at once
   --shuffle [SEED]   run in random order
   --format FORMAT    doc (default), progress, tap or json
+  --locked           fail when package.lock does not fit package.yml, instead of
+                     resolving the dependencies again
   --allow-empty      succeed when there is no test to run
 
 Exit status: 0 all passed, 1 a test failed, 2 the tests could not be loaded or

@@ -67,16 +67,15 @@ func LoadLockfileForManifest(manifest *driver.Manifest) (*driver.Lockfile, error
 	if manifest == nil {
 		return nil, nil
 	}
-	lockPath := filepath.Join(filepath.Dir(manifest.Path), "package.lock")
-	lock, err := driver.LoadLockfile(lockPath)
+	lock, err := ReadLockfile(manifest)
 	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			if ManifestHasDependencies(manifest) {
-				return nil, fmt.Errorf("package.lock missing for %q; run `able deps install`", manifest.Name)
-			}
-			return nil, nil
+		return nil, err
+	}
+	if lock == nil {
+		if ManifestHasDependencies(manifest) {
+			return nil, fmt.Errorf("package.lock missing for %q; run `able deps install`", manifest.Name)
 		}
-		return nil, fmt.Errorf("failed to read lockfile %s: %w", lockPath, err)
+		return nil, nil
 	}
 	if lock.Root != manifest.Name {
 		return nil, fmt.Errorf("lockfile root %q does not match manifest name %q", lock.Root, manifest.Name)
@@ -88,7 +87,5 @@ func ManifestHasDependencies(manifest *driver.Manifest) bool {
 	if manifest == nil {
 		return false
 	}
-	return len(manifest.Dependencies) > 0 ||
-		len(manifest.DevDependencies) > 0 ||
-		len(manifest.BuildDependencies) > 0
+	return len(Requirements(manifest, true)) > 0
 }

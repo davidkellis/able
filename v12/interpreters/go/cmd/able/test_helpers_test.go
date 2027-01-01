@@ -110,12 +110,6 @@ func requireLockedPackage(t *testing.T, pkgs []*driver.LockedPackage, name strin
 	return pkg
 }
 
-func requireLockedStdlibAndKernel(t *testing.T, pkgs []*driver.LockedPackage) (*driver.LockedPackage, *driver.LockedPackage) {
-	t.Helper()
-
-	return requireLockedPackage(t, pkgs, "able"), requireLockedPackage(t, pkgs, "kernel")
-}
-
 // checkedOutStdlib is the source of the stdlib next to or in this repository, or
 // "" when there is none.
 func checkedOutStdlib() string {

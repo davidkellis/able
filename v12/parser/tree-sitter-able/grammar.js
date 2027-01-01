@@ -16,13 +16,15 @@ module.exports = grammar({
 
   extras: $ => [
     /[ \t\f\v\u2060\u200B]/,
-    $.comment,
+    $._comment,
+    $._commented_line_break,
   ],
 
   externals: $ => [
     $._newline,
     $._type_application_sep,
     "with", // only asked for by the scanner: ends the type of `replace impl`
+    $._commented_line_break, // before a comment that stands above a continued line
   ],
 
   word: $ => $.identifier,

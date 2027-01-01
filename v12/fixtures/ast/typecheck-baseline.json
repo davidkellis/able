@@ -106,7 +106,7 @@
   ],
   "errors/or_else_handler": [],
   "errors/partial_application_arity": [
-    "typechecker: v12/fixtures/ast/errors/partial_application_arity/source.able:6:10 typechecker: function expects 1 arguments, got 2"
+    "typechecker: v12/fixtures/ast/errors/partial_application_arity/source.able:6:10 typechecker: function expects 1 argument, got 2"
   ],
   "errors/raise_manifest": [],
   "errors/range_non_numeric": [

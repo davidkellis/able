@@ -172,6 +172,9 @@ func (c *Checker) hiddenMemberNote(object Type, name string) string {
 		if note := c.functionForNote(object, name); note != "" {
 			return note
 		}
+		if note := c.otherNameNote(object, name); note != "" {
+			return note
+		}
 		return c.similarMemberNote(object, name)
 	}
 	return "; " + importSuggestion(packages) + " for the method"

@@ -396,19 +396,25 @@ fn kernel_ready() -> bool { true }
 name: sample
 version: 0.0.1
 dependencies:
-  able: "9.9.9"
+  able:
+    path: ../deps/stdlib
+  kernel:
+    path: ../deps/kernel
 targets:
   app: src/main.able
 `)
 	writeFile(t, filepath.Join(appRoot, "package.lock"), `
 root: sample
+dependencies:
+  - name: able
+  - name: kernel
 packages:
   - name: able
     version: 9.9.9
-    source: path:../deps/stdlib/src
+    source: path:../deps/stdlib
   - name: kernel
     version: 1.0.0
-    source: path:../deps/kernel/src
+    source: path:../deps/kernel
 `)
 	writeFile(t, filepath.Join(appRoot, "src", "main.able"), `
 package main
@@ -465,16 +471,19 @@ fn greeting() -> string { "hello from env stdlib" }
 name: sample
 version: 0.0.1
 dependencies:
-  able: "9.9.9"
+  able:
+    path: ../deps/stdlib
 targets:
   app: src/main.able
 `)
 	writeFile(t, filepath.Join(appRoot, "package.lock"), `
 root: sample
+dependencies:
+  - name: able
 packages:
   - name: able
     version: 9.9.9
-    source: path:../deps/stdlib/src
+    source: path:../deps/stdlib
 `)
 	writeFile(t, filepath.Join(appRoot, "src", "main.able"), `
 package main
@@ -726,6 +735,7 @@ fn main() {
 }
 
 func TestRunFileUsesEntryManifestLock(t *testing.T) {
+	useTestStdlib(t)
 	root := t.TempDir()
 	manifestDir := filepath.Join(root, "foo")
 	entryDir := filepath.Join(manifestDir, "bar")
@@ -755,16 +765,10 @@ fn main() {
 	enterWorkingDir(t, root)
 
 	entryArg := filepath.Join("foo", "bar", "baz.able")
-	_, _, stderr := runCLIExpectFailure(t, entryArg)
-	assertTextContainsAll(t, stderr, "package.lock missing")
-
-	lock := driver.NewLockfile("foo_app", cliToolVersion)
-	lockPath := filepath.Join(manifestDir, "package.lock")
-	if err := driver.WriteLockfile(lock, lockPath); err != nil {
-		t.Fatalf("WriteLockfile: %v", err)
-	}
-
-	stdout := runCLIExpectSuccess(t, entryArg)
+	_, _, stderr := runCLIExpectFailure(t, "run", "--locked", entryArg)
+	assertTextContainsAll(t, stderr, "package.lock does not fit package.yml: there was none", "able deps install")
+	writeFile(t, filepath.Join(manifestDir, "vendor", "helper", "package.yml"), "name: helper\n")
+	stdout, _ := runCLIExpectSuccessAllowingStderr(t, entryArg)
 	assertOutputContainsAll(t, stdout, "ran via manifest")
 }
 
