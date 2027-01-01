@@ -760,6 +760,11 @@ type MatchClause struct {
 	Pattern Pattern    `json:"pattern"`
 	Guard   Expression `json:"guard,omitempty"`
 	Body    Expression `json:"body"`
+
+	// Each makes the clause `case each member => Body` of a derive rule for
+	// unions, which has no Pattern; OfEmpty as in EachStatement.
+	Each    *Identifier `json:"each,omitempty"`
+	OfEmpty bool        `json:"ofEmpty,omitempty"`
 }
 
 func NewMatchClause(pattern Pattern, body Expression, guard Expression) *MatchClause {

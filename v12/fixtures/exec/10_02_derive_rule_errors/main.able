@@ -100,5 +100,5 @@ impl Show for i64 { fn show(self: Self) -> String { \"i\" } }
 derive rule Show for struct T { fn show(self: Self) -> String { struct Inner {}
  \"\" } }
 ", "cannot stand in a method of a derive rule: write it beside the rule")
-  check("outside", "fn f() { each field in T { print(1) } }", "`each` stands for the fields of the struct in a `derive rule` only")
+  check("outside", "fn f() { each field in T { print(1) } }", "`each` stands for the fields or members of the type in a `derive rule` only")
 }

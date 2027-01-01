@@ -4704,7 +4704,7 @@ The code is written at compile time. It costs what the written implementation co
 **Syntax.**
 
 ```able
-derive Interface [Args], Interface [Args], ... for Target [where <ConstraintList>]
+derive Interface [Args], Interface [Args], ... for Target [with field "name"] [where <ConstraintList>] [{ Member: "name", ... }]
 private derive ...
 Name = derive Interface [Args] for Target [where <ConstraintList>]
 ```
@@ -4715,6 +4715,7 @@ Name = derive Interface [Args] for Target [where <ConstraintList>]
 -   The interfaces that can be derived are the seven below, and any interface whose package declares a derive rule. The seven take no `Args`. For the others, a compound argument stands in parentheses: `derive Encode (Array u8) for Point`.
 -   `Interface` and `Target` may be aliases (§4.7). In a `derive` and in an `impl` the interface may be named with its package: `import able.json` allows `derive json.ToJson for User`, `import able.json::j` allows `derive j.ToJson for User`, and `impl show.Show for User` names `Show` of package `show`.
 -   A `derive` stands where an `impl` may: at the top level of a package, before or after the type, also in dynamic code (§6.10). It cannot stand in a function body.
+-   `with field "name"` and the names in braces are for a union and an interface whose derive rule has them (§10.2.7); the seven below have neither.
 -   `Target` is a struct or a union, with its type arguments. Free type names of the short form in it are type parameters, as in an `impl` (§7.1.5).
 
 **What each interface needs and does.** The fields are taken in the order of their declaration; the fields of a positional struct by position. Every field type (or union member) must implement the interface, with the implementations in scope at the `derive`.
@@ -4907,10 +4908,13 @@ fn main() {
 
 #### 10.2.7. Derive Rules
 
-The package that declares an interface may say how a struct implements it. Then `derive` can write that implementation for any struct, in any package.
+The package that declares an interface may say how a struct implements it, and how a union does. Then `derive` can write that implementation for any struct or union, in any package. Rules for unions have a part of their own below.
 
 ```able
 derive rule Interface [Param ...] for struct T [where each field: Bound [+ Bound ...]] {
+  <method definitions>
+}
+derive rule Interface [Param ...] for union T [with field name] [where each member: Bound, ...] {
   <method definitions>
 }
 
@@ -4966,7 +4970,7 @@ impl Show for User {
 
 **The rule.**
 
--   It is a top-level declaration in the package that declares `Interface`; there is at most one for an interface.
+-   It is a top-level declaration in the package that declares `Interface`. An interface has at most one for structs, one for unions, and one for unions `with field`.
 -   It defines the methods that an `impl` would have to define, and may define those with a default (§10.1.2).
 -   `T` is a new name. It stands for the struct of the `derive`, with its type arguments: as a type (`-> T`; `Self` is the same type) and in the struct literal.
 -   For an interface with type parameters the rule names each with a new name (`derive rule Write F for struct T`), and the `derive` gives the arguments (`derive Write Csv for Row`).
@@ -5039,7 +5043,7 @@ fn main() {
 }
 ```
 
-The rule is checked where it stands, for a struct with a field of an unknown type that implements just these bounds. So a mistake in a rule is reported once, at the rule, and a `derive` fails only when a field lacks a bound.
+The rule is checked where it stands, for a struct with a field (or a union with a member) of an unknown type that implements just these bounds. So a mistake in a rule is reported once, at the rule, and a `derive` fails only when a field lacks a bound.
 
 There is one exception. A field type may be `?U`, and then `value!` returns a nil as well as an error (§11.2.2). A rule that applies `!` to a value of type `!field.Type` or `?field.Type` is therefore refused at a derive with such a field (`enclosing return type !User must accept propagated nil (in what the derive rule for FromJson writes here)`). A rule for such fields takes the value with `match`:
 
@@ -5061,7 +5065,66 @@ T {
 
 In the example above `quoted` is private in `app.show`, and `main.able` need not import it. If that package had a `quoted` of its own, the rule would still use the one of `app.show`.
 
-**The derive.** All of §10.2.6 applies: the implementation belongs to the deriving package, and may be named, private or constrained. The target is a struct. Unions differ too much in how they are told apart for a rule to cover them, so a union gets a written `impl`.
+**Rules for unions.** A rule `for union T` is written once for each member instead of once for each field. Here is how `able.json` does it:
+
+```able
+derive rule ToJson for union T
+  where each member: ToJson, empty member: DataText, one member: DataText, one member: DataNumber, one member: DataArray {
+  fn to_json(self: Self) -> JsonValue {
+    self match {
+      case each empty member => member.name,
+      case each member => member_to_json(member.name, member.value)
+    }
+  }
+}
+
+derive rule ToJson for union T with field kind where each member: ToJson {
+  fn to_json(self: Self) -> JsonValue {
+    self match {
+      case each empty member => JsonObject.new().with(kind, member.name),
+      case each member => object_with_kind(kind, member.name, member.value.to_json())
+    }
+  }
+}
+```
+
+```able
+import able.json
+import able.json.{FromJson, ToJson}
+
+struct Circle { r: f64 }
+struct Path { points: Array i32 }
+struct Red
+union Shape = Circle | Path
+union Item = Shape | Red | i32 | nil
+union Event = Shape | Red
+
+derive ToJson, FromJson for Circle
+derive ToJson, FromJson for Path
+derive ToJson, FromJson for Item
+derive ToJson, FromJson for Event with field "type" { Circle: "circle", Path: "path", Red: "red" }
+
+fn main() -> !void {
+  items: Array Item := [Circle { r: 1.0 }, Red, 7, nil]
+  print(json.encode(items)!)            ## [{"Circle":{"r":1.0}},"Red",7,null]
+  events: Array Event := [Circle { r: 1.0 }, Red]
+  print(json.encode(events)!)           ## [{"type":"circle","r":1.0},{"type":"red"}]
+  print(json.decode<Array Item>("[\"Rad\"]") match { case error: Error => error.message(), case _ => "ok" })
+  ## $[0]: expected "Red", {"Circle": ...}, {"Path": ...}, a number or null, got "Rad"
+}
+```
+
+-   **The members.** They are taken in the order of their declaration. A union or an alias of one among them gives its own members in its place, and `?A` gives `nil` and `A`, so a value is treated by what it is. A type that occurs twice counts once. A member must be a type by itself: not a type parameter (`union Outcome T = T | Failed` can be derived for `Outcome User`, not for `Outcome T`), nor an interface.
+-   **Empty members** are the structs without fields. They have nothing to ask an implementation of, so they need none, and a rule treats them apart: `each empty member` stands for them, `each member` for all others.
+-   `case each member => expression` is a clause of a `match`, written once for each member as `case <value>: member.Type => expression`. A `match` with such a clause needs one for the empty members too, or `case _`.
+-   `each member in T { ... }` and `each empty member in T { ... }` are statements, as `each field in T` is.
+-   `member.name` is the name of the member: what the derive gives it in braces, or else the name of its type without type arguments. Only structs can be given a name. `member.Type` is its type, and `member.value` what the value holds: in a clause `case each member`, and for an empty member anywhere.
+-   **What a member must implement.** `each member: Bound` is as `each field: Bound` and says nothing of the empty members. `one member: Bound` allows at most one member with that interface: of two, nothing would tell which one a document means. `empty member: Bound` says that the empty members count as one such member.
+-   **With a field for the member.** In a rule `for union T with field kind`, `kind` stands for the text that the derive gives in `with field "type"`. Every member is then a struct whose fields have names, or an empty one, and none may have a field of the given name.
+
+`able.json` and `able.encoding.toml` have both forms and follow one rule: a struct with fields stands under its name, one without is its name, and numbers, `String`, `char`, `bool`, `Array` and `nil` stand as they are. Every other library type is a struct, so a `Date` in a union is `{"Date": "2027-01-01"}`. For a field `"type"` the object of the member gets that field first.
+
+**The derive.** All of §10.2.6 applies: the implementation belongs to the deriving package, and may be named, private or constrained. A target without a rule of its form gets a written `impl`.
 
 In dynamic code (§6.10) a package may use the derive rules of compiled packages and declare its own. A new definition of a rule replaces the old one, also for the derives that the package already has.
 
@@ -5070,8 +5133,15 @@ In dynamic code (§6.10) a package may use the derive rules of compiled packages
 | Mistake | Message |
 | --- | --- |
 | a field lacks a bound | `cannot derive Show for User: field 'socket' of type Socket does not implement Show` |
-| a union | ``cannot derive Show for Shape: it is a union, and `derive rule Show` is for structs; write `impl Show for Shape` `` |
-| not a struct | `derive needs a struct type: bool` |
+| a union, and the rule is for structs; likewise the other way round | ``cannot derive Show for Shape: it is a union, and `derive rule Show` is for structs; write `impl Show for Shape` `` |
+| `with field` without such a rule | ``cannot derive Show for Shape: `derive rule Show` has no form `with field` `` |
+| not a struct | `derive needs a struct type: bool`, and with a rule for unions `derive needs a struct or union type: bool` |
+| two members with the interface of `one member` | ``cannot derive ToJson for Id: members i32 and i64 would look the same, both a DataNumber: put i64 in a struct of its own, such as `struct Other { value: i64 }` `` |
+| a type parameter as a member | `cannot derive ToJson for Outcome T: member T can be any type, so nothing tells it from the other members: put it in a struct, or derive for a union with a type in its place, such as Outcome i64` |
+| two members with one name, and the rule uses `member.name` | `cannot derive ToJson for Boxes: its members Box i64 and Box String are both called "Box": put one of them in a struct of its own` |
+| a name for no member | `cannot derive ToJson for Shape: Circel is not a member with a name; those are Circle, Path` |
+| a field for the member that a member has | ``cannot derive ToJson for Shape: member Path has a field "kind" itself: choose another name in `with field "kind"` `` |
+| the same with a member that is no struct | `cannot derive ToJson for Shape: member i64 has no fields, so it cannot have the field "type": put it in a struct of its own` |
 | a positional struct, and the rule uses `field.name` | `cannot derive Show for Pair: its fields have no names, and the rule uses field.name` |
 | a wrong number of type arguments | `Write has 1 type arguments, and this derive gives 0` |
 | no rule | ``Show is not derivable: package show, which declares it, has no `derive rule Show` `` |
@@ -5095,7 +5165,9 @@ At the rule:
 | something beside `each` in a literal | `` `each` gives every field of the literal, so nothing can stand beside it`` |
 | a literal of `T` with named fields | ``write `T { each field => value }`: a rule does not know the fields of T`` |
 | a declaration in a method | `... cannot stand in a method of a derive rule: write it beside the rule` |
-| `each` outside a rule | `` `each` stands for the fields of the struct in a `derive rule` only`` |
+| `each` outside a rule | `` `each` stands for the fields or members of the type in a `derive rule` only`` |
+| `case each member` without the empty ones | `` `case each member` leaves out the members without fields: add `case each empty member => ...` `` |
+| `member.value` outside such a clause | ``member.value is what a value of the union holds: write `self match { case each member => ... }` `` |
 
 #### 10.2.8. Interfaces and Methods Common to Union Members
 

@@ -1,0 +1,55 @@
+package exec_10_02_derive_json_union
+
+import able.json
+import able.json.{FromJson, ToJson}
+import able.core.interfaces.{Error}
+import able.collections.array
+struct Circle { r: f64 }
+struct Path { points: Array i32 }
+struct Red
+struct Blue
+union Shape = Circle | Path
+union Item = Shape | Red | Blue | i32 | bool | nil | Array String
+struct Leaf T { value: T }
+struct Fork T { left: Tree T, right: Tree T }
+union Tree T = Leaf T | Fork T
+union Outcome T = T | Red
+struct Box { item: Item, shape: ?Shape }
+union Ev = Shape | Red
+derive ToJson, FromJson for Circle
+derive ToJson, FromJson for Path
+derive ToJson, FromJson for Leaf T
+derive ToJson, FromJson for Fork T
+derive ToJson, FromJson for Tree T
+derive ToJson, FromJson for Item
+derive ToJson, FromJson for Shape
+derive ToJson, FromJson for Box
+derive ToJson, FromJson for Outcome Circle
+derive ToJson, FromJson for Ev with field "type" { Circle: "circle", Path: "path", Red: "red" }
+fn show<T: FromJson + ToJson>(text: String) -> void {
+  json.decode<T>(text) match { case e: Error => print(e.message()), case v: T => print(json.encode(v) or { e => e.message() }) }
+}
+fn main() -> !void {
+  items: Array Item := [Circle { r: 1.0 }, Path { points: [1] }, Red, 7, true, nil, ["a"]]
+  text := json.encode(items)!
+  print(text)
+  show<Array Item>(text)
+  show<Array Item>("[{\"Circle\": {\"r\": \"x\"}}]")
+  show<Array Item>("[\"Blu\"]")
+  show<Array Item>("[{\"Cirle\": {\"r\": 1}}]")
+  show<Array Item>("[{}]")
+  show<Array Item>("[1.5]")
+  show<Box>("{}")
+  show<Box>("{\"item\": \"Blue\", \"shape\": {\"Path\": {\"points\": []}}}")
+  show<Box>("{\"item\": \"Blue\", \"shape\": 4}")
+  tree: Tree i32 := Fork { left: Leaf { value: 1 }, right: Leaf { value: 2 } }
+  print(json.encode(tree)!)
+  show<Tree i32>(json.encode(tree)!)
+  show<Outcome Circle>("\"Red\"")
+  show<Outcome Circle>("{\"Circle\":{\"r\":2}}")
+  show<Array Ev>("[{\"type\":\"circle\",\"r\":2},{\"type\":\"path\",\"points\":[3]},{\"type\":\"red\"}]")
+  show<Array Ev>("[{\"type\":\"cirle\",\"r\":2}]")
+  show<Array Ev>("[{\"r\":2}]")
+  show<Array Ev>("[{\"type\":\"circle\",\"r\":false}]")
+  show<Ev>("4")
+}

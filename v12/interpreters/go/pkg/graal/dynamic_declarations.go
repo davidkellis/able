@@ -60,7 +60,7 @@ func dynamicDeclarationKey(node ast.Node) string {
 	case *ast.TypeAliasDefinition:
 		return "type:" + n.ID.Name
 	case *ast.DeriveRuleDefinition:
-		return "rule:" + n.InterfaceName.Name
+		return fmt.Sprintf("rule:%s:%s:%t", n.InterfaceName.Name, n.Form(), n.KindField != nil)
 	case *ast.MethodsDefinition:
 		header := *n
 		header.Definitions = nil

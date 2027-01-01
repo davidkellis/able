@@ -1,0 +1,10 @@
+
+struct Circle { r: i64 }
+struct Square { side: i64 }
+struct Nothing
+struct Held T { value: T }
+struct Unit {}
+
+type Round = Circle
+union Shape = Round | Square | Nothing
+union Filled T = Held T | Unit | Shape

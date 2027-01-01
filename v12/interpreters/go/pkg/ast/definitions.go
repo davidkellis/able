@@ -209,36 +209,63 @@ type ImplementationDefinition struct {
 	DerivedBounds []TypeExpression `json:"-"`
 	// DerivedRule says, for messages, which derive rule wrote the methods.
 	DerivedRule string `json:"-"`
+	// DerivedSingle are interfaces that at most one member of a union may have.
+	// Each has the name of a member without fields that counts as one, if any.
+	DerivedSingle []DerivedField `json:"-"`
+	// KindField and MemberNames say how a derive writes a union:
+	// `with field "type" { Circle: "circle" }`.
+	KindField   *StringLiteral `json:"kindField,omitempty"`
+	MemberNames []DerivedField `json:"memberNames,omitempty"`
 	// I32Range marks the copy of an `impl I for Range T` for i32 ranges. That of
 	// a named implementation has the name too.
 	I32Range bool `json:"-"`
 }
 
 // DeriveRuleDefinition is `derive rule Interface Args for struct Parameter
-// where each field: FieldBounds { Definitions }` (§10.2.7). It declares
-// nothing by itself: a derive of the interface instantiates it.
+// where each field: FieldBounds { Definitions }` (§10.2.7), or the same for a
+// union, with a name for the field that says which member a value has. It
+// declares nothing by itself: a derive of the interface instantiates it.
 type DeriveRuleDefinition struct {
 	nodeImpl
 	statementMarker
 
-	InterfaceName *Identifier           `json:"interfaceName"`
-	InterfaceArgs []TypeExpression      `json:"interfaceArgs,omitempty"`
-	Parameter     *Identifier           `json:"parameter"`
-	FieldBounds   []TypeExpression      `json:"fieldBounds,omitempty"`
-	Definitions   []*FunctionDefinition `json:"definitions"`
+	InterfaceName *Identifier      `json:"interfaceName"`
+	InterfaceArgs []TypeExpression `json:"interfaceArgs,omitempty"`
+	Parameter     *Identifier      `json:"parameter"`
+	IsUnion       bool             `json:"isUnion,omitempty"`
+	KindField     *Identifier      `json:"kindField,omitempty"`
+	FieldBounds   []TypeExpression `json:"fieldBounds,omitempty"`
+	// SingleBounds are the interfaces that at most one member may have:
+	// `where one member: Interface`.
+	SingleBounds []TypeExpression `json:"singleBounds,omitempty"`
+	// EmptyBounds are those that the members without fields count as:
+	// `empty member: Interface`.
+	EmptyBounds []TypeExpression      `json:"emptyBounds,omitempty"`
+	Definitions []*FunctionDefinition `json:"definitions"`
 }
 
 func NewDeriveRuleDefinition(interfaceName *Identifier, interfaceArgs []TypeExpression, parameter *Identifier, fieldBounds []TypeExpression, definitions []*FunctionDefinition) *DeriveRuleDefinition {
 	return &DeriveRuleDefinition{nodeImpl: newNodeImpl(NodeDeriveRuleDefinition), InterfaceName: interfaceName, InterfaceArgs: interfaceArgs, Parameter: parameter, FieldBounds: fieldBounds, Definitions: definitions}
 }
 
+// Form is the keyword of the types that the rule is for.
+func (r *DeriveRuleDefinition) Form() string {
+	if r.IsUnion {
+		return "union"
+	}
+	return "struct"
+}
+
 // EachStatement is `each field in T { ... }` in a derive rule: its body stands
-// once for each field of the struct.
+// once for each field of the struct. In a rule for unions it stands once for
+// each member that holds something, or with OfEmpty (`each empty member`) once
+// for each struct without fields.
 type EachStatement struct {
 	nodeImpl
 	statementMarker
 
 	Binding *Identifier      `json:"binding"`
+	OfEmpty bool             `json:"ofEmpty,omitempty"`
 	Target  *Identifier      `json:"target"`
 	Body    *BlockExpression `json:"body"`
 }

@@ -101,7 +101,11 @@ func (c *codec) fields(node Node) {
 		codeNode(c, &n.InterfaceName)
 		codeNodes(c, &n.InterfaceArgs)
 		codeNode(c, &n.Parameter)
+		c.bool(&n.IsUnion)
+		codeNode(c, &n.KindField)
 		codeNodes(c, &n.FieldBounds)
+		codeNodes(c, &n.SingleBounds)
+		codeNodes(c, &n.EmptyBounds)
 		codeNodes(c, &n.Definitions)
 	case *DynImportStatement:
 		codeText(c, &n.nodeImpl.Type)
@@ -128,6 +132,7 @@ func (c *codec) fields(node Node) {
 		c.int(&n.nodeImpl.span.End.Line)
 		c.int(&n.nodeImpl.span.End.Column)
 		codeNode(c, &n.Binding)
+		c.bool(&n.OfEmpty)
 		codeNode(c, &n.Target)
 		codeNode(c, &n.Body)
 	case *ElseIfClause:
@@ -302,6 +307,15 @@ func (c *codec) fields(node Node) {
 		})
 		codeNodes(c, &n.DerivedBounds)
 		codeText(c, &n.DerivedRule)
+		codeSlice(c, &n.DerivedSingle, func(e0 *DerivedField) {
+			codeText(c, &(*e0).Name)
+			codeNode(c, &(*e0).Type)
+		})
+		codeNode(c, &n.KindField)
+		codeSlice(c, &n.MemberNames, func(e0 *DerivedField) {
+			codeText(c, &(*e0).Name)
+			codeNode(c, &(*e0).Type)
+		})
 		c.bool(&n.I32Range)
 	case *ImplicitMemberExpression:
 		codeText(c, &n.nodeImpl.Type)
@@ -438,6 +452,8 @@ func (c *codec) fields(node Node) {
 		codeNode(c, &n.Pattern)
 		codeNode(c, &n.Guard)
 		codeNode(c, &n.Body)
+		codeNode(c, &n.Each)
+		c.bool(&n.OfEmpty)
 	case *MatchExpression:
 		codeText(c, &n.nodeImpl.Type)
 		c.int(&n.nodeImpl.span.Start.Line)

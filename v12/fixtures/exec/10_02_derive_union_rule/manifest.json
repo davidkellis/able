@@ -1,0 +1,27 @@
+{
+  "description": "derive rules for unions: each member, each empty member, with field (spec 10.2.7)",
+  "expect": {
+    "stdout": [
+      "circle:{ r=1 }",
+      "Path:{ points=array }",
+      "red",
+      "Unit",
+      "i32:7",
+      "String:x",
+      "nil:nil",
+      "red",
+      "Unit",
+      "circle:{ r=2 }",
+      "Path:{ points=array }",
+      "i32:4",
+      "String:s",
+      "none",
+      "none",
+      "[type=Circle{ r=1 }]",
+      "[type=path{ points=array }]",
+      "Fork:{ left=Leaf:{ value=1 } right=Leaf:{ value=2 } }",
+      "i32:4"
+    ],
+    "exit": 0
+  }
+}

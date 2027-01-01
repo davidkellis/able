@@ -609,6 +609,8 @@ func (c *Checker) checkImplementationDefinition(env *Environment, def *ast.Imple
 		defer func() { c.bodySelf = previousSelf }()
 		bodyDiags := c.checkMethodBodies(env, def.Definitions, implementationMethodSignature(spec))
 		if def.Derived && def.DerivedRule != "" {
+			// What the types of this one derive make needless is no mistake.
+			bodyDiags = slices.DeleteFunc(bodyDiags, func(diag Diagnostic) bool { return diag.thisType })
 			for i := range bodyDiags {
 				bodyDiags[i].Message += derivedRuleNote(def.DerivedRule)
 			}

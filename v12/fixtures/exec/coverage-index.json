@@ -1529,5 +1529,10 @@
   {"id": "exec/07_05_unused_functions", "status": "seeded", "spec_sections": ["7.5.4"], "focus": "a function that a statement makes or names and that nothing uses gives a warning"},
   {"id": "exec/07_01_01_untyped_type_tests", "status": "seeded", "spec_sections": ["7.1.1", "8.1.2"], "focus": "a function without parameter types tests the type of its argument; clauses that one call has no use for"},
   {"id": "exec/12_02_05_unasked_task_failures", "status": "seeded", "spec_sections": ["12.2.5"], "focus": "a failed task that nobody asks is reported on stderr: at once without a holder, otherwise at the end"},
-  {"id": "exec/12_02_05_task_failure_handler", "status": "seeded", "spec_sections": ["12.2.5"], "focus": "on_task_failure takes the failures that nobody asked for, in order, also at exit"}
+  {"id": "exec/12_02_05_task_failure_handler", "status": "seeded", "spec_sections": ["12.2.5"], "focus": "on_task_failure takes the failures that nobody asked for, in order, also at exit"},
+  {"id": "exec/10_02_derive_union_packages", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "members of other packages, aliases, nested and generic unions, loaded code"},
+  {"id": "exec/10_02_derive_union_rule", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "each member, each empty member, with field, given names"},
+  {"id": "exec/10_02_derive_json_union", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "JSON of unions and decode errors"},
+  {"id": "exec/10_02_derive_union_errors", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "errors at the derive and the rule"},
+  {"id": "exec/10_02_derive_union_rule_diag", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "one report at the rule"}
 ]
