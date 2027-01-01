@@ -375,10 +375,13 @@ func neverHolds(value, annotation Type, rhs ast.Expression) bool {
 	value = normalizeSpecialType(unwrapPatternCoverageAlias(value))
 	annotation = normalizeSpecialType(unwrapPatternCoverageAlias(annotation))
 	if nullable, ok := value.(NullableType); ok {
+		if _, optional := annotation.(NullableType); optional {
+			return false // both can be nil
+		}
 		return neverHolds(nullable.Inner, annotation, rhs)
 	}
-	if union, ok := value.(UnionLiteralType); ok {
-		return slices.ContainsFunc(union.Members, func(member Type) bool { return neverHolds(member, annotation, rhs) })
+	if union, ok := value.(UnionLiteralType); ok { // one member that fits is enough
+		return len(union.Members) != 0 && !slices.ContainsFunc(union.Members, func(member Type) bool { return !neverHolds(member, annotation, rhs) })
 	}
 	misses := func(member Type) bool { return neverHolds(value, member, rhs) }
 	switch t := annotation.(type) {

@@ -1,0 +1,27 @@
+## A typed pattern takes one member of a union; the others make it fail, not impossible.
+import able.text.string
+
+fn pick(n: i32) -> i32 | Array i32 { if n == 0 { [1, 2] } else { n } }
+fn call(n: i32) -> String | (i32 -> i32) { if n == 0 { "text" } else { { x: i32 => x + n } } }
+fn some(n: i32) -> ?(Array i32) { if n == 0 { [1, 2] } else { nil } }
+
+fn number(n: i32) -> i32 {
+  x: i32 := pick(n) else { return -1 }
+  x
+}
+
+fn optional(n: i32) -> String {
+  a: ?i32 := some(n) else { return "a list" }
+  `${a}`
+}
+
+fn main() {
+  print(number(4))
+  print(number(0))
+  if x: i32 := pick(3) { print(`int ${x}`) } else { print("array") }
+  if x: i32 := pick(0) { print(`int ${x}`) } else { print("array") }
+  if t: String := call(0) { print(t) } else { print("function") }
+  if t: String := call(1) { print(t) } else { print("function") }
+  print(optional(1))
+  print(optional(0))
+}

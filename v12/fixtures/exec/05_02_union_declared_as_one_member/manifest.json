@@ -1,0 +1,15 @@
+{
+  "description": "a union or optional value is taken apart as one member, also when another member is an array or a function",
+  "expect": {
+    "stdout": [
+      "4",
+      "-1",
+      "int 3",
+      "array",
+      "text",
+      "function",
+      "nil",
+      "a list"
+    ]
+  }
+}
