@@ -31,13 +31,12 @@ func SourceFingerprint(entry string, searchPaths []SearchPath) ([]byte, error) {
 		if path.Path == "" {
 			continue
 		}
-		root, name, err := discoverRootForPath(path.Path)
+		root, err := resolveSearchRoot(path)
 		if err != nil {
 			return nil, err
 		}
-		fmt.Fprintf(hash, "path %q %v %v root %q %q\n", path.Path, path.Kind, path.StdlibSource, root, name)
-		kind, _ := determineSearchRootMetadata(path, root, name)
-		roots = append(roots, rootInfo{rootDir: root, rootName: name, kind: kind})
+		fmt.Fprintf(hash, "path %q %v %v root %q %q imports %v\n", path.Path, path.Kind, path.StdlibSource, root.rootDir, root.rootName, path.Imports)
+		roots = append(roots, root)
 	}
 	read := func(path string) ([]byte, error) {
 		body, err := os.ReadFile(path)

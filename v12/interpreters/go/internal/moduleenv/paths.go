@@ -29,7 +29,8 @@ func CollectSearchPaths(base string, opts SearchPathOptions, extra ...driver.Sea
 	seen := make(map[string]int)
 	var paths []driver.SearchPath
 
-	add := func(path string, kind driver.RootKind, source driver.StdlibSourceClass) {
+	addPath := func(given driver.SearchPath) {
+		path, kind, source := given.Path, given.Kind, given.StdlibSource
 		if path == "" {
 			return
 		}
@@ -56,15 +57,15 @@ func CollectSearchPaths(base string, opts SearchPathOptions, extra ...driver.Sea
 			return
 		}
 		seen[abs] = len(paths)
-		paths = append(paths, driver.SearchPath{
-			Path:         abs,
-			Kind:         kind,
-			StdlibSource: source,
-		})
+		given.Path, given.Kind = abs, kind
+		paths = append(paths, given)
+	}
+	add := func(path string, kind driver.RootKind, source driver.StdlibSourceClass) {
+		addPath(driver.SearchPath{Path: path, Kind: kind, StdlibSource: source})
 	}
 
 	for _, sp := range extra {
-		add(sp.Path, sp.Kind, sp.StdlibSource)
+		addPath(sp)
 	}
 
 	if base != "" {

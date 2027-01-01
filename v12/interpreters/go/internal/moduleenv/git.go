@@ -1,8 +1,10 @@
 package moduleenv
 
 import (
+	"crypto/sha256"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 
@@ -38,22 +40,9 @@ func EnsureGitCheckout(baseDir, url string, spec *driver.DependencySpec) (string
 		}
 	}
 
-	tmpDir, err := os.MkdirTemp(baseDir, "git-fetch-*")
+	tmpDir, repo, err := cloneRepository(baseDir, url)
 	if err != nil {
 		return "", "", err
-	}
-	if err := os.RemoveAll(tmpDir); err != nil {
-		return "", "", err
-	}
-
-	repo, err := git.PlainClone(tmpDir, false, &git.CloneOptions{
-		URL:               url,
-		Depth:             0,
-		RecurseSubmodules: git.DefaultSubmoduleRecursionDepth,
-	})
-	if err != nil {
-		_ = os.RemoveAll(tmpDir)
-		return "", "", fmt.Errorf("git clone %s: %w", url, err)
 	}
 
 	if constraint != "" {
@@ -65,8 +54,19 @@ func EnsureGitCheckout(baseDir, url string, spec *driver.DependencySpec) (string
 	}
 
 	hash, err := repo.ResolveRevision(revision)
+	if branch, ok := strings.CutPrefix(string(revision), "refs/heads/"); ok && err != nil {
+		// A clone has a branch of its own for the default one only.
+		hash, err = repo.ResolveRevision(plumbing.Revision("refs/remotes/origin/" + branch))
+		if err != nil {
+			_ = os.RemoveAll(tmpDir)
+			return "", "", fmt.Errorf("%s has no branch %s", url, branch)
+		}
+	}
 	if err != nil {
 		_ = os.RemoveAll(tmpDir)
+		if tag, ok := strings.CutPrefix(string(revision), "refs/tags/"); ok {
+			return "", "", fmt.Errorf("%s has no tag %s", url, tag)
+		}
 		return "", "", fmt.Errorf("resolve revision %s: %w", revision, err)
 	}
 
@@ -77,24 +77,82 @@ func EnsureGitCheckout(baseDir, url string, spec *driver.DependencySpec) (string
 		return version, hash.String(), nil
 	}
 
-	worktree, err := repo.Worktree()
-	if err != nil {
-		_ = os.RemoveAll(tmpDir)
-		return "", "", err
-	}
-	if err := worktree.Checkout(&git.CheckoutOptions{
-		Hash:  *hash,
-		Force: true,
-	}); err != nil {
-		_ = os.RemoveAll(tmpDir)
-		return "", "", fmt.Errorf("git checkout %s: %w", revision, err)
-	}
-
-	if err := os.Rename(tmpDir, targetDir); err != nil {
-		_ = os.RemoveAll(tmpDir)
+	if err := placeCheckout(repo, *hash, tmpDir, targetDir); err != nil {
 		return "", "", err
 	}
 	return version, hash.String(), nil
+}
+
+// EnsureGitCommit puts the files of a locked commit in the directory of its
+// version. Nothing is fetched when they are there.
+func EnsureGitCommit(baseDir, url, version, commit string) error {
+	targetDir := filepath.Join(baseDir, SanitizePathSegment(version))
+	if _, err := os.Stat(targetDir); err == nil {
+		return nil
+	}
+	if err := os.MkdirAll(baseDir, 0o755); err != nil {
+		return err
+	}
+	tmpDir, repo, err := cloneRepository(baseDir, url)
+	if err != nil {
+		return err
+	}
+	hash, err := repo.ResolveRevision(plumbing.Revision(commit))
+	if err != nil {
+		_ = os.RemoveAll(tmpDir)
+		return fmt.Errorf("%s no longer has commit %s, which package.lock names (`able deps update` chooses another): %w", url, commit, err)
+	}
+	return placeCheckout(repo, *hash, tmpDir, targetDir)
+}
+
+// GitCacheName is the directory of a repository in the package cache. It
+// follows from the URL, so projects that name the package differently share it.
+func GitCacheName(url string) string {
+	url = NormalizeGitURL(url)
+	sum := sha256.Sum256([]byte(url))
+	return fmt.Sprintf("%s-%x", SanitizePathSegment(strings.TrimSuffix(path.Base(filepath.ToSlash(url)), ".git")), sum[:4])
+}
+
+func cloneRepository(baseDir, url string) (string, *git.Repository, error) {
+	tmpDir, err := os.MkdirTemp(baseDir, "git-fetch-*")
+	if err != nil {
+		return "", nil, err
+	}
+	repo, err := git.PlainClone(tmpDir, false, &git.CloneOptions{
+		URL:               url,
+		Depth:             0,
+		RecurseSubmodules: git.DefaultSubmoduleRecursionDepth,
+	})
+	if err != nil {
+		_ = os.RemoveAll(tmpDir)
+		return "", nil, fmt.Errorf("git clone %s: %w", url, err)
+	}
+	return tmpDir, repo, nil
+}
+
+// placeCheckout moves the files of a commit, without the repository's history,
+// from the clone in tmpDir to targetDir.
+func placeCheckout(repo *git.Repository, hash plumbing.Hash, tmpDir, targetDir string) error {
+	defer os.RemoveAll(tmpDir)
+	worktree, err := repo.Worktree()
+	if err != nil {
+		return err
+	}
+	if err := worktree.Checkout(&git.CheckoutOptions{Hash: hash, Force: true}); err != nil {
+		return fmt.Errorf("git checkout %s: %w", hash, err)
+	}
+	if err := os.RemoveAll(filepath.Join(tmpDir, ".git")); err != nil {
+		return err
+	}
+	if err := os.Chmod(tmpDir, 0o755); err != nil {
+		return err
+	}
+	if err := os.Rename(tmpDir, targetDir); err != nil {
+		if _, exists := os.Stat(targetDir); exists != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // bestVersionTag picks the tag with the highest version that satisfies the

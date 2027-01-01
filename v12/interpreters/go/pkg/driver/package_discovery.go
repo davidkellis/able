@@ -53,30 +53,22 @@ func DiscoverPackagesOf(files []string, searchPaths []SearchPath, includeTests b
 
 func discoverPackages(searchPaths []SearchPath, index func(rootInfo) (map[string][]string, error)) ([]PackageSource, error) {
 	byName := make(map[string]PackageSource)
-	seenRoots := make(map[string]RootKind)
+	seenRoots := make(map[string]rootInfo)
 	for _, searchPath := range searchPaths {
 		if searchPath.Path == "" {
 			continue
 		}
-		rootDir, rootName, err := discoverRootForPath(searchPath.Path)
+		root, err := resolveSearchRoot(searchPath)
 		if err != nil {
 			return nil, err
 		}
-		kind, _ := determineSearchRootMetadata(searchPath, rootDir, rootName)
 		// Match loader root selection without publishing aliases for overlapping
 		// user directories; repeated source roots do not redeclare packages.
-		skip := false
-		for previous, previousKind := range seenRoots {
-			if previous == rootDir || pathsOverlap(previous, rootDir) && (kind != RootStdlib || previousKind == RootStdlib) {
-				skip = true
-				break
-			}
-		}
-		if skip {
+		if coveredRoot(seenRoots, root) {
 			continue
 		}
-		seenRoots[rootDir] = kind
-		packages, err := index(rootInfo{rootDir: rootDir, rootName: rootName, kind: kind})
+		seenRoots[filepath.Clean(root.rootDir)] = root
+		packages, err := index(root)
 		if err != nil {
 			return nil, err
 		}
@@ -86,7 +78,7 @@ func discoverPackages(searchPaths []SearchPath, index func(rootInfo) (map[string
 					"loader: package %s found in multiple roots (%s, %s)",
 					name,
 					filepath.Dir(existing.Files[0]),
-					rootDir,
+					root.rootDir,
 				)
 			}
 			byName[name] = PackageSource{

@@ -173,6 +173,9 @@ func (m *Manifest) validate() error {
 			if issue := projectNameIssue(depName); issue != "" {
 				errs.Issues = append(errs.Issues, groupName+": "+issue)
 			}
+			if sanitizeSegment(depName) == sanitizeSegment(m.Name) {
+				errs.Issues = append(errs.Issues, fmt.Sprintf("%s.%s: a dependency cannot have the name of the project", groupName, depName))
+			}
 			for _, issue := range dep.validate(true) {
 				errs.Issues = append(errs.Issues, fmt.Sprintf("%s.%s: %s", groupName, depName, issue))
 			}

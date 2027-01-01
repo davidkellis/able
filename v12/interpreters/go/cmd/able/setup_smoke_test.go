@@ -68,7 +68,8 @@ fn main() {
 	if err != nil {
 		t.Fatalf("load setup lockfile %s: %v", lockPath, err)
 	}
-	stdlibPkg, kernelPkg := requireLockedStdlibAndKernel(t, lock.Packages)
+	stdlibPkg := requireLockedPackage(t, lock.Packages, "able")
+	kernelPkg := requireLockedPackage(t, lock.Packages, "kernel")
 
 	stdlibPath := strings.TrimPrefix(stdlibPkg.Source, "path:")
 	if stdlibPath == stdlibPkg.Source || stdlibPath == "" {

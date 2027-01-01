@@ -33,6 +33,11 @@ func runCheck(args []string, _ interpreterMode) int {
 	}
 	failed := false
 	for _, group := range groups {
+		if err := readyProjects([]string{group.entry}, options.locked); err != nil {
+			fmt.Fprintf(os.Stderr, "able check: %v\n", err)
+			failed = true
+			continue
+		}
 		if !checkPackages(group, options) {
 			failed = true
 		}

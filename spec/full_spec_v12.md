@@ -6256,7 +6256,7 @@ Every key but `name` is optional. An unknown key is an error that names it.
 | `version`, `license`, `authors` | Facts about the package. |
 | `targets` | Programs by name: `count: tools/count.able`. `able run count` and `able build count` mean that file, and the first target is the one meant without a name. A project needs none: every package with a public `fn main` is a program under its package name. |
 | `dependencies` | The packages that this one needs, each under the name it is imported by. |
-| `dev_dependencies` | The same, for tests only. |
+| `dev_dependencies` | The same, for tests only: test files (`*.test.able`, `*.spec.able`) and files under the directory `tests` may import them, and the packages that depend on this one do not get them. |
 
 A dependency is a version constraint (`collections: ~>0.16.0`) or a mapping that says where the package is:
 
@@ -6266,7 +6266,21 @@ A dependency is a version constraint (`collections: ~>0.16.0`) or a mapping that
 | `github` | A repository `owner/name` on GitHub. |
 | `git` | The URL of any other Git repository. Not together with `github`. |
 | `tag`, `branch`, `rev` | The tag, branch or commit to take from the repository. Without one, `version` chooses among its tags. |
-| `path` | A directory, relative to `package.yml`, for packages that are developed together. |
+| `path` | A directory, relative to `package.yml`, for packages that are developed together. It may be a directory of the project itself, such as `lib/money`. |
+
+*   **The key is the name.** A dependency is imported by its key in `dependencies`, whatever name its own `package.yml` gives it: with `shapes: {github: someone/able-shapes}`, `import shapes`. In its own files the package keeps its own name, and two packages may use different keys for one dependency. A key cannot be the name of the project itself.
+*   **A directory with its own `package.yml`** is a package root of its own. Its files do not belong to the project around it, which can use them as a dependency by `path` only.
+*   **One version.** A program has one version of each package. When two packages ask for the same one, its version has to satisfy both; if none does, that is an error that names them.
+
+**Lockfile.** `able deps install` and the commands below choose a version of each dependency, and of what the dependencies need, and record the choice in `package.lock` beside `package.yml`. The file belongs under version control. It means the same on every machine: a `path` is relative to it, and it holds no time, no place of a package cache and nothing about the standard library or the kernel in use. A `branch` is recorded as the commit it was at; `able deps update` takes newer versions and commits.
+
+`able run`, `check`, `build` and `test` compare the lockfile with `package.yml` first:
+
+*   If the locked versions still satisfy it, they are used, also when newer ones exist, and the file stays as it is.
+*   Otherwise, and when there is no lockfile, the dependencies are resolved again, what still fits stays, and the file is written. One line on standard error says so and why.
+*   With `--locked` the second case is an error, which names `able deps install`. That is for automatic builds, which should use what was tested. For `able run`, the option stands before the program.
+
+Locked packages that are missing from the cache are fetched in either case.
 
 ### 13.4. Importing Packages (`import`)
 
@@ -6409,7 +6423,7 @@ Typing and dynamic imports:
 -   **A missing library:** when no stdlib is selected (§13.6.3) and none is installed, every command that needs it installs it. In a terminal it asks first, `The standard library isn't installed. Install it now? [Y/n]`; Enter means yes, and the command goes on once it is installed. Without a terminal it is installed unasked, and one line on standard error says so. If the answer is no or the installation fails, for example without a network, the command ends with an error that names `able setup`. A program never runs without the library.
 -   `import able.*` always resolves against whichever canonical `able` root the loader selects. User code MUST NOT publish an `able` namespace; any root whose manifest declares `name: able` is treated as stdlib, not ordinary user code. Distinct visible `able` roots are never silently shadowed and never merged.
 -   Global resolver overrides map canonical git URLs to local package roots (persisted under `$ABLE_HOME/overrides.yml`; CLI surface: `able override add/remove/list`). Overrides are intended for development/testing and apply before remote fetch for matching git dependencies.
--   Lockfiles record the resolved stdlib version/source. Override-backed stdlib resolutions may intentionally diverge from the toolchain pin and are treated as explicit local-development opt-ins.
+-   Lockfiles do not record the stdlib (§13.3): which one is used follows from the toolchain, the constraint for `able` in `package.yml` if there is one, and the machine (§13.6.3). A manifest that names a `path` or `git` source for `able` is the exception. Override-backed stdlib resolutions may intentionally diverge from the toolchain pin and are treated as explicit local-development opt-ins.
 -   Tooling treats resolved kernel/stdlib roots as read-only inputs at runtime. Local edits rely on dependency resolution controls (lockfile pin, global override, or `ABLE_MODULE_PATHS` search roots).
 
 #### 13.6.1. Candidate `able` roots and canonicalization

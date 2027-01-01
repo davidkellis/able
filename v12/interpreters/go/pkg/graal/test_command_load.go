@@ -14,20 +14,13 @@ import (
 )
 
 func compileTestCommand(config testcli.Config, files []string, dir string) ([]byte, []string, error) {
-	seen := map[string]bool{}
 	var paths []driver.SearchPath
 	for _, file := range files {
 		resolved, err := moduleenv.EntrySearchPaths(file)
 		if err != nil {
 			return nil, nil, err
 		}
-		for _, path := range resolved {
-			key := filepath.Clean(path.Path)
-			if !seen[key] {
-				seen[key] = true
-				paths = append(paths, path)
-			}
-		}
+		paths = driver.MergeSearchPaths(paths, resolved)
 	}
 	packages, err := driver.DiscoverPackagesOf(files, paths, true)
 	if err != nil {

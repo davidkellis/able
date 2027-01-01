@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"able/interpreter-go/internal/moduleenv"
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/interpreter"
@@ -60,7 +61,6 @@ func resolveTestSearchPaths(testFiles []string) ([]driver.SearchPath, error) {
 		}
 		return finalizeSearchPaths(paths, false)
 	}
-	seen := make(map[string]struct{})
 	var merged []driver.SearchPath
 	manifestBased := false
 	for _, file := range testFiles {
@@ -81,19 +81,12 @@ func resolveTestSearchPaths(testFiles []string) ([]driver.SearchPath, error) {
 		if err != nil {
 			return nil, err
 		}
-		opts := searchPathOptions{skipStdlibDiscovery: lock != nil}
+		opts := searchPathOptions{skipStdlibDiscovery: moduleenv.SelectsLibrary(extras)}
 		paths, err := collectSearchPaths(base, opts, extras...)
 		if err != nil {
 			return nil, err
 		}
-		for _, sp := range paths {
-			clean := filepath.Clean(sp.Path)
-			if _, ok := seen[clean]; ok {
-				continue
-			}
-			seen[clean] = struct{}{}
-			merged = append(merged, sp)
-		}
+		merged = driver.MergeSearchPaths(merged, paths)
 	}
 	return finalizeSearchPaths(merged, manifestBased)
 }

@@ -28,6 +28,16 @@ type SearchPath struct {
 	Path         string
 	Kind         RootKind
 	StdlibSource StdlibSourceClass
+	// Name is the name the packages of a dependency are loaded under, when it
+	// is one; its own package.yml may say another.
+	Name string
+	// Imports says what the first parts of the imports in this root mean where
+	// that is not simply the package of that name.
+	Imports map[string]ImportedRoot
+	// Project marks a directory with a package.yml that was chosen for it: the
+	// entry's project or a dependency. It is a root of its own also inside
+	// another project.
+	Project bool
 }
 
 // Module aggregates the Able source for a fully qualified package.
@@ -69,6 +79,7 @@ type packageLocation struct {
 	rootName string
 	kind     RootKind
 	files    []string
+	names    *importNames
 }
 
 type packageOrigin struct {
@@ -83,6 +94,8 @@ type rootInfo struct {
 	rootName     string
 	kind         RootKind
 	stdlibSource StdlibSourceClass
+	project      bool
+	names        *importNames
 }
 
 // Loader wires Able source files into aggregated modules.
@@ -116,11 +129,8 @@ func NewLoader(searchPaths []SearchPath) (*Loader, error) {
 		if kind != RootStdlib {
 			kind = RootUser
 		}
-		unique = append(unique, SearchPath{
-			Path:         abs,
-			Kind:         kind,
-			StdlibSource: normalizeStdlibSourceClass(sp.StdlibSource),
-		})
+		sp.Path, sp.Kind, sp.StdlibSource = abs, kind, normalizeStdlibSourceClass(sp.StdlibSource)
+		unique = append(unique, sp)
 	}
 	return &Loader{parser: mp, searchPaths: unique}, nil
 }
@@ -175,6 +185,7 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 		rootName:     rootName,
 		kind:         entryKind,
 		stdlibSource: entrySource,
+		names:        importNamesOf(rootDir, rootName, l.searchPaths),
 	}
 	if ok, err := ensureNamespaceAllowed(entryRoot, false); err != nil {
 		return nil, err
@@ -225,7 +236,7 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 			file, ready := parsed[path]
 			delete(parsed, path)
 			if !ready {
-				file.module, file.err = l.parseFile(path, loc.rootDir, loc.rootName, loc.kind)
+				file.module, file.err = l.parseFile(path, loc)
 			}
 			fm, err := file.module, file.err
 			if err != nil {
@@ -361,37 +372,20 @@ func (l *Loader) indexAdditionalRoots(finder *packageFinder, entryRoot rootInfo,
 	if len(l.searchPaths) == 0 {
 		return nil
 	}
-	used := make(map[string]RootKind, len(l.searchPaths)+1)
+	used := make(map[string]rootInfo, len(l.searchPaths)+1)
 	if entryRoot.rootDir != "" {
-		clean := filepath.Clean(entryRoot.rootDir)
-		used[clean] = entryRoot.kind
+		used[filepath.Clean(entryRoot.rootDir)] = entryRoot
 	}
 
 	for _, root := range l.searchPaths {
-		abs, rootName, err := discoverRootForPath(root.Path)
+		info, err := resolveSearchRoot(root)
 		if err != nil {
 			return err
 		}
-		kind, source := determineSearchRootMetadata(root, abs, rootName)
-		clean := filepath.Clean(abs)
-		// A library inside a user's directory is a root of its own; a second
-		// path into the same library (`kernel` and `kernel/src`) is not.
-		listed := false
-		for seen, seenKind := range used {
-			listed = listed || pathsOverlap(seen, clean) &&
-				(kind != RootStdlib || seenKind == RootStdlib) ||
-				isSourceDirectoryOf(seen, clean) || isSourceDirectoryOf(clean, seen)
-		}
-		if listed {
+		if coveredRoot(used, info) {
 			continue
 		}
-		used[clean] = kind
-		info := rootInfo{
-			rootDir:      abs,
-			rootName:     rootName,
-			kind:         kind,
-			stdlibSource: source,
-		}
+		used[filepath.Clean(info.rootDir)] = info
 		if ok, err := ensureNamespaceAllowed(info, true); err != nil {
 			return err
 		} else if !ok {
@@ -401,7 +395,7 @@ func (l *Loader) indexAdditionalRoots(finder *packageFinder, entryRoot rootInfo,
 			finder.bare = append(finder.bare, &bareRoot{rootInfo: info, includeTests: includeTests})
 			continue
 		}
-		packages, _, err := indexSourceFiles(abs, rootName, kind, includeTests)
+		packages, _, err := indexSourceFiles(info.rootDir, info.rootName, info.kind, includeTests)
 		if err != nil {
 			return err
 		}
@@ -444,6 +438,7 @@ func registerPackages(pkgIndex map[string]*packageLocation, packages map[string]
 			rootName: root.rootName,
 			kind:     root.kind,
 			files:    files,
+			names:    root.names,
 		}
 	}
 	return nil
@@ -542,13 +537,13 @@ func containsPathPrefix(base, target string) bool {
 	return rel == "." || (!strings.HasPrefix(rel, ".."+string(os.PathSeparator)) && rel != "..")
 }
 
-func (l *Loader) parseFile(path, rootDir, rootPackage string, kind RootKind) (*fileModule, error) {
+func (l *Loader) parseFile(path string, loc *packageLocation) (*fileModule, error) {
 	source, err := os.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("loader: read %s: %w", path, err)
 	}
 	parse := l.parser.ParseModule
-	if kind == RootStdlib {
+	if loc.kind == RootStdlib {
 		parse = l.parser.ParseLibraryModule
 	}
 	moduleAST, err := parse(source)
@@ -572,8 +567,11 @@ func (l *Loader) parseFile(path, rootDir, rootPackage string, kind RootKind) (*f
 		return nil, fmt.Errorf("loader: parse %s: %w", path, err)
 	}
 
-	segments, isPrivate, err := computePackageSegments(rootDir, rootPackage, path, moduleAST, kind)
+	segments, isPrivate, err := computePackageSegments(loc.rootDir, loc.rootName, path, moduleAST, loc.kind)
 	if err != nil {
+		return nil, err
+	}
+	if err := loc.names.resolve(moduleAST, path); err != nil {
 		return nil, err
 	}
 	pkgName := strings.Join(segments, ".")

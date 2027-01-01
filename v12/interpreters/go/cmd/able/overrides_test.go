@@ -3,7 +3,6 @@ package main
 import (
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"able/interpreter-go/pkg/driver"
@@ -171,8 +170,9 @@ dependencies:
 	if pkg.Version != "0.5.0-dev" {
 		t.Fatalf("expected overridden version 0.5.0-dev, got %q", pkg.Version)
 	}
-	if !strings.HasPrefix(pkg.Source, "path:") {
-		t.Fatalf("expected path source for override, got %q", pkg.Source)
+	// The directory is this machine's business.
+	if pkg.Source != "override+"+gitURL {
+		t.Fatalf("expected the override to be named by its URL, got %q", pkg.Source)
 	}
 
 	// Check that logs mention the override.
@@ -215,18 +215,10 @@ func TestDepsInstallStdlibRespectsGlobalOverride(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Install error: %v (logs: %v)", err, logs)
 	}
-	if !changed {
-		t.Fatalf("expected lockfile change")
+	if changed || len(lock.Packages) != 0 {
+		t.Fatalf("the lockfile must not name the stdlib, got %#v", lock.Packages)
 	}
-
-	stdlib := requireLockedPackage(t, lock.Packages, "able")
-	if stdlib.Version != "99.0.0-local" {
-		t.Fatalf("expected overridden stdlib version 99.0.0-local, got %q", stdlib.Version)
-	}
-	if !strings.HasPrefix(stdlib.Source, "path:") {
-		t.Fatalf("expected path source for stdlib override, got %q", stdlib.Source)
-	}
-
+	assertAnyTextContainsAll(t, logs, "using stdlib 99.0.0-local", stdlibSrc)
 	assertAnyTextContainsAll(t, logs, "using override", "stdlib")
 }
 
@@ -505,17 +497,12 @@ func TestOverrideDoesNotAffectKernel(t *testing.T) {
 	lock := driver.NewLockfile(manifest.Name, cliToolVersion)
 	installer := newDependencyInstaller(manifest, filepath.Join(root, "home"))
 
-	_, _, err = installer.Install(lock)
+	_, logs, err := installer.Install(lock)
 	if err != nil {
 		t.Fatalf("Install error: %v", err)
 	}
-
 	// Kernel should be resolved via filesystem walk or embedded, never via override.
-	_, kernel := requireLockedStdlibAndKernel(t, lock.Packages)
-	// Kernel source should NOT reference any override path.
-	if strings.Contains(kernel.Source, "override") {
-		t.Fatalf("kernel should not use overrides, got source %q", kernel.Source)
-	}
+	assertAnyTextContainsAll(t, logs, "using kernel")
 }
 
 func TestResolvePackageSrcPath(t *testing.T) {

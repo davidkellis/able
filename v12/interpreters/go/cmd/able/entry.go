@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 
+	"able/interpreter-go/internal/moduleenv"
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/interpreter"
 	"able/interpreter-go/pkg/typechecker"
@@ -48,6 +49,7 @@ func runRepl(args []string, execMode interpreterMode) int {
 
 type entryRunOptions struct {
 	withTests     bool
+	locked        bool // package.lock must not change
 	skipTypecheck bool
 	showExports   bool
 }
@@ -93,7 +95,7 @@ func runEntry(args []string, execMode interpreterMode) int {
 	if unread != nil {
 		fmt.Fprintf(os.Stderr, "warning: the manifest here is not used: %v\n", unread)
 	}
-	lock, err := loadLockfileForManifest(entryManifest)
+	lock, err := readyLockfile(entryManifest, runOptions.locked)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		return 1
@@ -173,7 +175,7 @@ func executeEntry(entry string, manifest *driver.Manifest, lock *driver.Lockfile
 		fmt.Fprintf(os.Stderr, "failed to prepare execution environment: %v\n", err)
 		return 1
 	}
-	opts := searchPathOptions{skipStdlibDiscovery: lock != nil}
+	opts := searchPathOptions{skipStdlibDiscovery: moduleenv.SelectsLibrary(extras)}
 	searchPaths, err := collectSearchPaths(filepath.Dir(entryAbs), opts, extras...)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "able: %v\n", err)
@@ -306,6 +308,10 @@ func parseEntryRunOptions(args []string, mode executionMode) (entryRunOptions, [
 		}
 		if arg == "--with-tests" {
 			options.withTests = true
+			continue
+		}
+		if arg == "--locked" && (len(remaining) == 0 || mode == modeCheck) { // later ones are the program's
+			options.locked = true
 			continue
 		}
 		if arg == "--exports" && mode == modeCheck {
