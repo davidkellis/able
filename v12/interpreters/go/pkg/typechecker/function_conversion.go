@@ -10,11 +10,14 @@ package typechecker
 // the function takes, and the result converts as at a `return`. expected may
 // also be `?F` or `!F`; in another union a function has to be a member as it is.
 func (c *Checker) functionConverts(actual, expected Type) bool {
-	source, ok := normalizeSpecialType(actual).(FunctionType)
+	target, ok := callableOutcome(expected)
 	if !ok {
 		return false
 	}
-	target, ok := callableOutcome(expected)
+	source, ok := normalizeSpecialType(actual).(FunctionType)
+	if !ok {
+		source, ok = c.calledAsFunction(actual, target)
+	}
 	if !ok || len(source.Params) != len(target.Params) || len(source.TypeParams) != 0 {
 		return false
 	}

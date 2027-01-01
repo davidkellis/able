@@ -65,7 +65,7 @@
         *   [7.4.1. Standard Call](#741-standard-call)
         *   [7.4.2. Trailing Lambda Syntax](#742-trailing-lambda-syntax)
         *   [7.4.3. Method Call Syntax](#743-method-call-syntax)
-        *   [7.4.4. Callable Value Invocation (`Apply` Interface)](#744-callable-value-invocation-apply-interface)
+        *   [7.4.4. Calling a Value (`apply`)](#744-calling-a-value-apply)
     *   [7.5. Partial Function Application](#75-partial-function-application)
     *   [7.6. Shorthand Notations](#76-shorthand-notations)
         *   [7.6.1. Implicit First Argument Access (`#member`)](#761-implicit-first-argument-access-member)
@@ -2938,7 +2938,7 @@ Nothing converts that would not there: an `i64 -> !i64` is no `i64 -> i64`, and 
 
 The rule holds for every function value (a named, generic or overloaded function, a local variable, a method as a value, a partial application, a field) and wherever a value converts to an expected type: arguments, declarations, assignments, fields, elements of a literal and results. The expected type may also be `?F` or `!F`. In any other union a function has to have the type of a member as it is.
 
-Only the value itself converts. An array, struct or other value that holds functions keeps its type (§4.1.7), and so does a value of an interface type such as `Apply`. In code that is compiled at run time, a function passed to a parameter of a function defined there must have the parameter's type (§6.10).
+Only the value itself converts. An array, struct or other value that holds functions keeps its type (§4.1.7), and so does a value of an interface type such as `Apply`. A value with a fitting method `apply` is accepted where a function is expected (§7.4.4). In code that is compiled at run time, a function passed to a parameter of a function defined there must have the parameter's type (§6.10).
 
 **Identity.** Where the types are the same, the value is passed as it is. Otherwise each conversion makes a new function, as writing the lambda would: with `f: i64 -> !i64 := twice` and `g: i64 -> !i64 := twice`, `same(f, f)` is `true` and `same(f, g)` is `false` (§14.1.5). Functions have no `==`.
 
@@ -3047,18 +3047,29 @@ dist = point.norm()  ## Calls Point.norm via inherent method step (preferred)
 dist2 = norm(point) ## UFCS-style invocation; requires `norm` in scope by name
 ```
 
-#### 7.4.4. Callable Value Invocation (`Apply` Interface)
+#### 7.4.4. Calling a Value (`apply`)
 
-If `value` implements the `Apply` interface, `value(args...)` desugars to `value.apply(args...)` (see §14). All ordinary function values and closures produced by placeholder lambdas implement `Apply` implicitly with their natural arity; user-defined types may implement `Apply` to become callable. A value that may be `nil` (`?(A -> B)`) is not callable: test it for `nil` first, also when it is a field (`button.on_click(event)`).
+`x(args)` on a value that is not a function means `x.apply(args)`. The methods `apply` of its type take part: those of its `methods` blocks first, then that of the interface `Apply` (§14.1.3), with all that method calls allow (§9.4): several parameters, overloads, type parameters, an optional last parameter, a trailing lambda, a partial call and `using`. A free function named `apply` takes no part, nor does an `apply` of another interface.
+
 ```able
-## Conceptual Example
-# impl Apply for Integer { fn apply(self: Integer, a: Integer) -> Integer { self * a } }
-# thirty = 5(6) ## Calls 5.apply(6)
+struct Area { scale: i32 }
+methods Area {
+  fn apply(self: Self, width: i32, height: i32) -> i32 { self.scale * width * height }
+  fn apply(self: Self, side: i32) -> i32 { self(side, side) }
+}
+
+area := Area { scale: 10 }
+area(3, 4)                         ## area.apply(3, 4)
+[1, 2, 3].map(area)                ## [10, 40, 90]
 ```
 
 #### 7.4.5. Recursive Functions
 
 A function may call itself, directly or through other functions. It needs a way to end: at least one path through its body on which it does not call itself. A function without one can never return, so it is a compile-time error.
+-   **Callees:** a variable, a field (`shop.area(3, 4)`, §9.4) or any other expression (`make_area()(3, 4)`).
+-   **Where a function is expected**, a value fits if its `apply` takes those arguments and its result converts to the expected one (§7.2.4). It is passed as `{ args => value(args) }` would be; the value is evaluated once.
+-   **Nothing else is callable:** a value that may be `nil` (`?(A -> B)`, `?Area`) is tested for `nil` first, also when it is a field (`button.on_click(event)`), or called with `?.`.
+
 
 ```able
 fn factorial(n: i64) -> i64 { if n <= 1 { 1 } else { n * factorial(n - 1) } }   ## fine
@@ -3844,7 +3855,7 @@ This section details how Able resolves `ReceiverExpression.Identifier(ArgumentLi
 
 Let `ReceiverType` be the static type of `ReceiverExpression`. The compiler resolves as follows:
 
-1.  **Callable Field:** If `ReceiverType` has a field named `Identifier` whose value is callable (a function/closure or implements `Apply`), call it directly with `ReceiverExpression` removed and `ArgumentList` as arguments. A field that is not callable takes no part in a call: `e.message` reads the field `message`, and `e.message()` calls the interface method `message` (step 2), also when both exist. If step 2 finds nothing either, the error says that the field is not callable.
+1.  **Callable Field:** If `ReceiverType` has a field named `Identifier` whose value is callable (a function or a value with a method `apply`, §7.4.4), call it directly with `ReceiverExpression` removed and `ArgumentList` as arguments. A field that is not callable takes no part in a call: `e.message` reads the field `message`, and `e.message()` calls the interface method `message` (step 2), also when both exist. If step 2 finds nothing either, the error says that the field is not callable.
 2.  **Callable Pool:** Gather callables named `Identifier` whose first parameter is compatible with `ReceiverType`. Compatibility covers direct type equality (after alias canonicalization), interface satisfaction, and generic constraints (e.g., `fn foo<T: Display>(x: T, ...)` when `ReceiverType` satisfies `Display`). Sources:
     *   Inherent methods: functions whose first parameter is `Self` in `methods` blocks for the receiver's canonical type, taken from every **visible method set**. A method set is visible at the call site when it is declared (a) in the package that defines the receiver's nominal type, (b) in the current package, or (c) in a package imported at the call site by any import form (including a package-alias-only import), directly or through a re-exporting package (§13.4). The method's own name need not be in scope. A definition reachable both by a name in scope and through a visible method set is a single candidate. Private methods remain usable only inside their declaring package (§13.5). Primitive and kernel-resident types are defined by `able.kernel`; method sets that other packages declare for them are visible through (b) or (c).
     *   Interface methods for interfaces that `ReceiverType` implements and whose implicit impls are in scope (§10.2.5).
@@ -6437,8 +6448,8 @@ interface Apply Args Result for Self {
 }
 ```
 
--   `value(args...)` lowers to `value.apply(args...)` whenever the callee is a non-function value that implements `Apply`.
--   Implementations typically choose a tuple or struct to model `Args`. Closure literals/functions implement `Apply` implicitly; user-defined types can opt in for DSL-style callables.
+-   `Apply A R` is the bound for everything that is called with one value: `fn twice<F: Apply A A, A>(f: F, x: A) -> A { f(f(x)) }`. Functions of one parameter implement it.
+-   A call `value(args...)` does not need it: any method `apply` makes a value callable (§7.4.4). A bound `F: Apply A R` asks for an implementation, as every bound does.
 
 Example:
 

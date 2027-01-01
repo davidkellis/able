@@ -147,6 +147,17 @@ func (g *gen) partialMember(mem *ast.MemberAccessExpression, value valType, args
 			probe(method.method.params)
 		}
 	}
+	if len(candidates) == 0 {
+		templates, err := genericMethodsNamed(value, id.Name, g.structs, g.ifaces)
+		if err != nil {
+			return nil, err
+		}
+		for _, method := range templates {
+			if params, err := g.partialFunctionParameters(interfaceMethodTemplate(value, method), args, explicit); err == nil {
+				probe(params)
+			}
+		}
+	}
 	if name := lexicalUFCSName([]ast.Node{mem}); name != "" {
 		if params, err := g.lexicalPartialParameters(name, value, args, explicit); err == nil && len(params) > 0 {
 			probe(params[1:])
@@ -202,6 +213,19 @@ func (g *gen) partialMember(mem *ast.MemberAccessExpression, value valType, args
 	}
 	plan.captureArguments(selected.params[1:], args)
 	return plan.finish(), nil
+}
+
+// interfaceMethodTemplate is a generic interface method as a function of the
+// parameters after its receiver.
+func interfaceMethodTemplate(value valType, method ifaceMethod) *fnSig {
+	definition := &ast.FunctionDefinition{ID: method.sig.Name, Params: method.sig.Params[1:],
+		ReturnType: method.sig.ReturnType, GenericParams: method.sig.GenericParams}
+	template := method.boundsTemplate()
+	template.name, template.fn, template.generic, template.home = method.name, definition, true, method.owner.home
+	template.subst = copyEnv(method.ifaceSubst)
+	template.self = value
+	template.subst["Self"] = value
+	return template
 }
 
 func partialClassName() string {

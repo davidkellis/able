@@ -42,10 +42,10 @@ fn run(present:bool)->bool{callback:?Printer:=if present{Printer{}}else{nil};hol
 struct Holder{value:i64,callback:?Scale}
 fn run(present:bool)->i64{offset:=20_i64;fn callback(self:Holder,x:i64)->i64{self.value+x+offset};value:?Scale:=if present{Scale{factor:2_i64}}else{nil};holder:=Holder{value:10_i64,callback:value};holder.callback(7_i64)}`,
 			`print(run(true));print(run(false))`, "14\n37\n"},
-		{"protocol", `interface Apply A R for Self{fn apply(self:Self,x:A)->R};struct Scale{factor:i64};impl Apply i64 i64 for Scale{fn apply(self:Self,x:i64)->i64{self.factor*x}};methods Scale{fn apply(self:Self,x:i64)->i64{999_i64}}
+		{"inherent_first", `interface Apply A R for Self{fn apply(self:Self,x:A)->R};struct Scale{factor:i64};impl Apply i64 i64 for Scale{fn apply(self:Self,x:i64)->i64{self.factor*x}};methods Scale{fn apply(self:Self,x:i64)->i64{999_i64}}
 struct Holder{callback:?Scale};interface Act44 for Self{fn callback(self:Self,x:i64)->i64};impl Act44 for Holder{fn callback(self:Self,x:i64)->i64{99_i64}}
 fn run(present:bool)->i64{callback:?Scale:=if present{Scale{factor:2_i64}}else{nil};holder:=Holder{callback};holder.callback(7_i64)}`,
-			`print(run(true));print(run(false))`, "14\n99\n"},
+			`print(run(true));print(run(false))`, "999\n99\n"},
 		{"callable_error", `interface Apply A R for Self{fn apply(self:Self,x:A)->R};struct CallableError{factor:i64};impl Apply i64 i64 for CallableError{fn apply(self:Self,x:i64)->i64{self.factor*x}};impl Error for CallableError{fn message(self:Self)->String{"callable"};fn cause(self:Self)->?Error{nil}}
 struct Stop{};impl Error for Stop{fn message(self:Self)->String{"stop"};fn cause(self:Self)->?Error{nil}}
 struct Holder{callback:!CallableError};interface Act45 for Self{fn callback(self:Self,x:i64)->i64};impl Act45 for Holder{fn callback(self:Self,x:i64)->i64{99_i64}}

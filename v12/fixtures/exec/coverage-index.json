@@ -1339,5 +1339,7 @@
   {"id": "exec/06_11_errors_are_truthy", "status": "seeded", "spec_sections": ["6.11", "6.3.2", "8.1.1"], "focus": "Errors are truthy; conditions about failures"},
   {"id": "exec/12_02_task_is_a_value", "status": "seeded", "spec_sections": ["12.2.3"], "focus": "A task is an ordinary value; only value() waits"},
   {"id": "exec/12_02_task_is_a_value_diag", "status": "seeded", "spec_sections": ["12.2.3"], "focus": "Uses of a task where its result is needed are refused with the hint value()"},
-  {"id": "exec/12_31_await_diag", "status": "seeded", "spec_sections": ["12.6"], "focus": "operands await does not take; its result may be an error or nil; channel arms are gone"}
+  {"id": "exec/12_31_await_diag", "status": "seeded", "spec_sections": ["12.6"], "focus": "operands await does not take; its result may be an error or nil; channel arms are gone"},
+  {"id": "exec/07_04_call_is_apply", "status": "seeded", "spec_sections": ["7.4.4", "9.4", "14.1"], "focus": "x(args) is x.apply(args): overloads, optional last, blocks, fields, tasks, unions, passed as a function, run-time code"},
+  {"id": "exec/07_04_call_is_apply_diag", "status": "seeded", "spec_sections": ["7.4.4"], "focus": "values without a fitting method apply"}
 ]

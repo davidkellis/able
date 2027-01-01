@@ -327,6 +327,13 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 			return valType{}, &pendingTypeArgument{name: "the parameter types of this function value; annotate them or write the call's type arguments"}
 		}
 	}
+	if err == nil && index < len(tmpl.fn.Params) && g.hasApply(typ) {
+		if inputs, found := g.formalCallbackInputs(tmpl, index, bound); found {
+			if called := g.calledAsFunction(typ, funcType(inputs, unitType())); called != nil {
+				return funcType(inputs, valueType(called.ret)), nil
+			}
+		}
+	}
 	return typ, err
 }
 

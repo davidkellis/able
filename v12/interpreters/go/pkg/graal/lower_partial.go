@@ -85,7 +85,7 @@ func (g *gen) partialCall(call *ast.FunctionCall) (*partialPlan, error) {
 			if view := g.dynamicCallableType(bound.typ); view.kind == kindFunc {
 				return g.partialFunctionValue(call, view)
 			}
-			return g.applyCall(call, bound.typ)
+			return nil, nil
 		}
 		if len(functionGroup(g.fns[id.Name], g.generics[id.Name])) > 0 {
 			methods := activeGlobals.hasMethodNamed(id.Name)
@@ -106,9 +106,6 @@ func (g *gen) partialCall(call *ast.FunctionCall) (*partialPlan, error) {
 			if err == nil {
 				return g.partialMember(ast.Member(call.Arguments[0], id), value, call.Arguments[1:], call.TypeArguments, false)
 			}
-		}
-		if value, singleton := g.singletonByName(id.Name); singleton {
-			return g.applyCall(call, value)
 		}
 		return nil, nil
 	}
@@ -132,7 +129,7 @@ func (g *gen) partialCall(call *ast.FunctionCall) (*partialPlan, error) {
 				if view := g.dynamicCallableType(field.typ); view.kind == kindFunc {
 					return g.partialFunctionValue(call, view)
 				}
-				return g.applyCall(call, field.typ)
+				return nil, nil
 			}
 			return g.partialNamedCall(call, pkg.fnByName[name.Name], pkg.generics[name.Name])
 		}
@@ -143,9 +140,6 @@ func (g *gen) partialCall(call *ast.FunctionCall) (*partialPlan, error) {
 		if field, ok := g.callableValueField(value, mem); ok {
 			if view := g.fieldCallableType(value, mem, field); view.kind == kindFunc {
 				return g.partialFunctionValue(call, view)
-			}
-			if plan, err := g.applyCall(call, field); plan != nil || err != nil {
-				return plan, err
 			}
 		}
 		name, ok := mem.Member.(*ast.Identifier)
@@ -167,9 +161,6 @@ func (g *gen) partialCall(call *ast.FunctionCall) (*partialPlan, error) {
 	typ = g.dynamicCallableType(typ)
 	if err == nil && typ.kind == kindFunc {
 		return g.partialFunctionValue(call, typ)
-	}
-	if err == nil {
-		return g.applyCall(call, typ)
 	}
 	return nil, nil
 }
@@ -301,6 +292,9 @@ func (p *partialPlan) finish() *partialPlan {
 	return p
 }
 
+// partialProbe names the i-th argument of a call that only its types describe.
+func partialProbe(i int) string { return fmt.Sprintf("$partial_probe_%d", i) }
+
 func (g *gen) withPartialArguments(params []valType, prefix []ast.Expression, visit func([]ast.Expression) error) error {
 	saved := g.overlay
 	hint, hinted := g.hint, g.hinted
@@ -310,7 +304,7 @@ func (g *gen) withPartialArguments(params []valType, prefix []ast.Expression, vi
 	}
 	args := append([]ast.Expression(nil), prefix...)
 	for i := len(prefix); i < len(params); i++ {
-		name := fmt.Sprintf("$partial_probe_%d", i)
+		name := partialProbe(i)
 		g.overlay = g.withOverlay(name, binding{typ: params[i]})
 		args = append(args, ast.ID(name))
 	}

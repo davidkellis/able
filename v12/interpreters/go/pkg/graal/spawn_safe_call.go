@@ -59,7 +59,11 @@ func (g *gen) safeSpawnFunction(call *ast.FunctionCall) (*fnSig, bool, error) {
 		return nil, true, err
 	}
 	defer g.safeMemberCallScope(member)()
-	expr := &ast.SpawnExpression{Expression: member.expr}
+	call, _ = member.expr.(*ast.FunctionCall)
+	if applied, ok := g.applied(call).(*ast.FunctionCall); ok {
+		call = applied
+	}
+	expr := &ast.SpawnExpression{Expression: call}
 	sig, err := g.spawnFunction(expr)
 	if err != nil {
 		return nil, true, err

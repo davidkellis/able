@@ -580,8 +580,25 @@ type MemberAccessExpression struct {
 // FreeFunctionName is the name under which a member call looks for a free
 // function. Code that a derive rule wrote finds those of the rule's package.
 func (n *MemberAccessExpression) FreeFunctionName(member string) string {
+	if n != nil && n.Construct == CallConstruct {
+		return CallConstruct // no function has this name
+	}
 	if n != nil && n.FreeName != "" {
 		return n.FreeName
+	}
+	return member
+}
+
+// CallConstruct marks the member `apply` that a call of a value stands for
+// (spec 7.4.4): all methods of that name take part, but no free function.
+const CallConstruct = "()"
+
+// ApplyMember is the `value.apply` of a call `value(...)`.
+func ApplyMember(value Expression) *MemberAccessExpression {
+	member := NewMemberAccessExpression(value, NewIdentifier("apply"))
+	member.Construct = CallConstruct
+	if value != nil {
+		SetSpan(member, value.Span())
 	}
 	return member
 }

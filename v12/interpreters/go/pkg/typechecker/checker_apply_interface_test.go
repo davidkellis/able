@@ -109,7 +109,7 @@ func TestApplyMissingImplementation(t *testing.T) {
 	}
 	found := false
 	for _, diag := range diags {
-		if strings.Contains(diag.Message, "Apply") {
+		if strings.Contains(diag.Message, "no method `apply`") {
 			found = true
 			break
 		}

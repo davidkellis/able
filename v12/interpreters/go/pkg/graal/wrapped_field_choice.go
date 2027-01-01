@@ -11,7 +11,7 @@ func (g *gen) wrappedFieldChoice(plan *wrappedFieldCallPlan, access ast.Expressi
 		}, payload, nil
 	}
 	name := plan.name + "_value"
-	capture := ast.Call(name)
+	var capture ast.Expression = ast.Call(name)
 	var bound *partialPlan
 	var err error
 	if payload.kind == kindPolyFunc {
@@ -28,7 +28,11 @@ func (g *gen) wrappedFieldChoice(plan *wrappedFieldCallPlan, access ast.Expressi
 		bound = &partialPlan{params: sig.params, ret: sig.ret, function: shape,
 			captures: []partialCapture{{expr: ast.ID(name), typ: shape, generic: sig}}}
 	} else {
-		bound, err = g.applyCall(capture, payload)
+		capture = ast.ApplyMember(ast.ID(name))
+		previous := g.overlay
+		g.overlay = g.withOverlay(name, binding{typ: payload})
+		bound, err = g.partialValue(capture)
+		g.overlay = previous
 	}
 	if err != nil || bound == nil {
 		return nil, valType{}, err

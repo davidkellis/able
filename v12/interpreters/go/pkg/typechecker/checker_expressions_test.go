@@ -100,7 +100,7 @@ func TestPipeRhsMustBeCallable(t *testing.T) {
 	}
 	found := false
 	for _, d := range diags {
-		if strings.Contains(d.Message, "non-callable") {
+		if strings.Contains(d.Message, "cannot call a value") {
 			found = true
 			break
 		}

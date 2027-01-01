@@ -18,7 +18,6 @@ func TestCallbackForwardValueProtocolAndEffects(t *testing.T) {
 
 func TestCallbackForwardValueRetainsContracts(t *testing.T) {
 	for _, source := range []string{
-		`struct Handler;methods Handler{fn apply(self:Self,cb:fn(i64)->i64)->i64{cb(1_i64)}};fn relay(action:Handler,cb){action(cb)};fn main(){print(relay(Handler,fn(v){v+2_i64}))}`,
 		`interface Other{fn apply(self:Self,cb:fn(i64)->i64)->i64};struct Handler;impl Other for Handler{fn apply(self:Self,cb:fn(i64)->i64)->i64{cb(1_i64)}};fn relay(action:Handler,cb){action(cb)};fn main(){print(relay(Handler,fn(v){v+2_i64}))}`,
 		`struct Handler;fn apply(self:Handler,cb:fn(i64)->i64)->i64{cb(1_i64)};fn relay(action:Handler,cb){action(cb)};fn main(){print(relay(Handler,fn(v){v+2_i64}))}`,
 		`struct Holder{action:?(fn(fn(i64)->i64)->i64)};fn relay(holder:Holder,cb){holder.action(cb)};fn main(){holder:=Holder{action:fn(cb:fn(i64)->i64)->i64{cb(1_i64)}};print(relay(holder,fn(v){v+2_i64}))}`,

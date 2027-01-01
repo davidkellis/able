@@ -212,10 +212,8 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 	if bounded {
 		found = boundReceiverMethods(receiver, found)
 	}
-	if construct != "" {
-		found = slices.DeleteFunc(slices.Clone(found), func(method boundMethod) bool {
-			return !interfaceHasProtocol(method.iface, construct, map[*ifaceLayout]bool{})
-		})
+	if protocol := interfaceOf(site); protocol != "" {
+		found = slices.DeleteFunc(slices.Clone(found), func(method boundMethod) bool { return !ownsProtocol(method, protocol) })
 	}
 	found = g.parameterBoundMethods(value, distinctBoundMethods(found))
 	if len(found) == 0 && (g.implementsError(value) || extendsError(value)) && len(args) == 0 && len(explicit) == 0 {

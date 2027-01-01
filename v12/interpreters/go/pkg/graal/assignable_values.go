@@ -12,6 +12,9 @@ func (g *gen) assignable(got, want valType) bool {
 	if !view.same(got) && assignableType(view, want, g.structs) {
 		return true
 	}
+	if g.calledAsFunction(got, want) != nil {
+		return true
+	}
 	if _, bridged := g.interfaceBridge(got, want); bridged {
 		return true
 	}

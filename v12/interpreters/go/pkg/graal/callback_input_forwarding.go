@@ -7,6 +7,9 @@ func (p *callbackInputProbe) forwardedInputs(g *gen, call *ast.FunctionCall, ind
 	if p.depth > 128 {
 		return nil, false
 	}
+	if applied, ok := g.applied(call).(*ast.FunctionCall); ok {
+		call = applied
+	}
 	if member, ok := call.Callee.(*ast.MemberAccessExpression); ok {
 		if member.Safe {
 			plan, err := g.safeMemberCall(call)

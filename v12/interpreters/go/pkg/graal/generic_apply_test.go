@@ -18,6 +18,7 @@ func TestGenericApplySharedFixture(t *testing.T) {
 func TestGenericApplyCalls(t *testing.T) {
 	runCallbackUsageCases(t, []callbackUsageCase{
 		{"identity", genericIdentityApply + `fn main(){id:=Identity;print(id(7_i64));print(id("ok"));print(id<i64>(13_i64));print(id<bool>(false))}`, "7\nok\n13\nfalse\n"},
+		{"inherent", `struct Identity;methods Identity{fn apply<T>(self:Self,item:T)->T{item}};fn main(){id:=Identity;print(id(7_i64))}`, "7\n"},
 		{"spawn", genericIdentityApply + `fn main(){id:=Identity;task:=spawn id(7_i64);print(task.value()!);other:=spawn id<String>("ok");print(other.value()!)}`, "7\nok\n"},
 		{"view", genericIdentityApply + `fn main(){id:Apply:=Identity;print(id(7_i64));print(id<String>("ok"));task:=spawn id(13_i64);print(task.value()!)}`, "7\nok\n13\n"},
 		{"default", `interface Apply{fn apply<T>(self:Self,item:T)->T{item}};struct Identity;impl Apply for Identity{};fn main(){id:Apply:=Identity;print(id(7_i64));print(id("ok"))}`, "7\nok\n"},
@@ -55,7 +56,6 @@ func TestGenericApplyRejectsInvalidContracts(t *testing.T) {
 		genericIdentityApply + `fn main(){id:=Identity;id<i64,String>(7_i64)}`,
 		genericIdentityApply + `fn main(){id:=Identity;id<i64>(7_i64);id<String>(13_i64)}`,
 		genericIdentityApply + `fn main(){id:=Identity;spawn id<i64>("wrong")}`,
-		`struct Identity;methods Identity{fn apply<T>(self:Self,item:T)->T{item}};fn main(){id:=Identity;id(7_i64)}`,
 		`interface Apply{fn apply(self:Self,other:Self)->Self};struct Box;impl Apply for Box{fn apply(self:Self,other:Self)->Self{other}};fn main(){box:Apply:=Box;box(Box)}`,
 	} {
 		if _, err := compileSource("generic_apply_contract.able", []byte(source)); err == nil || strings.Contains(err.Error(), "parser:") {

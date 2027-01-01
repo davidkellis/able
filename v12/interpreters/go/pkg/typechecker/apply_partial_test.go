@@ -37,33 +37,3 @@ func TestApplyPartialCallRetainsRemainingSignature(t *testing.T) {
 		t.Fatalf("invocation result: %v", resultType)
 	}
 }
-
-func TestApplyInterfacePartialFallbackAndNullableDefault(t *testing.T) {
-	integer := IntegerType{Suffix: "i64"}
-	for _, test := range []struct {
-		name string
-		arg  Type
-		args []Type
-		want Type
-		bad  bool
-	}{
-		{"partial", integer, nil, FunctionType{Params: []Type{integer}, Return: integer}, false},
-		{"complete", integer, []Type{integer}, integer, false},
-		{"nullable_default", NullableType{Inner: integer}, nil, integer, false},
-		{"too_many", integer, []Type{integer, integer}, integer, true},
-		{"wrong_type", integer, []Type{PrimitiveType{Kind: PrimitiveString}}, integer, true},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			args := make([]ast.Expression, len(test.args))
-			for i := range args {
-				args[i] = ast.ID("argument")
-			}
-			call := ast.CallExpr(ast.ID("callable"), args...)
-			callee := AppliedType{Base: InterfaceType{InterfaceName: "Apply"}, Arguments: []Type{test.arg, integer}}
-			got, diags, found := New().resolveApplyCall(callee, test.args, call)
-			if !found || (len(diags) > 0) != test.bad || !exactTypeEquivalent(got, test.want) {
-				t.Fatalf("Apply result: %v, diagnostics: %v, found: %v", got, diags, found)
-			}
-		})
-	}
-}

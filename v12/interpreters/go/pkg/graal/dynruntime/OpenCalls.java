@@ -13,7 +13,7 @@ public final class OpenCalls {
     private OpenCalls() {}
     public interface Adapted { FieldValue source(); }
     private static final int CACHE_LIMIT = 8;
-    private static final MethodHandle LINK, MATCH;
+    private static final MethodHandle LINK, MATCH, APPLY;
     private static final ClassValue<ConcurrentHashMap<Integer,MethodHandle>> TARGETS = new ClassValue<>() {
         protected ConcurrentHashMap<Integer,MethodHandle> computeValue(Class<?> type) {
             return new ConcurrentHashMap<>();
@@ -24,6 +24,7 @@ public final class OpenCalls {
             MethodHandles.Lookup lookup = MethodHandles.lookup();
             LINK = lookup.findStatic(OpenCalls.class, "link", MethodType.methodType(
                 FieldValue.class, Site.class, FieldValue.class, FieldValue[].class));
+            APPLY = lookup.findStatic(OpenCalls.class, "applyOf", MethodType.methodType(FieldValue.class, FieldValue.class));
             MATCH = lookup.findStatic(OpenCalls.class, "matches", MethodType.methodType(
                 boolean.class, Object.class, FieldValue.class));
         } catch (ReflectiveOperationException failure) {
@@ -54,12 +55,18 @@ public final class OpenCalls {
         final DynGenerics.Request request;
         final boolean explicit;
         int depth;
+        private MethodHandle methods;
         Site(MethodType type, Class<?> caller, DynGenerics.Request request, boolean explicit) {
             super(type);
             this.caller=caller;this.request=request;this.explicit=explicit;
             arity = type.parameterCount()-1;
             fallback = LINK.bindTo(this).asCollector(FieldValue[].class, arity).asType(type);
             setTarget(fallback);
+        }
+        /** Calls of the methods that this site found. */
+        synchronized MethodHandle own() {
+            if (methods == null) methods = new Site(type(),caller,request == null ? DynReferences.openRequest(arity) : request,explicit).dynamicInvoker();
+            return methods;
         }
         synchronized void publish(Object key, MethodHandle target) {
             MethodHandle previous = getTarget();
@@ -75,6 +82,15 @@ public final class OpenCalls {
         return DynReferences.matchesKey(expected,callee);
     }
 
+    /** Whether a value that is no function can be called with this many arguments (spec 7.4.4). */
+    public static boolean hasApply(FieldValue value, int arity) {
+        FieldValue.ValueView view = value.operations();
+        if (!(value.value instanceof NominalFields) || DynReferences.isReference(value)) return false;
+        return view != null && view.callTarget(arity) != null || applyOf(value) != null;
+    }
+
+    private static FieldValue applyOf(FieldValue value) { return DynReferences.declaredMethod(value,"apply"); }
+
     private static FieldValue link(Site site, FieldValue callee, FieldValue[] arguments) throws Throwable {
         FieldValue.ValueView view = callee.operations();
         boolean reference = DynReferences.isReference(callee);
@@ -86,8 +102,15 @@ public final class OpenCalls {
                 next -> site.publish(key,next))
             : reference ? DynReferences.targetForValue(site.caller,site.type(),site.request,site.explicit,false,callee)
             : view == null ? null : view.callTarget(site.arity);
-        if (target == null)
-            throw new KernelFailure("CallError", FieldValue.mismatch("runtime value has no applicable callable signature", callee, null));
+        if (target == null) {
+            // A value that is no function is called through its method `apply`.
+            FieldValue method = callee.value == null ? null : applyOf(callee);
+            if (method != null) {
+                site.publish(key,MethodHandles.filterArguments(site.own(),0,APPLY));
+                return (FieldValue)site.own().asSpreader(FieldValue[].class,site.arity).invokeExact(method,arguments);
+            }
+            throw new KernelFailure("CallError", FieldValue.mismatch(callee.value == null ? "nil is not callable" : "runtime value has no applicable callable signature", callee, null));
+        }
         if (!target.type().equals(site.type()))
             throw new KernelFailure("CallError", "invalid producer callable target");
         site.publish(key,target);

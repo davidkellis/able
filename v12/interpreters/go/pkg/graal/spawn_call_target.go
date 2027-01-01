@@ -28,7 +28,7 @@ func (g *gen) spawnedCallTarget(call *ast.FunctionCall) (*partialPlan, error) {
 			if view := g.dynamicCallableType(field.typ); view.kind == kindFunc {
 				return g.spawnedFunctionValue(call, view)
 			}
-			return g.spawnedApplyTarget(call, field.typ)
+			return nil, nil
 		}
 		if plan, found, err := g.spawnedStaticTarget(mem, call); found || err != nil {
 			return plan, err
@@ -41,9 +41,6 @@ func (g *gen) spawnedCallTarget(call *ast.FunctionCall) (*partialPlan, error) {
 			view := g.fieldCallableType(value, mem, field)
 			if view.kind == kindFunc {
 				return g.spawnedFunctionValue(call, view)
-			}
-			if plan, err := g.spawnedApplyTarget(call, field); plan != nil || err != nil {
-				return plan, err
 			}
 		}
 		name, named := mem.Member.(*ast.Identifier)
@@ -65,22 +62,7 @@ func (g *gen) spawnedCallTarget(call *ast.FunctionCall) (*partialPlan, error) {
 		plan.captureArguments(candidate.params[1:], candidate.arguments)
 		return plan, nil
 	}
-	value, err := g.inferType(call.Callee)
-	if err != nil || value.kind == kindFunc || value.kind == kindPolyFunc {
-		return nil, nil
-	}
-	return g.spawnedApplyTarget(call, value)
-}
-
-func (g *gen) spawnedApplyTarget(call *ast.FunctionCall, value valType) (*partialPlan, error) {
-	plan, err := g.applyCall(call, value)
-	if err != nil || plan == nil {
-		return nil, err
-	}
-	if !plan.invoke {
-		return nil, g.fail(call, "spawn target needs complete arguments")
-	}
-	return plan, nil
+	return nil, nil
 }
 
 func (g *gen) spawnedFunctionValue(call *ast.FunctionCall, value valType) (*partialPlan, error) {

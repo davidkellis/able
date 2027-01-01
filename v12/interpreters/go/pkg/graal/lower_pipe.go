@@ -2,7 +2,6 @@ package graal
 
 import (
 	"fmt"
-	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -75,11 +74,7 @@ func (g *gen) completeCallOfCallable(call *ast.FunctionCall) bool {
 	if typ.kind == kindFunc || typ.kind == kindPolyFunc {
 		return true
 	}
-	if templates, err := genericMethodsNamed(typ, "apply", g.structs, g.ifaces); err == nil && len(applyMethodTemplates(templates)) != 0 {
-		return true
-	}
-	methods, err := methodsNamed(typ, "apply", g.structs, g.ifaces)
-	return err == nil && slices.ContainsFunc(methods, func(method boundMethod) bool { return applicableApplyMethod(typ, method) })
+	return g.hasApply(typ)
 }
 
 // noteCalledLambda types the unannotated parameters of a lambda literal called

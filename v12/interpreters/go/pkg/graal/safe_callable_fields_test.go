@@ -39,7 +39,7 @@ fn run(present:bool,ready:bool)->i64 {value:=Holder{callback:fn(flag:bool)->!i64
 		{"apply", `interface Apply A R for Self {fn apply(self:Self,value:A)->R};struct Scale {factor:i64};impl Apply i64 i64 for Scale {fn apply(self:Self,value:i64)->i64{self.factor*value}}
 struct Holder {callback:?Scale}
 fn event()->i64 {print("argument");3_i64}
-fn run(present:bool,ready:bool)->i64 {callback:?Scale:=if ready{Scale{factor:4_i64}}else{nil};value:=Holder{callback};holder:=if present{value}else{nil};result:=holder?.callback(event());result or {0_i64}}`, "argument\n12\n0\nargument\ntrue\n"},
+fn run(present:bool,ready:bool)->i64 {callback:?Scale:=if ready{Scale{factor:4_i64}}else{nil};value:=Holder{callback};holder:=if present{value}else{nil};result:=holder?.callback(event());result or {0_i64}}`, "argument\n12\n0\ntrue\n"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			source := fmt.Sprintf(`fn main(){p:=dyn.def_package("checked.safe_fields.%s")!;p.def(%q)!;dynimport checked.safe_fields.%s.{run};print(run(true,true));print(run(false,true));print(do{run(true,false);false}rescue{case _:Error=>true})}`, test.name, test.body, test.name)

@@ -268,6 +268,9 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 	if value := g.awaited(expr); value != nil {
 		return g.scanExpr(value)
 	}
+	if value := g.applied(expr); value != nil {
+		return g.scanExpr(value)
+	}
 	if plan, err := g.prepareUsingMethodCall(expr); plan != nil || err != nil {
 		if err != nil {
 			return err

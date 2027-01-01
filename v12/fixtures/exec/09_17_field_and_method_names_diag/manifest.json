@@ -2,7 +2,7 @@
   "description": "Inherent methods named like a field of their struct, and a call of a field that is not callable",
   "expect": {
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/09_17_field_and_method_names_diag/main.able:23:9 typechecker: cannot call non-callable value i32 (missing Apply implementation); 'x' is a field of Point, which has no method of that name here",
+      "typechecker: v12/fixtures/exec/09_17_field_and_method_names_diag/main.able:23:9 typechecker: cannot call a value of type i32: it is no function and has no method `apply`; 'x' is a field of Point, which has no method of that name here",
       "typechecker: v12/fixtures/exec/09_17_field_and_method_names_diag/main.able:12:15 typechecker: method 'name' has the name of a field of struct 'Own' (declared at v12/fixtures/exec/09_17_field_and_method_names_diag/main.able:9:14); rename one of them (spec 9.4)",
       "typechecker: v12/fixtures/exec/09_17_field_and_method_names_diag/main.able:13:16 typechecker: method 'name' has the name of a field of struct 'Own' (declared at v12/fixtures/exec/09_17_field_and_method_names_diag/main.able:9:14); rename one of them (spec 9.4)",
       "typechecker: v12/fixtures/exec/09_17_field_and_method_names_diag/main.able:14:29 typechecker: method 'size' has the name of a field of struct 'Box' (declared at v12/fixtures/exec/09_17_field_and_method_names_diag/shapes.able:3:26); rename one of them (spec 9.4)",

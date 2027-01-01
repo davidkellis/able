@@ -174,6 +174,16 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 		g.emitErrorOfView()
 		return nil
 	}
+	if called := g.calledAsFunction(got, want); called != nil {
+		if got.kind != kindOption && want.kind != kindFunc {
+			fn := functionMember(want)
+			if err := g.coerce(got, fn, at); err != nil {
+				return err
+			}
+			return g.coerce(fn, want, at)
+		}
+		return g.emitCalledAsFunction(called, got, want, at)
+	}
 	if futureIsAwaitable(got, want) {
 		return g.emitFutureAwaitable(got, want, at)
 	}

@@ -1,0 +1,35 @@
+{
+  "description": "`x(args)` is `x.apply(args)`: any method apply, with overloads, type parameters, an optional last value and a block; such a value fits where a function is expected (spec 7.4.4).",
+  "expect": {
+    "stdout": [
+      "24",
+      "18",
+      "seven is 7",
+      "4",
+      "18",
+      "hi Ann",
+      "hi Ann!",
+      "[2, 4]",
+      "20",
+      "128",
+      "[2, 8]",
+      "8",
+      "6",
+      "2",
+      "8",
+      "50",
+      "[6, 4, 18]",
+      "12",
+      "12",
+      "41",
+      "9",
+      "10",
+      "6",
+      "30",
+      "15",
+      "15",
+      "2"
+    ],
+    "exit": 0
+  }
+}

@@ -293,7 +293,7 @@ fn sum(a: i64, b: i64) -> i64 { a + b }
 fn join_both() -> i64 {
   left := spawn answer()
   right := spawn twice(answer())
-  sum(await([left]), await([right]))
+  sum(await([left])!!, await([right])!!)
 }
 
 fn pick_ready() -> i64 {

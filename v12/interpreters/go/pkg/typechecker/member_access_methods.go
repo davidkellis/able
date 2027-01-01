@@ -384,6 +384,9 @@ func (c *Checker) lookupMethodInImplementations(object Type, name string, allow 
 		if spec.methodNames != 0 && spec.methodNames&bit == 0 {
 			continue
 		}
+		if c.callsValue() && spec.InterfaceName != applyInterface {
+			continue
+		}
 		method, score, ok, detail := c.buildImplementationMethodCandidate(spec, object, name)
 		if !ok {
 			if detail != "" && len(detail) > len(bestDetail) {

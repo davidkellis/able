@@ -13,6 +13,9 @@ var ruleFunctionNames map[ast.Node]string
 func freeFunctionName(sites []ast.Node, name string) string {
 	for _, site := range sites {
 		if member, ok := site.(*ast.MemberAccessExpression); ok {
+			if member.Construct == ast.CallConstruct {
+				return ast.CallConstruct // no function has this name
+			}
 			site = member.Member
 		}
 		if free := ruleFunctionNames[site]; free != "" {

@@ -53,7 +53,7 @@ func TestSafeMemberCallableTypes(t *testing.T) {
 			diagnostics, inferred := checker.checkExpression(env, expr)
 			if test.reject {
 				for _, diagnostic := range diagnostics {
-					if strings.Contains(diagnostic.Message, "cannot call non-callable") {
+					if strings.Contains(diagnostic.Message, "cannot call a value") {
 						return
 					}
 				}

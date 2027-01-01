@@ -1,0 +1,86 @@
+## `x(args)` is `x.apply(args)` for every value that is no function (spec 7.4.4).
+import able.std
+import able.core.interfaces.{Apply}
+
+struct Area { scale: i32 }
+methods Area {
+  fn apply(self: Self, width: i32, height: i32) -> i32 { self.scale * width * height }
+  fn apply(self: Self, side: i32) -> i32 { self.scale * side * side }
+  fn apply<T>(self: Self, name: String, x: T, then: T -> String) -> String { `${name} ${then(x)}` }
+}
+struct Shop { area: Area, name: String }
+struct Greeter { greeting: String }
+methods Greeter { fn apply(self: Self, name: String, mark: ?String) -> String { `${self.greeting} ${name}${mark or { "" }}` } }
+struct Doubler {}
+impl Apply i32 i32 for Doubler { fn apply(self: Self, n: i32) -> i32 { n * 2 } }
+struct Counter { n: i32 }
+methods Counter {
+  fn apply(self: Self) -> void { self.n += 1 }
+  fn apply(self: Self, step: i32) -> void { self.n += step }
+}
+struct Mixer {}
+methods Mixer { fn apply(self: Self, n: i32, work: i32 -> i32) -> i32 { work(n) + 1 } }
+struct Plus { by: i32 }
+methods Plus { fn apply(self: Self, n: i32) -> i32 { n + self.by } }
+struct Less { by: i32 }
+methods Less { fn apply(self: Self, n: i32) -> i32 { n - self.by } }
+fn loaded_call(f) { f(5) }
+dynimport parts.{make_mul, call, one}
+fn make() -> Area { Area { scale: 2 } }
+fn twice(f: i32 -> i32, x: i32) -> i32 { f(f(x)) }
+fn apply(x: i32, y: i32) -> i32 { 0 - x - y }
+fn named<F>(f: F) -> i32 where F: Apply i32 i32 { f(1) + f(2) }
+
+fn main() -> !void {
+  area := make()
+  print(area(3, 4))
+  print(area(3))
+  print(area("seven", 7) { x => `is ${x}` })
+  shop := Shop { area: area, name: "x" }
+  print(shop.area(1, 2))
+  print(make()(3))
+  hi := Greeter { greeting: "hi" }
+  print(hi("Ann"))
+  print(hi("Ann", "!"))
+  d := Doubler {}
+  print([1, 2].map(d))
+  print(twice(d, 5))
+  print(twice(area, 2))
+  print([1, 2].map(area))
+  f: i32 -> i32 := d
+  print(f(4))
+  print(named(d))
+  c := Counter { n: 0 }
+  c()
+  c()
+  print(c.n)
+  n := 5
+  t := spawn area(2, 2)
+  print(t.value()!!)
+  maybe: ?Shop := shop
+  print(maybe?.area(5))
+  fs: Array (i32 -> i32) := [d, { x => x + 1 }, area]
+  print(fs.map { g => g(3) })
+  print(6 |> d)
+  c(10)
+  print(c.n)
+  print(Mixer {}(4) { n => n * 10 })            ## a block at the end
+  either: Plus | Less := Less { by: 1 }
+  print(either(10))                             ## all members have apply
+  print(loaded_call(d))
+  p := dyn.def_package("parts")!
+  p.def(`struct Mul { by: i32 }
+methods Mul {
+  fn apply(self: Self, a: i32) -> i32 { self.by * a }
+  fn apply(self: Self, a: i32, b: i32) -> i32 { self.by * a * b }
+}
+fn make_mul(n: i32) { Mul { by: n } }
+fn call(f) { f(5) }
+fn one(f: i32 -> i32) -> i32 { f(1) }`)!
+  m := make_mul(3)!
+  print(m(2)!)
+  print(m(2, 5)!)
+  print(call(m)!)
+  print(call(Plus { by: 10 })!)
+  print(one(d)!)
+}

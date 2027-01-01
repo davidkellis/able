@@ -577,6 +577,12 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		calleeType = inferred
 	}
 
+	if applied := c.applyCall(env, e, calleeType); applied != nil {
+		diags, resultType = c.checkFunctionCallExpressionWithExpectedReturn(env, applied, writtenExpectation)
+		safeCall = false // the member call is a safe one itself
+		c.infer.set(e, resultType)
+		return diags, resultType
+	}
 	if overloads, ok := calleeType.(FunctionOverloadType); ok {
 		calleeType = arityEligibleCallee(overloads, e)
 	}
@@ -619,7 +625,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			argType = c.upcastArrayLiteral(arg, argType, argumentParameter(calleeType, i))
 		}
 		diags = append(diags, argDiags...)
-		argTypes[i] = argType
+		argTypes[i] = c.calledArgument(argType, argumentParameter(calleeType, i))
 	}
 	argsForCheck := e.Arguments
 	argTypesForCheck := argTypes
@@ -772,18 +778,15 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			}
 		}
 		resultType = c.callResultType(instantiated, argTypesForCheck)
-	} else if applyReturn, applyDiags, matched := c.resolveApplyCall(calleeType, argTypesForCheck, e); matched {
-		diags = append(diags, applyDiags...)
-		diags = append(diags, c.checkCallObligations(env, e, FunctionType{}, nil)...)
-		resultType = applyReturn
 	} else if !isUnknownType(calleeType) {
 		note := c.uncallableFieldNote(e.Callee)
 		note += taskNote(e.Callee, calleeType)
+		reason := "it is no function and has no method `apply`"
 		if typeIncludesNil(calleeType) {
-			note += "; it may be nil: test it for nil before the call"
+			reason = "it may be nil: test it for nil before the call"
 		}
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: cannot call non-callable value %s (missing Apply implementation)%s", typeName(calleeType), note),
+			Message: fmt.Sprintf("typechecker: cannot call a value of type %s: %s%s", typeName(calleeType), reason, note),
 			Node:    e.Callee,
 		})
 	}
@@ -794,113 +797,6 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 
 func (c *Checker) checkFunctionCallExpression(env *Environment, e *ast.FunctionCall) ([]Diagnostic, Type) {
 	return c.checkFunctionCallExpressionWithExpectedReturn(env, e, UnknownType{})
-}
-
-func (c *Checker) resolveApplyCall(calleeType Type, argTypes []Type, call *ast.FunctionCall) (Type, []Diagnostic, bool) {
-	var diags []Diagnostic
-	fnType, ok, detail := FunctionType{}, false, ""
-	if candidates := c.protocolCandidates(calleeType, "Apply", "apply"); len(candidates) != 0 {
-		if fnType, ok = c.protocolMethod(calleeType, "Apply", "apply", argTypes); !ok {
-			return UnknownType{}, []Diagnostic{{
-				Message: fmt.Sprintf("typechecker: no Apply implementation of %s accepts these arguments", typeName(calleeType)),
-				Node:    call,
-			}}, true
-		}
-		if fnType.Params == nil {
-			return UnknownType{}, nil, true
-		}
-	} else {
-		fnType, ok, detail = c.lookupMethod(calleeType, "apply", true, true)
-	}
-	if ok {
-		params := fnType.Params
-		optionalLast := hasOptionalLastParam(params)
-		if len(argTypes) > len(params) {
-			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: Apply.apply expects %d arguments, got %d", len(params), len(argTypes)),
-				Node:    call,
-			})
-		}
-		if optionalLast && len(argTypes) == len(params)-1 {
-			params = params[:len(params)-1]
-		}
-		compareCount := len(argTypes)
-		if len(params) < compareCount {
-			compareCount = len(params)
-		}
-		for i := 0; i < compareCount; i++ {
-			expected := params[i]
-			actual := argTypes[i]
-			if isUnknownType(expected) || isUnknownType(actual) {
-				continue
-			}
-			if !typeAssignable(actual, expected) {
-				if msg, ok := literalMismatchMessage(actual, expected); ok {
-					diags = append(diags, Diagnostic{
-						Message: fmt.Sprintf("typechecker: %s", msg),
-						Node:    call.Arguments[i],
-					})
-				} else {
-					diags = append(diags, assignabilityDiagnostic(
-						fmt.Sprintf("typechecker: argument %d has type %s, expected %s%s", i+1, typeName(actual), typeName(expected), c.ambiguityNote(actual, expected)),
-						call.Arguments[i],
-						actual,
-						expected,
-					))
-				}
-			}
-		}
-		if len(argTypes) < len(params) {
-			return FunctionType{Params: params[len(argTypes):], Return: fnType.Return}, diags, true
-		}
-		return fnType.Return, diags, true
-	} else if detail != "" {
-		diags = append(diags, Diagnostic{
-			Message: "typechecker: " + detail,
-			Node:    call,
-		})
-	}
-	switch t := calleeType.(type) {
-	case TypeParameterType:
-		for _, bound := range c.typeParamConstraints(t.ParameterName) {
-			if res := c.resolveConstraintInterfaceType(bound); res.err == "" && res.iface.InterfaceName == "Apply" {
-				return c.resolveApplyCall(bound, argTypes, call)
-			}
-		}
-	case AppliedType:
-		if iface, ok := t.Base.(InterfaceType); ok && iface.InterfaceName == "Apply" {
-			ret := Type(UnknownType{})
-			if len(t.Arguments) > 1 {
-				ret = t.Arguments[1]
-			}
-			if len(argTypes) == 0 && len(t.Arguments) > 0 {
-				if _, nullable := t.Arguments[0].(NullableType); !nullable {
-					return FunctionType{Params: []Type{t.Arguments[0]}, Return: ret}, diags, true
-				}
-			} else if len(argTypes) != 1 {
-				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: Apply.apply expects 1 argument, got %d", len(argTypes)),
-					Node:    call,
-				})
-			} else if len(t.Arguments) > 0 && t.Arguments[0] != nil && !isUnknownType(t.Arguments[0]) && !isUnknownType(argTypes[0]) && !typeAssignable(argTypes[0], t.Arguments[0]) {
-				diags = append(diags, assignabilityDiagnostic(
-					fmt.Sprintf("typechecker: argument 1 has type %s, expected %s%s", typeName(argTypes[0]), typeName(t.Arguments[0]), c.ambiguityNote(argTypes[0], t.Arguments[0])),
-					call.Arguments[0],
-					argTypes[0],
-					t.Arguments[0],
-				))
-			}
-			return ret, diags, true
-		}
-	case InterfaceType:
-		if t.InterfaceName == "Apply" {
-			return UnknownType{}, nil, true
-		}
-	}
-	if ok, _ := c.typeImplementsInterface(calleeType, InterfaceType{InterfaceName: "Apply"}, nil); ok {
-		return UnknownType{}, nil, true
-	}
-	return UnknownType{}, nil, false
 }
 
 func mergeIteratorElementType(current Type, next Type) Type {

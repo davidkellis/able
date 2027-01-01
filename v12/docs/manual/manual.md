@@ -259,7 +259,7 @@ fn add<T: Numeric>(a: T, b: T) -> T { a + b }
 
 ### 5.4 Calls & Callable Values
 
-Standard call syntax plus method-call sugar (`value.method(args)`) that resolves through `methods`/`impl`. Any value implementing `Apply` can be invoked like `callable(arg)`; interfaces drive operator overloading (§7).
+Standard call syntax plus method-call sugar (`value.method(args)`) that resolves through `methods`/`impl`. Any value with a method `apply` can be invoked like `callable(arg)`; interfaces drive operator overloading (§7).
 
 ## 6. Control Flow & Pattern Matching
 
@@ -523,7 +523,7 @@ Syntax sugar lowers to stdlib interfaces:
 
 - Indexing: `Index`, `IndexMut`
 - Iteration: `Iterable`, `Iterator`, `Range`
-- Callable values: `Apply`
+- Callable values: `Apply` (as a bound; any method `apply` makes a value callable)
 - Operators: arithmetic/bitwise, comparison, hashing
 - Display & Error: `Display`, `Error`
 - Object utilities: `Clone`, `Default`

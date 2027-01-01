@@ -65,7 +65,7 @@ fn run(present:bool)->i64 {callback:?(i64->void):=if present {fn(x:i64)->void{pr
 struct Holder {callback:?Scale}
 fn event()->i64 {print("argument");3_i64}
 fn run(present:bool)->i64 {callback:?Scale:=if present {Scale{factor:4_i64}}else{nil};holder:=Holder{callback};holder.callback(event())}`,
-			`print(run(true));print(do {run(false);false} rescue {case _:Error=>true})`, "argument\n12\nargument\ntrue\n"},
+			`print(run(true));print(do {run(false);false} rescue {case _:Error=>true})`, "argument\n12\ntrue\n"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			source := fmt.Sprintf(`fn main(){p:=dyn.def_package("checked.fields.%s")!;p.def(%q)!;dynimport checked.fields.%s.{run};%s}`, test.name, test.body, test.name, test.main)

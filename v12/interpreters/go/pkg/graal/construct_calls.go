@@ -18,11 +18,26 @@ func constructMember(object ast.Expression, protocol, name string) *ast.MemberAc
 // site, or "" for a call that the source writes.
 func constructOf(site []ast.Node) string {
 	for _, node := range site {
-		if member, ok := node.(*ast.MemberAccessExpression); ok && member.Construct != "" {
+		if member, ok := node.(*ast.MemberAccessExpression); ok && member.Construct != "" && member.Construct != ast.CallConstruct {
 			return member.Construct
 		}
 	}
 	return ""
+}
+
+// interfaceOf is the only interface whose methods take part in the call at
+// site, or "".
+func interfaceOf(site []ast.Node) string {
+	if len(site) != 0 {
+		if member, ok := site[0].(*ast.MemberAccessExpression); ok && member.Construct == ast.CallConstruct {
+			return applyProtocol
+		}
+	}
+	return constructOf(site)
+}
+
+func ownsProtocol(method boundMethod, protocol string) bool {
+	return interfaceHasProtocol(method.iface, protocol, map[*ifaceLayout]bool{})
 }
 
 // emitOwnText calls the to_string of Display on the value on the stack, if its

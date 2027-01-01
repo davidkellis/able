@@ -24,6 +24,9 @@ func (p *callbackInputProbe) forwardedMemberInputs(g *gen, member *ast.MemberAcc
 	if err != nil || value.kind == kindNever {
 		return nil, false
 	}
+	if member.Construct == ast.CallConstruct {
+		value = g.dynamicCallableType(value)
+	}
 	if field, found := g.callableValueField(value, member); found {
 		return p.forwardedValueInputs(g, field, call, index)
 	}

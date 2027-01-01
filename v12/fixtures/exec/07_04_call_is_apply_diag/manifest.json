@@ -1,0 +1,13 @@
+{
+  "description": "Calls of values without a fitting method apply (spec 7.4.4).",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_04_call_is_apply_diag/main.able:10:3 typechecker: cannot call a value of type Plain: it is no function and has no method `apply`",
+      "typechecker: v12/fixtures/exec/07_04_call_is_apply_diag/main.able:12:8 typechecker: argument 1 has type String, expected i32",
+      "typechecker: v12/fixtures/exec/07_04_call_is_apply_diag/main.able:13:9 typechecker: argument 1 has type Area, expected (i32) -> i32",
+      "typechecker: v12/fixtures/exec/07_04_call_is_apply_diag/main.able:14:9 typechecker: argument 1 has type Plain, expected (i32) -> i32",
+      "typechecker: v12/fixtures/exec/07_04_call_is_apply_diag/main.able:15:3 typechecker: cannot call a value of type ?Area: it may be nil: test it for nil before the call",
+      "typechecker: v12/fixtures/exec/07_04_call_is_apply_diag/main.able:16:3 typechecker: cannot call a value of type i32: it is no function and has no method `apply`"
+    ]
+  }
+}

@@ -10,9 +10,28 @@ func (g *gen) coerceFunctionCarrier(got, want valType, at ast.Node) error {
 	if got.class == want.class {
 		return nil
 	}
+	return g.emitFunctionAdapter(got, want, func(context *gen, params []binding) error {
+		from, to := functionShape(got), functionShape(want)
+		for i, parameter := range params {
+			loadPartialLocal(context.a, parameter.slot, parameter.typ)
+			if err := context.coerce(parameter.typ, from.params[i], at); err != nil {
+				return err
+			}
+		}
+		if err := context.invokeFunctionValue(got, at); err != nil {
+			return err
+		}
+		return context.coerce(from.ret, to.ret, at)
+	})
+}
+
+// emitFunctionAdapter wraps the value of type got on the stack in a function of
+// type want. call emits its body: the value is on the stack, what the caller
+// passes in params.
+func (g *gen) emitFunctionAdapter(got, want valType, call func(context *gen, params []binding) error) error {
 	class := fmt.Sprintf("able/prog/CallableCarrier_%d", lambdaSerial)
 	lambdaSerial++
-	body, err := g.functionCarrierAdapter(class, got, want, at)
+	body, err := g.functionAdapter(class, got, want, call)
 	if err != nil {
 		return err
 	}
@@ -25,7 +44,7 @@ func (g *gen) coerceFunctionCarrier(got, want valType, at ast.Node) error {
 	return nil
 }
 
-func (g *gen) functionCarrierAdapter(class string, got, want valType, at ast.Node) ([]byte, error) {
+func (g *gen) functionAdapter(class string, got, want valType, emit func(context *gen, params []binding) error) ([]byte, error) {
 	pool := newConstPool()
 	init := newAssembler(pool)
 	init.noteLocal(0, vinfo{kind: vtObject, class: class})
@@ -44,9 +63,11 @@ func (g *gen) functionCarrierAdapter(class string, got, want valType, at ast.Nod
 	a.noteLocal(0, vinfo{kind: vtObject, class: class})
 	a.aload(0)
 	a.getfield(class, "value", got.descriptor())
-	from, to := functionShape(got), functionShape(want)
+	to := functionShape(want)
+	params := make([]binding, len(to.params))
 	slot := 1
-	for _, parameter := range to.params {
+	for i, parameter := range to.params {
+		params[i] = binding{typ: parameter, slot: slot}
 		a.noteLocal(slot, parameter.vinfo())
 		slot += parameter.slots()
 	}
@@ -61,18 +82,7 @@ func (g *gen) functionCarrierAdapter(class string, got, want valType, at ast.Nod
 	a.aconstNull()
 	a.checkcast("java/lang/Object")
 	a.astore(context.scratchObj, "java/lang/Object")
-	slot = 1
-	for i, parameter := range to.params {
-		loadPartialLocal(a, slot, parameter)
-		if err := context.coerce(parameter, from.params[i], at); err != nil {
-			return nil, err
-		}
-		slot += parameter.slots()
-	}
-	if err := context.invokeFunctionValue(got, at); err != nil {
-		return nil, err
-	}
-	if err := context.coerce(from.ret, to.ret, at); err != nil {
+	if err := emit(&context, params); err != nil {
 		return nil, err
 	}
 	returnPartialValue(a, to.ret)

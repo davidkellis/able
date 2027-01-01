@@ -83,6 +83,7 @@ type projectionAttempt struct {
 	target   valType
 	actuals  []valType
 	widening bool
+	called   bool // a value that is called through its method `apply`
 }
 
 // projectionAttempts orders the types an open value may have. A union's own
@@ -91,7 +92,7 @@ type projectionAttempt struct {
 // open member accepts whatever the other members do not, so it comes last and
 // nothing follows it.
 func projectionAttempts(want valType) []projectionAttempt {
-	var exact, widened, open []projectionAttempt
+	var exact, called, widened, open []projectionAttempt
 	targets := patternAlternatives(want)
 	for _, target := range targets {
 		if target.kind == kindFieldValue {
@@ -99,6 +100,9 @@ func projectionAttempts(want valType) []projectionAttempt {
 			continue
 		}
 		exact = append(exact, projectionAttempt{target: target, actuals: []valType{target}})
+		if target.kind == kindFunc {
+			called = append(called, projectionAttempt{target: target, actuals: []valType{target}, called: true})
+		}
 		if !target.numeric() {
 			continue
 		}
@@ -113,7 +117,7 @@ func projectionAttempts(want valType) []projectionAttempt {
 	if len(open) != 0 {
 		return append(exact, open[0])
 	}
-	return append(exact, widened...)
+	return append(append(exact, called...), widened...)
 }
 
 // closestWidening reports whether target is the member a primitive widens to.
@@ -170,7 +174,10 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 				}
 			} else {
 				a.aload(0)
-				if actual.kind == kindStruct || actual.kind == kindInterface {
+				if attempt.called {
+					a.iconst(len(functionShape(actual).params))
+					a.invoke(0xb8, "able/prog/OpenCalls", "hasApply", "("+fieldValueType().descriptor()+"I)Z", false)
+				} else if actual.kind == kindStruct || actual.kind == kindInterface {
 					a.getfield(fieldValueClass, "value", "Ljava/lang/Object;")
 					a.instanceof(actual.class)
 				} else {
@@ -200,7 +207,7 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 			a.locals = append([]vinfo(nil), entry...)
 			a.label(next)
 		}
-		if !attempt.widening && openArrayTarget(target) {
+		if !attempt.widening && !attempt.called && openArrayTarget(target) {
 			if err := context.emitOpenArrayAttempt(target, want, at, finish, entry); err != nil {
 				return nil, err
 			}
