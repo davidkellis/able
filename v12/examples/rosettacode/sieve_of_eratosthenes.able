@@ -20,7 +20,7 @@ fn sieve(limit: i32) -> Array i32 {
 
   p := 2
   while p * p <= limit {
-    if flags[p] {
+    if flags[p] or { false } {
       multiple := p * p
       while multiple <= limit {
         flags[multiple] = false
@@ -33,7 +33,7 @@ fn sieve(limit: i32) -> Array i32 {
   primes: Array i32 = []
   value := 2
   while value <= limit {
-    if flags[value] {
+    if flags[value] or { false } {
       primes.push(value)
     }
     value = value + 1

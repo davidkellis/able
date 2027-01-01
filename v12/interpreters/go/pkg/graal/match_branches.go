@@ -58,7 +58,7 @@ func (g *gen) planFlow(operand ast.Expression, typ valType) *matchFlow {
 // planMatchFlow returns nil where the clauses need the subject as one value.
 func (g *gen) planMatchFlow(expr *ast.MatchExpression, subject valType) *matchFlow {
 	flow := g.planFlow(expr.Subject, subject)
-	if flow == nil || g.matchUsesFutureHandle(expr) {
+	if flow == nil {
 		return nil
 	}
 	pending := flow.leaves

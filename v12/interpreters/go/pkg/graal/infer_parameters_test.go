@@ -22,7 +22,7 @@ fn main() {
 func TestGenericPayloadInferenceAndUntypedTrailingParameter(t *testing.T) {
 	source := `struct Box T {item:T}
 fn read<T>(box:Box T)->T {box.item}
-fn force<T>(task:Future T)->T {task}
+fn force<T>(task:Future T)->T {task.value()!!}
 fn first<T>(items:Array T)->T {(items[0] or {err=>raise err})}
 fn keep<T>(value:T,ignored)->T {value}
 fn main() {

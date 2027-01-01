@@ -395,27 +395,32 @@ Able mirrors Go-style semantics with shared interfaces across runtimes.
 
 ### 9.1 `spawn` (Futures)
 
-`spawn expr` starts an asynchronous task and returns `Future T`:
+`spawn expr` starts an asynchronous task and returns it, a `Future T`:
 
 ```able
-handle: Future String = spawn fetch(url)
-future_flush() ## drain currently runnable spawned work
+page := spawn fetch(url)
 
-handle.status() match {
+page.status() match {              ## does not wait
   case Pending => log("waiting..."),
   case Failed { error } => log(error.message()),
-  case Resolved => void,
+  case Resolved => log("there"),
   case Cancelled => log("cancelled")
 }
 
-body = handle.value() else { "fallback" }
+body := page.value() or { "fallback" }   ## waits
 ```
 
-`Future` exposes `status()`, `value() -> !T`, and `cancel()`. Helpers inside async bodies: `future_yield()`, `future_cancelled()`, `future_flush()`, `future_pending_tasks()` (diagnostic).
+`Future` has `status()`, `value() -> !T`, and `cancel()`. Helpers inside async bodies: `future_yield()`, `future_cancelled()`, `future_flush()`, `future_pending_tasks()` (diagnostic).
 
-### 9.2 Future handle vs value view
+### 9.2 A task is an ordinary value
 
-`Future T` acts as a handle in non-`T` contexts and as a value in `T` contexts. Evaluating it (or calling `value()`) blocks until the task resolves, re-raising task exceptions. Futures memoize results and expose `status()`/`value()` via the handle when lifecycle control is needed.
+A `Future T` can be stored, passed and returned; only `value()` turns it into its result. It waits until the task is done, returns the task's error if it failed, and returns the same result every time. Using a task where its result is needed is a compile-time error:
+
+```able
+total := spawn sum_big_array(data)
+print(total + 1)                   ## error: `total.value()` waits for the task's result
+print(total.value()!! + 1)
+```
 
 ### 9.3 `await` & `Awaitable`
 

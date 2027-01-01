@@ -29,6 +29,9 @@ func (c *Checker) checkCondition(kind string, node ast.Expression, typ Type) []D
 			typ = right
 		}
 	}
+	if _, task := taskType(typ); task {
+		return []Diagnostic{{Message: "typechecker: this condition is a task, which is always true" + taskNote(node, typ), Node: node}}
+	}
 	if !c.mayHideError(typ) {
 		return nil
 	}

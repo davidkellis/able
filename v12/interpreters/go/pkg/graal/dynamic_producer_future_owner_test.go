@@ -45,7 +45,7 @@ public final class ProducerFutureOwner {
  public static void main(String[] args) throws Throwable {
   Class<?> caller=isolated(),other=isolated();
   String classes=Base64.getUrlEncoder().withoutPadding().encodeToString(Payload.class.getName().getBytes(java.nio.charset.StandardCharsets.UTF_8));
-  String tag="future:"+"0".repeat(64)+":"+classes+":unsupported";
+  String tag="future:"+"0".repeat(64)+":"+classes;
   String shape="()->"+tag;
   MethodType site=MethodType.methodType(Runnable.class);
   var plan=new DynReferences.ValuePlan(site,Facade.class,caller,"test",shape,"()Ljava/util/concurrent/FutureTask;");

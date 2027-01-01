@@ -59,11 +59,11 @@ fn fail()->i64 {raise Broken {}}
 fn work()->i64 {while !future_cancelled() {future_yield()}; 1}
 fn main() {
   failed:=spawn fail()
-  print(failed rescue {case err:Broken=>11_i64})
-  print(failed rescue {case err:Broken=>12_i64})
+  print(failed.value()!! rescue {case err:Broken=>11_i64})
+  print(failed.value()!! rescue {case err:Broken=>12_i64})
   cancelled:=spawn work()
   cancelled.cancel()
-  print(cancelled rescue {case err:FutureError=>13_i64})
+  print(cancelled.value()!! rescue {case err:FutureError=>13_i64})
   future_flush()
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "future_error_values.able", source)); got != "11\n12\n13\n" {

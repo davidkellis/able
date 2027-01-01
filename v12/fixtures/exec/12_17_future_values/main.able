@@ -1,4 +1,4 @@
-package exec_12_17_future_expected_value_views
+package exec_12_17_future_values
 
 import able.kernel.{Channel}
 
@@ -13,25 +13,26 @@ impl Error for Right {
   fn cause(self:Self)->?Error {nil}
 }
 fn choose(flag:bool)->String {
-  picked:Error:=if flag {spawn {Left {value:4}}} else {spawn {Right {value:5}}}
+  picked:Error:=if flag {(spawn {Left {value:4}}).value()} else {(spawn {Right {value:5}}).value()}
   picked.message()
 }
 fn existing(flag:bool,left:Future Left,right:Future Right)->String {
   selected:=if flag {left} else {right}
-  picked:Error:=selected
+  picked:Error:=selected match {case task:Future Left=>task.value(),case task:Future Right=>task.value()}
   picked.message()
 }
+fn outcome(task:Future Left)->Left {task.value() match {case left:Left=>left,case other:Error=>raise other}}
 fn echo(value:i32)->i32 {value}
-fn promised(task:Future i32)->i32 {task}
+fn promised(task:Future i32)->i32 {task.value()!!}
 fn main()->void {
   print(choose(true))
   print(choose(false))
   runs:=0
   original:=Left {value:7}
   task:Future Left:=spawn {runs=runs+1;original}
-  first:Left:=task
+  first:Left:=outcome(task)
   first.value=9
-  second:Left:=task
+  second:Left:=outcome(task)
   print(second.value)
   print(runs)
   gate:Channel i32:=Channel.new(1)
@@ -42,20 +43,20 @@ fn main()->void {
   gate.send(1)
   print(existing(false,task,pending))
   integer:Future i32:=spawn {12}
-  print(echo(integer))
+  print(echo(integer.value()!!))
   print(promised(integer))
-  print((observed:i32:=integer))
+  print((observed:i32:=integer.value()!!))
   optional:?(Future i32):=integer
-  viewed:?i32:=optional
+  viewed:?i32:=optional?.value()!!
   print(viewed)
   absent:?(Future i32):=nil
-  empty:?i32:=absent
+  empty:=absent?.value()
   print(empty)
-  outcome:!(Future i32):=integer
-  outcome_value:!i32:=outcome
+  carried:!(Future i32):=integer
+  outcome_value:!i32:=carried!!.value()
   print(outcome_value)
   done:=false
   empty_task:Future void:=spawn {done=true;void}
-  waited:void:=empty_task
+  empty_task.value()!!
   print(done)
 }

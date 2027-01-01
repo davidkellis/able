@@ -21,10 +21,10 @@ func (g *gen) checkedAssignmentNeeded(rhs ast.Expression, want valType) bool {
 			return true
 		}
 	}
-	previous, hinted, raw := g.hint, g.hinted, g.rawFuture
-	g.hint, g.hinted, g.rawFuture = want, true, true
+	previous, hinted := g.hint, g.hinted
+	g.hint, g.hinted = want, true
 	got, err := g.inferType(rhs)
-	g.hint, g.hinted, g.rawFuture = previous, hinted, raw
+	g.hint, g.hinted = previous, hinted
 	return err == nil && got.kind != kindNever && !g.assignable(got, want)
 }
 

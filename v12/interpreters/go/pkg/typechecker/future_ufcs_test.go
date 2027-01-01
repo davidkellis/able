@@ -41,7 +41,7 @@ func TestFutureUFCSChecking(t *testing.T) {
 			diagnostics := result.Diagnostics
 			if row.reject {
 				for _, d := range diagnostics {
-					if strings.Contains(d.Diagnostic.Message, "future handle has no member 'keep'") {
+					if strings.Contains(d.Diagnostic.Message, "a task has no member 'keep'") {
 						return
 					}
 				}

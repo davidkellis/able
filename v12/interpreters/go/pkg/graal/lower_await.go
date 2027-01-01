@@ -8,22 +8,6 @@ import (
 
 const awaitClass = "able/prog/Await"
 
-func (g *gen) emitHandle(expr ast.Expression) (valType, error) {
-	prev := g.rawFuture
-	g.rawFuture = true
-	typ, err := g.emitExpr(expr)
-	g.rawFuture = prev
-	return typ, err
-}
-
-func (g *gen) inferHandleType(expr ast.Expression) (valType, error) {
-	prev := g.rawFuture
-	g.rawFuture = true
-	typ, err := g.inferType(expr)
-	g.rawFuture = prev
-	return typ, err
-}
-
 func (g *gen) futureMethodType(obj valType, name string, at ast.Node) (valType, error) {
 	if name == "status" {
 		return futureStatusType(), nil
@@ -32,7 +16,7 @@ func (g *gen) futureMethodType(obj valType, name string, at ast.Node) (valType, 
 		return valType{kind: kindVoid}, nil
 	}
 	if name != "value" {
-		return valType{}, g.fail(at, "Future has no method %s", name)
+		return valType{}, g.fail(at, "a task has no method '%s'%s", name, taskHint(obj))
 	}
 	return futureValueType(obj.futureResult()), nil
 }
@@ -144,7 +128,7 @@ func (g *gen) awaitArm(element ast.Expression) (awaitArmSpec, error) {
 	}
 	switch member.Name {
 	case "await_receive":
-		if typ, err := g.inferHandleType(mem.Object); err != nil || typ.kind != kindChannel {
+		if typ, err := g.inferType(mem.Object); err != nil || typ.kind != kindChannel {
 			return awaitArmSpec{carrier: element}, err
 		}
 		lambda, err := g.armLambda(call, 1)
@@ -153,7 +137,7 @@ func (g *gen) awaitArm(element ast.Expression) (awaitArmSpec, error) {
 		}
 		return awaitArmSpec{kind: 2, carrier: mem.Object, callback: lambda}, nil
 	case "await_send":
-		if typ, err := g.inferHandleType(mem.Object); err != nil || typ.kind != kindChannel {
+		if typ, err := g.inferType(mem.Object); err != nil || typ.kind != kindChannel {
 			return awaitArmSpec{carrier: element}, err
 		}
 		if len(call.Arguments) != 2 {
@@ -162,7 +146,7 @@ func (g *gen) awaitArm(element ast.Expression) (awaitArmSpec, error) {
 		lambda := call.Arguments[1]
 		return awaitArmSpec{kind: 3, carrier: mem.Object, payload: call.Arguments[0], callback: lambda}, nil
 	case "await_lock":
-		if typ, err := g.inferHandleType(mem.Object); err != nil || typ.kind != kindMutex {
+		if typ, err := g.inferType(mem.Object); err != nil || typ.kind != kindMutex {
 			return awaitArmSpec{carrier: element}, err
 		}
 		lambda, err := g.armLambda(call, 1)
@@ -213,7 +197,7 @@ func (g *gen) emitArmRef(expr ast.Expression, future bool) error {
 	var typ valType
 	var err error
 	if future {
-		typ, err = g.emitHandle(expr)
+		typ, err = g.emitExpr(expr)
 	} else {
 		typ, err = g.emitExpr(expr)
 	}

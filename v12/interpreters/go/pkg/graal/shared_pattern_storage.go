@@ -45,7 +45,7 @@ func (p *sharedStorageInference) writeType(write sharedStorageWrite) (valType, e
 	if err != nil {
 		return valType{}, err
 	}
-	typ, err := probe.inferHandleType(decl.Right)
+	typ, err := probe.inferType(decl.Right)
 	if err != nil {
 		return valType{}, err
 	}

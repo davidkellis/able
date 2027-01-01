@@ -16,8 +16,6 @@ public final class FieldValue {
         VALUE; public String text(Object value) { return "<function>"; }
     }
     public interface ValueView {
-        FieldValue observe(Object value);
-        default boolean observes() { return true; }
         default boolean hasMember(String name) { return false; }
         default FieldValue field(FieldValue receiver, String name) { return null; }
         default FieldValue assignField(FieldValue receiver, String name, FieldValue value) { return null; }
@@ -26,10 +24,10 @@ public final class FieldValue {
         default java.lang.invoke.MethodHandle callTarget(int arity) { return null; }
         default java.lang.invoke.MethodHandle prepareTarget(int arity) { return null; }
         default FieldValue get(FieldValue receiver, FieldValue key) {
-            throw new KernelFailure("IndexError", "indexing requires an applicable Index implementation");
+            throw new KernelFailure("IndexError", mismatch("indexing requires an applicable Index implementation", receiver, null));
         }
         default FieldValue set(FieldValue receiver, FieldValue key, FieldValue value) {
-            throw new KernelFailure("IndexError", "indexed mutation requires an applicable IndexMut implementation");
+            throw new KernelFailure("IndexError", mismatch("indexed mutation requires an applicable IndexMut implementation", receiver, null));
         }
         default FieldValue binary(String op, FieldValue receiver, FieldValue rhs) { return null; }
         default FieldValue unary(String op, FieldValue receiver) { return null; }
@@ -46,9 +44,6 @@ public final class FieldValue {
         default FieldValue close(FieldValue receiver) { return null; }
         default IndexRanges longArray(FieldValue receiver) { return null; }
     }
-    /** Marker for generated capability views whose observes() is always false. */
-    public interface NonObservingView extends ValueView {}
-    private final boolean nonObserving;
     private final ValueView view;
     private final boolean outcome;
     private final Class<?> typeOwner;
@@ -80,7 +75,6 @@ public final class FieldValue {
         this.owner = owner;
         this.formatter = formatter;
         this.view = view;
-        this.nonObserving = view instanceof NonObservingView;
         this.outcome = outcome;
         this.typeOwner = typeOwner;
     }
@@ -99,7 +93,7 @@ public final class FieldValue {
             }
         };
 
-    private static final ValueView NO_VIEW = value -> { throw new AssertionError("no field view"); };
+    private static final ValueView NO_VIEW = new ValueView() {};
 
     public FieldValue withNamedView(String name) {
         ValueView named = namedViews.get(typeOwner).computeIfAbsent(name, key -> {
@@ -119,62 +113,43 @@ public final class FieldValue {
     }
 
     public FieldValue outcomeValue() {
-        FieldValue result = this;
-        while (!result.outcome && !result.nonObserving && result.view != null && result.view.observes())
-            result = result.view.observe(result.value);
-        return result.outcome
-            ? new FieldValue(result.value, result.identity, result.kind, result.unsigned, result.truth,
-                             result.owner, result.formatter, result.view, false, result.typeOwner)
-            : result;
+        return outcome ? new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, false, typeOwner) : this;
     }
 
     ValueView operations() { return view; }
     boolean carriesOutcome() { return outcome; }
-    public FieldValue valueView() {
-        FieldValue result = this;
-        while (!result.nonObserving && result.view != null && result.view.observes()) result = result.view.observe(result.value);
-        return result;
+    static final String TASK_HINT = ": `task.value()` waits for the result of a task";
+    boolean isTask() { return value instanceof java.util.concurrent.FutureTask<?>; }
+    /** Ends the message about values that do not fit with how to get a task's result. */
+    public static String mismatch(String message, FieldValue left, FieldValue right) {
+        return left != null && left.isTask() || right != null && right.isTask() ? message + TASK_HINT : message;
     }
-    boolean observing() { return !nonObserving && view != null && view.observes(); }
-    // A required type first gets a chance to accept the raw handle. Observe
-    // one layer on a miss so a nested Future can still match the next retry.
-    public FieldValue observedLayer() {
-        return !nonObserving && view != null && view.observes() ? view.observe(value) : null;
-    }
-    public boolean truthy() { return valueView().truth; }
 
-    public FieldValue memberReceiver(String name) {
-        return view != null && view.hasMember(name) ? this : valueView();
-    }
+    public boolean truthy() { return truth; }
 
     public FieldValue index(FieldValue key) {
-        FieldValue receiver = valueView();
-        if (receiver.view == null)
-            throw new KernelFailure("IndexError", "indexing requires an applicable Index implementation");
-        return receiver.view.get(receiver, key);
+        if (view == null)
+            throw new KernelFailure("IndexError", mismatch("indexing requires an applicable Index implementation", this, null));
+        return view.get(this, key);
     }
 
-    public static FieldValue assign(FieldValue value, FieldValue raw, FieldValue key) {
-        FieldValue receiver = raw.valueView();
+    public static FieldValue assign(FieldValue value, FieldValue receiver, FieldValue key) {
         if (receiver.view == null)
             throw new KernelFailure("IndexError", "indexed mutation requires an applicable IndexMut implementation");
         return receiver.view.set(receiver, key, value);
     }
 
-    public static FieldValue binary(FieldValue raw, FieldValue rhs, String op) {
-        FieldValue receiver = raw.valueView();
+    public static FieldValue binary(FieldValue receiver, FieldValue rhs, String op) {
         FieldValue result = receiver.view == null ? null : receiver.view.binary(op, receiver, rhs);
         return result == null ? ForeignOperators.apply(op, receiver, rhs) : result;
     }
 
-    public static FieldValue unary(FieldValue raw, String op) {
-        FieldValue receiver = raw.valueView();
+    public static FieldValue unary(FieldValue receiver, String op) {
         FieldValue result = receiver.view == null ? null : receiver.view.unary(op, receiver);
         return result == null ? ForeignOperators.apply(op, receiver) : result;
     }
 
-    public static int compare(FieldValue raw, FieldValue rhs, String op) {
-        FieldValue receiver = raw.valueView();
+    public static int compare(FieldValue receiver, FieldValue rhs, String op) {
         int result = receiver.view == null ? 2 : receiver.view.compare(op, receiver, rhs);
         return result == 2 ? ForeignOperators.compare(op, receiver, rhs) : result;
     }
@@ -221,7 +196,7 @@ public final class FieldValue {
             FieldValue method = view.member(this, name);
             return safe ? method.asOutcome() : method;
         }
-        FieldValue receiver = valueView();
+        FieldValue receiver = this;
         if (safe && receiver.kind == 6) {
             // Fresh nil snapshots keep the joined field result virtualizable.
             return new FieldValue(null, receiver.identity, receiver.kind, receiver.unsigned,
@@ -234,7 +209,7 @@ public final class FieldValue {
             // Keeping them out of storedField preserves the visible UFCS pool.
             FieldValue member = receiver.view == null ? null : receiver.view.fallbackMember(receiver, name);
             if (member != null) return safe ? member.asOutcome() : member;
-            throw new KernelFailure("FieldError", "field access requires a struct");
+            throw new KernelFailure("FieldError", mismatch(isTask() ? "a task has no member '" + name + "'" : "field access requires a struct", this, null));
         }
         FieldValue result = fields.$field(name);
         if (result == null) result = DynReferences.declaredMethod(receiver, name);
@@ -243,20 +218,17 @@ public final class FieldValue {
         return safe ? result.asOutcome() : result;
     }
 
-    public static FieldValue assignField(FieldValue value, FieldValue raw, String name) {
-        FieldValue receiver = raw.valueView();
+    public static FieldValue assignField(FieldValue value, FieldValue receiver, String name) {
         FieldValue assigned = receiver.view == null ? null : receiver.view.assignField(receiver, name, value);
         if (assigned != null) return assigned;
         if (!(receiver.value instanceof NominalFields fields))
-            throw new KernelFailure("FieldError", "field assignment requires a struct");
+            throw new KernelFailure("FieldError", mismatch("field assignment requires a struct", receiver, null));
         assigned = fields.$assignField(name, value);
         if (assigned == null)
             throw new KernelFailure("FieldError", "missing field '" + name + "'");
         return assigned;
     }
 
-    // A known UFCS contract can accept the raw receiver (including a Future
-    // handle). Probe its stored fields without forcing another interpretation.
     public FieldValue dataField(String name) {
         FieldValue projected = view == null ? null : view.field(this, name);
         if (projected != null) return projected;

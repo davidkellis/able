@@ -19,7 +19,7 @@ func (g *gen) emitSourceAwaitArray(expr *ast.AwaitExpression, plan sourceAwaitAr
 	if err != nil {
 		return valType{}, err
 	}
-	collection, err := g.emitHandle(source)
+	collection, err := g.emitExpr(source)
 	if err != nil {
 		return valType{}, err
 	}

@@ -234,7 +234,7 @@ func (g *gen) emitOpenMemberCall(plan *openMemberCallPlan) (valType, error) {
 			value, err = g.emitOpenCallableArguments(plan.call)
 		}
 	} else {
-		value, err = g.emitHandle(plan.fallback)
+		value, err = g.emitExpr(plan.fallback)
 	}
 	leave()
 	if err != nil && err != transferredOperand {

@@ -13,12 +13,12 @@ fn main() {
   for [x,y] in pairs { sum = sum+x+y }
   print(sum)
   result := do { for [x,y] in [[1],[2,3]] { sum=sum+x+y } } rescue { case err: Error => err }
-  if result { print("wrong") } else { print("mismatch") }
+  print(result match {case _:Error=>"mismatch",case _=>"wrong"})
   print(sum)
   for Point {x,y} in [Point{x:5,y:6}] { print(x+y) }
   vals: Array Val := [1,2,"stop",3]
   typed := do { for value:i32 in vals { print(value) } } rescue { case err: Error => err }
-  print(!typed)
+  print(typed match {case _:Error=>true,case _=>false})
   print(do { for _ in [1,2] { break 7 } })
   print(do { for _ in [1,2] { break } })
   print(take(100,do { for [x,y] in pairs { if x == 3 { break 9 } } }))

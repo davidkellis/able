@@ -17,7 +17,7 @@ func (g *gen) dynamicCallableNeedsCheck(expr ast.Expression) bool {
 	if !g.inDynamicRealm() {
 		return false
 	}
-	raw, err := g.inferHandleType(expr)
+	raw, err := g.inferType(expr)
 	return err == nil && !g.dynamicCallableType(raw).same(raw)
 }
 
@@ -27,7 +27,7 @@ func (g *gen) emitDynamicCallStack(call *ast.FunctionCall, target valType, param
 	var got valType
 	var err error
 	if handle {
-		got, err = g.emitHandle(call.Callee)
+		got, err = g.emitExpr(call.Callee)
 	} else {
 		got, err = g.emitExpr(call.Callee)
 	}
@@ -109,7 +109,7 @@ func (g *gen) emitPartialCaptures(plan *partialPlan) error {
 func (g *gen) emitPartialCapture(capture partialCapture, raw bool) (valType, error) {
 	if capture.generic != nil {
 		leave := g.withoutValueContext()
-		value, err := g.emitHandle(capture.expr)
+		value, err := g.emitExpr(capture.expr)
 		leave()
 		return genericLambdaCallView(value, capture.generic), err
 	}

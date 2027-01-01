@@ -66,29 +66,23 @@ func (g *gen) emitConditionalNominalTail(block *ast.BlockExpression) (bool, erro
 	if uses != 2 {
 		return false, nil
 	}
-	previous, hinted, raw := g.hint, g.hinted, g.rawFuture
+	previous, hinted := g.hint, g.hinted
 	outerSite := g.a.sourceSite
-	g.hint, g.hinted, g.rawFuture = bound.typ, true, false
-	defer func() { g.hint, g.hinted, g.rawFuture = previous, hinted, raw }()
-	handle, err := g.inferHandleType(choice)
-	if err != nil {
+	g.hint, g.hinted = bound.typ, true
+	defer func() { g.hint, g.hinted = previous, hinted }()
+	if _, err := g.inferType(choice); err != nil {
 		return false, nil
-	}
-	for _, alternative := range patternAlternatives(handle) {
-		if alternative.kind == kindFuture {
-			return false, nil
-		}
 	}
 	defer g.source(declaration)()
 	declarationSite := g.a.sourceSite
 	defer g.source(choice)()
 	return g.emitIfContinuation(choice, true, func(value valType) (bool, error) {
-		initHint, initHinted, initRaw := g.hint, g.hinted, g.rawFuture
+		initHint, initHinted := g.hint, g.hinted
 		initSite := g.a.sourceSite
-		g.hint, g.hinted, g.rawFuture = previous, hinted, raw
+		g.hint, g.hinted = previous, hinted
 		g.a.setSource(declarationSite)
 		defer func() {
-			g.hint, g.hinted, g.rawFuture = initHint, initHinted, initRaw
+			g.hint, g.hinted = initHint, initHinted
 			g.a.setSource(initSite)
 		}()
 		value, err := g.fitUnion(value, bound.typ)

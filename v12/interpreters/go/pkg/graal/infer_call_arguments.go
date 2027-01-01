@@ -279,7 +279,7 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 			previous := g.openResultHint
 			g.openResultHint = true
 			defer func() { g.openResultHint = previous }()
-		} else if _, err := g.inferHandleType(arg); errors.As(err, new(*overloadContextError)) {
+		} else if _, err := g.inferType(arg); errors.As(err, new(*overloadContextError)) {
 			return valType{}, &pendingTypeArgument{name: "the callable context of an overloaded value"}
 		}
 	}
@@ -291,7 +291,7 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 			return typ, nil
 		}
 	}
-	typ, err := g.inferHandleType(arg)
+	typ, err := g.inferType(arg)
 	// Nil supplies no new generic evidence when the parameter is already
 	// resolved. Its ordinary union injection must retain that complete type.
 	if err == nil && typ.kind == kindNil && wantErr == nil && nullableParameter(want) {
@@ -326,9 +326,6 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 			}
 			return valType{}, &pendingTypeArgument{name: "the parameter types of this function value; annotate them or write the call's type arguments"}
 		}
-	}
-	if err == nil && typ.kind == kindFuture && wantErr == nil && g.hinted && want.kind != kindFuture && g.assignable(typ.futureResult(), want) {
-		typ = typ.futureResult()
 	}
 	return typ, err
 }

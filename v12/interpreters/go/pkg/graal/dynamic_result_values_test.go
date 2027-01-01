@@ -58,7 +58,7 @@ func TestDynamicComparisonFutureAndIEEEValues(t *testing.T) {
  p:=dyn.def_package("results.numeric")!
  p.def("fn value()->Future f32 {spawn {7.0_f32}};fn nan()->f64 {(-1.0_f64)^0.5_f64};fn wide()->u128 {340282366920938463463374607431768211455_u128}")!
  dynimport results.numeric.{value,nan,wide}
- print(value()==7.0_f32);print(7_i8==value())
+ print(value().value()!!==7.0_f32);print(7_i8==value().value()!!)
  print(nan()==nan());print(nan() != nan());print(nan() < 0.0_f64);print(nan() >= 0.0_f64)
  print(wide() > -1_i128);print(wide() != 340282366920938463463374607431768211454_u128)
 }`

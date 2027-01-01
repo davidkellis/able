@@ -140,7 +140,7 @@ func resolveCompilerConcurrencyParityFixtures() []string {
 		"12_02_async_spawn_combo",
 		"12_02_future_fairness_cancellation",
 		"12_03_spawn_future_status_error",
-		"12_04_future_handle_value_view",
+		"12_04_future_value_and_cancel",
 		"12_05_concurrency_channel_ping_pong",
 		"12_05_mutex_lock_unlock",
 		"12_06_await_fairness_cancellation",

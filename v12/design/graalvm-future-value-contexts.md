@@ -1,5 +1,8 @@
 # Future handle and Boolean value contexts
 
+> **2026-12-31:** A task is an ordinary value now: nothing but `value()` (and `await`) turns it into its
+> result (spec 12.3). What this document says about implicit evaluation or a "value view" is history.
+
 This checkpoint implements §6.11 Boolean contexts, §11.2.2 propagation and
 §12.3 Future views without changing the AST, canonical stdlib or spec. The spec
 hash remains `ac4e735999a6899c92baef153539b0d35ce5125866d34c367247b61745f3574c`.

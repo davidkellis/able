@@ -81,7 +81,7 @@ func (g *gen) namedMethodArgumentTypes(method ifaceMethod, args []ast.Expression
 	full := len(method.sig.Params)
 	types := make([]valType, 0, full)
 	for _, arg := range args {
-		typ, err := g.inferHandleType(arg)
+		typ, err := g.inferType(arg)
 		if err != nil {
 			return nil, err
 		}

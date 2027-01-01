@@ -3,7 +3,7 @@ package graal
 import "testing"
 
 func TestFutureExpectedValueSharedFixture(t *testing.T) {
-	runImplementationEntry(t, "../../../../fixtures/exec/12_17_future_expected_value_views/main.able", "left 4\nright 5\n9\n1\nhandle\nleft 9\nright 8\n12\n12\n12\n12\nnil\n12\ntrue\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/12_17_future_values/main.able", "left 4\nright 5\n9\n1\nhandle\nleft 9\nright 8\n12\n12\n12\n12\nnil\n12\ntrue\n")
 }
 
 func TestFutureExpectedUnionKeepsPendingHandle(t *testing.T) {
@@ -14,7 +14,7 @@ func TestFutureExpectedUnionKeepsPendingHandle(t *testing.T) {
  print(task match {case f:Future i32=>"direct",case _=>"bad"})
  print(handle match {case f:Future i32=>"handle",case _=>"bad"})
  gate.send(23)
- value:i32:=task
+ value:i32:=task.value()!!
  print(value)
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "future_union_handle.able", source)); got != "direct\nhandle\n23\n" {
@@ -24,8 +24,8 @@ func TestFutureExpectedUnionKeepsPendingHandle(t *testing.T) {
 
 func TestFutureExpectedTypeDoesNotLeakIntoArguments(t *testing.T) {
 	source := `fn increment(value:i32)->Future i32 {spawn {value+1}}
-fn outer(task:Future i32)->Future i32 {increment(task)}
-fn main(){value:i32:=outer(spawn {6});print(value)}`
+fn outer(task:Future i32)->Future i32 {increment(task.value()!!)}
+fn main(){value:i32:=outer(spawn {6}).value()!!;print(value)}`
 	if got := runJar(t, graalJava(t), compileJar(t, "future_expected_scope.able", source)); got != "7\n" {
 		t.Fatalf("future argument context: %q", got)
 	}
@@ -38,7 +38,7 @@ fn choose(flag:bool)->i64 {
  left:Future i32:=spawn {4_i32}
  right:Future i64:=spawn fail()
  selected:=if flag {left} else {right}
- total(3_i64,selected)
+ total(3_i64,selected match {case t:Future i32=>t.value()!! as i64,case t:Future i64=>t.value()!!})
 }
 fn main(){
  print(choose(true))

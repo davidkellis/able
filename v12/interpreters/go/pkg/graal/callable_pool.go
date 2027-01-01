@@ -373,7 +373,7 @@ func (g *gen) callableArgumentsMatch(params []valType, args []ast.Expression, al
 		}
 		saved, hinted := g.hint, g.hinted
 		g.hint, g.hinted = params[i], true
-		typ, err := g.inferHandleType(arg)
+		typ, err := g.inferType(arg)
 		g.hint, g.hinted = saved, hinted
 		if err == nil && typ.kind == kindNever {
 			continue
@@ -393,9 +393,6 @@ func (g *gen) callableArgumentsMatch(params []valType, args []ast.Expression, al
 		placeholder := search && containsPlaceholder(arg)
 		if open && !placeholder && (typ.kind == kindFieldValue || openFunctionFits(typ, params[i]) || search && typ.kind != kindFunc) {
 			continue // The chosen contract emits a checked semantic projection.
-		}
-		if typ.kind == kindFuture && params[i].kind != kindFuture {
-			typ = typ.futureResult()
 		}
 		if !g.assignable(typ, params[i]) || !argumentDictionariesMatch(typ, params[i], g.structs) {
 			return false

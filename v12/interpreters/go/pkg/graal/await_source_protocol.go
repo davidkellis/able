@@ -25,7 +25,7 @@ func (g *gen) sourceAwaitArms(expr *ast.AwaitExpression) ([]sourceAwaitArm, valT
 		if err != nil {
 			return nil, valType{}, true, err
 		}
-		collection, err := g.inferHandleType(source)
+		collection, err := g.inferType(source)
 		if err != nil {
 			return nil, valType{}, true, err
 		}
@@ -50,7 +50,7 @@ func (g *gen) sourceAwaitArms(expr *ast.AwaitExpression) ([]sourceAwaitArm, valT
 		}
 		var typ valType
 		if spec.kind == 0 {
-			typ, err = g.inferHandleType(element)
+			typ, err = g.inferType(element)
 			if err != nil {
 				return nil, valType{}, true, err
 			}
@@ -187,7 +187,7 @@ func (g *gen) emitSourceAwait(expr *ast.AwaitExpression) (valType, bool, error) 
 			return valType{}, true, err
 		}
 		lambdaClasses = append(lambdaClasses, namedBytes{name: class, body: body})
-		got, err := g.emitHandle(plan.expr)
+		got, err := g.emitExpr(plan.expr)
 		if err != nil {
 			return valType{}, true, err
 		}

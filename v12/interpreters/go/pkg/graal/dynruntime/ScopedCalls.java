@@ -66,7 +66,7 @@ public final class ScopedCalls {
 
     static MethodHandle adapt(DynGenerics.Target compiled, MethodType type, Class<?> caller) {
         MethodHandle nativeTarget = compiled.method();
-        var encoded = DynResults.encode(nativeTarget,compiled.declaration(),compiled.owner(),compiled.entry()+"$value");
+        var encoded = DynResults.encode(nativeTarget,compiled.declaration(),compiled.owner(),compiled.entry());
         if (encoded == null) throw new KernelFailure("CallError","scoped member result encoder is unavailable");
         String mode = "call";
         MethodHandle[] projectors = DynArguments.projectors(encoded.target(),nativeTarget.type(),compiled.declaration(),

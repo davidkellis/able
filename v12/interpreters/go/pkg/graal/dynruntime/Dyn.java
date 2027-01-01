@@ -232,7 +232,7 @@ public final class Dyn {
 				String declaration = readABI(Path.of(program.getProtectionDomain().getCodeSource().getLocation().toURI())).get("$eval");
 				if (declaration != null && declaration.isEmpty()) declaration = null;
 				MethodHandle target = MethodHandles.publicLookup().unreflect(method);
-				DynResults.Encoded encoded = DynResults.encode(target, declaration, program, "$eval$value");
+				DynResults.Encoded encoded = DynResults.encode(target, declaration, program, "$eval");
 				if (encoded == null) throw new IllegalStateException("dynamic eval result has unsupported shape");
 				return ((FieldValue) encoded.target().invokeExact()).asOutcome();
 			}
@@ -265,7 +265,7 @@ public final class Dyn {
 		String mode = callName.equals("$able$format") ? "format" : callName.equals("$able$discard") ? "discard" : callName.equals("$able$truth") ? "truth" : "call";
 		if (callName.equals("$able$capture")) mode = "capture";
 		if (callName.equals("$able$reference")) mode = "reference";
-		if (callName.startsWith("$able$value$") || callName.startsWith("$able$operand$") || callName.startsWith("$able$call$") || callName.startsWith("$able$format$") || callName.startsWith("$able$discard$") || callName.startsWith("$able$truth$")) mode = callName;
+		if (callName.startsWith("$able$value$") || callName.startsWith("$able$call$") || callName.startsWith("$able$format$") || callName.startsWith("$able$discard$") || callName.startsWith("$able$truth$")) mode = callName;
 		if (pkg.equals("$local")) return DynLocals.link(caller, name, type, mode);
         if (pkg.startsWith("$producer$")) return DynLocals.linkImported(caller,callName,type,pkg.substring("$producer$".length()),name,mode);
 		return symbols.computeIfAbsent(pkg + "." + name, Symbol::new).link(type, mode, caller.lookupClass(), DynGenerics.request(caller.lookupClass(), request));
@@ -486,17 +486,14 @@ public final class Dyn {
 			}
             MethodHandle candidate = target;
             String declaration = ambiguousShape, mode = site.mode();
-            boolean operand = mode.startsWith("$able$operand$"), value = mode.startsWith("$able$value$");
+            boolean value = mode.startsWith("$able$value$");
             boolean format = mode.startsWith("$able$format$") && DynFormatting.adapt(target,declaration) == null;
             boolean truth = mode.startsWith("$able$truth$");
-            if (operand || value || format || truth) {
-                boolean raw = value || format;
-                String export = exportName + (raw ? "$value" : "");
-                DynResults.Encoded encoded = DynResults.encode(target, declaration, targetOwner, export);
+            if (value || format || truth) {
+                DynResults.Encoded encoded = DynResults.encode(target, declaration, targetOwner, exportName);
                 if (encoded != null) {
                     candidate = encoded.target(); declaration = encoded.declaration();
-                    if (operand || value)
-                        mode = "$able$call$" + mode.substring(raw ? "$able$value$".length() : "$able$operand$".length());
+                    if (value) mode = "$able$call$" + mode.substring("$able$value$".length());
                 }
             }
             DynArguments.Completed completed = DynArguments.omitLast(candidate, target.type(), ambiguousShape,

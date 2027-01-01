@@ -15,7 +15,6 @@ func (g *gen) initScanState(fn *ast.FunctionDefinition) {
 	g.orBound = map[*ast.OrElseExpression]binding{}
 	g.orScanned = map[*ast.OrElseExpression]bool{}
 	g.orPlans = map[*ast.OrElseExpression]orPlan{}
-	g.planHandleOutcomeReceivers(fn.Body)
 	g.channelNews = map[*ast.MemberAccessExpression]valType{}
 	g.dynNames = map[string]dynBinding{}
 	g.initLocalVersions(fn)
@@ -58,7 +57,6 @@ func (g *gen) initScanState(fn *ast.FunctionDefinition) {
 	g.forLoops = map[*ast.ForLoop]forState{}
 	g.castMatches = map[*ast.TypeCastExpression]ast.Expression{}
 	g.castFailures = map[*ast.StringLiteral]castFailure{}
-	g.handleMatches = map[*ast.MatchExpression]bool{}
 	g.forPatternMismatches = map[ast.Expression]ast.Pattern{}
 	g.whileResults = map[*ast.WhileLoop]binding{}
 	g.whileAdditions = map[*ast.WhileLoop][]boundedAddition{}

@@ -14,9 +14,7 @@ import java.util.function.Consumer;
 /** Cold generic binding followed by exact native calls on the original cells. */
 public final class PolyCalls {
     private PolyCalls() {}
-    public static final FieldValue.ValueView VIEW = new FieldValue.NonObservingView() {
-        public boolean observes() { return false; }
-        public FieldValue observe(Object value) { throw new AssertionError("generic closure is not a Future"); }
+    public static final FieldValue.ValueView VIEW = new FieldValue.ValueView() {
     };
     private static final class Source {
         final String descriptor, argument, scope;

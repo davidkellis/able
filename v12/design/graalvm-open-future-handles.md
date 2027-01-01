@@ -1,5 +1,8 @@
 # Native handle methods on open Futures
 
+> **2026-12-31:** A task is an ordinary value now: nothing but `value()` (and `await`) turns it into its
+> result (spec 12.3). What this document says about implicit evaluation or a "value view" is history.
+
 Checkpoint: 2026-11-04. This closes the open-Future member lookup failure from
 [open field writes](graalvm-open-field-writes.md). Full v12 and universal warmed
 execution within 1.02× native Go remain unestablished.

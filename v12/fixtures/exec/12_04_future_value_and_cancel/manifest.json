@@ -1,5 +1,5 @@
 {
-  "description": "spawn handles vs spawn futures (value access, errors, cancellation)",
+  "description": "A task's status, its memoized result or error, and cancellation",
   "expect": {
     "stdout": [
       "values first=10 second=20",

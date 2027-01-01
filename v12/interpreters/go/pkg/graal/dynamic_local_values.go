@@ -11,5 +11,5 @@ func (g *gen) inferStoredValue(expr ast.Expression) (valType, error) {
 	if g.directDynamicResult(expr) {
 		return dynamicValueType(), nil
 	}
-	return g.inferHandleType(expr)
+	return g.inferType(expr)
 }

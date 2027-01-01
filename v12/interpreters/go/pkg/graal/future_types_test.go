@@ -32,7 +32,7 @@ func TestFutureBlockInferenceAndNestedTasks(t *testing.T) {
   b:=spawn {true}
   c:=spawn {1.25_f32}
   d:=spawn {future_yield()}
-  nested:=spawn {inner:=spawn {7_i64}; inner+1}
+  nested:=spawn {inner:=spawn {7_i64}; inner.value()!!+1}
   print(a.value()); print(b.value()); print(c.value()); print(d.value()); print(nested.value())
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "future_blocks.able", source)); got != "hello!\ntrue\n1.25\nvoid\n8\n" {
@@ -49,12 +49,12 @@ fn main() {
   alias:=a
   holder:=Holder {task:pass(alias)}
   print(alias)
-  value:String:=alias
+  value:String:=alias.value()!!
   print(value)
   print(holder.task.value())
   alias=make()
   print(alias.value())
-  print((spawn {3_i64})+4)
+  print((spawn {3_i64}).value()!!+4)
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "future_views.able", source)); got != "[future]\npayload\npayload\npayload\n7\n" {
 		t.Fatalf("future views: %q", got)

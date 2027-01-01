@@ -23,7 +23,7 @@ fn read()->void {
  print(first.status() match{case Pending{}=>true,case _=>false})
  print(second.status() match{case Pending{}=>true,case _=>false})
  print(bound().status() match{case Pending{}=>true,case _=>false})
- gate.send(1_i64);value:i64:=first;print(value);print(second.value());print(task.value())
+ gate.send(1_i64);value:i64:=first.value()!!;print(value);print(second.value());print(task.value())
 }`
 	runSingleCarrier(t, "producer_future_pending", producerUFCSProgram(producer, consumer, "read()"), "true\ntrue\ntrue\n7\n7\n7\n")
 }
@@ -123,10 +123,10 @@ fn read()->void {
  item:=make();task:=spawn broken();alias:=item.direct(task);saved:=item.getter()(task)
  print(alias.value() match{case e:Error=>e.message(),case _=>"unexpected value"})
  print(saved.value() match{case e:Error=>e.message(),case _=>"unexpected value"})
- do{value:i64:=alias;print(value)}rescue{case e:Error=>print(e.message())}
+ do{value:i64:=alias.value()!!;print(value)}rescue{case e:Error=>print(e.message())}
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "producer_future_failure.able", producerUFCSProgram(producer, consumer, "read()"))); got != "original failure\noriginal failure\noriginal failure\n" {
-		t.Fatalf("Future explicit/implicit failure: %q", got)
+		t.Fatalf("Future failure: %q", got)
 	}
 }
 
@@ -142,7 +142,7 @@ fn read()->void {
  alias:=make().direct(task);alias.cancel()
  print(task.status() match{case Cancelled{}=>true,case _=>false})
  print(alias.value() match{case _:FutureError=>true,case _=>false})
- do{print(alias+1_i64)}rescue{case _:FutureError=>print("cancelled")}
+ do{print(alias.value()!!+1_i64)}rescue{case _:FutureError=>print("cancelled")}
 }`
 	runSingleCarrier(t, "producer_future_cancel", producerUFCSProgram(producer, consumer, "read()"), "true\ntrue\ncancelled\n")
 }

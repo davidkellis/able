@@ -14,7 +14,7 @@ func (g *gen) partialArgumentTypes(args []ast.Expression) ([]valType, error) {
 		if _, placeholder := arg.(*ast.PlaceholderExpression); placeholder {
 			continue
 		}
-		typ, err := g.inferHandleType(arg)
+		typ, err := g.inferType(arg)
 		if err != nil {
 			return nil, err
 		}

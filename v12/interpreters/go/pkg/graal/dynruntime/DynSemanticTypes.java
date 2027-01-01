@@ -63,6 +63,7 @@ public final class DynSemanticTypes {
     /** Labels a value of a type other than the expected one, which may have the same name. */
     public static String rejectedLabel(FieldValue value, String expected) {
         TypeRecord type = types.get(owner(value)).get(value.identity);
+        if (value.isTask() && !expected.startsWith("Future ")) return FieldValue.mismatch(label(value), value, null);
         if (type == null) return value.identity;
         if (type.origin().isEmpty() || !type.label().equals(expected)) return type.label();
         return type.label() + " (declared in " + type.origin() + ")";

@@ -23,7 +23,7 @@ func (g *gen) statementValueType(stmt ast.Statement) (valType, error) {
 		return g.forLoops[loop].result.typ, nil
 	}
 	if expr, ok := stmt.(ast.Expression); ok {
-		return g.inferHandleType(expr)
+		return g.inferType(expr)
 	}
 	return unitType(), nil
 }
@@ -48,7 +48,7 @@ func (g *gen) emitStatementValue(stmt ast.Statement) (valType, error) {
 		if g.flowNever(expr) {
 			return g.emitTransferExpr(expr)
 		}
-		typ, err := g.emitHandle(expr)
+		typ, err := g.emitExpr(expr)
 		if err == transferredOperand {
 			return valType{kind: kindNever}, nil // `[raise_it(), 1]`: no value to use.
 		}

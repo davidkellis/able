@@ -122,14 +122,11 @@ func (g *gen) emitDynScalarCall(call *ast.FunctionCall, mode string) (valType, b
 			return valType{}, true, err
 		}
 		semanticArguments = append(semanticArguments, semantic)
-		if err := g.dynamicFutureArgument(got); err != nil {
-			return valType{}, true, err
-		}
 		desc += got.descriptor()
 		tags = append(tags, dynamicScalarTag(got))
 	}
 	ret := g.dynamicCallResult(call)
-	if mode == "operand" || mode == "value" {
+	if mode == "value" {
 		ret = fieldValueType()
 	} else if mode == "format" {
 		ret = stringType()

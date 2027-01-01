@@ -36,9 +36,8 @@ fn main() {
   print(good.value() or {"wrong"})
   print(bad.value() or {err=>print(err.message()); "fallback"})
   print(bad.status() match {case Resolved {}=>"resolved",case _=>"wrong"})
-  print(bad or {err=>print(err.message()); "implicit"})
 }`
-	want := "ready\nreturned\nfallback\nresolved\nreturned\nimplicit\n"
+	want := "ready\nreturned\nfallback\nresolved\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "future_result_payload.able", source)); got != want {
 		t.Fatalf("flattened Future result %q, want %q", got, want)
 	}

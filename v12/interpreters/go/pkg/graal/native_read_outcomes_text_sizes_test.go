@@ -26,7 +26,7 @@ func TestNativeOutcomeTextSizesKeepFailedWritesAndRuntimeChecks(t *testing.T) {
  words:=["é","a","😀"]
  words[1]=words[2]
  bad:=words[99]="replacement"
- print(!bad)
+ print(bad match {case _:Error=>true,case _=>false})
  print(words[1].len_bytes());print(words[0].len_bytes())
  words[-1]=words[0];words[4294967296_i64]="ignored"
  print(words[0].len_bytes());print(words[1].len_bytes())
@@ -48,7 +48,7 @@ func TestNativeOutcomeTextSizesKeepHandlersAndFallbacks(t *testing.T) {
  (words[n] or {err=>print("handler");raise err}).len_bytes()
 }
 fn propagated(n:i64)->!i64 {words:=["é","😀"];words[n]!.len_bytes()}
-fn main(){print(length(1_i64));print(do {length(99_i64);false} rescue {case _:Error=>true});print(propagated(0_i64));print(!(propagated(99_i64)))}`
+fn main(){print(length(1_i64));print(do {length(99_i64);false} rescue {case _:Error=>true});print(propagated(0_i64));print(propagated(99_i64) match {case _:Error=>true,case _=>false})}`
 	want := "4\n4\n4\n4\n7\nhandler\ntrue\n2\ntrue\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "handled_text_sizes.able", source)); got != want {
 		t.Fatalf("handlers %q, want %q", got, want)

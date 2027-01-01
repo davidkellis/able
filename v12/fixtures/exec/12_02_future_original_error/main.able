@@ -57,5 +57,5 @@ fn main() -> void {
   original := Missing { path: "same" }
   task := spawn { if big > 0 { raise original }; 1 }
   print(task.value() match { case m: Missing => same(m, original), case _ => false })
-  print(raised rescue { case m: Missing => 5 })
+  print(raised.value()!! rescue { case m: Missing => 5 })
 }

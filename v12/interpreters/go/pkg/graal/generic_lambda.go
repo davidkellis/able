@@ -149,7 +149,7 @@ func (g *gen) genericLambdaTarget(callee ast.Expression) (*genericLambdaPlan, bo
 		}
 		return nil, false
 	}
-	typ, err := g.inferHandleType(callee)
+	typ, err := g.inferType(callee)
 	typ = g.dynamicCallableType(typ)
 	if err != nil || typ.kind != kindPolyFunc {
 		return nil, false
@@ -237,7 +237,7 @@ func (g *gen) emitGenericLambdaCall(plan *genericLambdaPlan, sig *fnSig, call *a
 			return err
 		}
 	} else {
-		if _, err := g.emitHandle(call.Callee); err != nil {
+		if _, err := g.emitExpr(call.Callee); err != nil {
 			return err
 		}
 		if err := g.emitCallArguments(sig, call); err != nil {

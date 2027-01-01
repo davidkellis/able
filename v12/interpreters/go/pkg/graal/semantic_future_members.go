@@ -7,8 +7,7 @@ import (
 
 var futureHandleMethods = []string{"status", "value", "cancel"}
 
-// The producer knows the payload contract. Bind native handle operations before
-// any implicit value observation; ordinary members still use the value view.
+// The producer knows the payload contract and binds the task's own methods.
 func emitSemanticFutureMembers(pool *constPool, class string, typ valType) ([]methodInfo, error) {
 	a := newAssembler(pool)
 	a.noteLocal(0, vinfo{kind: vtObject, class: class})

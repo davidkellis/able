@@ -3,11 +3,11 @@ package graal
 import "able/interpreter-go/pkg/ast"
 
 func (g *gen) logicType(op string, left, right ast.Expression) (valType, error) {
-	lhs, err := g.booleanOperandType(left)
+	lhs, err := g.inferType(left)
 	if err != nil {
 		return valType{}, err
 	}
-	rhs, err := g.booleanOperandType(right)
+	rhs, err := g.inferType(right)
 	if err != nil {
 		return valType{}, err
 	}
@@ -32,7 +32,7 @@ func (g *gen) emitLogic(op string, left, right ast.Expression) (valType, error) 
 		return valType{}, err
 	}
 	prefix := append([]vinfo(nil), g.a.stack...)
-	lhs, err := g.emitBooleanOperand(left)
+	lhs, err := g.emitExpr(left)
 	if err != nil {
 		return valType{}, err
 	}
@@ -41,7 +41,7 @@ func (g *gen) emitLogic(op string, left, right ast.Expression) (valType, error) 
 			return lhs, nil
 		}
 		g.discard(lhs)
-		return g.emitBooleanOperand(right)
+		return g.emitExpr(right)
 	}
 	if lhs.kind == kindDouble {
 		g.a.floatDup(lhs)
@@ -58,7 +58,7 @@ func (g *gen) emitLogic(op string, left, right ast.Expression) (valType, error) 
 	}
 	g.a.ifBranch(branch, selected)
 	g.discard(lhs)
-	rhs, err := g.emitBooleanOperand(right)
+	rhs, err := g.emitExpr(right)
 	if err != nil && err != transferredOperand {
 		return valType{}, err
 	}

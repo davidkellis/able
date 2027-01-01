@@ -34,9 +34,8 @@ public final class ForeignOperators {
         FieldValue order = call("cmp", receiver, rhs);
         if (order == null) order = call("partial_cmp", receiver, rhs);
         if (order == null) return 2;
-        FieldValue held = order.valueView();
-        if (held.kind == 6) return 0; // nil: they cannot be compared
-        String name = NominalClasses.localName(held.value.getClass());
+        if (order.kind == 6) return 0; // nil: they cannot be compared
+        String name = NominalClasses.localName(order.value.getClass());
         return switch (op) {
             case "<" -> name.equals("Less"); case "<=" -> !name.equals("Greater");
             case ">" -> name.equals("Greater"); default -> !name.equals("Less");
@@ -46,7 +45,7 @@ public final class ForeignOperators {
     /** The text its Display gives the receiver, or null when its package has none. */
     public static String text(FieldValue receiver) {
         FieldValue text = call("to_string", receiver);
-        return text != null && text.valueView().value instanceof String string ? string : null;
+        return text != null && text.value instanceof String string ? string : null;
     }
 
     private static FieldValue call(String name, FieldValue receiver, FieldValue... rhs) {

@@ -12,5 +12,5 @@ fn main() {
   print(await arms)
   print(first([spawn one()]))
   print(single(task))
-  print(task + 1)
+  print(task.value()!! + 1)
 }

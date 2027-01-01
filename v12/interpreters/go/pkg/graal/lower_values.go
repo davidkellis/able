@@ -69,7 +69,7 @@ func (g *gen) emitBinary(expr *ast.BinaryExpression) (valType, error) {
 		return stringType(), nil
 	}
 	if left.kind != kindLong || right.kind != kindLong || !arithmetic(expr.Operator) {
-		return valType{}, g.fail(expr, "operator %s does not apply to these operands", expr.Operator)
+		return valType{}, g.fail(expr, "operator %s does not apply to these operands%s", expr.Operator, taskHint(left, right))
 	}
 	if expr.Operator == ".&" || expr.Operator == ".|" || expr.Operator == ".^" || expr.Operator == ".<<" || expr.Operator == ".>>" {
 		if err := g.emitBitwise(expr.Operator); err != nil {
@@ -219,7 +219,7 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 		g.a.invoke(0xb8, "able/prog/UnicodeOrder", "compare", "(Ljava/lang/String;Ljava/lang/String;)I", false)
 		return g.emitBoolFromBranch(longTrueBranch[expr.Operator])
 	default:
-		return g.fail(expr, "operator %s does not apply to these operands", expr.Operator)
+		return g.fail(expr, "operator %s does not apply to these operands%s", expr.Operator, taskHint(left, right))
 	}
 }
 
@@ -429,7 +429,7 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 		if err := g.scanEnsure(n); err != nil {
 			return valType{}, err
 		}
-		return g.inferHandleType(n.TryExpression)
+		return g.inferType(n.TryExpression)
 	case *ast.MatchExpression:
 		if err := g.scanMatch(n); err != nil {
 			return valType{}, err

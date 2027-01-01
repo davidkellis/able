@@ -180,7 +180,7 @@ func (g *gen) dispatchAlternatives(typ valType, split func(valType) bool, succes
 // success and failure variants can be dispatched. unwrap raises the bounds
 // Error of an array read, which `!` returns.
 func (g *gen) emitOutcomeOperand(operand ast.Expression, unwrap bool) (valType, *outcomeSink, error) {
-	sink, inner, err := g.offerOutcome(operand, g.inferHandleType, func() (valType, error) {
+	sink, inner, err := g.offerOutcome(operand, g.inferType, func() (valType, error) {
 		return g.emitOutcomeValue(operand, unwrap)
 	})
 	return inner, sink, err
@@ -196,16 +196,10 @@ func (g *gen) emitOutcomeValue(operand ast.Expression, unwrap bool) (valType, er
 	} else if _, ok := g.nativeIndexPayload(operand); ok {
 		previous, unwrapping := g.propagatingIndex, g.unwrappingIndex
 		g.propagatingIndex, g.unwrappingIndex = operand.(*ast.IndexExpression), unwrap
-		inner, err = g.emitHandle(operand)
+		inner, err = g.emitExpr(operand)
 		g.propagatingIndex, g.unwrappingIndex = previous, unwrapping
 	} else {
-		inner, err = g.emitHandle(operand)
-		// Observe a task that produces the outcome, but keep tasks inside an
-		// outcome intact. The surrounding context decides whether to read them.
-		for err == nil && inner.kind == kindFuture {
-			inner = inner.futureResult()
-			err = g.joinFuture(inner)
-		}
+		inner, err = g.emitExpr(operand)
 	}
 	return inner, err
 }
@@ -368,16 +362,10 @@ func (g *gen) emitOrElse(expr *ast.OrElseExpression) (valType, error) {
 		return valType{}, err
 	}
 	plan := g.orPlans[expr]
-	previous := g.rawFuture
-	g.rawFuture = g.orHandles[expr]
 	var inner valType
 	var sink *outcomeSink
 	if call, ok := expr.Expression.(*ast.FunctionCall); ok && g.directDynamicResult(call) {
-		mode := "operand"
-		if g.orHandles[expr] {
-			mode = "value"
-		}
-		inner, _, err = g.emitDynScalarCall(call, mode)
+		inner, _, err = g.emitDynScalarCall(call, "value")
 	} else {
 		leave := g.expectSuccess(expr.Expression)
 		sink, inner, err = g.offerOutcome(expr.Expression, g.inferType, func() (valType, error) {
@@ -385,7 +373,6 @@ func (g *gen) emitOrElse(expr *ast.OrElseExpression) (valType, error) {
 		})
 		leave()
 	}
-	g.rawFuture = previous
 	if err != nil {
 		return valType{}, err
 	}

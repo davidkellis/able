@@ -22,7 +22,7 @@ func (g *gen) upcastArrayLiteral(value ast.Expression, declared ast.TypeExpressi
 	trial := copyEnv(bound)
 	types := make([]valType, len(literal.Elements))
 	for i, item := range literal.Elements {
-		typ, err := g.inferHandleType(item)
+		typ, err := g.inferType(item)
 		if err != nil || bind(element, typ, trial) != nil {
 			return valType{}, false
 		}

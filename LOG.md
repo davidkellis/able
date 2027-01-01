@@ -21502,7 +21502,7 @@ Previous specialization keys: `v12/design/graalvm-complete-callback-keys.md`.
     `427.854475ms/op`, `118.99 MB/op`, `1484785 allocs/op`
 - Verification:
   - `cd v12/interpreters/go && GOCACHE=/tmp/able-gocache go test ./pkg/compiler -run 'TestCompilerNilPropagationReturns(NullableFromCurrentFunction|NativeNullableFromCurrentFunction)|TestCompilerResultPropagationExecutes' -count=1 -timeout 180s`
-  - `cd v12/interpreters/go && GOCACHE=/tmp/able-gocache go test ./pkg/compiler -run 'TestCompilerConcurrencyParityFixtures/(12_04_future_handle_value_view|12_03_spawn_future_status_error)' -count=1 -timeout 180s`
+  - `cd v12/interpreters/go && GOCACHE=/tmp/able-gocache go test ./pkg/compiler -run 'TestCompilerConcurrencyParityFixtures/(12_04_future_value_and_cancel|12_03_spawn_future_status_error)' -count=1 -timeout 180s`
   - `cd v12/interpreters/go && GOCACHE=/tmp/able-gocache ABLE_COMPILER_EXEC_FIXTURES=11_02_option_result_propagation go test ./pkg/compiler -run 'TestCompilerExecFixtures' -count=1 -timeout 180s`
   - `cd v12/interpreters/go && GOCACHE=/tmp/able-gocache go test ./pkg/interpreter -run 'TestExecFixtures/11_02_option_result_propagation|TestExecFixtureParity/11_02_option_result_propagation' -count=1 -timeout 120s`
   - `cd v12/interpreters/go && GOCACHE=/tmp/able-gocache go test ./pkg/interpreter -run 'TestBytecodeVM_(ArrayMemberFastPathDetectsCanonicalMethods|ArrayMemberFastPathLenAndGetSemantics|StringMemberFastPathDetectsCanonicalMethods|StringMemberFastPathSemantics|StringByteIteratorNextFastPathDetectsCanonicalMethod|StringByteIteratorNextFastPathSemantics|MemberMethodCache|NativeExactCallsSkipInlineProbeStats)|TestExecFixtureParity/07_10_bytecode_quicksort_hotloop' -count=1 -timeout 180s`
@@ -34542,7 +34542,7 @@ Previous specialization keys: `v12/design/graalvm-complete-callback-keys.md`.
   - `12_02_async_spawn_combo`
   - `12_02_future_fairness_cancellation`
   - `12_03_spawn_future_status_error`
-  - `12_04_future_handle_value_view`
+  - `12_04_future_value_and_cancel`
   - `12_05_concurrency_channel_ping_pong`
   - `12_05_mutex_lock_unlock`
   - `12_06_await_fairness_cancellation`
@@ -35406,7 +35406,7 @@ Previous specialization keys: `v12/design/graalvm-complete-callback-keys.md`.
 
 # 2026-01-24 — Future handle test/fixture cleanup (v11)
 - TypeScript tests: align await stdlib integration helper with `Future.value() -> !T` by returning `!Array bool`.
-- Exec fixtures: update `12_04_future_handle_value_view` stdout expectations to match the renamed output text.
+- Exec fixtures: update `12_04_future_value_and_cancel` stdout expectations to match the renamed output text.
 - Go tests: disambiguate duplicate future-handle/serial-executor test names introduced during the future renames.
 - Tests: `./v11/export_fixtures.sh`; `./run_all_tests.sh --version=v11`; `./run_stdlib_tests.sh`.
 

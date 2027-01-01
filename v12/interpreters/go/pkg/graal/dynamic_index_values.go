@@ -29,7 +29,6 @@ func (g *gen) emitOpenIndexRead(expr *ast.IndexExpression) (valType, error) {
 	if err := g.emitSemanticValue(receiver); err != nil {
 		return valType{}, err
 	}
-	g.a.invoke(0xb6, fieldValueClass, "valueView", "()"+fieldValueType().descriptor(), true)
 	if err := g.emitBoundaryValue(expr.Index); err != nil {
 		return valType{}, err
 	}

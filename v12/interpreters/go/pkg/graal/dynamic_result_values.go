@@ -26,49 +26,31 @@ func (g *gen) dynamicResultMetadata(functions []*fnSig, entry string) ([]byte, e
 			continue
 		}
 		fn.home.types.activate()
-		for _, raw := range []bool{false, true} {
-			value := fn.ret
-			observe := !raw && value.kind == kindFuture
-			if value.kind == kindVoid {
-				value = unitType()
-			}
-			if err := ensureSemanticOwner(); err != nil {
+		value := fn.ret
+		if value.kind == kindVoid {
+			value = unitType()
+		}
+		if err := ensureSemanticOwner(); err != nil {
+			return nil, err
+		}
+		context := *g
+		context.fn = fn
+		context.file, context.fns, context.structs, context.ifaces, context.generics, context.specs = fn.home.full, fn.home.fnByName, fn.home.structs, fn.home.ifaces, fn.home.generics, fn.home.specs
+		class := context.semanticPackerClass(value)
+		found := false
+		for _, known := range lambdaClasses {
+			found = found || known.name == class
+		}
+		if !found {
+			body, err := context.emitSemanticPacker(class, value)
+			if err != nil {
 				return nil, err
 			}
-			context := *g
-			context.fn = fn
-			context.file, context.fns, context.structs, context.ifaces, context.generics, context.specs = fn.home.full, fn.home.fnByName, fn.home.structs, fn.home.ifaces, fn.home.generics, fn.home.specs
-			class := context.semanticPackerClass(value)
-			if observe {
-				class += "$Observed"
-			}
-			found := false
-			for _, known := range lambdaClasses {
-				found = found || known.name == class
-			}
-			if !found {
-				var body []byte
-				var err error
-				if observe {
-					body, err = context.emitSemanticObservedPacker(class, value)
-				} else {
-					body, err = context.emitSemanticPacker(class, value)
-				}
-				if err != nil {
-					return nil, err
-				}
-				lambdaClasses = append(lambdaClasses, namedBytes{name: class, body: body})
-			}
-			name := fn.jvm
-			if raw {
-				name += "$value"
-			}
-			out.WriteString(name + "\t" + strings.ReplaceAll(class, "/", ".") + "\t")
-			out.WriteByte('0') // The producer-owned packer performs any observation.
-			out.WriteByte('\t')
-			out.WriteString(base64.RawURLEncoding.EncodeToString([]byte(dynamicFunctionABI(fn))))
-			out.WriteByte('\n')
+			lambdaClasses = append(lambdaClasses, namedBytes{name: class, body: body})
 		}
+		out.WriteString(fn.jvm + "\t" + strings.ReplaceAll(class, "/", ".") + "\t")
+		out.WriteString(base64.RawURLEncoding.EncodeToString([]byte(dynamicFunctionABI(fn))))
+		out.WriteByte('\n')
 	}
 	return []byte(out.String()), nil
 }
@@ -87,23 +69,16 @@ func (g *gen) directDynamicResult(expr ast.Expression) bool {
 
 func (g *gen) emitComparisonValue(expr ast.Expression) error {
 	if call, ok := expr.(*ast.FunctionCall); ok && g.directDynamicResult(expr) {
-		_, _, err := g.emitDynScalarCall(call, "operand")
+		_, _, err := g.emitDynScalarCall(call, "value")
 		return err
 	}
-	value, err := g.emitHandle(expr)
+	value, err := g.emitExpr(expr)
 	if err != nil {
 		return err
-	}
-	if value.kind == kindFuture {
-		value, err = g.emitFutureValueView(value, expr)
-		if err != nil {
-			return err
-		}
 	}
 	if err := g.emitSemanticValue(value); err != nil {
 		return err
 	}
-	g.a.invoke(0xb6, fieldValueClass, "valueView", "()"+fieldValueType().descriptor(), true)
 	return nil
 }
 

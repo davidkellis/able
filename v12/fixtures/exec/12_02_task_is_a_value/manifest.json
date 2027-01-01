@@ -1,0 +1,29 @@
+{
+  "description": "A task is an ordinary value: printing, comparing with nil, storing and choosing do not wait, and a place that needs the result says how to get it, also in code loaded at run time",
+  "entry": "main.able",
+  "expect": {
+    "stdout": [
+      "[future]",
+      "[future]",
+      "false",
+      "true",
+      "task",
+      "21",
+      "12",
+      "[future]",
+      "4",
+      "4",
+      "[future]",
+      "'+' has no implementation for Future i32 and i32: `task.value()` waits for the result of a task",
+      "operator == does not apply to these operands: `task.value()` waits for the result of a task",
+      "false",
+      "indexing requires an applicable Index implementation: `task.value()` waits for the result of a task",
+      "field access requires a struct: `task.value()` waits for the result of a task",
+      "for requires an Iterator or Iterable, got Future i32: `task.value()` waits for the result of a task",
+      "Typed pattern mismatch in assignment: expected i32, got Future i32: `task.value()` waits for the result of a task",
+      "incompatible dynamic operands for +: `task.value()` waits for the result of a task",
+      "dynamic result has incompatible shape: expected i32, got a task: `task.value()` waits for the result of a task"
+    ],
+    "exit": 0
+  }
+}

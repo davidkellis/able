@@ -65,7 +65,7 @@ func (g *gen) spawnedCallTarget(call *ast.FunctionCall) (*partialPlan, error) {
 		plan.captureArguments(candidate.params[1:], candidate.arguments)
 		return plan, nil
 	}
-	value, err := g.inferHandleType(call.Callee)
+	value, err := g.inferType(call.Callee)
 	if err != nil || value.kind == kindFunc || value.kind == kindPolyFunc {
 		return nil, nil
 	}

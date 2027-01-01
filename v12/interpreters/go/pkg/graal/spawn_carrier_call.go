@@ -44,18 +44,17 @@ func (g *gen) spawnedCarrierCall(call *ast.FunctionCall, receiver valType, name 
 	}
 	params := []valType{receiver}
 	for i, argument := range call.Arguments {
-		previous, hinted, raw := g.hint, g.hinted, g.rawFuture
-		g.hinted, g.rawFuture = false, false
+		previous, hinted := g.hint, g.hinted
+		g.hinted = false
 		if i < len(contexts) {
 			g.hint, g.hinted = contexts[i], true
-			g.rawFuture = keepsFutureHandle(contexts[i]) || contexts[i].kind == kindFieldValue
 			if err := g.noteExpectedLambda(argument, contexts[i]); err != nil {
-				g.hint, g.hinted, g.rawFuture = previous, hinted, raw
+				g.hint, g.hinted = previous, hinted
 				return nil, err
 			}
 		}
 		typ, err := g.inferType(argument)
-		g.hint, g.hinted, g.rawFuture = previous, hinted, raw
+		g.hint, g.hinted = previous, hinted
 		if err != nil {
 			return nil, err
 		}

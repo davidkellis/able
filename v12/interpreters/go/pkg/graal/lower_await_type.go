@@ -18,7 +18,7 @@ func (g *gen) awaitResultType(expr *ast.AwaitExpression) (valType, error) {
 		}
 		var typ valType
 		if spec.kind == 0 {
-			handle, err := g.inferHandleType(spec.carrier)
+			handle, err := g.inferType(spec.carrier)
 			if err != nil {
 				return valType{}, err
 			}

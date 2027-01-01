@@ -30,16 +30,16 @@ fn main(){
 	}
 }
 
-func TestNativeReadOutcomeFutureValueHandlingStaysImplicit(t *testing.T) {
+func TestNativeReadOutcomesOfTaskResults(t *testing.T) {
 	source := `struct Problem {message:String}
 impl Error for Problem {fn message(self:Self)->String {self.message};fn cause(self:Self)->?Error {nil}}
 fn failed()->!i64 {Problem {message:"returned"}}
 fn main(){
  task:=spawn failed()
- print(task or {err=>print(err.message());41_i64})
+ print(task.value() or {err=>print(err.message());41_i64})
  values:=[task]
- print(values[0] or {err=>print(err.message());42_i64})
- print(values[99] or {err=>err.message()})
+ print(values[0]!!.value() or {err=>print(err.message());42_i64})
+ print(values[99]?.value() or {err=>err.message()})
  print(task.status() match {case Resolved {}=>true,case _=>false})
 }`
 	want := "returned\n41\nreturned\n42\nindex 99 out of bounds for length 1\ntrue\n"

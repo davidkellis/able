@@ -122,7 +122,7 @@ func (g *gen) bodyReturn(block *ast.BlockExpression) (valType, error) {
 		typ := unitType()
 		if stmt.Argument != nil {
 			leave := g.enterReturnVersions(stmt)
-			typ, inferErr = g.inferHandleType(stmt.Argument)
+			typ, inferErr = g.inferType(stmt.Argument)
 			leave()
 			if inferErr != nil && !waitingForReturn(inferErr) {
 				open = append(open, openResult{stmt: stmt, err: inferErr})
@@ -137,10 +137,7 @@ func (g *gen) bodyReturn(block *ast.BlockExpression) (valType, error) {
 	if inferErr != nil {
 		return valType{}, inferErr
 	}
-	raw := g.rawFuture
-	g.rawFuture = true
 	tail, err := g.blockValueType(block)
-	g.rawFuture = raw
 	if err != nil && !waitingForReturn(err) {
 		open = append(open, openResult{err: err})
 		tail, err = valType{kind: kindNever}, nil
@@ -179,7 +176,7 @@ func (g *gen) completeOpenResults(open []openResult, types []valType, block *ast
 			typ, err = g.blockValueType(block)
 		} else {
 			leave := g.enterReturnVersions(result.stmt)
-			typ, err = g.inferHandleType(result.stmt.Argument)
+			typ, err = g.inferType(result.stmt.Argument)
 			leave()
 		}
 		if err != nil {
@@ -227,11 +224,8 @@ func (g *gen) propagatedFailureTypes(operand ast.Expression) ([]valType, error) 
 		failed = append(failed, errorType()) // an index out of bounds
 	} else {
 		var err error
-		if inner, err = g.inferHandleType(operand); err != nil {
+		if inner, err = g.inferType(operand); err != nil {
 			return nil, err
-		}
-		for inner.kind == kindFuture {
-			inner = inner.futureResult()
 		}
 	}
 	var visit func(valType)

@@ -205,7 +205,7 @@ public final class Futures {
         try { return task.get(); }
         catch (CancellationException cancelled) { throw new Failure("Future cancelled", cancelled); }
         catch (ExecutionException failed) {
-            // Implicit value view re-raises the original memoized failure.
+            // await raises the task's original failure.
             if (failed.getCause() != null) throw failed.getCause();
             throw new Failure("future failed", failed);
         }
@@ -239,8 +239,7 @@ public final class Futures {
         }
     }
 
-    // The explicit handle protocol returns the task's error as a value. It runs
-    // no user code. Implicit evaluation stays on value(), which rethrows it.
+    // The result of Future.value(): the task's error is a value. Runs no user code.
     public static Observed observe(FutureTask<?> task) {
         try { return new Observed(true, task.get(), null); }
         catch (CancellationException cancelled) {

@@ -9,7 +9,7 @@ import (
 // Binding saves the receiver without invoking the method or fixing its method
 // type arguments. The existing producer request determines those at invocation.
 func (g *gen) emitBoundDynamicMember(plan *openMemberCallPlan) (valType, error) {
-	callee, err := g.emitHandle(ast.ID(plan.boundDynamic))
+	callee, err := g.emitExpr(ast.ID(plan.boundDynamic))
 	if err != nil {
 		return valType{}, err
 	}

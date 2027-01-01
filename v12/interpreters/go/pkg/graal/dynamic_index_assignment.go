@@ -22,16 +22,13 @@ func (g *gen) unwritable(value valType) bool {
 }
 
 func (g *gen) emitOpenIndexAssignment(target *ast.IndexExpression, rhs ast.Expression, keep bool) error {
-	for i, operand := range []ast.Expression{rhs, target.Object, target.Index} {
+	for _, operand := range []ast.Expression{rhs, target.Object, target.Index} {
 		if typ, err := g.inferType(operand); err == nil && typ.kind == kindNever {
 			_, err := g.emitTransferExpr(operand)
 			return err
 		}
 		if err := g.emitBoundaryValue(operand); err != nil {
 			return err
-		}
-		if i == 1 {
-			g.a.invoke(0xb6, fieldValueClass, "valueView", "()"+fieldValueType().descriptor(), true)
 		}
 	}
 	_, err := g.emitKernelOperation(func() (valType, error) {

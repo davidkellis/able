@@ -7,6 +7,7 @@ func (g *gen) openFieldReceiver(value valType) bool {
 }
 
 func (g *gen) emitMemberObject(expr *ast.MemberAccessExpression) (valType, error) {
+	defer g.withoutValueContext()()
 	if g.inDynamicRealm() && g.directDynamicResult(expr.Object) {
 		return g.emitExpectedRaw(expr.Object, fieldValueType())
 	}

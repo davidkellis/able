@@ -13,7 +13,7 @@ public final class OpenCalls {
     private OpenCalls() {}
     public interface Adapted { FieldValue source(); }
     private static final int CACHE_LIMIT = 8;
-    private static final MethodHandle LINK, MATCH, OBSERVE;
+    private static final MethodHandle LINK, MATCH;
     private static final ClassValue<ConcurrentHashMap<Integer,MethodHandle>> TARGETS = new ClassValue<>() {
         protected ConcurrentHashMap<Integer,MethodHandle> computeValue(Class<?> type) {
             return new ConcurrentHashMap<>();
@@ -26,7 +26,6 @@ public final class OpenCalls {
                 FieldValue.class, Site.class, FieldValue.class, FieldValue[].class));
             MATCH = lookup.findStatic(OpenCalls.class, "matches", MethodType.methodType(
                 boolean.class, Object.class, FieldValue.class));
-            OBSERVE = lookup.findVirtual(FieldValue.class, "valueView", MethodType.methodType(FieldValue.class));
         } catch (ReflectiveOperationException failure) {
             throw new ExceptionInInitializerError(failure);
         }
@@ -66,18 +65,17 @@ public final class OpenCalls {
             MethodHandle previous = getTarget();
             if (depth == CACHE_LIMIT) { previous = fallback; depth = 0; }
             MethodHandle test = MATCH.bindTo(key);
-            setTarget(MethodHandles.guardWithTest(test, MethodHandles.filterArguments(target,0,OBSERVE),previous));
+            setTarget(MethodHandles.guardWithTest(test, target,previous));
             depth++;
             MutableCallSite.syncAll(new MutableCallSite[]{this});
         }
     }
 
     private static boolean matches(Object expected, FieldValue callee) {
-        return DynReferences.matchesKey(expected,callee.valueView());
+        return DynReferences.matchesKey(expected,callee);
     }
 
-    private static FieldValue link(Site site, FieldValue raw, FieldValue[] arguments) throws Throwable {
-        FieldValue callee = raw.valueView();
+    private static FieldValue link(Site site, FieldValue callee, FieldValue[] arguments) throws Throwable {
         FieldValue.ValueView view = callee.operations();
         boolean reference = DynReferences.isReference(callee);
         boolean polymorphic = PolyCalls.isCallable(callee);
@@ -89,7 +87,7 @@ public final class OpenCalls {
             : reference ? DynReferences.targetForValue(site.caller,site.type(),site.request,site.explicit,false,callee)
             : view == null ? null : view.callTarget(site.arity);
         if (target == null)
-            throw new KernelFailure("CallError", "runtime value has no applicable callable signature");
+            throw new KernelFailure("CallError", FieldValue.mismatch("runtime value has no applicable callable signature", callee, null));
         if (!target.type().equals(site.type()))
             throw new KernelFailure("CallError", "invalid producer callable target");
         site.publish(key,target);
@@ -111,9 +109,8 @@ public final class OpenCalls {
     public static FieldValue calledField(FieldValue receiver, String name) {
         FieldValue field = receiver.storedField(name);
         if (field == null) return null;
-        FieldValue callee = field.valueView();
-        FieldValue.ValueView view = callee.operations();
-        return view != null && CALLABLE.get(view.getClass()) || DynReferences.isReference(callee) || PolyCalls.isCallable(callee)
+        FieldValue.ValueView view = field.operations();
+        return view != null && CALLABLE.get(view.getClass()) || DynReferences.isReference(field) || PolyCalls.isCallable(field)
             ? field : null;
     }
 

@@ -1,5 +1,5 @@
 {
-  "description": "a Future passes through ensure and rescue unjoined",
+  "description": "a Future passes through ensure and rescue like any other value",
   "expect": {
     "stdout": [
       "2",

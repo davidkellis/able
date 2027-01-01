@@ -102,7 +102,7 @@ func (g *gen) partialCall(call *ast.FunctionCall) (*partialPlan, error) {
 			if _, found, err := g.methodFunctionSig(activeGlobals, id.Name, call); found && err == nil {
 				return nil, nil
 			}
-			value, err := g.inferHandleType(call.Arguments[0])
+			value, err := g.inferType(call.Arguments[0])
 			if err == nil {
 				return g.partialMember(ast.Member(call.Arguments[0], id), value, call.Arguments[1:], call.TypeArguments, false)
 			}
@@ -163,7 +163,7 @@ func (g *gen) partialCall(call *ast.FunctionCall) (*partialPlan, error) {
 		}
 		return nil, nil
 	}
-	typ, err := g.inferHandleType(call.Callee)
+	typ, err := g.inferType(call.Callee)
 	typ = g.dynamicCallableType(typ)
 	if err == nil && typ.kind == kindFunc {
 		return g.partialFunctionValue(call, typ)

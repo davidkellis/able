@@ -26,6 +26,6 @@ fn main()->void{
  print("field stored");gate.send(1_i64)
  print(holder.task.value()match{case _:Error=>"field failed",case _=>"wrong"});print(counter.n)
  print(holder.task.value()match{case _:Error=>"memoized",case _=>"wrong"});print(counter.n)
- do{value:i64:=holder.task;print(value)}rescue{case err:Boom=>{print(err.code);err.code=19_i64}}
+ do{value:i64:=holder.task.value()!!;print(value)}rescue{case err:Boom=>{print(err.code);err.code=19_i64}}
  print(issue.code)
 }

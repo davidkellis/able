@@ -20,8 +20,7 @@ func (g *gen) emitFieldValuePattern(pat ast.Pattern, miss string, load func()) (
 		}
 		typ = valueType(typ)
 		if typ.kind == kindInterface {
-			// Test the handle first, then observe memoized Future layers on a
-			// miss. Publish no binding until projection and the inner pattern pass.
+			// Publish no binding until projection and the inner pattern pass.
 			load()
 			if err := g.emitOpenInterfacePatternProbe(typ, p, miss); err != nil {
 				return true, err

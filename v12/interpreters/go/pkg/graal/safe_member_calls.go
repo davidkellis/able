@@ -63,7 +63,7 @@ func (g *gen) safeMemberCall(expr ast.Expression) (*safeMemberCallPlan, error) {
 		return plan, nil
 	}
 	leave := g.safeMemberReceiverScope(member)
-	source, err := g.inferHandleType(member.Object)
+	source, err := g.inferType(member.Object)
 	if g.inDynamicRealm() && g.directDynamicResult(member.Object) {
 		source, err = fieldValueType(), nil
 	}
@@ -183,7 +183,7 @@ func (g *gen) emitSafeMemberCall(plan *safeMemberCallPlan) (valType, error) {
 	}
 	prefix := append([]vinfo(nil), g.a.stack...)
 	leave := g.safeMemberReceiverScope(plan.member)
-	got, err := g.emitHandle(plan.member.Object)
+	got, err := g.emitExpr(plan.member.Object)
 	leave()
 	if err != nil {
 		return valType{}, err

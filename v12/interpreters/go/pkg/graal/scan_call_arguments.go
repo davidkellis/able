@@ -128,7 +128,7 @@ func (g *gen) callArgumentParameters(call *ast.FunctionCall) []valType {
 		}
 		return nil
 	}
-	if typ, err := g.inferHandleType(call.Callee); err == nil {
+	if typ, err := g.inferType(call.Callee); err == nil {
 		if view := g.callableSignatureType(typ); view.kind == kindFunc {
 			return functionShape(view).params
 		}

@@ -11,14 +11,7 @@ func (g *gen) emitOpenSafeSpawnCall(plan *safeSpawnCallPlan) error {
 	if err != nil {
 		return err
 	}
-	if g.openMemberCalls[member.expr] == nil {
-		name, err := g.openFieldName(member.member)
-		if err != nil {
-			return err
-		}
-		g.a.ldcString(name)
-		g.a.invoke(0xb6, fieldValueClass, "memberReceiver", "(Ljava/lang/String;)"+fieldValueType().descriptor(), true)
-	}
+
 	g.store(member.receiver.slot, member.receiver.typ)
 	locals := append([]vinfo(nil), g.a.locals...)
 	present, done := g.fresh("spawn_open_safe_present"), g.fresh("spawn_open_safe_done")

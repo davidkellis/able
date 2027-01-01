@@ -25,9 +25,6 @@ func (g *gen) lambdaBodyMatches(lambda *ast.LambdaExpression, typ valType) (bool
 	if actual.kind == kindFieldValue || ret.kind == kindFieldValue {
 		return true, nil // The ordinary return boundary checks open semantic values.
 	}
-	if actual.kind == kindFuture && ret.kind != kindFuture {
-		actual = actual.futureResult()
-	}
 	return g.assignable(actual, ret) && argumentDictionariesMatch(actual, ret, g.structs), nil
 }
 

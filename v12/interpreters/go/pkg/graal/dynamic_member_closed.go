@@ -197,7 +197,7 @@ func (g *gen) emitClosedMemberVariants(plan *openMemberCallPlan, done string) (b
 		if variant.failure != nil {
 			value, err = g.emitMemberFailure(plan, variant.failure)
 		} else {
-			value, err = g.emitHandle(variant.fallback)
+			value, err = g.emitExpr(variant.fallback)
 		}
 		leave()
 		if err != nil && err != transferredOperand {

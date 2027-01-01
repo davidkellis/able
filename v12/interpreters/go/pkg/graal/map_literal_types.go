@@ -143,7 +143,7 @@ func (g *gen) mapLiteralType(literal *ast.MapLiteral) (valType, error) {
 					return valType{}, err
 				}
 			}
-			kt, err := g.inferHandleType(entry.Key)
+			kt, err := g.inferType(entry.Key)
 			if err != nil {
 				return valType{}, err
 			}
@@ -156,7 +156,7 @@ func (g *gen) mapLiteralType(literal *ast.MapLiteral) (valType, error) {
 			var vt valType
 			if g.openEmptyLiteral(entry.Value) {
 				open = append(open, len(values))
-			} else if vt, err = g.inferHandleType(entry.Value); err != nil {
+			} else if vt, err = g.inferType(entry.Value); err != nil {
 				return valType{}, err
 			}
 			keys, values = append(keys, kt), append(values, vt)
@@ -185,7 +185,7 @@ func (g *gen) mapLiteralType(literal *ast.MapLiteral) (valType, error) {
 				return valType{}, err
 			}
 			var err error
-			if values[i], err = g.inferHandleType(valueExprs[i]); err != nil {
+			if values[i], err = g.inferType(valueExprs[i]); err != nil {
 				return valType{}, err
 			}
 		}

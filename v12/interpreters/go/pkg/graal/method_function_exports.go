@@ -96,7 +96,7 @@ func (g *gen) methodFunctionMatches(scope *globalScope, name string, call *ast.F
 	if len(call.Arguments) == 0 {
 		return nil, true, g.fail(call, "function %s needs a receiver", name)
 	}
-	value, err := g.inferHandleType(call.Arguments[0])
+	value, err := g.inferType(call.Arguments[0])
 	if err != nil {
 		return nil, true, err
 	}

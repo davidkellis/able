@@ -147,7 +147,7 @@ func (g *gen) hashKernelBridge(call *ast.FunctionCall, qualified bool) (hashBrid
 		return bridge, true, nil
 	}
 	leave := g.withoutValueContext()
-	key, err := g.inferHandleType(call.Arguments[1])
+	key, err := g.inferType(call.Arguments[1])
 	leave()
 	if err != nil {
 		return bridge, true, err
@@ -162,7 +162,7 @@ func (g *gen) hashKernelBridge(call *ast.FunctionCall, qualified bool) (hashBrid
 	}
 	if operation == "set" {
 		leave := g.withoutValueContext()
-		value, err := g.inferHandleType(call.Arguments[2])
+		value, err := g.inferType(call.Arguments[2])
 		leave()
 		if err != nil {
 			return bridge, true, err

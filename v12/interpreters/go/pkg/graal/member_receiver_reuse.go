@@ -89,7 +89,7 @@ func (g *gen) inferMemberReceiver(mem *ast.MemberAccessExpression, call *ast.Fun
 		if receiverReuse == "verify" {
 			typ, err := g.inferMemberReceiverOnce(mem, call)
 			if err == nil {
-				typ, err = g.projectedReceiver(typ, mem, call)
+				typ, err = g.interfaceTargetReceiver(typ, mem, call)
 			}
 			if receiverAnswer(typ, err) != receiverAnswer(frame.typ, nil) {
 				panic(fmt.Sprintf("ablegraal: reused receiver type differs: %s vs %s", receiverAnswer(frame.typ, nil), receiverAnswer(typ, err)))
@@ -99,7 +99,7 @@ func (g *gen) inferMemberReceiver(mem *ast.MemberAccessExpression, call *ast.Fun
 	}
 	typ, err := g.inferMemberReceiverOnce(mem, call)
 	if err == nil {
-		typ, err = g.projectedReceiver(typ, mem, call)
+		typ, err = g.interfaceTargetReceiver(typ, mem, call)
 	}
 	if frame != nil && err == nil {
 		// A failure is not kept: it can be transient (a type the first
@@ -116,7 +116,7 @@ func receiverAnswer(typ valType, err error) string {
 	return fmt.Sprintf("%s%s open=%v poly=%p ctor=%p", typeIdentity(typ), dictionarySpecKey(typ), typ.openValue, typ.polySource, typ.constructor)
 }
 
-// memberObjectType is inferHandleType(mem.Object) for the plans of the
+// memberObjectType is inferType(mem.Object) for the plans of the
 // current call: openMemberCall, openCallableValue, genericLambdaTarget and
 // inferMemberReceiver each ask for it, and each answer used to infer the
 // whole receiver chain again.
@@ -124,13 +124,13 @@ func (g *gen) memberObjectType(mem *ast.MemberAccessExpression) (valType, error)
 	defer g.withoutValueContext()() // the call's context is not that of its receiver
 	frame := g.topReceiverFrame(mem)
 	if frame == nil {
-		return g.inferHandleType(mem.Object)
+		return g.inferType(mem.Object)
 	}
 	context := g.valueContextKey()
 	for _, answer := range frame.objects {
 		if answer.context == context {
 			if receiverReuse == "verify" {
-				typ, err := g.inferHandleType(mem.Object)
+				typ, err := g.inferType(mem.Object)
 				if receiverAnswer(typ, err) != receiverAnswer(answer.typ, nil) {
 					panic(fmt.Sprintf("ablegraal: reused member object type differs: %s vs %s", receiverAnswer(answer.typ, nil), receiverAnswer(typ, err)))
 				}
@@ -138,7 +138,7 @@ func (g *gen) memberObjectType(mem *ast.MemberAccessExpression) (valType, error)
 			return answer.typ, nil
 		}
 	}
-	typ, err := g.inferHandleType(mem.Object)
+	typ, err := g.inferType(mem.Object)
 	if err == nil {
 		frame.objects = append(frame.objects, memberObjectAnswer{context: context, typ: typ})
 	}
@@ -153,9 +153,6 @@ func (g *gen) valueContextKey() string {
 	}
 	if g.dynamicGenericExpected != nil {
 		key += "|generic:" + receiverAnswer(*g.dynamicGenericExpected, nil)
-	}
-	if g.futureExpected != nil {
-		key += "|future:" + receiverAnswer(*g.futureExpected, nil)
 	}
 	return key
 }

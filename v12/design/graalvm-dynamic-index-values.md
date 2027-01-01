@@ -1,5 +1,8 @@
 # Dynamic indexed reads and stored callable values
 
+> **2026-12-31:** A task is an ordinary value now: nothing but `value()` (and `await`) turns it into its
+> result (spec 12.3). What this document says about implicit evaluation or a "value view" is history.
+
 Sections 6.10, 7.4.1 and 14.1.1 require runtime-defined code to use values whose
 types become known at execution. The preceding compiler preserves those values
 in locals, fields and captures, but cannot index or invoke an unknown receiver.

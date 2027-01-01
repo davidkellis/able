@@ -31,7 +31,7 @@ func TestCapturedDictionaryCallable(t *testing.T) {
 }
 
 func TestCapturedDictionaryFuture(t *testing.T) {
-	runScopedSource(t, "fn main()->void{p:=dyn.def_package(\"dictionary.capture.future\")or{e=>raise e};p.def(\"interface Valued{fn value(self:Self)->i64};struct Item{n:i64};private impl Valued for Item{fn value(self:Self)->i64{self.n}};struct Box F{call:F,item:Item};fn factory<T:Valued>(seed:T){task:Future T:=spawn do{seed};Box{item:seed,call:fn<U>(unused:U)->i64{item:T:=task;item.value()}}};fn make(){factory(Item{n:7_i64})}\")or{e=>raise e};dynimport dictionary.capture.future.{make};box:=make();print(box.call(7_i64));box.item.n=11_i64;print(box.call(\"other\"));print(box.item.n)}\n", "7\n11\n11\n", true)
+	runScopedSource(t, "fn main()->void{p:=dyn.def_package(\"dictionary.capture.future\")or{e=>raise e};p.def(\"interface Valued{fn value(self:Self)->i64};struct Item{n:i64};private impl Valued for Item{fn value(self:Self)->i64{self.n}};struct Box F{call:F,item:Item};fn factory<T:Valued>(seed:T){task:Future T:=spawn do{seed};Box{item:seed,call:fn<U>(unused:U)->i64{item:T:=task.value()!!;item.value()}}};fn make(){factory(Item{n:7_i64})}\")or{e=>raise e};dynimport dictionary.capture.future.{make};box:=make();print(box.call(7_i64));box.item.n=11_i64;print(box.call(\"other\"));print(box.item.n)}\n", "7\n11\n11\n", true)
 }
 
 func TestCapturedDictionaryGenericImpl(t *testing.T) {

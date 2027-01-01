@@ -1,5 +1,8 @@
 # Stored dynamic values and checked primitive operators
 
+> **2026-12-31:** A task is an ordinary value now: nothing but `value()` (and `await`) turns it into its
+> result (spec 12.3). What this document says about implicit evaluation or a "value view" is history.
+
 The previous checkpoint encodes direct dynamic-call comparison operands but
 still guesses a native integer for an unannotated local. A String result stored
 before comparison or captured by a closure therefore fails compilation. A runtime

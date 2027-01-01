@@ -62,41 +62,6 @@ public final class IntegerComparisonMatrix {
 }`)
 }
 
-func TestDynamicIntegerComparisonObservationOrder(t *testing.T) {
-	openJars(t)
-	runIntegerComparisonControl(t, "IntegerComparisonViews", `
-public final class IntegerComparisonViews {
- static final StringBuilder order=new StringBuilder();
- static FieldValue integer(long n){return new FieldValue(n,"i64",1,false,n!=0,null,null);}
- static FieldValue view(String name,FieldValue result) {
-  return new FieldValue(new Object(),"task",0,false,true,null,null).withValueView(new FieldValue.ValueView(){
-   public FieldValue observe(Object value){order.append(name);return result;}
-  });
- }
- public static void main(String[] args) {
-  FieldValue left=view("L",integer(-1)),right=view("R",integer(2));
-  if(!DynamicComparisons.compare(left,right,"<")||!order.toString().equals("LR"))
-   throw new AssertionError("integer views: "+order);
-  order.setLength(0);
-  FieldValue mixed=view("R",new FieldValue(2.5,"f64",3,false,true,null,null));
-  if(!DynamicComparisons.compare(view("L",integer(1)),mixed,"<")||!order.toString().equals("LR"))
-   throw new AssertionError("fallback observed a view twice: "+order);
-  order.setLength(0);
-  final FieldValue pending=view("wrong",integer(3));
-  FieldValue nominal=new FieldValue(new Object(),"nominal",0,false,true,null,null).withValueView(new FieldValue.NonObservingView(){
-   public boolean observes(){return false;}
-   public FieldValue observe(Object value){throw new AssertionError("nominal observed");}
-   public int compare(String op,FieldValue receiver,FieldValue rhs){
-    if(rhs!=pending)throw new AssertionError("right handle was replaced");order.append("protocol");return 1;
-   }
-  });
-  if(!DynamicComparisons.compare(nominal,pending,"<")||!order.toString().equals("protocol"))
-   throw new AssertionError("protocol did not retain its argument: "+order);
-  System.out.println("ok");
- }
-}`)
-}
-
 func TestOpenComparisonEffectsAndFailures(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	source := `fn left()->i64 {print("left");13_i64}
@@ -104,11 +69,11 @@ fn main()->void {
  p:=dyn.def_package("compare.effects") or{e=>raise e}
  p.def("fn right()->Future i64 {print(\"right\");spawn{print(\"body\");17_i64}}") or{e=>raise e}
  dynimport compare.effects.{right}
- print(left() < right())
+ print(left() < right().value()!!)
  p.def("fn right()->String {print(\"wrong type\");\"text\"}") or{e=>raise e}
  do{print(left() < right());print("unexpected")}rescue{case _:Error=>print("incompatible")}
  p.def("fn broken()->i64 {print(\"body\");raise \"fault\"};fn right()->Future i64 {print(\"right\");spawn broken()}") or{e=>raise e}
- do{print(left() < right());print("unexpected")}rescue{case e:Error=>print(e.message())}
+ do{print(left() < right().value()!!);print("unexpected")}rescue{case e:Error=>print(e.message())}
 }`
 	want := "left\nright\nbody\ntrue\nleft\nwrong type\nincompatible\nleft\nright\nbody\nfault\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "native_i64_open_comparison.able", source)); got != want {

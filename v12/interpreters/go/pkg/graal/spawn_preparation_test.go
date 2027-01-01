@@ -26,7 +26,7 @@ func TestGenericFutureArgumentsUseParameterContext(t *testing.T) {
  fn identity<T>(n:T)->T{n}
  fn main(){
  source:Future i64:=spawn do {future_yield();7_i64}
- print(identity<i64>(source))
+ print(identity<i64>(source.value()!!))
  handle:Future i64:=identity<Future i64>(source);print(handle.value()!)
  }`, "7\n7\n"}})
 	if _, err := compileSource("future_argument_contract.able", []byte(`

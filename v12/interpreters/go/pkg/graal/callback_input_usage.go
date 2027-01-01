@@ -158,7 +158,7 @@ func (p *callbackInputProbe) inputs(g *gen, fn *fnSig, index int, bound map[stri
 func callbackInvocationInputs(g *gen, args []ast.Expression) ([]valType, bool) {
 	inputs := make([]valType, len(args))
 	for i, argument := range args {
-		typ, err := g.inferHandleType(argument)
+		typ, err := g.inferType(argument)
 		if err != nil || typ.kind == kindNever {
 			return nil, false
 		}

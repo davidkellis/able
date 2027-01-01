@@ -399,8 +399,14 @@ func (g *gen) funcCallValueType(call *ast.FunctionCall) (valType, bool, error) {
 			} else if !found {
 				return valType{}, false, nil
 			}
-		} else if view := g.dynamicCallableType(bound.typ); view.kind != kindFunc && view.kind != kindUnion {
-			return valType{}, false, nil
+		} else {
+			typ, err := g.nilCheckedType(id, bound.typ)
+			if err != nil {
+				return valType{}, true, err
+			}
+			if view := g.dynamicCallableType(typ); view.kind != kindFunc && view.kind != kindUnion {
+				return valType{}, false, nil
+			}
 		}
 	} else if member, ok := call.Callee.(*ast.MemberAccessExpression); ok {
 		field, found, err := g.packageGlobal(member)

@@ -1,5 +1,8 @@
 # Unified Future Model (Proc/Spawn Unification)
 
+> **2026-12-31:** A task is an ordinary value now: nothing but `value()` (and `await`) turns it into its
+> result (spec 12.3). What this document says about implicit evaluation or a "value view" is history.
+
 Date: 2026-01-23
 Status: Implemented in the Go tree-walker, bytecode VM, and AOT compiler; reconciled 2026-07-14
 Owners: Able v12 maintainers

@@ -61,7 +61,20 @@ func (c *Checker) checkFailureOperand(node ast.Node, operator string, operand Ty
 	if id := operandVariable(node); id != nil && id.NilCheck == ast.NilExcluded {
 		return []Diagnostic{{Message: fmt.Sprintf("typechecker: remove the %s: a condition checked `%s`, so it is not nil here (its type is %s)", operator, id.Name, typeName(operand)), Node: node}}
 	}
-	return []Diagnostic{{Message: fmt.Sprintf("typechecker: %s requires an Option or Result value, got %s", operator, typeName(operand)), Node: node}}
+	return []Diagnostic{{Message: fmt.Sprintf("typechecker: %s requires an Option or Result value, got %s%s", operator, typeName(operand), taskNote(failureOperand(node), operand)), Node: node}}
+}
+
+// failureOperand is the expression that `!`, `!!` or `or` stands behind.
+func failureOperand(node ast.Node) ast.Node {
+	switch n := node.(type) {
+	case *ast.PropagationExpression:
+		return n.Expression
+	case *ast.UnwrapExpression:
+		return n.Expression
+	case *ast.OrElseExpression:
+		return n.Expression
+	}
+	return nil
 }
 
 func (c *Checker) mayFail(t Type, active map[string]bool) bool {

@@ -173,13 +173,11 @@ type gen struct {
 	orBound                map[*ast.OrElseExpression]binding
 	orScanned              map[*ast.OrElseExpression]bool
 	orPlans                map[*ast.OrElseExpression]orPlan
-	orHandles              map[*ast.OrElseExpression]bool
 	undefinedSlots         map[int]string
 	forLoops               map[*ast.ForLoop]forState
 	castMatches            map[*ast.TypeCastExpression]ast.Expression // narrowing casts (lower_cast_narrowing.go)
 	divergingLambdas       map[*ast.LambdaExpression]bool             // inferred to never return
 	castFailures           map[*ast.StringLiteral]castFailure
-	handleMatches          map[*ast.MatchExpression]bool  // Desugared matches whose subject stays a future handle.
 	forPatternMismatches   map[ast.Expression]ast.Pattern // Protocol for-loop elements raised as a failed loop pattern.
 	whileResults           map[*ast.WhileLoop]binding
 	provenIntegerSteps     map[ast.Node]string
@@ -214,9 +212,7 @@ type gen struct {
 	returnLocal        binding
 	handler            binding
 	handling           bool
-	rawFuture          bool
 	successOperand     ast.Expression // The operand of `or` whose hint is only what it gives on success.
-	futureExpected     *valType
 	spawnFns           map[*ast.SpawnExpression]*fnSig
 	spawnOrder         map[*ast.SpawnExpression]int // when noteSpawnFn first had it
 	immediateJoins     map[*ast.SpawnExpression]bool
@@ -681,7 +677,7 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		return true, nil
 	default:
 		if expr, ok := stmt.(ast.Expression); ok && isValueStmt(stmt) {
-			typ, err := g.emitHandle(expr)
+			typ, err := g.emitExpr(expr)
 			if err != nil {
 				return false, err
 			}

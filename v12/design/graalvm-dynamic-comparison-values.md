@@ -1,5 +1,8 @@
 # Dynamic nominal comparison values
 
+> **2026-12-31:** A task is an ordinary value now: nothing but `value()` (and `await`) turns it into its
+> result (spec 12.3). What this document says about implicit evaluation or a "value view" is history.
+
 Sections 6.3.1–6.3.3 and 14.1.5 require declared equality and ordering protocols
 for nominal comparisons. Section 6.10 permits a value whose type becomes known
 at runtime. The preceding open helper only compared primitive leaves. Unknown

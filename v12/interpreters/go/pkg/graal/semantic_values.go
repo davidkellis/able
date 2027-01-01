@@ -133,27 +133,6 @@ func (g *gen) emitSemanticPacker(class string, typ valType) ([]byte, error) {
 	return image.bytes(), nil
 }
 
-// Open value consumers use the same memoized decoder as stored Future handles.
-// No scalar-only linker observer is needed for nominal or callable payloads.
-func (g *gen) emitSemanticObservedPacker(class string, typ valType) ([]byte, error) {
-	pool := newConstPool()
-	a := newAssembler(pool)
-	a.noteLocal(0, typ.vinfo())
-	context := g.callableConversionContext(a, typ.slots())
-	context.bindings, context.overlay, context.localVersions = nil, nil, nil
-	context.load(0, typ)
-	if err := context.emitSemanticValue(typ); err != nil {
-		return nil, err
-	}
-	a.invoke(0xb6, fieldValueClass, "valueView", "()"+fieldValueType().descriptor(), true)
-	a.areturn()
-	pack, err := a.finish(0x0009, "pack", methodDesc([]valType{typ}, fieldValueType()))
-	if err != nil {
-		return nil, err
-	}
-	return (&classImage{name: class, super: "java/lang/Object", access: 0x0031, pool: pool, methods: []methodInfo{pack}}).bytes(), nil
-}
-
 func ensureSemanticOwner() error {
 	for _, class := range lambdaClasses {
 		if class.name == semanticOwnerClass {

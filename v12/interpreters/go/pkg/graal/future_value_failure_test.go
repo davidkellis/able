@@ -3,7 +3,7 @@ package graal
 import "testing"
 
 func TestFutureImplicitFailureSharedFixture(t *testing.T) {
-	runImplementationEntry(t, "../../../../fixtures/exec/12_18_future_implicit_failures/main.able", "77\n77\n31\n45\ncancelled\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/12_18_future_failures/main.able", "77\n77\n31\n45\ncancelled\n")
 }
 
 func TestSerialCallSuspensionSharedFixture(t *testing.T) {

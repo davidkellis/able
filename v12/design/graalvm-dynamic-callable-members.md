@@ -1,5 +1,8 @@
 # Dynamic callable members
 
+> **2026-12-31:** A task is an ordinary value now: nothing but `value()` (and `await`) turns it into its
+> result (spec 12.3). What this document says about implicit evaluation or a "value view" is history.
+
 Sections 7.4.3 and 9.4 give a stored callable field priority over the callable
 pool. Section 6.10 permits the receiver's type to become known at runtime.
 The preceding compiler read such fields into local variables and invoked those

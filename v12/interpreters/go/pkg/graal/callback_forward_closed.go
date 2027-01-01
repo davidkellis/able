@@ -15,13 +15,10 @@ func (g *gen) closedForwardInputs(params []valType, call *ast.FunctionCall, inde
 		}
 		hint, hinted := g.hint, g.hinted
 		g.hint, g.hinted = params[i], true
-		typ, err := g.inferHandleType(argument)
+		typ, err := g.inferType(argument)
 		g.hint, g.hinted = hint, hinted
 		if err != nil || typ.kind == kindNever {
 			continue
-		}
-		if typ.kind == kindFuture && params[i].kind != kindFuture {
-			typ = typ.futureResult()
 		}
 		if lambda, ok := argument.(*ast.LambdaExpression); ok && !g.callableLambdaBodyMatches(lambda, typ) {
 			return nil, false, false

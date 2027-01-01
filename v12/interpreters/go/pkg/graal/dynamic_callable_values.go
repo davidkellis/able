@@ -29,7 +29,7 @@ func (g *gen) openCallableValue(call *ast.FunctionCall) bool {
 	if g.inDynamicRealm() && g.directDynamicResult(call.Callee) {
 		return true
 	}
-	value, err := g.inferHandleType(call.Callee)
+	value, err := g.inferType(call.Callee)
 	return err == nil && g.openFieldReceiver(value)
 }
 

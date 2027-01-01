@@ -13,7 +13,7 @@ public final class OpenSpawn {
     /** The compiler checked the complete captured body and excluded live calls. */
     public interface PureCallable extends Callable<Object> {}
     private static final int CACHE_LIMIT = 8;
-    private static final MethodHandle LINK, MATCH, OBSERVE;
+    private static final MethodHandle LINK, MATCH;
     private static final ClassValue<ConcurrentHashMap<Integer,MethodHandle>> TARGETS = new ClassValue<>() {
         protected ConcurrentHashMap<Integer,MethodHandle> computeValue(Class<?> owner) {
             return new ConcurrentHashMap<>();
@@ -26,7 +26,6 @@ public final class OpenSpawn {
                 Callable.class, Site.class, FieldValue.class, FieldValue[].class));
             MATCH = lookup.findStatic(OpenSpawn.class, "matches", MethodType.methodType(
                 boolean.class, Object.class, FieldValue.class));
-            OBSERVE = lookup.findVirtual(FieldValue.class, "valueView", MethodType.methodType(FieldValue.class));
         } catch (ReflectiveOperationException failure) {
             throw new ExceptionInInitializerError(failure);
         }
@@ -60,18 +59,17 @@ public final class OpenSpawn {
             MethodHandle previous = getTarget();
             if (depth == CACHE_LIMIT) { previous = fallback; depth = 0; }
             setTarget(MethodHandles.guardWithTest(MATCH.bindTo(key),
-                MethodHandles.filterArguments(target,0,OBSERVE),previous));
+                target,previous));
             depth++;
             MutableCallSite.syncAll(new MutableCallSite[]{this});
         }
     }
 
     private static boolean matches(Object expected, FieldValue callee) {
-        return DynReferences.matchesKey(expected,callee.valueView());
+        return DynReferences.matchesKey(expected,callee);
     }
 
-    private static Callable<?> link(Site site, FieldValue raw, FieldValue[] arguments) throws Throwable {
-        FieldValue callee = raw.valueView();
+    private static Callable<?> link(Site site, FieldValue callee, FieldValue[] arguments) throws Throwable {
         FieldValue.ValueView view = callee.operations();
         boolean reference = DynReferences.isReference(callee);
         boolean polymorphic = PolyCalls.isCallable(callee);

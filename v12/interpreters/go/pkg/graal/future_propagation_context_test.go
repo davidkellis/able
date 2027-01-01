@@ -13,7 +13,7 @@ fn result(task:!(Future (i64|void)))->!(Future (i64|void)) {task!}
 fn composite(tasks:Array (Future (i64|void)))->!(i64|void) {
   (if true {do {tasks[0]!}} else {tasks[0]!}).value()!
 }
-fn computed(task:Future !i64)->!i64 {task!+1_i64}
+fn computed(task:Future !i64)->!i64 {task.value()!+1_i64}
 fn main() {
   gate:Channel i64:=Channel.new(0)
   task:=spawn {gate.receive();value:(i64|void):=17_i64;value}

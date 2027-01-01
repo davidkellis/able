@@ -53,16 +53,15 @@ func TestDynamicComparisonsPreserveFutureArguments(t *testing.T) {
  interface PartialEq Rhs {fn eq(self:Self,rhs:Rhs)->bool}
  gate:Channel i32:=Channel.new(0)
  struct Box {value:i64}
- impl PartialEq (Future i64) for Box {fn eq(self:Self,rhs:Future i64)->bool {print("eq");gate.send(1);self.value==rhs}}
+ impl PartialEq (Future i64) for Box {fn eq(self:Self,rhs:Future i64)->bool {print("eq");gate.send(1);self.value==rhs.value()!!}}
  fn make()->Box {Box {value:7_i64}}
  fn later()->Future i64 {spawn {gate.receive();7_i64}}
- fn await_value()->i64 {gate.receive();7_i64}
- fn table()->Array i64 {[0_i64]}`, `
- dynimport index.compare_future.producer.{later,await_value,table}
+ fn await_value()->i64 {gate.receive();7_i64}`, `
+ dynimport index.compare_future.producer.{later,await_value}
  value:=make();waiting:=later();print(value==waiting);print(value!=later())
  typed:Future i64:=spawn {await_value()}
- print((table()[99]+=typed) or {err=>"bounds"});print(value==typed)`)
-	want := "eq\ntrue\neq\nfalse\nbounds\neq\ntrue\n"
+ print(value==typed)`)
+	want := "eq\ntrue\neq\nfalse\neq\ntrue\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "dynamic_comparison_future_arguments.able", source)); got != want {
 		t.Fatalf("dynamic comparison Future arguments: %q, want %q", got, want)
 	}

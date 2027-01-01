@@ -28,7 +28,7 @@ func (g *gen) planPipe(pipe *ast.BinaryExpression) (*pipePlan, error) {
 	// The result context must not constrain evaluation of the subject itself.
 	saved, hinted := g.hint, g.hinted
 	g.hinted = false
-	typ, err := g.inferHandleType(pipe.Left)
+	typ, err := g.inferType(pipe.Left)
 	g.hint, g.hinted = saved, hinted
 	if err != nil {
 		return nil, err
@@ -68,7 +68,7 @@ func (g *gen) completeCallOfCallable(call *ast.FunctionCall) bool {
 	if partial, err := g.partialValue(call); partial != nil || err != nil {
 		return false
 	}
-	typ, err := g.inferHandleType(call)
+	typ, err := g.inferType(call)
 	if err != nil {
 		return false
 	}
@@ -128,7 +128,7 @@ func (g *gen) pipeType(pipe *ast.BinaryExpression) (valType, error) {
 		return valType{}, err
 	}
 	defer g.pipeScope(plan)()
-	return g.inferHandleType(plan.call)
+	return g.inferType(plan.call)
 }
 
 func (g *gen) scanPipe(pipe *ast.BinaryExpression) error {
@@ -156,7 +156,7 @@ func (g *gen) emitPipe(pipe *ast.BinaryExpression) (valType, error) {
 	}
 	saved, hinted := g.hint, g.hinted
 	g.hinted = false
-	typ, err := g.emitHandle(pipe.Left)
+	typ, err := g.emitExpr(pipe.Left)
 	g.hint, g.hinted = saved, hinted
 	if err != nil {
 		return valType{}, err
@@ -169,7 +169,7 @@ func (g *gen) emitPipe(pipe *ast.BinaryExpression) (valType, error) {
 	if g.lastCall == pipe {
 		defer g.offerJump(plan.call)()
 	}
-	return g.emitHandle(plan.call)
+	return g.emitExpr(plan.call)
 }
 
 func (g *gen) pipePlaceholder(expr ast.Expression, subject valType, prefix string) (*ast.LambdaExpression, error) {

@@ -24,7 +24,7 @@ func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 		g.hinted = false
 		inferred := make([]ast.Expression, 0, len(literal.Elements))
 		for _, expression := range literal.Elements {
-			typ, err := g.inferHandleType(expression)
+			typ, err := g.inferType(expression)
 			if err != nil {
 				if pending == nil {
 					pending = err
@@ -57,10 +57,7 @@ func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 		}
 		previous, hinted := g.hint, g.hinted
 		g.hint, g.hinted = elem, true
-		raw := g.rawFuture
-		g.rawFuture = keepsFutureHandle(elem)
 		got, err := g.inferType(expression)
-		g.rawFuture = raw
 		g.hint, g.hinted = previous, hinted
 		if err != nil {
 			return valType{}, err

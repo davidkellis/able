@@ -13,7 +13,6 @@ func (c *Checker) checkUnaryExpression(env *Environment, expr *ast.UnaryExpressi
 	}
 	c.markNegatedLiteral(expr)
 	operandDiags, operandType := c.checkExpression(env, expr.Operand)
-	operandType = futureValueView(operandType)
 	var diags []Diagnostic
 	diags = append(diags, operandDiags...)
 	diags = append(diags, c.negatedSuffixedLiteralDiagnostics(expr)...)
@@ -44,7 +43,7 @@ func (c *Checker) checkUnaryExpression(env *Environment, expr *ast.UnaryExpressi
 				break
 			}
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: unary '%s' requires numeric operand (got %s)", expr.Operator, typeName(operandType)),
+				Message: fmt.Sprintf("typechecker: unary '%s' requires numeric operand (got %s)%s", expr.Operator, typeName(operandType), taskNote(expr.Operand, operandType)),
 				Node:    expr,
 			})
 			resultType = UnknownType{}
@@ -70,7 +69,7 @@ func (c *Checker) checkUnaryExpression(env *Environment, expr *ast.UnaryExpressi
 				break
 			}
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: unary '%s' requires integer operand (got %s)", expr.Operator, typeName(operandType)),
+				Message: fmt.Sprintf("typechecker: unary '%s' requires integer operand (got %s)%s", expr.Operator, typeName(operandType), taskNote(expr.Operand, operandType)),
 				Node:    expr,
 			})
 			resultType = UnknownType{}
@@ -139,8 +138,18 @@ func (c *Checker) checkBinaryExpression(env *Environment, expr *ast.BinaryExpres
 // checkBinaryOperator types a binary operator whose operands are already
 // checked. Compound assignments reuse it with the target's type on the left.
 func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, rightType Type) ([]Diagnostic, Type) {
+	diags, result := c.binaryOperatorResult(expr, leftType, rightType)
+	if len(diags) != 0 || expr.Operator == "==" || expr.Operator == "!=" {
+		// An implementation may take a task; otherwise say how to get its result.
+		if taskDiags := c.taskOperands(expr, leftType, rightType); len(taskDiags) != 0 {
+			return taskDiags, UnknownType{}
+		}
+	}
+	return diags, result
+}
+
+func (c *Checker) binaryOperatorResult(expr *ast.BinaryExpression, leftType, rightType Type) ([]Diagnostic, Type) {
 	var diags []Diagnostic
-	leftType, rightType = evaluatedOperands(expr.Operator, leftType, rightType)
 	leftType, rightType, adoptDiags := c.adoptBinaryOperands(expr, leftType, rightType)
 	diags = append(diags, adoptDiags...)
 	if literalDiags := c.unboundedLiteralOperand(expr, leftType, rightType); len(literalDiags) != 0 {

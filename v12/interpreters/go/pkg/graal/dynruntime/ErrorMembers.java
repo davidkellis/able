@@ -55,8 +55,6 @@ public final class ErrorMembers {
     private static final class Calls implements FieldValue.ValueView {
         final boolean cause;
         Calls(boolean cause) {this.cause=cause;}
-        public boolean observes() {return false;}
-        public FieldValue observe(Object value) {throw new IllegalStateException("Error method is not a Future");}
         public MethodHandle callTarget(int arity) {return arity==0 ? (cause ? CAUSE : MESSAGE) : null;}
         public MethodHandle prepareTarget(int arity) {return arity==0 ? PREPARE : null;}
     }

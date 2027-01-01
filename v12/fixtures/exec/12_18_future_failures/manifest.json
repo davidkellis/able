@@ -1,0 +1,14 @@
+{
+  "description": "value() returns the memoized original error of a failed task, the error its body returned, and FutureError after cancellation",
+  "executor": "goroutine",
+  "expect": {
+    "stdout": [
+      "77",
+      "77",
+      "31",
+      "45",
+      "cancelled"
+    ],
+    "exit": 0
+  }
+}

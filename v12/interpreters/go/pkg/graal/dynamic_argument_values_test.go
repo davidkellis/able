@@ -29,7 +29,7 @@ func TestDynamicNativeArgumentsObserveFuturesForRequiredOutcomes(t *testing.T) {
  fn optional(value:?i64)->i64 {value or {0_i64}}
  fn result_value(value:!i64)->i64 {value or {err=>raise err}}`, `
  dynimport index.argument_future_outcome.producer.{optional,result_value}
- holder:=make();print(optional(holder.task));print(result_value(holder.task))`)
+ holder:=make();print(optional(holder.task.value()!!));print(result_value(holder.task.value()))`)
 	if got := runJar(t, graalJava(t), compileJar(t, "native_argument_future_outcome.able", source)); got != "7\n7\n" {
 		t.Fatalf("required outcome Future values: %q", got)
 	}
@@ -48,7 +48,7 @@ func TestDynamicNativeArgumentsRetainInnerFutureHandles(t *testing.T) {
    print(handle.status() match {case Pending=>"pending",case _=>"wrong"})
    gate.send(1);handle.value() or {err=>raise err}}`, `
  dynimport index.argument_nested_future.producer.{finish}
- holder:=make();print(finish(holder.task))`)
+ holder:=make();print(finish(holder.task.value()!!))`)
 	if got := runJar(t, graalJava(t), compileJar(t, "native_argument_nested_future.able", source)); got != "pending\n7\n" {
 		t.Fatalf("nested Future argument handles: %q", got)
 	}

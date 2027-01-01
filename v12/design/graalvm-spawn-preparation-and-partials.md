@@ -1,5 +1,8 @@
 # Spawn call preparation and callable results
 
+> **2026-12-31:** A task is an ordinary value now: nothing but `value()` (and `await`) turns it into its
+> result (spec 12.3). What this document says about implicit evaluation or a "value view" is history.
+
 The maintainer selected native Go argument timing on 2026-11-03. Section
 12.2.2 now defines caller-side preparation explicitly:
 

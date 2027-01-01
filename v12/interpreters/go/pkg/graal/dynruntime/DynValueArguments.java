@@ -53,10 +53,9 @@ public final class DynValueArguments {
         };
     }
 
-    private static FieldValue checked(FieldValue raw, String expected, boolean result) {
-        FieldValue value = raw.valueView();
+    private static FieldValue checked(FieldValue value, String expected, boolean result) {
         if (!DynScalars.assignable(tag(value), expected))
-            throw new IllegalStateException("dynamic " + (result ? "result" : "argument") + " does not match " + expected);
+            throw new IllegalStateException(FieldValue.mismatch("dynamic " + (result ? "result" : "argument") + " does not match " + expected, expected.startsWith("future:") ? null : value, null));
         return value;
     }
 

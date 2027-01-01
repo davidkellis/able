@@ -60,7 +60,7 @@ func TestOpenFutureHandleMethods(t *testing.T) {
 		{"raised", `fn work()->i64{raise "broken"};fn make()->Future i64{spawn work()}`, `
  task:=make();print(task.value() or{err=>err.message()})
  print(task.status() match{case Failed{error}=>error.message(),case _=>"wrong"})
- do{print(task+1_i64)}rescue{case err:Error=>print(err.message())}`, "broken\nbroken\nbroken\n"},
+ do{print(task.value()!!+1_i64)}rescue{case err:Error=>print(err.message())}`, "broken\nbroken\nbroken\n"},
 		{"returned_error", `struct Fault{code:i64}
  impl Error for Fault{fn message(self:Self)->String{"fault"};fn cause(self:Self)->?Error{nil}}
  error:=Fault{code:7_i64};fn work()->!i64{error};fn make()->Future (!i64){spawn work()}
@@ -74,7 +74,7 @@ func TestOpenFutureHandleMethods(t *testing.T) {
  task:=make();cancel:=task.cancel;print(cancel()==void);print(task.cancel()==void)
  print(task.status() match{case Cancelled=>true,case _=>false})
  print(task.value() match{case _:FutureError=>true,case _=>false})
- do{print(task+1_i64)}rescue{case _:FutureError=>print("cancelled")}`, "true\ntrue\ntrue\ntrue\ncancelled\n"},
+ do{print(task.value()!!+1_i64)}rescue{case _:FutureError=>print("cancelled")}`, "true\ntrue\ntrue\ntrue\ncancelled\n"},
 		{"payload_members", `gate:=__able_channel_new(0)
  struct Box{status:()->String}
  fn make()->Future Box{spawn{__able_channel_receive(gate);Box{status:fn()->String{"field"}}}}

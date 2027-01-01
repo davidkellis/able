@@ -73,8 +73,6 @@ func (c *Checker) successPart(typ Type) Type {
 			return inner
 		}
 		return typ.Inner
-	case FutureType:
-		return c.successPart(typ.Result)
 	case UnionLiteralType:
 		return c.soleSuccessMember(typ.Members)
 	case UnionType:

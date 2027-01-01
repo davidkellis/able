@@ -94,8 +94,7 @@ func (g *gen) commitTypedAssertion(pattern *ast.TypedPattern) error {
 }
 
 // A simple typed assignment supplies a required value context. The shared
-// converter accepts handle alternatives first, then observes Future layers;
-// raised task failures escape instead of becoming a failed type pattern.
+// converter tells a value of another type apart, which fails the pattern.
 func (g *gen) stageOpenTypedAssignment(pattern *ast.TypedPattern, source binding, miss string) error {
 	converted := g.typedConversions[pattern]
 	g.load(source.slot, source.typ)

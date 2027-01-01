@@ -14,17 +14,6 @@ func awaitableOutput(typ valType) (valType, bool) {
 	return layout.args[0], true
 }
 
-// keepsFutureHandle reports contexts that take a task handle itself rather
-// than the task's value: `Future T`, and `Awaitable T`, which every handle
-// implements (§12.3.2, §12.6).
-func keepsFutureHandle(want valType) bool {
-	if want.kind == kindFuture {
-		return true
-	}
-	_, awaitable := awaitableOutput(want)
-	return awaitable
-}
-
 func futureIsAwaitable(got, want valType) bool {
 	if got.kind != kindFuture {
 		return false
@@ -55,4 +44,15 @@ func (g *gen) emitFutureAwaitable(got, want valType, at ast.Node) error {
 	g.a.aload(arm)
 	g.a.invoke(0xb7, class, "<init>", "(L"+awaitProtocolArmClass+";)V", true)
 	return nil
+}
+
+// taskHint ends a message about operands of these types with how to get the
+// result of a task among them.
+func taskHint(types ...valType) string {
+	for _, typ := range types {
+		if typ.kind == kindFuture {
+			return ": `task.value()` waits for the result of a task"
+		}
+	}
+	return ""
 }

@@ -243,7 +243,7 @@ func (g *gen) emitIfValue(expr *ast.IfExpression) (valType, error) {
 	if delivered {
 		return valType{kind: kindNever}, nil
 	}
-	return g.inferHandleType(expr)
+	return g.inferType(expr)
 }
 
 func (g *gen) emitBlockValue(block *ast.BlockExpression) (valType, error) {

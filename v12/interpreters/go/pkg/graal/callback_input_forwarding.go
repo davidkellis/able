@@ -32,7 +32,7 @@ func (p *callbackInputProbe) forwardedInputs(g *gen, call *ast.FunctionCall, ind
 			return p.forwardedValueInputs(g, value.typ, call, index)
 		}
 	} else if _, member := call.Callee.(*ast.MemberAccessExpression); !member {
-		value, err := g.inferHandleType(call.Callee)
+		value, err := g.inferType(call.Callee)
 		if err == nil {
 			return p.forwardedValueInputs(g, value, call, index)
 		}

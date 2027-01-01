@@ -238,11 +238,7 @@ func (g *gen) emitExpected(expr ast.Expression, want valType) (valType, error) {
 }
 
 func (g *gen) emitExpectedRaw(expr ast.Expression, want valType) (valType, error) {
-	defer g.expectFutureValue(want)()
 	g.noteExpectedChannel(expr, want)
-	raw := g.rawFuture
-	g.rawFuture = keepsFutureHandle(want) || want.kind == kindFieldValue
-	defer func() { g.rawFuture = raw }()
 	previous, hinted := g.hint, g.hinted
 	switch expr.(type) {
 	case *ast.MapLiteral, *ast.RangeExpression:

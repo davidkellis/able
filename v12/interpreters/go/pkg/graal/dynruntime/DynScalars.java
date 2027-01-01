@@ -41,7 +41,6 @@ public final class DynScalars {
                 || !validCarriers(declared, validated, false)) return null;
         int result = site.parameterCount();
         // Each outer filter executes before the filters already installed.
-        // Compose in reverse so Future value observations stay left to right.
         for (int i = result - 1; i >= 0; i--) {
             if (projections != null && projections[i] != null) {
                 target = MethodHandles.filterArguments(target, i, projections[i]);
@@ -56,13 +55,7 @@ public final class DynScalars {
                 continue;
             }
             Class<?> source = site.parameterType(i);
-            MethodHandle observer = null;
-            if (supplied.startsWith("future:") && !declared[i].startsWith("future:") && !declared[i].equals("unit")) {
-                supplied = DynFutures.valueTag(supplied);
-                observer = DynFutures.observer(expected[i], caller, carrier(supplied));
-                if (observer == null) return null;
-                source = observer.type().returnType();
-            } else if (!declared[i].equals("unit") && !DynFutures.compatible(supplied, declared[i], caller, owner)) return null;
+            if (!declared[i].equals("unit") && !DynFutures.compatible(supplied, declared[i], caller, owner)) return null;
             if (!assignable(supplied, declared[i])) return null;
             if (declared[i].equals("unit") && source != actual.parameterType(i)) {
                 target = MethodHandles.filterArguments(target, i, discardToUnit(source));
@@ -71,7 +64,6 @@ public final class DynScalars {
             } else if (source != actual.parameterType(i)) {
                 target = target.asType(target.type().changeParameterType(i, source));
             }
-            if (observer != null) target = MethodHandles.filterArguments(target, i, observer);
         }
         if (mode.equals("discard") && site.returnType() == void.class) {
             return target.asType(site);
@@ -87,10 +79,6 @@ public final class DynScalars {
                     throw new ExceptionInInitializerError(failure);
                 }
             }
-            if (declared[result].startsWith("future:")) {
-                MethodHandle truth = DynFutures.truthObserver(declared[result], owner);
-                return truth == null ? null : MethodHandles.filterReturnValue(target, truth);
-            }
             MethodHandle truth = MethodHandles.constant(boolean.class, !declared[result].equals("nil"));
             if (actual.returnType() != void.class) {
                 truth = MethodHandles.dropArguments(truth, 0, actual.returnType());
@@ -99,23 +87,6 @@ public final class DynScalars {
         }
         if (mode.equals("format") && site.returnType() == String.class) {
             return DynFormatting.adapt(target, declaration);
-        }
-        if (mode.equals("call") && declared[result].startsWith("future:")
-                && !expected[result].startsWith("future:") && !expected[result].equals("unit")) {
-            String value = DynFutures.valueTag(declared[result]);
-            Class<?> payload = carrier(value);
-            if (payload == null) {
-                MethodHandle encoded = DynResults.encodeFuture(target, declared[result], owner);
-                MethodHandle projection = DynValueArguments.resultProjector(expected[result]);
-                if (encoded != null && projection != null && projection.type().returnType() == site.returnType())
-                    return MethodHandles.filterReturnValue(encoded, projection).asType(site);
-                return rejectResult(target, site, declared[result], expected[result]);
-            }
-            MethodHandle observer = DynFutures.observer(declared[result], owner, payload);
-            if (observer == null) return null;
-            target = MethodHandles.filterReturnValue(target, observer);
-            declared[result] = value;
-            actual = target.type();
         }
         if (mode.equals("call") && declared[result].equals("encoded") && !expected[result].equals("encoded")
                 && !expected[result].equals("unit")) {
@@ -145,7 +116,8 @@ public final class DynScalars {
             MethodHandle failure = MethodHandles.lookup().findStatic(DynScalars.class, "resultFailure",
                 MethodType.methodType(Object.class, String.class));
             failure = MethodHandles.insertArguments(failure, 0,
-                "dynamic result has incompatible shape: expected " + expected + ", got " + actual)
+                "dynamic result has incompatible shape: expected " + label(expected) + ", got " + label(actual)
+                    + (actual.startsWith("future:") && !expected.startsWith("future:") ? FieldValue.TASK_HINT : ""))
                 .asType(MethodType.methodType(site.returnType()));
             if (target.type().returnType() != void.class)
                 failure = MethodHandles.dropArguments(failure, 0, target.type().returnType());
@@ -183,6 +155,7 @@ public final class DynScalars {
     }
 
     private static String label(String tag) {
+        if (tag.startsWith("future:")) return "a task";
         return tag.equals("str") ? "String" : tag.equals("unit") ? "void" : tag;
     }
 

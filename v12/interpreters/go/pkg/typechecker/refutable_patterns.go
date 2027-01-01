@@ -48,8 +48,12 @@ func (c *Checker) refutableDeclarationDiagnostics(env *Environment, s *ast.Assig
 		if c.staticInterfaceUpcastAmbiguity(value, annotation) != "" {
 			return nil // the assignment's own check names the candidates
 		}
+		note := ""
+		if _, task := taskType(annotation); !task {
+			note = taskNote(s.Right, value)
+		}
 		return []Diagnostic{{
-			Message: fmt.Sprintf("typechecker: a value of type %s can never have type %s (spec 5.2.8)", typeName(value), typeName(annotation)),
+			Message: fmt.Sprintf("typechecker: a value of type %s can never have type %s (spec 5.2.8)%s", typeName(value), typeName(annotation), note),
 			Node:    s.Left,
 		}}
 	}
@@ -185,12 +189,6 @@ func (c *Checker) typedPatternWidens(env *Environment, pattern ast.Pattern, comp
 	annotation := c.resolveTypeReference(typed.TypeAnnotation)
 	if annotation == nil || isUnknownType(annotation) {
 		return false
-	}
-	if future, ok := component.(FutureType); ok {
-		// A future read where its value is expected awaits it (spec 12.3).
-		if _, wantsFuture := annotation.(FutureType); !wantsFuture {
-			return c.typedPatternWidens(env, pattern, future.Result, value)
-		}
 	}
 	if !c.typeAssignableInExpectedContext(component, annotation) {
 		return false

@@ -1,5 +1,8 @@
 # Dynamic nominal operator values
 
+> **2026-12-31:** A task is an ordinary value now: nothing but `value()` (and `await`) turns it into its
+> result (spec 12.3). What this document says about implicit evaluation or a "value view" is history.
+
 Sections 6.3.3, 6.10 and 14.1.4 require unknown runtime values to use the same
 nominal operator contracts as static code. The preceding compiler's open helper
 only selects numeric/String leaves. This addition retains those leaves and

@@ -130,7 +130,7 @@ func (g *gen) inferStructLiteral(expr *ast.StructLiteral, template *structTempla
 			}
 		}
 		if !handled {
-			actual, err = g.inferHandleType(value)
+			actual, err = g.inferType(value)
 		}
 		g.hint, g.hinted = hint, had
 		if err != nil {
@@ -140,9 +140,6 @@ func (g *gen) inferStructLiteral(expr *ast.StructLiteral, template *structTempla
 				continue
 			}
 			return nil, err
-		}
-		if wantErr == nil && actual.kind == kindFuture && want.kind != kindFuture && g.assignable(actual.futureResult(), want) {
-			actual = actual.futureResult()
 		}
 		if fromContext && g.inDynamicRealm() && actual.kind == kindFieldValue {
 			// A required nominal instantiation supplies its field carriers.

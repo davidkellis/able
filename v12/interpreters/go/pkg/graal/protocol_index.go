@@ -17,7 +17,7 @@ func (g *gen) indexReadMethod(expr *ast.IndexExpression) (*callableCandidate, va
 		return nil, value, true, err
 	}
 	if candidate == nil {
-		return nil, value, true, g.fail(expr, "indexing requires an applicable Index implementation")
+		return nil, value, true, g.fail(expr, "indexing requires an applicable Index implementation%s", taskHint(value))
 	}
 	if candidate.ret.kind != kindResult || candidate.ret.elem == nil {
 		return nil, value, true, g.fail(expr, "Index.get must return !Value")

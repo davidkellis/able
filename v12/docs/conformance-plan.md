@@ -63,7 +63,7 @@ its conventions.
 | 12.2, 12.3, 12.6 | `spawn` + `await` scheduling | `exec/12_02_async_spawn_combo` | Seeded: cooperative scheduling with `future_yield` + `future_flush`, future status/value |
 | 12.2.5 | Runtime helper fairness/cancellation | `exec/12_02_future_fairness_cancellation` | Seeded: `future_yield`, `future_cancelled`, `future_flush` queue drain |
 | 12.3 | Future status/value/error propagation | `exec/12_03_spawn_future_status_error` | Seeded: resolved/failed statuses and `Future.value()` error handling |
-| 12.4 | Future handle vs value semantics | `exec/12_04_future_handle_value_view` | Seeded: handle vs value access, error labels, cancellation |
+| 12.3 | A task is an ordinary value | `exec/12_02_task_is_a_value` | Seeded: printing, comparing with nil, storing and choosing do not wait; using a task as its result is refused |
 | 12.5 | Mutex lock/unlock | `exec/12_05_mutex_lock_unlock` | Seeded: lock/unlock, helper usage, unlock error |
 | 12.6 | Await fairness/cancellation | `exec/12_06_await_fairness_cancellation` | Seeded: fair selection, default arm, cancellation during await |
 | 12.7 | Channel/mutex error payload types | `exec/12_07_channel_mutex_error_types` | Seeded: rescue matches ChannelNil/ChannelClosed/ChannelSendOnClosed/MutexUnlocked |

@@ -35,11 +35,9 @@ func TestAwaitFutureArraysAndResultJoins(t *testing.T) {
  gate:Channel String:=Channel.new(1)
  gate.send("present")
  first:=spawn {await [gate.await_receive(fn(value:?String)->String {"present"}),Await.default(fn()->nil {nil})]}
- first_value:?String:=first
- print(first_value match {case text:String=>text,case _=>"absent"})
+ print(first.value() match {case text:String=>text,case _=>"absent"})
  second:=spawn {await [gate.await_receive(fn(value:?String)->String {"unexpected"}),Await.default(fn()->nil {nil})]}
- second_value:?String:=second
- print(second_value match {case text:String=>text,case _=>"absent"})
+ print(second.value() match {case text:String=>text,case _=>"absent"})
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "await_join.able", source)); got != "true\npresent\nabsent\n" {
 		t.Fatalf("await array/result join: %q", got)

@@ -198,38 +198,17 @@ func (g *gen) semanticProtocolValue(typ valType, protocol, name string) (*callab
 
 func (g *gen) semanticViewClass(class string, typ valType, getter, setter, callable *callableCandidate, operators []semanticOperator, members []boundMethod, iteration iterationView, fields bool) ([]byte, error) {
 	pool := newConstPool()
-	var methods []methodInfo
+	methods, err := emitSemanticViewInit(pool, class, iteration.publish(class, typ)...)
+	if err != nil {
+		return nil, err
+	}
 	if typ.kind == kindFuture {
-		var err error
-		methods, err = emitSemanticFutureView(pool, class, typ)
+		members, err := emitSemanticFutureMembers(pool, class, typ)
 		if err != nil {
 			return nil, err
 		}
+		methods = append(methods, members...)
 	} else {
-		var err error
-		methods, err = emitSemanticViewInit(pool, class, iteration.publish(class, typ)...)
-		if err != nil {
-			return nil, err
-		}
-		// Only Futures use observe; other capabilities retain the same snapshot.
-		a := newAssembler(pool)
-		a.noteLocal(0, vinfo{kind: vtObject, class: class})
-		a.iconst(0)
-		a.ireturn()
-		observes, err := a.finish(0x0001, "observes", "()Z")
-		if err != nil {
-			return nil, err
-		}
-		methods = append(methods, observes)
-		a = newAssembler(pool)
-		a.noteLocal(0, vinfo{kind: vtObject, class: class})
-		a.noteLocal(1, nilType().vinfo())
-		emitStateThrow(a, "only Futures request an observed value")
-		observe, err := a.finish(0x0001, "observe", "(Ljava/lang/Object;)"+fieldValueType().descriptor())
-		if err != nil {
-			return nil, err
-		}
-		methods = append(methods, observe)
 		if semanticErrorReceiver(typ) {
 			members, err := emitSemanticErrorMembers(pool, class)
 			if err != nil {
@@ -304,12 +283,8 @@ func (g *gen) semanticViewClass(class string, typ valType, getter, setter, calla
 			methods = append(methods, operations...)
 		}
 	}
-	viewInterface := fieldValueClass + "$ValueView"
-	if typ.kind != kindFuture {
-		viewInterface = fieldValueClass + "$NonObservingView"
-	}
 	return (&classImage{name: class, super: "java/lang/Object", access: 0x0031,
-		pool: pool, interfaces: []string{viewInterface}, methods: methods,
+		pool: pool, interfaces: []string{fieldValueClass + "$ValueView"}, methods: methods,
 		fields: []fieldInfo{{access: 0x0019, name: "INSTANCE", desc: "L" + class + ";"}}}).bytes(), nil
 }
 

@@ -8,7 +8,7 @@ import (
 )
 
 func TestFutureExpectedValueViewsWithSerialExecutor(t *testing.T) {
-	for _, name := range []string{"12_17_future_expected_value_views", "12_18_future_implicit_failures"} {
+	for _, name := range []string{"12_17_future_values", "12_18_future_failures"} {
 		t.Run(name, func(t *testing.T) {
 			original := filepath.Join(repositoryRoot(), "v12", "fixtures", "exec", name)
 			root := t.TempDir()

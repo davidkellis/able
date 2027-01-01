@@ -38,7 +38,7 @@ func (g *gen) syncKernelCall(call *ast.FunctionCall, qualified bool) (*ast.Funct
 	if len(call.Arguments) != arity || len(call.TypeArguments) != 0 {
 		return nil, valType{}, true, g.fail(call, "%s expects %d arguments and no type arguments", name, arity)
 	}
-	obj, err := g.inferHandleType(call.Arguments[0])
+	obj, err := g.inferType(call.Arguments[0])
 	if err != nil {
 		return nil, valType{}, true, err
 	}
@@ -64,7 +64,7 @@ func (g *gen) emitSyncKernel(call *ast.FunctionCall, qualified bool) (valType, b
 	if !found || err != nil {
 		return valType{}, found, err
 	}
-	got, err := g.emitHandle(call.Arguments[0])
+	got, err := g.emitExpr(call.Arguments[0])
 	if err != nil {
 		return valType{}, true, err
 	}

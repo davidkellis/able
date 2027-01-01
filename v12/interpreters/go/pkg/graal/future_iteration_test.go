@@ -2,8 +2,7 @@ package graal
 
 import "testing"
 
-// Spec 12.3.2: a future is evaluated only where its payload type is required.
-// Iterating futures, and generic code instantiated with a future, keep handles.
+// Spec 12.3: iterating tasks, and generic code over tasks, does not wait.
 func TestFutureElementsStayHandlesWhenIterated(t *testing.T) {
 	source := `import able.collections.array
 import able.core.iteration.{Iterator}

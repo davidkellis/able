@@ -1,0 +1,56 @@
+package exec_12_02_task_is_a_value
+
+## A task is an ordinary value: only value() waits for its result (spec 12.2.3).
+import able.kernel.{Channel}
+
+
+struct Shop { task: Future i32 }
+
+fn work(n: i32) -> i32 { n * 2 }
+fn pick<T>(left: T, right: T) -> T { right }
+fn say<T>(f: () -> T) -> void {
+  do { print(f()) } rescue { case e: Error => print(e.message()) }
+}
+
+fn main() -> void {
+  gate: Channel i32 := Channel.new(0)
+  waiting := spawn do { gate.receive() or { 0 } }
+
+  ## None of these wait.
+  print(waiting)
+  print(`${waiting}`)
+  print(waiting == nil)
+  print(same(waiting, waiting))
+  shop := Shop { task: waiting }
+  tasks := [waiting, spawn work(5)]
+  chosen := pick(tasks[1]!!, shop.task)
+  maybe: ?(Future i32) := chosen
+  held: (Future i32) | String := chosen
+  print(held match { case _: String => "text", case _: Future i32 => "task" })
+  gate.send(21)
+  if maybe { print(maybe.value()!!) }
+
+  outer := spawn do { spawn work(6) }
+  print(outer.value()!!.value()!!)
+
+  ## Code loaded at run time follows the same rule.
+  p := dyn.def_package("task.values")!!
+  p.def("fn start(n: i32) -> Future i32 { spawn do { n + 1 } }")!!
+  p.def("fn plus(t) { t + 1 }; fn equal(t, u) { t == u }; fn element(t) { t[0] }; fn field(t) { t.name }")!!
+  p.def("fn each(t) { for x in t { print(x) } }; fn bind(t) { n: i32 := t; n }; fn keep(t) { [t] }; fn result(t) { t.value() }")!!
+  dynimport task.values.{start, plus, equal, element, field, each, bind, keep, result}
+  t := start(3)
+  print(t)
+  print(t.value()!!)
+  print(result(t)!!)
+  for item in keep(t) { print(item) }
+  say { => plus(t) }
+  say { => equal(t, t) }
+  say { => equal(t, nil) }
+  say { => element(t) }
+  say { => field(t) }
+  say { => each(t) }
+  say { => bind(t) }
+  say { => t + 1 }
+  say { => do { n: i32 := start(3); n } }
+}

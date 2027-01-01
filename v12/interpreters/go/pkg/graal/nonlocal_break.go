@@ -191,7 +191,7 @@ func (g *gen) genericBreakTypes(lambda *ast.LambdaExpression, target string) ([]
 		typ := nilType()
 		if stmt.Value != nil {
 			var err error
-			if typ, err = g.inferHandleType(stmt.Value); err != nil {
+			if typ, err = g.inferType(stmt.Value); err != nil {
 				failed = g.fail(stmt, "cannot infer the value of this break in a function without concrete parameter types; annotate it")
 			}
 		}

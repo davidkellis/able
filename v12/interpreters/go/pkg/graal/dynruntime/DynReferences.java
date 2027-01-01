@@ -32,14 +32,10 @@ public final class DynReferences {
             FieldValue first=members.putIfAbsent(name,member);
             return first==null ? member : first;
         }
-        public boolean observes() { return false; }
-        public FieldValue observe(Object value) { throw new AssertionError("reference is not a Future"); }
         public String $fieldText() { return "<function>"; }
     }
     private static final class Snapshot implements FieldValue.ValueView, FieldText {
         static final Snapshot INSTANCE=new Snapshot();
-        public boolean observes() { return false; }
-        public FieldValue observe(Object value) { throw new AssertionError("snapshot is not a Future"); }
         public String $fieldText() { return "<function>"; }
     }
     private record Bound(FieldValue source, FieldValue receiver, String shape) {}
@@ -62,8 +58,6 @@ public final class DynReferences {
     }
     private static final class BoundView implements FieldValue.ValueView, FieldText {
         static final BoundView INSTANCE=new BoundView();
-        public boolean observes() { return false; }
-        public FieldValue observe(Object value) { throw new AssertionError("bound reference is not a Future"); }
         public String $fieldText() { return "<function>"; }
     }
     private static FieldValue bound(Bound value) {
@@ -98,10 +92,7 @@ public final class DynReferences {
      * declaredMethod of a value whose type the caller's program does not declare,
      * or its package's implementation for an interface of a package in contracts.
      */
-    public static FieldValue foreignMethod(FieldValue raw, String name, String known, String contracts, Class<?> caller) {
-        // A candidate of the caller can take a Future as a handle (spec 12.3).
-        if (raw.observing()) return null;
-        FieldValue receiver=raw;
+    public static FieldValue foreignMethod(FieldValue receiver, String name, String known, String contracts, Class<?> caller) {
         if (!(receiver.value instanceof NominalFields) || receiver.value.getClass().getClassLoader()==caller.getClassLoader()) return null;
         String pkg=NominalClasses.packageOf(receiver.value.getClass());
         if (pkg==null || pkg.equals(NominalClasses.packageOf(caller)) || known.contains("\n"+pkg+"\n")) return null;
@@ -221,7 +212,6 @@ public final class DynReferences {
         return body.substring(0,at+1)+value+(body.charAt(at+1)==']'?"":",")+body.substring(at+1);
     }
     private static FieldValue invoke(Callable<?> prepared) throws Exception {
-        // Remove task-transport marking without observing a returned Future.
         return ((FieldValue)prepared.call()).outcomeValue();
     }
 }

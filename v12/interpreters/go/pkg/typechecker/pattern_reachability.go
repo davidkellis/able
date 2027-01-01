@@ -54,7 +54,7 @@ func (c *Checker) checkClauseReachability(env *Environment, r *clauseReachabilit
 		}
 		switch {
 		case !possible:
-			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: pattern can never match a value of type %s", typeName(r.subject)), Node: clause.Pattern})
+			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: pattern can never match a value of type %s%s", typeName(r.subject), taskNote(nil, r.subject)), Node: clause.Pattern})
 		case !stillReachable:
 			diags = append(diags, Diagnostic{Message: "typechecker: unreachable clause: earlier clauses already match these values", Node: clause.Pattern})
 		}

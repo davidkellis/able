@@ -73,6 +73,9 @@ func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop, expected Typ
 			if note == "" {
 				note = c.differingElementsNote(iterableType)
 			}
+			if advice := taskNote(loop.Iterable, iterableType); advice != "" {
+				note = advice
+			}
 			if note == "" {
 				note = "; no implementation of Iterable for it is declared or imported here"
 			}

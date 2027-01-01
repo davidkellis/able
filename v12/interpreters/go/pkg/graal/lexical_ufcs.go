@@ -41,7 +41,7 @@ func lexicalUFCSName(sites []ast.Node) string {
 }
 
 func (g *gen) lexicalCallableType(name string) (valType, error) {
-	return g.inferHandleType(ast.ID(name))
+	return g.inferType(ast.ID(name))
 }
 
 func (g *gen) lexicalCallableCandidate(name string, value valType, args []ast.Expression, explicit []ast.TypeExpression) (*callableCandidate, error) {
@@ -98,7 +98,7 @@ func (g *gen) prepareLexicalCallable(candidate *callableCandidate, value valType
 	if err := g.coerce(value, candidate.params[0], at); err != nil {
 		return err
 	}
-	if _, err := g.emitHandle(ast.ID(candidate.closure.name)); err != nil {
+	if _, err := g.emitExpr(ast.ID(candidate.closure.name)); err != nil {
 		return err
 	}
 	if candidate.params[0].slots() == 2 {

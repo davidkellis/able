@@ -560,8 +560,8 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		}
 	} else if ident, ok := e.Callee.(*ast.Identifier); ok && ident != nil {
 		if typ, ok := env.Lookup(ident.Name); ok {
-			calleeType = typ
-			c.infer.set(e.Callee, typ)
+			calleeType = nilCheckedType(ident, typ)
+			c.infer.set(e.Callee, calleeType)
 			c.notePackageUse(env, ident)
 			diags = append(diags, c.earlyPackageVariable(env, ident)...)
 		} else if c.allowDynamicLookups {
@@ -781,6 +781,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		resultType = applyReturn
 	} else if !isUnknownType(calleeType) {
 		note := c.uncallableFieldNote(e.Callee)
+		note += taskNote(e.Callee, calleeType)
 		if typeIncludesNil(calleeType) {
 			note += "; it may be nil: test it for nil before the call"
 		}

@@ -37,12 +37,7 @@ func (g *gen) scanTypedDecl(expr *ast.AssignmentExpression, typed *ast.TypedPatt
 		g.hint = declared
 		g.hinted = true
 	}
-	raw := g.rawFuture
-	g.rawFuture = keepsFutureHandle(declared)
-	leaveFutureContext := g.expectFutureValue(declared)
 	typ, err := g.inferType(expr.Right)
-	leaveFutureContext()
-	g.rawFuture = raw
 	g.hint, g.hinted = prev, had
 	if err != nil {
 		return err

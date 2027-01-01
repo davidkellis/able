@@ -71,7 +71,7 @@ func TestDynamicOpenFieldWrites(t *testing.T) {
 	}
 }
 
-func TestDynamicOpenFieldWritesDeferFutureObservation(t *testing.T) {
+func TestDynamicOpenFieldWritesKeepTasks(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	source := dynamicIndexProgram("field_future", `
  import able.kernel.{Channel}
@@ -82,12 +82,12 @@ func TestDynamicOpenFieldWritesDeferFutureObservation(t *testing.T) {
  fn make()->Box{print("receiver");gate.send(1);item}
  fn raw()->Box{item}`, `
  dynimport index.field_future.producer.{first,raw}
- print(make().value=first())
+ waiting:=first();print(make().value=9_i64);print(waiting.value()!!)
  item:=raw();task:=first();item.task=task
  handle:Future i64:=item.task
  print(handle.status() match{case Pending=>true,case _=>false})
  make();print(handle.value() or{err=>raise err})`)
-	if got := runJar(t, graalJava(t), compileJar(t, "field_write_future.able", source)); got != "receiver\n7\ntrue\nreceiver\n7\n" {
+	if got := runJar(t, graalJava(t), compileJar(t, "field_write_future.able", source)); got != "receiver\n9\n7\ntrue\nreceiver\n7\n" {
 		t.Fatalf("field write Future observation: %q", got)
 	}
 }

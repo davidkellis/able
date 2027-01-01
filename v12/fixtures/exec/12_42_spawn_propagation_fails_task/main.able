@@ -1,8 +1,7 @@
 package exec_12_42_spawn_propagation_fails_task
 
 ## `!` inside a spawn block belongs to the task, not the enclosing function:
-## the error fails the task's Future, and value() or implicit evaluation
-## surfaces it. The enclosing function's return type (i32 here) need not
+## the error fails the task, and value() returns it. The enclosing function's return type (i32 here) need not
 ## accept the error (spec 11.2.2, 12.2).
 
 struct Missing { key: String }
@@ -40,5 +39,5 @@ fn main() {
   print(total(["a", "a"]))
   print(total(["a", "b"]))
   later := spawn do { lookup("z")! + 1 }
-  print(do { n: i32 := later; n + 1 } rescue { case e: Error => { print(e.message()); 0 } })
+  print(do { n := later.value()!!; n + 1 } rescue { case e: Error => { print(e.message()); 0 } })
 }

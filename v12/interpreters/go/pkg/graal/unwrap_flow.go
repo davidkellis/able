@@ -48,12 +48,9 @@ func (g *gen) outcomeOperandSuccessType(operand ast.Expression) (valType, error)
 	if typ, ok := g.nativeIndexPayload(operand); ok {
 		return g.outcomeSuccessType(typ)
 	}
-	inner, err := g.inferHandleType(operand)
+	inner, err := g.inferType(operand)
 	if err != nil {
 		return valType{}, err
-	}
-	for inner.kind == kindFuture {
-		inner = inner.futureResult()
 	}
 	return g.outcomeSuccessType(inner)
 }

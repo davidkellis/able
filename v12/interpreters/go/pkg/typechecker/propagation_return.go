@@ -36,9 +36,6 @@ func (c *Checker) checkPropagationReturn(expr *ast.PropagationExpression, operan
 			visit(PrimitiveType{Kind: PrimitiveNil})
 			visit(value.Inner)
 			return
-		case FutureType:
-			visit(value.Result)
-			return
 		case UnionType:
 			for _, member := range value.complete().Variants {
 				visit(member)

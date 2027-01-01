@@ -8187,7 +8187,7 @@ Previous specialization keys: `v12/design/graalvm-complete-callback-keys.md`.
 - Parser docs: removed the obsolete `proc` keyword claim from the parser
   workspace README and tree-sitter reference notes. The live grammar reserves
   `spawn` and has no `ProcExpression` path.
-- Verification: `12_04_future_handle_value_view` passes in tree-walker,
+- Verification: `12_04_future_value_and_cancel` passes in tree-walker,
   bytecode, and compiled execution. It covers resolved values, repeated
   memoized failure access, cancellation observation, and terminal status. No
   scheduler, runtime, compiler, stdlib, fixture, or benchmark behavior changed.

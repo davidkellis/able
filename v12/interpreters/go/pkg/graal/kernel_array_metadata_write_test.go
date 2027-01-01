@@ -99,7 +99,7 @@ func TestKernelArrayMetadataDynamicFailuresAndFuture(t *testing.T) {
  (a.allocated=3_u64)rescue{case e:Error=>print(e.message())}
  print(alias.length);print(alias.allocated);
  (a.length=-1)rescue{case e:Error=>print(e.message())}
- h:=spawn do{1};print(a.length=h);print(alias.length)
+ h:=spawn do{1};print(a.length=h.value()!!);print(alias.length)
 }`
 	runScopedSource(t, source, "Typed pattern mismatch in assignment: expected i64, got String\nTyped pattern mismatch in assignment: expected i64, got u64\n2\n2\narray length must be a non-negative integer\n1\n1\n", false)
 }

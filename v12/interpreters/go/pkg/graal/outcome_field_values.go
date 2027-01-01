@@ -1,7 +1,6 @@
 package graal
 
-// An open value keeps its actual nil/Error alternative. The producer marks
-// enclosing sums so handling an indexed Future does not observe its payload.
+// An open value keeps its actual nil/Error alternative.
 func (g *gen) dispatchFieldOutcome(success, failure func(valType) error) error {
 	prefix := append([]vinfo(nil), g.a.stack[:len(g.a.stack)-1]...)
 	g.a.invoke(0xb6, fieldValueClass, "outcomeValue", "()"+fieldValueType().descriptor(), true)

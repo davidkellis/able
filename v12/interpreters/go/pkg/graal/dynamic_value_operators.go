@@ -164,11 +164,6 @@ func (g *gen) dynamicArithmeticHelper(class string, expr *ast.BinaryExpression, 
 		first = 1
 	}
 	a, context := g.dynamicOperatorFrame(pool)
-	if first == 1 {
-		a.aload(1)
-		a.invoke(0xb6, fieldValueClass, "valueView", "()"+fieldValueType().descriptor(), true)
-		a.astore(1, fieldValueClass)
-	}
 	entry := append([]vinfo(nil), a.locals...)
 	for i, typ := range dynamicOperatorTypes(types[first], expr.Operator) {
 		next := context.fresh("dynamic_type_next")
@@ -176,9 +171,6 @@ func (g *gen) dynamicArithmeticHelper(class string, expr *ast.BinaryExpression, 
 		name := fmt.Sprintf("leaf_%d", i)
 		a.aload(0)
 		a.aload(1)
-		if !literals[1] && first == 0 {
-			a.invoke(0xb6, fieldValueClass, "valueView", "()"+fieldValueType().descriptor(), true)
-		}
 		a.invoke(0xb8, class, name, desc, false)
 		a.areturn()
 		a.setStack(nil)
@@ -226,8 +218,15 @@ func (g *gen) dynamicTypeGuard(slot int, typ valType, miss string) {
 	g.a.ifBranch(0x99, miss)
 }
 
+func taskMismatchDesc() string {
+	return methodDesc([]valType{stringType(), fieldValueType(), fieldValueType()}, stringType())
+}
+
 func (g *gen) dynamicOperatorFailure(op string) {
 	g.a.ldcString("incompatible dynamic operands for " + op)
+	g.a.aload(0)
+	g.a.aload(1)
+	g.a.invoke(0xb8, fieldValueClass, "mismatch", taskMismatchDesc(), false)
 	g.emitStringRaise()
 }
 

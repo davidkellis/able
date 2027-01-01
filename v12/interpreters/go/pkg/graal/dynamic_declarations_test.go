@@ -140,7 +140,7 @@ fn main() {}
 
 func TestDynamicPackageRetainsNominalDeclarationScope(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
-	source := `fn condition()->bool {dynimport declarations.nominal.{fetch};if fetch() {true} else {false}}
+	source := `fn condition()->bool {dynimport declarations.nominal.{fetch};fetch().value() match {case _:Error=>false,case _=>true}}
 fn main() {
   p:=dyn.def_package("declarations.nominal") or {err=>raise err}
   p.def("struct Broken {};impl Error for Broken {fn message(self:Self)->String {\"returned\"};fn cause(self:Self)->?Error {nil}};fn fetch()->Future bool {spawn {true}}") or {err=>raise err}

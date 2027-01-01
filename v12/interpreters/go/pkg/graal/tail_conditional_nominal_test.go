@@ -100,7 +100,7 @@ fn choose(flag:bool)->Future i32 {
  picked:Error:=if flag {Left {value:4}} else {Right {value:5}}
  consume_future(picked)
 }
-fn main(){first:i32:=choose(true);second:i32:=choose(false);print(first);print(second)}`, "4\n5\n"},
+fn main(){first:i32:=choose(true).value()!!;second:i32:=choose(false).value()!!;print(first);print(second)}`, "4\n5\n"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			if got := runJar(t, graalJava(t), compileJar(t, "conditional_"+test.name+".able", common+test.body)); got != test.want {

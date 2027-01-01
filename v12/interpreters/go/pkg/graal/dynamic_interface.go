@@ -10,7 +10,7 @@ func (g *gen) dynamicInterfaceTarget(args []ast.Expression, at ast.Node) (valTyp
 	if len(args) != 2 {
 		return valType{}, g.fail(at, "dyn.as_interface expects a value and an interface definition")
 	}
-	definition, err := g.inferHandleType(args[1])
+	definition, err := g.inferType(args[1])
 	if err != nil {
 		return valType{}, err
 	}

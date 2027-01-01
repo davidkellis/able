@@ -1,0 +1,30 @@
+struct Point { x: i32 }
+methods Point { fn sum(self: Self) -> i32 { self.x } }
+fn work() -> i32 { 4 }
+fn take(n: i32) -> i32 { n }
+fn give(task: Future i32) -> i32 { task }
+fn outcome(task: Future (!i32)) -> !i32 { task! }
+fn main() -> void {
+  task := spawn work()
+  other := spawn work()
+  point := spawn do { Point { x: 1 } }
+  list := spawn do { [1, 2] }
+  n: i32 := task
+  take(task)
+  task + 1
+  1 < task
+  -task
+  task == 4
+  task == other
+  task or { 0 }
+  task!!
+  if task { print("on") }
+  while task { print("on") }
+  !task
+  task && true
+  point.sum()
+  point.x
+  list[0]
+  for x in list { print(x) }
+  task match { case m: i32 => print(m), case _ => print("other") }
+}

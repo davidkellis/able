@@ -44,16 +44,16 @@ func TestDynamicNominalOperatorsPreserveFutureArguments(t *testing.T) {
  interface Add Rhs Result {fn add(self:Self,rhs:Rhs)->Result}
  gate:Channel i32:=Channel.new(0)
  struct Box {value:i64}
- impl Add (Future i64) i64 for Box {fn add(self:Self,rhs:Future i64)->i64 {print("operator");gate.send(1);self.value+rhs}}
+ impl Add (Future i64) i64 for Box {fn add(self:Self,rhs:Future i64)->i64 {print("operator");gate.send(1);self.value+rhs.value()!!}}
  fn make()->Box {Box {value:7_i64}}
  fn later()->Future i64 {spawn {gate.receive();2_i64}}
  fn receiver()->Future Box {spawn {make()}}`, `
  dynimport index.operator_future.producer.{later,receiver}
  value:=make();waiting:=later();print(value+waiting);print(value+later())
- future:=receiver();print(future+later())
+ future:=receiver();print(future.value()!!+later())
  p:=dyn.package("index.operator_future.producer") or {err=>raise err}
  p.def("fn make()->i64 {7_i64}") or {err=>raise err};value=make()
- print(value+spawn {3_i64});print(5+spawn {3_i64})`)
+ print(value+(spawn {3_i64}).value()!!);print(5+(spawn {3_i64}).value()!!)`)
 	want := "operator\n9\noperator\n9\noperator\n9\n10\n8\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "dynamic_operator_future_arguments.able", source)); got != want {
 		t.Fatalf("dynamic operator Future arguments: %q, want %q", got, want)
@@ -178,7 +178,7 @@ func TestDynamicNominalOperatorsFollowGenericFieldsAndInheritedProofs(t *testing
  fn items()->Array (Box i64) {[Box {value:7_i64}]}`, `
  dynimport index.operator_nested.producer.{later,items}
  envelope:=make();value:=(envelope or {err=>raise err}).item
- print(value+2_i64);print(later()+3_i64)
+ print(value+2_i64);print(later().value()!!+3_i64)
  values:=items();print((values[0] or {err=>raise err})+4_i64)`)
 	want := "9\n10\n11\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "dynamic_operator_inherited_fields.able", source)); got != want {

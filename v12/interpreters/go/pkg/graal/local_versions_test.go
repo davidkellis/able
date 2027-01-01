@@ -8,7 +8,7 @@ fn change(){value:=Stop {};print(!value);value=11;print(value+2);value="now";val
 fn assigned()->i32 {x:=Stop {};x=4}
 fn choose(flag:bool)->!i32 {x:=Stop {};if flag {return x};x=11;x}
 fn main(){print(change());first:=Box {value:3};value:=first;print(value.value);value="text";print(value);print(first.value);n:=1_i64;n=2;print(n match {case _:i64=>"wide",case _=>"wrong"});print(assigned());element:=1;values:=[element,2];element="after";print(values[0]!);print(values[1]!);print(element);print(choose(false)!);print(choose(true) or {err=>print(err.message());-1})}`
-	want := "true\n13\nnow\n3\ntext\n3\nwide\n4\n1\n2\nafter\n11\nstop\n-1\n"
+	want := "false\n13\nnow\n3\ntext\n3\nwide\n4\n1\n2\nafter\n11\nstop\n-1\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "local_versions.able", source)); got != want {
 		t.Fatalf("local versions: %q, want %q", got, want)
 	}
@@ -16,7 +16,7 @@ fn main(){print(change());first:=Box {value:3};value:=first;print(value.value);v
 
 func TestLocalVersionsSharedTruthinessFixture(t *testing.T) {
 	t.Setenv("ABLE_SOURCE_ROOT_ONLY", "1")
-	runImplementationEntry(t, "../../../../fixtures/exec/06_11_truthiness_boolean_context/main.able", "bang_nil true\nbang_zero false\nbang_void false\nbang_err true\nand_false false\nand_nil nil\nand_zero 7\nand_err error\nor_false 9\nor_nil 9\nor_zero 0\nor_err 9\nopt falsy\nopt2 truthy\nres falsy\nres2 truthy\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/06_11_truthiness_boolean_context/main.able", "bang_nil true\nbang_zero false\nbang_void false\nbang_err false\nand_false false\nand_nil nil\nand_zero 7\nand_err 7\nor_false 9\nor_nil 9\nor_zero 0\nor_err division by zero\nopt falsy\nopt2 truthy\nproblem truthy\nproblem2 falsy\n")
 }
 
 func TestLocalVersionsInferEachReturnEdge(t *testing.T) {

@@ -142,7 +142,7 @@ func (g *gen) namedImplementationDictionary(impl *namedImplementation, args []as
 	if len(impl.definition.GenericParams) > 0 {
 		if len(args) > 0 {
 			var err error
-			evidence, err = g.inferHandleType(args[0])
+			evidence, err = g.inferType(args[0])
 			if err != nil {
 				return nil, err
 			}

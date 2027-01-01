@@ -21,9 +21,6 @@ func (g *gen) openIndexCompound(block *ast.BlockExpression) *openIndexCompound {
 		return nil
 	}
 	object := block.Body[read-2].(*ast.AssignmentExpression)
-	if !g.inDynamicRealm() && !g.directDynamicResult(object.Right) {
-		return nil
-	}
 	key := block.Body[read-1].(*ast.AssignmentExpression)
 	operation := block.Body[read+1].(*ast.AssignmentExpression).Right.(*ast.BinaryExpression)
 	target := ast.NewIndexExpression(object.Right, key.Right)
@@ -95,7 +92,6 @@ func (g *gen) emitOpenIndexCompound(plan *openIndexCompound) (valType, error) {
 	if err := g.emitSemanticValue(receiver); err != nil {
 		return valType{}, err
 	}
-	g.a.invoke(0xb6, fieldValueClass, "valueView", "()"+fieldValueType().descriptor(), true)
 	if integerLiteralValue(plan.target.Index) != nil && untypedInteger(plan.target.Index) {
 		if err := g.emitBoundaryValue(plan.target.Index); err != nil {
 			return valType{}, err

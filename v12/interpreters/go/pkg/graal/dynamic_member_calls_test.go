@@ -104,34 +104,15 @@ func TestDynamicOpenCallableFieldsPreserveFutureArguments(t *testing.T) {
 	source := dynamicIndexProgram("member_future", `
  import able.kernel.{Channel}
  gate:Channel i32:=Channel.new(0)
- struct Holder {handle:(Future i64,i64)->i64,sum:(i64,i64)->i64}
+ struct Holder {handle:(Future i64,i64)->i64}
  fn make()->Holder {Holder{
-   handle:fn(task:Future i64,n:i64)->i64 {print("call");gate.send(1);(task.value() or {err=>raise err})+n},
-   sum:fn(a:i64,b:i64)->i64{a+b}}}
- fn first()->Future i64 {spawn{gate.receive();5_i64}}
- fn release()->i64 {print("release");gate.send(1);2_i64}`, `
- dynimport index.member_future.producer.{first,release}
- holder:=make();task:=first();print(holder.handle(task,2_i64))
- print(holder.sum(first(),release()))`)
-	want := "call\n7\nrelease\n7\n"
+   handle:fn(task:Future i64,n:i64)->i64 {print("call");gate.send(1);(task.value() or {err=>raise err})+n}}}
+ fn first()->Future i64 {spawn{gate.receive();5_i64}}`, `
+ dynimport index.member_future.producer.{first}
+ holder:=make();task:=first();print(holder.handle(task,2_i64))`)
+	want := "call\n7\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "open_member_future.able", source)); got != want {
 		t.Fatalf("open field Future arguments: %q, want %q", got, want)
-	}
-}
-
-func TestDynamicOpenCallableFieldsObserveCalleeAfterArguments(t *testing.T) {
-	t.Setenv("ABLEGRAAL", buildAblegraal(t))
-	source := dynamicIndexProgram("member_future_callee", `
- import able.kernel.{Channel}
- gate:Channel i32:=Channel.new(0)
- struct Holder {callback:Future (i64->i64)}
- fn make()->Holder {Holder{callback:spawn{gate.receive();return fn(n:i64)->i64{n+1_i64}}}}
- fn release()->i64 {print("argument");gate.send(1);7_i64}`, `
- dynimport index.member_future_callee.producer.{release}
- holder:=make();print(holder.callback(release()))`)
-	want := "argument\n8\n"
-	if got := runJar(t, graalJava(t), compileJar(t, "open_member_future_callee.able", source)); got != want {
-		t.Fatalf("open field Future callee: %q, want %q", got, want)
 	}
 }
 
@@ -210,9 +191,9 @@ func TestDynamicOpenCallableFieldsObserveReceiverBeforeArguments(t *testing.T) {
  fn make(fail:bool)->Future Holder {print("receiver");spawn{if fail {raise Stop{}}else{Holder{callback:fn(n:i64)->i64{n+1_i64}}}}}
  fn argument()->i64 {print("argument");7_i64}`, `
  dynimport index.member_future_receiver.producer.{argument}
- print(make(false).callback(argument()))
- do {make(true).callback(argument())} rescue {case err:Error=>print(err.message())}
- do {make(true)?.callback(argument())} rescue {case err:Error=>print(err.message())}`)
+ print(make(false).value()!!.callback(argument()))
+ do {make(true).value()!!.callback(argument())} rescue {case err:Error=>print(err.message())}
+ do {make(true)?.value()!!.callback(argument())} rescue {case err:Error=>print(err.message())}`)
 	want := "receiver\nargument\n8\nreceiver\nstop\nreceiver\nstop\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "open_member_future_receiver.able", source)); got != want {
 		t.Fatalf("open field Future receiver: %q, want %q", got, want)

@@ -178,7 +178,7 @@ func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 		}
 	}
 	if sig == nil {
-		callee, err := g.inferHandleType(call.Callee)
+		callee, err := g.inferType(call.Callee)
 		if err != nil {
 			return nil, err
 		}

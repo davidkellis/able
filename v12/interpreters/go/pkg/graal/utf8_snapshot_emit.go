@@ -35,7 +35,7 @@ func (g *gen) emitUTF8SnapshotDeclaration(expr *ast.AssignmentExpression) (bool,
 	// Execute the ordinary constructor so all validation and logical error frames
 	// remain. Its String is unobservable; Graal may eliminate the unused object.
 	if !plan.validated {
-		value, err := g.emitHandle(&call)
+		value, err := g.emitExpr(&call)
 		if err != nil {
 			return true, err
 		}

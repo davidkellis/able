@@ -12,7 +12,7 @@ import java.util.zip.ZipFile;
 /** Cold selection of declaration-owned encoders for open call results. */
 public final class DynResults {
     private DynResults() {}
-    private record Encoder(String name, boolean observe, String declaration) {}
+    private record Encoder(String name, String declaration) {}
     public record Encoded(MethodHandle target, String declaration) {}
     private static final ClassValue<Map<String, Encoder>> encoders = new ClassValue<>() {
         protected Map<String, Encoder> computeValue(Class<?> owner) {
@@ -24,9 +24,8 @@ public final class DynResults {
                 if (!text.startsWith("ABLE-JVM-RESULTS-1\n")) return Map.of();
                 for (String line : text.substring("ABLE-JVM-RESULTS-1\n".length()).split("\n")) {
                     String[] row = line.split("\t", -1);
-                    if (row.length != 4 || !row[1].startsWith("able.prog.SemanticPack_")
-                            || !(row[2].equals("0") || row[2].equals("1"))) return Map.of();
-                    result.put(row[0], new Encoder(row[1], row[2].equals("1"), new String(Base64.getUrlDecoder().decode(row[3]), StandardCharsets.UTF_8)));
+                    if (row.length != 3 || !row[1].startsWith("able.prog.SemanticPack_")) return Map.of();
+                    result.put(row[0], new Encoder(row[1], new String(Base64.getUrlDecoder().decode(row[2]), StandardCharsets.UTF_8)));
                 }
                 return Map.copyOf(result);
             } catch (Exception | LinkageError failure) { throw DynArguments.unlinked(owner, failure); }
@@ -40,21 +39,6 @@ public final class DynResults {
         return encode(target, declaration, owner, encoder);
     }
 
-    // A complete Future tag includes its payload graph and private evidence.
-    // Its raw encoder depends only on that result, even after argument filters
-    // or an omitted nullable parameter have changed the native input shape.
-    static MethodHandle encodeFuture(MethodHandle target, String result, Class<?> owner) {
-        if (owner == null || !result.startsWith("future:")) return null;
-        for (Encoder encoder : encoders.get(owner).values()) {
-            if (encoder.observe()) continue;
-            String[] shape = DynScalars.declaredShape(encoder.declaration(), target.type());
-            if (shape == null || !shape[shape.length-1].equals(result)) continue;
-            Encoded encoded = encode(target, encoder.declaration(), owner, encoder);
-            if (encoded != null) return encoded.target();
-        }
-        return null;
-    }
-
     private static Encoded encode(MethodHandle target, String declaration, Class<?> owner, Encoder encoder) {
         try {
             Class<?> helper = Class.forName(encoder.name(), false, owner.getClassLoader());
@@ -65,13 +49,6 @@ public final class DynResults {
             if (method == null) return null;
             MethodHandle pack = MethodHandles.publicLookup().unreflect(method);
             Class<?> payload = pack.type().parameterType(0);
-            if (encoder.observe()) {
-                if (declaration == null) return null;
-                String tag = declaration.substring(declaration.indexOf(")->") + 3);
-                MethodHandle observer = DynFutures.observer(tag, owner, payload);
-                if (observer == null) return null;
-                target = MethodHandles.filterReturnValue(target, observer);
-            }
             if (target.type().returnType() == void.class) {
                 if (!DynScalars.isUnit(payload)) return null;
                 pack = MethodHandles.insertArguments(pack, 0, payload.getField("INSTANCE").get(null));

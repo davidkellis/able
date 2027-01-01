@@ -132,12 +132,10 @@
     *   [12.2. Asynchronous Execution (`spawn`)](#122-asynchronous-execution-spawn)
         *   [12.2.1. Syntax](#1221-syntax)
         *   [12.2.2. Semantics](#1222-semantics)
-        *   [12.2.3. Future Handle (`Future T` Interface)](#1223-future-handle-future-t-interface)
-    *   [12.3. Future Evaluation Semantics (Implicit Value View)](#123-future-evaluation-semantics-implicit-value-view)
-        *   [12.3.1. Implicit Blocking Evaluation](#1231-implicit-blocking-evaluation)
-        *   [12.3.2. Handle View vs Value View](#1232-handle-view-vs-value-view)
-        *   [12.3.3. Example](#1233-example)
-    *   [12.4. Using the Handle View vs the Value View](#124-using-the-handle-view-vs-the-value-view)
+        *   [12.2.3. The `Future T` Interface](#1223-the-future-t-interface)
+        *   [12.2.4. Runtime Helpers](#1224-runtime-helpers)
+    *   [12.3. Tasks Are Ordinary Values](#123-tasks-are-ordinary-values)
+    *   [12.4. Scheduling and Blocking](#124-scheduling-and-blocking)
     *   [12.5. Synchronization Primitives (Crystal-style APIs, Go semantics)](#125-synchronization-primitives-crystal-style-apis-go-semantics)
     *   [12.6. `await` Expression and the `Awaitable` Protocol](#126-await-expression-and-the-awaitable-protocol)
     *   [12.7. Channel and Mutex Error Types](#127-channel-and-mutex-error-types)
@@ -5441,7 +5439,7 @@ Able does not have a distinct panic mechanism. All exceptional conditions are mo
 
 ## 12. Concurrency
 
-Able provides lightweight concurrency primitives inspired by Go. Asynchronous execution uses the `spawn` keyword, which returns a `Future T` handle that also supports implicit evaluation to `T` when a value is required.
+Able provides lightweight concurrency primitives inspired by Go. Asynchronous execution uses the `spawn` keyword, which returns the task as a `Future T`; `value()` waits for its result.
 
 ### 12.1. Concurrency Model Overview
 
@@ -5511,7 +5509,7 @@ synchronization.
 
 ### 12.2. Asynchronous Execution (`spawn`)
 
-The `spawn` keyword initiates asynchronous execution of a function call or a block, returning a handle (`Future T`) that can be inspected, cancelled, or implicitly evaluated to obtain its result.
+The `spawn` keyword initiates asynchronous execution of a function call or a block, returning the task: a `Future T` that can be inspected and cancelled, and whose `value()` waits for the result.
 
 #### 12.2.1. Syntax
 
@@ -5544,15 +5542,14 @@ spawn BlockExpression
     ## Both read_file() and work() run in the asynchronous task.
     ## A raised read failure is recorded by the Future.
     ```
-2.  **Return Value**: After any caller-side call preparation succeeds, the `spawn` expression returns a value of the special built-in type `Future T` without waiting for the asynchronous body to complete.
+2.  **Return Value**: After any caller-side call preparation succeeds, the `spawn` expression returns a `Future T` without waiting for the asynchronous body to complete.
     -   `T` is the return type of the `FunctionCall` or the type of the value the `BlockExpression` evaluates to.
     -   If the function/block returns `void`, the return type is `Future void`.
 3.  **Independent Execution**: The asynchronous task runs independently until it completes, fails, or is cancelled.
-4.  **Two Views of the Same Value**: A `Future T` value acts as a handle in non-`T` contexts (see §12.2.3) and as a value in `T` contexts (see §12.3).
 
-#### 12.2.3. Future Handle (`Future T` Interface)
+#### 12.2.3. The `Future T` Interface
 
-The `Future T` interface provides methods to interact with an ongoing asynchronous task started by `spawn`. The structs, union, and interface below form the canonical runtime surface; every interpreter/runtime MUST expose them with the exact spellings shown because shared fixtures and the Go/TypeScript typecheckers target these names.
+A `Future T` is a task that `spawn` started. The structs, union, and interface below are the canonical runtime surface; every implementation exposes them with these names.
 
 ##### Definition (Conceptual)
 
@@ -5572,7 +5569,7 @@ impl Error for FutureError {
   fn cause(self: Self) -> ?Error { nil }
 }
 
-## Interface for interacting with a future handle
+## A task
 interface Future T for HandleType { ## HandleType is the concrete type returned by 'spawn'
   ## Get the current status of the task.
   fn status(self: Self) -> FutureStatus
@@ -5595,36 +5592,33 @@ Implementations may enrich `FutureError` with platform-specific fields, but they
 
 -   **`status()`**: Returns the current state (`Pending`, `Resolved`, `Cancelled`, `Failed`) without blocking. `Failed.error` is the same `Error` that `value()` returns. `status()` never runs user code: in particular it does not call the error's `message()`.
 -   **`value()`**: Blocks the caller until the task finishes (resolves, fails, or is definitively cancelled).
-    -   If `Resolved`, returns `value` where `value` has type `T`.
+    -   If `Resolved`, returns the result, of type `T`. The task runs once; every further call returns the same result.
     -   If `Failed`, returns the original `Error` that the task's body propagated or raised, unchanged: a `match` can name its type and read its fields. When the future itself failed (the runtime could not complete the body for a reason that is not an Able `Error`), returns a `FutureError` describing the failure.
     -   If `Cancelled`, returns an error value of type `FutureError` indicating cancellation.
 -   **`cancel()`**: Sends a cancellation signal to the asynchronous task. The task is not guaranteed to stop immediately or at all unless designed to check for cancellation signals.
 
-##### Example Usage (Handle View)
+##### Example
 
 ```able
-data_future: Future String = spawn fetch_data("http://example.com")
+page: Future String = spawn fetch("http://example.com")
 
-## Check status without blocking
-current_status = data_future.status()
-if match current_status { case Pending => true } { print("Still working...") }
+## Ask for the status; this does not wait.
+if match page.status() { case Pending => true } { print("Still working...") }
 
-## Block until done and get result (handle potential errors)
-result = data_future.value()
-final_data = result match {
-  case d: T => `Success: ${d}`,
-  case e: Error => `Failed: ${e.message()}`
+## Wait for the result, and handle a failure.
+page.value() match {
+  case text: String => print(`Success: ${text}`),
+  case e: Error => print(`Failed: ${e.message()}`)
 }
-print(final_data)
 
-## Request cancellation (fire and forget)
-data_future.cancel()
+## Ask the task to stop; this does not wait either.
+page.cancel()
 ```
 
 Propagation inside spawned tasks:
 
 - Within a spawned task body, the postfix `!` operator behaves as usual. Early returns triggered by `!` return from the task’s function. Observers then see the resulting `Future` state:
-  - If the task function returns `!T`, callers of `value()` receive that `!T` as-is (success or error) wrapped in the `Future` protocol.
+  - If the task function returns `!T`, `value()` returns that `!T` as it is; results are not nested.
   - If the task function raises an exception (unhandled), `value()` returns the raised `Error`.
 
 Cancellation example:
@@ -5639,7 +5633,7 @@ handle.cancel()
 st = handle.status()
 ```
 
-#### 12.2.4. Runtime Helpers and Scheduling
+#### 12.2.4. Runtime Helpers
 
 Able exposes a small set of helper functions for coordinating asynchronous work. These functions are implemented natively by each runtime but share the same observable behaviour:
 
@@ -5668,6 +5662,40 @@ interface Executor {
 
 Runtimes can provide different executor implementations (goroutine-backed, cooperative queue, deterministic serial) as long as the observable semantics described above are preserved.
 
+### 12.3. Tasks Are Ordinary Values
+
+A `Future T` is a value like any other: it can be assigned, stored in fields and collections, passed, returned and captured, and none of this waits for it. Nothing turns a task into its result but `value()`, which returns `!T` (§12.2.3), and `await` (§12.6).
+
+```able
+fn expensive(n: i32) -> i32 { n * n }
+
+task := spawn expensive(10)
+logged := spawn do { log("started") }
+
+print("Spawned tasks...")          ## runs at once
+print(task.status())               ## does not wait
+result := task.value()!!           ## waits; 100
+print(`Result: ${result}`)
+logged.value()!!                   ## waits until the line is logged
+```
+
+-   **A task where its result is needed is a compile-time error** that names `value()`. This holds for assignment to a variable, field or element of type `T`, for arguments and returned values, for operators, for `!`, `!!` and `or`, for patterns, and for members and elements of the result.
+
+    ```able
+    n: i32 := task                 ## error: write task.value()
+    task + 1                       ## error
+    task or { 0 }                  ## error: write task.value() or { 0 }
+    task.area()                    ## error, unless a method takes the task itself
+    ```
+-   **Conditions:** a task is neither `nil` nor `false`, so it would always be true. A task as a condition, as an operand of `&&` or `||`, or under prefix `!` is an error (§6.11).
+-   **Comparison:** tasks have no `==`. `same(a, b)` tells whether two variables hold the same task (§14.1.5).
+-   **Text:** `print(task)` and `` `${task}` `` give the text `[future]` without waiting.
+-   **Failures:** a failed task fails silently until its `value()` is called, which returns the error. A task that never should fail is checked with `task.value()!!`.
+
+Code loaded at run time follows the same rules; where a type is known only when the code runs, the error is raised there.
+
+### 12.4. Scheduling and Blocking
+
 ##### Scheduler fairness
 
 Runtime schedulers are expected to provide eventual forward progress for runnable tasks, matching the behaviour of the Go runtime. Hosts that already provide pre-emptive scheduling—such as Go—inherit this property automatically and require no additional instrumentation. Cooperative implementations SHOULD emulate the same effect (for example, by yielding after bounded interpreter work or after blocking operations) so user-visible semantics remain aligned across runtimes. Implementations may offer additional test-only executors that enforce deterministic interleavings (e.g., always running the next ready task after a `future_yield()`), but those guarantees are outside the core language contract.
@@ -5687,69 +5715,13 @@ remain synchronous; the suspension is an implementation detail.
 
 ##### Re-entrant waits
 
-`future.value()` may itself be called from within other spawned tasks (and even nested inside additional `value()` calls). Implementations MUST treat these operations as re-entrant:
+`task.value()` may itself be called from within other spawned tasks (and even nested inside additional `value()` calls). Implementations MUST treat these operations as re-entrant:
 
 - If the awaited task has already completed, `value()` returns immediately with the memoized result/error just as it would in top-level code.
 - If the awaited task is still pending, the caller simply blocks until the awaited task resolves. Cooperative executors MUST continue to make progress by either resuming the awaited task inline (e.g., by draining the deterministic queue) or by ensuring it stays scheduled; they may not deadlock merely because the wait originated from another task.
 - Pre-emptive runtimes (e.g., the Go goroutine executor) can rely on the host scheduler, but they must still guarantee that nested waits eventually unblock once the awaited task finishes.
 
 This requirement ensures programs with nested future waits (see the shared re-entrancy fixtures) behave the same way across interpreters and targets.
-
-### 12.3. Future Evaluation Semantics (Implicit Value View)
-
-#### 12.3.1. Implicit Blocking Evaluation
-
-The core feature of `Future T` is its evaluation behavior. When a value of type `Future T` is used in a context requiring a value of type `T` (e.g., assignment, passing as argument, part of an expression), the current thread **blocks** until the associated asynchronous computation completes. The result is memoized: the first evaluation computes the result; subsequent evaluations return the memoized value (or error).
-
-*   If the computation completes successfully with value `v` (type `T`), the evaluation of the `Future T` yields `v`.
-*   If the computation fails (raises an unhandled exception), evaluating the `Future T` re-raises that exception in the evaluating context. Use `rescue` to handle such failures.
-*   If the computation itself returns a `!T` (i.e., the underlying function returns `Error | T`), evaluating the `Future !T` yields that union value unchanged; no implicit wrapping occurs beyond memoization.
-*   Evaluating a `Future void` blocks until completion. If successful, it yields `void`. If the underlying task fails, it raises the exception to the evaluating context.
-*   If the task is cancelled, implicit evaluation raises a `FutureError` that can be handled via `rescue`.
-
-Interaction with `!`:
-
-- Since `Future !T` evaluates to `!T`, the postfix `!` operator can be applied directly to a `Future !T` value. `future_result!` will block until completion, then propagate the `Error` early or return the unwrapped `T`.
-
-#### 12.3.2. Handle View vs Value View
-
-`Future T` is a single value that supports two interpretations:
-
-- **Handle view (explicit):** Any time the expected type is `Future T` (or a supertype such as an interface) the value remains a handle. Method calls like `future.status()`, `future.value()`, and `future.cancel()` use the handle view and do **not** trigger implicit evaluation.
-- **Value view (implicit):** Any time a `T` is required, the value is implicitly evaluated using the rules in §12.3.1.
-
-This distinction allows user code to inspect and control asynchronous tasks without forcing evaluation, while still providing ergonomic “just use the value” semantics when desired.
-
-#### 12.3.3. Example
-
-```able
-fn expensive_calc(n: i32) -> i32 {
-  ## ... time-consuming work ...
-  n * n
-}
-
-future_result: Future i32 = spawn expensive_calc(10)
-future_void: Future void = spawn { log_message("Background log started...") }
-
-print("Spawned tasks...") ## Executes immediately
-
-## Handle view: non-blocking status check
-print(future_result.status())
-
-## Value view: evaluation blocks here until expensive_calc(10) finishes:
-final_value = future_result
-print(`Calculation result: ${final_value}`) ## Prints "Calculation result: 100"
-
-## Evaluation blocks here until the logging block finishes:
-_ = future_void ## Assigning to _ forces evaluation/synchronization
-print("Background log finished.")
-```
-
-### 12.4. Using the Handle View vs the Value View
-
--   **Handle view:** Use `status()`, `value()`, or `cancel()` when you need explicit lifecycle control, non-blocking inspection, or explicit error handling (`!T`).
--   **Value view:** Use implicit evaluation when you just need the result and want the simplest syntax.
--   **Error handling:** The handle view returns `!T` (so you can pattern-match `Error | T`), while implicit evaluation raises on failure/cancellation and is best paired with `rescue`.
 
 ### 12.5. Synchronization Primitives (Crystal-style APIs, Go semantics)
 

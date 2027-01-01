@@ -2337,11 +2337,11 @@
       "detail": "12_03_spawn_future_status_error check: 1 diagnostic(s): exec_12_03_spawn_future_status_error.exec_12_03_spawn_future_status_error: typechecker: cannot access member 'message' on type Unknown | FutureError"
     },
     {
-      "program": "12_04_future_handle_value_view",
+      "program": "12_04_future_value_and_cancel",
       "family": "12_04",
       "stage": "check",
       "general_owner": "typecheck-admission-diagnostics",
-      "detail": "12_04_future_handle_value_view check: 2 diagnostic(s): exec_12_04_future_handle_value_view.exec_12_04_future_handle_value_view: typechecker: cannot access member 'message' on type Unknown | FutureError | exec_12_04_future_handle_value_view.exec_12_04_future_handle_value_view: typechecker: cannot access member 'message' on type Unknown | FutureError"
+      "detail": "12_04_future_value_and_cancel check: 2 diagnostic(s): exec_12_04_future_value_and_cancel.exec_12_04_future_value_and_cancel: typechecker: cannot access member 'message' on type Unknown | FutureError | exec_12_04_future_value_and_cancel.exec_12_04_future_value_and_cancel: typechecker: cannot access member 'message' on type Unknown | FutureError"
     },
     {
       "program": "12_06_await_fairness_cancellation",
@@ -2658,7 +2658,7 @@
         "11_02_bytecode_or_else_basic",
         "11_02_option_result_or_handlers",
         "12_03_spawn_future_status_error",
-        "12_04_future_handle_value_view",
+        "12_04_future_value_and_cancel",
         "12_06_await_fairness_cancellation",
         "14_01_language_interfaces_index_apply_iterable",
         "14_13_regex_named_capture_groups"

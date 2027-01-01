@@ -20,7 +20,7 @@ func (g *gen) arrayWriteContext(name string, initializer ast.Expression, followi
 	defer func() { g.hint, g.hinted = previous, hinted }()
 	var elements []valType
 	note := func(value ast.Expression) {
-		if typ, err := g.inferHandleType(value); err == nil {
+		if typ, err := g.inferType(value); err == nil {
 			elements = append(elements, typ)
 		} else if typ, ok := g.spawnTailStructType(value); ok {
 			elements = append(elements, typ)

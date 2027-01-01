@@ -6,10 +6,12 @@ func (c *Checker) checkPropagationExpression(env *Environment, expr *ast.Propaga
 	bodyDiags, bodyType := c.checkOutcomeOperand(env, expr.Expression, expected)
 	var diags []Diagnostic
 	diags = append(diags, bodyDiags...)
-	bodyType = futureValueView(bodyType)
 	diags = append(diags, c.checkFailureOperand(expr, "'!'", bodyType)...)
 	diags = append(diags, c.checkPropagationReturn(expr, bodyType)...)
 	success := stripOptionOrResultType(c, bodyType)
+	if _, task := taskType(bodyType); task {
+		success = UnknownType{} // reported: nothing waited for its result
+	}
 	c.infer.set(expr, success)
 	return diags, success
 }
@@ -19,9 +21,11 @@ func (c *Checker) checkPropagationExpression(env *Environment, expr *ast.Propaga
 // type, because failures are raised rather than returned.
 func (c *Checker) checkUnwrapExpression(env *Environment, expr *ast.UnwrapExpression, expected Type) ([]Diagnostic, Type) {
 	diags, operand := c.checkOutcomeOperand(env, expr.Expression, expected)
-	operand = futureValueView(operand)
 	diags = append(diags, c.checkFailureOperand(expr, "'!!'", operand)...)
 	success := stripOptionOrResultType(c, operand)
+	if _, task := taskType(operand); task {
+		success = UnknownType{}
+	}
 	c.infer.set(expr, success)
 	return diags, success
 }
@@ -161,7 +165,6 @@ func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpres
 	var diags []Diagnostic
 	exprDiags, exprType := c.checkOutcomeOperand(env, expr.Expression, expected)
 	diags = append(diags, exprDiags...)
-	exprType = futureValueView(exprType)
 	diags = append(diags, c.checkFailureOperand(expr, "'or'", exprType)...)
 
 	successType := stripOptionOrResultType(c, exprType)

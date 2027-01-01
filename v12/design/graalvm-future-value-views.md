@@ -1,5 +1,8 @@
 # Expected future values and serial call stacks
 
+> **2026-12-31:** A task is an ordinary value now: nothing but `value()` (and `await`) turns it into its
+> result (spec 12.3). What this document says about implicit evaluation or a "value view" is history.
+
 Date: 2026-10-27
 Status: retained subset; full v12 and universal native parity remain open
 

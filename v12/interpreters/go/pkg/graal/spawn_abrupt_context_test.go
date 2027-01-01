@@ -44,7 +44,7 @@ func TestSpawnAbruptCapturedFailureIdentity(t *testing.T) {
  print("stored");gate.send(1_i64)
  print(holder.task.value()match{case _:Error=>"failed",case _=>"wrong"});print(counter.n)
  print(holder.task.value()match{case _:Error=>"memoized",case _=>"wrong"});print(counter.n)
- do{value:i64:=holder.task;print(value)}rescue{case err:Boom=>{print(err.code);err.code=19_i64}}
+ do{value:i64:=holder.task.value()!!;print(value)}rescue{case err:Boom=>{print(err.code);err.code=19_i64}}
  print(issue.code)
  }`
 	runSpawnAbruptSource(t, source, "stored\nfailed\n1\nmemoized\n1\n17\n19\n", false)

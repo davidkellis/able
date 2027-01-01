@@ -1,7 +1,7 @@
-package exec_12_04_future_handle_value_view
+package exec_12_04_future_value_and_cancel
 import able.kernel.{Channel}
 
-## Semantics: spawn returns a Future handle with explicit status/value/cancel control; handle vs value view share the same memoized task.
+## Semantics: spawn returns a Future handle with explicit status/value/cancel control; every handle of a task sees the same result.
 
 fn status_name(status) -> String {
   status match {

@@ -62,7 +62,7 @@ func (g *gen) emitPrintArgument(expr ast.Expression) (valType, error) {
 	if found, err := g.emitFormattedDynamic(expr); found || err != nil {
 		return stringType(), err
 	}
-	return g.emitHandle(expr)
+	return g.emitExpr(expr)
 }
 
 func (g *gen) emitInterpolationPart(expr ast.Expression) error {

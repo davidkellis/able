@@ -36,7 +36,6 @@ func (g *gen) scanOpenFor(loop *ast.ForLoop) error {
 	if err := g.scanStmt(declare); err != nil {
 		return err
 	}
-	g.handleMatches[step] = true // an element `Future T` stays a handle (spec 12.3.2)
 	if err := g.scanStmts(body.Body.Body); err != nil {
 		return err
 	}

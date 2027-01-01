@@ -41,10 +41,6 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 	defer g.source(expr)()
 	defer g.inRegion(expr)()
 	defer g.enterTail(expr)()
-	raw := g.rawFuture
-	g.rawFuture = false
-	expected := g.futureExpected
-	g.futureExpected = nil
 	var typ valType
 	var err error
 	if plan, planErr := g.prepareUsingMethodCall(expr); plan != nil || planErr != nil {
@@ -77,13 +73,8 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 	} else {
 		typ, err = g.emitRawExpr(expr)
 	}
-	g.rawFuture = raw
-	g.futureExpected = expected
 	if err == transferredOperand {
 		return valType{kind: kindNever}, nil
-	}
-	if err == nil && !raw && !g.opaqueFutureArguments() {
-		typ, err = g.emitFutureValueView(typ, expr)
 	}
 	if err == nil {
 		if canonical := canonicalOutcome(typ); canonical.kind != typ.kind {
@@ -116,10 +107,6 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 	}
 	defer g.receiverFrame(expr)()
 	defer g.inRegion(expr)()
-	raw := g.rawFuture
-	g.rawFuture = false
-	expected := g.futureExpected
-	g.futureExpected = nil
 	var typ valType
 	var err error
 	if plan, planErr := g.prepareUsingMethodCall(expr); plan != nil || planErr != nil {
@@ -152,13 +139,8 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 	} else {
 		typ, err = g.inferRawType(expr)
 	}
-	g.rawFuture = raw
-	g.futureExpected = expected
 	if err == nil && g.flowNever(expr) {
 		return valType{kind: kindNever}, nil
-	}
-	if err == nil && !raw && !g.opaqueFutureArguments() {
-		typ, err = g.futureValueViewType(typ)
 	}
 	typ = canonicalOutcome(typ)
 	if err == nil && typ.kind == kindPolyFunc && g.hinted && g.hint.kind == kindFunc {

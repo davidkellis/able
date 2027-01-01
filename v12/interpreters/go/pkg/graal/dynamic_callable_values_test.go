@@ -72,7 +72,7 @@ func TestDynamicCallableDefaultsUnitWideAndCharacterContracts(t *testing.T) {
 	}
 }
 
-func TestDynamicCallableArgumentsAreEvaluatedBeforeFutureProjection(t *testing.T) {
+func TestDynamicCallableArgumentsTakeTaskResults(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	source := dynamicIndexProgram("call_future", `
  import able.kernel.{Channel}
@@ -81,7 +81,7 @@ func TestDynamicCallableArgumentsAreEvaluatedBeforeFutureProjection(t *testing.T
  fn first()->Future i64 {spawn {gate.receive();5_i64}}
  fn release()->i64 {gate.send(1);2_i64}`, `
  dynimport index.call_future.producer.{first,release}
- f:=make();task:=first();print(f(task,release()))`)
+ f:=make();task:=first();two:=release();print(f(task.value()!!,two))`)
 	if got := runJar(t, graalJava(t), compileJar(t, "opaque_callable_future_arguments.able", source)); got != "7\n" {
 		t.Fatalf("future argument evaluation order: %q", got)
 	}

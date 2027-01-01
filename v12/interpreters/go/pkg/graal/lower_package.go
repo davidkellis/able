@@ -534,9 +534,6 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	if err := context.prepareForeignDefaults(); err != nil {
 		return nil, err
 	}
-	if err := context.dynamicFutureResults(lowered); err != nil {
-		return nil, err
-	}
 	resultMetadata, err := context.dynamicResultMetadata(lowered, filename)
 	if err != nil {
 		return nil, err

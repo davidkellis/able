@@ -13,14 +13,7 @@ func (g *gen) emitOpenSafeMemberCall(plan *safeMemberCallPlan) (valType, error) 
 	if err := g.emitSemanticValue(value); err != nil {
 		return valType{}, err
 	}
-	if g.openMemberCalls[plan.expr] == nil {
-		name, err := g.openFieldName(plan.member)
-		if err != nil {
-			return valType{}, err
-		}
-		g.a.ldcString(name)
-		g.a.invoke(0xb6, fieldValueClass, "memberReceiver", "(Ljava/lang/String;)"+fieldValueType().descriptor(), true)
-	}
+
 	g.store(plan.receiver.slot, fieldValueType())
 	locals := append([]vinfo(nil), g.a.locals...)
 	present, done := g.fresh("open_safe_present"), g.fresh("open_safe_done")

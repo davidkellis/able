@@ -1,4 +1,4 @@
-## Future T.value() is !T, and `or`, `!` and `!!` see the value of a Future.
+## Future T.value() is !T, and a task whose body gives !T has that same outcome.
 struct Low { n: i32 }
 impl Error for Low { fn message(self: Self) -> String { `low ${self.n}` } fn cause(self: Self) -> ?Error { nil } }
 fn work(n: i32) -> !i32 { if n < 0 { Low { n: n } } else { n * n } }
@@ -18,12 +18,12 @@ fn main() -> void {
   done.value() match { case e: Error => print("error"), case _ => print("done") }
 
   good := spawn work(5)
-  a: i32 := good or { -1 }
+  a: i32 := good.value() or { -1 }
   print(a)
   bad := spawn work(-5)
-  b: i32 := bad or { e => print(e.message()); 0 }
+  b: i32 := bad.value() or { e => print(e.message()); 0 }
   print(b)
-  either := (spawn work(-6)) or { "handled" }
+  either := (spawn work(-6)).value() or { "handled" }
   print(either match { case i: i32 => "value", case s: String => s })
   c: i32 := (spawn work(6)).value() or { -2 }
   print(c)

@@ -13,13 +13,12 @@ import (
 // code gets them only when something it compiles names one of the methods
 // below, through which every such access goes.
 var openFieldEntries = map[string]bool{
-	fieldValueClass + ".field":          true,
-	fieldValueClass + ".dataField":      true,
-	fieldValueClass + ".storedField":    true,
-	fieldValueClass + ".memberReceiver": true,
-	fieldValueClass + ".assignField":    true,
-	nominalFieldsClass + ".$field":      true,
-	"able/prog/OpenCalls.calledField":   true,
+	fieldValueClass + ".field":        true,
+	fieldValueClass + ".dataField":    true,
+	fieldValueClass + ".storedField":  true,
+	fieldValueClass + ".assignField":  true,
+	nominalFieldsClass + ".$field":    true,
+	"able/prog/OpenCalls.calledField": true,
 }
 
 // openFieldUse is what a deadCodePlan knows of these accessors.

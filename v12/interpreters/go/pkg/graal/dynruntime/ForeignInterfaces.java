@@ -321,9 +321,7 @@ public final class ForeignInterfaces {
                 Inventory inventory = inventories.get(captured.getClass());
                 if (inventory.captured.contains(identity)) return selected(captured, inventory, slots, target, caller);
             }
-            // A Future's intrinsic value view is not a foreign nominal object.
-            // Let the caller's required-type probe retry after observing it.
-            if (value.operations() != null && value.operations().observes()) return new Selection(null, null);
+            if (value.value instanceof java.util.concurrent.FutureTask<?>) return new Selection(null, null);
             Object payload = value.value;
             if (payload == null || value.kind != 0) return new Selection(null, null);
             Inventory inventory = inventories.get(payload.getClass());

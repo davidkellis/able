@@ -83,7 +83,6 @@ func typeFits(from, to Type) bool {
 		if targetFuture, ok := to.(FutureType); ok {
 			return invariantTypeEquivalent(future.Result, targetFuture.Result)
 		}
-		return typeFits(future.Result, to)
 	}
 	switch target := to.(type) {
 	case FunctionType:

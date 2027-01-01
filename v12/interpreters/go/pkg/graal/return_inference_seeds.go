@@ -88,7 +88,7 @@ func (g *gen) returnSeedBlock(block *ast.BlockExpression) ([]valType, error) {
 }
 
 func (g *gen) returnSeedExpression(expr ast.Expression) ([]valType, error) {
-	typ, err := g.inferHandleType(expr)
+	typ, err := g.inferType(expr)
 	if err == nil {
 		if typ.kind == kindNever {
 			return nil, nil
@@ -144,7 +144,7 @@ func (g *gen) recordRecursivePartners(expr *ast.BinaryExpression) {
 		if typechecker.UntypedNumericExpression(operand) {
 			continue
 		}
-		typ, err := g.inferHandleType(operand)
+		typ, err := g.inferType(operand)
 		if err == nil {
 			g.returnInference.partners = append(g.returnInference.partners, typ)
 		} else if inner, ok := operand.(*ast.BinaryExpression); ok && waitingForReturn(err) {

@@ -157,6 +157,9 @@ func (g *gen) emitMismatchRaise(prefix, expected string, subject binding) error 
 		if origin := typeOrigin(subject.typ); got == expected && origin != "" {
 			got += " (declared in " + origin + ")"
 		}
+		if !strings.HasPrefix(expected, "Future ") {
+			got += taskHint(subject.typ)
+		}
 		g.a.ldcString(got)
 	}
 	g.a.invoke(0xb6, "java/lang/String", "concat", "(Ljava/lang/String;)Ljava/lang/String;", true)

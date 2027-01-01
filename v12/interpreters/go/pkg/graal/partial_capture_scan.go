@@ -4,21 +4,19 @@ package graal
 // Reserve their locals during scanning so every incoming control-flow edge
 // receives the same initialized slots, including a loop's zero-iteration edge.
 func (g *gen) scanPartialCaptureStage(capture *partialCapture) error {
-	previous, hinted, raw := g.hint, g.hinted, g.rawFuture
-	defer func() { g.hint, g.hinted, g.rawFuture = previous, hinted, raw }()
+	previous, hinted := g.hint, g.hinted
+	defer func() { g.hint, g.hinted = previous, hinted }()
 	want := capture.typ
 	g.hint, g.hinted = want, true
-	defer g.expectFutureValue(want)()
-	g.rawFuture = keepsFutureHandle(want) || want.kind == kindFieldValue
 	var typ valType
 	var err error
 	if capture.generic != nil {
 		g.hinted = false
-		typ, err = g.inferHandleType(capture.expr)
+		typ, err = g.inferType(capture.expr)
 		typ = genericLambdaCallView(typ, capture.generic)
 	} else {
 		leave := g.withoutValueContext()
-		stored, storedErr := g.inferHandleType(capture.expr)
+		stored, storedErr := g.inferType(capture.expr)
 		leave()
 		if storedErr == nil && g.dynamicCallableType(stored).kind == kindPolyFunc {
 			// A generic callable keeps its family carrier until the later

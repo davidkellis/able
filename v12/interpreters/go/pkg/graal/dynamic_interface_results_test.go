@@ -94,13 +94,13 @@ fn main(){
 func TestDynamicInterfaceResultObservesMemoizedFutureLayers(t *testing.T) {
 	entry := sourcePackageEntry(t, `import sourced.defs.{Read}
 dynimport sourced.api.{make,nested,calls,blocked,release}
-fn receive()->Read {make(false)}
+fn receive()->Read {make(false).value()!!}
 fn main(){
- first:Read:=make(false);print(first.read())
- task:Future Read:=make(false);second:Read:=task;print(second.read())
- print(receive().read());last:Read:=nested();print(last.read());print(calls())
- pending:Future Read:=blocked();print("not joined");release();view:Read:=pending;print(view.read())
- do {first:Read=make(true);print("wrong")} rescue {case _:Error=>print("failed")}
+ first:Read:=make(false).value()!!;print(first.read())
+ task:Future Read:=make(false);second:Read:=task.value()!!;print(second.read())
+ print(receive().read());last:Read:=nested().value()!!.value()!!;print(last.read());print(calls())
+ pending:Future Read:=blocked();print("not joined");release();view:Read:=pending.value()!!;print(view.read())
+ do {first=make(true).value()!!;print("wrong")} rescue {case _:Error=>print("failed")}
  print(first.read());print(calls())
 }`, map[string]string{
 		"defs.able": `package defs

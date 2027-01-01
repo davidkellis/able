@@ -93,7 +93,7 @@ fn awaited(n:i64)->Future !i64{spawn{value:!i64:=n;value}}
 fn wrapped(gate:Channel i64)->!(Future i64){task:=spawn{gate.receive() or{raise "closed"}};task}
 `
 	source := `import able.kernel.{Channel}
-fn read(n:i64)->!i64{dynimport outcome.consumer.{awaited};awaited(n)!+1_i64}
+fn read(n:i64)->!i64{dynimport outcome.consumer.{awaited};awaited(n).value()!+1_i64}
 fn handle(gate:Channel i64)->!(Future i64){dynimport outcome.consumer.{wrapped};wrapped(gate)!}
 fn main(){` + outcomeDefinition(producer) + `
  print(read(7_i64) or {err=>raise err})

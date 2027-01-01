@@ -186,34 +186,6 @@ func blockFree(block *ast.BlockExpression) []string {
 	return names
 }
 
-func (g *gen) joinFuture(resultType valType) error {
-	start, end, failed, done := g.fresh("future_wait"), g.fresh("future_waited"), g.fresh("future_wait_failed"), g.fresh("future_value")
-	g.a.label(start)
-	g.a.invoke(0xb8, futuresClass, "value", "(L"+futureClass+";)Ljava/lang/Object;", false)
-	g.a.label(end)
-	if err := g.decodeFuturePayload(resultType, nil); err != nil {
-		return err
-	}
-	result := append([]vinfo(nil), g.a.stack...)
-	g.a.gotoLabel(done)
-	failureClass := futuresClass + "$Failure"
-	g.a.setStack([]vinfo{{kind: vtObject, class: failureClass}})
-	g.a.label(failed)
-	g.a.invoke(0xb6, "java/lang/Throwable", "getMessage", "()Ljava/lang/String;", true)
-	g.a.astore(g.scratchRef, "java/lang/String")
-	g.a.newObject(futureErrorClass)
-	g.a.dup()
-	g.a.invoke(0xb7, futureErrorClass, "<init>", "()V", true)
-	g.a.dup()
-	g.a.aload(g.scratchRef)
-	g.a.putfield(futureErrorClass, "details", "Ljava/lang/String;")
-	g.wrapRaised()
-	g.a.handlers = append(g.a.handlers, exRange{start: start, end: end, handler: failed, catch: failureClass})
-	g.a.setStack(result)
-	g.a.label(done)
-	return nil
-}
-
 func spawnInitDesc(site spawnSite) string {
 	var b strings.Builder
 	b.WriteByte('(')

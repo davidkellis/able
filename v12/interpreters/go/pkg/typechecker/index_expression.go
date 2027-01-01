@@ -129,6 +129,9 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 		if note == "" {
 			note = ": no Index implementation is in scope"
 		}
+		if advice := taskNote(expr.Object, objectType); advice != "" {
+			note = advice
+		}
 		diags = append(diags, Diagnostic{
 			Message: fmt.Sprintf("typechecker: cannot index into type %s%s", typeName(objectType), note),
 			Node:    expr.Object,

@@ -52,7 +52,7 @@ func TestDynamicIndexViewsFollowFieldsAndFutures(t *testing.T) {
  fn later()->Future (Array i64) {spawn {[29_i64]}}`, `
  value:=make();print((value or {err=>raise err}).items[0])
  dynimport index.nested.producer.{later}
- task:=later();print(task[0]);print(task[0])`)
+ task:=later();print(task.value()!![0]);print(task.value()!![0])`)
 	if got := runJar(t, graalJava(t), compileJar(t, "open_nested_index.able", source)); got != "17\n29\n29\n" {
 		t.Fatalf("nested dynamic Index views: %q", got)
 	}
@@ -67,7 +67,7 @@ func TestDynamicIndexOfFutureKeepsHandle(t *testing.T) {
  fn release()->void {gate.send(1)}`, `
  dynimport index.future.producer.{release}
  tasks:=make();task:=tasks[0] or {err=>raise err};print("stored");release()
- print(task+1_i64);handle:Future i64:=task;print(handle.value())`)
+ print(task.value()!!+1_i64);handle:Future i64:=task;print(handle.value())`)
 	if got := runJar(t, graalJava(t), compileJar(t, "open_future_elements.able", source)); got != "stored\n32\n31\n" {
 		t.Fatalf("indexed Future handle: %q", got)
 	}
@@ -120,7 +120,7 @@ func TestDynamicOpaqueOutcomesHandleReturnedValuesOnly(t *testing.T) {
  dynimport index.outcomes.producer.{absent,false_value,raised,later}
  missing:=absent();print(missing or {41_i64});boolean:=false_value();print(boolean or {true})
  do {print(raised() or {73_i64})} rescue {case _:Error=>print("raised")}
- task:=later();print(task or {err=>"future:"+err.message()})
+ task:=later();print(task.value() or {err=>"future:"+err.message()})
  fn propagate()->!i64 {dynimport index.outcomes.producer.{make};value:=make();value!}
  print(propagate() or {err=>"prop:"+err.message()})`)
 	want := "handled:missing\n41\nfalse\nraised\nfuture:missing\nprop:missing\n"

@@ -69,9 +69,7 @@ func (g *gen) outcomeFailures(typ valType) (nilFailure, errorFailure bool) {
 }
 
 func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
-	if g.hinted && expectsFutureHandle(g.hint) {
-		g.markHandleOutcome(expr)
-	}
+
 	if g.orScanned[expr] {
 		return nil
 	}
@@ -89,8 +87,6 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 	if err := g.scanExpr(expr.Expression); err != nil {
 		return err
 	}
-	previous := g.rawFuture
-	g.rawFuture = g.orHandles[expr]
 	var inner valType
 	var err error
 	if g.directDynamicResult(expr.Expression) {
@@ -98,7 +94,6 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 	} else {
 		inner, err = g.inferType(expr.Expression)
 	}
-	g.rawFuture = previous
 	leave()
 	leave = func() {}
 	if err != nil {
@@ -154,7 +149,7 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 		}
 		if info.local != "" {
 			fallback := ast.ID(info.fallbackName)
-			typ, err := g.inferHandleType(fallback)
+			typ, err := g.inferType(fallback)
 			if err != nil {
 				if g.fns[info.fallbackName] != nil || g.generics[info.fallbackName] != nil {
 					return err

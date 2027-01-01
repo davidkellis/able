@@ -108,7 +108,7 @@ func (g *gen) protocolUnary(expr *ast.UnaryExpression) (*callableCandidate, valT
 	}
 	candidate, err := g.protocolMethod(typ, protocol.iface, protocol.method, nil, expr)
 	if err == nil && candidate == nil {
-		err = g.fail(expr, "'%s' has no implementation for %s", expr.Operator, typ)
+		err = g.fail(expr, "'%s' has no implementation for %s%s", expr.Operator, typ, taskHint(typ))
 	}
 	return candidate, typ, true, err
 }

@@ -46,7 +46,7 @@ func (g *gen) nativeArrayInterfaceCall(expr ast.Expression) (ast.Expression, err
 	default:
 		return nil, nil
 	}
-	receiver, err := g.inferHandleType(call.Arguments[0])
+	receiver, err := g.inferType(call.Arguments[0])
 	if err != nil || receiver.kind != kindArray && (method.Name == "hash" || !g.structuralEquality(member.Object, receiver, method.Name)) {
 		return nil, nil
 	}
@@ -73,7 +73,7 @@ func (g *gen) structuralEqualityMethod(call *ast.FunctionCall, member *ast.Membe
 	if _, found, err := g.namedImplementationNamespace(member.Object); found || err != nil {
 		return nil, nil
 	}
-	receiver, err := g.inferHandleType(member.Object)
+	receiver, err := g.inferType(member.Object)
 	name := member.Member.(*ast.Identifier).Name
 	if err != nil || !g.structuralEquality(member, receiver, name) {
 		return nil, nil
@@ -103,7 +103,7 @@ func (g *gen) nativeArrayHashMethod(call *ast.FunctionCall, member *ast.MemberAc
 	if _, found, err := g.qualifiedInterfaceNamespace(member.Object); found || err != nil {
 		return nil, nil
 	}
-	receiver, err := g.inferHandleType(member.Object)
+	receiver, err := g.inferType(member.Object)
 	if err != nil || receiver.kind != kindArray {
 		return nil, nil
 	}

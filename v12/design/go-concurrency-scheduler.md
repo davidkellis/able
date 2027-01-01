@@ -96,7 +96,7 @@ Focused Go coverage includes:
 - `interpreter_await_test.go` and bytecode async ordering tests: await,
   cancellation, and bytecode scheduling behavior.
 - Executable fixtures `12_02_future_fairness_cancellation`,
-  `12_03_spawn_future_status_error`, `12_04_future_handle_value_view`,
+  `12_03_spawn_future_status_error`, `12_04_future_value_and_cancel`,
   `12_06_await_fairness_cancellation`, and `12_09_nested_spawn_native_context`.
 
 The compiler emits an equivalent executor/runtime surface. Its generated

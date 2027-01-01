@@ -136,7 +136,7 @@ func (g *gen) generatorArgumentError(sig *fnSig, name string, args []ast.Express
 		return g.fail(nil, "generator %s takes no type arguments", name)
 	}
 	got := "another type"
-	if typ, err := g.inferHandleType(args[0]); err == nil {
+	if typ, err := g.inferType(args[0]); err == nil {
 		got = typ.String()
 	}
 	return g.fail(args[0], "generator yields %s, got %s", sig.params[1].String(), got)

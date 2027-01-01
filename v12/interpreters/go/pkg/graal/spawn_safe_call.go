@@ -134,7 +134,7 @@ func (g *gen) emitSafeSpawnCall(plan *safeSpawnCallPlan) error {
 	}
 	prefix := append([]vinfo(nil), g.a.stack...)
 	leave := g.safeMemberReceiverScope(member.member)
-	value, err := g.emitHandle(member.member.Object)
+	value, err := g.emitExpr(member.member.Object)
 	leave()
 	if err != nil {
 		return err

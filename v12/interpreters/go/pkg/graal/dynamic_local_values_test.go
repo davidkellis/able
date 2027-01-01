@@ -86,8 +86,8 @@ func TestDynamicLocalFutureStorageKeepsHandle(t *testing.T) {
  dynimport locals.futures.{make,release}
  task:=make();print("stored")
  handle:Future i64:=task
- release();print(task==7_i64);print(task+2_i64)
- print(handle.status() match {case Resolved=>true,case _=>false});print(task==7_i64)
+ release();print(task.value()!!==7_i64);print(task.value()!!+2_i64)
+ print(handle.status() match {case Resolved=>true,case _=>false});print(task.value()!!==7_i64)
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "dynamic_local_future.able", source)); got != "stored\ntrue\n9\ntrue\ntrue\n" {
 		t.Fatalf("stored future handle: %q", got)

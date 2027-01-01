@@ -15,14 +15,14 @@ func (g *gen) awaitCollection(expr *ast.AwaitExpression) (ast.Expression, error)
 	if _, literal := expr.Expression.(*ast.ArrayLiteral); literal {
 		return expr.Expression, nil
 	}
-	typ, err := g.inferHandleType(expr.Expression)
+	typ, err := g.inferType(expr.Expression)
 	if err != nil || typ.kind == kindArray {
 		return expr.Expression, err
 	}
 	element, known := g.iteratorValueElement(typ)
 	if !known {
 		produced := ast.NewFunctionCall(constructMember(expr.Expression, "Iterable", "iterator"), nil, nil, false)
-		iterator, err := g.inferHandleType(produced)
+		iterator, err := g.inferType(produced)
 		if err != nil {
 			return nil, g.fail(expr, "await iterable needs an Iterator: %v", err)
 		}

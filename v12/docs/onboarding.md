@@ -344,8 +344,8 @@ process := fn() -> String {
 # Start async task
 handle := spawn fetch_data("http://example.com")
 
-# Wait for result (handle errors with else)
-data := handle.value() else { err => `failed: ${err.message()}` }
+# Wait for the result (handle errors with or)
+data := handle.value() or { err => `failed: ${err.message()}` }
 
 # Async block
 result := spawn do {

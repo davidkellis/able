@@ -26,10 +26,10 @@ fn main() {
   broken := spawn fail()
   broken.value()
   print(describe(broken.status()))
-  do { _ = broken; print("not reached") } rescue { case _: Error => print("raised") }
+  do { _ = broken.value()!!; print("not reached") } rescue { case _: Error => print("raised") }
   number := 5
-  number = spawn one()
+  number = (spawn one()).value()!!
   print(number + 1)
   shape := spawn make()
-  print(shape.area())
+  print(shape.value()!!.area())
 }

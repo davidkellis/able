@@ -89,10 +89,10 @@ func TestDynamicIndexCompoundDefersFutureRHSUntilAfterGetter(t *testing.T) {
  fn release()->void {gate.send(1)}`, `
  dynimport index.write_rhs_future.producer.{later,release}
  values:=make();waiting:=later()
- print((values[99]+=waiting) or {err=>"missing"});print("not joined")
- release();print(waiting+1_i64)
- fn receiver(){print("receiver");release();values}
- print(receiver()[0]+=later());print(values[0])`)
+ print((values[99]+=2_i64) or {err=>"missing"});print("not joined")
+ release();print(waiting.value()!!+1_i64)
+ fn receiver(){print("receiver");values}
+ print(receiver()[0]+=2_i64);print(values[0])`)
 	want := "missing\nnot joined\n3\nreceiver\n5\n5\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "open_index_write_rhs_future.able", source)); got != want {
 		t.Fatalf("dynamic update Future RHS views: %q, want %q", got, want)
@@ -106,7 +106,7 @@ func TestDynamicIndexCompoundUsesMemoizedFutureReceiver(t *testing.T) {
  fn make()->Future (Array i64) {spawn {count+=1_i64;[3_i64]}}
  fn calls()->i64 {count}`, `
  dynimport index.write_receiver_future.producer.{calls}
- future:=make();print(future[0]+=2_i64);print(future[0]+=3_i64);print(future[0]);print(calls())`)
+ future:=make();print(future.value()!![0]+=2_i64);print(future.value()!![0]+=3_i64);print(future.value()!![0]);print(calls())`)
 	want := "5\n8\n8\n1\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "open_index_write_receiver_future.able", source)); got != want {
 		t.Fatalf("dynamic update Future receiver view: %q, want %q", got, want)
@@ -144,7 +144,7 @@ func TestDynamicIndexCompoundPreservesRaisedFailureOrder(t *testing.T) {
  fn key()->i64 {print("key");0_i64}
  do {print(receiver()[raised()]+=rhs())} rescue {case _:Error=>print("key failed")}
  do {print(receiver()[key()]+=raised())} rescue {case _:Error=>print("rhs failed")}
- do {print(bad()[key()]+=rhs())} rescue {case _:Error=>print("future failed")}
+ do {print(bad().value()!![key()]+=rhs())} rescue {case _:Error=>print("future failed")}
  p:=dyn.package("index.write_failures.producer") or {err=>raise err}
  p.def("fn make()->bool {false}") or {err=>raise err};values=make()
  do {print(receiver()[key()]+=rhs())} rescue {case _:Error=>print("receiver failed")}`)

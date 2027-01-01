@@ -1,5 +1,8 @@
 # Dynamic indexed compound updates
 
+> **2026-12-31:** A task is an ordinary value now: nothing but `value()` (and `await`) turns it into its
+> result (spec 12.3). What this document says about implicit evaluation or a "value view" is history.
+
 The preceding compiler reads unknown receivers but rejects indexed compound
 updates in runtime-defined functions. Sections 6.10 and 14.1.1 require those
 updates to preserve the native operation order and result. This addition uses

@@ -64,8 +64,8 @@ fn leaf(n:i64)->i64 {n+1}
 fn main() {
   failed:=spawn divide(0)
   print("created")
-  print(failed rescue {case err:DivisionByZeroError=>11_i64})
-  print(failed rescue {case err:DivisionByZeroError=>12_i64})
+  print(failed.value()!! rescue {case err:DivisionByZeroError=>11_i64})
+  print(failed.value()!! rescue {case err:DivisionByZeroError=>12_i64})
   finished:=spawn leaf(4)
   finished.cancel()
   print(finished.value())
@@ -79,7 +79,7 @@ func TestInlineFutureRestoresParentContext(t *testing.T) {
 	source := `fn leaf(n:i64)->i64 {n+1}
 fn parent()->i64 {
   child:=spawn leaf(4)
-  x:i64:=child
+  x:i64:=child.value()!!
   if future_cancelled() {0_i64} else {x}
 }
 fn main() {

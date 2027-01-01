@@ -3,7 +3,7 @@ package graal
 import "testing"
 
 func TestNativeReadOutcomeTruthUsesPayload(t *testing.T) {
- source := `fn bool_truth(value:!bool)->i64 {if value {1} else {0}}
+	source := `fn bool_truth(value:!bool)->i64 {if value {1} else {0}}
 fn optional_truth(value:?bool)->i64 {if value {1} else {0}}
 fn nested_truth(value:!(?bool))->i64 {if value {1} else {0}}
 fn main(){
@@ -16,6 +16,8 @@ fn main(){
  print(if options[0] {1} else {0});print(if options[1] {1} else {0});print(if options[2] {1} else {0});print(if options[99] {1} else {0})
  print(50_i64 + (if values[0] {1_i64} else {0_i64}))
 }`
- want := "0\n1\n0\n0\n1\n0\n0\n1\n0\n1\n0\n0\n1\n0\n0\n1\n0\n0\n51\n"
- if got:=runJar(t,graalJava(t),compileJar(t,"outcome_truth.able",source));got!=want {t.Fatalf("truth %q, want %q",got,want)}
+	want := "0\n1\n1\n0\n1\n1\n0\n1\n0\n1\n0\n0\n1\n0\n0\n1\n0\n1\n51\n"
+	if got := runJar(t, graalJava(t), compileJar(t, "outcome_truth.able", source)); got != want {
+		t.Fatalf("truth %q, want %q", got, want)
+	}
 }

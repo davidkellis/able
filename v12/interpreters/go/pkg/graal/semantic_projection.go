@@ -147,9 +147,7 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 	if mode == projectionAssignmentOutcome {
 		result = outcomeType(kindResult, want)
 	}
-	retry, mismatch := context.fresh("semantic_required_type"), context.fresh("semantic_type_mismatch")
 	entry := append([]vinfo(nil), a.locals...)
-	a.label(retry)
 	total := false
 	for _, attempt := range projectionAttempts(want) {
 		target := attempt.target
@@ -209,22 +207,17 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 		}
 	}
 	if !total {
-		// Expected union/interface/handle alternatives have priority over an
-		// implicit value view. Retry after one observation, preserving inner tasks.
-		a.aload(0)
-		a.invoke(0xb6, fieldValueClass, "observedLayer", "()"+fieldValueType().descriptor(), true)
-		a.dup()
-		a.ifNull(mismatch)
-		a.astore(0, fieldValueClass)
-		a.gotoLabel(retry)
-		a.setStack([]vinfo{fieldValueType().vinfo()})
-		a.label(mismatch)
-		a.popCat1()
-		message := "open value does not match " + want.String()
+		pushMessage := func() {
+			a.ldcString("open value does not match " + want.String())
+			a.aload(0)
+			a.aconstNull()
+			a.checkcast(fieldValueClass)
+			a.invoke(0xb8, fieldValueClass, "mismatch", taskMismatchDesc(), false)
+		}
 		if mode == projectionAssignmentMarker {
 			a.newObject(assignmentMismatchClass)
 			a.dup()
-			a.ldcString(message)
+			pushMessage()
 			a.invoke(0xb7, assignmentMismatchClass, "<init>", "(Ljava/lang/String;)V", true)
 			a.athrow()
 		} else if mode == projectionAssignmentOutcome {
@@ -232,12 +225,12 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 			a.dup()
 			a.invoke(0xb7, "able/prog/MessageError", "<init>", "()V", true)
 			a.dup()
-			a.ldcString(message)
+			pushMessage()
 			a.putfield("able/prog/MessageError", "message", "Ljava/lang/String;")
 			context.packFailure()
 			a.areturn()
 		} else {
-			a.ldcString(message)
+			pushMessage()
 			context.emitMatchRaise()
 		}
 	}

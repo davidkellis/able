@@ -39,7 +39,6 @@ func (g *gen) truthy(typ valType) {
 	}
 	switch typ.kind {
 	case kindFieldValue:
-		g.a.invoke(0xb6, fieldValueClass, "valueView", "()"+fieldValueType().descriptor(), true)
 		g.a.getfield(fieldValueClass, "truth", "Z")
 	case kindOption, kindResult:
 		g.truthyOutcome(typ)
@@ -68,50 +67,9 @@ func (g *gen) emitCondition(expr ast.Expression) error {
 	defer func() { g.conditionAssignment = previous }()
 	typ, err := g.emitExpr(expr)
 	if err == nil {
-		err = g.emitTruthValue(typ, expr)
+		g.truthy(typ)
 	}
 	return err
-}
-
-func (g *gen) emitTruthValue(typ valType, at ast.Node) error {
-	value, err := g.emitBooleanValueView(typ, at)
-	if err == nil {
-		g.truthy(value)
-	}
-	return err
-}
-
-func (g *gen) emitBooleanValueView(typ valType, at ast.Node) (valType, error) {
-	for {
-		view, err := g.emitFutureValueView(typ, at)
-		if err != nil {
-			return valType{}, err
-		}
-		if view.same(typ) {
-			return typ, nil
-		}
-		typ = view
-	}
-}
-
-func (g *gen) booleanOperandType(expr ast.Expression) (valType, error) {
-	typ, err := g.inferType(expr)
-	for err == nil {
-		view, viewErr := g.futureValueViewType(typ)
-		if viewErr != nil || view.same(typ) {
-			return view, viewErr
-		}
-		typ = view
-	}
-	return typ, err
-}
-
-func (g *gen) emitBooleanOperand(expr ast.Expression) (valType, error) {
-	typ, err := g.emitExpr(expr)
-	if err != nil {
-		return valType{}, err
-	}
-	return g.emitBooleanValueView(typ, expr)
 }
 
 func emitTruthClass() ([]byte, error) {

@@ -8,7 +8,7 @@ import (
 )
 
 // An open numeric value selects the ordinary primitive cast lowerer. The
-// producer runs once; a Future value is observed before choosing its leaf.
+// producer runs once.
 func (g *gen) emitDynamicNumericCast(target valType, at ast.Node) error {
 	sum := sha256.Sum256([]byte(typeIdentity(target)))
 	class := fmt.Sprintf("able/prog/DynamicCast_%x", sum[:12])
@@ -35,9 +35,6 @@ func (g *gen) emitDynamicNumericCast(target valType, at ast.Node) error {
 func (g *gen) dynamicNumericCastHelper(class string, target valType, at ast.Node) ([]byte, error) {
 	pool := newConstPool()
 	a, context := g.dynamicOperatorFrame(pool)
-	a.aload(0)
-	a.invoke(0xb6, fieldValueClass, "valueView", "()"+fieldValueType().descriptor(), true)
-	a.astore(0, fieldValueClass)
 	entry := append([]vinfo(nil), a.locals...)
 	for _, actual := range fieldPatternPrimitives() {
 		if !actual.numeric() || actual.character {

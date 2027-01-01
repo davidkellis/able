@@ -28,7 +28,7 @@ func (g *gen) matchArmType(expr *ast.MatchExpression, clause *ast.MatchClause) (
 	if clause.Guard != nil && g.statementTerminates(clause.Guard) {
 		return valType{kind: kindNever}, nil
 	}
-	return g.inferHandleType(clause.Body)
+	return g.inferType(clause.Body)
 }
 
 func (g *gen) scanBlockArm(block *ast.BlockExpression) error {

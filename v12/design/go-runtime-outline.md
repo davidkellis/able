@@ -109,7 +109,7 @@ Adopt Go primitives while keeping observable semantics identical to the spec:
   - `error` channel or field carrying `FutureError`
   - synchronization via `sync.Mutex` + `sync.Cond` for deterministic blocking semantics
 - Cancellation: store a `cancelRequested` flag and expose `Cancel()`; cooperative checks happen via `future_cancelled()` native function.
-- Memoize the result on first completion so repeated `value()` calls and implicit evaluations reuse the cached value/error.
+- Memoize the result on first completion so repeated `value()` calls reuse the cached value/error.
 - Provide scheduler utilities similar to TypeScript’s cooperative queue so unit tests remain deterministic (e.g., maintain an internal run loop when evaluating top-level expressions). Evaluate whether a simple goroutine launch with buffered channels is sufficient or if a custom scheduler is needed to preserve ordering.
 
 Helper natives:

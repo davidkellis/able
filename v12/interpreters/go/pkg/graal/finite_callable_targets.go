@@ -15,7 +15,7 @@ func (g *gen) finiteCallableTarget(expr ast.Expression, family string) *genericL
 	}
 	leave := g.withoutValueContext()
 	defer leave()
-	typ, err := g.inferHandleType(expr)
+	typ, err := g.inferType(expr)
 	if err != nil || typ.kind != kindPolyFunc || typ.class != family {
 		return nil
 	}

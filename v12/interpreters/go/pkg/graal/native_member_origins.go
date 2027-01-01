@@ -24,7 +24,7 @@ func (g *gen) noteNativeMemberOrigin(local binding, expr ast.Expression) {
 	if _, ok := member.Member.(*ast.Identifier); !ok {
 		return
 	}
-	value, err := g.inferHandleType(member.Object)
+	value, err := g.inferType(member.Object)
 	if err != nil || !g.openFieldReceiver(value) {
 		return
 	}

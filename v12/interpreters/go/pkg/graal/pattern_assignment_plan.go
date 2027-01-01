@@ -359,7 +359,7 @@ func (g *gen) scanPendingPatternWrite(expr *ast.AssignmentExpression) (bool, err
 	if err := g.scanExpr(expr.Right); err != nil {
 		return true, err
 	}
-	typ, err := g.inferHandleType(expr.Right)
+	typ, err := g.inferType(expr.Right)
 	if err == nil {
 		err = g.resolvePendingPatternBinding(id.Name, typ, expr.Operator)
 	}

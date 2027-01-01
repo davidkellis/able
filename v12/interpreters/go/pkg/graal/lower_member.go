@@ -72,7 +72,7 @@ func (g *gen) loadedMemberType(obj valType, expr *ast.MemberAccessExpression) (v
 		return g.stringFieldType(expr)
 	}
 	if obj.kind != kindStruct {
-		return valType{}, g.fail(expr, "field access requires a struct")
+		return valType{}, g.fail(expr, "field access requires a struct%s", taskHint(obj))
 	}
 	layout := g.layoutByClass(obj.class)
 	if layout == nil {
@@ -111,7 +111,7 @@ func (g *gen) emitLoadedMember(expr *ast.MemberAccessExpression, obj valType) (v
 		return g.emitStringField(expr)
 	}
 	if obj.kind != kindStruct {
-		return valType{}, g.fail(expr, "field access requires a struct")
+		return valType{}, g.fail(expr, "field access requires a struct%s", taskHint(obj))
 	}
 	layout := g.layoutByClass(obj.class)
 	if layout == nil {

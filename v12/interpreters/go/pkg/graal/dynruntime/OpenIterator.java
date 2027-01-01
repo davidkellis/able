@@ -21,8 +21,7 @@ public final class OpenIterator {
         view = receiver.operations();
     }
 
-    public static FieldValue open(FieldValue raw) {
-        FieldValue value = raw.valueView();
+    public static FieldValue open(FieldValue value) {
         return new FieldValue(start(value), "open iterator", 0, false, true, null, null);
     }
 
@@ -43,7 +42,7 @@ public final class OpenIterator {
             FieldValue plain = new FieldValue(value.value, value.identity, value.kind, value.unsigned, value.truth, null, value.value);
             if (known != null) return start(plain.withValueView(known), known);
         }
-        throw new KernelFailure("TypeError", "for requires an Iterator or Iterable, got " + DynSemanticTypes.label(value));
+        throw new KernelFailure("TypeError", FieldValue.mismatch("for requires an Iterator or Iterable, got " + DynSemanticTypes.label(value), value, null));
     }
 
     private static OpenIterator start(FieldValue value, FieldValue.ValueView view) {
@@ -53,7 +52,7 @@ public final class OpenIterator {
         if (bounds != null) return new OpenIterator(Source.RANGE, value).range(bounds);
         if (view.iterates()) return new OpenIterator(Source.ITERATOR, value);
         FieldValue iterator = view.iterator(value);
-        return iterator == null ? null : start(iterator.valueView());
+        return iterator == null ? null : start(iterator);
     }
 
     private OpenIterator range(long[] bounds) {

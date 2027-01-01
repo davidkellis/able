@@ -1,5 +1,8 @@
 # Actual dynamic results in comparisons
 
+> **2026-12-31:** A task is an ordinary value now: nothing but `value()` (and `await`) turns it into its
+> result (spec 12.3). What this document says about implicit evaluation or a "value view" is history.
+
 A dynamically imported function has no statically known result type. The previous
 compiler guessed an integer carrier for `read() != "changed"`, then rejected the
 comparison even when the installed read returned String. Both Go interpreters

@@ -18,7 +18,7 @@ fn next(value:Index u8 i64)->!i64 {value[2]! + 1}
 fn main() {
  b:=Box {value:7};view:Index u8 i64 := b
  print(b[3]);print(view[4]);print(next(view))
- print(!b[255]);print(b[255] or {99_i64})
+ print(b[255] match {case _:Error=>true,case _=>false});print(b[255] or {99_i64})
  b[255] match {case p:Problem=>print(p.code),case _=>print("bad")}
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "index_protocol.able", source)); got != "10\n11\n10\ntrue\n99\n17\n" {

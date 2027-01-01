@@ -45,7 +45,7 @@ func (g *gen) boundCallable(mem *ast.MemberAccessExpression) (*partialPlan, erro
 	if plan, err := g.staticCallableValue(mem, nil, nil, true); plan != nil || err != nil {
 		return plan, err
 	}
-	value, err := g.inferHandleType(mem.Object)
+	value, err := g.inferType(mem.Object)
 	if err != nil {
 		return nil, nil
 	}
@@ -173,7 +173,7 @@ func (g *gen) partialMember(mem *ast.MemberAccessExpression, value valType, args
 		// A complete context also supplies generic interface method arguments.
 		params := make([]valType, len(args))
 		for i, arg := range args {
-			typ, err := g.inferHandleType(arg)
+			typ, err := g.inferType(arg)
 			if err != nil {
 				return nil, err
 			}

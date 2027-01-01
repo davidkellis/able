@@ -1,5 +1,5 @@
 {
-  "description": "Future.value() is !T, and or reads the value of a Future",
+  "description": "Future.value() is !T; a task whose body gives !T has that same outcome",
   "expect": {
     "stdout": [
       "x",

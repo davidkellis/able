@@ -1,5 +1,5 @@
 {
-  "description": "Future handles survive indexed propagation and typed outcome handling; Boolean value contexts observe tasks, including dynamic results, redefinition, failure and cancellation",
+  "description": "Tasks survive indexed propagation and typed outcome handling; conditions take value(), including of runtime-defined functions through redefinition, failure and cancellation",
   "expect": {
     "stdout": [
       "pending",

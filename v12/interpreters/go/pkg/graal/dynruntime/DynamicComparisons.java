@@ -55,13 +55,13 @@ public final class DynamicComparisons {
         return compare(a, b, op, null);
     }
     public static boolean compare(FieldValue a, FieldValue b, String op, String defaultInteger) {
-        a = a.valueView();
         boolean equality = op.equals("==") || op.equals("!=");
         if (a.kind == 0 && (b.kind != 6 || !a.carriesOutcome())) {
             int result = FieldValue.compare(a, b, op);
             if (result != 2) return result != 0;
         }
-        b = b.valueView();
+        if ((a.isTask() || b.isTask()) && a.kind != 6 && b.kind != 6)
+            throw new KernelFailure("ComparisonError", FieldValue.mismatch("'" + op + "' does not work on a task", a, b));
         a = literal(a, b, defaultInteger);
         b = literal(b, a, defaultInteger);
         if (a.kind == 6 || b.kind == 6) {

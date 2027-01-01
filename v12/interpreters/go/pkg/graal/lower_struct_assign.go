@@ -305,7 +305,6 @@ func (g *gen) emitDestructureAs(expr *ast.AssignmentExpression, use destructureU
 		return g.fail(expr, "missing pattern subject")
 	}
 	restoreArray := g.emptyArrayTarget(expr, pattern)
-	restore := g.expectFutureValue(subject.typ)
 	var got valType
 	var err error
 	var flow *matchFlow
@@ -327,7 +326,6 @@ func (g *gen) emitDestructureAs(expr *ast.AssignmentExpression, use destructureU
 	} else {
 		got, err = g.emitExpr(expr.Right)
 	}
-	restore()
 	restoreArray()
 	g.dynamicGenericExpected = previousExpected
 	if err != nil {
@@ -371,9 +369,7 @@ func (g *gen) emitDestructureAs(expr *ast.AssignmentExpression, use destructureU
 			assigned := g.assignedPatternValue(expr)
 			g.load(assigned.slot, assigned.typ)
 			if use == destructureCondition {
-				if err := g.emitTruthValue(assigned.typ, expr); err != nil {
-					return err
-				}
+				g.truthy(assigned.typ)
 			}
 		}
 		g.a.gotoLabel(done)

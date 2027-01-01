@@ -49,7 +49,7 @@ func (g *gen) callbackStoreInputs(assignment *ast.AssignmentExpression) ([]valTy
 		return callbackContractInputs(typed.TypeAnnotation, g.structs, g.ifaces, g.subst, map[any]bool{})
 	}
 	if member, ok := assignment.Left.(*ast.MemberAccessExpression); ok {
-		if typ, err := g.inferHandleType(member); err == nil {
+		if typ, err := g.inferType(member); err == nil {
 			return callbackValueInputs(typ)
 		}
 	}

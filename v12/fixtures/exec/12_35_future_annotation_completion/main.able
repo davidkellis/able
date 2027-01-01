@@ -18,7 +18,7 @@ fn main()->void {
  cancel_and_continue(retained)
  gate.close()
  done:Future i64 := spawn {17_i64}
- value:i64 := done
+ value:i64 := done.value()!!
  print(value)
  print(done.cancel()==void)
  boolean:Future bool := spawn {false}

@@ -143,7 +143,7 @@ func (g *gen) inferGeneratorElement(literal *ast.IteratorLiteral) (valType, erro
 		}
 		if inferErr == nil {
 			var typ valType
-			typ, inferErr = probe.inferHandleType(call.Arguments[0])
+			typ, inferErr = probe.inferType(call.Arguments[0])
 			types = append(types, typ)
 		}
 		return false

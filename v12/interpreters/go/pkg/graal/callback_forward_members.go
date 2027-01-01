@@ -20,7 +20,7 @@ func (p *callbackInputProbe) forwardedMemberInputs(g *gen, member *ast.MemberAcc
 			}
 		}
 	}
-	value, err := g.inferHandleType(member.Object)
+	value, err := g.inferType(member.Object)
 	if err != nil || value.kind == kindNever {
 		return nil, false
 	}

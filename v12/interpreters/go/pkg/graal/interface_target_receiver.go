@@ -6,15 +6,6 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
-// projectedReceiver is the type a method call converts its receiver to when
-// the receiver's own type does not have the method.
-func (g *gen) projectedReceiver(typ valType, mem *ast.MemberAccessExpression, call *ast.FunctionCall) (valType, error) {
-	if typ.kind == kindFuture {
-		return g.evaluatedFutureReceiver(typ, mem, call)
-	}
-	return g.interfaceTargetReceiver(typ, mem, call)
-}
-
 // interfaceTargetReceiver finds the interface through which a concrete value
 // reaches a method: `impl Iterable T for Iterator T` gives every type that
 // implements Iterator the methods of Iterable (spec 9.4), so

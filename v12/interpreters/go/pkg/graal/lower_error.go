@@ -1,8 +1,6 @@
 package graal
 
 import (
-	"slices"
-
 	"able/interpreter-go/pkg/ast"
 )
 
@@ -17,7 +15,6 @@ type rescueState struct {
 	payload binding
 	prefix  binding
 	result  valType
-	handles bool // every result is a Future, and passes through unjoined
 }
 
 type ensureState struct {
@@ -278,11 +275,8 @@ func (g *gen) scanRescue(expr *ast.RescueExpression) error {
 	if err != nil {
 		return err
 	}
-	types, handles := []valType{monitored}, []valType{}
+	types := []valType{monitored}
 	results := []ast.Expression{resultExpression(expr.MonitoredExpression)}
-	if handles, err = g.appendFutureHandle(handles, expr.MonitoredExpression); err != nil {
-		return err
-	}
 	saved := g.handler
 	savedOn := g.handling
 	g.handler = state.raised
@@ -334,39 +328,15 @@ func (g *gen) scanRescue(expr *ast.RescueExpression) error {
 		}
 		if clause.Guard == nil || !g.statementTerminates(clause.Guard) {
 			types, results = append(types, typ), append(results, resultExpression(clause.Body))
-			if handles, err = g.appendFutureHandle(handles, clause.Body); err != nil {
-				return err
-			}
 		}
 		g.overlay = previous
 	}
 	g.handling = savedOn
 	g.handler = saved
-	if state.handles = len(handles) == len(types) && slices.ContainsFunc(handles, func(typ valType) bool { return typ.kind == kindFuture }); state.handles {
-		types = handles
-	}
 	g.adoptLiteralSiblings(results, types)
 	state.result, err = g.joinFlowTypes(types)
 	g.rescues[expr] = state
 	return err
-}
-
-// appendFutureHandle adds expr's type if it is a Future or never a value.
-func (g *gen) appendFutureHandle(handles []valType, expr ast.Expression) ([]valType, error) {
-	typ, err := g.inferHandleType(expr)
-	if err == nil && (typ.kind == kindFuture || typ.kind == kindNever) {
-		handles = append(handles, typ)
-	}
-	return handles, err
-}
-
-// emitRescueResult emits the monitored expression or a clause's body.
-func (g *gen) emitRescueResult(expr ast.Expression, state rescueState) (valType, error) {
-	raw := g.rawFuture
-	g.rawFuture = state.handles
-	typ, err := g.emitTransferExpr(expr)
-	g.rawFuture = raw
-	return typ, err
 }
 
 func (g *gen) emitRescue(expr *ast.RescueExpression) (valType, error) {
@@ -384,7 +354,7 @@ func (g *gen) emitRescue(expr *ast.RescueExpression) (valType, error) {
 	// exist here; keep late temporaries out of handler and join frames.
 	localCount := len(g.a.locals)
 	g.a.label(start)
-	monitored, err := g.emitRescueResult(expr.MonitoredExpression, state)
+	monitored, err := g.emitTransferExpr(expr.MonitoredExpression)
 	if err != nil {
 		return valType{}, err
 	}
@@ -449,7 +419,7 @@ func (g *gen) emitRescue(expr *ast.RescueExpression) (valType, error) {
 		}
 		saved := g.overlay
 		g.overlay = overlay
-		body, err := g.emitRescueResult(clause.Body, state)
+		body, err := g.emitTransferExpr(clause.Body)
 		g.overlay = saved
 		if err != nil {
 			return valType{}, err
@@ -486,9 +456,7 @@ func (g *gen) scanEnsure(expr *ast.EnsureExpression) error {
 	if err := g.scanExpr(expr.TryExpression); err != nil {
 		return err
 	}
-	// The value passes through unchanged: a Future is joined, if at all, by what
-	// uses the whole expression.
-	typ, err := g.inferHandleType(expr.TryExpression)
+	typ, err := g.inferType(expr.TryExpression)
 	if err != nil {
 		return err
 	}
@@ -514,10 +482,7 @@ func (g *gen) emitEnsure(expr *ast.EnsureExpression) (valType, error) {
 	scope := &ensureScope{body: expr.EnsureBlock}
 	g.ensureStack = append(g.ensureStack, scope)
 	g.a.label(start)
-	raw := g.rawFuture
-	g.rawFuture = true
 	typ, err := g.emitTransferExpr(expr.TryExpression)
-	g.rawFuture = raw
 	g.ensureStack = g.ensureStack[:len(g.ensureStack)-1]
 	if err != nil {
 		return valType{}, err

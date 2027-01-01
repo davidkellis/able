@@ -17,6 +17,12 @@ func (c *Checker) unhandledFailureNote(actual, expected Type) string {
 		}
 		return ""
 	}
+	if future, ok := taskType(actual); ok && expected != nil && !isUnknownType(expected) {
+		if _, task := taskType(expected); task {
+			return ""
+		}
+		return " (" + taskAdvice(nil, future) + ")"
+	}
 	members, union := callArgumentMembers(c, normalizeSpecialType(expandAliasForUnion(actual)))
 	if !union || expected == nil {
 		return ""

@@ -36,11 +36,18 @@ func (c *Checker) futureMemberFunction(name string, future FutureType, node ast.
 		}, diags
 	default:
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: future handle has no member '%s'", name),
+			Message: fmt.Sprintf("typechecker: a task has no member '%s'%s", name, taskNote(taskOf(node), future)),
 			Node:    node,
 		})
 		return UnknownType{}, diags
 	}
+}
+
+func taskOf(node ast.Node) ast.Node {
+	if member, ok := node.(*ast.MemberAccessExpression); ok {
+		return member.Object
+	}
+	return nil
 }
 
 // futureOutcomeType is what value() yields. A task that always raises has no

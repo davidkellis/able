@@ -121,7 +121,7 @@ func (g *gen) emitWrappedFieldCall(plan *wrappedFieldCallPlan) (valType, error) 
 		return valType{}, err
 	}
 	leave := g.safeMemberReceiverScope(plan.member)
-	got, err := g.emitHandle(plan.member.Object)
+	got, err := g.emitExpr(plan.member.Object)
 	leave()
 	if err != nil {
 		return valType{}, err

@@ -42,7 +42,7 @@ func (g *gen) emitDiscardedCall(call *ast.FunctionCall) (bool, error) {
 	if g.tail != nil {
 		return false, nil // lowering the call below
 	}
-	typ, err := g.inferHandleType(call)
+	typ, err := g.inferType(call)
 	if err != nil {
 		return false, nil // the ordinary path reports it
 	}
