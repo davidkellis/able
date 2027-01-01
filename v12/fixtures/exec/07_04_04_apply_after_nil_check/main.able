@@ -1,0 +1,27 @@
+## §7.4.4, §8.1.1: a value with a method `apply` is called where a condition has excluded nil, as a function is.
+import able.core.interfaces.{Apply}
+struct Area { scale: i32 }
+methods Area { fn apply(self: Self, side: i32) -> i32 { self.scale * side } }
+struct Twice {}
+impl Apply i32 i32 for Twice { fn apply(self: Self, n: i32) -> i32 { n * 2 } }
+struct Adder T { by: T }
+methods Adder T { fn apply(self: Self, n: T) -> T where T: Add T T { n + self.by } }
+
+fn early(m: ?Area) -> i32 { if m == nil { return 0 }; m(2) }
+fn generic<T: Add T T>(a: ?(Adder T), x: T) -> T { if a { a(x) } else { x } }
+
+fn main() {
+  m: ?Area := Area { scale: 10 }
+  if m { print(m(2)) }
+  if k := m { print(k(3)) }
+  if m != nil && m(1) == 10 { print("ten") }
+  m match { case nil => print("nil"), case a => print(a(4)) }
+  print(early(m)); print(early(nil))
+  print(generic(Adder { by: 2 }, 3)); print(generic(nil, 4))
+  f: ?(i32 -> i32) := { x => x + 1 }
+  if f { print(f(2)) }
+  c := m
+  t := if c { spawn c(7) } else { spawn { 0 } }
+  print(t.value() or { 0 })
+  while m { print(m(6)); m = nil }
+}

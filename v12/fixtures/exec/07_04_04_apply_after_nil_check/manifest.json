@@ -1,0 +1,19 @@
+{
+  "description": "spec 7.4.4, 8.1.1: a value with apply is called where nil is excluded",
+  "expect": {
+    "stdout": [
+      "20",
+      "30",
+      "ten",
+      "40",
+      "20",
+      "0",
+      "5",
+      "4",
+      "3",
+      "70",
+      "60"
+    ],
+    "exit": 0
+  }
+}
