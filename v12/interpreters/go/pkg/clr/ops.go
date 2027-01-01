@@ -518,7 +518,7 @@ func (e *emitter) field(in *Insn) {
 	typ := e.l.table.class(class)
 	if !static {
 		object = e.pop()
-		if (object.null || object.typ == "null") && in.Op == opGetfield && (class == outcome || strings.HasPrefix(class, netPackage)) {
+		if object.null && in.Op == opGetfield && (class == outcome || strings.HasPrefix(class, netPackage)) {
 			// Of a nil that was made here: it holds nothing.
 			if name == "ok" {
 				e.integer(0)

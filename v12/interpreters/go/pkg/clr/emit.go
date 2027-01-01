@@ -209,6 +209,10 @@ func (e *emitter) run(b int) {
 	e.slots = append([]string(nil), s.slots...)
 	e.stack = e.stack[:0]
 	for d, t := range s.stack {
+		if t == "null" {
+			e.stack = append(e.stack, item{typ: t, null: true})
+			continue
+		}
 		e.stack = append(e.stack, item{typ: t, form: inTemp, key: stackKey(d, t)})
 	}
 	for _, h := range block.Catches {
@@ -299,6 +303,9 @@ func (e *emitter) edge(to int) {
 	s := e.frames[to]
 	var moved []int
 	for d, want := range s.stack {
+		if want == "null" {
+			continue
+		}
 		if it := e.stack[d]; it.form != inTemp || it.key != stackKey(d, want) {
 			e.push(it, want)
 			moved = append(moved, d)
