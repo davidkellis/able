@@ -1,0 +1,52 @@
+package between
+
+## Ranges of numbers that go from function to function.
+
+fn step(seed: i32) -> i32 { (seed * 3877 + 29573) % 139968 }
+
+fn many(seed: i32, count: i32) -> i32 {
+  now := seed
+  for _ in 0...count { now = step(now) }
+  now
+}
+
+## Called with 42 and its own result, as far as most calls go.
+fn walk(seed: i32, left: i32) -> i32 {
+  if left == 0 { return seed }
+  walk(step(seed), left - 1)
+}
+
+fn remainder(a: i64, b: i64) -> i64 { a % b }
+fn twice(n: i32) -> i32 { n * 2 }
+fn grows(n: i32, by: i32) -> i32 { if n > 1_000_000 { n } else { grows(n + by, by * 2) } }
+fn never(n: i32) -> i32 { raise Failure { message: `never ${n}` } }
+fn apply(f: i32 -> i32, n: i32) -> i32 { f(n) }
+
+struct Counter { at: i32 }
+methods Counter {
+  fn add(self: Self, n: i32) -> i32 {
+    self.at = self.at + n
+    self.at
+  }
+}
+
+fn main() -> void {
+  first := many(42, 1000)
+  print(first)
+  print(many(first, 7))
+  print(walk(42, 500))
+  print(remainder(17, 5))
+  print(remainder(-17, 5))
+  print(remainder(-9_223_372_036_854_775_807, 10))
+  print(twice(21))
+  print(do { `${twice(2_000_000_000)}` } rescue { case e: Error => e.message() })
+  print(grows(1, 1))
+  print(do { `${never(3)}` } rescue { case e: Error => e.message() })
+  print(apply(twice, -4))
+  print(apply({ n => remainder(n as i64, 7) as i32 }, -20))
+  counter := Counter { at: 2_147_483_000 }
+  print(counter.add(600))
+  print(do { `${counter.add(600)}` } rescue { case e: Error => e.message() })
+  task := spawn { many(-5, 3) }
+  print(task.value()!!)
+}

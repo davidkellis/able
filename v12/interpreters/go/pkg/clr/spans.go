@@ -233,7 +233,12 @@ func (s *spans) base(v *Value) *Value {
 func (s *spans) known(v *Value) (span, bool) {
 	v = Real(v)
 	if v.Param >= 0 {
-		return s.param(v), true
+		have := s.param(v)
+		if sig := s.l.signatures[s.b.Method]; sig != nil {
+			passed, ok := sig.params[v.Param]
+			return passed.and(have), ok
+		}
+		return have, true
 	}
 	if v.choice() && len(v.Ways) == 0 {
 		return descSpan(v.Desc), true // what a handler finds
@@ -424,7 +429,13 @@ func (s *spans) made(k, block int) (span, bool) {
 			}
 			return exactSpan(name, args[0], args[1]).and(all), true // or an error
 		}
-		return s.called(in, takes).and(all), true
+		all = s.called(in, takes).and(all)
+		if op == opInvokeStatic && in.Ref.Class == programClass {
+			if sig := s.l.signatures[s.l.program.Find(in.Ref)]; sig != nil {
+				return sig.result.and(all), sig.gives
+			}
+		}
+		return all, true
 	}
 	return all, true
 }

@@ -14,25 +14,26 @@ import (
 // linker makes the text of a program for the writer: what main reaches, class
 // by class.
 type linker struct {
-	program   *Program
-	table     *Table
-	manifest  *Manifest
-	globals   map[string]Field // package variables by package and name
-	reached   map[*Method]bool
-	made      map[string]bool // classes with objects
-	virtual   map[string]bool // names and types called through an object
-	mentioned map[string]bool
-	classes   []string // mentioned, in order, for work that is still to do
-	work      []*Method
-	places    map[int]int // sites that the program uses, numbered
-	placed    []string
-	pauses    *pauses
-	generates bool              // there are generators
-	roots     map[*Method]bool  // static methods that the C# runtime calls
-	early     map[*Method]bool  // what may run before the packages have their values (variables.go)
-	late      map[*Method]bool  // what does not
-	given     map[variable]bool // have their value when main begins
-	constants map[variable]Insn // and never another
+	program    *Program
+	table      *Table
+	manifest   *Manifest
+	globals    map[string]Field // package variables by package and name
+	reached    map[*Method]bool
+	made       map[string]bool // classes with objects
+	virtual    map[string]bool // names and types called through an object
+	mentioned  map[string]bool
+	classes    []string // mentioned, in order, for work that is still to do
+	work       []*Method
+	places     map[int]int // sites that the program uses, numbered
+	placed     []string
+	pauses     *pauses
+	generates  bool                   // there are generators
+	roots      map[*Method]bool       // static methods that the C# runtime calls
+	early      map[*Method]bool       // what may run before the packages have their values (variables.go)
+	late       map[*Method]bool       // what does not
+	signatures map[*Method]*signature // what direct calls pass and get (between.go)
+	given      map[variable]bool      // have their value when main begins
+	constants  map[variable]Insn      // and never another
 }
 
 // typesEntry is the table of types in the jar (pkg/graal/net_target.go).
@@ -159,6 +160,7 @@ func (l *linker) link() ([]byte, error) {
 		return nil, err
 	}
 	methods = l.findPauses(methods)
+	l.relate(methods)
 	code := map[string][]*emitter{}
 	var refused []string
 	for _, m := range methods {
