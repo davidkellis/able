@@ -43,7 +43,7 @@ func TestImportedSpawnPreparationOrder(t *testing.T) {
 		{"conversion", "", `fn work(a:i64,b:i64)->i64{a+b}`, `do{task:=spawn work(do{print("first");"wrong"},do{print("second");7_i64});print("wrong")}rescue{case _:Error=>print("caller")}`, "first\nsecond\ncaller\n"},
 		{"arity", "", `fn work(n:i64)->i64{n}`, `do{task:=spawn work(1_i64,do{print("second");7_i64});print("wrong")}rescue{case _:Error=>print("caller")}`, "second\ncaller\n"},
 		{"argument_raise", "", `fn work(a:i64,b:i64)->i64{a+b}`, `do{task:=spawn work(do{raise "argument";1_i64},do{print("wrong");7_i64});print("wrong")}rescue{case e:Error=>print(e.message())}`, "argument\n"},
-		{"missing", "", `fn present()->void{}`, `do{task:=spawn work(do{print("wrong");7_i64});print("wrong")}rescue{case _:Error=>print("caller")}`, "caller\n"},
+		{"missing", "dynimport tasks.samples.missing.{absent}", `fn work()->void{}`, `do{task:=spawn absent(do{print("wrong");7_i64});print("wrong")}rescue{case _:Error=>print("caller")}`, "caller\n"},
 		{"local", "", `fn work(n:i64)->i64{n+1_i64};fn change()->i64{p:=dyn.package("tasks.samples.local")or{e=>raise e};p.def("fn work(n:i64)->i64{107_i64}")or{e=>raise e};7_i64};fn launch()->Future i64{spawn work(change())}`, `dynimport tasks.samples.local.{launch};task:=launch();print(task.value()or{e=>raise e});print(work(7_i64))`, "8\n107\n"},
 	})
 }
