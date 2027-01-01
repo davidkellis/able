@@ -302,6 +302,25 @@ func (c *Checker) checkPlaceholderUsingCall(env *Environment, call *ast.Function
 	return diags
 }
 
+// checkPlaceholderUsingApplied checks a partial application with a `using`
+// clause that is called where it stands (`cat |> announce(@) using Loud`): the
+// arguments give its placeholders their types.
+func (c *Checker) checkPlaceholderUsingApplied(env *Environment, call, partial *ast.FunctionCall) ([]Diagnostic, Type) {
+	var diags []Diagnostic
+	want := FunctionType{Params: make([]Type, len(call.Arguments)), Return: UnknownType{}}
+	for i, arg := range call.Arguments {
+		argDiags, typ := c.checkExpression(env, arg)
+		diags = append(diags, argDiags...)
+		want.Params[i] = typ
+	}
+	partialDiags, typ := c.checkPlaceholderArgument(env, partial, want)
+	diags = append(diags, partialDiags...)
+	if fn, ok := typ.(FunctionType); ok {
+		return diags, fn.Return
+	}
+	return diags, UnknownType{}
+}
+
 // placeholderConditionDiagnostics rejects `if @ > 2 { ... }` outside a
 // placeholder lambda: the condition would be a function, not a test, and an
 // `if` does not become the body of one.

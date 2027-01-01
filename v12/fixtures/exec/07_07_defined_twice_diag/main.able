@@ -15,4 +15,9 @@ methods Box T { fn get(self: Self) -> T { self.v } }
 fn get<A>(b: Box A) -> A { b.v }
 methods Cat { fn make() -> Cat { Cat { n: 1 } } }
 methods Cat { fn make() -> Cat { Cat { n: 2 } } }
+## Bounds do not tell functions apart: a call chooses by parameter types.
+fn show<T: Display>(x: T) -> String { "display" }
+fn show<T>(x: T) -> String where T: Hash { "hash" }
+methods Box T where T: Display { fn text(self: Self) -> String { `${#v}` } }
+methods Box T where T: Hash { fn text(self: Self) -> String { "hash" } }
 fn main() -> void { print("x") }

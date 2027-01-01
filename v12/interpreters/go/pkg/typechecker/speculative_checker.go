@@ -43,6 +43,7 @@ func (c *Checker) speculativeChecker() *Checker {
 	s.pendingDiagnostics = slices.Clone(c.pendingDiagnostics)
 	s.pendingLocals = slices.Clone(c.pendingLocals)
 	s.openValues = slices.Clone(c.openValues)
+	s.openUsing = maps.Clone(c.openUsing)
 	s.publicDeclarations = slices.Clone(c.publicDeclarations)
 	s.blockImports = slices.Clone(c.blockImports)
 	s.genericLiterals = newGenericLiteralRegistry()

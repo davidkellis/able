@@ -20,6 +20,27 @@ func truthyPlaceholder(expr ast.Expression) bool {
 	return false
 }
 
+// callWithUsing reports a call whose `using` clause selects what its arguments
+// carry into parameters of interface type: the conversion belongs to the call,
+// so the placeholders keep the types that they are called with.
+func callWithUsing(expr ast.Expression) bool {
+	call, ok := expr.(*ast.FunctionCall)
+	return ok && len(call.Using) != 0
+}
+
+// passesPlaceholderTo reports a call that passes a placeholder, whose inferred
+// type is in types, as an argument of a type for which want holds.
+func passesPlaceholderTo(call *ast.FunctionCall, types []valType, want func(valType) bool) bool {
+	for _, arg := range call.Arguments {
+		if placeholder, ok := arg.(*ast.PlaceholderExpression); ok {
+			if index, err := placeholderIndex(placeholder); err == nil && index >= 1 && index <= len(types) && want(types[index-1]) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func genericPlaceholder(expr, body ast.Expression, arity int) *ast.LambdaExpression {
 	if lambda := genericPlaceholders[expr]; lambda != nil {
 		return lambda

@@ -141,6 +141,49 @@ func (g *gen) checkCarriedUsing(call *ast.FunctionCall, params []valType, args [
 	return nil
 }
 
+// checkInterfaceCallUsing is the same for a call of the interface method called
+// name. The types in a generic receiver or argument may need a listed
+// implementation as well, so only calls without those are judged.
+func (g *gen) checkInterfaceCallUsing(call *ast.FunctionCall, name string, receiver ast.Expression, args []ast.Expression) error {
+	if !g.inDynamicRealm() {
+		return nil
+	}
+	selections, err := g.resolveCallUsing(call)
+	if err != nil {
+		return err
+	}
+	for i, arg := range append([]ast.Expression{receiver}, args...) {
+		typ, err := g.inferType(arg)
+		if err != nil || !withoutTypeArguments(typ) {
+			return nil
+		}
+		for s := range selections {
+			dictionary, err := g.usingDictionary(selections[s].impl, typ)
+			if err != nil {
+				return err
+			}
+			if dictionary != nil && (i > 0 || slices.ContainsFunc(dictionary.methods, func(method ifaceMethod) bool { return method.name == name })) {
+				selections[s].used = true
+			}
+		}
+	}
+	if err := checkUnusedCallUsing(selections); err != nil {
+		return g.fail(call.Using[0], "%v", err)
+	}
+	return nil
+}
+
+func withoutTypeArguments(typ valType) bool {
+	switch typ.kind {
+	case kindLong, kindWide, kindFloat, kindDouble, kindBool, kindString:
+		return true
+	case kindStruct:
+		layout := allStructs[typ.class]
+		return layout != nil && layout.template == nil
+	}
+	return false
+}
+
 // checkBoundUsing is the same for a generic callee, whose bounds have marked
 // the selections they use.
 func (g *gen) checkBoundUsing(selections []callUsingSelection, tmpl *fnSig, bound map[string]valType, call *ast.FunctionCall) error {

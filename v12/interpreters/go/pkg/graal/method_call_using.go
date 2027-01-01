@@ -46,6 +46,11 @@ func (g *gen) prepareUsingMethodCall(expr ast.Expression) (*usingMethodPlan, err
 	openCallUsing(call)
 	if iface, _, _ := g.interfaceQualifier(member.Object); iface != nil {
 		// `Noise.noise(cat) using Loud`
+		if len(call.Arguments) != 0 {
+			if err := g.checkInterfaceCallUsing(call, name.Name, call.Arguments[0], call.Arguments[1:]); err != nil {
+				return nil, err
+			}
+		}
 		designationRegionOf[member.Object] = callUsingScope(call)
 		call.Using = nil
 		return nil, nil
@@ -105,6 +110,9 @@ func (g *gen) prepareUsingMethodCall(expr ast.Expression) (*usingMethodPlan, err
 	if candidate != nil && candidate.bound != nil {
 		// An interface method takes its bounds from its receiver's type and its
 		// own parameters: the call is written where these are designated.
+		if err := g.checkInterfaceCallUsing(call, name.Name, member.Object, call.Arguments); err != nil {
+			return nil, err
+		}
 		call.Using = nil
 		return nil, nil
 	}

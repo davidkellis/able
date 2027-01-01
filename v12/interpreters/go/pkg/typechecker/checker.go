@@ -101,6 +101,9 @@ type Checker struct {
 	constraintProofStack []string
 	callUsing            *callUsingContext
 	placeholderArguments map[*ast.PlaceholderExpression]bool
+	// openUsing holds what is wrong with the `using` clause of a partial
+	// application while the types of its placeholders are unknown.
+	openUsing map[ast.Expression][]Diagnostic
 	// placeholderTypes has the placeholders of the lambda bodies under check.
 	placeholderTypes map[*ast.PlaceholderExpression]Type
 	receiverChecks   map[ast.Expression]receiverCheck
@@ -279,6 +282,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.obligations = nil
 	c.pendingGenericLiterals = nil
 	c.openValues = nil
+	c.openUsing = nil
 	c.constraintStack = nil
 	c.bodySelf = nil
 	c.allowDynamicLookups = false
@@ -374,6 +378,8 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	diagnostics = append(diagnostics, implDiags...)
 	diagnostics = append(diagnostics, c.reservedPrimitiveOperatorImpls()...)
 	diagnostics = append(diagnostics, c.reservedErrorImpls()...)
+	diagnostics = append(diagnostics, c.unusedTextMethods()...)
+	diagnostics = append(diagnostics, c.unusedOpenUsing(module)...)
 
 	if len(c.pendingDiagnostics) > 0 {
 		diagnostics = append(diagnostics, c.pendingDiagnostics...)

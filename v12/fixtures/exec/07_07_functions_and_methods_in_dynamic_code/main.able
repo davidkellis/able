@@ -10,4 +10,8 @@ fn tag(d: Dog) -> i32 { 1 }
 methods Dog { fn tag(self: Self) -> i32 { 2 } }
 3") match { case e: Error => e.message(), case _ => "accepted" }
   print(twice)   ## line 3: duplicate declaration 'tag'
+  bounds := dyn.eval("fn show<T: Display>(x: T) -> i32 { 1 }
+fn show<T: Hash>(x: T) -> i32 { 2 }
+3") match { case e: Error => e.message(), case _ => "accepted" }
+  print(bounds)  ## line 2: duplicate declaration 'show'
 }

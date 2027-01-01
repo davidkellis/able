@@ -1,0 +1,68 @@
+## Spec 10.3.5: a partial application fixes the implementations of its clause,
+## also those that the later argument carries into a parameter of interface type.
+## Code compiled at run time reports a listed implementation that is not used.
+import able.collections.array
+
+interface Noise for T { fn noise(self: Self) -> String }
+struct Cat { n: i32 }
+impl Noise for Cat { fn noise(self: Self) -> String { "meow" } }
+Loud = impl Noise for Cat { fn noise(self: Self) -> String { "MEOW" } }
+fn announce(x: Noise) -> String { x.noise() }
+fn two(x: Noise, y: Noise) -> String { x.noise() + y.noise() }
+fn bounded<T>(x: T) -> String where T: Noise { x.noise() }
+
+fn main() -> void {
+  c := Cat { n: 1 }
+  typed: Cat -> String := announce(@) using Loud
+  print(typed(c))
+  both: Cat -> String := two(@, c) using Loud
+  print(both(c))
+  print((two(c, @) using Loud)(c))
+  print(c |> announce(@) using Loud)
+  print([c, c].map(announce(@) using Loud))
+  generic := bounded(@) using Loud
+  print(generic(c))
+  print([c].map(announce(@)))
+  at_run_time()
+  unused()
+}
+
+fn at_run_time() -> void {
+  p := dyn.def_package("us5run")!!
+  p.def("
+interface Noise for T { fn noise(self: Self) -> String }
+struct Cat { n: i32 }
+struct Dog { n: i32 }
+impl Noise for Cat { fn noise(self: Self) -> String { \"meow\" } }
+impl Noise for Dog { fn noise(self: Self) -> String { \"wuff\" } }
+Loud = impl Noise for Cat { fn noise(self: Self) -> String { \"MEOW\" } }
+fn announce(x: Noise) -> String { x.noise() }
+fn b() { Cat { n: 1 } |> announce(@) using Loud }
+")!!
+  dynimport us5run.{b}
+  print(b())
+}
+
+fn unused() -> void {
+  p := dyn.def_package("usrun")!!
+  p.def("
+interface Noise for T { fn noise(self: Self) -> String }
+impl<T: Noise> Noise for Array T { fn noise(self: Self) -> String { self[0]!!.noise() } }
+interface Pairy for T { fn loud<U: Noise>(self: Self, u: U) -> String }
+impl Pairy for Cat { fn loud<U: Noise>(self: Self, u: U) -> String { u.noise() } }
+struct Cat { n: i32 }
+struct Dog { n: i32 }
+impl Noise for Cat { fn noise(self: Self) -> String { \"meow\" } }
+Loud = impl Noise for Cat { fn noise(self: Self) -> String { \"MEOW\" } }
+Deep = impl Noise for Dog { fn noise(self: Self) -> String { \"WUFF\" } }
+fn announce<T>(x: T) -> String where T: Noise { x.noise() }
+fn hear(x: Noise) -> String { x.noise() }
+")!!
+  for text in ["Noise.noise(Cat { n: 1 }) using Loud", "Noise.noise(Cat { n: 1 }) using Deep", "announce(Cat { n: 1 }) using Deep", "announce(Cat { n: 1 }) using Loud",
+    "Cat { n: 1 } |> hear(@) using Loud", "Cat { n: 1 } |> hear(@) using Deep", "f := hear(@) using Loud; f(Cat { n: 1 })",
+    "(Cat { n: 1 }).noise() using Deep", "(Cat { n: 1 }).noise() using Loud", "Noise.noise([Cat { n: 1 }]) using Loud", "(Cat { n: 1 }).loud(Dog { n: 2 }) using Deep", "(Cat { n: 1 }).loud(Dog { n: 2 }) using Loud","f := announce(@) using Loud; f(Cat { n: 1 })", "f := announce(@) using Deep; f(Cat { n: 1 })"] {
+    p.def(`fn t() { ${text} }`) match { case e: Error => print(`def ${text}: ${e.message()}`), case _ => {
+      dynimport usrun.{t}
+      print(`${text}: ${t() rescue { case e => "raised " + e.message() }}`) } }
+  }
+}

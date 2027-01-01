@@ -527,6 +527,11 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		c.infer.set(e, resultType)
 		return diags, resultType
 	}
+	if partial, ok := calleeExpr.(*ast.FunctionCall); ok && len(partial.Using) != 0 && c.isPlaceholderLambda(env, partial) {
+		diags, resultType = c.checkPlaceholderUsingApplied(env, e, partial)
+		c.infer.set(e, resultType)
+		return diags, resultType
+	}
 	if implicit, ok := calleeExpr.(*ast.ImplicitMemberExpression); ok {
 		// `#name(...)` is the method call `self.name(...)` (spec 7.6.2).
 		if member := c.implicitMemberAccess(env, implicit); member != nil {

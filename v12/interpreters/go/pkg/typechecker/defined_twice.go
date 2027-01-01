@@ -10,26 +10,47 @@ import (
 
 // sameDeclaration reports two functions that no call can tell apart (spec
 // 7.7): their parameters have the same types, however they name their type
-// parameters, and those have the same bounds.
+// parameters and whatever the bounds of those are.
 func sameDeclaration(a, b FunctionType) bool {
+	same, _ := compareDeclarations(a, b)
+	return same
+}
+
+// sameFunction is sameDeclaration with the same bounds.
+func sameFunction(a, b FunctionType) bool {
+	same, sameBounds := compareDeclarations(a, b)
+	return same && sameBounds
+}
+
+func compareDeclarations(a, b FunctionType) (same, sameBounds bool) {
 	if len(a.Params) != len(b.Params) {
-		return false
+		return false, false
 	}
 	params := &signatureParameters{impl: map[string]struct{}{},
 		expected: &signatureParameterSide{names: collectGenericParamNameSet(a.TypeParams), other: map[string]string{}},
 		actual:   &signatureParameterSide{names: collectGenericParamNameSet(b.TypeParams), other: map[string]string{}}}
 	for i := range a.Params {
 		if !signatureTypesMatch(a.Params[i], b.Params[i], params) {
-			return false
+			return false, false
 		}
 	}
 	for name, other := range params.expected.other {
 		bounds, others := typeParameterBounds(name, a), typeParameterBounds(other, b)
 		if !signatureMembersWithin(bounds, others, params) || !signatureMembersWithin(others, bounds, params.reversed()) {
-			return false
+			return true, false
 		}
 	}
-	return true
+	return true, true
+}
+
+// duplicateDeclaration is the error at the second of two functions that are
+// the same declaration.
+func (c *declarationCollector) duplicateDeclaration(name string, previous, node ast.Node, first, second FunctionType) Diagnostic {
+	message := fmt.Sprintf("typechecker: duplicate declaration '%s' (previous declaration at %s)", name, formatNodeLocation(previous, c.origins))
+	if same, sameBounds := compareDeclarations(first, second); same && !sameBounds {
+		message += "; the bounds of type parameters do not tell functions apart: give one of them another name"
+	}
+	return Diagnostic{Message: message, Node: node}
 }
 
 func typeParameterBounds(name string, fn FunctionType) []Type {
@@ -61,15 +82,15 @@ type methodFunction struct {
 func (c *declarationCollector) bindMethodFunctions() {
 	byName := map[string][]methodFunction{}
 	for _, method := range c.ownMethods {
-		previous := ast.Node(nil)
+		previous, typ := ast.Node(nil), FunctionType{}
 		for _, other := range byName[method.name] {
 			if previous == nil && sameDeclaration(other.typ, method.typ) {
-				previous = other.node
+				previous, typ = other.node, other.typ
 			}
 		}
 		for _, body := range c.functionBodies[method.name] {
 			if previous == nil && sameDeclaration(body.typ, method.typ) {
-				previous = body.node
+				previous, typ = body.node, body.typ
 			}
 		}
 		byName[method.name] = append(byName[method.name], method)
@@ -80,8 +101,7 @@ func (c *declarationCollector) bindMethodFunctions() {
 		if c.origins[first] == c.origins[second] && spanBefore(second, first) {
 			first, second = second, first
 		}
-		c.diags = append(c.diags, Diagnostic{Node: second,
-			Message: fmt.Sprintf("typechecker: duplicate declaration '%s' (previous declaration at %s)", method.name, formatNodeLocation(first, c.origins))})
+		c.diags = append(c.diags, c.duplicateDeclaration(method.name, first, second, typ, method.typ))
 	}
 	for name, methods := range byName {
 		_, own := c.declNodes[name].(*ast.FunctionDefinition)

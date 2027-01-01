@@ -23,6 +23,7 @@ func (c *Checker) checkPlaceholderBody(env *Environment, expr ast.Expression, wa
 			return nil, want
 		}
 	}
+	delete(c.openUsing, expr) // the types of its placeholders are known now
 	owned := map[*ast.PlaceholderExpression]Type{}
 	for placeholder, typ := range c.placeholderTypes {
 		owned[placeholder] = typ

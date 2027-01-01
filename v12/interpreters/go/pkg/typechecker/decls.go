@@ -405,7 +405,7 @@ func (c *declarationCollector) declare(name string, typ Type, node ast.Node) {
 			switch prev.(type) {
 			case *ast.FunctionDefinition, *ast.FunctionSignature:
 				if existing, ok := c.env.Lookup(name); ok {
-					if merged, okMerge, duplicate := mergeFunctionOverload(existing, fn); okMerge {
+					if merged, okMerge, duplicate := mergeFunctionOverload(existing, fn, sameDeclaration); okMerge {
 						if duplicate {
 							location := formatNodeLocation(prev, c.origins)
 							msg := fmt.Sprintf("typechecker: duplicate declaration '%s' (previous declaration at %s)", name, location)

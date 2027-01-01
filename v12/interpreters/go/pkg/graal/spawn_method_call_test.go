@@ -61,7 +61,7 @@ func TestSpawnCallContracts(t *testing.T) {
 	for _, source := range []string{
 		`struct Box;methods Box{fn work(self:Self,n:i64)->i64{n}};fn main(){task:=spawn Box.work("wrong")}`,
 		`struct Box;methods Box{fn work(self:Self,n:i64)->i64{n}};fn main(){task:=spawn Box.work<i64>(7_i64)}`,
-		`struct Box;methods Box{fn apply(self:Self,n:i64)->i64{n}};fn main(){task:=spawn Box(7_i64)}`,
+		`struct Box;methods Box{fn work(self:Self,n:i64)->i64{n}};fn main(){task:=spawn Box(7_i64)}`,
 		`struct Box{work:fn(i64)->i64};fn main(){box:=Box{work:fn(n:i64)->i64{n}};task:=spawn box.work<String>(7_i64)}`,
 	} {
 		if _, err := compileSource("spawn_contract.able", []byte(source)); err == nil || strings.Contains(err.Error(), "parser:") {

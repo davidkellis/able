@@ -71,7 +71,20 @@ func (c *Checker) checkCallObligations(env *Environment, call *ast.FunctionCall,
 	if diags := c.proveCallItself(call, fn, argTypes); len(diags) != 0 {
 		return diags
 	}
-	return ctx.validateProofs(call)
+	diags = ctx.validateProofs(call)
+	if open, carries := c.openPlaceholderArguments(call, fn.Params); open && len(diags) != 0 {
+		for i := range diags {
+			if carries {
+				diags[i].Message += ": the type of `@` is not known here; write a lambda whose parameter has a type, like `{ x: Cat => announce(x) using Loud }`"
+			}
+		}
+		if c.openUsing == nil {
+			c.openUsing = map[ast.Expression][]Diagnostic{}
+		}
+		c.openUsing[call] = diags
+		return nil
+	}
+	return diags
 }
 
 // partialCallOpen reports a partial application whose placeholders leave the
@@ -217,4 +230,38 @@ func (c *Checker) selectedCallImplementation(subject Type, iface InterfaceType, 
 	}
 	ctx.proofs = append(ctx.proofs, callUsingProof{subject: subject, iface: iface.InterfaceName, chosen: chosen})
 	return true, true, ""
+}
+
+// openPlaceholderArguments reports a call checked with placeholders of unknown
+// type, and whether one of them goes to a parameter of interface type, which
+// may take one of the call's listed implementations.
+func (c *Checker) openPlaceholderArguments(call *ast.FunctionCall, params []Type) (open, carries bool) {
+	for i, arg := range call.Arguments {
+		placeholder, ok := arg.(*ast.PlaceholderExpression)
+		if !ok || !c.placeholderArguments[placeholder] || c.placeholderTypes[placeholder] != nil {
+			continue
+		}
+		open = true
+		if i < len(params) {
+			_, _, isInterface := interfaceFromType(params[i])
+			carries = carries || isInterface
+		}
+	}
+	return open, carries
+}
+
+// unusedOpenUsing reports the implementations listed at partial applications
+// whose argument types no context has given.
+func (c *Checker) unusedOpenUsing(module *ast.Module) []Diagnostic {
+	if len(c.openUsing) == 0 {
+		return nil
+	}
+	var diags []Diagnostic
+	ast.Walk(module, func(node ast.Node) bool {
+		if call, ok := node.(*ast.FunctionCall); ok {
+			diags = append(diags, c.openUsing[call]...)
+		}
+		return true
+	})
+	return diags
 }

@@ -22,14 +22,15 @@ func (c *declarationCollector) coalesceFunctionBody(name string, typ FunctionTyp
 		if !sameDeclaration(previous.typ, typ) {
 			continue
 		}
-		message := ""
+		var diag *Diagnostic
 		if previous.target == target {
-			message = fmt.Sprintf("typechecker: duplicate declaration '%s' (previous declaration at %s)", name, formatNodeLocation(previous.node, c.origins))
+			duplicate := c.duplicateDeclaration(name, previous.node, node, previous.typ, typ)
+			diag = &duplicate
 		} else if !typesEquivalentForSignature(previous.typ, typ) || len(previous.typ.TypeParams) != len(typ.TypeParams) {
-			message = fmt.Sprintf("typechecker: host body for '%s' conflicts with another body signature", name)
+			diag = &Diagnostic{Message: fmt.Sprintf("typechecker: host body for '%s' conflicts with another body signature", name), Node: node}
 		}
-		if message != "" {
-			c.diags = append(c.diags, Diagnostic{Message: message, Node: node})
+		if diag != nil {
+			c.diags = append(c.diags, *diag)
 			c.duplicates[node] = struct{}{}
 			return true
 		}

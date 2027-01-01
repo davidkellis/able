@@ -1343,5 +1343,7 @@
   {"id": "exec/07_04_call_is_apply", "status": "seeded", "spec_sections": ["7.4.4", "9.4", "14.1"], "focus": "x(args) is x.apply(args): overloads, optional last, blocks, fields, tasks, unions, passed as a function, run-time code"},
   {"id": "exec/07_04_call_is_apply_diag", "status": "seeded", "spec_sections": ["7.4.4"], "focus": "values without a fitting method apply"},
   {"id": "exec/08_02_char_ranges", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "ranges of char: loops, directions, steps, methods, Range T, surrogates, run-time code"},
-  {"id": "exec/08_02_char_ranges_diag", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "both ends of a range are integers or both are char"}
+  {"id": "exec/08_02_char_ranges_diag", "status": "seeded", "spec_sections": ["8.2.5"], "focus": "both ends of a range are integers or both are char"},
+  {"id": "exec/10_03_using_partial_interface_parameters", "status": "seeded", "spec_sections": ["10.3.5"], "focus": "using on partial applications with interface parameters; unused implementations in run-time code"},
+  {"id": "exec/10_03_using_partial_interface_parameters_diag", "status": "seeded", "spec_sections": ["10.3.5"], "focus": "unused implementation at a partial application whose argument type is open"}
 ]

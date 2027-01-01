@@ -1877,7 +1877,7 @@ Assignment/Declaration results: Both `=` and `:=` evaluate to the RHS value; an 
 
 `` `Literal text ${Expression} more text` ``
 
-*   Evaluates embedded `Expression`s (converting via `Display` interface).
+*   Evaluates embedded `Expression`s (converting via `Display` interface). A method `to_string(self) -> String` in a `methods` block is not the type's text; the compiler warns there when the type has no implementation of `Display`.
 *   Concatenates parts into a final `String`.
 *   Text segments decode the standard string escapes (`\n`, `\r`, `\t`, `\b`, `\f`, `\\`, quotes, slash, and Unicode escapes) before concatenation. They additionally decode `` \` `` for a literal backtick and `\$` for a literal dollar sign before braces.
 *   Multiline strings are supported in both forms:
@@ -3280,13 +3280,14 @@ Able allows multiple functions (or inherent methods) with the same name in the *
 3. Type-check each remaining candidate against the call-site arguments, performing generic inference per the existing rules. An argument receives an expected type from the candidates' parameter only when every remaining candidate has the same parameter type at that position (§7.1.4). Discard candidates whose inference fails or whose parameter types are incompatible. Widening a call's type arguments to its expected type (§7.1.4) is not part of this step; it applies to the selected candidate afterwards.
 4. If exactly one candidate remains, select it.
 5. If multiple remain, choose the **most specific**:
-   - A non-generic signature beats a generic one when both match.
+   - A candidate that takes the arguments as they are beats one that converts an argument (to `?T`, `!T`, a union, an interface or a wider number). A parameter of a bare type parameter takes everything and does not count here: for an `Array i32`, `fn f<T>(x: Array T)` beats `fn f(x: ?Array i32)`, and that beats `fn f<T>(x: T)`.
+   - Otherwise a non-generic signature beats a generic one.
    - Between generics, a candidate whose parameter types are strictly tighter (concrete types or more instantiated shapes vs type variables) beats a looser one.
    - If no single candidate is strictly most specific, the nearest one is chosen, in the order of §9.4, step 3. If that leaves several, the call is ambiguous.
 
 A call without a receiver, `name(value)`, considers the functions whose name is in scope. These include the methods with a receiver of the package's own `methods` blocks and those imported by name (§9.3), so for them `name(value)` and `value.name()` select the same function. Interface methods are not functions in scope: the name belongs to the interface, and `Interface.name(value)` calls one without receiver syntax.
 
-**Defined twice.** Two functions of one package that share a name in scope and have the same parameter types are a compile-time error at the second one. A method with a receiver counts with its receiver as the first parameter, so `fn label(c: Cat)` and `methods Cat { fn label(self: Self) }` in one package are defined twice.
+**Defined twice.** Two functions of one package that share a name in scope and have the same parameter types are a compile-time error at the second one. The names of type parameters and their bounds make no difference, since a call chooses by parameter types only: `fn show<T: Display>(x: T)` and `fn show<T: Hash>(x: T)` are defined twice. A method with a receiver counts with its receiver as the first parameter, so `fn label(c: Cat)` and `methods Cat { fn label(self: Self) }` in one package are defined twice.
 
 **Forwarders.** A function whose own name is nearer than the method it means calls itself: `fn first(xs: Array i32) -> ?i32 { xs.first() }`. That is an error by §7.4.5; the diagnostic names the qualified form, `Array.first(xs)`.
 
@@ -3870,7 +3871,7 @@ Let `ReceiverType` be the static type of `ReceiverExpression`. The compiler reso
     *   For a union, the methods that all its members have (§10.2.8), when the union has none of its own with that name and no free function in the next item fits.
     *   Free/UFCS functions that are **actually in scope by name** (locally defined or imported via wildcard/selective/rename; package-alias-only imports do not contribute names) and whose first parameter matches.
     *   **Excluded:** type-qualified functions (`Type.Identifier`) because their first parameter is not `Self`; call them via type qualification instead.
-3.  **Most specific, then nearest:** Apply the overload/specificity rules (§7.7: arity, type specificity, constraints), with the receiver as the first argument. Generic implementation parameters take part before their call-site substitution, just as method-set parameters do. Return types take no part. A function for exactly the receiver's type beats one the receiver must be converted for (`?T`, `!T`, a union, an interface or a wider number). Where the receiver's type is a type parameter, the methods of its bounds are more specific than functions generic in the receiver, so `fn area<T: Shape>(x: T) -> f64 { x.area() }` calls the method of `Shape`.
+3.  **Most specific, then nearest:** Apply the overload/specificity rules (§7.7: arity, type specificity, constraints), with the receiver as the first argument. Generic implementation parameters take part before their call-site substitution, just as method-set parameters do. Return types take no part. A function for exactly the receiver's type beats one the receiver must be converted for (§7.7). Where the receiver's type is a type parameter, the methods of its bounds are more specific than functions generic in the receiver, so `fn area<T: Shape>(x: T) -> f64 { x.area() }` calls the method of `Shape`.
 
     If several candidates remain equally specific, the nearest is called:
     1.  functions whose name the package itself defines, those of its own `methods` blocks included, or imports by name (`import pkg.{name}`);
@@ -3917,7 +3918,7 @@ fn describe<T>(x: T) -> String { "something" }
 cat.noise()             ## "MINE": equally specific, and nearer
 Noise.noise(cat)        ## "meow"
 noises: Array Noise := [cat]
-noises[0].noise()       ## "meow": a Noise is not a Cat, so only the interface method fits
+noises[0]!!.noise()     ## "meow": a Noise is not a Cat, so only the interface method fits
 ```
 
 **Precedence and Error Handling:**
@@ -7307,7 +7308,7 @@ while its block does.
 
 - **Form:** `replace Target with Replacement`, a statement inside a block. The
   target is a function in scope or package-qualified, a function of a type
-  (`Cat.label`, `Channel.new`), or `impl Interface for Type`, which means the
+  (`Cat.label`, `Receipt.parse`), or `impl Interface for Type`, which means the
   unnamed implementation visible there. The replacement is the name of a
   function or a lambda, and for an implementation the name of a named
   implementation of the same interface that covers the type. No other

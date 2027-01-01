@@ -57,29 +57,18 @@ func rejectDefinedTwice(file string, module *ast.Module) error {
 }
 
 // parameterKey writes the parameter types of a function with its type
-// parameters numbered in the order of their use, and their bounds.
+// parameters numbered in the order of their use.
 func parameterKey(fn *ast.FunctionDefinition, owner *ast.MethodsDefinition) string {
-	generics, where := fn.GenericParams, fn.WhereClause
+	generics := fn.GenericParams
 	names := map[string]ast.TypeExpression{}
 	if owner != nil {
 		generics = append(append([]*ast.GenericParameter(nil), owner.GenericParams...), generics...)
-		where = append(append([]*ast.WhereClauseConstraint(nil), owner.WhereClause...), where...)
 		names["Self"] = owner.TargetType
 	}
-	parameters, bounds := map[string]bool{}, map[string][]string{}
+	parameters := map[string]bool{}
 	for _, param := range generics {
-		if param == nil || param.Name == nil {
-			continue
-		}
-		parameters[param.Name.Name] = true
-		for _, constraint := range param.Constraints {
-			bounds[param.Name.Name] = append(bounds[param.Name.Name], ast.TypeLabel(constraint.InterfaceType))
-		}
-	}
-	for _, clause := range where {
-		name := ast.TypeLabel(clause.TypeParam)
-		for _, constraint := range clause.Constraints {
-			bounds[name] = append(bounds[name], ast.TypeLabel(constraint.InterfaceType))
+		if param != nil && param.Name != nil {
+			parameters[param.Name.Name] = true
 		}
 	}
 	var key strings.Builder
@@ -97,7 +86,7 @@ func parameterKey(fn *ast.FunctionDefinition, owner *ast.MethodsDefinition) stri
 		ast.Walk(typ, func(node ast.Node) bool {
 			if simple, ok := node.(*ast.SimpleTypeExpression); ok && simple.Name != nil {
 				if name := simple.Name.Name; parameters[name] && numbered[name] == nil {
-					numbered[name] = ast.Ty(fmt.Sprintf("$%d:%s", len(numbered), strings.Join(bounds[name], "+")))
+					numbered[name] = ast.Ty(fmt.Sprintf("$%d", len(numbered)))
 				}
 			}
 			return true

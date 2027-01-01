@@ -43,7 +43,7 @@ func (g *gen) placeholderLambda(expr ast.Expression) (*ast.LambdaExpression, boo
 	if err != nil {
 		return nil, true, g.fail(expr, "%v", err)
 	}
-	if (!g.hinted || g.hint.kind != kindFunc) && (truthyPlaceholder(expr) || g.openPlaceholder) {
+	if (!g.hinted || g.hint.kind != kindFunc) && (truthyPlaceholder(expr) || callWithUsing(expr) && !g.inDynamicRealm() || g.openPlaceholder) {
 		return genericPlaceholder(original, expr, arity), true, nil
 	}
 	types := make([]valType, arity)
@@ -57,6 +57,9 @@ func (g *gen) placeholderLambda(expr ast.Expression) (*ast.LambdaExpression, boo
 		ret = shape.ret
 	} else {
 		ret, err = g.constrainPlaceholder(expr, valType{}, types)
+		if call, ok := expr.(*ast.FunctionCall); ok && err == nil && callWithUsing(call) && passesPlaceholderTo(call, types, holdsInterface) {
+			return nil, true, g.fail(call.Using[0], "%s is not used by this call: the type of `@` is not known here; write a lambda whose parameter has a type, like `{ x: Cat => announce(x) using Loud }`", call.Using[0].Name)
+		}
 		if err != nil || placeholderTypesOpen(types) {
 			// Without an expected function type, parameters the body does not
 			// pin down stay generic and are specialized at each typed use.

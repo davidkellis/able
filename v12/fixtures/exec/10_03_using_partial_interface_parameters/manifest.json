@@ -1,0 +1,30 @@
+{
+  "description": "using on partial applications",
+  "expect": {
+    "stdout": [
+      "MEOW",
+      "MEOWMEOW",
+      "MEOWMEOW",
+      "MEOW",
+      "[MEOW, MEOW]",
+      "MEOW",
+      "[meow]",
+      "MEOW",
+      "Noise.noise(Cat { n: 1 }) using Loud: MEOW",
+      "def Noise.noise(Cat { n: 1 }) using Deep: line 1: Deep (Noise for Dog) is not used by this call",
+      "def announce(Cat { n: 1 }) using Deep: line 1: Deep (Noise for Dog) is not used by this call",
+      "announce(Cat { n: 1 }) using Loud: MEOW",
+      "Cat { n: 1 } |> hear(@) using Loud: MEOW",
+      "def Cat { n: 1 } |> hear(@) using Deep: line 1: Deep (Noise for Dog) is not used by this call",
+      "def f := hear(@) using Loud; f(Cat { n: 1 }): line 1: Loud is not used by this call: the type of `@` is not known here; write a lambda whose parameter has a type, like `{ x: Cat => announce(x) using Loud }`",
+      "def (Cat { n: 1 }).noise() using Deep: line 1: Deep (Noise for Dog) is not used by this call",
+      "(Cat { n: 1 }).noise() using Loud: MEOW",
+      "Noise.noise([Cat { n: 1 }]) using Loud: MEOW",
+      "(Cat { n: 1 }).loud(Dog { n: 2 }) using Deep: WUFF",
+      "def (Cat { n: 1 }).loud(Dog { n: 2 }) using Loud: U: Dog does not implement Noise",
+      "f := announce(@) using Loud; f(Cat { n: 1 }): MEOW",
+      "def f := announce(@) using Deep; f(Cat { n: 1 }): line 1: Deep (Noise for Dog) is not used by this call"
+    ],
+    "exit": 0
+  }
+}

@@ -3,7 +3,8 @@
   "expect": {
     "stdout": [
       "methodgeneral",
-      "line 3: duplicate declaration 'tag'"
+      "line 3: duplicate declaration 'tag'",
+      "line 2: duplicate declaration 'show'"
     ],
     "exit": 0
   }

@@ -1,15 +1,15 @@
 package typechecker
 
-func mergeFunctionOverload(existing Type, next FunctionType) (Type, bool, bool) {
+func mergeFunctionOverload(existing Type, next FunctionType, same func(a, b FunctionType) bool) (Type, bool, bool) {
 	switch current := existing.(type) {
 	case FunctionType:
-		if sameDeclaration(current, next) {
+		if same(current, next) {
 			return existing, true, true
 		}
 		return FunctionOverloadType{Overloads: []FunctionType{current, next}}, true, false
 	case FunctionOverloadType:
 		for _, overload := range current.Overloads {
-			if sameDeclaration(overload, next) {
+			if same(overload, next) {
 				return existing, true, true
 			}
 		}
@@ -59,7 +59,7 @@ func combineMethodFunctions(existing, next Type) (Type, bool) {
 		if isUnknownFunctionSignature(fn) {
 			return fn, true
 		}
-		merged, ok, _ := mergeFunctionOverload(existing, fn)
+		merged, ok, _ := mergeFunctionOverload(existing, fn, sameFunction)
 		if !ok {
 			return existing, false
 		}

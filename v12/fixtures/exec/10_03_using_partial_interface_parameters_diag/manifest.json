@@ -1,0 +1,10 @@
+{
+  "description": "an unused implementation at a partial application",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_03_using_partial_interface_parameters_diag/main.able:11:35 typechecker: Loud (Noise for Cat) is not used by this call",
+      "typechecker: v12/fixtures/exec/10_03_using_partial_interface_parameters_diag/main.able:9:26 typechecker: Loud (Noise for Cat) is not used by this call: the type of `@` is not known here; write a lambda whose parameter has a type, like `{ x: Cat => announce(x) using Loud }`",
+      "typechecker: v12/fixtures/exec/10_03_using_partial_interface_parameters_diag/main.able:10:23 typechecker: Loud (Noise for Cat) is not used by this call"
+    ]
+  }
+}

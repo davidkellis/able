@@ -108,6 +108,7 @@ var knownInterpreterDivergences = map[string]string{
 	"arraynew":           "checker: Array not in scope without import",
 	"arraylen":           "checker: Array not in scope without import",
 	"strlen":             "checker requires import able.text.string for len_bytes",
+	"await":              "interpreter: impl for a function type is not supported",
 	"genericiface":       "checker: ambiguous generic interface implementation",
 }
 

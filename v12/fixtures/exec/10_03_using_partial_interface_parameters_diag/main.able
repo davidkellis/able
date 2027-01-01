@@ -1,0 +1,12 @@
+## The type of @ is open: what it carries into the parameter is not known.
+interface Noise for T { fn noise(self: Self) -> String }
+struct Cat { n: i32 }
+Loud = impl Noise for Cat { fn noise(self: Self) -> String { "MEOW" } }
+fn announce(x: Noise) -> String { x.noise() }
+fn count(n: i32) -> i32 { n }
+
+fn main() -> void {
+  f := announce(@) using Loud
+  g := count(@) using Loud
+  h: i32 -> i32 := count(@) using Loud
+}
