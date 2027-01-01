@@ -1,5 +1,6 @@
 package clr_unions
 
+import able.kernel.{Array, Ordering, Less, Equal, Greater}
 import able.collections.array
 import able.text.string
 
@@ -7,6 +8,11 @@ import able.text.string
 ## fields, changed by other tasks, compared, and as objects of an interface.
 struct Point { x: i32, y: i32 }
 struct Holder { held: i64 | String | Point }
+
+## A ?(i32 | String) goes through functions as values, and unions are compared.
+fn through(f: (?(i32 | String)) -> ?(String | i32), value: ?(i32 | String)) -> String {
+  f(value) match { case nil => "nil", case n: i32 => `i32 ${n}`, case s: String => `String ${s}` }
+}
 
 fn pick(n: i32) -> i64 | f64 | bool | String | Point | Array i32 | nil {
   n match {
@@ -68,4 +74,14 @@ fn main() -> void {
 
   done := [1, 2, 3].map { i => spawn word(i) }
   for d in done { d.value() match { case s: String => print(s), case n: i64 => print(n), case e: Error => print(e.message()) } }
+
+  same := { v: ?(i32 | String) => v }
+  print(`${through(same, 5)} ${through(same, "five")} ${through(same, nil)}`)
+  orders: Array Ordering := [Less, Equal, Greater]
+  for left in orders { for right in orders { print(left == right) } }
+  words: Array (i32 | String) := [1, "1", 1, "1"]
+  print(`${words.get(0)!! == words.get(2)!!} ${words.get(1)!! == words.get(3)!!} ${words.get(0)!! == words.get(1)!!}`)
+  nodes: Array (?Point) := [Point { x: 1, y: 2 }, nil]
+  for p in nodes { p match { case nil => print("no point"), case q: Point => print(q.y) } }
+  print(nodes.pop() match { case nil => "nil or empty", case p: Point => `point ${p.x}` })
 }

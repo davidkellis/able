@@ -23,6 +23,9 @@ func callableABIValue(value valType) valType {
 		if value.elem != nil {
 			element := callableABIValue(*value.elem)
 			value.elem = &element
+			if value.kind != kindFuture {
+				value.class = outcomeClassOf(value.kind, element)
+			}
 		}
 	case kindArray, kindIter:
 		if value.elem != nil {

@@ -108,6 +108,10 @@ func (e *emitter) step(k int) {
 		e.test(k, e.pop(), int(op)-0x9f)
 	case op == 0xa5 || op == 0xa6:
 		b, a := e.pop(), e.pop()
+		if unionType(a.typ) && a.typ == b.typ {
+			e.sameUnion(k, a, b, op == 0xa5)
+			break
+		}
 		if structType(a.typ) && !a.str || structType(b.typ) && !b.str {
 			e.refuse("the identity of a value")
 		}

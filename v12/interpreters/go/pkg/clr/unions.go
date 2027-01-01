@@ -227,6 +227,34 @@ func (e *emitter) present(it item) {
 	e.put("or", "")
 }
 
+// sameUnion branches on whether two unions are the same words. The JVM asks for
+// the same object, as a short way before it compares two that equal themselves.
+func (e *emitter) sameUnion(k int, a, b item, same bool) {
+	for _, it := range []*item{&a, &b} {
+		if it.form != inSlot && it.form != inTemp {
+			e.push(*it, "")
+			*it = e.temp(it.typ)
+		}
+	}
+	e.branch(e.target(k), e.next(k), func(label string) {
+		for i, word := range []string{" value obj", " bits i8"} {
+			e.push(a, "")
+			e.put("ldfld", a.typ+word)
+			e.push(b, "")
+			e.put("ldfld", b.typ+word)
+			e.put("ceq", "")
+			if i == 1 {
+				e.put("and", "")
+			}
+		}
+		if same {
+			e.put("brtrue", label)
+		} else {
+			e.put("brfalse", label)
+		}
+	})
+}
+
 // ofUnion puts the place of a union on the stack, for a call of its own method.
 func (e *emitter) ofUnion(it item, union string) {
 	key := "u" + strconv.Itoa(e.at)
