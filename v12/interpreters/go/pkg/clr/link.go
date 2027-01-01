@@ -193,7 +193,9 @@ func (l *linker) translate(m *Method) (*emitter, error) {
 	pl := l.program.arrays(b)
 	pl.learn(b)
 	pl.probes(b)
-	e := &emitter{l: l, m: m, b: b, plan: pl, live: b.live(pl), regions: r, free: b.unplaced()}
+	sp := l.spans(b)
+	sp.decides(pl)
+	e := &emitter{l: l, m: m, b: b, plan: pl, spans: sp, live: b.live(pl), regions: r, free: b.unplaced()}
 	return e, e.emit()
 }
 

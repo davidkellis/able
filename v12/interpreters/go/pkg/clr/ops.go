@@ -466,6 +466,12 @@ func (e *emitter) arithmetic(op byte) {
 			result = "i4"
 		}
 	}
+	if (group == 3 || group == 4) && kind[0] == 'i' {
+		if e.spans.positive(e.at) {
+			e.divide(name, a, b, kind)
+			return
+		}
+	}
 	if (group == 3 || group == 4) && !(kind[0] == 'r') && !(b.form == inConst && b.n != 0 && b.n != -1) {
 		e.push(a, kind)
 		e.push(b, kind)

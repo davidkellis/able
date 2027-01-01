@@ -68,6 +68,9 @@ namespace able.net {
         public static int compareG(double a, double b) => a < b ? -1 : a == b ? 0 : 1;
         public static int compareG(float a, float b) => a < b ? -1 : a == b ? 0 : 1;
 
+        /** The upper half of the product of two numbers without a sign. */
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static long high(long a, long b) => (long)Math.BigMul((ulong)a, (ulong)b, out _);
+
         // The JVM's division: the least number by -1 is itself.
         public static long div(long a, long b, Place at) { if (b == 0) Trace.zero(at); return b == -1 ? unchecked(-a) : a / b; }
         public static int div(int a, int b, Place at) { if (b == 0) Trace.zero(at); return b == -1 ? unchecked(-a) : a / b; }

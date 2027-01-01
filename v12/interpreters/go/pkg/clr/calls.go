@@ -347,6 +347,13 @@ func (e *emitter) operation(in *Insn, args []item) bool {
 
 // exact is arithmetic that raises an error when its result does not fit.
 func (e *emitter) exact(op string, a, b item, kind string, unsigned bool) {
+	if !unsigned && e.spans.fits(e.at, op, kind) {
+		e.push(a, kind)
+		e.push(b, kind)
+		e.put(op, "")
+		e.made(kind)
+		return
+	}
 	if e.free != 0 && e.site() == e.free {
 		e.push(a, kind)
 		e.push(b, kind)

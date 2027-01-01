@@ -19,6 +19,7 @@ type emitter struct {
 	m       *Method
 	b       *Body
 	plan    *plan
+	spans   *spans
 	live    []map[int]bool
 	regions *regions
 	frames  []*state

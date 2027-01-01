@@ -1,0 +1,84 @@
+package clr_ranges
+
+import able.collections.array
+
+## Arithmetic at the ends of what is known of a number: the remainder of numbers
+## below 0, products that just fit and just do not, comparisons that decide.
+fn step(state: i64) -> i64 { (state * 48271) % 2147483647 }
+
+fn tail(n: i64, m: i64) -> i64 { n % m }
+
+fn told(name: String, work: () -> i64) -> void {
+  result := do { work().to_string() } rescue { case e: Error => e.message() }
+  print(`${name}: ${result}`)
+}
+
+fn walk(from: i64, rounds: i32) -> i64 {
+  state := from
+  for i in 0...rounds { state = (state * 48271) % 2147483647 }
+  state
+}
+
+fn down(from: i32) -> i32 {
+  n := from
+  sum := 0
+  loop {
+    if n < -3 { break }
+    sum = sum + n % 4
+    n = n - 1
+  }
+  sum
+}
+
+fn grow(factor: i64) -> i64 {
+  n: i64 := 1
+  loop { n = n * factor }
+  n
+}
+
+fn count(limit: i32) -> i32 {
+  n := 2147483640
+  loop { if n == limit { break }; n = n + 1 }
+  n
+}
+
+fn halves(n: i64) -> i64 {
+  sum: i64 := 0
+  k := n
+  loop {
+    if k <= 0 { break }
+    sum = sum + k // 3 + k % 10
+    k = k // 2
+  }
+  sum
+}
+
+fn main() -> void {
+  for n in [0_i64, 1, -1, 2147483646, -2147483648, 191071868] { print(step(n)) }
+  told("large", { => step(9223372036854775807) })
+  told("least", { => step(-9223372036854775808) })
+  for n in [7_i64, -7, 0, 9223372036854775807, -9223372036854775808] {
+    for m in [3_i64, -3, 1, -1, 9223372036854775807, -9223372036854775808] {
+      print(`${n} % ${m} = ${tail(n, m)}`)
+      told(`${n} // ${m}`, { => n // m })
+    }
+  }
+  told("zero", { => tail(5, 0) })
+  print(walk(1, 10000))
+  print(walk(-5, 10000))
+  print(down(9))
+  told("three", { => grow(3) })
+  told("minus three", { => grow(-3) })
+  print(count(2147483647))
+  told("past the end", { => count(5) as i64 })
+  print(halves(1234567890123))
+  print(halves(77))
+
+  bytes: Array u8 := [0_u8, 127, 128, 255]
+  total := 0
+  for b in bytes { total = total + (b as i32) * 3 % 7; if (b as i32) < 0 { print("never") } }
+  print(total)
+  u: u64 := 18446744073709551615
+  print(u % 10)
+  print((u // 3) % 1000)
+}
