@@ -1,0 +1,34 @@
+package exec_13_05_loaded_code_regex_and_spec
+
+## Code loaded at run time may use library packages that the program itself does
+## not contain (spec 13.5): their whole source is compiled then.
+
+fn main() -> void {
+  patterns := dyn.def_package("loaded.patterns")!!
+  patterns.def(`
+import able.text.regex.*
+
+fn censored(text: String) -> String {
+  Regex.compile("a+")!!.replace(text, ReplacementLiteral { value: "x" })!!
+}
+fn words(text: String) -> Array String { Regex.compile(",")!!.split(text) }
+`) or { e => print(e.message()) }
+  checks := dyn.def_package("loaded.checks")!!
+  checks.def(`
+import able.spec.*
+
+fn check(n: i32) -> String {
+  do {
+    expect(n).to(eq(2))
+    expect([1, n]).to(contain(2))
+    "passed"
+  } rescue { case e => e.message() }
+}
+`) or { e => print(e.message()) }
+  dynimport loaded.patterns.{censored, words}
+  dynimport loaded.checks.{check}
+  print(censored("caat"))
+  print(words("a,b,c"))
+  print(check(2))
+  print(check(3))
+}

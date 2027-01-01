@@ -57,6 +57,9 @@ func (p *sharedStorageInference) storage(name string, initial valType) (valType,
 	for _, write := range p.owner.sharedLocals.writes[name] {
 		typ, err := p.writeType(write)
 		if err != nil {
+			if checked, ok := p.owner.checkedLiteralType(name); dynamicCode && ok && storageNumeric(initial) && storageNumeric(checked) {
+				return checked, nil
+			}
 			return initial, nil // Retain ordinary diagnostics for unresolved contexts.
 		}
 		if typ.kind == kindVoid || typ.kind == kindNever {

@@ -70,7 +70,8 @@ func useCheckedLaterUse(result typechecker.CheckResult) func() {
 
 // checkLaterUseOnDemand arranges for the program at path to be checked when a
 // declaration first needs a later-use fact, unless facts are already present.
-// Source compiled at run time uses only the facts about type parameters.
+// Source compiled at run time uses only the facts about type parameters, and
+// those about number literals where the compiler cannot look ahead itself.
 func checkLaterUseOnDemand(path string, searchPaths []driver.SearchPath, runtimeSource bool) func() {
 	previous := checkedLaterUse
 	if previous.table != nil || previous.load != nil || previous.bound != nil || previous.loadBound != nil {

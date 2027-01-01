@@ -1437,5 +1437,6 @@
   {"id": "exec/06_01_literal_default_range_diag", "status": "seeded", "spec_sections": ["6.1.1"], "focus": "range of untyped whole numbers"},
   {"id": "exec/10_01_unknown_bounds_diag", "status": "seeded", "spec_sections": ["10.1"], "focus": "bounds of unused definitions, written struct arguments and generic lambdas"},
   {"id": "exec/05_02_repeated_pattern_names_diag", "status": "seeded", "spec_sections": ["5.2"], "focus": "names and fields of a pattern occur once"},
-  {"id": "exec/07_01_undetermined_values_diag", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "type arguments nothing determines and overloaded values"}
+  {"id": "exec/07_01_undetermined_values_diag", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "type arguments nothing determines and overloaded values"},
+  {"id": "exec/13_05_loaded_code_regex_and_spec", "status": "seeded", "spec_sections": ["13.5"], "focus": "library packages that only loaded code uses"}
 ]
