@@ -1,0 +1,29 @@
+package main
+import able.std
+import able.os.{exit}
+import able.time.{sleep, Duration}
+import able.concurrency.{on_task_failure}
+
+## `on_task_failure` takes the failed tasks that nobody asked instead of the
+## message, in the order in which they are found, and the program waits for it,
+## also when it ends with `exit`.
+
+struct DiskFull { path: String }
+impl Error for DiskFull { fn message(self) -> String { `no room for ${self.path}` } fn cause(self) -> ?Error { nil } }
+fn save(path: String) -> void { raise DiskFull { path } }
+
+fn main() -> void {
+  on_task_failure { failure =>
+    failure.error match {
+      case DiskFull { path } => print(`handled: ${path}`),
+      case e => print(`handled: ${e.message()}`)
+    }
+  }
+  spawn save("first"); sleep(Duration.from_millis(80))
+  spawn { 1 // 0 }; sleep(Duration.from_millis(80))
+
+  on_task_failure { failure => print("the later handler"); print(failure.report) }
+  kept := spawn save("kept"); sleep(Duration.from_millis(80))
+  print("end")
+  exit(0)
+}

@@ -6094,6 +6094,36 @@ interface Executor {
 
 Runtimes can provide different executor implementations (goroutine-backed, cooperative queue, deterministic serial) as long as the observable semantics described above are preserved.
 
+#### 12.2.5. Failures That Nobody Asks For
+
+A task that fails while nobody looks must not fail in silence. When a task has failed, nobody has asked it, and nobody can any more, its failure is reported on stderr. The program goes on, and its exit status stays as it is.
+
+```able
+fn save(name: String) -> void { raise DiskFull { path: name } }
+
+fn main() -> void {
+  spawn { save("a.txt") }
+  ...
+}
+```
+
+```
+Unhandled error in a task: disk full
+  at main.able:1:33
+  called from main.able:4:11
+  task started at main.able:4:3
+```
+
+The message has the error's `message()`, a line `caused by: ...` for each cause, the place where the error was raised with the calls that led there, and the place of the `spawn`.
+
+-   **Failed.** The task ended with an error that its body raised or propagated, so its `status()` is `Failed`. A cancelled task has not failed. Neither has a task whose value is an `Error` that its function returned.
+-   **Asked.** Somebody has asked the task when `value()` gave its error, when `await` raised or returned it, or when `status()` was `Failed`. A task of a `with_tasks` group counts as asked, since the group passes its error on.
+-   **When.** At once when the task fails, if nothing holds it: for `spawn` as a statement, as the last expression of a function that returns `void`, and for `_ = spawn ...`. Otherwise when the last reference to the task is gone and the garbage collector has found that out, which may be much later, and at the latest when the program ends, also by `exit` or by an error of `main`. Each failure is reported once.
+-   **Own handler.** `on_task_failure { failure => ... }` of `able.concurrency` takes these failures instead of the message: `failure.error` is the error and `failure.report` the text above. The handler gets one failure after the other, in a task of its own, and a later call of `on_task_failure` takes its place. The program waits for it before it ends, for at most five seconds. If the handler fails, its error and the failure that it was given are printed.
+-   **Tests.** In `able test` a failure belongs to the test that started the task, also by way of other tasks. It is reported when that test ends, and the first line names it: `Unhandled error in a task of the test "files saves": disk full`. The result of the test stays as it is.
+
+Code loaded at run time follows the same rules.
+
 ### 12.3. Tasks Are Ordinary Values
 
 A `Future T` is a value like any other: it can be assigned, stored in fields and collections, passed, returned and captured, and none of this waits for it. Nothing turns a task into its result but `value()` and `await(task)`, which return `!T` (§12.2.3, §12.6).
@@ -6122,7 +6152,7 @@ logged.value()!!                   ## waits until the line is logged
 -   **Conditions:** a task is neither `nil` nor `false`, so it would always be true. A task as a condition, as an operand of `&&` or `||`, or under prefix `!` is an error (§6.11).
 -   **Comparison:** tasks have no `==`. `same(a, b)` tells whether two variables hold the same task (§14.1.5).
 -   **Text:** `print(task)` and `` `${task}` `` give the text `[future]` without waiting.
--   **Failures:** a failed task fails silently until its `value()` is called, which returns the error. A task that never should fail is checked with `task.value()!!`.
+-   **Failures:** the failure of a task goes to whoever asks the task: `value()` returns the error, and `task.value()!!` raises it. A failure that nobody asks for is reported on stderr (§12.2.5).
 
 Code loaded at run time follows the same rules; where a type is known only when the code runs, the error is raised there.
 
@@ -7712,7 +7742,7 @@ object's identity. Returned Strings must contain valid Unicode scalar sequences.
 
 -   Extern bodies execute in the caller's goroutine/fiber/thread and may block.
 -   If a host extern blocks in a cooperative runtime, it MUST suspend the
-    current task and allow other runnable tasks to continue (see §12.2.5).
+    current task and allow other runnable tasks to continue (see §12.4).
 -   Target-specific constraints (e.g., Go package import placement, Crystal fibers) apply within preludes/bodies.
 
 ### 16.5. Placement and Hygiene

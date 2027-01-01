@@ -61,6 +61,6 @@ func (g *gen) emitOpenSpawn(expr *ast.SpawnExpression, sig *fnSig) error {
 			return err
 		}
 	}
-	g.a.invoke(0xb8, futuresClass, "start", "(Ljava/util/concurrent/Callable;)L"+futureClass+";", false)
+	g.startTask("start")
 	return nil
 }

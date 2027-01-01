@@ -198,6 +198,10 @@ func runGraalExecFixture(t *testing.T, compiler, java, dir string) {
 	if exitCode != wantExit {
 		t.Fatalf("exit code %d, want %d\nstderr: %s", exitCode, wantExit, firstLines(stderr.String(), 5))
 	}
+	// A failed task that nobody asks leaves the exit status as it is (spec 12.2.5).
+	if got := fixtureOutputLines(stderr.String()); exitCode == 0 && (len(manifest.Expect.Stderr) > 0 || strings.Contains(stderr.String(), "Unhandled error in a task")) && !slices.Equal(got, manifest.Expect.Stderr) {
+		t.Fatalf("stderr mismatch:\nwant %q\ngot  %q", manifest.Expect.Stderr, got)
+	}
 	if len(manifest.Expect.Stderr) > 0 && stderr.Len() == 0 {
 		t.Logf("expected stderr %q, got none", manifest.Expect.Stderr)
 	}

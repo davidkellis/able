@@ -61,7 +61,8 @@ its conventions.
 | 8.1.2, 8.2.2, 11.3 | Composition: match + loop + rescue | `exec/11_00_errors_match_loop_combo` | Seeded; raise/rescue within loop with match-driven branches |
 | 12.5 | Channels: buffered send/receive, close terminates iteration | `exec/12_05_concurrency_channel_ping_pong` | Seeded; validates rendezvous order and nil on close |
 | 12.2, 12.3, 12.6 | `spawn` + `await` scheduling | `exec/12_02_async_spawn_combo` | Seeded: cooperative scheduling with `future_yield` + `future_flush`, future status/value |
-| 12.2.5 | Runtime helper fairness/cancellation | `exec/12_02_future_fairness_cancellation` | Seeded: `future_yield`, `future_cancelled`, `future_flush` queue drain |
+| 12.2.4 | Runtime helper fairness/cancellation | `exec/12_02_future_fairness_cancellation` | Seeded: `future_yield`, `future_cancelled`, `future_flush` queue drain |
+| 12.2.5 | Failures that nobody asks for | `exec/12_02_05_unasked_task_failures`, `exec/12_02_05_task_failure_handler` | Seeded: message, moment, `on_task_failure` |
 | 12.3 | Future status/value/error propagation | `exec/12_03_spawn_future_status_error` | Seeded: resolved/failed statuses and `Future.value()` error handling |
 | 12.3 | A task is an ordinary value | `exec/12_02_task_is_a_value` | Seeded: printing, comparing with nil, storing and choosing do not wait; using a task as its result is refused |
 | 12.5 | Mutex lock/unlock | `exec/12_05_mutex_lock_unlock` | Seeded: lock/unlock, helper usage, unlock error |

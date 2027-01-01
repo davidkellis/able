@@ -9,6 +9,12 @@ import (
 )
 
 func (g *gen) emitSpawnRef(expr *ast.SpawnExpression) error {
+	started := g.spawnSite
+	g.spawnSite = 0
+	if expr.Span().Start.Line != 0 {
+		g.spawnSite = g.sourceSite(expr)
+	}
+	defer func() { g.spawnSite = started }()
 	sig, err := g.spawnFunction(expr)
 	if err != nil {
 		return err
@@ -122,8 +128,39 @@ func (g *gen) launchSpawn(site spawnSite) error {
 	} else if site.joined {
 		start = "startJoined"
 	}
-	g.a.invoke(0xb8, futuresClass, start, "(Ljava/util/concurrent/Callable;)L"+futureClass+";", false)
+	g.startTask(start)
 	return nil
+}
+
+// emitDetachedSpawn starts a task that nothing holds: a failure of it is
+// reported at once (spec 12.2.5).
+func (g *gen) emitDetachedSpawn(expr *ast.SpawnExpression) error {
+	if err := g.emitSpawnRef(expr); err != nil {
+		return err
+	}
+	g.a.invoke(0xb8, futuresClass, "detach", "(L"+futureClass+";)V", false)
+	return nil
+}
+
+// discardedSpawn is the `spawn` of `_ = spawn ...`.
+func discardedSpawn(expr ast.Expression) *ast.SpawnExpression {
+	assignment, ok := expr.(*ast.AssignmentExpression)
+	if !ok {
+		return nil
+	}
+	if _, wildcard := assignment.Left.(*ast.WildcardPattern); !wildcard {
+		return nil
+	}
+	spawn, _ := assignment.Right.(*ast.SpawnExpression)
+	return spawn
+}
+
+// startTask starts the Callable on the stack. The program and the site of the
+// `spawn` are for the message about a failure that nobody asks for.
+func (g *gen) startTask(start string) {
+	g.a.ldcClass(programClass)
+	g.a.iconst(g.spawnSite)
+	g.a.invoke(0xb8, futuresClass, start, "(Ljava/util/concurrent/Callable;Ljava/lang/Class;I)L"+futureClass+";", false)
 }
 
 func (g *gen) spawnCaptures(block *ast.BlockExpression) []captured {

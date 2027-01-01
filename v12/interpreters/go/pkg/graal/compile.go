@@ -98,6 +98,7 @@ type spawnSite struct {
 }
 
 type gen struct {
+	spawnSite              int                        // source site of the `spawn` being lowered
 	completingIfs          map[*ast.IfExpression]bool // see noteCompletingIfs
 	completingAssignments  map[*ast.AssignmentExpression]bool
 	failed                 failedNode        // the last error and where it arose
@@ -531,6 +532,9 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		return true, err
 	}
 	if expr, ok := stmt.(ast.Expression); ok {
+		if spawn := discardedSpawn(expr); spawn != nil {
+			return false, g.emitDetachedSpawn(spawn)
+		}
 		if err := g.checkUnusedError(expr); err != nil {
 			return false, err
 		}
@@ -688,11 +692,7 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		}
 		return false, g.callDiscarded(sig)
 	case *ast.SpawnExpression:
-		if err := g.emitSpawnRef(n); err != nil {
-			return false, err
-		}
-		g.a.popCat1()
-		return false, nil
+		return false, g.emitDetachedSpawn(n)
 	case *ast.DynImportStatement:
 		return false, g.emitDynImport(n)
 	case *ast.RaiseStatement:

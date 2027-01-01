@@ -50,6 +50,13 @@ func (g *gen) source(node ast.Node) func() {
 	if g.a == nil || node == nil || node.Span().Start.Line == 0 {
 		return func() {}
 	}
+	previous := g.a.sourceSite
+	g.a.setSource(g.sourceSite(node))
+	return func() { g.a.setSource(previous) }
+}
+
+// sourceSite is the number of the position of node, which has one.
+func (g *gen) sourceSite(node ast.Node) int {
 	span := node.Span()
 	location := fmt.Sprintf("%s:%d:%d", sourceFile(node, g.file), span.Start.Line, span.Start.Column)
 	for _, caller := range inlineSourceOrigins[node] {
@@ -66,9 +73,7 @@ func (g *gen) source(node ast.Node) func() {
 		id = len(sourceSites)
 		sourceSiteIDs[location] = id
 	}
-	previous := g.a.sourceSite
-	g.a.setSource(id)
-	return func() { g.a.setSource(previous) }
+	return id
 }
 
 func (a *assembler) setSource(site int) {

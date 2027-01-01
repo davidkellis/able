@@ -1,0 +1,49 @@
+package main
+import able.std
+import able.time.{sleep, Duration}
+import able.concurrency.{with_tasks}
+
+## A failed task that nobody asks is reported on stderr, and the program goes on
+## (spec 12.2.5): at once where nothing holds the task, otherwise when nobody can
+## ask it any more, here at the end of the program.
+
+struct DiskFull { path: String }
+struct SaveFailed { why: Error }
+impl Error for DiskFull { fn message(self) -> String { `no room for ${self.path}` } fn cause(self) -> ?Error { nil } }
+impl Error for SaveFailed { fn message(self) -> String { "cannot save" } fn cause(self) -> ?Error { self.why } }
+
+fn write(path: String) -> !void { if path != "" { return DiskFull { path } } }
+fn save(path: String) -> void { write(path) or { e => raise SaveFailed { why: e } } }
+fn divide(a: i32, b: i32) -> i32 { a // b }
+fn background() -> void { spawn save("tail") }
+fn branch(first: bool) -> void { if first { spawn save("branch") } else { void } }
+
+## The task has ended and said so before the program goes on.
+fn settle(step: String) -> void { sleep(Duration.from_millis(80)); print(step) }
+
+fn main() -> void {
+  spawn { save("statement") }; settle("statement")
+  spawn divide(1, 0); settle("call")
+  spawn do { write("propagated")! }; settle("propagated")
+  background(); settle("tail of a void function")
+  branch(true); settle("branch")
+  _ = spawn save("nowhere"); settle("assigned to nothing")
+
+  ## Somebody asked: no report.
+  value := spawn save("value"); value.value() or { e => print(`value: ${e.message()}`) }
+  waited := spawn divide(2, 0); print(`await: ${await(waited) or { -1 }}`)
+  state := spawn save("status"); sleep(Duration.from_millis(80))
+  state.status() match { case Failed { error } => print(`status: ${error.message()}`), case _ => print("not failed") }
+  group := with_tasks { tasks =>
+    tasks.run { => save("group") }
+    settle("group")
+  }
+  group match { case e: Error => print(`group: ${e.message()}`), case _ => print("no error") }
+
+  ## Cancelled, and no failure.
+  stopped := spawn { sleep(Duration.from_secs(10)); save("stopped") }; stopped.cancel()
+  ## An error that a task returns is its value.
+  spawn write("returned"); settle("returned")
+
+  kept := spawn save("kept"); settle("end")
+}

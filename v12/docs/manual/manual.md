@@ -414,6 +414,16 @@ body := page.value() or { "fallback" }   ## waits
 
 `Future` has `status()`, `value() -> !T`, and `cancel()`. Helpers: `future_yield()`, `future_cancelled()` (false outside a task), `future_flush()`, `future_pending_tasks()` (diagnostic).
 
+A failed task keeps its error for whoever asks. When nobody asks, and nobody can any more, the failure is printed on stderr and the program goes on:
+
+```
+Unhandled error in a task: disk full
+  at main.able:5:20
+  task started at main.able:9:3
+```
+
+`on_task_failure { failure => ... }` of `able.concurrency` takes these failures instead, to log them for example.
+
 ### 9.2 A task is an ordinary value
 
 A `Future T` can be stored, passed and returned; only `value()` turns it into its result. It waits until the task is done, returns the task's error if it failed, and returns the same result every time. Using a task where its result is needed is a compile-time error:

@@ -1527,5 +1527,7 @@
   {"id": "exec/10_02_01_impl_types_from_interface", "status": "seeded", "spec_sections": ["9.2", "10.2.1"], "focus": "types of impl methods from the interface, self without a type"},
   {"id": "exec/10_02_01_dynamic_impl_types_from_interface", "status": "seeded", "spec_sections": ["10.2.1", "6.10"], "focus": "the same in loaded code"},
   {"id": "exec/07_05_unused_functions", "status": "seeded", "spec_sections": ["7.5.4"], "focus": "a function that a statement makes or names and that nothing uses gives a warning"},
-  {"id": "exec/07_01_01_untyped_type_tests", "status": "seeded", "spec_sections": ["7.1.1", "8.1.2"], "focus": "a function without parameter types tests the type of its argument; clauses that one call has no use for"}
+  {"id": "exec/07_01_01_untyped_type_tests", "status": "seeded", "spec_sections": ["7.1.1", "8.1.2"], "focus": "a function without parameter types tests the type of its argument; clauses that one call has no use for"},
+  {"id": "exec/12_02_05_unasked_task_failures", "status": "seeded", "spec_sections": ["12.2.5"], "focus": "a failed task that nobody asks is reported on stderr: at once without a holder, otherwise at the end"},
+  {"id": "exec/12_02_05_task_failure_handler", "status": "seeded", "spec_sections": ["12.2.5"], "focus": "on_task_failure takes the failures that nobody asked for, in order, also at exit"}
 ]

@@ -1,0 +1,15 @@
+{
+  "description": "on_task_failure takes the failed tasks that nobody asked (spec 12.2.5)",
+  "expect": {
+    "stdout": [
+      "handled: first",
+      "handled: division by zero",
+      "end",
+      "the later handler",
+      "Unhandled error in a task: no room for kept",
+      "  at main.able:13:33",
+      "  task started at main.able:26:11"
+    ],
+    "exit": 0
+  }
+}
