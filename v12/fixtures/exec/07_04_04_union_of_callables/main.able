@@ -1,0 +1,29 @@
+## A union whose members can all be called is called like each of them, and a
+## lambda takes its types from the union's function member (spec 7.2.4, 7.4.4, 10.2.8).
+import able.core.interfaces.{Apply}
+import able.collections.array.*
+
+struct Inc { by: i32 }
+struct Twice
+impl Apply i32 i32 for Inc { fn apply(self: Self, x: i32) -> i32 { x + self.by } }
+impl Apply i32 i32 for Twice { fn apply(self: Self, x: i32) -> i32 { x * 2 } }
+
+union Step = Inc | Twice
+union Any = (i32 -> i32) | Inc
+union Named = (i32 -> i32) | String
+
+fn run_step(f: Step) -> i32 { f(5) }
+fn run_any(f: Any) -> i32 { f(5) }
+fn passed(f: i32 -> i32) -> i32 { f(6) }
+fn held(f: Any) -> String { f match { case g: i32 -> i32 => `function ${g(1)}`, case i: Inc => `Inc ${i.by}` } }
+fn named(f: Named) -> String { f match { case s: String => s, case g: i32 -> i32 => `${g(1)}` } }
+
+fn main() {
+  print(run_step(Inc { by: 2 })); print(run_step(Twice))
+  step: Step := Twice
+  print(passed(step)); print([1, 2].map(step))
+  print(run_any(Inc { by: 3 })); print(run_any({ x => x - 1 }))
+  any: Any := { x => x * 10 }
+  print(any(4)); print(held(any)); print(held(Inc { by: 7 }))
+  print(named("text")); print(named { x => x + 1 })
+}
