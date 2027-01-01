@@ -61,7 +61,7 @@ public class JoinedContext {
   parent.set(Futures.start(()->{
    try {
     ready.await();parent.get().cancel(false);
-    FutureTask<Integer> joined=Futures.startJoined(()->Futures.cancelled());
+    FutureTask<Integer> joined=Futures.startJoined(()->Futures.cancelled(), Void.class, 0);
     if(!Futures.value(joined).equals(0))throw new AssertionError("inherited cancellation");
     if(Futures.cancelled()!=1)throw new AssertionError("lost parent");
     AtomicInteger wakes=new AtomicInteger();
@@ -70,7 +70,7 @@ public class JoinedContext {
     if(wakes.get()!=1||!Futures.value(joined).equals(0))throw new AssertionError("memoization/waker");
    }catch(Throwable failure){error.set(failure);}finally{done.countDown();}
    return 0;
-  }));
+  }, Void.class, 0));
   ready.countDown();
   if(!done.await(5,TimeUnit.SECONDS))throw new AssertionError("timeout");
   if(error.get()!=null)throw error.get();

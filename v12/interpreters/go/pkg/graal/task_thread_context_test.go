@@ -32,7 +32,7 @@ public final class TaskContext {
       bodies.incrementAndGet();if(Thread.currentThread()==caller)borrowed.incrementAndGet();
       if(Futures.cancelled()!=0)throw new AssertionError("child inherited cancellation");
       return 7;
-     });
+     }, Void.class, 0);
      Futures.register(child,wakes::incrementAndGet);
      child.run();child.run();
      if(!Futures.value(child).equals(7))throw new AssertionError("child result");
@@ -41,15 +41,15 @@ public final class TaskContext {
     FutureTask<Integer> scheduled=Futures.start(()->{
      if(Futures.cancelled()!=0)throw new AssertionError("scheduled child context");
      return 17;
-    });
+    }, Void.class, 0);
     if(!Futures.value(scheduled).equals(17))throw new AssertionError("scheduled result");
-    FutureTask<Integer> bounded=Futures.startBounded(()->Futures.cancelled());
+    FutureTask<Integer> bounded=Futures.startBounded(()->Futures.cancelled(), Void.class, 0);
     if(!Futures.value(bounded).equals(0))throw new AssertionError("bounded context");
     if(Futures.cancelled()!=1)throw new AssertionError("parent context lost");
    } catch(Throwable error) {failure.set(error);}
    finally {finished.countDown();}
    return 0;
-  });
+  }, Void.class, 0);
   parent.set(task);ready.countDown();
   if(!finished.await(10,TimeUnit.SECONDS))throw new AssertionError("task progress");
   if(failure.get()!=null)throw failure.get();

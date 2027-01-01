@@ -97,7 +97,8 @@ func TestDynamicNativeArgumentsKeepConversionOrderAcrossLanes(t *testing.T) {
  fn take(first:i64,second:i64)->i64 {print("wrong body");first+second}`, `
  dynimport index.argument_order.producer.{take}
  holder:=make()
- do {take(holder.first.value()!!,holder.second.value()!!)} rescue {case err:Error=>print(err.message())}`)
+ do {take(holder.first.value()!!,holder.second.value()!!)} rescue {case err:Error=>print(err.message())}
+ holder.second.value() or {0_i64}`)
 	// A failure in the first encoded value must precede the later native
 	// Future observation. Both argument expressions have already run.
 	if got := runJar(t, graalJava(t), compileJar(t, "native_argument_order.able", source)); got != "first\n" {

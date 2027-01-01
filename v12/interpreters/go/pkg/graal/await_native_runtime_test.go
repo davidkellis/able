@@ -44,7 +44,7 @@ public final class AwaitNativeCheck {
   static Arm recv(Chan channel) {return new Arm(2,channel,null,value->value);}
   static Arm send(Chan channel,Object value) {return new Arm(3,channel,value,ignored->value);}
   static void check(boolean value,String message) {if(!value)throw new AssertionError(message);}
-  static FutureTask<Object> start(Callable<Object> body) {return Futures.start(body);}
+  static FutureTask<Object> start(Callable<Object> body) {return Futures.start(body, Void.class, 0);}
   static Object get(FutureTask<Object> task) throws Exception {return task.get(3,TimeUnit.SECONDS);}
   static Object payload(Object outcome) throws Exception {return outcome.getClass().getField("value").get(outcome);}
   static int registrations(Chan channel) throws Exception {
