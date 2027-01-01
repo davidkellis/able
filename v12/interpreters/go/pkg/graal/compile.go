@@ -185,6 +185,8 @@ type gen struct {
 	orPlans                map[*ast.OrElseExpression]orPlan
 	undefinedSlots         map[int]string
 	forLoops               map[*ast.ForLoop]forState
+	convertedLoops         map[*ast.ForLoop]*ast.ForLoop // converting_for.go
+	convertedFrom          map[*ast.ForLoop]bool
 	castMatches            map[*ast.TypeCastExpression]ast.Expression // narrowing casts (lower_cast_narrowing.go)
 	divergingLambdas       map[*ast.LambdaExpression]bool             // inferred to never return
 	castFailures           map[*ast.StringLiteral]castFailure

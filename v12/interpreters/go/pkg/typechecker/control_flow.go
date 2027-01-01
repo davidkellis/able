@@ -67,7 +67,14 @@ func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop, expected Typ
 		return diags, UnknownType{}
 	}
 
-	iterDiags, iterableType := c.checkExpression(env, loop.Iterable)
+	converts := c.convertingLoopPattern(loop)
+	var literal Type
+	if _, array := loop.Iterable.(*ast.ArrayLiteral); array && converts != nil && OpenLiteral(loop.Iterable) {
+		if number, ok := primitiveNumericTarget(converts); ok {
+			literal = ArrayType{Element: number} // its numbers take the type
+		}
+	}
+	iterDiags, iterableType := c.checkExpressionWithExpectedType(env, loop.Iterable, literal)
 	diags = append(diags, iterDiags...)
 	elementType, ok, iterableDetail := c.checkedIterableElement(iterableType)
 	if !ok {
@@ -110,7 +117,11 @@ func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop, expected Typ
 	}
 
 	loopEnv := env.Extend()
-	if patternDiags := c.validateForLoopPattern(loop.Pattern, elementType); len(patternDiags) != 0 {
+	if converts != nil && !isUnknownType(elementType) && !c.forPatternNarrows(elementType, converts) && c.typeAssignableInExpectedContext(elementType, converts) {
+		elementType = converts // as a declaration does
+	}
+	misfit := literal != nil && isNumericType(elementType) && !sameType(elementType, converts) // named below
+	if patternDiags := c.validateForLoopPattern(loop.Pattern, elementType); len(patternDiags) != 0 && !misfit {
 		diags = append(diags, patternDiags...)
 	} else {
 		diags = append(diags, c.refutableForPatternDiagnostics(env, loop.Pattern, elementType)...)
@@ -158,6 +169,28 @@ func (c *Checker) checkLoopExpression(env *Environment, loop *ast.LoopExpression
 	diags = append(diags, resultDiags...)
 	c.infer.set(loop, resultType)
 	return diags, resultType
+}
+
+// convertingLoopPattern is the type that the head of a loop gives a name.
+func (c *Checker) convertingLoopPattern(loop *ast.ForLoop) Type {
+	typed, ok := loop.Pattern.(*ast.TypedPattern)
+	if !ok || typed.TypeAnnotation == nil {
+		return nil
+	}
+	if name, ok := typed.Pattern.(*ast.Identifier); !ok || name.Name == "_" {
+		return nil
+	}
+	typ := c.resolveTypeReference(typed.TypeAnnotation)
+	if typ == nil || isUnknownType(typ) {
+		return nil
+	}
+	return typ
+}
+
+// forPatternNarrows reports a type that only some elements have.
+func (c *Checker) forPatternNarrows(element, want Type) bool {
+	members, known := c.patternCoverageComponents(element)
+	return known && len(members) > 1 && !typeAssignable(element, want)
 }
 
 func (c *Checker) validateForLoopPattern(pattern ast.Pattern, elementType Type) []Diagnostic {

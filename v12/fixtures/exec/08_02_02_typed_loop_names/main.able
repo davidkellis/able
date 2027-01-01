@@ -1,0 +1,34 @@
+import able.std
+
+## A name with a type in the head of a loop converts each element as a
+## declaration does (spec 8.2.2).
+
+union Id = i32 | String
+interface Show2 for Self { fn show2(self: Self) -> String }
+impl Show2 for i32 { fn show2(self: Self) -> String { `number ${self}` } }
+
+fn total(xs) { sum := 0_i64; for x: i64 in xs { sum += x }; sum }
+fn take(n: i64) -> String { `i64 ${n}` }
+
+fn main() {
+  for n: i64 in [1, 2] { print(take(n)) }
+  for n: f64 in [1, 2] { print(n) }
+  for n: u8 in [200] { print(n) }
+
+  numbers: Array i32 := [3, 4]
+  for n: i64 in numbers { print(take(n)) }
+  for n: i64 in numbers.iterator() { print(take(n)) }
+  for n: i64 in 1..2 { print(take(n)) }
+  for n: ?i32 in numbers { print(n or { 0 }) }
+  for id: Id in numbers { id match { case n: i32 => print(n), case s: String => print(s) } }
+  for s: Show2 in numbers { print(s.show2()) }
+  print(total(numbers))
+  print(total([5_i64]))
+
+  ## The name is a new one each time, and break and continue work as always.
+  held: Array (() -> i64) := []
+  for n: i64 in numbers { held.push({ => n }) }
+  print(held.map({ f => f() }))
+  first := for n: i64 in numbers { if n == 3 { continue }; break n }
+  print(first)
+}

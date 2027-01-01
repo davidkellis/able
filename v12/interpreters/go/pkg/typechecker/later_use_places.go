@@ -205,7 +205,7 @@ func (c *Checker) narrowUntypedArguments(env *Environment, call *ast.FunctionCal
 	c.untyped.trial, c.tentative = true, true
 	c.untyped.depth++
 	c.untyped.openParams = open
-	_, _, body := c.untypedBodyPass(owner, def, trial, enter, "", "")
+	_, _, body := c.untypedBodyPass(owner, def, trial, enter, "", "", nil)
 	c.untyped.openParams = nil
 	c.untyped.depth--
 	c.untyped.trial, c.tentative = saved, tentative

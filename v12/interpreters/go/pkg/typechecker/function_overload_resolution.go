@@ -599,6 +599,7 @@ func (c *Checker) checkOverloadedFunctionCall(
 		noteCallbackUses(best.fn, best.params, argTypes)
 		c.noteExpectedFunctions(argTypes, best.params)
 		if !hasErrors(diags) {
+			c.noteGenericCall(call, best.fn.Definition, best.params, result)
 			var bodyDiags []Diagnostic
 			bodyDiags, result = c.checkUntypedCall(env, call, best.fn.Definition, best.params, argTypes, result)
 			diags = append(diags, bodyDiags...)

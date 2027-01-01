@@ -300,6 +300,7 @@ Non-exhaustive matches raise at runtime. Matching on interface types uses runtim
 
 - `while cond { ... }`
 - `for pattern in iterable { ... }` uses `Iterable`/`Iterator`.
+- `for n: i64 in numbers { ... }` converts each element, as `n: i64 := element` does.
 - `loop { ... }` is an expression; `break value` yields `value`.
 - `continue` skips to the next iteration.
 - Range loops: `for i in 0...len { ... }`

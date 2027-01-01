@@ -34,13 +34,20 @@ type untypedFunctions struct {
 	unsettled int
 	// trial is set while results are inferred: nothing found then is final.
 	trial bool
+	// The functions with type parameters, their calls, and what checking a
+	// body for the types of a call found (generic_callers.go).
+	generics      map[*ast.FunctionDefinition]genericOwner
+	openCallers   map[*ast.FunctionDefinition]*dependentCalls
+	genericCalls  []*genericCall
+	genericChecks map[untypedCall]*Diagnostic
 	// openParams are the parameters of the next body that take open values
 	// (later_use_places.go).
 	openParams map[int]Type
 }
 
 func newUntypedFunctions() *untypedFunctions {
-	return &untypedFunctions{owners: map[*ast.FunctionDefinition]*Checker{}, calls: map[untypedCall]*untypedCallCheck{}, blocks: map[*ast.FunctionDefinition]*ast.MethodsDefinition{}, locals: map[*ast.FunctionDefinition]*Environment{}, instances: map[untypedCall]*UntypedInstance{}, placed: map[*ast.FunctionDefinition]map[ast.Node]bool{}}
+	return &untypedFunctions{owners: map[*ast.FunctionDefinition]*Checker{}, calls: map[untypedCall]*untypedCallCheck{}, blocks: map[*ast.FunctionDefinition]*ast.MethodsDefinition{}, locals: map[*ast.FunctionDefinition]*Environment{}, instances: map[untypedCall]*UntypedInstance{}, placed: map[*ast.FunctionDefinition]map[ast.Node]bool{},
+		generics: map[*ast.FunctionDefinition]genericOwner{}, openCallers: map[*ast.FunctionDefinition]*dependentCalls{}, genericChecks: map[untypedCall]*Diagnostic{}}
 }
 
 type untypedCall struct {
@@ -165,6 +172,7 @@ func (c *Checker) checkUntypedCall(env *Environment, call *ast.FunctionCall, def
 		}
 		if typ == nil || isUnknownType(typ) || c.mentionsOpenType(typ) {
 			key = append(key, "_")
+			c.noteDependentCall(call, def)
 			continue
 		}
 		known = true
@@ -271,7 +279,7 @@ func (c *Checker) untypedBodyCheck(owner *Checker, call *ast.FunctionCall, def *
 	for range extraReturnInferencePasses {
 		unsettled := shared.unsettled
 		var result Type
-		diags, result, facts = c.untypedBodyPass(owner, def, sig, enter, context, site)
+		diags, result, facts = c.untypedBodyPass(owner, def, sig, enter, context, site, nil)
 		next := settleInferredReturn(buildUnionType(check.result, result))
 		if isUnknownType(check.result) {
 			next = settleInferredReturn(result)
@@ -317,7 +325,7 @@ func (c *Checker) untypedOwnErrors(owner *Checker, def *ast.FunctionDefinition) 
 	if sig, enter, ok := owner.untypedSignature(def); ok {
 		tentative := c.tentative
 		c.tentative = true
-		diags, _, _ := c.untypedBodyPass(owner, def, sig, enter, "", "")
+		diags, _, _ := c.untypedBodyPass(owner, def, sig, enter, "", "", nil)
 		c.tentative = tentative
 		for _, diag := range diags {
 			placed[diag.Node] = true
@@ -326,14 +334,14 @@ func (c *Checker) untypedOwnErrors(owner *Checker, def *ast.FunctionDefinition) 
 	return placed
 }
 
-func (c *Checker) untypedBodyPass(owner *Checker, def *ast.FunctionDefinition, sig FunctionType, enter func(), context, site string) ([]Diagnostic, Type, *Checker) {
+func (c *Checker) untypedBodyPass(owner *Checker, def *ast.FunctionDefinition, sig FunctionType, enter func(), context, site string, bound *boundParameters) ([]Diagnostic, Type, *Checker) {
 	saved := saveCallAnnotations(def)
 	defer saved.restore()
 	s := owner.speculativeChecker()
 	s.untyped = c.untyped
 	s.later, s.tentative = c.later, c.tentative
 	s.context, s.siteContext = context, site
-	s.oneCallsBody = true
+	s.oneCallsBody, s.boundParams = true, bound
 	s.bodyResults = map[*ast.FunctionDefinition]Type{}
 	s.returnTypeStack, s.propagatedFailureStack, s.functionGenericStack, s.breakTargets, s.openValues = nil, nil, nil, nil, nil
 	s.rescueDepth, s.taskBodyDepth, s.generatorFrame, s.deferredDepth = 0, 0, 0, 0
@@ -365,7 +373,11 @@ func (c *Checker) untypedBodyPass(owner *Checker, def *ast.FunctionDefinition, s
 	pending, obligations, locals := len(s.pendingDiagnostics), len(s.obligations), len(s.pendingLocals)
 	bodyEnv := env.Extend()
 	sig = bindShorthandSelf(bodyEnv, def, sig)
-	s.pushFunctionGenericContext(def)
+	if bound == nil {
+		s.pushFunctionGenericContext(def)
+	} else if bound.self != nil {
+		s.bodySelf = &bodySelfTypes{self: bound.self, constructor: bound.self}
+	}
 	open := c.untyped.openParams
 	c.untyped.openParams = nil // of this body only
 	s.bindOpenParams(bodyEnv, def, open)

@@ -82,10 +82,10 @@ func (g *gen) arrayFactoryType(call *ast.FunctionCall) (valType, bool, error) {
 		}
 	}
 	if typ.kind != kindArray || typ.elem == nil {
-		if g.opensEmptyArray(call) {
+		if g.opensValue(call) {
 			return g.trackArray(arrayType(dynamicValueType())), true, nil
 		}
-		return valType{}, true, g.untypedArray(call, g.fail(call, "Array.%s needs an array type", name))
+		return valType{}, true, g.untypedValue(call, g.fail(call, "Array.%s needs an array type", name))
 	}
 	return g.trackArray(typ), true, nil
 }

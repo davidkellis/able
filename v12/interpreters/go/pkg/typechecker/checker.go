@@ -31,6 +31,7 @@ type Checker struct {
 	openLambdas            int                                // lambda bodies checked before their parameter types are known
 	typeNameReceiver       ast.Expression                     // where a type's name is allowed
 	functionGenericStack   []*ast.FunctionDefinition
+	boundParams            *boundParameters // generic_callers.go
 	rescueDepth            int
 	breakTargets           []*breakTarget
 	implementations        []ImplementationSpec
@@ -379,6 +380,7 @@ func (c *Checker) checkModuleOnce(module *ast.Module) ([]Diagnostic, error) {
 		c.untyped = newUntypedFunctions()
 	}
 	c.noteUntypedFunctions(module)
+	c.noteGenericFunctions(module)
 	c.untyped.trial = true
 	diagnostics = append(diagnostics, c.inferModuleReturns(env, module, fileDesignations)...)
 	c.untyped.trial = false
@@ -416,6 +418,7 @@ func (c *Checker) checkModuleOnce(module *ast.Module) ([]Diagnostic, error) {
 	diagnostics = append(diagnostics, constraintDiags...)
 	diagnostics = append(diagnostics, c.resolveGenericLiteralCalls()...)
 
+	diagnostics = append(diagnostics, c.genericCallDiagnostics()...)
 	implDiags := c.validateImplementations()
 	diagnostics = append(diagnostics, implDiags...)
 	diagnostics = append(diagnostics, c.reservedPrimitiveOperatorImpls()...)

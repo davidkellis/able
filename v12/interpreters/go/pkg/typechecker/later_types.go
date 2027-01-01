@@ -341,6 +341,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 		}
 		clear(c.untyped.calls)
 		clear(c.untyped.placed)
+		clear(c.untyped.genericChecks)
 		maps.DeleteFunc(c.untyped.instances, func(call untypedCall, _ *UntypedInstance) bool { return !instances[call] })
 		clear(c.genericLiterals.fits)
 		for def, fits := range literals {

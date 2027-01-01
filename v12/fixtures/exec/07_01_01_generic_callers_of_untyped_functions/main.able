@@ -1,0 +1,22 @@
+import able.std
+
+## A generic function calls functions without parameter types: each is compiled
+## for the types that the call of the generic function gives (spec 7.1.1).
+
+fn add(a, b) { a + b }
+fn keep(xs) { out := []; for x in xs { out.push(x) }; out }
+
+struct Box T { value: T }
+methods Box T { fn doubled(self: Self) -> T { add(self.value, self.value) } }
+
+fn twice<T>(x: T) -> T { add(x, x) }
+fn outer<T>(x: T) -> T { twice(twice(x)) }
+fn copy<T>(xs: Array T) -> Array T { keep(xs) }
+
+fn main() {
+  print(twice(3))
+  print(outer("ab"))
+  print(copy([1, 2]))
+  print(copy(["a"]))
+  print(Box { value: 1.5 }.doubled())
+}

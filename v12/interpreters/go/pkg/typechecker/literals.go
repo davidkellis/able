@@ -831,6 +831,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		resultType = c.callResultType(instantiated, argTypesForCheck)
 		noteCallbackUses(fnType, instantiated.Params, argTypesForCheck)
 		if !hasErrors(diags) {
+			c.noteGenericCall(e, instantiated.Definition, instantiated.Params, resultType)
 			var bodyDiags []Diagnostic
 			bodyDiags, resultType = c.checkUntypedCall(env, e, instantiated.Definition, instantiated.Params, argTypesForCheck, resultType)
 			diags = append(diags, bodyDiags...)

@@ -2232,6 +2232,7 @@ Code loaded at run time otherwise follows the rules of a file:
 -   A second `:=` for a name in one scope is an error (§5.1), also in a later `def` of the same package: `count = 5` gives the variable another value, `count := 5` fails. Functions, types and implementations are replaced by a later `def`.
 -   It sees methods and implementations of a package only through an `import` of its own (§13.4); the imports of the program that loads it do not count. Each package remembers its imports from one `def` to the next.
 -   An empty array whose element type nothing says (§6.8), such as the one in `first([])` or `items := []`, is not an error: its elements can be anything.
+-   A parameter of a function literal whose type nothing in the loaded piece says (§7.2.2), as in `double := { x => x * 2 }`, is not an error either: it can be anything, and so can the result. `double(3)` and `double(1.5)` both work in a later piece, and `double(true)` fails when it runs.
 
 #### Static vs Dynamic Realms
 
@@ -2853,7 +2854,7 @@ fn Identifier[<GenericParamList>] ([ParameterList]) [-> ReturnType] [where <Cons
     -   **Errors.** What is wrong in the body for the types of a call is an error at that call. The message begins with the call, and a note names the place in the body and the types; if the body failed in a further call of this kind, a note names each of them. What is wrong whatever the arguments are, such as a name that does not exist, is an error in the body, also when nothing calls the function.
     -   **Tests of the type.** A clause, a condition or an `or` that the types of one call make needless is no error, since other calls may need it: `fn show(x) { x match { case n: i32 => "number", case s: String => s } }` takes both `show(1)` and `show("a")`. A clause that cannot match adds nothing to the result type of that call. The clauses together still have to cover the type (§8.1.2).
     -   **Type parameters.** A function that also has written type parameters, as `fn pick<T>(value, fallback: T) -> T`, is checked at the calls for its result only; what is wrong in the body is found when the program is built.
-    -   **Generic callers.** In `fn g<T>(x: T) { twice(x) }` the type of the argument is not known until `g` is called. The body of `twice` is then checked when the program is built, and an error is reported in the body.
+    -   **Generic callers.** In `fn g<T>(x: T) { twice(x) }` the calls of `g` say what the argument is. The body of `twice` is checked for each call of `g` with known types, also when that call is reached through further generic functions, and what is wrong is an error at the call that says the types: `g(true): twice(x): '+' has no implementation for bool and bool`.
     -   An exported function may leave types out as well: the other package's calls are checked in the same way, and a note points into the library's source. The types are part of what a reader learns from a signature, so the standard library writes them, and its style guide asks other libraries to.
     -   The methods of an `interface` write their types, `self` excepted: nothing calls them with one kind of argument. The methods of an `impl` take the types that they leave out from the interface (§10.2.1). `extern` functions write theirs (§16).
 -   **`[where <ConstraintList>]`**: Optional clause placed after the return type (or parameter list if no return type) to specify constraints on `GenericParamList`.
@@ -3858,6 +3859,7 @@ for Pattern in IterableExpression {
 -   The body executes once per element yielded by the iterator, matching the element against `Pattern`.
 -   Evaluates to `void` when the iterator is exhausted. If a `break` supplies a value, the loop expression evaluates to that value (or `nil` if the break omits a value).
 -   Loop terminates when the iterator is exhausted or via a non-local jump (`break`).
+-   A name with a type converts each element as a declaration does (§5.1.1): `for n: i64 in xs { ... }` takes an `Array i32`, and in `for n: i64 in [1, 2]` the literals are `i64`. A type that the elements do not convert to is a compile-time error.
 -   `Pattern` must be irrefutable for the element type (§5.2). To handle only some elements, test them in the body: `for s in shapes { if Point { x, y } = s { ... } }` or `[a, b] := pair else { continue }`.
 
 ##### Example

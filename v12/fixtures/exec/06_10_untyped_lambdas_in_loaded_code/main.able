@@ -1,0 +1,28 @@
+import able.std
+
+## A function literal in code loaded at run time needs no types either: its
+## parameters take them from its uses, and one that nothing in that code
+## describes can be anything (spec 6.10).
+
+fn show(value) { print(value or { e => `Error: ${e.message()}` }) }
+
+fn main() {
+  p := dyn.def_package("lambdas")!!
+  show(p.eval("fn adder(a) { { b => a + b } }\nadder(3)(4)"))
+  show(p.eval("fn step(up) { if up { { x => x + 1 } } else { { x => x - 1 } } }\nf := step(true)\nf(4)"))
+  show(p.eval("import able.std\nfn add(a, b) { a + b }\n[1, 2].map(add(2))"))
+  show(p.eval("import able.std\n[1, 2].map({ x => x + 1 })"))
+
+  ## Defined in one piece and used in another.
+  p.def("fn make() { { x, y => x + y } }\ndouble := { x => x * 2 }")!!
+  show(p.eval("make()(2, 4)"))
+  show(p.eval("make()(\"a\", \"b\")"))
+  show(p.eval("double(3)"))
+  show(p.eval("double(1.5)"))
+  show(p.eval("double(true)"))
+
+  ## Used by the program that loaded it.
+  dynimport lambdas.{make}
+  join := make()
+  print(join("x", "y"))
+}

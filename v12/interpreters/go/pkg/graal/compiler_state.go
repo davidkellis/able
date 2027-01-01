@@ -33,7 +33,7 @@ func init() {
 	compilerState = []any{
 		&importRegionOf, &blockImportRegions, &activeImportRegion, &classLimits, &storedJars, &largeStringValues,
 		&largeStringImages, &activeDeadCode, &deadCodeDisabled, &definitionFactories, &discardedResultMethods,
-		&dynamicDeclarationContext, &evaluationFailures, &openEmptyArrays, &compilingWithoutKernel, &incomingDynamicGeneric,
+		&dynamicDeclarationContext, &evaluationFailures, &openValues, &compilingWithoutKernel, &incomingDynamicGeneric,
 		&dynamicGenericRequests, &compilingDynamicGlobals, &dynamicSemanticTypes, &incomingDynamicTypeImports,
 		&foreignDefaultEntries, &slotCalls, &foreignInterfaceBridges, &generatorFamilies, &iteratorCloseBridges, &genericLambdas,
 		&genericLambdaClasses, &genericLambdaFamilies, &genericLambdaFamilyOrder, &genericPlaceholders,

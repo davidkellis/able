@@ -8,34 +8,35 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
-// An empty array whose elements nothing describes is an error in a program.
-// Code loaded at run time has no static types: there it is an array whose
-// elements can be anything. The compiler tries everything else first, notes
+// An empty array whose elements nothing describes is an error in a program,
+// and so is a function literal with a parameter that nothing describes. Code
+// loaded at run time has no static types: there the elements and the parameter
+// can be anything. The compiler tries everything else first, notes
 // the expression when that fails, and compiles the unit again.
-var openEmptyArrays map[string]bool
+var openValues map[string]bool
 
-// untypedArray reports such an expression: `[]` or `Array.new()`.
-type untypedArray struct {
+// untypedValue reports such an expression: `[]`, `Array.new()` or `{ x => x }`.
+type untypedValue struct {
 	error
 	key string
 }
 
-func (e *untypedArray) Unwrap() error { return e.error }
+func (e *untypedValue) Unwrap() error { return e.error }
 
-func (g *gen) untypedArray(node ast.Node, err error) error {
+func (g *gen) untypedValue(node ast.Node, err error) error {
 	if !g.inDynamicRealm() || node.Span() == ast.ZeroSpan() {
 		return err
 	}
-	return &untypedArray{err, g.emptyArrayKey(node)}
+	return &untypedValue{err, g.openValueKey(node)}
 }
 
-// opensEmptyArray reports an expression that was noted.
-func (g *gen) opensEmptyArray(node ast.Node) bool {
-	return len(openEmptyArrays) != 0 && g.inDynamicRealm() && openEmptyArrays[g.emptyArrayKey(node)]
+// opensValue reports an expression that was noted.
+func (g *gen) opensValue(node ast.Node) bool {
+	return len(openValues) != 0 && g.inDynamicRealm() && openValues[g.openValueKey(node)]
 }
 
-// emptyArrayKey names an expression in one specialization of its function.
-func (g *gen) emptyArrayKey(node ast.Node) string {
+// openValueKey names an expression in one specialization of its function.
+func (g *gen) openValueKey(node ast.Node) string {
 	names := make([]string, 0, len(g.subst))
 	for name := range g.subst {
 		names = append(names, name)

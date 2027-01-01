@@ -66,6 +66,9 @@ func loadUntypedInstances() bool {
 	if checkedLaterUse.instances == nil {
 		load := checkedLaterUse.loadLiterals
 		if load == nil {
+			load = checkedLaterUse.loadBound // source compiled at run time
+		}
+		if load == nil {
 			return false
 		}
 		checkedLaterUse.instances = map[boundReceiverKey][]*untypedInstance{}

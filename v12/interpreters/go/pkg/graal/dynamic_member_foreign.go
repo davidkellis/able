@@ -115,36 +115,41 @@ func (g *gen) openLambdaParameters(arguments []ast.Expression) {
 	if home := g.scopedMemberHome(); home == nil || !home.dynamicSource {
 		return
 	}
+	for _, argument := range arguments {
+		if lambda, ok := argument.(*ast.LambdaExpression); ok && len(lambda.GenericParams) == 0 {
+			delete(g.contextualLambdas, lambda)
+			g.openLambda(lambda)
+		}
+	}
+}
+
+// openLambda gives the parameters and the result of lambda that have no
+// written type the open type.
+func (g *gen) openLambda(lambda *ast.LambdaExpression) *ast.LambdaExpression {
 	open, ok := typeExprOf(dynamicValueType())
 	if !ok {
-		return
+		return lambda
 	}
-	for _, argument := range arguments {
-		lambda, ok := argument.(*ast.LambdaExpression)
-		if !ok || len(lambda.GenericParams) != 0 {
-			continue
+	typed := *lambda
+	typed.Params = append([]*ast.FunctionParameter(nil), lambda.Params...)
+	changed := lambda.ReturnType == nil
+	for i, parameter := range lambda.Params {
+		if parameter != nil && parameter.ParamType == nil {
+			copied := *parameter
+			copied.ParamType, typed.Params[i], changed = open, &copied, true
 		}
-		delete(g.contextualLambdas, lambda)
-		typed := *lambda
-		typed.Params = append([]*ast.FunctionParameter(nil), lambda.Params...)
-		changed := false
-		for i, parameter := range lambda.Params {
-			if parameter != nil && parameter.ParamType == nil {
-				copied := *parameter
-				copied.ParamType, typed.Params[i], changed = open, &copied, true
-			}
-		}
-		if lambda.ReturnType == nil {
-			typed.ReturnType, changed = open, true
-		}
-		if !changed {
-			continue
-		}
-		if g.contextualLambdas == nil {
-			g.contextualLambdas = map[*ast.LambdaExpression]*ast.LambdaExpression{}
-		}
-		g.contextualLambdas[lambda] = &typed
 	}
+	if lambda.ReturnType == nil {
+		typed.ReturnType = open
+	}
+	if !changed {
+		return lambda
+	}
+	if g.contextualLambdas == nil {
+		g.contextualLambdas = map[*ast.LambdaExpression]*ast.LambdaExpression{}
+	}
+	g.contextualLambdas[lambda] = &typed
+	return &typed
 }
 
 // openFunctionFits reports a function with open parameters or result (see
