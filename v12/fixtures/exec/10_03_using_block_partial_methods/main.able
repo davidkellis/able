@@ -1,0 +1,31 @@
+## `using` in a block holds for a method that is taken as a value, called with a
+## part of its arguments or written with a placeholder (spec 7.4.1, 7.6, 10.3.5).
+import able.collections.array
+
+interface Monoid for T {
+  fn op(self: Self, other: Self) -> Self
+}
+
+Mul = impl Monoid for i32 { fn op(self: Self, other: Self) -> Self { self * other } }
+Plus = impl Monoid for i32 { fn op(self: Self, other: Self) -> Self { self + other } }
+
+fn main() -> void {
+  do {
+    using Mul
+    value := 4.op
+    partial := 4.op()
+    print(value(5))
+    print(partial(5))
+    held := 4.op(@)
+    print(held(5))
+    print(4.op(@)(5))
+    typed: (i32 -> i32) := 4.op(@)
+    print(typed(5))
+    print([1, 2].map(4.op))
+    print([1, 2].map(@.op(4)))
+  }
+  using Plus
+  print(4.op(5))
+  print(4.op()(5))
+  print([1, 2].map(4.op(@)))
+}

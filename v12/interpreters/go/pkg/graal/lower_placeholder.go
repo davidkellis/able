@@ -291,6 +291,9 @@ func rewriteNamedPlaceholder(expr ast.Expression, prefix string) (rewritten ast.
 		return expr
 	}
 	defer func() {
+		if rewritten != nil {
+			inheritDesignationRegion(expr, rewritten)
+		}
 		if rewritten != nil && lineOf(rewritten).line == 0 {
 			ast.SetSpan(rewritten, expr.Span())
 		}

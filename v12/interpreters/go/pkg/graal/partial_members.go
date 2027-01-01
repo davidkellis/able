@@ -76,6 +76,7 @@ func (g *gen) partialMember(mem *ast.MemberAccessExpression, value valType, args
 	if !ok {
 		return nil, nil
 	}
+	value = g.designatedValue(mem, value) // `using Mul; 4.op`
 	methods, err := methodsNamed(value, id.Name, g.structs, g.ifaces, g.defaultInterfaceContext(value))
 	if err != nil {
 		return nil, err

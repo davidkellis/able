@@ -1,0 +1,32 @@
+## The equality of a generic type compares values of one application only
+## (spec 14.1.5), unless an implementation names the other one.
+import able.collections.array
+import able.collections.hash_map
+
+struct Pair A B { a: A, b: B }
+impl Eq for Pair A B where A: Eq, B: Eq {
+  fn eq(self: Self, other: Self) -> bool { self.a == other.a && self.b == other.b }
+}
+
+struct Box T { value: T }
+impl PartialEq (Box i64) for Box i32 {
+  fn eq(self: Self, other: Box i64) -> bool { self.value == other.value }
+}
+
+fn main() -> void {
+  named := Pair { a: 2, b: "x" }
+  counted := Pair { a: 2, b: 1_i64 }
+  print(named == named)
+  print(named == counted)
+  print([1, 2] == ["a"])
+  numbers := [1, 2]
+  words := ["a"]
+  print(numbers != words)
+  print(#{"a": 1} == #{1: 1})
+  small: Box i32 := Box { value: 1 }
+  large: Box i64 := Box { value: 1 }
+  print(small == large)
+  ## A literal still takes the type of the other operand.
+  longs: Array i64 := [1, 2]
+  print(longs == [1, 2])
+}
