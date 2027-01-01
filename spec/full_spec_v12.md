@@ -1431,7 +1431,7 @@ Literals are the source code representation of fixed values.
         offset := 0         ## No annotation ⇒ defaults to i32 until constrained later
         ```
     *   **Operands:** An unsuffixed literal that is an operand of a binary arithmetic (`+`, `-`, `*`, `/`, `//`, `%`, `/%`), comparison (`==`, `!=`, `<`, `<=`, `>`, `>=`), bitwise (`.&`, `.|`, `.^`) or range (`..`, `...`) operator adopts the other operand's type when that type is a primitive numeric type. An integer literal adopts integer and float types. A float literal adopts only float types; next to an integer operand it keeps `f64`, and §6.3.2 makes the expression `f64`. The typed operand decides; an expected type for the whole expression does not override it.
-    *   **Operator implementations:** When the other operand has a non-primitive type `L`, the literal adopts the operand type `R` of `L`'s implementation of the operator's interface (`impl Mul R for L`, §14.1) if `L` has exactly one such implementation. If `L` has several, the literal keeps its default type (`i32` for an integer literal, `f64` for a float literal) when one of them takes that type, and otherwise the expression is ambiguous (compile-time error). `d * 3` with only `impl Mul i64 for Duration` multiplies by `3_i64`.
+    *   **Operator implementations:** When the other operand has a non-primitive type `L`, the literal adopts the operand type `R` of `L`'s implementation of the operator's interface (`impl Mul R for L`, §14.1) if `L` has exactly one such implementation. Implementations whose operand type no number has, such as a struct, do not count: with `impl Sub Date i64 for Date` and `impl Sub i64 Date for Date`, `date - 7` is the second. If several are left, the literal keeps its default type (`i32` for an integer literal, `f64` for a float literal) when one of them takes that type, and otherwise the expression is ambiguous (compile-time error). `d * 3` with only `impl Mul i64 for Duration` multiplies by `3_i64`.
     *   **Literal-only expressions:** An expression built only from unsuffixed literals, parentheses, unary `-` and the operators above is adopted as a unit: every literal in it adopts the same type as an operand would (so a float literal adopts only a float type), whether that type comes from a typed operand next to the expression or from an expected numeric type of the expression (annotation, parameter, field, return). Arithmetic on the adopted literals is ordinary typed arithmetic of that type.
     *   **Siblings:** In the results of the branches of `if`, `match`, `rescue` and `or`, the values a `loop` or `breakpoint` may give, and the elements of an array literal (and the keys or values of a map literal), an unsuffixed literal or literal-only expression adopts the type of its typed siblings when they all have the same primitive numeric type, under the same rules as operands. `if c { b } else { 0 }` and `[b, 0]` with `b: u8` are `u8` and `Array u8`.
     *   **`/%`:** Two literal-only operands take the integer type `T` of an expected `DivMod T`: `d: DivMod i64 := 9 /% 4`.
@@ -2456,7 +2456,7 @@ fn count_keys<K, V>(m: HashMap K V) -> i64 {   ## K: Hash + Eq is implied
 
 **Kernel-resident errors (always in scope, re-exported by `able.core.errors` and `able.core.interfaces`):**
 - The `Error` interface (§11.3).
-- The standard error types the language and runtime raise (§11.3, "Standard Error Types"): `DivisionByZeroError`, `OverflowError`, `ShiftOutOfRangeError`, `RangeError`, `IndexError`, `Span`, `ParseError`, `UnwrapError`, `MatchError`.
+- The standard error types the language and runtime raise (§11.3, "Standard Error Types"): `DivisionByZeroError`, `OverflowError`, `ShiftOutOfRangeError`, `RangeError`, `IndexError`, `Span`, `ParseError`, `UnwrapError`, `MatchError`, and `Failure`, which is for programs.
 
 **Kernel-resident iteration (always in scope, re-exported by `able.core.iteration`):**
 - The `Iterator T` and `Iterable T` interfaces, `IteratorEnd`, their default methods and the adapter structs those methods return (`map`, `filter`, `take`, `zip`, ...).
@@ -5619,7 +5619,13 @@ impl Error for IndexError { fn message(self: Self) -> String { `index ${self.ind
 struct Span { start: i64, end: i64 }
 struct ParseError { message: String, span: Span, is_incomplete: bool }
 impl Error for ParseError { fn message(self: Self) -> String { self.message } fn cause(self: Self) -> ?Error { nil } }
+
+## For programs: an error that is only a text
+struct Failure { message: String }
+impl Error for Failure { fn message(self: Self) -> String { self.message } }
 ```
+
+The language itself never raises a `Failure`. It is in scope everywhere, like the others: `raise Failure { message: "no such user" }`. A struct of one's own is for errors that callers tell apart or that carry more than a text.
 
 `Span` offsets are measured in UTF-8 bytes (`start` inclusive, `end` exclusive). `ParseError.is_incomplete` is true when the parser detects a missing token at end-of-input (e.g., an incomplete statement).
 
@@ -7190,8 +7196,8 @@ interface Awaitable Output for SelfType {
     -   `struct RegexCompileFailure { message: String }`
 -   `struct Span { start: i64, end: i64 }` — byte offsets into the haystack (`start` inclusive, `end` exclusive). Offsets are measured in UTF-8 bytes and never exceed `String.len_bytes()`.
 -   `struct Match { matched: String, span: Span, groups: Array Group, named_groups: Map String Group }`
+    -   `found["year"]` and `found[1]` (`!String`) are the text of a group by its name and by its number, counted as in a replacement text: 1 is the first, 0 the whole match. A group that the pattern does not have, or that did not participate, is a `MissingGroupError`. `found.group(...)` takes the same and is `nil` then.
 -   `struct Group { name: ?String, value: ?String, span: ?Span }` — `span=nil` when the group did not participate in the match.
--   `union Replacement = ReplacementLiteral | ReplacementFunction`, of `struct ReplacementLiteral { value: String }` and `struct ReplacementFunction { callback: Match -> String }`; `Literal` and `Function` are short names (aliases) for the two: `Literal { value: "$1" }`
 -   `struct RegexIter` implements `(Iterator Match)` and yields successive matches against a haystack.
 -   `struct RegexSet` stores multiple compiled patterns and exposes aggregate matching APIs.
 -   `struct RegexSetMatch { pattern_index: i64, span: Span }` identifies one pattern accepted at an iterator-selected span.
@@ -7216,7 +7222,8 @@ All structs are shareable across threads/procs; compiled programs are immutable 
 | `Regex.is_match` | `fn is_match(self: Regex, haystack: String) -> bool` | Returns true if at least one match exists. |
 | `Regex.match` | `fn match(self: Regex, haystack: String) -> ?Match` | Returns the first match (if any). |
 | `Regex.find_all` | `fn find_all(self: Regex, haystack: String) -> RegexIter` | Returns an iterator over non-overlapping matches. The iterator captures a reference to the haystack to keep spans valid. |
-| `Regex.replace` | `fn replace(self: Regex, haystack: String, replacement: Replacement) -> !String` | Applies either a literal replacement (`$1`/`\k<name>` substitutions follow the RE2 rules) or a synchronous callback. The callback receives one fully populated `Match` per non-overlapping match, in search order. |
+| `Regex.replace` | `fn replace(self: Regex, haystack: String, replacement: String) -> !String` | Puts `replacement` in the place of every match, after substituting `$1` and `\k<name>` in it by the RE2 rules. |
+| `Regex.replace` | `fn replace(self: Regex, haystack: String, replacement: Match -> String) -> String` | Puts what the function returns in the place of every match. It is called synchronously with one fully populated `Match` per non-overlapping match, in search order. |
 | `Regex.split` | `fn split(self: Regex, haystack: String, limit: ?i64 = nil) -> Array String` | Splits on non-overlapping matches, preserving empty edge segments. `limit` is the maximum number of delimiter matches to consume; `nil` is unlimited. |
 | `Regex.scan` | `fn scan(self: Regex, haystack: String) -> RegexScanner` | Produces a stateful scanner when chunked processing is required. |
 | `Regex.from_builder` | `fn from_builder(builder: RegexBuilder, options: RegexOptions) -> !Regex` | Compiles the already-validated builder expression with the same options and NFA semantics as textual compilation. |

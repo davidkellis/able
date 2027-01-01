@@ -29,7 +29,7 @@ fn serve(listener: TcpListener, reuse: bool) -> void {
       }
     } else {
       loop {
-        chunk := conn.read(65536)!!
+        chunk := conn.read_chunk(65536)!!
         if chunk.is_empty() { break }
         conn.write(chunk)!!
       }
@@ -56,7 +56,7 @@ fn echo_round(addr: SocketAddr, block: Array u8, blocks: i32, reuse: bool) -> f6
     }
   } else {
     loop {
-      chunk := client.read(65536)!!
+      chunk := client.read_chunk(65536)!!
       if chunk.is_empty() { break }
       received = received + chunk.len()
     }

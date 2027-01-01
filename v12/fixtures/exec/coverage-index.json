@@ -1509,5 +1509,7 @@
   {"id": "exec/06_03_messages_give_the_remedy_diag", "status": "seeded", "spec_sections": ["6.3"], "focus": "Messages about common mistakes say what to write instead: a text with values in it, an error to handle first, the sorted copy, the library's name of a method"},
   {"id": "exec/06_09_line_continues_in_brackets", "status": "seeded", "spec_sections": ["6.9"], "focus": "Lines that continue an expression: else, elsif, or, match, operators and members, inside brackets and below comments; .~x starts a value."},
   {"id": "exec/07_03_lambda_context_in_generic_code", "status": "seeded", "spec_sections": ["7.3"], "focus": "A lambda in a struct literal takes the type of its field inside generic code, and nil fixes the T of !T"},
-  {"id": "exec/07_06_placeholder_for_apply_bound", "status": "seeded", "spec_sections": ["7.6"], "focus": "A parameter with the bound Apply expects a function, so a placeholder in its argument makes that argument a function"}
+  {"id": "exec/07_06_placeholder_for_apply_bound", "status": "seeded", "spec_sections": ["7.6"], "focus": "A parameter with the bound Apply expects a function, so a placeholder in its argument makes that argument a function"},
+  {"id": "exec/11_03_failure_text", "status": "seeded", "spec_sections": ["11.3"], "focus": "spec 11.3.2: Failure, an error that is only a text, is in scope without an import"},
+  {"id": "exec/06_01_01_literal_beside_other_operands", "status": "seeded", "spec_sections": ["6.1.1"], "focus": "a literal beside a value with several operator implementations takes the one for numbers"}
 ]

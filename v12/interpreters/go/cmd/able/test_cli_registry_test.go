@@ -21,7 +21,7 @@ package harness
 import able.kernel.{Array}
 import able.test.protocol.{
   DiscoveryRequest,
-  Failure,
+  TestFailure,
   MetadataEntry,
   Reporter,
   RunOptions,
@@ -36,7 +36,7 @@ fn register_test(name: String) -> void { REGISTERED.push(name) }
 
 fn reset_tests() -> void { REGISTERED = Array.new() }
 
-fn discover_all(_request: DiscoveryRequest) -> Array TestDescriptor | Failure {
+fn discover_all(_request: DiscoveryRequest) -> Array TestDescriptor | TestFailure {
   out: Array TestDescriptor := Array.new()
   idx := 0
   loop {
@@ -62,7 +62,7 @@ fn discover_all(_request: DiscoveryRequest) -> Array TestDescriptor | Failure {
   out
 }
 
-fn run_plan(plan: TestPlan, _options: RunOptions, reporter: Reporter) -> ?Failure {
+fn run_plan(plan: TestPlan, _options: RunOptions, reporter: Reporter) -> ?TestFailure {
   idx := 0
   loop {
     if idx >= plan.descriptors.len() { break }

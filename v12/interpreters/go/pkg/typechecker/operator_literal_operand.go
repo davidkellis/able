@@ -18,7 +18,8 @@ var operatorImplInterfaces = map[string]string{
 // adoptOperatorImplOperand types an unsuffixed literal right operand whose
 // left operand has a non-primitive type (spec 6.1.1): with exactly one impl
 // of the operator interface for that type, the literal adopts the impl's
-// operand type; with several, it keeps its default type (i32 or f64) when one
+// operand type; implementations for a type that no number has, such as a
+// struct, do not count; with several, it keeps its default type (i32 or f64) when one
 // of them takes that, and otherwise the choice is ambiguous.
 func (c *Checker) adoptOperatorImplOperand(expr *ast.BinaryExpression, leftType, rightType Type) (Type, []Diagnostic) {
 	ifaceName, ok := operatorImplInterfaces[expr.Operator]
@@ -32,6 +33,9 @@ func (c *Checker) adoptOperatorImplOperand(expr *ast.BinaryExpression, leftType,
 		return rightType, nil
 	}
 	operands := c.operatorImplOperandTypes(leftType, ifaceName)
+	if len(operands) > 1 {
+		operands = operandsForNumbers(operands)
+	}
 	switch {
 	case len(operands) == 1:
 		target, ok := primitiveNumericTarget(operands[0])
@@ -77,4 +81,21 @@ func (c *Checker) operatorImplOperandTypes(subject Type, ifaceName string) []Typ
 		operands = append(operands, match.actualArgs[0])
 	}
 	return operands
+}
+
+// operandsForNumbers leaves out the operand types that no number has.
+func operandsForNumbers(operands []Type) []Type {
+	var fitting []Type
+	for _, operand := range operands {
+		switch kind := normalizeSpecialType(operand).(type) {
+		case StructType, StructInstanceType, ArrayType:
+			continue
+		case PrimitiveType:
+			if kind.Kind == PrimitiveString || kind.Kind == PrimitiveBool || kind.Kind == PrimitiveChar {
+				continue
+			}
+		}
+		fitting = append(fitting, operand)
+	}
+	return fitting
 }

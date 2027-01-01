@@ -1,0 +1,29 @@
+## Spec 6.1.1: an unsuffixed literal beside a value of an own type takes the
+## operand type of the implementation that a number can have; implementations
+## for structs and texts do not count.
+struct Day { number: i64 }
+struct Money { cents: i64 }
+
+impl Sub i64 Day for Day { fn sub(self: Self, rhs: i64) -> Day { Day { number: self.number - rhs } } }
+impl Sub Day i64 for Day { fn sub(self: Self, rhs: Day) -> i64 { self.number - rhs.number } }
+
+impl Mul Money String for Money { fn mul(self: Self, rhs: Money) -> String { `${self.cents * rhs.cents} square cents` } }
+impl Mul String String for Money { fn mul(self: Self, rhs: String) -> String { `${self.cents} ${rhs}` } }
+impl Mul f64 f64 for Money { fn mul(self: Self, rhs: f64) -> f64 { (self.cents as f64) * rhs } }
+
+fn main() {
+  day := Day { number: 20 }
+  print((day - 7).number)
+  print(day - Day { number: 1 })
+  print((day - -3).number)
+  day = day - 2
+  print(day.number)
+  day -= 8
+  print(day.number)
+
+  price := Money { cents: 150 }
+  print(price * 1.5)
+  print(price * 2)
+  print(price * "cents")
+  print(price * price)
+}

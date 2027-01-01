@@ -121,18 +121,24 @@ func methodPrerequisiteType(value valType, candidate *callableCandidate) valType
 // literalOperandCandidates applies spec 6.1.1 to an operator whose operand is
 // an unsuffixed integer literal and whose receiver has several impls: the
 // impl taking i32 wins; without one the literal's type is ambiguous. A single
-// impl needs no choice (the literal adopts its operand type).
+// impl needs no choice (the literal adopts its operand type), nor does one
+// beside others whose operand is never a number.
 func (g *gen) literalOperandCandidates(candidates []*callableCandidate, protocol string, args []ast.Expression, at ast.Node) ([]*callableCandidate, error) {
 	if len(candidates) < 2 || len(args) != 1 || !untypedInteger(args[0]) {
 		return nil, nil
 	}
 	var names []string
 	seen := map[string]bool{}
+	var fitting []*callableCandidate
 	for _, candidate := range candidates {
 		if len(candidate.params) != 2 {
 			return nil, nil
 		}
 		param := candidate.params[1]
+		if param.character || param.kind == kindStruct || param.kind == kindString || param.kind == kindBool || param.kind == kindArray {
+			continue
+		}
+		fitting = append(fitting, candidate)
 		if param.kind == kindLong && !param.character && param.integerName() == "i32" {
 			return []*callableCandidate{candidate}, nil
 		}
@@ -142,7 +148,7 @@ func (g *gen) literalOperandCandidates(candidates []*callableCandidate, protocol
 		}
 	}
 	if len(names) < 2 {
-		return nil, nil // one operand type: ordinary selection
+		return fitting, nil // one operand type: ordinary selection
 	}
 	sort.Strings(names)
 	return nil, g.fail(at, "ambiguous literal operand: %s is implemented for %s; add a type suffix to the literal", protocol, strings.Join(names, ", "))

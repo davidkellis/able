@@ -19,7 +19,7 @@ var kernelLoadNames = nameSet(`
 	ZipAdapter EnumerateAdapter ChainAdapter StepByAdapter ScanAdapter InspectAdapter
 	Less Equal Greater Ordering HashMap Ratio Range RangeFactory KernelHasher
 	AwaitWaker AwaitRegistration ArrayHandle HashMapHandle ChannelHandle MutexHandle
-	ratio_from_float string_bytes_equal`)
+	ratio_from_float string_bytes_equal Failure`)
 
 func nameSet(names string) map[string]bool {
 	set := map[string]bool{}

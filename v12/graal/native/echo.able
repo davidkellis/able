@@ -10,7 +10,7 @@ fn echo_once(listener: TcpListener) -> i64 {
   conn := listener.accept()!!
   total := 0_i64
   loop {
-    chunk := conn.read(4096)!!
+    chunk := conn.read_chunk(4096)!!
     if chunk.is_empty() { break }
     conn.write(chunk)!!
     total = total + chunk.len()

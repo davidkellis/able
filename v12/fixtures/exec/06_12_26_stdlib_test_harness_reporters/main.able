@@ -3,7 +3,7 @@ package exec_06_12_26_stdlib_test_harness_reporters
 import able.kernel.{Array}
 import able.spec.*
 import able.test.harness.{discover_all, run_all}
-import able.test.protocol.{DiscoveryRequest, Failure, RunOptions, TestDescriptor}
+import able.test.protocol.{DiscoveryRequest, TestFailure, RunOptions, TestDescriptor}
 import able.test.reporters.{DocReporter, ProgressReporter, finish}
 
 ## Semantics: stdlib test harness/reporters support discovery plus doc/progress reporting under compiled execution.
@@ -41,7 +41,7 @@ fn main() -> void {
 
   discover_nonzero := false
   discover_all(request) match {
-    case _: Failure => {},
+    case _: TestFailure => {},
     case descriptors: Array TestDescriptor => { discover_nonzero = descriptors.len() >= 2 }
   }
   print(`discover_nonzero ${discover_nonzero}`)
@@ -51,7 +51,7 @@ fn main() -> void {
   doc_run_ok := false
   run_all(request, default_options(), doc) match {
     case nil => { doc_run_ok = true },
-    case _: Failure => {}
+    case _: TestFailure => {}
   }
   print(`doc_run_ok ${doc_run_ok}`)
   print(`doc_lines_nonzero ${doc_lines.len() > 0}`)
@@ -61,7 +61,7 @@ fn main() -> void {
   progress_run_ok := false
   run_all(request, default_options(), progress) match {
     case nil => { progress_run_ok = true },
-    case _: Failure => {}
+    case _: TestFailure => {}
   }
   progress.finish()
   print(`progress_run_ok ${progress_run_ok}`)

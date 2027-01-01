@@ -83,6 +83,19 @@ itself; the persistent type returns the new collection:
 | ends | `first() / last() -> ?T` | same |
 | deque ends | `push_front/push_back/pop_front/pop_back` | same |
 
+**In place and as a copy.** On a mutable collection the plain verb changes the
+collection and returns nothing; its participle gives a new one and leaves the
+old alone: `sort`/`sorted`, `sort_by`/`sorted_by`, `reverse`/`reversed`,
+`shuffle`/`shuffled`. An operation that has one of the two has the other as
+well. Where a usual pair of other names exists, it is used: `retain`/`filter`,
+`push_all`/`concat`, `truncate`/`take`, on sets `add_all`/`union` and
+`remove_all`/`difference`, on maps `set_all` and `merge`. The participles and
+`filter` stand on `Iterable` and `Enumerable`, so every sequence has them.
+Editing at one position (`insert`, `remove_at`, `swap`) has no copying form:
+take `clone_shallow()` first, or a `Vector`. Values that never change
+(`String`, `List`, `Vector`) have only the one form, under the plain verb
+(`text.reverse()`), as the table above says.
+
 `peek` exists only on queues, stacks and heaps. Sets use `add` (not
 `insert`); sets offer `union/intersection/difference/symmetric_difference`
 and `is_subset/is_superset` in both flavours.
@@ -149,20 +162,26 @@ operations state their complexity (`## O(log n)`).
 Anything that must be released implements one interface:
 
 ```able
-interface Close for T { fn close(self: Self) -> !void }
+interface Close for Self {
+  fn close(self: Self) -> !void
+  fn discard(self: Self) -> void { self.close() or {} }
+}
 ```
 
-and every resource kind has a scoped form that closes on every exit
-(normal, `!` propagation, raise) using `ensure`:
+Closing twice does no harm. `discard` takes the place of `close` after a failure;
+a type defines it only if a half finished result would pass for a whole one (an
+archive, compressed data). Every resource can be used in a scoped form that ends
+it on every exit (normal, `!` propagation, raise):
 
 ```able
-fs.with_file(path, fs.read_only()) { f => f.read_all()! }!
-temp.with_dir { dir => build_into(dir)! }!
-using(db.connect(url)!) { conn => conn.query("select 1")! }!
+fs.with_file(path, fs.append_only()) { file => file.write_line("tea") }!
+temp.with_dir { dir => build_into(dir) }!
+io.with_open(TcpStream.connect(address)!) { stream => talk(stream) }!
 ```
 
-`using<R: Close, T>(resource: R, body: R -> !T) -> !T` is the generic form;
-modules add named helpers for the common cases. Iterators that own handles
+`with_open<R: Close, T>(resource: R, body: R -> !T) -> !T` is the generic form;
+modules add helpers named `with_` and the resource for the common cases, built on
+it. (It is not called `using`, which in the language chooses an implementation.) Iterators that own handles
 (`fs.lines`) close on exhaustion, on error and on `close()`.
 
 **Paths.** Every path parameter accepts `Path | String`; every path result is
@@ -173,7 +192,7 @@ Optional behaviour goes in an options struct with `Default`, or a builder:
 
 ```able
 fs.write_text(path, text, WriteOptions { ...WriteOptions.default(), create_dirs: true })!
-proc := Command.new("git").arg("status").cwd(repo).spawn()!
+status := Command.new("git", ["status"]).in_dir(repo).text()!
 ```
 
 ## 5. Concurrency-facing APIs
@@ -199,7 +218,7 @@ callers updated (v12 is pre-release, so no deprecation aliases):
    `json.parse`, `String.substring` and the numeric conversions spell `!T`.
 3. Text/numbers: `Type.parse` for every parseable type; remove
    `subString`; `to_*` conversions return `!T` only when they can fail.
-4. Resources: `Close` interface, `using`, `fs.with_file`, `temp.with_file` /
+4. Resources: `Close` interface, `io.with_open`, `fs.with_file`, `temp.with_file` /
    `with_dir`; options structs for flag parameters.
 
 ## Decisions (approved 2026-11-10)

@@ -45,6 +45,11 @@ struct MatchError { message: String }
 ## An out-of-bounds index into a sequence of `length` elements.
 struct IndexError { index: i64, length: i64 }
 
+## An error that is only a text: `raise Failure { message: "no such user" }`.
+## Nothing in the language raises it. Declare a struct of your own once callers
+## should tell one error from another, or need more of it than the text.
+struct Failure { message: String }
+
 impl Error for UnwrapError {
   fn message(self: Self) -> String { "unwrapped nil" }
   fn cause(self: Self) -> ?Error { nil }
@@ -53,6 +58,10 @@ impl Error for UnwrapError {
 impl Error for MatchError {
   fn message(self: Self) -> String { self.message }
   fn cause(self: Self) -> ?Error { nil }
+}
+
+impl Error for Failure {
+  fn message(self: Self) -> String { self.message }
 }
 
 impl Error for DivisionByZeroError {

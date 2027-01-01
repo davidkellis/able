@@ -549,6 +549,22 @@ interface Iterable T for Self {
     result
   }
 
+  ## The elements in a new array, the last one first. O(n). `Array.reverse`
+  ## turns an array round in place.
+  fn reversed(self: Self) -> Array T {
+    result := self.to_array()
+    low := 0_i64
+    high := result.len() - 1
+    while low < high {
+      held := result.read_slot(low)
+      result.write_slot(low, result.read_slot(high))
+      result.write_slot(high, held)
+      low = low + 1
+      high = high - 1
+    }
+    result
+  }
+
   ## The elements' text joined with `separator`. O(total bytes).
   fn join(self: Self, separator: String) -> String where T: Display {
     between := __able_String_from_builtin(separator)

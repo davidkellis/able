@@ -68,11 +68,11 @@ func TestGraalTestCommandOptionsForwarding(t *testing.T) {
 	root := testCommandWorkspace(t, testCommandFrameworkHeader+`
 impl Framework for ContractFramework {
  fn id(self:Self)->String {"contract"}
- fn discover(self:Self,request:DiscoveryRequest,register:TestDescriptor->void)->?Failure {
+ fn discover(self:Self,request:DiscoveryRequest,register:TestDescriptor->void)->?TestFailure {
   print(request.include_paths.get(0));print(request.exclude_paths.get(0));print(request.include_names.get(0));print(request.exclude_names.get(0));print(request.include_tags.get(0));print(request.exclude_tags.get(0));print(request.list_only)
   register(TestDescriptor{framework_id:"contract",module_path:"module",test_id:"id",display_name:"name",location:nil,tags:[],metadata:[]});nil
  }
- fn run(self:Self,plan:TestPlan,options:RunOptions,reporter:Reporter)->?Failure {
+ fn run(self:Self,plan:TestPlan,options:RunOptions,reporter:Reporter)->?TestFailure {
   print(options.repeat);print(options.parallelism);print(options.shuffle_seed);print(options.fail_fast);nil
  }
 }
@@ -195,7 +195,7 @@ func TestGraalTestCommandEmptyAndInvalidOptions(t *testing.T) {
 }
 
 const testCommandFrameworkHeader = `
-import able.test.protocol.{Framework,DiscoveryRequest,RunOptions,Reporter,TestPlan,TestDescriptor,MetadataEntry,SourceLocation,Failure,case_failed}
+import able.test.protocol.{Framework,DiscoveryRequest,RunOptions,Reporter,TestPlan,TestDescriptor,MetadataEntry,SourceLocation,TestFailure,case_failed}
 import able.test.registry.{register_framework}
 struct ContractFramework {}
 `
@@ -204,12 +204,12 @@ func TestGraalTestCommandFrameworkFailureAndJSONPayload(t *testing.T) {
 	root := testCommandWorkspace(t, testCommandFrameworkHeader+`
 impl Framework for ContractFramework {
  fn id(self:Self)->String {"contract"}
- fn discover(self:Self,request:DiscoveryRequest,register:TestDescriptor->void)->?Failure {
+ fn discover(self:Self,request:DiscoveryRequest,register:TestDescriptor->void)->?TestFailure {
   register(TestDescriptor{framework_id:"contract",module_path:"module",test_id:"id",display_name:"quote\" \n💡",location:SourceLocation{module_path:"file",line:3,column:4},tags:["tag"],metadata:[MetadataEntry{key:"key",value:"value"}]});nil
  }
- fn run(self:Self,plan:TestPlan,options:RunOptions,reporter:Reporter)->?Failure {
-  for descriptor in plan.descriptors {reporter.emit(case_failed{descriptor,duration_ms:7, failure:Failure{message:"bad\tvalue",details:"details",location:nil}})}
-  Failure{message:"framework problem",details:nil,location:nil}
+ fn run(self:Self,plan:TestPlan,options:RunOptions,reporter:Reporter)->?TestFailure {
+  for descriptor in plan.descriptors {reporter.emit(case_failed{descriptor,duration_ms:7, failure:TestFailure{message:"bad\tvalue",details:"details",location:nil}})}
+  TestFailure{message:"framework problem",details:nil,location:nil}
  }
 }
 register_framework(ContractFramework{})
@@ -230,11 +230,11 @@ register_framework(ContractFramework{})
 				Line int `json:"line"`
 			} `json:"location"`
 		} `json:"descriptor"`
-		Failure struct {
+		TestFailure struct {
 			Message string `json:"message"`
 		} `json:"failure"`
 	}
-	if e := json.Unmarshal([]byte(lines[0]), &event); e != nil || event.Kind != "case_failed" || event.Descriptor.Display != "quote\" \n💡" || event.Descriptor.Location.Line != 3 || event.Failure.Message != "bad\tvalue" {
+	if e := json.Unmarshal([]byte(lines[0]), &event); e != nil || event.Kind != "case_failed" || event.Descriptor.Display != "quote\" \n💡" || event.Descriptor.Location.Line != 3 || event.TestFailure.Message != "bad\tvalue" {
 		t.Fatalf("payload %s: %+v %v", out, event, e)
 	}
 	if !strings.Contains(lines[1], "framework_error") {
@@ -245,8 +245,8 @@ func TestGraalTestCommandDiscoveryFailure(t *testing.T) {
 	root := testCommandWorkspace(t, testCommandFrameworkHeader+`
 impl Framework for ContractFramework {
  fn id(self:Self)->String {"contract"}
- fn discover(self:Self,request:DiscoveryRequest,register:TestDescriptor->void)->?Failure {Failure{message:"cannot discover",details:nil,location:nil}}
- fn run(self:Self,plan:TestPlan,options:RunOptions,reporter:Reporter)->?Failure {print("WRONG_RUN");nil}
+ fn discover(self:Self,request:DiscoveryRequest,register:TestDescriptor->void)->?TestFailure {TestFailure{message:"cannot discover",details:nil,location:nil}}
+ fn run(self:Self,plan:TestPlan,options:RunOptions,reporter:Reporter)->?TestFailure {print("WRONG_RUN");nil}
 }
 register_framework(ContractFramework{})
 `)
