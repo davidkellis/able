@@ -25,6 +25,7 @@ func (c *Checker) checkMatchExpressionWithExpectedType(env *Environment, expr *a
 	remaining, knownAlternatives := c.patternCoverageComponents(subjectType)
 	var joint jointCoverage
 	reach := c.newClauseReachability(subjectType)
+	reach.declaration = expr.DeclarationElse
 	clauseProblems := false
 	for _, clause := range expr.Clauses {
 		if clause == nil {

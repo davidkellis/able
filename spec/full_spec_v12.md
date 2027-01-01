@@ -998,6 +998,17 @@ The simplest pattern binds the entire result of the `Expression` to a single ide
     x = 50      ## Reassigns existing x if present, otherwise declares it
     counter = 0 ## Declares `counter` if not already defined
     ```
+*   **Usage in a clause** of `match`, `match?` or `rescue`: a name that names a singleton struct matches that value (`case Red =>`, §4.5.1), and the name of any other type matches the values of that type, as `_: Circle` does (§5.2.7); for a generic struct its type arguments are those of the value (`case Box =>`). Any other name is a variable, which matches every value. A variable of a clause starts with a small letter: a plain name that starts with a capital letter and names no type is an error, since it is nearly always a misspelled type. This holds for the elements of an array pattern as well. Names in `:=` and `=` (`RATE := 3`) and names inside a struct pattern are not concerned.
+    ```able
+    struct Red
+    struct Green
+    union Colour = Red | Green
+    shape match { case Circle => "round", case _: Square => "square" }
+    c match { case Red => "stop", case Gren => "go" }
+        ## error: `Gren` names no type here; did you mean `Green`?
+    n match { case x if x == RATE => "the rate", case _ => "another" }
+        ## compares with the value of a variable
+    ```
 
 #### 5.1.1. Typed Declarations with `:`
 
@@ -1010,7 +1021,7 @@ In both cases the type annotation narrows what values may be bound, while the op
 
 Key rules:
 
-1.  **Evaluation order:** The RHS always evaluates first. Errors raised before binding mean no mutation/declaration occurs.
+1.  **Evaluation order:** The RHS of `:=` and `=` always evaluates first; `OP=` has the order of §5.3.1. Errors raised before binding mean no mutation/declaration occurs.
 2.  **Type checking:** The annotation is a typed pattern (§5.2.7). When the value's static type is assignable to `Type` (widening, such as `i32` into `?i32`), the declaration is irrefutable. When no value of the static type can have `Type` (`y: String := 4`), it is a compile-time error. Otherwise it is refutable and follows §5.2: write `s := v as String`, `if s: String := v { ... }`, or `s: String := v else { ... }`.
 3.  **Operator behavior:**
     -   `:=` enforces the “at least one new binding in the current scope” rule (§5.1). Typed names behave exactly like untyped names with the additional type assertion.
@@ -1751,7 +1762,7 @@ Operators are evaluated in a specific order determined by precedence (higher bin
 *   **Range (`..`, `...`):** Create `Range` objects (inclusive `..`, exclusive `...`). See Section [8.2.5](#825-range-expressions).
 *   **Declaration (`:=`):** Declares/initializes new variables. Evaluates to RHS. See Section [5.1](#51-operators---).
 *   **Assignment (`=`):** Reassigns existing variables or mutates locations. Evaluates to RHS. See Section [5.1](#51-operators---).
-*   **Compound Assignment (`+=`, etc.):** Shorthand (e.g., `a += b` is like `a = a + b`). Acts like `=`.
+*   **Compound Assignment (`+=`, etc.):** Shorthand (e.g., `a += b` is like `a = a + b`, with the parts of `a` evaluated once; order in §5.3.1). Acts like `=`.
 *   **Pipe Forward (`|>`):** Binds tighter than assignment, looser than `||`/`&&`.
     - Evaluate the LHS (`subject`), then evaluate the RHS once to a callable value.
     - Invoke that callable with `subject` prepended as the first argument, followed by any explicit RHS arguments (if the RHS is itself a partially applied callable).

@@ -96,7 +96,7 @@ func (c *Checker) patternIrrefutableForType(env *Environment, pattern ast.Patter
 			return true
 		}
 		name, ok := structName(unwrapPatternCoverageAlias(subject))
-		return ok && name == c.singletonPatternStructName(pat.Name)
+		return ok && name == c.singletonPatternStructName(env, pat.Name)
 	case *ast.TypedPattern:
 		if pat == nil || pat.Pattern == nil || pat.TypeAnnotation == nil {
 			return false
@@ -136,7 +136,7 @@ func (c *Checker) identifierPatternIsSingleton(env *Environment, name string) bo
 			// An import binds the struct itself; a local binding shadows it.
 			nominal, isStruct := structName(unwrapPatternCoverageAlias(typ))
 			_, isDefinition := typ.(StructType)
-			return isStruct && isDefinition && nominal == name
+			return isStruct && isDefinition && (nominal == name || scope.typeNamespaces[name])
 		}
 	}
 	if c.global == nil {
@@ -372,11 +372,14 @@ func unwrapPatternCoverageAlias(typ Type) Type {
 
 // singletonPatternStructName is the struct a singleton value pattern names:
 // itself, or the target of an alias or package-level value (`First := Red`).
-func (c *Checker) singletonPatternStructName(name string) string {
+func (c *Checker) singletonPatternStructName(env *Environment, name string) string {
 	if c == nil || c.global == nil {
 		return name
 	}
-	if typ, ok := c.global.Lookup(name); ok {
+	if !env.isTypeNamespace(name) {
+		env = c.global
+	}
+	if typ, ok := env.Lookup(name); ok {
 		if nominal, ok := structName(unwrapPatternCoverageAlias(typ)); ok {
 			return nominal
 		}

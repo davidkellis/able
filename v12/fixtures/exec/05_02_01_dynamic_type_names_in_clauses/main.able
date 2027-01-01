@@ -1,0 +1,26 @@
+package main
+
+## The plain name of a type is a test for that type in code compiled at run
+## time too.
+import able.std
+
+fn main() -> void {
+  p := dyn.def_package("shapes")!!
+  p.def {
+    struct Box T { v: T }
+    struct Circle { r: f64 }
+    struct Pair { i32, i32 }
+    union Shape = Circle | Pair
+    fn say(c) { c match { case Box => "box", case Circle => "circle", case Pair => "pair", case String => "text", case Array => "array", case _ => "other" } }
+    fn kind(c) { c match { case Shape => "shape", case [Circle, Pair] => "both", case _ => "other" } }
+  }!!
+  p.def { fn again(c) { c match { case Circle => "circle", case _ => "other" } } }!!
+  p.def {
+    fn run() -> void {
+      print(`${say(Box { v: 1 })} ${say(Circle { r: 1.0 })} ${say(Pair { 1, 2 })} ${say("a")} ${say([1])} ${say(4)}`)
+      print(`${kind(Pair { 1, 2 })} ${kind([Circle { r: 1.0 }, Pair { 1, 2 }])} ${kind(3)} ${again(Circle { r: 1.0 })} ${again(Pair { 1, 2 })}`)
+    }
+  }!!
+  dynimport shapes.{run}
+  run()
+}

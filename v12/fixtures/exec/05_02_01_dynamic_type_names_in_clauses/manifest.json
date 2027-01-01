@@ -1,0 +1,10 @@
+{
+  "description": "The same in code compiled at run time",
+  "expect": {
+    "stdout": [
+      "box circle pair text array other",
+      "shape both other circle other"
+    ],
+    "exit": 0
+  }
+}

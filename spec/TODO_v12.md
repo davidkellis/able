@@ -37,19 +37,3 @@ decided yet. "Now" is what the JVM implementation does.
 - A program whose only task waits for ever (`ch.receive()` and nobody holds the
   sender) hangs without a word. Should the runtime end it with an error, as Go
   does ("all tasks wait")? Now: it hangs.
-- A misspelled singleton as the last clause is a variable and matches
-  everything, without a word:
-
-      struct Red
-      struct Green
-      union Colour = Red | Green
-      c match { case Red => "stop", case Gren => "go" }
-
-  Here `Gren` binds the value. With `case Gren` first, the next clause is
-  reported as unreachable, and the message says that `Gren` names no type.
-  5.2.1 says nothing about capital letters. Proposal: in a `match`, `match?` or
-  `rescue` clause, a plain name that starts with a capital letter and names no
-  type is an error: "`Gren` names no type here; did you mean `Green`? A variable
-  starts with a small letter". `:=` and `=` are left alone, since package
-  constants such as `RATE := 3` are usual, and so are names inside struct
-  patterns. Not built.

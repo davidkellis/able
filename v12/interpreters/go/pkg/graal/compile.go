@@ -327,6 +327,7 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	if err != nil {
 		return nil, err
 	}
+	nameClauseTypes(module, structs, ifaces)
 	if runtimeSourceFlag(dynamicSource) {
 		if err := rejectUndeclaredTypeNames(filename, module, structs, ifaces); err != nil {
 			return nil, err

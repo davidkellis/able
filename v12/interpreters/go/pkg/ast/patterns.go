@@ -85,3 +85,31 @@ type TypedPattern struct {
 func NewTypedPattern(pattern Pattern, typeAnnotation TypeExpression) *TypedPattern {
 	return &TypedPattern{nodeImpl: newNodeImpl(NodeTypedPattern), Pattern: pattern, TypeAnnotation: typeAnnotation}
 }
+
+// NamedTypePattern is the pattern that the plain name of a type stands for in a
+// clause: `_: Circle`, and for a generic struct, whose type arguments the value
+// settles, `Box {}` (`Pair { _, _ }` with two positional fields).
+func NamedTypePattern(name *Identifier, generic bool, positional int) Pattern {
+	var pattern Pattern
+	if generic {
+		fields := make([]*StructPatternField, positional)
+		for i := range fields {
+			fields[i] = NewStructPatternField(NewWildcardPattern(), nil, nil, nil)
+			SetSpan(fields[i], name.Span())
+		}
+		pattern = NewStructPattern(fields, positional != 0, name)
+	} else {
+		typ := Ty(name.Name)
+		SetSpan(typ, name.Span())
+		pattern = NewTypedPattern(NewWildcardPattern(), typ)
+	}
+	SetSpan(pattern, name.Span())
+	return pattern
+}
+
+// AnyArrayPattern is the pattern that the name `Array` stands for in a clause.
+func AnyArrayPattern(name *Identifier) Pattern {
+	pattern := NewArrayPattern(nil, NewWildcardPattern())
+	SetSpan(pattern, name.Span())
+	return pattern
+}

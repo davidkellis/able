@@ -3,8 +3,6 @@ package typechecker
 import (
 	"fmt"
 	"slices"
-	"strings"
-	"unicode"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -22,9 +20,10 @@ type clauseReachability struct {
 	remaining  []Type // components no earlier unguarded clause covers
 	universal  bool   // an earlier unguarded clause matches every value
 	joint      jointCoverage
-	// universalName is the name that matches every value, if it is one.
-	universalName *ast.Identifier
-	subject       Type
+	subject    Type
+	// declaration is set for `Pattern := value else { ... }`, whose names are
+	// new variables whatever they look like.
+	declaration bool
 }
 
 func (c *Checker) newClauseReachability(subject Type) *clauseReachability {
@@ -37,42 +36,22 @@ func (c *Checker) newClauseReachability(subject Type) *clauseReachability {
 	return r
 }
 
-// bindingNote says of a capitalized name that it is no type here, and so binds
-// what it meets instead of comparing it (spec 5.2.1).
-func (r *clauseReachability) bindingNote(env *Environment) string {
-	if r.universalName == nil || !unicode.IsUpper([]rune(r.universalName.Name)[0]) {
-		return ""
-	}
-	name := r.universalName.Name
-	note := fmt.Sprintf(": `%s` names no type here, so the pattern is a variable", name)
-	if hint := packageHint(env, name); hint != "" {
-		return note + hint
-	}
-	if similar := similarTypeNames(env, nil, name); len(similar) != 0 {
-		return note + "; did you mean " + strings.Join(similar, ", ") + "?"
-	}
-	var members []string
-	for _, component := range r.components {
-		if member, ok := structName(component); ok {
-			members = append(members, member)
-		}
-	}
-	if len(members) > 1 && len(members) < 8 {
-		return note + "; the value is one of " + strings.Join(members, ", ")
-	}
-	return note
-}
-
 // check reports an impossible or unreachable clause, then records what the
 // clause covers.
 func (c *Checker) checkClauseReachability(env *Environment, r *clauseReachability, clause *ast.MatchClause) []Diagnostic {
 	if r == nil || clause == nil || clause.Pattern == nil {
 		return nil
 	}
+	if !r.declaration {
+		clause.Pattern = c.clauseTypeNames(env, clause.Pattern)
+	}
+	if diags := c.clauseNameDiagnostics(env, r, clause.Pattern); diags != nil && !r.declaration {
+		return diags // what the clause covers is anybody's guess
+	}
 	var diags []Diagnostic
 	switch {
 	case r.universal:
-		diags = append(diags, Diagnostic{Message: "typechecker: unreachable clause: an earlier clause matches every value" + r.bindingNote(env), Node: clause.Pattern})
+		diags = append(diags, Diagnostic{Message: "typechecker: unreachable clause: an earlier clause matches every value", Node: clause.Pattern})
 	case r.components != nil:
 		possible, stillReachable := false, false
 		for _, component := range r.components {
@@ -95,7 +74,6 @@ func (c *Checker) checkClauseReachability(env *Environment, r *clauseReachabilit
 	}
 	if c.patternUniversallyIrrefutable(env, clause.Pattern) {
 		r.universal = true
-		r.universalName, _ = clause.Pattern.(*ast.Identifier)
 		return diags
 	}
 	if r.components != nil {
@@ -205,7 +183,7 @@ func (c *Checker) patternMayMatch(env *Environment, pattern ast.Pattern, compone
 			return true
 		}
 		name, ok := structName(component)
-		return ok && name == c.singletonPatternStructName(pat.Name)
+		return ok && name == c.singletonPatternStructName(env, pat.Name)
 	case *ast.TypedPattern:
 		if pat == nil || pat.TypeAnnotation == nil {
 			return true

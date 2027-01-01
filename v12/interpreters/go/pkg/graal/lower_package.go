@@ -223,6 +223,7 @@ func compilePackage(full string, module *ast.Module, prefix string, units map[st
 	if err := rejectHostHandleCapabilityRedefinitions(scope, module); err != nil {
 		return nil, err
 	}
+	nameClauseTypes(module, structs, ifaces)
 	if dynamic {
 		if err := rejectUndeclaredTypeNames(full, module, structs, ifaces); err != nil {
 			return nil, err

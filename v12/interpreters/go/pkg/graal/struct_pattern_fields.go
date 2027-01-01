@@ -117,6 +117,9 @@ func (g *gen) scanStructPattern(p *ast.StructPattern, expect valType) error {
 		// (`case IntBox { v }` on a `Box T`); its body still has its types.
 		layout = g.namedStruct(p.StructType.Name)
 	}
+	if layout == nil && len(ast.PatternNames(p)) == 0 && p.StructType != nil && structTemplates[p.StructType.Name] != nil {
+		return nil // `case Box =>`: never matches here, and its body needs no types
+	}
 	if layout == nil {
 		return g.fail(p, "struct pattern does not match the subject")
 	}
