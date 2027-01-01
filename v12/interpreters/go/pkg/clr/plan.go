@@ -23,6 +23,7 @@ type plan struct {
 	probe map[int]int      // by instruction: the test that looks at an array for it (probe.go)
 	again map[int][]string // instructions behind which arrays of these classes are looked at again
 	idle  map[int]bool     // rows that need not be loaded: only views use them
+	late  map[int]*late    // by branch: tests of rows that wait for another (defer.go)
 	// By facts.go:
 	inside map[int]bool // uses whose index is known to be inside
 	known  map[int]bool // branches with one way only: whether they are taken
@@ -96,6 +97,9 @@ func (p *Program) arrays(b *Body) *plan {
 		return pl
 	}
 	pl.share(p, b)
+	for _, views := range pl.entry {
+		sort.SliceStable(views, func(i, j int) bool { return views[i].row == nil && views[j].row != nil }) // tables before their rows
+	}
 	pl.unread(b)
 	for k := range b.Method.Code {
 		if block := f.Blocks[f.Of[k]]; block.order < 0 || pl.at[k] != nil {

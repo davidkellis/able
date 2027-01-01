@@ -195,6 +195,7 @@ func (l *linker) translate(m *Method) (*emitter, error) {
 	pl.probes(b)
 	sp := l.spans(b)
 	sp.decides(pl)
+	pl.deferTests(b)
 	e := &emitter{l: l, m: m, b: b, plan: pl, spans: sp, live: b.live(pl), regions: r, free: b.unplaced()}
 	return e, e.emit()
 }

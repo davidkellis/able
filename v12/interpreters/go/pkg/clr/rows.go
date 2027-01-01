@@ -16,6 +16,8 @@ type row struct {
 	tableSlot    int
 	indexSlot    int // -1 for a constant
 	constant     int64
+	waits        bool // a test in the loop needs the index (defer.go)
+	kept         item // where it is then
 }
 
 // rowOf is how to find an array before a loop that takes it out of another one
@@ -84,8 +86,7 @@ func (pl *plan) unread(b *Body) {
 		return
 	}
 	for k, takes := range b.Values.Takes {
-		switch op := b.Method.Code[k].Op; {
-		case op >= opIload && op <= opAload, op == opCheckcast:
+		if moves(b.Method.Code[k].Op) {
 			continue
 		}
 		for i, v := range takes {
@@ -94,11 +95,9 @@ func (pl *plan) unread(b *Body) {
 			}
 		}
 	}
-	for _, c := range b.Values.joins {
-		if Real(c) == c {
-			for _, v := range c.In {
-				delete(rows, Real(v))
-			}
+	for c := range b.used() {
+		for _, v := range c.In {
+			delete(rows, Real(v))
 		}
 	}
 	pl.idle = map[int]bool{}
@@ -107,26 +106,81 @@ func (pl *plan) unread(b *Body) {
 	}
 }
 
+// moves reports an instruction that only puts a value somewhere else.
+func moves(op byte) bool {
+	return op >= opIload && op <= opAload || op >= opIstore && op <= opAstore || op == opCheckcast
+}
+
+// used are the choices that an instruction takes, if only through another one.
+// The others stand where ways meet and a variable is left over.
+func (b *Body) used() map[*Value]bool {
+	found := map[*Value]bool{}
+	var take func(v *Value)
+	take = func(v *Value) {
+		if v = Real(v); !v.choice() || found[v] {
+			return
+		}
+		found[v] = true
+		for _, in := range v.In {
+			take(in)
+		}
+	}
+	for k, takes := range b.Values.Takes {
+		if moves(b.Method.Code[k].Op) {
+			continue
+		}
+		for _, v := range takes {
+			take(v)
+		}
+	}
+	return found
+}
+
+// indexOf is where a row is in its table.
+func (e *emitter) indexOf(r *row) item {
+	if r.indexSlot < 0 {
+		return item{typ: "i4", n: r.constant}
+	}
+	return item{typ: e.slots[r.indexSlot], form: inSlot, n: int64(r.indexSlot)}
+}
+
+// tableOf is a view of the table of a row that exists when the row's is made.
+func (pl *plan) tableOf(w *view) *view {
+	for _, t := range pl.views {
+		if t.row == nil && t.array == w.row.table && (t.loop == w.loop || t.loop.Blocks[w.loop.Header]) {
+			return t
+		}
+	}
+	return nil
+}
+
 // enterRow makes the view of a row before its loop.
 func (e *emitter) enterRow(w *view) {
 	r := w.row
 	table, typ := e.l.table.class(classOf(r.table.Desc)), e.l.table.class(w.class)
 	none, done := e.label(), e.label()
-	index := item{typ: "i4", n: r.constant}
-	if r.indexSlot >= 0 {
-		index = item{typ: e.slots[r.indexSlot], form: inSlot, n: int64(r.indexSlot)}
+	index := e.indexOf(r)
+	data, count := viewKey(w, "table"), "count"
+	if t := e.plan.tableOf(w); t != nil {
+		data, count = viewKey(t, "data"), viewKey(t, "size")
+	} else {
+		e.push(item{typ: e.slots[r.tableSlot], form: inSlot, n: int64(r.tableSlot)}, table)
+		e.putLocal("ldloca", count, "i4")
+		e.callRuntime(table, "view", true, []string{table, "&i4"})
+		e.putLocal("stloc", data, "&"+element(table))
 	}
-	e.push(item{typ: e.slots[r.tableSlot], form: inSlot, n: int64(r.tableSlot)}, table)
-	e.putLocal("ldloca", "count", "i4")
-	e.callRuntime(table, "view", true, []string{table, "&i4"})
-	e.putLocal("stloc", viewKey(w, "table"), "&"+element(table))
+	if r.kept = index; r.waits && index.form == inSlot {
+		r.kept = item{typ: index.typ, form: inTemp, key: viewKey(w, "index")}
+		e.push(index, "")
+		e.putLocal("stloc", r.kept.key, r.kept.typ)
+	}
 	e.push(index, "")
-	e.putLocal("ldloc", "count", "i4")
+	e.putLocal("ldloc", count, "i4")
 	if index.typ == "i8" {
 		e.put("conv.u8", "")
 	}
 	e.put("bge.un", none)
-	e.putLocal("ldloc", viewKey(w, "table"), "&"+element(table))
+	e.putLocal("ldloc", data, "&"+element(table))
 	e.push(index, "")
 	e.put("conv.u", "")
 	e.put("sizeof", element(table))

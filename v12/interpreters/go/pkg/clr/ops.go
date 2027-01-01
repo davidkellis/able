@@ -97,6 +97,10 @@ func (e *emitter) step(k int) {
 			}
 			break
 		}
+		if l := e.plan.late[k]; l != nil {
+			e.testLate(k, l, e.pop())
+			break
+		}
 		e.test(k, e.pop(), int(op)-0x99)
 	case op >= 0x9f && op <= 0xa4:
 		b, a := e.pop(), e.pop()
