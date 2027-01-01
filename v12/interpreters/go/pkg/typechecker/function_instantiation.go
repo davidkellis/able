@@ -368,6 +368,26 @@ func sameUnionApplications(expected, actual Type) (exp, act UnionType, ok bool) 
 	return exp, act, ok && exp.UnionName != "" && exp.UnionName == act.UnionName && len(exp.Variants) == len(act.Variants)
 }
 
+// literalJoinsUnion reports an unsuffixed whole number beside an option, result
+// or other union that holds one number type it fits: in `orr(a, 7)` with
+// `a: ?i64` the 7 is an i64, as wherever a ?i64 is expected.
+func literalJoinsUnion(literal, typ Type) bool {
+	if !isPendingIntegerLiteral(literal) {
+		return false
+	}
+	switch normalizeSpecialType(expandAliasForUnion(typ)).(type) {
+	case NullableType, UnionType, UnionLiteralType:
+		return typeFits(literal, typ)
+	}
+	_, result := resultSuccessType(typ)
+	return result && typeFits(literal, typ)
+}
+
+// nilJoins reports a type that nil, an argument before, is a value of.
+func nilJoins(typ Type) bool {
+	return !isNilType(typ) && !isUnknownType(typ) && typeAssignable(PrimitiveType{Kind: PrimitiveNil}, typ)
+}
+
 func bindTypeParameter(name string, actual Type, subst map[string]Type, node ast.Node, index int) []Diagnostic {
 	if name == "" || actual == nil || isUnknownType(actual) {
 		return nil
@@ -382,6 +402,13 @@ func bindTypeParameter(name string, actual Type, subst map[string]Type, node ast
 		}
 		if isPendingIntegerLiteral(actual) && literalAssignableTo(actual, existing) {
 			return nil
+		}
+		if index >= 0 && literalJoinsUnion(existing, actual) || isNilType(existing) && nilJoins(actual) {
+			subst[name] = actual
+			return nil
+		}
+		if index >= 0 && literalJoinsUnion(actual, existing) || isPendingIntegerLiteral(actual) && ambiguousLiteralUnion(actual, existing) {
+			return nil // the argument check reports an ambiguous one
 		}
 		if invariantTypeEquivalent(existing, actual) {
 			return nil

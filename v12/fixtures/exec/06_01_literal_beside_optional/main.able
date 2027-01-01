@@ -1,0 +1,31 @@
+## A number without a suffix is an i64 wherever an i64, ?i64 or !i64 is
+## expected, also when a generic parameter expects it, in either order.
+fn either<T>(x: T, y: T) -> T { y }
+fn first<T>(x: ?T, y: T) -> T { x or { y } }
+
+fn kind(x: ?i64 | String) -> String {
+  x match {
+    case n: i64 => `i64 ${n}`,
+    case s: String => s,
+    case nil => "nil"
+  }
+}
+
+fn load(n: i64) -> !i64 { n }
+
+fn main() {
+  none: ?i64 := nil
+  print(kind(either(none, 7)))
+  print(kind(either(7, none)))
+  print(kind(first(none, 5000000000)))
+  print(either(load(1), 8))
+  print(either(8, load(1)))
+
+  text: u8 | String := "x"
+  print(either(text, 9) match { case n: u8 => `u8 ${n}`, case s: String => s })
+  print(either(9, text) match { case n: u8 => `u8 ${n}`, case s: String => s })
+
+  half: ?f32 := nil
+  print(either(half, 0.1) == 0.1_f32)
+  print(either(0.1, half) == nil)
+}

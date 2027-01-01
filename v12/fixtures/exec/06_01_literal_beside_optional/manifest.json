@@ -1,0 +1,4 @@
+{
+  "description": "A number literal takes the number type of an optional, result or union beside it, in either order",
+  "expect": { "stdout": ["i64 7", "nil", "i64 5000000000", "8", "1", "u8 9", "x", "true", "true"] }
+}

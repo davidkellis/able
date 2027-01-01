@@ -58,8 +58,12 @@ func (c *Checker) waitingArgumentType(call *ast.FunctionCall, index int, param, 
 		}
 		return literal, false
 	}
-	if typ, ok := c.numericLiteralContext(substituteType(param, subst)).(FloatType); ok {
-		return typ, true
+	want := substituteType(param, subst)
+	if typ, ok := c.numericLiteralContext(want).(FloatType); ok {
+		if c.parameterOpen(param, subst) {
+			return typ, true
+		}
+		return want, true // 1.5 beside a `?f32` is one, as a whole number is (literalJoinsUnion)
 	}
 	return literal, false
 }
