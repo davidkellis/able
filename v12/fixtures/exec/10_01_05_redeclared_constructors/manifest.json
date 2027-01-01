@@ -1,0 +1,14 @@
+{
+  "description": "an interface for type constructors gives its own kind where its base gives an array",
+  "expect": {
+    "stdout": [
+      "6",
+      "[4]",
+      "[<3>]",
+      "[<5>]",
+      "[6]",
+      "[<9>]"
+    ],
+    "exit": 0
+  }
+}

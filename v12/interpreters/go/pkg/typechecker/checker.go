@@ -411,6 +411,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	diagnostics = append(diagnostics, constraintDiags...)
 	diagnostics = append(diagnostics, c.resolveGenericLiteralCalls()...)
 
+	diagnostics = append(diagnostics, c.validateInheritedMethods(module)...)
 	implDiags := c.validateImplementations()
 	diagnostics = append(diagnostics, implDiags...)
 	diagnostics = append(diagnostics, c.reservedPrimitiveOperatorImpls()...)

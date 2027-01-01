@@ -49,6 +49,8 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 	defer g.inCallUsing(site...)()
 	construct := constructOf(site)
 	receiver, bounded := g.boundReceiver(site, value)
+	owners := g.receiverInterfaces(receiver, bounded, value)
+	value = g.seenInterface(value, name, owners)
 	if bounded && len(receiver.Interfaces) == 1 && receiver.Interfaces[0] == "Error" && value.kind != kindInterface {
 		if sig := g.errorMethod(name); sig != nil && len(args) == 0 && len(explicit) == 0 {
 			return &callableCandidate{sig: sig, params: sig.params, ret: sig.ret}, true, nil
@@ -188,7 +190,7 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 	if len(site) != 0 {
 		g.staticSite = site[0]
 	}
-	prepared, err := g.prepareGenericMember(value, name, args, explicit)
+	prepared, err := g.prepareGenericMember(value, name, args, explicit, owners)
 	g.staticSite = previous
 	if err != nil {
 		failure = err
@@ -197,20 +199,27 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 	if err != nil {
 		return nil, true, err
 	}
+	replaced, err := g.replacedMethods(value, name, owners)
+	if err != nil {
+		return nil, true, err
+	}
 	// Select the prepared specializations before removing duplicates: one
 	// default body specialized with and without a caller's dictionaries has
 	// the same method types, and only the prepared one may be kept.
 	if prepared != nil {
-		selected := make([]boundMethod, 0, len(found))
-		for _, method := range found {
-			if method.method.specialization == "" || prepared[method.method.specialization] {
-				selected = append(selected, method)
-			}
+		unprepared := func(method boundMethod) bool {
+			return method.method.specialization != "" && !prepared[method.method.specialization]
 		}
-		found = selected
+		found = slices.DeleteFunc(slices.Clone(found), unprepared)
+		replaced = slices.DeleteFunc(replaced, unprepared)
 	}
 	if bounded {
 		found = boundReceiverMethods(receiver, found)
+		if len(found) == 0 {
+			found = replaced
+		}
+	} else if own := slices.DeleteFunc(replaced, func(method boundMethod) bool { return method.iface != g.fn.defaultIface }); len(own) != 0 {
+		found = own
 	}
 	if protocol := interfaceOf(site); protocol != "" {
 		found = slices.DeleteFunc(slices.Clone(found), func(method boundMethod) bool { return !ownsProtocol(method, protocol) })

@@ -1,0 +1,25 @@
+interface A1 for Self { fn what(self: Self) -> String { "a" } }
+interface B1 for Self { fn what(self: Self) -> i32 { 1 } }
+interface C1 for Self : A1 + B1 { fn what(self: Self) -> bool { true } }
+interface D1 for Self : C1 { fn what(self: Self) -> f64 { 1.5 } }
+interface E1 for Self : A1 {}
+interface F1 for Self : E1 + C1 {}
+struct P {}
+impl D1 for P {}
+struct Q {}
+impl F1 for Q {}
+fn a(x: T) -> String where T: A1 { x.what() }
+fn b(x: T) -> i32 where T: B1 { x.what() }
+fn c(x: T) -> bool where T: C1 { x.what() }
+fn av(x: A1) -> String { x.what() }
+fn bv(x: B1) -> i32 { x.what() }
+fn cv(x: C1) -> bool { x.what() }
+fn main() -> void {
+  print(P {}.what()); print(a(P {})); print(b(P {})); print(c(P {}))
+  print(av(P {})); print(bv(P {})); print(cv(P {}))
+  d: D1 := P {}
+  print(d.what()); print(a(d)); print(b(d)); print(c(d)); print(av(d)); print(bv(d)); print(cv(d))
+  print(Q {}.what()); print(a(Q {})); print(bv(Q {}))
+  f: F1 := Q {}
+  print(f.what()); print(av(f)); print(c(f))
+}

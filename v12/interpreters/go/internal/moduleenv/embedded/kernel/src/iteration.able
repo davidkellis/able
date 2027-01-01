@@ -526,6 +526,41 @@ interface Iterable T for Self {
     counts
   }
 
+  ## `f` of each element, in a new array. O(n). A collection that has its own
+  ## `map`, such as a set, gives one of its kind, and an iterator a lazy one.
+  fn map<U>(self: Self, f: T -> U) -> Array U {
+    result: Array U := Array.new()
+    for value in self { result.push(f(value)) }
+    result
+  }
+
+  ## The elements for which `predicate` is true, in a new array. O(n).
+  fn filter(self: Self, predicate: T -> bool) -> Array T {
+    result: Array T := Array.new()
+    for value in self { if predicate(value) { result.push(value) } }
+    result
+  }
+
+  ## The results of `f` that are not nil, in a new array. O(n).
+  fn filter_map<U>(self: Self, f: T -> ?U) -> Array U {
+    result: Array U := Array.new()
+    for value in self {
+      f(value) match {
+        case nil => {},
+        case kept: U => result.push(kept)
+      }
+    }
+    result
+  }
+
+  ## The elements of each result of `f`, one after the other, in a new array.
+  ## O(n) in the number of elements.
+  fn flat_map<U>(self: Self, f: T -> Iterable U) -> Array U {
+    result: Array U := Array.new()
+    for value in self { for inner in f(value) { result.push(inner) } }
+    result
+  }
+
   ## The elements in a new array in ascending order; equal elements keep
   ## their order. O(n log n). `Array.sort` sorts an array in place.
   fn sorted(self: Self) -> Array T where T: Ord {

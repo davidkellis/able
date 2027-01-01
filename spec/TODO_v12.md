@@ -43,7 +43,4 @@ Adopted on 2027-01-01. The text is complete; the JVM compiler follows.
 - Functions for any container, `fn add_one(x: F i32) -> F i32 where F: Functor`
   (7.1.6; also 4.1.4 to 4.1.7). Built after the work on type inference. The untyped
   form, `fn add_one(x) { x.fmap { n => n + 1 } }`, works today.
-- An interface may declare a method of its base again with another signature
-  (10.1.5). Now: refused ("interface Derived changes method what").
-- `map`, `filter`, `filter_map` and `flat_map` on every `Iterable` (14.1.2).
 - Importing a package that package.yml does not list is an error (13.3). Now: accepted.

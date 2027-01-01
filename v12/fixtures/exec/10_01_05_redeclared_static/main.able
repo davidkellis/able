@@ -1,0 +1,14 @@
+interface Base for Self { fn kind() -> String { "base kind" } fn said(self: Self) -> String { Self.kind() } }
+interface Derived for Self : Base { fn kind() -> i32 { 7 } fn told(self: Self) -> i32 { Self.kind() } }
+struct P { n: i32 }
+impl Derived for P {}
+struct S {}
+impl Base for S { fn kind() -> String { "S" } }
+impl Derived for S { fn kind() -> i32 { 8 } }
+fn kinds(x: T) -> String where T: Base { T.kind() }
+fn kindd(x: T) -> i32 where T: Derived { T.kind() }
+fn main() -> void {
+  n: i32 := P.kind(); print(n); m: i32 := S.kind(); print(m)
+  print(kinds(P { n: 1 })); print(kindd(P { n: 1 })); print(kinds(S {})); print(kindd(S {}))
+  print(P { n: 1 }.said()); print(P { n: 1 }.told()); print(S {}.said()); print(S {}.told())
+}

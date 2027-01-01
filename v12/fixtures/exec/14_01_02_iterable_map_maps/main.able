@@ -1,0 +1,15 @@
+import able.collections.hash_set.{HashSet}
+import able.collections.hash_map
+struct Point { x: i32 }
+fn main() -> void {
+  print((1..5).map { n => n * n })
+  print(12.down_to(1).filter { n => n % 5 == 0 })
+  print((1..1_000_000_000).lazy().map { n => n * 2 }.take(2).to_array())
+  m := #{ "ann": 31, "bob": 27 }
+  print(m.map { entry => entry.key })
+  print(m.filter_map { entry => if entry.value > 30 { entry.key } })
+  print(m.flat_map { entry => [entry.value, 0] })
+  print(m.filter { entry => entry.value > 30 })
+  print(HashSet.from([1, 2, 3]).map { n => n % 2 })
+  print([3, 4].map { n => n + 1 }.filter { n => n > 4 })
+}

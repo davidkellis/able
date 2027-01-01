@@ -1,0 +1,18 @@
+{
+  "description": "static methods declared again, also as Self.name in default bodies",
+  "expect": {
+    "stdout": [
+      "7",
+      "8",
+      "base kind",
+      "7",
+      "S",
+      "8",
+      "base kind",
+      "7",
+      "S",
+      "8"
+    ],
+    "exit": 0
+  }
+}

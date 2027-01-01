@@ -1,0 +1,12 @@
+{
+  "description": "two interfaces declare a base's method again for one type",
+  "expect": {
+    "stdout": [
+      "S",
+      "1",
+      "true",
+      "S"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,19 @@
+import able.std
+import able.std.{HashSet}
+
+fn doubled(xs: Iterable i32) -> Array i32 { xs.map { n => n * 2 } }
+fn gen(xs: C) -> Array i32 where C: Iterable i32 { xs.map { n => n * 2 } }
+fn evens(xs: Iterable i32) -> Array i32 { xs.filter { n => n % 2 == 0 } }
+fn gevens(xs: C) -> Array i32 where C: Iterable i32 { xs.filter { n => n % 2 == 0 } }
+fn maybe(xs: Iterable i32) -> Array String { xs.filter_map { n => if n > 1 { `${n}` } else { nil } } }
+fn flat(xs: Iterable i32) -> Array i32 { xs.flat_map { n => [n, n] } }
+
+fn main() -> void {
+  seen := HashSet.from([1, 2])
+  print(seen.map { n => n % 1 })
+  print(doubled(seen)); print(gen(seen)); print(evens(seen)); print(gevens(seen)); print(maybe(seen)); print(flat(seen))
+  print(doubled([1, 2])); print(gen([1, 2])); print(evens([1, 2])); print(gevens([1, 2])); print(maybe([1, 2])); print(flat([1, 2]))
+  print(doubled(1..2)); print(gen(1..2)); print(evens(1..2)); print(gevens(1..2)); print(maybe(1..2)); print(flat(1..2))
+  print(doubled([1, 2].iterator())); print(gen([1, 2].iterator())); print(evens([1, 2].iterator())); print(gevens([1, 2].iterator())); print(maybe([1, 2].iterator())); print(flat([1, 2].iterator()))
+  print(doubled([1, 2].lazy().map { n => n + 1 })); print(gen([1, 2].lazy().map { n => n + 1 }))
+}

@@ -1,0 +1,18 @@
+{
+  "description": "map, filter, filter_map and flat_map on types of one's own that are only Iterable",
+  "expect": {
+    "stdout": [
+      "[2, 3]",
+      "[2, 4]",
+      "own filter",
+      "[0, 1, 0, 1, 2]",
+      "[101]",
+      "[2]",
+      "1-2",
+      "[2, 3]",
+      "[2]",
+      "[101]"
+    ],
+    "exit": 0
+  }
+}

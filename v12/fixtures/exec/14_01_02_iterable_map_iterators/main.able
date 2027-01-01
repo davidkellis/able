@@ -1,0 +1,16 @@
+struct Count { n: i32 }
+impl Iterator i32 for Count { fn next(self: Self) -> i32 | IteratorEnd { if self.n <= 0 { return IteratorEnd }; self.n = self.n - 1; self.n } }
+impl Iterable i32 for Count { fn iterator(self: Self) -> Iterator i32 { self } }
+fn all(xs: C) -> Array i32 where C: Iterable i32 { xs.map { x => x + 1 } }
+fn lazily(xs: C) -> Iterator i32 where C: Iterator i32 { xs.map { x => x + 1 } }
+fn main() {
+  it: Iterator i32 := Count { n: 3 }.map { x => x * 10 }
+  print(it.next())
+  print(it.to_array())
+  print(all(Count { n: 3 }))
+  print(lazily(Count { n: 3 }).to_array())
+  print(Count { n: 3 }.filter { x => x > 0 }.to_array())
+  v: Iterable i32 := Count { n: 3 }
+  print(v.map { x => x + 5 })
+  print(Count { n: 2 }.filter_map { x => if x > 0 { "a" } else { nil } }.to_array())
+}

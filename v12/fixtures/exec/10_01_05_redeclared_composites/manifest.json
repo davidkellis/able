@@ -1,0 +1,19 @@
+{
+  "description": "a type with both methods by separate implementations, through composites and in loaded code",
+  "expect": {
+    "stdout": [
+      "8 1 extra S [1]",
+      "42 1 extra base [1]",
+      "8 1 extra S [1]",
+      "42 1 extra base [1]",
+      "S [a]",
+      "base [a]",
+      "8 1",
+      "42 1",
+      "4 4 1 D [1] D [1] 2",
+      "9",
+      "S [1] base [1]"
+    ],
+    "exit": 0
+  }
+}

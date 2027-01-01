@@ -52,6 +52,7 @@ type fnSig struct {
 	spawnDynamic        *dynamicSpawnPlan
 	nativeNonSuspending bool
 	defaultIface        *ifaceLayout
+	defaultOwner        *ifaceLayout // the interface that wrote the default body
 	whereEvidence       []*ifaceLayout
 	namedMethod         *boundMethod
 	overloads           []*fnSig

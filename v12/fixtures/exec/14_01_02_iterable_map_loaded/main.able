@@ -1,0 +1,47 @@
+import able.std
+import able.std.{HashSet}
+interface Base for Self { fn what(self: Self) -> String { "base" } fn told(self: Self) -> String { self.what() + "!" } }
+interface Derived for Self : Base { fn what(self: Self) -> i32 { 42 } }
+struct P {}
+impl Derived for P {}
+fn view(x: Base) -> String { x.what() + x.told() }
+fn down(x: Derived) -> i32 { x.what() }
+fn doubled(xs: Iterable i32) -> Array i32 { xs.map { n => n * 2 } }
+fn gen(xs: C) -> Array i32 where C: Iterable i32 { xs.map { n => n * 2 } }
+SOURCE := `
+import able.std
+import able.std.{HashSet}
+import exec_14_01_02_iterable_map_loaded.{Base, Derived, P, view, down, doubled, gen}
+struct Count { from: i32 }
+impl Iterable i32 for Count { fn iterator(self: Self) -> (Iterator i32) { Iterator i32 { gen => n := self.from
+  while n > 0 { gen.yield(n); n -= 1 } } } }
+struct R {}
+impl Derived for R { fn what(self: Self) -> i32 { 5 } }
+interface Mine for Self : Base { fn what(self: Self) -> bool { true } }
+struct T1 {}
+impl Mine for T1 {}
+fn through(x: T) -> String where T: Base { x.what() }
+fn run() -> Array String {
+  out: Array String := []
+  out.push(\`\${Count { from: 3 }.map { n => n * 2 }} \${Count { from: 3 }.filter { n => n > 1 }}\`)
+  out.push(\`\${doubled(Count { from: 2 })} \${gen(Count { from: 2 })} \${doubled(HashSet.from([4]))} \${gen(HashSet.from([4]))} \${gen([1].iterator())}\`)
+  out.push(\`\${P {}.what()} \${view(P {})} \${down(P {})} \${through(P {})}\`)
+  out.push(\`\${R {}.what()} \${view(R {})} \${down(R {})} \${through(R {})}\`)
+  out.push(\`\${T1 {}.what()} \${view(T1 {})} \${through(T1 {})}\`)
+  out
+}
+fn make() -> Derived { R {} }
+fn make_base() -> Base { T1 {} }
+fn loose(x) { x.map { n => n + 1 } }
+`
+fn main() -> void {
+  p := dyn.def_package("extra")!!
+  p.def(SOURCE)!!
+  dynimport extra.{run, make, make_base, loose}
+  for line in run() { print(line) }
+  d: Derived := make()
+  print(d.what()); print(view(d)); print(down(d))
+  b: Base := make_base()
+  print(b.what()); print(b.told())
+  print(loose([1, 2]))
+}

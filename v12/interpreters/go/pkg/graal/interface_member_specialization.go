@@ -4,8 +4,8 @@ import "able/interpreter-go/pkg/ast"
 
 // Early discovery cannot infer every contextual literal. Demand the selected
 // generic signature again once the typed member pool has concrete arguments.
-func (g *gen) prepareGenericMember(value valType, name string, args []ast.Expression, explicit []ast.TypeExpression) (map[string]bool, error) {
-	templates, err := genericMethodsNamed(value, name, g.structs, g.ifaces)
+func (g *gen) prepareGenericMember(value valType, name string, args []ast.Expression, explicit []ast.TypeExpression, owners []string) (map[string]bool, error) {
+	templates, err := g.seenTemplates(value, name, owners)
 	if err != nil {
 		return nil, err
 	}

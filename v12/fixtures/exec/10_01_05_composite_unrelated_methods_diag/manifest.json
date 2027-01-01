@@ -1,0 +1,8 @@
+{
+  "description": "one type cannot give a composite two methods of one name from unrelated interfaces",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_01_05_composite_unrelated_methods_diag/main.able:10:13 typechecker: T: Item does not implement Both"
+    ]
+  }
+}

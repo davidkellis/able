@@ -3,6 +3,7 @@ package graal
 import (
 	"crypto/sha256"
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -102,15 +103,20 @@ func compositeImplementationFromChoices(value valType, want *ifaceLayout, choice
 	copyIface.origin = want
 	copyIface.proofParts = append([]*ifaceLayout(nil), choices...)
 	copyIface.implementation = &interfaceImplementation{id: key, name: "$composite", site: activeGlobals, target: value}
+	all := choices
 	var methods []boundMethod
 	for _, method := range composite.methods {
 		if method.specialization != "" {
 			continue // Generic slots are materialized through their selected template.
 		}
 		var selected *boundMethod
+		choices, serves := composedMethod(method, choices)
 		for i, choice := range choices {
+			if choice == nil {
+				continue
+			}
 			for _, bound := range owners[i].methodImpls {
-				if bound.iface != choice || bound.method.name != method.name || bound.method.specialization != "" {
+				if bound.iface != choice || !serves(bound.method) || bound.method.specialization != "" {
 					continue
 				}
 				if selected != nil && selected.jvm != bound.jvm {
@@ -123,15 +129,22 @@ func compositeImplementationFromChoices(value valType, want *ifaceLayout, choice
 		if selected == nil {
 			return nil, fmt.Errorf("missing composite method %s", method.name)
 		}
-		selected.iface = &copyIface
+		if unrelatedMethod(method, all) {
+			return nil, fmt.Errorf("ambiguous composite method %s", method.name)
+		}
+		selected.iface, selected.method = &copyIface, selected.method.under(method)
 		methods = append(methods, *selected)
 	}
 	var generics []genericImpl
 	for _, method := range composite.genericMethods {
 		var selected *genericImpl
+		choices, serves := composedMethod(method, choices)
 		for i, choice := range choices {
+			if choice == nil {
+				continue
+			}
 			for _, impl := range owners[i].genericImpls {
-				if impl.via != choice || impl.method.name != method.name {
+				if impl.via != choice || !serves(impl.method) {
 					continue
 				}
 				if selected != nil && (selected.fn != impl.fn || selected.via != impl.via) {
@@ -144,14 +157,53 @@ func compositeImplementationFromChoices(value valType, want *ifaceLayout, choice
 		if selected == nil {
 			return nil, fmt.Errorf("missing generic composite method %s", method.name)
 		}
+		if unrelatedMethod(method, all) {
+			return nil, fmt.Errorf("ambiguous composite method %s", method.name)
+		}
 		if selected.source == nil {
 			selected.source = selected.via
 		}
-		selected.via = &copyIface
+		selected.via, selected.method = &copyIface, selected.method.under(method)
 		generics = append(generics, *selected)
 	}
 	layout.methodImpls = append(layout.methodImpls, methods...)
 	layout.addGenericImpls(generics...)
 	compositeDictionaries[key] = &copyIface
 	return &copyIface, nil
+}
+
+// composedMethod finds the constituents that supply a composite's method, the
+// others being nil, and which of their methods it is: that of the interface
+// which declares it, or any one of the name if no constituent keeps that.
+func composedMethod(method ifaceMethod, choices []*ifaceLayout) ([]*ifaceLayout, func(ifaceMethod) bool) {
+	keeping, declaring := make([]*ifaceLayout, len(choices)), make([]*ifaceLayout, len(choices))
+	keeps, declares := false, false
+	for i, choice := range choices {
+		if slices.ContainsFunc(append(slices.Clone(choice.methods), choice.genericMethods...), method.declares) {
+			keeping[i], keeps = choice, true
+			if choice.className == method.owner.className {
+				declaring[i], declares = choice, true
+			}
+		}
+	}
+	switch {
+	case declares:
+		return declaring, method.declares
+	case keeps:
+		return keeping, method.declares
+	}
+	return choices, func(other ifaceMethod) bool { return other.name == method.name }
+}
+
+// unrelatedMethod reports a constituent with a method of the same name from an
+// interface that is neither built on the method's own nor a base of it. The
+// composite has one slot for both, which cannot hold two implementations.
+func unrelatedMethod(method ifaceMethod, choices []*ifaceLayout) bool {
+	return slices.ContainsFunc(choices, func(choice *ifaceLayout) bool {
+		return slices.ContainsFunc(append(slices.Clone(choice.methods), choice.genericMethods...), func(other ifaceMethod) bool {
+			return other.name == method.name && other.specialization == "" && other.owner != nil && method.owner != nil &&
+				other.owner.className != method.owner.className &&
+				!ifaceExtends(other.owner.className, method.owner.className) && !ifaceExtends(method.owner.className, other.owner.className)
+		})
+	})
 }

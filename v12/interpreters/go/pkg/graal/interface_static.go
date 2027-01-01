@@ -48,16 +48,18 @@ func (g *gen) staticImplementation(typeName string, owner *valType, name string,
 	}
 	// In a default body, Self is known through the interface: its own static
 	// methods come before a same-named one of another interface.
-	own := func(bound boundMethod) bool { return true }
+	own := func(bound boundMethod) bool { return bound.method.name == name }
 	if receiver, bounded := g.boundReceiver([]ast.Node{at}, typ); bounded {
-		own = func(bound boundMethod) bool { return slices.Contains(receiver.Interfaces, boundMethodOwner(bound)) }
+		own = func(bound boundMethod) bool {
+			return bound.method.declaredName() == name && slices.Contains(receiver.Interfaces, boundMethodOwner(bound))
+		}
 	}
 	if typeName == "Self" && g.fn != nil && g.fn.defaultIface != nil {
 		provided := func(bound boundMethod) bool {
-			return bound.iface != nil && interfaceProvides(g.fn.defaultIface, bound.iface.className)
+			return bound.iface != nil && interfaceProvides(g.fn.defaultIface, bound.iface.className) && g.seenInDefaultBody(bound.method, name)
 		}
 		for _, bound := range layout.methodImpls {
-			if bound.method.name == name && bound.method.static && provided(bound) {
+			if bound.method.static && provided(bound) {
 				own = provided
 				break
 			}
@@ -65,7 +67,7 @@ func (g *gen) staticImplementation(typeName string, owner *valType, name string,
 	}
 	var templates []ifaceMethod
 	for _, impl := range layout.genericImpls {
-		if impl.method.name == name && impl.method.static && own(boundMethod{iface: impl.via, method: impl.method}) && dictionaryAllows(typ, impl.via) {
+		if impl.method.static && own(boundMethod{iface: impl.via, method: impl.method}) && dictionaryAllows(typ, impl.via) {
 			templates = append(templates, impl.method)
 		}
 	}
@@ -76,10 +78,10 @@ func (g *gen) staticImplementation(typeName string, owner *valType, name string,
 	var selected *fnSig
 	var result valType
 	var method ifaceMethod
-	for _, bound := range layout.methodImpls {
-		if bound.method.name != name || !bound.method.static || !own(bound) || !dictionaryAllows(typ, bound.iface) || g.outsideParameterBounds(typ, bound.iface) {
-			continue
-		}
+	named := slices.DeleteFunc(slices.Clone(layout.methodImpls), func(bound boundMethod) bool {
+		return !bound.method.static || !own(bound) || !dictionaryAllows(typ, bound.iface) || g.outsideParameterBounds(typ, bound.iface)
+	})
+	for _, bound := range withoutReplaced(named, func(bound boundMethod) ifaceMethod { return bound.method }) {
 		if generic := bound.method.specialization; generic != "" && !instances[generic] {
 			continue
 		} else if len(typeArgs) != 0 && generic == "" {

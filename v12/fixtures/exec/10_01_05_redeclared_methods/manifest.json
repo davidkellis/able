@@ -1,0 +1,34 @@
+{
+  "description": "a derived interface declares a base's method again with another signature",
+  "expect": {
+    "stdout": [
+      "42 base base! base 42 1 84 base!",
+      "42 base base 84",
+      "5 base base! base 5 7 10 base!",
+      "5 base base 10",
+      "9 S as base S as base! S as base 9 1 18 S as base!",
+      "9 S as base S as base 18",
+      "6 base base! base 6 7 12 base!",
+      "6 base base 12",
+      "7",
+      "base!",
+      "7",
+      "base",
+      "7",
+      "base!",
+      "[base, base, base, S as base, base]",
+      "base",
+      "42",
+      "S as base",
+      "9",
+      "base",
+      "6",
+      "base!",
+      "42",
+      "[42, 9]",
+      "[base, S as base]",
+      "[base, S as base]"
+    ],
+    "exit": 0
+  }
+}

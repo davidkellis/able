@@ -1,0 +1,8 @@
+{
+  "description": "a type that is not Iterable has no map",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/14_01_02_map_not_iterable_diag/main.able:2:27 typechecker: struct 'Point' has no member 'map'"
+    ]
+  }
+}
