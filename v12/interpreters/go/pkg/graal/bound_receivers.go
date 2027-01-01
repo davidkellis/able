@@ -55,20 +55,19 @@ func (g *gen) boundReceiver(site []ast.Node, value valType) (typechecker.BoundRe
 	if id == nil || id.Span().Start.Line == 0 {
 		return typechecker.BoundReceiver{}, false
 	}
-	if checkedLaterUse.bound == nil {
-		if !g.contestedMember(value, id.Name, freeFunctionName(site, id.Name)) {
-			return typechecker.BoundReceiver{}, false
-		}
-		load := checkedLaterUse.loadBound
-		checkedLaterUse.bound = map[boundReceiverKey]typechecker.BoundReceiver{}
-		if result, err := load(); err == nil {
-			checkedLaterUse.bound = boundReceiverTable(result)
-		}
+	// Facts found on demand serve contested members alone, whether or not an
+	// earlier question has loaded them: the order of questions decides nothing.
+	if checkedLaterUse.loadBound != nil && !g.contestedMember(value, id.Name, freeFunctionName(site, id.Name)) {
+		return typechecker.BoundReceiver{}, false
 	}
+	key := g.checkedFactKey(id)
+	needFacts(&checkedLaterUse.bound, &checkedLaterUse.partial.bound, key,
+		func(library *libraryFacts) map[boundReceiverKey]typechecker.BoundReceiver { return library.bound },
+		checkedLaterUse.loadBound, boundReceiverTable)
 	if len(checkedLaterUse.bound) == 0 {
 		return typechecker.BoundReceiver{}, false
 	}
-	fact, ok := checkedLaterUse.bound[g.checkedFactKey(id)]
+	fact, ok := checkedLaterUse.bound[key]
 	return fact, ok
 }
 

@@ -50,7 +50,11 @@ func inferLambdaParameters(file string, module *ast.Module) error {
 		for _, param := range lambda.Params {
 			if param != nil && param.ParamType == nil {
 				if id, ok := param.Name.(*ast.Identifier); ok {
-					if typ, ok := checkedLaterUse.literals[boundReceiverKeyOf(id, sourceOrigins[id])]; ok {
+					key := boundReceiverKeyOf(id, sourceOrigins[id])
+					if checkedLaterUse.literals != nil {
+						needLiteralFacts(key)
+					}
+					if typ, ok := checkedLaterUse.literals[key]; ok {
 						param.ParamType = typ
 					}
 				}
