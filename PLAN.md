@@ -79,6 +79,10 @@ page in `docs/` of `able-stdlib` whose examples were run.
    floats, interfaces and methods common to union members (spec 10.2.8),
    `derive` for libraries (10.2.7), and `import able.std`, a bundle of the
    everyday packages (13.4). The kernel stays small.
+   The decisions of 2026-12-31 are done as well: calls, `using` and `replace`; number
+   literals that take the type they need; one equality per type; no statement drops a
+   possible error; only nil and false are falsy; a checked variable isn't nil; a task is
+   an ordinary value; `await` is a function.
 3. The remaining spec questions in `spec/TODO_v12.md`, with the maintainer.
 4. Performance: small functions expanded at compile time, with results by branch
    (`v12/design/inline-small-functions.md`); keep the suite within 1.02 as
@@ -96,9 +100,10 @@ page in `docs/` of `able-stdlib` whose examples were run.
    programs need at most 1.2 times the jar's cycles; sudoku needs 1.6, fib 1.3. Next: size, and a nightly run of
    `v12/graal/test_native.py`.
 
-Later: .NET as a second target, on a branch of its own in parallel, once the
-JVM version has the decisions of 2026-12-31 and is green (maintainer, 2026-12-31). It is viable but no
-faster than the JVM; findings and a plan are in `v12/design/clr-backend.md`.
+.NET as a second target is in its trial since 2026-12-31, on the branch `dotnet`, in
+parallel (`v12/design/clr-backend.md`, stage 1: nbody and quicksort compiled from
+Able). Above 1.2 times the JVM it stops there until the maintainer decides. The JVM
+version stays the reference and has priority.
 
 ## Cleanup backlog
 
