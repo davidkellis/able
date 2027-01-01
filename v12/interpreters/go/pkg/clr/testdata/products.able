@@ -1,0 +1,28 @@
+package clr_products
+
+## Products with a constant factor at the limits of i64, where they just fit and where not.
+fn told(what: String, f: () -> i64) -> void {
+  do { print(`${what} ${f()}`) } rescue { case e: Error => print(`${what}: ${e.message()}`) }
+}
+
+fn three(a: i64) -> i64 { a * 3_i64 }
+fn left(a: i64) -> i64 { 48271_i64 * a }
+fn power(a: i64) -> i64 { a * 8_i64 }
+fn one(a: i64) -> i64 { a * 1_i64 }
+fn zero(a: i64) -> i64 { a * 0_i64 }
+fn minus(a: i64) -> i64 { a * -1_i64 }
+fn most(a: i64) -> i64 { a * 9_223_372_036_854_775_807_i64 }
+
+fn main() -> void {
+  top := 9_223_372_036_854_775_807_i64
+  low := -top - 1_i64
+  for a in [top, low, top // 3_i64, top // 3_i64 + 1_i64, low // 3_i64, low // 3_i64 - 1_i64] { told(`3 * ${a} =`, { => three(a) }) }
+  for a in [top // 48271_i64, top // 48271_i64 + 1_i64, low // 48271_i64, low // 48271_i64 - 1_i64] { told(`48271 * ${a} =`, { => left(a) }) }
+  for a in [top // 8_i64, top // 8_i64 + 1_i64, low // 8_i64, low // 8_i64 - 1_i64] { told(`8 * ${a} =`, { => power(a) }) }
+  for a in [top, low, 0_i64, 1_i64, -1_i64, 2_i64] {
+    told(`1 * ${a} =`, { => one(a) })
+    told(`0 * ${a} =`, { => zero(a) })
+    told(`-1 * ${a} =`, { => minus(a) })
+    told(`most * ${a} =`, { => most(a) })
+  }
+}
