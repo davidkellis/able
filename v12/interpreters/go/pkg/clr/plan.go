@@ -8,11 +8,12 @@ type view struct {
 	id    int
 	loop  *Loop
 	array *Value
-	class string // of the array
-	slot  int    // where the array is when the loop is entered
-	row   *row   // where to find it then, if it is in a table (rows.go)
-	wide  bool   // an i64 index is compared with its size
-	fixed bool   // the loop never looks at the array again
+	class string   // of the array
+	slot  int      // where the array is when the loop is entered
+	row   *row     // where to find it then, if it is in a table (rows.go)
+	twins []*Value // the same row, taken out of its table once more
+	wide  bool     // an i64 index is compared with its size
+	fixed bool     // the loop never looks at the array again
 }
 
 // plan tells how a method uses arrays.
@@ -25,8 +26,9 @@ type plan struct {
 	idle  map[int]bool     // rows that need not be loaded: only views use them
 	late  map[int]*late    // by branch: tests of rows that wait for another (defer.go)
 	// By facts.go:
-	inside map[int]bool // uses whose index is known to be inside
-	known  map[int]bool // branches with one way only: whether they are taken
+	inside map[int]bool   // uses whose index is known to be inside
+	known  map[int]bool   // branches with one way only: whether they are taken
+	asked  map[int][]room // in front of a loop written twice: what its first copy needs (twice.go)
 }
 
 // arrays finds the loops that keep arrays. An array belongs to the outermost
@@ -97,6 +99,7 @@ func (p *Program) arrays(b *Body) *plan {
 		return pl
 	}
 	pl.share(p, b)
+	pl.joinRows()
 	for _, views := range pl.entry {
 		sort.SliceStable(views, func(i, j int) bool { return views[i].row == nil && views[j].row != nil }) // tables before their rows
 	}
@@ -194,6 +197,11 @@ func (b *Body) live(pl *plan) []map[int]bool {
 			for _, w := range pl.entry[i] {
 				for _, slot := range w.slots() {
 					now[slot] = true
+				}
+			}
+			for _, r := range pl.asked[f.Blocks[i].End-1] {
+				if r.slot >= 0 {
+					now[r.slot] = true
 				}
 			}
 			if len(now) != len(in[i]) {

@@ -1,0 +1,101 @@
+nine unwrapped nil
+upto unwrapped nil
+upto 0
+find unwrapped nil
+find unwrapped nil
+zero 63
+letters unwrapped nil
+fill index 0 out of bounds for length 0
+backwards unwrapped nil
+nine unwrapped nil
+upto unwrapped nil
+upto 55
+find 3
+find unwrapped nil
+zero 43
+letters unwrapped nil
+fill index 5 out of bounds for length 5
+backwards unwrapped nil
+nine unwrapped nil
+upto unwrapped nil
+upto 204
+find 3
+find unwrapped nil
+zero 43
+letters unwrapped nil
+fill index 8 out of bounds for length 8
+backwards unwrapped nil
+nine 14757
+upto 285
+upto 285
+find 3
+find -1
+zero 45
+letters unwrapped nil
+fill 9
+backwards 26106
+nine 14757
+upto 285
+upto unwrapped nil
+find 3
+find -1
+zero 45
+letters unwrapped nil
+fill 10
+backwards 26106
+nine 14757
+upto 285
+upto unwrapped nil
+find 3
+find -1
+zero 45
+letters 265
+fill 300
+backwards 26106
+part 57
+steps 237
+inclusive 14757
+part 109
+steps 75
+inclusive 663
+part 135
+steps 30
+inclusive 96
+part unwrapped nil
+steps 8
+inclusive 33
+part unwrapped nil
+steps 0
+inclusive 0
+part unwrapped nil
+steps unwrapped nil
+inclusive unwrapped nil
+part unwrapped nil
+steps unwrapped nil
+inclusive unwrapped nil
+part unwrapped nil
+steps 0
+inclusive 0
+part integer overflow
+steps 0
+inclusive 0
+part unwrapped nil
+steps unwrapped nil
+inclusive unwrapped nil
+part 174
+part unwrapped nil
+part unwrapped nil
+inclusive unwrapped nil
+steps unwrapped nil
+steps 1
+box 123123123
+box 456456456
+box 789789789
+crossing 54
+crossing unwrapped nil
+box unwrapped nil
+box unwrapped nil
+crossing unwrapped nil
+crossing unwrapped nil
+crossing unwrapped nil
+status 0

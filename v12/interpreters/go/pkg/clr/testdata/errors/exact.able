@@ -1,0 +1,25 @@
+package clr_exact_error
+
+## The step of an iterator of a known class stands in the loop: an error in it
+## keeps its place and that of the call.
+interface Source for Self { fn step(self: Self) -> i32 }
+
+struct Failing { left: i32 }
+
+impl Source for Failing {
+  fn step(self: Self) -> i32 {
+    self.left = self.left - 1
+    100 // self.left
+  }
+}
+
+fn failing(left: i32) -> Source { Failing { left: left } }
+
+fn main() -> void {
+  s := failing(3)
+  i := 0
+  while i < 5 {
+    print(s.step())
+    i += 1
+  }
+}

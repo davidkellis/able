@@ -13,6 +13,7 @@ namespace able.net {
      *   keeps N     may store parameter N somewhere, or return it
      *   fresh       the result is an object that nobody else knows
      *   calls       may run code of the program
+     *   natural     the result is a number, and not negative
      *   waits       may wait for another task, or learn from one
      */
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method | AttributeTargets.Constructor | AttributeTargets.Interface | AttributeTargets.Struct)]

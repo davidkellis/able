@@ -1,0 +1,173 @@
+package clr_exact
+
+import able.text.string
+import able.core.iteration.{IteratorEnd}
+import able.kernel.{Channel}
+
+## Calls through an interface where the class of the object is known, and where
+## it only seems to be.
+interface Source for Self {
+  fn step(self: Self) -> i32
+  fn twice(self: Self) -> i32 { self.step() + self.step() }
+}
+
+struct Counter { at: i32 }
+struct Waiting { from: Channel i32 }
+struct Failing { left: i32 }
+
+impl Source for Counter {
+  fn step(self: Self) -> i32 { self.at = self.at + 1; self.at }
+}
+
+impl Source for Waiting {
+  fn step(self: Self) -> i32 { self.from.receive() match { case n: i32 => n, case nil => -1 } }
+}
+
+impl Source for Failing {
+  fn step(self: Self) -> i32 {
+    self.left = self.left - 1
+    100 // self.left
+  }
+}
+
+fn counter(from: i32) -> Source { Counter { at: from } }
+fn failing(left: i32) -> Source { Failing { left: left } }
+fn either(count: bool, c: Channel i32) -> Source {
+  if count { return Counter { at: 10 } }
+  Waiting { from: c }
+}
+fn again(depth: i32) -> Source { if depth == 0 { counter(40) } else { again(depth - 1) } }
+
+fn sum(s: Source, steps: i32) -> i32 {
+  total := 0
+  i := 0
+  while i < steps { total = total + s.step(); i += 1 }
+  total
+}
+
+fn total(steps: i32) -> i32 {
+  s := counter(0)
+  total := 0
+  i := 0
+  while i < steps { total = total + s.step(); i += 1 }
+  total
+}
+
+## The variable takes an object of another class on the way.
+fn changed(c: Channel i32) -> i32 {
+  s: Source := counter(0)
+  total := 0
+  i := 0
+  while i < 4 {
+    total = total + s.step()
+    if i == 1 { s = Waiting { from: c } }
+    i += 1
+  }
+  total
+}
+
+fn fails(left: i32) -> i32 {
+  s := failing(left)
+  total := 0
+  i := 0
+  while i < 5 { total = total + s.step(); i += 1 }
+  total
+}
+
+## Values of several kinds from one step, each known where it is made.
+struct Mixed { at: i32, name: String }
+struct Three { at: i32 }
+
+fn mixed(m: Mixed) -> i32 | i64 | f64 | char | String | Three | nil {
+  m.at = m.at + 1
+  kind := m.at % 7
+  kind match {
+    case 1 => m.at,
+    case 2 => 5_000_000_000_i64 + m.at,
+    case 3 => 0.5 + m.at,
+    case 4 => 'x',
+    case 5 => `${m.name}${m.at}`,
+    case 6 => Three { at: m.at },
+    case _ => nil
+  }
+}
+
+interface Mixer for Self { fn mix(self: Self) -> i32 | i64 | f64 | char | String | Three | nil }
+impl Mixer for Mixed { fn mix(self: Self) -> i32 | i64 | f64 | char | String | Three | nil { mixed(self) } }
+fn mixer() -> Mixer { Mixed { at: 0, name: "m" } }
+
+fn kinds(rounds: i32) -> String {
+  m := mixer()
+  numbers := 0
+  long := 0_i64
+  parts := 0.0
+  texts := ""
+  last: i32 | i64 | f64 | char | String | Three | nil := nil
+  i := 0
+  while i < rounds {
+    now := m.mix()
+    before := last
+    last = now
+    now match {
+      case n: i32 => { numbers = numbers * 3 + n },
+      case n: i64 => { long = long + n },
+      case n: f64 => { parts = parts + n },
+      case c: char => { if c == 'x' { numbers += 1 } },
+      case s: String => { texts = `${texts}${s}` },
+      case t: Three => { numbers = numbers + t.at },
+      case nil => { texts = `${texts}-` }
+    }
+    before match {
+      case n: i32 => { numbers = numbers + n },
+      case s: String => { texts = `${texts}(${s})` },
+      case _ => {}
+    }
+    i += 1
+  }
+  `${numbers} ${long} ${parts} ${texts}`
+}
+
+fn word_lengths(text: String) -> String {
+  out := ""
+  for word in text.split(" ") {
+    n := 0
+    for letter in word.chars() {
+      if letter == '-' { continue }
+      if letter == '!' { break }
+      n += 1
+    }
+    out = `${out}${n} `
+  }
+  out
+}
+
+fn main() -> void {
+  c: Channel i32 = Channel.new(1)
+  sender := spawn {
+    i := 1
+    while i <= 6 { c.send(i * 1000); i += 1 }
+    c.close()
+  }
+  print(total(10))
+  print(counter(5).twice())
+  print(again(3).step())
+  print(sum(either(true, c), 3))
+  print(sum(either(false, c), 2))
+  print(changed(c))
+  print(Waiting { from: c }.twice())
+  print(sum(either(false, c), 1))
+  print(fails(7))
+  print(do { fails(3) } rescue { case e: Error => e.message() })
+
+  print(kinds(0))
+  print(kinds(16))
+  print(word_lengths("one four- f!ve  läng😀r"))
+
+  letters := 0
+  for letter in "plain".chars() { if letter == 'a' { letters += 1 } }
+  print(letters)
+  iter := "a😀".chars()
+  iter.next()
+  iter.next() match { case x: char => print(x), case _: IteratorEnd => print("end") }
+  iter.next() match { case x: char => print(x), case _: IteratorEnd => print("end") }
+}

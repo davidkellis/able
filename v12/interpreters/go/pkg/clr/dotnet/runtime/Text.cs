@@ -71,6 +71,9 @@ namespace able.net {
         /** The upper half of the product of two numbers without a sign. */
         [MethodImpl(MethodImplOptions.AggressiveInlining)] public static long high(long a, long b) => (long)Math.BigMul((ulong)a, (ulong)b, out _);
 
+        /** What d = 2^k - 1 leaves of a number that is not negative (foldOf in divide.go says of which). */
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static long fold(long n, long d, int k) { long p = (n >> k) + (n & d); return p < d ? p : p - d; }
+
         // The JVM's division: the least number by -1 is itself.
         public static long div(long a, long b, Place at) { if (b == 0) Trace.zero(at); return b == -1 ? unchecked(-a) : a / b; }
         public static int div(int a, int b, Place at) { if (b == 0) Trace.zero(at); return b == -1 ? unchecked(-a) : a / b; }

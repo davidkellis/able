@@ -3,6 +3,7 @@ package clr
 import (
 	"math"
 	"math/big"
+	"math/bits"
 	"strconv"
 )
 
@@ -57,6 +58,16 @@ func reciprocalOf(most, d int64) (reciprocal, bool) {
 	return reciprocal{}, false
 }
 
+// foldOf tells whether the remainder of 0 to most by d is better found without
+// a multiplication. If d is 2^k - 1, then 2^k leaves 1, so that the bits above
+// the lowest k may be added to those: n = h*2^k + l leaves what h + l leaves,
+// and that is less than 2*d if h < d. To take d away once more is seldom
+// necessary if h is small against d; else the processor would guess it wrong.
+func foldOf(most, d int64) (k int, ok bool) {
+	k = bits.Len64(uint64(d))
+	return k, d >= 3 && d&(d+1) == 0 && most>>k <= d>>4
+}
+
 // divide is a division of numbers that are not negative: "div" or "rem".
 func (e *emitter) divide(name string, a, b item, kind string) {
 	most, by, short := e.spans.division(e.at)
@@ -64,6 +75,17 @@ func (e *emitter) divide(name string, a, b item, kind string) {
 		b = item{typ: "i8", n: by.lo} // wherever it is kept
 		if by.hi <= math.MaxInt32 {
 			b.typ = "i4"
+		}
+		if k, ok := foldOf(most, b.n); ok && name == "rem" {
+			e.push(a, "i8")
+			e.put("ldc.i8", strconv.FormatInt(b.n, 10))
+			e.put("ldc.i4", strconv.Itoa(k))
+			e.callRuntime("C:able/net/Ops", "fold", true, []string{"i8", "i8", "i4"})
+			if kind == "i4" {
+				e.put("conv.i4", "")
+			}
+			e.made(kind)
+			return
 		}
 		if r, ok := reciprocalOf(most, b.n); ok {
 			e.multiply(name, a, b, kind, r)

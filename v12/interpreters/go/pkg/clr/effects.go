@@ -17,6 +17,7 @@ type Program struct {
 	foreign  func(class string) bool   // classes that the .NET runtime has
 	pausing  func(*Body, *Insn) bool   // calls that may pause (pauses.go)
 	never    func(*Insn, *Method) bool // targets that a call does not have, though its type does (copies.go)
+	longer   map[*Method]bool          // whose loops take longer functions (exact.go)
 }
 
 // Body is a method with its flow, its values and what it does to others.
@@ -42,6 +43,7 @@ type Effect struct {
 	Fresh   bool              // its result is a new object
 	Small   bool              // without loops, and short
 	Raises  bool              // it may raise an error
+	Natural bool              // its result is a number and not negative
 }
 
 const (
@@ -77,7 +79,7 @@ func outside(ref Ref) bool {
 }
 
 func NewProgram(classes []*Class, sites *siteTable, host func(Ref) (Effect, bool)) (*Program, error) {
-	p := &Program{Classes: map[string]*Class{}, Bodies: map[*Method]*Body{}, byName: map[string][]*Method{}, targets: map[Ref][]*Method{}, subtypes: map[string][]string{}, Sites: sites, host: host}
+	p := &Program{Classes: map[string]*Class{}, Bodies: map[*Method]*Body{}, byName: map[string][]*Method{}, targets: map[Ref][]*Method{}, longer: map[*Method]bool{}, subtypes: map[string][]string{}, Sites: sites, host: host}
 	for _, c := range classes {
 		p.Classes[c.Name] = c
 		for _, s := range append([]string{c.Super}, c.Interfaces...) {

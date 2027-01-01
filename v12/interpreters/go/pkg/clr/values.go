@@ -404,11 +404,16 @@ func (v *Values) step(s *frame, k int) error {
 	case op >= 0x94 && op <= 0x98:
 		pops(2)
 		make("I")
+	case op == opFlag:
+		if pop(); in.N >= 0x9f {
+			pop()
+		}
+		make("I")
 	case op >= 0x99 && op <= 0x9e || op == opIfNull || op == opIfNonNull || op == opTableSwitch || op == opLookupSwitch:
 		pop()
 	case op >= 0x9f && op <= 0xa6:
 		pops(2)
-	case op == opGoto || op == opReturn:
+	case op == opGoto || op == opReturn || op == opTwice || op == opOnce:
 	case op >= 0xac && op <= 0xb0 || op == opAthrow || op == opMonitorEnter || op == opMonitorExit || op == opPutstatic:
 		pop()
 	case op == opGetstatic:

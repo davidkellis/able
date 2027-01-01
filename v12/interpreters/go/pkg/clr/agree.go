@@ -22,7 +22,9 @@ func stated(effect string) (Effect, error) {
 			}
 		}
 		switch w := words[i]; {
-		case w == "none" && len(words) == 1:
+		case w == "none" && (len(words) == 1 || len(words) == 2 && words[1] == "natural"):
+		case w == "natural":
+			e.Natural = true
 		case w == "calls":
 			e.Unknown = w
 		case w == "waits":

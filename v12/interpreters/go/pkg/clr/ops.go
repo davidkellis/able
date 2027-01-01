@@ -102,6 +102,15 @@ func (e *emitter) step(k int) {
 			break
 		}
 		e.test(k, e.pop(), int(op)-0x99)
+	case op == opFlag:
+		b := e.pop()
+		if in.N >= 0x9f {
+			a := e.pop()
+			e.compare(a, b, join(a.typ, b.typ), false, 0)
+			e.flag(e.pop(), in.N-0x9f)
+			break
+		}
+		e.flag(b, in.N-0x99)
 	case op >= 0x9f && op <= 0xa4:
 		b, a := e.pop(), e.pop()
 		e.compare(a, b, join(a.typ, b.typ), false, 0)
@@ -128,6 +137,9 @@ func (e *emitter) step(k int) {
 		e.nullTest(k, e.pop(), op == opIfNull)
 	case op == opGoto:
 		e.jump(e.target(k))
+	case op == opTwice:
+		e.ask(k)
+	case op == opOnce:
 	case op == opTableSwitch || op == opLookupSwitch:
 		e.choose(k)
 	case op >= 0xac && op <= opReturn:
@@ -388,7 +400,7 @@ func (e *emitter) leave(value bool) {
 
 func (e *emitter) cast(t string) {
 	it := e.pop()
-	if it.form == inNew || it.typ == t || t == "C:"+outcome && structType(it.typ) {
+	if it.form == inNew || it.typ == t || it.typ == heardType || t == "C:"+outcome && structType(it.typ) {
 		e.have(it)
 		return
 	}
@@ -551,6 +563,10 @@ func (e *emitter) field(in *Insn) {
 		if structType(object.typ) && (class == outcome || typ == object.typ) {
 			typ = object.typ
 		}
+	}
+	if object.typ == heardType {
+		e.openHeard(object, e.at)
+		return
 	}
 	if strings.HasPrefix(typ, "may(") && name == "ok" && !object.null {
 		inner := element(typ)

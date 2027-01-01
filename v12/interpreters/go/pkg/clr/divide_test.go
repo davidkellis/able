@@ -51,3 +51,41 @@ func TestReciprocals(t *testing.T) {
 		t.Errorf("more than one short product for a small one: %+v", r)
 	}
 }
+
+// The remainder by 2^k - 1 without a multiplication, as Ops.fold finds it.
+func TestFold(t *testing.T) {
+	used := 0
+	for bit := 1; bit <= 63; bit++ {
+		for _, by := range []int64{1, 0} {
+			d := int64(uint64(1)<<bit - uint64(by))
+			for _, most := range []int64{1, 100, math.MaxInt32, 2147483646 * 48271, math.MaxInt64} {
+				k, ok := foldOf(most, d)
+				if by == 0 && ok {
+					t.Fatalf("%d is not 2^k - 1", d)
+				}
+				if !ok {
+					continue
+				}
+				used++
+				for _, n := range []int64{0, 1, d - 1, d, d + 1, 2*d - 1, 2 * d, most - 1, most, most / 3, most / d * d} {
+					if n < 0 || n > most {
+						continue
+					}
+					p := n>>k + n&d
+					if p >= d {
+						p -= d
+					}
+					if p != n%d {
+						t.Fatalf("%d %% %d = %d, not %d", n, d, n%d, p)
+					}
+				}
+			}
+		}
+	}
+	if used < 100 {
+		t.Errorf("used %d times only", used)
+	}
+	if _, ok := foldOf(math.MaxInt64, 255); ok {
+		t.Error("the correction by 255 would be guessed wrong")
+	}
+}

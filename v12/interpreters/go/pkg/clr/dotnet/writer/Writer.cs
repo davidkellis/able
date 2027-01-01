@@ -60,15 +60,18 @@ static class Names {
 static class Manifest {
     const BindingFlags Own = BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
+    /** A struct of the two words of a union is spelled as one. */
+    static string spelled(string row) => row.Replace("C:able/prog/Heard", "V:able/prog/Heard");
+
     public static void print(TextWriter output) {
         foreach (var t in Names.Runtime.GetExportedTypes().OrderBy(t => t.FullName, StringComparer.Ordinal)) {
             string name = t.IsGenericTypeDefinition && Names.kindOf(t) is string kind ? kind + "(T)" : Names.of(t);
             if (name == null || name == "str") continue;
-            output.WriteLine($"type {name} {(t.IsInterface ? "interface" : t.IsAbstract && t.IsSealed ? "static" : "class")}");
+            output.WriteLine(spelled($"type {name} {(t.IsInterface ? "interface" : t.IsAbstract && t.IsSealed ? "static" : "class")}"));
             foreach (var m in t.GetMethods(Own)) member(output, name, m, Names.method(m.Name), m.ReturnType);
             foreach (var c in t.GetConstructors(Own)) member(output, name, c, "<init>", typeof(void));
             foreach (var f in t.GetFields(Own))
-                if (Names.of(f.FieldType) is string type) output.WriteLine($"field {name} {place(f.IsStatic)} {Names.field(f.Name)} {type}");
+                if (Names.of(f.FieldType) is string type) output.WriteLine(spelled($"field {name} {place(f.IsStatic)} {Names.field(f.Name)} {type}"));
         }
     }
     /** What a function does to its caller's objects: its own statement, or that of its class. */
@@ -78,7 +81,7 @@ static class Manifest {
         bool pauses = typeof(Task).IsAssignableFrom(result);
         if (pauses) result = result.IsGenericType ? result.GetGenericArguments()[0] : typeof(void);
         string[] words = [Names.of(result), .. m.GetParameters().Select(p => Names.of(p.ParameterType))];
-        if (!words.Contains(null) && !m.IsGenericMethod) output.WriteLine($"method {type} {place(m.IsStatic)} {name} {string.Join(' ', words)} ! {effect(m)}{(pauses ? " pauses" : "")}");
+        if (!words.Contains(null) && !m.IsGenericMethod) output.WriteLine(spelled($"method {type} {place(m.IsStatic)} {name} {string.Join(' ', words)} ! {effect(m)}{(pauses ? " pauses" : "")}"));
     }
 }
 

@@ -150,13 +150,28 @@ func (l *linker) link() ([]byte, error) {
 		methods = append(methods, m)
 	}
 	sort.Slice(methods, func(i, j int) bool { return methods[i].Key() < methods[j].Key() })
+	if _, err := l.decideBranches(methods); err != nil {
+		return nil, err
+	}
+	l.callDirectly(methods)
 	l.learnVariables(methods)
-	for _, m := range methods {
-		if err := l.program.inline(m, state); err != nil {
-			return nil, err
-		}
+	if err := l.program.inlineAll(methods, state); err != nil {
+		return nil, err
+	}
+	if err := l.lookAgain(methods, state); err != nil {
+		return nil, err
 	}
 	if err := l.putConstants(methods); err != nil {
+		return nil, err
+	}
+	for _, m := range methods { // when all functions are in each other, and have used what they know
+		if m.flags() {
+			if err := l.program.renew(m); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if err := l.unrollLoops(methods); err != nil {
 		return nil, err
 	}
 	methods = l.findPauses(methods)
@@ -203,14 +218,31 @@ func (l *linker) translate(m *Method) (*emitter, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", m.Key(), err)
 	}
-	pl := l.program.arrays(b)
-	pl.learn(b)
+	pl, sp := l.look(b)
+	for pl.copyLoop(b, sp) {
+		if err := l.program.renew(m); err != nil {
+			return nil, err
+		}
+		b = l.program.Bodies[m]
+		pl, sp = l.look(b)
+	}
+	pl.useRooms(b, sp)
 	pl.probes(b)
-	sp := l.spans(b)
-	sp.decides(pl)
 	pl.deferTests(b)
+	if r, err = newRegions(b.Flow); err != nil {
+		return nil, err
+	}
 	e := &emitter{l: l, m: m, b: b, plan: pl, spans: sp, live: b.live(pl), regions: r, free: b.unplaced()}
 	return e, e.emit()
+}
+
+// look finds what is known of the arrays and the numbers of a method.
+func (l *linker) look(b *Body) (*plan, *spans) {
+	pl := l.program.arrays(b)
+	pl.learn(b)
+	sp := l.spans(b)
+	sp.decides(pl)
+	return pl, sp
 }
 
 // globalsOf reads the package variables that an initializer names.

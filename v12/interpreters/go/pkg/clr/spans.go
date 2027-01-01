@@ -411,6 +411,8 @@ func (s *spans) made(k, block int) (span, bool) {
 		return wraps(args[0], true)
 	case op >= 0x94 && op <= 0x98:
 		return span{-1, 1}, true
+	case op == opFlag:
+		return span{0, 1}, true
 	case op == opArrayLength:
 		return span{0, math.MaxInt32}, true
 	case op == opGetfield || op == opGetstatic:
@@ -487,6 +489,9 @@ func (s *spans) called(in *Insn, takes []*Value) span {
 		}
 	case arrayClass(in.Ref.Class) && in.Ref.Name == "len":
 		return span{0, math.MaxInt32}
+	}
+	if e, ok := s.l.program.hosted(in.Ref); ok && e.Natural {
+		return span{0, math.MaxInt64}
 	}
 	return anyLong
 }
@@ -672,22 +677,29 @@ func (s *spans) decides(pl *plan) {
 		if block.order < 0 || code[k].Op < 0x99 || code[k].Op > 0x9e {
 			continue
 		}
-		c, ok := s.condition(i, s.b.Flow.Of[code[k].Target])
-		if !ok {
-			continue
-		}
-		a, ok := s.at(c.a, i)
-		b, ok2 := span{}, true
-		if c.b != nil {
-			b, ok2 = s.at(c.b, i)
-		}
-		if !ok || !ok2 || a.none() || b.none() {
-			continue
-		}
-		if a.by(c.relation, b).none() {
-			pl.known[k] = false
-		} else if a.by(c.relation.not(), b).none() {
-			pl.known[k] = true
+		if taken, ok := s.decided(i); ok {
+			pl.known[k] = taken
 		}
 	}
+}
+
+// decided tells whether the branch at the end of a block always jumps, or never.
+func (s *spans) decided(block int) (taken, ok bool) {
+	code := s.b.Method.Code
+	c, ok := s.condition(block, s.b.Flow.Of[code[s.b.Flow.Blocks[block].End-1].Target])
+	if !ok {
+		return false, false
+	}
+	a, ok := s.at(c.a, block)
+	b, ok2 := span{}, true
+	if c.b != nil {
+		b, ok2 = s.at(c.b, block)
+	}
+	if !ok || !ok2 || a.none() || b.none() {
+		return false, false
+	}
+	if a.by(c.relation, b).none() {
+		return false, true
+	}
+	return true, a.by(c.relation.not(), b).none()
 }

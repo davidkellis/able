@@ -134,13 +134,21 @@ func (t *Toolchain) compile(files map[string][]byte) ([]byte, error) {
 	return text, nil
 }
 
-// config is the runtimeconfig.json of a program: the workstation collector,
-// which does not run beside the program.
+// config is the runtimeconfig.json of a program. The server's collector works on
+// up to four processors at once, as the JVM's does, and not beside the program;
+// it gives each processor room for new objects, so a program that makes many
+// takes more memory and half the time. Its threads may run on any processor: by
+// default they would be tied to the first four. With one processor .NET takes
+// the workstation's collector by itself.
 const config = `{
   "runtimeOptions": {
     "tfm": "net11.0",
     "framework": { "name": "Microsoft.NETCore.App", "version": "11.0.0" },
     "configProperties": {
+      "System.GC.Server": true,
+      "System.GC.HeapCount": 4,
+      "System.GC.NoAffinitize": true,
+      "System.GC.DynamicAdaptationMode": 0,
       "System.GC.Concurrent": false,
       "System.Globalization.Invariant": true
     }

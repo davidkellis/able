@@ -1,0 +1,68 @@
+package clr_channels
+
+import able.kernel.{Channel}
+
+## Values of every kind through channels with and without room: numbers go in
+## their own words, anything else as an object, and a nil sent is no end.
+struct Point { x: i32, y: f64 }
+
+fn through<T>(room: i32, values: Array T, told: T -> String) -> String {
+  c: Channel T = Channel.new(room)
+  sender := spawn {
+    for v in values { c.send(v) }
+    c.close()
+  }
+  text := ""
+  loop {
+    c.receive() match {
+      case nil => break,
+      case v: T => { text = `${text} ${told(v)}` }
+    }
+  }
+  text
+}
+
+fn sum(room: i32, count: i64) -> i64 {
+  c: Channel i64 = Channel.new(room)
+  spawn {
+    i: i64 := 0
+    while i < count { c.send(i - 2); i += 1 }
+    c.close()
+  }
+  total: i64 := 0
+  loop {
+    c.receive() match {
+      case nil => break,
+      case n: i64 => { total = total + n }
+    }
+  }
+  total
+}
+
+fn main() -> void {
+  for room in [0, 1, 3, 40] {
+    print(`room ${room}`)
+    print(through(room, [0_i64, 1_i64, -1_i64, 9_223_372_036_854_775_807_i64, -9_223_372_036_854_775_807_i64], { n: i64 => n.to_string() }))
+    print(through(room, [0, 1, -1, 2147483647], { n: i32 => n.to_string() }))
+    print(through(room, [0_u8, 255_u8], { n: u8 => n.to_string() }))
+    print(through(room, [0.0, -1.5, 1.0e300], { n: f64 => n.to_string() }))
+    print(through(room, [true, false, true], { b: bool => b.to_string() }))
+    print(through(room, ['a', '😀'], { c: char => `${c}` }))
+    print(through(room, ["", "word", "é"], { s: String => `<${s}>` }))
+    print(through(room, [Point { x: 1, y: 0.5 }, Point { x: 2, y: 2.5 }], { p: Point => `${p.x}:${p.y}` }))
+    print(sum(room, 1000))
+  }
+
+  ## More than the ring has at first, taken out in between.
+  c: Channel i32 = Channel.new(100)
+  i := 0
+  while i < 20 { c.send(i); i += 1 }
+  total := 0
+  while i > 12 { c.receive() match { case n: i32 => { total = total * 3 + n }, case nil => {} }; i -= 1 }
+  while i < 90 { c.send(i); i += 1 }
+  c.close()
+  loop { c.receive() match { case n: i32 => { total = (total * 3 + n) % 1000003 }, case nil => break } }
+  print(total)
+  print(c.receive() match { case n: i32 => n, case nil => -1 })
+  print(do { c.send(1); "sent" } rescue { case e: Error => e.message() })
+}

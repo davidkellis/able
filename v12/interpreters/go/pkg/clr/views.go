@@ -144,7 +144,7 @@ func (c *loopCheck) changes(v *Value, depth int) string {
 		return ""
 	}
 	switch op := in.Op; {
-	case op <= opLdc, op >= 0x60 && op <= 0x83, op >= 0x85 && op <= 0x98:
+	case op <= opLdc, op >= 0x60 && op <= 0x83, op >= 0x85 && op <= 0x98, op == opFlag:
 		return inputs()
 	case op == opGetfield || op == opGetstatic:
 		if why := inputs(); why != "" {

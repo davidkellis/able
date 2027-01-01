@@ -1,0 +1,5 @@
+50
+100
+runtime: testdata/errors/exact.able:12:5 division by zero
+note: testdata/errors/exact.able:22:11 called from here
+status 1

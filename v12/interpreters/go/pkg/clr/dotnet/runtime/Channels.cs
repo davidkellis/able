@@ -17,11 +17,38 @@ namespace able.prog {
         internal static bool crowded(int spent) => spent >= 16 && (spent & 15) == 0 && Scheduler.crowded;
     }
 
+    /**
+     * What a channel holds and a receiver gets, in two words: a number is the
+     * mark and itself, anything else is the object and 1, and nothing is two
+     * zeros. So no number becomes an object on its way.
+     */
+    [Effect("none")]
+    public struct Heard {
+        static readonly object Number = new();
+        public object value;
+        public long bits;
+        internal Heard(object value) { this.value = value; bits = 1; }
+        internal Heard(long number) { value = Number; bits = number; }
+        internal bool none => value == null && bits == 0;
+        internal object inside => value == Number ? bits : value;
+        public static object objectOf(Heard h) => h.inside;
+        public static long numberOf(Heard h) => h.value == Number ? h.bits : (long)h.value;
+        /** Stores a value in a place that often held one of its kind: the collector is told of new objects only. */
+        internal static void store(ref Heard place, Heard v) {
+            if (place.value == v.value) place.bits = v.bits; else place = v;
+        }
+        internal static Heard take(ref Heard place) {
+            var v = place;
+            if (v.value != Number) place = default; // a number keeps nothing alive
+            return v;
+        }
+    }
+
     [InlineArray(16)] struct Pad { long p; }
     // Senders and receivers work on separate cache lines.
     abstract class ChannelShared {
         protected int capacity;
-        protected object[] ring;
+        protected Heard[] ring;
         protected internal volatile bool closed; // set once, with the gate and the senders' lock held
         Pad p;
     }
@@ -54,9 +81,6 @@ namespace able.prog {
             public bool waking; // a woken task is on its way
             public bool wanted => !waking && queue.Count > 0;
         }
-        /** No value now, and none ever again. */
-        internal static readonly object Empty = new(), End = new();
-
         readonly object gate;
         readonly Waiters senders = new(), receivers = new();
         readonly Spinning sendSpinning = new(), receiveSpinning = new();
@@ -66,7 +90,7 @@ namespace able.prog {
         internal BufferedChannel(int capacity, object gate) {
             this.capacity = capacity;
             this.gate = gate;
-            ring = new object[Math.Min(capacity, 16)];
+            ring = new Heard[Math.Min(capacity, 16)];
             look = Math.Clamp(capacity / 4, 1, 128);
         }
 
@@ -82,7 +106,7 @@ namespace able.prog {
         static void release(ref int side) => Volatile.Write(ref side, 0);
 
         /** Appends a value unless the channel is full. */
-        internal bool offer(object value) {
+        internal bool offer(Heard value) {
             acquire(ref senderLock);
             if (closed) { release(ref senderLock); throw Chan.sendOnClosed(); }
             long count = sent;
@@ -92,7 +116,7 @@ namespace able.prog {
             }
             var r = ring;
             int slot = tail;
-            r[slot] = value;
+            Heard.store(ref r[slot], value);
             tail = ++slot == r.Length ? 0 : slot;
             Volatile.Write(ref sent, count + 1);
             bool waiting = receiverWanted;
@@ -105,38 +129,37 @@ namespace able.prog {
             if (length == capacity) return false;
             acquire(ref receiverLock);
             int size = (int)(count - taken);
-            var r = new object[(int)Math.Min(capacity, 2L * length)];
+            var r = new Heard[(int)Math.Min(capacity, 2L * length)];
             for (int i = 0, h = head; i < size; i++) { r[i] = ring[h]; if (++h == length) h = 0; }
             ring = r; head = 0; tail = size;
             release(ref receiverLock);
             return true;
         }
-        object take() {
+        bool take(out Heard value) {
             acquire(ref receiverLock);
             long count = taken;
-            if (count == sentSeen && count == (sentSeen = Volatile.Read(ref sent))) { release(ref receiverLock); return Empty; }
+            if (count == sentSeen && count == (sentSeen = Volatile.Read(ref sent))) { release(ref receiverLock); value = default; return false; }
             var r = ring;
             int slot = head;
-            object value = r[slot];
-            r[slot] = null;
+            value = Heard.take(ref r[slot]);
             head = ++slot == r.Length ? 0 : slot;
             Volatile.Write(ref taken, count + 1);
             bool waiting = senderWanted;
             release(ref receiverLock);
             if (waiting) wakeOne(senders);
-            return value;
+            return true;
         }
-        /** The next value, Empty, or End when the channel is closed and drained. */
-        internal object poll() {
-            object value = take();
-            if (value != Empty || !closed) return value;
-            value = take(); // one sent just before the close
-            return value == Empty ? End : value;
+        /** Gives the next value, or none when the channel is closed and drained; false when there is nothing yet. */
+        internal bool poll(out Heard value) {
+            if (take(out value)) return true;
+            if (!closed) return false;
+            take(out value); // one sent just before the close
+            return true;
         }
         internal bool readable { get { long c = Volatile.Read(ref taken); return Volatile.Read(ref sent) - c > 0 || closed; } }
         internal bool writable { get { long c = Volatile.Read(ref sent); return c - Volatile.Read(ref taken) < capacity || closed; } }
 
-        internal async Task sendWaiting(object value) {
+        internal async Task sendWaiting(Heard value) {
             for (int tries = 0; tries < 8 && settle(true); tries++) if (offer(value)) return;
             var self = new Waiter();
             try {
@@ -148,16 +171,16 @@ namespace able.prog {
                 }
             } finally { leave(senders, self); }
         }
-        internal async Task<object> receiveWaiting() {
-            object value;
-            for (int tries = 0; tries < 8 && settle(false); tries++) if ((value = poll()) != Empty) return value;
+        internal async Task<Heard> receiveWaiting() {
+            Heard value;
+            for (int tries = 0; tries < 8 && settle(false); tries++) if (poll(out value)) return value;
             var self = new Waiter();
             try {
                 while (true) {
                     enqueue(receivers, self);
-                    if ((value = poll()) != Empty) return value;
+                    if (poll(out value)) return value;
                     await pause(self, "channel receive interrupted");
-                    if (!self.queued && (value = poll()) != Empty) return value;
+                    if (!self.queued && poll(out value)) return value;
                 }
             } finally { leave(receivers, self); }
         }
@@ -268,8 +291,9 @@ namespace able.prog {
         internal static KernelFailure interrupted(string what) => new(Str.of("FutureError"), Str.of(what));
 
         // The halves that need no pause come first in the program (pkg/clr/pauses.go).
-        public bool send_now(object value) {
-            if (buffered != null) return buffered.offer(value);
+        public bool send_now(object value) => buffered != null ? buffered.offer(new(value)) : meet_now(value);
+        public bool send_now(long value) => buffered != null ? buffered.offer(new(value)) : meet_now(value);
+        bool meet_now(object value) {
             Peer met;
             lock (gate) {
                 checkOpen();
@@ -280,12 +304,13 @@ namespace able.prog {
             met.fiber.unpark();
             return true;
         }
-        public Task send(object value) => buffered != null ? buffered.sendWaiting(value) : sendMeeting(value);
+        public Task send(object value) => buffered != null ? buffered.sendWaiting(new(value)) : sendMeeting(value);
+        public Task send(long value) => buffered != null ? buffered.sendWaiting(new(value)) : sendMeeting(value);
         public bool receive_now(out object received) {
             if (buffered != null) {
-                object value = buffered.poll();
-                received = value == BufferedChannel.Empty || value == BufferedChannel.End ? null : new Received(value);
-                return value != BufferedChannel.Empty;
+                bool done = buffered.poll(out var value);
+                received = Chan.received(value);
+                return done;
             }
             lock (gate) {
                 if (closed_) { received = null; return true; }
@@ -295,12 +320,20 @@ namespace able.prog {
         }
         public async Task<object> receive() {
             if (buffered == null) return await receiveMeeting();
-            object value = await buffered.receiveWaiting();
-            return value == BufferedChannel.End ? null : new Received(value);
+            return received(await buffered.receiveWaiting());
         }
+        // The same for a program that only looks at what came (pkg/clr/heard.go).
+        public bool hear_now(out Heard heard) {
+            if (buffered != null) return buffered.poll(out heard);
+            bool done = receive_now(out object received);
+            heard = Chan.heard(received);
+            return done;
+        }
+        public async Task<Heard> hear() => buffered != null ? await buffered.receiveWaiting() : heard(await receiveMeeting());
+        static Heard heard(object received) => received == null ? default : new(((Received)received).value);
 
         public bool trySend(object value) {
-            if (buffered != null) return buffered.offer(value);
+            if (buffered != null) return buffered.offer(new(value));
             lock (gate) return trySendLocked(value);
         }
         bool trySendLocked(object value) {
@@ -308,14 +341,13 @@ namespace able.prog {
             if (meetReceiver(value) is Peer met) { met.fiber.unpark(); awaiting?.signal(); return true; }
             return awaiting != null && awaiting.send(value);
         }
-        static object received(object value) => value == BufferedChannel.Empty || value == BufferedChannel.End ? null : new Received(value);
+        static object received(Heard value) => value.none ? null : new Received(value.inside);
         public object tryReceive() {
-            if (buffered != null) return received(buffered.poll());
+            if (buffered != null) { buffered.poll(out var value); return received(value); }
             lock (gate) return poll();
         }
         object orRetry() {
-            object value = buffered.poll();
-            return value == BufferedChannel.Empty ? Futures.AWAIT_RETRY : received(value);
+            return buffered.poll(out var value) ? received(value) : Futures.AWAIT_RETRY;
         }
         public object tryAwaitReceive() {
             if (buffered != null) return orRetry();
@@ -367,7 +399,7 @@ namespace able.prog {
         }
         public bool commitAwaitSend(object owner, object value) {
             if (buffered != null) {
-                bool sent = buffered.offer(value);
+                bool sent = buffered.offer(new(value));
                 retire(owner, true);
                 return sent;
             }

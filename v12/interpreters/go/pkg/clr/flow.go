@@ -13,9 +13,11 @@ type Block struct {
 }
 
 // Loop is a natural loop: the blocks from which its header is reached again
-// without leaving it. Loops with the same header are one.
+// without leaving it. Loops with the same header are one. The rounds of a loop
+// that is written out (unroll.go) stay a loop that runs once.
 type Loop struct {
 	Header int
+	Once   bool
 	Blocks map[int]bool
 	Parent *Loop
 	Depth  int
@@ -31,7 +33,7 @@ type Flow struct {
 }
 
 func jumps(op byte) bool {
-	return op >= 0x99 && op <= 0xa6 || op == opIfNull || op == opIfNonNull || op == opGoto
+	return op >= 0x99 && op <= 0xa6 || op == opIfNull || op == opIfNonNull || op == opGoto || op == opTwice
 }
 
 // ends reports instructions that nothing follows.
@@ -45,13 +47,13 @@ func NewFlow(m *Method) *Flow {
 	leader[0] = true
 	for i := range m.Code {
 		in := &m.Code[i]
-		if jumps(in.Op) {
+		if jumps(in.Op) || in.Op == opOnce {
 			leader[in.Target] = true
 		}
 		for _, t := range in.Targets {
 			leader[t] = true
 		}
-		if jumps(in.Op) || ends(in.Op) {
+		if jumps(in.Op) || ends(in.Op) || in.Op == opOnce {
 			leader[i+1] = true
 		}
 	}
@@ -180,13 +182,18 @@ func (f *Flow) Dominates(a, b int) bool {
 func (f *Flow) loops() {
 	byHeader := map[int]*Loop{}
 	for _, i := range f.post {
-		for _, s := range f.Blocks[i].Succs {
+		backs := f.Blocks[i].Succs
+		last := &f.Method.Code[f.Blocks[i].End-1]
+		if last.Op == opOnce {
+			backs = []int{f.Of[last.Target]}
+		}
+		for _, s := range backs {
 			if !f.Dominates(s, i) {
 				continue
 			}
 			loop := byHeader[s]
 			if loop == nil {
-				loop = &Loop{Header: s, Blocks: map[int]bool{s: true}}
+				loop = &Loop{Header: s, Blocks: map[int]bool{s: true}, Once: last.Op == opOnce}
 				byHeader[s] = loop
 				f.Loops = append(f.Loops, loop)
 			}

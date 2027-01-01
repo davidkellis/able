@@ -48,6 +48,11 @@ func (e *emitter) invoke(k int, in *Insn) {
 		class, name = hostName(host)
 	}
 	typ := e.l.table.class(class)
+	if e.l.program.hears(e.b, k) {
+		e.agree(k, Member{Type: typ, Name: name, Effect: "calls waits"})
+		e.hear(args[0])
+		return
+	}
 	if e.l.manifest.Has(typ) || !e.l.emitted(class) {
 		e.runtimeCall(typ, "C:"+class, name, static, args, in.Ref.Desc)
 		return

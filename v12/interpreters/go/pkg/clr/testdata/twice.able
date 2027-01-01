@@ -1,0 +1,152 @@
+package clr_twice
+
+import able.collections.array
+
+## Loops whose index tests are asked for once: with arrays that suffice, that are
+## too short, empty, and that grow or are left before the end.
+fn nine(xs: Array i32) -> i64 {
+  total: i64 := 0
+  for i in 0..8 { total = total * 3 + xs.get(i)!! }
+  total
+}
+
+fn upto(xs: Array i32, ys: Array i32, n: i32) -> i64 {
+  total: i64 := 0
+  i := 0
+  while i < n { total = total + (xs.get(i)!! as i64) * ys.get(i)!!; i += 1 }
+  total
+}
+
+fn find(xs: Array i32, what: i32) -> i32 {
+  i := 0
+  while i < 9 {
+    if xs.get(i)!! == what { return i }
+    i += 1
+  }
+  -1
+}
+
+fn or_zero(xs: Array i32, n: i32) -> i32 {
+  total := 0
+  i := 0
+  while i < n { total = total + (xs.get(i) or { 7 }); i += 1 }
+  total
+}
+
+fn box(table: Array (Array i32), row: i32, col: i32) -> i32 {
+  total := 0
+  i := row // 3 * 3
+  top := i + 3
+  while i < top {
+    j := col // 3 * 3
+    last := j + 3
+    while j < last { total = total * 10 + table.get(i)!!.get(j)!!; j += 1 }
+    i += 1
+  }
+  total
+}
+
+fn crossing(table: Array (Array i32), row: i32, col: i32) -> i32 {
+  total := 0
+  i := 0
+  while i < 9 {
+    total = total + table.get(row)!!.get(i)!! * 2 - table.get(i)!!.get(col)!!
+    i += 1
+  }
+  total
+}
+
+fn letters(table: Array i32, text: Array u8) -> i32 {
+  total := 0
+  i := 0
+  while i < text.len() { total = total + table.get((text.get(i)!! as i32))!!; i += 1 }
+  total
+}
+
+fn fill(xs: Array i32, n: i32) -> void {
+  i := 0
+  while i < n { xs.set(i, i * i)!!; i += 1 }
+}
+
+fn backwards(xs: Array i32, from: i32) -> i32 {
+  total := 0
+  i := from
+  while i >= 0 { total = total * 2 + xs.get(i)!!; i -= 1 }
+  total
+}
+
+## The same row in every round, a limit that is worked out in the loop, and
+## starts below 0.
+fn part(xs: Array i32, from: i32, count: i32) -> i32 {
+  total := 0
+  i := from
+  while i < from + 3 { total = total * 3 + xs.get(i)!! + xs.get(count)!!; i += 1 }
+  total
+}
+
+fn inclusive(xs: Array i32, from: i64, last: i64) -> i64 {
+  total: i64 := 0
+  i := from
+  while i <= last { total = total * 3 + xs.get(i)!!; i += 1 }
+  total
+}
+
+fn steps(xs: Array i32, from: i32, n: i32, step: i32) -> i32 {
+  total := 0
+  i := from
+  while i < n {
+    total = total * 3 + xs.get(i)!!
+    if total > 1000 { total = total - 1000 }
+    i += step
+  }
+  total
+}
+
+fn numbers(n: i32) -> Array i32 {
+  xs: Array i32 := Array.new()
+  i := 0
+  while i < n { xs.push(i + 1); i += 1 }
+  xs
+}
+
+fn told(name: String, f: () -> String) -> void {
+  print(`${name} ${do { f() } rescue { case e: Error => e.message() }}`)
+}
+
+fn main() -> void {
+  for n in [0, 5, 8, 9, 10, 300] {
+    xs := numbers(n)
+    told("nine", { => nine(xs).to_string() })
+    told("upto", { => upto(xs, numbers(9), 9).to_string() })
+    told("upto", { => upto(numbers(9), xs, n).to_string() })
+    told("find", { => find(xs, 4).to_string() })
+    told("find", { => find(xs, 99).to_string() })
+    told("zero", { => or_zero(xs, 9).to_string() })
+    told("letters", { => letters(xs, [3_u8, 9_u8, 250_u8]).to_string() })
+    told("fill", { => fill(xs, 9); xs.len().to_string() })
+    told("backwards", { => backwards(xs, 8).to_string() })
+  }
+  xs := numbers(9)
+  for from in [0, 4, 6, 7, 9, -1, -5, 2147483644, 2147483646, -2147483648] {
+    told("part", { => part(xs, from, 2).to_string() })
+    told("steps", { => steps(xs, from, 9, 2).to_string() })
+    told("inclusive", { => inclusive(xs, from as i64, 8_i64).to_string() })
+  }
+  for count in [8, 9, -1] { told("part", { => part(xs, 3, count).to_string() }) }
+  told("inclusive", { => inclusive(xs, 0_i64, 9_223_372_036_854_775_807_i64).to_string() })
+  told("steps", { => steps(xs, 8, 20, -3).to_string() })
+  told("steps", { => steps(xs, 0, 2147483647, 2147483647).to_string() })
+  table: Array (Array i32) := Array.new()
+  i := 0
+  while i < 9 { table.push(numbers(9)); i += 1 }
+  for row in [0, 4, 8] { told("box", { => box(table, row, row).to_string() }) }
+  told("crossing", { => crossing(table, 2, 3).to_string() })
+  told("crossing", { => crossing(table, 9, 3).to_string() })
+  told("box", { => box(table, 9, 0).to_string() })
+  table.get(7)!!.pop()
+  told("box", { => box(table, 7, 8).to_string() })
+  told("crossing", { => crossing(table, 7, 3).to_string() })
+  told("crossing", { => crossing(table, 1, 8).to_string() })
+  table.pop()
+  told("crossing", { => crossing(table, 1, 1).to_string() })
+}

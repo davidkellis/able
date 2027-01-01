@@ -16,11 +16,24 @@ import (
 )
 
 // lower makes the jar that Translate takes.
+// graal.Run is for one program in a process, so the tests run themselves for
+// each.
+const lowering = "ABLE_CLR_TEST_LOWERS"
+
+func TestMain(m *testing.M) {
+	if os.Getenv(lowering) != "" {
+		os.Exit(graal.Run(os.Args[1:]))
+	}
+	os.Exit(m.Run())
+}
+
 func lower(t *testing.T, source string) []byte {
 	t.Helper()
 	jar := filepath.Join(t.TempDir(), "program.jar")
-	if code := graal.Run([]string{"-quiet", "-net", "-typecheck", "strict", "-o", jar, source}); code != 0 {
-		t.Fatalf("%s does not compile", source)
+	command := exec.Command(os.Args[0], "-quiet", "-net", "-typecheck", "strict", "-o", jar, source)
+	command.Env = append(os.Environ(), lowering+"=1")
+	if out, err := command.CombinedOutput(); err != nil {
+		t.Fatalf("%s does not compile: %v\n%s", source, err, out)
 	}
 	data, err := os.ReadFile(jar)
 	if err != nil {
@@ -144,7 +157,7 @@ method C:x static show void r8
 // them, and main ends.
 func TestProgramsOnNet(t *testing.T) {
 	tools := toolchain(t)
-	for _, name := range []string{"arrays", "numbers", "views", "chars", "unions", "ranges", "between", "rows", "callbacks", "variables", "products", "bigints", "words", "paths", "trick", "endless", "thousand", "errors/caused", "errors/divides", "errors/narrow",
+	for _, name := range []string{"arrays", "numbers", "views", "chars", "unions", "flags", "ranges", "between", "exact", "channels", "twice", "unroll", "rows", "callbacks", "variables", "products", "bigints", "words", "paths", "trick", "endless", "thousand", "errors/caused", "errors/divides", "errors/exact", "errors/narrow",
 		"errors/index", "errors/passes", "errors/returned", "errors/status", "errors/tasks"} {
 		t.Run(name, func(t *testing.T) {
 			source := testdata(t, name+".able")

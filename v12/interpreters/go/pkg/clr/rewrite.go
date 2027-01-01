@@ -169,143 +169,10 @@ func (c *Class) elementOf(array string) string {
 	return "Ljava/lang/Object;"
 }
 
-// known is a value that the way to a place has decided.
-type known struct {
-	kind  string // int, null, success, failure, nil, or local: what a variable holds
-	n     int
-	desc  string // of what a local, success or failure holds
-	class string // of a result
-	boxed bool   // a number that the code takes as an object
-}
-
-// thread follows known values from where they are made through the branches that
-// test them, and jumps behind those.
-func (m *Method) thread() bool {
-	return m.rewrite(func(i int) ([]Insn, bool) {
-		in := &m.Code[i]
-		var k known
-		var before []Insn
-		switch {
-		case in.Op >= 0x02 && in.Op <= 0x08:
-			k = known{kind: "int", n: int(in.Op) - 3}
-		case in.Op == 0x01:
-			k = known{kind: "null"}
-		case in.Op == opInvokeStatic && strings.HasPrefix(in.Ref.Class, netPackage) && in.Ref.Class != netArray:
-			args, _ := params(in.Ref.Desc)
-			k = known{kind: in.Ref.Name, class: in.Ref.Class}
-			switch in.Ref.Name {
-			case "success", "failure":
-				k.desc = args[0]
-			case "nil":
-			default:
-				return nil, false
-			}
-		default:
-			return nil, false
-		}
-		stack, to, decided := m.follow(i+1, k)
-		if !decided {
-			return nil, false
-		}
-		if k.desc != "" {
-			slot := m.slots(slotsOf(k.desc))
-			before = append(before, store(k.desc, slot))
-			for j := range stack {
-				if stack[j].desc != "" {
-					stack[j].n = slot
-				}
-			}
-		}
-		for _, s := range stack {
-			switch s.kind {
-			case "int":
-				before = append(before, insn(byte(s.n+3), 0))
-			case "null":
-				before = append(before, insn(0x01, 0))
-			case "local":
-				before = append(before, load(s.desc, s.n))
-				if s.boxed {
-					before = append(before, call(opInvokeStatic, wrappers[s.desc], "valueOf", "("+s.desc+")L"+wrappers[s.desc]+";"))
-				}
-			case "nil":
-				before = append(before, call(opInvokeStatic, s.class, "nil", "()"+descOf(s.class)))
-			default:
-				before = append(before, load(s.desc, s.n), call(opInvokeStatic, s.class, s.kind, "("+s.desc+")"+descOf(s.class)))
-			}
-		}
-		return append(before, jump(opGoto, to)), true
-	})
-}
-
-// wrappers are the classes of numbers in objects.
-var wrappers = map[string]string{"J": "java/lang/Long", "Z": "java/lang/Boolean", "D": "java/lang/Double", "F": "java/lang/Float"}
-
-func (m *Method) follow(at int, k known) (stack []known, to int, decided bool) {
-	now := []known{k}
-	for steps := 0; steps < 40 && at < len(m.Code); steps++ {
-		in := &m.Code[at]
-		next := at + 1
-		top := known{}
-		if len(now) > 0 {
-			top = now[len(now)-1]
-		}
-		branch := func(taken bool) {
-			now = now[:len(now)-1]
-			if taken {
-				next = in.Target
-			}
-			decided = true
-		}
-		switch {
-		case in.Op == 0:
-		case in.Op == opGoto:
-			next = in.Target
-		case in.Op >= 0x02 && in.Op <= 0x08:
-			now = append(now, known{kind: "int", n: int(in.Op) - 3})
-		case top.kind == "":
-			return now, at, decided
-		case in.Op == 0x59:
-			now = append(now, top)
-		case in.Op == 0x57:
-			now = now[:len(now)-1]
-		case in.Op == 0x58 && wide(top.desc) && top.kind == "local" && !top.boxed:
-			now = now[:len(now)-1]
-		case in.Op == 0x99 && top.kind == "int":
-			branch(top.n == 0)
-		case in.Op == 0x9a && top.kind == "int":
-			branch(top.n != 0)
-		case in.Op == 0x82 && len(now) > 1 && top.kind == "int" && now[len(now)-2].kind == "int" && top.n|now[len(now)-2].n <= 1:
-			now = append(now[:len(now)-2], known{kind: "int", n: top.n ^ now[len(now)-2].n})
-		case in.Op == opIfNull && top.kind == "null":
-			branch(true)
-		case in.Op == opIfNonNull && top.kind == "null":
-			branch(false)
-		case in.Op == opCheckcast && top.kind != "int" && top.kind != "local":
-		case in.Op == opGetfield && top.class != "" && (in.Ref.Class == top.class || in.Ref.Class == outcome):
-			success := top.kind == "success"
-			switch {
-			case in.Ref.Name == "ok" && success:
-				now[len(now)-1] = known{kind: "int", n: 1}
-			case in.Ref.Name == "ok":
-				now[len(now)-1] = known{kind: "int", n: 0}
-			case in.Ref.Name == "value" && success, in.Ref.Name == "error" && top.kind == "failure":
-				_, number := wrappers[top.desc]
-				now[len(now)-1] = known{kind: "local", desc: top.desc, boxed: number && in.Ref.Desc[0] == 'L'}
-			default:
-				return now, at, decided
-			}
-		default:
-			return now, at, decided
-		}
-		at = next
-	}
-	return now, at, decided
-}
-
 const outcome = "able/prog/Outcome"
 
 // inlined reports a function short enough to go into its callers.
-func inlined(m *Method, b *Body) bool {
+func inlined(m *Method, b *Body, limit int) bool {
 	if m == nil || b == nil || m.Class.Source != "" || m.Access&0x0020 != 0 || len(m.Handlers) > 0 || len(b.Flow.Loops) > 0 || m.Name[0] == '<' || arrayClass(m.Class.Name) {
 		return false
 	}
@@ -329,7 +196,7 @@ func inlined(m *Method, b *Body) bool {
 			}
 		}
 	}
-	return returns && size <= inlineSize && rare <= 2*inlineSize
+	return returns && size <= limit && rare <= 2*limit
 }
 
 // fails reports a block that makes or raises an error: it runs seldom, and the
@@ -347,6 +214,7 @@ func (b *Body) fails(block int) bool {
 
 const (
 	inlineSize = 48
+	loopSize   = 120 // in a loop of a method that got direct calls
 	callerSize = 6000
 )
 
@@ -362,6 +230,12 @@ func (p *Program) inline(m *Method, state map[*Method]int) error {
 		return nil
 	}
 	m.Class.program = p
+	limit := func(i int) int {
+		if p.longer[m] && b.Flow.Blocks[b.Flow.Of[i]].Loop != nil {
+			return loopSize
+		}
+		return inlineSize
+	}
 	self := p.itself(m, b)
 	changed := m.openArrays()
 	if m.rewrite(func(i int) ([]Insn, bool) {
@@ -375,7 +249,7 @@ func (p *Program) inline(m *Method, state map[*Method]int) error {
 		}
 		if callee == m && self != nil {
 			callee = self
-		} else if p.inline(callee, state); state[callee] != 2 || !inlined(callee, p.Bodies[callee]) {
+		} else if p.inline(callee, state); state[callee] != 2 || !inlined(callee, p.Bodies[callee], limit(i)) {
 			return nil, false
 		}
 		args, _ := params(callee.Desc)
@@ -426,6 +300,15 @@ func (p *Program) inline(m *Method, state map[*Method]int) error {
 	return p.renew(m)
 }
 
+func (p *Program) inlineAll(methods []*Method, state map[*Method]int) error {
+	for _, m := range methods {
+		if err := p.inline(m, state); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // itself is a short function that calls itself once or twice, as it was
 // written: it stands in itself once, as RyuJIT would do it if it might.
 func (p *Program) itself(m *Method, b *Body) *Method {
@@ -435,7 +318,7 @@ func (p *Program) itself(m *Method, b *Body) *Method {
 			calls++
 		}
 	}
-	if calls == 0 || calls > 2 || !inlined(m, b) {
+	if calls == 0 || calls > 2 || !inlined(m, b, inlineSize) {
 		return nil
 	}
 	self := *m

@@ -1,0 +1,153 @@
+package clr_unroll
+
+import able.collections.array
+import able.kernel.{Channel}
+
+## Loops with a known number of rounds, and some that only look like it.
+
+fn constant(xs: Array i32) -> i32 {
+  total := 0
+  i := 0
+  while i < 9 { total = total * 3 + xs.get(i)!!; i += 1 }
+  total
+}
+
+fn leaves(xs: Array i32, last: i32) -> i32 {
+  i := 0
+  while i < 6 {
+    x := xs.get(i)!!
+    if x == last { return i * 100 + x }
+    if x == 7 { break }
+    if x % 2 == 0 { i += 1; continue }
+    i += 1
+  }
+  i
+}
+
+fn from(start: i32) -> i64 {
+  total: i64 := 0
+  i := start
+  while i < start + 3 { total = total * 10 + i; i += 1 }
+  total
+}
+
+fn threes(start: i32) -> i64 {
+  total: i64 := 0
+  i := start
+  while i < start + 7 { total = total * 10 + i; i += 3 }
+  total + i
+}
+
+fn long(start: i64) -> i64 {
+  total: i64 := 0
+  i := start
+  while i <= start + 2 { total = total % 1000 + i % 1000; i += 1 }
+  total + i % 1000
+}
+
+fn box(table: Array (Array i32), row: i32, col: i32) -> i32 {
+  total := 0
+  r := row
+  while r < row + 3 {
+    c := col
+    while c < col + 3 { total = total * 2 + table.get(r)!!.get(c)!!; c += 1 }
+    r += 1
+  }
+  total
+}
+
+fn jumps() -> i32 {
+  total := 0
+  i := 0
+  while i < 10 {
+    total += i
+    if i == 4 { i = 8 }
+    i += 1
+  }
+  total
+}
+
+fn backwards() -> i32 {
+  total := 0
+  i := 5
+  while i > 0 { total = total * 10 + i; i -= 1 }
+  while i > 3 { total += 1000000; i += 1 }
+  total
+}
+
+fn moving() -> i32 {
+  total := 0
+  limit := 3
+  i := 0
+  while i < limit { total += i; if limit < 9 { limit += 2 }; i += 1 }
+  total
+}
+
+fn range() -> i32 {
+  total := 0
+  for i in 2..6 { total = total * 10 + i }
+  for i in 0...3 { for j in 0...3 { total += i * j } }
+  total
+}
+
+fn functions() -> String {
+  made: Array (() -> i32) := Array.new()
+  i := 0
+  while i < 4 {
+    kept := i * i
+    made.push({ => kept + i })
+    i += 1
+  }
+  out := ""
+  for f in made { out = `${out}${f()} ` }
+  out
+}
+
+fn waits(c: Channel i32) -> i32 {
+  total := 0
+  i := 0
+  while i < 5 { total = total * 10 + (c.receive() or { 9 }); i += 1 }
+  total
+}
+
+fn told(name: String, f: () -> String) -> void {
+  print(`${name} ${do { f() } rescue { case e: Error => e.message() }}`)
+}
+
+fn main() -> void {
+  for n in [0, 5, 8, 9, 12] {
+    xs: Array i32 := Array.new()
+    i := 0
+    while i < n { xs.push(i * 3 + 1); i += 1 }
+    told("constant", { => constant(xs).to_string() })
+    for last in [1, 4, 10, 100] { told("leaves", { => leaves(xs, last).to_string() }) }
+  }
+  for start in [0, -2, 5, 2147483644, 2147483645, 2147483647, 2147483640, -2147483648] {
+    told("from", { => from(start).to_string() })
+    told("threes", { => threes(start).to_string() })
+  }
+  for start in [0_i64, -1_i64, 9_223_372_036_854_775_804_i64, 9_223_372_036_854_775_805_i64, 9_223_372_036_854_775_806_i64] {
+    told("long", { => long(start).to_string() })
+  }
+  table: Array (Array i32) := Array.new()
+  r := 0
+  while r < 7 {
+    row: Array i32 := Array.new()
+    c := 0
+    while c < 8 { row.push(r * c); c += 1 }
+    table.push(row)
+    r += 1
+  }
+  for at in [-1, 0, 4, 5, 6, 2147483646] {
+    told("box", { => box(table, at, 2).to_string() })
+    told("box", { => box(table, 1, at).to_string() })
+  }
+  print(jumps())
+  print(backwards())
+  print(moving())
+  print(range())
+  print(functions())
+  c: Channel i32 = Channel.new(0)
+  spawn { i := 1; while i <= 4 { c.send(i); i += 1 }; c.close() }
+  print(waits(c))
+}

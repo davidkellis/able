@@ -1,5 +1,7 @@
 package clr
 
+import "slices"
+
 // A table is an array of arrays, and a loop over one of its rows takes the row
 // out of it in every round: board.get(i)!!.get(j)!!. When the rule of views.go
 // says that it is the same row each time, and that its size and storage stay,
@@ -63,6 +65,52 @@ func (b *Body) rowOf(l *Loop, v *Value) *row {
 	return r
 }
 
+// joinRows makes one view of those of the same row in the same loop, which the
+// rounds of a loop that is written out take out of the table one by one. A row
+// that such a loop takes once is not worth a view.
+func (pl *plan) joinRows() {
+	type place struct {
+		l            *Loop
+		table, index *Value
+		constant     int64
+	}
+	first := map[place]*view{}
+	joined := map[*view]*view{}
+	uses := map[*view]int{}
+	for _, w := range pl.views {
+		joined[w] = w
+		if w.row == nil {
+			continue
+		}
+		at := place{w.loop, w.row.table, w.row.index, w.row.constant}
+		if w.row.indexSlot < 0 {
+			at.index = nil
+		}
+		if have := first[at]; have != nil {
+			have.twins = append(have.twins, w.array)
+			joined[w] = have
+		} else {
+			first[at] = w
+		}
+	}
+	for k, w := range pl.at {
+		pl.at[k] = joined[w]
+		uses[joined[w]]++
+	}
+	keeps := func(w *view) bool {
+		return joined[w] == w && (w.row == nil || !w.loop.Once || uses[w] > 2)
+	}
+	for k, w := range pl.at {
+		if !keeps(w) {
+			delete(pl.at, k)
+		}
+	}
+	pl.views = slices.DeleteFunc(pl.views, func(w *view) bool { return !keeps(w) })
+	for header, views := range pl.entry {
+		pl.entry[header] = slices.DeleteFunc(views, func(w *view) bool { return !keeps(w) })
+	}
+}
+
 // slots are the variables that a view needs before its loop.
 func (w *view) slots() []int {
 	if w.row == nil {
@@ -78,8 +126,10 @@ func (w *view) slots() []int {
 func (pl *plan) unread(b *Body) {
 	rows := map[*Value]bool{}
 	for _, w := range pl.views {
-		if w.row != nil && b.Method.Code[w.array.Insn].Ref.Class == netArray {
-			rows[w.array] = true
+		for _, v := range append([]*Value{w.array}, w.twins...) {
+			if w.row != nil && b.Method.Code[v.Insn].Ref.Class == netArray {
+				rows[v] = true
+			}
 		}
 	}
 	if len(rows) == 0 {
@@ -90,7 +140,7 @@ func (pl *plan) unread(b *Body) {
 			continue
 		}
 		for i, v := range takes {
-			if w := pl.at[k]; i > 0 || w == nil || w.array != Real(v) || w.row == nil {
+			if w := pl.at[k]; i > 0 || w == nil || w.row == nil || w.array != Real(v) && !slices.Contains(w.twins, Real(v)) {
 				delete(rows, Real(v))
 			}
 		}

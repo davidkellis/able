@@ -1,0 +1,120 @@
+package flags
+
+import able.text.string
+
+## Conditions that are kept as numbers and truth values.
+
+fn nan() -> f64 { 0.0 / 0.0 }
+
+fn floats(a: f64, b: f64) -> String {
+  less := a < b
+  most := a <= b
+  more := a > b
+  least := a >= b
+  same := a == b
+  other := a != b
+  `${less} ${most} ${more} ${least} ${same} ${other}`
+}
+
+fn longs(a: i64, b: i64) -> String {
+  less := a < b
+  most := a <= b
+  more := a > b
+  least := a >= b
+  same := a == b
+  other := a != b
+  `${less} ${most} ${more} ${least} ${same} ${other}`
+}
+
+fn unsigned(a: u64, b: u64) -> String {
+  less := a < b
+  most := a <= b
+  more := a > b
+  least := a >= b
+  `${less} ${most} ${more} ${least}`
+}
+
+fn count(xs: Array f64, limit: f64) -> i32 {
+  n := 0
+  i := 0
+  loop {
+    if i >= xs.len() { break }
+    if xs.read_slot(i) <= limit { n = n + 1 }
+    i = i + 1
+  }
+  n
+}
+
+fn count_long(xs: Array f64, limit: f64) -> i64 {
+  n := 0_i64
+  for x in xs { if x > limit { n = n + 1 } }
+  n
+}
+
+fn even(n: i32) -> bool { n % 2 == 0 }
+
+fn evens(n: i32) -> i32 {
+  found := 0
+  for i in 0...n { if even(i) && !(i == 4) { found = found + 1 } }
+  found
+}
+
+fn near_end(n: i32, c: bool) -> i32 {
+  m := n
+  if c { m = m + 1 }
+  m
+}
+
+fn letter(b: u8) -> u64 {
+  if b == 65_u8 || b == 97_u8 { return 0_u64 }
+  if b == 67_u8 || b == 99_u8 { return 1_u64 }
+  if b == 71_u8 || b == 103_u8 { return 2_u64 }
+  3_u64
+}
+
+fn kind(b: u8) -> i32 {
+  if b >= 48_u8 && b <= 57_u8 { 1 } elsif b >= 65_u8 && b <= 90_u8 { 2 } else { 0 }
+}
+
+fn far(n: i32) -> i32 { if n < 0 { -2147483648 } elsif n == 0 { 2147483647 } else { 7 } }
+
+fn step_of(x: f64) -> i64 { if x < 0.5 { -9223372036854775808_i64 } elsif x >= 2.0 { 9223372036854775807 } else { 5 } }
+
+fn chains(text: String) -> String {
+  key := 0_u64
+  kinds := 0
+  for b in text.bytes() {
+    key = (key .<< 2_u64) .| letter(b)
+    kinds = kinds * 3 % 1_000_003 + kind(b)
+  }
+  `${key} ${kinds}`
+}
+
+struct Mark { on: bool, off: bool }
+
+fn main() -> void {
+  for pair in [[1.0, 2.0], [2.0, 1.0], [1.5, 1.5], [nan(), 1.0], [1.0, nan()], [nan(), nan()], [0.0, -0.0]] {
+    print(floats(pair.get(0)!!, pair.get(1)!!))
+  }
+  for a in [-9223372036854775808_i64, -1, 0, 9223372036854775807] {
+    for b in [-9223372036854775808_i64, 0, 9223372036854775807] { print(longs(a, b)) }
+  }
+  print(unsigned(18446744073709551615, 1))
+  print(unsigned(1, 18446744073709551615))
+  print(unsigned(7, 7))
+  xs := [0.5, 1.5, nan(), 1.0, -3.0]
+  print(count(xs, 1.0))
+  print(count(xs, nan()))
+  print(count_long(xs, 0.75))
+  print(evens(11))
+  print(near_end(2147483647, false))
+  print(do { `${near_end(2147483647, true)}` } rescue { case e: Error => e.message() })
+  mark := Mark { on: xs.len() > 4, off: xs.len() != 5 }
+  print(`${mark.on} ${mark.off} ${mark.on != mark.off} ${!mark.on}`)
+  print(chains("ACGTacgtNN09AZaz[/:@"))
+  for n in [-3, 0, 3] { print(far(n)) }
+  for x in [0.25, 0.5, 2.0, nan()] { print(step_of(x)) }
+  absent: ?i32 := nil
+  there := absent == nil
+  print(there)
+}
