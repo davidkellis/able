@@ -30,11 +30,11 @@ fn launch(){spawn receiver(box).work<i64>(argument(),fn(n){n+1})}
                                   (range_expression
                                     (logical_or_expression
                                       (logical_and_expression
-                                        (bitwise_or_expression
-                                          (bitwise_xor_expression
-                                            (bitwise_and_expression
-                                              (equality_expression
-                                                (comparison_expression
+                                        (equality_expression
+                                          (comparison_expression
+                                            (bitwise_or_expression
+                                              (bitwise_xor_expression
+                                                (bitwise_and_expression
                                                   (shift_expression
                                                     (additive_expression
                                                       (multiplicative_expression
@@ -63,11 +63,11 @@ fn launch(){spawn receiver(box).work<i64>(argument(),fn(n){n+1})}
                                   (range_expression
                                     (logical_or_expression
                                       (logical_and_expression
-                                        (bitwise_or_expression
-                                          (bitwise_xor_expression
-                                            (bitwise_and_expression
-                                              (equality_expression
-                                                (comparison_expression
+                                        (equality_expression
+                                          (comparison_expression
+                                            (bitwise_or_expression
+                                              (bitwise_xor_expression
+                                                (bitwise_and_expression
                                                   (shift_expression
                                                     (additive_expression
                                                       (multiplicative_expression
@@ -85,11 +85,11 @@ fn launch(){spawn receiver(box).work<i64>(argument(),fn(n){n+1})}
                                   (range_expression
                                     (logical_or_expression
                                       (logical_and_expression
-                                        (bitwise_or_expression
-                                          (bitwise_xor_expression
-                                            (bitwise_and_expression
-                                              (equality_expression
-                                                (comparison_expression
+                                        (equality_expression
+                                          (comparison_expression
+                                            (bitwise_or_expression
+                                              (bitwise_xor_expression
+                                                (bitwise_and_expression
                                                   (shift_expression
                                                     (additive_expression
                                                       (multiplicative_expression
@@ -112,11 +112,11 @@ fn launch(){spawn receiver(box).work<i64>(argument(),fn(n){n+1})}
                                                                                 (range_expression
                                                                                   (logical_or_expression
                                                                                     (logical_and_expression
-                                                                                      (bitwise_or_expression
-                                                                                        (bitwise_xor_expression
-                                                                                          (bitwise_and_expression
-                                                                                            (equality_expression
-                                                                                              (comparison_expression
+                                                                                      (equality_expression
+                                                                                        (comparison_expression
+                                                                                          (bitwise_or_expression
+                                                                                            (bitwise_xor_expression
+                                                                                              (bitwise_and_expression
                                                                                                 (shift_expression
                                                                                                   (additive_expression
                                                                                                     (multiplicative_expression
@@ -165,11 +165,11 @@ fn launch(){spawn factory()(7)}
                                   (range_expression
                                     (logical_or_expression
                                       (logical_and_expression
-                                        (bitwise_or_expression
-                                          (bitwise_xor_expression
-                                            (bitwise_and_expression
-                                              (equality_expression
-                                                (comparison_expression
+                                        (equality_expression
+                                          (comparison_expression
+                                            (bitwise_or_expression
+                                              (bitwise_xor_expression
+                                                (bitwise_and_expression
                                                   (shift_expression
                                                     (additive_expression
                                                       (multiplicative_expression
@@ -211,11 +211,11 @@ fn launch(){spawn callbacks[0]!(7)}
                                   (range_expression
                                     (logical_or_expression
                                       (logical_and_expression
-                                        (bitwise_or_expression
-                                          (bitwise_xor_expression
-                                            (bitwise_and_expression
-                                              (equality_expression
-                                                (comparison_expression
+                                        (equality_expression
+                                          (comparison_expression
+                                            (bitwise_or_expression
+                                              (bitwise_xor_expression
+                                                (bitwise_and_expression
                                                   (shift_expression
                                                     (additive_expression
                                                       (multiplicative_expression
@@ -234,11 +234,11 @@ fn launch(){spawn callbacks[0]!(7)}
                                   (range_expression
                                     (logical_or_expression
                                       (logical_and_expression
-                                        (bitwise_or_expression
-                                          (bitwise_xor_expression
-                                            (bitwise_and_expression
-                                              (equality_expression
-                                                (comparison_expression
+                                        (equality_expression
+                                          (comparison_expression
+                                            (bitwise_or_expression
+                                              (bitwise_xor_expression
+                                                (bitwise_and_expression
                                                   (shift_expression
                                                     (additive_expression
                                                       (multiplicative_expression
@@ -270,11 +270,11 @@ fn launch(){(spawn receiver(box)).value()}
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -301,11 +301,11 @@ fn launch(){(spawn receiver(box)).value()}
                                                                             (range_expression
                                                                               (logical_or_expression
                                                                                 (logical_and_expression
-                                                                                  (bitwise_or_expression
-                                                                                    (bitwise_xor_expression
-                                                                                      (bitwise_and_expression
-                                                                                        (equality_expression
-                                                                                          (comparison_expression
+                                                                                  (equality_expression
+                                                                                    (comparison_expression
+                                                                                      (bitwise_or_expression
+                                                                                        (bitwise_xor_expression
+                                                                                          (bitwise_and_expression
                                                                                             (shift_expression
                                                                                               (additive_expression
                                                                                                 (multiplicative_expression
@@ -340,11 +340,11 @@ fn launch(){(spawn do {7}).value()}
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -370,11 +370,11 @@ fn launch(){(spawn do {7}).value()}
                                                                               (range_expression
                                                                                 (logical_or_expression
                                                                                   (logical_and_expression
-                                                                                    (bitwise_or_expression
-                                                                                      (bitwise_xor_expression
-                                                                                        (bitwise_and_expression
-                                                                                          (equality_expression
-                                                                                            (comparison_expression
+                                                                                    (equality_expression
+                                                                                      (comparison_expression
+                                                                                        (bitwise_or_expression
+                                                                                          (bitwise_xor_expression
+                                                                                            (bitwise_and_expression
                                                                                               (shift_expression
                                                                                                 (additive_expression
                                                                                                   (multiplicative_expression

@@ -159,11 +159,11 @@ methods Point i32 {
                         (range_expression
                           (logical_or_expression
                             (logical_and_expression
-                              (bitwise_or_expression
-                                (bitwise_xor_expression
-                                  (bitwise_and_expression
-                                    (equality_expression
-                                      (comparison_expression
+                              (equality_expression
+                                (comparison_expression
+                                  (bitwise_or_expression
+                                    (bitwise_xor_expression
+                                      (bitwise_and_expression
                                         (shift_expression
                                           (additive_expression
                                             (multiplicative_expression
@@ -221,11 +221,11 @@ methods Point i32 {
                       (range_expression
                         (logical_or_expression
                           (logical_and_expression
-                            (bitwise_or_expression
-                              (bitwise_xor_expression
-                                (bitwise_and_expression
-                                  (equality_expression
-                                    (comparison_expression
+                            (equality_expression
+                              (comparison_expression
+                                (bitwise_or_expression
+                                  (bitwise_xor_expression
+                                    (bitwise_and_expression
                                       (shift_expression
                                         (additive_expression
                                           (multiplicative_expression
@@ -281,11 +281,11 @@ methods Point i32 {
                       (range_expression
                         (logical_or_expression
                           (logical_and_expression
-                            (bitwise_or_expression
-                              (bitwise_xor_expression
-                                (bitwise_and_expression
-                                  (equality_expression
-                                    (comparison_expression
+                            (equality_expression
+                              (comparison_expression
+                                (bitwise_or_expression
+                                  (bitwise_xor_expression
+                                    (bitwise_and_expression
                                       (shift_expression
                                         (additive_expression
                                           (multiplicative_expression
@@ -389,11 +389,11 @@ impl Display for Counter {
                         (range_expression
                           (logical_or_expression
                             (logical_and_expression
-                              (bitwise_or_expression
-                                (bitwise_xor_expression
-                                  (bitwise_and_expression
-                                    (equality_expression
-                                      (comparison_expression
+                              (equality_expression
+                                (comparison_expression
+                                  (bitwise_or_expression
+                                    (bitwise_xor_expression
+                                      (bitwise_and_expression
                                         (shift_expression
                                           (additive_expression
                                             (multiplicative_expression
@@ -442,11 +442,11 @@ impl Display for Counter {
                         (range_expression
                           (logical_or_expression
                             (logical_and_expression
-                              (bitwise_or_expression
-                                (bitwise_xor_expression
-                                  (bitwise_and_expression
-                                    (equality_expression
-                                      (comparison_expression
+                              (equality_expression
+                                (comparison_expression
+                                  (bitwise_or_expression
+                                    (bitwise_xor_expression
+                                      (bitwise_and_expression
                                         (shift_expression
                                           (additive_expression
                                             (multiplicative_expression
@@ -496,11 +496,11 @@ impl Display for Counter {
                       (range_expression
                         (logical_or_expression
                           (logical_and_expression
-                            (bitwise_or_expression
-                              (bitwise_xor_expression
-                                (bitwise_and_expression
-                                  (equality_expression
-                                    (comparison_expression
+                            (equality_expression
+                              (comparison_expression
+                                (bitwise_or_expression
+                                  (bitwise_xor_expression
+                                    (bitwise_and_expression
                                       (shift_expression
                                         (additive_expression
                                           (multiplicative_expression
@@ -519,11 +519,11 @@ impl Display for Counter {
                                                                   (range_expression
                                                                     (logical_or_expression
                                                                       (logical_and_expression
-                                                                        (bitwise_or_expression
-                                                                          (bitwise_xor_expression
-                                                                            (bitwise_and_expression
-                                                                              (equality_expression
-                                                                                (comparison_expression
+                                                                        (equality_expression
+                                                                          (comparison_expression
+                                                                            (bitwise_or_expression
+                                                                              (bitwise_xor_expression
+                                                                                (bitwise_and_expression
                                                                                   (shift_expression
                                                                                     (additive_expression
                                                                                       (multiplicative_expression
@@ -800,11 +800,11 @@ fn build<C, B>(value: C B) -> C B where C B: Default + Extend B {
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression

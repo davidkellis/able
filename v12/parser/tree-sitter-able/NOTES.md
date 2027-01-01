@@ -40,7 +40,7 @@ Pulled from §6.3.1. Highest precedence is listed first.
 | 8    | `.&`                                                                      | Bitwise AND                          |
 | 7    | `.^`                                                                      | Bitwise XOR                          |
 | 6    | `.|`                                                                      | Bitwise OR                           |
-| 6    | `>`, `<`, `>=`, `<=`                                                      | Comparisons (non-associative)        |
+| 5.5  | `>`, `<`, `>=`, `<=`                                                      | Comparisons (non-associative)        |
 | 5    | `==`, `!=`                                                                | Equality (non-associative)           |
 | 4    | `&&`                                                                      | Logical AND                          |
 | 3    | `||`                                                                      | Logical OR                           |

@@ -46,11 +46,11 @@ c:=spawn loop1(3)
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -93,11 +93,11 @@ c:=spawn loop1(3)
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -140,11 +140,11 @@ c:=spawn loop1(3)
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -177,11 +177,11 @@ c:=spawn loop1(3)
                                 (range_expression
                                   (logical_or_expression
                                     (logical_and_expression
-                                      (bitwise_or_expression
-                                        (bitwise_xor_expression
-                                          (bitwise_and_expression
-                                            (equality_expression
-                                              (comparison_expression
+                                      (equality_expression
+                                        (comparison_expression
+                                          (bitwise_or_expression
+                                            (bitwise_xor_expression
+                                              (bitwise_and_expression
                                                 (shift_expression
                                                   (additive_expression
                                                     (multiplicative_expression
@@ -214,11 +214,11 @@ c:=spawn loop1(3)
                                 (range_expression
                                   (logical_or_expression
                                     (logical_and_expression
-                                      (bitwise_or_expression
-                                        (bitwise_xor_expression
-                                          (bitwise_and_expression
-                                            (equality_expression
-                                              (comparison_expression
+                                      (equality_expression
+                                        (comparison_expression
+                                          (bitwise_or_expression
+                                            (bitwise_xor_expression
+                                              (bitwise_and_expression
                                                 (shift_expression
                                                   (additive_expression
                                                     (multiplicative_expression
@@ -251,11 +251,11 @@ c:=spawn loop1(3)
                                 (range_expression
                                   (logical_or_expression
                                     (logical_and_expression
-                                      (bitwise_or_expression
-                                        (bitwise_xor_expression
-                                          (bitwise_and_expression
-                                            (equality_expression
-                                              (comparison_expression
+                                      (equality_expression
+                                        (comparison_expression
+                                          (bitwise_or_expression
+                                            (bitwise_xor_expression
+                                              (bitwise_and_expression
                                                 (shift_expression
                                                   (additive_expression
                                                     (multiplicative_expression
@@ -312,11 +312,11 @@ fn λ(κόσμος:i64)->i64 {κόσμος}
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -349,11 +349,11 @@ fn λ(κόσμος:i64)->i64 {κόσμος}
                                 (range_expression
                                   (logical_or_expression
                                     (logical_and_expression
-                                      (bitwise_or_expression
-                                        (bitwise_xor_expression
-                                          (bitwise_and_expression
-                                            (equality_expression
-                                              (comparison_expression
+                                      (equality_expression
+                                        (comparison_expression
+                                          (bitwise_or_expression
+                                            (bitwise_xor_expression
+                                              (bitwise_and_expression
                                                 (shift_expression
                                                   (additive_expression
                                                     (multiplicative_expression
@@ -376,11 +376,11 @@ fn λ(κόσμος:i64)->i64 {κόσμος}
                 (range_expression
                   (logical_or_expression
                     (logical_and_expression
-                      (bitwise_or_expression
-                        (bitwise_xor_expression
-                          (bitwise_and_expression
-                            (equality_expression
-                              (comparison_expression
+                      (equality_expression
+                        (comparison_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
                                 (shift_expression
                                   (additive_expression
                                     (multiplicative_expression
@@ -403,11 +403,11 @@ fn λ(κόσμος:i64)->i64 {κόσμος}
                 (range_expression
                   (logical_or_expression
                     (logical_and_expression
-                      (bitwise_or_expression
-                        (bitwise_xor_expression
-                          (bitwise_and_expression
-                            (equality_expression
-                              (comparison_expression
+                      (equality_expression
+                        (comparison_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
                                 (shift_expression
                                   (additive_expression
                                     (multiplicative_expression
@@ -430,11 +430,11 @@ fn λ(κόσμος:i64)->i64 {κόσμος}
                 (range_expression
                   (logical_or_expression
                     (logical_and_expression
-                      (bitwise_or_expression
-                        (bitwise_xor_expression
-                          (bitwise_and_expression
-                            (equality_expression
-                              (comparison_expression
+                      (equality_expression
+                        (comparison_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
                                 (shift_expression
                                   (additive_expression
                                     (multiplicative_expression
