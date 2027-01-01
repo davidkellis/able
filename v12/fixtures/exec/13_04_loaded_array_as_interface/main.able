@@ -1,0 +1,23 @@
+## Loaded code takes an array of any element type as an interface that all
+## arrays implement, and a `match` finds the array type again (spec 10.3, 13.4).
+struct Point { x: i32 }
+
+fn main() {
+  p := dyn.def_package("loaded")!!
+  p.def("interface Named for T { fn name(self: Self) -> String }
+impl<T> Named for Array T { fn name(self: Self) -> String { \"array\" } }
+fn show(v: Display) -> String { `${v}` }
+fn name_of(v: Named) -> String { v.name() }
+fn kind(v: Display) -> String {
+  v match { case a: Array i32 => `i32 ${a[0]!!}`, case b: Array String => \"String\", case _ => \"other\" }
+}
+struct Own { y: i32 }
+fn owns() -> Array Own { [Own { y: 1 }] }")!!
+  dynimport loaded.{show, name_of, kind, owns}
+  print(show([1])); print(show([1_u32])); print(show([[1.5]])); print(show([7]))
+  print(kind([1])); print(kind(["a"])); print(kind([2.5]))
+  print(name_of([1_i16])); print(name_of([Point { x: 1 }])); print(name_of(owns()))
+  do { print(show([Point { x: 1 }])) } rescue { case e: Error => print(e.message()) }
+  print(dyn.eval("fn f(v: Display) -> bool { v match { case _: Array u32 => true, case _ => false } }
+f([1_u32])")!!)
+}

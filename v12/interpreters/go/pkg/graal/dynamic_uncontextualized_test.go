@@ -23,7 +23,7 @@ func TestUncontextualizedDynamicResultJoins(t *testing.T) {
 		{"explicit_boolean", `fn read()->bool{true}`, `value:bool:=read();print(value)`, "true\n"},
 		{"explicit_bad_boolean", `fn read()->i64{13_i64}`, `do{value:bool:=read();print(value)}rescue{case _:Error=>print("shape rejected")}`, "shape rejected\n"},
 		{"explicit_bad_integer", `fn read()->bool{false}`, `do{value:i64:=read();print(value)}rescue{case _:Error=>print("shape rejected")}`, "shape rejected\n"},
-		{"callee_failure", `private fn read()->bool{true}`, `print(read()rescue{case _:Error=>"private rejected"})`, "private rejected\n"},
+		{"callee_failure", `fn read()->bool{zero:=0;(1//zero)>0}`, `print(read()rescue{case _:Error=>"callee failed"})`, "callee failed\n"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv("ABLEGRAAL", buildAblegraal(t))

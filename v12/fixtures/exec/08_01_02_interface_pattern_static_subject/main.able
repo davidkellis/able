@@ -1,0 +1,21 @@
+## `case v: Interface` matches a value of a concrete type, a union or `?T` when
+## the type of the value implements the interface (spec 8.1.2).
+interface Named for T { fn name(self: Self) -> String }
+struct Cat { age: i32 }
+struct Rock { age: i32 }
+impl Named for Cat { fn name(self: Self) -> String { `cat ${self.age}` } }
+impl Named for i64 { fn name(self: Self) -> String { `number ${self}` } }
+impl<T> Named for Array T { fn name(self: Self) -> String { "array" } }
+union Thing = bool | i64 | Cat | Rock | Array String
+
+fn of_union(v: Thing) -> String { v match { case n: Named => n.name(), case _ => "none" } }
+fn of_option(v: ?Cat) -> String { v match { case n: Named => n.name(), case nil => "nil" } }
+fn of_struct(v: Cat) -> String { v match { case n: Named => n.name() } }
+fn of_any<T>(v: T) -> String { v match { case n: Named => n.name(), case _ => "none" } }
+
+fn main() {
+  cat := Cat { age: 3 }
+  print(of_union(cat)); print(of_union(5_i64)); print(of_union(Rock { age: 1 })); print(of_union(true)); print(of_union(["a"]))
+  print(of_option(cat)); print(of_option(nil)); print(of_struct(cat))
+  print(of_any(cat)); print(of_any(6_i64)); print(of_any([1.5])); print(of_any("x")); print(of_any(Rock { age: 2 }))
+}

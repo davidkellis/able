@@ -655,6 +655,20 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 					g.a.checkcast(typ.class)
 				})
 			}
+			if typ.kind == kindInterface && expect.kind != kindInterface && g.assignable(expect, typ) {
+				// Every value of this type implements the interface.
+				var failed error
+				err := g.emitPatternOn(p.Pattern, typ, next, func() {
+					load()
+					if err := g.coerce(expect, typ, p); err != nil && failed == nil {
+						failed = err
+					}
+				})
+				if failed != nil {
+					return failed
+				}
+				return err
+			}
 			g.skipArm(next)
 			return nil
 		}

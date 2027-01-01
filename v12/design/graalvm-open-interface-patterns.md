@@ -102,3 +102,14 @@ Continue general captured/control-flow and compound storage, first-use generic
 proofs, distinct nominal representations, namespace publication/lifetime and the
 normative audit. The earlier seven native misses remain unresolved. Preserve the
 new supplemental row and the complete preceding workload/input set.
+
+## Arrays of types the program never named (2027-01-01)
+
+An open value can hold an array whose type no class of the converting program
+knows, and array classes carry no proof inventory: loaded code that took
+`[1_u32]` as a `Display` failed. `open_array_interface.go` now asks, when the
+first array of such a type arrives, for a scoped specialization (the mechanism
+of open generic member calls) whose entry is `value match { case view: I =>
+view, case _ => nil }` for the array's type, in the scope of the conversion.
+Its result is cached at the call site. Only code that runs beside run-time
+compilation contains the request; closed programs are unchanged.
