@@ -48,6 +48,7 @@ func (g *gen) scanFor(loop *ast.ForLoop) error {
 	if loop == nil || loop.Body == nil || loop.Pattern == nil {
 		return g.fail(loop, "for is missing a body")
 	}
+	g.noteBreakContext(loop.Body, "")
 	if walk, obj, ok := stringIterName(loop.Iterable); ok {
 		object, err := g.inferType(obj)
 		if err == nil && object.kind == kindString {

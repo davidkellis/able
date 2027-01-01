@@ -12,12 +12,28 @@ import (
 // `countdown.each(f)` runs on the value's Iterator view.
 func (g *gen) interfaceTargetReceiver(typ valType, mem *ast.MemberAccessExpression, call *ast.FunctionCall) (valType, error) {
 	name, named := mem.Member.(*ast.Identifier)
-	if typ.kind != kindStruct || !named || mem.Safe || call == nil {
+	if !named || mem.Safe || call == nil {
 		return typ, nil
+	}
+	view := g.interfaceTargetView(typ, name.Name)
+	if view.kind != kindInterface {
+		return typ, nil
+	}
+	if _, found, err := g.memberCallable(typ, name.Name, call.Arguments, call.TypeArguments, mem); found || err != nil {
+		return typ, err
+	}
+	return view, nil
+}
+
+// interfaceTargetView is the one such interface with a method of this name,
+// or no type.
+func (g *gen) interfaceTargetView(typ valType, name string) valType {
+	if typ.kind != kindStruct && generatorFamilyFor(typ) == nil {
+		return valType{}
 	}
 	var view valType
 	for _, template := range interfaceImplTemplates {
-		if template.target == nil || template.definition.ImplName != nil || !declaresMethod(template.iface, name.Name) {
+		if template.target == nil || template.definition.ImplName != nil || !declaresMethod(template.iface, name) {
 			continue
 		}
 		application, err := g.openInterfaceApplication(typ, template.target, nil, nil)
@@ -26,17 +42,11 @@ func (g *gen) interfaceTargetReceiver(typ valType, mem *ast.MemberAccessExpressi
 		}
 		candidate := valType{kind: kindInterface, class: application.className}
 		if view.kind == kindInterface && !view.same(candidate) {
-			return typ, nil
+			return valType{}
 		}
 		view = candidate
 	}
-	if view.kind != kindInterface {
-		return typ, nil
-	}
-	if _, found, err := g.memberCallable(typ, name.Name, call.Arguments, call.TypeArguments, mem); found || err != nil {
-		return typ, err
-	}
-	return view, nil
+	return view
 }
 
 func declaresMethod(iface *ifaceLayout, name string) bool {

@@ -95,6 +95,10 @@ func (g *gen) partialCall(call *ast.FunctionCall) (*partialPlan, error) {
 			}
 			return nil, nil
 		}
+		if id.Name == "same" && len(call.Arguments) == 1 {
+			concrete, template := g.functionNamed(id.Name)
+			return g.partialNamedCall(call, concrete, template)
+		}
 		if len(functionGroup(g.fns[id.Name], g.generics[id.Name])) > 0 {
 			methods := activeGlobals.hasMethodNamed(id.Name)
 			if methods {

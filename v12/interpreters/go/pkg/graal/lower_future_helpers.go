@@ -16,6 +16,9 @@ func (g *gen) futureHelperType(call *ast.FunctionCall) (valType, bool, error) {
 	var typ valType
 	switch id.Name {
 	case "same":
+		if len(call.Arguments) == 1 && kernelHashScope != nil {
+			return valType{}, false, nil // a partial application (spec 7.5)
+		}
 		if len(call.Arguments) != 2 || len(call.TypeArguments) > 1 {
 			return valType{}, true, g.fail(call, "same expects two arguments")
 		}

@@ -12,6 +12,7 @@ func (g *gen) scanWhile(loop *ast.WhileLoop) error {
 	if err := g.scanCondition(loop.Condition); err != nil {
 		return err
 	}
+	g.noteBreakContext(loop.Body, "")
 	if err := g.scanStmts(loop.Body.Body); err != nil {
 		return err
 	}
