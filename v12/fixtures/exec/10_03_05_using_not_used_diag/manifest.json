@@ -5,7 +5,7 @@
       "typechecker: v12/fixtures/exec/10_03_05_using_not_used_diag/main.able:16:26 typechecker: Loud (Noise for Cat) is not used by this call",
       "typechecker: v12/fixtures/exec/10_03_05_using_not_used_diag/main.able:17:27 typechecker: Shown (Display for Cat) is not used by this call",
       "typechecker: v12/fixtures/exec/10_03_05_using_not_used_diag/main.able:18:35 typechecker: Shown (Display for Cat) is not used by this call",
-      "typechecker: v12/fixtures/exec/10_03_05_using_not_used_diag/main.able:19:9 typechecker: Loud and Large both match the same using obligation",
+      "typechecker: v12/fixtures/exec/10_03_05_using_not_used_diag/main.able:19:9 typechecker: `using` is ambiguous here: Loud and Large both implement Noise for Cat; name one of them after `using`",
       "typechecker: v12/fixtures/exec/10_03_05_using_not_used_diag/main.able:20:36 typechecker: Loud (Noise for Cat) is not used by this call",
       "typechecker: v12/fixtures/exec/10_03_05_using_not_used_diag/main.able:22:22 typechecker: Loud (Noise for Cat) is not used by this call"
     ]

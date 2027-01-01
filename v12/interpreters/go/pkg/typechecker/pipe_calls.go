@@ -120,7 +120,7 @@ func (c *Checker) argumentMismatch(index int, arg ast.Expression, actual, expect
 		if wanted, ok := expected.(FunctionType); ok && len(given.Params) > len(wanted.Params) && !slices.ContainsFunc(given.Params, func(param Type) bool { return !isUnknownType(param) }) {
 			return Diagnostic{
 				Code:    DiagnosticCodeCallableSignatureMismatch,
-				Message: fmt.Sprintf("typechecker: argument %d takes %s, and it is called with %s", index+1, valueCount(len(given.Params)), valueCount(len(wanted.Params))),
+				Message: fmt.Sprintf("typechecker: the function in argument %d takes %s, and it is called with %s", index+1, valueCount(len(given.Params)), valueCount(len(wanted.Params))),
 				Node:    arg,
 			}
 		}

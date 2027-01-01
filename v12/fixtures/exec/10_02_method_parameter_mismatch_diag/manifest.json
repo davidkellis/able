@@ -3,6 +3,7 @@
   "expect": {
     "typecheckDiagnostics": [
       "typechecker: v12/fixtures/exec/10_02_method_parameter_mismatch_diag/main.able:5:76 typechecker: argument 1 has type A, expected B",
+      "typechecker: v12/fixtures/exec/10_02_method_parameter_mismatch_diag/main.able:5:65 typechecker: function 'map_to' body returns V A, expected V B",
       "typechecker: v12/fixtures/exec/10_02_method_parameter_mismatch_diag/main.able:3:23 typechecker: impl Mapper for W method 'map_to' return type expected W B, got W A",
       "typechecker: v12/fixtures/exec/10_02_method_parameter_mismatch_diag/main.able:5:23 typechecker: impl Mapper for V method 'map_to' parameter 2 expected (A) -> B, got (B) -> A",
       "typechecker: v12/fixtures/exec/10_02_method_parameter_mismatch_diag/main.able:7:21 typechecker: impl Pick for i32 method 'pick' return type expected A, got B",
