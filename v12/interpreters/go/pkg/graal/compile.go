@@ -229,6 +229,7 @@ type gen struct {
 	openMemberCalls    map[ast.Expression]*openMemberCallPlan
 	calledMember       *ast.MemberAccessExpression // the open member whose value is called next
 	wantedTypes        map[ast.Expression]valType  // see inWantedType
+	wantedChanges      int
 	wantedNoted        map[wantedContext]bool
 	breakContexts      map[*ast.BreakStatement]valType // see noteBreakContext
 	memberFallbacks    map[ast.Expression]bool

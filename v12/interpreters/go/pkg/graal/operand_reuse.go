@@ -20,6 +20,7 @@ type operandFrame struct {
 type operandAnswer struct {
 	operand ast.Expression
 	context string
+	wanted  int // wantedChanges when it was asked: a part may have a new type since
 	typ     valType
 }
 
@@ -53,7 +54,7 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 	}
 	context := g.valueContextKey()
 	for _, answer := range frame.answers {
-		if answer.operand == expr && answer.context == context {
+		if answer.operand == expr && answer.context == context && answer.wanted == g.wantedChanges {
 			if receiverReuse == "verify" {
 				if typ, err := g.inferTypeOnce(expr); receiverAnswer(typ, err) != receiverAnswer(answer.typ, nil) {
 					panic(fmt.Sprintf("ablegraal: reused operand type differs: %s vs %s", receiverAnswer(answer.typ, nil), receiverAnswer(typ, err)))
@@ -64,7 +65,7 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 	}
 	typ, err := g.inferTypeOnce(expr)
 	if err == nil {
-		frame.answers = append(frame.answers, operandAnswer{operand: expr, context: context, typ: typ})
+		frame.answers = append(frame.answers, operandAnswer{operand: expr, context: context, wanted: g.wantedChanges, typ: typ})
 	}
 	return typ, err
 }

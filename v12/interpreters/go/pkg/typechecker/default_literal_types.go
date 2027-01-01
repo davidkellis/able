@@ -41,11 +41,20 @@ func (c *Checker) defaultLiteralMisfits(module *ast.Module, earlier []Diagnostic
 			// The call checked these arguments against its parameters.
 			ast.Walk(n.Callee, visit)
 			for _, argument := range n.Arguments {
+				switch argument.(type) {
+				case *ast.BlockExpression, *ast.IfExpression, *ast.MatchExpression:
+					continue // their last expressions are the argument
+				}
 				if !untypedNumericExpression(argument) {
 					ast.Walk(argument, visit)
 				}
 			}
 			return false
+		case *ast.BinaryExpression:
+			typ, _ := c.infer.get(n)
+			if _, float := typ.(FloatType); float && untypedNumericExpression(n) {
+				return false // `3000000000 * 1.5`
+			}
 		case *ast.RangeExpression:
 			return false // one bound takes the type of the other (spec 8.2.5)
 		case *ast.IndexExpression:

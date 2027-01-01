@@ -1,0 +1,47 @@
+package exec_06_01_wide_literals_from_context
+
+## Spec 6.1.1: a whole number that does not fit i32 takes the type its place needs.
+
+import able.collections.array
+import able.collections.hash_map
+struct P { a: i64, b: ?i64, c: Array i64 }
+fn f(c: bool) -> i64 { if c { 3000000000 } else { 1 } }
+fn g(c: bool) -> i64 { c match { case true => 3000000000, case _ => 1 } }
+fn h(c: i64) -> i64 { c }
+fn k(c: bool) -> !i64 { if c { return 3000000000 }
+  3000000000 }
+fn m(x: i64 | String) -> void { print(x) }
+fn main() {
+  x: i64 := do { print("a"); 3000000000 }
+  y: i64 := if x > 1 { 3000000000 } else { 0 }
+  z := [1_i64, 3000000000]
+  w := #{ "a": 3000000000, "b": 1_i64 }
+  p := P { a: 3000000000, b: 3000000000, c: [3000000000] }
+  q := x + 3000000000
+  r := if x > 3000000000 { 1_i64 } else { 3000000000 }
+  t := [3000000000, 2] as Array i64
+  v := { n: i64 => n + 3000000000 }
+  print(h(do { 3000000000 }))
+  print(h(if x > 1 { 3000000000 } else { 1 }))
+  ff := 3000000000 * 1.5
+  gg: f64 := 3000000000
+  hh: ?i64 := 3000000000
+  x = 3000000000
+  x += 3000000000
+  p.a = 3000000000
+  z[0] = 3000000000
+  w["c"] = 3000000000
+  n := nil as ?i64
+  print(n or { 3000000000 })
+  print(k(true) or { 3000000000 })
+  m(3000000000)
+  a: i64 | String := 3000000000
+  i := 1_i64 match { case 3000000000 => 1, case _ => 0 }
+  lam: (() -> i64) := { => 3000000000 }
+  it := Iterator i64 { g => g.yield(3000000000) }
+  s := spawn { 3000000000_i64 }
+  print(x == 3000000000)
+  print(-3000000000 + x)
+  (aa: i64) := 3000000000
+  print(f(true) + g(true))
+}
