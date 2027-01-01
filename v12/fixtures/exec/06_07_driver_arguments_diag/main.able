@@ -1,0 +1,6 @@
+## The driver's yield takes one value and stop none.
+fn main() {
+  pairs := Iterator { gen => gen.yield(1, 2) }
+  ended := Iterator i32 { g => g.stop(1) }
+  for x in Iterator { gen => gen.yield(3) } { print(x) }
+}

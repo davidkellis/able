@@ -183,7 +183,7 @@ func typeArgumentCountMessage(call *ast.FunctionCall, params []GenericParamSpec)
 
 // resultReturn is normalizeResultReturn for a declaration's own result type.
 func (c *Checker) resultReturn(actual, expected Type) (Type, bool) {
-	if c.rejectsParameterValue(actual, expected, nil) || ambiguousLiteralUnion(actual, expected) {
+	if c.rejectsParameterValue(actual, expected, nil) {
 		return actual, false
 	}
 	return normalizeResultReturn(actual, expected)

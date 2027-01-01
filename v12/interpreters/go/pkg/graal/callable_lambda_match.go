@@ -50,11 +50,13 @@ func (g *gen) lambdaBodyResult(lambda *ast.LambdaExpression, typ valType) (valTy
 			function.captureTypes = append(function.captureTypes, bound.typ)
 		}
 	}
-	context := g.inferenceContext(function)
-	context.localVersions = &localVersionState{}
-	context.hint, context.hinted = shape.ret, shape.ret.kind != kindVoid
-	if err := context.prescan(definition); err != nil {
-		return valType{}, err
-	}
-	return context.bodyReturn(block)
+	return g.reusedLambdaBody(lambda, function, func() (valType, error) {
+		context := g.inferenceContext(function)
+		context.localVersions = &localVersionState{}
+		context.hint, context.hinted = shape.ret, shape.ret.kind != kindVoid
+		if err := context.prescan(definition); err != nil {
+			return valType{}, err
+		}
+		return context.bodyReturn(block)
+	})
 }

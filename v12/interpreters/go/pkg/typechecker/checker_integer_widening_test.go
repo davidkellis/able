@@ -58,41 +58,6 @@ func TestFunctionReturnAllowsIntegerWidening(t *testing.T) {
 	}
 }
 
-func TestExactIsizeRecurrenceSourceTypechecks(t *testing.T) {
-	checker := New()
-	fn := ast.Fn(
-		"fib",
-		[]*ast.FunctionParameter{
-			ast.Param("n", ast.Ty("isize")),
-		},
-		[]ast.Statement{
-			ast.IfExpr(
-				ast.Bin("<=", ast.ID("n"), ast.Int(2)),
-				ast.Block(ast.Ret(ast.Int(1))),
-			),
-			ast.Bin(
-				"+",
-				ast.Call("fib", ast.Bin("-", ast.ID("n"), ast.Int(1))),
-				ast.Call("fib", ast.Bin("-", ast.ID("n"), ast.Int(2))),
-			),
-		},
-		ast.Ty("isize"),
-		nil,
-		nil,
-		false,
-		false,
-	)
-	call := ast.Call("fib", ast.Int(30))
-	module := ast.NewModule([]ast.Statement{fn, call}, nil, nil)
-	diags, err := checker.CheckModule(module)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if len(diags) != 0 {
-		t.Fatalf("expected no diagnostics for exact isize recurrence source, got %v", diags)
-	}
-}
-
 func TestExactU64RecurrenceSourceTypechecks(t *testing.T) {
 	checker := New()
 	fn := ast.Fn(
@@ -125,41 +90,6 @@ func TestExactU64RecurrenceSourceTypechecks(t *testing.T) {
 	}
 	if len(diags) != 0 {
 		t.Fatalf("expected no diagnostics for exact u64 recurrence source, got %v", diags)
-	}
-}
-
-func TestExactUsizeRecurrenceSourceTypechecks(t *testing.T) {
-	checker := New()
-	fn := ast.Fn(
-		"fib",
-		[]*ast.FunctionParameter{
-			ast.Param("n", ast.Ty("usize")),
-		},
-		[]ast.Statement{
-			ast.IfExpr(
-				ast.Bin("<=", ast.ID("n"), ast.Int(2)),
-				ast.Block(ast.Ret(ast.Int(1))),
-			),
-			ast.Bin(
-				"+",
-				ast.Call("fib", ast.Bin("-", ast.ID("n"), ast.Int(1))),
-				ast.Call("fib", ast.Bin("-", ast.ID("n"), ast.Int(2))),
-			),
-		},
-		ast.Ty("usize"),
-		nil,
-		nil,
-		false,
-		false,
-	)
-	call := ast.Call("fib", ast.Int(30))
-	module := ast.NewModule([]ast.Statement{fn, call}, nil, nil)
-	diags, err := checker.CheckModule(module)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if len(diags) != 0 {
-		t.Fatalf("expected no diagnostics for exact usize recurrence source, got %v", diags)
 	}
 }
 

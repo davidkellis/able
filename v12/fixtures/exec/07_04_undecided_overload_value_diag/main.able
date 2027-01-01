@@ -1,0 +1,37 @@
+## A name with several declarations is a value only where the expected type
+## selects one of them.
+fn over(a: i32) -> i32 { a }
+fn over(a: String) -> i32 { 1 }
+
+fn two(a: i32, b: i32) -> i32 { a + b }
+fn two(a: i32, b: String) -> i32 { a }
+
+fn id<T>(x: T) -> T { x }
+
+struct Box T { v: T }
+struct Scale {}
+methods Scale {
+  fn by(self: Self, a: i32) -> i32 { a }
+  fn by(self: Self, a: String) -> i32 { 1 }
+}
+
+fn main() {
+  a := over
+  b := [over]
+  print(over)
+  id(over)
+  over
+  c := { => over }
+  d := if true { over } else { over }
+  e := Box { v: over }
+  f := `${over}`
+  g := two(1)
+  h := Scale {}.by
+
+  ## These are decided.
+  fine: (i32 -> i32) := over
+  also := [over, { x: i32 => x }]
+  partial: (i32 -> i32) := two(1)
+  print(fine(1) + also.len() + partial(1))
+  print(2 |> over)
+}

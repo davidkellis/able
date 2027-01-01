@@ -36,6 +36,8 @@ type pkgScope struct {
 	blockImports        []*pkgScope // imports made only inside blocks
 	providers           []string    // implementationPackages, for providerImports imports
 	providerImports     int
+	dynamicPackages     *[]string // see dynamicImports
+	producer            string    // the package whose declarations this scope restores
 }
 
 func compileLoadedProgram(path string, program *driver.Program, dynamicSource ...bool) (body []byte, err error) {

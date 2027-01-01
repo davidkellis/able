@@ -1,0 +1,8 @@
+{
+  "description": "A loop over a String says which parts it means",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/08_02_for_string_diag/main.able:5:12 typechecker: the items of a String may be Grapheme, char, u8: write `text.chars()`, `text.bytes()` or `text.graphemes()`"
+    ]
+  }
+}

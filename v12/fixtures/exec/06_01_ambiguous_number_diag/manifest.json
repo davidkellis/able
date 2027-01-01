@@ -1,0 +1,31 @@
+{
+  "description": "A number that may be several members of a union is refused wherever the union is expected",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:15:34 typechecker: this number may be u8 or u16 here; write `1_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:17:18 typechecker: this number may be u8 or u16 here; write `1_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:20:22 typechecker: this number may be u8 or u16 here; write `1_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:21:11 typechecker: this number may be u8 or u16 here; write `2_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:22:8 typechecker: this number may be u8 or u16 here; write `1_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:23:8 typechecker: this number may be u8 or u16 here; say which with `as u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:24:8 typechecker: argument 1 has type i32, expected u8 | u16",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:25:21 typechecker: this number may be u8 or u16 here; write `1_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:26:12 typechecker: this number may be u8 or u16 here; write `2_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:27:12 typechecker: this number may be u8 or u16 here; write `3_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:28:18 typechecker: this number may be u8 or u16 here; write `1_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:29:35 typechecker: this number may be u8 or u16 here; write `1_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:30:28 typechecker: this number may be u8 or u16 here; write `1_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:31:11 typechecker: this number may be u8 or u16 here; write `2_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:32:45 typechecker: this number may be u8 or u16 here; write `1_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:33:19 typechecker: this number may be u8 or u16 here; write `1_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:34:28 typechecker: this number may be u8 or u16 here; write `1_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:35:27 typechecker: this number may be u8 or u16 here; write `1_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:36:42 typechecker: this number may be u8 or u16 here; write `1_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:36:53 typechecker: this number may be u8 or u16 here; write `2_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:37:38 typechecker: this number may be u8 or u16 here; write `1_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:38:47 typechecker: this number may be u8 or u16 here; write `1_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:39:15 typechecker: this number may be u8 or u16 here; write `7_u8`",
+      "typechecker: v12/fixtures/exec/06_01_ambiguous_number_diag/main.able:40:25 typechecker: this number may be f32 or f64 here; say which with `as f32`"
+    ]
+  }
+}

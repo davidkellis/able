@@ -1,0 +1,10 @@
+## dyn.eval can fail: `!` passes the failure on, so the function has to return
+## one, and a result that nobody reads hides it.
+fn number() -> i64 { dyn.eval("7")! }
+fn nothing() -> void { dyn.eval("7")! }
+fn fine() -> !i64 { dyn.eval("7")! as i64 }
+
+fn main() {
+  dyn.eval("print(3)")
+  print(number() + fine()!!)
+}

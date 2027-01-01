@@ -1,0 +1,41 @@
+## A number without a suffix that fits several members of a union, none of them
+## its default type, needs a suffix, wherever the union is expected.
+import able.collections.hash_map
+
+union Small = u8 | u16
+
+struct Cell { v: u8 | u16 }
+struct Pair { u8 | u16 }
+struct Box T { v: T }
+
+methods Cell { fn put(self: Self, x: u8 | u16) -> void { self.v = x } }
+
+fn take(x: u8 | u16) -> void {}
+fn same<T>(x: T, y: T) -> T { y }
+fn result() -> u8 | u16 { return 1 }
+
+top: u8 | u16 := 1
+
+fn main() {
+  local: u8 | u16 := 1
+  local = 2
+  take(1)
+  take(-1)
+  take(1 + 2)
+  cell := Cell { v: 1 }
+  cell.v = 2
+  cell.put(3)
+  pair := Pair { 1 }
+  box: Box (u8 | u16) := Box { v: 1 }
+  xs: Array (u8 | u16) := [1]
+  xs[0] = 2
+  map: HashMap String (u8 | u16) := #{ "a": 1 }
+  named: Small := 1
+  optional: ?(u8 | u16) := 1
+  failing: !(u8 | u16) := 1
+  branch: u8 | u16 := if local == 1_u8 { 1 } else { 2 }
+  lambda: (() -> (u8 | u16)) := { => 1 }
+  items := Iterator (u8 | u16) { g => g.yield(1) }
+  same(local, 7)
+  decimal: f32 | f64 := 1
+}

@@ -226,6 +226,11 @@ func (c *Checker) componentsMayOverlap(member, component Type) bool {
 			}
 		}
 	}
+	if _, number := primitiveNumericTarget(member); number {
+		if _, number := primitiveNumericTarget(component); number {
+			return typeAssignable(component, member) // an i32 widens to an i64, and is never a u8
+		}
+	}
 	return typeAssignable(member, component) || typeAssignable(component, member)
 }
 

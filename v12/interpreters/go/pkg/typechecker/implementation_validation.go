@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 
+	"able/interpreter-go/internal/spelling"
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/derive"
 )
@@ -23,12 +24,16 @@ func (c *Checker) validateImplementations() []Diagnostic {
 	}
 	for _, spec := range c.implementations[start:] {
 		iface, ok := c.implementedInterface(spec)
-		if !ok || len(iface.Methods) == 0 {
+		if !ok {
+			continue
+		}
+		label := fmt.Sprintf("impl %s for %s", spec.InterfaceName, describeImplTarget(c, spec))
+		diags = append(diags, foreignImplementationMethods(spec, iface, describeImplTarget(c, spec))...)
+		if len(iface.Methods) == 0 {
 			continue
 		}
 
 		subst := buildImplementationSubstitution(c, spec, iface)
-		label := fmt.Sprintf("impl %s for %s", spec.InterfaceName, describeImplTarget(c, spec))
 
 		for name, ifaceMethod := range iface.Methods {
 			expected := substituteFunctionScope(ifaceMethod, subst)
@@ -54,6 +59,34 @@ func (c *Checker) validateImplementations() []Diagnostic {
 				Node:    spec.Definition,
 			})
 		}
+	}
+	return diags
+}
+
+// foreignImplementationMethods reports the methods of an implementation that
+// its interface lacks (spec 10.2.1).
+func foreignImplementationMethods(spec ImplementationSpec, iface InterfaceType, target string) []Diagnostic {
+	if spec.Definition == nil {
+		return nil
+	}
+	var diags []Diagnostic
+	for _, method := range spec.Definition.Definitions {
+		if method == nil || method.ID == nil {
+			continue
+		}
+		name := method.ID.Name
+		if _, declared := iface.Methods[name]; declared || iface.DefaultMethods[name] {
+			continue
+		}
+		note := "; move it to `methods " + target + " { ... }`"
+		for known := range iface.Methods {
+			if _, defined := spec.Methods[known]; !defined && spelling.Similar(name, known) {
+				note = "; did you mean " + known + "?"
+			}
+		}
+		diags = append(diags, Diagnostic{
+			Message: fmt.Sprintf("typechecker: impl %s for %s: %s is not a method of %s%s", spec.InterfaceName, target, name, spec.InterfaceName, note), Node: method.ID,
+		})
 	}
 	return diags
 }

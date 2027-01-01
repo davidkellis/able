@@ -13,8 +13,8 @@ import (
 var builtinTypeNames = map[string]bool{
 	"IoHandle": true, "ProcHandle": true, "bool": true, "string": true, "String": true,
 	"char": true, "nil": true, "void": true, "Self": true, "_": true, "Error": true,
-	"i8": true, "i16": true, "i32": true, "i64": true, "i128": true, "isize": true,
-	"u8": true, "u16": true, "u32": true, "u64": true, "u128": true, "usize": true,
+	"i8": true, "i16": true, "i32": true, "i64": true, "i128": true,
+	"u8": true, "u16": true, "u32": true, "u64": true, "u128": true,
 	"f32": true, "f64": true,
 }
 
@@ -92,7 +92,7 @@ func similarTypeNames(env *Environment, params []string, name string) []string {
 	}
 	found := map[string]bool{}
 	note := func(candidate string) {
-		if candidate != "string" && candidate != "_" && candidate != "isize" && candidate != "usize" && spelling.Similar(name, candidate) {
+		if candidate != "string" && candidate != "_" && spelling.Similar(name, candidate) {
 			found[candidate] = true
 		}
 	}

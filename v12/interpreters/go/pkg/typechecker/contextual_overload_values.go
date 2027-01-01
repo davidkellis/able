@@ -34,13 +34,6 @@ func (c *Checker) contextualFunctionValue(expr ast.Expression, actual Type, expe
 		Message: message, Node: expr}}, expected
 }
 
-// overloadedValue reports `f := over`: nothing says which function of that name
-// is meant.
-func overloadedValue(decl *ast.AssignmentExpression) Diagnostic {
-	name := calleeText(decl.Right)
-	return Diagnostic{Node: decl.Right, Message: fmt.Sprintf("typechecker: several functions are called %s; say which one with a type, as in `f: (i32 -> String) := %s`", name, name)}
-}
-
 // convertedOverload is the one declaration whose value converts to expected,
 // for the case that none has its parameter types.
 func (c *Checker) convertedOverload(declarations []FunctionType, expected FunctionType) (Type, bool) {

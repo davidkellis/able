@@ -86,6 +86,7 @@ func (g *gen) typeOpenLiteral(literal ast.Expression, current *valType, typ valT
 	}
 	previous, noted := g.comparedLiterals[literal]
 	g.comparedLiterals[literal] = typ
+	g.typeChanges++
 	if literal, ok := literal.(*ast.MapLiteral); ok && g.mapLiterals[literal] != nil {
 		plan := g.mapLiterals[literal]
 		delete(g.mapLiterals, literal)
@@ -94,6 +95,7 @@ func (g *gen) typeOpenLiteral(literal ast.Expression, current *valType, typ valT
 			if delete(g.comparedLiterals, literal); noted {
 				g.comparedLiterals[literal] = previous
 			}
+			g.typeChanges++
 			return
 		}
 	}

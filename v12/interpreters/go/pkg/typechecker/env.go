@@ -11,6 +11,7 @@ type Environment struct {
 	parent         *Environment
 	symbols        map[string]Type
 	localLambdas   map[string]*localLambdaBinding
+	placeholders   map[string]ast.Expression // `f := (@ + 1)`
 	declaredTypes  map[string]Type
 	typeNamespaces map[string]bool
 	// typeBindings are the names in typeNamespaces that a binding gave a type
@@ -80,16 +81,11 @@ func (e *Environment) ForEach(fn func(string, Type)) {
 	}
 }
 
-// exposeShadowed removes the bindings of names that an outer scope has too: the
-// value of `name := f(name)` still reads the outer one.
-func (e *Environment) exposeShadowed(names map[string]struct{}) {
+// hideDeclared removes the local bindings of names while their value is checked:
+// the value of `name := f(name)` reads the name of an outer scope, or none.
+func (e *Environment) hideDeclared(names map[string]struct{}) {
 	for name := range names {
-		if e.parent == nil {
-			return
-		}
-		if _, outer := e.parent.Lookup(name); outer {
-			delete(e.symbols, name)
-		}
+		delete(e.symbols, name)
 	}
 }
 
@@ -131,6 +127,24 @@ func (e *Environment) lookupLocalLambda(name string) (*localLambdaBinding, bool)
 		return e.parent.lookupLocalLambda(name)
 	}
 	return nil, false
+}
+
+// lookupPlaceholderLambda returns the placeholder lambda that declares name and
+// the scope it stands in.
+func (e *Environment) lookupPlaceholderLambda(name string) (ast.Expression, *Environment) {
+	for ; e != nil; e = e.parent {
+		if _, declared := e.symbols[name]; declared {
+			return e.placeholders[name], e
+		}
+	}
+	return nil, nil
+}
+
+func (e *Environment) definePlaceholderLambda(name string, expr ast.Expression) {
+	if e.placeholders == nil {
+		e.placeholders = map[string]ast.Expression{}
+	}
+	e.placeholders[name] = expr
 }
 
 func (e *Environment) clearLocalLambda(name string) bool {

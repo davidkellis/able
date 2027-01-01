@@ -1,17 +1,21 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // bindThroughBounds completes the type arguments of a call that only its
 // bounds mention (spec 7.1.4): `C: Source V` gives V where C is a `Source` in
 // one way only. The checker reports what stays open.
-func (g *gen) bindThroughBounds(tmpl *fnSig, bound map[string]valType, params map[string]bool) bool {
+func (g *gen) bindThroughBounds(tmpl *fnSig, args []ast.Expression, bound map[string]valType, params map[string]bool) bool {
 	bounds := tmpl.openBounds(bound, params)
 	changed := false
 	for progress := len(bounds) != 0; progress; { // one bound may complete the subject of another
 		progress = false
 		for _, open := range bounds {
-			if value, known := bound[open.subject]; known && g.bindThroughBound(tmpl, open.constraint, value, bound, params) {
+			if value, known := bound[open.subject]; known && g.bindThroughBound(tmpl, args, open.constraint, value, bound, params) {
 				progress, changed = true, true
 			}
 		}
@@ -26,10 +30,17 @@ type openBound struct {
 
 // openBounds lists the bounds of the callee that mention an open parameter.
 func (tmpl *fnSig) openBounds(bound map[string]valType, params map[string]bool) []openBound {
+	return slices.DeleteFunc(tmpl.bounds(), func(b openBound) bool {
+		return !mentionsOpenParameter(b.constraint.InterfaceType, bound, params)
+	})
+}
+
+// bounds lists the bounds of the callee's type parameters.
+func (tmpl *fnSig) bounds() []openBound {
 	var found []openBound
 	add := func(subject string, constraints []*ast.InterfaceConstraint) {
 		for _, constraint := range constraints {
-			if constraint != nil && mentionsOpenParameter(constraint.InterfaceType, bound, params) {
+			if constraint != nil {
 				found = append(found, openBound{subject, constraint})
 			}
 		}
@@ -55,7 +66,7 @@ func (tmpl *fnSig) openBounds(bound map[string]valType, params map[string]bool) 
 	return found
 }
 
-func (g *gen) bindThroughBound(tmpl *fnSig, constraint *ast.InterfaceConstraint, value valType, bound map[string]valType, params map[string]bool) bool {
+func (g *gen) bindThroughBound(tmpl *fnSig, args []ast.Expression, constraint *ast.InterfaceConstraint, value valType, bound map[string]valType, params map[string]bool) bool {
 	if !mentionsOpenParameter(constraint.InterfaceType, bound, params) {
 		return false
 	}
@@ -65,21 +76,45 @@ func (g *gen) bindThroughBound(tmpl *fnSig, constraint *ast.InterfaceConstraint,
 	if family == nil {
 		return false
 	}
-	var solution map[string]valType
-	for _, args := range g.interfaceApplications(family, value) {
+	var solutions []map[string]valType
+	for _, application := range g.interfaceApplications(family, value) {
 		candidate := copyEnv(bound)
-		if !bind(args, candidate) {
-			continue
+		if bind(application, candidate) && !slices.ContainsFunc(solutions, func(other map[string]valType) bool { return sameBindings(other, candidate) }) {
+			solutions = append(solutions, candidate)
 		}
-		if solution != nil && !sameBindings(solution, candidate) {
-			return false
-		}
-		solution = candidate
 	}
-	for name, typ := range solution {
+	if len(solutions) > 1 {
+		solutions = slices.DeleteFunc(solutions, func(candidate map[string]valType) bool { return !g.literalsFit(tmpl, args, bound, candidate) })
+	}
+	if len(solutions) != 1 {
+		return false
+	}
+	for name, typ := range solutions[0] {
 		bound[name] = typ
 	}
-	return solution != nil
+	return true
+}
+
+// literalsFit reports whether the arguments that are literals without a type of
+// their own can have the types that found gives their parameters: of a `Codec
+// String` and a `Codec (Array i64)`, `put(c, [1, 2])` means the second.
+func (g *gen) literalsFit(tmpl *fnSig, args []ast.Expression, bound, found map[string]valType) bool {
+	decided := false
+	for i, arg := range args {
+		if i >= len(tmpl.fn.Params) || !openCollection(arg) && !untypedNumber(arg) {
+			continue
+		}
+		name, _ := typeNameOf(paramTypeExpr(tmpl.fn.Params[i]))
+		want, ok := found[name]
+		if _, known := bound[name]; !ok || known {
+			continue
+		}
+		if untypedNumber(arg) && !(want.numeric() && g.openLiteralFits(arg, want)) || !untypedNumber(arg) && !g.literalTakes(arg, want) {
+			return false
+		}
+		decided = true
+	}
+	return decided
 }
 
 // boundPattern resolves the interface that a bound names, also through an

@@ -1,6 +1,7 @@
 package graal
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -19,10 +20,10 @@ const implementationMethodPrefix = "$impl$"
 func implementationMethodExports(scope *pkgScope) map[string][]string {
 	contracts := map[string]map[string]bool{}
 	for _, template := range interfaceImplTemplates {
-		if template.home != scope || !offersImplementation(template) {
+		if !offersImplementation(template, scope) {
 			continue
 		}
-		contract := interfacePackage(namedInterface(template)) + ":" + offeredTarget(template)
+		contract := scope.interfacePackage(namedInterface(template)) + ":" + offeredTarget(template)
 		interfaceMembers(namedInterface(template), map[*ifaceLayout]bool{}, func(owner *ifaceLayout, sig *ast.FunctionSignature) bool {
 			if len(sig.Params) != 0 && interfaceSelfType(paramTypeExpr(sig.Params[0]), owner) {
 				if contracts[sig.Name.Name] == nil {
@@ -40,10 +41,14 @@ func implementationMethodExports(scope *pkgScope) map[string][]string {
 	return exports
 }
 
-func offersImplementation(template *interfaceImplTemplate) bool {
+// ownPackage stands for the package that declares the implementation, whose
+// name a source that a program defines does not know.
+const ownPackage = "$own"
+
+func offersImplementation(template *interfaceImplTemplate, scope *pkgScope) bool {
 	definition := template.definition
-	return definition != nil && definition.ImplName == nil && !definition.IsPrivate && namedInterface(template) != nil &&
-		homeImplementation(template.home, definition)
+	return definition != nil && (template.home == scope || template.home == nil && declaresStatement(scope, definition)) && definition.ImplName == nil && !definition.IsPrivate && namedInterface(template) != nil &&
+		homeImplementation(scope, definition)
 }
 
 // namedInterface is the interface an implementation names. A generic alias
@@ -81,18 +86,36 @@ func offeredTarget(template *interfaceImplTemplate) string {
 	return "*"
 }
 
-func interfacePackage(layout *ifaceLayout) string {
-	if layout.home == nil {
+func declaresStatement(scope *pkgScope, statement ast.Statement) bool {
+	return scope != nil && scope.ast != nil && slices.Contains(scope.ast.Body, statement)
+}
+
+// interfacePackage names the package of an interface as code of scope knows it.
+func (scope *pkgScope) interfacePackage(layout *ifaceLayout) string {
+	switch home := layout.home; {
+	case home == nil && scope.declaresInterface(layout.name), home != nil && home == scope:
+		return ownPackage
+	case home == nil:
 		return kernelPackage
+	case home.producer != "":
+		return home.producer
+	default:
+		return home.full
 	}
-	return layout.home.full
+}
+
+func (scope *pkgScope) declaresInterface(name string) bool {
+	return scope.ast != nil && slices.ContainsFunc(scope.ast.Body, func(statement ast.Statement) bool {
+		definition, ok := statement.(*ast.InterfaceDefinition)
+		return ok && definition.ID != nil && definition.ID.Name == name
+	})
 }
 
 // implementationMethodExport reports a method that implementationMethodExports
 // lists, and whether an interface declares it with type parameters.
 func implementationMethodExport(scope *pkgScope, name string) (found, generic bool) {
 	for _, template := range interfaceImplTemplates {
-		if template.home != scope || !offersImplementation(template) {
+		if !offersImplementation(template, scope) {
 			continue
 		}
 		interfaceMembers(namedInterface(template), map[*ifaceLayout]bool{}, func(_ *ifaceLayout, sig *ast.FunctionSignature) bool {
@@ -110,10 +133,17 @@ func implementationMethodExport(scope *pkgScope, name string) (found, generic bo
 // own package for them are in scope. Those for the kernel's interfaces are in
 // scope everywhere, so the kernel, which home may not have loaded, is left out.
 func openMemberContracts(home *pkgScope, name string) []string {
-	if home == nil || !home.dynamicSource {
+	if home == nil {
 		return nil
 	}
+	imported := home.dynamicImports()
+	if !home.dynamicSource {
+		return imported
+	}
 	reached, packages := map[*pkgScope]bool{}, map[string]bool{}
+	for _, name := range imported {
+		packages[name] = true // what it declares is known when the code runs
+	}
 	layouts := map[*ifaceLayout]bool{}
 	var walk func(*pkgScope)
 	walk = func(scope *pkgScope) {
@@ -132,10 +162,33 @@ func openMemberContracts(home *pkgScope, name string) []string {
 	for layout := range layouts {
 		if layout != nil && layout.home != nil && layout.home.full != kernelPackage && reached[layout.home] &&
 			interfaceDeclares(layout, name, map[*ifaceLayout]bool{}) {
-			packages[interfacePackage(layout)] = true
+			packages[home.interfacePackage(layout)] = true
 		}
 	}
 	return sortedNames(packages)
+}
+
+// dynamicImports lists the packages that a dynimport of this one names.
+func (scope *pkgScope) dynamicImports() []string {
+	if scope.dynamicPackages != nil {
+		return *scope.dynamicPackages
+	}
+	found := map[string]bool{}
+	visit := func(node ast.Node) bool {
+		if imported, ok := node.(*ast.DynImportStatement); ok {
+			found[joinPath(imported.PackagePath)] = true
+		}
+		return true
+	}
+	if scope.ast != nil {
+		ast.Walk(scope.ast, visit)
+	}
+	if globals := scope.types.globals; globals != nil && globals.init != nil {
+		ast.Walk(globals.init.Body, visit)
+	}
+	names := sortedNames(found)
+	scope.dynamicPackages = &names
+	return names
 }
 
 // implementingPackages lists the packages of this program with an

@@ -215,7 +215,7 @@ func TestForLoopStringNeedsIterableImplementation(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 1 || !strings.Contains(diags[0].Message, "no implementation of Iterable") {
+	if len(diags) != 1 || !strings.Contains(diags[0].Message, "say which parts of it") {
 		t.Fatalf("expected one diagnostic about Iterable, got %v", diags)
 	}
 }

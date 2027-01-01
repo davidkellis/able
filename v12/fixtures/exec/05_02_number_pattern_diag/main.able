@@ -1,0 +1,13 @@
+## A number has the type it has: an i32 is no u8, whatever its value.
+fn main() {
+  n := 1
+  print(n)
+  n match {
+    case x: u8 => print(x),
+    case _ => print("other")
+  }
+  small: u8 | u16 := n
+  wide: i64 | String := n
+  print(wide)
+  n match { case x: i64 => print(x) }
+}

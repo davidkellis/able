@@ -80,6 +80,7 @@ type Checker struct {
 	structBoundsChecked        map[ast.TypeExpression]bool
 	structBoundFailures        map[string]bool
 	pendingLocals              []pendingLocal
+	indexTrials                map[indexTrial]Type // trialIndex, of the current statement
 	openCallTrials             map[openCallTrial]bool
 	openCallScopes             map[ast.Expression]*Environment    // see noteOpenExpression
 	openLiteralLocals          map[*ast.Identifier]ast.Expression // arguments, see openCollectionArgument
@@ -402,6 +403,10 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	}
 	diagnostics = append(diagnostics, c.defaultLiteralMisfits(module, diagnostics)...)
 	diagnostics = append(diagnostics, c.unknownBounds(module, diagnostics)...)
+	diagnostics = append(diagnostics, c.undecidedOverloads(module, diagnostics)...)
+	diagnostics = append(diagnostics, c.emptyIterators(diagnostics)...)
+	diagnostics = append(diagnostics, methodParameterTypes(module)...)
+	diagnostics = append(diagnostics, c.untypedParameters(module, diagnostics)...)
 	c.explainLambdaMembers(module, diagnostics)
 	return c.withoutRepeatedRangeDiagnostics(module, diagnostics), nil
 }

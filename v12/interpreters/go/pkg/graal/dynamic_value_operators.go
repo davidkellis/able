@@ -45,7 +45,7 @@ func (g *gen) dynamicArithmeticTypes(expr *ast.BinaryExpression) ([2]valType, bo
 
 // Do not recursively infer every static binary tree merely to rule out a
 // dynamic boundary. Comparisons and logical negation always produce bool.
-func (g *gen) possibleOpenValue(expr ast.Expression) (bool, error) {
+func (g *gen) possibleOpenValueOnce(expr ast.Expression) (bool, error) {
 	if g.directDynamicResult(expr) {
 		return true, nil
 	}
