@@ -1,8 +1,8 @@
 # Able on .NET (CLR)
 
 Status: **a trial since 2026-12-31**, on the branch `dotnet`, in parallel
-with the JVM work (maintainer, 2026-12-31). Stages 1 and 2 are measured ("The trial" and "The
-suite" below); stage 3 is not decided. This document holds what was found and how to build
+with the JVM work (maintainer, 2026-12-31). Stages 1 to 3 are measured ("The trial", "The
+suite" and "Speed" below): warm 1.15 times the JVM version's cycles, 1.27 times its time. This document holds what was found and how to build
 the .NET target. Measurements and their conditions:
 `v12/clr/ceiling/RESULTS.md`; the C# programs behind them are beside it.
 
@@ -101,7 +101,7 @@ channels varied by 10 to 40 % between processes, on both sides, unicode_scalar_p
 than 10 % on .NET. All ran on four cores.
 The inputs of "warm" and "whole" are those in `bench.py`.
 
-**Above 1.5 times, and why** (tried by changing that one thing, except for the last two):
+**Above 1.5 times, and why**, before stage 3, which cured most of it (tried by changing that one thing, except for the last two):
 
 - **unicode_scalar_pipeline: the library.** `String.chars` walks by UTF-16 positions where the host has them
   and otherwise decodes bytes, with two or more objects for a char. Strings are UTF-8 on .NET, so it
@@ -155,7 +155,30 @@ What turned out differently, and what is left out:
 Goal: at most 1.2 times the JVM version's cycles on average when warm. Same programs, machine and way of
 measuring as in stage 2, whose causes above 1.5 are the starting point:
 
-@TABLE@
+| | warm, before | warm | by the clock | whole, before | whole process | by the clock |
+|---|---|---|---|---|---|---|
+| channel_rollup | 0.76 | 0.73 | 1.19 | 0.71 | 0.64 | 0.92 |
+| fib | 0.87 | 0.84 | 0.80 | 0.84 | 0.80 | 0.87 |
+| matrixmultiply | 1.01 | 0.88 | 0.94 | 0.64 | 0.63 | 0.71 |
+| quicksort | 0.92 | 0.92 | 0.99 | 0.64 | 0.60 | 0.74 |
+| mandelbrot | 1.00 | 1.00 | 1.02 | 0.88 | 0.87 | 0.96 |
+| distance_field | 1.00 | 1.00 | 1.01 | 0.83 | 0.82 | 0.94 |
+| reverse_complement | 1.12 | 1.05 | 1.24 | 0.56 | 0.57 | 0.73 |
+| nbody | 1.10 | 1.12 | 1.15 | 0.98 | 0.96 | 1.01 |
+| pidigits | 1.39 | 1.14 | 1.13 | 0.87 | 0.75 | 1.30 |
+| word_frequency | 1.57 | 1.16 | 1.23 | 0.75 | 0.68 | 0.96 |
+| k_nucleotide | 1.31 | 1.20 | 1.38 | 0.71 | 0.70 | 1.07 |
+| fasta_generation | 1.28 | 1.28 | 1.45 | 0.80 | 0.80 | 0.92 |
+| monte_carlo_pi | 1.42 | 1.31 | 1.27 | 1.27 | 1.15 | 1.24 |
+| future_pipeline | 1.58 | 1.53 | 1.55 | 1.69 | 1.62 | 1.52 |
+| unicode_scalar_pipeline | 15.87 | 1.57 | 1.60 | 10.40 | 0.98 | 1.29 |
+| sudoku | 1.86 | 1.67 | 1.68 | 1.71 | 1.57 | 1.64 |
+| binarytrees | 3.06 | 1.78 | 2.86 | 3.86 | 2.26 | 4.01 |
+| **geometric mean** | **1.45** | **1.15** | **1.27** | **1.10** | **0.89** | **1.11** |
+
+Medians of 5 processes, 9 for channel_rollup, pidigits, future_pipeline and sudoku. Other work kept the machine busy
+meanwhile: word_frequency, channel_rollup and future_pipeline varied by 10 to 20 % between processes when warm,
+matrixmultiply by 37 to 54 %, and the last three programs with tasks or long numbers by 12 to 37 % as whole processes.
 
 What was done, each proved first with plain C# or by changing that one thing:
 
@@ -184,7 +207,7 @@ What remains above 1.3, and the floor as far as known:
 - **binarytrees: the collector.** C# by hand, with the same 32 bytes for a node, is at 2.20, so this is about the floor.
 - **sudoku:** C# with rows looked at once takes 1.45 times the JVM's cycles. The rest is the array as an object with a size.
 - **unicode_scalar_pipeline:** a loop written by hand over the bytes takes three quarters of the cycles of our
-  iterator, which RyuJIT calls for each char and Graal expands.
+  iterator, which RyuJIT calls for each char.
 - **future_pipeline:** numbers are objects in a channel, and a received value is another. The program is short: after
   about eight runs it is faster than in the table. C# by hand is at 0.73.
 - **monte_carlo_pi, k_nucleotide:** not isolated. C# by hand for k_nucleotide is at 1.03.
