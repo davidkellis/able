@@ -131,7 +131,7 @@ func (c *Checker) checkRescueExpression(env *Environment, expr *ast.RescueExpres
 		clauseEnv := env.Extend()
 		if clause.Pattern != nil {
 			if target, ok := clause.Pattern.(ast.AssignmentTarget); ok {
-				diags = append(diags, c.bindPattern(clauseEnv, target, errorType, true, &patternIntent{clause: true})...)
+				diags = append(diags, c.bindWholePattern(clauseEnv, target, errorType, true, &patternIntent{clause: true})...)
 			}
 		}
 		c.pushRescueContext()

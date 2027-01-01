@@ -1432,5 +1432,10 @@
   {"id": "exec/08_03_break_empty_literal_from_lambda", "status": "seeded", "spec_sections": ["8.3.3", "6.8"], "focus": "break 'out [] in a lambda takes the type of the other results or the context"},
   {"id": "exec/08_02_named_implementation_for_every_range", "status": "seeded", "spec_sections": ["8.2.5", "10.3.5"], "focus": "Fancy = impl Label for Range T, by using, per call and qualified"},
   {"id": "exec/10_02_05_named_union_is_its_own_type", "status": "seeded", "spec_sections": ["10.2.5"], "focus": "named unions have implementations of their own"},
-  {"id": "exec/10_02_05_named_union_is_its_own_type_diag", "status": "seeded", "spec_sections": ["10.2.5"], "focus": "an implementation for the members written out is not for a named union"}
+  {"id": "exec/10_02_05_named_union_is_its_own_type_diag", "status": "seeded", "spec_sections": ["10.2.5"], "focus": "an implementation for the members written out is not for a named union"},
+  {"id": "exec/07_02_local_lambda_first_called_in_a_lambda", "status": "seeded", "spec_sections": ["7.2.2"], "focus": "parameter types of a local lambda first called inside another lambda"},
+  {"id": "exec/06_01_literal_default_range_diag", "status": "seeded", "spec_sections": ["6.1.1"], "focus": "range of untyped whole numbers"},
+  {"id": "exec/10_01_unknown_bounds_diag", "status": "seeded", "spec_sections": ["10.1"], "focus": "bounds of unused definitions, written struct arguments and generic lambdas"},
+  {"id": "exec/05_02_repeated_pattern_names_diag", "status": "seeded", "spec_sections": ["5.2"], "focus": "names and fields of a pattern occur once"},
+  {"id": "exec/07_01_undetermined_values_diag", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "type arguments nothing determines and overloaded values"}
 ]

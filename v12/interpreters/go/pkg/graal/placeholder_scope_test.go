@@ -37,14 +37,14 @@ fn show(v:i32)->i32 {v};`
 	}
 }
 
-// Without the source checker the lowering still bounds the lambda at the
-// smallest enclosing call (spec 7.6.3): in run(`<${f(@)}>`) f(@) is the
-// lambda, so run gets a String and the program does not compile.
-func TestPlaceholderInInterpolationBelongsToItsCall(t *testing.T) {
+// The whole argument is the lambda where a function is expected (spec 7.6.3),
+// also without the source checker: run(`<${f(@)}>`) passes x => `<${f(x)}>`.
+func TestPlaceholderInInterpolationBelongsToTheArgument(t *testing.T) {
 	source := "fn f(x: i32) -> String { `f(${x})` }\n" +
 		"fn run(h: i32 -> String) -> String { h(3) }\n" +
 		"fn main() { print(run(`<${f(@)}>`)) }\n"
-	if _, err := compileEntrySource(t, source); err == nil {
-		t.Fatal("run(`<${f(@)}>`) compiled; f(@) should be the lambda and run should reject a String")
+	t.Setenv("ABLEGRAAL", buildAblegraal(t))
+	if got := runJar(t, graalJava(t), compileJar(t, "placeholder_text.able", source)); got != "<f(3)>\n" {
+		t.Fatalf("got %q", got)
 	}
 }

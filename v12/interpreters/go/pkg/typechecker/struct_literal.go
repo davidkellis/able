@@ -103,6 +103,9 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 
 	if hasInfo {
 		diags = append(diags, structLiteralShapeDiagnostics(structInfo, expr)...)
+		if len(expr.TypeArguments) != 0 {
+			diags = append(diags, c.literalBoundDiagnostics(structInfo, typeArgs, expr)...)
+		}
 	}
 
 	fields := make(map[string]Type)

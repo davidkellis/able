@@ -1,0 +1,14 @@
+{
+  "description": "Whole numbers that do not fit their default or needed type",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_01_literal_default_range_diag/main.able:17:11 typechecker: literal 9223372036854775808 does not fit in i64",
+      "typechecker: v12/fixtures/exec/06_01_literal_default_range_diag/main.able:17:32 typechecker: literal 9223372036854775808 does not fit in i64",
+      "typechecker: v12/fixtures/exec/06_01_literal_default_range_diag/main.able:18:10 typechecker: argument 1 has type i32, expected u8 | u16",
+      "typechecker: v12/fixtures/exec/06_01_literal_default_range_diag/main.able:12:8 typechecker: literal 3000000000 does not fit in i32",
+      "typechecker: v12/fixtures/exec/06_01_literal_default_range_diag/main.able:13:12 typechecker: literal 3000000000 does not fit in i32",
+      "typechecker: v12/fixtures/exec/06_01_literal_default_range_diag/main.able:14:12 typechecker: literal 3000000000 does not fit in i32",
+      "typechecker: v12/fixtures/exec/06_01_literal_default_range_diag/main.able:15:8 typechecker: literal -2147483649 does not fit in i32"
+    ]
+  }
+}

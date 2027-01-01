@@ -64,6 +64,11 @@ func typeFits(from, to Type) bool {
 	if literalAssignableTo(from, to) {
 		return true
 	}
+	if isPendingIntegerLiteral(from) {
+		if _, misfit := integerLiteralFit(nil, from.(IntegerType).Literal, to); misfit != "" {
+			return false // 2^63 is no i64, although its default type i32 widens to one
+		}
+	}
 	if interfaceBaseAssignable(from, to, map[string]bool{}) {
 		return true
 	}
@@ -288,6 +293,34 @@ func literalAssignableTo(from, to Type) bool {
 	}
 	source.open.need(source, to)
 	return true
+}
+
+// ambiguousLiteralUnion reports a union of several number types of which none
+// takes an i32: `1` may be either number of `u8 | u16`.
+func ambiguousLiteralUnion(from, to Type) bool {
+	if !isPendingIntegerLiteral(from) {
+		return false
+	}
+	members, union := unionInferenceMembers(to)
+	if !union {
+		return false
+	}
+	integers, floats := 0, 0
+	for _, member := range members {
+		switch member := normalizeSpecialType(member).(type) {
+		case IntegerType:
+			if integerRangeWithin("i32", member.Suffix) {
+				return false
+			}
+			integers++
+		case FloatType:
+			floats++
+		case PrimitiveType, StructType, StructInstanceType, ArrayType:
+		default:
+			return false // a nested union, an interface or a type parameter
+		}
+	}
+	return integers > 1 || integers == 0 && floats > 1
 }
 
 func integerRangeWithin(sourceSuffix, targetSuffix string) bool {

@@ -94,6 +94,7 @@ type Checker struct {
 	// boundReceivers says which bounds supply members of type parameters.
 	boundReceivers     BoundReceiverMap
 	literalTypes       LiteralTypeMap                       // binding_types.go
+	wideLiterals       bool                                 // default_literal_types.go
 	failures           map[ast.Node]DeclaredFailure         // failure_operands.go
 	droppedAssignments map[*ast.AssignmentExpression]string // completing_assignments.go
 	// blockImports records method sets and impls added by imports inside the
@@ -265,6 +266,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.laterUseTypes = make(InferenceMap)
 	c.boundReceivers = make(BoundReceiverMap)
 	c.literalTypes = make(LiteralTypeMap)
+	c.wideLiterals = false
 	c.openCallTrials = map[openCallTrial]bool{}
 	c.failures = make(map[ast.Node]DeclaredFailure)
 	c.functionPositions = map[ast.Expression]bool{}
@@ -398,6 +400,8 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	if len(c.pendingDiagnostics) > 0 {
 		diagnostics = append(diagnostics, c.pendingDiagnostics...)
 	}
+	diagnostics = append(diagnostics, c.defaultLiteralMisfits(module, diagnostics)...)
+	diagnostics = append(diagnostics, c.unknownBounds(module, diagnostics)...)
 	c.explainLambdaMembers(module, diagnostics)
 	return c.withoutRepeatedRangeDiagnostics(module, diagnostics), nil
 }

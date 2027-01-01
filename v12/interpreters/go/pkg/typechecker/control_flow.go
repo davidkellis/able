@@ -110,7 +110,7 @@ func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop, expected Typ
 		diags = append(diags, c.refutableForPatternDiagnostics(env, loop.Pattern, elementType)...)
 	}
 	if target, ok := loop.Pattern.(ast.AssignmentTarget); ok {
-		diags = append(diags, c.bindPattern(loopEnv, target, elementType, true, nil)...)
+		diags = append(diags, c.bindWholePattern(loopEnv, target, elementType, true, nil)...)
 	} else if loop.Pattern != nil {
 		if node, ok := loop.Pattern.(ast.Node); ok {
 			diags = append(diags, Diagnostic{

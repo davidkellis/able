@@ -1,0 +1,12 @@
+{
+  "description": "Bounds are checked in every definition",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_01_unknown_bounds_diag/main.able:19:13 typechecker: struct Marked constraint on T is not satisfied: String does not implement Show",
+      "typechecker: v12/fixtures/exec/10_01_unknown_bounds_diag/main.able:22:3 typechecker: lambda constraint on T is not satisfied: i32 does not implement Show",
+      "typechecker: v12/fixtures/exec/10_01_unknown_bounds_diag/main.able:10:18 typechecker: bound references unknown interface 'Shown'; did you mean Show?",
+      "typechecker: v12/fixtures/exec/10_01_unknown_bounds_diag/main.able:12:26 typechecker: bound references unknown interface 'Missing'",
+      "typechecker: v12/fixtures/exec/10_01_unknown_bounds_diag/main.able:13:38 typechecker: bound references unknown interface 'Absent'"
+    ]
+  }
+}
