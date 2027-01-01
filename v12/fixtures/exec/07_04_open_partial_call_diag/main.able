@@ -3,11 +3,14 @@
 fn copy<T>(v: T) -> T { v }
 fn count<T>(v: ?T) -> i32 { 1 }
 
-fn main() {
+fn open() {
   print(copy())
   known: (i32 -> i32) := copy()
   print(known(3))
   print(count())
+}
+
+fn main() {
   print()
   print(5000000000)
 }
