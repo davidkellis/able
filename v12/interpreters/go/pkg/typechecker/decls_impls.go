@@ -294,7 +294,9 @@ func (c *declarationCollector) collectImplementationDefinition(def *ast.Implemen
 		UnionVariants:           collectUnionVariantLabelsFromType(targetType),
 		Definition:              def,
 	}
-	if spec.ImplName != "" && c.importedNamedImplementationBindingConflicts(spec.ImplName, ImplementationNamespaceType{Impl: spec}) {
+	if spec.ImplName != "" && def.I32Range {
+		spec.ImplName += " for Range i32" // only its bodies are checked
+	} else if spec.ImplName != "" && c.importedNamedImplementationBindingConflicts(spec.ImplName, ImplementationNamespaceType{Impl: spec}) {
 		diags = append(diags, namedImplementationBindingCollisionDiagnostic(spec.ImplName, "an imported binding", def))
 		return nil, diags
 	}
@@ -319,7 +321,10 @@ func (c *declarationCollector) collectImplementationDefinition(def *ast.Implemen
 	}
 	c.obligations = append(c.obligations, spec.Obligations...)
 
-	if spec.ImplName != "" {
+	if spec.ImplName != "" && !def.I32Range {
+		if element, ok := integerRangeElement(spec.Target); ok {
+			spec.Target = RangeType{Element: element} // ranges of i32 too
+		}
 		ns := ImplementationNamespaceType{Impl: spec}
 		c.declare(spec.ImplName, ns, def)
 	}

@@ -3760,7 +3760,7 @@ Ranges implement `Eq` and `Hash`: two are equal when `start`, `end`, `inclusive`
 print(5.down_to(2))                     ## 5.down_to(2)
 ```
 
-**Methods and implementations.** `methods Range T { ... }` and `impl Interface for Range T { ... }`, with `T` a type parameter, serve the ranges of `char` and of every integer type, `i32` included. Bounds restrict them as for other types: `methods Range T where T: ToJson` serves ranges whose elements implement `ToJson`; `where T: Numeric` leaves the ranges of `char` out. `methods Range` and `impl Interface for Range` serve `Range i32` only, `Range i64` only ranges of `i64`. A declaration for `Range` or `Range i32` in the same package takes precedence over one for `Range T`. A named implementation (§10.3) cannot be written for `Range T`; write it for the ranges of one type.
+**Methods and implementations.** `methods Range T { ... }` and `impl Interface for Range T { ... }`, with `T` a type parameter, serve the ranges of `char` and of every integer type, `i32` included. Bounds restrict them as for other types: `methods Range T where T: ToJson` serves ranges whose elements implement `ToJson`; `where T: Numeric` leaves the ranges of `char` out. `methods Range` and `impl Interface for Range` serve `Range i32` only, `Range i64` only ranges of `i64`. A declaration for `Range` or `Range i32` in the same package takes precedence over one for `Range T`. A named implementation (§10.3) for `Range T` serves the same ranges, those of `i32` included.
 
 ```able
 methods Range T where T: Numeric {
