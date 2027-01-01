@@ -79,10 +79,18 @@ func (e *emitter) invoke(k int, in *Insn) {
 	for i, a := range args {
 		e.push(a, stackType(params[i]))
 	}
-	if e.risky {
-		e.mark(name)
+	pauses := e.l.callPauses(e.b, in)
+	if pauses {
+		m.Name = pausedName(name)
 	}
-	e.putCall(how, m)
+	if e.risky {
+		e.mark(m.Name)
+	}
+	if pauses {
+		e.await(how, m)
+	} else {
+		e.putCall(how, m)
+	}
 	e.finish(result)
 	if e.risky {
 		e.put("barrier", name)
@@ -161,6 +169,12 @@ func (e *emitter) runtimeCall(typ, helpers, name string, static bool, args []ite
 	}
 	e.agree(k, m)
 	e.l.mention(typ)
+	if m.Pauses && e.halves(m, args, e.risky) {
+		if e.risky {
+			e.put("barrier", "*")
+		}
+		return
+	}
 	how := "call"
 	if !m.Static {
 		if e.l.manifest.kinds[typ] == "interface" {
@@ -178,7 +192,11 @@ func (e *emitter) runtimeCall(typ, helpers, name string, static bool, args []ite
 	} else if risky {
 		e.mark("*" + name)
 	}
-	e.putCall(how, m)
+	if m.Pauses {
+		e.await(how, m)
+	} else {
+		e.putCall(how, m)
+	}
 	e.finish(m.Result)
 	if risky {
 		e.put("barrier", "*")

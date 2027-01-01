@@ -15,6 +15,7 @@ type Program struct {
 	Sites    *siteTable
 	host     func(Ref) (Effect, bool) // what functions say that have one body for each platform
 	foreign  func(class string) bool  // classes that the .NET runtime has
+	pausing  func(*Body, *Insn) bool  // calls that may pause (pauses.go)
 }
 
 // Body is a method with its flow, its values and what it does to others.
@@ -289,10 +290,16 @@ func (p *Program) effectOf(b *Body, k int, each func(e *CallEffect)) {
 		if syncMethod(in.Ref) {
 			e.Syncs = short(in.Ref.Class) + "." + in.Ref.Name
 		}
+		if p.pausing != nil && e.Syncs == "" && p.pausing(b, in) {
+			e.Syncs = "a pause in " + in.Ref.Name
+		}
 		targets, known := p.Targets(b, in)
 		if says, ok := p.hosted(in.Ref); ok {
 			known = true
-			e.Unknown, e.Syncs = says.Unknown, says.Syncs
+			e.Unknown = says.Unknown
+			if says.Syncs != "" {
+				e.Syncs = says.Syncs
+			}
 			for i, v := range takes {
 				if says.Grows[i] != "" {
 					e.Values[Real(v)] = in.Ref.Name

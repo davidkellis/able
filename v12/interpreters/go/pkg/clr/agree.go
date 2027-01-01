@@ -108,7 +108,7 @@ func (e *emitter) agree(k int, m Member) {
 		if calls && says.Unknown == "" {
 			differ = append(differ, "calls: true "+c.Unknown+fmt.Sprint(c.Resizes))
 		}
-		if (c.Syncs != "") != (says.Syncs != "") {
+		if c.Syncs != "" && says.Syncs == "" && !m.Pauses {
 			differ = append(differ, "waits: "+c.Syncs)
 		}
 		if differ != nil {

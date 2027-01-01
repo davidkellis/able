@@ -26,6 +26,9 @@ type linker struct {
 	work      []*Method
 	places    map[int]int // sites that the program uses, numbered
 	placed    []string
+	pauses    *pauses
+	generates bool             // there are generators
+	roots     map[*Method]bool // static methods that the C# runtime calls
 }
 
 // typesEntry is the table of types in the jar (pkg/graal/net_target.go).
@@ -121,7 +124,9 @@ func (l *linker) link() ([]byte, error) {
 	l.reach(l.program.own(entryClass, "<init>", "()V"))
 	l.made[entryClass] = true
 	l.make(entryClass)
-	l.reach(l.program.own(exitStatusClass, "exitStatus", "(Ljava/lang/Object;)I"))
+	status := l.program.own(exitStatusClass, "exitStatus", "(Ljava/lang/Object;)I")
+	l.roots = map[*Method]bool{status: true}
+	l.reach(status)
 	if err := l.settle(); err != nil {
 		return nil, err
 	}
@@ -136,6 +141,7 @@ func (l *linker) link() ([]byte, error) {
 			return nil, err
 		}
 	}
+	l.findPauses(methods)
 	code := map[string][]*emitter{}
 	var refused []string
 	for _, m := range methods {
@@ -284,6 +290,9 @@ func (p *Program) own(class, name, desc string) *Method {
 // make reaches what can be called of a class that now has objects.
 func (l *linker) make(class string) {
 	l.start(class)
+	if l.program.Classes[class].Super == generatorClass {
+		l.generates = true
+	}
 	for key := range l.virtual {
 		l.implement(class, key)
 	}
@@ -300,9 +309,13 @@ func (l *linker) make(class string) {
 	}
 }
 
-// faces are the interfaces of a class that the .NET runtime has.
+// faces are the interfaces and the class above of a class that the .NET runtime
+// has.
 func (l *linker) faces(class string) []string {
 	var faces []string
+	if super := l.program.Classes[class].Super; l.manifest.Has("C:" + super) {
+		faces = append(faces, super)
+	}
 	for _, i := range l.program.Classes[class].Interfaces {
 		if l.manifest.Has("C:" + i) {
 			faces = append(faces, i)
@@ -378,7 +391,7 @@ func (l *linker) class(out *bytes.Buffer, name string, code []*emitter) error {
 	}
 	super := "obj"
 	if c.Super != "java/lang/Object" {
-		if !l.emitted(c.Super) {
+		if !l.emitted(c.Super) && !l.manifest.Has("C:"+c.Super) {
 			return &Unsupported{[]string{"a class above " + name}}
 		}
 		super = "C:" + c.Super
@@ -419,7 +432,11 @@ func (l *linker) class(out *bytes.Buffer, name string, code []*emitter) error {
 				for _, p := range append([]string{result}, params...) {
 					l.mention(p)
 				}
-				fmt.Fprintf(out, "method %s abstract %s\nend\n", m.Name, strings.Join(append([]string{result}, params...), " "))
+				types := strings.Join(append([]string{result}, params...), " ")
+				fmt.Fprintf(out, "method %s abstract %s\nend\n", m.Name, types)
+				if face && l.pauses.lifted[m] || !face && l.pauses.keys[key] {
+					fmt.Fprintf(out, "method %s abstract-pausing %s\nend\n", pausedName(m.Name), types)
+				}
 			}
 		}
 	}
@@ -450,10 +467,15 @@ func (l *linker) method(out *bytes.Buffer, e *emitter) {
 	for _, p := range append([]string{result}, params...) {
 		l.mention(p)
 	}
+	name := m.Name
+	if l.pauses.methods[m] {
+		kind += "-pausing"
+		name = pausedName(name)
+	}
 	if e.placed {
 		kind += "-whole" // RyuJIT must not expand it
 	}
-	fmt.Fprintf(out, "method %s %s %s\n", m.Name, kind, strings.Join(append([]string{result}, params...), " "))
+	fmt.Fprintf(out, "method %s %s %s\n", name, kind, strings.Join(append([]string{result}, params...), " "))
 	for _, t := range e.locals {
 		fmt.Fprintf(out, "local %s\n", t)
 	}
@@ -465,33 +487,22 @@ func (l *linker) method(out *bytes.Buffer, e *emitter) {
 		}
 	}
 	fmt.Fprintln(out, "end")
+	var more strings.Builder
+	l.adapters(&more, m, params, result)
+	out.WriteString(more.String())
 }
 
 // declaration is what the result's method takes and returns: what an interface
 // of the runtime says, if it has the method.
 func (l *linker) declaration(m *Method) (params []string, result string) {
-	params, result = l.table.signature(m.Class.Name, m.Name, m.Desc)
-	if m.Static() || m.Name[0] == '<' || l.program.Classes[m.Class.Name] == nil {
-		return params, result
+	if c, ok := l.asked(m); ok {
+		return c.Params, c.Result
 	}
-	for _, face := range l.faces(m.Class.Name) {
-		for _, c := range l.manifest.methods["C:"+face+" "+m.Name] {
-			if len(c.Params) == len(params) {
-				return c.Params, c.Result
-			}
-		}
-	}
-	return params, result
+	return l.table.signature(m.Class.Name, m.Name, m.Desc)
 }
 
 // ofRuntime reports a method that an interface of the runtime asks for.
 func (l *linker) ofRuntime(m *Method) bool {
-	for _, face := range l.faces(m.Class.Name) {
-		for _, name := range l.manifest.Methods("C:" + face) {
-			if name == m.Name {
-				return true
-			}
-		}
-	}
-	return false
+	_, ok := l.asked(m)
+	return ok
 }

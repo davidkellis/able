@@ -143,7 +143,7 @@ namespace able.prog {
     }
     /** A failure of the runtime, which the caller turns into an Error. */
     [Effect("none")]
-    public sealed class KernelFailure : Exception {
+    public class KernelFailure : Exception {
         public readonly Str type, text;
         public KernelFailure(Str type, Str message) { this.type = type; text = message; }
     }

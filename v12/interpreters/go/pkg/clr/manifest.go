@@ -9,7 +9,7 @@ import (
 // prints it from the compiled runtime:
 //
 //	type TYPE class|interface|static
-//	method TYPE static|instance NAME RESULT PARAMETER... ! EFFECT
+//	method TYPE static|instance NAME RESULT PARAMETER... ! EFFECT [pauses]
 //	field TYPE static|instance NAME TYPE
 //
 // Constructors are methods called <init>. arr(T), res(T) and opt(T) stand for
@@ -24,6 +24,7 @@ type Member struct {
 	Type, Name, Result string
 	Params             []string
 	Static             bool
+	Pauses             bool   // it returns a Task, whose result is meant
 	Effect             string // what it does to the objects it is given (Effects.cs)
 }
 
@@ -31,13 +32,14 @@ func ReadManifest(text string) (*Manifest, error) {
 	m := &Manifest{kinds: map[string]string{}, methods: map[string][]Member{}, fields: map[string]Member{}}
 	for _, row := range strings.Split(text, "\n") {
 		row, effect, _ := strings.Cut(row, " ! ")
+		effect, pauses := strings.CutSuffix(effect, " pauses")
 		w := strings.Fields(row)
 		switch {
 		case len(w) == 0:
 		case w[0] == "type" && len(w) == 3:
 			m.kinds[w[1]] = w[2]
 		case w[0] == "method" && len(w) >= 5:
-			m.methods[w[1]+" "+w[3]] = append(m.methods[w[1]+" "+w[3]], Member{Type: w[1], Name: w[3], Static: w[2] == "static", Result: w[4], Params: w[5:], Effect: effect})
+			m.methods[w[1]+" "+w[3]] = append(m.methods[w[1]+" "+w[3]], Member{Type: w[1], Name: w[3], Static: w[2] == "static", Result: w[4], Params: w[5:], Effect: effect, Pauses: pauses})
 		case w[0] == "field" && len(w) == 5:
 			m.fields[w[1]+" "+w[3]] = Member{Type: w[1], Name: w[3], Static: w[2] == "static", Result: w[4]}
 		default:
@@ -115,7 +117,7 @@ func (m *Manifest) Method(t, name string, static bool, args []string) (Member, b
 		}
 		if score > best {
 			best = score
-			found = Member{Type: t, Name: name, Static: c.Static, Result: with(c.Result, elem), Params: params, Effect: c.Effect}
+			found = Member{Type: t, Name: name, Static: c.Static, Result: with(c.Result, elem), Params: params, Effect: c.Effect, Pauses: c.Pauses}
 		}
 	}
 	return found, best > 0

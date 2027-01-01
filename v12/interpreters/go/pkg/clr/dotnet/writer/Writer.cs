@@ -13,7 +13,9 @@ using System.Reflection.Emit;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
+using System.Runtime.CompilerServices;
 using System.Text;
+using System.Threading.Tasks;
 using able.net;
 
 static class Writer {
@@ -60,7 +62,7 @@ static class Manifest {
         foreach (var t in Names.Runtime.GetExportedTypes().OrderBy(t => t.FullName, StringComparer.Ordinal)) {
             string name = t.IsGenericTypeDefinition && Names.kindOf(t) is string kind ? kind + "(T)" : Names.of(t);
             if (name == null || name == "str") continue;
-            output.WriteLine($"type {name} {(t.IsInterface ? "interface" : t.IsAbstract ? "static" : "class")}");
+            output.WriteLine($"type {name} {(t.IsInterface ? "interface" : t.IsAbstract && t.IsSealed ? "static" : "class")}");
             foreach (var m in t.GetMethods(Own)) member(output, name, m, m.Name, m.ReturnType);
             foreach (var c in t.GetConstructors(Own)) member(output, name, c, "<init>", typeof(void));
             foreach (var f in t.GetFields(Own))
@@ -71,8 +73,10 @@ static class Manifest {
     static string effect(MethodBase m) => (m.GetCustomAttribute<EffectAttribute>() ?? m.DeclaringType.GetCustomAttribute<EffectAttribute>())?.words;
     static string place(bool isStatic) => isStatic ? "static" : "instance";
     static void member(TextWriter output, string type, MethodBase m, string name, Type result) {
+        bool pauses = typeof(Task).IsAssignableFrom(result);
+        if (pauses) result = result.IsGenericType ? result.GetGenericArguments()[0] : typeof(void);
         string[] words = [Names.of(result), .. m.GetParameters().Select(p => Names.of(p.ParameterType))];
-        if (!words.Contains(null) && !m.IsGenericMethod) output.WriteLine($"method {type} {place(m.IsStatic)} {name} {string.Join(' ', words)} ! {effect(m)}");
+        if (!words.Contains(null) && !m.IsGenericMethod) output.WriteLine($"method {type} {place(m.IsStatic)} {name} {string.Join(' ', words)} ! {effect(m)}{(pauses ? " pauses" : "")}");
     }
 }
 
@@ -87,6 +91,7 @@ sealed class Assembly {
     readonly Dictionary<string, int> texts = new();
     readonly List<(string method, ILGenerator il, string[] locals, List<string[]> code)> bodies = [];
     readonly List<string> places = [];
+    readonly Dictionary<string, Type[]> faces = new();
     readonly StringBuilder sites = new();
     readonly TypeBuilder literals;
     readonly List<FieldBuilder> literalFields = [];
@@ -104,6 +109,7 @@ sealed class Assembly {
         foreach (var c in classes) {
             if (c.head[2] != "obj") c.type.SetParent(type(c.head[2]));
             foreach (string face in c.head[3..]) c.type.AddInterfaceImplementation(type(face));
+            faces[c.head[1]] = c.head[2..].Select(type).ToArray();
             foreach (var f in c.fields) {
                 var where = f[2] == "static" ? FieldAttributes.Static | FieldAttributes.Public : FieldAttributes.Public;
                 fields[c.head[1] + " " + f[1]] = c.type.DefineField(f[1], type(f[3]), where);
@@ -169,17 +175,25 @@ sealed class Assembly {
             bodies.Add((Trace.name(type, name, args), made.GetILGenerator(), locals, code));
             return;
         }
-        bool whole = head[2].EndsWith("-whole");
-        var how = MethodAttributes.Public | MethodAttributes.HideBySig | head[2].Replace("-whole", "") switch {
+        string[] kind = head[2].Split('-');
+        bool whole = kind.Contains("whole"), pausing = kind.Contains("pausing");
+        if (pausing) result = result == typeof(void) ? typeof(Task) : typeof(Task<>).MakeGenericType(result);
+        var how = MethodAttributes.Public | MethodAttributes.HideBySig | kind[0] switch {
             "static" => MethodAttributes.Static,
             "virtual" => MethodAttributes.Virtual,
             "abstract" => MethodAttributes.Virtual | MethodAttributes.Abstract,
             _ => default,
         };
         var method = type.DefineMethod(name, how, result, args);
+        if (kind.Contains("slot")) {
+            string slot = name[..^"$slot".Length];
+            var asked = faces[owner].SelectMany(t => t is TypeBuilder ? [] : t.GetMethods())
+                .Single(m => m.Name == slot && m.IsAbstract && m.GetParameters().Select(p => p.ParameterType).SequenceEqual(args));
+            type.DefineMethodOverride(method, asked);
+        }
         methods[id] = method;
-        if (whole) method.SetImplementationFlags(MethodImplAttributes.NoInlining);
-        if (head[2] != "abstract") bodies.Add((Trace.name(type, name, args), method.GetILGenerator(), locals, code));
+        method.SetImplementationFlags((whole ? MethodImplAttributes.NoInlining : 0) | (pausing && kind[0] != "abstract" ? (MethodImplAttributes)MethodImplOptions.Async : 0));
+        if (kind[0] != "abstract") bodies.Add((Trace.name(type, name, args), method.GetILGenerator(), locals, code));
     }
 
     MethodBase method(string[] w) {
@@ -247,6 +261,7 @@ sealed class Assembly {
             switch (w[0]) {
                 case "site": site = w; continue;
                 case "barrier": il.Emit(OpCodes.Call, typeof(System.Threading.Volatile).GetMethod("WriteBarrier")); continue;
+                case "await" or "wait": il.Emit(OpCodes.Call, take(w[0], type(w[1]))); break;
                 case ":": il.MarkLabel(label(w[1])); break;
                 case "try": il.BeginExceptionBlock(); break;
                 case "catch": il.BeginCatchBlock(type(w[1])); break;
@@ -273,6 +288,14 @@ sealed class Assembly {
             }
         }
         if (row.Length > title.Length) sites.Append(row).Append('\n');
+    }
+
+    /** Takes the result of a call that returned a Task: pausing, or with the thread. */
+    static MethodInfo take(string how, Type result) {
+        var of = how == "await" ? typeof(AsyncHelpers) : typeof(Fiber);
+        string name = how == "await" ? "Await" : "wait";
+        if (result == typeof(void)) return of.GetMethod(name, [typeof(Task)]);
+        return of.GetMethods().Single(m => m.Name == name && m.IsGenericMethod && m.GetParameters()[0].ParameterType.Name == "Task`1").MakeGenericMethod(result);
     }
 
     FieldInfo text(string hex) {

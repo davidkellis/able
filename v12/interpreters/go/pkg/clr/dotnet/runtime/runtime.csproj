@@ -9,6 +9,7 @@
     <DebugType>none</DebugType>
     <InvariantGlobalization>true</InvariantGlobalization>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Features>runtime-async=on</Features>
     <NoWarn>$(NoWarn);CS8981</NoWarn>
   </PropertyGroup>
 </Project>

@@ -23,6 +23,10 @@ type regions struct {
 }
 
 // fatal exceptions cannot be caught on .NET.
+// generatorClass is above every generator; when one is closed, no rescue in it
+// may stop that.
+const generatorClass = programName + "GeneratorRuntime"
+
 const stackOverflow = "java/lang/StackOverflowError"
 
 func newRegions(f *Flow) (*regions, error) {
@@ -156,6 +160,10 @@ func (r *regions) close(e *emitter, b int) {
 		}
 		s := e.frames[x.handler]
 		e.putLocal("stloc", stackKey(0, s.stack[0]), s.stack[0])
+		if x.catch != "java/lang/Throwable" && e.l.generates {
+			e.putLocal("ldloc", stackKey(0, s.stack[0]), s.stack[0])
+			e.putCall("call", Member{Type: "C:" + generatorClass, Name: "rescued", Static: true, Result: "void", Params: []string{"C:java/lang/Throwable"}})
+		}
 		e.put(name, where)
 		e.put("endtry", "")
 	}
