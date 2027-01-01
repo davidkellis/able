@@ -84,9 +84,6 @@ func (e *Environment) ForEach(fn func(string, Type)) {
 // hideDeclared removes the local bindings of names while their value is checked:
 // the value of `name := f(name)` reads the name of an outer scope, or none.
 func (e *Environment) hideDeclared(names map[string]struct{}) {
-	if e.parent == nil {
-		return // package variables see one another
-	}
 	for name := range names {
 		delete(e.symbols, name)
 	}
