@@ -66,6 +66,10 @@ func matchMethodTarget(object Type, target Type, params []GenericParamSpec) (map
 		return finalizeMatchResult(subst, params, score)
 	}
 	if nullable, ok := target.(NullableType); ok {
+		// A union declared with a name is a type of its own (spec 10.2.5).
+		if info, ok := structInfoFromType(object); ok && info.isUnion {
+			return nil, 0, false
+		}
 		inner, hasNil := withoutNilMember(object)
 		if !hasNil {
 			return nil, 0, false

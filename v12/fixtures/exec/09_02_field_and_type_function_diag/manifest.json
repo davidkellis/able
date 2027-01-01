@@ -1,0 +1,10 @@
+{
+  "description": "a type has no fields; a method may not have a field's name",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/09_02_field_and_type_function_diag/main.able:5:27 typechecker: struct 'Jar' has no member 'size'",
+      "typechecker: v12/fixtures/exec/09_02_field_and_type_function_diag/main.able:5:44 typechecker: struct 'Gen' has no member 'size'",
+      "typechecker: v12/fixtures/exec/09_02_field_and_type_function_diag/main.able:2:15 typechecker: method 'size' has the name of a field of struct 'Box' (declared at v12/fixtures/exec/09_02_field_and_type_function_diag/main.able:1:14); rename one of them (spec 9.4)"
+    ]
+  }
+}

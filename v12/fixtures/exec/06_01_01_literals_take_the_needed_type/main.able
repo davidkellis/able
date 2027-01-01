@@ -1,0 +1,28 @@
+## Literals take the needed type beside a type parameter, through `!`, `!!` and
+## `or`, and in a functional update; a number takes the narrowest member of a
+## union (spec 4.5.2, 4.6.3, 5.1.2, 6.1.1, 7.1.4).
+struct Point T { x: T, y: T }
+struct User { name: String }
+methods User { fn new(name: String) -> User { User { name } } }
+fn square_plus_one<T: Numeric>(x: T) -> T { x * x + 1 }
+fn check<T>(n: T) -> !T { n }
+fn which(v: i32 | i64) -> String { v match { case _: i32 => "i32", case _: i64 => "i64" } }
+fn signed(v: u32 | i32) -> String { v match { case _: u32 => "u32", case _: i32 => "i32" } }
+fn kind(v: u8 | u16 | i32) -> String { v match { case _: u8 => "u8", case _: u16 => "u16", case _: i32 => "i32" } }
+fn port() -> !u16 { p: u16 := check(8080)!; p }
+
+fn main() -> void {
+  print([square_plus_one(3) as f64, square_plus_one(1.5)])
+  a := Point { x: 1.5, y: 2.5 }
+  print(Point { ...a, x: 5 })
+  print(port()!!)
+  small: u8 := check(8)!!
+  other: u8 := check(9) or { 3 }
+  print([kind(small), kind(other)])
+  print([which(5_i16), signed(5_i16), signed(5_u8), which(5_i64)])
+  total := 0
+  print(total)
+  total += 5_000_000_000_i64
+  print(total)
+  print(("Ann" |> User.new).name)
+}

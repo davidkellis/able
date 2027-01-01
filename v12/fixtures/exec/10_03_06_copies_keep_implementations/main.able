@@ -1,0 +1,41 @@
+## A copy of a container, and a functional update, keep the implementations
+## that the value was built with (spec 10.3.6).
+import able.std.{HashMap, HashSet}
+
+struct User { id: i32, email: String }
+derive Eq, Hash, Clone for User
+ByMail = impl Eq for User { fn eq(self: Self, o: Self) -> bool { self.email == o.email } }
+MailHash = impl Hash for User { fn hash(self: Self, h: Hasher) -> void { self.email.hash(h) } }
+
+interface Say for T { fn say(self: Self) -> String }
+impl Say for i32 { fn say(self: Self) -> String { "plain" } }
+Loud = impl Say for i32 { fn say(self: Self) -> String { "loud" } }
+struct Holder T where T: Say { v: T, n: i32 }
+methods Holder T {
+  fn new(v: T) -> Holder T { Holder { v: v, n: 0 } }
+  fn told(self: Self) -> String { self.v.say() }
+}
+
+fn user(id: i32) -> User { User { id: id, email: "a@x" } }
+
+fn main() -> void {
+  set: HashSet User := HashSet.new() using ByMail, MailHash
+  set.add(user(1))
+  for copy in [set.clone(), set.clone_shallow(), set.filter { u => u.id > 0 }] {
+    copy.add(user(2))
+    print(copy.len())
+  }
+  map: HashMap User i32 := HashMap.new() using ByMail, MailHash
+  map[user(1)] = 1
+  other := map.clone()
+  other[user(2)] = 2
+  print([map.len(), other.len()])
+  plain: HashSet User := HashSet.new()
+  plain.add(user(1))
+  plain.add(user(2))
+  print(plain.clone().len())
+
+  h := Holder.new(1) using Loud
+  print(Holder { ...h, v: 3 }.told())
+  print(Holder { v: 3, n: 1 }.told())
+}

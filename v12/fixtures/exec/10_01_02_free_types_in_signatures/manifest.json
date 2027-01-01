@@ -1,0 +1,17 @@
+{
+  "description": "free type names in interface signatures are type parameters of the method",
+  "expect": {
+    "stdout": [
+      "3",
+      "4",
+      "hi",
+      "hi!",
+      "1",
+      "in a bound",
+      "in a bound",
+      "key",
+      "true"
+    ],
+    "exit": 0
+  }
+}

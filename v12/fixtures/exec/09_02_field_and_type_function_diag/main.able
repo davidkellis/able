@@ -1,0 +1,5 @@
+struct Box { size: i32 }
+methods Box { fn #size() -> i32 { 42 } }
+struct Jar { size: i32 }
+struct Gen T { size: T }
+fn main() -> void { print(Jar.size); print(Gen.size) }

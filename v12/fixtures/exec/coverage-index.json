@@ -1383,5 +1383,14 @@
   {"id": "exec/10_02_05_implementation_for_a_union_runtime", "status": "seeded", "spec_sections": ["10.2.5", "10.2.8"], "focus": "an implementation for a union serves the union, not its members"},
   {"id": "exec/14_01_05_one_equality", "status": "seeded", "spec_sections": ["14.1.5", "10.2.2"], "focus": "a type has one equality; containers use Eq where it holds and PartialEq elsewhere"},
   {"id": "exec/14_01_05_one_equality_diag", "status": "seeded", "spec_sections": ["14.1.5", "10.2.2"], "focus": "a type has one equality; containers use Eq where it holds and PartialEq elsewhere"},
-  {"id": "exec/14_01_05_one_equality_runtime", "status": "seeded", "spec_sections": ["14.1.5", "10.2.2"], "focus": "a type has one equality; containers use Eq where it holds and PartialEq elsewhere"}
+  {"id": "exec/14_01_05_one_equality_runtime", "status": "seeded", "spec_sections": ["14.1.5", "10.2.2"], "focus": "a type has one equality; containers use Eq where it holds and PartialEq elsewhere"},
+  {"id": "exec/09_02_field_and_type_function", "status": "seeded", "spec_sections": ["9.2", "13.4"], "focus": "a field and a type-qualified function may share a name"},
+  {"id": "exec/09_02_field_and_type_function_runtime", "status": "seeded", "spec_sections": ["9.2", "6.10"], "focus": "a field and a type-qualified function may share a name in run-time code"},
+  {"id": "exec/09_02_field_and_type_function_diag", "status": "seeded", "spec_sections": ["9.2", "9.4"], "focus": "a type has no fields; a method may not have a field's name"},
+  {"id": "exec/10_03_06_copies_keep_implementations", "status": "seeded", "spec_sections": ["10.3.6", "4.5.2"], "focus": "clones and functional updates keep captured implementations"},
+  {"id": "exec/10_01_02_free_types_in_signatures", "status": "seeded", "spec_sections": ["10.1.2", "7.1.5"], "focus": "free type names in interface signatures are type parameters of the method"},
+  {"id": "exec/10_02_05_optional_type_implementation", "status": "seeded", "spec_sections": ["10.2.5", "4.6.2"], "focus": "an implementation for ?T serves every spelling; a named union has its own"},
+  {"id": "exec/10_02_05_optional_type_implementation_diag", "status": "seeded", "spec_sections": ["10.2.5"], "focus": "implementations of ?T and of a named union with nil do not serve each other"},
+  {"id": "exec/06_01_01_literals_take_the_needed_type", "status": "seeded", "spec_sections": ["4.5.2", "4.6.3", "5.1.2", "6.1.1", "7.1.4"], "focus": "literals beside type parameters, through propagation and in functional updates; numbers into unions"},
+  {"id": "exec/04_05_02_functional_update_types_diag", "status": "seeded", "spec_sections": ["4.5.2"], "focus": "a spread and an override of another type argument"}
 ]

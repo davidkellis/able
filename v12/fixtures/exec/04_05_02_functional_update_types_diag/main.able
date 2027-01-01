@@ -1,0 +1,6 @@
+struct Point T { x: T, y: T }
+fn main() -> void {
+  a := Point { x: 1.5, y: 2.5 }
+  n: i32 := 5
+  print(Point { ...a, x: n })
+}

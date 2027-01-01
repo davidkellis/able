@@ -1,0 +1,28 @@
+## A field and a type-qualified function may share a name: a value has the
+## field, the type has the function (spec 9.2).
+import able.collections.array
+
+struct Box { size: i32, make: i32 -> i32 }
+methods Box {
+  fn size() -> i32 { 42 }
+  fn make(n: i32) -> Box { Box { size: n, make: { x => x + n } } }
+}
+struct Pair T { left: T }
+methods Pair T { fn left(v: T) -> Pair T { Pair { left: v } } }
+
+fn main() -> void {
+  b := Box.make(3)
+  print(b.size)
+  print(Box.size())
+  print(b.make(1))
+  size := Box.size
+  print(size())
+  make := Box.make
+  print(make(5).size)
+  print(Pair.left("a").left)
+  left := Pair.left
+  print(left(7).left)
+  print([1, 2].map(Pair.left).map { p => p.left })
+  Box := b
+  print(Box.size)
+}

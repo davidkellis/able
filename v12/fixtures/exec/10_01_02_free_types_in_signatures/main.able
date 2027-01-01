@@ -1,0 +1,17 @@
+## A free type name in an interface's signature is a type parameter of that
+## method, with a type of its own at each call (spec 7.1.5, 10.1.2).
+interface Printer for T { fn show(self: Self, x: A) -> A }
+interface Tagged K { fn tag(self: Self, key: K, x: A, xs: Array B) -> B }
+struct Loud {}
+impl Printer for Loud { fn show(self: Self, x: A) -> A { print(x); x } }
+impl Tagged String for Loud { fn tag(self: Self, key: String, x: A, xs: Array B) -> B { print(key); xs[0]!! } }
+
+fn both<T: Printer>(p: T) -> String { p.show(1); p.show("in a bound") }
+
+fn main() -> void {
+  l := Loud {}
+  print(l.show(3) + 1)
+  print(`${l.show("hi")}!`)
+  print(both(l))
+  print(l.tag("key", 1.5, [true]))
+}

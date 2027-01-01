@@ -1,0 +1,11 @@
+{
+  "description": "a field and a type-qualified function may share a name in run-time code",
+  "expect": {
+    "stdout": [
+      "1",
+      "42",
+      "42"
+    ],
+    "exit": 0
+  }
+}
