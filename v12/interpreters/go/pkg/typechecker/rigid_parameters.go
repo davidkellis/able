@@ -1,5 +1,7 @@
 package typechecker
 
+import "able/interpreter-go/pkg/ast"
+
 // A type parameter of the enclosing declaration stands for whatever type the
 // caller picks, so inside the body only a value of that same parameter has its
 // type (spec 4.1.5): `fn f<T>(x: T) -> T { 3 }` is an error in f, not in some
@@ -25,6 +27,12 @@ func (c *Checker) rejectsParameterValue(actual, expected Type, open map[string]b
 	if undecided || len(rigid) == 0 {
 		return false
 	}
+	// `Array U` is no `Array T` either.
+	eachTypeParameter(actual, func(name string) {
+		if !open[name] && c.typeParamInScope(name) {
+			rigid[name] = StructType{StructName: "type parameter " + name}
+		}
+	})
 	targets := c.valueAlternatives(expected, nil, 0)
 	for _, source := range c.valueAlternatives(actual, nil, 0) {
 		if !c.parameterValueFits(source, targets, rigid) {
@@ -121,6 +129,18 @@ func openCallParameters(fn FunctionType) map[string]bool {
 		eachTypeParameter(receiver.parameter, func(name string) { delete(open, name) })
 	}
 	return open
+}
+
+// closeInferredParameters removes the parameters whose arguments the call has
+// inferred: a name that is still there is one of the calling function's.
+func closeInferredParameters(open map[string]bool, params []GenericParamSpec, inferred []ast.TypeExpression) {
+	for i, param := range params {
+		if i < len(inferred) {
+			if _, unknown := inferred[i].(*ast.WildcardTypeExpression); !unknown {
+				delete(open, param.Name)
+			}
+		}
+	}
 }
 
 // argumentFits compares call arguments with the instantiated parameters of a

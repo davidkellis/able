@@ -57,7 +57,18 @@ func (c *Checker) refutableDeclarationDiagnostics(env *Environment, s *ast.Assig
 			Node:    s.Left,
 		}}
 	}
-	if c.conditionAssignments[s] || !c.patternRefutable(env, pattern, value, s.Right) {
+	if c.conditionAssignments[s] {
+		return nil
+	}
+	if !c.patternRefutable(env, pattern, value, s.Right) {
+		if typed, ok := pattern.(*ast.TypedPattern); ok && typed.TypeAnnotation != nil {
+			if annotation := c.resolveTypeReference(typed.TypeAnnotation); c.rejectsParameterValue(value, annotation, nil) {
+				return []Diagnostic{{
+					Message: fmt.Sprintf("typechecker: a value of type %s is no %s: the caller picks each type parameter", typeName(value), typeName(annotation)),
+					Node:    s.Left,
+				}}
+			}
+		}
 		return nil
 	}
 	if message := c.missingImplementationMessage(pattern, value); message != "" {

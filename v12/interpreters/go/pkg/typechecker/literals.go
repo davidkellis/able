@@ -751,6 +751,8 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		openParams := openCallParameters(fnType)
 		if len(explicitTypeArgs) > 0 {
 			openParams = nil // written arguments leave nothing to infer
+		} else {
+			closeInferredParameters(openParams, sourceCallTypeParameters(fnType), e.TypeArguments)
 		}
 		argMatches := c.argumentFitsCall(e, openParams)
 		argCount := len(argTypesForCheck)

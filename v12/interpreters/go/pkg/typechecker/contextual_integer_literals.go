@@ -282,5 +282,5 @@ func (c *Checker) literalCanAdopt(expr ast.Expression, want Type, elementLevel b
 			}
 		}
 	}
-	return elementLevel && typeAssignable(current, want)
+	return elementLevel && typeAssignable(current, want) && !c.rejectsParameterValue(current, want, nil)
 }
