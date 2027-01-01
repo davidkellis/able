@@ -41,7 +41,8 @@ public final class OpenSpawn {
         return new Site(type,lookup.lookupClass(),DynGenerics.request(lookup.lookupClass(),request),name.equals("prepareGeneric"));
     }
 
-    private static final class Site extends MutableCallSite {
+    private static final class Site extends MutableCallSite implements CallCaches.Cache {
+        final CallCaches.Met met = new CallCaches.Met();
         final MethodHandle fallback;
         final int arity;
         final Class<?> caller;
@@ -55,13 +56,20 @@ public final class OpenSpawn {
             fallback = LINK.bindTo(this).asCollector(FieldValue[].class, arity).asType(type);
             setTarget(fallback);
         }
-        synchronized void publish(Object key, MethodHandle target) {
+        public CallCaches.Met met() { return met; }
+        public synchronized void forget() {
+            depth = 0;
+            setTarget(fallback);
+            MutableCallSite.syncAll(new MutableCallSite[]{this});
+        }
+        synchronized void publish(FieldValue callee, Object key, MethodHandle target) {
             MethodHandle previous = getTarget();
             if (depth == CACHE_LIMIT) { previous = fallback; depth = 0; }
             setTarget(MethodHandles.guardWithTest(MATCH.bindTo(key),
                 target,previous));
             depth++;
             MutableCallSite.syncAll(new MutableCallSite[]{this});
+            CallCaches.note(this,DynReferences.classes(callee));
         }
     }
 
@@ -77,12 +85,12 @@ public final class OpenSpawn {
             throw new KernelFailure("CallError","runtime callable is not generic");
         Object key = DynReferences.callKey(callee);
         MethodHandle target = polymorphic ? PolyCalls.target(site.caller,site.type(),site.request,true,callee,
-                next -> site.publish(key,next))
+                next -> site.publish(callee,key,next))
             : reference ? DynReferences.targetForValue(site.caller,site.type(),site.request,site.explicit,true,callee)
             : view == null ? null : view.prepareTarget(site.arity);
         if (target == null || !target.type().equals(site.type()))
             throw new KernelFailure("CallError", "runtime value has no applicable spawn signature");
-        site.publish(key,target);
+        site.publish(callee,key,target);
         return (Callable<?>)target.asSpreader(FieldValue[].class,site.arity).invokeExact(callee,arguments);
     }
 

@@ -115,31 +115,6 @@ public final class DynGenerics {
         final DynDeclarations.Snapshot snapshot;
         final Class<?> source;
         final List<Class<?>> owners;
-        private record Key(String request, String arguments, List<Class<?>> carriers) {}
-        private static final class Instances {
-            final LinkedHashMap<Key,FutureTask<Target>> values = new LinkedHashMap<>(16, 0.75f, true);
-            synchronized FutureTask<Target> obtain(Key key, FutureTask<Target> work) {
-                var previous = values.get(key);
-                if (previous != null) return previous;
-                values.put(key, work);
-                return work;
-            }
-            synchronized void trim() {
-                var entries = values.entrySet().iterator();
-                while (values.size() > 64 && entries.hasNext()) {
-                    if (entries.next().getValue().isDone()) entries.remove();
-                }
-            }
-            synchronized void discard(Key key, FutureTask<Target> work) {
-                values.remove(key, work);
-            }
-        }
-        final ClassValue<Instances> instances = new ClassValue<>() {
-            protected Instances computeValue(Class<?> caller) {
-                return new Instances();
-            }
-        };
-
         Template(String pkg, String name, DynDeclarations.Snapshot snapshot,
                 Class<?> source, List<Class<?>> previousOwners) {
             if (snapshot == null) throw new IllegalStateException("generic definition lacks declarations");
@@ -156,47 +131,18 @@ public final class DynGenerics {
         public Target specialize(String request, String arguments, Class<?> caller, List<Class<?>> carriers) {
             if (request == null || request.isEmpty())
                 throw new IllegalStateException("dynimport " + pkg + "." + name + " needs a generic call context");
-            var cache = instances.get(caller);
-            var key = new Key(request, arguments, List.copyOf(carriers));
-            for (;;) {
-                var work = cache.obtain(key, new FutureTask<Target>(() -> {
-                    try { return compile(request, arguments, caller, key.carriers()); }
-                    catch (Exception failure) {
-                        if (Thread.currentThread().isInterrupted() && !(failure instanceof InterruptedException)) {
-                            var interrupted = new InterruptedException("dynamic compilation cancelled");
-                            interrupted.initCause(failure);
-                            throw interrupted;
-                        }
-                        throw failure;
-                    }
-                }));
-                work.run(); // Idempotent, outside the cache monitor.
-                try { return work.get(); }
-                catch (InterruptedException interrupted) {
-                    Thread.currentThread().interrupt();
-                    throw new IllegalStateException("dynamic specialization interrupted");
-                } catch (ExecutionException failure) {
-                    Throwable cause = failure.getCause();
-                    if (cause instanceof InterruptedException) {
-                        cache.discard(key,work);
-                        if (!Thread.currentThread().isInterrupted()) continue;
-                        throw new IllegalStateException("dynamic specialization interrupted");
-                    }
-                    if (cause instanceof VirtualMachineError fatal) throw fatal;
-                    if (cause instanceof RuntimeException runtime) throw runtime;
-                    throw new IllegalStateException("dynamic specialization failed: " + cause.getMessage(), cause);
-                } finally { cache.trim(); }
-            }
+            return Specializations.of(caller).get(request, arguments, this, source, carriers,
+                () -> compile(request, arguments, caller, carriers),
+                (what, cause) -> new IllegalStateException("dynamic specialization " + what + (cause == null ? "" : ": " + cause.getMessage()), cause));
         }
 
         private Target compile(String request, String arguments, Class<?> caller, List<Class<?>> argumentOwners) throws Exception {
             Path jar = Dyn.compileSpecialization(snapshot, request, arguments, source);
-            boolean retained = false;
             try (var transaction = DynGlobals.begin()) {
                 var carriers = new ArrayList<>(owners);
                 carriers.add(caller);
                 carriers.addAll(argumentOwners);
-                Class<?> owner = Dyn.load(jar, pkg, carriers, source);
+                Class<?> owner = DynLoader.loadHelper(jar, pkg, carriers, source);
                 String entry = "$dynamic_generic_entry";
                 String declaration = Dyn.readABI(jar).get(entry);
                 if (declaration == null) throw new IllegalStateException("specialization lacks native export " + name);
@@ -207,12 +153,10 @@ public final class DynGenerics {
                     // Helper functions keep their live package bindings. Merely
                     // specializing must not publish a second namespace version.
                     if (owner.getClassLoader() instanceof DynLocals.Context context) context.markPublished();
-                    DynArtifacts.retain(owner,jar);
-                    retained = true;
                     return new Target(target, declaration.isEmpty() ? null : declaration, owner, entry);
                 }
                 throw new IllegalStateException("specialization lacks native method " + name);
-            } finally { if (!retained) DynArtifacts.remove(jar.getParent()); }
+            }
         }
     }
 }

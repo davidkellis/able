@@ -5,7 +5,6 @@ import java.lang.invoke.CallSite;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
-import java.lang.ref.Cleaner;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,29 +20,6 @@ import java.util.zip.ZipFile;
 public final class ScopedCalls {
     private ScopedCalls() {}
     private static final String sourcePath = "META-INF/able-jvm-scoped-program";
-    private static final Cleaner cleaner = Cleaner.create();
-    private record Key(String request, String arguments, List<Class<?>> owners) {}
-    private static final class Cache {
-        final LinkedHashMap<Key,FutureTask<DynGenerics.Target>> entries = new LinkedHashMap<>(16,0.75f,true);
-        synchronized FutureTask<DynGenerics.Target> obtain(Key key, FutureTask<DynGenerics.Target> work) {
-            FutureTask<DynGenerics.Target> previous = entries.get(key);
-            if (previous != null) return previous;
-            entries.put(key,work);
-            return work;
-        }
-        synchronized void trim() {
-            var iterator = entries.entrySet().iterator();
-            while (entries.size() > 64 && iterator.hasNext())
-                if (iterator.next().getValue().isDone()) iterator.remove();
-        }
-        synchronized void discard(Key key, FutureTask<DynGenerics.Target> task) {
-            if (entries.get(key) == task) entries.remove(key);
-        }
-    }
-    private static final ClassValue<Cache> caches = new ClassValue<>() {
-        protected Cache computeValue(Class<?> owner) { return new Cache(); }
-    };
-
     public static CallSite bootstrap(MethodHandles.Lookup caller, String name, MethodType type, String request) {
         boolean prepare = name.equals("prepare");
         if ((!name.equals("call") && !prepare) || type.returnType() != (prepare ? java.util.concurrent.Callable.class : FieldValue.class) || type.parameterCount() == 0
@@ -77,42 +53,14 @@ public final class ScopedCalls {
     }
 
     static DynGenerics.Target specialize(MethodHandles.Lookup owner, String request, String arguments, List<Class<?>> owners) {
-        Cache cache = caches.get(owner.lookupClass());
-        Key key = new Key(request,arguments,List.copyOf(owners));
-        for (;;) {
-            FutureTask<DynGenerics.Target> work = cache.obtain(key,new FutureTask<>(() -> {
-                try { return compile(owner,key); }
-                catch (Exception failure) {
-                    if (Thread.currentThread().isInterrupted() && !(failure instanceof InterruptedException)) {
-                        var interrupted = new InterruptedException("scoped compilation cancelled");
-                        interrupted.initCause(failure);
-                        throw interrupted;
-                    }
-                    throw failure;
-                }
-            }));
-            work.run();
-            try { return work.get(); }
-            catch (InterruptedException failure) {
-                Thread.currentThread().interrupt();
-                throw new KernelFailure("CallError","call interrupted while it was being compiled");
-            } catch (ExecutionException failure) {
-                Throwable cause = failure.getCause();
-                if (cause instanceof InterruptedException) {
-                    cache.discard(key,work);
-                    // Another caller may still need the shared specialization.
-                    if (!Thread.currentThread().isInterrupted()) continue;
-                    throw new KernelFailure("CallError","call interrupted while it was being compiled");
-                }
-                if (cause instanceof VirtualMachineError fatal) throw fatal;
-                if (cause instanceof RuntimeException runtime) throw runtime;
-                throw new KernelFailure("CallError",cause.getMessage());
-            } finally { cache.trim(); }
-        }
+        Class<?> program = owner.lookupClass();
+        return Specializations.of(program).get(request,arguments,program,program,owners,
+            () -> compile(owner,request,arguments,owners),
+            (what, cause) -> new KernelFailure("CallError",cause == null ? "call interrupted while it was being compiled" : cause.getMessage()));
     }
 
-    private static DynGenerics.Target compile(MethodHandles.Lookup owner, Key key) throws Exception {
-        Class<?> helper = helper(owner,null,key.request(),key.arguments(),key.owners());
+    private static DynGenerics.Target compile(MethodHandles.Lookup owner, String request, String arguments, List<Class<?>> owners) throws Exception {
+        Class<?> helper = helper(owner,null,request,arguments,owners);
         String entry = "$dynamic_generic_entry";
         String declaration = Dyn.readABI(Path.of(helper.getProtectionDomain().getCodeSource().getLocation().toURI())).get(entry);
         if (declaration == null) throw new IOException("scoped helper lacks its native export");
@@ -159,9 +107,8 @@ public final class ScopedCalls {
                 throw new KernelFailure("CallError",DynCompiler.message(compiled.output()));
             var carriers = new ArrayList<>(owners);
             carriers.add(owner.lookupClass());
-            Class<?> helper = Dyn.loadScoped(jar,carriers,owner,source,classes);
-            cleaner.register(helper.getClassLoader(),() -> remove(directory));
             retained = true;
+            Class<?> helper = DynLoader.loadScoped(jar,carriers,owner,source,classes);
             return helper;
         } finally { if (!retained) remove(directory); }
     }

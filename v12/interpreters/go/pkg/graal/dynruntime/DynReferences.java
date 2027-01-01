@@ -49,6 +49,13 @@ public final class DynReferences {
         Bound binding=(Bound)value.value;
         return new BoundKey(sourceKey(binding.source()),binding.shape());
     }
+    /** The classes that a call site keeps when it links a call of this value. */
+    static Object[] classes(FieldValue value) {
+        FieldValue callee = value.operations() instanceof BoundView ? ((Bound)value.value).source() : value;
+        Class<?> caller = callee.operations() instanceof Reference reference ? reference.caller : null;
+        Class<?> owner = callee.value instanceof DynSpawns.Target target ? target.owner() : null;
+        return new Object[] {callee.value,callee.operations(),caller,owner};
+    }
     static boolean matchesKey(Object expected, FieldValue value) {
         if (expected instanceof Class<?> type) return PolyCalls.isCallable(value) && value.value.getClass()==type;
         if (!(expected instanceof BoundKey key)) return value.operations()==expected;

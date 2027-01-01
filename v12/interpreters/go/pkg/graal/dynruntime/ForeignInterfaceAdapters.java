@@ -48,7 +48,8 @@ public final class ForeignInterfaceAdapters {
 
     // Captured conformance is immutable class metadata. Neither a newly visible
     // impl nor a package replacement can change it for an existing view class.
-    private static final class ProofSite {
+    private static final class ProofSite implements CallCaches.Cache {
+        final CallCaches.Met met = new CallCaches.Met();
         final MutableCallSite site;
         final String identity;
         final IdentityHashMap<Class<?>, Boolean> linked = new IdentityHashMap<>();
@@ -56,6 +57,13 @@ public final class ForeignInterfaceAdapters {
         ProofSite(String identity) {
             this.identity = identity;
             site = new MutableCallSite(proofResolver.bindTo(this));
+        }
+        public CallCaches.Met met() { return met; }
+        public synchronized void forget() {
+            linked.clear();
+            count = 0;
+            site.setTarget(proofResolver.bindTo(this));
+            MutableCallSite.syncAll(new MutableCallSite[] {site});
         }
         boolean resolve(FieldValue value) {
             boolean present = ForeignInterfaces.captures(value, identity);
@@ -69,13 +77,15 @@ public final class ForeignInterfaceAdapters {
                 site.setTarget(MethodHandles.guardWithTest(test, result, site.getTarget()));
                 linked.put(source, present);
                 count = linked.size();
+                CallCaches.note(this, source);
                 MutableCallSite.syncAll(new MutableCallSite[] {site});
             }
             return present;
         }
     }
 
-    private static final class Site {
+    private static final class Site implements CallCaches.Cache {
+        final CallCaches.Met met = new CallCaches.Met();
         final MutableCallSite site;
         final String identity;
         final String scope;
@@ -92,6 +102,13 @@ public final class ForeignInterfaceAdapters {
             this.target = target;
             this.caller = caller;
             site = new MutableCallSite(resolver.bindTo(this));
+        }
+        public CallCaches.Met met() { return met; }
+        public synchronized void forget() {
+            linked.clear();
+            count = 0;
+            site.setTarget(resolver.bindTo(this));
+            MutableCallSite.syncAll(new MutableCallSite[] {site});
         }
 
         ForeignInterfaces.Selection resolve(FieldValue value) {
@@ -110,6 +127,7 @@ public final class ForeignInterfaceAdapters {
                 site.setTarget(MethodHandles.guardWithTest(test, fast, site.getTarget()));
                 linked.put(source, fast);
                 count = linked.size();
+                CallCaches.note(this, source);
                 MutableCallSite.syncAll(new MutableCallSite[] {site});
             }
             return selection;

@@ -3,6 +3,7 @@ package able.prog;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.concurrent.ConcurrentHashMap;
@@ -10,28 +11,34 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Source metadata is read only on publication or an uncaught error. */
 public final class Diagnostics {
     private Diagnostics() {}
-    private static final ConcurrentHashMap<String, String[]> sources = new ConcurrentHashMap<>();
+    // The programs by the names of their loaders, which stack frames give.
+    private static final ConcurrentHashMap<String, WeakReference<Class<?>>> programs = new ConcurrentHashMap<>();
 
     public static void register(Class<?> program) {
-        sources.computeIfAbsent(loaderName(NativeImage.IMAGE || program.getClassLoader() == null ? null : program.getClassLoader().getName()), ignored -> {
-            ArrayList<String> positions = new ArrayList<>();
-            positions.add("");
-            // A parent-first resource lookup could select another artifact's
-            // unrelated numeric site IDs. Read the defining JAR directly.
-            try {
-                try (var input = sites(program);
-                     var reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
-                    if (!"ABLE-SOURCE-SITES-1".equals(reader.readLine())) return new String[0];
-                    for (String line; (line = reader.readLine()) != null;) {
-                        // "#CLASS" begins the sites of a class that numbers its own.
-                        positions.add(line.startsWith("#") ? line : new String(Base64.getDecoder().decode(line), StandardCharsets.UTF_8));
-                    }
-                }
-            } catch (Exception unavailable) {
-                return new String[0];
+        programs.values().removeIf(known -> known.get() == null);
+        programs.putIfAbsent(loaderName(NativeImage.IMAGE || program.getClassLoader() == null ? null : program.getClassLoader().getName()), new WeakReference<>(program));
+    }
+
+    /** The source positions of a program by site number, or null. */
+    private static String[] positions(String loader) {
+        var known = programs.get(loader);
+        Class<?> program = known == null ? null : known.get();
+        if (program == null) return null;
+        ArrayList<String> positions = new ArrayList<>();
+        positions.add("");
+        // A parent-first resource lookup could select another artifact's
+        // unrelated numeric site IDs. Read the defining JAR directly.
+        try (var input = sites(program);
+             var reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
+            if (!"ABLE-SOURCE-SITES-1".equals(reader.readLine())) return null;
+            for (String line; (line = reader.readLine()) != null;) {
+                // "#CLASS" begins the sites of a class that numbers its own.
+                positions.add(line.startsWith("#") ? line : new String(Base64.getDecoder().decode(line), StandardCharsets.UTF_8));
             }
-            return positions.toArray(String[]::new);
-        });
+        } catch (Exception unavailable) {
+            return null;
+        }
+        return positions.toArray(String[]::new);
     }
 
     // A native executable has one program and no loaders to tell apart.
@@ -55,11 +62,12 @@ public final class Diagnostics {
             return;
         }
         boolean first = true;
+        var known = new java.util.HashMap<String, String[]>();
         for (StackTraceElement frame : error.getStackTrace()) {
             if ((!ProgramParts.programClass(frame.getClassName()) &&
                  !frame.getClassName().startsWith("able.prog.Program$ArgumentProfile$")) ||
                 frame.getMethodName().equals("main")) continue;
-            String[] positions = sources.get(loaderName(frame.getClassLoaderName()));
+            String[] positions = known.computeIfAbsent(loaderName(frame.getClassLoaderName()), Diagnostics::positions);
             int site = frame.getLineNumber();
             if (positions == null || site <= 0 || site >= positions.length) continue;
             site += Math.max(0, java.util.Arrays.asList(positions).indexOf("#" + frame.getClassName()));

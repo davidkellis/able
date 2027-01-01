@@ -507,7 +507,7 @@ func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) 
 		unit.WriteString(record.source + "\n")
 		origins[record.key] = record.origin
 	}
-	unit.WriteString(dynamicVariableReaders(module))
+	unit.WriteString(dynamicVariableReaders(module, prior.globals))
 	for _, fragment := range immediate {
 		unit.WriteString(fragment + "\n")
 	}

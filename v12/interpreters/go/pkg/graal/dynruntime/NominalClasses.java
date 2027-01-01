@@ -3,6 +3,7 @@ package able.prog;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
+import java.lang.ref.WeakReference;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -25,18 +26,23 @@ public final class NominalClasses {
     private static final String metadata = "META-INF/able-jvm-interface-proofs";
     private static final ClassValue<Artifact> parents = new ClassValue<>() {
         protected Artifact computeValue(Class<?> anchor) {
-            return new Artifact(anchor.getProtectionDomain().getCodeSource().getLocation());
+            return new Artifact(anchor.getProtectionDomain().getCodeSource().getLocation(), !(anchor.getClassLoader() instanceof DynLoader.ChildFirst));
         }
     };
     /** The archive a class comes from, read once for all classes of a program. */
     private static Artifact artifact(Class<?> type) {
+        Class<?> program = program(type);
+        return program.getClassLoader() instanceof DynLoader.ChildFirst own ? own.nominals().local : parents.get(program);
+    }
+    /** The Program of the archive that a class comes from, or the class itself when it comes alone. */
+    static Class<?> program(Class<?> type) {
         try {
             Class<?> program = Class.forName("able.prog.Program", false, type.getClassLoader());
             if (type.getClassLoader() == program.getClassLoader()
                     && type.getProtectionDomain().getCodeSource().getLocation().equals(program.getProtectionDomain().getCodeSource().getLocation()))
-                return parents.get(program);
+                return program;
         } catch (ClassNotFoundException | LinkageError alone) { }
-        return parents.get(type);
+        return type;
     }
     private static boolean digest(String text) {
         if (text.length() != 64) return false;
@@ -48,13 +54,29 @@ public final class NominalClasses {
     }
     private static final class Artifact {
         final URL source;
+        private final Contents kept; // of the program itself, whose file may change while it runs
+        private WeakReference<Contents> read = new WeakReference<>(null);
+        Artifact(URL source, boolean keep) {
+            this.source = source;
+            kept = keep ? new Contents(source) : null;
+        }
+        /** Read again when needed: a loaded package seldom meets new classes after its start. */
+        synchronized Contents contents() {
+            if (kept != null) return kept;
+            Contents known = read.get();
+            if (known == null) read = new WeakReference<>(known = new Contents(source));
+            return known;
+        }
+    }
+    private static final class Contents {
+        final URL source;
         final Map<String, Candidate> candidates = new HashMap<>();
         final Map<String, byte[]> images = new HashMap<>();
         String codeContext;
         final Set<String> libraryCallers = new HashSet<>(); // classes that call only library functions of Program
         String library = "";
         final Map<String, String> sharedCallers = new HashMap<>(); // what else calls Program, and the sources of the functions
-        Artifact(URL source) {
+        Contents(URL source) {
             this.source = source;
             try (ZipFile archive = open()) {
                 var context = archive.getEntry("META-INF/able-jvm-code-context");
@@ -112,7 +134,7 @@ public final class NominalClasses {
             types.add(method.getReturnType());
             for (Class<?> type : types) {
                 if (!type.isPrimitive() && type.getClassLoader() != null
-                        && artifact(type).candidates.containsKey(type.getName())) owners.add(type);
+                        && artifact(type).contents().candidates.containsKey(type.getName())) owners.add(type);
             }
         }
         return owners.stream().sorted(java.util.Comparator.comparing(Class::getName)).toList();
@@ -129,7 +151,7 @@ public final class NominalClasses {
 
     public NominalClasses(URL source, Class<?> anchor, ClassLoader parent, Set<String> runtime,
             Map<String, Class<?>> sharedArrays) {
-        this(new Artifact(source), anchor, parent, runtime, sharedArrays, false);
+        this(new Artifact(source, false), anchor, parent, runtime, sharedArrays, false);
     }
 
     /** The same archive's classes, looked up in another anchor's program. */
@@ -166,7 +188,7 @@ public final class NominalClasses {
     }
 
     public synchronized Map<String, Class<?>> sharedGraph(String name) {
-        if (!local.candidates.containsKey(name) || rejected.contains(name)) return null;
+        if (!local.contents().candidates.containsKey(name) || rejected.contains(name)) return null;
         try {
             if (requiresOriginal(name)) {
                 if (linked) return null; // equal images can belong to different definitions
@@ -176,11 +198,11 @@ public final class NominalClasses {
                 return graph;
             }
             Set<String> pending = new HashSet<>();
-            if (!verify(name, pending, inherited)) { rejected.add(name); return null; }
+            if (!verify(name, pending, inherited.contents())) { rejected.add(name); return null; }
             Class<?> result = Class.forName(name, false, parent);
             var source = result.getProtectionDomain().getCodeSource();
             if (source == null) return null;
-            Artifact actual = artifact(result);
+            Contents actual = artifact(result).contents();
             Set<String> verified = new HashSet<>();
             if (!verify(name, verified, actual)) return null;
             Map<String, Class<?>> graph = new HashMap<>();
@@ -194,8 +216,19 @@ public final class NominalClasses {
         } catch (Exception | LinkageError exc) { rejected.add(name); return null; }
     }
 
+    /**
+     * Whether this archive's program can need the archive of type: always, when
+     * type only stands for its archive; else when the program has the class too.
+     */
+    boolean uses(Class<?> type) {
+        Candidate theirs = artifact(type).contents().candidates.get(type.getName());
+        if (theirs == null) return true;
+        Candidate mine = local.contents().candidates.get(type.getName());
+        return mine != null && (mine.reference() || mine.sameImage(theirs));
+    }
+
     public boolean requiresOriginal(String name) {
-        Candidate value = local.candidates.get(name);
+        Candidate value = local.contents().candidates.get(name);
         return value != null && value.reference();
     }
 
@@ -209,8 +242,8 @@ public final class NominalClasses {
         if (sharedArrays.containsKey(name)) return sharedArrays.get(name) == value;
         Class<?> previous = graph.get(name);
         if (previous != null) return previous == value;
-        Candidate expected = local.candidates.get(name);
-        Artifact actual = artifact(value);
+        Candidate expected = local.contents().candidates.get(name);
+        Contents actual = artifact(value).contents();
         Candidate defined = actual.candidates.get(name);
         if (expected == null || !expected.sameImage(defined) || defined.reference()
                 || !digest(actual.image(name)).equals(expected.digest())) return false;
@@ -237,15 +270,15 @@ public final class NominalClasses {
         for (var constructor : value.getDeclaredConstructors())
             dependencies.addAll(java.util.List.of(constructor.getParameterTypes()));
         for (Class<?> type : dependencies)
-            if (local.candidates.containsKey(type.getName()) && !originalGraph(type, graph)) return false;
+            if (local.contents().candidates.containsKey(type.getName()) && !originalGraph(type, graph)) return false;
         return true;
     }
 
     private boolean verifiedOwner(String name, Class<?> value) throws Exception {
         Class<?> array = sharedArrays.get(name);
         if (array != null) return array == value;
-        Candidate expected = local.candidates.get(name);
-        Artifact owner = artifact(value);
+        Candidate expected = local.contents().candidates.get(name);
+        Contents owner = artifact(value).contents();
         return expected != null && borrowable(expected, owner.candidates.get(name))
             && digest(owner.image(name)).equals(expected.digest());
     }
@@ -257,20 +290,21 @@ public final class NominalClasses {
         return mine.equals(theirs) || mine.reference() && theirs != null && !theirs.reference() && mine.sameImage(theirs);
     }
 
-    private boolean verify(String name, Set<String> pending, Artifact ancestor) throws Exception {
+    private boolean verify(String name, Set<String> pending, Contents ancestor) throws Exception {
         if (runtime.contains(name) || !name.startsWith("able.prog.")) return true;
+        Contents own = local.contents();
         if (name.equals("able.prog.Program") || name.startsWith("able.prog.Program$"))
-            return local.codeContext != null && local.codeContext.equals(ancestor.codeContext);
+            return own.codeContext != null && own.codeContext.equals(ancestor.codeContext);
         if (pending.contains(name)) return true;
-        Candidate mine = local.candidates.get(name), theirs = ancestor.candidates.get(name);
+        Candidate mine = own.candidates.get(name), theirs = ancestor.candidates.get(name);
         if (mine == null || !borrowable(mine, theirs)) return false;
-        byte[] bytes = local.image(name);
+        byte[] bytes = own.image(name);
         if (!digest(bytes).equals(mine.digest()) || !digest(ancestor.image(name)).equals(mine.digest())) return false;
         pending.add(name);
         // Equal functions of the library or of source packages can run in either Program.
-        boolean library = linked && local.library.equals(ancestor.library)
-            && local.libraryCallers.contains(name) && ancestor.libraryCallers.contains(name)
-            || local.sharedCallers.containsKey(name) && local.sharedCallers.get(name).equals(ancestor.sharedCallers.get(name));
+        boolean library = linked && own.library.equals(ancestor.library)
+            && own.libraryCallers.contains(name) && ancestor.libraryCallers.contains(name)
+            || own.sharedCallers.containsKey(name) && own.sharedCallers.get(name).equals(ancestor.sharedCallers.get(name));
         for (String dependency : dependencies(bytes)) {
             if (library && (dependency.equals("able.prog.Program") || dependency.startsWith("able.prog.Program$"))) continue;
             if (!verify(dependency, pending, ancestor)) return false;

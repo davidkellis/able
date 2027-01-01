@@ -140,7 +140,7 @@ func compileSourcePackageBody(name, contextEntry string) ([]byte, error) {
 			}
 		}
 	}
-	if source := dynamicVariableReaders(entry.AST); source != "" {
+	if source := dynamicVariableReaders(entry.AST, nil); source != "" {
 		readers, err := mp.ParseModule([]byte(source))
 		if err != nil {
 			return nil, err

@@ -15,6 +15,9 @@ public final class DynLocals {
         boolean published();
         void markPublished();
         List<Class<?>> declarationOwners();
+        /** Whether another version of its package has replaced this program, or the one it was compiled for. */
+        boolean ended();
+        void end();
     }
     private static final ConcurrentHashMap<String,Dyn.Symbol> symbols = new ConcurrentHashMap<>();
     private static final ClassValue<Map<String,String>> declarations = new ClassValue<>() {
@@ -96,6 +99,16 @@ public final class DynLocals {
     private static final ConcurrentHashMap<String,Set<String>> publishedNames = new ConcurrentHashMap<>();
     private record Definition(MethodHandle target, String shape) {}
 
+    /** The programs whose functions the package's names stand for. */
+    static List<Class<?>> owners(String pkg) {
+        var result = new java.util.ArrayList<Class<?>>();
+        for (String name : publishedNames.getOrDefault(pkg,Set.of())) {
+            Dyn.Symbol symbol = symbols.get(pkg+"."+name);
+            if (symbol != null && symbol.owner() != null) result.add(symbol.owner());
+        }
+        return result;
+    }
+
     static final class Publication {
         private final Class<?> owner;
         private final Context context;
@@ -115,7 +128,7 @@ public final class DynLocals {
                 if (current.containsKey(name) || replaced != null && !replaced.contains(name)) continue;
                 next.remove(name);
                 Dyn.Symbol symbol = symbols.get(pkg+"."+name);
-                if (symbol != null) symbol.update(null,null,owner);
+                if (symbol != null) symbol.update(null,null,null);
             }
             next.addAll(current.keySet());
             publishedNames.put(pkg,Set.copyOf(next));

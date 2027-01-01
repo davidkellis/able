@@ -15,7 +15,9 @@ import java.util.zip.ZipFile;
 
 /** Cold source acquisition; published call sites bypass this class entirely. */
 public final class DynSource {
-    private static final ConcurrentHashMap<Class<?>, Optional<Context>> contexts = new ConcurrentHashMap<>();
+    private static final ClassValue<Optional<Context>> contexts = new ClassValue<>() {
+        protected Optional<Context> computeValue(Class<?> caller) { return Optional.ofNullable(readContext(caller)); }
+    };
     private static final ConcurrentHashMap<String, Load> loads = new ConcurrentHashMap<>();
     private record Context(String entry, String pkg, boolean withTests) {}
     private record Load(Thread owner, CompletableFuture<Void> done) {}
@@ -32,8 +34,7 @@ public final class DynSource {
     }
 
     private static Context sourceContext(Class<?> caller) {
-        return caller == null ? null : contexts.computeIfAbsent(caller,
-            key -> Optional.ofNullable(readContext(key))).orElse(null);
+        return caller == null ? null : contexts.get(caller).orElse(null);
     }
 
     static void arguments(List<String> command, Class<?> caller) {

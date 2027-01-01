@@ -12,8 +12,6 @@ import java.lang.invoke.MutableCallSite;
 import java.lang.invoke.SwitchPoint;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.net.URL;
-import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -54,6 +52,11 @@ public final class Dyn {
 		final ConcurrentHashMap<String, ForeignInterfaces.ProofHint> proofs = new ConcurrentHashMap<>();
 		DynDeclarations.Snapshot snapshot;
 		Map<String, Class<?>> typeOwners = Map.of();
+		// What the package's programs have published, and those programs: all
+		// that are not ended.
+		final Set<String> published = new HashSet<>();
+		final List<java.lang.ref.WeakReference<DynLocals.Context>> versions = new ArrayList<>();
+		Set<String> globals = Set.of();
 		final java.util.LinkedHashMap<String, Class<?>> globalOwners = new java.util.LinkedHashMap<>();
         List<Class<?>> carrierOwners = List.of();
         List<Class<?>> owners() {
@@ -70,7 +73,7 @@ public final class Dyn {
 
 	private static volatile SwitchPoint interfaceProofs = new SwitchPoint();
 	static SwitchPoint interfaceProofs() { return interfaceProofs; }
-	private static synchronized void changedInterfaceProofs() {
+	static synchronized void changedInterfaceProofs() {
 		SwitchPoint previous = interfaceProofs;
 		interfaceProofs = new SwitchPoint();
 		SwitchPoint.invalidateAll(new SwitchPoint[] {previous});
@@ -82,13 +85,13 @@ public final class Dyn {
 	}
 
 	static void publishInterfaceProof(String pkg, String key, ForeignInterfaces.ProofHint proof) {
-		var previous = imports.computeIfAbsent(pkg, name -> new ImportContext()).proofs.put(key, proof);
-		if (!proof.equals(previous)) changedInterfaceProofs();
+		imports.computeIfAbsent(pkg, name -> new ImportContext()).proofs.put(key, proof);
 	}
 
 	static List<ForeignInterfaces.ProofHint> interfaceProofHints() {
 		List<ForeignInterfaces.ProofHint> sources = new ArrayList<>();
 		for (ImportContext context : imports.values()) {
+			context.proofs.values().removeIf(ForeignInterfaces.ProofHint::gone);
 			sources.addAll(context.proofs.values());
 		}
 		return sources;
@@ -198,6 +201,7 @@ public final class Dyn {
 				context.snapshot = next;
 				context.typeOwners = selectedTypes.owners();
 				if (next != null) declarationOwners.put(destination, new DynDeclarationImports.Owner(next, program));
+				endVersions(destination, context, program);
 				return program;
 			}
 		} catch (RuntimeException exc) {
@@ -315,6 +319,8 @@ public final class Dyn {
 
 	/** Exported name of a method that a package's implementations give to values. */
 	private static final String IMPLEMENTATION = "$impl$";
+	/** Prefix of the compiled methods of implementations. */
+	private static final String IMPLEMENTATION_BODY = "impl_";
 
 	/**
 	 * A method that the implementations of the value's own package give it, for
@@ -387,7 +393,20 @@ public final class Dyn {
 					MethodType.methodType(MethodHandle.class, Site.class));
 			} catch (ReflectiveOperationException exc) { throw new ExceptionInInitializerError(exc); }
 		}
-		private final HashMap<Site, MutableCallSite> sites = new HashMap<>();
+		// A site belongs to the class that it is linked in, or to the function
+		// value that calls it, and refers to its key: neither map entry keeps
+		// it, or a retired importer's classes, loaded.
+		private final java.util.WeakHashMap<Site, java.lang.ref.WeakReference<OwnedSite>> sites = new java.util.WeakHashMap<>();
+		private OwnedSite site(Site key) {
+			var known = sites.get(key);
+			return known == null ? null : known.get();
+		}
+		private OwnedSite site(Site key, MethodHandle target) {
+			var site = new OwnedSite(key, target);
+			sites.remove(key); // an equal key would stay, and go without this site
+			sites.put(key, new java.lang.ref.WeakReference<>(site));
+			return site;
+		}
         private static final class OwnedSite extends MutableCallSite {
             final Site site;
             final DynReferences.ValuePlan value;
@@ -396,8 +415,6 @@ public final class Dyn {
         }
         private final List<java.lang.ref.WeakReference<OwnedSite>> ownedSites = new ArrayList<>();
 
-        // The defining constant pool owns these sites and their caller classes.
-        // A namespace must not keep every retired importing loader alive.
         synchronized CallSite linkOwned(MethodType type, String mode, Class<?> caller) {
             if (mode.equals("reference")) {
                 var capture=linkOwned(MethodType.methodType(DynSpawns.Target.class),"capture",caller).dynamicInvoker();
@@ -419,9 +436,11 @@ public final class Dyn {
         }
 
         private MutableCallSite[] retargetSites() {
-            var changed = new ArrayList<MutableCallSite>(sites.values());
             // Retargeting a reference can add its capture site to the map.
-            for (var entry : List.copyOf(sites.entrySet())) entry.getValue().setTarget(targetFor(entry.getKey()));
+            var linked = new ArrayList<OwnedSite>();
+            for (var reference : sites.values()) if (reference.get() instanceof OwnedSite site) linked.add(site);
+            for (OwnedSite site : linked) site.setTarget(targetFor(site.site));
+            var changed = new ArrayList<MutableCallSite>(linked);
             var iterator = ownedSites.iterator();
             while (iterator.hasNext()) {
                 OwnedSite site=iterator.next().get();
@@ -455,12 +474,8 @@ public final class Dyn {
 
 		synchronized CallSite link(MethodType type, String mode, Class<?> caller, DynGenerics.Request request) {
 			Site key = new Site(type, mode, caller, request);
-			MutableCallSite call = sites.get(key);
-			if (call == null) {
-				call = new MutableCallSite(targetFor(key));
-				sites.put(key, call);
-			}
-			return call;
+			OwnedSite call = site(key);
+			return call == null ? site(key, targetFor(key)) : call;
 		}
 
         synchronized CallSite linkInitial(MethodType type, String mode, Class<?> caller,
@@ -470,7 +485,8 @@ public final class Dyn {
                 return new ConstantCallSite(MethodHandles.constant(FieldValue.class, DynReferences.reference(this, capture, caller)).asType(type));
             }
             Site key = new Site(type, mode, caller, null);
-            return sites.computeIfAbsent(key, site -> new MutableCallSite(targetFor(site, initial, shape, owner)));
+            OwnedSite call = site(key);
+            return call == null ? site(key, targetFor(key, initial, shape, owner)) : call;
         }
 
 		synchronized void update(MethodHandle next, String ableShape, Class<?> owner) {
@@ -478,7 +494,7 @@ public final class Dyn {
 			if (next != null) reader = null;
 			target = next;
 			ambiguousShape = ableShape;
-			targetOwner = owner;
+			targetOwner = next == null ? null : owner;
 			MutableCallSite.syncAll(retargetSites());
 		}
 
@@ -573,11 +589,14 @@ public final class Dyn {
 				if (exported != null) return exported.link(site.type(), site.mode(), site.caller()).dynamicInvoker();
 			} catch (IllegalStateException absent) {}
 			synchronized (this) {
-				MutableCallSite call = sites.get(site);
 				if (reader != null) return targetFor(site);
-				call.setTarget(functionReference(site));
-				MutableCallSite.syncAll(new MutableCallSite[] {call});
-				return call.getTarget();
+				MethodHandle reference = functionReference(site);
+				MutableCallSite call = site(site);
+				if (call != null) {
+					call.setTarget(reference);
+					MutableCallSite.syncAll(new MutableCallSite[] {call});
+				}
+				return reference;
 			}
 		}
 
@@ -601,6 +620,9 @@ public final class Dyn {
 			dot = origin.lastIndexOf('.') + 1;
 			return symbols.computeIfAbsent(origin.substring(0, dot) + local.substring(0, start) + origin.substring(dot) + local.substring(end), Symbol::new);
 		}
+
+		/** The program whose function this name stands for, or null. */
+		synchronized Class<?> owner() { return targetOwner; }
 
 		private FieldValue method(Class<?> caller) {
 			return isMethod() ? reference(caller) : null;
@@ -691,7 +713,8 @@ public final class Dyn {
 					}
 					synchronized (this) {
 						if (template != current) continue;
-						MutableCallSite call = sites.get(site);
+						MutableCallSite call = site(site);
+						if (call == null) return adapted;
 						call.setTarget(adapted);
 						MutableCallSite.syncAll(new MutableCallSite[] {call});
 						return adapted;
@@ -709,7 +732,7 @@ public final class Dyn {
 					MethodHandle forward = exported.link(site.type(), site.mode(), site.caller(), request).dynamicInvoker();
 					synchronized (this) {
 						if (target != null || template != null || reader != null) continue;
-						MutableCallSite call = sites.get(site);
+						MutableCallSite call = site(site);
 						if (call != null) call.setTarget(forward);
 					}
 					return forward;
@@ -756,16 +779,23 @@ public final class Dyn {
 	private static void commitGlobals(ImportContext context, DynDeclarations.Snapshot next, Class<?> program) {
         context.carrierOwners = NominalClasses.signatureOwners(program);
 		if (next == null) return;
-		DynGlobals.release(context.globalOwners.keySet(), next.globals());
+		DynGlobals.release(context.globals, next.globals());
+		context.globals = next.globals();
 		context.globalOwners.keySet().retainAll(next.globals());
-		for (String key : next.globals()) context.globalOwners.putIfAbsent(key, program);
+		// A value whose type every program has needs no class of the program
+		// that declared the variable.
+		var loader = (DynLoader.ChildFirst) program.getClassLoader();
+		for (var variable : next.globalClasses().entrySet())
+			if (!variable.getValue().stream().allMatch(loader::common)) context.globalOwners.putIfAbsent(variable.getKey(), program);
 	}
 
 	private static Class<?> register(String pkg, Path jar, DynDeclarations.Snapshot snapshot, List<Class<?>> owners, Class<?> sourceOwner, String constructor) throws Exception {
 		try (var transaction = DynGlobals.begin()) {
 		HashMap<String, String> ambiguous = readABI(jar);
 		Map<String, DynGenerics.Export> generics = DynGenerics.exports(jar);
-		Class<?> program = load(jar, pkg, owners, sourceOwner);
+		Class<?> program = DynLoader.load(jar, pkg, owners, sourceOwner);
+		var version = (DynLocals.Context) program.getClassLoader();
+		List<Class<?>> kept = version.declarationOwners();
 		HashMap<String, MethodHandle> targets = new HashMap<>();
 		for (Method method : ProgramParts.declaredMethods(program)) {
 			if (!Modifier.isStatic(method.getModifiers())) {
@@ -784,12 +814,12 @@ public final class Dyn {
         local.publish();
 		// A definition can change a struct its literals already construct.
 		if (constructor == null) for (var entry : symbols.entrySet())
-			if (entry.getKey().startsWith(pkg + "." + CONSTRUCTOR)) entry.getValue().update(null, null, program);
+			if (entry.getKey().startsWith(pkg + "." + CONSTRUCTOR)) entry.getValue().update(null, null, null);
 		if (snapshot != null) {
 			for (String name : snapshot.functions()) {
 				if (name.equals("main") || targets.containsKey(name) || generics.containsKey(name)) continue;
 				Symbol previous = symbols.get(pkg + "." + name);
-				if (previous != null) previous.update(null, null, program);
+				if (previous != null) previous.update(null, null, null);
 			}
 		}
 		for (var entry : targets.entrySet()) {
@@ -800,15 +830,63 @@ public final class Dyn {
 			if (name.startsWith(READER))
 				symbols.computeIfAbsent(pkg + "." + name.substring(READER.length()), Symbol::new).updateVariable(symbol);
 		}
+		var published = new HashSet<String>();
+		for (String name : targets.keySet()) published.add(exported(name, constructor));
+		for (String name : generics.keySet()) published.add(exported(name, constructor));
 		for (String name : generics.keySet()) {
-			var template = new DynGenerics.Template(pkg, name, snapshot, program, owners);
+			var template = new DynGenerics.Template(pkg, name, snapshot, program, kept);
 			template.method = generics.get(name).method();
 			template.contracts = generics.get(name).contracts();
 			symbols.computeIfAbsent(pkg + "." + exported(name, constructor), Symbol::new).updateGeneric(template);
 		}
 		ForeignInterfaces.publish(pkg, program);
+		ImportContext context = imports.get(pkg);
+		if (constructor == null && snapshot != null) withdraw(pkg, context, published, snapshot);
+		context.published.addAll(published);
+		context.versions.add(new java.lang.ref.WeakReference<>(version));
 		return program;
 		}
+	}
+
+	/**
+	 * Every unit compiles the package's declarations again, so a name that the
+	 * last one lacks is of an earlier version: a method of a struct that has
+	 * changed since, say. Only variables and the functions that came with them
+	 * stay where they are.
+	 */
+	private static void withdraw(String pkg, ImportContext context, Set<String> current, DynDeclarations.Snapshot snapshot) {
+		for (var names = context.published.iterator(); names.hasNext();) {
+			String name = names.next();
+			if (current.contains(name) || snapshot.callables().contains(name)
+					|| name.startsWith(READER) && snapshot.variables().containsKey(name.substring(READER.length()))) continue;
+			names.remove();
+			Symbol symbol = symbols.get(pkg + "." + name);
+			if (symbol != null) symbol.update(null, null, null);
+			if (name.startsWith(IMPLEMENTATION_BODY)) symbols.remove(pkg + "." + name); // no source can name it
+		}
+	}
+
+	/** Ends the programs of a package that the current one uses nothing of. */
+	private static void endVersions(String pkg, ImportContext context, Class<?> program) {
+		var used = new HashSet<ClassLoader>();
+		used.add(program.getClassLoader());
+		for (Class<?> owner : ((DynLocals.Context) program.getClassLoader()).declarationOwners()) used.add(owner.getClassLoader());
+		for (Class<?> owner : context.owners()) used.add(owner.getClassLoader());
+		for (String name : context.published) {
+			Symbol symbol = symbols.get(pkg + "." + name);
+			if (symbol != null && symbol.owner() instanceof Class<?> owner) used.add(owner.getClassLoader());
+		}
+		DynLocals.owners(pkg).forEach(owner -> used.add(owner.getClassLoader()));
+		boolean ended = false;
+		for (var versions = context.versions.iterator(); versions.hasNext();) {
+			DynLocals.Context version = versions.next().get();
+			if (used.contains(version)) continue;
+			versions.remove();
+			if (version == null) continue;
+			version.end();
+			ended = true;
+		}
+		if (ended) CallCaches.ended();
 	}
 
 	// The compiled function of an exported name.
@@ -838,157 +916,6 @@ public final class Dyn {
 				ambiguous.put(fields[0], fields[1]);
 			}
 			return ambiguous;
-		}
-	}
-
-	private static Class<?> load(Path jar, String pkg) throws Exception {
-		return load(jar, pkg, List.of());
-	}
-	static Class<?> load(Path jar, String pkg, List<Class<?>> owners) throws Exception {
-		return load(jar,pkg,owners,null,null,null);
-	}
-	static Class<?> load(Path jar, String pkg, List<Class<?>> owners, Class<?> sourceOwner) throws Exception {
-        return load(jar,pkg,owners,null,sourceOwner,null);
-    }
-	static Class<?> loadScoped(Path jar, List<Class<?>> owners, MethodHandles.Lookup owner, byte[] expectedSource, Class<?> classes) throws Exception {
-		try (var archive = new ZipFile(jar.toFile())) {
-			var entry = archive.getEntry("META-INF/able-jvm-scoped-program");
-			if (entry == null || !java.util.Arrays.equals(expectedSource,archive.getInputStream(entry).readAllBytes()))
-				throw new IOException("scoped helper does not retain its owner's source");
-		}
-		String pkg = owner.lookupClass().getClassLoader() instanceof DynLocals.Context context ? context.ablePackage() : "";
-		return load(jar,pkg,owners,owner,owner.lookupClass(),classes);
-	}
-	private static Class<?> load(Path jar, String pkg, List<Class<?>> owners, MethodHandles.Lookup nativeOwner, Class<?> sourceOwner, Class<?> classes) throws Exception {
-		URL url = jar.toUri().toURL();
-		Class<?> program = LinkedLibraries.load(jar, libraries ->
-			new ChildFirst(url, Dyn.class.getClassLoader(), pkg, owners, libraries, classes).loadClass("able.prog.Program"));
-		if (nativeOwner != null) ScopedGlobals.bind(program,nativeOwner);
-        if (sourceOwner != null) NativeModules.bind(program,sourceOwner);
-		Diagnostics.register(program);
-		Replacements.loaded(program);
-		try { program.getMethod("$initialize").invoke(null); }
-        catch (java.lang.reflect.InvocationTargetException failure) {
-            Throwable cause = failure.getCause();
-            if (cause instanceof RuntimeException raised) throw raised;
-            if (cause instanceof java.lang.Error fatal) throw fatal;
-            throw failure;
-        }
-		return program;
-	}
-	private static final java.util.concurrent.atomic.AtomicLong loaderIDs = new java.util.concurrent.atomic.AtomicLong();
-
-	private static final class ChildFirst extends URLClassLoader implements DynLocals.Context {
-		private final Set<String> shared;
-		private final Map<String, Class<?>> sharedArrays;
-		private final NominalClasses nominals;
-		private final String pkg;
-        private final List<Class<?>> declarationOwners;
-        private volatile boolean published;
-		private final Class<?> generated; // the program whose generated classes this one uses
-		private final Set<String> generatedNames;
-		private final List<NominalClasses> globalNominals = new ArrayList<>(), linkedNominals = new ArrayList<>();
-		private final Map<String, Class<?>> globalClasses = new HashMap<>();
-
-		ChildFirst(URL url, ClassLoader parent, String pkg, List<Class<?>> owners, List<Class<?>> libraries, Class<?> generated) throws IOException {
-			super("able-dynamic-" + loaderIDs.incrementAndGet(), new URL[] {url}, parent);
-			var runtime = RuntimeABI.shared(url);
-			shared = runtime.classes();
-			sharedArrays = runtime.arrays();
-			nominals = new NominalClasses(url, Dyn.class, parent, shared, sharedArrays);
-			this.pkg = pkg;
-			this.generated = generated;
-			this.generatedNames = generated == null ? Set.of() : generatedNames(generated);
-            this.declarationOwners = List.copyOf(owners);
-			for (Class<?> owner : owners) globalNominals.add(nominals.against(owner, false));
-			for (Class<?> library : libraries) linkedNominals.add(nominals.against(library, true));
-		}
-		public String ablePackage() { return pkg; }
-
-		/** The generated classes of a program, except those named only by a serial number. */
-		private static Set<String> generatedNames(Class<?> program) throws IOException {
-			Set<String> names = new HashSet<>();
-			if (program.getClassLoader() instanceof ChildFirst helper) names.addAll(helper.generatedNames);
-			try (ZipFile archive = new ZipFile(Path.of(java.net.URI.create(program.getProtectionDomain().getCodeSource().getLocation().toExternalForm())).toFile())) {
-				archive.stream().map(entry -> entry.getName()).filter(name -> name.startsWith("able/prog/") && name.endsWith(".class"))
-					.map(name -> name.substring(0, name.length() - ".class".length()).replace('/', '.'))
-					.filter(name -> !ProgramParts.programClass(name) && !serial.matcher(name).matches()).forEach(names::add);
-			}
-			return names;
-		}
-		private static final java.util.regex.Pattern serial = java.util.regex.Pattern.compile("able\\.prog\\.[A-Za-z]+_?[0-9]{1,9}");
-        public boolean published() { return published; }
-        public void markPublished() { published = true; }
-        public List<Class<?>> declarationOwners() { return declarationOwners; }
-
-		@Override
-		protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
-			Class<?> array = sharedArrays.get(name);
-			if (array != null) return array;
-			if (shared.contains(name)
-					|| name.equals("able.prog.Dyn") || name.startsWith("able.prog.Dyn$")
-					|| name.equals("able.prog.DynGenerics") || name.startsWith("able.prog.DynGenerics$")
-					|| name.equals("able.prog.DynSpawns") || name.startsWith("able.prog.DynSpawns$")
-					|| name.equals("able.prog.DynReferences") || name.startsWith("able.prog.DynReferences$")
-					|| name.equals("able.prog.DynGenericProfiles") || name.startsWith("able.prog.DynGenericProfiles$")
-					|| name.equals("able.prog.ScopedGlobals") || name.startsWith("able.prog.ScopedGlobals$")
-					|| name.equals("able.prog.ScopedCalls") || name.startsWith("able.prog.ScopedCalls$")
-					|| name.equals("able.prog.DynSemanticTypes") || name.startsWith("able.prog.DynSemanticTypes$")
-					|| name.equals("able.prog.DynCompiler") || name.startsWith("able.prog.DynCompiler$")
-					|| name.equals("able.prog.Futures") || name.startsWith("able.prog.Futures$")
-					|| name.equals("able.prog.GeneratorRuntime") || name.startsWith("able.prog.GeneratorRuntime$")
-					|| name.equals("able.prog.Chan") || name.startsWith("able.prog.Chan$")
-					|| name.equals("able.prog.ChannelBuffer") || name.startsWith("able.prog.ChannelBuffer$")
-					|| name.equals("able.prog.AwaitProtocol") || name.startsWith("able.prog.AwaitProtocol$")
-					|| name.equals("able.prog.AwaitBuiltins") || name.startsWith("able.prog.AwaitBuiltins$")
-					|| name.equals("able.prog.AwaitNativeSupport") || name.equals("able.prog.ChannelAwait") || name.startsWith("able.prog.ChannelAwait$")
-					|| name.equals("able.prog.NativeProcess") || name.equals("able.prog.Terminal") || name.equals("able.prog.NativeOS") || name.startsWith("able.prog.NativeOS$")
-                    || name.equals("able.prog.FileHandle") || name.equals("able.prog.FileText") || name.equals("able.prog.StringStorage") || name.equals("able.prog.FileSystem") || name.startsWith("able.prog.FileSystem$")
-					|| name.equals("able.prog.ProcessIO") || name.startsWith("able.prog.ProcessIO$") || name.equals("able.prog.ProcessState") || name.startsWith("able.prog.ProcessState$") || name.equals("able.prog.RawSync") || name.equals("able.prog.Mutex") || name.equals("able.prog.KernelFailure")
-					|| name.equals("able.prog.HashStorage") || name.startsWith("able.prog.HashStorage$")
-					|| name.equals("able.prog.UnicodeFold") || name.equals("able.prog.UnicodeFoldData")
-					|| name.equals("able.prog.WideInteger") || name.equals("able.prog.WideDivision")
-					|| name.equals("able.prog.DynRouting") || name.equals("able.prog.DynSource") || name.startsWith("able.prog.DynSource$")
-					|| name.equals("able.prog.DynFormatting") || name.equals("able.prog.DynScalars") || name.equals("able.prog.DynPackage") || name.equals("able.prog.Diagnostics")
-					|| name.equals("able.prog.Console") || name.startsWith("able.prog.Console$")) {
-				return super.loadClass(name, resolve);
-			}
-			if (generatedNames.contains(name)) return Class.forName(name, false, generated.getClassLoader());
-			if (name.startsWith("able.prog.")) {
-				Class<?> nominal = nominals.sharedClass(name);
-				if (nominal != null) return nominal;
-				synchronized (globalClasses) {
-					Class<?> known = globalClasses.get(name);
-					if (known != null) return known;
-					for (NominalClasses source : NominalClasses.inOrder(name, globalNominals, linkedNominals)) {
-						Map<String, Class<?>> graph = source.sharedGraph(name);
-						if (graph == null) continue;
-						boolean conflict = false;
-						for (var entry : graph.entrySet()) {
-							Class<?> previous = globalClasses.get(entry.getKey());
-							if (previous != null && previous != entry.getValue()) conflict = true;
-						}
-						if (!conflict) { globalClasses.putAll(graph); return graph.get(name); }
-					}
-				}
-				if (nominals.requiresOriginal(name))
-					throw new ClassNotFoundException("unverified original nominal class " + name);
-				synchronized (getClassLoadingLock(name)) {
-					Class<?> loaded = findLoadedClass(name);
-					if (loaded == null) {
-						try {
-							loaded = findClass(name);
-						} catch (ClassNotFoundException missing) {
-							return super.loadClass(name, resolve);
-						}
-					}
-					if (resolve) {
-						resolveClass(loaded);
-					}
-					return loaded;
-				}
-			}
-			return super.loadClass(name, resolve);
 		}
 	}
 }
