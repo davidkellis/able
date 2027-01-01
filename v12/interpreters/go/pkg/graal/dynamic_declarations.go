@@ -212,7 +212,7 @@ func collectDynamicDeclarations(file string, source []byte, module *ast.Module, 
 		if path := origins[node]; path != "" && path != file {
 			var err error
 			origin = path
-			body, err = os.ReadFile(path)
+			body, err = readSource(path)
 			if err != nil {
 				return state, nil, err
 			}

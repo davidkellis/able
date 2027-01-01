@@ -62,6 +62,7 @@ func init() {
 		&allUnions, &allStructs, &bodyEvidence, &captureBoundCache, &captureCombos, &captureRoutes, &implCaptureFns,
 		&pendingImplRoutes, &designationRegionOf, &releaseRootOnce, &releaseRoot, &releaseRootError,
 		&releaseDeclarationPaths, &closedJar, &nativeImage, &expansionVerdicts, &smallBodies, &replacedIn, &replaceCalls, &replacementScopes,
+		&carrySources, &carried,
 	}
 	toolchainState = []any{&nativeOSOnce, &nativeOSBinary, &nativeOSError, &dynClassesOnce, &dynClasses, &dynClassesErr,
 		&imageClassesOnce, &imageClasses, &imageClassesErr}

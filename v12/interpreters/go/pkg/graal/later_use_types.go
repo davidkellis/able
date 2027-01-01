@@ -87,7 +87,7 @@ func checkLaterUseOnDemand(path string, searchPaths []driver.SearchPath, runtime
 			return typechecker.CheckResult{}, err
 		}
 		defer loader.Close()
-		program, err := loader.LoadWithOptions(path, compilerLoadOptions())
+		program, err := loadProgram(loader, path, compilerLoadOptions())
 		if err != nil {
 			return typechecker.CheckResult{}, err
 		}

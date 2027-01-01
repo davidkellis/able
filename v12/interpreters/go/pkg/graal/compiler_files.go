@@ -1,7 +1,6 @@
 package graal
 
 import (
-	"able/interpreter-go/internal/moduleenv"
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/parser"
@@ -44,7 +43,7 @@ func compileFileUnit(path, contextEntry string, dynamicSource ...bool) ([]byte, 
 		}
 		defer compilingDynamicCode()()
 	}
-	searchPaths, err := moduleenv.EntrySearchPaths(contextEntry)
+	searchPaths, err := runtimeSearchPaths(contextEntry)
 	if err != nil {
 		return nil, err
 	}
@@ -72,6 +71,11 @@ func compileFileUnit(path, contextEntry string, dynamicSource ...bool) ([]byte, 
 	body, err = withDynamicImports(body, module)
 	if err != nil {
 		return nil, err
+	}
+	if carrySources && !runtimeSourceFlag(dynamicSource) {
+		if body, err = withCarriedSources(body, contextEntry); err != nil {
+			return nil, err
+		}
 	}
 	return withSourceContext(body, contextEntry)
 }
@@ -115,7 +119,7 @@ func compileLoaded(path string, searchPaths []driver.SearchPath, dynamicSource .
 		return nil, err
 	}
 	defer loader.Close()
-	program, err := loader.LoadWithOptions(path, compilerLoadOptions())
+	program, err := loadProgram(loader, path, compilerLoadOptions())
 	if err != nil {
 		return nil, err
 	}

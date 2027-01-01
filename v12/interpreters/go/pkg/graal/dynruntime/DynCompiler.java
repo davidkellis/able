@@ -39,7 +39,10 @@ public final class DynCompiler {
         try {
             var compiler = new ArrayList<>(command.subList(0, 1));
             if ("able".equals(ProcessState.environment("ABLEGRAAL_MODE"))) compiler.add("__jvm-compile");
-            var arguments = command.subList(1, command.size());
+            var arguments = new ArrayList<String>();
+            Path carried = DynSource.carried();
+            if (carried != null) arguments.addAll(List.of("-program-sources", carried.toString()));
+            arguments.addAll(command.subList(1, command.size()));
             if (!"off".equals(ProcessState.environment("ABLE_GRAAL_SERVE"))) return CompilerServer.compile(compiler, arguments);
             compiler.addAll(arguments);
             return once(compiler);

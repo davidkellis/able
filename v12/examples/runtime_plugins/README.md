@@ -31,4 +31,7 @@ Good to know:
   error raised inside a plugin can be caught with `rescue`.
 - **Trust:** a plugin can do everything that the engine can, such as reading
   and deleting files.
+- **Shipping:** a program made with `able build` carries the packages that
+  plugins import, so `api/` need not be shipped with it. It needs the `able`
+  that built it, to compile the plugins.
 - **Native executables** (`able build --native`) cannot load code.

@@ -3,6 +3,7 @@ package driver
 import (
 	"crypto/sha256"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -14,34 +15,57 @@ import (
 // directories whose packages the sources name. Two equal fingerprints load
 // the same program.
 func SourceFingerprint(entry string, searchPaths []SearchPath) ([]byte, error) {
+	hash := sha256.New()
+	err := visitSources(entry, searchPaths, hash, func(path string, body []byte) {
+		fmt.Fprintf(hash, "file %q %x\n", path, sha256.Sum256(body))
+	})
+	return hash.Sum(nil), err
+}
+
+// SourceFiles lists the source files and manifests that a load of entry can
+// read.
+func SourceFiles(entry string, searchPaths []SearchPath) ([]string, error) {
+	var files []string
+	seen := map[string]bool{}
+	err := visitSources(entry, searchPaths, io.Discard, func(path string, _ []byte) {
+		if !seen[path] {
+			seen[path] = true
+			files = append(files, path)
+		}
+	})
+	return files, err
+}
+
+// visitSources reads every file that a load of entry can read, and writes to
+// out how it found them.
+func visitSources(entry string, searchPaths []SearchPath, out io.Writer, visit func(string, []byte)) error {
 	entry, err := filepath.Abs(entry)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	hash := sha256.New()
-	fmt.Fprintf(hash, "entry %q\n", entry)
+	fmt.Fprintf(out, "entry %q\n", entry)
 	root, name, err := (&Loader{}).discoverRoot(entry)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	entryKind, _ := determineEntryRootMetadata(root, name, searchPaths)
 	roots := []rootInfo{{rootDir: root, rootName: name, kind: entryKind}}
-	fmt.Fprintf(hash, "root %q %q\n", root, name)
+	fmt.Fprintf(out, "root %q %q\n", root, name)
 	for _, path := range searchPaths {
 		if path.Path == "" {
 			continue
 		}
 		root, err := resolveSearchRoot(path)
 		if err != nil {
-			return nil, err
+			return err
 		}
-		fmt.Fprintf(hash, "path %q %v %v root %q %q imports %v\n", path.Path, path.Kind, path.StdlibSource, root.rootDir, root.rootName, path.Imports)
+		fmt.Fprintf(out, "path %q %v %v root %q %q imports %v\n", path.Path, path.Kind, path.StdlibSource, root.rootDir, root.rootName, path.Imports)
 		roots = append(roots, root)
 	}
 	read := func(path string) ([]byte, error) {
 		body, err := os.ReadFile(path)
 		if err == nil {
-			fmt.Fprintf(hash, "file %q %x\n", path, sha256.Sum256(body))
+			visit(path, body)
 		}
 		return body, err
 	}
@@ -71,14 +95,14 @@ func SourceFingerprint(entry string, searchPaths []SearchPath) ([]byte, error) {
 			return err
 		})
 		if err != nil {
-			return nil, err
+			return err
 		}
 	}
 	for _, root := range bare {
-		fmt.Fprintf(hash, "bare %q\n", root.rootDir)
+		fmt.Fprintf(out, "bare %q\n", root.rootDir)
 	}
 	if err := walkBareSources(bare, sources, read); err != nil {
-		return nil, err
+		return err
 	}
-	return hash.Sum(nil), nil
+	return nil
 }

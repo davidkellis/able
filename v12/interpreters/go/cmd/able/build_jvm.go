@@ -38,7 +38,7 @@ func runJVMBuild(config buildConfig, program executable) int {
 	if config.SkipTypecheck {
 		check = "off"
 	}
-	args := []string{"-quiet", "-typecheck", check, "-o", jar}
+	args := []string{"-quiet", "-carry-sources", "-typecheck", check, "-o", jar}
 	if config.WithTests {
 		args = append(args, "-with-tests")
 	}

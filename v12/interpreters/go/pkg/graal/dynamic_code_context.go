@@ -114,7 +114,7 @@ func dynamicCodeContext(state dynamicDeclarationState) ([]byte, error) {
 			dependencies[path] = sources // a generated node names its package
 			continue
 		}
-		hash, err := codeContextFileHash(path)
+		hash, err := codeContextFileHash(carried.stored(path))
 		if err != nil {
 			// Supplied kernel ASTs can carry logical origins such as
 			// able.kernel. An unavailable proof disables Program sharing;

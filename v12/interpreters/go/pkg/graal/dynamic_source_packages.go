@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"strings"
 
-	"able/interpreter-go/internal/moduleenv"
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
 	"able/interpreter-go/pkg/parser"
@@ -23,7 +22,7 @@ func withSourceContext(body []byte, entry string) ([]byte, error) {
 	profile := ""
 	if programEntry != nil {
 		profile = "package " + programEntry.full + "\n"
-	} else if name, err := driver.FilePackage(abs); err == nil && name != "" {
+	} else if name, err := driver.FilePackage(carried.stored(abs)); err == nil && name != "" {
 		profile = "package " + name + "\n"
 	}
 	if compilerIncludeTests {
@@ -78,7 +77,7 @@ func compileSourcePackageBody(name, contextEntry string) ([]byte, error) {
 	if functions != 1 {
 		return nil, fmt.Errorf("invalid dynamic package name %q", name)
 	}
-	paths, err := moduleenv.EntrySearchPaths(contextEntry)
+	paths, err := runtimeSearchPaths(contextEntry)
 	if err != nil {
 		return nil, err
 	}
@@ -96,7 +95,7 @@ func compileSourcePackageBody(name, contextEntry string) ([]byte, error) {
 		return nil, err
 	}
 	defer loader.Close()
-	program, err := loader.LoadWithOptions(path, options)
+	program, err := loadProgram(loader, path, options)
 	if err != nil {
 		return nil, err
 	}
@@ -119,7 +118,7 @@ func compileSourcePackageBody(name, contextEntry string) ([]byte, error) {
 	if len(entry.Files) == 0 {
 		return nil, fmt.Errorf("dynamic package has no source files")
 	}
-	entrySource, err := os.ReadFile(entry.Files[0])
+	entrySource, err := readSource(entry.Files[0])
 	if err != nil {
 		return nil, err
 	}
@@ -181,7 +180,7 @@ func compileSourcePackageBody(name, contextEntry string) ([]byte, error) {
 
 // programPackage names the package of the program started from contextEntry.
 func programPackage(mp *parser.ModuleParser, contextEntry string) (string, error) {
-	source, err := os.ReadFile(contextEntry)
+	source, err := readSource(contextEntry)
 	if err != nil {
 		return "", err
 	}
@@ -195,7 +194,7 @@ func programPackage(mp *parser.ModuleParser, contextEntry string) (string, error
 			declared = append(declared, part.Name)
 		}
 	}
-	return driver.FilePackage(contextEntry, declared...)
+	return driver.FilePackage(carried.stored(contextEntry), declared...)
 }
 
 func packageNominalPrefix(name string) string { return "p" + hex.EncodeToString([]byte(name)) }

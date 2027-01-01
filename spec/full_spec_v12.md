@@ -6678,6 +6678,8 @@ Each search root is normalised to an absolute directory, verified to exist, and 
 
 `dynimport` uses the same ordered search list. At runtime it scans each root for the requested package path, falling back to later roots when a module is absent. For `able.*`, `dynimport` follows the same canonical stdlib-root rule as static imports and MUST NOT select a distinct stdlib root merely because it appears later or earlier in the generic search list. This makes it possible to host production packages under the workspace root while letting tests or REPL sessions inject overrides via `ABLE_MODULE_PATHS=/tmp/able-overrides` without changing the selected stdlib accidentally.
 
+A program made by `able build` finds packages at run time among those that it was built with: the packages of its project, its dependencies and its library. It carries them, so their sources need not be there, and it looks neither in the current directory nor in the place of the original sources. Entries of `ABLE_PATH` and `ABLE_MODULE_PATHS` can add roots whose names the program does not have.
+
 ## 14. Standard Library Protocols
 
 This section defines the language-visible protocols used by core syntax and

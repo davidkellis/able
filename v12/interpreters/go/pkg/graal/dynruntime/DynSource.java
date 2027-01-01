@@ -33,6 +33,32 @@ public final class DynSource {
         } catch (java.io.IOException failure) { throw new ExceptionInInitializerError(failure); }
     }
 
+    private static final String sources = "META-INF/able-jvm-sources/";
+    private static Path carriedSources;
+    /**
+     * The sources that a built program carries, in a directory for the
+     * compiler. Null for a program that is run from its sources.
+     */
+    static synchronized Path carried() throws java.io.IOException {
+        if (carriedSources != null && Files.isDirectory(carriedSources)) return carriedSources;
+        if (DynSource.class.getResource("/" + sources + "index.json") == null) return null;
+        Path jar;
+        try { jar = Path.of(DynSource.class.getProtectionDomain().getCodeSource().getLocation().toURI()); }
+        catch (java.net.URISyntaxException failure) { throw new java.io.IOException(failure); }
+        Path directory = DynArtifacts.directory("program-");
+        try (ZipFile archive = new ZipFile(jar.toFile())) {
+            for (var entries = archive.entries(); entries.hasMoreElements();) {
+                var entry = entries.nextElement();
+                if (!entry.getName().startsWith(sources) || entry.isDirectory()) continue;
+                Path file = directory.resolve(entry.getName().substring(sources.length())).normalize();
+                if (!file.startsWith(directory)) throw new java.io.IOException("invalid source path " + entry.getName());
+                Files.createDirectories(file.getParent());
+                try (var input = archive.getInputStream(entry)) { Files.copy(input, file); }
+            }
+        }
+        return carriedSources = directory;
+    }
+
     public static String context(Class<?> caller) {
         Context context = sourceContext(caller);
         return context == null ? null : context.entry();

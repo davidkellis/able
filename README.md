@@ -78,7 +78,9 @@ alongside it, for example `target/jvm/hello_world` and
 `target/jvm/hello_world.jar`. Build with `--bundle-runtime` to include a
 trimmed Java runtime next to the launcher. Programs that compile Able
 source at runtime also need the JDK and the `ablegraal` link to the CLI
-that the build creates next to the launcher.
+that the build creates next to the launcher. The JAR of such a program carries
+the Able sources of its project, its dependencies and the library, except tests:
+loaded code can import these packages wherever the program runs.
 
 ### Native executables
 
