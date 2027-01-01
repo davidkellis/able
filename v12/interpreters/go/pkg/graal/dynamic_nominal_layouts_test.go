@@ -24,7 +24,7 @@ func TestDynamicGlobalsRetainNominalGenerations(t *testing.T) {
   p:=dyn.def_package("retired.nested")!
   p.def("struct Box T {value:T};struct Outer {box:Box i64};item:=Outer {box:Box {value:11_i64}};items:=[item.box];callback:=fn()->Box i64 {item.box}")!
   p.def("struct Box T {changed:T};struct Outer {changed:String}")!
-  p.def("fn read()->i64 {a:=items[0] or {err=>raise err};b:=callback();item.box.value+a.value+b.value};fn write()->i64 {item.box.value=13_i64}")!
+  p.def("fn read()->i64 {a:=items[0]!!;b:=callback();item.box.value+a.value+b.value};fn write()->i64 {item.box.value=13_i64}")!
   dynimport retired.nested.{read,write}
   print(read());print(write());print(read())
 `, "33\n13\n39\n"},
@@ -32,7 +32,7 @@ func TestDynamicGlobalsRetainNominalGenerations(t *testing.T) {
   p:=dyn.def_package("retired.recursive")!
   p.def("struct Node {value:i64,next:?Node};tail:=Node {value:17_i64,next:nil};head:=Node {value:3_i64,next:tail}")!
   p.def("struct Node {value:String}")!
-  p.def("fn read()->i64 {next:=head.next or {err=>raise err};head.value+next.value};fn update()->i64 {tail.value=23_i64}")!
+  p.def("fn read()->i64 {next:=head.next!!;head.value+next.value};fn update()->i64 {tail.value=23_i64}")!
   dynimport retired.recursive.{read,update}
   print(read());print(update());print(read())
 `, "20\n23\n26\n"},
@@ -48,7 +48,7 @@ func TestDynamicGlobalsRetainNominalGenerations(t *testing.T) {
   p:=dyn.def_package("retired.task")!
   p.def("struct Box {value:i64};item:=Box {value:31_i64};task:=spawn {item}")!
   p.def("struct Box {value:String}")!
-  p.def("fn read()->i64 {(task.value() or {err=>raise err}).value};fn write()->i64 {item.value=37_i64}")!
+  p.def("fn read()->i64 {(task.value()!!).value};fn write()->i64 {item.value=37_i64}")!
   dynimport retired.task.{read,write}
   print(read());print(write());print(read())
 `, "31\n37\n37\n"},

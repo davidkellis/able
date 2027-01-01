@@ -32,7 +32,7 @@ func TestSharedUnitStorage(t *testing.T) {
 		{"explicit_optional", `fn start()->?void{void};fn main(){x:?void:=start();read:=fn(){x};x=void;print(read());x=nil;print(read());x=void;print(read())}`, "void\nnil\nvoid\n"},
 		{"truthiness", `fn main(){x:=void;read:=fn()->bool{if x{true}else{false}};print(read());x=false;print(read());x=nil;print(read());x=0_i32;print(read());x=void;print(read())}`, "true\nfalse\nfalse\ntrue\ntrue\n"},
 		{"array_alias", `fn main(){x:=void;read:=fn()->i64{x match{case a:Array i64=>a[0] or {0_i64},case _=>0_i64}};a:=[103_i64];x=a;print(read());a[0]=107_i64;print(read());x=void;print(read());print(a[0])}`, "103\n107\n0\n107\n"},
-		{"mixed_pattern", `fn main(){[x]:=[void];read:=fn(){x};[x,y]:=[109_i64,113_i64];print(read());print(y);values:=[127_i64];assigned:=(([x]=values) or {err=>raise err});values[0]=131_i64;print(read());print(assigned[0]);[x]=[void];print(read())}`, "109\n113\n127\n131\nvoid\n"},
+		{"mixed_pattern", `fn main(){[x]:=[void];read:=fn(){x};[x,y]:=[109_i64,113_i64];print(read());print(y);values:=[127_i64];assigned:=([x]=values);values[0]=131_i64;print(read());print(assigned[0]);[x]=[void];print(read())}`, "109\n113\n127\n131\nvoid\n"},
 		{"callable", `fn main(){x:=void;read:=fn()->i64{x match{case f:(i64->i64)=>f(3_i64),case _=>0_i64}};print(read());x=fn(n:i64)->i64{n+137_i64};print(read());x=void;print(read())}`, "0\n140\n0\n"},
 	} {
 		for _, dynamic := range []bool{false, true} {

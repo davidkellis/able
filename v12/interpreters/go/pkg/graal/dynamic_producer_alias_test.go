@@ -28,8 +28,8 @@ impl Actions for Item {}
 fn read()->void {
  item:=make();saved:=item.bound();prefix:=item.partial()
  print(item.direct());print(item.ufcs())
- p:=dyn.package("ufcs.private.owner") or{e=>raise e}
- p.def("private fn helper(a:i64,b:i64)->i64 {a*b}") or{e=>raise e}
+ p:=dyn.package("ufcs.private.owner")!!
+ p.def("private fn helper(a:i64,b:i64)->i64 {a*b}")!!
  print(saved(3_i64));print(prefix(3_i64));print(item.direct());print(item.ufcs())
  print(item.bound()(3_i64))
 }`
@@ -80,11 +80,11 @@ struct Item{n:i64};fn make()->Item {Item{n:0_i64}}`
 	consumer := `dynimport ufcs.private.owner.{Actions,Item,make};impl Actions for Item {}
 fn read()->void {
  item:=make();saved:=item.getter();print(saved(255_u8)==255_u8)
- p:=dyn.package("ufcs.private.owner") or{e=>raise e};p.def("private fn helper(v:i8)->i8{v}") or{e=>raise e}
+ p:=dyn.package("ufcs.private.owner")!!;p.def("private fn helper(v:i8)->i8{v}")!!
  do {item.getter();print("unexpected value")} rescue {case _:Error=>print("incompatible value")}
  do {item.direct(255_u8);print("unexpected call")} rescue {case _:Error=>print("incompatible call")}
  print(saved(255_u8)==255_u8)
- p.def("private fn helper(v:Byte)->Byte{v-1_u8}") or{e=>raise e}
+ p.def("private fn helper(v:Byte)->Byte{v-1_u8}")!!
  print(item.getter()(255_u8)==254_u8);print(item.direct(255_u8)==254_u8)
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "producer_alias_replacement.able", producerUFCSProgram(producer, consumer, "read()"))); got != "true\nincompatible value\nincompatible call\ntrue\ntrue\ntrue\n" {
@@ -128,7 +128,7 @@ func TestImportedProducerAliasIndependentTask(t *testing.T) {
 	producer := `import able.kernel.{Channel}
 type Count = i64;type Identity T = T
 gate:Channel i64:=Channel.new(0)
-private fn wait(value:Identity Count)->Count {gate.receive() or{e=>raise e};value}
+private fn wait(value:Identity Count)->Count {gate.receive()!!;value}
 interface Actions {fn task(self:Self)->Future i64 {spawn (7_i64).wait()}}
 struct Item{n:i64};fn make()->Item {Item{n:0_i64}}
 fn release()->void {gate.send(3_i64);void}`

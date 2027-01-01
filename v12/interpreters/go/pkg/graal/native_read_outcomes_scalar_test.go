@@ -15,7 +15,7 @@ fn mutable(n:i64)->i64 {
   xs:Array i64:=[10,20,30]
   written := (xs[n]=77_i64)
   print(written or {-1_i64})
-  xs[99]=5_i64
+  (xs[99]=5_i64) or {}
   print(xs[0] or {-1_i64})
   (xs[99] or {-2_i64})+(xs[n] or {-3_i64})
 }
@@ -64,7 +64,7 @@ func TestNativeReadOutcomePackedBooleans(t *testing.T) {
 	source := "fn pick(n:i64)->!bool {xs:=[" + strings.Join(elements, ",") + `]
   result := (xs[n]=false)
   print(result or {true})
-  xs[999]=true
+  (xs[999]=true) or {}
   xs[n]
 }
 fn main(){for n in 0...64 {print(pick(n) or {true})};print(pick(-1) or {true});print(pick(64) or {true});print(pick(4294967296_i64) or {true})}`
@@ -86,7 +86,7 @@ fn reference(n:i64)->i64 {
   selected.value=7_i64
   item.value
 }
-fn word(n:i64)->String {xs:=["red","é","blue"];xs[1]="green";xs[99]="bad";xs[n] or {"missing"}}
+fn word(n:i64)->String {xs:=["red","é","blue"];xs[1]="green";(xs[99]="bad") or {};xs[n] or {"missing"}}
 fn main(){print(reference(1));print(reference(9));print(word(1));print(word(9))}`
 	jar := compileJar(t, "scalar_outcome_references.able", source)
 	if got := runJar(t, graalJava(t), jar); got != "7\n-1\ngreen\nmissing\n" {

@@ -73,8 +73,12 @@ func TestDistinctReexportsStillConflict(t *testing.T) {
 				// Two aliases of one type are the same type (spec 4.7).
 				right = `type Item = i64`
 			}
+			item := "Item"
+			if name == "runtime_spelling" {
+				item = "IndexError"
+			}
 			entry := writeReexportPackage(t, map[string]string{
-				"main.able":  "package main\nimport collisions.left.*\nimport collisions.right.*\nfn main() {}",
+				"main.able":  "package main\nimport collisions.left.{" + item + "}\nimport collisions.right.{" + item + "}\nfn main() {}",
 				"left.able":  "package left\n" + definition,
 				"right.able": "package right\n" + right,
 			})

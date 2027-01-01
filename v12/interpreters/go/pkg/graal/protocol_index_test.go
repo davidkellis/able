@@ -73,7 +73,7 @@ impl Error for Problem {fn message(self:Self)->String {"denied"};fn cause(self:S
 struct Box {value:i32}
 impl Index i32 i32 for Box {fn get(self:Self,key:i32)->!i32 {self.value}}
 impl IndexMut i32 i32 for Box {fn set(self:Self,key:i32,value:i32)->!void {if key==255 {return Problem {}};self.value=value+key;return void}}
-fn main() {b:=Box {value:3};b[255]=10;print(b[0]);b[2]=10;print(b[0])}`
+fn main() {b:=Box {value:3};(b[255]=10) or {};print(b[0]);b[2]=10;print(b[0])}`
 	if got := runJar(t, graalJava(t), compileJar(t, "index_write_statement.able", source)); got != "3\n12\n" {
 		t.Fatalf("index mutation: %q", got)
 	}

@@ -50,7 +50,7 @@ func TestCheckedFieldAssignmentResults(t *testing.T) {
  do{box.value=value} rescue{case _:MatchError=>print("mismatch")}
  print(box.value)
  }
- fn run()->void{box:=Box{value:7_i64};update(box,"wrong");update(box,13_i32);box.reject() rescue{case _:MatchError=>print("implicit")};print(box.value)}`, "mismatch\n7\n13\nimplicit\n13\n"},
+ fn run()->void{box:=Box{value:7_i64};update(box,"wrong");update(box,13_i32);do{box.reject() or{}} rescue{case _:MatchError=>print("implicit")};print(box.value)}`, "mismatch\n7\n13\nimplicit\n13\n"},
 		{"order", `struct Box{value:i64};box:=Box{value:7_i64}
  fn address()->Box{print("address");box}
  fn rhs()->i32|String{print("rhs");"wrong"}

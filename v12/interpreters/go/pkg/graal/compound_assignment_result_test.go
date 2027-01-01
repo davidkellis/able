@@ -39,7 +39,7 @@ fn run()->void{
 		{"prefix", `fn event(n:i64)->i64{print(n);n}
 fn add(a:i64,b:i64,c:i64)->i64{a+b+c}
 fn run()->void{x:u8:=7_u8;print(add(event(1_i64),do{x+=1_i64} rescue{case _:MatchError=>event(2_i64)},event(3_i64)));print(x)}`, "1\n2\n3\n6\n7\n"},
-		{"overflow", `fn run()->void{x:u8:=255_u8;do{(x+=1_u8) or{err=>print("bad handler")}}rescue{case _:Error=>print("overflow")};print(x)}`, "overflow\n255\n"},
+		{"overflow", `fn run()->void{x:u8:=255_u8;do{x+=1_u8;print("no overflow")}rescue{case _:Error=>print("overflow")};print(x)}`, "overflow\n255\n"},
 		{"raised", `struct Fault{code:i64}
 impl Error for Fault{fn message(self:Self)->String{"fault"};fn cause(self:Self)->?Error{nil}}
 failure:=Fault{code:17_i64}

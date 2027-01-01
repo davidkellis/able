@@ -11,24 +11,24 @@ func TestKernelImportsPreserveNativeMemberContracts(t *testing.T) {
 	cases := []struct{ name, source, want string }{
 		{"bound", `import able.kernel.{Channel}
 fn send(channel:Channel i32)->void{}
-fn main(){channel:Channel i32:=Channel.new(1);held:(i32)->void:=channel.send;held(9);print(channel.receive() or{err=>raise err})}`, "9\n"},
+fn main(){channel:Channel i32:=Channel.new(1);held:(i32)->void:=channel.send;held(9);print(channel.receive()!!)}`, "9\n"},
 		{"spawn", `import able.kernel.{Channel}
 fn send(channel:Channel i32)->void{}
-fn main()->void{channel:Channel i32:=Channel.new(0);task:=spawn channel.send(7);print(channel.receive() or{err=>raise err});task.value() or{err=>raise err}}`, "7\n"},
+fn main()->void{channel:Channel i32:=Channel.new(0);task:=spawn channel.send(7);print(channel.receive()!!);task.value()!!}`, "7\n"},
 		{"safe", `import able.kernel.{Channel}
 fn send(channel:Channel i32)->void{}
 fn argument()->i32{print("wrong");1}
-fn main(){base:Channel i32:=Channel.new(1);channel:?Channel i32:=base;channel?.send(5);absent:?Channel i32:=nil;absent?.send(argument());print((channel or{raise "missing"}).receive() or{err=>raise err})}`, "5\n"},
+fn main(){base:Channel i32:=Channel.new(1);channel:?Channel i32:=base;channel?.send(5);absent:?Channel i32:=nil;absent?.send(argument());print((channel or{raise "missing"}).receive()!!)}`, "5\n"},
 
 		{"alias", `import able.kernel.{Channel::Queue}
 fn send(queue:Queue i32)->void{queue.send(9)}
-fn main(){queue:Queue i32:=Queue.new(1);send(queue);print(queue.receive() or{err=>raise err})}`, "9\n"},
+fn main(){queue:Queue i32:=Queue.new(1);send(queue);print(queue.receive()!!)}`, "9\n"},
 		{"channel", `import able.kernel.{Channel}
 fn send(channel:Channel i32)->void{channel.send(1)}
-fn main(){channel:Channel i32:=Channel.new(1);send(channel);print(channel.receive() or{err=>raise err})}`, "1\n"},
+fn main(){channel:Channel i32:=Channel.new(1);send(channel);print(channel.receive()!!)}`, "1\n"},
 		{"receive", `import able.kernel.{Channel}
 fn receive(channel:Channel i32,ignored:i32)->?i32{nil}
-fn main(){channel:Channel i32:=Channel.new(1);channel.send(3);print(channel.receive() or{err=>raise err})}`, "3\n"},
+fn main(){channel:Channel i32:=Channel.new(1);channel.send(3);print(channel.receive()!!)}`, "3\n"},
 		{"array", `import able.kernel.{Array}
 fn push(values:Array i32)->void{values.push(7)}
 fn main(){values:Array i32:=[];push(values);print(values.size())}`, "1\n"},

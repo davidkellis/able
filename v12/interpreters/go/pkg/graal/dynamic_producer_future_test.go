@@ -18,7 +18,7 @@ type Job = String
 impl Actions for Item {}
 fn read()->void {
  gate:Channel i64:=Channel.new(0)
- task:=spawn {gate.receive() or{e=>raise e};7_i64}
+ task:=spawn {gate.receive()!!;7_i64}
  item:=make();first:=item.direct(task);bound:=item.bound(task);saved:=item.getter();second:=saved(task)
  print(first.status() match{case Pending{}=>true,case _=>false})
  print(second.status() match{case Pending{}=>true,case _=>false})
@@ -37,16 +37,16 @@ struct Item{n:i64};fn make()->Item {Item{n:0_i64}}`
 	consumer := `dynimport ufcs.private.owner.{Actions,Item,make};impl Actions for Item {}
 fn read()->void {
  item:=make();task:=spawn {13_i64};saved:=item.getter()
- p:=dyn.package("ufcs.private.owner") or{e=>raise e}
- p.def("private fn keep(task:Future u64)->Future u64 {print(\"wrong body\");task}") or{e=>raise e}
+ p:=dyn.package("ufcs.private.owner")!!
+ p.def("private fn keep(task:Future u64)->Future u64 {print(\"wrong body\");task}")!!
  do{item.getter();print("unexpected getter")}rescue{case _:Error=>print("incompatible value")}
  do{item.direct(task);print("unexpected call")}rescue{case _:Error=>print("incompatible call")}
  print(saved(task).value())
- p.def("private fn keep(task:Job)->Future String {print(\"replacement body\");spawn{\"changed\"}}") or{e=>raise e}
+ p.def("private fn keep(task:Job)->Future String {print(\"replacement body\");spawn{\"changed\"}}")!!
  do{item.getter();print("unexpected result getter")}rescue{case _:Error=>print("incompatible result value")}
  do{item.direct(task);print("unexpected result call")}rescue{case _:Error=>print("incompatible result call")}
  print(saved(task).value())
- p.def("private fn keep(task:Job)->Job {task}") or{e=>raise e}
+ p.def("private fn keep(task:Job)->Job {task}")!!
  print(item.direct(task).value());print(item.getter()(task).value())
 }`
 	want := "incompatible value\nincompatible call\n13\nincompatible result value\nreplacement body\nincompatible result call\n13\n13\n13\n"
@@ -60,7 +60,7 @@ func TestImportedProducerFutureOwnedTask(t *testing.T) {
 	producer := `import able.kernel.{Channel}
 print("initialized")
 gate:Channel i64:=Channel.new(0)
-private fn create()->Future i64 {spawn{gate.receive() or{e=>raise e};31_i64}}
+private fn create()->Future i64 {spawn{gate.receive()!!;31_i64}}
 interface Actions {fn task(self:Self)->Future i64 {create()}}
 struct Item{n:i64};fn make()->Item {Item{n:0_i64}}
 fn release()->void {gate.send(1_i64);void}`
@@ -86,7 +86,7 @@ struct Item{n:i64};fn make()->Item {Item{n:0_i64}}`
 	consumer := `dynimport ufcs.private.owner.{Actions,Item,make};impl Actions for Item {}
 fn finish()->!void {item:=make();task:=spawn{void};item.done(task).value()!;print("continued");void}
 fn read()->void {
- finish() or{e=>raise e};item:=make();empty:=spawn{nil};decision:=spawn{false}
+ finish()!!;item:=make();empty:=spawn{nil};decision:=spawn{false}
  print(item.empty(empty).value() match{case nil=>true,case _=>false})
  print(item.decision(decision).value() or{raise "false is success"})
 }`
@@ -104,8 +104,8 @@ struct Item{n:i64};fn make()->Item {Item{n:0_i64}}`
 	consumer := `dynimport ufcs.private.owner.{Actions,Item,make,Packet};impl Actions for Item {}
 fn read()->void {
  item:=make();packet:=Packet{n:17_i64};task:=spawn {packet};alias:=item.direct(task)
- (alias.value() or{e=>raise e}).n=19_i64
- print(packet.n);print((item.getter()(task).value() or{e=>raise e}).n)
+ (alias.value()!!).n=19_i64
+ print(packet.n);print((item.getter()(task).value()!!).n)
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "producer_future_nominal.able", producerUFCSProgram(producer, consumer, "read()"))); got != "19\n19\n" {
 		t.Fatalf("Future nominal identity/alias: %q", got)
@@ -138,7 +138,7 @@ struct Item{n:i64};fn make()->Item {Item{n:0_i64}}`
 	consumer := `import able.kernel.{Channel}
 dynimport ufcs.private.owner.{Actions,Item,make};impl Actions for Item {}
 fn read()->void {
- gate:Channel i64:=Channel.new(0);task:=spawn{gate.receive() or{e=>raise e};23_i64}
+ gate:Channel i64:=Channel.new(0);task:=spawn{gate.receive()!!;23_i64}
  alias:=make().direct(task);alias.cancel()
  print(task.status() match{case Cancelled{}=>true,case _=>false})
  print(alias.value() match{case _:FutureError=>true,case _=>false})
@@ -168,7 +168,7 @@ fn read()->void {
  print(saved.value() match{case e:Error=>e.message(),case _=>"unexpected"})
  done:=spawn{value:!(i64|void):=void;value}
  print(item.direct(done).value() match{case void=>true,case _=>false})
- layers:=spawn{spawn{29_i64}};inside:=item.layers(layers).value() or{e=>raise e}
+ layers:=spawn{spawn{29_i64}};inside:=item.layers(layers).value()!!
  print(inside.value())
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "producer_future_composites.able", producerUFCSProgram(producer, consumer, "read()"))); got != "true\nreturned\nsame payload\ntrue\n29\n" {

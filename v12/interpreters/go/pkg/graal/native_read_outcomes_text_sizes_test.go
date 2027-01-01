@@ -28,7 +28,7 @@ func TestNativeOutcomeTextSizesKeepFailedWritesAndRuntimeChecks(t *testing.T) {
  bad:=words[99]="replacement"
  print(!bad)
  print(words[1].len_bytes());print(words[0].len_bytes())
- words[-1]=words[0];words[4294967296_i64]="ignored"
+ (words[-1]=words[0]) or {};(words[4294967296_i64]="ignored") or {}
  print(words[0].len_bytes());print(words[1].len_bytes())
  words[n].len_bytes()
 }
