@@ -11,6 +11,13 @@ or why it refuses the program:
 Both recordings must use the same source tree and libraries at the same paths,
 since jars hold the paths of their sources. Recording one compiler twice shows
 whether its jars are deterministic.
+
+Some jars hold the build ID of the compiler. Link both with the same one, and give
+each recording a cache of its own (XDG_CACHE_HOME), since caches go by it too:
+
+    go build -ldflags "-buildid=x/x/x/compare" -o OLD/ablegraal ./cmd/ablegraal
+
+Build OLD from a checkout of the old commit, not from a tree that has the change.
 """
 import argparse
 import concurrent.futures

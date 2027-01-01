@@ -125,8 +125,16 @@ compiler, not tied to an array type or a program.
    stops at 256 threads: with more endless tasks than that nothing else runs, so a real
    scheduler needs an answer for that case.
 
-Whether the first rule can be applied to most real loops is the **largest open
-question**. Answer it before anything else is built.
+**The first rule applies to most real loops** (`cmd/arrayloops`, counted at able 1935dabc):
+of the suite's 18 loops that use array items and take at least 5% of their program's time, 12
+qualify for all their arrays, 3 for some, 3 not. Over library, examples and benchmarks,
+tests left out, 62% of 741 such loops qualify fully and 70% at least in part. The commonest reasons against:
+another array in each round (rows of a table), and a call or a push that may change the
+size of this array or of one that may be the same.
+
+Two more were needed to reach the C# (`pkg/clr/facts.go`, `share.go`): an index that
+was tested is not tested again on the way from there, and loops after each other share a look at
+the array when nothing between them can change it.
 
 ### Tasks
 

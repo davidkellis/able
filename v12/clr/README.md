@@ -1,6 +1,9 @@
 # .NET
 
-There is no .NET version of Able. `ceiling/` holds the programs that measured
+There is a trial: `able build --target clr` builds a few programs for .NET and refuses
+the others with the reason. The translator and the C# runtime are in
+`v12/interpreters/go/pkg/clr`; `trial/bench.py` measures its programs against the
+JVM's. `ceiling/` holds the programs that measured
 whether one would be worthwhile (December 2026); the answer and a plan are in
 `v12/design/clr-backend.md`, the numbers in `ceiling/RESULTS.md`.
 
