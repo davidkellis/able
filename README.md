@@ -35,7 +35,8 @@ describe the pinned dependencies and the runtime-only smoke test.
 ### Build the development CLI
 
 The development CLI builds from Go source and uses the Java and C toolchain
-to prepare its JVM runtime helpers. Its default REPL uses the Go tree-walker.
+to prepare its JVM runtime helpers. Its REPL is the one of the release, from
+the standard library in use.
 The Go toolchain is selected by [the Go module](v12/interpreters/go/go.mod).
 
 From the repository root, set `JAVA_HOME` to your JDK and build the CLI.

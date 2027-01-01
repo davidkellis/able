@@ -3,8 +3,6 @@ package main
 import (
 	"fmt"
 	"os"
-
-	"able/interpreter-go/internal/releaseassets"
 )
 
 func printUsage() {
@@ -23,9 +21,7 @@ func printUsage() {
 	fmt.Fprintln(os.Stderr, "  check --exports also lists what each package exports.")
 	fmt.Fprintln(os.Stderr, "  run and test compile the program and run it on the JVM (GraalVM CE 25; ABLE_JAVA or JAVA_HOME selects it).")
 	fmt.Fprintln(os.Stderr, "  MODE is jvm (default), or treewalker or bytecode for the unmaintained Go interpreters.")
-	if releaseassets.Available() {
-		fmt.Fprintln(os.Stderr, "  able repl starts the JVM REPL.")
-	}
+	fmt.Fprintln(os.Stderr, "  able repl reads definitions and expressions and shows their values (:help, :quit).")
 	fmt.Fprintln(os.Stderr, "  able deps install")
 	fmt.Fprintln(os.Stderr, "  --skip-typecheck runs trusted, already-validated source without diagnostics; it is unavailable for check.")
 	fmt.Fprintln(os.Stderr, "  able deps update [dependency ...]")

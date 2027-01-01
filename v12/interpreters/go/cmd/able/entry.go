@@ -15,6 +15,8 @@ import (
 	"able/interpreter-go/pkg/typechecker"
 )
 
+// runRepl starts the REPL of a development build: the program `repl.able` of
+// the standard library, as releases have it compiled (repl_jvm.go).
 func runRepl(args []string, execMode interpreterMode) int {
 	if len(args) > 0 {
 		fmt.Fprintf(os.Stderr, "able repl does not take arguments (received %s)\n", strings.Join(args, " "))
@@ -28,7 +30,7 @@ func runRepl(args []string, execMode interpreterMode) int {
 		}
 		manifest = nil
 	}
-	lock, err := loadLockfileForManifest(manifest)
+	lock, err := readyLockfile(manifest, false)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		return 1
@@ -36,12 +38,10 @@ func runRepl(args []string, execMode interpreterMode) int {
 	base := "."
 	if manifest != nil && manifest.Path != "" {
 		base = filepath.Dir(manifest.Path)
-	} else if cwd, cwdErr := os.Getwd(); cwdErr == nil {
-		base = cwd
 	}
-	entryPath, err := resolveReplEntryPath(base)
+	entryPath, err := resolveReplEntryPath(base, manifest, lock)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "%v\n", err)
+		fmt.Fprintf(os.Stderr, "able repl: %v\n", err)
 		return 1
 	}
 	return executeEntry(entryPath, manifest, lock, execMode, nil, entryRunOptions{})
