@@ -593,7 +593,7 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		if expect.kind == kindInterface && (typ.kind == kindUnion || typ.kind == kindOption || typ.kind == kindResult) {
 			return g.emitInterfaceUnionPattern(p, expect, typ, next, load)
 		}
-		if valueErrorImpls && expect.same(errorType()) && typ.kind != kindInterface {
+		if g.errorsView() && expect.same(errorType()) && typ.kind != kindInterface {
 			converted, planned := g.typedConversions[p]
 			if !planned {
 				return g.fail(p, "typed pattern conversion was not planned")
@@ -676,7 +676,7 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		if expect.kind == kindInterface && expect.class != errorClass {
 			original := load
 			load = func() { original(); g.a.invokeInterface(interfaceViewClass, "$payload", "()Ljava/lang/Object;") }
-		} else if expect.kind == kindInterface && valueErrorImpls {
+		} else if expect.kind == kindInterface && g.errorsView() {
 			original := load
 			load = func() { original(); g.emitHeldByError() }
 		}

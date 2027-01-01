@@ -163,6 +163,7 @@ type gen struct {
 	wholePatterns          map[*ast.StructPatternField]*ast.TypedPattern
 	singletonPatterns      map[*ast.Identifier]*ast.TypedPattern
 	typedConversions       map[*ast.TypedPattern]binding
+	openErrorPattern       bool // matching an Error that an open value holds, see errorsView
 	typedStorePatterns     map[*ast.TypedPattern]*ast.TypedPattern
 	typedWholes            map[*ast.TypedPattern]*typedDestructuring
 	patternSubjects        map[*ast.AssignmentExpression]binding

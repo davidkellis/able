@@ -88,6 +88,7 @@ func compileFileBody(path string, source []byte, module *ast.Module, searchPaths
 		// needs it (for example `==` through the kernel's Array or Eq
 		// implementations) compiles through the loader instead. Its error
 		// is reported only when that also fails.
+		required := kernelRequired // read before the loader resets it
 		if err != nil {
 			if loaded, loadedErr := compileLoaded(path, searchPaths, dynamicSource...); loadedErr == nil {
 				body, err = loaded, nil
@@ -95,6 +96,8 @@ func compileFileBody(path string, source []byte, module *ast.Module, searchPaths
 				err = kernelEvaluationFailure(err, loadedErr)
 			} else if refused := (*notNativeError)(nil); errors.As(loadedErr, &refused) {
 				err = loadedErr // the program compiles, but for a jar only
+			} else if required {
+				err = loadedErr
 			}
 		} else if kernelRequired {
 			body, err = compileLoaded(path, searchPaths, dynamicSource...)

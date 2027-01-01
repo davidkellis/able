@@ -1,0 +1,254 @@
+## An error that is a String, a number, an array or a union stays one, whatever it passes through (spec 11.3.1).
+struct Aa { n: i32 }
+struct Bb { n: i32 }
+union AB = Aa | Bb
+struct Wrap { inner: Error }
+impl Error for Wrap { fn message(self: Self) -> String { "wrap" } fn cause(self: Self) -> ?Error { self.inner } }
+struct Fields { e: Error, r: !i32 }
+struct Opt { e: ?Error }
+fn ab() -> AB { Aa { n: 4 } }
+fn gen<T>(r: !T) -> !T { r! }
+fn gen2<T>(x: T, e: Error) -> !T { e }
+fn same_error(e: Error) -> Error { e }
+impl Error for String { fn message(self: Self) -> String { "ms" } }
+impl Error for i64 { fn message(self: Self) -> String { "mi" } }
+impl Error for Array String { fn message(self: Self) -> String { "ma" } }
+impl Error for AB { fn message(self: Self) -> String { "mu" } }
+impl Error for bool { fn message(self: Self) -> String { "mb" } }
+fn xsf(n: i32) -> !i32 { if n > 3 { return "too big" }; n }
+fn xslit(n: i32) -> !i32 { if n > 3 { "too big" } else { n } }
+fn xsbang(n: i32) -> !i32 { xsf(n)! + 1 }
+fn xsnil(n: i32) -> ?!i32 { if n == 0 { return nil }; xsf(n)! }
+fn xsret(n: i32) -> !i32 { xsf(n) or { e => return e } }
+fn xsraise(n: i32) -> i32 { xsf(n) or { e => raise e } }
+fn xsdirect(n: i32) -> i32 { if n > 3 { raise "too big" }; n }
+fn xsre(n: i32) -> i32 { xsdirect(n) rescue { case e: Error => rethrow } }
+fn xsens(n: i32) -> !i32 { do { xsf(n)! } ensure { print("ens") } }
+fn xsvoid(n: i32) -> !void { xsf(n)!; void }
+fn xsun(n: i32) -> i32 | bool | Error { xsf(n) match { case i: i32 => i, case e: Error => e } }
+fn xsmain() -> void {
+  print("-- s")
+  print(xsf(5) match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" }); print(xslit(5) match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" }); print(xsbang(5) match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" }); print(xsret(5) match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" }); print(xsens(5) match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" })
+  print(xsnil(5) match { case nil => "nil", case n: i32 => "ok", case t: String => "S", case e: Error => "lost" })
+  print(xsvoid(5) match { case void => "void", case t: String => "S", case e: Error => "lost" })
+  print(gen<i32>(xsf(5)) match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" }); print(gen(xsbang(5)) match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" }); print(gen2<i32>(1, "too big") match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" })
+  print(do { xsf(5)!!; "ok" } rescue { case t: String => "S", case e: Error => "lost" }); print(do { xsraise(5); "ok" } rescue { case t: String => "S", case e: Error => "lost" }); print(do { xsdirect(5); "ok" } rescue { case t: String => "S", case e: Error => "lost" }); print(do { xsre(5); "ok" } rescue { case t: String => "S", case e: Error => "lost" })
+  print(xsf(5) match { case n: i32 => "ok", case e: Error => e match { case t: String => "S", case e: Error => "lost" } })
+  print((xsf(5) or { e => same_error(e) }) match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" })
+  err: Error := "too big"
+  print(err match { case t: String => "S", case e: Error => "lost" }); print(same_error(err) match { case t: String => "S", case e: Error => "lost" })
+  es: Array Error := [err, "too big"]
+  for e in es { print(e match { case t: String => "S", case e: Error => "lost" }) }
+  rs: Array (!i32) := [xsf(5), 3]
+  for r in rs { print(r match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" }) }
+  w := Wrap { inner: "too big" }
+  print(w.cause() match { case nil => "nil", case t: String => "S", case e: Error => "lost" })
+  fs := Fields { e: err, r: xsf(5) }
+  print(fs.e match { case t: String => "S", case e: Error => "lost" }); print(fs.r match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" })
+  op := Opt { e: err }
+  print(op.e match { case nil => "nil", case t: String => "S", case e: Error => "lost" })
+  fut := spawn xsdirect(5)
+  print(fut.value() match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" })
+  fut2 := spawn do { xsf(5)!! }
+  print(fut2.value() match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" })
+  fut3 := spawn xsbang(5)
+  print(fut3.value() match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" })
+  fn inner() -> !i32 { xsbang(5)! }
+  print(inner() match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" })
+  lam := fn(n: i32) -> !i32 { xsbang(n)! }
+  print(lam(5) match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" })
+  if got: String := xsbang(5) { print("if") } else { print("no") }
+  if e: Error := xsbang(5) { print(e match { case t: String => "S", case e: Error => "lost" }) } else { print("no") }
+  print(xsun(5) match { case n: i32 => "ok", case t: String => "S", case e: Error => "lost" })
+}
+fn xif(n: i32) -> !i32 { if n > 3 { return 77_i64 }; n }
+fn xilit(n: i32) -> !i32 { if n > 3 { 77_i64 } else { n } }
+fn xibang(n: i32) -> !i32 { xif(n)! + 1 }
+fn xinil(n: i32) -> ?!i32 { if n == 0 { return nil }; xif(n)! }
+fn xiret(n: i32) -> !i32 { xif(n) or { e => return e } }
+fn xiraise(n: i32) -> i32 { xif(n) or { e => raise e } }
+fn xidirect(n: i32) -> i32 { if n > 3 { raise 77_i64 }; n }
+fn xire(n: i32) -> i32 { xidirect(n) rescue { case e: Error => rethrow } }
+fn xiens(n: i32) -> !i32 { do { xif(n)! } ensure { print("ens") } }
+fn xivoid(n: i32) -> !void { xif(n)!; void }
+fn xiun(n: i32) -> i32 | bool | Error { xif(n) match { case i: i32 => i, case e: Error => e } }
+fn ximain() -> void {
+  print("-- i")
+  print(xif(5) match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" }); print(xilit(5) match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" }); print(xibang(5) match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" }); print(xiret(5) match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" }); print(xiens(5) match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" })
+  print(xinil(5) match { case nil => "nil", case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" })
+  print(xivoid(5) match { case void => "void", case t: i64 => "I", case e: Error => "lost" })
+  print(gen<i32>(xif(5)) match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" }); print(gen(xibang(5)) match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" }); print(gen2<i32>(1, 77_i64) match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" })
+  print(do { xif(5)!!; "ok" } rescue { case t: i64 => "I", case e: Error => "lost" }); print(do { xiraise(5); "ok" } rescue { case t: i64 => "I", case e: Error => "lost" }); print(do { xidirect(5); "ok" } rescue { case t: i64 => "I", case e: Error => "lost" }); print(do { xire(5); "ok" } rescue { case t: i64 => "I", case e: Error => "lost" })
+  print(xif(5) match { case n: i32 => "ok", case e: Error => e match { case t: i64 => "I", case e: Error => "lost" } })
+  print((xif(5) or { e => same_error(e) }) match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" })
+  err: Error := 77_i64
+  print(err match { case t: i64 => "I", case e: Error => "lost" }); print(same_error(err) match { case t: i64 => "I", case e: Error => "lost" })
+  es: Array Error := [err, 77_i64]
+  for e in es { print(e match { case t: i64 => "I", case e: Error => "lost" }) }
+  rs: Array (!i32) := [xif(5), 3]
+  for r in rs { print(r match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" }) }
+  w := Wrap { inner: 77_i64 }
+  print(w.cause() match { case nil => "nil", case t: i64 => "I", case e: Error => "lost" })
+  fs := Fields { e: err, r: xif(5) }
+  print(fs.e match { case t: i64 => "I", case e: Error => "lost" }); print(fs.r match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" })
+  op := Opt { e: err }
+  print(op.e match { case nil => "nil", case t: i64 => "I", case e: Error => "lost" })
+  fut := spawn xidirect(5)
+  print(fut.value() match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" })
+  fut2 := spawn do { xif(5)!! }
+  print(fut2.value() match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" })
+  fut3 := spawn xibang(5)
+  print(fut3.value() match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" })
+  fn inner() -> !i32 { xibang(5)! }
+  print(inner() match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" })
+  lam := fn(n: i32) -> !i32 { xibang(n)! }
+  print(lam(5) match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" })
+  if got: i64 := xibang(5) { print("if") } else { print("no") }
+  if e: Error := xibang(5) { print(e match { case t: i64 => "I", case e: Error => "lost" }) } else { print("no") }
+  print(xiun(5) match { case n: i32 => "ok", case t: i64 => "I", case e: Error => "lost" })
+}
+fn xaf(n: i32) -> !i32 { if n > 3 { return ["x", "y"] }; n }
+fn xalit(n: i32) -> !i32 { if n > 3 { ["x", "y"] } else { n } }
+fn xabang(n: i32) -> !i32 { xaf(n)! + 1 }
+fn xanil(n: i32) -> ?!i32 { if n == 0 { return nil }; xaf(n)! }
+fn xaret(n: i32) -> !i32 { xaf(n) or { e => return e } }
+fn xaraise(n: i32) -> i32 { xaf(n) or { e => raise e } }
+fn xadirect(n: i32) -> i32 { if n > 3 { raise ["x", "y"] }; n }
+fn xare(n: i32) -> i32 { xadirect(n) rescue { case e: Error => rethrow } }
+fn xaens(n: i32) -> !i32 { do { xaf(n)! } ensure { print("ens") } }
+fn xavoid(n: i32) -> !void { xaf(n)!; void }
+fn xaun(n: i32) -> i32 | bool | Error { xaf(n) match { case i: i32 => i, case e: Error => e } }
+fn xamain() -> void {
+  print("-- a")
+  print(xaf(5) match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" }); print(xalit(5) match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" }); print(xabang(5) match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" }); print(xaret(5) match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" }); print(xaens(5) match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" })
+  print(xanil(5) match { case nil => "nil", case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" })
+  print(xavoid(5) match { case void => "void", case t: Array String => "A", case e: Error => "lost" })
+  print(gen<i32>(xaf(5)) match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" }); print(gen(xabang(5)) match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" }); print(gen2<i32>(1, ["x", "y"]) match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" })
+  print(do { xaf(5)!!; "ok" } rescue { case t: Array String => "A", case e: Error => "lost" }); print(do { xaraise(5); "ok" } rescue { case t: Array String => "A", case e: Error => "lost" }); print(do { xadirect(5); "ok" } rescue { case t: Array String => "A", case e: Error => "lost" }); print(do { xare(5); "ok" } rescue { case t: Array String => "A", case e: Error => "lost" })
+  print(xaf(5) match { case n: i32 => "ok", case e: Error => e match { case t: Array String => "A", case e: Error => "lost" } })
+  print((xaf(5) or { e => same_error(e) }) match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" })
+  err: Error := ["x", "y"]
+  print(err match { case t: Array String => "A", case e: Error => "lost" }); print(same_error(err) match { case t: Array String => "A", case e: Error => "lost" })
+  es: Array Error := [err, ["x", "y"]]
+  for e in es { print(e match { case t: Array String => "A", case e: Error => "lost" }) }
+  rs: Array (!i32) := [xaf(5), 3]
+  for r in rs { print(r match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" }) }
+  w := Wrap { inner: ["x", "y"] }
+  print(w.cause() match { case nil => "nil", case t: Array String => "A", case e: Error => "lost" })
+  fs := Fields { e: err, r: xaf(5) }
+  print(fs.e match { case t: Array String => "A", case e: Error => "lost" }); print(fs.r match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" })
+  op := Opt { e: err }
+  print(op.e match { case nil => "nil", case t: Array String => "A", case e: Error => "lost" })
+  fut := spawn xadirect(5)
+  print(fut.value() match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" })
+  fut2 := spawn do { xaf(5)!! }
+  print(fut2.value() match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" })
+  fut3 := spawn xabang(5)
+  print(fut3.value() match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" })
+  fn inner() -> !i32 { xabang(5)! }
+  print(inner() match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" })
+  lam := fn(n: i32) -> !i32 { xabang(n)! }
+  print(lam(5) match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" })
+  if got: Array String := xabang(5) { print("if") } else { print("no") }
+  if e: Error := xabang(5) { print(e match { case t: Array String => "A", case e: Error => "lost" }) } else { print("no") }
+  print(xaun(5) match { case n: i32 => "ok", case t: Array String => "A", case e: Error => "lost" })
+}
+fn xuf(n: i32) -> !i32 { if n > 3 { return ab() }; n }
+fn xulit(n: i32) -> !i32 { if n > 3 { xuf(n) } else { n } }
+fn xubang(n: i32) -> !i32 { xuf(n)! + 1 }
+fn xunil(n: i32) -> ?!i32 { if n == 0 { return nil }; xuf(n)! }
+fn xuret(n: i32) -> !i32 { xuf(n) or { e => return e } }
+fn xuraise(n: i32) -> i32 { xuf(n) or { e => raise e } }
+fn xudirect(n: i32) -> i32 { if n > 3 { raise ab() }; n }
+fn xure(n: i32) -> i32 { xudirect(n) rescue { case e: Error => rethrow } }
+fn xuens(n: i32) -> !i32 { do { xuf(n)! } ensure { print("ens") } }
+fn xuvoid(n: i32) -> !void { xuf(n)!; void }
+fn xuun(n: i32) -> i32 | bool | Error { xuf(n) match { case i: i32 => i, case e: Error => e } }
+fn xumain() -> void {
+  print("-- u")
+  print(xuf(5) match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" }); print(xulit(5) match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" }); print(xubang(5) match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" }); print(xuret(5) match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" }); print(xuens(5) match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" })
+  print(xunil(5) match { case nil => "nil", case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" })
+  print(xuvoid(5) match { case void => "void", case t: AB => "U", case e: Error => "lost" })
+  print(gen<i32>(xuf(5)) match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" }); print(gen(xubang(5)) match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" }); print(gen2<i32>(1, ab()) match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" })
+  print(do { xuf(5)!!; "ok" } rescue { case t: AB => "U", case e: Error => "lost" }); print(do { xuraise(5); "ok" } rescue { case t: AB => "U", case e: Error => "lost" }); print(do { xudirect(5); "ok" } rescue { case t: AB => "U", case e: Error => "lost" }); print(do { xure(5); "ok" } rescue { case t: AB => "U", case e: Error => "lost" })
+  print(xuf(5) match { case n: i32 => "ok", case e: Error => e match { case t: AB => "U", case e: Error => "lost" } })
+  print((xuf(5) or { e => same_error(e) }) match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" })
+  err: Error := ab()
+  print(err match { case t: AB => "U", case e: Error => "lost" }); print(same_error(err) match { case t: AB => "U", case e: Error => "lost" })
+  es: Array Error := [err, ab()]
+  for e in es { print(e match { case t: AB => "U", case e: Error => "lost" }) }
+  rs: Array (!i32) := [xuf(5), 3]
+  for r in rs { print(r match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" }) }
+  w := Wrap { inner: ab() }
+  print(w.cause() match { case nil => "nil", case t: AB => "U", case e: Error => "lost" })
+  fs := Fields { e: err, r: xuf(5) }
+  print(fs.e match { case t: AB => "U", case e: Error => "lost" }); print(fs.r match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" })
+  op := Opt { e: err }
+  print(op.e match { case nil => "nil", case t: AB => "U", case e: Error => "lost" })
+  fut := spawn xudirect(5)
+  print(fut.value() match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" })
+  fut2 := spawn do { xuf(5)!! }
+  print(fut2.value() match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" })
+  fut3 := spawn xubang(5)
+  print(fut3.value() match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" })
+  fn inner() -> !i32 { xubang(5)! }
+  print(inner() match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" })
+  lam := fn(n: i32) -> !i32 { xubang(n)! }
+  print(lam(5) match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" })
+  if got: AB := xubang(5) { print("if") } else { print("no") }
+  if e: Error := xubang(5) { print(e match { case t: AB => "U", case e: Error => "lost" }) } else { print("no") }
+  print(xuun(5) match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" })
+}
+fn xbf(n: i32) -> !i32 { if n > 3 { return true }; n }
+fn xblit(n: i32) -> !i32 { if n > 3 { true } else { n } }
+fn xbbang(n: i32) -> !i32 { xbf(n)! + 1 }
+fn xbnil(n: i32) -> ?!i32 { if n == 0 { return nil }; xbf(n)! }
+fn xbret(n: i32) -> !i32 { xbf(n) or { e => return e } }
+fn xbraise(n: i32) -> i32 { xbf(n) or { e => raise e } }
+fn xbdirect(n: i32) -> i32 { if n > 3 { raise true }; n }
+fn xbre(n: i32) -> i32 { xbdirect(n) rescue { case e: Error => rethrow } }
+fn xbens(n: i32) -> !i32 { do { xbf(n)! } ensure { print("ens") } }
+fn xbvoid(n: i32) -> !void { xbf(n)!; void }
+fn xbun(n: i32) -> i32 | bool | Error { xbf(n) match { case i: i32 => i, case e: Error => e } }
+fn xbmain() -> void {
+  print("-- b")
+  print(xbf(5) match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" }); print(xblit(5) match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" }); print(xbbang(5) match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" }); print(xbret(5) match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" }); print(xbens(5) match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" })
+  print(xbnil(5) match { case nil => "nil", case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" })
+  print(xbvoid(5) match { case void => "void", case t: bool => "B", case e: Error => "lost" })
+  print(gen<i32>(xbf(5)) match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" }); print(gen(xbbang(5)) match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" }); print(gen2<i32>(1, true) match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" })
+  print(do { xbf(5)!!; "ok" } rescue { case t: bool => "B", case e: Error => "lost" }); print(do { xbraise(5); "ok" } rescue { case t: bool => "B", case e: Error => "lost" }); print(do { xbdirect(5); "ok" } rescue { case t: bool => "B", case e: Error => "lost" }); print(do { xbre(5); "ok" } rescue { case t: bool => "B", case e: Error => "lost" })
+  print(xbf(5) match { case n: i32 => "ok", case e: Error => e match { case t: bool => "B", case e: Error => "lost" } })
+  print((xbf(5) or { e => same_error(e) }) match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" })
+  err: Error := true
+  print(err match { case t: bool => "B", case e: Error => "lost" }); print(same_error(err) match { case t: bool => "B", case e: Error => "lost" })
+  es: Array Error := [err, true]
+  for e in es { print(e match { case t: bool => "B", case e: Error => "lost" }) }
+  rs: Array (!i32) := [xbf(5), 3]
+  for r in rs { print(r match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" }) }
+  w := Wrap { inner: true }
+  print(w.cause() match { case nil => "nil", case t: bool => "B", case e: Error => "lost" })
+  fs := Fields { e: err, r: xbf(5) }
+  print(fs.e match { case t: bool => "B", case e: Error => "lost" }); print(fs.r match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" })
+  op := Opt { e: err }
+  print(op.e match { case nil => "nil", case t: bool => "B", case e: Error => "lost" })
+  fut := spawn xbdirect(5)
+  print(fut.value() match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" })
+  fut2 := spawn do { xbf(5)!! }
+  print(fut2.value() match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" })
+  fut3 := spawn xbbang(5)
+  print(fut3.value() match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" })
+  fn inner() -> !i32 { xbbang(5)! }
+  print(inner() match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" })
+  lam := fn(n: i32) -> !i32 { xbbang(n)! }
+  print(lam(5) match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" })
+  if got: bool := xbbang(5) { print("if") } else { print("no") }
+  if e: Error := xbbang(5) { print(e match { case t: bool => "B", case e: Error => "lost" }) } else { print("no") }
+  print(xbun(5) match { case n: i32 => "ok", case t: bool => "B", case e: Error => "lost" })
+}
+fn main() {
+  xsmain()
+  ximain()
+  xamain()
+  xumain()
+  xbmain()
+}

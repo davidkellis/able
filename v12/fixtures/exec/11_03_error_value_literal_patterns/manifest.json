@@ -1,0 +1,23 @@
+{
+  "description": "An error that is a String, a number, an array or a union keeps its type on every path, for literal and struct patterns",
+  "expect": {
+    "stdout": [
+      "lit",
+      "lit",
+      "lit",
+      "guard",
+      "p",
+      "bb9",
+      "bb9",
+      "bb9",
+      "rl",
+      "S",
+      "dyn",
+      "dyn",
+      "dyn",
+      "S",
+      "I"
+    ],
+    "exit": 0
+  }
+}

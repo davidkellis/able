@@ -17,9 +17,10 @@ func literalMayMatch(lit ast.Literal, expect valType) bool {
 }
 
 // emitInterfaceLiteralPattern compares a literal with the primitive value an
-// interface view holds. An Error view holds no primitive.
+// interface view holds.
 func (g *gen) emitInterfaceLiteralPattern(pattern *ast.LiteralPattern, subject valType, miss string, load func()) error {
-	if subject.class == errorClass {
+	isError := subject.class == errorClass
+	if isError && !g.errorsView() {
 		g.skipArm(miss)
 		return nil
 	}
@@ -31,13 +32,21 @@ func (g *gen) emitInterfaceLiteralPattern(pattern *ast.LiteralPattern, subject v
 		}
 		next := g.fresh("literal_type")
 		load()
-		g.a.invokeInterface(interfaceViewClass, "$typeIdentity", "()Ljava/lang/String;")
-		g.a.ldcString(typeIdentity(typ))
-		g.a.invoke(0xb6, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", true)
+		if isError {
+			g.testErrorHolds(typ)
+		} else {
+			g.a.invokeInterface(interfaceViewClass, "$typeIdentity", "()Ljava/lang/String;")
+			g.a.ldcString(typeIdentity(typ))
+			g.a.invoke(0xb6, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", true)
+		}
 		g.a.ifBranch(0x99, next)
 		if _, isNil := pattern.Literal.(*ast.NilLiteral); !isNil {
 			if err := g.emitPatternOn(pattern, typ, miss, func() {
 				load()
+				if isError {
+					g.takeFromError(typ)
+					return
+				}
 				g.a.invokeInterface(interfaceViewClass, "$payload", "()Ljava/lang/Object;")
 				g.unbox(typ)
 			}); err != nil {
