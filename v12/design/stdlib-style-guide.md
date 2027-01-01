@@ -83,6 +83,19 @@ itself; the persistent type returns the new collection:
 | ends | `first() / last() -> ?T` | same |
 | deque ends | `push_front/push_back/pop_front/pop_back` | same |
 
+**In place and as a copy.** On a mutable collection the plain verb changes the
+collection and returns nothing; its participle gives a new one and leaves the
+old alone: `sort`/`sorted`, `sort_by`/`sorted_by`, `reverse`/`reversed`,
+`shuffle`/`shuffled`. An operation that has one of the two has the other as
+well. Where a usual pair of other names exists, it is used: `retain`/`filter`,
+`push_all`/`concat`, `truncate`/`take`, on sets `add_all`/`union` and
+`remove_all`/`difference`, on maps `set_all` and `merge`. The participles and
+`filter` stand on `Iterable` and `Enumerable`, so every sequence has them.
+Editing at one position (`insert`, `remove_at`, `swap`) has no copying form:
+take `clone_shallow()` first, or a `Vector`. Values that never change
+(`String`, `List`, `Vector`) have only the one form, under the plain verb
+(`text.reverse()`), as the table above says.
+
 `peek` exists only on queues, stacks and heaps. Sets use `add` (not
 `insert`); sets offer `union/intersection/difference/symmetric_difference`
 and `is_subset/is_superset` in both flavours.
