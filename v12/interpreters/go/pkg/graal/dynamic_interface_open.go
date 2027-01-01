@@ -105,6 +105,7 @@ func (g *gen) openInterfaceMissClass(class string, target valType, missing []val
 	context := &gen{a: a, file: g.file, scratchRef: 1}
 	known := context.fresh("adapt_known_nonconformance")
 	published := context.fresh("adapt_published_proof")
+	g.emitUnionView(context, target, published)
 	a.aload(0)
 	a.getfield(fieldValueClass, "kind", "I")
 	a.ifBranch(0x9a, known)

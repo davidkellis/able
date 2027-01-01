@@ -94,6 +94,11 @@ func (c *Checker) selectContextualOverload(expr ast.Expression, declarations []F
 // expected where it stands as a value.
 func unfitFunctionMessage(expr ast.Expression, declarations []FunctionType, expected FunctionType) string {
 	name := calleeText(expr)
+	if len(declarations) == 1 && exactTypeEquivalent(FunctionType{Params: declarations[0].Params, Return: declarations[0].Return}, expected) {
+		// `Box.tag` for `methods Box T { fn tag() -> String }` is of this type,
+		// and nothing says what T is.
+		return fmt.Sprintf("typechecker: nothing says what the type parameters of %s are; write a function that calls it, as in `{ => %s<...>() }`", name, name)
+	}
 	if name == "" {
 		name = "the function"
 	}

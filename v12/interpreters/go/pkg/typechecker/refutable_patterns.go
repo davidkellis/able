@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -287,6 +288,9 @@ func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Patte
 	if from, to := builtinShape(value), builtinShape(annotation); from != "" && to != "" && from != to {
 		return annotation, true // whatever their element, parameter or literal types
 	}
+	if argumentShapesDiffer(value, annotation) || neverHolds(value, annotation, rhs) {
+		return annotation, true
+	}
 	if containsUnknownType(value) {
 		return nil, false // a partly inferred value type makes no claim
 	}
@@ -316,8 +320,9 @@ func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Patte
 			return nil, false // elements upcast to the annotation's interface element type
 		}
 	}
-	if _, function := normalizeSpecialType(value).(FunctionType); function {
-		return nil, false // function values follow their own conversion rules
+	if fn, function := normalizeSpecialType(value).(FunctionType); function {
+		want, callable := normalizeSpecialType(annotation).(FunctionType)
+		return annotation, callable && differentFunctionShapes(fn, want)
 	}
 	if _, function := normalizeSpecialType(annotation).(FunctionType); function {
 		return nil, false
@@ -338,6 +343,83 @@ func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Patte
 		}
 	}
 	return annotation, true
+}
+
+// argumentShapesDiffer reports one generic type applied to types of different
+// built-in kinds, as `Box (Array ?)` and `Box u8` are.
+func argumentShapesDiffer(a, b Type) bool {
+	name := appliedTypeName(a)
+	if name == "" || name != appliedTypeName(b) {
+		return false
+	}
+	if _, array := arrayElementType(a); array {
+		return false // neverHolds knows a literal's elements
+	}
+	have, want := structArguments(a), structArguments(b)
+	if len(have) != len(want) {
+		return false
+	}
+	for i := range have {
+		from, to := builtinShape(have[i]), builtinShape(want[i])
+		if from != "" && to != "" && from != to || argumentShapesDiffer(have[i], want[i]) {
+			return true
+		}
+	}
+	return false
+}
+
+// neverHolds reports a function or array for a type whose alternatives are all
+// structs or of built-in types of another kind (`a: ?i32 := []`), at any depth
+// of an array literal.
+func neverHolds(value, annotation Type, rhs ast.Expression) bool {
+	value = normalizeSpecialType(unwrapPatternCoverageAlias(value))
+	annotation = normalizeSpecialType(unwrapPatternCoverageAlias(annotation))
+	if nullable, ok := value.(NullableType); ok {
+		return neverHolds(nullable.Inner, annotation, rhs)
+	}
+	if union, ok := value.(UnionLiteralType); ok {
+		return slices.ContainsFunc(union.Members, func(member Type) bool { return neverHolds(member, annotation, rhs) })
+	}
+	misses := func(member Type) bool { return neverHolds(value, member, rhs) }
+	switch t := annotation.(type) {
+	case NullableType:
+		return misses(t.Inner)
+	case UnionLiteralType:
+		return !slices.ContainsFunc(t.Members, func(member Type) bool { return !misses(member) })
+	case UnionType:
+		return len(t.Variants) != 0 && !slices.ContainsFunc(t.Variants, func(member Type) bool { return !misses(member) })
+	}
+	shape := builtinShape(value)
+	if shape != "function" && shape != "array" {
+		return false
+	}
+	element, array := arrayElementType(annotation)
+	if got, ok := arrayElementType(value); ok && array {
+		_, written := rhs.(*ast.ArrayLiteral)
+		return written && neverHolds(got, element, rhs)
+	}
+	want := builtinShape(annotation)
+	_, structure := annotation.(StructType)
+	return want != "" && want != shape || isNilType(annotation) || structure && !array
+}
+
+// differentFunctionShapes reports two function types of which a parameter or
+// the result differ in kind. Everything else follows the conversion rules of
+// function values.
+func differentFunctionShapes(a, b FunctionType) bool {
+	differ := func(a, b Type) bool {
+		from, to := builtinShape(a), builtinShape(b)
+		return from != "" && to != "" && from != to
+	}
+	if len(a.Params) != len(b.Params) {
+		return false
+	}
+	for i := range a.Params {
+		if differ(a.Params[i], b.Params[i]) {
+			return true
+		}
+	}
+	return differ(a.Return, b.Return)
 }
 
 // builtinShape classifies the built-in types no conversion crosses: a number is

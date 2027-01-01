@@ -39,7 +39,7 @@ func (c *Checker) inferFromBounds(fn FunctionType, call *ast.FunctionCall, subst
 		undetermined := map[string]bool{}
 		for _, parameter := range fn.TypeParams {
 			bound := subst[parameter.Name]
-			if parameter.Name != subject.ParameterName && (bound == nil || isUnknownType(bound) || isPendingIntegerLiteral(bound)) {
+			if parameter.Name != subject.ParameterName && (bound == nil || isUnknownType(bound) || isPendingIntegerLiteral(bound) || openLambdaResult(fn, call, parameter.Name) != nil) {
 				undetermined[parameter.Name] = true
 			}
 		}
@@ -61,6 +61,9 @@ func (c *Checker) inferFromBounds(fn FunctionType, call *ast.FunctionCall, subst
 		}
 		found := fitting[0]
 		for name, typ := range found {
+			if result := openLambdaResult(fn, call, name); result != nil && !c.literalCanAdopt(result, typ, false) {
+				continue
+			}
 			if undetermined[name] && !isUnknownType(typ) && !(isPendingIntegerLiteral(subst[name]) && !isNumericType(typ)) {
 				subst[name] = typ
 				changed = true
@@ -68,6 +71,51 @@ func (c *Checker) inferFromBounds(fn FunctionType, call *ast.FunctionCall, subst
 		}
 	}
 	return changed
+}
+
+// openLambdaResult is the collection literal without a type of its own that a
+// lambda argument returns, `{ => [3] }`, when it alone gives the type parameter
+// called name.
+func openLambdaResult(fn FunctionType, call *ast.FunctionCall, name string) ast.Expression {
+	if call == nil || len(call.Arguments) > len(fn.Params) {
+		return nil
+	}
+	var result ast.Expression
+	for i, arg := range call.Arguments {
+		if !typeMentionsParameters(fn.Params[i], map[string]bool{name: true}) {
+			continue
+		}
+		lambda, literal := arg.(*ast.LambdaExpression)
+		function, callable := fn.Params[i].(FunctionType)
+		if !literal || !callable || result != nil || lambda.ReturnType != nil {
+			return nil
+		}
+		returned, direct := function.Return.(TypeParameterType)
+		if !direct || returned.ParameterName != name {
+			return nil
+		}
+		result = lastExpression(lambda.Body)
+		if result == nil || !openCollection(result) {
+			return nil
+		}
+	}
+	return result
+}
+
+// lastExpression is the expression that gives a block its value.
+func lastExpression(expr ast.Expression) ast.Expression {
+	for {
+		block, ok := expr.(*ast.BlockExpression)
+		if !ok {
+			return expr
+		}
+		if len(block.Body) == 0 {
+			return nil
+		}
+		if expr, ok = block.Body[len(block.Body)-1].(ast.Expression); !ok {
+			return nil
+		}
+	}
 }
 
 // literalsFit reports whether the arguments that are literals without a type of
@@ -78,6 +126,14 @@ func (c *Checker) literalsFit(fn FunctionType, call *ast.FunctionCall, found map
 		return false
 	}
 	decided := false
+	for name, want := range found {
+		if result := openLambdaResult(fn, call, name); result != nil {
+			if !c.literalCanAdopt(result, want, false) {
+				return false
+			}
+			decided = true
+		}
+	}
 	for i, arg := range call.Arguments {
 		param, ok := Type(nil), i < len(fn.Params)
 		if ok {

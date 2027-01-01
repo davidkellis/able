@@ -341,7 +341,7 @@ func unresolvedForeignProofs(carrier string, layout *structLayout, origin string
 			target = offeredTarget(template)
 			offered[template] = target
 		}
-		if target != "*" && target != own {
+		if !strings.HasPrefix(target, "*") && target != own {
 			continue // written for another struct, which this program may not use
 		}
 		covered := false

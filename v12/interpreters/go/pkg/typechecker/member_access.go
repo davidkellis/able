@@ -354,7 +354,7 @@ func (c *Checker) checkMemberOf(env *Environment, expr *ast.MemberAccessExpressi
 			return diags, final
 		}
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: cannot access member '%s' on type %s%s", memberName, typeName(objectType), c.hiddenMemberNote(objectType, memberName)+nilMemberNote(expr, objectType)),
+			Message: fmt.Sprintf("typechecker: cannot access member '%s' on type %s%s", memberName, typeName(objectType), c.numericMemberNote(expr.Object, objectType, memberName)+nilMemberNote(expr, objectType)),
 			Node:    expr,
 		})
 	case PrimitiveType:
@@ -432,6 +432,12 @@ func (c *Checker) checkMemberOf(env *Environment, expr *ast.MemberAccessExpressi
 			if memberType, ok := c.errorMemberType(memberName); ok {
 				final := c.finalizeMemberAccessType(expr, wrapType, memberType)
 				return diags, final
+			}
+		}
+		if !c.interfaceMemberObjectIsTypeNamespace(env, expr.Object) {
+			if diag, ambiguous := c.ambiguousInterfaceMethod(expr, ty, memberName); ambiguous {
+				c.infer.set(expr, UnknownType{})
+				return append(diags, diag), UnknownType{}
 			}
 		}
 		if ty.Methods != nil {

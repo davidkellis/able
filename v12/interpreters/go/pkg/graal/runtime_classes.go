@@ -69,6 +69,7 @@ var (
 		"ForeignInterfaceCalls.java",
 		"ForeignInterfaces.java",
 		"ForeignOperators.java",
+		"DeclaredUnions.java",
 		"ForeignSlotCalls.java",
 		"TextCycles.java",
 		"Futures.java",

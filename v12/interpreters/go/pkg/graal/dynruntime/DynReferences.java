@@ -93,6 +93,12 @@ public final class DynReferences {
      * or its package's implementation for an interface of a package in contracts.
      */
     public static FieldValue foreignMethod(FieldValue receiver, String name, String known, String contracts, Class<?> caller) {
+        FieldValue method=nominalMethod(receiver,name,known,contracts,caller);
+        if (method!=null || receiver.declared==null || receiver.declared.startsWith(NominalClasses.packageOf(caller)+".")) return method;
+        method=DeclaredUnions.method(receiver,name,contracts);
+        return method==null ? null : bound(new Bound(method,receiver,OPEN_RECEIVER));
+    }
+    private static FieldValue nominalMethod(FieldValue receiver, String name, String known, String contracts, Class<?> caller) {
         if (!(receiver.value instanceof NominalFields) || receiver.value.getClass().getClassLoader()==caller.getClassLoader()) return null;
         String pkg=NominalClasses.packageOf(receiver.value.getClass());
         if (pkg==null || pkg.equals(NominalClasses.packageOf(caller)) || known.contains("\n"+pkg+"\n")) return null;

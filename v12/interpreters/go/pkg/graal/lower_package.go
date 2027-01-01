@@ -13,31 +13,33 @@ import (
 )
 
 type pkgScope struct {
-	unavailableProducer map[string]bool
-	assignmentContracts map[string]bool
-	dynamicSource       bool
-	types               typeScope
-	full                string
-	ast                 *ast.Module
-	structs             map[string]*structLayout
-	ifaces              map[string]*ifaceLayout
-	fns                 []*fnSig
-	fnByName            map[string]*fnSig
-	generics            map[string]*fnSig
-	specs               map[string]*fnSig
-	aliases             map[string]*pkgScope
-	imports             []*pkgScope
-	private             map[string]bool
-	errorExports        map[string]bool
-	exports             *pkgScope
-	kernelNames         map[string]bool // bound by the kernel scope, not by an import
-	implementations     map[*ast.ImplementationDefinition]visibleImplementation
-	homeImplementations map[*ast.ImplementationDefinition]bool
-	blockImports        []*pkgScope // imports made only inside blocks
-	providers           []string    // implementationPackages, for providerImports imports
-	providerImports     int
-	dynamicPackages     *[]string // see dynamicImports
-	producer            string    // the package whose declarations this scope restores
+	unavailableProducer  map[string]bool
+	assignmentContracts  map[string]bool
+	dynamicSource        bool
+	types                typeScope
+	full                 string
+	ast                  *ast.Module
+	structs              map[string]*structLayout
+	ifaces               map[string]*ifaceLayout
+	fns                  []*fnSig
+	fnByName             map[string]*fnSig
+	generics             map[string]*fnSig
+	specs                map[string]*fnSig
+	aliases              map[string]*pkgScope
+	imports              []*pkgScope
+	private              map[string]bool
+	errorExports         map[string]bool
+	exports              *pkgScope
+	kernelNames          map[string]bool // bound by the kernel scope, not by an import
+	implementations      map[*ast.ImplementationDefinition]visibleImplementation
+	homeImplementations  map[*ast.ImplementationDefinition]bool
+	blockImports         []*pkgScope // imports made only inside blocks
+	providers            []string    // implementationPackages, for providerImports imports
+	providerImports      int
+	dynamicPackages      *[]string // see dynamicImports
+	producer             string    // the package whose declarations this scope restores
+	producerDeclarations []dynamicDeclaration
+	producerMembers      map[string]bool // see producerServes
 }
 
 func compileLoadedProgram(path string, program *driver.Program, dynamicSource ...bool) (body []byte, err error) {

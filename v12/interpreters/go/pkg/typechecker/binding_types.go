@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -54,7 +55,15 @@ func (c *Checker) bindingTypeDiagnostics(s *ast.AssignmentExpression, value, bin
 			return nil
 		}
 		if genericFunctionType(value) || genericFunctionType(binding) {
-			return nil // generic function values are compared up to renaming elsewhere
+			have, function := normalizeSpecialType(value).(FunctionType)
+			want, generic := normalizeSpecialType(binding).(FunctionType)
+			if function && generic && len(want.TypeParams) != 0 && !containsUnknownType(have) && !sameFunctionScheme(have, want) {
+				return []Diagnostic{{
+					Message: fmt.Sprintf("typechecker: cannot assign a function of type %s to '%s' of type %s (a binding keeps the type it was declared with)", functionLabel(have), ident.Name, functionLabel(want)),
+					Node:    s,
+				}}
+			}
+			return nil
 		}
 		// Coercion to void discards a value in expression position; a void
 		// binding still holds only void.
@@ -101,6 +110,47 @@ func (c *Checker) recordBindingConversion(ident *ast.Identifier, value, binding 
 		return
 	}
 	c.infer.set(BindingTarget{ident}, binding)
+}
+
+// sameFunctionScheme reports equal function types up to the names of their type
+// parameters, with the same bounds.
+func sameFunctionScheme(a, b FunctionType) bool {
+	// A lambda checked against the binding can have its parameters in the result.
+	if result, parameter := a.Return.(TypeParameterType); parameter &&
+		!slices.ContainsFunc(a.TypeParams, func(own GenericParamSpec) bool { return own.Name == result.ParameterName }) {
+		return true
+	}
+	shape := func(fn FunctionType) FunctionType {
+		params := make([]GenericParamSpec, len(fn.TypeParams))
+		for i, param := range fn.TypeParams {
+			params[i].Name = param.Name
+		}
+		return FunctionType{TypeParams: params, Params: fn.Params, Return: fn.Return}
+	}
+	if len(a.TypeParams) != len(b.TypeParams) || !exactTypeEquivalent(shape(a), shape(b)) {
+		return false
+	}
+	bounds := func(fn FunctionType, param GenericParamSpec) []string {
+		constraints := slices.Clone(param.Constraints)
+		for _, where := range fn.Where {
+			if where.TypeParam == param.Name {
+				constraints = append(constraints, where.Constraints...)
+			}
+		}
+		names := make([]string, 0, len(constraints))
+		for _, constraint := range constraints {
+			iface, _, _ := resolveInterfaceDecl(constraint, nil)
+			names = append(names, iface.InterfaceName)
+		}
+		slices.Sort(names)
+		return slices.Compact(names)
+	}
+	for i := range a.TypeParams {
+		if !slices.Equal(bounds(a, a.TypeParams[i]), bounds(b, b.TypeParams[i])) {
+			return false
+		}
+	}
+	return true
 }
 
 func genericFunctionType(typ Type) bool {

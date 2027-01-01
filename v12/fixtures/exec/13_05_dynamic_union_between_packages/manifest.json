@@ -1,0 +1,4 @@
+{
+  "description": "A union declared in one loaded package keeps its implementations and methods in others.",
+  "expect": { "stdout": ["unions.wrong: line 2: method nothing is not lowered yet", "number", "number4", "text", "numbertext", "squaresquare", "number", "number5number", "numbernumbernumber", "numbernumbernumber", "number", "number", "field access requires a struct", "numbernumber", "number"] }
+}

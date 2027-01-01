@@ -69,6 +69,16 @@ func (g *gen) boundCallable(mem *ast.MemberAccessExpression) (*partialPlan, erro
 }
 
 func (g *gen) partialMember(mem *ast.MemberAccessExpression, value valType, args []ast.Expression, explicit []ast.TypeExpression, access bool) (*partialPlan, error) {
+	plan, err := g.partialMemberOf(mem, value, args, explicit, access)
+	if name, ok := mem.Member.(*ast.Identifier); ok && plan == nil && err == nil {
+		if view := g.interfaceTargetView(value, name.Name); view.kind == kindInterface {
+			return g.partialMemberOf(mem, view, args, explicit, access)
+		}
+	}
+	return plan, err
+}
+
+func (g *gen) partialMemberOf(mem *ast.MemberAccessExpression, value valType, args []ast.Expression, explicit []ast.TypeExpression, access bool) (*partialPlan, error) {
 	if plan, found, err := g.generatorPartial(mem, value, args, explicit, access); found || err != nil {
 		return plan, err
 	}
@@ -76,6 +86,7 @@ func (g *gen) partialMember(mem *ast.MemberAccessExpression, value valType, args
 	if !ok {
 		return nil, nil
 	}
+	value = g.designatedValue(mem, value) // `using Mul; 4.op`
 	methods, err := methodsNamed(value, id.Name, g.structs, g.ifaces, g.defaultInterfaceContext(value))
 	if err != nil {
 		return nil, err

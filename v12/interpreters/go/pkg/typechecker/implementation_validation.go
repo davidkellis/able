@@ -297,6 +297,17 @@ func compareImplementationMethodSignature(label string, spec ImplementationSpec,
 		})
 	}
 
+	for i, param := range actualParams {
+		for _, constraint := range param.Constraints {
+			if i < len(expectedParams) && !declaresBound(expected, expectedParams[i], constraint) {
+				diags = append(diags, Diagnostic{
+					Message: fmt.Sprintf("typechecker: %s method '%s' needs %s: %s, which the interface does not ask for", label, methodName, param.Name, formatTypeForMessage(constraint)),
+					Node:    node,
+				})
+			}
+		}
+	}
+
 	methodWhereCount := 0
 	if spec.MethodWhereClauseCounts != nil {
 		methodWhereCount = spec.MethodWhereClauseCounts[methodName]
@@ -316,6 +327,25 @@ func compareImplementationMethodSignature(label string, spec ImplementationSpec,
 	}
 
 	return diags
+}
+
+// declaresBound reports an interface method that gives its type parameter the
+// bound, or one derived from it.
+func declaresBound(method FunctionType, param GenericParamSpec, bound Type) bool {
+	wanted, _, ok := resolveInterfaceDecl(bound, nil)
+	if !ok {
+		return true
+	}
+	declared := param.Constraints
+	for _, where := range method.Where {
+		if where.TypeParam == param.Name {
+			declared = append(slices.Clip(declared), where.Constraints...)
+		}
+	}
+	return slices.ContainsFunc(declared, func(constraint Type) bool {
+		iface, _, known := resolveInterfaceDecl(constraint, nil)
+		return !known || iface.InterfaceName == wanted.InterfaceName || interfaceHasBase(iface, wanted.InterfaceName, 0)
+	})
 }
 
 func implementationMethodNode(def *ast.ImplementationDefinition, name string) ast.Node {

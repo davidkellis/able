@@ -79,6 +79,58 @@ func (c *Checker) driverArguments(literal *ast.IteratorLiteral) []Diagnostic {
 	return diags
 }
 
+// driverMembers reports calls of a method that an iterator's driver does not
+// have. Besides `yield` and `stop` it has those of an Iterator, and functions
+// that take one.
+func (c *Checker) driverMembers(env *Environment, literal *ast.IteratorLiteral, element Type) []Diagnostic {
+	driver := iteratorDriver(literal)
+	var members []*ast.MemberAccessExpression
+	arguments := map[*ast.MemberAccessExpression]int{}
+	local := map[string]bool{}
+	for _, stmt := range literal.Body {
+		ast.Walk(stmt, func(node ast.Node) bool {
+			switch n := node.(type) {
+			case *ast.IteratorLiteral:
+				return iteratorDriver(n) != driver
+			case *ast.AssignmentExpression:
+				if name, ok := n.Left.(*ast.Identifier); ok {
+					local[name.Name] = true
+				}
+			case *ast.FunctionDefinition:
+				local[n.ID.Name] = true
+			case *ast.FunctionCall:
+				if member, ok := n.Callee.(*ast.MemberAccessExpression); ok {
+					arguments[member] = len(n.Arguments)
+				}
+			case *ast.MemberAccessExpression:
+				object, named := n.Object.(*ast.Identifier)
+				if named && object.Name == driver && isUnknownType(c.infer[object]) {
+					members = append(members, n)
+				}
+			}
+			return true
+		})
+	}
+	var diags []Diagnostic
+	for _, member := range members {
+		name, ok := member.Member.(*ast.Identifier)
+		if !ok || name.Name == "yield" || name.Name == "stop" || local[name.Name] || local[driver] {
+			continue
+		}
+		scope := env.Extend()
+		scope.Define(driver, IteratorType{Element: element})
+		probe := *member
+		probe.Object = ast.ID(driver)
+		missing, typ := c.checkMemberAccess(scope, &probe)
+		if fn, ok := typ.(FunctionType); ok && arguments[member] > len(fn.Params) && len(missing) == 0 {
+			diags = append(diags, Diagnostic{Node: member, Message: fmt.Sprintf("typechecker: %s.%s takes %d arguments, got %d", driver, name.Name, len(fn.Params), arguments[member])})
+		} else if len(missing) != 0 {
+			diags = append(diags, Diagnostic{Node: member, Message: fmt.Sprintf("typechecker: %s has no member '%s': an iterator's driver has `yield` and `stop`", driver, name.Name)})
+		}
+	}
+	return diags
+}
+
 // usesIteratorDriver reports a yield in the literal, or a use of its driver
 // that may hold one (`fill(g)`).
 func usesIteratorDriver(literal *ast.IteratorLiteral) bool {

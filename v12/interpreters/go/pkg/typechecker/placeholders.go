@@ -391,6 +391,13 @@ func (c *Checker) checkPlaceholderCallArity(env *Environment, call *ast.Function
 		for _, overload := range callee.Overloads {
 			accepts = max(accepts, len(overload.Params))
 		}
+	default:
+		if shape := builtinShape(callee); shape != "" && !c.mayImplementInterface(callee, "Apply") {
+			return []Diagnostic{{
+				Message: fmt.Sprintf("typechecker: cannot call a value of type %s: it is no function and has no method `apply`", typeName(callee)),
+				Node:    call.Callee,
+			}}
+		}
 	}
 	if accepts < 0 || len(call.Arguments) <= accepts {
 		return nil

@@ -7,6 +7,7 @@ import "able/interpreter-go/pkg/ast"
 // context is the type expr's position expects, if known.
 func (g *gen) bindNestedPlaceholderArguments(expr ast.Expression, context valType) (ast.Expression, error) {
 	var err error
+	original := expr
 	visit := func(child ast.Expression) ast.Expression {
 		if err != nil {
 			return child
@@ -115,6 +116,9 @@ func (g *gen) bindNestedPlaceholderArguments(expr ast.Expression, context valTyp
 		if containsPlaceholder(expr) {
 			expr = mapPlaceholderOperands(expr, visit, nil)
 		}
+	}
+	if expr != nil && expr != original {
+		inheritDesignationRegion(original, expr)
 	}
 	return expr, err
 }

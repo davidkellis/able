@@ -119,7 +119,9 @@ func (g *gen) methodFunctionMatches(scope *globalScope, name string, call *ast.F
 				// `name(A {})` for a method of `Lev = A | B`: the argument is
 				// converted to the parameter's type, as for any function.
 				if self, bound, ok = g.memberReceiverView(method, value); !ok {
-					continue
+					if self, bound, ok = numberReceiverView(method, value); !ok {
+						continue
+					}
 				}
 			}
 			sig, err := g.bindMethodTarget(method, self, bound, call.Arguments[1:], call.TypeArguments)
@@ -147,6 +149,23 @@ func (g *gen) methodFunctionMatches(scope *globalScope, name string, call *ast.F
 		return nil, true, g.fail(call, "function %s has no matching receiver", name)
 	}
 	return candidates, true, nil
+}
+
+// numberReceiverView is the receiver of `methods i64` for the function form
+// `name(5)`, whose first argument converts as that of any function does. The
+// match of the arguments decides whether this number does. `5.name()` has no
+// such view: a method belongs to the receiver's own type (spec 9.4).
+func numberReceiverView(m *methodTarget, value valType) (valType, map[string]valType, bool) {
+	if !value.numeric() || len(m.ownerParams) != 0 {
+		return valType{}, nil, false
+	}
+	structs, ifaces, leave := m.enter()
+	defer leave()
+	view, err := resolveTypeEnv(m.target, structs, ifaces, nil)
+	if err != nil || !view.numeric() {
+		return valType{}, nil, false
+	}
+	return view, map[string]valType{"Self": view}, true
 }
 
 func (g *gen) methodFunctionSig(scope *globalScope, name string, call *ast.FunctionCall) (*fnSig, bool, error) {

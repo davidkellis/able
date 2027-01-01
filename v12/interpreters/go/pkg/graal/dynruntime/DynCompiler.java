@@ -1,6 +1,9 @@
 package able.prog;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Semaphore;
@@ -70,4 +73,56 @@ public final class DynCompiler {
         }
         if (interrupted) Thread.currentThread().interrupt();
     }
+
+	static Path compile(String source, Class<?> caller, DynDeclarations.Snapshot snapshot, boolean evaluate, String request, String genericArguments, DynDeclarationImports.Input typeImports) throws IOException, InterruptedException {
+		String compiler = ProcessState.environment("ABLEGRAAL");
+		if (compiler == null || compiler.isEmpty()) {
+			throw new IllegalStateException(missing());
+		}
+		Path dir = DynArtifacts.directory("source-");
+		boolean retained = false;
+		try {
+			Path src = dir.resolve("dyn.able");
+			Path jar = dir.resolve("dyn.jar");
+			Path diagnostic = dir.resolve("parse-error.txt");
+			Files.writeString(src, source, StandardCharsets.UTF_8);
+			List<String> args = new ArrayList<>(List.of(compiler, "-dynamic-source", "-dynamic-diagnostic", diagnostic.toString(), "-o", jar.toString()));
+			typeImports.arguments(args, dir);
+			if (evaluate) args.add("-dynamic-eval");
+			if (request != null) {
+				Path demand = dir.resolve("generic-request.json");
+				Files.writeString(demand, request, StandardCharsets.UTF_8);
+				args.addAll(List.of("-dynamic-generic", demand.toString()));
+			}
+			if (genericArguments != null && !genericArguments.isEmpty()) {
+				Path types = dir.resolve("generic-arguments.txt");
+				Files.writeString(types, genericArguments, StandardCharsets.UTF_8);
+				args.addAll(List.of("-dynamic-generic-arguments", types.toString()));
+			}
+			if (snapshot != null) {
+				Path prior = dir.resolve("declarations.txt");
+				Files.writeString(prior, snapshot.source(), StandardCharsets.UTF_8);
+				args.addAll(List.of("-dynamic-state", prior.toString()));
+			}
+			DynSource.arguments(args, caller);
+			String anchor = DynSource.context(caller);
+			if (anchor != null) args.addAll(List.of("-context-entry", anchor));
+			try {
+				InterfaceDemands.arguments(args, caller, dir);
+				InterfaceDemands.retained(args, snapshot, dir);
+			}
+			catch (Exception exc) { throw new IOException("interface method requests: " + exc.getMessage(), exc); }
+			args.add(src.toString());
+			Result compiled = LinkedLibraries.compile(args, caller, jar);
+			byte[] output = compiled.output();
+			int code = compiled.exit();
+			if (code != 0) {
+				DynParseFailure failure = DynParseFailure.read(diagnostic, source.getBytes(StandardCharsets.UTF_8).length);
+				if (failure != null) throw failure;
+				throw new IllegalStateException(message(output));
+			}
+			retained = true;
+			return jar;
+		} finally { if (!retained && request != null) DynArtifacts.remove(dir); }
+	}
 }

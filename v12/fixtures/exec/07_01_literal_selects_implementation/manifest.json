@@ -1,4 +1,4 @@
 {
   "description": "A literal without a type selects the implementation that it fits",
-  "expect": { "stdout": ["longs [1, 2]", "x", "longs [5000000000]", "i64 300", "u8 3"] }
+  "expect": { "stdout": ["longs [1, 2]", "x", "longs [5000000000]", "i64 300", "u8 3", "longs [3]", "longs [4, 5]", "y"] }
 }

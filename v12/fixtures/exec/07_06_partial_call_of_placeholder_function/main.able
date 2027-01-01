@@ -1,0 +1,15 @@
+## The function that a placeholder in a callee makes takes a partial call like
+## any other function (spec 7.4.1, 7.6.3).
+
+fn add(a: i32) -> (i32 -> i32) { { b => a + b } }
+fn hold(f: i32 -> i32) -> (i32 -> i32) { f }
+
+fn main() -> void {
+  print(hold(@)()(5))
+  waiting := add(@)()
+  print(waiting(1)(2))
+  typed := { x: i32 => x * 2 }
+  print(typed()(4))
+  more: (i32 -> i32) := @ + 1
+  print(more()(4))
+}

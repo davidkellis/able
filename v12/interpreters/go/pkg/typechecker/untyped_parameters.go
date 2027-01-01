@@ -22,12 +22,25 @@ func (c *Checker) untypedParameters(module *ast.Module, earlier []Diagnostic) []
 			open = true
 			break
 		}
+		if call, ok := node.(*ast.FunctionCall); ok {
+			fn, partial := typ.(FunctionType)
+			if open = partial && unknownAmong(fn.Params) && call.Callee != nil; open {
+				break
+			}
+		}
 	}
 	if !open {
 		return nil
 	}
 	var uses map[string]bool
 	var diags []Diagnostic
+	placeholders := map[string]bool{} // the locals that hold a placeholder function
+	partial := func(value ast.Expression) {
+		if call, ok := value.(*ast.FunctionCall); ok && c.untypedPartial(call, placeholders) {
+			name := call.Callee.(*ast.Identifier).Name
+			diags = append(diags, Diagnostic{Node: call, Message: fmt.Sprintf("typechecker: an argument of %[1]s is missing, and nothing says what type it has; pass it, or give the function a type, as in `%[1]s: (i32 -> i32) := ...`", name)})
+		}
+	}
 	silent := func(value ast.Expression) {
 		lambda, ok := value.(*ast.LambdaExpression)
 		if !ok {
@@ -52,6 +65,10 @@ func (c *Checker) untypedParameters(module *ast.Module, earlier []Diagnostic) []
 			if !named || n.Operator != ast.AssignmentDeclare {
 				return true
 			}
+			partial(n.Right)
+			if fn, ok := c.infer[n.Right].(FunctionType); ok && expressionContainsPlaceholder(n.Right) && unknownAmong(fn.Params) {
+				placeholders[name.Name] = true
+			}
 			if list, ok := n.Right.(*ast.ArrayLiteral); ok {
 				for _, element := range list.Elements {
 					silent(element)
@@ -65,6 +82,7 @@ func (c *Checker) untypedParameters(module *ast.Module, earlier []Diagnostic) []
 				}
 			}
 		case *ast.FunctionCall:
+			partial(n.Callee)
 			for i, argument := range n.Arguments {
 				if _, ok := argument.(*ast.LambdaExpression); ok && c.silentParameter(n, i) {
 					silent(argument)
@@ -82,6 +100,21 @@ func (c *Checker) untypedParameters(module *ast.Module, earlier []Diagnostic) []
 		return true
 	})
 	return diags
+}
+
+// untypedPartial reports `f()` for a placeholder function `f := @ + 1` whose
+// missing argument has no type yet: each call gives it one, a partial call none.
+func (c *Checker) untypedPartial(call *ast.FunctionCall, placeholders map[string]bool) bool {
+	name, ok := call.Callee.(*ast.Identifier)
+	if !ok || !placeholders[name.Name] {
+		return false
+	}
+	fn, ok := c.infer[name].(FunctionType)
+	return ok && len(call.Arguments) < len(fn.Params) && unknownAmong(fn.Params[len(call.Arguments):])
+}
+
+func unknownAmong(types []Type) bool {
+	return slices.ContainsFunc(types, func(typ Type) bool { return typ == nil || isUnknownType(typ) })
 }
 
 // silentParameter reports an argument whose parameter says nothing about what
@@ -200,6 +233,9 @@ func (c *Checker) typingUses(module *ast.Module) map[string]bool {
 				aliases[name.Name] = append(aliases[name.Name], value.Name)
 			}
 		case *ast.FunctionCall:
+			if fn, ok := c.infer[n.Callee].(FunctionType); ok && len(n.Arguments) < len(fn.Params) {
+				idle[n.Callee] = true // the missing argument has no type either
+			}
 			if (openValueFlow{c: c}).builtin(n.Callee) {
 				for _, argument := range n.Arguments {
 					idle[argument] = true
@@ -248,8 +284,12 @@ func methodParameterTypes(module *ast.Module) []Diagnostic {
 		switch def := statement.(type) {
 		case *ast.InterfaceDefinition:
 			for _, signature := range def.Signatures {
-				if signature != nil {
-					check(signature.Params)
+				if signature == nil {
+					continue
+				}
+				check(signature.Params)
+				if len(signature.Params) != 0 && signature.Params[0] != nil && signature.Params[0].ParamType == nil && functionParameterName(signature.Params[0]) == "self" {
+					diags = append(diags, Diagnostic{Node: signature.Params[0], Message: fmt.Sprintf("typechecker: `self` needs a type: write `fn %s(self: Self, ...)`", signature.Name.Name)})
 				}
 			}
 		case *ast.ImplementationDefinition:

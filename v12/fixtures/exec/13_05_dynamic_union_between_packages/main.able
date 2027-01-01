@@ -1,0 +1,61 @@
+## A union that one loaded package declares has its implementations and
+## methods in other loaded packages too: for values made there, for bindings of
+## the union's type and for parameters of an interface type.
+
+fn define(name: String, code: String) -> void {
+  target := dyn.def_package(name) or { e => raise e }
+  target.def(code) or { e => print(`${name}: ${e.message()}`) }
+}
+
+fn main() -> void {
+  define("unions.owner", `interface Tag for Self {
+  fn tag(self: Self) -> String
+  fn twice(self: Self) -> String { self.tag() + self.tag() }
+}
+interface Other for Self { fn other(self: Self) -> String }
+union Id = i32 | String
+impl Tag for Id { fn tag(self: Self) -> String { self match { case i: i32 => "number", case s: String => "text" } } }
+methods Id { fn with(self: Self, k: i32) -> String { self.tag() + k.to_string() } }
+struct Circle { r: i32 }
+struct Square { side: i32 }
+union Shape = Circle | Square
+impl Tag for Shape { fn tag(self: Self) -> String { self match { case c: Circle => "circle", case _ => "square" } } }
+fn make() -> Id { 3 }
+fn word() -> ?Id { "w" }
+fn all() -> Array Id { [3, "x"] }
+fn shape() -> Shape { Square { side: 1 } }
+fn through(t: Tag) -> String { t.tag() }`)
+  define("unions.user", `dynimport unions.owner.{Tag, Other, Id, make, word, all, shape, through}
+fn show(t: Tag) -> String { t.twice() }
+fn called() -> String { make().tag() }
+fn inherent() -> String { make().with(4) }
+fn optional() -> String { word() match { case t: Tag => t.tag(), case nil => "nil" } }
+fn elements() -> String { out := ""; for x in all() { out = out + x.tag() }; out }
+fn structs() -> String { shape().tag() + through(shape()) }
+fn chosen() -> String { make() match { case o: Other => "other", case t: Tag => t.tag() } }
+fn typed() -> String { n: Id := make(); n.with(5) + n.tag() }
+fn literal() -> String { n: Id := 4; through(n) + show(n) }
+fn passed() -> String { through(make()) + show(make()) }
+fn held() -> String { t: Tag := make(); t.tag() }
+fn value() -> String { f := make().tag; f() }
+fn missing() -> String { make().nothing() }`)
+  define("unions.wrong", `dynimport unions.owner.{Id, make}
+fn run() -> String { n: Id := make(); n.nothing() }`)
+  dynimport unions.user.{called, inherent, optional, elements, structs, chosen, typed, literal, passed, held, value, missing}
+  print(called())
+  print(inherent())
+  print(optional())
+  print(elements())
+  print(structs())
+  print(chosen())
+  print(typed())
+  print(literal())
+  print(passed())
+  print(held())
+  print(value())
+  print(missing()) rescue { case e => print(e.message()) }
+
+  dynimport unions.owner.{make, through}
+  print(make().twice())
+  print(through(make()))
+}

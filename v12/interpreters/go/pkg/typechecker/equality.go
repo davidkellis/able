@@ -36,7 +36,7 @@ func (c *Checker) equalityDiagnostics(expr *ast.BinaryExpression, leftType, righ
 			Node:    binaryDiagnosticNode(expr),
 		}}
 	}
-	if c.unrelatedEquality(leftType, rightType) {
+	if c.unrelatedEquality(leftType, rightType) || c.differentApplications(leftType, rightType) {
 		return []Diagnostic{{
 			Message: fmt.Sprintf("typechecker: '%s' %s%s", expr.Operator, noImplementationMessage(leftType, rightType), c.tiedOperandNote(expr.Operator, leftType, rightType)),
 			Node:    binaryDiagnosticNode(expr),
@@ -86,6 +86,44 @@ func (c *Checker) unrelatedEquality(left, right Type) bool {
 	}
 	ok, _ := c.typeImplementsInterface(left, partialEq, []Type{right})
 	return !ok
+}
+
+// differentApplications reports two applications of one generic type, such as
+// `Array i32` and `Array String`. The equality of such a type compares values
+// of one application only, unless an implementation names the other.
+func (c *Checker) differentApplications(left, right Type) bool {
+	left, right = typeWithoutLiteralMetadata(left), typeWithoutLiteralMetadata(right)
+	base := appliedTypeName(left)
+	if base == "" || base != appliedTypeName(right) || typeAssignable(left, right) || typeAssignable(right, left) {
+		return false
+	}
+	for _, typ := range []Type{left, right} {
+		if containsUnknownType(typ) || c.typeUndetermined(typ) {
+			return false
+		}
+	}
+	ok, _ := c.typeImplementsInterface(left, InterfaceType{InterfaceName: "PartialEq"}, []Type{right})
+	return !ok
+}
+
+// appliedTypeName is the name of a generic type with its arguments, or "".
+func appliedTypeName(typ Type) string {
+	switch t := normalizeSpecialType(unwrapPatternCoverageAlias(typ)).(type) {
+	case ArrayType:
+		return "Array"
+	case MapType:
+		return "HashMap"
+	case StructInstanceType:
+		if len(t.TypeArgs) != 0 {
+			return t.StructName
+		}
+	case AppliedType:
+		if _, ok := t.Base.(StructType); ok {
+			name, _ := structName(t.Base)
+			return name
+		}
+	}
+	return ""
 }
 
 // equalityShapes names the kinds of type a value may have, or none when one of

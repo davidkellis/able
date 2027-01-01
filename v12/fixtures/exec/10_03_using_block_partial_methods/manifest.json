@@ -1,0 +1,4 @@
+{
+  "description": "A using declaration holds for a method that is not called directly.",
+  "expect": { "stdout": ["20", "20", "20", "20", "20", "[4, 8]", "[4, 8]", "9", "9", "[5, 6]"] }
+}

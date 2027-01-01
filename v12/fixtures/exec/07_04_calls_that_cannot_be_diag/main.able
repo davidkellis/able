@@ -1,0 +1,10 @@
+## A call of something that is no function, of a function without parameters
+## that gets one, and a built-in type's name as a value (spec 4.5.1, 7.4).
+
+fn main() -> void {
+  if false { main(2) }
+  xs := [1]
+  print(xs(@ * 2))
+  x := i32
+  print(String)
+}
