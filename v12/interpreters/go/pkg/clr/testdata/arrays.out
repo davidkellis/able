@@ -1,0 +1,52 @@
+135
+18090
+210
+335
+335
+40570
+35
+30
+530
+606
+79
+nil
+index -1 out of bounds for length 3
+nil
+index 3 out of bounds for length 3
+found 3
+set
+nil
+index 0 out of bounds for length 0
+244871
+-289
+1
+-129
+128
+-2
+129
+-1
+256
+126
+0
+-32768
+-9223372036854775807
+0.1
+65535
+32767
+9223372036854775807
+3.5
+1
+true
+2147483649
+false
+4294967296
+true
+255
+128
+127
+0
+6442450941
+5
+6
+7
+runtime: unwrapped nil
