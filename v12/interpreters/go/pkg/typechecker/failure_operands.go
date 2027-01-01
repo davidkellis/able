@@ -52,10 +52,9 @@ func (c *Checker) alwaysError(t Type, active map[string]bool) bool {
 
 // checkFailureOperand reports an operand of `!` or `!!` that can be
 // neither nil nor an Error (§11.2.2, 11.2.3). Interface values and type
-// parameters may hold one, so they are allowed, as is the completion of a
-// `void` operation, which is an ordinary success.
+// parameters may hold one, so they are allowed.
 func (c *Checker) checkFailureOperand(node ast.Node, operator string, operand Type) []Diagnostic {
-	if isVoidType(expandAliasForUnion(operand)) || c.mayFail(operand, map[string]bool{}) {
+	if c.mayFail(operand, map[string]bool{}) {
 		return nil
 	}
 	if id := operandVariable(node); id != nil && id.NilCheck == ast.NilExcluded {

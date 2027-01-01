@@ -10,7 +10,7 @@ impl Iterator i32 for Cursor {
 }
 fn cursor()->Cursor {Cursor {index:0,closed:0,failure:Issue {code:17}}}
 fn read(c:Cursor)->i32 {for value in c {return value};99}
-fn close_ok(it:Iterator i32,checks:Array i32)->!void {it.close()!;checks[0]=1;void}
+fn close_ok(it:Iterator i32,checks:Array i32)->!void {it.close();checks[0]=1;void}
 fn main()->void {
  c:=cursor()
  result:=(do {for value in c {void};99}) rescue {case e:Issue=>e.code}
@@ -31,7 +31,7 @@ fn main()->void {
  result=(do {for x in outer {for y in inner {break};break};99}) rescue {case e:Issue=>e.code}
  print(result+outer.closed*100+inner.closed*1000)
  checks:=[0]
- it:=Iterator i32 {gen=>gen.yield(7)!;print("yield resumed")}
+ it:=Iterator i32 {gen=>gen.yield(7);print("yield resumed")}
  print(it.next());it.next()
  close_ok(it,checks) or {err=>raise err}
  print(checks.read_slot(0))

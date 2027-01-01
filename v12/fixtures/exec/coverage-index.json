@@ -1430,5 +1430,7 @@
   {"id": "exec/09_01_method_bound_names_block_parameter", "status": "seeded", "spec_sections": ["9.1", "7.1.5"], "focus": "fn inline<C: Codec T> in methods Box T: the bound names T of the block"},
   {"id": "exec/05_01_number_binding_type_diag", "status": "seeded", "spec_sections": ["5.1.3"], "focus": "n := 3 is an i32: passing it where u64 or f64 is needed is an error of the checker"},
   {"id": "exec/08_03_break_empty_literal_from_lambda", "status": "seeded", "spec_sections": ["8.3.3", "6.8"], "focus": "break 'out [] in a lambda takes the type of the other results or the context"},
-  {"id": "exec/08_02_named_implementation_for_every_range", "status": "seeded", "spec_sections": ["8.2.5", "10.3.5"], "focus": "Fancy = impl Label for Range T, by using, per call and qualified"}
+  {"id": "exec/08_02_named_implementation_for_every_range", "status": "seeded", "spec_sections": ["8.2.5", "10.3.5"], "focus": "Fancy = impl Label for Range T, by using, per call and qualified"},
+  {"id": "exec/10_02_05_named_union_is_its_own_type", "status": "seeded", "spec_sections": ["10.2.5"], "focus": "named unions have implementations of their own"},
+  {"id": "exec/10_02_05_named_union_is_its_own_type_diag", "status": "seeded", "spec_sections": ["10.2.5"], "focus": "an implementation for the members written out is not for a named union"}
 ]

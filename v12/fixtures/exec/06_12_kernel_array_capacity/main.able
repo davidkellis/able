@@ -1,6 +1,6 @@
 package kernel_array_capacity
 import able.kernel.{Array}
-fn prepare(a:Array i32)->!void{a.reserve(9)!;print("continued");void}
+fn prepare(a:Array i32)->!void{a.reserve(9);print("continued");void}
 fn main()->void{
  a:Array i32:=Array.with_capacity(2_i8);a.push(7);a.push(11);alias:=a
  prepare(a)or{e=>raise e};print(alias.allocated>=9);print(alias.length)

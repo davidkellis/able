@@ -7,7 +7,9 @@
       "typechecker: v12/fixtures/exec/11_02_failure_operands_diag/main.able:6:23 typechecker: a value of type A is neither nil nor an error, so `or` never runs",
       "typechecker: v12/fixtures/exec/11_02_failure_operands_diag/main.able:7:26 typechecker: a value of type Num is neither nil nor an error, so `or` never runs",
       "typechecker: v12/fixtures/exec/11_02_failure_operands_diag/main.able:8:33 typechecker: '!!' requires an Option or Result value, got Array i32",
-      "typechecker: v12/fixtures/exec/11_02_failure_operands_diag/main.able:9:20 typechecker: '!' requires an Option or Result value, got i32"
+      "typechecker: v12/fixtures/exec/11_02_failure_operands_diag/main.able:9:20 typechecker: '!' requires an Option or Result value, got i32",
+      "typechecker: v12/fixtures/exec/11_02_failure_operands_diag/main.able:11:23 typechecker: '!' requires an Option or Result value, got void",
+      "typechecker: v12/fixtures/exec/11_02_failure_operands_diag/main.able:12:22 typechecker: '!!' requires an Option or Result value, got void"
     ]
   }
 }

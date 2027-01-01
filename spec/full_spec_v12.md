@@ -479,7 +479,7 @@ Note on immutability: The language does not provide `const`/`immutable` qualifie
 
 - Prefer API designs that avoid in-place mutation. Provide “with-” style constructors that copy and override selected fields:
   ```able
-  Address { ...base, zip: 90210 }
+  Address { ...base, zip: "90210" }
   ```
 - Expose read-only accessors and avoid exporting mutators; keep mutating helpers internal.
 - Offer persistent data structures in stdlib for common types (e.g., vectors/maps) and document their semantics.
@@ -2602,9 +2602,9 @@ All user-facing array and string helpers in §§6.12.1–6.12.2 live in the Able
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `len_bytes()` | `fn len_bytes(self: Self) -> i64` | Delegates to `bytes().size()`; returns the number of UTF-8 bytes in the string. |
-| `len_chars()` | `fn len_chars(self: Self) -> i64` | Delegates to `chars().size()`; counts Unicode code points. |
-| `len_graphemes()` | `fn len_graphemes(self: Self) -> i64` | Delegates to `graphemes().size()`; counts user-perceived characters. |
+| `len_bytes()` | `fn len_bytes(self: Self) -> i64` | The number of UTF-8 bytes in the string, which is the number of elements of `bytes()`. |
+| `len_chars()` | `fn len_chars(self: Self) -> i64` | The number of Unicode code points, which is the number of elements of `chars()`. |
+| `len_graphemes()` | `fn len_graphemes(self: Self) -> i64` | The number of user-perceived characters, which is the number of elements of `graphemes()`. |
 | `index_of_bytes(needle)` | `fn index_of_bytes(self: Self, needle: String) -> ?i64` | First occurrence of `needle`; returns the number of UTF-8 bytes before it, or `nil`. An empty needle is found at 0. |
 | `index_of_chars(needle)` | `fn index_of_chars(self: Self, needle: String) -> ?i64` | As `index_of_bytes`, but returns the number of code points (`char`s) before the match. |
 | `index_of_graphemes(needle)` | `fn index_of_graphemes(self: Self, needle: String) -> ?i64` | First occurrence of `needle` that starts and ends on grapheme-cluster boundaries; returns the number of graphemes before it, or `nil`. |
@@ -2632,14 +2632,14 @@ Implementations may surface richer helpers (`to_lower`, `to_upper`, normalizatio
 | `Grapheme.bytes()` | `fn bytes(self: Self) -> Array u8` | Clones the underlying byte span for low-level processing. |
 | `Grapheme.as_string()` | `fn as_string(self: Self) -> String` | Materialises the grapheme as its own `String`. |
 
-The iterator types (`StringBytesIter`, `StringCharsIter`, `StringGraphemesIter`) implement `Iterator` so they compose with the rest of the collection API (`map`, `take`, etc.). Each iterator also implements `fn size(self: Self) -> i64` (returning the number of elements remaining); the `len_*` helpers are defined in terms of these `size()` calls, ensuring a single source of truth for length calculations. Grapheme segmentation adopts the Unicode rules; runtimes MAY ship simplified tables as long as they agree across interpreters.
+The results are `Iterator` values, so they compose with the rest of the collection API (`map`, `take`, etc.). Grapheme segmentation adopts the Unicode rules; runtimes MAY ship simplified tables as long as they agree across interpreters.
 
 **Position units**
 
 - Every `String` method that takes or returns a position, count or length names its unit with a suffix: `_bytes` (UTF-8 bytes), `_chars` (code points, Able's `char`) or `_graphemes` (extended grapheme clusters). The suffix is plural because it names the unit of measure (`len_chars` is the length in chars), not something searched for. Methods without positions (`split`, `replace`, `contains`, `starts_with`, `trim`, ...) have no suffix.
 - Costs: searching is O(n) in every unit. Converting a position to `_chars` or `_graphemes` scans from the start of the string (O(position)); converting to `_bytes` is O(1) where strings are stored as UTF-8 and O(position) where they are not (the JVM stores UTF-16).
 - Grapheme-level methods (`len_graphemes`, `graphemes()`) derive their counts from the iterator and therefore reflect user-perceived characters. Regex, formatting, and diagnostics may opt into grapheme-aware semantics by explicitly using these APIs (§14.2).
-- Because the iterator `size()` implementations are authoritative, any optimization (e.g., cached byte length) must keep iterator state in sync so that `bytes().size()`, `chars().size()`, and `graphemes().size()` always report the same numbers as `len_bytes`, `len_chars`, and `len_graphemes` respectively.
+- `len_bytes`, `len_chars` and `len_graphemes` always agree with what the iterators give, also where an implementation finds a length without iterating.
 
 **Errors and builders**
 
@@ -3344,7 +3344,7 @@ Placeholders in expression positions create anonymous functions.
 
 Example (nested placeholders remain local):
 ```able
-builder = { ## explicit lambda; returns a callable that doubles its input
+builder = { => ## explicit lambda; returns a callable that doubles its input
   fn_from_placeholder = (@ * 2)   ## placeholder inside lambda produces a separate function
   fn_from_placeholder
 }
@@ -3872,9 +3872,9 @@ first_even = loop {
 result = loop {
   outcome = try_fetch()
   outcome match {
-    case { ok: payload } => break payload,
+    case { ok::payload } => break payload,
     case { retry } => continue,
-    case { fatal: err } => break err
+    case { fatal::err } => break err
   }
 }
 ```
@@ -3924,7 +3924,7 @@ Within a `methods TypeName { ... }` block:
 ### 9.3. Example: `methods` block for `Address`
 
 ```able
-struct Address { house_number: u16, street: String, city: String, state: String, zip: u16 }
+struct Address { house_number: u16, street: String, city: String, state: String, zip: String }
 
 methods Address {
   ## Instance method using shorthand definition and access
@@ -3934,20 +3934,20 @@ methods Address {
   }
 
   ## Instance method using explicit self
-  fn update_zip(self: Self, zip_code: u16) -> void {
+  fn update_zip(self: Self, zip_code: String) -> void {
     self.zip = zip_code ## Could also use #zip here
   }
 
   ## Static method (constructor pattern)
-  fn from_parts(hn: u16, st: String, ct: String, sta: String, zp: u16) -> Self {
+  fn from_parts(hn: u16, st: String, ct: String, sta: String, zp: String) -> Self {
     Address { house_number: hn, street: st, city: ct, state: sta, zip: zp }
   }
 }
 
 ## Usage
-addr = Address.from_parts(123, "Main St", "Anytown", "CA", 90210) ## Call static method
+addr = Address.from_parts(123, "Main St", "Anytown", "CA", "90210") ## Call static method
 addr_string = addr.to_s()     ## Call instance method
-addr.update_zip(90211)        ## Call instance method (mutates addr)
+addr.update_zip("90211")      ## Call instance method (mutates addr)
 ```
 
 **Exports and function form:**
@@ -4194,8 +4194,8 @@ interface Mappable A for M _ {
 }
 
 ## Form 1: Static method example
-interface Zeroable for T {
-  fn zero() -> Self; ## Static method, returns an instance of the implementing type T
+interface Blank for T {
+  fn blank() -> Self; ## Static method, returns an instance of the implementing type T
 }
 
 ## Form 2: Implicit Self Type (Cannot be used for HKTs)
@@ -4362,14 +4362,14 @@ impl Hashable for Point {
 ## ERROR: Cannot implement Hashable (no 'for') for a type constructor
 # impl Hashable A for Array { ... }
 
-## Implementing Zeroable (defined 'for T', static method) for i32
-impl Zeroable for i32 {
-  fn zero() -> Self { 0 } ## Self is i32 here
+## Implementing Blank (defined 'for T', static method) for i32
+impl Blank for i32 {
+  fn blank() -> Self { 0 } ## Self is i32 here
 }
 
-## Implementing Zeroable for Array T (Requires generic impl)
-impl<T> Zeroable for Array T {
-  fn zero() -> Self { [] } ## Self is Array T
+## Implementing Blank for Array T (Requires generic impl)
+impl<T> Blank for Array T {
+  fn blank() -> Self { [] } ## Self is Array T
 }
 
 ## Named Monoid Implementations for i32 (Assuming 'interface Monoid for T')
@@ -4406,6 +4406,15 @@ When multiple `impl` blocks could apply to a given type and interface, Able uses
   (Dog {}).noise()           ## error: Dog has no method noise
   ```
 - `impl<T> Tag for ?T` is the implementation for every optional type, in each of its spellings (`?i32`, `nil | i32`). A union of one's own with the same members is a type of its own: with `union Opt T = nil | T`, an implementation for `Opt T` does not apply to a `?i32`, nor the other way round.
+- The same holds for every named union: it is a type of its own, and a union written out with the same members is another. Each needs its own implementation.
+  ```able
+  union N = i32 | String
+  impl Tag for i32 | String { fn tag(self: Self) -> String { "written out" } }
+  n: N := 3
+  n.tag()                    ## error: `impl Tag for i32 | String` is not for N; write `impl Tag for N`
+  m: i32 | String := 3
+  m.tag()                    ## "written out"
+  ```
 
 **Specificity ordering (strongest → weakest)**
 1. **Concrete target beats generic target**
@@ -4968,10 +4977,10 @@ Static methods defined within an interface (those not taking `self`) are called 
 *   **Rule:** Always call statics using `TypeExpr.static_method(args...)`, where `TypeExpr` is a type (e.g., `i32`, `(Array f64)`, `Point`, or a type variable `T` in a context where `T: Interface`), or a generic type without its arguments, which the call then supplies.
     *Example:*
     ```able
-    zero_int = i32.zero()                 ## Calls impl Zeroable for i32
-    empty_f64_arr = (Array f64).zero()    ## Calls impl Zeroable for Array f64
+    zero_int = i32.blank()                 ## Calls impl Blank for i32
+    empty_f64_arr = (Array f64).blank()    ## Calls impl Blank for Array f64
 
-    fn make_zero<T: Zeroable>() -> T { T.zero() }  ## Generic static call via bound type variable
+    fn make_blank<T: Blank>() -> T { T.blank() }  ## Generic static call via bound type variable
     ```
 *   **Generic type without arguments:** `Array.unit(5)` finds the arguments of `Array` as a call of a generic function finds its type arguments (§7.1.4): from the call's arguments and from the expected type. Where neither says enough, write the type: `(Array i32).empty()`.
     ```able
@@ -5253,6 +5262,7 @@ ExpressionReturningOptionOrResult!
 
 ##### Semantics
 -   Applies to an expression whose type is `?T` (`nil | T`) or `!T` (`Error | T`).
+-   An expression whose declared type has neither `nil` nor an error is a compile-time error here and under `!!`, for `void` too: with `fn save() -> void`, `save()!` would suggest that a failure is handed on. A value of an interface type or of a type parameter may be a failure, so there both are allowed (as for `or`, §11.2.4).
 -   If the expression evaluates to the "successful" variant (`T`), the `!` operator unwraps it, and the overall expression evaluates to the unwrapped value (of type `T`).
 -   If the expression evaluates to the "failure" variant (`nil` or an `Error`), the `!` operator causes the **current function** to immediately **`return`** that `nil` or `Error` value.
 -   **Requirement:** The function containing the `!` operator must itself return a compatible `Option` or `Result` type, or a supertype union that contains `nil` and/or `Error` respectively. For example, a function returning `nil | Error | T` may use `!` on both `?U` and `!V` values.
@@ -6234,6 +6244,26 @@ dependencies:
     version: ~>0.16.0 ## Example version constraint
 ```
 
+Every key but `name` is optional. An unknown key is an error that names it.
+
+| Key | Meaning |
+| --- | --- |
+| `name` | The name of the root package. |
+| `version`, `license`, `authors` | Facts about the package. |
+| `targets` | Programs by name: `count: tools/count.able`. `able run count` and `able build count` mean that file, and the first target is the one meant without a name. A project needs none: every package with a public `fn main` is a program under its package name. |
+| `dependencies` | The packages that this one needs, each under the name it is imported by. |
+| `dev_dependencies` | The same, for tests only. |
+
+A dependency is a version constraint (`collections: ~>0.16.0`) or a mapping that says where the package is:
+
+| Key | Meaning |
+| --- | --- |
+| `version` | The versions that fit. |
+| `github` | A repository `owner/name` on GitHub. |
+| `git` | The URL of any other Git repository. Not together with `github`. |
+| `tag`, `branch`, `rev` | The tag, branch or commit to take from the repository. Without one, `version` chooses among its tags. |
+| `path` | A directory, relative to `package.yml`, for packages that are developed together. |
+
 ### 13.4. Importing Packages (`import`)
 
 The `import` statement makes identifiers from other packages available in the current scope.
@@ -7155,22 +7185,22 @@ All structs are shareable across threads/procs; compiled programs are immutable 
 
 | Helper | Signature | Description |
 | --- | --- | --- |
-| `Regex.compile` | `fn compile(pattern: String, options: RegexOptions = RegexOptions.default()) -> Result Regex RegexError` | Parses, validates, and compiles the pattern. No error is raised at runtime; invalid syntax is reported via `RegexError`. |
+| `Regex.compile` | `fn compile(pattern: String, options: RegexOptions = RegexOptions.default()) -> !Regex` | Parses, validates, and compiles the pattern. No error is raised at runtime; invalid syntax is reported via `RegexError`. |
 | `Regex.is_match` | `fn is_match(self: Regex, haystack: String) -> bool` | Returns true if at least one match exists. |
 | `Regex.match` | `fn match(self: Regex, haystack: String) -> ?Match` | Returns the first match (if any). |
 | `Regex.find_all` | `fn find_all(self: Regex, haystack: String) -> RegexIter` | Returns an iterator over non-overlapping matches. The iterator captures a reference to the haystack to keep spans valid. |
-| `Regex.replace` | `fn replace(self: Regex, haystack: String, replacement: Replacement) -> Result String RegexError` | Applies either a literal replacement (`$1`/`\k<name>` substitutions follow the RE2 rules) or a synchronous callback. The callback receives one fully populated `Match` per non-overlapping match, in search order. |
+| `Regex.replace` | `fn replace(self: Regex, haystack: String, replacement: Replacement) -> !String` | Applies either a literal replacement (`$1`/`\k<name>` substitutions follow the RE2 rules) or a synchronous callback. The callback receives one fully populated `Match` per non-overlapping match, in search order. |
 | `Regex.split` | `fn split(self: Regex, haystack: String, limit: ?i64 = nil) -> Array String` | Splits on non-overlapping matches, preserving empty edge segments. `limit` is the maximum number of delimiter matches to consume; `nil` is unlimited. |
 | `Regex.scan` | `fn scan(self: Regex, haystack: String) -> RegexScanner` | Produces a stateful scanner when chunked processing is required. |
-| `Regex.from_builder` | `fn from_builder(builder: RegexBuilder, options: RegexOptions) -> Result Regex RegexError` | Compiles the already-validated builder expression with the same options and NFA semantics as textual compilation. |
+| `Regex.from_builder` | `fn from_builder(builder: RegexBuilder, options: RegexOptions) -> !Regex` | Compiles the already-validated builder expression with the same options and NFA semantics as textual compilation. |
 | `Regex.to_program` | `fn to_program(self: Regex) -> RegexProgram` | Returns a deep snapshot for tooling; it cannot mutate the regex's execution program. |
 | `RegexBuilder` | `empty`, `literal`, `any_scalar`, `char_class`, `start_anchor`, `end_anchor`, `concat`, `alternate`, `repeat`, `zero_or_more`, `one_or_more`, `optional`, `capture_group`, `named_capture` | General supported-expression combinators. Invalid repeat bounds, malformed capture names, and duplicate names return `RegexError`. |
-| `RegexBuilder.build` | `fn build(self: RegexBuilder) -> Result Regex RegexError` | Compiles a builder with default options. |
-| `RegexBuilder.build_with_options` | `fn build_with_options(self: RegexBuilder, options: RegexOptions) -> Result Regex RegexError` | Compiles a builder under the same option validation as `Regex.compile`. |
+| `RegexBuilder.build` | `fn build(self: RegexBuilder) -> !Regex` | Compiles a builder with default options. |
+| `RegexBuilder.build_with_options` | `fn build_with_options(self: RegexBuilder, options: RegexOptions) -> !Regex` | Compiles a builder under the same option validation as `Regex.compile`. |
 | `RegexProgram.nfa_snapshot` | `fn nfa_snapshot(self: RegexProgram) -> NFA` | Returns a fresh NFA snapshot. |
-| `RegexProgram.dfa_snapshot` | `fn dfa_snapshot(self: RegexProgram) -> Result DFA Error` | Determinizes a fresh snapshot only when all transitions are literal or epsilon; unsupported NFA symbols return an error rather than changing regex semantics. |
+| `RegexProgram.dfa_snapshot` | `fn dfa_snapshot(self: RegexProgram) -> !DFA` | Determinizes a fresh snapshot only when all transitions are literal or epsilon; unsupported NFA symbols return an error rather than changing regex semantics. |
 | `RegexProgram.captured_names` | `fn captured_names(self: RegexProgram) -> Array RegexProgramCapture` | Returns a fresh deterministic capture metadata snapshot. |
-| `regex_is_match` | `fn regex_is_match(pattern: String, haystack: String, options: RegexOptions = RegexOptions.default()) -> Result bool RegexError` | Convenience helper used throughout the stdlib/testing packages. |
+| `regex_is_match` | `fn regex_is_match(pattern: String, haystack: String, options: RegexOptions = RegexOptions.default()) -> !bool` | Convenience helper used throughout the stdlib/testing packages. |
 
 Builder composition is semantic rather than textual: it produces the same
 tagged Thompson-NFA operations as the corresponding supported textual regex.
@@ -7507,7 +7537,11 @@ builds remain slim but tests can still share package scope.
 - `able test [OPTIONS] [TARGETS...]` discovers test modules in scope, loads them
   once, and evaluates the registered frameworks via `able.test.harness`.
 - Discovery uses `able.test.protocol.DiscoveryRequest` with CLI-supplied path,
-  name, and tag filters; `--list` performs discovery only.
+  name, and tag filters; `--list` performs discovery only. A test is selected when its
+  name contains one of the `--name` texts, its file is one of the `--path` files or lies
+  below one of these directories, and it has every `--tag`; the filters that are not
+  given select everything. `--exclude-name`, `--exclude-path` and `--exclude-tag` leave
+  out a test that any of them fits.
 - Execution uses `able.test.harness.run_plan` with `RunOptions` populated from
   flags like `--shuffle`, `--repeat`, `--parallel`, and `--fail-fast`.
 - `--format` selects the reporter output format (doc/progress/tap/json).
