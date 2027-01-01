@@ -3,6 +3,7 @@ package typechecker
 import (
 	"fmt"
 	"math/big"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -300,6 +301,12 @@ func isErrorLikeType(c *Checker, t Type) bool {
 }
 
 func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Expression, expected Type) ([]Diagnostic, Type) {
+	diags, typ := c.checkExpressionExpecting(env, expr, expected)
+	c.noteExpectedFunction(typ, expected)
+	return diags, typ
+}
+
+func (c *Checker) checkExpressionExpecting(env *Environment, expr ast.Expression, expected Type) ([]Diagnostic, Type) {
 	if expr == nil || expected == nil || isUnknownType(expected) {
 		return c.checkExpression(env, expr)
 	}
@@ -681,6 +688,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 				}
 			}
 		}
+		c.noteFunctionUse(fnType, argTypesForCheck, e.Arguments)
 		if isUnknownFunctionSignature(fnType) {
 			if def := fnType.Definition; def != nil && len(def.Params) == 0 && len(e.Arguments) > 0 {
 				diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: function expects 0 arguments, got %d", len(e.Arguments)), Node: e})
@@ -740,6 +748,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		diags = append(diags, instDiags...)
 		c.recordCallableSelection(e, instantiated.Definition)
 		c.narrowLocalsFromArguments(env, argsForCheck, argTypesForCheck, instantiated.Params)
+		c.noteExpectedFunctions(argTypesForCheck, instantiated.Params)
 		if member, ok := e.Callee.(*ast.MemberAccessExpression); ok {
 			if c.narrowLocalFromMethodCall(env, member, argsForCheck, argTypesForCheck, expectedReturn) {
 				e.TypeArguments = explicitTypeArgs
@@ -792,7 +801,16 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 				}
 			}
 			remaining := expectedParams[argCount:]
-			resultType = c.partialForExpected(FunctionType{Params: remaining, Return: instantiated.Return}, expectedReturn, ownParams)
+			partial := c.partialForExpected(FunctionType{Params: remaining, Return: instantiated.Return}, expectedReturn, ownParams)
+			if len(fnType.open) != 0 && slices.ContainsFunc(partial.Params, isUnknownType) {
+				partial.open = withoutFirst(fnType.open, argCount)
+			}
+			if !hasErrors(diags) {
+				var bodyDiags []Diagnostic
+				bodyDiags, partial = c.untypedPartialCall(env, e, instantiated, partial, argTypesForCheck, expectedReturn)
+				diags = append(diags, bodyDiags...)
+			}
+			resultType = partial
 			c.infer.set(e, resultType)
 			return diags, resultType
 		}

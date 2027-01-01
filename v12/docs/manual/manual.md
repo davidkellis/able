@@ -244,11 +244,15 @@ fn add<T: Numeric>(a: T, b: T) -> T { a + b }
 - Generic parameters may be explicit or inferred.
 - Parameters may go without types: `fn twice(x) { x + x }` is checked for the arguments of each call. `self` needs no type, and a method of an `impl` takes the types that it leaves out from the interface.
 
+- They may be named like the method that they call: in `fn map(xs, f) { xs.map(f) }` the array's own `map` is meant.
+- They can be given too few arguments: with `fn add(a, b) { a + b }`, `xs.map(add(2))` adds 2 to each element.
+
 ### 5.2 Anonymous Functions & Lambdas
 
 - Verbose: `fn(x: i32) -> String { x.to_string() }`
 - Lambda shorthand: `{ x, y => x + y }`
 - Trailing lambda: `items.map { x => x * 2 }`
+- A lambda needs no types: its place gives them, or else its first use. `fn adder(a) { { b => a + b } }` makes `adder(3)(4)` a 7.
 - Closures capture lexical bindings by reference; mutation uses outer mutability rules.
 
 ### 5.3 Shorthand Notation

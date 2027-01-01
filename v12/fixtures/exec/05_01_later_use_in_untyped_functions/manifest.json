@@ -1,0 +1,13 @@
+{
+  "description": "Empty arrays and maps that a function without parameter types fills and returns.",
+  "expect": {
+    "stdout": [
+      "[a, b]",
+      "[2]",
+      "[[1, 2], [3]]",
+      "[[a], [b], [c]]",
+      "2"
+    ],
+    "exit": 0
+  }
+}

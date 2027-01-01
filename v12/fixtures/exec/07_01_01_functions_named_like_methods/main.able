@@ -1,0 +1,25 @@
+import able.std
+
+## A function without parameter types may be named like the method that it calls
+## (spec 7.1.1, 9.4): the method of the receiver's type is more specific.
+
+struct Stack T { items: Array T }
+
+fn map(xs, f) { xs.map(f) }
+fn filter(xs, keep) { xs.filter(keep) }
+fn push(stack, x) { stack.items.push(x) }
+fn get(table, key) { table.get(key) or { 0 } }
+
+fn main() {
+  print(map([1, 2], { x => x * 2 }))
+  print(filter(["a", "bb"], { word => word.len_bytes() > 1 }))
+  typed: Stack i32 := Stack { items: [] }
+  push(typed, 1)
+  print(typed.items)
+  open := Stack { items: [] }
+  push(open, "a")
+  print(open.items)
+  ages := #{ "Ada": 36 }
+  print(get(ages, "Ada"))
+  print(["Ada", "Bob"].map(get(ages)))
+}

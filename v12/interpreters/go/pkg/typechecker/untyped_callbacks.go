@@ -97,7 +97,7 @@ func (c *Checker) typeCallbacks(env *Environment, call *ast.FunctionCall, owner 
 			}
 			probe.Params[at] = typ
 		}
-		c.untypedBodyCheck(owner, def, probe, enter, openCallbackKey)
+		c.untypedBodyCheck(owner, call, def, probe, enter, openCallbackKey)
 		progress := false
 		for at, lambda := range open {
 			use := probe.Params[at].(FunctionType).callback

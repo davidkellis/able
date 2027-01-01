@@ -30,7 +30,9 @@ func (c *Checker) checkMethodBodies(env *Environment, defs []*ast.FunctionDefini
 			c.receiverless = def.ID.Name
 		}
 		c.pushFunctionGenericContext(def)
+		leave := c.enterOpenBody(def)
 		diags = append(diags, c.checkFunctionBodyWithSignature(nil, bodyEnv, def, sig)...)
+		leave()
 		c.popFunctionGenericContext()
 		c.receiverless = ""
 		diags = append(diags, c.undeterminedBodyLocals(def, mark)...)

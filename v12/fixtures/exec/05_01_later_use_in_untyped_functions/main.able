@@ -1,0 +1,39 @@
+import able.std
+
+## An empty array or map that a function without types fills and returns
+## (spec 5.1.2, 7.1.1).
+
+fn keys(m) {
+  out := []
+  for e in m { out.push(e.key) }
+  out
+}
+
+fn chunks(xs, n) {
+  out := []
+  current := []
+  for x in xs {
+    current.push(x)
+    if current.len() == n {
+      out.push(current)
+      current = []
+    }
+  }
+  if current.len() > 0 { out.push(current) }
+  out
+}
+
+fn count(xs) {
+  counts := #{}
+  for x in xs { counts[x] = (counts[x] or { 0 }) + 1 }
+  counts
+}
+
+fn main() {
+  print(keys(#{ "a": 1, "b": 2 }).sorted())
+  print(keys(#{ 2: true }))
+  print(chunks([1, 2, 3], 2))
+  print(chunks(["a", "b", "c"], 1))
+  counts := count(["x", "y", "x"])
+  print(counts["x"]!!)
+}

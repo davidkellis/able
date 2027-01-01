@@ -110,6 +110,7 @@ func (c *Checker) joinBranches(branches []ast.Expression, types []Type) Type {
 			}
 		}
 	}
+	c.noteSiblingFunctions(types)
 	return buildUnionType(c.withoutOpenDuplicates(types)...)
 }
 

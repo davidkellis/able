@@ -736,6 +736,9 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	if err := sharedCallersMetadata(classes); err != nil {
 		return nil, err
 	}
+	if err := unusedFailure(pool); err != nil {
+		return nil, err
+	}
 	if err := activeDeadCode.check(pool); err != nil {
 		return nil, err
 	}

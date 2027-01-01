@@ -50,7 +50,9 @@ var checkedLaterUse struct {
 	// instances has the facts about functions with untyped parameters
 	// (untyped_instances.go); it loads with literals.
 	instances map[boundReceiverKey][]*untypedInstance
-	path      string // of the program that loadBound checks
+	// instanceNames has the instances with a fact about a name.
+	instanceNames map[boundReceiverKey][]*untypedInstance
+	path          string // of the program that loadBound checks
 	// library answers for the files of the library packages where the whole
 	// program is not checked yet (library_facts.go).
 	library *libraryFacts
@@ -197,11 +199,7 @@ func (g *gen) laterUseContext(id *ast.Identifier) (valType, bool) {
 	}
 	expr, ok := checkedLaterUse.table[laterUseKeyOf(id)]
 	if !ok {
-		instance := g.untypedInstanceOf(g.fn)
-		if instance == nil || instance.laterUse[laterUseKeyOf(id)] == nil {
-			return valType{}, false
-		}
-		expr = instance.laterUse[laterUseKeyOf(id)]
+		return g.instanceType(id, func(instance *untypedInstance) map[laterUseKey]ast.TypeExpression { return instance.laterUse })
 	}
 	typ, err := g.resolveFactType(expr)
 	if err != nil {

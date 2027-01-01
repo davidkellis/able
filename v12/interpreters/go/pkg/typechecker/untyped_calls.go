@@ -34,6 +34,9 @@ type untypedFunctions struct {
 	unsettled int
 	// trial is set while results are inferred: nothing found then is final.
 	trial bool
+	// openParams are the parameters of the next body that take open values
+	// (later_use_places.go).
+	openParams map[int]Type
 }
 
 func newUntypedFunctions() *untypedFunctions {
@@ -141,6 +144,7 @@ func (c *Checker) checkUntypedCall(env *Environment, call *ast.FunctionCall, def
 		given = append([]Type{receiver}, argTypes...)
 	}
 	sig.Params = slices.Clone(sig.Params)
+	c.narrowUntypedArguments(env, call, owner, def, sig, enter, given, offset)
 	if diags := c.typeCallbacks(env, call, owner, def, sig, enter, given, offset); hasErrors(diags) {
 		return diags, result
 	}
@@ -174,7 +178,10 @@ func (c *Checker) checkUntypedCall(env *Environment, call *ast.FunctionCall, def
 	if !known {
 		return nil, result
 	}
-	check := c.untypedBodyCheck(owner, def, sig, enter, strings.Join(key, "; "))
+	if open && !slices.Contains(key, openCallbackKey) {
+		key = append(key, openCallbackKey) // the same for what is not known inside a type
+	}
+	check := c.untypedBodyCheck(owner, call, def, sig, enter, strings.Join(key, "; "))
 	if check.failure != nil {
 		if open || owner.hasTypeParameters(def) {
 			return nil, result // the body's types are not all known here; the build checks them
@@ -190,7 +197,7 @@ func (c *Checker) checkUntypedCall(env *Environment, call *ast.FunctionCall, def
 		failure.Node = call
 		return []Diagnostic{failure}, result
 	}
-	if def.ReturnType == nil && check.result != nil && !containsUnknownType(check.result) && !c.mentionsOpenType(check.result) {
+	if def.ReturnType == nil && check.result != nil && (openFunctionType(check.result) || !containsUnknownType(check.result) && !c.mentionsOpenType(check.result)) {
 		return nil, check.result
 	}
 	return nil, result
@@ -236,7 +243,12 @@ func (c *Checker) untypedSignature(def *ast.FunctionDefinition) (FunctionType, f
 // untypedBodyCheck checks def's body against sig, once for each list of types.
 // A call of itself with the same types has the result found so far, until the
 // result no longer grows (spec 7.1.1).
-func (c *Checker) untypedBodyCheck(owner *Checker, def *ast.FunctionDefinition, sig FunctionType, enter func(), types string) *untypedCallCheck {
+func (c *Checker) untypedBodyCheck(owner *Checker, call *ast.FunctionCall, def *ast.FunctionDefinition, sig FunctionType, enter func(), types string) *untypedCallCheck {
+	site := functionContext(call, c.context)
+	context := functionContext(def, types)
+	if strings.Contains(types, openCallbackKey) {
+		context, site = site, ""
+	}
 	shared := c.untyped
 	key := untypedCall{def, types}
 	if check := shared.calls[key]; check != nil {
@@ -259,7 +271,7 @@ func (c *Checker) untypedBodyCheck(owner *Checker, def *ast.FunctionDefinition, 
 	for range extraReturnInferencePasses {
 		unsettled := shared.unsettled
 		var result Type
-		diags, result, facts = c.untypedBodyPass(owner, def, sig, enter)
+		diags, result, facts = c.untypedBodyPass(owner, def, sig, enter, context, site)
 		next := settleInferredReturn(buildUnionType(check.result, result))
 		if isUnknownType(check.result) {
 			next = settleInferredReturn(result)
@@ -303,7 +315,10 @@ func (c *Checker) untypedOwnErrors(owner *Checker, def *ast.FunctionDefinition) 
 	placed := map[ast.Node]bool{}
 	c.untyped.placed[def] = placed // the body may call itself
 	if sig, enter, ok := owner.untypedSignature(def); ok {
-		diags, _, _ := c.untypedBodyPass(owner, def, sig, enter)
+		tentative := c.tentative
+		c.tentative = true
+		diags, _, _ := c.untypedBodyPass(owner, def, sig, enter, "", "")
+		c.tentative = tentative
 		for _, diag := range diags {
 			placed[diag.Node] = true
 		}
@@ -311,11 +326,13 @@ func (c *Checker) untypedOwnErrors(owner *Checker, def *ast.FunctionDefinition) 
 	return placed
 }
 
-func (c *Checker) untypedBodyPass(owner *Checker, def *ast.FunctionDefinition, sig FunctionType, enter func()) ([]Diagnostic, Type, *Checker) {
+func (c *Checker) untypedBodyPass(owner *Checker, def *ast.FunctionDefinition, sig FunctionType, enter func(), context, site string) ([]Diagnostic, Type, *Checker) {
 	saved := saveCallAnnotations(def)
 	defer saved.restore()
 	s := owner.speculativeChecker()
 	s.untyped = c.untyped
+	s.later, s.tentative = c.later, c.tentative
+	s.context, s.siteContext = context, site
 	s.oneCallsBody = true
 	s.bodyResults = map[*ast.FunctionDefinition]Type{}
 	s.returnTypeStack, s.propagatedFailureStack, s.functionGenericStack, s.breakTargets, s.openValues = nil, nil, nil, nil, nil
@@ -349,7 +366,11 @@ func (c *Checker) untypedBodyPass(owner *Checker, def *ast.FunctionDefinition, s
 	bodyEnv := env.Extend()
 	sig = bindShorthandSelf(bodyEnv, def, sig)
 	s.pushFunctionGenericContext(def)
+	open := c.untyped.openParams
+	c.untyped.openParams = nil // of this body only
+	s.bindOpenParams(bodyEnv, def, open)
 	diags := s.checkFunctionBodyWithSignature(nil, bodyEnv, def, sig)
+	s.readOpenParams(def, open, locals)
 	diags = slices.DeleteFunc(diags, func(diag Diagnostic) bool { return diag.thisType })
 	diags = append(diags, s.undeterminedLocalDiagnostics(locals)...)
 	diags = append(diags, s.pendingDiagnostics[pending:]...)

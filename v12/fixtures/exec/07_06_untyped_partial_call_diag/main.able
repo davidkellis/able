@@ -1,5 +1,6 @@
 ## A call that leaves out an argument says nothing about the type of that
-## argument (spec 7.4.1), so the function needs a written type.
+## argument (spec 7.4.1): the first use of the function that it gives does
+## (spec 7.2.2), and without one the function needs a written type.
 
 fn plain() {
   keep := { x => x }
@@ -11,6 +12,8 @@ fn second() {
   first := { x, y => x }
   rest := first(1)
   print(rest(2))
+  unused := { x, y => x }
+  never := unused(1)
 }
 
 fn placeholder() {

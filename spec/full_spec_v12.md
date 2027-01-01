@@ -1054,7 +1054,7 @@ Typed destructuring remains governed by §5.2.7; the addition here simply clarif
 
 #### 5.1.2. Types from Later Use
 
-When an unannotated `name := Expr` declares a single identifier and the type of `Expr` leaves type arguments undetermined (`Array.new()`, `HashMap.new()`, `[]`, `#{}`, or a generic call whose type parameters neither its arguments nor its context fix), the missing arguments come from later uses of `name` in the same block, including nested blocks that do not redeclare it. A use is a method call on `name`, an index form on it, passing `name` as an argument, assigning it to a typed binding, returning it, or a later assignment `name = value`, which gives it the type of the value. `name[k]` and `name[k] = v` count as the calls of `Index.get` and `IndexMut.set` they stand for (§14.1.1), for every type that implements these; `name[k] op= v` counts as assigning a value of the type of `v`, if the operator gives such a value for two of them. All such uses must agree. If no use determines an argument, or two uses disagree, it is a compile-time error that asks for an annotation. Uses inside lambdas or `spawn` bodies do not count. Evaluation order is unchanged.
+When an unannotated `name := Expr` declares a single identifier and the type of `Expr` leaves type arguments undetermined (`Array.new()`, `HashMap.new()`, `[]`, `#{}`, or a generic call whose type parameters neither its arguments nor its context fix), the missing arguments come from later uses of `name` in the same block, including nested blocks that do not redeclare it. A use is a method call on `name`, an index form on it, passing `name` as an argument, assigning it to a typed binding, returning it, or a later assignment `name = value`, which gives it the type of the value. A use of a field of `name` counts as well, and decides the type arguments of its struct: after `s := Stack { items: [] }`, `s.items.push(3)` makes `s` a `Stack i32`. So does giving either to a function without parameter types (§7.1.1): the uses in its body count as if they stood at the call. `name[k]` and `name[k] = v` count as the calls of `Index.get` and `IndexMut.set` they stand for (§14.1.1), for every type that implements these; `name[k] op= v` counts as assigning a value of the type of `v`, if the operator gives such a value for two of them. All such uses must agree. If no use determines an argument, or two uses disagree, it is a compile-time error that asks for an annotation. A use inside a lambda or a `spawn` body counts only if no use outside of them decides. Evaluation order is unchanged.
 
 The numbers of an array or map literal made only of unsuffixed literals are open in the same way (§6.1.1): `xs := [1, 2]` takes its number type from the first of these uses that decides one its literals fit, and is an `Array i32` if there is none. After that its type is fixed, and a use that disagrees is an error that names the earlier one.
 
@@ -1074,6 +1074,20 @@ ids.push(5_i64)                    ## ids: Array i64
 
 found := []
 if ready { found = ["a"] }         ## found: Array String
+
+jobs := Channel.new(4)             ## Channel i32: no use outside the task decides
+spawn { jobs.send(1) }
+```
+
+**Names that start as nil.** An unannotated `name := nil` declares a `?T`, where `T` is the type of the first value other than `nil` that is stored in `name` later, in the order of the source, also inside a lambda. (If that value is a `?T` itself, `name` has its type.) A number literal without a suffix decides only if no other stored value does (§6.1.1). If nothing is stored whose type is known, it is a compile-time error that asks for an annotation: `found: ?Item := nil`. As everywhere, later values must fit the type (§5.1.3).
+
+```able
+best := nil                        ## ?i32
+for x in [3, 5, 1] { if best == nil || x > best { best = x } }
+
+mixed := nil                       ## ?i32
+mixed = 3
+## mixed = "x"                     ## error; for both, write `mixed: i32 | String | nil := nil`
 ```
 
 #### 5.1.3. Binding Types
@@ -1106,7 +1120,7 @@ print(total)
 total += 5_000_000_000_i64
 ```
 
-An unannotated declaration from `nil` is a compile-time error, since it would declare a binding that can only hold `nil`: write `found: ?Item := nil`.
+An unannotated declaration from `nil` takes its type from what is stored in the name later (§5.1.2). A package variable cannot: write `found: ?Item := nil`.
 
 Dynamic code (§6.10) is not statically checked: an unannotated binding there accepts any value, and assigning a value that does not fit an annotated binding or a struct field raises an error.
 
@@ -2835,6 +2849,7 @@ fn Identifier[<GenericParamList>] ([ParameterList]) [-> ReturnType] [where <Cons
 
     -   **Each call has its own types.** The types of one call say nothing about another one. A number literal without a suffix has its default type (§6.1.1). The result type, unless it is written, is that of the body with these types, so `twice(3)` is an `i32` and `twice("ab")` a `String`; recursive functions find it as described above.
     -   **Function literals.** A literal without types that is given to such a parameter takes the types that the body calls it with: in `find([1, 5], { x => x > 4 })`, `x` is an `i32`. This also holds when the body passes the function on, to a parameter with a type or to another function without types. If the body never says it, or calls the function with several types, the literal needs its types written.
+    -   **Partial calls.** A call with too few arguments, or with `@`, gives a function (§7.5, §7.6.3). Its missing parameters have the types that its place expects, or else those of its first use (§7.2.2): with `fn add(a, b) { a + b }`, `[1, 2].map(add(2))` and `[1, 2].map(add(2, @))` are `[3, 4]`. The call is then checked as one with these types.
     -   **Errors.** What is wrong in the body for the types of a call is an error at that call. The message begins with the call, and a note names the place in the body and the types; if the body failed in a further call of this kind, a note names each of them. What is wrong whatever the arguments are, such as a name that does not exist, is an error in the body, also when nothing calls the function.
     -   **Tests of the type.** A clause, a condition or an `or` that the types of one call make needless is no error, since other calls may need it: `fn show(x) { x match { case n: i32 => "number", case s: String => s } }` takes both `show(1)` and `show("a")`. A clause that cannot match adds nothing to the result type of that call. The clauses together still have to cover the type (§8.1.2).
     -   **Type parameters.** A function that also has written type parameters, as `fn pick<T>(value, fallback: T) -> T`, is checked at the calls for its result only; what is wrong in the body is found when the program is built.
@@ -3134,8 +3149,29 @@ A lambda without types takes them from where it stands: from an expected functio
 type, which may also be the only member with its number of parameters of a union, an
 option or a result (`String | (i32 -> i32)`); from the elements beside it in an array
 or map literal that have a function type of their own (`[{ x: i32 => x + 1 },
-{ x => x * 2 }]`); or from the calls that a function without parameter types makes of
-it (§7.1.1).
+{ x => x * 2 }]`), or from the function in the other branch of an `if` or `match`;
+or from the calls that a function without parameter types makes of it (§7.1.1).
+
+If none of these says what a parameter is, **the first use that does decides**: the
+first call of the function that the literal makes, or the first place that the
+function is given to, in the order of the source, also when the literal stands in
+another one or is the result of a function:
+
+```able
+fn adder(a) { { b => a + b } }
+adder(3)(4)                              ## 7: b is an i32
+fn step(up) { if up { { x => x + 1 } } else { { x => x - 1 } } }
+step(true)(5)                            ## 6
+
+plus := adder(1)
+plus(2)                                  ## b is an i32
+## plus("x")                             ## error: an i32 is expected
+```
+
+A literal in a function without parameter types has types of its own for each kind of
+arguments of that function: the `b` of `adder("x")` is another one. A number literal
+without a suffix decides only if no other use does, as described below. A literal that
+nothing ever calls needs its types written.
 
 An unannotated lambda stored in a local binding is monomorphic, whether the
 binding is introduced by `:=` or by the implicit-declaration behavior of `=`.

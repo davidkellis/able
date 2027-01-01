@@ -37,9 +37,6 @@ decided yet. "Now" is what the JVM implementation does.
 
 Adopted on 2027-01-01. The text is complete; the JVM compiler follows.
 
-- A partial call of a function without parameter types (7.1.1): `xs.map(add(2))` and
-  `xs.map(add(2, @))` with `fn add(a, b) { a + b }`. Now: a compile error that asks for
-  two arguments; with written types both work.
 - Functions for any container, `fn add_one(x: F i32) -> F i32 where F: Functor`
   (7.1.6; also 4.1.4 to 4.1.7). Built after the work on type inference. The untyped
   form, `fn add_one(x) { x.fmap { n => n + 1 } }`, works today.

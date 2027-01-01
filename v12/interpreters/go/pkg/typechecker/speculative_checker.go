@@ -13,6 +13,7 @@ import (
 // Declarations (functionDecls, the global environment) stay shared.
 func (c *Checker) speculativeChecker() *Checker {
 	s := *c
+	s.tentative = true
 	s.infer = maps.Clone(c.infer)
 	s.unusedFunctions = map[ast.Expression]string{}
 	s.laterUseTypes = maps.Clone(c.laterUseTypes)

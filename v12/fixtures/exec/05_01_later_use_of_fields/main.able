@@ -1,0 +1,64 @@
+import able.std
+
+## The type arguments of a struct come from later uses of its fields, as those
+## of an array in a name do (spec 5.1.2).
+
+struct Stack T { items: Array T }
+struct Queue T { front: Array T, back: Array T }
+struct Cache K V { data: HashMap K V, hits: i32 }
+struct Two A B { left: Array A, right: Array B }
+struct Inner T { xs: Array T }
+struct Outer T { inner: Inner T, name: String }
+struct Pair A B { Array A, Array B }
+
+methods Stack T { fn add(self, x) { self.items.push(x) } }
+
+fn total(xs: Array i64) -> i64 { sum := 0_i64; for x in xs { sum += x }; sum }
+fn put(queue, x) { queue.back.push(x) }
+fn put_both(queue, x, y) { put(queue, x); put(queue, y) }
+fn fill(xs) { xs.push(1); xs.push(2) }
+
+fn main() {
+  stack := Stack { items: [] }
+  stack.items.push(3)
+  print(stack.items)
+
+  cache := Cache { data: #{}, hits: 0 }
+  cache.data["a"] = 1
+  print(cache.data["a"]!! + cache.hits)
+
+  ## Each use may say one of several arguments.
+  two := Two { left: [], right: Array.new() }
+  two.left.push(1)
+  two.right.push("a")
+  print(`${two.left} ${two.right}`)
+
+  outer := Outer { inner: Inner { xs: [] }, name: "o" }
+  outer.inner.xs.push(true)
+  print(outer.inner.xs)
+
+  pair := Pair { [], [] }
+  pair.0.push(1.5)
+  pair.1.push('c')
+  print(`${pair.0} ${pair.1}`)
+
+  ## Given to a parameter with a type, and assigned.
+  numbers := Stack { items: [] }
+  numbers.items.push(3)
+  numbers.items.push(4_i64)
+  print(total(numbers.items))
+  words := Stack { items: [] }
+  words.items = ["w"]
+  print(words.items)
+
+  ## Functions and methods without parameter types.
+  queue := Queue { front: [], back: [] }
+  put_both(queue, "a", "b")
+  print(queue.back)
+  added := Stack { items: [] }
+  added.add(7)
+  print(added.items)
+  filled := []
+  fill(filled)
+  print(filled)
+}

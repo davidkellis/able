@@ -1542,5 +1542,15 @@
   {"id": "exec/10_02_derive_json_union", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "JSON of unions and decode errors"},
   {"id": "exec/10_02_derive_union_errors", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "errors at the derive and the rule"},
   {"id": "exec/10_02_derive_union_rule_diag", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "one report at the rule"},
-  {"id": "exec/10_02_impl_for_every_type_runtime_package", "status": "seeded", "spec_sections": ["10.2.3", "6.10"], "focus": "an implementation for every type beside packages made at run time"}
+  {"id": "exec/10_02_impl_for_every_type_runtime_package", "status": "seeded", "spec_sections": ["10.2.3", "6.10"], "focus": "an implementation for every type beside packages made at run time"},
+  {"id": "exec/07_02_02_lambda_types_from_use", "status": "seeded", "spec_sections": ["7.2.2", "7.1.1"], "focus": "types of nested and returned function literals from the first use"},
+  {"id": "exec/07_02_02_lambda_types_from_use_diag", "status": "seeded", "spec_sections": ["7.2.2", "7.1.1"], "focus": "uses that disagree with the first use of a function literal"},
+  {"id": "exec/07_01_01_untyped_partial_calls", "status": "seeded", "spec_sections": ["7.1.1", "7.5", "7.6.3"], "focus": "partial calls of functions without parameter types"},
+  {"id": "exec/05_01_later_use_in_untyped_functions", "status": "seeded", "spec_sections": ["5.1.2", "7.1.1"], "focus": "empty containers filled and returned by functions without parameter types"},
+  {"id": "exec/05_01_later_use_of_fields", "status": "seeded", "spec_sections": ["5.1.2", "7.1.1"], "focus": "fields of a local as its later uses"},
+  {"id": "exec/05_01_later_use_of_fields_diag", "status": "seeded", "spec_sections": ["5.1.2"], "focus": "fields whose uses disagree or say too little"},
+  {"id": "exec/05_01_names_that_start_as_nil", "status": "seeded", "spec_sections": ["5.1.2", "5.1.3"], "focus": "declarations from nil take the type of the first stored value"},
+  {"id": "exec/05_01_names_that_start_as_nil_diag", "status": "seeded", "spec_sections": ["5.1.2", "5.1.3"], "focus": "declarations from nil without a stored value, or with values of two types"},
+  {"id": "exec/05_01_later_use_in_tasks_and_lambdas", "status": "seeded", "spec_sections": ["5.1.2", "12.3.1"], "focus": "uses in lambdas and tasks decide when no other use does"},
+  {"id": "exec/07_01_01_functions_named_like_methods", "status": "seeded", "spec_sections": ["7.1.1", "9.4"], "focus": "untyped functions named like the methods they call"}
 ]

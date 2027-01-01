@@ -15,6 +15,8 @@ type untypedInstance struct {
 }
 
 func untypedInstanceTable(result typechecker.CheckResult) map[boundReceiverKey][]*untypedInstance {
+	names := map[boundReceiverKey][]*untypedInstance{}
+	checkedLaterUse.instanceNames = names
 	table := map[boundReceiverKey][]*untypedInstance{}
 	for _, facts := range result.Instances {
 		if facts == nil || facts.Name == nil || facts.Name.Span().Start.Line == 0 {
@@ -38,42 +40,83 @@ func untypedInstanceTable(result typechecker.CheckResult) map[boundReceiverKey][
 		}
 		key := boundReceiverKeyOf(facts.Name, facts.File)
 		table[key] = append(table[key], instance)
+		for _, facts := range []map[laterUseKey]ast.TypeExpression{instance.laterUse, instance.literals} {
+			for name := range facts {
+				at := boundReceiverKey{key.file, name}
+				names[at] = append(names[at], instance)
+			}
+		}
 	}
 	return table
 }
 
 // untypedInstanceOf finds the facts for the types that fn's parameters have.
 func (g *gen) untypedInstanceOf(fn *fnSig) *untypedInstance {
-	if fn == nil || fn.fn == nil || fn.fn.ID == nil || len(fn.subst) == 0 {
+	if fn == nil || fn.fn == nil || fn.fn.ID == nil || len(fn.subst) == 0 || !loadUntypedInstances() {
 		return nil
 	}
+	file := sourceOrigins[fn.fn.ID] // return inference may run before the file is lowered
+	if file == "" {
+		file = sourceFile(fn.fn, g.file)
+	}
+	return g.fittingInstance(checkedLaterUse.instances[boundReceiverKeyOf(fn.fn.ID, file)], fn.subst, nil)
+}
+
+func loadUntypedInstances() bool {
 	if checkedLaterUse.instances == nil {
 		load := checkedLaterUse.loadLiterals
 		if load == nil {
-			return nil
+			return false
 		}
 		checkedLaterUse.instances = map[boundReceiverKey][]*untypedInstance{}
 		if result, err := load(); err == nil {
 			checkedLaterUse.instances = untypedInstanceTable(result)
 		}
 	}
-	for _, instance := range checkedLaterUse.instances[boundReceiverKeyOf(fn.fn.ID, sourceFile(fn.fn, g.file))] {
-		if len(instance.params) != len(fn.params) {
+	return len(checkedLaterUse.instances) != 0
+}
+
+// fittingInstance is the instance whose types subst gives the parameters that
+// have none, the one with most types known if several fit.
+func (g *gen) fittingInstance(instances []*untypedInstance, subst map[string]valType, has func(*untypedInstance) bool) *untypedInstance {
+	var best *untypedInstance
+	most := -1
+	for _, instance := range instances {
+		if has != nil && !has(instance) {
 			continue
 		}
-		fits := true
+		known, fits := 0, true
 		for i, param := range instance.params {
-			if param == nil {
+			have, untyped := subst[argumentTypeName(i)]
+			if param == nil || !untyped {
 				continue
 			}
 			typ, err := g.resolveFactType(param)
-			fits = fits && err == nil && sameWrittenType(valueType(typ), fn.params[i])
+			fits = fits && err == nil && sameWrittenType(valueType(typ), have)
+			known++
 		}
-		if fits {
-			return instance
+		if fits && known > most {
+			best, most = instance, known
 		}
 	}
-	return nil
+	return best
+}
+
+// instanceType is the checker's type for the name that id declares in the body
+// of a function with untyped parameters, for the types that they have here. The
+// name may stand in a lambda or task of that body.
+func (g *gen) instanceType(id *ast.Identifier, facts func(*untypedInstance) map[laterUseKey]ast.TypeExpression) (valType, bool) {
+	if id == nil || id.Span().Start.Line == 0 || len(g.subst) == 0 || !loadUntypedInstances() {
+		return valType{}, false
+	}
+	file := g.checkedFactKey(id).file
+	key := laterUseKeyOf(id)
+	instance := g.fittingInstance(checkedLaterUse.instanceNames[boundReceiverKey{file, key}], g.subst, func(instance *untypedInstance) bool { return facts(instance)[key] != nil })
+	if instance == nil {
+		return valType{}, false
+	}
+	typ, err := g.resolveFactType(facts(instance)[key])
+	return typ, err == nil
 }
 
 // sameWrittenType compares types apart from the implementations that a value
@@ -87,16 +130,16 @@ func (g *gen) instanceLambda(lambda *ast.LambdaExpression) *ast.LambdaExpression
 	if lambda == nil || !hasUntypedParameters(lambda.Params) {
 		return nil
 	}
-	instance := g.untypedInstanceOf(g.fn)
-	if instance == nil {
-		return nil
-	}
 	typed := *lambda
 	typed.Params = make([]*ast.FunctionParameter, len(lambda.Params))
 	for i, param := range lambda.Params {
 		copied := *param
 		if name, ok := param.Name.(*ast.Identifier); ok && param.ParamType == nil {
-			if copied.ParamType = instance.literals[laterUseKeyOf(name)]; copied.ParamType == nil {
+			typ, known := g.instanceType(name, func(instance *untypedInstance) map[laterUseKey]ast.TypeExpression { return instance.literals })
+			if !known {
+				return nil
+			}
+			if copied.ParamType, known = typeExprOf(typ); !known {
 				return nil
 			}
 		}

@@ -281,8 +281,13 @@ func emitQueuedImpls(filename string, pool *constPool, byName map[string]*fnSig,
 		if !activeDeadCode.lowers(sig) {
 			continue
 		}
+		tasks := len(*spawns)
 		method, err := emitFunction(filename, pool, sig, byName, spawns, structs, arrays, ifaces, generics, specs)
 		if err != nil {
+			if setAsideUnused(pool, sig, err) {
+				*spawns = (*spawns)[:tasks]
+				continue
+			}
 			return err
 		}
 		*methods = append(*methods, method)

@@ -1,0 +1,14 @@
+{
+  "description": "Functions without parameter types that are named like the method they call.",
+  "expect": {
+    "stdout": [
+      "[2, 4]",
+      "[bb]",
+      "[1]",
+      "[a]",
+      "36",
+      "[36, 0]"
+    ],
+    "exit": 0
+  }
+}

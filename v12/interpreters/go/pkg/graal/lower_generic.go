@@ -914,6 +914,7 @@ func (g *gen) specFor(tmpl *fnSig, call *ast.FunctionCall) (*fnSig, error) {
 		g.specs[key] = spec
 		allFunctionSpecs[key] = spec
 		tmpl.noteSpec(bound, spec)
+		spec.forCall = true
 		blanketPending = append(blanketPending, spec)
 	}
 	return spec, nil

@@ -166,6 +166,7 @@ type FunctionType struct {
 	receiverConcrete bool
 	pooled           *pooledCallable // see member_nearness.go
 	callback         *callbackUse    // see untyped_callbacks.go
+	open             []openSource    // see later_types.go
 }
 
 type boundFunctionReceiver struct {

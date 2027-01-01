@@ -67,6 +67,7 @@ type fnSig struct {
 	localName           string // of a local function
 	nextRound           *splitRound
 	emittedAs           string // the method's name when it is not jvm (replacements.go)
+	forCall             bool   // specialized for a call that may choose another function
 	shared              *fnSig // the specialization this signature is a caller's view of
 }
 

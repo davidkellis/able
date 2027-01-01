@@ -80,9 +80,9 @@ func (c *Checker) bindingTypeDiagnostics(s *ast.AssignmentExpression, value, bin
 	c.noteVoidBinding(ident.Name, s.Right, value)
 	// Only a literal `nil`: a computed value typed nil may be one whose other
 	// cases the checker could not type.
-	if _, literal := s.Right.(*ast.NilLiteral); literal {
+	if _, literal := s.Right.(*ast.NilLiteral); literal && !c.openBody {
 		return []Diagnostic{{
-			Message: fmt.Sprintf("typechecker: cannot infer the type of '%s' from nil; annotate it (%s: ?Type := nil)", ident.Name, ident.Name),
+			Message: fmt.Sprintf("typechecker: cannot infer the type of '%s': it starts as nil, and nothing else is stored in it whose type is known here; annotate it (%s: ?Type := nil)", ident.Name, ident.Name),
 			Node:    s,
 		}}
 	}
