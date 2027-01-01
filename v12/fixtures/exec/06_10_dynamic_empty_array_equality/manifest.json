@@ -1,0 +1,15 @@
+{
+  "description": "maps of empty arrays are compared in loaded code",
+  "expect": {
+    "stdout": [
+      "true",
+      "true",
+      "true",
+      "false",
+      "void",
+      "true",
+      "true"
+    ],
+    "exit": 0
+  }
+}
