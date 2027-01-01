@@ -2138,6 +2138,7 @@ This section defines source comments and identifier rules.
 
 -   Newlines separate expressions/statements. Semicolons are optional and generally not used.
 -   Implicit line joining applies within open delimiters `(` `[` `{` until their closing counterpart.
+-   A line that starts with a binary operator, `.`, `?.`, `|>`, `else`, `elsif`, `or`, `rescue` or `ensure` continues the expression before it, inside brackets as well as outside. Empty lines and comments may stand between the two. A `+` or `-` continues only with a space after it (`-x` starts a new expression), and `.~x` starts a new one as well.
 
 #### Trailing Commas
 

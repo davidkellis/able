@@ -39,7 +39,8 @@ module.exports = {
     field("binding", $.expression_statement),
   ),
 
-  comment: _ => token(seq("##", /[^\n]*/)),
+  // Hidden: a comment may stand between any two parts of an expression and is no part of it.
+  _comment: _ => token(seq("##", /[^\n]*/)),
 
   _line_breaks: $ => prec(1, repeat1($._newline)),
   _comma_sep: _ => token(/,(\r?\n)*/),

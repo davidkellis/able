@@ -223,7 +223,7 @@ func isIgnorableNode(node *sitter.Node) bool {
 		return false
 	}
 	switch nodeKind(node) {
-	case "comment", "line_comment", "block_comment", "ellipsis_statement":
+	case "ellipsis_statement":
 		return true
 	default:
 		return false
@@ -242,4 +242,20 @@ func conditionBinds(conditions ...ast.Expression) bool {
 		}
 	}
 	return false
+}
+
+// withoutComments returns the text between two parts of an expression, without
+// the comments that may stand there.
+func withoutComments(text string) string {
+	for {
+		start := strings.Index(text, "##")
+		if start < 0 {
+			return strings.TrimSpace(text)
+		}
+		rest := ""
+		if end := strings.IndexByte(text[start:], '\n'); end >= 0 {
+			rest = text[start+end:]
+		}
+		text = text[:start] + rest
+	}
 }

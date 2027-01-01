@@ -24,6 +24,14 @@ reproduces `src/` byte for byte. Then put the SHA-256 of `src/parser.c`
 followed by `src/scanner.c` (`cat src/parser.c src/scanner.c | sha256sum`) in
 `v12/interpreters/go/pkg/parser/language/language.go`, so that Go relinks it.
 
+## Line breaks
+
+`src/scanner.c` decides what a line break means: a separator (`_newline`), or
+nothing, when the next line goes on with an operator, `.`, `else` and so on; then
+the `lineOp`/`lineKeyword` token takes the line break with it. It looks past
+empty lines and comments. `_commented_line_break` skips a line break before
+such a comment. Comments are hidden (`_comment`), so no mapping code meets them.
+
 ## Operator precedence (v12)
 
 Pulled from §6.3.1. Highest precedence is listed first.

@@ -34,7 +34,7 @@ const sep1 = ($, rule, separator) => seq(
 );
 const lineBreak = /(?:\r?\n[ \t]*)+/;
 const lineOp = op => alias(token(prec(1, seq(lineBreak, op))), op);
-const lineKeyword = kw => alias(token(prec(1, seq(lineBreak, kw, /[ \t\r\n]+/))), kw);
+const lineKeyword = kw => alias(token(prec(1, seq(lineBreak, kw))), kw);
 const renameOperator = token("::");
 
 const KEYWORDS = [
