@@ -548,12 +548,14 @@ func (e *emitter) variable(in *Insn, args []item) {
 		e.put("stsfld", flag)
 		return
 	}
-	ok2 := e.label()
-	e.put("ldsfld", flag)
-	e.put("brtrue", ok2)
-	e.push(item{typ: "str", str: true, text: name}, "str")
-	e.putCall("call", Member{Type: typ, Name: "$uninitialized", Static: true, Result: "void", Params: []string{"str"}})
-	e.put(":", ok2)
+	if !e.l.late[e.m] || !e.l.given[variable{key, name}] {
+		ok2 := e.label()
+		e.put("ldsfld", flag)
+		e.put("brtrue", ok2)
+		e.push(item{typ: "str", str: true, text: "Undefined variable '" + name + "': its declaration has not run yet"}, "str")
+		e.putCall("call", Member{Type: typ, Name: "$uninitialized", Static: true, Result: "void", Params: []string{"str"}})
+		e.put(":", ok2)
+	}
 	e.put("ldsfld", value)
 	e.made(e.l.table.desc(g.Desc))
 }

@@ -27,8 +27,12 @@ type linker struct {
 	places    map[int]int // sites that the program uses, numbered
 	placed    []string
 	pauses    *pauses
-	generates bool             // there are generators
-	roots     map[*Method]bool // static methods that the C# runtime calls
+	generates bool              // there are generators
+	roots     map[*Method]bool  // static methods that the C# runtime calls
+	early     map[*Method]bool  // what may run before the packages have their values (variables.go)
+	late      map[*Method]bool  // what does not
+	given     map[variable]bool // have their value when main begins
+	constants map[variable]Insn // and never another
 }
 
 // typesEntry is the table of types in the jar (pkg/graal/net_target.go).
@@ -125,14 +129,17 @@ func (l *linker) link() ([]byte, error) {
 	}
 	l.globalsOf(initialize)
 	l.inherited()
+	status := l.program.own(exitStatusClass, "exitStatus", "(Ljava/lang/Object;)I")
+	l.roots = map[*Method]bool{status: true}
+	l.reach(status)
+	if err := l.settleEarly(initialize); err != nil {
+		return nil, err
+	}
 	// The writer's Main makes an Entry and runs it.
 	l.reach(l.program.own(entryClass, "<init>", "()V"))
 	l.reach(l.program.own(entryClass, "run", "()V"))
 	l.made[entryClass] = true
 	l.make(entryClass)
-	status := l.program.own(exitStatusClass, "exitStatus", "(Ljava/lang/Object;)I")
-	l.roots = map[*Method]bool{status: true}
-	l.reach(status)
 	if err := l.settle(); err != nil {
 		return nil, err
 	}
@@ -142,10 +149,14 @@ func (l *linker) link() ([]byte, error) {
 		methods = append(methods, m)
 	}
 	sort.Slice(methods, func(i, j int) bool { return methods[i].Key() < methods[j].Key() })
+	l.learnVariables(methods)
 	for _, m := range methods {
 		if err := l.program.inline(m, state); err != nil {
 			return nil, err
 		}
+	}
+	if err := l.putConstants(methods); err != nil {
+		return nil, err
 	}
 	methods = l.findPauses(methods)
 	code := map[string][]*emitter{}

@@ -1,0 +1,48 @@
+package variables
+
+## Package variables that functions use while the packages get their values, and after.
+
+SIZE: i32 := 7
+FACTOR := 1_000_003_i64
+HALF := 0.5
+early := reads()
+LATER: i32 := 40 + 2
+counter := 10
+ONCE: i32 := 5
+NAMES := ["a", "b"]
+
+struct Scaled { by: i32 }
+
+impl Display for Scaled {
+  fn to_string(self: Self) -> String { `scaled ${self.by * LATER}` }
+}
+
+## Runs before LATER has its value.
+fn reads() -> String {
+  do { `later ${LATER}` } rescue { case e: Error => `error: ${e.message()}` }
+}
+
+fn rest(n: i64) -> i64 { n % FACTOR % (SIZE as i64) }
+
+fn count() -> i32 {
+  counter = counter + SIZE
+  counter
+}
+
+fn main() -> void {
+  print(early)
+  print(reads())
+  print(rest(123_456_789_012_i64))
+  print(rest(-123_456_789_012_i64))
+  print(count())
+  print(count())
+  print(counter % ONCE)
+  print(HALF * 3.0)
+  print(NAMES.len())
+  print(Scaled { by: 2 })
+  task := spawn { LATER + counter }
+  print(task.value()!!)
+  sum := 0
+  for i in 0...100 { sum = (sum * LATER + i) % SIZE }
+  print(sum)
+}

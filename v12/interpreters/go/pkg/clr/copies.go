@@ -168,6 +168,7 @@ func (c *copies) clone(key copied) *Method {
 	l.program.Bodies[&m] = &b
 	m.Class.Methods = append(m.Class.Methods, &m)
 	l.reached[&m] = true
+	l.late[&m] = l.late[key.from]
 	c.names[&m] = key.plain
 	return &m
 }
