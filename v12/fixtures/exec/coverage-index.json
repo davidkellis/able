@@ -1456,5 +1456,7 @@
   {"id": "exec/13_05_loaded_implementation_methods", "status": "seeded", "spec_sections": ["13.5"], "focus": "implementation methods between loaded packages"},
   {"id": "exec/06_07_driver_arguments_diag", "status": "seeded", "spec_sections": ["6.7"], "focus": "arguments of the generator driver"},
   {"id": "exec/07_04_open_partial_call_diag", "status": "seeded", "spec_sections": ["7.4.1"], "focus": "partial calls of generic functions"},
-  {"id": "exec/05_01_name_in_its_own_value_diag", "status": "seeded", "spec_sections": ["5.1"], "focus": "names in their own value"}
+  {"id": "exec/05_01_name_in_its_own_value_diag", "status": "seeded", "spec_sections": ["5.1"], "focus": "names in their own value"},
+  {"id": "exec/09_04_number_method_functions", "status": "seeded", "spec_sections": ["9.4"], "focus": "Method function form converts a number"},
+  {"id": "exec/09_04_number_method_receivers_diag", "status": "seeded", "spec_sections": ["9.4"], "focus": "Methods belong to the receiver's own number type"}
 ]

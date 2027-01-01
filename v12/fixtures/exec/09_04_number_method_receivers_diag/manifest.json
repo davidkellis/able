@@ -1,0 +1,14 @@
+{
+  "description": "A number that would have to be converted has no method of the other type.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/09_04_number_method_receivers_diag/main.able:23:9 typechecker: cannot access member 'double' on type i32; i64 has it: write `5_i64.double()`",
+      "typechecker: v12/fixtures/exec/09_04_number_method_receivers_diag/main.able:24:9 typechecker: cannot access member 'double' on type i16; i64 has it: write `(small as i64).double()`",
+      "typechecker: v12/fixtures/exec/09_04_number_method_receivers_diag/main.able:25:9 typechecker: cannot access member 'double' on type i32; i64 has it: write `(n as i64).double()`",
+      "typechecker: v12/fixtures/exec/09_04_number_method_receivers_diag/main.able:26:9 typechecker: cannot access member 'double' on type i32; i64 has it: write `(value as i64).double()`",
+      "typechecker: v12/fixtures/exec/09_04_number_method_receivers_diag/main.able:27:9 typechecker: cannot access member 'half' on type i32; f64 has it: write `5_f64.half()`",
+      "typechecker: v12/fixtures/exec/09_04_number_method_receivers_diag/main.able:28:9 typechecker: cannot access member 'title' on type i32; i64 has it: write `5_i64.title()`",
+      "typechecker: v12/fixtures/exec/09_04_number_method_receivers_diag/main.able:29:8 typechecker: cannot access member 'double' on type i32; i64 has it: write `5_i64.double()`"
+    ]
+  }
+}
