@@ -153,6 +153,7 @@ public class FutureRuntimeCheck {
     await(unawaited);
     RuntimeException original=new RuntimeException("original failure");
     FutureTask<Long> failed=Futures.start(()->{throw original;}, Void.class, 0);
+    while (!failed.isDone()) Thread.onSpinWait(); // it fails before anybody asks
     for (int i=0;i<2;i++) {
       try { Futures.value(failed); throw new AssertionError("failure disappeared"); }
       catch (Throwable error) { if (error!=original) throw new AssertionError("memoized failure was replaced",error); }

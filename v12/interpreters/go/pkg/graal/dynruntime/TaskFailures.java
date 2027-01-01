@@ -95,6 +95,7 @@ public final class TaskFailures {
     private static boolean atEnd() {
         synchronized (open) {
             if (hooked) return true;
+            Console.install(); // a host may not have; it needs a shutdown hook of its own
             try { Runtime.getRuntime().addShutdownHook(new Thread(TaskFailures::end, "able-task-failures")); }
             catch (IllegalStateException ending) { return false; }
             return hooked = true;
