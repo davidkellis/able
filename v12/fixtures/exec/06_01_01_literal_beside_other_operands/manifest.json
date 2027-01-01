@@ -1,0 +1,17 @@
+{
+  "description": "spec 6.1.1: a literal beside a value with several operator implementations takes the one for numbers",
+  "expect": {
+    "stdout": [
+      "13",
+      "19",
+      "23",
+      "18",
+      "10",
+      "225.0",
+      "300.0",
+      "150 cents",
+      "22500 square cents"
+    ],
+    "exit": 0
+  }
+}

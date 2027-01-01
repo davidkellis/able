@@ -100,7 +100,7 @@ struct TestDescriptor {
 
 struct TestPlan { descriptors: Array TestDescriptor }
 
-struct Failure {
+struct TestFailure {
   message: String,
   details: ?String,
   location: ?SourceLocation
@@ -108,7 +108,7 @@ struct Failure {
 
 struct case_started { descriptor: TestDescriptor }
 struct case_passed { descriptor: TestDescriptor, duration_ms: i64 }
-struct case_failed { descriptor: TestDescriptor, duration_ms: i64, failure: Failure }
+struct case_failed { descriptor: TestDescriptor, duration_ms: i64, failure: TestFailure }
 struct case_skipped { descriptor: TestDescriptor, reason: ?String }
 struct framework_error { message: String }
 
@@ -124,13 +124,13 @@ interface Framework {
     self: Self,
     request: DiscoveryRequest,
     register: TestDescriptor -> void
-  ) -> ?Failure
+  ) -> ?TestFailure
   fn run(
     self: Self,
     plan: TestPlan,
     options: RunOptions,
     reporter: Reporter
-  ) -> ?Failure
+  ) -> ?TestFailure
 }
 `)
 	writeFile(t, filepath.Join(stdlibSrc, "test", "harness.able"), `
@@ -139,7 +139,7 @@ package harness
 import able.kernel.{Array}
 import able.test.protocol.{
   DiscoveryRequest,
-  Failure,
+  TestFailure,
   MetadataEntry,
   Reporter,
   RunOptions,
@@ -149,7 +149,7 @@ import able.test.protocol.{
   case_passed
 }
 
-fn discover_all(_request: DiscoveryRequest) -> Array TestDescriptor | Failure {
+fn discover_all(_request: DiscoveryRequest) -> Array TestDescriptor | TestFailure {
   tags := ["fast"]
   metadata := [MetadataEntry { key: "kind", value: "demo" }]
   [TestDescriptor {
@@ -167,7 +167,7 @@ fn discover_all(_request: DiscoveryRequest) -> Array TestDescriptor | Failure {
   }]
 }
 
-fn run_plan(plan: TestPlan, _options: RunOptions, reporter: Reporter) -> ?Failure {
+fn run_plan(plan: TestPlan, _options: RunOptions, reporter: Reporter) -> ?TestFailure {
   idx := 0
   loop {
     if idx >= plan.descriptors.len() { break }
@@ -276,7 +276,7 @@ struct TestDescriptor {
 
 struct TestPlan { descriptors: Array TestDescriptor }
 
-struct Failure {
+struct TestFailure {
   message: String,
   details: ?String,
   location: ?SourceLocation
@@ -284,7 +284,7 @@ struct Failure {
 
 struct case_started { descriptor: TestDescriptor }
 struct case_passed { descriptor: TestDescriptor, duration_ms: i64 }
-struct case_failed { descriptor: TestDescriptor, duration_ms: i64, failure: Failure }
+struct case_failed { descriptor: TestDescriptor, duration_ms: i64, failure: TestFailure }
 struct case_skipped { descriptor: TestDescriptor, reason: ?String }
 struct framework_error { message: String }
 
@@ -300,13 +300,13 @@ interface Framework {
     self: Self,
     request: DiscoveryRequest,
     register: TestDescriptor -> void
-  ) -> ?Failure
+  ) -> ?TestFailure
   fn run(
     self: Self,
     plan: TestPlan,
     options: RunOptions,
     reporter: Reporter
-  ) -> ?Failure
+  ) -> ?TestFailure
 }
 `)
 	writeFile(t, filepath.Join(stdlibSrc, "test", "harness.able"), `
@@ -315,7 +315,7 @@ package harness
 import able.kernel.{Array}
 import able.test.protocol.{
   DiscoveryRequest,
-  Failure,
+  TestFailure,
   MetadataEntry,
   Reporter,
   RunOptions,
@@ -359,13 +359,13 @@ fn failed_descriptor() -> TestDescriptor {
   }
 }
 
-fn discover_all(_request: DiscoveryRequest) -> Array TestDescriptor | Failure {
+fn discover_all(_request: DiscoveryRequest) -> Array TestDescriptor | TestFailure {
   [skipped_descriptor(), failed_descriptor()]
 }
 
-fn run_plan(plan: TestPlan, _options: RunOptions, reporter: Reporter) -> ?Failure {
+fn run_plan(plan: TestPlan, _options: RunOptions, reporter: Reporter) -> ?TestFailure {
   if plan.descriptors.len() < 2 {
-    return Failure { message: "expected two descriptors", details: nil, location: nil }
+    return TestFailure { message: "expected two descriptors", details: nil, location: nil }
   }
 
   plan.descriptors.get(0) match {
@@ -383,7 +383,7 @@ fn run_plan(plan: TestPlan, _options: RunOptions, reporter: Reporter) -> ?Failur
       reporter.emit(case_failed {
         descriptor,
         duration_ms: 7,
-        failure: Failure {
+        failure: TestFailure {
           message: "boom",
           details: "extra detail",
           location: SourceLocation {
@@ -495,7 +495,7 @@ struct TestDescriptor {
 
 struct TestPlan { descriptors: Array TestDescriptor }
 
-struct Failure {
+struct TestFailure {
   message: String,
   details: ?String,
   location: ?SourceLocation
@@ -503,7 +503,7 @@ struct Failure {
 
 struct case_started { descriptor: TestDescriptor }
 struct case_passed { descriptor: TestDescriptor, duration_ms: i64 }
-struct case_failed { descriptor: TestDescriptor, duration_ms: i64, failure: Failure }
+struct case_failed { descriptor: TestDescriptor, duration_ms: i64, failure: TestFailure }
 struct case_skipped { descriptor: TestDescriptor, reason: ?String }
 struct framework_error { message: String }
 
@@ -519,13 +519,13 @@ interface Framework {
     self: Self,
     request: DiscoveryRequest,
     register: TestDescriptor -> void
-  ) -> ?Failure
+  ) -> ?TestFailure
   fn run(
     self: Self,
     plan: TestPlan,
     options: RunOptions,
     reporter: Reporter
-  ) -> ?Failure
+  ) -> ?TestFailure
 }
 `)
 	writeFile(t, filepath.Join(stdlibSrc, "test", "harness.able"), `
@@ -534,7 +534,7 @@ package harness
 import able.kernel.{Array}
 import able.test.protocol.{
   DiscoveryRequest,
-  Failure,
+  TestFailure,
   SourceLocation,
   Reporter,
   RunOptions,
@@ -543,7 +543,7 @@ import able.test.protocol.{
   framework_error
 }
 
-fn discover_all(_request: DiscoveryRequest) -> Array TestDescriptor | Failure {
+fn discover_all(_request: DiscoveryRequest) -> Array TestDescriptor | TestFailure {
   [TestDescriptor {
     framework_id: "demo.framework",
     module_path: "pkg",
@@ -559,7 +559,7 @@ fn discover_all(_request: DiscoveryRequest) -> Array TestDescriptor | Failure {
   }]
 }
 
-fn run_plan(_plan: TestPlan, _options: RunOptions, reporter: Reporter) -> ?Failure {
+fn run_plan(_plan: TestPlan, _options: RunOptions, reporter: Reporter) -> ?TestFailure {
   reporter.emit(framework_error { message: "broken harness" })
   nil
 }

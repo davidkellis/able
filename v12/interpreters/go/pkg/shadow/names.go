@@ -5,6 +5,7 @@ package shadow
 var kernelTypes = nameSet(
 	"Error", "DivisionByZeroError", "OverflowError", "ShiftOutOfRangeError",
 	"RangeError", "Span", "ParseError", "UnwrapError", "MatchError", "IndexError",
+	"Failure",
 	"IteratorEnd", "Indexed", "Pair", "Partition", "Iterator", "MapEntry",
 	"Extend", "Iterable", "ArrayIterator", "HashMapEntries", "MapAdapter",
 	"FilterAdapter", "FilterMapAdapter", "TakeAdapter", "DropAdapter",

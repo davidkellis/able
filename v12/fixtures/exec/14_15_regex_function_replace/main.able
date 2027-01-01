@@ -1,6 +1,6 @@
 package exec_14_15_regex_function_replace
 
-import able.text.regex.{Match, Regex, ReplacementFunction}
+import able.text.regex.{Match, Regex}
 import able.core.interfaces.{Error}
 import able.core.options.{Result}
 
@@ -22,13 +22,11 @@ fn main() -> void {
   calls := ""
   Regex.compile("(?P<word>ab)") match {
     case regex: Regex => {
-      replacement := ReplacementFunction {
-        callback: fn(found: Match) -> String {
-          calls = `${calls}${found.matched}@${found.span.start};`
-          word := found.groups.read_slot(0)
-          text := word.value or { raise ReplaceCallbackError {} }
-          `<${text}>`
-        }
+      replacement := fn(found: Match) -> String {
+        calls = `${calls}${found.matched}@${found.span.start};`
+        word := found.groups.read_slot(0)
+        text := word.value or { raise ReplaceCallbackError {} }
+        `<${text}>`
       }
       show_result("captures", regex.replace("zab ab", replacement))
     },
@@ -38,9 +36,7 @@ fn main() -> void {
 
   Regex.compile("a*") match {
     case regex: Regex => {
-      replacement := ReplacementFunction {
-        callback: fn(found: Match) -> String { `<${found.matched}>` }
-      }
+      replacement := fn(found: Match) -> String { `<${found.matched}>` }
       show_result("zero", regex.replace("é", replacement))
     },
     case _ => print("zero compile error")
@@ -49,11 +45,9 @@ fn main() -> void {
   no_match_calls := 0
   Regex.compile("x") match {
     case regex: Regex => {
-      replacement := ReplacementFunction {
-        callback: fn(found: Match) -> String {
-          no_match_calls = no_match_calls + 1
-          "replacement"
-        }
+      replacement := fn(found: Match) -> String {
+        no_match_calls = no_match_calls + 1
+        "replacement"
       }
       show_result("no-match", regex.replace("é", replacement))
     },
@@ -63,11 +57,9 @@ fn main() -> void {
 
   Regex.compile("a") match {
     case regex: Regex => {
-      replacement := ReplacementFunction {
-        callback: fn(found: Match) -> String { raise ReplaceCallbackError {}; "unreachable" }
-      }
+      replacement := fn(found: Match) -> String { raise ReplaceCallbackError {}; "unreachable" }
       status := do {
-        regex.replace("a", replacement)!!
+        regex.replace("a", replacement)
         "not-raised"
       } rescue {
         case _: Error => "raised"

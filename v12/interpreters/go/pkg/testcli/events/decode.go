@@ -102,7 +102,7 @@ func decodeDescriptor(interp *interpreter.Interpreter, value runtime.Value) (*te
 func decodeFailure(interp *interpreter.Interpreter, value runtime.Value) (*testcli.FailureData, error) {
 	inst, ok := value.(*runtime.StructInstanceValue)
 	if !ok || inst == nil {
-		return nil, fmt.Errorf("expected Failure struct")
+		return nil, fmt.Errorf("expected TestFailure struct")
 	}
 	return &testcli.FailureData{
 		Message:  decodeString(interp, structField(inst, "message")),

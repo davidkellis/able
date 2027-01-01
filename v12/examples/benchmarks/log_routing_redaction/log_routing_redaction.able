@@ -4,7 +4,7 @@ import able.core.interfaces.{Error}
 import able.fs
 import able.kernel.{Array}
 import able.os
-import able.text.regex.{Regex, RegexSet, ReplacementLiteral}
+import able.text.regex.{Regex, RegexSet}
 import able.text.string
 
 fn routing_patterns() -> Array String {
@@ -25,7 +25,7 @@ fn compile_regex(pattern: String) -> Regex {
 }
 
 fn replace_all(regex: Regex, text: String, replacement: String) -> String {
-  regex.replace(text, ReplacementLiteral { value: replacement }) match {
+  regex.replace(text, replacement) match {
     case value: String => value,
     case err: Error => { raise err }
   }
@@ -68,7 +68,7 @@ fn main() -> void {
       if idx >= lines.len() { break }
       line := lines.read_slot(idx)
       matches := routes.matches(line)
-      if matches.len() != 1 { raise RaisedText { message: "log route must be unique" } }
+      if matches.len() != 1 { raise Failure { message: "log route must be unique" } }
       route := matches.read_slot(0) as i32
       counts.write_slot(route, counts.read_slot(route) + 1_i64)
 
@@ -84,10 +84,4 @@ fn main() -> void {
   }
 
   print(`${(lines.len() as i64) * (rounds as i64)}:${counts.read_slot(0)},${counts.read_slot(1)},${counts.read_slot(2)},${counts.read_slot(3)},${counts.read_slot(4)}:${checksum}`)
-}
-
-struct RaisedText { message: String }
-impl Error for RaisedText {
-  fn message(self: Self) -> String { self.message }
-  fn cause(self: Self) -> ?Error { nil }
 }
