@@ -19,6 +19,7 @@ type plan struct {
 	views []*view
 	at    map[int]*view    // by instruction
 	entry map[int][]*view  // by header
+	probe map[int]int      // by instruction: the test that looks at an array for it (probe.go)
 	again map[int][]string // instructions behind which arrays of these classes are looked at again
 	// By facts.go:
 	inside map[int]bool // uses whose index is known to be inside

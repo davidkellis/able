@@ -13,7 +13,7 @@ namespace able.prog {
      * program's Hash and Eq are those of HashStorage.java; the storage is that
      * of .NET: keys that are numbers or Strings are never objects.
      */
-    [Effect("none")]
+    [Effect("calls")] // of keys: their hash and eq
     public static class HashStorage {
         [Effect("calls")]
         public interface Ops { long hash(object key); bool equal(object stored, object query); }
@@ -505,33 +505,33 @@ namespace able.prog {
         static int write(Data data, Ops ops, Str key) => ops is Primitive p ? data.write(keyOf(p, key)) : data.write(ops, key);
         static int write(Data data, Ops ops, object key) => flat(ops, key, out var f) ? data.write(f) : data.write(ops, key);
 
-        [Effect("calls")] public static void set(long handle, Ops ops, object key, object value) => set(handle, null, ops, key, value);
-        [Effect("calls")] public static void set(long handle, Data cached, Ops ops, object key, object value) { var d = data(handle, cached); d.setRef(write(d, ops, key), value); }
-        [Effect("calls")] public static void set(long handle, Data cached, Ops ops, long key, object value) { var d = data(handle, cached); d.setRef(write(d, ops, key), value); }
-        [Effect("calls")] public static void set(long handle, Data cached, Ops ops, Str key, object value) { var d = data(handle, cached); d.setRef(write(d, ops, key), value); }
-        [Effect("calls")] public static void setLong(long handle, Data cached, Ops ops, object key, long value) { var d = data(handle, cached); d.setWord(write(d, ops, key), Long, value); }
-        [Effect("calls")] public static void setLong(long handle, Data cached, Ops ops, long key, long value) { var d = data(handle, cached); d.setWord(write(d, ops, key), Long, value); }
-        [Effect("calls")] public static void setLong(long handle, Data cached, Ops ops, Str key, long value) { var d = data(handle, cached); d.setWord(write(d, ops, key), Long, value); }
-        [Effect("calls")] public static void setFloat(long handle, Data cached, Ops ops, object key, float value) { var d = data(handle, cached); d.setWord(write(d, ops, key), Float, BitConverter.SingleToInt32Bits(value)); }
-        [Effect("calls")] public static void setDouble(long handle, Data cached, Ops ops, object key, double value) { var d = data(handle, cached); d.setWord(write(d, ops, key), Double, BitConverter.DoubleToInt64Bits(value)); }
-        [Effect("calls")] public static void setBool(long handle, Data cached, Ops ops, object key, bool value) { var d = data(handle, cached); d.setWord(write(d, ops, key), Truth, value ? 1 : 0); }
-        [Effect("calls")] public static void setWide(long handle, Data cached, Ops ops, object key, WideInteger value) => set(handle, cached, ops, key, value);
+        public static void set(long handle, Ops ops, object key, object value) => set(handle, null, ops, key, value);
+        public static void set(long handle, Data cached, Ops ops, object key, object value) { var d = data(handle, cached); d.setRef(write(d, ops, key), value); }
+        public static void set(long handle, Data cached, Ops ops, long key, object value) { var d = data(handle, cached); d.setRef(write(d, ops, key), value); }
+        public static void set(long handle, Data cached, Ops ops, Str key, object value) { var d = data(handle, cached); d.setRef(write(d, ops, key), value); }
+        public static void setLong(long handle, Data cached, Ops ops, object key, long value) { var d = data(handle, cached); d.setWord(write(d, ops, key), Long, value); }
+        public static void setLong(long handle, Data cached, Ops ops, long key, long value) { var d = data(handle, cached); d.setWord(write(d, ops, key), Long, value); }
+        public static void setLong(long handle, Data cached, Ops ops, Str key, long value) { var d = data(handle, cached); d.setWord(write(d, ops, key), Long, value); }
+        public static void setFloat(long handle, Data cached, Ops ops, object key, float value) { var d = data(handle, cached); d.setWord(write(d, ops, key), Float, BitConverter.SingleToInt32Bits(value)); }
+        public static void setDouble(long handle, Data cached, Ops ops, object key, double value) { var d = data(handle, cached); d.setWord(write(d, ops, key), Double, BitConverter.DoubleToInt64Bits(value)); }
+        public static void setBool(long handle, Data cached, Ops ops, object key, bool value) { var d = data(handle, cached); d.setWord(write(d, ops, key), Truth, value ? 1 : 0); }
+        public static void setWide(long handle, Data cached, Ops ops, object key, WideInteger value) => set(handle, cached, ops, key, value);
 
         public static long longAt(Data data, int index) => data.holds(Long) ? data.wordAt(index) : (long)data.value(index);
         public static float floatAt(Data data, int index) => data.holds(Float) ? BitConverter.Int32BitsToSingle((int)data.wordAt(index)) : (float)data.value(index);
         public static double doubleAt(Data data, int index) => data.holds(Double) ? BitConverter.Int64BitsToDouble(data.wordAt(index)) : (double)data.value(index);
         public static bool boolAt(Data data, int index) => data.holds(Truth) ? data.wordAt(index) != 0 : (bool)data.value(index);
 
-        [Effect("calls")] public static object getValue(long handle, Data cached, Ops ops, object key) { var d = data(handle, cached); int i = locate(d, ops, key); return i < 0 ? MISSING : d.value(i); }
-        [Effect("calls")] public static object getValue(long handle, Data cached, Ops ops, long key) { var d = data(handle, cached); int i = locate(d, ops, key); return i < 0 ? MISSING : d.value(i); }
-        [Effect("calls")] public static object getValue(long handle, Data cached, Ops ops, Str key) { var d = data(handle, cached); int i = locate(d, ops, key); return i < 0 ? MISSING : d.value(i); }
-        [Effect("calls")] public static Lookup get(long handle, Data cached, Ops ops, object key) => new(getValue(handle, cached, ops, key));
-        [Effect("calls")] public static Lookup get(long handle, Ops ops, object key) => get(handle, null, ops, key);
-        [Effect("calls")] public static bool contains(long handle, Data cached, Ops ops, object key) => locate(data(handle, cached), ops, key) >= 0;
-        [Effect("calls")] public static bool contains(long handle, Data cached, Ops ops, long key) => locate(data(handle, cached), ops, key) >= 0;
-        [Effect("calls")] public static bool contains(long handle, Data cached, Ops ops, Str key) => locate(data(handle, cached), ops, key) >= 0;
-        [Effect("calls")] public static bool contains(long handle, Ops ops, object key) => contains(handle, null, ops, key);
-        [Effect("calls")] public static object removeValue(long handle, Data cached, Ops ops, object key) {
+        public static object getValue(long handle, Data cached, Ops ops, object key) { var d = data(handle, cached); int i = locate(d, ops, key); return i < 0 ? MISSING : d.value(i); }
+        public static object getValue(long handle, Data cached, Ops ops, long key) { var d = data(handle, cached); int i = locate(d, ops, key); return i < 0 ? MISSING : d.value(i); }
+        public static object getValue(long handle, Data cached, Ops ops, Str key) { var d = data(handle, cached); int i = locate(d, ops, key); return i < 0 ? MISSING : d.value(i); }
+        public static Lookup get(long handle, Data cached, Ops ops, object key) => new(getValue(handle, cached, ops, key));
+        public static Lookup get(long handle, Ops ops, object key) => get(handle, null, ops, key);
+        public static bool contains(long handle, Data cached, Ops ops, object key) => locate(data(handle, cached), ops, key) >= 0;
+        public static bool contains(long handle, Data cached, Ops ops, long key) => locate(data(handle, cached), ops, key) >= 0;
+        public static bool contains(long handle, Data cached, Ops ops, Str key) => locate(data(handle, cached), ops, key) >= 0;
+        public static bool contains(long handle, Ops ops, object key) => contains(handle, null, ops, key);
+        public static object removeValue(long handle, Data cached, Ops ops, object key) {
             var d = data(handle, cached);
             int i = locate(d, ops, key);
             if (i < 0) return MISSING;
@@ -539,8 +539,8 @@ namespace able.prog {
             d.removeAt(i);
             return value;
         }
-        [Effect("calls")] public static Lookup remove(long handle, Data cached, Ops ops, object key) => new(removeValue(handle, cached, ops, key));
-        [Effect("calls")] public static Lookup remove(long handle, Ops ops, object key) => remove(handle, null, ops, key);
+        public static Lookup remove(long handle, Data cached, Ops ops, object key) => new(removeValue(handle, cached, ops, key));
+        public static Lookup remove(long handle, Ops ops, object key) => remove(handle, null, ops, key);
         public static long size(long handle) => size(handle, null);
         public static long size(long handle, Data cached) => data(handle, cached).live;
         public static void clear(long handle) => clear(handle, null);

@@ -1,8 +1,10 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace able.net {
     /** A String: UTF-8 bytes that nobody changes. The default value stands for the JVM's null. */
+    [Effect("none")]
     public readonly struct Str : IEquatable<Str> {
         public readonly byte[] data;
         public readonly int start, length;
@@ -33,6 +35,7 @@ namespace able.net {
     }
 
     /** What translated code needs besides instructions. */
+    [Effect("none")]
     public static class Ops {
         public static object box(Str s) => s.data == null ? null : s;
         public static Str unbox(object o) => o == null ? default : (Str)o;
@@ -50,20 +53,40 @@ namespace able.net {
         public static int compareG(float a, float b) => a < b ? -1 : a == b ? 0 : 1;
 
         // The JVM's division: the least number by -1 is itself.
-        public static long div(long a, long b) => b == -1 ? unchecked(-a) : a / b;
-        public static int div(int a, int b) => b == -1 ? unchecked(-a) : a / b;
-        public static long rem(long a, long b) => b == -1 ? 0 : a % b;
-        public static int rem(int a, int b) => b == -1 ? 0 : a % b;
+        public static long div(long a, long b, Place at) { if (b == 0) Trace.zero(at); return b == -1 ? unchecked(-a) : a / b; }
+        public static int div(int a, int b, Place at) { if (b == 0) Trace.zero(at); return b == -1 ? unchecked(-a) : a / b; }
+        public static long rem(long a, long b, Place at) { if (b == 0) Trace.zero(at); return b == -1 ? 0 : a % b; }
+        public static int rem(int a, int b, Place at) { if (b == 0) Trace.zero(at); return b == -1 ? 0 : a % b; }
+
+        // Arithmetic that says where it overflows. addUp and addDown are for a
+        // constant b that is not less than 0, or not more. RyuJIT leaves out the
+        // test of an i32 if it knows the range of a; an i64 is compared with a,
+        // because there is no instruction with a constant of 64 bits.
+        const MethodImplOptions Inline = MethodImplOptions.AggressiveInlining;
+        [MethodImpl(Inline)] public static int addUp(int a, int b, Place at) { if (a > int.MaxValue - b) Trace.overflow(at); return a + b; }
+        [MethodImpl(Inline)] public static int addDown(int a, int b, Place at) { if (a < int.MinValue - b) Trace.overflow(at); return a + b; }
+        [MethodImpl(Inline)] public static long addUp(long a, long b, Place at) { long r = unchecked(a + b); if (r < a) Trace.overflow(at); return r; }
+        [MethodImpl(Inline)] public static long addDown(long a, long b, Place at) { long r = unchecked(a + b); if (r > a) Trace.overflow(at); return r; }
+        [MethodImpl(Inline)] public static int add(int a, int b, Place at) => narrow((long)a + b, at);
+        [MethodImpl(Inline)] public static int sub(int a, int b, Place at) => narrow((long)a - b, at);
+        [MethodImpl(Inline)] public static int mul(int a, int b, Place at) => narrow((long)a * b, at);
+        [MethodImpl(Inline)] static int narrow(long n, Place at) { if (n != (int)n) Trace.overflow(at); return (int)n; }
+        [MethodImpl(Inline)] public static long add(long a, long b, Place at) { long r = unchecked(a + b); if (((a ^ r) & (b ^ r)) < 0) Trace.overflow(at); return r; }
+        [MethodImpl(Inline)] public static long sub(long a, long b, Place at) { long r = unchecked(a - b); if (((a ^ b) & (a ^ r)) < 0) Trace.overflow(at); return r; }
+        [MethodImpl(Inline)] public static long mul(long a, long b, Place at) { long high = Math.BigMul(a, b, out long low); if (high != low >> 63) Trace.overflow(at); return low; }
+        [MethodImpl(Inline)] public static long addUnsigned(long a, long b, Place at) { long r = unchecked(a + b); if ((ulong)r < (ulong)a) Trace.overflow(at); return r; }
+        [MethodImpl(Inline)] public static long subUnsigned(long a, long b, Place at) { if ((ulong)a < (ulong)b) Trace.overflow(at); return unchecked(a - b); }
+        [MethodImpl(Inline)] public static long mulUnsigned(long a, long b, Place at) { if (Math.BigMul((ulong)a, (ulong)b, out ulong low) != 0) Trace.overflow(at); return (long)low; }
 
         /** Numerics.check: value, if it fits an integer of so many bits. */
-        public static long check(long value, int bits, int unsigned) {
+        [MethodImpl(Inline)]
+        public static long check(long value, int bits, int unsigned, Place at) {
             if (bits == 64) return value;
             long min = unsigned != 0 ? 0 : -(1L << (bits - 1));
             long max = unsigned != 0 ? (1L << bits) - 1 : (1L << (bits - 1)) - 1;
-            if (value < min || value > max) throw new OverflowException();
+            if (value < min || value > max) Trace.overflow(at);
             return value;
         }
-        public static long check(long value, int bits, bool unsigned) => check(value, bits, unsigned ? 1 : 0);
 
         public static Str text(long value) => Str.of(value.ToString(System.Globalization.CultureInfo.InvariantCulture));
         /** Of a bool. */
@@ -87,6 +110,7 @@ namespace able.net {
 
 namespace able.prog {
     using able.net;
+    [Effect("none")]
     public static class UnicodeFold {
         public static long fromCodepoint(long value) {
             if (value < 0 || value > 0x10ffff) throw new KernelFailure(Str.of("StringEncodingError"), Str.of("codepoint must be within Unicode range 0..0x10FFFF"));

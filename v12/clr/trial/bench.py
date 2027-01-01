@@ -21,16 +21,23 @@ p.add_argument('--runs', type=int, default=8)
 p.add_argument('--whole', action='store_true')
 p.add_argument('--env', default='')
 p.add_argument('--sides', default='jvm,clr,c#')
+p.add_argument('--cwd', help='where the programs run')
 p.add_argument('names', nargs='+')
 a = p.parse_args()
 JAVA = ('java --enable-native-access=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED '
         '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED').split()
 ROOT = os.environ.get('DOTNET_ROOT')
 NET = os.path.join(ROOT, 'dotnet') if ROOT else 'dotnet'
+IN = a.inputs + '/'
 ARGS = {  # warm and whole
-    'fib': ('41', '43'), 'nbody': ('8000000', '25000000'), 'matrixmultiply': ('1000', '1200'),
-    'quicksort': (a.inputs + '/numbers-15000000.txt',) * 2,
+    'fib': ('41', '43'), 'binarytrees': ('18', '21'), 'sudoku': ('1', '1'), 'nbody': ('8000000', '25000000'), 'mandelbrot': ('2000', '5120'),
+    'matrixmultiply': ('1000', '1200'), 'monte_carlo_pi': ('50000000', '200000000'), 'distance_field': ('100000000', '500000000'),
+    'fasta_generation': ('3000000', '10000000'), 'quicksort': (IN + 'numbers-15000000.txt',) * 2, 'word_frequency': (IN + 'corpus-16000000.txt',) * 2,
+    'unicode_scalar_pipeline': ('600', '2400'), 'k_nucleotide': (IN + 'fasta-5000000.fasta',) * 2, 'reverse_complement': (IN + 'fasta-25000000.fasta',) * 2,
+    'channel_rollup': (IN + 'words-12000000.txt 12000000',) * 2, 'pidigits': ('5000', '10000'), 'future_pipeline': ('1000000', '4000000'),
 }
+CEILING = {'fib': 'n', 'nbody': 'o', 'matrixmultiply': 'o', 'quicksort': 'o', 'binarytrees': 'n', 'k_nucleotide': 'n', 'word_frequency': 'n',
+           'channel_rollup': 'n', 'future_pipeline': 'n'}  # the C# there is, and its best form
 env = dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT='1', **dict(kv.split('=', 1) for kv in a.env.split(',') if kv))
 
 
@@ -40,11 +47,11 @@ def command(side, name):
         return JAVA + ['-cp', f'{a.jars}/{name}.jar:{a.mark}', 'MarkDriver', 'able.prog.Program', runs] + args
     if side == 'clr':
         return [NET, a.driver, f'{a.net}/{name}.dll', runs] + args
-    return [NET, a.ceiling, name + ('-o' if name != 'fib' else '-n'), runs] + args
+    return [NET, a.ceiling, name + '-' + CEILING[name], runs] + args
 
 
 def run(side, name):
-    r = subprocess.run(['taskset', '-c', '12-15', a.cycw] + command(side, name), env=env, capture_output=True)
+    r = subprocess.run(['taskset', '-c', '12-15', a.cycw] + command(side, name), env=env, capture_output=True, cwd=a.cwd)
     rows = [list(map(float, m.split())) for m in re.findall(r'cycw (.*)', r.stderr.decode())]
     if r.returncode or not rows:
         sys.exit(f'{side} {name}: status {r.returncode}\n{r.stderr.decode()[:2000]}')
@@ -57,7 +64,7 @@ lock = open(a.lock, 'a') if a.lock else None
 print(f'{"":16}{"":5} {"cycles":>8} {"spread":>7} {"/jvm":>6}  {"seconds":>8} {"spread":>7} {"/jvm":>6}  {"instr.":>8}  output')
 for name in a.names:
     got, outputs = {}, {}
-    sides = a.sides.split(',')
+    sides = [s for s in a.sides.split(',') if s != 'c#' or name in CEILING]
     for i in range(a.procs):
         for side in sides if i % 2 == 0 else sides[::-1]:
             if lock:

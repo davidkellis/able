@@ -31,7 +31,7 @@ static class Names {
     public static readonly Dictionary<string, Type> Known = new() {
         ["i1"] = typeof(sbyte), ["u1"] = typeof(byte), ["i2"] = typeof(short), ["u2"] = typeof(ushort), ["i4"] = typeof(int), ["u4"] = typeof(uint),
         ["i8"] = typeof(long), ["u8"] = typeof(ulong), ["r4"] = typeof(float), ["r8"] = typeof(double), ["bool"] = typeof(bool), ["ch"] = typeof(int),
-        ["str"] = typeof(Str), ["obj"] = typeof(object), ["void"] = typeof(void),
+        ["str"] = typeof(Str), ["obj"] = typeof(object), ["place"] = typeof(Place), ["void"] = typeof(void),
         ["C:java/lang/Throwable"] = typeof(Exception), ["C:java/lang/Exception"] = typeof(Exception), ["C:java/lang/RuntimeException"] = typeof(Exception),
         ["C:java/lang/OutOfMemoryError"] = typeof(OutOfMemoryException), ["C:java/lang/ArithmeticException"] = typeof(ArithmeticException),
     };
@@ -67,10 +67,12 @@ static class Manifest {
                 if (Names.of(f.FieldType) is string type) output.WriteLine($"field {name} {place(f.IsStatic)} {Names.field(f.Name)} {type}");
         }
     }
+    /** What a function does to its caller's objects: its own statement, or that of its class. */
+    static string effect(MethodBase m) => (m.GetCustomAttribute<EffectAttribute>() ?? m.DeclaringType.GetCustomAttribute<EffectAttribute>())?.words;
     static string place(bool isStatic) => isStatic ? "static" : "instance";
     static void member(TextWriter output, string type, MethodBase m, string name, Type result) {
         string[] words = [Names.of(result), .. m.GetParameters().Select(p => Names.of(p.ParameterType))];
-        if (!words.Contains(null) && !m.IsGenericMethod) output.WriteLine($"method {type} {place(m.IsStatic)} {name} {string.Join(' ', words)}");
+        if (!words.Contains(null) && !m.IsGenericMethod) output.WriteLine($"method {type} {place(m.IsStatic)} {name} {string.Join(' ', words)} ! {effect(m)}");
     }
 }
 
@@ -83,7 +85,9 @@ sealed class Assembly {
     readonly Dictionary<string, MethodBase> methods = new();
     readonly Dictionary<string, FieldInfo> fields = new();
     readonly Dictionary<string, int> texts = new();
-    readonly List<(ILGenerator il, string[] locals, List<string[]> code)> bodies = [];
+    readonly List<(string method, ILGenerator il, string[] locals, List<string[]> code)> bodies = [];
+    readonly List<string> places = [];
+    readonly StringBuilder sites = new();
     readonly TypeBuilder literals;
     readonly List<FieldBuilder> literalFields = [];
     readonly Dictionary<string, FieldBuilder> textObjects = new();
@@ -95,7 +99,8 @@ sealed class Assembly {
         literals = module.DefineType("able.Literals", TypeAttributes.Abstract | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit);
         if (next()[0] != "able-clr") throw new InvalidDataException("not a program");
         var classes = new List<(TypeBuilder type, string[] head, List<string[]> fields, List<(string[] head, string[] locals, List<string[]> code)> methods)>();
-        for (string[] w = next(); w[0] != "end"; w = next()) classes.Add(read(w));
+        for (string[] w = next(); w[0] != "end"; w = next())
+            if (w[0] == "place") places.Add(Encoding.UTF8.GetString(Convert.FromHexString(w[1]))); else classes.Add(read(w));
         foreach (var c in classes) {
             if (c.head[2] != "obj") c.type.SetParent(type(c.head[2]));
             foreach (string face in c.head[3..]) c.type.AddInterfaceImplementation(type(face));
@@ -105,7 +110,7 @@ sealed class Assembly {
             }
         }
         foreach (var c in classes) foreach (var m in c.methods) declare(c.type, c.head[1], m.head, m.locals, m.code);
-        foreach (var (il, locals, code) in bodies) write(il, locals, code);
+        foreach (var (method, il, locals, code) in bodies) write(method, il, locals, code);
         writeTexts();
         foreach (var c in classes) c.type.CreateType();
         literals.CreateType();
@@ -161,10 +166,11 @@ sealed class Assembly {
             var made = name == "<clinit>" ? type.DefineTypeInitializer()
                 : type.DefineConstructor(MethodAttributes.Public | MethodAttributes.HideBySig, CallingConventions.Standard, args);
             methods[id] = made;
-            bodies.Add((made.GetILGenerator(), locals, code));
+            bodies.Add((Trace.name(type, name, args), made.GetILGenerator(), locals, code));
             return;
         }
-        var how = MethodAttributes.Public | MethodAttributes.HideBySig | head[2] switch {
+        bool whole = head[2].EndsWith("-whole");
+        var how = MethodAttributes.Public | MethodAttributes.HideBySig | head[2].Replace("-whole", "") switch {
             "static" => MethodAttributes.Static,
             "virtual" => MethodAttributes.Virtual,
             "abstract" => MethodAttributes.Virtual | MethodAttributes.Abstract,
@@ -172,7 +178,8 @@ sealed class Assembly {
         };
         var method = type.DefineMethod(name, how, result, args);
         methods[id] = method;
-        if (head[2] != "abstract") bodies.Add((method.GetILGenerator(), locals, code));
+        if (whole) method.SetImplementationFlags(MethodImplAttributes.NoInlining);
+        if (head[2] != "abstract") bodies.Add((Trace.name(type, name, args), method.GetILGenerator(), locals, code));
     }
 
     MethodBase method(string[] w) {
@@ -222,12 +229,24 @@ sealed class Assembly {
     static readonly Dictionary<string, OpCode> Codes = typeof(OpCodes).GetFields().Where(f => f.FieldType == typeof(OpCode))
         .Select(f => (OpCode)f.GetValue(null)).ToDictionary(c => c.Name);
 
-    void write(ILGenerator il, string[] locals, List<string[]> code) {
+    /**
+     * The code of a method. "site PLACE CALLEE" tells where in the source the
+     * next instruction is that may fail; the table of sites keeps its offset.
+     */
+    void write(string title, ILGenerator il, string[] locals, List<string[]> code) {
         foreach (string local in locals) il.DeclareLocal(type(local));
         var labels = new Dictionary<string, Label>();
         Label label(string name) => labels.TryGetValue(name, out var l) ? l : labels[name] = il.DefineLabel();
+        string[] site = null;
+        var row = new StringBuilder(title);
         foreach (var w in code) {
+            if (site != null && (w[0] is "call" or "callvirt" && w[1] != "C:able/net/Ops" || w[0].Contains(".ovf"))) {
+                row.Append($"\t{il.ILOffset}\t{site[1]}\t{site[2]}");
+                site = null;
+            }
             switch (w[0]) {
+                case "site": site = w; continue;
+                case "barrier": il.Emit(OpCodes.Call, typeof(System.Threading.Volatile).GetMethod("WriteBarrier")); continue;
                 case ":": il.MarkLabel(label(w[1])); break;
                 case "try": il.BeginExceptionBlock(); break;
                 case "catch": il.BeginCatchBlock(type(w[1])); break;
@@ -253,6 +272,7 @@ sealed class Assembly {
                     break;
             }
         }
+        if (row.Length > title.Length) sites.Append(row).Append('\n');
     }
 
     FieldInfo text(string hex) {
@@ -288,17 +308,24 @@ sealed class Assembly {
         il.Emit(OpCodes.Ret);
     }
 
-    /** Main hands the program to the runtime. */
+    /** Main hands the program to the runtime, with the places of errors. */
     public void save(string path) {
         var start = module.DefineType("able.Main", TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed);
+        var texts = start.DefineMethod("places", MethodAttributes.Static, typeof(string), []);
+        var il = texts.GetILGenerator();
+        il.Emit(OpCodes.Ldstr, string.Join('\u0001', places) + '\u0002' + sites);
+        il.Emit(OpCodes.Ret);
         var main = start.DefineMethod("Main", MethodAttributes.Public | MethodAttributes.Static, typeof(int), [typeof(string[])]);
-        var il = main.GetILGenerator();
+        il = main.GetILGenerator();
         il.Emit(OpCodes.Ldarg_0);
-        foreach (string name in (string[])["$initialize", "able_main"]) {
+        il.Emit(OpCodes.Newobj, (ConstructorInfo)methods[key("C:able/prog/Entry", "<init>", ["void"])]);
+        void function(MethodInfo of, Type type) {
             il.Emit(OpCodes.Ldnull);
-            il.Emit(OpCodes.Ldftn, (MethodInfo)methods[key("C:able/prog/Program", name, ["void"])]);
-            il.Emit(OpCodes.Newobj, typeof(Action).GetConstructor([typeof(object), typeof(nint)]));
+            il.Emit(OpCodes.Ldftn, of);
+            il.Emit(OpCodes.Newobj, type.GetConstructor([typeof(object), typeof(nint)]));
         }
+        function(texts, typeof(Func<string>));
+        function((MethodInfo)methods[key("C:able/prog/ExitStatusTable", "exitStatus", ["i4", "obj"])], typeof(Func<object, int>));
         il.Emit(OpCodes.Call, typeof(Launch).GetMethod("run"));
         il.Emit(OpCodes.Ret);
         start.CreateType();

@@ -31,7 +31,10 @@ type emitter struct {
 	stack   []item
 	slots   []string
 	block   int
-	at      int // the instruction
+	at      int  // the instruction
+	risky   bool // it may raise an error
+	free    int  // where arithmetic overflows without telling the place
+	placed  bool // there are places
 	result  string
 	returns bool // through the place behind all protected ranges
 	again   func(block int)
@@ -189,6 +192,7 @@ func (e *emitter) emit() (err error) {
 		}
 		e.put("ret", "")
 	}
+	e.barriers()
 	e.tidy()
 	return nil
 }
@@ -211,7 +215,9 @@ func (e *emitter) run(b int) {
 		e.enterHandler(h, -1)
 	}
 	for k := block.Start; k < block.End; k++ {
+		e.risky = e.l.program.raises(e.b, k)
 		e.step(k)
+		e.risky = false
 		if views := e.plan.refreshed(f, k); len(views) > 0 {
 			for _, w := range views {
 				e.look(w)

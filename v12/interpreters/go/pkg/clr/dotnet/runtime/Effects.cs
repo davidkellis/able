@@ -15,7 +15,7 @@ namespace able.net {
      *   calls       may run code of the program
      *   waits       may wait for another task, or learn from one
      */
-    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method | AttributeTargets.Constructor | AttributeTargets.Interface)]
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method | AttributeTargets.Constructor | AttributeTargets.Interface | AttributeTargets.Struct)]
     public sealed class EffectAttribute(string words) : Attribute {
         public readonly string words = words;
     }

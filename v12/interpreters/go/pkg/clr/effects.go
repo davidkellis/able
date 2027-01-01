@@ -12,7 +12,9 @@ type Program struct {
 	byName   map[string][]*Method // instance methods by name and type
 	targets  map[Ref][]*Method    // what calls through classes and interfaces may run
 	subtypes map[string][]string
-	foreign  func(class string) bool // classes that the .NET runtime has
+	Sites    *siteTable
+	host     func(Ref) (Effect, bool) // what functions say that have one body for each platform
+	foreign  func(class string) bool  // classes that the .NET runtime has
 }
 
 // Body is a method with its flow, its values and what it does to others.
@@ -37,6 +39,7 @@ type Effect struct {
 	Unknown string            // it may run code that nobody knows
 	Fresh   bool              // its result is a new object
 	Small   bool              // without loops, and short
+	Raises  bool              // it may raise an error
 }
 
 const (
@@ -71,8 +74,8 @@ func outside(ref Ref) bool {
 	return name == "Console" || name == "Diagnostics" || name == "DeepStacks" || name == "Futures" && ref.Name == "poll"
 }
 
-func NewProgram(classes []*Class) (*Program, error) {
-	p := &Program{Classes: map[string]*Class{}, Bodies: map[*Method]*Body{}, byName: map[string][]*Method{}, targets: map[Ref][]*Method{}, subtypes: map[string][]string{}}
+func NewProgram(classes []*Class, sites *siteTable, host func(Ref) (Effect, bool)) (*Program, error) {
+	p := &Program{Classes: map[string]*Class{}, Bodies: map[*Method]*Body{}, byName: map[string][]*Method{}, targets: map[Ref][]*Method{}, subtypes: map[string][]string{}, Sites: sites, host: host}
 	for _, c := range classes {
 		p.Classes[c.Name] = c
 		for _, s := range append([]string{c.Super}, c.Interfaces...) {
@@ -85,6 +88,7 @@ func NewProgram(classes []*Class) (*Program, error) {
 			if len(m.Code) == 0 {
 				continue
 			}
+			sites.mark(m)
 			f := NewFlow(m)
 			v, err := NewValues(f)
 			if err != nil {
@@ -286,6 +290,21 @@ func (p *Program) effectOf(b *Body, k int, each func(e *CallEffect)) {
 			e.Syncs = short(in.Ref.Class) + "." + in.Ref.Name
 		}
 		targets, known := p.Targets(b, in)
+		if says, ok := p.hosted(in.Ref); ok {
+			known = true
+			e.Unknown, e.Syncs = says.Unknown, says.Syncs
+			for i, v := range takes {
+				if says.Grows[i] != "" {
+					e.Values[Real(v)] = in.Ref.Name
+				}
+				if says.Touches[i] {
+					e.Stores[classOf(v.Desc)] = where
+				}
+				if says.Keeps[i] {
+					e.Kept = append(e.Kept, v)
+				}
+			}
+		}
 		if !known {
 			e.Unknown = short(in.Ref.Class) + "." + in.Ref.Name
 			e.Kept = append(e.Kept, takes...)
@@ -337,6 +356,13 @@ func (p *Program) effectOf(b *Body, k int, each func(e *CallEffect)) {
 		}
 	}
 	each(e)
+}
+
+func (p *Program) hosted(ref Ref) (Effect, bool) {
+	if p.host == nil || p.Classes[ref.Class] != nil {
+		return Effect{}, false
+	}
+	return p.host(ref)
 }
 
 // storageOf is the class of the Able array that a Java array belongs to.
@@ -410,6 +436,9 @@ func (p *Program) update(b *Body) bool {
 	for k := range b.Method.Code {
 		if b.Flow.Blocks[b.Flow.Of[k]].order < 0 {
 			continue
+		}
+		if !e.Raises && p.raises(b, k) {
+			e.Raises, changed = true, true
 		}
 		p.effectOf(b, k, func(c *CallEffect) {
 			for v, why := range c.Values {

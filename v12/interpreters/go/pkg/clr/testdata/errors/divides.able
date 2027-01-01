@@ -1,0 +1,11 @@
+package clr_error_divides
+
+## Several operations of one line that may fail, and calls within calls.
+fn half(a: i32, b: i32) -> i32 { a // b }
+fn both(a: i32, b: i32, c: i32) -> i32 { half(a, b) + half(a * c, c) + half(half(a, b), c - 7) }
+fn deep(n: i32) -> i32 { if n == 0 { both(20, 5, 7) } else { deep(n - 1) + 1 } }
+
+fn main() -> void {
+  print(both(20, 5, 8))
+  print(deep(3))
+}

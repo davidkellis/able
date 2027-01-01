@@ -1,0 +1,21 @@
+package clr_error_index
+
+struct Table { rows: Array (Array i64) }
+methods Table {
+  fn at(self: Self, i: i32, k: i32) -> i64 { self.rows[i]!![k]!! }
+}
+fn total(t: Table, n: i32) -> i64 {
+  sum: i64 := 0
+  i := 0
+  while i < n {
+    k := 0
+    while k < n { sum = sum + t.at(i, k) * 2; k += 1 }
+    i += 1
+  }
+  sum
+}
+fn main() -> void {
+  t := Table { rows: [[1, 2, 3], [4, 5, 6], [7, 8]] }
+  print(total(t, 2))
+  print(total(t, 3))
+}

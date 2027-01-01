@@ -141,6 +141,10 @@ func (e *emitter) storedIn(local, from, to int) bool {
 // false for one after which another may not follow, or that others lead to.
 func stackEffect(o op) (pops, pushes int, ok bool) {
 	switch o.name {
+	case "barrier": // what stands before it is a statement of its own
+		return 0, 0, false
+	case "site":
+		return 0, 0, true
 	case "ldloc", "ldloca", "ldarg", "ldnull", "ldc.i4", "ldc.i8", "ldc.r4", "ldc.r8", "str", "ldsfld", "sizeof":
 		return 0, 1, true
 	case "stloc", "pop", "stsfld":

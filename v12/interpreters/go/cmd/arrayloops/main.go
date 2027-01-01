@@ -103,7 +103,7 @@ func read(jar string) ([]*loop, map[string][]*span, error) {
 		}
 		classes = append(classes, class)
 	}
-	p, err := clr.NewProgram(classes)
+	p, err := clr.NewProgram(classes, nil, nil)
 	if err != nil {
 		return nil, nil, err
 	}

@@ -7,6 +7,7 @@ using able.net;
 
 namespace able.net {
     /** Collects a text in UTF-8. */
+    [Effect("none")]
     public sealed class TextBuffer {
         byte[] data = new byte[32];
         int used;

@@ -1,0 +1,3 @@
+package clr_error_status
+
+fn main() -> i32 { print("seven"); 7 }

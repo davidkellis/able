@@ -1,0 +1,15 @@
+package clr_error_caused
+
+struct Low {}
+impl Error for Low { fn message(self: Self) -> String { "disk full" } }
+struct High { from: Low }
+impl Error for High {
+  fn message(self: Self) -> String { "cannot save" }
+  fn cause(self: Self) -> ?Error { self.from as Error }
+}
+fn save(n: i32) -> void { if n > 1 { raise(High { from: Low {} }) } }
+fn main() -> void {
+  save(1)
+  print("first")
+  save(2)
+}

@@ -24,15 +24,20 @@ type linker struct {
 	mentioned map[string]bool
 	classes   []string // mentioned, in order, for work that is still to do
 	work      []*Method
+	places    map[int]int // sites that the program uses, numbered
+	placed    []string
 }
 
 // typesEntry is the table of types in the jar (pkg/graal/net_target.go).
 const typesEntry = "META-INF/able-net-types"
 
+// sitesEntry names the places of errors (pkg/graal/source_sites.go).
+const sitesEntry = "META-INF/able-source-sites"
+
 // Translate makes the writer's input from a program that was lowered for .NET.
 // It refuses what the .NET target cannot do yet.
 func Translate(jar []byte, manifest *Manifest) ([]byte, error) {
-	classes, text, err := readJar(jar)
+	classes, text, sites, err := readJar(jar)
 	if err != nil {
 		return nil, err
 	}
@@ -40,56 +45,66 @@ func Translate(jar []byte, manifest *Manifest) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	program, err := NewProgram(classes)
+	l := &linker{table: table, manifest: manifest, globals: map[string]Field{}, reached: map[*Method]bool{},
+		made: map[string]bool{}, virtual: map[string]bool{}, mentioned: map[string]bool{}, places: map[int]int{}}
+	program, err := NewProgram(classes, readSites(sites), l.hostEffect)
 	if err != nil {
 		return nil, err
 	}
-	l := &linker{program: program, table: table, manifest: manifest, globals: map[string]Field{}, reached: map[*Method]bool{},
-		made: map[string]bool{}, virtual: map[string]bool{}, mentioned: map[string]bool{}}
+	l.program = program
 	program.foreign = func(class string) bool { return !l.emitted(class) }
 	return l.link()
 }
 
-func readJar(jar []byte) (classes []*Class, table string, err error) {
+func readJar(jar []byte) (classes []*Class, table, sites string, err error) {
 	z, err := zip.NewReader(bytes.NewReader(jar), int64(len(jar)))
 	if err != nil {
-		return nil, "", err
+		return nil, "", "", err
 	}
 	for _, f := range z.File {
 		isClass := strings.HasSuffix(f.Name, ".class")
-		if !isClass && f.Name != typesEntry {
+		if !isClass && f.Name != typesEntry && f.Name != sitesEntry {
 			continue
 		}
 		r, err := f.Open()
 		if err != nil {
-			return nil, "", err
+			return nil, "", "", err
 		}
 		data, err := io.ReadAll(r)
 		r.Close()
 		if err != nil {
-			return nil, "", err
+			return nil, "", "", err
 		}
 		if !isClass {
-			table = string(data)
+			if f.Name == sitesEntry {
+				sites = string(data)
+			} else {
+				table = string(data)
+			}
 			continue
 		}
 		c, err := ReadClass(data)
 		if err != nil {
-			return nil, "", fmt.Errorf("%s: %w", f.Name, err)
+			return nil, "", "", fmt.Errorf("%s: %w", f.Name, err)
 		}
 		classes = append(classes, c)
 	}
 	if table == "" {
-		return nil, "", fmt.Errorf("the program was not lowered for .NET")
+		return nil, "", "", fmt.Errorf("the program was not lowered for .NET")
 	}
-	return classes, table, nil
+	return classes, table, sites, nil
 }
+
+const (
+	entryClass      = programName + "Entry"           // runs $initialize and main
+	exitStatusClass = programName + "ExitStatusTable" // the exit code for an error
+)
 
 // emitted reports a class of the program itself: not one of the JVM's runtime,
 // and not one that the .NET runtime has.
 func (l *linker) emitted(class string) bool {
 	c := l.program.Classes[class]
-	return c != nil && c.Source == "" && !l.manifest.Has(l.table.class(class))
+	return c != nil && c.Source == "" && class != outcome && !l.manifest.Has(l.table.class(class))
 }
 
 func (l *linker) link() ([]byte, error) {
@@ -97,31 +112,16 @@ func (l *linker) link() ([]byte, error) {
 	if main == nil {
 		return nil, fmt.Errorf("the program has no main")
 	}
-	if table := l.program.Classes["able/prog/ExitStatusTable"]; table != nil {
-		for _, m := range table.Methods {
-			for i := range m.Code {
-				if m.Code[i].Op == opInstanceof {
-					return nil, fmt.Errorf("the .NET target cannot end a program with an ExitStatus yet")
-				}
-			}
-		}
+	initialize := l.program.own(programClass, "$initialize", "()V")
+	if initialize == nil || l.program.Classes[entryClass] == nil {
+		return nil, fmt.Errorf("the program has no start")
 	}
-	for _, name := range []string{"$initialize", "able_main"} {
-		found := false
-		for _, m := range main.Methods {
-			if m.Name == name {
-				if m.Desc != "()V" {
-					return nil, fmt.Errorf("the .NET target cannot end a program with the result of main yet")
-				}
-				l.globalsOf(m)
-				l.reach(m)
-				found = true
-			}
-		}
-		if !found {
-			return nil, fmt.Errorf("the program has no %s", name)
-		}
-	}
+	l.globalsOf(initialize)
+	// The writer's Main makes an Entry and runs it.
+	l.reach(l.program.own(entryClass, "<init>", "()V"))
+	l.made[entryClass] = true
+	l.make(entryClass)
+	l.reach(l.program.own(exitStatusClass, "exitStatus", "(Ljava/lang/Object;)I"))
 	if err := l.settle(); err != nil {
 		return nil, err
 	}
@@ -180,7 +180,8 @@ func (l *linker) translate(m *Method) (*emitter, error) {
 	}
 	pl := l.program.arrays(b)
 	pl.learn(b)
-	e := &emitter{l: l, m: m, b: b, plan: pl, live: b.live(pl), regions: r}
+	pl.probes(b)
+	e := &emitter{l: l, m: m, b: b, plan: pl, live: b.live(pl), regions: r, free: b.unplaced()}
 	return e, e.emit()
 }
 
@@ -358,6 +359,9 @@ func (l *linker) write(code map[string][]*emitter) ([]byte, error) {
 	var out bytes.Buffer
 	fmt.Fprintln(&out, "able-clr 1")
 	out.Write(body.Bytes())
+	for _, position := range l.placed {
+		fmt.Fprintf(&out, "place %x\n", position)
+	}
 	fmt.Fprintln(&out, "end")
 	return out.Bytes(), nil
 }
@@ -435,7 +439,7 @@ func (l *linker) declared(typ string) bool {
 
 func (l *linker) method(out *bytes.Buffer, e *emitter) {
 	m := e.m
-	params, result := l.table.signature(m.Class.Name, m.Name, m.Desc)
+	params, result := l.declaration(m)
 	kind := "instance"
 	switch {
 	case m.Static():
@@ -445,6 +449,9 @@ func (l *linker) method(out *bytes.Buffer, e *emitter) {
 	}
 	for _, p := range append([]string{result}, params...) {
 		l.mention(p)
+	}
+	if e.placed {
+		kind += "-whole" // RyuJIT must not expand it
 	}
 	fmt.Fprintf(out, "method %s %s %s\n", m.Name, kind, strings.Join(append([]string{result}, params...), " "))
 	for _, t := range e.locals {
@@ -458,6 +465,23 @@ func (l *linker) method(out *bytes.Buffer, e *emitter) {
 		}
 	}
 	fmt.Fprintln(out, "end")
+}
+
+// declaration is what the result's method takes and returns: what an interface
+// of the runtime says, if it has the method.
+func (l *linker) declaration(m *Method) (params []string, result string) {
+	params, result = l.table.signature(m.Class.Name, m.Name, m.Desc)
+	if m.Static() || m.Name[0] == '<' || l.program.Classes[m.Class.Name] == nil {
+		return params, result
+	}
+	for _, face := range l.faces(m.Class.Name) {
+		for _, c := range l.manifest.methods["C:"+face+" "+m.Name] {
+			if len(c.Params) == len(params) {
+				return c.Params, c.Result
+			}
+		}
+	}
+	return params, result
 }
 
 // ofRuntime reports a method that an interface of the runtime asks for.

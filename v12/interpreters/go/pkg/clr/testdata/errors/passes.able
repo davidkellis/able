@@ -1,0 +1,45 @@
+package clr_error_passes
+
+## An error passes through a rescue that does not take it, an ensure, a rethrow
+## and functions that are expanded in their callers. Every place counts once.
+struct Fault { n: i32 }
+impl Error for Fault { fn message(self: Self) -> String { `fault ${self.n}` } }
+struct Other {}
+impl Error for Other { fn message(self: Self) -> String { "other" } }
+
+fn twice(a: i32, b: i32) -> i32 { (a + b) * (a - b) + a * b }
+
+fn work(xs: Array i32, n: i32) -> i32 {
+  sum := 0
+  for i in 0...xs.len() {
+    sum = sum + twice(xs.get(i)!!, n) - twice(n, 1)
+  }
+  sum
+}
+
+fn unmatched(xs: Array i32, n: i32) -> i32 {
+  do { work(xs, n) } rescue { case o: Other => 1 }
+}
+
+fn cleaned(xs: Array i32, n: i32) -> i32 {
+  do { unmatched(xs, n) + 1 } ensure { print("clean") }
+}
+
+fn again(xs: Array i32, n: i32) -> i32 {
+  do { cleaned(xs, n) } rescue {
+    case e => { print(e.message()); rethrow }
+  }
+}
+
+fn swallowed(n: i32) -> i32 {
+  do { if n > 2 { raise(Fault { n: n }) }; n } rescue { case f: Fault => f.n }
+}
+
+fn main() -> void {
+  xs := [1, 2, 3]
+  print(swallowed(1) + swallowed(5))
+  print(again(xs, 4))
+  xs.push(2147483)
+  apply := fn(n: i32) -> i32 { again(xs, n) }
+  print(apply(4000))
+}

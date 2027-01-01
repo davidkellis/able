@@ -1,6 +1,8 @@
 package clr
 
 import (
+	"math"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -43,7 +45,7 @@ func (e *emitter) invoke(k int, in *Insn) {
 	}
 	class, name := in.Ref.Class, in.Ref.Name
 	if host := e.l.table.hosts[class+"."+name]; host != "" {
-		class, name = "able/host/"+strings.ReplaceAll(host[:strings.LastIndexByte(host, '/')], ".", "_"), host[strings.LastIndexByte(host, '/')+1:]
+		class, name = hostName(host)
 	}
 	typ := e.l.table.class(class)
 	if e.l.manifest.Has(typ) || !e.l.emitted(class) {
@@ -62,7 +64,7 @@ func (e *emitter) invoke(k int, in *Insn) {
 		}
 		return
 	}
-	params, result := e.l.table.signature(target.Class.Name, target.Name, target.Desc)
+	params, result := e.l.declaration(target)
 	owner := "C:" + class
 	e.l.mention(owner)
 	m := Member{Type: "C:" + target.Class.Name, Name: name, Static: static, Result: result, Params: params}
@@ -75,10 +77,16 @@ func (e *emitter) invoke(k int, in *Insn) {
 		}
 	}
 	for i, a := range args {
-		e.push(a, params[i])
+		e.push(a, stackType(params[i]))
+	}
+	if e.risky {
+		e.mark(name)
 	}
 	e.putCall(how, m)
 	e.finish(result)
+	if e.risky {
+		e.put("barrier", name)
+	}
 }
 
 // finish takes the result of a call.
@@ -94,6 +102,7 @@ func (e *emitter) finish(result string) {
 // runtimeCall calls a method that the runtime for .NET has: of the type itself,
 // or a static one of helpers that takes the object first.
 func (e *emitter) runtimeCall(typ, helpers, name string, static bool, args []item, desc string) {
+	k := e.at
 	descs, result := splitDesc(desc)
 	if len(descs) >= len(args) && len(args) > 0 && !static {
 		descs = descs[len(descs)-len(args)+1:] // the array is an argument of a neutral operation
@@ -124,9 +133,15 @@ func (e *emitter) runtimeCall(typ, helpers, name string, static bool, args []ite
 		if !static {
 			rest = types[1:]
 		}
-		m, ok = e.l.manifest.Method(typ, name, static, rest)
-		if !ok && helpers != "" {
-			m, ok = e.l.manifest.Method(helpers, name, true, types)
+		// A function that raises may take the place.
+		for _, last := range [][]string{{"place"}, nil} {
+			m, ok = e.l.manifest.Method(typ, name, static, slices.Concat(rest, last))
+			if !ok && helpers != "" {
+				m, ok = e.l.manifest.Method(helpers, name, true, slices.Concat(types, last))
+			}
+			if ok {
+				break
+			}
 		}
 		if ok {
 			break
@@ -144,6 +159,7 @@ func (e *emitter) runtimeCall(typ, helpers, name string, static bool, args []ite
 		e.lack(result, "the .NET runtime's %s.%s returns %s, not %s", plainName(typ), name, have, want)
 		return
 	}
+	e.agree(k, m)
 	e.l.mention(typ)
 	how := "call"
 	if !m.Static {
@@ -156,8 +172,17 @@ func (e *emitter) runtimeCall(typ, helpers, name string, static bool, args []ite
 	for i, a := range args {
 		e.pushStored(a, m.Params[i])
 	}
+	risky := e.risky && len(m.Params) == len(args)
+	if len(m.Params) > len(args) {
+		e.pushPlace()
+	} else if risky {
+		e.mark("*" + name)
+	}
 	e.putCall(how, m)
 	e.finish(m.Result)
+	if risky {
+		e.put("barrier", "*")
+	}
 }
 
 // construct runs a constructor: of a new object, or of the class above.
@@ -242,40 +267,33 @@ func (e *emitter) operation(in *Insn, args []item) bool {
 			return true
 		}
 	case javaMath:
-		if op := map[string]string{"addExact": "add.ovf", "subtractExact": "sub.ovf", "multiplyExact": "mul.ovf"}[name]; op != "" {
-			kind := "i8"
-			if in.Ref.Desc[1] == 'I' {
-				kind = "i4"
-			}
-			e.exact(op, args[0], args[1], kind)
+		if op, kind, ok := exactOperation(in); ok {
+			e.exact(op, args[0], args[1], kind, false)
 			return true
 		}
 	case numerics:
-		op := map[string]string{"add": "add.ovf", "subtract": "sub.ovf", "multiply": "mul.ovf"}[name]
-		if op == "" || len(args) != 4 || !isConstant(args[2]) || !isConstant(args[3]) {
+		op, _, ok := exactOperation(in)
+		if !ok || len(args) != 4 || !isConstant(args[2]) || !isConstant(args[3]) {
 			return false
 		}
 		bits, unsigned := args[2].n, args[3].n != 0
 		a, b := args[0], args[1]
 		switch {
-		case bits == 64 && unsigned:
-			e.exact(op+".un", a, b, "i8")
 		case bits == 64:
-			e.exact(op, a, b, "i8")
+			e.exact(op, a, b, "i8", unsigned)
 		case bits == 32 && !unsigned:
 			// Both operands are i32s, whatever is known of them here.
-			e.push(a, "i4")
-			e.push(b, "i4")
-			e.put(op, "")
-			e.made("i4")
+			e.exact(op, a, b, "i4", false)
 		default:
-			// Products of less than 64 bits fit an i64, or they overflow it.
+			// Less than 64 bits: what does not fit an i64, as a product of two
+			// u32s, looks like a number below 0 or above the most.
 			e.push(a, "i8")
 			e.push(b, "i8")
 			e.put(op, "")
 			e.put("ldc.i4", strconv.FormatInt(args[2].n, 10))
 			e.put("ldc.i4", strconv.FormatInt(args[3].n, 10))
-			result := e.callRuntime("C:able/net/Ops", "check", true, []string{"i8", "i4", "i4"})
+			e.pushPlace()
+			result := e.callRuntime("C:able/net/Ops", "check", true, []string{"i8", "i4", "i4", "place"})
 			if bits < 32 {
 				e.put("conv.i4", "")
 				result = "i4"
@@ -287,10 +305,35 @@ func (e *emitter) operation(in *Insn, args []item) bool {
 	return false
 }
 
-func (e *emitter) exact(op string, a, b item, kind string) {
+// exact is arithmetic that raises an error when its result does not fit.
+func (e *emitter) exact(op string, a, b item, kind string, unsigned bool) {
+	if e.free != 0 && e.site() == e.free {
+		e.push(a, kind)
+		e.push(b, kind)
+		e.mark("!")
+		op += ".ovf"
+		if unsigned {
+			op += ".un"
+		}
+		e.put(op, "")
+		e.made(kind)
+		return
+	}
+	if isConstant(b) && !unsigned && op != "mul" && (op == "add" || b.n != math.MinInt32 && b.n != math.MinInt64) {
+		if op == "sub" {
+			b.n = -b.n
+		}
+		if op = "addUp"; b.n < 0 {
+			op = "addDown"
+		}
+	}
+	if unsigned {
+		op += "Unsigned"
+	}
 	e.push(a, kind)
 	e.push(b, kind)
-	e.put(op, "")
+	e.pushPlace()
+	e.callRuntime("C:able/net/Ops", op, true, []string{kind, kind, "place"})
 	e.made(kind)
 }
 
@@ -304,11 +347,16 @@ func (e *emitter) arrayOperation(k int, in *Insn, args []item) {
 	elem := element(typ)
 	w := e.plan.at[k]
 	name := in.Ref.Name
-	if w == nil {
+	test, once := e.plan.probe[k]
+	if w == nil && !once {
 		e.runtimeCall(typ, "", name, false, args, in.Ref.Desc)
 		return
 	}
-	size := item{typ: "i4", form: inTemp, key: viewKey(w, "size")}
+	var size item
+	data := probeKey(test)
+	if w != nil {
+		size, data = item{typ: "i4", form: inTemp, key: viewKey(w, "size")}, viewKey(w, "data")
+	}
 	if name == "len" {
 		if w.fixed {
 			e.have(size)
@@ -324,11 +372,16 @@ func (e *emitter) arrayOperation(k int, in *Insn, args []item) {
 	}
 	kind := "i4"
 	if index.typ == "i8" {
-		kind, size.typ, size.key = "i8", "i8", viewKey(w, "wide")
+		kind = "i8"
+	}
+	if w == nil && name == "outside" {
+		size = e.lookOnce(k, typ, args[0], kind)
+	} else if w != nil && kind == "i8" {
+		size.typ, size.key = "i8", viewKey(w, "wide")
 		w.wide = true
 	}
 	place := func() {
-		e.putLocal("ldloc", viewKey(w, "data"), "&"+elem)
+		e.putLocal("ldloc", data, "&"+elem)
 		e.push(index, "")
 		e.put("conv.u", "")
 		if n := elementSize(elem); n != 1 {
@@ -376,7 +429,8 @@ func (e *emitter) arrayOperation(k int, in *Insn, args []item) {
 		inside(ok)
 		e.push(item{typ: e.l.table.class(w.class), form: inTemp, key: viewKey(w, "array")}, "")
 		e.push(index, kind)
-		e.loaded(e.callRuntime(typ, name, false, []string{kind}))
+		e.pushPlace()
+		e.loaded(e.callRuntime(typ, name, false, []string{kind, "place"}))
 		e.putLocal("stloc", key, t)
 		e.put("br", done)
 		e.put(":", ok)
@@ -390,7 +444,8 @@ func (e *emitter) arrayOperation(k int, in *Insn, args []item) {
 		e.push(item{typ: e.l.table.class(w.class), form: inTemp, key: viewKey(w, "array")}, "")
 		e.push(index, kind)
 		e.pushStored(args[2], elem)
-		e.callRuntime(typ, name, false, []string{kind, stackType(elem)})
+		e.pushPlace()
+		e.callRuntime(typ, name, false, []string{kind, stackType(elem), "place"})
 		for _, other := range e.plan.views {
 			if name == "write_slot" && other.class == w.class && e.b.Flow.Has(other.loop, k) {
 				e.look(other) // it may have grown

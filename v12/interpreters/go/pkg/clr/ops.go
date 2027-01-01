@@ -122,7 +122,15 @@ func (e *emitter) step(k int) {
 	case op >= 0xac && op <= opReturn:
 		e.leave(op != opReturn)
 	case op == opAthrow:
+		how := "rethrow"
+		if v := Real(e.b.Values.Takes[k][0]); v != nil && v.Insn >= 0 && e.m.Code[v.Insn].Op == opNew {
+			how = "raise"
+		}
 		e.push(e.pop(), "")
+		e.pushPlace()
+		e.mark("*" + how)
+		e.callRuntime("C:able/net/Trace", how, true, []string{"C:java/lang/Throwable", "place"})
+		e.put("ldnull", "") // not reached
 		e.put("throw", "")
 	case op >= opGetstatic && op <= opPutfield:
 		e.field(in)
@@ -362,7 +370,7 @@ func (e *emitter) leave(value bool) {
 
 func (e *emitter) cast(t string) {
 	it := e.pop()
-	if it.form == inNew || it.typ == t {
+	if it.form == inNew || it.typ == t || t == "C:"+outcome && structType(it.typ) {
 		e.have(it)
 		return
 	}
@@ -451,7 +459,8 @@ func (e *emitter) arithmetic(op byte) {
 	if (group == 3 || group == 4) && !(kind[0] == 'r') && !(b.form == inConst && b.n != 0 && b.n != -1) {
 		e.push(a, kind)
 		e.push(b, kind)
-		e.callRuntime("C:able/net/Ops", name, true, []string{kind, kind})
+		e.pushPlace()
+		e.callRuntime("C:able/net/Ops", name, true, []string{kind, kind, "place"})
 		e.made(kind)
 		return
 	}
@@ -523,6 +532,9 @@ func (e *emitter) field(in *Insn) {
 			e.refuse("the .NET runtime does not have %s yet", plainName(typ))
 		}
 		stored = e.l.table.field(class, name, in.Ref.Desc)
+	}
+	if typ == "C:"+outcome {
+		e.refuse("a result whose type is not known")
 	}
 	if object.null {
 		e.refuse("a field of null")

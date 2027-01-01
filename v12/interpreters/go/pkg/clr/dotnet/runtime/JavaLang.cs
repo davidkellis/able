@@ -6,7 +6,9 @@ using able.net;
 // The methods of Java's own classes that the code of a program calls.
 
 namespace java.nio.charset {
+    [Effect("none")]
     public sealed class Charset { }
+    [Effect("none")]
     public static class StandardCharsets { public static readonly Charset UTF_8 = new(); }
 }
 
@@ -62,12 +64,12 @@ namespace java.lang {
         public static double floor(double a) => System.Math.Floor(a);
         public static double ceil(double a) => System.Math.Ceiling(a);
         public static double rint(double a) => System.Math.Round(a);
-        public static long floorDiv(long a, long b) { long q = Ops.div(a, b); return (a ^ b) < 0 && q * b != a ? q - 1 : q; }
-        public static long floorMod(long a, long b) { long r = Ops.rem(a, b); return r != 0 && (r ^ b) < 0 ? r + b : r; }
-        public static long negateExact(long a) => checked(-a);
-        public static int negateExact(int a) => checked(-a);
-        public static long absExact(long a) => System.Math.Abs(a);
-        public static int toIntExact(long a) => checked((int)a);
+        public static long floorDiv(long a, long b, Place at) { long q = Ops.div(a, b, at); return (a ^ b) < 0 && q * b != a ? q - 1 : q; }
+        public static long floorMod(long a, long b, Place at) { long r = Ops.rem(a, b, at); return r != 0 && (r ^ b) < 0 ? r + b : r; }
+        public static long negateExact(long a, Place at) { if (a == long.MinValue) Trace.overflow(at); return -a; }
+        public static int negateExact(int a, Place at) { if (a == int.MinValue) Trace.overflow(at); return -a; }
+        public static long absExact(long a, Place at) { if (a == long.MinValue) Trace.overflow(at); return System.Math.Abs(a); }
+        public static int toIntExact(long a, Place at) { if (a != (int)a) Trace.overflow(at); return (int)a; }
         public static long multiplyHigh(long a, long b) => System.Math.BigMul(a, b, out _);
         public static long unsignedMultiplyHigh(long a, long b) => (long)System.Math.BigMul((ulong)a, (ulong)b, out _);
     }

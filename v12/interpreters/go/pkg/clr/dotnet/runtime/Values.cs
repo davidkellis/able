@@ -5,15 +5,22 @@ using System.Runtime.InteropServices;
 using able.net;
 
 namespace able.net {
+    /** A ?T or a !T as an object. */
+    public interface Outcome { object content { get; } }
+
     /** A ?T. Its default value is nil. */
-    public readonly struct Option<T> {
+    [Effect("keeps 0")]
+    public readonly struct Option<T> : Outcome {
+        object Outcome.content => ok ? value : null;
         public readonly T value; public readonly bool ok;
         Option(T v) { value = v; ok = true; }
         [MethodImpl(MethodImplOptions.AggressiveInlining)] public static Option<T> success(T v) => new(v);
         public static Option<T> nil() => default;
     }
     /** A !T. */
-    public readonly struct Result<T> {
+    [Effect("keeps 0")]
+    public readonly struct Result<T> : Outcome {
+        object Outcome.content => ok ? value : error;
         public readonly T value; public readonly able.prog.Error error; public readonly bool ok;
         Result(T v) { value = v; error = null; ok = true; }
         Result(able.prog.Error e) { value = default; error = e; ok = false; }
@@ -25,10 +32,11 @@ namespace able.net {
      * An Array T. Another task may change data and size while this one looks
      * (a data race, spec 12.1.1): whatever it sees, an access stays inside data.
      */
+    [Effect("none")]
     public sealed class Array<T> {
         public T[] data; public int size;
         public Array(int size) { data = new T[size]; this.size = size; }
-        public Array(T[] items) { data = items; size = items.Length; }
+        [Effect("keeps 1")] public Array(T[] items) { data = items; size = items.Length; }
 
         /** The place of the first item, and how many a loop may use from there. */
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -51,52 +59,52 @@ namespace able.net {
         static bool inside(T[] d, int size, long i) => (ulong)i < (ulong)(uint)size && (ulong)i < (ulong)(uint)d.Length;
         // For an index that inside() has tested with the same d.
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        static ref T at(T[] d, long i) => ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(d), (nint)i);
+        static ref T item(T[] d, long i) => ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(d), (nint)i);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)] public bool outside(int i) => !inside(data, size, i);
         [MethodImpl(MethodImplOptions.AggressiveInlining)] public bool outside(long i) => !inside(data, size, i);
         [MethodImpl(MethodImplOptions.AggressiveInlining)] public T item(int i) => data[i];
         [MethodImpl(MethodImplOptions.AggressiveInlining)] public T item(long i) => data[i];
         // T is never a class below another, so a store needs no test of the type.
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public void put(int i, T v) { var d = data; if ((uint)i < (uint)d.Length) at(d, i) = v; else gone(); }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public void put(long i, T v) { var d = data; if ((ulong)i < (ulong)(uint)d.Length) at(d, i) = v; else gone(); }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] [Effect("stores 0 keeps 2")] public void put(int i, T v) { var d = data; if ((uint)i < (uint)d.Length) item(d, i) = v; else gone(); }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] [Effect("stores 0 keeps 2")] public void put(long i, T v) { var d = data; if ((ulong)i < (ulong)(uint)d.Length) item(d, i) = v; else gone(); }
 
         [DoesNotReturn] static void gone() => throw new IndexOutOfRangeException();
-        [DoesNotReturn] static void negative() => throw new able.prog.Raised(new able.prog.MessageError { message_ = Str.of("array index must be non-negative") });
+        [DoesNotReturn] static void negative(Place at) => throw Trace.placed(new able.prog.Raised(new able.prog.MessageError { message_ = Str.of("array index must be non-negative") }), at);
         able.prog.IndexError missing(long i) => new() { index = i, length = len() };
-        [DoesNotReturn] void raise(long i) => throw new able.prog.Raised(missing(i));
+        [DoesNotReturn] void raise(long i, Place at) => throw Trace.placed(new able.prog.Raised(missing(i)), at);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)] public int len() => Math.Min(size, data.Length);
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public T get(int i) { var d = data; if (!inside(d, size, i)) raise(i); return at(d, i); }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public T get(long i) { var d = data; if (!inside(d, size, i)) raise(i); return at(d, i); }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public void set(int i, T v) { var d = data; if (!inside(d, size, i)) raise(i); at(d, i) = v; }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public void set(long i, T v) { var d = data; if (!inside(d, size, i)) raise(i); at(d, i) = v; }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public T get(int i, Place at) { var d = data; if (!inside(d, size, i)) raise(i, at); return item(d, i); }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public T get(long i, Place at) { var d = data; if (!inside(d, size, i)) raise(i, at); return item(d, i); }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] [Effect("stores 0 keeps 2")] public void set(int i, T v, Place at) { var d = data; if (!inside(d, size, i)) raise(i, at); item(d, i) = v; }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] [Effect("stores 0 keeps 2")] public void set(long i, T v, Place at) { var d = data; if (!inside(d, size, i)) raise(i, at); item(d, i) = v; }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Result<able.prog.Unit> set_result(long i, T v) {
+        [Effect("stores 0 keeps 2")] public Result<able.prog.Unit> set_result(long i, T v) {
             var d = data;
             if (!inside(d, size, i)) return Result<able.prog.Unit>.failure(missing(i));
-            at(d, i) = v;
+            item(d, i) = v;
             return Result<able.prog.Unit>.success(able.prog.Unit.INSTANCE);
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T read_slot(int i) { var d = data; if (inside(d, size, i)) return at(d, i); if (i < 0) negative(); return default; }
+        public T read_slot(int i, Place at) { var d = data; if (inside(d, size, i)) return item(d, i); if (i < 0) negative(at); return default; }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T read_slot(long i) { var d = data; if (inside(d, size, i)) return at(d, i); if (i < 0) negative(); return default; }
+        public T read_slot(long i, Place at) { var d = data; if (inside(d, size, i)) return item(d, i); if (i < 0) negative(at); return default; }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void write_slot(int i, T v) { var d = data; if (inside(d, size, i)) at(d, i) = v; else beyond(i, v); }
+        [Effect("resizes 0 stores 0 keeps 2")] public void write_slot(int i, T v, Place at) { var d = data; if (inside(d, size, i)) item(d, i) = v; else beyond(i, v, at); }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void write_slot(long i, T v) { var d = data; if (inside(d, size, i)) at(d, i) = v; else beyond(i, v); }
+        [Effect("resizes 0 stores 0 keeps 2")] public void write_slot(long i, T v, Place at) { var d = data; if (inside(d, size, i)) item(d, i) = v; else beyond(i, v, at); }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        void beyond(long i, T v) {
-            if (i < 0) negative();
+        void beyond(long i, T v, Place at) {
+            if (i < 0) negative(at);
             if (i >= able.prog.Limits.most) able.prog.Limits.arrayRoom(Math.Min(i, long.MaxValue - 1) + 1, 0);
             if (i >= data.Length) Array.Resize(ref data, able.prog.Limits.arrayRoom(i + 1, data.Length));
             if (i >= size) { data.AsSpan(size, (int)i - size).Clear(); size = (int)i + 1; }
             data[i] = v;
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void push(T v) {
+        [Effect("resizes 0 stores 0 keeps 1")] public void push(T v) {
             var d = data; int n = size;
             if ((uint)n < (uint)d.Length) { size = n + 1; d[n] = v; } else grow(v);
         }
@@ -106,7 +114,7 @@ namespace able.net {
             Array.Resize(ref data, able.prog.Limits.arrayRoom((long)data.Length + 1, data.Length));
             data[n] = v; size = n + 1;
         }
-        public Option<T> pop() {
+        [Effect("resizes 0 stores 0")] public Option<T> pop() {
             var d = data; int n = size - 1;
             if (!inside(d, d.Length, n)) return default;
             T last = d[n];
@@ -114,37 +122,45 @@ namespace able.net {
             return Option<T>.success(last);
         }
         public long capacity() => data.Length;
-        public void clear() => size = 0;
+        [Effect("resizes 0")] public void clear() => size = 0;
         public bool is_empty() => size == 0;
     }
 }
 
 namespace able.prog {
+    [Effect("calls")]
     public interface Error { Str message(); Option<Error> cause(); }
 
+    [Effect("none")]
     public sealed class Unit { public static readonly Unit INSTANCE = new(); }
 
     /** An Error on its way to a rescue. */
-    public class Raised : Exception {
+    [Effect("keeps 1")]
+    public class Raised : Exception, Placed {
         public readonly object value;
+        public Place place { get; set; }
         public Raised(object value) { this.value = value; }
     }
     /** A failure of the runtime, which the caller turns into an Error. */
+    [Effect("none")]
     public sealed class KernelFailure : Exception {
         public readonly Str type, text;
         public KernelFailure(Str type, Str message) { this.type = type; text = message; }
     }
+    [Effect("none")]
     public sealed class IndexError : Error {
         public long index, length;
         public Str message() => Str.of("index " + index + " out of bounds for length " + length);
         public Option<Error> cause() => default;
     }
+    [Effect("none")]
     public sealed class MessageError : Error {
         public Str message_ = Str.of("");
         public Str message() => message_;
         public Option<Error> cause() => default;
     }
 
+    [Effect("none")]
     public static class Limits {
         public const int most = int.MaxValue - 7;
         /** The capacity to grow to for so many items: twice as many, at least 4. */
@@ -166,6 +182,7 @@ namespace able.prog {
         /** Able's answer to a text that could not be made; it has to fit in the heap here. */
         public static Exception textFailure(OutOfMemoryException failure, long _) => throw failure;
     }
+    [Effect("none")]
     public static class Sizes {
         public static long more(long length, Str part) => length + part.length;
         public static long more(long length, long part) => length + part.ToString().Length;

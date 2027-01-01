@@ -37,11 +37,11 @@ func testdata(t *testing.T, name string) string {
 // The functions of arrays.able with loops that may keep their arrays, and
 // those with loops that may not, and why.
 func TestArraysLookedAtOnce(t *testing.T) {
-	classes, _, err := readJar(lower(t, testdata(t, "arrays.able")))
+	classes, _, _, err := readJar(lower(t, testdata(t, "arrays.able")))
 	if err != nil {
 		t.Fatal(err)
 	}
-	p, err := NewProgram(classes)
+	p, err := NewProgram(classes, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,11 +78,11 @@ func TestArraysLookedAtOnce(t *testing.T) {
 
 // Two loops share a view only when nothing between them changes the array.
 func TestLoopsShareViews(t *testing.T) {
-	classes, _, err := readJar(lower(t, testdata(t, "views.able")))
+	classes, _, _, err := readJar(lower(t, testdata(t, "views.able")))
 	if err != nil {
 		t.Fatal(err)
 	}
-	p, err := NewProgram(classes)
+	p, err := NewProgram(classes, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

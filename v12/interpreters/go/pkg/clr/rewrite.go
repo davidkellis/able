@@ -1,6 +1,9 @@
 package clr
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // This file changes the code of methods before it is translated: short
 // functions go into their callers, and a branch on something the way there has
@@ -24,6 +27,9 @@ func (m *Method) rewrite(with func(i int) ([]Insn, bool)) bool {
 			start := len(code)
 			for _, in := range new {
 				in.PC = m.Code[i].PC
+				if in.Site == 0 {
+					in.Site = m.Code[i].Site
+				}
 				code, from = append(code, in), append(from, start)
 			}
 			continue
@@ -348,6 +354,7 @@ func (p *Program) inline(m *Method, state map[*Method]int) error {
 		return nil
 	}
 	m.Class.program = p
+	self := p.itself(m, b)
 	changed := m.openArrays()
 	if m.rewrite(func(i int) ([]Insn, bool) {
 		in := &m.Code[i]
@@ -358,8 +365,9 @@ func (p *Program) inline(m *Method, state map[*Method]int) error {
 		if callee == nil || callee.Class.Source != "" || p.foreign != nil && p.foreign(callee.Class.Name) || in.Op == opInvokeSpecial && callee.Name[0] == '<' {
 			return nil, false
 		}
-		p.inline(callee, state)
-		if state[callee] != 2 || !inlined(callee, p.Bodies[callee]) {
+		if callee == m && self != nil {
+			callee = self
+		} else if p.inline(callee, state); state[callee] != 2 || !inlined(callee, p.Bodies[callee]) {
 			return nil, false
 		}
 		args, _ := params(callee.Desc)
@@ -378,6 +386,7 @@ func (p *Program) inline(m *Method, state map[*Method]int) error {
 		}
 		start, end := len(code), len(code)+len(callee.Code)
 		for _, c := range callee.Code {
+			c.Site = p.Sites.inside(c.Site, in.Site)
 			c.Targets = append([]int(nil), c.Targets...)
 			for k, t := range c.Targets {
 				c.Targets[k] = here(start + t)
@@ -407,6 +416,23 @@ func (p *Program) inline(m *Method, state map[*Method]int) error {
 		return nil
 	}
 	return p.renew(m)
+}
+
+// itself is a short function that calls itself once or twice, as it was
+// written: it stands in itself once, as RyuJIT would do it if it might.
+func (p *Program) itself(m *Method, b *Body) *Method {
+	calls := 0
+	for k := range m.Code {
+		if in := &m.Code[k]; in.Op == opInvokeStatic && p.Find(in.Ref) == m {
+			calls++
+		}
+	}
+	if calls == 0 || calls > 2 || !inlined(m, b) {
+		return nil
+	}
+	self := *m
+	self.Code = slices.Clone(m.Code)
+	return &self
 }
 
 // renew looks at a method again whose code changed.

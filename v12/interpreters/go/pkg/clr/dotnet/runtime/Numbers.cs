@@ -6,8 +6,7 @@ using able.net;
 namespace able.prog {
     [Effect("none")]
     public static class Numerics {
-        static OverflowException overflow() => new();
-        public static long check(long value, int bits, bool unsigned) => Ops.check(value, bits, unsigned ? 1 : 0);
+        public static long check(long value, int bits, bool unsigned, Place at) => Ops.check(value, bits, unsigned ? 1 : 0, at);
         public static long shiftErrorCount(long count) => count != (int)count ? 0 : count;
         public static long shiftErrorCount(long left, long count) => shiftErrorCount(count);
         public static long shiftErrorCountText(Str count) => long.TryParse(count.ToString(), System.Globalization.NumberStyles.AllowLeadingSign, null, out long n) ? shiftErrorCount(n) : 0;
@@ -16,24 +15,24 @@ namespace able.prog {
 
         public static long castInteger(long value, int bits, bool unsigned) =>
             bits == 64 ? value : unsigned ? value & ((1L << bits) - 1) : value << (64 - bits) >> (64 - bits);
-        public static long add(long a, long b, int bits, bool unsigned) =>
-            bits == 64 ? unsigned ? (long)checked((ulong)a + (ulong)b) : checked(a + b) : check(a + b, bits, unsigned);
-        public static long subtract(long a, long b, int bits, bool unsigned) =>
-            bits == 64 ? unsigned ? (long)checked((ulong)a - (ulong)b) : checked(a - b) : check(a - b, bits, unsigned);
-        public static long multiply(long a, long b, int bits, bool unsigned) =>
-            bits == 64 && unsigned ? (long)checked((ulong)a * (ulong)b) : check(checked(a * b), bits, unsigned);
+        public static long add(long a, long b, int bits, bool unsigned, Place at) =>
+            bits != 64 ? check(a + b, bits, unsigned, at) : unsigned ? Ops.addUnsigned(a, b, at) : Ops.add(a, b, at);
+        public static long subtract(long a, long b, int bits, bool unsigned, Place at) =>
+            bits != 64 ? check(a - b, bits, unsigned, at) : unsigned ? Ops.subUnsigned(a, b, at) : Ops.sub(a, b, at);
+        public static long multiply(long a, long b, int bits, bool unsigned, Place at) =>
+            bits != 64 ? check(a * b, bits, unsigned, at) : unsigned ? Ops.mulUnsigned(a, b, at) : Ops.mul(a, b, at);
         /** As the JVM's: through a float when the value has more than 52 bits. */
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static long truncatedQuotient(long value, long divisor) =>
             (ulong)(value + (1L << 52)) >> 53 == 0 ? value / divisor : saturated((double)value / divisor);
         static long saturated(double value) => double.IsNaN(value) ? 0 : value >= 9223372036854775808.0 ? long.MaxValue : value <= -9223372036854775808.0 ? long.MinValue : (long)value;
-        public static long negate(long value, int bits, bool unsigned) {
-            if (unsigned && value != 0) throw overflow();
-            return check(checked(-value), bits, unsigned);
+        public static long negate(long value, int bits, bool unsigned, Place at) {
+            if (unsigned ? value != 0 : value == long.MinValue) Trace.overflow(at);
+            return check(-value, bits, unsigned, at);
         }
         public static long wrapping(long a, long b, int bits, bool unsigned, int op) => castInteger(op == 0 ? a + b : op == 1 ? a - b : a * b, bits, unsigned);
         static long exact(long a, long b, int bits, bool unsigned, int op) =>
-            op == 0 ? add(a, b, bits, unsigned) : op == 1 ? subtract(a, b, bits, unsigned) : multiply(a, b, bits, unsigned);
+            op == 0 ? add(a, b, bits, unsigned, 0) : op == 1 ? subtract(a, b, bits, unsigned, 0) : multiply(a, b, bits, unsigned, 0);
         /** An object with the number, or null. */
         public static object @checked(long a, long b, int bits, bool unsigned, int op) {
             try { return exact(a, b, bits, unsigned, op); } catch (OverflowException) { return null; }
@@ -66,9 +65,9 @@ namespace able.prog {
             if (-exponent >= 63) throw new OverflowException("ratio overflow");
             return [negative ? -magnitude : magnitude, 1L << -exponent];
         }
-        public static long floatToUnsigned(double value) {
+        public static long floatToUnsigned(double value, Place at) {
             double whole = Math.Truncate(value);
-            if (!double.IsFinite(value) || whole < 0 || whole >= 18446744073709551616.0) throw overflow();
+            if (!double.IsFinite(value) || whole < 0 || whole >= 18446744073709551616.0) Trace.overflow(at);
             return (long)(ulong)whole;
         }
         public static long charPlace(long point) => point < 0xD800 ? point : point - 0x800;

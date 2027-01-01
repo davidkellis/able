@@ -53,6 +53,7 @@ func (m *Method) Key() string { return m.Class.Name + "." + m.Name + m.Desc }
 type Insn struct {
 	Op      byte
 	PC      int
+	Site    int // the place in the source (siteTable)
 	N       int // a local variable, a small constant, or the amount of iinc
 	Local   int // the local variable of iinc
 	Ref     Ref

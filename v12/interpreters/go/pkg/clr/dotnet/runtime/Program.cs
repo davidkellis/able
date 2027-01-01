@@ -7,56 +7,19 @@ using System.Runtime.ExceptionServices;
 using System.Threading;
 using able.net;
 
-namespace able.net {
-    /** Starts a program. */
-    public static class Launch {
-        // As much as the JVM version gives main (deep recursion is ordinary in Able).
-        const int Stack = 1 << 30;
-
-        public static int run(string[] args, Action initialize, Action main) {
-            able.prog.ProcessState.install(args);
-            int code = 0;
-            var thread = new Thread(() => {
-                try { initialize(); main(); }
-                catch (Exception error) { code = able.prog.Diagnostics.uncaught(error); }
-            }, Stack);
-            thread.Start();
-            thread.Join();
-            able.prog.Console.flush();
-            return code;
-        }
-    }
-}
-
 namespace able.prog {
+    [Effect("none")]
     public static class ProcessState {
         static Str[] args = [];
         internal static void install(string[] given) => args = Array.ConvertAll(given, Str.of);
         public static Str[] arguments() => (Str[])args.Clone();
     }
 
-    public static class Diagnostics {
-        /** Reports what no rescue caught, and returns the program's exit code. */
-        internal static int uncaught(Exception error) {
-            Console.flush();
-            var output = System.Console.Error;
-            object value = (error as Raised)?.value;
-            if (value is Error raised) {
-                output.WriteLine("runtime: " + raised.message());
-                var seen = new HashSet<object>(ReferenceEqualityComparer.Instance) { raised };
-                for (var next = raised.cause(); next.ok && seen.Add(next.value); next = next.value.cause())
-                    output.WriteLine("caused by: " + next.value.message());
-            } else if (error is DivideByZeroException) output.WriteLine("runtime: division by zero");
-            else if (error is OverflowException) output.WriteLine("runtime: integer overflow");
-            else output.WriteLine(error);
-            return 1;
-        }
-    }
-
     /**
      * Standard output. Lines wait in a buffer, but not longer than about 200 ms;
      * a terminal gets each at once.
      */
+    [Effect("none")]
     public static class Console {
         static readonly Stream stdout = System.Console.OpenStandardOutput();
         static readonly byte[] buffer = new byte[1 << 15];
@@ -119,6 +82,7 @@ namespace able.prog {
      * The Display of floats (spec 14.1.7): the shortest digits that read back as
      * the same value, plain with a fraction from 1e-4 up to 1e16, otherwise d.ddde-x.
      */
+    [Effect("none")]
     public static class FloatDisplay {
         internal const int Most = 40;
         public static Str format(double value) { Span<byte> t = stackalloc byte[Most]; return new Str(t[..write(value, t)].ToArray()); }
