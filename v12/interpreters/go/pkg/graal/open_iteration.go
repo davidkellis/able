@@ -26,7 +26,7 @@ func (g *gen) scanOpenFor(loop *ast.ForLoop) error {
 	}
 	finish := ast.NewBlockExpression([]ast.Statement{ast.NewBreakStatement(nil, ast.ID("void"))})
 	guard := ast.NewIfExpression(ast.NewUnaryExpression(ast.UnaryOperatorNot, call(openIteratorNext, iterator)), finish, nil, nil)
-	clauses := g.appendLoopMismatch([]*ast.MatchClause{ast.NewMatchClause(loop.Pattern, loop.Body, nil)}, loop, name)
+	clauses := g.appendLoopMismatch([]*ast.MatchClause{ast.NewLoopClause(loop.Pattern, loop.Body)}, loop, name)
 	step := ast.NewMatchExpression(call(openIteratorElement, iterator), clauses)
 	body := ast.NewLoopExpression(ast.NewBlockExpression([]ast.Statement{guard, step}))
 	protected := ast.NewEnsureExpression(body, ast.NewBlockExpression([]ast.Statement{call(openIteratorClose, iterator)}))

@@ -11,8 +11,8 @@ struct Pen { c: i32 | String, n: i32 }
 struct IP { i32, i32 }
 struct P { x: i32 }
 struct D { p: P, w: i32 }
-fn m(p: Pen) -> String { p match { case Pen { c: String, n: i64 } => `${c}${n + 4_000_000_000}`, case Pen { c: i32 } => `i${c}` } }
-fn d(p: Pen) -> String { Pen { c::s: String, n: i64 } := p else { return \"else\" }; `${s}${n}` }
+fn m(p: Pen) -> String { p match { case Pen { c: String, n: i32 } => `${c}${(n as i64) + 4_000_000_000}`, case Pen { c: i32 } => `i${c}` } }
+fn d(p: Pen) -> String { Pen { c::s: String, n: i32 } := p else { return \"else\" }; `${s}${n}` }
 fn e(r: !i32) -> String { r match { case n: i32 => `${n}`, case NF => \"NF\", case _: Error => \"other\" } }
 fn pos(a: i32, b: i32) -> i32 { q := IP { a, b }; IP { x: i64, y } := q; q.0 * 10 + y }
 fn nest(d: D) -> i32 { d match { case D { p::q: P { x }, w } => q.x + x + w } }

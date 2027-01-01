@@ -62,3 +62,11 @@ func UntypedNumber(expr Expression) bool {
 	}
 	return false
 }
+
+// NewLoopClause builds the clause for the pattern of a `for` loop: like a
+// declaration's, it takes every element, so it does not test.
+func NewLoopClause(pattern Pattern, body Expression) *MatchClause {
+	clause := NewMatchClause(pattern, body, nil)
+	MarkPatternTests(pattern, false)
+	return clause
+}

@@ -84,7 +84,7 @@ func (g *gen) scanProtocolFor(loop *ast.ForLoop, typ valType) error {
 	finish := ast.NewBlockExpression([]ast.Statement{ast.NewBreakStatement(nil, ast.ID("void"))})
 	clauses := []*ast.MatchClause{
 		ast.NewMatchClause(end, finish, nil),
-		ast.NewMatchClause(loop.Pattern, loop.Body, nil),
+		ast.NewLoopClause(loop.Pattern, loop.Body),
 	}
 	clauses = g.appendLoopMismatch(clauses, loop, name)
 	stepDecl := ast.NewAssignmentExpression(ast.AssignmentDeclare, step, ast.NewFunctionCall(constructMember(iterator, "Iterator", "next"), nil, nil, false))
