@@ -25,6 +25,7 @@ func ParseArguments(args []string) (Config, error) {
 	listOnly := false
 	dryRun := false
 	compiled := false
+	allowEmpty := false
 	var shuffleSeed *int64
 	var targets []string
 
@@ -38,6 +39,8 @@ func ParseArguments(args []string) (Config, error) {
 			listOnly = true
 		case "--compiled":
 			compiled = true
+		case "--allow-empty":
+			allowEmpty = true
 		case "--path":
 			val, err := expectFlagValue(arg, nextArg(args, &i))
 			if err != nil {
@@ -138,6 +141,7 @@ func ParseArguments(args []string) (Config, error) {
 		ListOnly:       listOnly,
 		DryRun:         dryRun,
 		Compiled:       compiled,
+		AllowEmpty:     allowEmpty,
 	}, nil
 }
 

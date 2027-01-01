@@ -39,15 +39,14 @@ func RunTests(name, java string, env, args []string) int {
 		return testCommandError(err)
 	}
 	if len(files) == 0 {
-		fmt.Fprintln(os.Stdout, "able test: no test modules found")
-		return 0
+		return reportNoTests(config)
 	}
 	files, config.Filters, err = testcli.SelectFiles(files, config.Filters)
 	if err != nil {
 		return testCommandError(err)
 	}
 	if len(files) == 0 {
-		return reportEmptySelection(config)
+		return reportNoTests(config)
 	}
 	dir, err := os.MkdirTemp("", "able-graal-tests-")
 	if err != nil {
@@ -105,21 +104,22 @@ func RunTests(name, java string, env, args []string) int {
 		return testCommandError(fmt.Errorf("test runner terminated without a completion status (exit %d)", exit))
 	}
 	code, parseErr := strconv.Atoi(string(body))
-	if parseErr != nil || code < 0 || code > testcli.ExitEmptySelection || code != exit {
+	if parseErr != nil || code < 0 || code > testcli.ExitNoTests || code != exit {
 		return testCommandError(fmt.Errorf("invalid test runner completion status"))
 	}
 	return code
 }
 
-// reportEmptySelection answers a run whose path filters leave no test file, as
-// the runner does when the other filters leave no test.
-func reportEmptySelection(config testcli.Config) int {
+// reportNoTests answers a run without test files as the runner answers one
+// whose files hold no selected test.
+func reportNoTests(config testcli.Config) int {
 	switch {
 	case config.ListOnly && config.ReporterFormat == testcli.ReporterJSON:
 		fmt.Println("[]")
 	case !config.ListOnly && config.ReporterFormat == testcli.ReporterTap:
-		fmt.Println("TAP version 13\n1..0 # SKIP no tests match the filters")
+		fmt.Println("TAP version 13\n1..0 # SKIP no tests to run")
 	}
-	fmt.Fprintln(os.Stderr, testcli.EmptySelectionMessage)
-	return testcli.ExitEmptySelection
+	message, status := config.NoTests(false)
+	fmt.Fprintln(os.Stderr, message)
+	return status
 }

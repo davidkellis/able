@@ -7,11 +7,24 @@ import (
 	"strings"
 )
 
-// ExitEmptySelection is `able test`'s status when filters exclude every test.
-const ExitEmptySelection = 3
+// ExitNoTests is `able test`'s status when no test ran, which is a failure: a
+// misspelled folder or filter must not look like success.
+const ExitNoTests = 3
 
-// EmptySelectionMessage reports it.
-const EmptySelectionMessage = "able test: no tests match the filters"
+// NoTests is the message of a run without tests, and its status. found tells
+// whether there were test files at all.
+func (c Config) NoTests(found bool) (string, int) {
+	message := "able test: no test files found; their names end in .test.able or .spec.able"
+	if c.Filters.Selective() {
+		message = "able test: no tests match the filters"
+	} else if found {
+		message = "able test: the test files hold no tests"
+	}
+	if c.AllowEmpty {
+		return message, 0
+	}
+	return message + " (--allow-empty accepts that)", ExitNoTests
+}
 
 // Selective reports whether any filter narrows the tests to run.
 func (f Filters) Selective() bool {

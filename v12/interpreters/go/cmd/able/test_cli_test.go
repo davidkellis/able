@@ -9,8 +9,8 @@ import (
 func TestTestCommandReportsEmptyWorkspaceInListMode(t *testing.T) {
 	enterTempWorkingDir(t)
 
-	stdout := runCLIExpectSuccess(t, "test", "--list")
-	assertOutputContainsAll(t, stdout, "able test: no test modules found")
+	_, stderr := runCLIExpectFailureCode(t, 3, "test", "--list")
+	assertOutputContainsAll(t, stderr, "able test: no test files found")
 }
 
 func TestTestCommandParsesFiltersAndTargets(t *testing.T) {

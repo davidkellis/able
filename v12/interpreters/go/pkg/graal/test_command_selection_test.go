@@ -62,9 +62,12 @@ func TestGraalTestCommandSelection(t *testing.T) {
 	}
 	for _, args := range [][]string{{"--name", "absent"}, {"--name", "absent", "--list"}, {"--path", path("main.able")}} {
 		out, stderr, code := executeTestCommand(t, root, args...)
-		if code != 3 || out != "" || stderr != "able test: no tests match the filters\n" {
+		if code != 3 || out != "" || stderr != "able test: no tests match the filters (--allow-empty accepts that)\n" {
 			t.Errorf("%v: exit %d, %q, %q", args, code, out, stderr)
 		}
+	}
+	if out, stderr, code := executeTestCommand(t, root, "--name", "absent", "--allow-empty"); code != 0 || out != "" || stderr != "able test: no tests match the filters\n" {
+		t.Errorf("--allow-empty: exit %d, %q, %q", code, out, stderr)
 	}
 	if _, stderr, code := executeTestCommand(t, root, "--path", path("absent")); code != 2 || !strings.Contains(stderr, "no such test file or directory") {
 		t.Errorf("missing path: exit %d, %q", code, stderr)

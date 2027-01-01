@@ -32,8 +32,9 @@ func runTest(args []string, execMode interpreterMode) int {
 	}
 
 	if len(testFiles) == 0 {
-		fmt.Fprintln(os.Stdout, "able test: no test modules found")
-		return 0
+		message, status := config.NoTests(false)
+		fmt.Fprintln(os.Stderr, message)
+		return status
 	}
 
 	if config.Compiled && !config.ListOnly && !config.DryRun {
@@ -99,8 +100,9 @@ func runTest(args []string, execMode interpreterMode) int {
 	}
 
 	if arrayLength(interp, descriptors) == 0 {
-		fmt.Fprintln(os.Stdout, "able test: no tests to run")
-		return 0
+		message, status := config.NoTests(true)
+		fmt.Fprintln(os.Stderr, message)
+		return status
 	}
 
 	state := &TestEventState{}

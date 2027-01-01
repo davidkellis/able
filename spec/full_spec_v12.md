@@ -7256,7 +7256,10 @@ builds remain slim but tests can still share package scope.
 - Execution uses `able.test.harness.run_plan` with `RunOptions` populated from
   flags like `--shuffle`, `--repeat`, `--parallel`, and `--fail-fast`.
 - `--format` selects the reporter output format (doc/progress/tap/json).
-- Exit codes: `0` success, `1` test failures, `2` discovery/runtime errors.
+- Exit codes: `0` success, `1` test failures, `2` discovery/runtime errors, `3` no
+  test ran. A run without tests fails with a message that says why: there are no
+  test files, they hold no tests, or the filters select none. With
+  `--allow-empty` such a run succeeds.
 
 ### 17.3. Standard Library Surface
 

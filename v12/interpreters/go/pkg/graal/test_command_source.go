@@ -29,7 +29,8 @@ func testCommandSource(config testcli.Config) string {
 		seed = strconv.FormatInt(*config.Run.ShuffleSeed, 10) + "_i64"
 	}
 	options := fmt.Sprintf("RunOptions{shuffle_seed:%s,fail_fast:%t,parallelism:%d,repeat:%d}", seed, config.Run.FailFast, config.Run.Parallelism, config.Run.Repeat)
-	return strings.NewReplacer("__REQUEST__", request, "__OPTIONS__", options, "__FORMAT__", testCommandString(string(config.ReporterFormat)), "__SELECTIVE__", strconv.FormatBool(config.Filters.Selective()), "__EMPTY_SELECTION__", testCommandString(testcli.EmptySelectionMessage), "__EMPTY_STATUS__", strconv.Itoa(testcli.ExitEmptySelection), "__LIST_ONLY__", strconv.FormatBool(config.ListOnly)).Replace(testRunnerSource + testReportersSource)
+	noTests, noTestsStatus := config.NoTests(true)
+	return strings.NewReplacer("__REQUEST__", request, "__OPTIONS__", options, "__FORMAT__", testCommandString(string(config.ReporterFormat)), "__NO_TESTS__", testCommandString(noTests), "__NO_TESTS_STATUS__", strconv.Itoa(noTestsStatus), "__LIST_ONLY__", strconv.FormatBool(config.ListOnly)).Replace(testRunnerSource + testReportersSource)
 }
 
 func testCommandString(value string) string {

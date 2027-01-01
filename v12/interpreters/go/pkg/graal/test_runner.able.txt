@@ -62,9 +62,9 @@ fn test_cli_run()->void {
  discover_all(request) match {
   case err:Failure=>{test_cli_framework_error(err.message);test_cli_complete(2)},
   case descriptors:Array TestDescriptor=>{
-   if descriptors.len()==0 && __SELECTIVE__ {
-    if __LIST_ONLY__ {if __FORMAT__ == "json" {print("[]")}} else {if __FORMAT__ == "tap" {print("TAP version 13");print("1..0 # SKIP no tests match the filters")}}
-    test_cli_warn(__EMPTY_SELECTION__);test_cli_complete(__EMPTY_STATUS__)
+   if descriptors.len()==0 {
+    if __LIST_ONLY__ {if __FORMAT__ == "json" {print("[]")}} else {if __FORMAT__ == "tap" {print("TAP version 13");print("1..0 # SKIP no tests to run")}}
+    test_cli_warn(__NO_TESTS__);test_cli_complete(__NO_TESTS_STATUS__)
    }
    if __LIST_ONLY__ {
     if __FORMAT__ == "json" {print(test_cli_descriptors(descriptors))} else {
@@ -72,7 +72,6 @@ fn test_cli_run()->void {
     }
     test_cli_complete(0)
    }
-   if descriptors.len()==0 {if __FORMAT__ == "tap" {print("TAP version 13");print("1..0 # SKIP no tests to run")} else {if __FORMAT__ != "json" {print("able test: no tests to run")}};test_cli_complete(0)}
    progress:=ProgressReporter({line=>print(line)})
    inner:Reporter:=if __FORMAT__ == "progress" {progress} else {DocReporter({line=>print(line)})}
    reporter:=TestCliReporter{inner,failed:0,framework_errors:0,index:0}

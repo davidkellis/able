@@ -173,9 +173,18 @@ func TestGraalTestCommandRestoresProfile(t *testing.T) {
 }
 func TestGraalTestCommandEmptyAndInvalidOptions(t *testing.T) {
 	root := t.TempDir()
-	out := requireTestCommand(t, root, "--list")
-	if !strings.Contains(out, "no test modules") {
-		t.Fatal(out)
+	none := "able test: no test files found; their names end in .test.able or .spec.able"
+	for _, args := range [][]string{nil, {"--list"}} {
+		if out, stderr, code := executeTestCommand(t, root, args...); code != 3 || out != "" || stderr != none+" (--allow-empty accepts that)\n" {
+			t.Fatalf("%v: exit %d, %q, %q", args, code, out, stderr)
+		}
+		if out, stderr, code := executeTestCommand(t, root, append(args, "--allow-empty")...); code != 0 || out != "" || stderr != none+"\n" {
+			t.Fatalf("%v --allow-empty: exit %d, %q, %q", args, code, out, stderr)
+		}
+	}
+	hollow := testSelectionWorkspace(t, map[string]string{"a.test.able": "import able.spec.*\nfn helper() -> i32 { 1 }\n"})
+	if out, stderr, code := executeTestCommand(t, hollow); code != 3 || out != "" || stderr != "able test: the test files hold no tests (--allow-empty accepts that)\n" {
+		t.Fatalf("files without tests: exit %d, %q, %q", code, out, stderr)
 	}
 	for _, args := range [][]string{{"--repeat", "0"}, {"--format", "bad"}, {"--unknown"}} {
 		_, _, code := executeTestCommand(t, root, args...)

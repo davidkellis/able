@@ -29,4 +29,5 @@ type Config struct {
 	ListOnly       bool
 	DryRun         bool
 	Compiled       bool
+	AllowEmpty     bool // a run without tests succeeds
 }
