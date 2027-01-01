@@ -6,19 +6,9 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 
 ## Contradictions
 
-- **Keywords as names.** Section 2 forbids it, but the stdlib has methods named
-  `match`, `union`, `or` and `spawn`. Now: allowed for functions, methods and
-  packages only.
-- **`1e10` as text.** 6.12.0 shows `1e10`; 14.1.7 requires plain decimal below
-  1e16. Now: 14.1.7.
 - **`Shl C I for I`.** 14.1.4 gives several implementations, 10.2.5 calls method
   calls on them ambiguous. Now: argument types select.
 - **`Zeroable` in 10.2.4** clashes with the kernel's `Numeric.zero`.
-- **4.5.2** marks `Point { ...origin_f64, x: 5 }` as an error, but 6.1.1 lets
-  `5` be an f64. Now: accepted.
-- **10.1.2 and 7.1.5** disagree on free type names in an interface's signatures.
-  Now: they are generic parameters of the method.
-- **10.2.6** derives for a struct without fields, which 4.5.1 makes a singleton.
 - **13.6** describes installing the stdlib on first use, 13.6.3 an error.
 
 - **`builder` in 7.6.3** is written without `=>`.
@@ -28,25 +18,13 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 
 ## Silent or ambiguous
 
-- Unions that contain themselves: `union Json = i32 | Array Json` works, `union T1 =
-  T1 | i32` is rejected. The spec has no sentence on it.
-
-- A value several members of a union could hold (`i16` into `i32 | i64`).
-  Now: the narrowest member that fits, then the one of the same signedness.
 - `Channel.try_recv(cb)` on a closed, drained channel. Now: raises.
 - `!` and `!!` on a `void` operand. Now: accepted; `or` is refused (11.2.4).
-- `n := 0; print(n); n += 7_i64`: the later use makes `n` an i64. Is the
-  earlier read one too? Now: yes, the binding has one type.
-- The literal in `x * x + 1` when `x * x` is a type parameter bound to
-  `Numeric`. Now: converted to that type.
 - `:=` in a later `def` of a dynamic package: may it redefine a variable?
 - `if @ > 2 { ... }`: is it one placeholder lambda? Now: rejected.
 - `Channel String |> new(2)`: does a pipe reach a static method? Now: no.
 - `Apply` for functions whose arity is not one.
 - A trailing lambda on a new line inside parentheses (6.9).
-- `Holder { ...h, v: p }` where `h` captured an implementation (10.3.6): does the
-  copy keep it or select anew? Now: keeps it.
-- Does an implementation for `union Opt T = nil | T` apply to `?T`? Now: no.
 - Does `match` on a `Future T` use the value view (12.3.2)? Now: no.
 - `xs.group_by(f)[key]` needs `import able.collections.hash_map`, since the
   kernel declares `HashMap` but its `Index` and its methods live there (13.5).
@@ -56,13 +34,8 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - An implementation at home is visible only if the interface's package is among
   the module's dependencies (13.5). Is that condition wanted, or should a home
   implementation always be visible?
-- May a type-qualified function (`Type.name(...)`) share its name with a field?
-  Now: yes, since receiver syntax never finds it (9.4).
 - Does an empty `[]` argument take its element type from another argument's
   annotated lambda (6.1.7, 7.1.4)? Now: it needs an annotation.
-- Two wildcard imports that bring aliases of the same name for one type
-  (`type Id = i32` in both packages): is a use of it an error (13.4)? Now: no, unless the
-  types differ or the aliases have type parameters.
 - 14.2.2 writes `Result Regex RegexError`, but `Result` takes one parameter (4.6).
 - `a..b` over a user type with a `Range` implementation: 14 suggests it, 8.2.5
   allows integers only. Now: integers only.
@@ -70,11 +43,12 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - 17.2 does not say how test filters match, nor the exit code of an empty selection.
 - `e as Cat` where a raised struct has a `Cat` field named `value` (6.3.5 E2).
   Now: accepted, then fails when it runs.
-- `1__0`: 6.1.1 allows it, 6.9 ("between digits") does not. Now: rejected.
 - 17.2 lists test exit codes 0, 1 and 2; a selection that matches no test exits
   with 3.
 - May a manifest name be dotted (`bench.x`)? Now: yes.
-- Two visible unnamed implementations (13.5): reported where used, or always?
+- Two imported packages that each have an unnamed implementation for one
+  interface and type: an error where it is used, or always (13.5 reads like
+  always)? Now: where it is used, as for names from two wildcard imports (13.4).
 - A bound inside a blanket named implementation under an outer `using`
   (10.3.5). Now: the unnamed implementation.
 - `f := task` without an annotation (12.3.3) keeps the handle.
@@ -83,7 +57,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - Import cycles: rejected, not mentioned.
 - `5..4` counts down (8.2.5), not mentioned.
 - Does `[]` in one branch of `if` or `match` take the other branch's type?
-- `u128 + i32` gives `u128` (6.3.2), though an `i32` may be negative.
 - Character classes on multi-scalar clusters in grapheme mode. Now: every scalar
   must be in the class.
 - `future_yield` outside a task: rejected only where certain (package level and
@@ -96,13 +69,9 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - May run-time code that imports nothing call a method of a non-kernel interface
   (`xs.map(f)` of `Enumerable`) on a value it is given (13.5)? Now: "missing
   field", as the interface's package is not among its dependencies.
-- 6.3.2: "the compiler may keep the unsigned width" for `u128` with `i32`: keep or
-  drop the sentence? Now: a compile-time error, as a negative value would be wrong.
 - The texts `<Channel>`, `<Mutex>`, `<Package>` and `<interface Iterator>` of
   values without `Display` (6.12.0), and `Name { ... }` for a value reached
   again inside its own text (added 2026-12-29 without review).
-- `!`, `!!` and `or` pass the expected type on to their operand
-  (`port: u16 := parse(8080)!`); 7.1.4 does not say so. Now: they do.
 - `using ByLast` around a call with `using Desc`, where `Desc` itself needs an
   `Ord`: which one does it build on (10.3.5)? Now: the unnamed one inside a scope,
   `ByLast` when both stand at one call.

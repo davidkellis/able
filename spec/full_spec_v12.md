@@ -173,7 +173,7 @@ Defines how raw text is converted into tokens.
 
 *   **Character Set:** UTF-8 source files are recommended.
 *   **Identifiers:** Start with a letter (`a-z`, `A-Z`) or underscore (`_`), followed by letters, digits (`0-9`), or underscores. Typically `[a-zA-Z_][a-zA-Z0-9_]*`. Identifiers are case-sensitive. Package/directory names mapping to identifiers treat hyphens (`-`) as underscores. The identifier `_` is reserved as the wildcard pattern (see Section [5.2.2](#522-wildcard-pattern-_)) and for unbound type parameters (see Section [4.4](#44-reserved-identifier-_-in-types)). The tokens `@` and `@n` (e.g., `@1`, `@2`, ...) are reserved for expression placeholders and cannot be used as identifiers.
-*   **Keywords:** Reserved words that cannot be used as identifiers: `fn`, `struct`, `union`, `interface`, `impl`, `derive`, `methods`, `type`, `package`, `import`, `dynimport`, `using`, `extern`, `prelude`, `private`, `Self`, `do`, `return`, `if`, `elsif`, `else`, `or`, `while`, `for`, `in`, `match`, `case`, `as`, `breakpoint`, `break`, `raise`, `rescue`, `ensure`, `rethrow`, `spawn`, `nil`, `void`, `true`, `false`. `rule` and `each` are not reserved: they have a meaning only in a derive rule (§10.2.7).
+*   **Keywords:** Reserved words that cannot be used as identifiers: `fn`, `struct`, `union`, `interface`, `impl`, `derive`, `methods`, `type`, `package`, `import`, `dynimport`, `using`, `extern`, `prelude`, `private`, `Self`, `do`, `return`, `if`, `elsif`, `else`, `or`, `while`, `for`, `in`, `match`, `case`, `as`, `breakpoint`, `break`, `raise`, `rescue`, `ensure`, `rethrow`, `spawn`, `nil`, `void`, `true`, `false`. `rule` and `each` are not reserved: they have a meaning only in a derive rule (§10.2.7). The name of a function, method or package may be a keyword, because after a dot nothing else can be meant: `regex.match(text)`, `a.union(b)`. Variables, parameters, fields and types may not (`match := 3` is a syntax error), and without the dot the word keeps its own meaning.
 *   **Reserved Tokens (non-identifiers):** `@` and numbered placeholders `@n` (e.g., `@1`, `@2`, ...), used for expression placeholder lambdas.
 *   **Operators:** Symbols with specific meanings (See Section [6.3](#63-operators)). Includes assignment/declaration operators `:=` and `=`.
 *   **Literals:** Source code representations of fixed values (See Section [4.2](#42-primitive-types) and Section [6.1](#61-literals)).
@@ -558,9 +558,11 @@ Semantics:
     Point T := struct { x: T, y: T }
     p_i32 := Point i32 { x: 1, y: 2 }
     origin_f64 := Point f64 { x: 0.0, y: 0.0 }
+    n: i32 := 5
 
-    Point { ...p_i32, x: 10 }      ## OK (T inferred as i32)
-    Point { ...origin_f64, x: 5 }   ## Error: mismatched type arguments
+    Point { ...p_i32, x: 10 }       ## OK (T inferred as i32)
+    Point { ...origin_f64, x: 5 }   ## OK: the literal 5 adopts f64 (§6.1.1), so x is 5.0
+    Point { ...origin_f64, x: n }   ## Error: mismatched type arguments, n is an i32
     ```
 3.  **Evaluation order:** Entries evaluate left-to-right. Each spread expression runs once and copies its fields into the accumulating result before later spreads/overrides run. Field expressions (`field: expr`) evaluate after all earlier spreads in the literal body.
 4.  **Overwrite rules:** Later sources overwrite earlier sources field-by-field. Explicit field clauses (including shorthand `field`) override whatever value the same field had from prior spreads.
@@ -668,6 +670,7 @@ union UnionTypeName [GenericParamList] = VariantType1 | VariantType2 | ... | Var
 -   **`=`**: Separator.
 -   **`VariantType1 | VariantType2 | ...`**: List of one or more variant types separated by `|`.
     -   Each `VariantType` must be a pre-defined, valid type name (e.g., primitive, struct, another union, generic type application, or interface type).
+    -   A union may contain itself inside another type, as JSON does: `union Json = i32 | Array Json`. Containing itself directly, or through other unions only, is a compile-time error (`union Loop = Loop | i32`): "a Loop is a Loop or a number" says nothing about its values.
 
 ##### Examples
 ```able
@@ -758,6 +761,12 @@ opt_nothing: Option i32 = nil
 
 val: IntOrString = 100
 val2: IntOrString = "hello"
+
+## Several members could hold a number of another type: the narrowest member
+## that holds all its values is taken, then the one of the same signedness
+small := 5_i16
+n: i32 | i64 = small      ## an i32
+b: u32 | i32 = small      ## an i32
 
 ## Constructing payload-bearing variants
 shape1: Shape = Circle { radius: 2.0 }
@@ -1067,12 +1076,16 @@ label := if c { 1 } else { "one" }   ## i32 | String
 label = 2                            ## OK
 ```
 
-A binding declared from an unsuffixed numeric literal, or a literal-only expression (§6.1.1), takes its type from its first later assignment or compound assignment with a numeric value the literal fits; without one it has the literal's default type. After that the type is fixed as above:
+A binding declared from an unsuffixed numeric literal, or a literal-only expression (§6.1.1), takes its type from its first later assignment or compound assignment with a numeric value the literal fits; without one it has the literal's default type. After that the type is fixed as above. The binding has this one type from its declaration on, also where it is read before that assignment:
 
 ```able
 n := 0          ## pending: the literal decides nothing yet
 n += 7_i64      ## n is i64 (0 fits i64)
 n = "x"         ## error: n is i64
+
+total := 0                      ## an i64 from here on, because of the last line
+print(total)
+total += 5_000_000_000_i64
 ```
 
 An unannotated declaration from `nil` is a compile-time error, since it would declare a binding that can only hold `nil`: write `found: ?Item := nil`.
@@ -1398,7 +1411,7 @@ Literals are the source code representation of fixed values.
 
 #### 6.1.1. Integer Literals
 
--   **Syntax:** A sequence of digits `0-9`. Underscores `_` can be included anywhere except the start/end for readability and are ignored. Prefixes `0x` (hex), `0o` (octal), `0b` (binary) are supported.
+-   **Syntax:** A sequence of digits `0-9`. A single underscore `_` may stand between two digits for readability and is ignored (`1_000`); two in a row are an error (`1__0`, usually a typing mistake). Prefixes `0x` (hex), `0o` (octal), `0b` (binary) are supported.
 -   **Type:** An unsuffixed integer literal with no resolving context defaults to `i32`. This v12 default is fixed and is not configurable. A resolving numeric context may adopt the literal when it fits, as defined below. Type suffixes can explicitly specify the type: `_i8`, `_u8`, `_i16`, `_u16`, `_i32`, `_u32`, `_i64`, `_u64`, `_i128`, `_u128`.
 -   **Examples:** `123`, `0`, `1_000_000`, `42_i64`, `255_u8`, `0xff`, `0b1010_1111`, `0o777_i16`.
 -   **Range:** A suffixed literal must fit its suffix type; otherwise it is a compile-time error (`129_i8`: `"literal 129 does not fit in i8"`).
@@ -1445,10 +1458,12 @@ Literals are the source code representation of fixed values.
         k: i64 := 1 .<< 40        ## 1 adopts i64 from the annotation; 40 is a count
         small: i8 := -128         ## negative literal fits i8
         ```
-4.  **Flow into generics:** An unsuffixed literal argument of a generic call stays pending until inference binds the parameter (§7.1.4), then adopts the bound type and must fit. Inside generic code, an unsuffixed literal adopts a type parameter `T` (as an operand next to a `T` value, or from an expected type `T`) only when `T` is bounded by `Numeric` (§14.1.4); otherwise `T` is not a numeric context and the other rules apply. There is no promotion between `T` and other types, so a float literal also adopts `T`. Whether the literal fits is an obligation of each instantiation, checked where `T` is bound, like a where-clause obligation (§9.5); a binding made at run time (§6.10) checks it when the binding is made.
+4.  **Flow into generics:** An unsuffixed literal argument of a generic call stays pending until inference binds the parameter (§7.1.4), then adopts the bound type and must fit. Inside generic code, an unsuffixed literal adopts a type parameter `T` (as an operand next to a `T` value, or from an expected type `T`) only when `T` is bounded by `Numeric` (§14.1.4), also beside an expression of type `T` such as `x * x`; otherwise `T` is not a numeric context and the other rules apply. There is no promotion between `T` and other types, so a float literal also adopts `T`. Whether the literal fits is an obligation of each instantiation, checked where `T` is bound, like a where-clause obligation (§9.5); a binding made at run time (§6.10) checks it when the binding is made.
     ```able
     fn bump<T>(x: T) -> T where T: Numeric { x + 1000 }
     bump(5_i64)    ## 1005
+    fn square_plus_one<T: Numeric>(x: T) -> T { x * x + 1 }
+    square_plus_one(1.5)   ## 3.25: the 1 is a T, here an f64
     # bump(5_u8)   ## Error at this call: literal 1000 does not fit in u8
     ```
 5.  **Implicit widening contexts:** Assigning or passing an integer literal to a wider integer type (e.g., literal `5` to `i64`, literal `200` to `u32`) is always allowed as long as the literal fits. Able does **not** automatically narrow; when a narrower type is required, ensure the literal fits exactly or add an explicit conversion helper.
@@ -1626,7 +1641,7 @@ Operators are evaluated in a specific order determined by precedence (higher bin
         3.  **Integer-only rules (both operands are integers):**
             -   Identical signedness ⇒ promote both to the wider width while keeping signedness (e.g., `i16 + i64` → `i64`).
             -   Mixed signed/unsigned ⇒ promote both to the smallest signed type that can represent both ranges. Only the unsigned operand needs an extra bit, for the sign: compute `needed_bits = max(width(signed), width(unsigned) + 1)` and choose the smallest signed type of at least `needed_bits`. So `i64` with `u8`, `u16` or `u32` stays `i64`, `i32` with `u8` or `u16` stays `i32`, `i32` with `u32` gives `i64`, `i8` with `u16` gives `i32`, and `i64` with `u64` gives `i128`. If no built-in width suffices, emit a compile-time error requesting an explicit big-int implementation or narrowing cast.
-            -   When the unsigned operand already subsumes the signed range (e.g., `u128` with `i32`), the compiler may keep the unsigned width to avoid unnecessary sign changes. Otherwise the signed rule above applies.
+            -   So `u128` with a signed operand is an error: the signed operand may be negative, and no built-in type holds every possible result. Cast one of them first: `a + (b as u128)`, which fails when `b` is negative (§6.3.5). An unsuffixed literal adopts `u128`, so `a + 1` needs nothing.
         4.  **Result type:** Arithmetic expressions evaluate to the promoted type. Assigning the result to an even wider type is allowed; narrowing to a smaller type requires an explicit conversion helper.
         5.  **Examples:**
             ```able
@@ -1729,6 +1744,7 @@ Operators are evaluated in a specific order determined by precedence (higher bin
     - If the RHS is not callable, this is an error. If the callable expects more args than supplied, the result is a partial application; if too many are supplied, it is an error.
     - Placeholders (`@`, `@n`) remain available to build RHS callables concisely; bare `@` is equivalent to `@1`. The RHS can be any expression yielding a callable—parentheses are not required.
     - Examples: `x |> (@ + 1)` applies the unary lambda to `x`; `5 |> add` yields a partial expecting the second argument; `5 |> @ * @ |> @ + @` applies successive placeholder lambdas and yields `50`.
+    - A function of a type is a callable like any other: `"Ann" |> User.new` is `User.new("Ann")`.
 *   **Low-precedence Pipe (`|>>`)**: Identical semantics to `|>` but with lower precedence than assignment. Useful for post-processing an assignment’s value without extra parentheses:
     - `a = 5 |>> print` parses as `(a = 5) |>> print`, performs the assignment, then pipes the resulting value to `print`.
 
@@ -2116,7 +2132,7 @@ This section defines source comments and identifier rules.
     -   letter = Unicode letters (categories Lu, Ll, Lt, Lm, Lo, Nl) or `_`
     -   digit  = Unicode decimal digits (category Nd)
 -   No normalization is applied; different Unicode sequences are distinct identifiers.
--   Keywords are reserved and cannot be used as identifiers.
+-   Keywords are reserved and cannot be used as identifiers, except as the names of functions, methods and packages (§2).
 
 #### Statement Termination and Line Joining
 
@@ -2132,7 +2148,7 @@ This section defines source comments and identifier rules.
 
 -   Integer bases: decimal, binary `0b...`, octal `0o...`, hexadecimal `0x...`.
 -   Leading zero in a decimal literal is acceptable and does not imply octal.
--   Underscores `_` are permitted as digit separators between digits; not allowed at the start or end of the literal, nor adjacent to base prefixes or type suffixes.
+-   A single underscore `_` is permitted as a separator between two digits; two in a row are not (`1__0`), nor is one at the start or end of the literal, nor adjacent to base prefixes or type suffixes.
 -   Type suffixes are allowed and use the form `_<kind>` (e.g., `_i64`, `_u16`, `_i128`, `_u128`). The suffix determines the literal's type; otherwise, type is from context.
 -   Floating-point literals support decimal forms (with optional exponent). Hexadecimal float forms are not recognized. No special `NaN` or `Inf` tokens.
 
@@ -2481,7 +2497,7 @@ type MutexHandle = i64
 - `print(value: _) -> void` — formatting rules:
   - `string`: printed as-is
   - `i32`/`i64`/`i128`: decimal representation
-  - `f32`/`f64`: shortest decimal representation (e.g. `3.14`, `1e10`); non-finite values print as `inf`, `-inf` and `NaN`
+  - `f32`/`f64`: shortest decimal representation, written in full below `1e16` (e.g. `3.14`, `10000000000.0` for `1e10`, `1e16`; §14.1.7); non-finite values print as `inf`, `-inf` and `NaN`
   - `bool`: `true` or `false`
   - `char`: the character itself
   - `nil`: `nil`
@@ -2775,6 +2791,12 @@ fn process(x: i32) -> String {
 
 - Generic parameters in `fn` definitions may be omitted at call sites; the compiler infers them from argument types and, when needed, the expected return type at the call site.
 - The expected type may come from assignment targets, explicit type annotations, return positions (explicit `return` or implicit final-expression returns), or argument positions. This expected type participates in generic inference for the call expression so chained calls (e.g., `iter.collect()`) can infer their output type from the enclosing context.
+- **Through `!`, `!!` and `or`:** These pass the expected type on to their operand: where a `u16` is expected, `!` and `!!` expect an operand that gives a `u16` or a failure, and so does the left side of `or`.
+  ```able
+  fn check<T>(n: T) -> !T { n }
+  port: u16 := check(8080)!          ## T is u16
+  small: u8 := check(8) or { 3 }     ## T is u8
+  ```
 - **Argument positions:** When a generic call is an argument of an enclosing call, its expected type is the enclosing callee's parameter type at that position, after substituting the enclosing call's explicit type arguments, its receiver's type arguments, and the type arguments bound by earlier arguments. If that parameter type still mentions an unbound type parameter of the enclosing call, the enclosing call's own expected type binds it for this purpose, where it can (`b: Box u8 := same(box(1))`). The argument is inferred without an expected type if a parameter is open after that, or if the enclosing call is overloaded and the candidates remaining after arity filtering (§7.7) do not all have the same parameter type at that position. Type parameters of two calls are never solved together.
 - **Open calls:** A generic call without written type arguments whose type arguments come from unsuffixed literals alone, such as `box(1)`, is as open as they are, however deep they stand. So is a struct literal like `Box { v: 1 }`, a member or method of such a value, and an `if`, `match` or `do` that results in one. Like a literal (§6.1.1, rule 4), it takes the type that its surroundings need and has the default types otherwise. Needed types come from
   - the expected type, through any number of nested calls, pipes and method calls;
@@ -3847,6 +3869,14 @@ Within a `methods TypeName { ... }` block:
     *   Exported symbol is `TypeName.function_name` (TypeName = the base nominal name; generic arguments are ignored for the symbol).
     *   Called only with type qualification: `TypeName.function_name<T>(...)` or `pkg.TypeName.function_name<T>(...)`. The qualifier never carries type arguments; they follow the function name with angle brackets.
     *   Never participates in method-call sugar/UFCS because the first parameter is not `Self`.
+    *   May share its name with a field of the type. The two are written differently: a value has the field, the type has the function.
+        ```able
+        struct Box { size: i32 }
+        methods Box { fn size() -> i32 { 42 } }
+        b := Box { size: 1 }
+        b.size        ## 1
+        Box.size()    ## 42
+        ```
 
 ### 9.3. Example: `methods` block for `Address`
 
@@ -4029,7 +4059,7 @@ interface InterfaceName [GenericParamList] for SelfTypePattern [where <Constrain
 
 -   **`interface`**: Keyword.
 -   **`InterfaceName`**: The identifier naming the interface (e.g., `Display`, `Mappable`).
--   **`[GenericParamList]`**: Optional space-delimited generic parameters for the interface itself (e.g., `T`, `K V`). Constraints use `Param: Bound` inline or in the `where` clause. Free type names of the short form (`T`, `K1`) inside the signature list implicitly become parameters when no list is provided (see §7.1.5).
+-   **`[GenericParamList]`**: Optional space-delimited generic parameters for the interface itself (e.g., `T`, `K V`). Constraints use `Param: Bound` inline or in the `where` clause. A free type name of the short form (`A`, `K1`) in a signature that is neither one of these nor part of the self type pattern is a type parameter of that method (§7.1.5), with a type of its own at each call: `interface Printer for T { fn show(self: Self, x: A) -> A }` allows `p.show(3)` and `p.show("hi")`.
 -   **`for`**: Keyword introducing the self type pattern (mandatory in this form).
 -   **`SelfTypePattern`**: Specifies the structure of the type(s) that can implement this interface. This defines the meaning of `Self` (see Section [10.1.3](#1013-self-keyword-interpretation)).
     *   **Concrete Type:** `TypeName [TypeArguments]` (e.g., `for Point`, `for Array i32`).
@@ -4058,7 +4088,7 @@ interface InterfaceName [GenericParamList] [where <ConstraintList>] {
 ```
 
 -   This form omits the `for SelfTypePattern` clause.
--   **`[GenericParamList]`**: Optional space-delimited generic parameters for the interface itself. Constraints use `Param: Bound` inline or in the `where` clause. When omitted, Able infers generics from free type names of the short form inside the signature list (mirroring §7.1.5).
+-   **`[GenericParamList]`**: Optional space-delimited generic parameters for the interface itself. Constraints use `Param: Bound` inline or in the `where` clause. Free type names in the signatures are type parameters of their method, as in form 1.
 -   **`[where <ConstraintList>]`**: Optional clause for specifying constraints on `GenericParamList`.
 -   **Semantics:**
     *   The `Self` type within the `FunctionSignatureList` refers directly to the concrete type that implements the interface.
@@ -4332,6 +4362,7 @@ When multiple `impl` blocks could apply to a given type and interface, Able uses
   noisy: Noise := pet        ## the implementation of Pet
   (Dog {}).noise()           ## error: Dog has no method noise
   ```
+- `impl<T> Tag for ?T` is the implementation for every optional type, in each of its spellings (`?i32`, `nil | i32`). A union of one's own with the same members is a type of its own: with `union Opt T = nil | T`, an implementation for `Opt T` does not apply to a `?i32`, nor the other way round.
 
 **Specificity ordering (strongest → weakest)**
 1. **Concrete target beats generic target**
@@ -4414,6 +4445,8 @@ impl Ord for Point {
   }
 }
 ```
+
+A struct without fields derives in the same way: its one value equals itself (`derive Clone, Default, Ord for Empty`).
 
 The code is written at compile time. It costs what the written implementation costs, and there is no reflection. It calls the implementations of the fields through their interfaces (`Hash.hash(self.x, hasher)`), so local functions with the same names do not affect it.
 
@@ -4568,7 +4601,7 @@ fn main() {
 
 -   A field uses its own implementation, written or derived.
 -   A type may derive some interfaces and implement others by hand.
--   For one interface and one target there is one unnamed implementation in a scope (§13.5). A `derive` beside an `impl` of the same interface, or listing an interface twice, is a duplicate, as two `impl`s are. `Eq` includes `PartialEq`: `derive Eq, PartialEq for T` is the same as `derive Eq for T`.
+-   For one interface and one target there is one unnamed implementation in a scope (§13.5). A second one in the same package is a compile-time error where it is declared, also when nothing uses it. A `derive` beside an `impl` of the same interface, or listing an interface twice, is a duplicate, as two `impl`s are. `Eq` includes `PartialEq`: `derive Eq, PartialEq for T` is the same as `derive Eq for T`.
 -   A further one needs a name, and is used when it is selected (§10.3.3). A named `derive` has one interface.
 
 ```able
@@ -5080,7 +5113,7 @@ emails.contains(alice2)                    ## still by email, wherever it is cal
 ```
 
 -   **Capture:** When a struct literal is evaluated for a struct whose declaration has bounds (`struct HashSet T where T: Hash + Eq`), the implementations selected for those bounds at the literal are stored with the new value. Inside `HashSet.new() using ByEmailEq, ByEmailHash`, the literal's `T: Eq` is `new`'s own bound, so it is `ByEmailEq`.
--   **Use:** In a method called on such a value (`self`), obligations on the struct's type parameters from the struct's own bounds are satisfied by the value's stored implementations, not by the caller's scope. Copies, arguments, returns and storage keep the stored choice.
+-   **Use:** In a method called on such a value (`self`), obligations on the struct's type parameters from the struct's own bounds are satisfied by the value's stored implementations, not by the caller's scope. Copies, arguments, returns and storage keep the stored choice: `emails.clone()` still compares by email. So does a functional update: `Holder { ...h, v: p }` has the implementations of `h` (§4.5.2).
 -   **Not part of the type:** A `HashSet User` built by email and one built with the implicit implementations have the same type. A method that combines two values (`a.union(b)`) uses the receiver's implementations.
 -   Map literals (§6.1.9) and other constructions that are not calls use the implicit implementations of their scope, including any `using` designation.
 
@@ -6645,6 +6678,20 @@ interface Shr Shift Result for Self { fn shr(self: Self, amount: Shift) -> Resul
 - `.~` → `Not`
 
 Implementers pick whatever `Result`/`Shift` types make sense (often `Self`/`u32`), but all operands must be concrete types.
+
+A type may implement one of these interfaces several times, for different types on the right. The right operand's type selects the implementation:
+
+```able
+impl Mul i64 Money for Money {
+  fn mul(self: Self, n: i64) -> Money { Money { cents: self.cents * n } }
+}
+impl Mul f64 Money for Money {
+  fn mul(self: Self, rate: f64) -> Money { Money { cents: ((self.cents as f64) * rate) as i64 } }
+}
+price := Money { cents: 200 }
+price * 2_i64     ## Money { cents: 400 }
+price * 1.5       ## Money { cents: 300 }
+```
 
 `Numeric` names the types with same-type arithmetic and identities, so generic numeric code needs one bound:
 
