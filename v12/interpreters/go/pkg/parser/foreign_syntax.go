@@ -135,8 +135,9 @@ func foreignSyntax(source []byte, at, end uint) (string, uint) {
 		if match := unionBar.FindSubmatchIndex(line); match != nil && bytes.HasSuffix(bytes.TrimSpace(plain[:start]), []byte("=")) {
 			return "no `|` stands before the first member of a union", start + uint(match[2])
 		}
-		if match := lambdaLine.FindSubmatchIndex(line); match != nil && bytes.HasSuffix(bytes.TrimSpace(plain[:start]), []byte(")")) {
-			return "a trailing lambda starts on the line where its call ends: `xs.map(...) { x => ... }`", start + uint(match[2])
+		next := min(start+uint(len(line))+1, size)
+		if match := lambdaLine.FindSubmatchIndex(plain[next:]); match != nil && bytes.HasSuffix(bytes.TrimSpace(line), []byte(")")) {
+			return "a trailing lambda starts on the line where its call ends: `xs.map(...) { x => ... }`", next + uint(match[2])
 		}
 		for _, form := range foreignForms {
 			if match := form.pattern.FindSubmatchIndex(line); match != nil {
