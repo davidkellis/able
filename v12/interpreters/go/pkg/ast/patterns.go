@@ -40,6 +40,7 @@ type StructPatternField struct {
 	Pattern        Pattern        `json:"pattern"`
 	Binding        *Identifier    `json:"binding,omitempty"`
 	TypeAnnotation TypeExpression `json:"typeAnnotation,omitempty"`
+	Tests          bool           `json:"-"` // see TypedPattern
 }
 
 func NewStructPatternField(pattern Pattern, fieldName *Identifier, binding *Identifier, typeAnnotation TypeExpression) *StructPatternField {
@@ -80,6 +81,9 @@ type TypedPattern struct {
 
 	Pattern        Pattern        `json:"pattern"`
 	TypeAnnotation TypeExpression `json:"typeAnnotation"`
+	// Tests is set where the pattern tests for the type and converts nothing
+	// (MarkPatternTests).
+	Tests bool `json:"-"`
 }
 
 func NewTypedPattern(pattern Pattern, typeAnnotation TypeExpression) *TypedPattern {
@@ -102,6 +106,7 @@ func NamedTypePattern(name *Identifier, generic bool, positional int) Pattern {
 		typ := Ty(name.Name)
 		SetSpan(typ, name.Span())
 		pattern = NewTypedPattern(NewWildcardPattern(), typ)
+		MarkPatternTests(pattern, true)
 	}
 	SetSpan(pattern, name.Span())
 	return pattern

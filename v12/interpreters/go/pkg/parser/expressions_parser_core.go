@@ -623,6 +623,9 @@ func (ctx *parseContext) declarationElse(node, leftNode *sitter.Node, operator a
 		ast.NewMatchClause(ast.NewWildcardPattern(), body, nil),
 	})
 	check.DeclarationElse = true
+	if ast.UntypedNumber(right) {
+		ast.MarkPatternTests(pattern, false) // the literal takes the annotation's type
+	}
 	annotateExpression(check, elseNode)
 	checked := ast.NewBlockExpression([]ast.Statement{
 		ast.NewAssignmentExpression(ast.AssignmentDeclare, ast.ID(name), right),

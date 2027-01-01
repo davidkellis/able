@@ -95,6 +95,7 @@ func (g *gen) fieldWhole(field *ast.StructPatternField) ast.Pattern {
 	whole := g.wholePatterns[field]
 	if whole == nil {
 		whole = ast.NewTypedPattern(field.Binding, field.TypeAnnotation)
+		whole.Tests = field.Tests
 		ast.SetSpan(whole, field.Span())
 		if g.wholePatterns == nil {
 			g.wholePatterns = map[*ast.StructPatternField]*ast.TypedPattern{}

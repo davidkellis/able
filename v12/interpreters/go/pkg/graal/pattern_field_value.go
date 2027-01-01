@@ -151,7 +151,7 @@ func (g *gen) emitFieldTypedPattern(p *ast.TypedPattern, typ valType, miss strin
 	done := g.fresh("field_typed")
 	for _, target := range patternAlternatives(typ) {
 		actuals := []valType{target}
-		if target.numeric() {
+		if target.numeric() && !p.Tests {
 			for _, primitive := range fieldPatternPrimitives() {
 				if numericPatternWidening(primitive, target) {
 					actuals = append(actuals, primitive)

@@ -64,7 +64,7 @@ func (c *Checker) checkClauseReachability(env *Environment, r *clauseReachabilit
 		}
 		switch {
 		case !possible:
-			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: pattern can never match a value of type %s%s", typeName(r.subject), taskNote(nil, r.subject)), Node: clause.Pattern})
+			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: pattern can never match a value of type %s%s%s", typeName(r.subject), taskNote(nil, r.subject), c.numberTestHint(clause.Pattern, r.subject)), Node: clause.Pattern})
 		case !stillReachable:
 			diags = append(diags, Diagnostic{Message: "typechecker: unreachable clause: earlier clauses already match these values", Node: clause.Pattern})
 		}
@@ -192,7 +192,7 @@ func (c *Checker) patternMayMatch(env *Environment, pattern ast.Pattern, compone
 		if annotation == nil || isUnknownType(annotation) {
 			return true
 		}
-		if !c.typesMayOverlap(annotation, component) {
+		if pat.Tests && !c.numberHeld(component, annotation) || !c.typesMayOverlap(annotation, component) {
 			return false
 		}
 		return pat.Pattern == nil || c.patternMayMatch(env, pat.Pattern, component)

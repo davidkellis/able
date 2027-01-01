@@ -1515,5 +1515,9 @@
   {"id": "exec/05_02_01_clause_names_diag", "status": "seeded", "spec_sections": ["5.2.1", "8.1.2", "11.3"], "focus": "A capitalized name in a clause of match, match? or rescue names a type, or it is an error"},
   {"id": "exec/05_02_01_dynamic_clause_names", "status": "seeded", "spec_sections": ["5.2.1", "6.10"], "focus": "The same for code compiled at run time"},
   {"id": "exec/05_02_01_type_names_in_clauses", "status": "seeded", "spec_sections": ["5.2.1", "8.1.2"], "focus": "case Circle => tests for the type, for structs with fields, generic structs, unions, interfaces, aliases, Error and built-in types"},
-  {"id": "exec/05_02_01_dynamic_type_names_in_clauses", "status": "seeded", "spec_sections": ["5.2.1", "6.10"], "focus": "The same in code compiled at run time"}
+  {"id": "exec/05_02_01_dynamic_type_names_in_clauses", "status": "seeded", "spec_sections": ["5.2.1", "6.10"], "focus": "The same in code compiled at run time"},
+  {"id": "exec/05_02_07_typed_patterns_test", "status": "seeded", "spec_sections": ["5.2.7", "6.3.5.1", "8.1.2"], "focus": "case n: i64 takes no i32 of i32 | i64; if, else and as? test the same way; declarations, arguments and as convert; literals compare by value"},
+  {"id": "exec/05_02_07_typed_patterns_test_nested", "status": "seeded", "spec_sections": ["5.2.7", "5.2.3", "5.2.5"], "focus": "Typed patterns as tests in fields, elements, unions, aliases, generic code and loops"},
+  {"id": "exec/05_02_07_typed_patterns_test_diag", "status": "seeded", "spec_sections": ["5.2.8", "11.3"], "focus": "A test for a number type the value cannot have is impossible, and the message says how to convert"},
+  {"id": "exec/05_02_07_dynamic_typed_patterns_test", "status": "seeded", "spec_sections": ["5.2.7", "6.10"], "focus": "The rule for typed patterns in code compiled at run time"}
 ]

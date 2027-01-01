@@ -1,0 +1,34 @@
+package main
+
+## Typed patterns test and convert by the same rule in code compiled at run time
+## (spec 5.2.7).
+import able.std
+
+fn main() -> void {
+  p := dyn.def_package("numbers")!!
+  p.def {
+    struct P { v: i32 | i64 }
+    fn open(v) { v match { case n: i64 => `long ${n}`, case n: i32 => `short ${n}`, case _: f64 => "f64", case _ => "other" } }
+    fn closed(v: i32 | i64) -> String { v match { case n: i64 => `long ${n}`, case n: i32 => `short ${n}` } }
+    fn maybe(v: i32 | i64 | nil) -> String { v match { case n: ?i64 => `?i64 ${n}`, case n: i32 => "i32" } }
+    fn condition(v) { if n: i64 := v { `long ${n}` } else { "no" } }
+    fn leave(v: i32 | i64) -> String { n: i64 := v else { return "no" }; `long ${n}` }
+    fn cast(v: i32 | i64) -> ?i64 { v as? i64 }
+    fn force(v: i32 | i64) -> i64 { v as i64 }
+    fn convert(v: i32) -> i64 { n: i64 := v; n }
+    fn field(p: P) -> String { if P { v: i64 } := p { `long ${v}` } else { "no" } }
+    fn pair(v) { v match { case [_: i64, _: i32] => "long short", case [_: i32, _: i64] => "short long", case _ => "other" } }
+    fn run() -> void {
+      long: i32 | i64 := 2_i64
+      print(`${open(1)} ${open(2_i64)} ${open(1.5)} ${open("a")}`)
+      print(`${closed(1_i32)} ${closed(2_i64)} ${maybe(nil)} ${maybe(1_i32)} ${maybe(2_i64)}`)
+      print(`${condition(1)} ${condition(2_i64)} ${leave(1_i32)} ${leave(2_i64)}`)
+      print(`${cast(1_i32)} ${cast(2_i64)} ${force(1_i32)} ${convert(1)}`)
+      print(`${field(P { v: 1 })} ${field(P { v: long })} ${pair([1, long])}`)
+      if x: i64 := 5 { print(x) }
+    }
+  }!!
+  dynimport numbers.{run, closed, open}
+  run()
+  print(`${closed(3_i32)} ${closed(3_i64)} ${open(3)} ${open(3_i64)}`)
+}

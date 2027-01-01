@@ -56,6 +56,9 @@ func (c *Checker) refutableDeclarationDiagnostics(env *Environment, s *ast.Assig
 		if note == "" {
 			note = misfitLiteralNote(s.Right, annotation)
 		}
+		if note == "" {
+			note = c.numberTestHint(pattern, value)
+		}
 		return []Diagnostic{{
 			Message: fmt.Sprintf("typechecker: a value of type %s can never have type %s (spec 5.2.8)%s", typeName(value), typeName(annotation), note),
 			Node:    s.Left,
@@ -235,7 +238,7 @@ func (c *Checker) typedPatternWidens(env *Environment, pattern ast.Pattern, comp
 	if annotation == nil || isUnknownType(annotation) {
 		return false
 	}
-	if !c.typeAssignableInExpectedContext(component, annotation) {
+	if !c.typeAssignableInExpectedContext(component, annotation) || typed.Tests && !c.numberHeld(component, annotation) {
 		return false
 	}
 	return c.patternIrrefutable(env, typed.Pattern, annotation, value)
@@ -308,7 +311,7 @@ func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Patte
 		if to, ok := primitiveNumericTarget(annotation); ok {
 			// An i64 is never an i32 and an f64 never an f32: only widening
 			// (spec 6.3.2) converts between primitive number types.
-			return annotation, !typeAssignable(from, to)
+			return annotation, !typeAssignable(from, to) || typed.Tests && !sameType(from, to)
 		}
 	}
 	switch rhs.(type) {

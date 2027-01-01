@@ -17,11 +17,6 @@ decided yet. "Now" is what the JVM implementation does.
 - `package.yml` (13.3): `build_dependencies` and `workspace`, and `registry`,
   `features` and `optional` of a dependency, are read but not described. Should
   they be described or refused until they mean something?
-- Widening in typed patterns (5.2.7, 5.2.8 against the widening of 6.3): a typed
-  pattern also matches a narrower number, so for `v: i32 | i64` the clause
-  `case n: i64` takes an `i32` too, and a later `case n: i32` is unreachable. A
-  value behind an interface is matched by its exact type. Should a typed pattern
-  on a union match only the member it names? Now: it widens.
 - Two clauses with the same literal (`case 3 => 1, case 3 => 2`): an error like
   other unreachable clauses (8.1.2)? Now: accepted, the first one wins.
 - 7.1.4 calls `expect(x).to(eq(y))` with `x: ?i32` and `y: i32` an error, since

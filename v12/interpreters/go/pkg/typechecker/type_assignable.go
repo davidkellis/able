@@ -3,6 +3,7 @@ package typechecker
 import (
 	"fmt"
 	"math/big"
+	"slices"
 )
 
 // typeAssignable performs a shallow compatibility check between two types.
@@ -379,6 +380,9 @@ func literalMismatchMessage(from, to Type) (string, bool) {
 		return "", false
 	}
 	if expectedUnion, ok := to.(UnionLiteralType); ok {
+		if slices.ContainsFunc(expectedUnion.Members, func(member Type) bool { return typeAssignable(from, member) }) {
+			return "", false // `1_i64` is a member of `i32 | i64`
+		}
 		for _, member := range expectedUnion.Members {
 			if msg, ok := literalMismatchMessage(from, member); ok {
 				return msg, true

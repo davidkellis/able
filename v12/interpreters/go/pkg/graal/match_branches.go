@@ -118,7 +118,7 @@ func (g *gen) leafMatches(pattern ast.Pattern, leaf valType) (may, always, ok bo
 		if typ.same(leaf) {
 			return true, whole, inner
 		}
-		if g.distinctPlain(typ, leaf) {
+		if g.distinctPlain(typ, leaf) || p.Tests && leaf.numeric() && !numberAmong(leaf, typ) {
 			return false, false, true
 		}
 		return true, false, inner

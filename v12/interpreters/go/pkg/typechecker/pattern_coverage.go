@@ -1,7 +1,10 @@
 package typechecker
 
 import (
+	"fmt"
+
 	"able/interpreter-go/pkg/ast"
+	"slices"
 )
 
 // PatternCoverageFact records positive control-flow facts proven by the
@@ -105,7 +108,7 @@ func (c *Checker) patternIrrefutableForType(env *Environment, pattern ast.Patter
 		if annotation == nil || isUnknownType(annotation) || !c.patternAnnotationAccepts(subject, annotation) {
 			return false
 		}
-		if !annotationCoversComponent(annotation, subject) {
+		if !annotationCoversComponent(annotation, subject) || pat.Tests && !c.numberHeld(subject, annotation) {
 			return false
 		}
 		return c.patternIrrefutableForType(env, pat.Pattern, subject)
@@ -404,4 +407,54 @@ func inferredTypeAnnotation(annotation ast.TypeExpression) bool {
 		return value != nil && value.Name != nil && value.Name.Name == "_"
 	}
 	return false
+}
+
+// numberHeld reports whether a typed pattern that tests for annotation can
+// take the numbers among the members of subject as they are: a test converts
+// nothing (spec 5.2.7), so an i32 is no i64. Members of other types pass here;
+// the ordinary rules decide about them.
+func (c *Checker) numberHeld(subject, annotation Type) bool {
+	components, known := c.patternCoverageComponents(subject)
+	if !known {
+		return true
+	}
+	members, known := c.patternCoverageComponents(annotation)
+	if !known {
+		return true
+	}
+	for _, component := range components {
+		from, number := primitiveNumericTarget(normalizeSpecialType(unwrapPatternCoverageAlias(component)))
+		if number && !slices.ContainsFunc(members, func(member Type) bool {
+			to, number := primitiveNumericTarget(normalizeSpecialType(unwrapPatternCoverageAlias(member)))
+			return number && sameType(from, to) || openPatternComponent(member)
+		}) {
+			return false
+		}
+	}
+	return true
+}
+
+// numberTestHint says how to convert where a typed pattern tests for a number
+// type that the subject does not hold.
+func (c *Checker) numberTestHint(pattern ast.Pattern, subject Type) string {
+	typed, ok := pattern.(*ast.TypedPattern)
+	if !ok || !typed.Tests || typed.TypeAnnotation == nil {
+		return ""
+	}
+	to, number := primitiveNumericTarget(normalizeSpecialType(unwrapPatternCoverageAlias(c.resolveTypeReference(typed.TypeAnnotation))))
+	components, known := c.patternCoverageComponents(subject)
+	if !number || !known {
+		return ""
+	}
+	for _, component := range components {
+		from, number := primitiveNumericTarget(normalizeSpecialType(unwrapPatternCoverageAlias(component)))
+		if number && typeAssignable(from, to) {
+			name := "n"
+			if id, ok := typed.Pattern.(*ast.Identifier); ok {
+				name = id.Name
+			}
+			return fmt.Sprintf("; the test converts nothing: write `%s: %s`, and convert with `%s as %s`", name, typeName(from), name, typeName(to))
+		}
+	}
+	return ""
 }

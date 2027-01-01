@@ -33,7 +33,7 @@ func (g *gen) planNarrowingCast(expr *ast.TypeCastExpression) ast.Expression {
 	}
 	var planned ast.Expression
 	switch {
-	case g.narrowingCast(got, target):
+	case g.narrowingCast(got, target) || expr.Optional && memberType(got) && !numberHeld(got, target):
 		name := fmt.Sprintf("$cast_%d", len(g.castMatches))
 		var fallback ast.Pattern = ast.NewWildcardPattern()
 		var failure ast.Expression = ast.NewNilLiteral()
@@ -50,6 +50,10 @@ func (g *gen) planNarrowingCast(expr *ast.TypeCastExpression) ast.Expression {
 			ast.NewMatchClause(ast.NewTypedPattern(ast.ID(name), expr.TargetType), ast.ID(name), nil),
 			ast.NewMatchClause(fallback, failure, nil),
 		})
+		if !expr.Optional {
+			clauses := planned.(*ast.MatchExpression).Clauses
+			ast.MarkPatternTests(clauses[0].Pattern, false) // `as` converts, `as?` tests (spec 5.2.7)
+		}
 	case expr.Optional:
 		plain := ast.NewTypeCastExpression(expr.Expression, expr.TargetType)
 		ast.SetSpan(plain, expr.Span())
@@ -77,6 +81,12 @@ func (g *gen) narrowingCast(got, target valType) bool {
 		return false // an interface upcast or an already-compatible value
 	}
 	return !(g.implementsError(got) && target.kind == kindStruct) // error payload recovery
+}
+
+// memberType reports a union, optional or result, of which a cast can take one
+// member.
+func memberType(typ valType) bool {
+	return typ.kind == kindUnion || typ.kind == kindOption || typ.kind == kindResult
 }
 
 type castFailure struct {

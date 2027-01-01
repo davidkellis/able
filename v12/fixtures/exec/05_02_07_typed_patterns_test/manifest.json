@@ -1,0 +1,18 @@
+{
+  "description": "A typed pattern tests for a type and converts nothing where the program goes on another way if it fails",
+  "expect": {
+    "stdout": [
+      "lit three three",
+      "lit64 three three",
+      "sub other long or text",
+      "if no long 3",
+      "else no long 3",
+      "decl 3 3",
+      "as? nil long 3",
+      "as 3 3",
+      "generic short long short long no long",
+      "opt short"
+    ],
+    "exit": 0
+  }
+}

@@ -728,6 +728,7 @@ type ElseIfClause struct {
 }
 
 func NewElseIfClause(body *BlockExpression, condition Expression) *ElseIfClause {
+	markConditionTests(condition)
 	return &ElseIfClause{nodeImpl: newNodeImpl(NodeElseIfClause), Condition: condition, Body: body}
 }
 
@@ -743,6 +744,7 @@ type IfExpression struct {
 }
 
 func NewIfExpression(ifCondition Expression, ifBody *BlockExpression, elseIfClauses []*ElseIfClause, elseBody *BlockExpression) *IfExpression {
+	markConditionTests(ifCondition)
 	return &IfExpression{
 		nodeImpl:      newNodeImpl(NodeIfExpression),
 		IfCondition:   ifCondition,
@@ -761,6 +763,7 @@ type MatchClause struct {
 }
 
 func NewMatchClause(pattern Pattern, body Expression, guard Expression) *MatchClause {
+	MarkPatternTests(pattern, true)
 	return &MatchClause{nodeImpl: newNodeImpl(NodeMatchClause), Pattern: pattern, Guard: guard, Body: body}
 }
 
@@ -791,6 +794,7 @@ type WhileLoop struct {
 }
 
 func NewWhileLoop(condition Expression, body *BlockExpression) *WhileLoop {
+	markConditionTests(condition)
 	return &WhileLoop{nodeImpl: newNodeImpl(NodeWhileLoop), Condition: condition, Body: body}
 }
 

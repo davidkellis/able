@@ -56,6 +56,9 @@ func (g *gen) scanTypedDecl(expr *ast.AssignmentExpression, typed *ast.TypedPatt
 	if existing, exists := g.lookupBinding(id.Name); exists && !existing.typ.same(declared) {
 		return g.scanTypedAssertion(expr, typed, typ, declared)
 	}
+	if typed.Tests && !numberHeld(typ, declared) {
+		return g.scanTypedAssertion(expr, typed, typ, declared)
+	}
 	if !g.assignable(typ, declared) {
 		if !g.inDynamicRealm() && closedScalarType(typ) && closedScalarType(declared) {
 			// Spec 5.2.8: no value of the static type can have the annotation's

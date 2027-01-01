@@ -1299,7 +1299,25 @@ Typed patterns refine a match by requiring the value to conform to a given type.
       case _ => print("unknown")
     }
     ```
-*   **Semantics**: Acts as a runtime type guard within `match`/`rescue`. This does not introduce new static subtyping; it narrows within the matched branch only.
+*   **Semantics**: Acts as a runtime type guard. This does not introduce new static subtyping; it narrows within the matched branch only.
+*   **A test converts nothing.** Where a pattern decides what happens next - in a clause of `match`, `match?` and `rescue`, in the condition of `if`, `elsif` and `while`, and in a declaration with `else` (§5.4) - a typed pattern matches a value that has the type already:
+    -   the value's own type is `Type`, with the same type arguments; numbers of another width or kind do not match, even where a declaration would widen them;
+    -   or `Type` is an interface, `Error` included, that the value's type implements;
+    -   or `Type` is a union, `?T` or `!T`, and one of its members matches by these rules. The value is then bound as that union.
+
+    So for `v: i32 | i64` the clause `case n: i64` takes no `i32`, and `case n: i32` after it is reachable. What a clause covers (§8.1.2) is what it matches by this rule.
+    ```able
+    fn size(v: i32 | i64) -> String {
+      v match { case n: i64 => "long", case n: i32 => "short" }   ## size(3_i32) is "short"
+    }
+    if n: i64 := v { use(n) }        ## only for an i64
+    n: i64 := v else { return }      ## the same
+    case n: i32 => n as i64          ## converts where the program says so
+    ```
+    `as?` on a value of a union, an optional, a result or an interface is such a test too: `v as? i64` is `nil` when `v` is an `i32` (§6.3.5.1). `as` converts.
+*   **A declaration converts.** In a plain declaration, an assignment and a parameter the annotation is the type that the value gets, by the conversions of §5.3: `x: i64 := an_i32` widens, `x: i64 := v` with `v: i32 | i64` widens an `i32`, and `x: ?i32 := 5` makes an optional.
+*   **Literal patterns** compare by value and are no tests for a type (§5.2.2): for `v: i32 | i64`, `case 3` matches both an `i32` and an `i64` that is 3, and so does `case 3_i64`. A number literal in the value of a condition or of a declaration with `else` takes the type of the annotation, as elsewhere (`if x: i64 := 5`, §6.1.1).
+*   **Generic code:** the rule looks at the type a value has, not at the name in the source. Where `T` is `i32`, a value of type `T` matches `case n: i32` and not `case n: i64`, and `case x: T` matches every `i32`. Code compiled at run time has the same rule.
 
 Static refutability is always relative to the subject's resolved static type.
 An unguarded `_` or binding identifier is irrefutable. A typed binding and a
@@ -1330,7 +1348,7 @@ y: String := 4                     ## error: impossible
 A pattern is impossible, and a compile-time error, when it cannot match any value of the subject's static type:
 
 -   a literal pattern whose type cannot hold any value of the subject type (`case "a"` against `i32`), or `nil` against a type without `nil`;
--   a typed pattern or discard, struct pattern or array pattern whose type is disjoint from every member of the subject type (`case nil` or `case _: Square` against `u8 | IteratorEnd`).
+-   a typed pattern or discard, struct pattern or array pattern whose type is disjoint from every member of the subject type (`case nil` or `case _: Square` against `u8 | IteratorEnd`). Where the pattern is a test (§5.2.7), that includes a number type that is no member of the subject type, `case n: i64` against `i32` or `?i32`: write `case n: i32`, and convert with `n as i64`. Where it converts, `x: i64 := an_i32` is possible.
 
 No pattern is impossible against an interface component, a type parameter, or a value of unknown type: dynamic code may add implementations at run time (§6.10), so disjointness cannot be proven, just as enumerating implementations never exhausts an interface (§8.1.2).
 
@@ -1918,7 +1936,7 @@ s     := v as String                 ## narrowing: raises if v is an i32
 
 #### 6.3.5.1. Optional Cast (`as?`)
 
-`Expression as? Type` follows the same typing rules as `as`, but evaluates to `?Type`: the value when it has the target type, `nil` otherwise. `Type` may not contain `nil` (`v as? ?String` is an error: `nil` would be ambiguous). It composes with `or`, `!` and `!!`:
+`Expression as? Type` follows the same typing rules as `as`, but evaluates to `?Type`: the value when it has the target type, `nil` otherwise. `Type` may not contain `nil` (`v as? ?String` is an error: `nil` would be ambiguous). On a value of a union, an optional, a result or an interface it is a test and converts nothing (§5.2.7): for `v: i32 | i64`, `v as? i64` is `nil` when `v` is an `i32`. On a plain value it converts as `as` does, and gives `nil` where `as` raises. It composes with `or`, `!` and `!!`:
 
 ```able
 name := v as? String or { "" }

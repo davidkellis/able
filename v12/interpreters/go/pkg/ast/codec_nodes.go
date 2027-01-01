@@ -689,6 +689,7 @@ func (c *codec) fields(node Node) {
 		codeNode(c, &n.Pattern)
 		codeNode(c, &n.Binding)
 		codeNode(c, &n.TypeAnnotation)
+		c.bool(&n.Tests)
 	case *TypeAliasDefinition:
 		codeText(c, &n.nodeImpl.Type)
 		c.int(&n.nodeImpl.span.Start.Line)
@@ -717,6 +718,7 @@ func (c *codec) fields(node Node) {
 		c.int(&n.nodeImpl.span.End.Column)
 		codeNode(c, &n.Pattern)
 		codeNode(c, &n.TypeAnnotation)
+		c.bool(&n.Tests)
 	case *UnaryExpression:
 		codeText(c, &n.nodeImpl.Type)
 		c.int(&n.nodeImpl.span.Start.Line)
