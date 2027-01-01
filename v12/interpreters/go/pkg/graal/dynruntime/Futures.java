@@ -82,6 +82,7 @@ public final class Futures {
         // presence check, without summing the map's striped counters.
         activeTasks.incrementAndGet();
         pending.put(task, thread);
+        if (task.test != null) task.test.started(task);
         try { thread.start(); }
         catch (Throwable error) { retire(task); throw error; }
         return task;
@@ -212,6 +213,12 @@ public final class Futures {
         else task.scope = scope;
     }
 
+    /** The running task serves until the program ends: no test waits for it. */
+    static void standing() {
+        Task<?> task = current.get();
+        if (task != null && task.test != null) task.test.finished(task);
+    }
+
     // The Error the task's body raised, or null for any other failure.
     private static Object raisedError(Throwable error) {
         if (!error.getClass().getName().equals("able.prog.Raised")) return null;
@@ -257,6 +264,7 @@ public final class Futures {
 
     private static void retire(Task<?> task) {
         if (pending.remove(task) != null) activeTasks.decrementAndGet();
+        if (task.test != null) task.test.finished(task);
     }
 
     public static Object value(FutureTask<?> task) throws Throwable {
@@ -351,6 +359,8 @@ public final class Futures {
         private final Class<?> program;
         private final int site;
         TaskFailures.Scope scope;
+        /** The test that waits for the task to end, if one does. */
+        final TaskFailures.Scope test;
         volatile boolean detached;
         private volatile boolean asked;
         volatile TaskFailures.Failure failure;
@@ -395,7 +405,7 @@ public final class Futures {
             this.replacements = Replacements.inherited();
             Task<?> parent = inline ? null : current.get();
             this.root = inline ? null : parent == null ? Thread.currentThread() : parent.root;
-            this.scope = parent == null ? rootScope : parent.scope;
+            this.scope = this.test = parent == null ? rootScope : parent.scope;
         }
         @Override public void run() {
             if (!claim.compareAndSet(this,0,1)) return;

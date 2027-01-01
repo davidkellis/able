@@ -6241,7 +6241,10 @@ The message has the error's `message()`, a line `caused by: ...` for each cause,
 -   **Asked.** Somebody has asked the task when `value()` gave its error, when `await` raised or returned it, or when `status()` was `Failed`. The `status()` of a task that returned its error is `Resolved`, which does not tell of it. A task of a `with_tasks` group counts as asked, since the group passes its error on.
 -   **When.** At once when the task fails, if nothing holds it: for `spawn` as a statement, as the last expression of a function that returns `void`, and for `_ = spawn ...`. Otherwise when the last reference to the task is gone and the garbage collector has found that out, which may be much later, and at the latest when the program ends, also by `exit` or by an error of `main`. Each failure is reported once.
 -   **Own handler.** `on_task_failure { failure => ... }` of `able.concurrency` takes these failures instead of the message: `failure.error` is the error and `failure.report` the text above. The handler gets one failure after the other, in a task of its own, and a later call of `on_task_failure` takes its place. The program waits for it before it ends, for at most five seconds. If the handler fails, its error and the failure that it was given are printed.
--   **Tests.** In `able test` a failure belongs to the test that started the task, also by way of other tasks. It is reported when that test ends, and the first line names it: `Unhandled error in a task of the test "files saves": disk full`. The result of the test stays as it is.
+-   **Tests.** In `able test` a failure belongs to the test that started the task, also by way of other tasks, and makes that test fail; the message is the report.
+    -   When the body of a test ends, `able test` waits for the tasks that it started, for at most one second in all. Tasks that are done cost no time. Those of the `before_each` and `after_each` hooks are waited for after the `after_each` hooks, within the same second. A failure that nobody has asked for by then counts.
+    -   A task that still runs after that is left alone. If it fails later, the report on stderr names the test, `Unhandled error in a task of the test "files saves": disk full`, and the run as a whole fails (§17.2).
+    -   A test that expects the failure asks for it, `task.value()`, or sets `on_task_failure`, which then holds for the tasks of this test only.
 
 Code loaded at run time follows the same rules.
 
@@ -7949,6 +7952,8 @@ builds remain slim but tests can still share package scope.
 - Execution uses `able.test.harness.run_plan` with `RunOptions` populated from
   flags like `--shuffle`, `--repeat`, `--parallel`, and `--fail-fast`.
 - `--format` selects the reporter output format (doc/progress/tap/json).
+- A test fails when a task that it started fails and nobody asks for that
+  failure; `able test` waits for such tasks for up to one second (§12.2.5).
 - Exit codes: `0` success, `1` test failures, `2` discovery/runtime errors, `3` no
   test ran. A run without tests fails with a message that says why: there are no
   test files, they hold no tests, or the filters select none. With

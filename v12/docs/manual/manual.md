@@ -427,7 +427,7 @@ Unhandled error in a task: disk full
   task started at main.able:9:3
 ```
 
-`on_task_failure { failure => ... }` of `able.concurrency` takes these failures instead, to log them for example.
+In `able test` such a failure makes the test fail that started the task. `on_task_failure { failure => ... }` of `able.concurrency` takes these failures instead, to log them for example.
 
 ### 9.2 A task is an ordinary value
 
