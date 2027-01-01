@@ -1,0 +1,32 @@
+## An iterator literal and a struct that implements Iterator have the methods of
+## Iterable (spec 14.1.2), also as an argument, as values and partly applied.
+
+struct Down { n: i32 }
+impl Iterator i32 for Down {
+  fn next(self: Self) -> i32 | IteratorEnd {
+    if self.n == 0 { return IteratorEnd {} }
+    self.n -= 1
+    self.n
+  }
+}
+
+fn up() -> (Iterator i32) { Iterator i32 { gen => for i in 1...4 { gen.yield(i) } } }
+fn show(x: i64) -> void { print(`show ${x}`) }
+
+fn main() -> void {
+  a := Iterator i32 { gen => gen.yield(1); gen.yield(2) }
+  print(a.count({ x => x > 1 }))
+  b := Iterator i32 { gen => gen.yield(3); gen.yield(4) }
+  print(b.sum())
+  c := Iterator i32 { gen => gen.yield(5); gen.yield(6) }
+  show(c.count({ x => true }))
+  d := Iterator i32 { gen => gen.yield(7); gen.yield(8) }
+  total := d.sum
+  print(total())
+  e := Down { n: 4 }
+  rest := e.sum
+  print(rest())
+  hits := Down { n: 5 }.count
+  print(hits({ x => x > 2 }))
+  print(up().any({ x => x == 4 }))
+}

@@ -1,0 +1,11 @@
+{
+  "description": "Calls of values that are no functions, surplus arguments and type names as values are refused.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_04_calls_that_cannot_be_diag/main.able:5:14 typechecker: function expects 0 arguments, got 1",
+      "typechecker: v12/fixtures/exec/07_04_calls_that_cannot_be_diag/main.able:7:9 typechecker: cannot call a value of type Array i32: it is no function and has no method `apply`",
+      "typechecker: v12/fixtures/exec/07_04_calls_that_cannot_be_diag/main.able:8:8 typechecker: 'i32' is a type, not a value; only a struct without fields is its own value",
+      "typechecker: v12/fixtures/exec/07_04_calls_that_cannot_be_diag/main.able:9:9 typechecker: 'String' is a type, not a value; only a struct without fields is its own value"
+    ]
+  }
+}

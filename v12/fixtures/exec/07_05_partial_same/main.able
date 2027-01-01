@@ -1,0 +1,13 @@
+## `same` with one argument is a partial application as any function's is
+## (spec 7.5).
+
+struct Node { n: i32 }
+
+fn main() -> void {
+  a := Node { n: 1 }
+  b := Node { n: 1 }
+  is_a := same(a)
+  print(is_a(a))
+  print(is_a(b))
+  print([b, a].any(same(a)))
+}

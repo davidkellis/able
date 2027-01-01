@@ -26,7 +26,7 @@ func fieldsNeedValues(typ Type) bool {
 	switch t := typ.(type) {
 	case StructType:
 		return len(t.Fields) != 0 || len(t.Positional) != 0
-	case UnionType:
+	case UnionType, PrimitiveType, IntegerType, FloatType:
 		return true
 	case AliasType:
 		return fieldsNeedValues(t.Target)

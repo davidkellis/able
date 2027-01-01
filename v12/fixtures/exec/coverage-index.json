@@ -1468,5 +1468,13 @@
   {"id": "exec/10_03_ambiguous_interface_value_method_diag", "status": "seeded", "spec_sections": ["10.3.3"], "focus": "Ambiguous method of an interface value"},
   {"id": "exec/10_02_method_bounds_beyond_interface_diag", "status": "seeded", "spec_sections": ["10.2"], "focus": "Bounds of implementation methods"},
   {"id": "exec/10_02_generic_function_bounds_diag", "status": "seeded", "spec_sections": ["10.2.5"], "focus": "Generic functions as subjects of bounds"},
-  {"id": "exec/13_05_dynamic_union_between_packages", "status": "seeded", "spec_sections": ["13.5"], "focus": "Unions between loaded packages"}
+  {"id": "exec/13_05_dynamic_union_between_packages", "status": "seeded", "spec_sections": ["13.5"], "focus": "Unions between loaded packages"},
+  {"id": "exec/06_07_driver_members_diag", "status": "seeded", "spec_sections": ["6.7"], "focus": "iterator driver members"},
+  {"id": "exec/05_02_no_such_alternative_diag", "status": "seeded", "spec_sections": ["5.2.8"], "focus": "impossible functions and arrays"},
+  {"id": "exec/07_04_calls_that_cannot_be_diag", "status": "seeded", "spec_sections": ["7.4"], "focus": "calls of no function"},
+  {"id": "exec/10_01_signature_without_types_diag", "status": "seeded", "spec_sections": ["10.1"], "focus": "interface signature types"},
+  {"id": "exec/14_01_02_iterator_members_in_every_position", "status": "seeded", "spec_sections": ["14.1.2"], "focus": "02_iterator_members_in_every_position"},
+  {"id": "exec/08_02_break_value_takes_loop_type", "status": "seeded", "spec_sections": ["8.2"], "focus": "break_value_takes_loop_type"},
+  {"id": "exec/05_01_literal_binding_inferred_return", "status": "seeded", "spec_sections": ["5.1.3"], "focus": "literal_binding_inferred_return"},
+  {"id": "exec/07_05_partial_same", "status": "seeded", "spec_sections": ["7.5"], "focus": "partial_same"}
 ]

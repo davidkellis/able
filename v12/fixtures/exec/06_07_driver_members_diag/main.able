@@ -1,0 +1,11 @@
+## The driver of an iterator literal is used through `yield` and `stop`; a member
+## that no iterator has is an error (spec 6.7).
+
+fn main() -> void {
+  a := Iterator i32 { gen => gen.push(1); gen.yield(1) }
+  b := Iterator i32 { gen => print(gen.size); gen.yield(1) }
+  c := Iterator i32 { gen => gen.next(3); gen.yield(1) }
+  for x in a { print(x) }
+  for x in b { print(x) }
+  for x in c { print(x) }
+}

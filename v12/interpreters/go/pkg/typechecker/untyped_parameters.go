@@ -284,8 +284,12 @@ func methodParameterTypes(module *ast.Module) []Diagnostic {
 		switch def := statement.(type) {
 		case *ast.InterfaceDefinition:
 			for _, signature := range def.Signatures {
-				if signature != nil {
-					check(signature.Params)
+				if signature == nil {
+					continue
+				}
+				check(signature.Params)
+				if len(signature.Params) != 0 && signature.Params[0] != nil && signature.Params[0].ParamType == nil && functionParameterName(signature.Params[0]) == "self" {
+					diags = append(diags, Diagnostic{Node: signature.Params[0], Message: fmt.Sprintf("typechecker: `self` needs a type: write `fn %s(self: Self, ...)`", signature.Name.Name)})
 				}
 			}
 		case *ast.ImplementationDefinition:

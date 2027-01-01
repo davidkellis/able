@@ -688,6 +688,9 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			}
 		}
 		if isUnknownFunctionSignature(fnType) {
+			if def := fnType.Definition; def != nil && len(def.Params) == 0 && len(e.Arguments) > 0 {
+				diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: function expects 0 arguments, got %d", len(e.Arguments)), Node: e})
+			}
 			diags = append(diags, c.checkCallObligations(env, e, fnType, argTypesForCheck)...)
 			resultType = UnknownType{}
 			c.infer.set(e, resultType)
@@ -701,7 +704,11 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		}
 		explicitTypeArgs := e.TypeArguments
 		openLambdaResults(argsForCheck, argTypesForCheck)
-		instantiated, instDiags := c.instantiateFunctionCall(fnType, e, argTypesForCheck, expectedReturn)
+		resultContext := expectedReturn
+		if required := len(fnType.Params); len(argTypesForCheck) < required && !(hasOptionalLastParam(fnType.Params) && len(argTypesForCheck) == required-1) {
+			resultContext = UnknownType{} // it is the partial application's type (partialForExpected)
+		}
+		instantiated, instDiags := c.instantiateFunctionCall(fnType, e, argTypesForCheck, resultContext)
 		ownParams := functionTypeParameterNames(fnType)
 		lambdaDiags, retyped := c.checkCallableArguments(env, argsForCheck, argTypesForCheck, c.callbackParameters(c.boundCallbacks(fnType, instantiated, e)), ownParams)
 		// A callback typed from its parameter (`{ x => x * 2 }` for `T -> U`)
