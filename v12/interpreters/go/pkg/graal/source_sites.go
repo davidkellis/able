@@ -3,7 +3,6 @@ package graal
 import (
 	"bytes"
 	"encoding/base64"
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -51,10 +50,10 @@ func (g *gen) source(node ast.Node) func() {
 		return func() {}
 	}
 	span := node.Span()
-	location := fmt.Sprintf("%s:%d:%d", sourceFile(node, g.file), span.Start.Line, span.Start.Column)
+	location := writtenPosition(sourceFile(node, g.file), span.Start.Line, span.Start.Column)
 	for _, caller := range inlineSourceOrigins[node] {
 		span := caller.Span()
-		location += fmt.Sprintf("\n%s:%d:%d", sourceFile(caller, g.file), span.Start.Line, span.Start.Column)
+		location += "\n" + writtenPosition(sourceFile(caller, g.file), span.Start.Line, span.Start.Column)
 	}
 	if g.expansion != nil {
 		location += g.expansion.callers

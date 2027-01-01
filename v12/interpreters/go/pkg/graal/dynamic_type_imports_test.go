@@ -283,7 +283,7 @@ func TestDynamicImportedUnionSurvivesSecondAttempt(t *testing.T) {
   dynimport imports.union.user.{run}
   print(run())
 }`
-	if got := runJar(t, graalJava(t), compileJar(t, "imported_union.able", source)); got != "line 2: method nothing is not lowered yet\ni3\n" {
+	if got := runJar(t, graalJava(t), compileJar(t, "imported_union.able", source)); got != "imports.union.user:2:38 method nothing is not lowered yet\ni3\n" {
 		t.Fatal(got)
 	}
 }

@@ -7,8 +7,8 @@
       "<MEOW>",
       "cat MEOW",
       "<MEOW>",
-      "line 1: Loud (Noise for Cat) is not used by this call",
-      "line 1: Shown (Display for Cat) is not used by this call"
+      "dyn.eval:1:43 Loud (Noise for Cat) is not used by this call",
+      "dyn.eval:1:48 Shown (Display for Cat) is not used by this call"
     ],
     "exit": 0
   }

@@ -13,8 +13,8 @@ func TestDynamicCodeContextOwnership(t *testing.T) {
 	previousOrigins, previousContext := sourceOrigins, dynamicDeclarationContext
 	sourceOrigins, dynamicDeclarationContext = nil, nil
 	defer func() { sourceOrigins, dynamicDeclarationContext = previousOrigins, previousContext }()
-	declaration := dynamicDeclaration{"type:Box", "owner.able", "struct Box{value:i64}"}
-	function := dynamicDeclaration{"function:identity", "owner.able", "fn identity<T>(v:T)->T{v}"}
+	declaration := dynamicDeclaration{"type:Box", "owner.able", "struct Box{value:i64}", nil}
+	function := dynamicDeclaration{"function:identity", "owner.able", "fn identity<T>(v:T)->T{v}", nil}
 	first := dynamicDeclarationState{declarations: []dynamicDeclaration{declaration}, templates: []dynamicDeclaration{function},
 		globals: map[string]dynamicGlobal{"counter": {Origin: "owner.able", Key: "counter", Type: describeDynamicGlobalType(longType())}}}
 	stamp, err := dynamicCodeContext(first)
@@ -32,10 +32,10 @@ func TestDynamicCodeContextOwnership(t *testing.T) {
 		edit func(*dynamicDeclarationState)
 	}{
 		{"body", func(s *dynamicDeclarationState) {
-			s.templates = []dynamicDeclaration{{function.key, function.origin, "fn identity<T>(v:T)->i64{7_i64}"}}
+			s.templates = []dynamicDeclaration{{function.key, function.origin, "fn identity<T>(v:T)->i64{7_i64}", nil}}
 		}},
 		{"origin", func(s *dynamicDeclarationState) {
-			s.declarations = []dynamicDeclaration{{declaration.key, "different.able", declaration.source}}
+			s.declarations = []dynamicDeclaration{{declaration.key, "different.able", declaration.source, nil}}
 		}},
 		{"storage", func(s *dynamicDeclarationState) {
 			s.globals = map[string]dynamicGlobal{"counter": {Origin: "owner.able", Key: "another", Type: describeDynamicGlobalType(longType())}}

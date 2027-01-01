@@ -1,6 +1,7 @@
 package graal
 
 import (
+	"cmp"
 	"errors"
 	"flag"
 	"fmt"
@@ -40,6 +41,7 @@ func Run(args []string) int {
 	dynamicPackage := fs.String("dynamic-package", "", "compile a source-backed dynamic package at runtime")
 	dynamicSource := fs.Bool("dynamic-source", false, "compile runtime-defined Able source (host externs forbidden)")
 	dynamicEval := fs.Bool("dynamic-eval", false, "return the last runtime-defined module value")
+	fs.StringVar(&dynamicUnitPackage, "dynamic-name", "", "package that runtime-defined source belongs to")
 	dynamicState := fs.String("dynamic-state", "", "prior parsed dynamic declaration snapshot")
 	dynamicTypeImports := fs.String("dynamic-type-imports", "", "owner snapshots for runtime imported type declarations")
 	dynamicDiagnostic := fs.String("dynamic-diagnostic", "", "structured dynamic parse failure output")
@@ -171,7 +173,7 @@ func Run(args []string) int {
 			err = hiddenStorageError{err, text}
 		}
 		if *dynamicSource || *dynamicEval || *dynamicRoute != "" {
-			if diagnosticErr := writeDynamicParseDiagnostic(*dynamicDiagnostic, err); diagnosticErr != nil {
+			if diagnosticErr := writeDynamicParseDiagnostic(*dynamicDiagnostic, err, cmp.Or(dynamicUnitPackage, *dynamicRoute)); diagnosticErr != nil {
 				fmt.Fprintln(os.Stderr, diagnosticErr)
 			}
 		}

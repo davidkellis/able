@@ -12,7 +12,7 @@
       "true",
       "true false",
       "true false",
-      "line 2: impl PartialEq nil for Pot is not allowed: `== nil` is true exactly for nil, and no type decides it; write a method such as `is_empty()`",
+      "lab:2:1 impl PartialEq nil for Pot is not allowed: `== nil` is true exactly for nil, and no type decides it; write a method such as `is_empty()`",
       "[[false, true, false, true], [true, false, true, false], [false, true, false, true]]",
       "[false, true, false, true]"
     ],

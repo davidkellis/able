@@ -234,7 +234,7 @@ public final class Dyn {
 				String unit = retainedSource.isEmpty() ? source : source + "\n" + retainedSource;
 				var typeImports = DynDeclarationImports.capture(space.visibleOwners(), context.snapshot, context.typeOwners);
 				Path jar;
-				try { jar = DynCompiler.compile(unit, caller, context.snapshot, evaluate, null, null, typeImports); }
+				try { jar = DynCompiler.compile(destination, unit, caller, context.snapshot, evaluate, null, null, typeImports); }
 				catch (DynParseFailure failure) {
 					// Its position must not count the retained imports.
 					if (unit != source) DynRouting.parse(pkg.name, source);
@@ -782,7 +782,7 @@ public final class Dyn {
 	}
 
 	static Path compileSpecialization(DynDeclarations.Snapshot snapshot, String request, String arguments, Class<?> caller) throws IOException, InterruptedException {
-		return DynCompiler.compile("", caller, snapshot, false, request, arguments,
+		return DynCompiler.compile(null, "", caller, snapshot, false, request, arguments,
 			DynDeclarationImports.capture(DynSpace.of(caller).visibleOwners(), snapshot, Map.of()));
 	}
 

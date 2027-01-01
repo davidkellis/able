@@ -27,8 +27,10 @@ Good to know:
 - **Removing:** `dyn.package("plugins.dragon")!.remove()` takes a plugin out of
   the program. Plugins in use go on working; their memory is released once
   nothing uses them.
-- **Errors:** `def` returns an error for a file that does not compile. An
-  error raised inside a plugin can be caught with `rescue`.
+- **Errors:** `def` returns an error for a file that does not compile. Its
+  message starts with the package and the place in the text, such as
+  `plugins.dragon:3:5`. An error raised inside a plugin can be caught with
+  `rescue`.
 - **Trust:** a plugin can do everything that the engine can, such as reading
   and deleting files.
 - **Shipping:** a program made with `able build` carries the packages that

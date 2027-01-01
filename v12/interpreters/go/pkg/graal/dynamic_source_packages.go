@@ -164,6 +164,7 @@ func compileSourcePackageBody(name, contextEntry string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	state.name = name
 	state.globals = saveDynamicGlobals()
 	state.nominals = saveDynamicNominals(state.globals)
 	state.prefixes = saveDynamicPrefixes(state)

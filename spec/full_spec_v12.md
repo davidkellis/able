@@ -2294,7 +2294,7 @@ space.remove()
 
 -   Thread-safety: `dyn.package`, `dyn.def_package`, `dynimport`, and `p.def` are thread-safe. Redefinitions are atomic at symbol granularity.
 -   Races: Late-bound lookups observe either the old or new definition; behavior is well-defined at the granularity of whole-symbol replacement.
--   Errors: Parse errors, missing names, arity/shape mismatches return `Error` from dynamic APIs or raise during invocation. `dyn.Package.eval`/`dyn.eval` surface `ParseError` with `is_incomplete=true` when a syntax error is detected at end-of-input (useful for REPLs).
+-   Errors: Parse errors, missing names, arity/shape mismatches return `Error` from dynamic APIs or raise during invocation. Messages about loaded code start with its package and the line and column in the text that was given: `plugins.miner:3:5 unknown function missing`. `dyn.Package.eval`/`dyn.eval` surface `ParseError` with `is_incomplete=true` when a syntax error is detected at end-of-input (useful for REPLs).
 
 #### Performance and Deployment
 

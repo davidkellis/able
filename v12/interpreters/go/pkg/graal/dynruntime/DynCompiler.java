@@ -77,7 +77,7 @@ public final class DynCompiler {
         if (interrupted) Thread.currentThread().interrupt();
     }
 
-	static Path compile(String source, Class<?> caller, DynDeclarations.Snapshot snapshot, boolean evaluate, String request, String genericArguments, DynDeclarationImports.Input typeImports) throws IOException, InterruptedException {
+	static Path compile(String pkg, String source, Class<?> caller, DynDeclarations.Snapshot snapshot, boolean evaluate, String request, String genericArguments, DynDeclarationImports.Input typeImports) throws IOException, InterruptedException {
 		String compiler = ProcessState.environment("ABLEGRAAL");
 		if (compiler == null || compiler.isEmpty()) {
 			throw new IllegalStateException(missing());
@@ -90,6 +90,7 @@ public final class DynCompiler {
 			Path diagnostic = dir.resolve("parse-error.txt");
 			Files.writeString(src, source, StandardCharsets.UTF_8);
 			List<String> args = new ArrayList<>(List.of(compiler, "-dynamic-source", "-dynamic-diagnostic", diagnostic.toString(), "-o", jar.toString()));
+			if (pkg != null) args.addAll(List.of("-dynamic-name", pkg));
 			typeImports.arguments(args, dir);
 			if (evaluate) args.add("-dynamic-eval");
 			if (request != null) {

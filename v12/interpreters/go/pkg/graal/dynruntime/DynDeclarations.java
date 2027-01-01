@@ -58,9 +58,11 @@ public final class DynDeclarations {
                     String[] fields = lines[i].split("\t", -1);
                     if (fields.length == 2 && fields[0].equals("F")) {
                         functions.add(new String(Base64.getDecoder().decode(fields[1]), StandardCharsets.UTF_8));
+                    } else if (fields.length == 2 && fields[0].equals("U")) {
+                        Base64.getDecoder().decode(fields[1]);
                     } else if (fields.length == 2 && fields[0].equals("C")) {
                         callables.add(new String(Base64.getDecoder().decode(fields[1]), StandardCharsets.UTF_8));
-                    } else if (fields.length == 4 && (fields[0].equals("D") || fields[0].equals("T"))) {
+                    } else if ((fields.length == 4 || fields.length == 5) && (fields[0].equals("D") || fields[0].equals("T"))) {
                         for (int field = 1; field < fields.length; field++) Base64.getDecoder().decode(fields[field]);
                     } else if (fields.length == 5 && fields[0].equals("G")) {
                         for (int field = 1; field < fields.length; field++) fields[field] = new String(Base64.getDecoder().decode(fields[field]), StandardCharsets.UTF_8);

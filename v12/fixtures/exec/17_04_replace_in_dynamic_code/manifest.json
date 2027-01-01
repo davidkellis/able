@@ -2,7 +2,7 @@
   "description": "Code loaded at run time is no test module, so `replace` there is an error; the word is an ordinary name",
   "expect": {
     "stdout": [
-      "line 3: `replace` is only for test modules (files that end in .test.able or .spec.able)",
+      "dyn.eval:3:3 `replace` is only for test modules (files that end in .test.able or .spec.able)",
       "is an ordinary name"
     ],
     "exit": 0

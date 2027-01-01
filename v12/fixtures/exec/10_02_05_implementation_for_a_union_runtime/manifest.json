@@ -3,7 +3,7 @@
   "expect": {
     "stdout": [
       "[pet, pet, pet, number or text]",
-      "line 1: missing field 'noise'"
+      "lab:1:25 missing field 'noise'"
     ],
     "exit": 0
   }

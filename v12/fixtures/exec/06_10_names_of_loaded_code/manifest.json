@@ -3,13 +3,13 @@
   "expect": {
     "exit": 0,
     "stdout": [
-      "line 1: count is already declared; `count = ...` gives it another value",
+      "counting:1:1 count is already declared; `count = ...` gives it another value",
       "7",
-      "line 2: a is already declared; `a = ...` gives it another value",
-      "line 1: b is already declared; `b = ...` gives it another value",
-      "line 2: c is already declared; `c = ...` gives it another value",
+      "counting:2:1 a is already declared; `a = ...` gives it another value",
+      "counting:1:25 b is already declared; `b = ...` gives it another value",
+      "dyn.eval:2:1 c is already declared; `c = ...` gives it another value",
       "String has no method 'split' here; import the package that defines it, such as `import able.std`: code loaded at run time needs its own imports",
-      "line 1: Array has no method 'map' here; import the package that defines it, such as `import able.std`: code loaded at run time needs its own imports",
+      "loaded:1:26 Array has no method 'map' here; import the package that defines it, such as `import able.std`: code loaded at run time needs its own imports",
       "a-b"
     ]
   }

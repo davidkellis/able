@@ -3,8 +3,8 @@
   "expect": {
     "stdout": [
       "methodgeneral",
-      "line 3: duplicate declaration 'tag'",
-      "line 2: duplicate declaration 'show'"
+      "dyn.eval:3:15 duplicate declaration 'tag'",
+      "dyn.eval:2:1 duplicate declaration 'show'"
     ],
     "exit": 0
   }

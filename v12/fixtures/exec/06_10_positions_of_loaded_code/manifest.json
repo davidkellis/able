@@ -1,0 +1,20 @@
+{
+  "description": "Messages and uncaught errors of loaded code name the package, the line and the column",
+  "expect": {
+    "stdout": [
+      "import: plugins.miner:2:1 package plugins.miner imports unknown package game.api",
+      "syntax: plugins.miner:1:1 syntax error: near `fn a() { 1 }`",
+      "syntax eval: plugins.miner:1:1 syntax error: near `1 +`",
+      "name: plugins.miner:3:3 unknown function missing",
+      "type: plugins.miner:1:9 unknown type 'Strng'; did you mean String?",
+      "other package: plugins.miner.tools:2:10 unknown function missing",
+      "eval: ok 2"
+    ],
+    "stderr": [
+      "runtime: plugins.miner:7:5 division by zero",
+      "note: plugins.miner:3:3 called from here",
+      "note: v12/fixtures/exec/06_10_positions_of_loaded_code/main.able:22:3 called from here"
+    ],
+    "exit": 1
+  }
+}

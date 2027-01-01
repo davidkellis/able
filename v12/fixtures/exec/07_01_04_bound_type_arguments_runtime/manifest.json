@@ -4,7 +4,7 @@
     "stdout": [
       "2",
       "two",
-      "line 1: cannot infer type argument V of this call to take; write it explicitly, as in take<...>(...)"
+      "lab:1:18 cannot infer type argument V of this call to take; write it explicitly, as in take<...>(...)"
     ],
     "exit": 0
   }
