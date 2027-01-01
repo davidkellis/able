@@ -158,15 +158,20 @@ type checkGroup struct {
 }
 
 // directoryPackages groups the packages that have a source file in dir or
-// below it by the project (or ad-hoc source tree) they belong to.
-func directoryPackages(dir string, withTests bool) ([]checkGroup, error) {
-	var files []string
+// below it by the project (or ad-hoc source tree) they belong to. It also
+// lists the projects below dir, whose packages it leaves out.
+func directoryPackages(dir string, withTests bool) ([]checkGroup, []string, error) {
+	var files, nested []string
 	err := filepath.WalkDir(dir, func(path string, entry os.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 		if entry.IsDir() {
 			if name := entry.Name(); path != dir && (name == "quarantine" || name == "node_modules" || name == ".git") {
+				return filepath.SkipDir
+			}
+			if driver.NestedProject(dir, path) {
+				nested = append(nested, path)
 				return filepath.SkipDir
 			}
 			return nil
@@ -177,7 +182,7 @@ func directoryPackages(dir string, withTests bool) ([]checkGroup, error) {
 		return nil
 	})
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	// Shallow files first: without a package.yml the topmost source
 	// directory is the root of everything below it.
@@ -191,11 +196,11 @@ func directoryPackages(dir string, withTests bool) ([]checkGroup, error) {
 		}
 		root, err := driver.SourceRoot(file)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		packages, err := projectSources(root, withTests)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		group := checkGroup{entry: file}
 		for _, pkg := range packages {
@@ -212,7 +217,7 @@ func directoryPackages(dir string, withTests bool) ([]checkGroup, error) {
 		covered[file] = true
 		groups = append(groups, group)
 	}
-	return groups, nil
+	return groups, nested, nil
 }
 
 func isTestSource(path string) bool {

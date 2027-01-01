@@ -10,6 +10,7 @@ import (
 	"able/interpreter-go/internal/moduleenv"
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
+	"able/interpreter-go/pkg/testcli"
 	"able/interpreter-go/pkg/typechecker"
 )
 
@@ -109,9 +110,9 @@ func targetGroup(manifest *driver.Manifest, target *driver.TargetSpec) ([]checkG
 }
 
 func checkDirectory(dir string, withTests bool) ([]checkGroup, error) {
-	groups, err := directoryPackages(dir, withTests)
+	groups, nested, err := directoryPackages(dir, withTests)
 	if err == nil && len(groups) == 0 {
-		return nil, fmt.Errorf("no Able source files in %s", dir)
+		return nil, fmt.Errorf("no Able source files in %s%s", dir, testcli.OtherProjects(nested))
 	}
 	return groups, err
 }

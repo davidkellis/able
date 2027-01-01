@@ -177,7 +177,9 @@ dependencies:
   becomes `target/jvm/hello_world.tools.count`.
 - `able check` checks the whole project. It also takes a package, a source
   file, or a directory, in which it checks every package. `--exports` adds a
-  summary of what each package exports.
+  summary of what each package exports. A project inside that directory (a
+  folder with its own `package.yml`) is left out, by `able test` too: name it
+  to check or test it.
 - `able test` runs the tests of a file or directory. `--path` selects by test
   file or directory and `--name` by a part of the test's name;
   `able test --help` lists the options. The exit status is 0 when all tests

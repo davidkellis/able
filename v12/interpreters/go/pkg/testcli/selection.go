@@ -12,13 +12,15 @@ import (
 const ExitNoTests = 3
 
 // NoTests is the message of a run without tests, and its status. found tells
-// whether there were test files at all.
-func (c Config) NoTests(found bool) (string, int) {
+// whether there were test files at all; projects are those left out.
+func (c Config) NoTests(found bool, projects ...string) (string, int) {
 	message := "able test: no test files found; their names end in .test.able or .spec.able"
 	if c.Filters.Selective() {
 		message = "able test: no tests match the filters"
 	} else if found {
 		message = "able test: the test files hold no tests"
+	} else {
+		message += OtherProjects(projects)
 	}
 	if c.AllowEmpty {
 		return message, 0

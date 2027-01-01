@@ -19,7 +19,7 @@ func TestSharedTestArguments(t *testing.T) {
 }
 func TestSharedTestDiscovery(t *testing.T) {
 	root := t.TempDir()
-	files := []string{"a.test.able", "sub/b.spec.able", "main.able", "quarantine/no.test.able", "node_modules/no.test.able", ".git/no.test.able"}
+	files := []string{"a.test.able", "sub/b.spec.able", "main.able", "quarantine/no.test.able", "node_modules/no.test.able", ".git/no.test.able", "own/package.yml", "own/no.test.able"}
 	for _, name := range files {
 		p := filepath.Join(root, name)
 		if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {
@@ -33,8 +33,8 @@ func TestSharedTestDiscovery(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := CollectFiles(targets)
-	if err != nil || len(got) != 2 || filepath.Base(got[0]) != "a.test.able" || filepath.Base(got[1]) != "b.spec.able" {
+	got, projects, err := CollectFiles(targets)
+	if err != nil || len(projects) != 1 || filepath.Base(projects[0]) != "own" || len(got) != 2 || filepath.Base(got[0]) != "a.test.able" || filepath.Base(got[1]) != "b.spec.able" {
 		t.Fatalf("%v %v", got, err)
 	}
 }

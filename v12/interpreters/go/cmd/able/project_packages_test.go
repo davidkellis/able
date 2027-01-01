@@ -40,11 +40,18 @@ func TestCheckProjectAndDirectories(t *testing.T) {
 		t.Errorf("exports: %s", out)
 	}
 	// Every package of the directory is checked, also those nothing imports,
-	// and each project in it.
+	// but not a project in it.
 	writeFile(t, filepath.Join(dir, "tools", "count.able"), "package count\nfn broken() -> i32 { missing_one }\n")
 	writeFile(t, filepath.Join(dir, "inner", "main.able"), "fn broken() -> i32 { missing_two }\n")
 	_, _, stderr := runCLIExpectFailure(t, "check", ".")
-	assertTextContainsAll(t, stderr, "count.able:2:22", "missing_one", "main.able:1:22", "missing_two")
+	assertTextContainsAll(t, stderr, "count.able:2:22", "missing_one")
+	if strings.Contains(stderr, "missing_two") {
+		t.Errorf("checked a nested project: %s", stderr)
+	}
+	for _, args := range [][]string{{"check", "inner"}, {"check", filepath.Join("inner", "main.able")}} {
+		_, _, stderr := runCLIExpectFailure(t, args...)
+		assertTextContainsAll(t, stderr, "main.able:1:22", "missing_two")
+	}
 	if strings.Contains(stderr, "exports:") {
 		t.Errorf("unrequested export summary: %s", stderr)
 	}
@@ -53,6 +60,37 @@ func TestCheckProjectAndDirectories(t *testing.T) {
 	assertTextContainsAll(t, stderr, "answer.test.able:1")
 	_, _, stderr = runCLIExpectFailure(t, "check", "nothing")
 	assertTextContainsAll(t, stderr, `"nothing" is not a target, package, file or directory`)
+}
+
+// A directory that holds nothing but projects says so, and a command on it
+// resolves none of their dependencies.
+func TestNestedProjectsAreLeftAlone(t *testing.T) {
+	useMinimalStdlibEnv(t)
+	dir := t.TempDir()
+	for name, text := range map[string]string{
+		"app/package.yml":    "name: app\ndependencies:\n  helper:\n    path: ../helper\n",
+		"app/main.able":      "import helper.{help}\nfn main() -> i32 { help() }\n",
+		"app/some.test.able": "x := 1\n",
+		"helper/package.yml": "name: helper\n",
+		"helper/help.able":   "fn help() -> i32 { 5 }\n",
+	} {
+		writeFile(t, filepath.Join(dir, name), text)
+	}
+	enterWorkingDir(t, dir)
+	lock := filepath.Join(dir, "app", "package.lock")
+	_, _, stderr := runCLIExpectFailure(t, "check", ".")
+	assertTextContainsAll(t, stderr, "no Able source files in", "app, helper are projects of their own, name one instead")
+	_, _, stderr = runCLIExpectFailure(t, "test")
+	assertTextContainsAll(t, stderr, "no test files found", "; app, helper are projects of their own, name one instead")
+	writeFile(t, filepath.Join(dir, "main.able"), "fn main() -> i32 { 1 }\n")
+	runCLIExpectSuccess(t, "check", ".")
+	if _, err := os.Stat(lock); err == nil {
+		t.Error("wrote the lockfile of a nested project")
+	}
+	runCLIExpectSuccessAllowingStderr(t, "check", "app")
+	if _, err := os.Stat(lock); err != nil {
+		t.Errorf("named project: %v", err)
+	}
 }
 
 func TestCheckRejectsPrivateMain(t *testing.T) {
