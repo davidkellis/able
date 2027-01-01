@@ -301,13 +301,13 @@ func (c *Checker) untypedOwnErrors(owner *Checker, def *ast.FunctionDefinition) 
 		return placed
 	}
 	placed := map[ast.Node]bool{}
+	c.untyped.placed[def] = placed // the body may call itself
 	if sig, enter, ok := owner.untypedSignature(def); ok {
 		diags, _, _ := c.untypedBodyPass(owner, def, sig, enter)
 		for _, diag := range diags {
 			placed[diag.Node] = true
 		}
 	}
-	c.untyped.placed[def] = placed
 	return placed
 }
 
