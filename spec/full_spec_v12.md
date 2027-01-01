@@ -251,7 +251,7 @@ A type expression is the syntactic representation used in the Able source code t
     *   The wildcard placeholder `_` is explicitly used in its position. See Section [4.4](#44-reserved-identifier-_-in-types).
 *   **Concrete Type:** A type expression denotes a **concrete type** if *all* of its inherent type parameters (and those of any nested types) are bound to specific types or type variables. Values can only have concrete types.
     *   Examples: `i32`, `String`, `Array bool`, `Map String (Array i32)`, `Point`, `?String`.
-*   **Polymorphic Type / Type Constructor:** A type expression denotes a **polymorphic type** (or acts as a **type constructor**) if it has one or more unbound type parameters. Type constructors are compile-time expressions, never runtime values. V12 permits them only in type-constructor aliases, explicit interface self patterns, and the matching implementation targets described in §§4.1.7 and 10.2.3. They are not ordinary type arguments. Interface-typed existentials such as `Display` are concrete runtime types; `Display _` (an interface with an unbound parameter) is not a concrete type unless all its parameters are bound. When using interface names in type positions (existential/dynamic types), all interface type parameters must be fully bound. For example, `Display` is valid, `Display String` (if parameterized) is valid, but `Mappable _` is not a valid type and cannot appear in type positions.
+*   **Polymorphic Type / Type Constructor:** A type expression denotes a **polymorphic type** (or acts as a **type constructor**) if it has one or more unbound type parameters. Type constructors are compile-time expressions, never runtime values. V12 permits them only in type-constructor aliases, explicit interface self patterns, the matching implementation targets described in §§4.1.7 and 10.2.3, and as the arguments of constructor parameters (§7.1.6). They are not arguments of ordinary type parameters. Interface-typed existentials such as `Display` are concrete runtime types; `Display _` (an interface with an unbound parameter) is not a concrete type unless all its parameters are bound. When using interface names in type positions (existential/dynamic types), all interface type parameters must be fully bound. For example, `Display` is valid, `Display String` (if parameterized) is valid, but `Mappable _` is not a valid type and cannot appear in type positions.
     *   Examples:
         *   `Array` (parameter is unspecified) - represents the "Array-ness" ready to accept an element type.
         *   `Array _` (parameter explicitly unbound) - same as above.
@@ -335,6 +335,8 @@ Type constraints restrict the types that can be used for a generic type paramete
         }
         ```
 
+*   **Constructor parameters:** A parameter declared as `F _` (§7.1.6) is bounded by interfaces for constructors, and the bound leaves out the parameters that stand for the open places: `where F: Functor` for `interface Functor A for F _`. A bound may also be on an application of it: `where F i64: Display`.
+
 *   **Semantics:** The compiler enforces these constraints regardless of whether they are defined inline or in a `where` clause. If a type argument provided for a constrained parameter does not implement the required interface(s), a compile-time error occurs. Constraints allow the code within the generic scope to safely use the methods defined by the required interfaces on values of the constrained type parameter.
 
 #### 4.1.6. Subtyping and Inference (clarifications)
@@ -352,7 +354,8 @@ Type constraints restrict the types that can be used for a generic type paramete
   through the single implementation that the resulting upcast selects
   (§7.1.4, §10.3.4); this does not make implementations a subtyping relation.
   It neither generalizes a local value binding
-  nor infers a type parameter's kind from an application such as `F T`.
+  nor infers a type parameter's kind from an application such as `F T`, except
+  where a function applies its own parameter (§7.1.6).
 - Every ordinary type parameter has value-type kind: after substitution it
   denotes one fully bound type. All call-site type arguments must therefore
   resolve to concrete types. Where inference cannot bind every parameter,
@@ -387,26 +390,30 @@ Type constraints restrict the types that can be used for a generic type paramete
     fn bad_pop(xs: Array i64) -> !void { xs.pop() }          ## error: ?i64 fits no member
     ```
     The error of an indexed assignment that fails (§14.1.1) is the result when the union can hold any `Error`: `put([])` returns the `IndexError`. In a function that returns `?void` or `BadName | void` it is raised, as after an assignment in the middle of a body.
-- HKTs (higher-kinded interfaces):
-  - V12 has one higher-kinded form: an explicit interface self pattern such as
+- HKTs (type constructors as parameters):
+  - V12 has two higher-kinded forms. A function or method may declare a
+    constructor parameter, `fn add_one<F _>(x: F i32) -> F i32`, or show it by
+    its use alone (§7.1.6).
+    An interface may have an explicit self pattern such as
     `for M _` (or a multi-parameter pattern containing additional `_`
     positions). The pattern binds `M` as a compile-time constructor within
     that interface. `Self A` and `M A` may appear in its signatures, defaults,
     constraints, and matching implementation validation.
   - An implementation supplies the constructor through its bare target, as in
     `impl Mappable A for Array`. Selection from a concrete receiver fixes that
-    constructor before a call is lowered. The constructor is not inferred as
-    an ordinary call-site type argument and is not carried at runtime.
+    constructor before a call is lowered. No constructor is carried at
+    runtime.
   - A type alias may contain `_` and thereby name a compile-time constructor.
     Such an alias is not a valid parameter, field, local, or return annotation
     until every parameter is bound. A parameterized alias such as
     `type Items T = Array T` is the ordinary way to produce concrete alias
     applications.
-  - Ordinary generic parameters cannot be applied as constructors (`F T`),
-    and a bare or partially applied constructor cannot be passed as an
-    ordinary type argument. V12 has no first-class constructor values,
-    constructor-valued fields, higher-rank constructor arguments, kind
-    inference, or runtime constructor dictionaries.
+  - A parameter that a signature uses as a type of its own (`x: T`) cannot be
+    applied in it as well (`T i32`), and a bare or partially applied
+    constructor cannot be passed for it. V12 has no first-class constructor
+    values, constructor-valued fields, constructor parameters that take
+    constructors themselves (`<F (_ _)>`), or runtime constructor
+    dictionaries.
   - The only erased `_` value signatures are explicit host `extern`/kernel
     ABI declarations. They mark a deliberate dynamic host boundary and do not
     extend the source-language HKT system.
@@ -1136,7 +1143,7 @@ The wildcard `_` matches any value but does not bind it to any identifier. It's 
 Note on `_` vs `%` vs `@`:
 
 - `_` in patterns: wildcard (ignore value) — only valid in pattern positions (§5.2). Not an identifier.
-- `_` in types: unbound type parameter placeholder (§4.4). Forms a polymorphic type constructor.
+- `_` in types: unbound type parameter placeholder (§4.4). Forms a polymorphic type constructor. In the `<...>` list of a function, `F _` declares a constructor parameter (§7.1.6).
 - `%` in expressions: modulo operator (§6.3.2). No dedicated pipe-topic token exists.
 - `@`, `@n` in expressions: placeholder lambdas (§7.6.3).
 
@@ -2194,6 +2201,9 @@ methods dyn.Package {
 
   ## Evaluate Able source text in this package and return the last value (or `void`).
   fn eval(self: Self, code: String) -> !Value
+
+  ## Take this package out of the program (see "Removing a Package").
+  fn remove(self: Self) -> void
 }
 
 ## Evaluate Able source text in the implicit dynamic package "dyn.eval".
@@ -2241,6 +2251,24 @@ Package headers inside `def`:
 
 Special-form block sugar:
 -   `p.def { ... }` is sugar for passing the enclosed Able source to `p.def("...")`. The block uses normal Able grammar (braces; no special `end`).
+
+#### Removing a Package
+
+`remove()` takes a package that was made at run time out of the program, with the packages below it that were made at run time.
+
+```able
+space := dyn.package("plugins.dragon")!
+space.remove()
+```
+
+-   Its name is free. `dyn.package(name)` returns its usual `Error`, and `dyn.def_package(name)` makes a new, empty package, without the imports and variables of the old one.
+-   Objects, functions and running tasks that are still in use go on working as before, the calls between functions of the removed package included.
+-   A name bound by `dynimport`, or imported by another package loaded at run time, is looked up where it is used: after the removal that use raises the usual `Error` for a missing package, or finds the new package of that name.
+-   `def` and `eval` on the removed package object return an `Error` ("the package plugins.dragon was removed"), also when a new package has the name. Removing it again does nothing.
+-   A package that is compiled into the program cannot be removed; `remove` raises an `Error` and leaves it as it is, with what `def` has added to it.
+-   Beside other tasks, a lookup finds the package either as before the removal or as after it. A `def` that is running completes before it or returns the `Error`.
+
+**Memory.** A removed package, and a version of a function, type or implementation that a later `def` has replaced, is garbage like any other value: its memory is released once no object, function or task of it is in use. A package that is not removed stays, since its name can be looked up at any time.
 
 #### Dynamic Imports and Late Binding
 
@@ -2738,7 +2766,7 @@ fn Identifier[<GenericParamList>] ([ParameterList]) [-> ReturnType] [where <Cons
 
 -   **`fn`**: Keyword introducing a function definition.
 -   **`Identifier`**: The function name (e.g., `add`, `process_data`).
--   **`[<GenericParamList>]`**: Optional **comma-delimited** generic parameters and constraints enclosed in angle brackets (e.g., `<T>`, `<T: Display>`, `<A, B, C>`). Constraints can be specified inline here or in the `where` clause.
+-   **`[<GenericParamList>]`**: Optional **comma-delimited** generic parameters and constraints enclosed in angle brackets (e.g., `<T>`, `<T: Display>`, `<A, B, C>`). Constraints can be specified inline here or in the `where` clause. `F _` declares a parameter that stands for a type with an open place, such as `Array` (§7.1.6).
 -   **`([ParameterList])`**: Required parentheses enclosing the parameter list.
     -   **`ParameterList`**: Comma-separated list of parameters, each defined as `Identifier: Type` (e.g., `a: i32`, `user: User`). Type annotations are generally required unless future inference rules allow omission.
     -   May be empty: `()`.
@@ -2851,9 +2879,7 @@ fn process(x: i32) -> String {
   m := eq("a")                     ## no expected type: EqMatcher String
   ```
 - Inference is invariant and rank-1. It binds ordinary parameters to concrete
-  types only; it does not infer that an ordinary parameter is a type
-  constructor from syntax such as `F T`, and it does not pass polymorphic
-  constructors between calls.
+  types and constructor parameters to constructors (§7.1.6).
 - Annotations in value positions must be concrete. To accept values of a polymorphic family (e.g., any `Array T`), introduce a generic parameter and use it in the annotation: `fn f<T>(xs: Array T) { ... }`.
 - When inference is insufficient or ambiguous, provide explicit generics: `identity<i64>(0)`.
 - It is a compile-time error to annotate parameters, locals, or fields with unbound type constructors (e.g., `Array`, `Map String _`).
@@ -2895,6 +2921,7 @@ Able infers function-level type parameters when the signature uses free type nam
 1.  Collect every type identifier used in the parameter list, return type, and `where` clause.
 2.  Remove identifiers that refer to known types in scope (structs, aliases, interfaces, type parameters from enclosing scopes, etc.). A single letter that names a type in scope is that type.
 3.  Any remaining identifiers of the short form are treated as inferred generic parameters. The compiler synthesizes a `<...>` list in lexical order of first appearance and applies the same constraint rules as if the parameters had been declared explicitly.
+    One that is applied to arguments (`F i32`) is inferred as a constructor parameter with that many places, `<F _>` (§7.1.6).
 4.  Any other remaining identifier is a compile-time error, so that a misspelled type name never becomes a type parameter. A type parameter with a longer name must be declared: `fn first<Item>(xs: Array Item) -> ?Item`.
 
 The same rule holds wherever type parameters are inferred: in functions and methods, in the fields of a struct (§4.5.2), in the signatures of an interface and its self type pattern (§10.1.2), and in the targets and interface arguments of `methods`, `impl` and `derive` (§§9.1, 10.2.1, 10.2.6). Everywhere else, such as in union declarations, type aliases, lambdas, annotations and casts, every type name must be a type in scope or a declared type parameter, single letters included. Runtime-defined code (§6.10) follows the same rule; there a definition with an unknown type name fails with an `Error`.
@@ -2930,6 +2957,69 @@ fn pick<Item>(xs: Array Item, i: i64) -> !Item { xs[i] }
 - An unknown type name is reported with the types in scope that have a similar name: “unknown type 'Strng'; did you mean String?”. Without a similar name, the message says how to declare a type parameter.
 - If the compiler cannot infer all type arguments at call sites, it reports “cannot infer type for parameter `<T>`” just as if `<T>` had been written explicitly.
 - If an inferred name collides with a type imported into the same scope, the spec requires the author to disambiguate via explicit `<>` syntax. Implementations should point to both declarations in the error message.
+
+#### 7.1.6. Functions for Any Container (Constructor Parameters)
+
+An ordinary type parameter stands for a complete type. A **constructor parameter** stands for a type with open places, such as `Array` or `HashMap String`. With one, a function can say "the same container, with other contents":
+
+```able
+interface Functor A for F _ {
+  fn fmap<B>(self: F A, f: A -> B) -> F B
+}
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+impl Functor A for Box   { fn fmap<B>(self: Box A, f: A -> B) -> Box B { Box { value: f(self.value) } } }
+
+fn add_one(x: F i32) -> F i32 where F: Functor { x.fmap { n => n + 1 } }
+fn lengths(x: F String) -> F i64 where F: Functor { x.fmap { s => s.len_chars() } }
+
+add_one([1, 2, 3])          ## Array i32: [2, 3, 4]
+add_one(Box { value: 5 })   ## Box i32
+lengths(["a", "bcd"])       ## Array i64: [1, 3]
+## add_one(5)               ## error at this call: i32 has no open place for `F i32`
+```
+
+**Declaration.** `F _` in the `<...>` list of a function or method, with one `_` for each open place (`<F _, M _ _, T>`). As with `<T>`, what the signature shows may be left out: the places, since `F i32` has one, and the whole declaration when the name has the short form (§7.1.5). These four mean the same:
+
+```able
+fn add_one<F _: Functor>(x: F i32) -> F i32 { ... }
+fn add_one<F: Functor>(x: F i32) -> F i32 { ... }
+fn add_one<F _>(x: F i32) -> F i32 where F: Functor { ... }
+fn add_one(x: F i32) -> F i32 where F: Functor { ... }
+```
+
+In the signature and the body, `F` is applied to the same number of types everywhere, and `F i32` is then a complete type like any other: the type of a parameter, a result, a local variable or an argument (`Array (F i32)`). `F` alone is no type of a value. Structs, unions, aliases and lambdas do not declare constructor parameters.
+
+**Finding `F`.** A call finds `F` as it finds other type arguments (§7.1.4), from the arguments first and then from the expected type:
+
+-   `F X` matches a type made of a name and its arguments: a struct, a named union, an interface type such as `Iterator i32`, or a type of the kernel such as `Array i32`. An alias counts as what it stands for.
+-   The last arguments are the open places, and those before them belong to `F`: `HashMap String i32` matches `F i32` with `F = HashMap String`. Implementations divide a type the same way (`impl Functor V for HashMap K`).
+-   Each use of `F` in one call is the same constructor: with `fn join<F _>(a: F i32, b: F i32)`, an `Array i32` and a `Box i32` do not go together.
+-   The shorthands `?T` and `!T`, unnamed unions, function types and types without arguments match no constructor parameter.
+-   It can be written out as well: `add_one<Array>([1, 2])`, `add_one<HashMap String>(ages)`.
+
+**Bounds.** `where F: Functor`, or `F: Functor` in the `<...>` list (§4.1.5), asks for an implementation of `Functor` for the constructor. The parameters of the interface that stand for the open places, its last ones, are left out; the others are written: `where F: Keyed String` for `interface Keyed K A for F _`. In the body, a value of type `F X` has the methods of the bounds, with `X` in the open place, so that `fmap` with a function `X -> Y` gives an `F Y`.
+
+An implementation may ask something of the elements, as `impl Enumerable A for HashSet where A: Hash + Eq` does. That has to hold for each `F X` on which the function calls a method of the interface, and for each `F Y` that such a call gives. It is checked where `F` is known, and the error stands at the call that chose `F`: `key_lengths(a_hash_set)` names the element type that has no `Hash`. Other needs are bounds of their own: `where F: Functor, F i64: Display`.
+
+**Making a container.** A function of the interface without a receiver is called on the parameter, as on a type (§10.3.2). Its element type comes from the arguments or from the expected type:
+
+```able
+interface Monad A for M _ {
+  fn pure(value: A) -> M A
+  fn then<B>(self: M A, f: A -> M B) -> M B
+}
+
+fn sum_both(x: M i32, y: M i32) -> M i32 where M: Monad {
+  x.then { a => y.then { b => M.pure(a + b) } }
+}
+sum_both([1, 2], [10, 20])   ## [11, 21, 12, 22]
+```
+
+**Overloads.** A parameter of type `F X` is less specific than one that names the constructor (`Array X`) and more specific than a bare type parameter (§7.7).
+
+**Methods of interfaces** may declare constructor parameters too: `fn traverse<F _, B>(self: T A, f: A -> F B) -> F (T B) where F: Monad`. Such a method cannot be called on an interface value (§10.3.4), since the constructor has to be known when the program is compiled.
+
+Every call is compiled for the constructor it names, as calls of other generic functions are for their types. There is no conversion and no interface value in between.
 
 ### 7.2. Anonymous Functions and Closures
 
@@ -4249,6 +4339,23 @@ interface NewInterfaceName [GenericParams] [for SelfTypePattern] = Interface1 [A
     diagnostic must identify the composite, the conflicting constituent, and
     both effective self patterns.
 
+**Declaring a base's method again.** An interface that builds on others (`interface Derived ... : Base`) may declare a method of a base again, also with another result type, other parameters after the receiver, or a default body of its own.
+
+-   The new declaration replaces the base's for every type that implements `Derived`: in method calls on such a type, on a value of the type `Derived`, and in generic code bounded by `Derived`.
+-   Seen as the base, by a value of the type `Base` or in code bounded by `Base` alone, the type still has the base's method with the base's signature. Where both signatures are the same, one body serves both (§10.2.2). Where they differ, the base's method is the one that the base's implementation gives: its default body, or the one of a separate `impl Base`. If there is neither, the `impl Derived` is a compile-time error that says so.
+-   Two bases that declare a method of one name with different signatures are an error at the derived interface, unless it declares the method itself.
+-   A type that implements two interfaces with such a method by separate implementations, one of them the base of the other, uses the derived one's.
+
+`Enumerable` uses this: `map` on any `Iterable` gives an array, and on an `Enumerable` a collection of the same kind (§14.1.2).
+
+```able
+fn doubled(xs: Iterable i32) -> Array i32 { xs.map { n => n * 2 } }
+
+seen := HashSet.from([1, 2])
+seen.map { n => n * 2 }     ## a HashSet
+doubled(seen)               ## an Array: `doubled` knows only that it is an Iterable
+```
+
 **Example:**
 ```able
 ## Reader and Writer both use implicit self.
@@ -4997,6 +5104,7 @@ Static methods defined within an interface (those not taking `self`) are called 
     numbers := Array.unit(5)              ## Array i32, from the argument
     bytes: Array u8 := Array.unit(5)      ## Array u8, from the expected type
     ```
+*   **Constructor parameter:** In a function with `where M: Monad`, where `M` stands for a container, `M.pure(5)` is such a call on the constructor that the caller's argument fixed (§7.1.6).
 *   **Disambiguation using Named Impls:** If multiple `impl` blocks could provide the static method (e.g., `Sum` and `Product` implementing `Monoid`), use the implementation name:
     ```able
     sum_id = Sum.id()       ## Calls static 'id' from 'Sum = impl Monoid for i32'
@@ -6280,6 +6388,7 @@ A dependency is a version constraint (`collections: ~>0.16.0`) or a mapping that
 | `path` | A directory, relative to `package.yml`, for packages that are developed together. It may be a directory of the project itself, such as `lib/money`. |
 
 *   **The key is the name.** A dependency is imported by its key in `dependencies`, whatever name its own `package.yml` gives it: with `shapes: {github: someone/able-shapes}`, `import shapes`. In its own files the package keeps its own name, and two packages may use different keys for one dependency. A key cannot be the name of the project itself.
+*   **What is imported is listed.** A file may import packages of its own project, the standard library (`able`) and the packages listed in the `package.yml` of its own package, `dev_dependencies` in test files only. Any other import is a compile-time error, also when the package is there because another dependency needs it: `main.able:2:1 colors is not listed in package.yml; add it under dependencies`. A program then does not break when a dependency stops using a package. The rule holds for the files of each dependency and its own `package.yml`. A program without a `package.yml` has no dependencies.
 *   **A directory with its own `package.yml`** is a package root of its own. Its files do not belong to the project around it, which can use them as a dependency by `path` only.
 *   **One version.** A program has one version of each package. When two packages ask for the same one, its version has to satisfy both; if none does, that is an error that names them.
 
@@ -6663,6 +6772,10 @@ interface Iterable T for Self {
   fn collect<C>(self: Self) -> C where C: Default + Extend T { ... }
   fn sum(self: Self) -> T where T: Numeric { self.fold(T.zero()) { total, x => total + x } }
   fn product(self: Self) -> T where T: Numeric { self.fold(T.one()) { total, x => total * x } }
+  fn map<U>(self: Self, f: T -> U) -> Array U { ... }
+  fn filter(self: Self, predicate: T -> bool) -> Array T { ... }
+  fn filter_map<U>(self: Self, f: T -> ?U) -> Array U { ... }
+  fn flat_map<U>(self: Self, f: T -> Iterable U) -> Array U { ... }
 }
 
 ## Every iterator is iterable over its remaining elements.
@@ -6699,7 +6812,19 @@ interface Enumerable A for C _ : Iterable A {
 -   Implementers may override `each` or `iterator` (or both) for efficiency. At least one must be supplied; the companion default derives the other.
 -   Operations that consume the elements (`fold`, `collect`, `sum`, `product`, and the stdlib's other terminal operations) are default methods on `Iterable`, so they are the same on collections, ranges and iterators. `collect` relies on `Default` + `Extend` to build an accumulator.
 -   `sum` and `product` combine the elements in iteration order starting from `T.zero()` or `T.one()`, so an empty iterable yields that identity: `[1, 2, 3].sum()` is `6`, and an empty `Array i64` sums to `0_i64`. Overflow raises `OverflowError`, as the operators do.
--   Collections implement `Enumerable` for eager, type-preserving transforms; call `collection.lazy()` (or `collection.iterator()`) to opt into lazy adapters.
+-   **`map`, `filter`, `filter_map` and `flat_map`** exist on everything that a `for` loop can go through. What they give depends on the most specific interface that the type has (§10.1.5, "Declaring a base's method again"):
+
+    | The type is | The result is |
+    | --- | --- |
+    | only an `Iterable`, such as a type of one's own or a range | an `Array`, at once |
+    | an `Enumerable`, such as `HashSet` | a collection of the same kind, at once |
+    | an `Iterator` | another `Iterator`, which works as it is read |
+
+    A type's own method of that name in a `methods` block comes first, as always (§9.4).
+    ```able
+    Countdown { from: 3 }.map { n => n * 2 }   ## [6, 4, 2], with no more than `impl Iterable i32 for Countdown`
+    ```
+-   Call `collection.lazy()` (or `collection.iterator()`) to opt into lazy adapters.
 -   `close()` is the public iterator lifecycle operation. Its default is an
     idempotent no-op. Resource-owning implementations override it; after a
     successful close, `next()` returns `IteratorEnd` without resuming work.
@@ -7125,10 +7250,17 @@ interface Iterable T for SelfType {
 
   ## Collects values into an accumulator defined by Default + Extend.
   fn collect<C>(self: Self) -> C where C: Default + Extend T { ... }
+
+  ## Also `filter`, `filter_map` and `flat_map`: an array, at once (§14.1.2).
+  fn map<U>(self: Self, f: T -> U) -> Array U {
+    result: Array U := []
+    for value in self { result.push(f(value)) }
+    result
+  }
 }
 ```
 
-Eager, type-preserving transforms live on `Enumerable` (HKT):
+Eager, type-preserving transforms live on `Enumerable` (HKT), which declares `map` and the others again:
 
 ```able
 interface Enumerable A for C _ : Iterable A {
