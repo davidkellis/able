@@ -1,0 +1,46 @@
+package main
+
+## `as?` and `as` on a value whose type each call decides.
+struct Point { x: i32, y: i32 }
+
+fn num(x) { x as? i32 }
+fn text<T>(x: T) -> ?String { x as? String }
+fn flag<T>(x: T) -> bool { (x as? bool) or { false } }
+fn letter<T>(x: T) -> ?char { x as? char }
+fn point<T>(x: T) -> ?Point { x as? Point }
+fn list<T>(x: T) -> ?(Array i32) { x as? Array i32 }
+fn sure<T>(x: T) -> i32 { x as i32 }
+
+## The numbers in a list of anything.
+fn numbers<T>(xs: Array T) -> Array i32 {
+  found := []
+  for x in xs {
+    n: i32 := (x as? i32) else { continue }
+    found.push(n)
+  }
+  found
+}
+
+calls := 0
+fn counted() -> String {
+  calls += 1
+  "text"
+}
+
+fn main() {
+  print(`${num(3)} ${num("a")} ${num([1])} ${num(Point { x: 1, y: 2 })}`)
+  ## A conversion, as `as` does it.
+  print(`${num(2.5)} ${num(4_i64)} ${num(5000000000_i64)}`)
+  print(`${text("ab")} ${text(1)}`)
+  print(`${flag(true)} ${flag(1)}`)
+  print(`${letter('c')} ${letter("c")}`)
+  print(`${point(Point { x: 1, y: 2 })} ${point(1)}`)
+  print(`${list([1, 2])} ${list("s")}`)
+  mixed: Array (i32 | String) := [1, "a", 2]
+  print(`${numbers(mixed)} ${numbers(["a"])} ${numbers([7])}`)
+  print(sure(1))
+  print(do { sure("a") } rescue { case e => e.message() })
+  ## The value is computed once, also where no cast can succeed.
+  print(num(counted()))
+  print(calls)
+}

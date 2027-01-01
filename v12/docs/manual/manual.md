@@ -259,7 +259,7 @@ fn add<T: Numeric>(a: T, b: T) -> T { a + b }
 
 - Implicit first param (`#member`): inside functions/methods, `#field` means `self.field`.
 - Implicit self parameter: `fn #increment(by: i32) { #value = #value + by }`, the same as `fn increment(self, by: i32)`
-- Placeholder lambdas: `numbers.map(@ * 2)`, `add_prefix = add("hi", @2)`
+- Placeholder lambdas: `numbers.map(@ * 2)`, `add_prefix = add("hi", @2)`. The function is the smallest part of the line that stands where a function is expected: an argument, or an index whose `Index` takes a function (`column[@ > 2]!!`).
 - A call with too few arguments makes a function of the rest: `save("out.txt")` still needs its text. Alone on a line it does nothing, and the compiler warns: ``warning: main.able:4:3 save("out.txt") makes a function that still needs `text`, and nothing uses it``. Warnings go to stderr and stop nothing.
 - Pipe forward: `value |> (@.trim().to_string()) |> (@ + "!")`
 

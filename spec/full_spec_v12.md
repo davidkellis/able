@@ -1957,7 +1957,7 @@ s     := v as String                 ## narrowing: raises if v is an i32
 
 #### 6.3.5.1. Optional Cast (`as?`)
 
-`Expression as? Type` follows the same typing rules as `as`, but evaluates to `?Type`: the value when it has the target type, `nil` otherwise. `Type` may not contain `nil` (`v as? ?String` is an error: `nil` would be ambiguous). On a value of a union, an optional, a result or an interface it is a test and converts nothing (§5.2.7): for `v: i32 | i64`, `v as? i64` is `nil` when `v` is an `i32`. On a plain value it converts as `as` does, and gives `nil` where `as` raises. It composes with `or`, `!` and `!!`:
+`Expression as? Type` follows the same typing rules as `as`, but evaluates to `?Type`: the value when it has the target type, `nil` otherwise. `Type` may not contain `nil` (`v as? ?String` is an error: `nil` would be ambiguous). On a value of a union, an optional, a result or an interface it is a test and converts nothing (§5.2.7): for `v: i32 | i64`, `v as? i64` is `nil` when `v` is an `i32`. On a plain value it converts as `as` does, and gives `nil` where `as` raises. In a function that is used with several types the value has the type of each call: in `fn num(x) { x as? i32 }`, `num(3)` is `3` and `num("a")` is `nil`, although `"a" as? i32` is an error where the type stands in the source; `x as i32` raises there. It composes with `or`, `!` and `!!`:
 
 ```able
 name := v as? String or { "" }
@@ -3557,7 +3557,7 @@ Placeholders in expression positions create anonymous functions.
     *   `@1 + @1` → `{ x => x + x }`
 *   Mixing is allowed; arity is the maximum placeholder index used:
     *   `f(@1, @2, @3)` → `{ x, y, z => f(x, y, z) }`
-*   Scope: The smallest enclosing expression that expects a function determines the lambda boundary: `items.map(@.price() * 2)` passes `{ x => x.price() * 2 }`, and in `items.map(@.tags.filter(@ > 2).len())` the inner `@ > 2` is a lambda of its own. A parameter `f: F` with the bound `F: Apply A R` (§14.1.3) expects a function like one of type `A -> R`: `twice(@ + 1, 3)`. Where no function is expected, the smallest call with a placeholder is the lambda (partial application, §7.5): `print(f(@))` prints a function. If a placeholder spans a whole block, the entire block becomes the lambda body. Parentheses may be used for clarity without changing scope.
+*   Scope: The smallest enclosing expression that expects a function determines the lambda boundary: `items.map(@.price() * 2)` passes `{ x => x.price() * 2 }`, and in `items.map(@.tags.filter(@ > 2).len())` the inner `@ > 2` is a lambda of its own. A parameter `f: F` with the bound `F: Apply A R` (§14.1.3) expects a function like one of type `A -> R`: `twice(@ + 1, 3)`. So does an index into a value whose `Index` implementation takes a function: `table[@ > 2]!!` reads with `{ x => x > 2 }`. Where no function is expected, the smallest call with a placeholder is the lambda (partial application, §7.5): `print(f(@))` prints a function. If a placeholder spans a whole block, the entire block becomes the lambda body. Parentheses may be used for clarity without changing scope.
 *   Nesting: Placeholders inside an explicit lambda (`{ ... }`), iterator body, or `spawn` are scoped to that construct; they do not implicitly convert the outer expression into a placeholder lambda.
 *   Errors:
     *   Using `@`/`@n` where a named identifier is required (outside expression placeholders) is a compile-time error.

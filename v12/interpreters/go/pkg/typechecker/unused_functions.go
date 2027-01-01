@@ -55,7 +55,7 @@ func (c *Checker) unusedFunctionMessage(expr ast.Expression, typ Type) string {
 
 // placeholderOutsideKeys reports a placeholder that is not in the key of an
 // index: such a key may be the function itself, `table[@ * 2]`, where the index
-// takes a function, and the checker doesn't tell the two apart.
+// takes a function, also where the checker doesn't know the indexed type.
 func placeholderOutsideKeys(expr ast.Expression) bool {
 	found := false
 	ast.Walk(expr, func(node ast.Node) bool {

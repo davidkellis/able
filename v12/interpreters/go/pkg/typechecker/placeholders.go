@@ -31,6 +31,7 @@ func (c *Checker) placeholderLambdaPlan(env *Environment, expr ast.Expression) (
 	if literal, ok := expr.(*ast.StructLiteral); ok && c.literalBoundsPlaceholders(literal, nil) {
 		return placeholderPlan{}, false
 	}
+	c.markPlaceholderKeys(env, expr)
 	if c.functionPositions[expr] {
 		c.boundNestedPlaceholders(env, expr, nil)
 		arity, ok, err := ast.PlaceholderFunctionArity(expr)
@@ -71,6 +72,42 @@ func (c *Checker) markPlaceholderCallableArguments(env *Environment, call *ast.F
 	return marks != nil
 }
 
+// markPlaceholderKeys records the indexes in expr that are lambdas of their
+// own, because the value they index takes a function: `table[@ * 2]!!`.
+func (c *Checker) markPlaceholderKeys(env *Environment, expr ast.Expression) {
+	if !ast.ContainsPlaceholder(expr) {
+		return
+	}
+	ast.Walk(expr, func(node ast.Node) bool {
+		switch n := node.(type) {
+		case *ast.LambdaExpression, *ast.IteratorLiteral, *ast.SpawnExpression, *ast.AwaitExpression, *ast.FunctionDefinition:
+			return false
+		case *ast.IndexExpression:
+			c.markPlaceholderKey(env, n)
+			return !n.PlaceholderCallableKey
+		}
+		return true
+	})
+}
+
+func (c *Checker) markPlaceholderKey(env *Environment, expr *ast.IndexExpression) {
+	if !ast.ContainsPlaceholder(expr.Index) || ast.ContainsPlaceholder(expr.Object) && !c.placeholderOwned(expr.Object) {
+		return
+	}
+	_, object := c.checkExpression(env, expr.Object)
+	c.markPlaceholderKeyOf(expr, object)
+}
+
+func (c *Checker) markPlaceholderKeyOf(expr *ast.IndexExpression, object Type) {
+	if object == nil || isUnknownType(object) {
+		return // `@[@ > 1]`: the check of the body knows the type of `@`
+	}
+	expr.PlaceholderCallableKey = ast.ContainsPlaceholder(expr.Index) && isFunctionParameterType(c.indexKeyContext(object))
+	if expr.PlaceholderCallableKey {
+		c.expectsFunction(expr.Index)
+	}
+}
+
 // expectsFunction notes that the position of expr expects a function.
 func (c *Checker) expectsFunction(expr ast.Expression) {
 	c.functionPositions[expr] = true
@@ -91,6 +128,13 @@ func (c *Checker) boundNestedPlaceholders(env *Environment, expr ast.Node, own f
 			if own != nil {
 				own(n)
 			}
+		case *ast.IndexExpression:
+			c.boundNestedPlaceholders(env, n.Object, own)
+			c.markPlaceholderKey(env, n)
+			if !n.PlaceholderCallableKey {
+				c.boundNestedPlaceholders(env, n.Index, own)
+			}
+			return false
 		case *ast.FunctionCall:
 			if n == nil {
 				return false
