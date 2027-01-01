@@ -96,6 +96,12 @@ func (g *gen) commitTypedAssertion(pattern *ast.TypedPattern) error {
 // A simple typed assignment supplies a required value context. The shared
 // converter tells a value of another type apart, which fails the pattern.
 func (g *gen) stageOpenTypedAssignment(pattern *ast.TypedPattern, source binding, miss string) error {
+	return g.matchHeldError(pattern, miss, func() { g.load(source.slot, source.typ) }, func() error {
+		return g.stageConvertedAssignment(pattern, source, miss)
+	})
+}
+
+func (g *gen) stageConvertedAssignment(pattern *ast.TypedPattern, source binding, miss string) error {
 	converted := g.typedConversions[pattern]
 	g.load(source.slot, source.typ)
 	if err := g.emitAssignmentConversion(converted.typ); err != nil {

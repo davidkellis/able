@@ -94,6 +94,7 @@ func collectErrorImpls(filename string, module *ast.Module, structs map[string]*
 			layout = structs[name]
 		}
 		if target.kind != kindStruct || layout == nil {
+			kernelRequired = kernelRequired || compilingWithoutKernel // for NamedError
 			return nil, fmt.Errorf("%s:%d: impl Error needs a struct target", filename, lineOf(impl))
 		}
 		if index >= separate && layout.implementsError {

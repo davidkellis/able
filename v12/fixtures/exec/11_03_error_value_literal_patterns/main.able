@@ -1,0 +1,39 @@
+## An error that is a String, a number, an array or a union stays one, whatever it passes through (spec 11.3.1).
+impl Error for String { fn message(self: Self) -> String { "ms" } }
+impl Error for i64 { fn message(self: Self) -> String { "mi" } }
+impl Error for Array String { fn message(self: Self) -> String { "ma" } }
+struct Aa { n: i32 }
+struct Bb { n: i32 }
+union AB = Aa | Bb
+impl Error for AB { fn message(self: Self) -> String { "mu" } }
+fn f(n: i32) -> !i32 { if n > 3 { return "big" }; n }
+fn h(n: i32) -> !i32 { if n > 3 { return ["p", "q"] }; n }
+fn k(n: i32) -> !i32 { if n > 3 { v: AB := Bb { n: 9 }; return v }; n }
+fn j(n: i32) -> !i32 { if n > 3 { return 9_i64 }; n }
+fn main() {
+  print(f(5) match { case n: i32 => "ok", case "big" => "lit", case e: Error => "no" })
+  print(f(5) match { case "other" => "x", case "big" => "lit", case _ => "no" })
+  print(j(5) match { case 9_i64 => "lit", case _ => "no" })
+  print(f(5) match { case s: String if s == "big" => "guard", case _ => "no" })
+  print(h(5) match { case [a, ...r]: Array String => a, case _ => "no" })
+  print(k(5) match { case Bb { n } => `bb${n}`, case _ => "no" })
+  print(k(5) match { case b: Bb => `bb${b.n}`, case _ => "no" })
+  print(k(5) match { case Aa { n } => "aa", case Bb { n } => `bb${n}`, case i: i32 => "i" , case _ => "no" })
+  (f(5)!! > 1) rescue { case "big" => { print("rl"); false }, case _ => { print("no"); false } }
+  p := dyn.def_package("evd")!!
+  p.def("impl Error for String { fn message(self: Self) -> String { \"ms\" } }
+fn g(n: i32) -> !i32 { if n > 3 { return \"dyn\" }; n }
+fn g2(n: i32) -> !i32 { g(n)! + 1 }
+fn look(n: i32) -> String { g(n)! match { case n: i32 => \"ok\" } }
+fn look2(n: i32) -> String { g2(n) match { case n: i32 => \"ok\", case s: String => \"S\", case e: Error => \"lost\" } }
+fn pass(e: Error) -> String { e match { case s: String => \"S\", case k: i64 => \"I\", case e: Error => \"lost\" } }
+")!!
+  dynimport evd.{g, g2, look2, pass}
+  print(look2(5))
+  print(g(5) match { case s: String => s, case n: i32 => "ok", case e: Error => "lost", case _ => "?" })
+  print(g2(5) match { case s: String => s, case n: i32 => "ok", case e: Error => "lost", case _ => "?" })
+  r: !i32 := g2(5)
+  print(r match { case s: String => s, case n: i32 => "ok", case e: Error => "lost" })
+  e1: Error := "stat"
+  print(pass(e1)); e2: Error := 5_i64; print(pass(e2))
+}

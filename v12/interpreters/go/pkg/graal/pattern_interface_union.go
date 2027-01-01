@@ -12,7 +12,7 @@ func (g *gen) emitInterfaceUnionPattern(p *ast.TypedPattern, subject, union valT
 	base := append([]vinfo(nil), g.a.stack...)
 	done := g.fresh("interface_union_match")
 	for _, member := range patternAlternatives(union) {
-		if !valueErrorImpls && subject.class == errorClass && member.kind != kindStruct && member.kind != kindInterface {
+		if !g.errorsView() && subject.class == errorClass && member.kind != kindStruct && member.kind != kindInterface {
 			continue // An error value is a struct or a view.
 		}
 		next := g.fresh("interface_union_next")
@@ -42,7 +42,7 @@ func (g *gen) emitInterfaceMemberValue(p *ast.TypedPattern, subject, member valT
 		load()
 	case member.kind == kindInterface:
 		return g.emitInterfacePatternValue(subject, member, p, miss, load)
-	case valueErrorImpls && subject.class == errorClass:
+	case g.errorsView() && subject.class == errorClass:
 		g.emitValueOfError(member, miss, load)
 	case subject.class == errorClass:
 		load()

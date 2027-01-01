@@ -15,6 +15,10 @@ import (
 // valueErrorImpls says that the program has such an implementation.
 var valueErrorImpls bool
 
+// errorsView says that an Error may view a value of another type: the program
+// or, for an open value, loaded code has such an implementation.
+func (g *gen) errorsView() bool { return valueErrorImpls || g.openErrorPattern }
+
 // valueErrorTarget reports whether an implementation of Error is for a type
 // whose values have no class of their own.
 func valueErrorTarget(target ast.TypeExpression, generic bool, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) bool {
@@ -117,7 +121,7 @@ func (g *gen) emitValueOfError(want valType, miss string, load func()) {
 // testErrorHolds replaces the Error on the stack with whether it is or views a
 // value of type want.
 func (g *gen) testErrorHolds(want valType) {
-	if !valueErrorImpls {
+	if !g.errorsView() {
 		g.a.instanceof(want.class)
 		return
 	}
@@ -133,7 +137,7 @@ func (g *gen) testErrorHolds(want valType) {
 // takeFromError replaces the Error on the stack with the value of type want
 // that testErrorHolds found.
 func (g *gen) takeFromError(want valType) {
-	if valueErrorImpls {
+	if g.errorsView() {
 		g.emitHeldByError()
 	}
 	g.unbox(want)
