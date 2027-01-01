@@ -128,7 +128,7 @@ func (c *Checker) checkMemberOf(env *Environment, expr *ast.MemberAccessExpressi
 			if candidate, ok := ty.Fields[memberName]; ok {
 				fieldType = candidate
 				hasField = true
-				if !preferMethods || isCallableType(candidate) {
+				if !preferMethods || isCallableType(candidate) || memberName != "apply" && c.hasApply(env, candidate) {
 					final := c.finalizeMemberAccessType(expr, wrapType, candidate)
 					return diags, final
 				}
@@ -203,7 +203,7 @@ func (c *Checker) checkMemberOf(env *Environment, expr *ast.MemberAccessExpressi
 		if candidate, ok := ty.Fields[memberName]; ok {
 			fieldType = candidate
 			hasField = true
-			if !preferMethods || isCallableType(candidate) {
+			if !preferMethods || isCallableType(candidate) || memberName != "apply" && c.hasApply(env, candidate) {
 				final := c.finalizeMemberAccessType(expr, wrapType, candidate)
 				return diags, final
 			}
@@ -618,7 +618,7 @@ func (c *Checker) checkMemberOf(env *Environment, expr *ast.MemberAccessExpressi
 					}
 					fieldType = candidate
 					hasField = true
-					if !preferMethods || isCallableType(candidate) {
+					if !preferMethods || isCallableType(candidate) || memberName != "apply" && c.hasApply(env, candidate) {
 						final := c.finalizeMemberAccessType(expr, wrapType, candidate)
 						return diags, final
 					}

@@ -388,8 +388,9 @@ func (c *Checker) bindStructPattern(env *Environment, pat *ast.StructPattern, va
 			// allow unknown field types for union members
 		} else if !isUnknownType(inner) {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: struct pattern cannot match type %s", typeName(inner)),
-				Node:    pat,
+				Message:  fmt.Sprintf("typechecker: struct pattern cannot match type %s", typeName(inner)),
+				Node:     pat,
+				thisType: true,
 			})
 		}
 		valueType = inner
@@ -397,8 +398,9 @@ func (c *Checker) bindStructPattern(env *Environment, pat *ast.StructPattern, va
 		// Union with no struct match; permit pattern binding with unknown field types.
 	} else if !isUnknownType(valueType) {
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: struct pattern cannot match type %s%s", typeName(valueType), taskNote(nil, valueType)),
-			Node:    pat,
+			Message:  fmt.Sprintf("typechecker: struct pattern cannot match type %s%s", typeName(valueType), taskNote(nil, valueType)),
+			Node:     pat,
+			thisType: true,
 		})
 	}
 

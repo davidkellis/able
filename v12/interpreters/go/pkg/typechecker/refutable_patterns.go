@@ -60,8 +60,9 @@ func (c *Checker) refutableDeclarationDiagnostics(env *Environment, s *ast.Assig
 			note = c.numberTestHint(pattern, value)
 		}
 		return []Diagnostic{{
-			Message: fmt.Sprintf("typechecker: a value of type %s can never have type %s (spec 5.2.8)%s", typeName(value), typeName(annotation), note),
-			Node:    s.Left,
+			Message:  fmt.Sprintf("typechecker: a value of type %s can never have type %s (spec 5.2.8)%s", typeName(value), typeName(annotation), note),
+			Node:     s.Left,
+			thisType: c.conditionAssignments[s],
 		}}
 	}
 	if c.conditionAssignments[s] {

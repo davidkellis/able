@@ -51,7 +51,7 @@ func (c *Checker) checkClauseReachability(env *Environment, r *clauseReachabilit
 	var diags []Diagnostic
 	switch {
 	case r.universal:
-		diags = append(diags, Diagnostic{Message: "typechecker: unreachable clause: an earlier clause matches every value", Node: clause.Pattern})
+		diags = append(diags, Diagnostic{Message: "typechecker: unreachable clause: an earlier clause matches every value", Node: clause.Pattern, thisType: true})
 	case r.components != nil:
 		possible, stillReachable := false, false
 		for _, component := range r.components {
@@ -64,9 +64,9 @@ func (c *Checker) checkClauseReachability(env *Environment, r *clauseReachabilit
 		}
 		switch {
 		case !possible:
-			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: pattern can never match a value of type %s%s%s", typeName(r.subject), taskNote(nil, r.subject), c.numberTestHint(clause.Pattern, r.subject)), Node: clause.Pattern})
+			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: pattern can never match a value of type %s%s%s", typeName(r.subject), taskNote(nil, r.subject), c.numberTestHint(clause.Pattern, r.subject)), Node: clause.Pattern, thisType: true})
 		case !stillReachable:
-			diags = append(diags, Diagnostic{Message: "typechecker: unreachable clause: earlier clauses already match these values", Node: clause.Pattern})
+			diags = append(diags, Diagnostic{Message: "typechecker: unreachable clause: earlier clauses already match these values", Node: clause.Pattern, thisType: true})
 		}
 	}
 	if clause.Guard != nil {

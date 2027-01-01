@@ -60,7 +60,7 @@ func (g *gen) scanTypedDecl(expr *ast.AssignmentExpression, typed *ast.TypedPatt
 		return g.scanTypedAssertion(expr, typed, typ, declared)
 	}
 	if !g.assignable(typ, declared) {
-		if !g.inDynamicRealm() && closedScalarType(typ) && closedScalarType(declared) {
+		if !g.inDynamicRealm() && closedScalarType(typ) && closedScalarType(declared) && !(typed.Tests && g.fn.subst != nil) {
 			// Spec 5.2.8: no value of the static type can have the annotation's
 			// type (`x: f32 := wide` with `wide: f64`); static code never defers
 			// this to a run-time match.

@@ -1526,5 +1526,6 @@
   {"id": "exec/07_01_01_untyped_calls_diag", "status": "seeded", "spec_sections": ["7.1.1"], "focus": "errors of an untyped body at the call, with notes"},
   {"id": "exec/10_02_01_impl_types_from_interface", "status": "seeded", "spec_sections": ["9.2", "10.2.1"], "focus": "types of impl methods from the interface, self without a type"},
   {"id": "exec/10_02_01_dynamic_impl_types_from_interface", "status": "seeded", "spec_sections": ["10.2.1", "6.10"], "focus": "the same in loaded code"},
-  {"id": "exec/07_05_unused_functions", "status": "seeded", "spec_sections": ["7.5.4"], "focus": "a function that a statement makes or names and that nothing uses gives a warning"}
+  {"id": "exec/07_05_unused_functions", "status": "seeded", "spec_sections": ["7.5.4"], "focus": "a function that a statement makes or names and that nothing uses gives a warning"},
+  {"id": "exec/07_01_01_untyped_type_tests", "status": "seeded", "spec_sections": ["7.1.1", "8.1.2"], "focus": "a function without parameter types tests the type of its argument; clauses that one call has no use for"}
 ]

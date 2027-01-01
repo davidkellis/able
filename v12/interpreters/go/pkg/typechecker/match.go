@@ -65,6 +65,9 @@ func (c *Checker) checkMatchExpressionWithExpectedType(env *Environment, expr *a
 			bodyDiags, bodyType = c.checkExpression(clauseEnv, clause.Body)
 		}
 		diags = append(diags, bodyDiags...)
+		if c.oneCallsBody && len(reachDiags) != 0 && !expr.DeclarationElse {
+			continue // the clause is there for the types of other calls
+		}
 		if len(reachDiags) != 0 {
 			bodyType = UnknownType{} // the clause is reported; its value never exists
 		}

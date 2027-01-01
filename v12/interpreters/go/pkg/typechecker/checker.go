@@ -146,6 +146,7 @@ type Checker struct {
 	untyped          *untypedFunctions // untyped_calls.go
 	fileDesignations map[string]*designationSet
 	unusedFunctions  map[ast.Expression]string // unused_functions.go
+	oneCallsBody     bool                      // untyped_calls.go: checks a body for one call\'s types
 	entryModule      bool
 	bodySelf         *bodySelfTypes // interface_default_bodies.go
 }
@@ -185,6 +186,9 @@ type Diagnostic struct {
 	Notes    []DiagnosticNote
 	// cause is the message without the call that it is reported at.
 	cause string
+	// thisType marks what holds for the value's type alone, such as a clause
+	// that no value of it reaches: no fault of a body that other types use too.
+	thisType bool
 }
 
 type exportRecord struct {

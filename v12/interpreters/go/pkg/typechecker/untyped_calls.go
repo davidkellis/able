@@ -144,7 +144,7 @@ func (c *Checker) checkUntypedCall(env *Environment, call *ast.FunctionCall, def
 	if diags := c.typeCallbacks(env, call, owner, def, sig, enter, given, offset); hasErrors(diags) {
 		return diags, result
 	}
-	known := false
+	known, open := false, false
 	var with, key []string
 	shift := len(sig.Params) - len(def.Params) // the receiver of `fn #name`
 	for i, param := range def.Params {
@@ -154,7 +154,7 @@ func (c *Checker) checkUntypedCall(env *Environment, call *ast.FunctionCall, def
 		typ := settleInferredReturn(given[i+shift])
 		if openCallback(typ) {
 			with = nil
-			known = true
+			known, open = true, true
 			sig.Params[i+shift] = typ
 			key = append(key, openCallbackKey)
 			continue
@@ -164,6 +164,7 @@ func (c *Checker) checkUntypedCall(env *Environment, call *ast.FunctionCall, def
 			continue
 		}
 		known = true
+		open = open || containsUnknownType(typ) || typeMentionsUnknown(typ)
 		sig.Params[i+shift] = typ
 		key = append(key, typeName(typ))
 		if name, ok := param.Name.(*ast.Identifier); ok {
@@ -175,6 +176,9 @@ func (c *Checker) checkUntypedCall(env *Environment, call *ast.FunctionCall, def
 	}
 	check := c.untypedBodyCheck(owner, def, sig, enter, strings.Join(key, "; "))
 	if check.failure != nil {
+		if open || owner.hasTypeParameters(def) {
+			return nil, result // the body's types are not all known here; the build checks them
+		}
 		failure := *check.failure
 		cause := failure.cause
 		failure.Message = "typechecker: " + ast.ExpressionLabel(call) + ": " + cause
@@ -186,10 +190,28 @@ func (c *Checker) checkUntypedCall(env *Environment, call *ast.FunctionCall, def
 		failure.Node = call
 		return []Diagnostic{failure}, result
 	}
-	if def.ReturnType == nil && check.result != nil && !containsUnknownType(check.result) && !c.typeUndetermined(check.result) {
+	if def.ReturnType == nil && check.result != nil && !containsUnknownType(check.result) && !c.mentionsOpenType(check.result) {
 		return nil, check.result
 	}
 	return nil, result
+}
+
+// hasTypeParameters reports written type parameters that def's body sees. They
+// stand for one type at each call, which the check of the body does not know.
+func (c *Checker) hasTypeParameters(def *ast.FunctionDefinition) bool {
+	if len(def.GenericParams) != 0 {
+		return true
+	}
+	block := c.untyped.blocks[def]
+	if block == nil {
+		return false
+	}
+	for i := range c.methodSets {
+		if spec := &c.methodSets[i]; spec.Definition == block {
+			return len(spec.TypeParams) != 0
+		}
+	}
+	return false
 }
 
 // mentionsOpenType reports a type that is not yet, or not here, a definite one:
@@ -294,6 +316,7 @@ func (c *Checker) untypedBodyPass(owner *Checker, def *ast.FunctionDefinition, s
 	defer saved.restore()
 	s := owner.speculativeChecker()
 	s.untyped = c.untyped
+	s.oneCallsBody = true
 	s.bodyResults = map[*ast.FunctionDefinition]Type{}
 	s.returnTypeStack, s.propagatedFailureStack, s.functionGenericStack, s.breakTargets, s.openValues = nil, nil, nil, nil, nil
 	s.rescueDepth, s.taskBodyDepth, s.generatorFrame, s.deferredDepth = 0, 0, 0, 0
@@ -327,6 +350,7 @@ func (c *Checker) untypedBodyPass(owner *Checker, def *ast.FunctionDefinition, s
 	sig = bindShorthandSelf(bodyEnv, def, sig)
 	s.pushFunctionGenericContext(def)
 	diags := s.checkFunctionBodyWithSignature(nil, bodyEnv, def, sig)
+	diags = slices.DeleteFunc(diags, func(diag Diagnostic) bool { return diag.thisType })
 	diags = append(diags, s.undeterminedLocalDiagnostics(locals)...)
 	diags = append(diags, s.pendingDiagnostics[pending:]...)
 	if !hasErrors(diags) {

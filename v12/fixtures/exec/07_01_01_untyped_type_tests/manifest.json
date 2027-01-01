@@ -1,0 +1,27 @@
+{
+  "description": "clauses and conditions that the types of one call make needless (spec 7.1.1)",
+  "expect": {
+    "stdout": [
+      "i32 1",
+      "String a",
+      "circle 2",
+      "other",
+      "2",
+      "sx",
+      "number",
+      "something else",
+      "0",
+      "5",
+      "5",
+      "4",
+      "bad",
+      "2",
+      "0",
+      "3",
+      "4",
+      "3",
+      "9"
+    ],
+    "exit": 0
+  }
+}
