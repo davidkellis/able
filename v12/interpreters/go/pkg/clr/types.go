@@ -11,6 +11,7 @@ import (
 //	str                 a String
 //	obj                 any object
 //	C:able/prog/X       a class
+//	V:able/prog/X       a union (unions.go)
 //	arr(T)              an Array T
 //	res(T) opt(T)       a !T and a ?T
 //	[]T                 a .NET array
@@ -37,7 +38,7 @@ func floats(t string) bool { return t == "r4" || t == "r8" }
 
 // structType reports types that are not references on .NET though the JVM's are.
 func structType(t string) bool {
-	return t == "str" || strings.HasPrefix(t, "res(") || strings.HasPrefix(t, "opt(")
+	return t == "str" || unionType(t) || strings.HasPrefix(t, "res(") || strings.HasPrefix(t, "opt(")
 }
 
 func refType(t string) bool { return !number(t) && !structType(t) && t != "" }
@@ -73,10 +74,11 @@ type Table struct {
 	fields  map[string]string // types by Class.name
 	methods map[string][]string
 	hosts   map[string]string // Class.method -> package/function
+	unions  map[string]*union // classes that are structs here (unions.go)
 }
 
-func ReadTable(text string) (*Table, error) {
-	t := &Table{arrays: map[string]string{}, fields: map[string]string{}, methods: map[string][]string{}, hosts: map[string]string{}}
+func ReadTable(text string, unions map[string]*union) (*Table, error) {
+	t := &Table{unions: unions, arrays: map[string]string{}, fields: map[string]string{}, methods: map[string][]string{}, hosts: map[string]string{}}
 	type line struct{ words []string }
 	var later []line
 	for _, row := range strings.Split(text, "\n") {
@@ -148,6 +150,9 @@ func (t *Table) class(name string) string {
 			}
 			return kind + "(" + t.name(rest[i+1:len(rest)-1]) + ")"
 		}
+	}
+	if t.unions[name] != nil {
+		return unionPrefix + name
 	}
 	return "C:" + name
 }
@@ -230,7 +235,7 @@ func join(a, b string) string {
 		return a
 	case a == "i4" && b == "i8", a == "i8" && b == "i4":
 		return "i8"
-	case number(a) || number(b), structType(a) && structType(b):
+	case number(a) || number(b), structType(a) && structType(b) && !unionType(a) && !unionType(b):
 		// Two results of different types are one class on the JVM, but not here.
 		return ""
 	}

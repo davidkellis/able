@@ -34,11 +34,27 @@ namespace able.net {
         }
     }
 
+    /** What a union has for a value if it is a number: the mark of the member (unions.go). */
+    public static class Marks {
+        public static readonly object m0 = new(), m1 = new(), m2 = new(), m3 = new(), m4 = new(), m5 = new(), m6 = new(), m7 = new(),
+            m8 = new(), m9 = new(), m10 = new(), m11 = new(), m12 = new(), m13 = new(), m14 = new(), m15 = new();
+    }
+
     /** What translated code needs besides instructions. */
     [Effect("none")]
     public static class Ops {
         public static object box(Str s) => s.data == null ? null : s;
         public static Str unbox(object o) => o == null ? default : (Str)o;
+        // The two words of a union (unions.go).
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static object dataOf(Str s) => s.data;
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static long bitsOf(Str s) => s.data == null ? long.MinValue : (long)s.length << 32 | (uint)s.start;
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static long bitsOf(double d) => BitConverter.DoubleToInt64Bits(d);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static long bitsOf(float f) => BitConverter.SingleToInt32Bits(f);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double doubleOf(long bits) => BitConverter.Int64BitsToDouble(bits);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float floatOf(long bits) => BitConverter.Int32BitsToSingle((int)bits);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Str textOf(object value, long bits) => bits >= 0 && value is byte[] data ? new Str(data, (int)bits, (int)(bits >> 32)) : unbox(value);
+        public static object objectOf(object value, long bits) => bits >= 0 && value is byte[] ? box(textOf(value, bits)) : value;
         public static bool present(Str s) => s.data != null;
         public static void noMethod(Str name) => throw new MissingMethodException(name.ToString());
 
@@ -112,11 +128,10 @@ namespace able.prog {
     using able.net;
     [Effect("none")]
     public static class UnicodeFold {
-        public static long fromCodepoint(long value) {
-            if (value < 0 || value > 0x10ffff) throw new KernelFailure(Str.of("StringEncodingError"), Str.of("codepoint must be within Unicode range 0..0x10FFFF"));
-            if (value >= 0xd800 && value <= 0xdfff) throw new KernelFailure(Str.of("StringEncodingError"), Str.of("invalid Unicode codepoint " + value));
-            return value;
-        }
+        // The errors are made elsewhere: RyuJIT expands this one into its callers.
+        public static long fromCodepoint(long value) => (ulong)value <= 0x10ffff && (ulong)(value - 0xd800) > 0x7ff ? value : notChar(value);
+        static long notChar(long value) => throw new KernelFailure(Str.of("StringEncodingError"),
+            Str.of(value < 0 || value > 0x10ffff ? "codepoint must be within Unicode range 0..0x10FFFF" : "invalid Unicode codepoint " + value));
         /** The next character that differs only in case, round to the first again. */
         public static long next(long value) {
             int i = Array.BinarySearch(UnicodeFoldData.Mappings, value << 21);

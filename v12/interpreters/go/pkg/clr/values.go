@@ -14,8 +14,15 @@ type Value struct {
 	Slot  int // of a choice: a local variable, or -1-depth on the stack
 	Desc  string
 	In    []*Value // of a choice, what it chooses from
+	Ways  []Way    // the same with the blocks it comes from; none in a handler
 	Wide  bool
 	same  *Value // of a choice, the one value it can be, or itself
+}
+
+// Way is a value that comes from a block to a choice.
+type Way struct {
+	From  int
+	Value *Value
 }
 
 func (v *Value) choice() bool { return v.Param < 0 && v.Insn < 0 }
@@ -167,10 +174,11 @@ func (v *Values) settle() error {
 		if handler[c.Block] {
 			continue
 		}
-		c.In = nil
+		c.In, c.Ways = nil, nil
 		if c.Block == 0 { // the method is entered here too
 			if e := v.start; c.Slot >= 0 && e.locals[c.Slot] != nil {
 				c.add(e.locals[c.Slot])
+				c.Ways = append(c.Ways, Way{0, e.locals[c.Slot]})
 			}
 		}
 		for _, p := range v.Flow.Blocks[c.Block].Preds {
@@ -183,6 +191,7 @@ func (v *Values) settle() error {
 			}
 			if at < len(from) && from[at] != nil {
 				c.add(from[at])
+				c.Ways = append(c.Ways, Way{p, from[at]})
 			}
 		}
 	}

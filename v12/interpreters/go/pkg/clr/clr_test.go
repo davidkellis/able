@@ -2,6 +2,7 @@ package clr
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -9,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"able/interpreter-go/pkg/graal"
 )
@@ -142,7 +144,7 @@ method C:x static show void r8
 // them, and main ends.
 func TestProgramsOnNet(t *testing.T) {
 	tools := toolchain(t)
-	for _, name := range []string{"arrays", "numbers", "views", "products", "bigints", "paths", "trick", "endless", "thousand", "errors/caused", "errors/divides",
+	for _, name := range []string{"arrays", "numbers", "views", "chars", "unions", "products", "bigints", "paths", "trick", "endless", "thousand", "errors/caused", "errors/divides",
 		"errors/index", "errors/passes", "errors/returned", "errors/status", "errors/tasks"} {
 		t.Run(name, func(t *testing.T) {
 			source := testdata(t, name+".able")
@@ -158,7 +160,10 @@ func TestProgramsOnNet(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			command := exec.Command(tools.Dotnet, filepath.Join(dir, "program.dll"))
+			// A program that hangs must not outlive the test.
+			limit, stop := context.WithTimeout(t.Context(), time.Minute)
+			defer stop()
+			command := exec.CommandContext(limit, tools.Dotnet, filepath.Join(dir, "program.dll"))
 			command.Env = append(os.Environ(), "DOTNET_PROCESSOR_COUNT=4")
 			var out bytes.Buffer
 			command.Stdout, command.Stderr = &out, &out

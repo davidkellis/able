@@ -65,16 +65,20 @@ func (e *emitter) invoke(k int, in *Insn) {
 		return
 	}
 	params, result := e.l.declaration(target)
-	owner := "C:" + class
-	e.l.mention(owner)
-	m := Member{Type: "C:" + target.Class.Name, Name: name, Static: static, Result: result, Params: params}
+	e.l.mention(e.l.owner(class))
+	m := Member{Type: e.l.owner(target.Class.Name), Name: name, Static: static, Result: result, Params: params}
 	how := "call"
 	if !static {
-		e.push(args[0], "")
-		args = args[1:]
-		if in.Op != opInvokeSpecial {
+		switch {
+		case unionType(m.Type):
+			e.ofUnion(args[0], m.Type)
+		case in.Op != opInvokeSpecial:
 			how = "callvirt"
+			fallthrough
+		default:
+			e.push(args[0], "")
 		}
+		args = args[1:]
 	}
 	for i, a := range args {
 		e.push(a, stackType(params[i]))
@@ -180,7 +184,11 @@ func (e *emitter) runtimeCall(typ, helpers, name string, static bool, args []ite
 		if e.l.manifest.kinds[typ] == "interface" {
 			how = "callvirt"
 		}
-		e.push(args[0], "")
+		self := ""
+		if unionType(args[0].typ) {
+			self = typ
+		}
+		e.push(args[0], self)
 		args = args[1:]
 	}
 	for i, a := range args {
@@ -236,6 +244,12 @@ func (e *emitter) construct(in *Insn, object item, args []item) {
 			return
 		}
 		params, _ := e.l.table.signature(in.Ref.Class, "<init>", in.Ref.Desc)
+		if unionType(typ) && object.form == inNew {
+			e.l.mention(typ)
+			e.makeUnion(typ, args)
+			e.constructed(object, e.temp(typ))
+			return
+		}
 		m = Member{Type: typ, Name: "<init>", Result: "void", Params: params}
 	}
 	e.l.mention(typ)

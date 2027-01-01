@@ -115,6 +115,8 @@ func (m *Manifest) Method(t, name string, static bool, args []string) (Member, b
 				score++
 			case number(s) != number(h), number(s):
 				score = -1000
+			case unionType(have[i]) && s == "C:"+unionView:
+				score++
 			case structType(s) != structType(have[i]) && have[i] != "null" && have[i] != "obj":
 				score = -1000
 			}

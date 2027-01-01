@@ -1,0 +1,71 @@
+package clr_unions
+
+import able.collections.array
+import able.text.string
+
+## Unions of numbers, Strings, arrays and structs: returned, kept in arrays and
+## fields, changed by other tasks, compared, and as objects of an interface.
+struct Point { x: i32, y: i32 }
+struct Holder { held: i64 | String | Point }
+
+fn pick(n: i32) -> i64 | f64 | bool | String | Point | Array i32 | nil {
+  n match {
+    case 0 => 0_i64,
+    case 1 => -9223372036854775808_i64,
+    case 2 => 2.5,
+    case 3 => -0.0,
+    case 4 => false,
+    case 5 => "",
+    case 6 => "a,b,c".split(",").get(1)!!,
+    case 7 => Point { x: 3, y: 4 },
+    case 8 => [1, 2, 3],
+    case _ => nil
+  }
+}
+
+fn told(value: i64 | f64 | bool | String | Point | Array i32 | nil) -> String {
+  value match {
+    case n: i64 => `i64 ${n}`,
+    case x: f64 => `f64 ${x}`,
+    case b: bool => `bool ${b}`,
+    case s: String => `String '${s}' of ${s.len_bytes()}`,
+    case p: Point => `Point ${p.x} ${p.y}`,
+    case a: Array i32 => `Array of ${a.len()}`,
+    case nil => "nil"
+  }
+}
+
+fn word(n: i32) -> String | i64 { if n % 3 == 0 { `w${n}` } else { n as i64 } }
+
+fn maybe(n: i32) -> ?(String | i64) { if n > 2 { nil } else { word(n) } }
+
+fn small(n: i32) -> i8 | f32 { if n > 0 { 7_i8 } else { 1.5_f32 } }
+
+fn main() -> void {
+  for i in 0..9 { print(told(pick(i))) }
+
+  kept := []
+  for i in 0...6 { kept.push(word(i)) }
+  kept.set(1, "changed")!!
+  for one in kept { one match { case s: String => print(s), case n: i64 => print(n + 1) } }
+  print(kept)
+
+  for i in 1..3 { maybe(i) match { case nil => print("nothing"), case s: String => print(s), case n: i64 => print(n) } }
+
+  h := Holder { held: 5_i64 }
+  print(h.held)
+  h.held = "text"
+  print(h.held)
+  h.held = Point { x: 1, y: 2 }
+  h.held match { case p: Point => print(p.x + p.y), case _ => print("no point") }
+
+  for i in 0..1 { small(i) match { case n: i8 => print(n), case x: f32 => print(x) } }
+
+  sum: i64 := 0
+  text := ""
+  for i in 0...1000 { word(i) match { case s: String => { text = s }, case n: i64 => { sum = sum + n } } }
+  print(`${sum} ${text}`)
+
+  done := [1, 2, 3].map { i => spawn word(i) }
+  for d in done { d.value() match { case s: String => print(s), case n: i64 => print(n), case e: Error => print(e.message()) } }
+}

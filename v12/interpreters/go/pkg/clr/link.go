@@ -44,7 +44,7 @@ func Translate(jar []byte, manifest *Manifest) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	table, err := ReadTable(text)
+	table, err := ReadTable(text, unionsOf(classes))
 	if err != nil {
 		return nil, err
 	}
@@ -366,8 +366,8 @@ func (l *linker) implement(class, key string) {
 
 func classesOf(typ string) (classes []string) {
 	for _, word := range strings.FieldsFunc(typ, func(r rune) bool { return strings.ContainsRune("()[]& ", r) }) {
-		if class, ok := strings.CutPrefix(word, "C:"); ok {
-			classes = append(classes, class)
+		if strings.HasPrefix(word, "C:") || unionType(word) {
+			classes = append(classes, word[2:])
 		}
 	}
 	return classes
@@ -385,7 +385,7 @@ func (l *linker) mention(typ string) {
 
 func (l *linker) write(code map[string][]*emitter) ([]byte, error) {
 	for _, class := range sortedKeys(code) {
-		l.mention("C:" + class)
+		l.mention(l.owner(class))
 	}
 	var body bytes.Buffer
 	for i := 0; i < len(l.classes); i++ { // it grows
@@ -410,6 +410,8 @@ func (l *linker) class(out *bytes.Buffer, name string, code []*emitter) error {
 	switch {
 	case face:
 		kind = "interface"
+	case l.table.unions[name] != nil:
+		kind = "struct"
 	case name != programClass && !l.made[name]:
 		kind = "abstract" // only its type is used
 	}
@@ -423,13 +425,22 @@ func (l *linker) class(out *bytes.Buffer, name string, code []*emitter) error {
 	}
 	fmt.Fprintf(out, "%s %s %s", kind, name, super)
 	for _, i := range c.Interfaces {
+		if kind == "struct" && !l.made[name] {
+			continue // its methods are not reached
+		}
 		if l.emitted(i) || l.manifest.Has("C:"+i) {
 			l.mention("C:" + i)
 			fmt.Fprintf(out, " C:%s", i)
 		}
 	}
 	fmt.Fprintln(out)
+	if kind == "struct" {
+		l.unionStruct(out, name)
+	}
 	for _, f := range c.Fields {
+		if kind == "struct" {
+			break
+		}
 		where := "instance"
 		if f.Access&0x0008 != 0 {
 			where = "static"
@@ -447,6 +458,9 @@ func (l *linker) class(out *bytes.Buffer, name string, code []*emitter) error {
 	done := map[string]bool{}
 	for _, e := range code {
 		done[e.m.Name+e.m.Desc] = true
+		if kind == "struct" && e.m.Name == "<init>" {
+			continue
+		}
 		l.method(out, e)
 	}
 	if face || kind == "abstract" {

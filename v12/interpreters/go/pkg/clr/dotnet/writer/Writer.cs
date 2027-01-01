@@ -126,7 +126,7 @@ sealed class Assembly {
 
     string[] next() {
         if (!lines.MoveNext()) throw new InvalidDataException("the program ends early");
-        return lines.Current.Split(' ');
+        return lines.Current.Replace("V:", "C:").Split(' '); // a union: its class says that it is a struct
     }
 
     (TypeBuilder, string[], List<string[]>, List<(string[], string[], List<string[]>)>) read(string[] head) {
@@ -134,9 +134,10 @@ sealed class Assembly {
             "interface" => TypeAttributes.Interface | TypeAttributes.Abstract,
             "abstract" => TypeAttributes.Abstract | TypeAttributes.BeforeFieldInit,
             "class" => TypeAttributes.Class,
+            "struct" => TypeAttributes.Sealed | TypeAttributes.SequentialLayout | TypeAttributes.BeforeFieldInit,
             _ => throw new InvalidDataException("unknown class: " + string.Join(' ', head)),
         };
-        var type = module.DefineType(head[1].Replace('/', '.').Replace('$', '_'), kind | TypeAttributes.Public);
+        var type = module.DefineType(head[1].Replace('/', '.').Replace('$', '_'), kind | TypeAttributes.Public, head[0] == "struct" ? typeof(ValueType) : null);
         types["C:" + head[1]] = type;
         var fields = new List<string[]>();
         var methods = new List<(string[], string[], List<string[]>)>();
@@ -265,6 +266,8 @@ sealed class Assembly {
                 case "barrier": il.Emit(OpCodes.Call, typeof(System.Threading.Volatile).GetMethod("WriteBarrier")); continue;
                 case "await" or "wait": il.Emit(OpCodes.Call, take(w[0], type(w[1]))); break;
                 case ":": il.MarkLabel(label(w[1])); break;
+                case "box.union": box(il, w[1]); break;
+                case "unbox.union": unbox(il, type(w[1])); break;
                 case "try": il.BeginExceptionBlock(); break;
                 case "catch": il.BeginCatchBlock(type(w[1])); break;
                 case "endtry": il.EndExceptionBlock(); break;
@@ -290,6 +293,35 @@ sealed class Assembly {
             }
         }
         if (row.Length > title.Length) sites.Append(row).Append('\n');
+    }
+
+    /** A union as an object: null, if it is none. */
+    void box(ILGenerator il, string union) {
+        Label some = il.DefineLabel(), done = il.DefineLabel();
+        il.Emit(OpCodes.Dup);
+        il.Emit(OpCodes.Ldfld, fields[union[2..] + " value"]);
+        il.Emit(OpCodes.Brtrue, some);
+        il.Emit(OpCodes.Dup);
+        il.Emit(OpCodes.Ldfld, fields[union[2..] + " bits"]);
+        il.Emit(OpCodes.Brtrue, some);
+        il.Emit(OpCodes.Pop);
+        il.Emit(OpCodes.Ldnull);
+        il.Emit(OpCodes.Br, done);
+        il.MarkLabel(some);
+        il.Emit(OpCodes.Box, type(union));
+        il.MarkLabel(done);
+    }
+
+    static void unbox(ILGenerator il, Type union) {
+        Label some = il.DefineLabel(), done = il.DefineLabel();
+        il.Emit(OpCodes.Dup);
+        il.Emit(OpCodes.Brtrue, some);
+        il.Emit(OpCodes.Pop);
+        il.Emit(OpCodes.Ldloc, il.DeclareLocal(union)); // zeros
+        il.Emit(OpCodes.Br, done);
+        il.MarkLabel(some);
+        il.Emit(OpCodes.Unbox_Any, union);
+        il.MarkLabel(done);
     }
 
     /** Takes the result of a call that returned a Task: pausing, or with the thread. */

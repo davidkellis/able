@@ -136,7 +136,7 @@ func (e *emitter) emit() (err error) {
 	e.result = result
 	first := &state{slots: make([]string, e.m.MaxLocals+1)}
 	if !e.m.Static() {
-		params = append([]string{"C:" + e.m.Class.Name}, params...)
+		params = append([]string{e.l.owner(e.m.Class.Name)}, params...)
 	}
 	descs, _ := splitDesc(e.m.Desc)
 	if !e.m.Static() {
@@ -170,6 +170,9 @@ func (e *emitter) emit() (err error) {
 	for i, p := range params {
 		if first.slots[at[i]] != "" {
 			e.put("ldarg", strconv.Itoa(i))
+			if i == 0 && !e.m.Static() && unionType(p) {
+				e.put("ldobj", p) // a struct's methods get its place
+			}
 			e.putLocal("stloc", slotKey(at[i], p), p)
 		}
 	}
@@ -532,6 +535,10 @@ func (e *emitter) convert(from, to string) {
 		e.callRuntime("C:able/net/Ops", "box", true, []string{"str"})
 	case to == "str":
 		e.callRuntime("C:able/net/Ops", "unbox", true, []string{"obj"})
+	case unionType(from) && !structType(to):
+		e.toObject(from, to)
+	case unionType(to) && !structType(from):
+		e.toUnion(to)
 	case structType(from):
 		if structType(to) {
 			e.refuse("a %s where a %s is needed", from, to)
@@ -591,7 +598,7 @@ func (e *emitter) putCall(name string, m Member) {
 }
 
 func plainName(typ string) string {
-	return strings.ReplaceAll(strings.TrimPrefix(typ, "C:"), "/", ".")
+	return strings.ReplaceAll(strings.TrimPrefix(strings.TrimPrefix(typ, "C:"), unionPrefix), "/", ".")
 }
 
 // spill saves waiting items that read a variable which is about to change.

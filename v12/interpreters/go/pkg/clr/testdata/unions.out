@@ -1,0 +1,30 @@
+i64 0
+i64 -9223372036854775808
+f64 2.5
+f64 -0.0
+bool false
+String '' of 0
+String 'b' of 1
+Point 3 4
+Array of 3
+nil
+w0
+changed
+3
+w3
+5
+6
+[w0, changed, 2, w3, 4, 5]
+1
+2
+nothing
+5
+text
+3
+1.5
+7
+332667 w999
+1
+2
+w3
+status 0

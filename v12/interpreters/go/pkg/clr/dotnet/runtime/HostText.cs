@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Globalization;
 using System.Text;
 using able.net;
@@ -55,11 +56,23 @@ namespace able.host {
             parts[count] = value.part(start, b.Length - start);
             return new Array<Str>(parts);
         }
-        // A String is not UTF-16 here, but ASCII has the same positions. Of other
-        // Strings the library reads the bytes.
-        public static int string_utf16_length(Str value) => System.Text.Ascii.IsValid(value.bytes) ? value.length : -1;
-        public static int string_utf16_scalar_at(Str value, int offset) => value.bytes[offset];
-        public static long string_utf16_scalar_count(Str value, int offset, int limit) => limit - offset;
+        // A position in a String counts bytes here. Every String holds valid UTF-8 from
+        // the moment it is made, so the first byte tells how many follow.
+        public static int string_cursor_end(Str value) => value.length;
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static int string_cursor_at(Str value, int position) {
+            var d = value.data;
+            int i = value.start + position, c = d[i];
+            if (c < 0x80) return c;
+            int second = d[i + 1] & 0x3f;
+            if (c < 0xe0) return (c & 0x1f) << 6 | second;
+            int third = d[i + 2] & 0x3f;
+            if (c < 0xf0) return (c & 0x0f) << 12 | second << 6 | third;
+            return (c & 0x07) << 18 | second << 12 | third << 6 | d[i + 3] & 0x3f;
+        }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static int string_cursor_width(int c) => c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+        public static long string_cursor_count(Str value, int position, int limit) => chars(value.bytes[position..limit]);
 
         public static Str string_trim(Str value, bool leading, bool trailing) {
             int start = leading ? first(value.bytes) : 0;

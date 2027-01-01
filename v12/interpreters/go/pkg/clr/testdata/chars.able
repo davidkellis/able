@@ -1,0 +1,31 @@
+package clr_chars
+
+import able.core.iteration.{IteratorEnd}
+import able.text.string
+
+## Chars of every width, alone and mixed, forwards, counted, cut short and from
+## a String that is a part of another.
+fn told(text: String) -> void {
+  numbers := ""
+  for c in text.chars() { numbers = `${numbers} ${c}` }
+  print(`${text.len_bytes()} bytes, ${text.len_chars()} chars, ${text.chars().to_array().len()}:${numbers}`)
+}
+
+fn main() -> void {
+  for text in ["", "a", "plain ASCII", "é", "日本語", "😀", "😀😀😀", "a😀é日\u{10ffff}\u{ffff}\u{7ff}\u{800}\u{7f}\u{80}", "K\n"] { told(text) }
+
+  for part in "é1,日2,😀3,,x".split(",") { told(part) }
+
+  iter := "a😀é日b".chars()
+  iter.next()
+  iter.next()
+  iter.next() match { case c: char => print(c), case _: IteratorEnd => print("end") }
+  print(iter.to_array().len())
+  iter.next() match { case c: char => print(c), case _: IteratorEnd => print("end") }
+
+  print("a😀é".chars().to_array().len())
+  print("a😀é日".chars().map { c => `<${c}>` }.to_array().join(""))
+
+  refused := do { String.from_bytes_unchecked([97_u8, 255_u8, 98_u8]).chars().to_array().len().to_string() } rescue { case e: Error => e.message() }
+  print(refused)
+}

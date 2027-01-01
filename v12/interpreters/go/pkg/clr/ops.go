@@ -161,6 +161,11 @@ func (e *emitter) step(k int) {
 			e.refuse("the .NET target does not know a %s", plainName(in.Ref.Class))
 		}
 		e.l.mention(t)
+		if it := e.stack[len(e.stack)-1]; unionType(t) && it.typ == t {
+			e.present(e.pop())
+			e.made("i4")
+			break
+		}
 		e.push(e.pop(), "obj")
 		e.put("isinst", t)
 		e.put("ldnull", "")
@@ -315,6 +320,8 @@ func (e *emitter) nullTest(k int, it item, null bool) {
 		case it.typ == "str":
 			e.push(it, "")
 			e.callRuntime("C:able/net/Ops", "present", true, []string{"str"})
+		case unionType(it.typ):
+			e.present(it)
 		case structType(it.typ):
 			e.refuse("a result compared with null")
 		default:
@@ -562,6 +569,10 @@ func (e *emitter) field(in *Insn) {
 		e.put("stsfld", arg)
 		return
 	case opGetfield:
+		if unionType(typ) {
+			e.readUnion(object, class, name, e.at)
+			return
+		}
 		e.push(object, "")
 		e.put("ldfld", arg)
 	case opPutfield:
