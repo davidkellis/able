@@ -210,6 +210,12 @@ func (c *Checker) obligationSatisfied(ob ConstraintObligation, res interfaceReso
 	if parameter, ok := subject.(TypeParameterType); ok && c.provingParameters > 0 {
 		return c.parameterImplements(parameter, res.iface, res.args), ""
 	}
+	if fn, ok := subject.(FunctionType); ok && c.genericFunctionValue(fn) && res.iface.InterfaceName != applyInterface {
+		if ok, _ := c.typeProvesBound(subject, res.iface, res.args); ok {
+			return true, "" // by an implementation for every type
+		}
+		return false, "a generic function does not implement " + formatInterfaceApplication(res.iface, res.args)
+	}
 	if isTypeParameter(subject) || implementationTargetUsesTypeParams(subject) {
 		if c.callUsing != nil {
 			if handled, ok, detail := c.selectedCallImplementation(subject, res.iface, res.args); handled {
@@ -224,6 +230,12 @@ func (c *Checker) obligationSatisfied(ob ConstraintObligation, res interfaceReso
 		return false, detail
 	}
 	return true, ""
+}
+
+// genericFunctionValue reports a declared function, or a method of a generic
+// type, that keeps type parameters of its own as a value.
+func (c *Checker) genericFunctionValue(fn FunctionType) bool {
+	return len(fn.TypeParams) != 0 || fn.Definition != nil && slices.ContainsFunc(typeParameterNames(fn), func(name string) bool { return !c.typeParamInScope(name) })
 }
 
 func (c *Checker) typeImplementsInterfaceUncached(subject Type, iface InterfaceType, args []Type) (bool, string) {

@@ -1,0 +1,10 @@
+{
+  "description": "A generic function value has only implementations for every type.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_generic_function_bounds_diag/main.able:18:9 typechecker: impl Label for (T) -> T: a generic function does not implement Area",
+      "typechecker: v12/fixtures/exec/10_02_generic_function_bounds_diag/main.able:19:9 typechecker: impl Label for (Box T) -> T: a generic function does not implement Area",
+      "typechecker: v12/fixtures/exec/10_02_generic_function_bounds_diag/main.able:20:9 typechecker: fn label_of constraint on T is not satisfied: (T) -> T does not implement Label: a generic function does not implement Label"
+    ]
+  }
+}

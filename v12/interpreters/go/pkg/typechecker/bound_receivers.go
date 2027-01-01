@@ -114,6 +114,16 @@ func (c *Checker) ambiguousBoundMethod(expr *ast.MemberAccessExpression, paramet
 	}, true
 }
 
+// ambiguousInterfaceMethod is ambiguousBoundMethod for an interface value.
+func (c *Checker) ambiguousInterfaceMethod(expr *ast.MemberAccessExpression, iface InterfaceType, method string) (Diagnostic, bool) {
+	if len(iface.Bases) < 2 {
+		return Diagnostic{}, false
+	}
+	diag, ambiguous := c.ambiguousBoundMethod(expr, "", method, c.boundMethodOwners([]Type{iface}, method))
+	diag.Message = strings.Replace(diag.Message, "on type parameter :", fmt.Sprintf("on %s:", iface.InterfaceName), 1)
+	return diag, ambiguous
+}
+
 // selectedMethodOwners names the interface that declares the method of the
 // implementation lookup chose last, such as a blanket one the bounds prove.
 func (c *Checker) selectedMethodOwners(method string) []string {

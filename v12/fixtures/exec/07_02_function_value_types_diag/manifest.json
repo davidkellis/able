@@ -1,0 +1,13 @@
+{
+  "description": "A function of another type is not assigned to a binding or a written function type.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_02_function_value_types_diag/main.able:20:3 typechecker: cannot assign a function of type <T: Display>(T) -> T to 'f' of type <T>(T) -> T (a binding keeps the type it was declared with)",
+      "typechecker: v12/fixtures/exec/07_02_function_value_types_diag/main.able:21:3 typechecker: cannot assign a function of type <T, U>(T, U) -> T to 'f' of type <T>(T) -> T (a binding keeps the type it was declared with)",
+      "typechecker: v12/fixtures/exec/07_02_function_value_types_diag/main.able:22:3 typechecker: cannot assign a function of type (i32) -> i32 to 'f' of type <T>(T) -> T (a binding keeps the type it was declared with)",
+      "typechecker: v12/fixtures/exec/07_02_function_value_types_diag/main.able:23:3 typechecker: a value of type (String) -> String can never have type (i32) -> i32 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_02_function_value_types_diag/main.able:24:3 typechecker: a value of type (i32) -> String can never have type (i32) -> i32 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_02_function_value_types_diag/main.able:25:26 typechecker: nothing says what the type parameters of Box.tag are; write a function that calls it, as in `{ => Box.tag<...>() }`"
+    ]
+  }
+}

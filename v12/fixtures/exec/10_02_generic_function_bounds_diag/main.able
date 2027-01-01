@@ -1,0 +1,21 @@
+## A function with type parameters of its own has only the implementations that
+## are for every type (spec 10.2.5).
+
+interface Area for T { fn area(self: Self) -> i32 }
+interface Label for T { fn label(self: Self) -> String }
+interface Any for T { fn any(self: Self) -> String }
+impl<T: Area> Label for T { fn label(self: Self) -> String { `${self.area()}` } }
+impl Any for T { fn any(self: Self) -> String { "any" } }
+
+struct Box T { value: T }
+methods Box T { fn open(self: Self) -> T { self.value } }
+
+fn same<T>(x: T) -> T { x }
+fn label_of<T: Label>(x: T) -> String { x.label() }
+
+fn main() -> void {
+  print(same.any())
+  print(same.label())
+  print(open.label())
+  print(label_of(same))
+}

@@ -1,0 +1,25 @@
+## An implementation cannot ask more of a method's type parameter than the
+## interface does (spec 10.2).
+
+interface Base for T { fn base(self: Self) -> i32 }
+interface Derived for T : Base { fn derived(self: Self) -> i32 }
+
+interface Puts for T {
+  fn put<U>(self: Self, value: U) -> i32
+  fn show<U: Derived>(self: Self, value: U) -> i32
+}
+
+struct Free {}
+struct Strict {}
+
+impl Puts for Free {
+  fn put<V>(self: Self, value: V) -> i32 { 1 }
+  fn show<V: Derived>(self: Self, value: V) -> i32 { value.derived() }
+}
+
+impl Puts for Strict {
+  fn put<U: Ord>(self: Self, value: U) -> i32 { 1 }
+  fn show<U: Derived>(self: Self, value: U) -> i32 { value.base() }
+}
+
+fn main() -> void {}

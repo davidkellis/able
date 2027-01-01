@@ -434,6 +434,12 @@ func (c *Checker) checkMemberOf(env *Environment, expr *ast.MemberAccessExpressi
 				return diags, final
 			}
 		}
+		if !c.interfaceMemberObjectIsTypeNamespace(env, expr.Object) {
+			if diag, ambiguous := c.ambiguousInterfaceMethod(expr, ty, memberName); ambiguous {
+				c.infer.set(expr, UnknownType{})
+				return append(diags, diag), UnknownType{}
+			}
+		}
 		if ty.Methods != nil {
 			if methodType, safetyDiags, ok := c.interfaceMemberFunctionForAccess(env, expr, ty, nil, ty, memberName); ok {
 				diags = append(diags, safetyDiags...)

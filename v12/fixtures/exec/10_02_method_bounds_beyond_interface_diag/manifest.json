@@ -1,0 +1,8 @@
+{
+  "description": "An implementation method does not add bounds to those of the interface.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_method_bounds_beyond_interface_diag/main.able:21:3 typechecker: impl Puts for Strict method 'put' needs U: Ord, which the interface does not ask for"
+    ]
+  }
+}

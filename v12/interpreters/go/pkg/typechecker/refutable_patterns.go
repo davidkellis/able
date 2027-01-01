@@ -316,8 +316,9 @@ func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Patte
 			return nil, false // elements upcast to the annotation's interface element type
 		}
 	}
-	if _, function := normalizeSpecialType(value).(FunctionType); function {
-		return nil, false // function values follow their own conversion rules
+	if fn, function := normalizeSpecialType(value).(FunctionType); function {
+		want, callable := normalizeSpecialType(annotation).(FunctionType)
+		return annotation, callable && differentFunctionShapes(fn, want)
 	}
 	if _, function := normalizeSpecialType(annotation).(FunctionType); function {
 		return nil, false
@@ -343,6 +344,25 @@ func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Patte
 // builtinShape classifies the built-in types no conversion crosses: a number is
 // never a String, and neither is ever a function or an Array. Other types,
 // which may be unions, interfaces or implement Apply, have no shape.
+// differentFunctionShapes reports two function types of which a parameter or
+// the result differ in kind. Everything else follows the conversion rules of
+// function values.
+func differentFunctionShapes(a, b FunctionType) bool {
+	differ := func(a, b Type) bool {
+		from, to := builtinShape(a), builtinShape(b)
+		return from != "" && to != "" && from != to
+	}
+	if len(a.Params) != len(b.Params) {
+		return false
+	}
+	for i := range a.Params {
+		if differ(a.Params[i], b.Params[i]) {
+			return true
+		}
+	}
+	return differ(a.Return, b.Return)
+}
+
 func builtinShape(typ Type) string {
 	switch t := normalizeSpecialType(unwrapPatternCoverageAlias(typ)).(type) {
 	case IntegerType, FloatType:
