@@ -1,0 +1,18 @@
+{
+  "description": "a union's own implementation counts for the coverage of a match and serves its interface pattern",
+  "expect": {
+    "stdout": [
+      "pet cat 2",
+      "pet dog 3",
+      "pet cat 2",
+      "nil",
+      "pet cat 2",
+      "cat",
+      "none",
+      "cat",
+      "only a dog",
+      "4"
+    ],
+    "exit": 0
+  }
+}

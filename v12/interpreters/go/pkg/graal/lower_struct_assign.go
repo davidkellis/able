@@ -160,6 +160,9 @@ func (g *gen) declarePattern(pat ast.Pattern, typ valType, seen map[string]bool)
 	case *ast.Identifier:
 		return g.declareName(p.Name, typ, p, seen)
 	case *ast.StructPattern:
+		if g.matchedByClause(p, typ) {
+			return g.declareMatched(p, typ, seen)
+		}
 		if plan, err := g.planUnionFields(p, typ); plan != nil || err != nil {
 			if err != nil {
 				return 0, err
@@ -427,6 +430,9 @@ func (g *gen) stagePattern(pat ast.Pattern, src binding, miss string) error {
 		}
 		return nil
 	case *ast.StructPattern:
+		if _, matched := g.matchedPatterns[p]; matched {
+			return g.emitPattern(p, src, miss)
+		}
 		if plan := g.unionFields[p]; plan != nil {
 			return g.stageUnionFields(p, plan, src, miss)
 		}
@@ -515,6 +521,9 @@ func (g *gen) commitPattern(pat ast.Pattern, src binding) error {
 		}
 		return g.commitTypedAssertion(p)
 	case *ast.StructPattern:
+		if names, matched := g.matchedPatterns[p]; matched {
+			return g.commitMatched(names)
+		}
 		if plan := g.unionFields[p]; plan != nil {
 			return g.commitUnionFields(plan)
 		}

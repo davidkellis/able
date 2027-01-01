@@ -617,6 +617,9 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		if typ.same(errorType()) && valueError(expect, g.structs) {
 			return g.emitErrorPattern(p, expect, next, load)
 		}
+		if expect.kind == kindUnion && typ.kind == kindInterface && typ.class != errorClass && g.unionImplementsWhole(expect, typ) {
+			return g.emitStaticInterfacePattern(p, expect, typ, next, load)
+		}
 		if expect.kind == kindUnion {
 			return g.emitUnionTypedPattern(p, expect, typ, next, load)
 		}
@@ -656,18 +659,7 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 				})
 			}
 			if typ.kind == kindInterface && expect.kind != kindInterface && g.assignable(expect, typ) {
-				// Every value of this type implements the interface.
-				var failed error
-				err := g.emitPatternOn(p.Pattern, typ, next, func() {
-					load()
-					if err := g.coerce(expect, typ, p); err != nil && failed == nil {
-						failed = err
-					}
-				})
-				if failed != nil {
-					return failed
-				}
-				return err
+				return g.emitStaticInterfacePattern(p, expect, typ, next, load)
 			}
 			g.skipArm(next)
 			return nil

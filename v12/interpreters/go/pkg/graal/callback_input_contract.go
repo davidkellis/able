@@ -117,3 +117,55 @@ func callbackContractInputs(expr ast.TypeExpression, structs map[string]*structL
 	}
 	return nil, false
 }
+
+// boundCallbackInputs is the input of a parameter `f: F` with a bound
+// `F: Apply A R`. While A is open, another argument may settle it.
+func (g *gen) boundCallbackInputs(fn *fnSig, index int, bound map[string]valType) ([]valType, bool, error) {
+	if fn == nil || fn.fn == nil || index >= len(fn.fn.Params) {
+		return nil, false, nil
+	}
+	name, simple := typeNameOf(paramTypeExpr(fn.fn.Params[index]))
+	if !simple || !slices.Contains(fn.typeParams, name) {
+		return nil, false, nil
+	}
+	defer enterFunctionTypes(fn)()
+	context := g.inferenceContext(fn)
+	for _, constraint := range fn.boundsOf(name) {
+		applied, ok := constraint.InterfaceType.(*ast.GenericTypeExpression)
+		if !ok || len(applied.Arguments) != 2 {
+			continue
+		}
+		base, _ := typeNameOf(applied.Base)
+		if iface := context.ifaces[base]; iface == nil || iface.name != "Apply" {
+			continue
+		}
+		input, err := resolveTypeEnv(applied.Arguments[0], context.structs, context.ifaces, mergeSubst(fn.subst, bound))
+		if err != nil {
+			if open, ok := typeNameOf(applied.Arguments[0]); ok && slices.Contains(fn.typeParams, open) {
+				return nil, false, &pendingTypeArgument{name: open}
+			}
+			return nil, false, nil
+		}
+		return []valType{valueType(input)}, true, nil
+	}
+	return nil, false, nil
+}
+
+// boundsOf lists the written bounds of a type parameter.
+func (tmpl *fnSig) boundsOf(name string) []*ast.InterfaceConstraint {
+	bounds := slices.Clone(tmpl.dependentBounds[name])
+	for _, parameter := range tmpl.fn.GenericParams {
+		if parameter != nil && parameter.Name != nil && parameter.Name.Name == name {
+			bounds = append(bounds, parameter.Constraints...)
+		}
+	}
+	for _, clause := range tmpl.fn.WhereClause {
+		if clause == nil {
+			continue
+		}
+		if subject, ok := typeNameOf(clause.TypeParam); ok && subject == name {
+			bounds = append(bounds, clause.Constraints...)
+		}
+	}
+	return bounds
+}

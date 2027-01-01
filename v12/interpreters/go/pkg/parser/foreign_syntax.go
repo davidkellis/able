@@ -145,6 +145,9 @@ func foreignSyntax(source []byte, at, end uint) (string, uint) {
 		if match := lambdaLine.FindSubmatchIndex(plain[next:]); match != nil && bytes.HasSuffix(bytes.TrimSpace(line), []byte(")")) {
 			return "a trailing lambda starts on the line where its call ends: `xs.map(...) { x => ... }`", next + uint(match[2])
 		}
+		if advice, place := wrongNumber(line); advice != "" {
+			return advice, start + uint(place)
+		}
 		for _, form := range foreignForms {
 			if match := form.pattern.FindSubmatchIndex(line); match != nil {
 				return strings.ReplaceAll(form.advice, "%", string(line[match[2]:match[3]])), start + uint(match[2])

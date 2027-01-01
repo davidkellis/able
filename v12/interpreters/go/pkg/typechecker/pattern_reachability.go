@@ -99,14 +99,48 @@ func (c *Checker) checkClauseReachability(env *Environment, r *clauseReachabilit
 	}
 	if r.components != nil {
 		uncovered := r.remaining[:0:0]
+		whole := c.coveredUnion(env, clause.Pattern, r.subject)
 		for _, component := range r.remaining {
-			if !c.clauseCovers(env, &r.joint, clause.Pattern, component) {
+			if !containsSameType(whole, component) && !c.clauseCovers(env, &r.joint, clause.Pattern, component) {
 				uncovered = append(uncovered, component)
 			}
 		}
 		r.remaining = uncovered
 	}
 	return diags
+}
+
+// coveredUnion lists the members of the subject's union, or of the union U of
+// `?U`, when the union as a whole implements the interface that the pattern
+// names: its own implementation serves every value of it (spec 10.2.5).
+func (c *Checker) coveredUnion(env *Environment, pattern ast.Pattern, subject Type) []Type {
+	typed, ok := pattern.(*ast.TypedPattern)
+	if !ok || typed.TypeAnnotation == nil || subject == nil {
+		return nil
+	}
+	if _, _, ok := interfaceFromType(c.resolveTypeReference(typed.TypeAnnotation)); !ok {
+		return nil
+	}
+	union := normalizeSpecialType(unwrapPatternCoverageAlias(subject))
+	if optional, ok := union.(NullableType); ok {
+		union = normalizeSpecialType(unwrapPatternCoverageAlias(optional.Inner))
+	}
+	switch union.(type) {
+	case UnionType, UnionLiteralType:
+	default:
+		return nil
+	}
+	if !c.typedPatternWidens(env, pattern, union, nil) {
+		return nil
+	}
+	members, _ := c.patternCoverageComponents(union)
+	for _, member := range members {
+		switch normalizeSpecialType(unwrapPatternCoverageAlias(member)).(type) {
+		case nil, UnknownType, TypeParameterType:
+			return nil // `Source | T`: what T is, and implements, shows at the use
+		}
+	}
+	return members
 }
 
 func containsSameType(types []Type, target Type) bool {
@@ -247,6 +281,11 @@ func annotationCoversComponent(annotation, component Type) bool {
 	// `case v: T` leaves `nil` for a later `case nil` (spec 8.1.2).
 	if _, isParameter := normalizeSpecialType(unwrapPatternCoverageAlias(annotation)).(TypeParameterType); isParameter {
 		return sameType(annotation, component)
+	}
+	if _, function := normalizeSpecialType(unwrapPatternCoverageAlias(annotation)).(FunctionType); function {
+		if _, called := component.(FunctionType); !called {
+			return false // a value with a method `apply` is no function
+		}
 	}
 	if !argumentsCoverParameters(annotation, component) {
 		return false

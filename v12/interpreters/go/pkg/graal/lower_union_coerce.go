@@ -20,7 +20,14 @@ func (g *gen) mapUnion(got, want valType, at ast.Node) error {
 		g.a.setStack(append(append([]vinfo(nil), prefix...), got.vinfo()))
 		g.a.label(label)
 		g.loadUnionPayload(got, i)
-		if err := g.coerce(layout.variants[i], want, at); err != nil {
+		variant := layout.variants[i]
+		if group, grouped := assignableGroup(got, variant, want, g.structs); grouped {
+			if err := g.coerce(variant, group, at); err != nil {
+				return err
+			}
+			variant = group
+		}
+		if err := g.coerce(variant, want, at); err != nil {
 			return err
 		}
 		g.a.gotoLabel(done)

@@ -75,6 +75,9 @@ func (g *gen) missingOperator(expr *ast.BinaryExpression, left valType) error {
 	return g.fail(expr, "'%s' has no implementation for %s%s", expr.Operator, left, taskHint(left))
 }
 
+// checkedPackages names the package of each file of the checked program.
+var checkedPackages map[string]string
+
 // describeCompileFailure prints an error in a program's source as the checker
 // prints its own.
 func describeCompileFailure(err error) string {
@@ -89,5 +92,9 @@ func describeCompileFailure(err error) string {
 			file = abs
 		}
 	}
-	return fmt.Sprintf("typechecker: %s:%s %s", file, match[2], text[len(match[0]):])
+	message := text[len(match[0]):]
+	if name := checkedPackages[declarationPath(file)]; name != "" {
+		message = name + ": typechecker: " + message
+	}
+	return fmt.Sprintf("typechecker: %s:%s %s", file, match[2], message)
 }

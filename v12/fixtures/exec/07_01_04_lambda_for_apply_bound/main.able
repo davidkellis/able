@@ -1,0 +1,16 @@
+## A lambda for a parameter `f: F` with `F: Apply A R` takes its parameter type from
+## A, which another argument or the bound itself gives (spec 7.1.4, 14.1.3).
+import able.core.interfaces.{Apply}
+fn twice<F: Apply A A, A>(f: F, x: A) -> A { f(f(x)) }
+fn flip<F, A>(x: A, f: F) -> A where F: Apply A A { f(f(x)) }
+fn once<F: Apply A B, A, B>(f: F, x: A) -> B { f(x) }
+fn fixed<F: Apply i32 B, B>(f: F) -> B { f(4) }
+fn closed<F: Apply i32 i32>(f: F) -> i32 { f(4) }
+fn all<F: Apply A B, A, B>(items: Array A, f: F) -> Array B { out: Array B := []; for i in items { out.push(f(i)) }; out }
+struct Inc {}
+impl Apply i32 i32 for Inc { fn apply(self: Self, x: i32) -> i32 { x + 1 } }
+fn main() {
+  print(twice({ x => x + 1 }, 3)); print(twice({ x => `${x}!` }, "a")); print(flip(3, { x => x * 2 }))
+  print(once({ x => `<${x}>` }, 1.5)); print(fixed({ x => [x, x + 1] })); print(closed({ x => x - 1 })); print(closed(Inc {}))
+  print(all([1, 2], { x => `${x}.` })); print(twice({ x => x + 1 }, 3_i64)); print(all([1, 2]) { x => x + 0.5 })
+}
