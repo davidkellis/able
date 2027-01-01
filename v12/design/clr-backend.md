@@ -1,8 +1,8 @@
 # Able on .NET (CLR)
 
-Status: **stage 1, the trial, since 2026-12-31**, on the branch `dotnet`, in parallel
-with the JVM work (maintainer, 2026-12-31). Stage 1 is measured
-("The trial" below); stage 2 is not decided. This document holds what was found and how to build
+Status: **a trial since 2026-12-31**, on the branch `dotnet`, in parallel
+with the JVM work (maintainer, 2026-12-31). Stages 1 and 2 are measured ("The trial" and "The
+suite" below); stage 3 is not decided. This document holds what was found and how to build
 the .NET target. Measurements and their conditions:
 `v12/clr/ceiling/RESULTS.md`; the C# programs behind them are beside it.
 
@@ -67,9 +67,88 @@ So a compiler reaches what the C# reached. What it took:
   and callees, and the lowering stays one piece. Cost: names and types of the JVM have to be
   undone with a table in the jar, and effects of the runtime are read from the Java classes.
 - **Integers:** what is known to fit is an `int32`, the rest `int64`. nbody did not need i32 indexes.
-- Of 1,659 programs (fixtures, examples, suite; some twice), 263 that are compiled do the same as on the JVM,
-  and 1,168 are refused with the reason. Known differences: no source positions in error messages; an
-  endless tail recursion does not end in a stack overflow; a stack overflow prints .NET's text.
+
+## The suite (stage 2, January 2027)
+
+All 17 programs of `v12/benchmarks/suite.json` are compiled from Able, tasks included, and print what
+the JVM version prints. Cycles against the JVM version of the same commit (`v12/clr/trial/bench.py`,
+medians of 5 to 7 processes, other work on the machine's other cores):
+
+| | warm | by the clock | C# by hand, warm | whole process | by the clock |
+|---|---|---|---|---|---|
+| channel_rollup | 0.76 | 1.38 | 0.58 | 0.71 | 0.94 |
+| fib | 0.87 | 0.84 | 0.86 | 0.84 | 0.95 |
+| quicksort | 0.92 | 0.94 | 0.94 | 0.64 | 0.69 |
+| distance_field | 1.00 | 1.00 |  | 0.83 | 0.92 |
+| mandelbrot | 1.00 | 1.02 |  | 0.88 | 1.00 |
+| matrixmultiply | 1.01 | 1.01 | 1.01 | 0.64 | 0.79 |
+| nbody | 1.10 | 1.17 | 1.09 | 0.98 | 0.98 |
+| reverse_complement | 1.12 | 1.22 |  | 0.56 | 0.76 |
+| fasta_generation | 1.28 | 1.40 |  | 0.80 | 1.02 |
+| k_nucleotide | 1.31 | 1.34 | 1.03 | 0.71 | 1.10 |
+| pidigits | 1.39 | 1.49 |  | 0.87 | 1.44 |
+| monte_carlo_pi | 1.42 | 1.44 |  | 1.27 | 1.31 |
+| word_frequency | 1.57 | 1.63 | 1.49 | 0.75 | 0.99 |
+| future_pipeline | 1.58 | 1.60 | 0.73 | 1.69 | 1.53 |
+| sudoku | 1.86 | 1.88 |  | 1.71 | 1.80 |
+| binarytrees | 3.06 | 5.10 | 2.20 | 3.86 | 6.74 |
+| unicode_scalar_pipeline | 15.87 | 16.27 |  | 10.40 | 13.09 |
+| **geometric mean** | **1.45** | **1.59** | | **1.10** | **1.35** |
+
+So .NET is slower than the JVM version on average when warm: 1.45 times, and 1.25 without
+unicode_scalar_pipeline. For whole processes it is 1.10 times. binarytrees, word_frequency and the two programs with
+channels varied by 10 to 40 % between processes, on both sides, unicode_scalar_pipeline by 18 % on .NET; the others by less
+than 10 % on .NET. All ran on four cores.
+The inputs of "warm" and "whole" are those in `bench.py`.
+
+**Above 1.5 times, and why** (tried by changing that one thing, except for the last two):
+
+- **unicode_scalar_pipeline: the library.** `String.chars` walks by UTF-16 positions where the host has them
+  and otherwise decodes bytes, with two or more objects for a char. Strings are UTF-8 on .NET, so it
+  does the latter (ASCII text excepted). If the library left the width of a position to the host
+  (`string_cursor_length`, `_at`, `_width`, `_count` for the three `string_utf16_*`), the whole
+  process would take 14.8 billion cycles for 53; the JVM version stays the same (5.75 for 6.05). Not done: it
+  changes the library.
+- **binarytrees: the collector.** C# by hand has the same problem. A nursery of 256 MB does not help.
+- **sudoku: a table of rows read in the inner loop**, `board.get(i)!!.get(j)!!`. In plain C#, with `int[][]`
+  28.8 billion cycles, about the JVM's 28.1. An array that is a class with a size adds 10 (one more object
+  to follow for each item), its index test 7 to 9 more, .NET's own test of the same index nothing. Able's
+  is 47 to 49. Graal moves the look at a row out of the inner loop, RyuJIT does not. Looking at it once before the
+  loop gives 37.6 in C#. We could do the same: the array plan refuses such a loop today as
+  "another array each round". The read ahead must not raise an error, and it must be proved that the loop
+  does not change the table.
+- **word_frequency, future_pipeline:** not isolated. A larger nursery changes neither by more than 10%. In
+  future_pipeline every value sent is an object in the channel and another when received; the C# program by
+  hand keeps numbers as they are and takes half the cycles.
+
+Smaller ones: monte_carlo_pi does two tests and two corrections for negative numbers that Graal
+proves away. pidigits' loops of the C# runtime kept their carry on the stack (1.76 before, 1.39 now).
+
+**Start-up** of an empty program: 0.04 s and 25 MB, the JVM 0.14 s and 87 MB. Peak memory of the suite is
+0.16 to 0.77 of the JVM's: about a quarter in most, 0.47 in binarytrees, 0.64 in channel_rollup, 0.77 in
+reverse_complement.
+
+**Coverage.** Of 1,676 programs (fixtures, examples, suite; some twice) 230 do not pass the checker, on purpose, and
+1,064 do the same as on the JVM: output, errors and exit status. 374 are refused with the reason: 319 because they
+load code at run time, 33 use values of that machinery, 13 have host functions of their own, 9 need
+something the runtime lacks. Five more ended at the sweep's limit of 900 MB and two (sudoku, twice) at its two minutes.
+One, `07_04_06_tail_calls_split_methods`, did not build within the limits; by hand it builds and runs, but the JVM's side did not end
+in 30 s, so nothing was compared.
+
+What turned out differently, and what is left out:
+
+- Every function of the C# runtime states its effects beside it (`[Effect("...")]`): what it stores, resizes,
+  keeps, and whether it calls back or waits. Where the Java side is in the program, the compiler compares the two
+  and refuses the program if they differ; a test refuses a function without a statement.
+- **Positions of errors** are numbers the program passes to what can fail; the table is the JVM's.
+- An endless recursion ends in .NET's own message and an abort (accepted).
+- **Refused on purpose:** code loaded at run time; `FieldValue` and the raw kernel handles, which belong to it;
+  a user's own `extern` bodies (there is no name for .NET hosts yet); the functions of `able.math` that Java defines bit by
+  bit (`StrictMath`), as .NET uses the C library's; `able.process` and `able.term`; questions about single
+  characters such as `code_is_upper`, since .NET has another Unicode version; programs so large that the JVM
+  version is split.
+- **Lines share the block they were read in**, up to 64 KB: a program that keeps one short line of each
+  block keeps the blocks.
 
 ## When to look at it again
 
