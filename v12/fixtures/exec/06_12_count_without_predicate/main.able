@@ -1,0 +1,17 @@
+import able.std
+
+## `count` without a predicate is the number of elements (it was a function).
+fn even(n: i32) -> bool { n % 2 == 0 }
+fn chosen(only_even: bool) -> ?(i32 -> bool) { if only_even { even } else { nil } }
+
+fn main() {
+  xs := [1, 2, 3, 4, 5]
+  print(`${xs.count()} ${xs.count(even)} ${xs.count { x => x > 1 }}`)
+  print(`${(1..10).count()} ${(1..10).count { x => x > 7 }}`)
+  print(`${xs.iterator().count()} ${xs.lazy().filter(even).count()}`)
+  print(`${"abc".chars().count()} ${#{ "a": 1, "b": 2 }.count()} ${#{ "a": 1, "b": 2 }.count { entry => entry.value > 1 }}`)
+  print(`${xs.count(chosen(true))} ${xs.count(chosen(false))}`)
+  words: Iterable String := ["x", "yy"]
+  none: Array i32 := []
+  print(`${words.count()} ${none.count()} ${[[1], [2, 3]].map { part => part.count() }}`)
+}

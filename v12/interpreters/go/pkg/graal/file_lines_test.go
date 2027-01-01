@@ -12,16 +12,33 @@ final class LineChecks {
   String text="é\r\n\r\nx\ry\n\nlast";
   for (int chunk : new int[]{1,2,3,4,7,65536}) {
    var reader=new FileText.Reader(new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)),chunk);
-   for (String want : new String[]{"é","","x","y","","last"}) check(want.equals(reader.next(true)));
-   check(reader.next(true)==null); check(reader.next(true)==null);
+   for (String want : new String[]{"é","","x","y","","last"}) check(want.equals(reader.next()));
+   check(reader.next()==null); check(reader.next()==null);
   }
   String longLine="a".repeat(131071)+"🍋";
   var longReader=new FileText.Reader(new ByteArrayInputStream((longLine+"\r\nend").getBytes(StandardCharsets.UTF_8)),4096);
-  check(longLine.equals(longReader.next(true))); check("end".equals(longReader.next(true)));
+  check(longLine.equals(longReader.next())); check("end".equals(longReader.next()));
   var cr=new FileText.Reader(new ByteArrayInputStream(new byte[]{13}),4);
-  check(cr.next(true)==null);
-  cr=new FileText.Reader(new ByteArrayInputStream(new byte[]{13}),4);
-  check("".equals(cr.next(false))); check(cr.next(false)==null);
+  check("".equals(cr.next())); check(cr.next()==null);
+  // A line that ends with CR is there before the next chunk; an LF that
+  // starts that chunk belongs to it, also for read.
+  for (boolean lines : new boolean[]{true,false}) {
+   var chunks=new java.util.ArrayDeque<String>(java.util.List.of("one\r","\n","\r","two"));
+   int[] asked={0};
+   var slow=new FileText.Reader(new java.io.InputStream() {
+    public int read() { throw new AssertionError("one byte"); }
+    public int read(byte[] into,int at,int length) {
+     asked[0]++;
+     if (chunks.isEmpty()) return -1;
+     byte[] part=chunks.remove().getBytes(StandardCharsets.UTF_8);
+     System.arraycopy(part,0,into,at,part.length); return part.length;
+    }
+   },16);
+   check("one".equals(slow.next())); check(asked[0]==1);
+   if (!lines) { check(new String(slow.read(9),StandardCharsets.UTF_8).equals("\r")); continue; }
+   check("".equals(slow.next())); check(asked[0]==3);
+   check("two".equals(slow.next())); check(slow.next()==null);
+  }
   var lazy=new InputStream() {
    int reads;
    public int read() { throw new AssertionError("per-byte IO"); }
@@ -31,11 +48,11 @@ final class LineChecks {
    }
   };
   var reader=new FileText.Reader(lazy,4096);
-  check("a".equals(reader.next(true)));
-  try { reader.next(true); throw new AssertionError("invalid UTF-8 accepted"); }
+  check("a".equals(reader.next()));
+  try { reader.next(); throw new AssertionError("invalid UTF-8 accepted"); }
   catch (java.nio.charset.CharacterCodingException expected) { check(reader.invalidBytes()[0]==(byte)255); }
   var bad=new FileText.Reader(new ByteArrayInputStream(new byte[]{(byte)0xc3}),4);
-  try { bad.next(true); throw new AssertionError("truncated UTF-8 accepted"); }
+  try { bad.next(); throw new AssertionError("truncated UTF-8 accepted"); }
   catch (java.nio.charset.CharacterCodingException expected) { check(bad.invalidBytes()[0]==(byte)0xc3); }
  }
 }}
@@ -57,8 +74,6 @@ final class WordChecks {
   var lines=new java.util.ArrayList<String>(); var line=new StringBuilder();
   for (int i=0;i<text.length();i++) {
    char c=text.charAt(i);
-   // A streaming reader drops an empty line ended by a CR that is the last byte.
-   if (c=='\r'&&i==text.length()-1&&line.length()==0) break;
    if (c=='\n'||c=='\r') { lines.add(line.toString()); line.setLength(0); if (c=='\r'&&i+1<text.length()&&text.charAt(i+1)=='\n') i++; }
    else line.append(c);
   }
@@ -75,8 +90,8 @@ final class WordChecks {
    String value=text.toString(); var want=reference(value);
    for (int chunk : new int[]{1,7,8,9,16,23,64,4096}) {
     var reader=new FileText.Reader(new ByteArrayInputStream(value.getBytes(StandardCharsets.UTF_8)),chunk);
-    for (String line : want) { String got=reader.next(true); if (!line.equals(got)) throw new AssertionError(round+"/"+chunk+": "+line+" != "+got); checked++; }
-    if (reader.next(true)!=null) throw new AssertionError("extra line "+round+"/"+chunk);
+    for (String line : want) { String got=reader.next(); if (!line.equals(got)) throw new AssertionError(round+"/"+chunk+": "+line+" != "+got); checked++; }
+    if (reader.next()!=null) throw new AssertionError("extra line "+round+"/"+chunk);
    }
   }
   return checked;
