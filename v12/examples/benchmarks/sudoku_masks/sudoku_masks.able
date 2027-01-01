@@ -5,6 +5,7 @@ import able.collections.array
 import able.fs
 import able.io
 import able.os
+import able.text.string
 
 struct Position {
   row: i32,

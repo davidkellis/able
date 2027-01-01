@@ -50,14 +50,14 @@ func TestDynamicGraphemeDefinitionsAndRedefinition(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	source := `fn main() {
  p:=dyn.def_package("text.boundaries")!
- p.def("fn count(text:String)->i64 {text.len_graphemes()}")!
+ p.def("import able.text.string\nfn count(text:String)->i64 {text.len_graphemes()}")!
  dynimport text.boundaries.{count}
  total:i64:=0;index:i64:=0
  while index < 20000_i64 {total=total+count("e\u0301x");index=index+1}
  print(total)
- p.def("fn count(text:String)->i64 {text.len_chars()}")!
+ p.def("import able.text.string\nfn count(text:String)->i64 {text.len_chars()}")!
  print(count("e\u0301x"))
- p.def("fn count(text:String)->i64 {sum:i64:=0;for part in text.graphemes() {sum=sum+part.len_bytes()};sum}")!
+ p.def("import able.text.string\nfn count(text:String)->i64 {sum:i64:=0;for part in text.graphemes() {sum=sum+part.len_bytes()};sum}")!
  print(count("e\u0301x"))
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "dynamic_graphemes.able", source)); got != "40000\n3\n4\n" {

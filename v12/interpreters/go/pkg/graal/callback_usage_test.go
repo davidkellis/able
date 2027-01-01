@@ -3,11 +3,15 @@ package graal
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strings"
 	"testing"
 )
 
 type callbackUsageCase struct{ name, source, want string }
+
+// textMethod is a method of able.text.string, which loaded code imports.
+var textMethod = regexp.MustCompile(`\.(len_bytes|contains|replace|substring_chars)\(`)
 
 func runCallbackUsageCases(t *testing.T, cases []callbackUsageCase) {
 	t.Helper()
@@ -17,6 +21,9 @@ func runCallbackUsageCases(t *testing.T, cases []callbackUsageCase) {
 				t.Setenv("ABLEGRAAL", buildAblegraal(t))
 				source := tc.source
 				if dynamic {
+					if textMethod.MatchString(source) {
+						source = "import able.text.string;" + source
+					}
 					quoted, _ := json.Marshal(strings.Replace(source, "fn main()", "fn run()", 1))
 					source = `fn main(){p:=dyn.def_package("usage.callbacks")!;p.def(` + string(quoted) + `)!;dynimport usage.callbacks.{run};run()}`
 				}

@@ -7,6 +7,7 @@ import able.core.options.*
 import able.fs
 import able.kernel.{Array, Channel}
 import able.os
+import able.text.string
 
 RECORD_LIMIT: i32 := 32
 DEFAULT_ROUNDS: i32 := 128

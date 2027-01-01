@@ -39,7 +39,7 @@ func canCacheScalarText(body *ast.BlockExpression, name string, literal *ast.Arr
 }
 
 func (g *gen) emitScalarTextLength(member *ast.MemberAccessExpression, call *ast.FunctionCall) (valType, bool, error) {
-	if g.scalarArrays == nil || member.Safe || len(call.Arguments) != 0 || len(call.TypeArguments) != 0 {
+	if g.scalarArrays == nil || g.inDynamicRealm() || member.Safe || len(call.Arguments) != 0 || len(call.TypeArguments) != 0 {
 		return valType{}, false, nil
 	}
 	name, ok := member.Member.(*ast.Identifier)

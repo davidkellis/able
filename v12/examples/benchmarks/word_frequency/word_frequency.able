@@ -4,6 +4,7 @@ import able.collections.hash_map.*
 import able.collections.map.*
 import able.fs
 import able.os
+import able.text.string
 
 fn lookup(counts: Map String i32, word: String) -> i32 {
   counts.get(word) match { case value: i32 => value, case nil => 0 }

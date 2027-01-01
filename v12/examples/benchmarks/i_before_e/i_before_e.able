@@ -2,6 +2,7 @@ package ibeforee
 
 import able.fs
 import able.os
+import able.text.string
 
 fn is_valid(word: String) -> bool {
   if !word.contains("ei") { return true }

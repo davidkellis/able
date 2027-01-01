@@ -2,6 +2,7 @@ package bench_i_before_e_small
 
 import able.fs
 import able.os
+import able.text.string
 
 fn is_valid(word: String) -> bool {
   if !word.contains("ei") { return true }

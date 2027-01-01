@@ -8,7 +8,7 @@
       "typechecker: v12/fixtures/exec/07_06_parameter_lists_diag/main.able:11:15 typechecker: this placeholder function takes 1 argument, but (i32, i32) -> i32 is expected (spec 7.6.3)",
       "typechecker: v12/fixtures/exec/07_06_parameter_lists_diag/main.able:12:15 typechecker: this placeholder function takes 1 argument, but (i32, i32) -> i32 is expected (spec 7.6.3)",
       "typechecker: v12/fixtures/exec/07_06_parameter_lists_diag/main.able:13:18 typechecker: parameter 'a' is declared twice",
-      "typechecker: v12/fixtures/exec/07_06_parameter_lists_diag/main.able:14:3 typechecker: a type alias can only be declared at package level (spec 4.7)"
+      "typechecker: v12/fixtures/exec/07_06_parameter_lists_diag/main.able:14:3 typechecker: a type alias can only be declared at package level: move `type Count` out of the function (spec 13.5)"
     ]
   }
 }

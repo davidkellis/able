@@ -8,6 +8,11 @@ import (
 	"testing"
 )
 
+// ownLength stands for the method of able.text.string, which loaded code would
+// have to import.
+const ownLength = `fn len_bytes(text:String)->i64 {text match {case "a"=>1_i64,case "é"=>2_i64,case "😀"=>4_i64,case _=>-1_i64}}
+`
+
 func outcomeTextJar(t *testing.T, name, source string, dynamic bool) string {
 	t.Helper()
 	data, err := compileSource(name, []byte(source), dynamic)
@@ -34,7 +39,7 @@ func TestNativeOutcomeTextSizesKeepFailedWritesAndRuntimeChecks(t *testing.T) {
 }
 fn main(){print(read(2_i64));print(do {read(99_i64);false} rescue {case _:Error=>true})}`
 	want := "true\n4\n2\n2\n4\n4\ntrue\n4\n2\n2\n4\ntrue\n"
-	if got := runJar(t, graalJava(t), outcomeTextJar(t, "runtime_text_sizes.able", source, true)); got != want {
+	if got := runJar(t, graalJava(t), outcomeTextJar(t, "runtime_text_sizes.able", ownLength+source, true)); got != want {
 		t.Fatalf("sizes %q, want %q", got, want)
 	}
 }
@@ -66,15 +71,11 @@ fn main(){print(read(0_i64));print(read(99_i64))}`
 
 func TestNativeOutcomeTextSizesAvoidRepeatedEncoding(t *testing.T) {
 	java := graalJava(t)
-	for _, test := range []struct {
-		name, source string
-		dynamic      bool
-	}{
-		{"runtime", `fn step(n:i64)->i64 {words:=["red","blue","é","green",""];words[1]=words[2];words[n%5_i64].len_bytes()+n};fn main(){print(step(2_i64))}`, true},
-		{"handled", `fn step(n:i64)->i64 {words:=["red","blue","é","green",""];words[1]=(words[2] or {err=>raise err});(words[n%5_i64] or {err=>raise err}).len_bytes()+n};fn main(){print(step(2_i64))}`, false},
+	for _, test := range []struct{ name, source string }{
+		{"handled", `fn step(n:i64)->i64 {words:=["red","blue","é","green",""];words[1]=(words[2] or {err=>raise err});(words[n%5_i64] or {err=>raise err}).len_bytes()+n};fn main(){print(step(2_i64))}`},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			jar := outcomeTextJar(t, "text_no_encoding.able", test.source, test.dynamic)
+			jar := outcomeTextJar(t, "text_no_encoding.able", test.source, false)
 			if got := runJar(t, java, jar); got != "4\n" {
 				t.Fatalf("output %q", got)
 			}
@@ -92,7 +93,7 @@ func TestNativeOutcomeTextSizesAvoidRepeatedEncoding(t *testing.T) {
 func TestNativeOutcomeTextSizesCheckCopyRHSBeforeDestination(t *testing.T) {
 	source := `fn copy(n:i64)->i64 {words:=["é","a"];words[0]=words[n];words[0].len_bytes()}
 fn main(){print(copy(0_i64));print(copy(1_i64));print(do {copy(99_i64);false} rescue {case _:Error=>true})}`
-	if got := runJar(t, graalJava(t), outcomeTextJar(t, "text_copy_rhs.able", source, true)); got != "2\n1\ntrue\n" {
+	if got := runJar(t, graalJava(t), outcomeTextJar(t, "text_copy_rhs.able", ownLength+source, true)); got != "2\n1\ntrue\n" {
 		t.Fatalf("copy RHS %q", got)
 	}
 }

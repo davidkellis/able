@@ -5,6 +5,7 @@ import able.fs
 import able.kernel.{Array}
 import able.os
 import able.text.regex.{Match, Regex, RegexOptions, RegexScanner}
+import able.text.string
 
 fn suffix_code(value: String) -> i64 {
   if value == "ing" { return 3_i64 }

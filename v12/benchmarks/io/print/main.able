@@ -11,6 +11,7 @@ package print_bench
 import able.io.{stderr, write_all, string_to_bytes}
 import able.os
 import able.numbers.parse.{parse_i64}
+import able.text.string
 
 extern go fn now_nanos() -> i64 { return time.Now().UnixNano() }
 extern java fn now_nanos() -> i64 { return System.nanoTime(); }

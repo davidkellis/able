@@ -6,6 +6,7 @@ import able.io
 import able.io.{BufferedReader, BufferedWriter, BytesReader, BytesWriter, Reader, Writer}
 import able.process
 import able.process.{ProcessSpec}
+import able.text.string
 
 ## Semantics: Reader/Writer interfaces over memory and host handles,
 ## BufferedReader lines (LF, CRLF, bare CR, final unterminated line) over any

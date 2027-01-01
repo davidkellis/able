@@ -4,6 +4,7 @@ import able.collections.array
 import able.fs
 import able.kernel.{Array}
 import able.os
+import able.text.string
 
 fn selected(word: String) -> bool {
   size := word.len_bytes()

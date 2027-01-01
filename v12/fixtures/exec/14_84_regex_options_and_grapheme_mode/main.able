@@ -1,6 +1,7 @@
 import able.collections.hash_map.{HashMap}
 import able.text.regex.{Regex, RegexOptions, RegexError, RegexSet, Match, RegexInvalidPattern, RegexUnsupportedFeature, Literal, Function, Replacement, regex_is_match}
 import able.core.iteration.{IteratorEnd}
+import able.text.string
 
 fn graphemes() -> RegexOptions {
   options := RegexOptions.default()

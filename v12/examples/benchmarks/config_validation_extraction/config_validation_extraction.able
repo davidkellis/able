@@ -5,6 +5,7 @@ import able.fs
 import able.kernel.{Array}
 import able.os
 import able.text.regex.{Match, Regex}
+import able.text.string
 
 fn compile_regex(pattern: String) -> Regex {
   Regex.compile(pattern) match {

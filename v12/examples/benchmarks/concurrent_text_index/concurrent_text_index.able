@@ -5,6 +5,7 @@ import able.collections.map.*
 import able.fs
 import able.kernel.{Array, Channel}
 import able.os
+import able.text.string
 
 struct WordScore {
   bucket: i32,

@@ -5,6 +5,7 @@ import able.core.iteration.{IteratorEnd}
 import able.kernel.{Array}
 import able.fs
 import able.os
+import able.text.string
 
 fn parse_board(line: String) -> Array (Array i32) {
   board: Array (Array i32) := Array.new()

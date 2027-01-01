@@ -5,6 +5,7 @@ import able.fs
 import able.kernel.{Array}
 import able.os
 import able.text.regex.{RegexSet}
+import able.text.string
 
 fn audit_patterns() -> Array String {
   patterns: Array String := Array.with_capacity(4)

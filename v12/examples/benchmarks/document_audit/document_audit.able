@@ -4,6 +4,7 @@ import able.collections.array
 import able.fs
 import able.kernel.{Array}
 import able.os
+import able.text.string
 
 fn selected(line: String) -> bool {
   line.contains("fn ") || line.contains("struct ") || line.contains("interface ") || line.contains("impl ")
