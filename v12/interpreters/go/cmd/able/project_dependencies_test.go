@@ -89,12 +89,17 @@ fn main() { print(` + "`${forms.area(2)} ${circle()} ${price()}`" + `) }
 	})
 	runCLIExpectSuccess(t, "deps", "install")
 	assertOutputContainsAll(t, runCLIExpectSuccess(t, "--exec-mode=treewalker", "run", "--locked"), "14 21 7")
-	// The package inside is a project itself when it is checked.
-	_, _, stderr := runCLIExpectFailure(t, "check", "--locked")
-	assertTextContainsAll(t, stderr, filepath.Join("lib", "shapes", "package.lock")+" does not fit package.yml: there was none")
-	stdout, stderr := runCLIExpectSuccessAllowingStderr(t, "check")
+	// The package inside is a project itself: it is checked when it is named.
+	lock := filepath.Join("lib", "shapes", "package.lock")
+	assertOutputContainsAll(t, runCLIExpectSuccess(t, "check", "--locked"), "typecheck: ok")
+	if _, err := os.Stat(lock); err == nil {
+		t.Errorf("wrote %s", lock)
+	}
+	_, _, stderr := runCLIExpectFailure(t, "check", "--locked", "lib/shapes")
+	assertTextContainsAll(t, stderr, lock+" does not fit package.yml: there was none")
+	stdout, stderr := runCLIExpectSuccessAllowingStderr(t, "check", "lib/shapes")
 	assertOutputContainsAll(t, stdout, "typecheck: ok")
-	assertTextContainsAll(t, stderr, "able: wrote "+filepath.Join("lib", "shapes", "package.lock"))
+	assertTextContainsAll(t, stderr, "able: wrote "+lock)
 
 	// By its own name it is not known.
 	writeFile(t, filepath.Join(root, "app", "main.able"), "import shapes.{area}\nfn main() { print(area(1)) }\n")
