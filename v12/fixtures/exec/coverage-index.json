@@ -1505,5 +1505,6 @@
   {"id": "exec/13_04_export_conflict_diag", "status": "seeded", "spec_sections": ["13.4"], "focus": "A name exported with two definitions is refused at the second export"},
   {"id": "exec/13_04_loaded_array_as_interface", "status": "seeded", "spec_sections": ["13.4"], "focus": "loaded code takes an array as an interface and matches it as an array type"},
   {"id": "exec/14_01_02_second_implementation_for_a_primitive_diag", "status": "seeded", "spec_sections": ["14.1.2"], "focus": "A second unnamed implementation for a primitive is refused"},
-  {"id": "exec/11_03_failure_text", "status": "seeded", "spec_sections": ["11.3"], "focus": "spec 11.3.2: Failure, an error that is only a text, is in scope without an import"}
+  {"id": "exec/11_03_failure_text", "status": "seeded", "spec_sections": ["11.3"], "focus": "spec 11.3.2: Failure, an error that is only a text, is in scope without an import"},
+  {"id": "exec/06_01_01_literal_beside_other_operands", "status": "seeded", "spec_sections": ["6.1.1"], "focus": "a literal beside a value with several operator implementations takes the one for numbers"}
 ]
