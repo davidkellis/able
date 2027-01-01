@@ -134,6 +134,11 @@ func (c *Checker) coveredUnion(env *Environment, pattern ast.Pattern, subject Ty
 		return nil
 	}
 	members, _ := c.patternCoverageComponents(union)
+	for _, member := range members {
+		if iface, _, ok := interfaceFromType(member); ok && iface.InterfaceName == "Error" {
+			return nil // `!T` has nothing of its own: its success is no Error
+		}
+	}
 	return members
 }
 
