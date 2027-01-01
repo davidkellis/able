@@ -97,9 +97,9 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 		diags = append(diags, c.inferTypeArguments(fnType.Params[i], actual, subst, argNode, i)...)
 	}
 
-	c.inferBoundArguments(fnType, subst, false)
+	c.inferBoundArguments(fnType, call, subst, false)
 	diags = append(diags, c.inferFromExpectedReturn(fnType, call, argTypes[:paramLen], subst, expectedReturn)...)
-	c.inferBoundArguments(fnType, subst, true) // of a subject that waited, `[7, 8]`
+	c.inferBoundArguments(fnType, call, subst, true) // of a subject that waited, `[7, 8]`
 	if widened, ok := c.widenToExpectedReturn(fnType, call, argTypes, fixed, subst, expectedReturn); ok {
 		subst = widened
 	}

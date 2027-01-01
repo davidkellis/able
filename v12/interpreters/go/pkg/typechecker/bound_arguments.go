@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"able/interpreter-go/pkg/ast"
 )
 
 // inferBoundArguments completes the type arguments of a call that only its
@@ -11,18 +13,18 @@ import (
 // V comes from the one way in which the type of C is a `Source`. The interface
 // arguments that a qualified call such as `Mul.mul(v, 2_i64)` leaves out, here
 // Output, are such arguments too. final says that no other evidence follows.
-func (c *Checker) inferBoundArguments(fn FunctionType, subst map[string]Type, final bool) {
+func (c *Checker) inferBoundArguments(fn FunctionType, call *ast.FunctionCall, subst map[string]Type, final bool) {
 	if len(fn.TypeParams) == 0 || len(fn.Obligations) == 0 {
 		return
 	}
 	for range fn.TypeParams { // one bound may complete the subject of another
-		if !c.inferFromBounds(fn, subst, final) {
+		if !c.inferFromBounds(fn, call, subst, final) {
 			return
 		}
 	}
 }
 
-func (c *Checker) inferFromBounds(fn FunctionType, subst map[string]Type, final bool) bool {
+func (c *Checker) inferFromBounds(fn FunctionType, call *ast.FunctionCall, subst map[string]Type, final bool) bool {
 	changed := false
 	for _, obligation := range fn.Obligations {
 		subject, ok := obligation.Subject.(TypeParameterType)
@@ -42,15 +44,22 @@ func (c *Checker) inferFromBounds(fn FunctionType, subst map[string]Type, final 
 			}
 		}
 		declared, solutions := c.boundSolutions(obligation, actual, subst, undetermined)
-		if len(solutions) != 1 {
-			continue
-		}
-		found := map[string]Type{}
-		for i, argument := range declared {
-			if i < len(solutions[0]) && typeMentionsParameters(argument, undetermined) {
-				c.inferTypeArguments(argument, solutions[0][i], found, nil, -1)
+		var fitting []map[string]Type
+		for _, solution := range solutions {
+			found := map[string]Type{}
+			for i, argument := range declared {
+				if i < len(solution) && typeMentionsParameters(argument, undetermined) {
+					c.inferTypeArguments(argument, solution[i], found, nil, -1)
+				}
+			}
+			if len(solutions) == 1 || c.literalsFit(fn, call, found) {
+				fitting = append(fitting, found)
 			}
 		}
+		if len(fitting) != 1 {
+			continue
+		}
+		found := fitting[0]
 		for name, typ := range found {
 			if undetermined[name] && !isUnknownType(typ) && !(isPendingIntegerLiteral(subst[name]) && !isNumericType(typ)) {
 				subst[name] = typ
@@ -59,6 +68,34 @@ func (c *Checker) inferFromBounds(fn FunctionType, subst map[string]Type, final 
 		}
 	}
 	return changed
+}
+
+// literalsFit reports whether the arguments that are literals without a type of
+// their own can have the types that found gives their parameters: of a `Codec
+// String` and a `Codec (Array i64)`, `put(c, [1, 2])` means the second.
+func (c *Checker) literalsFit(fn FunctionType, call *ast.FunctionCall, found map[string]Type) bool {
+	if call == nil {
+		return false
+	}
+	decided := false
+	for i, arg := range call.Arguments {
+		param, ok := Type(nil), i < len(fn.Params)
+		if ok {
+			param, ok = fn.Params[i].(TypeParameterType)
+		}
+		if !ok {
+			continue
+		}
+		want := found[param.(TypeParameterType).ParameterName]
+		if want == nil || !openCollection(arg) && !untypedNumericExpression(arg) {
+			continue
+		}
+		if !c.literalCanAdopt(arg, want, false) {
+			return false
+		}
+		decided = true
+	}
+	return decided
 }
 
 // boundSolutions lists the arguments with which the subject of a bound has the

@@ -1,0 +1,25 @@
+## Where a type implements an interface in several ways, an argument without a
+## type of its own selects the one that it fits.
+import able.collections.array
+
+interface Codec V for C { fn encode(self: Self, v: V) -> String }
+
+struct Text {}
+impl Codec String for Text { fn encode(self: Self, v: String) -> String { v } }
+impl Codec (Array i64) for Text { fn encode(self: Self, v: Array i64) -> String { `longs ${v}` } }
+
+struct Numbers {}
+impl Codec String for Numbers { fn encode(self: Self, v: String) -> String { v } }
+impl Codec u8 for Numbers { fn encode(self: Self, v: u8) -> String { `u8 ${v}` } }
+impl Codec i64 for Numbers { fn encode(self: Self, v: i64) -> String { `i64 ${v}` } }
+
+fn put<C, V>(codec: C, v: V) -> String where C: Codec V { codec.encode(v) }
+fn write<V, C: Codec V>(v: V, codec: C) -> String { codec.encode(v) }
+
+fn main() {
+  print(put(Text {}, [1, 2]))
+  print(put(Text {}, "x"))
+  print(write([5000000000], Text {}))
+  print(put(Numbers {}, 300))
+  print(write(3_u8, Numbers {}))
+}

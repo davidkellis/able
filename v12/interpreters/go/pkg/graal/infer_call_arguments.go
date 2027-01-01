@@ -76,7 +76,7 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 		}
 		types[i], done[i] = typ, true
 	}
-	g.bindThroughBounds(tmpl, bound, params)
+	g.bindThroughBounds(tmpl, call.Arguments, bound, params)
 	if g.hinted && tmpl.fn.ReturnType != nil {
 		bound = g.bindExpectedReturn(tmpl, bound, params)
 	}
@@ -113,7 +113,7 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 				if err := bind(i, typ); err != nil {
 					return nil, nil, err
 				}
-				g.bindThroughBounds(tmpl, bound, params)
+				g.bindThroughBounds(tmpl, call.Arguments, bound, params)
 			}
 			types[i], done[i], progress = typ, true, true
 		}
