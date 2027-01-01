@@ -66,7 +66,7 @@ func (g *gen) transferValueTypes(body *ast.BlockExpression, label string) (trans
 }
 
 // noteBreakContext gives the values that breaks leave body with the type that
-// is expected of the loop or breakpoint, where they are open.
+// is expected of the loop or breakpoint.
 func (g *gen) noteBreakContext(body *ast.BlockExpression, label string) {
 	if !g.hinted || g.hint.kind == kindVoid {
 		return
@@ -82,16 +82,30 @@ func (g *gen) noteBreakContext(body *ast.BlockExpression, label string) {
 			return n.Label == nil || n.Label.Name != label
 		case *ast.BreakStatement:
 			ours := n.Label == nil && label == "" || n.Label != nil && n.Label.Name == label
-			if ours && n.Value != nil && (typechecker.OpenCallExpression(n.Value) || openCollection(n.Value)) {
-				if g.breakContexts == nil {
-					g.breakContexts = map[*ast.BreakStatement]valType{}
-				}
-				g.breakContexts[n] = want
+			if ours {
+				g.openBreakContext(n, want)
 			}
 			return false
 		}
 		return true
 	})
+}
+
+// noteNonlocalBreakContext does the same for a break in a nested function.
+func (g *gen) noteNonlocalBreakContext(stmt *ast.BreakStatement) {
+	if target, ok := g.lookupBinding(stmt.Target.Name); ok && target.typ.elem != nil && target.typ.elem.kind != 0 {
+		g.openBreakContext(stmt, *target.typ.elem)
+	}
+}
+
+func (g *gen) openBreakContext(stmt *ast.BreakStatement, want valType) {
+	if stmt.Value == nil || typechecker.UntypedNumericExpression(stmt.Value) {
+		return
+	}
+	if g.breakContexts == nil {
+		g.breakContexts = map[*ast.BreakStatement]valType{}
+	}
+	g.breakContexts[stmt] = want
 }
 
 func (g *gen) inBreakContext(stmt *ast.BreakStatement) func() {

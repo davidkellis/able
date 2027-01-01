@@ -83,6 +83,9 @@ func (g *gen) declareBreakTarget(expr *ast.BreakpointExpression) *valType {
 		result = &valType{}
 		breakResults[key] = result
 	}
+	if result.kind == 0 && g.hinted && g.hint.kind != kindVoid {
+		*result = g.hint // until scanBreakpoint knows the type
+	}
 	g.bindings[expr.Target.Name] = binding{slot: g.nextSlot, typ: valType{kind: kindStruct, class: breakTargetClass, elem: result}}
 	g.nextSlot++
 	g.leavesBreakpoints = true
@@ -99,13 +102,13 @@ func (g *gen) breakPrefixSlot(expr *ast.BreakpointExpression) binding {
 }
 
 // nonlocalBreakTypes infers the values that nested functions in body supply to
-// the target breakpoint, each in its own function's frame.
-func (g *gen) nonlocalBreakTypes(body *ast.BlockExpression, target string) ([]valType, error) {
+// the target breakpoint, each in its own function's frame, and adds them to
+// values.
+func (g *gen) nonlocalBreakTypes(body *ast.BlockExpression, target string, values *transferredValues) error {
 	lambdas := directLambdas(body)
 	for _, literal := range directGenerators(body) {
 		lambdas = append(lambdas, generatorLambda(literal, valType{kind: kindIter, class: generatorInferenceClass}))
 	}
-	var types []valType
 	eachPlaceholderLambda(body, g.rootsPlaceholder, g.expectsFunction, func(expr ast.Expression) {
 		if leavesBreakTarget(expr, target) {
 			// Its parameter types are not settled yet.
@@ -130,11 +133,9 @@ func (g *gen) nonlocalBreakTypes(body *ast.BlockExpression, target string) ([]va
 			params[i] = valueType(typ)
 		}
 		if !concrete {
-			generic, err := g.genericBreakTypes(lambda, target)
-			if err != nil {
-				return nil, err
+			if err := g.genericBreakTypes(lambda, target, values); err != nil {
+				return err
 			}
-			types = append(types, generic...)
 			continue
 		}
 		sig := g.lambdaInferenceSig(lambda, params)
@@ -143,14 +144,14 @@ func (g *gen) nonlocalBreakTypes(body *ast.BlockExpression, target string) ([]va
 		if lambda.ReturnType != nil {
 			ret, err := resolveTypeEnv(lambda.ReturnType, g.structs, g.ifaces, g.subst)
 			if err != nil {
-				return nil, err
+				return err
 			}
 			sig.ret = valueType(ret)
 		}
 		probe := g.inferenceContext(sig)
 		probe.localVersions = &localVersionState{}
 		if err := probe.prescan(sig.fn); err != nil {
-			return nil, err
+			return err
 		}
 		probe.walkFlowSyntax(sig.fn.Body, func(node ast.Node) bool {
 			switch n := node.(type) {
@@ -160,28 +161,29 @@ func (g *gen) nonlocalBreakTypes(body *ast.BlockExpression, target string) ([]va
 				if n.Target == nil || n.Target.Name != target {
 					return true
 				}
-				typ := nilType()
+				typ, ok := nilType(), true
 				if n.Value != nil {
-					typ = probe.breakTypes[n]
+					typ, ok = probe.breakTypes[n]
 				}
-				types = append(types, typ)
+				if ok {
+					values.add(typ, nil)
+				} else {
+					values.open = append(values.open, resultExpression(n.Value))
+				}
 			}
 			return true
 		})
-		nested, err := probe.nonlocalBreakTypes(sig.fn.Body, target)
-		if err != nil {
-			return nil, err
+		if err := probe.nonlocalBreakTypes(sig.fn.Body, target, values); err != nil {
+			return err
 		}
-		types = append(types, nested...)
 	}
-	return types, nil
+	return nil
 }
 
 // genericBreakTypes types the breaks of a function that has no single concrete
 // signature. The breakpoint has one type, so their values may not depend on
 // the function's own parameters.
-func (g *gen) genericBreakTypes(lambda *ast.LambdaExpression, target string) ([]valType, error) {
-	var types []valType
+func (g *gen) genericBreakTypes(lambda *ast.LambdaExpression, target string, values *transferredValues) error {
 	var failed error
 	ast.Walk(lambda, func(node ast.Node) bool {
 		stmt, ok := node.(*ast.BreakStatement)
@@ -190,15 +192,19 @@ func (g *gen) genericBreakTypes(lambda *ast.LambdaExpression, target string) ([]
 		}
 		typ := nilType()
 		if stmt.Value != nil {
+			if open := resultExpression(stmt.Value); g.untypedEmptyLiteral(open) {
+				values.open = append(values.open, open)
+				return true
+			}
 			var err error
 			if typ, err = g.inferType(stmt.Value); err != nil {
 				failed = g.fail(stmt, "cannot infer the value of this break in a function without concrete parameter types; annotate it")
 			}
 		}
-		types = append(types, typ)
+		values.add(typ, nil)
 		return true
 	})
-	return types, failed
+	return failed
 }
 
 func leavesBreakTarget(node ast.Node, target string) bool {
@@ -223,8 +229,16 @@ func (g *gen) emitNonlocalBreak(stmt *ast.BreakStatement) error {
 		g.a.aconstNull()
 		g.a.checkcast("java/lang/Object")
 	} else {
+		if open := resultExpression(stmt.Value); g.untypedEmptyLiteral(open) {
+			if err := g.adoptSiblingType(open, siblingTypes{result}); err != nil {
+				return err
+			}
+		}
 		var err error
-		if typ, err = g.emitExpr(stmt.Value); err != nil {
+		leave := g.inBreakContext(stmt)
+		typ, err = g.emitExpr(stmt.Value)
+		leave()
+		if err != nil {
 			return err
 		}
 	}
