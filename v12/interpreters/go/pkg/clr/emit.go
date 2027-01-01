@@ -552,7 +552,7 @@ func (e *emitter) convert(from, to string) {
 		e.put("box", from)
 	case structType(to):
 		e.l.mention(to)
-		if strings.HasPrefix(to, "opt(") {
+		if strings.HasPrefix(to, "opt(") || strings.HasPrefix(to, "may(") {
 			e.callRuntime(to, "of", true, []string{"obj"})
 			break
 		}

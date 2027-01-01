@@ -14,6 +14,7 @@ import (
 //	V:able/prog/X       a union (unions.go)
 //	arr(T)              an Array T
 //	res(T) opt(T)       a !T and a ?T
+//	may(T)              a ?T whose T says itself that it is not there: an object or a String
 //	[]T                 a .NET array
 //	&T                  a place inside one
 //	box:T               a number of which the source has an object (boxes.go)
@@ -38,7 +39,15 @@ func floats(t string) bool { return t == "r4" || t == "r8" }
 
 // structType reports types that are not references on .NET though the JVM's are.
 func structType(t string) bool {
-	return t == "str" || unionType(t) || strings.HasPrefix(t, "res(") || strings.HasPrefix(t, "opt(")
+	return t == "str" || unionType(t) || strings.HasPrefix(t, "res(") || strings.HasPrefix(t, "opt(") || strings.HasPrefix(t, "may(")
+}
+
+// optional is the type of a ?T.
+func optional(t string) string {
+	if t == "str" || strings.HasPrefix(t, "C:") && t != "C:able/prog/Unit" || strings.HasPrefix(t, "arr(") {
+		return "may(" + t + ")"
+	}
+	return "opt(" + t + ")"
 }
 
 func refType(t string) bool { return !number(t) && !structType(t) && t != "" }
@@ -144,11 +153,11 @@ func (t *Table) class(name string) string {
 	}
 	if rest, ok := strings.CutPrefix(name, netPackage); ok {
 		if i := strings.IndexByte(rest, '<'); i > 0 {
-			kind := "opt"
+			of := t.name(rest[i+1 : len(rest)-1])
 			if rest[:i] == "Result" {
-				kind = "res"
+				return "res(" + of + ")"
 			}
-			return kind + "(" + t.name(rest[i+1:len(rest)-1]) + ")"
+			return optional(of)
 		}
 	}
 	if t.unions[name] != nil {

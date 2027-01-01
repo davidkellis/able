@@ -552,6 +552,19 @@ func (e *emitter) field(in *Insn) {
 			typ = object.typ
 		}
 	}
+	if strings.HasPrefix(typ, "may(") && name == "ok" && !object.null {
+		inner := element(typ)
+		e.push(object, "")
+		e.put("ldfld", typ+" value "+inner)
+		if inner == "str" {
+			e.callRuntime("C:able/net/Ops", "present", true, []string{"str"})
+		} else {
+			e.put("ldnull", "")
+			e.put("cgt.un", "")
+		}
+		e.made("i4")
+		return
+	}
 	var stored string
 	if e.l.manifest.Has(typ) {
 		m, ok := e.l.manifest.Field(typ, name)

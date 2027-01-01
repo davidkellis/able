@@ -20,6 +20,21 @@ namespace able.net {
         /** Out of an object, which an await makes without knowing T. */
         public static Option<T> of(object o) => o is able.prog.Opened p ? p.ok ? success(Unboxed.to<T>(p.content)) : default : (Option<T>)o;
     }
+    /**
+     * A ?T whose T is an object or a String: null, and a String without bytes, are
+     * nil. The reference alone, where an Option<T> has a word more.
+     */
+    [Effect("keeps 0")]
+    public readonly struct Maybe<T> : Outcome {
+        object Outcome.content => ok ? value : null;
+        bool Outcome.failed => !ok;
+        public readonly T value;
+        internal bool ok => value is Str s ? s.data != null : value != null;
+        Maybe(T v) => value = v;
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static Maybe<T> success(T v) => new(v);
+        public static Maybe<T> nil() => default;
+        public static Maybe<T> of(object o) => o is able.prog.Opened p ? p.ok ? success(Unboxed.to<T>(p.content)) : default : (Maybe<T>)o;
+    }
     static class Unboxed {
         /** An integer is an i64 in an object. */
         internal static T to<T>(object o) => o switch {
@@ -135,6 +150,11 @@ namespace able.net {
             d[n] = default; size = n;
             return Option<T>.success(last);
         }
+        // What the program calls when its ?T is a Maybe (types.go).
+        [Effect("resizes 0 stores 0")] public Maybe<T> pop_maybe() => maybe(pop());
+        public Maybe<T> first_maybe() => maybe(first());
+        public Maybe<T> last_maybe() => maybe(last());
+        static Maybe<T> maybe(Option<T> o) => o.ok ? Maybe<T>.success(o.value) : default;
         public long capacity() => data.Length;
         /** What the JVM calls System.arraycopy. */
         public static void copy(T[] from, int at, T[] to, int there, int count) => Array.Copy(from, at, to, there, count);
@@ -179,7 +199,7 @@ namespace able.net {
 
 namespace able.prog {
     [Effect("calls")]
-    public interface Error { Str message(); Option<Error> cause(); }
+    public interface Error { Str message(); Maybe<Error> cause(); }
 
     [Effect("none")]
     public sealed class Unit { public static readonly Unit INSTANCE = new(); }
@@ -218,13 +238,13 @@ namespace able.prog {
     public sealed class IndexError : Error {
         public long index, length;
         public Str message() => Str.of("index " + index + " out of bounds for length " + length);
-        public Option<Error> cause() => default;
+        public Maybe<Error> cause() => default;
     }
     [Effect("none")]
     public sealed class MessageError : Error {
         public Str message_ = Str.of("");
         public Str message() => message_;
-        public Option<Error> cause() => default;
+        public Maybe<Error> cause() => default;
     }
 
     [Effect("none")]

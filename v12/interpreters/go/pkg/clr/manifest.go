@@ -12,7 +12,7 @@ import (
 //	method TYPE static|instance NAME RESULT PARAMETER... ! EFFECT [pauses]
 //	field TYPE static|instance NAME TYPE
 //
-// Constructors are methods called <init>. arr(T), res(T) and opt(T) stand for
+// Constructors are methods called <init>. arr(T), res(T), opt(T) and may(T) stand for
 // themselves with every T.
 type Manifest struct {
 	kinds   map[string]string
@@ -55,7 +55,7 @@ func ReadManifest(text string) (*Manifest, error) {
 
 // generic is the type the manifest lists a type under, and its T.
 func generic(t string) (string, string) {
-	for _, k := range []string{"arr", "res", "opt"} {
+	for _, k := range []string{"arr", "res", "opt", "may"} {
 		if strings.HasPrefix(t, k+"(") {
 			return k + "(T)", element(t)
 		}
@@ -125,6 +125,9 @@ func (m *Manifest) Method(t, name string, static bool, args []string) (Member, b
 			best = score
 			found = Member{Type: t, Name: name, Static: c.Static, Result: with(c.Result, elem), Params: params, Effect: c.Effect, Pauses: c.Pauses}
 		}
+	}
+	if r := found.Result; strings.HasPrefix(r, "opt(") && optional(element(r)) != r {
+		return m.Method(t, name+"_maybe", static, args) // an Array of T does not know which a ?T is
 	}
 	return found, best > 0
 }

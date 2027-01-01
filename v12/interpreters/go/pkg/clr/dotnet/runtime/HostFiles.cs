@@ -153,7 +153,7 @@ namespace able.host {
             end = handle.read(block);
             if (end == 0) eof = true;
         }
-        public Option<Str> next(bool streaming) {
+        public Maybe<Str> next(bool streaming) {
             invalid = null;
             byte[] begun = null;
             while (true) {
@@ -169,12 +169,12 @@ namespace able.host {
                     if (offset == end) fill();
                     if (offset < end && block[offset] == 10) offset++;
                 }
-                if (line.length == 0 && eof && (streaming || !ended)) return Option<Str>.nil();
+                if (line.length == 0 && eof && (streaming || !ended)) return Maybe<Str>.nil();
                 if (!System.Text.Unicode.Utf8.IsValid(line.bytes)) {
                     invalid = new Array<byte>(line.bytes.ToArray());
                     throw new HostFailure("Other", "Input length = 1");
                 }
-                return Option<Str>.success(line);
+                return Maybe<Str>.success(line);
             }
         }
         static byte[] joined(byte[] a, ReadOnlySpan<byte> b) {
@@ -185,18 +185,18 @@ namespace able.host {
             return a;
         }
         /** What line scanning has read ahead, then one fresh read. */
-        internal Option<Array<byte>> take(int most) {
-            if (most <= 0) return Option<Array<byte>>.success(new Array<byte>(0));
+        internal Maybe<Array<byte>> take(int most) {
+            if (most <= 0) return Maybe<Array<byte>>.success(new Array<byte>(0));
             if (offset == end) fill();
-            if (offset == end) return Option<Array<byte>>.nil();
+            if (offset == end) return Maybe<Array<byte>>.nil();
             var got = block.AsSpan(offset, Math.Min(most, end - offset)).ToArray();
             offset += got.Length;
-            return Option<Array<byte>>.success(new Array<byte>(got));
+            return Maybe<Array<byte>>.success(new Array<byte>(got));
         }
-        internal Option<Array<byte>> invalidBytes() {
+        internal Maybe<Array<byte>> invalidBytes() {
             var bytes = invalid;
             invalid = null;
-            return bytes == null ? Option<Array<byte>>.nil() : Option<Array<byte>>.success(bytes);
+            return bytes == null ? Maybe<Array<byte>>.nil() : Maybe<Array<byte>>.success(bytes);
         }
     }
 
@@ -225,13 +225,13 @@ namespace able.host {
         public static HostHandles.IoHandle io_stdin() => StandardInput.it;
         public static HostHandles.IoHandle io_stdout() => StandardOutput.output;
         public static HostHandles.IoHandle io_stderr() => StandardOutput.errors;
-        public static Result<Option<Array<byte>>> io_java_read(HostHandles.IoHandle handle, long most) => attempt(_ => {
+        public static Result<Maybe<Array<byte>>> io_java_read(HostHandles.IoHandle handle, long most) => attempt(_ => {
             handle.check();
-            if (most <= 0) return Option<Array<byte>>.success(new Array<byte>(0));
+            if (most <= 0) return Maybe<Array<byte>>.success(new Array<byte>(0));
             var data = new byte[clamp(most)];
             int n = handle.read(data);
-            if (n == 0) return Option<Array<byte>>.nil();
-            return Option<Array<byte>>.success(new Array<byte>(n == data.Length ? data : data.AsSpan(0, n).ToArray()));
+            if (n == 0) return Maybe<Array<byte>>.nil();
+            return Maybe<Array<byte>>.success(new Array<byte>(n == data.Length ? data : data.AsSpan(0, n).ToArray()));
         });
         public static Result<long> io_java_write(HostHandles.IoHandle handle, Array<byte> bytes) {
             try {
@@ -247,11 +247,11 @@ namespace able.host {
             int split = text.IndexOf('\n');
             return new Array<Str>([Str.of(split < 0 ? "Other" : text[..split]), Str.of(text[(split + 1)..]), Str.of(""), Str.of("")]);
         }
-        public static Option<HostHandles.IoHandle> io_line_state(HostHandles.IoHandle handle, long size) => Option<HostHandles.IoHandle>.success(new LineReader(handle, clamp(size)));
-        public static Result<Option<Str>> io_java_line_next(HostHandles.IoHandle state) => attempt(_ => ((LineReader)state).next(true));
-        public static Option<Array<byte>> io_java_line_invalid(HostHandles.IoHandle state) => ((LineReader)state).invalidBytes();
-        public static Result<Option<Array<byte>>> io_java_line_read(HostHandles.IoHandle state, long most) => attempt(_ => ((LineReader)state).take(clamp(most)));
-        public static Option<HostHandles.IoHandle> io_write_state(long capacity) => Option<HostHandles.IoHandle>.success(new WriteBuffer(clamp(capacity)));
+        public static Maybe<HostHandles.IoHandle> io_line_state(HostHandles.IoHandle handle, long size) => Maybe<HostHandles.IoHandle>.success(new LineReader(handle, clamp(size)));
+        public static Result<Maybe<Str>> io_java_line_next(HostHandles.IoHandle state) => attempt(_ => ((LineReader)state).next(true));
+        public static Maybe<Array<byte>> io_java_line_invalid(HostHandles.IoHandle state) => ((LineReader)state).invalidBytes();
+        public static Result<Maybe<Array<byte>>> io_java_line_read(HostHandles.IoHandle state, long most) => attempt(_ => ((LineReader)state).take(clamp(most)));
+        public static Maybe<HostHandles.IoHandle> io_write_state(long capacity) => Maybe<HostHandles.IoHandle>.success(new WriteBuffer(clamp(capacity)));
         public static bool io_java_put_text(HostHandles.IoHandle state, Str text, bool newline) => ((WriteBuffer)state).put(text.bytes, newline);
         public static bool io_java_put_bytes(HostHandles.IoHandle state, Array<byte> bytes) => ((WriteBuffer)state).put(bytes.data.AsSpan(0, bytes.len()), false);
         public static long io_java_pending(HostHandles.IoHandle state) => ((WriteBuffer)state).used;
@@ -276,7 +276,7 @@ namespace able.host {
         }
         static int count(long n) => (int)Math.Clamp(n, 0, int.MaxValue);
         public static Result<Array<Str>> fs_java_read_lines(Str path) => Failures.attempt(path.ToString(), p => lines(p, int.MaxValue));
-        public static Result<Option<Array<Str>>> fs_read_lines_prefix_native(Str path, long most) => Failures.attempt(path.ToString(), p => Option<Array<Str>>.success(lines(p, count(most))));
+        public static Result<Maybe<Array<Str>>> fs_read_lines_prefix_native(Str path, long most) => Failures.attempt(path.ToString(), p => Maybe<Array<Str>>.success(lines(p, count(most))));
         public static Result<Str> fs_java_read_prefix(Str path, long most) => Failures.attempt(path.ToString(), p => {
             var found = lines(p, count(most));
             var text = new TextBuffer();

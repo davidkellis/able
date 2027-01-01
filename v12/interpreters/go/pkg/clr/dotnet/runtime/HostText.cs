@@ -80,9 +80,9 @@ namespace able.host {
             return value.part(start, end - start);
         }
         public static bool string_is_blank(Str value) => first(value.bytes) == value.length;
-        public static Option<Str> string_strip(Str value, Str affix, bool prefix) =>
-            prefix ? value.bytes.StartsWith(affix.bytes) ? Option<Str>.success(value.part(affix.length, value.length - affix.length)) : default
-                : value.bytes.EndsWith(affix.bytes) ? Option<Str>.success(value.part(0, value.length - affix.length)) : default;
+        public static Maybe<Str> string_strip(Str value, Str affix, bool prefix) =>
+            prefix ? value.bytes.StartsWith(affix.bytes) ? Maybe<Str>.success(value.part(affix.length, value.length - affix.length)) : default
+                : value.bytes.EndsWith(affix.bytes) ? Maybe<Str>.success(value.part(0, value.length - affix.length)) : default;
         public static Str string_replace_first(Str value, Str old, Str replacement) {
             int at = old.length == 0 ? -1 : value.bytes.IndexOf(old.bytes);
             return at < 0 ? value : Ops.concat(value.part(0, at), replacement, value.part(at + old.length, value.length - at - old.length));
@@ -150,10 +150,10 @@ namespace able.host {
         public static long string_index_bytes(Str value, Str needle, bool last) => find(value, needle, last);
         public static long string_index_chars(Str value, Str needle, bool last) { int at = find(value, needle, last); return at < 0 ? -1 : chars(value.bytes[..at]); }
         static bool edge(Str value, long at) => at == value.length || at < value.length && (value.bytes[(int)at] & 0xc0) != 0x80;
-        public static Option<Str> string_slice_bytes(Str value, long start, long length) {
+        public static Maybe<Str> string_slice_bytes(Str value, long start, long length) {
             if (length < 0) length = Math.Max(0, value.length - start);
             return start <= value.length && length <= value.length - start && edge(value, start) && edge(value, start + length)
-                ? Option<Str>.success(value.part((int)start, (int)length)) : default;
+                ? Maybe<Str>.success(value.part((int)start, (int)length)) : default;
         }
         /** The byte after so many characters, or -1 behind the end. */
         static int after(ReadOnlySpan<byte> b, long count) {
@@ -166,11 +166,11 @@ namespace able.host {
             }
             return i;
         }
-        public static Option<Str> string_slice_chars(Str value, long start, long length) {
+        public static Maybe<Str> string_slice_chars(Str value, long start, long length) {
             int from = after(value.bytes, start);
             if (from < 0) return default;
             int n = length < 0 ? value.length - from : after(value.bytes[from..], length);
-            return n < 0 ? default : Option<Str>.success(value.part(from, n));
+            return n < 0 ? default : Maybe<Str>.success(value.part(from, n));
         }
     }
 

@@ -38,7 +38,7 @@ namespace able.host {
         static string environment(string name) {
             lock (changed) return changed.TryGetValue(name, out string value) ? value : Environment.GetEnvironmentVariable(name);
         }
-        static Option<Str> text(string value) => value == null ? Option<Str>.nil() : Option<Str>.success(Str.of(value));
+        static Maybe<Str> text(string value) => value == null ? Maybe<Str>.nil() : Maybe<Str>.success(Str.of(value));
         static string temporary => environment("TMPDIR") is { Length: > 0 } value ? value : "/tmp";
         internal static Dictionary<string, string> all() {
             var values = new Dictionary<string, string>();
@@ -53,8 +53,8 @@ namespace able.host {
             return Status.done;
         }
         internal static string temporaryDirectory => temporary;
-        public static Option<Str> os_env(Str name) => text(environment(name.ToString()));
-        public static Option<Str> os_home_dir() => text(environment("HOME") is { Length: > 0 } home ? home : null);
+        public static Maybe<Str> os_env(Str name) => text(environment(name.ToString()));
+        public static Maybe<Str> os_home_dir() => text(environment("HOME") is { Length: > 0 } home ? home : null);
         public static Str os_temp_dir() => Str.of(temporary);
         public static Array<Str> os_java_set_env(Str name, Str value) => change(name, value.ToString());
         public static Array<Str> os_java_unset_env(Str name) => change(name, null);

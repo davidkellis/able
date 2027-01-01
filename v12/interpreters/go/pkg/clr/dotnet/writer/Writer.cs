@@ -50,7 +50,7 @@ static class Names {
         }
         return t.Assembly == Runtime ? "C:" + t.FullName.Replace('.', '/').Replace('+', '$') : null;
     }
-    public static string kindOf(Type t) => t == typeof(Array<>) ? "arr" : t == typeof(Result<>) ? "res" : t == typeof(Option<>) ? "opt" : null;
+    public static string kindOf(Type t) => t == typeof(Array<>) ? "arr" : t == typeof(Result<>) ? "res" : t == typeof(Option<>) ? "opt" : t == typeof(Maybe<>) ? "may" : null;
     /** A field whose name a method has too ends in "_" here. */
     public static string field(string name) => name.TrimEnd('_');
     /** The same of a method whose name a field has; "dollar_x" is the JVM's "$x" (names.go). */
@@ -157,7 +157,7 @@ sealed class Assembly {
         if (name.StartsWith("[]")) return type(name[2..]).MakeArrayType();
         if (name.StartsWith('&')) return type(name[1..]).MakeByRefType();
         if (name[^1] == ')') {
-            var of = name[..3] switch { "arr" => typeof(Array<>), "res" => typeof(Result<>), "opt" => typeof(Option<>), _ => throw new InvalidDataException(name) };
+            var of = name[..3] switch { "arr" => typeof(Array<>), "res" => typeof(Result<>), "opt" => typeof(Option<>), "may" => typeof(Maybe<>), _ => throw new InvalidDataException(name) };
             return of.MakeGenericType(type(name[4..^1]));
         }
         if (types.TryGetValue(name, out var made)) return made;
