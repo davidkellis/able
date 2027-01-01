@@ -1,0 +1,82 @@
+## Three monads that hold a function or a note beside the value.
+
+## Reader: a value that depends on something given later, such as settings.
+struct Reader R T { run: R -> T }
+
+impl Functor A for Reader R {
+  fn fmap<B>(self: Reader R A, f: A -> B) -> Reader R B { Reader { run: { r => f((self.run)(r)) } } }
+}
+impl Applicative A for Reader R {
+  fn pure(value: A) -> Reader R A { Reader { run: { _ => value } } }
+  fn apply<B>(self: Reader R A, functions: Reader R (A -> B)) -> Reader R B { functions.then { f => self.fmap(f) } }
+}
+impl Monad A for Reader R {
+  fn then<B>(self: Reader R A, f: A -> Reader R B) -> Reader R B {
+    Reader { run: { r => next := f((self.run)(r)); (next.run)(r) } }
+  }
+}
+fn ask<R>() -> Reader R R { Reader { run: { r => r } } }
+
+## Writer: a value and a log. Logs are put together, so their type needs a
+## Monoid: an empty value, and a way to combine two.
+interface Monoid for Self {
+  fn empty() -> Self
+  fn combine(self, other: Self) -> Self
+}
+impl Monoid for String { fn empty() { "" }
+  fn combine(self, other) { self + other } }
+impl Monoid for Array T { fn empty() { [] }
+  fn combine(self, other) { self.concat(other) } }
+
+struct Writer W T { value: T, log: W }
+
+impl Functor A for Writer W {
+  fn fmap<B>(self: Writer W A, f: A -> B) -> Writer W B { Writer { value: f(self.value), log: self.log } }
+}
+impl Applicative A for Writer W where W: Monoid {
+  fn pure(value: A) -> Writer W A { Writer { value, log: W.empty() } }
+  fn apply<B>(self: Writer W A, functions: Writer W (A -> B)) -> Writer W B { functions.then { f => self.fmap(f) } }
+}
+impl Monad A for Writer W where W: Monoid {
+  fn then<B>(self: Writer W A, f: A -> Writer W B) -> Writer W B {
+    next := f(self.value)
+    Writer { value: next.value, log: self.log.combine(next.log) }
+  }
+}
+fn tell<W>(log: W) -> Writer W void { Writer { value: void, log } }
+
+## State: a step that gets a state and leaves a new one.
+struct Step S T { value: T, state: S }
+struct State S T { run: S -> Step S T }
+
+impl Functor A for State S {
+  fn fmap<B>(self: State S A, f: A -> B) -> State S B {
+    State { run: { s => step := (self.run)(s); Step { value: f(step.value), state: step.state } } }
+  }
+}
+impl Applicative A for State S {
+  fn pure(value: A) -> State S A { State { run: { s => Step { value, state: s } } } }
+  fn apply<B>(self: State S A, functions: State S (A -> B)) -> State S B { functions.then { f => self.fmap(f) } }
+}
+impl Monad A for State S {
+  fn then<B>(self: State S A, f: A -> State S B) -> State S B {
+    State { run: { s => step := (self.run)(s); next := f(step.value); (next.run)(step.state) } }
+  }
+}
+fn get<S>() -> State S S { State { run: { s => Step { value: s, state: s } } } }
+fn put<S>(state: S) -> State S void { State { run: { _ => Step { value: void, state } } } }
+
+fn reader_writer_state_examples() -> void {
+  print("-- Reader, Writer and State")
+  given: Reader i32 i32 := ask()
+  print((given.then({ x => given.fmap { y => x + y } }).run)(7))   ## 14
+
+  noted := tell(["start"]).then { _ => Writer { value: 5, log: ["got 5"] } }.fmap { x => x * 2 }
+  print(`${noted.value}, log: ${noted.log}`)               ## 10, log: [start, got 5]
+
+  ## Haskell:  do { s <- get; put (s + 1); pure (s * 2) }
+  current: State i32 i32 := get()
+  counting := current.then { s => put(s + 1).fmap { _ => s * 2 } }
+  done := (counting.run)(5)
+  print(`value ${done.value}, state ${done.state}`)        ## value 10, state 6
+}

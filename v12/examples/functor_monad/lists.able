@@ -1,0 +1,36 @@
+## Arrays, and lists that are never empty.
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+impl Applicative A for Array {
+  fn pure(value: A) -> Array A { [value] }
+  fn apply<B>(self: Array A, functions: Array (A -> B)) -> Array B { functions.then { f => self.fmap(f) } }
+}
+impl Monad A for Array { fn then<B>(self: Array A, f: A -> Array B) -> Array B { self.flat_map(f) } }
+
+struct NonEmpty T { first: T, rest: Array T }
+methods NonEmpty T { fn to_array(self) -> Array T { [self.first].concat(self.rest) } }
+
+impl Functor A for NonEmpty {
+  fn fmap<B>(self: NonEmpty A, f: A -> B) -> NonEmpty B { NonEmpty { first: f(self.first), rest: self.rest.map(f) } }
+}
+impl Applicative A for NonEmpty {
+  fn pure(value: A) -> NonEmpty A { NonEmpty { first: value, rest: [] } }
+  fn apply<B>(self: NonEmpty A, functions: NonEmpty (A -> B)) -> NonEmpty B { functions.then { f => self.fmap(f) } }
+}
+impl Monad A for NonEmpty {
+  fn then<B>(self: NonEmpty A, f: A -> NonEmpty B) -> NonEmpty B {
+    start := f(self.first)
+    NonEmpty { first: start.first, rest: start.rest.concat(self.rest.flat_map { x => f(x).to_array() }) }
+  }
+}
+
+fn list_examples() -> void {
+  print("-- Array and NonEmpty")
+  print("i like haskell a lot".split(" ").fmap { word => word.len_chars() })   ## [1, 4, 7, 1, 3]
+  print(flatten([[1, 2], [3], [4, 5]]))                    ## [1, 2, 3, 4, 5]
+  print([1, 2, 3].then { x => Array.filled(x, x) })        ## [1, 2, 2, 3, 3, 3]
+  print([1, 2].then { x => ["a", "b"].fmap { c => `${x}${c}` } })   ## [1a, 1b, 2a, 2b]
+  print([10, 20].apply([{ n: i32 => n + 1 }, { n: i32 => n * 2 }]))   ## [11, 21, 20, 40]
+  print(["ace", "king"].then { rank => ["spades", "hearts"].fmap { suit => `${rank} of ${suit}` } })
+  numbers := NonEmpty { first: 1, rest: [2, 3] }
+  print(numbers.then({ x => NonEmpty { first: x, rest: [x * 10] } }).to_array())   ## [1, 10, 2, 20, 3, 30]
+}
