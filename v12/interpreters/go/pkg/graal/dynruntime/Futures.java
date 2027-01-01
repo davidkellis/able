@@ -168,6 +168,22 @@ public final class Futures {
         if (failed instanceof Task<?> task) task.ask();
     }
 
+    private static Object seen(FutureTask<?> ended, Object result) {
+        if (ended instanceof Task<?> task && task.returned != null) task.ask();
+        return result;
+    }
+
+    /** The result of a task's body that is an Error, which `raised` holds. */
+    private record Returned(Object value, Throwable raised) {}
+
+    /** What a body hands over when its result is an Error: a failure, if nobody asks. */
+    public static Object returned(Object value, Throwable raised) { return new Returned(value, raised); }
+
+    /** The result alone, for a body that converts that of another one. */
+    public static Object result(Object handed) {
+        return handed instanceof Returned error ? error.value : handed;
+    }
+
     /** Nothing holds the task, so a failure of it is reported at once. */
     public static void detach(FutureTask<?> started) {
         if (!(started instanceof Task<?> task)) return;
@@ -244,7 +260,7 @@ public final class Futures {
     }
 
     public static Object value(FutureTask<?> task) throws Throwable {
-        try { return task.get(); }
+        try { return seen(task, task.get()); }
         catch (CancellationException cancelled) { throw new Failure("Future cancelled", cancelled); }
         catch (ExecutionException failed) {
             asked(task);
@@ -284,7 +300,7 @@ public final class Futures {
 
     // The result of Future.value(): the task's error is a value. Runs no user code.
     public static Observed observe(FutureTask<?> task) {
-        try { return new Observed(true, task.get(), null); }
+        try { return new Observed(true, seen(task, task.get()), null); }
         catch (CancellationException cancelled) {
             return new Observed(false, null, "Future cancelled");
         }
@@ -338,6 +354,8 @@ public final class Futures {
         volatile boolean detached;
         private volatile boolean asked;
         volatile TaskFailures.Failure failure;
+        /** The Error that the body returned as its result. */
+        private volatile Throwable returned;
         private volatile ArrayList<Runnable> listeners;
         Runnable register(Runnable waker) {
             synchronized (this) {
@@ -430,7 +448,19 @@ public final class Futures {
                 }
             }
             super.setException(error);
-            if (asked || state() != State.FAILED) return; // or it was cancelled
+            unasked(error, State.FAILED);
+        }
+        @SuppressWarnings("unchecked")
+        @Override protected void set(T result) {
+            if (!(result instanceof Returned error)) { super.set(result); return; }
+            // It has no place in the program: a value was returned, nothing raised.
+            error.raised.setStackTrace(new StackTraceElement[0]);
+            returned = error.raised;
+            super.set((T) error.value);
+            unasked(error.raised, State.SUCCESS);
+        }
+        private void unasked(Throwable error, State ended) {
+            if (asked || state() != ended) return; // or it was cancelled
             // An inline task runs in the context of the one that started it.
             TaskFailures.Failure unseen = new TaskFailures.Failure(error, program, site, inline ? scope() : scope);
             failure = unseen;

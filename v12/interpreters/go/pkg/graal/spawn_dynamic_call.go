@@ -129,17 +129,15 @@ func (g *gen) wrapDynamicSpawnResult(want valType) error {
 		a.aload(0)
 		a.getfield(class, "body", "Ljava/util/concurrent/Callable;")
 		a.invokeInterface("java/util/concurrent/Callable", "call", "()Ljava/lang/Object;")
+		a.invoke(0xb8, futuresClass, "result", "(Ljava/lang/Object;)Ljava/lang/Object;", false)
 		a.checkcast(fieldValueClass)
 		return want, context.coerce(fieldValueType(), want, nil)
 	}); err != nil {
 		return err
 	}
-	storage := futurePayloadABI(want)
-	if err := context.convertBoundaryValue(want, storage, nil); err != nil {
+	if err := context.returnTaskResult(want); err != nil {
 		return err
 	}
-	context.box(storage)
-	a.areturn()
 	call, err := a.finish(0x0001, "call", "()Ljava/lang/Object;")
 	if err != nil {
 		return err

@@ -419,7 +419,7 @@ body := page.value() or { "fallback" }   ## waits
 
 `Future` has `status()`, `value() -> !T`, and `cancel()`. Helpers: `future_yield()`, `future_cancelled()` (false outside a task), `future_flush()`, `future_pending_tasks()` (diagnostic).
 
-A failed task keeps its error for whoever asks. When nobody asks, and nobody can any more, the failure is printed on stderr and the program goes on:
+A failed task keeps its error for whoever asks. When nobody asks, and nobody can any more, the failure is printed on stderr and the program goes on. An `Error` that the task's function returns counts as well, as in `spawn save()` with `fn save() -> !void`:
 
 ```
 Unhandled error in a task: disk full

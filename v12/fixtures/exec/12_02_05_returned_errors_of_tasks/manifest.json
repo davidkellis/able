@@ -1,0 +1,50 @@
+{
+  "description": "An Error that a task returns and nobody asks for is reported",
+  "expect": {
+    "stdout": [
+      "returned",
+      "nothing wrong",
+      "count",
+      "nothing wrong",
+      "plain",
+      "problem",
+      "block",
+      "generic",
+      "function value",
+      "maybe",
+      "nothing wrong",
+      "loaded",
+      "nothing wrong",
+      "spawn in loaded",
+      "no room for asked",
+      "-1",
+      "resolved",
+      "end"
+    ],
+    "exit": 0,
+    "stderr": [
+      "Unhandled error in a task: no room for returned",
+      "  task started at main.able:20:3",
+      "Unhandled error in a task: no room for count",
+      "  task started at main.able:22:3",
+      "Unhandled error in a task: no room for plain",
+      "  task started at main.able:24:3",
+      "Unhandled error in a task: no room for problem",
+      "  task started at main.able:25:3",
+      "Unhandled error in a task: no room for block",
+      "  task started at main.able:26:3",
+      "Unhandled error in a task: no room for generic",
+      "  task started at main.able:27:3",
+      "Unhandled error in a task: no room for value",
+      "  task started at main.able:29:3",
+      "Unhandled error in a task: no room for maybe",
+      "  task started at main.able:30:3",
+      "Unhandled error in a task: bad",
+      "  task started at main.able:35:3",
+      "Unhandled error in a task: bad",
+      "  task started at loaded:4:11",
+      "Unhandled error in a task: no room for kept",
+      "  task started at main.able:42:11"
+    ]
+  }
+}

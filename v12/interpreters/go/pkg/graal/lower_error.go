@@ -144,11 +144,16 @@ func emitRaisedClass() ([]byte, error) {
 }
 
 func (g *gen) wrapRaised() {
+	g.newRaised()
+	g.a.athrow()
+}
+
+// newRaised puts the Error on the stack into the exception that raises it.
+func (g *gen) newRaised() {
 	g.a.newObject(raisedClass)
 	g.a.dupX1()
 	g.a.swap()
 	g.a.invoke(0xb7, raisedClass, "<init>", "(Ljava/lang/Object;)V", true)
-	g.a.athrow()
 }
 
 func (g *gen) raiseEmpty(name string) {
