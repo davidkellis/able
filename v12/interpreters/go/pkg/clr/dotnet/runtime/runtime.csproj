@@ -10,6 +10,6 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <Features>runtime-async=on</Features>
-    <NoWarn>$(NoWarn);CS8981</NoWarn>
+    <NoWarn>$(NoWarn);CS8981;CS0169;CA1416</NoWarn>
   </PropertyGroup>
 </Project>

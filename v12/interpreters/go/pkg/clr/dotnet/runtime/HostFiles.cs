@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using able.net;
 using able.prog;
 
@@ -41,7 +42,7 @@ namespace able.host {
             };
         }
         /** Whether something above a path is a file. */
-        static bool below(string path) {
+        internal static bool below(string path) {
             for (string p = Path.GetDirectoryName(path); !string.IsNullOrEmpty(p); p = Path.GetDirectoryName(p)) if (File.Exists(p)) return true;
             return false;
         }
@@ -66,6 +67,36 @@ namespace able.host {
 
     static class Paths {
         internal static string directory = Directory.GetCurrentDirectory();
+        /** The same of a name that may not be empty. */
+        internal static string named(string path) => path.Length > 0 ? resolve(path) : throw new HostFailure("NotFound", "no such file or directory");
+        /** Without "." and with ".." taken back where it can be. */
+        internal static string normal(string path) {
+            var kept = new List<string>();
+            foreach (string part in path.Split('/', StringSplitOptions.RemoveEmptyEntries)) {
+                if (part == ".") continue;
+                if (part == ".." && (path[0] == '/' || kept.Count > 0 && kept[^1] != "..")) { if (kept.Count > 0) kept.RemoveAt(kept.Count - 1); } else kept.Add(part);
+            }
+            return (path.StartsWith('/') ? "/" : "") + string.Join('/', kept);
+        }
+        /** Without symbolic links. */
+        internal static string real(string path) {
+            string done = "/";
+            var parts = new Stack<string>(path.Split('/', StringSplitOptions.RemoveEmptyEntries).Reverse());
+            for (int links = 0; parts.TryPop(out string part);) {
+                if (part == ".") continue;
+                if (part == "..") { done = Path.GetDirectoryName(done) ?? "/"; continue; }
+                string at = Path.Combine(done, part);
+                string target = new FileInfo(at).LinkTarget;
+                if (target != null && ++links < 40) {
+                    if (target.StartsWith('/')) done = "/";
+                    foreach (string p in target.Split('/', StringSplitOptions.RemoveEmptyEntries).Reverse()) parts.Push(p);
+                    continue;
+                }
+                if (!File.Exists(at) && !Directory.Exists(at)) throw new HostFailure("NotFound", at + ": no such file or directory");
+                done = at;
+            }
+            return done;
+        }
         /** The path from the root, each "/" once, ".." as it is. */
         public static string resolve(string path) {
             string text = path.StartsWith('/') ? path : directory + "/" + path;
@@ -90,6 +121,7 @@ namespace able.host {
     }
     sealed class OpenFile(FileStream stream, bool readable, bool writable, bool append) : HostHandles.IoHandle {
         internal readonly FileStream stream = stream;
+        internal string path;
         static IOException bad() => new("bad file descriptor");
         internal override int read(byte[] data) { lock (stream) { check(); if (!readable) throw bad(); return stream.Read(data); } }
         internal override void write(ReadOnlySpan<byte> bytes) {
@@ -225,7 +257,7 @@ namespace able.host {
     }
 
     [Effect("none")]
-    public static class able_fs {
+    public static partial class able_fs {
         static byte[] bytesOf(string path) => File.ReadAllBytes(path);
         public static Result<Array<byte>> fs_java_read_bytes(Str path) => Failures.attempt(path.ToString(), p => new Array<byte>(bytesOf(p)));
         public static Result<Str> fs_java_read_text(Str path) => Failures.attempt(path.ToString(), p => {

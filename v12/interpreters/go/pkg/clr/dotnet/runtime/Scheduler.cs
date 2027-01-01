@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -28,6 +29,7 @@ namespace able.net {
         internal void begin(Action body) { next = body; Scheduler.add(this); }
 
         internal bool interrupted => asked;
+        internal bool takeInterrupt() { bool was = asked; asked = false; return was; }
         internal void interrupt() { asked = true; unpark(); }
         internal bool waiting => Volatile.Read(ref state) == Parked;
 
@@ -120,7 +122,10 @@ namespace able.net {
      * Runs tasks: as many threads as processors, and one more for each that
      * does not come back. A thread that ran one task for 10 ms while others wait
      * is counted out, and so is one that waits itself, at once; another takes its
-     * place. Back here it leaves if there are enough. So no loop has to ask
+     * place. Back here it leaves if there are enough. A loop that is counted out
+     * also gets less of a processor than the others, or a thousand of them would
+     * leave the rest a thousandth (Linux; a thread cannot take that back, so it
+     * ends after its task). So no loop has to ask
      * whether others want to run, and every ready task runs in the end.
      */
     static class Scheduler {
@@ -134,11 +139,13 @@ namespace able.net {
         static int counted, sleeping, looking;
         static Thread watch;
         static readonly AutoResetEvent work = new(false);
-        static volatile bool watching;
+        static volatile bool watching, more; // it looks; it is to make a thread
 
         sealed class Worker {
             public volatile bool busy;
             public bool counts = true;      // guarded by door
+            public bool slow;               // the same
+            public int thread;              // its number in the system
             public long round, seen = -1;   // tasks it has run; what the watcher saw
             public readonly SemaphoreSlim call = new(0);
         }
@@ -160,21 +167,32 @@ namespace able.net {
             }
         }
         static void grow() {
+            // A new thread gets the share of the one that makes it.
+            if (me is { slow: true }) { more = true; work.Set(); return; }
+            Worker w;
+            bool first = false;
             lock (door) {
                 if (counted >= wanted) return;
                 counted++;
-                if (spare.TryPop(out var w)) { w.counts = true; w.call.Release(); return; }
-                w = new Worker();
-                workers.Add(w);
-                new Thread(() => loop(w), Stack) { IsBackground = true, Name = "able" }.Start();
-                if (watch == null) (watch = new Thread(look) { IsBackground = true, Name = "able-watch" }).Start();
+                if (spare.TryPop(out w)) { w.counts = true; w.call.Release(); return; }
+                workers.Add(w = new Worker());
+                if (watch == null) { first = true; watch = new Thread(look) { IsBackground = true, Name = "able-watch" }; }
             }
+            // These wait until the thread runs, which takes long on a busy machine.
+            if (first) watch.Start();
+            new Thread(() => loop(w), Stack) { IsBackground = true, Name = "able" }.Start();
         }
 
         static void loop(Worker self) {
             me = self;
+            if (OperatingSystem.IsLinux()) self.thread = gettid();
+            if (!queue.IsEmpty && Volatile.Read(ref counted) < wanted) grow();
             while (true) {
-                if (!self.counts && !back(self)) { self.call.Wait(); continue; }
+                if (!self.counts && !back(self)) {
+                    if (self.slow) return;
+                    self.call.Wait();
+                    continue;
+                }
                 if (!queue.TryDequeue(out var fiber)) { rest(); continue; }
                 self.round++;
                 self.busy = true;
@@ -186,6 +204,11 @@ namespace able.net {
         static bool back(Worker self) {
             lock (door) {
                 if (self.counts) return true;
+                if (self.slow) {
+                    workers.Remove(self);
+                    if (counted < wanted && !queue.IsEmpty) grow();
+                    return false;
+                }
                 if (counted < wanted) { counted++; return self.counts = true; }
                 spare.Push(self);
                 return false;
@@ -211,14 +234,23 @@ namespace able.net {
             }
         }
 
+        static void slow(Worker w) {
+            lock (door) if (w.counts && w.thread != 0 && setpriority(0, w.thread, 10) == 0) w.slow = true;
+        }
+        [DllImport("libc")] static extern int gettid();
+        [DllImport("libc")] static extern int setpriority(int which, int who, int priority);
+
         /** The current thread is going to wait with its task. */
         internal static void hold() { if (me is Worker self) countOut(self); }
-        static void countOut(Worker w) {
+        static void leave(Worker w) {
             lock (door) {
                 if (!w.counts) return;
                 w.counts = false;
                 counted--;
             }
+        }
+        static void countOut(Worker w) {
+            leave(w);
             if (!queue.IsEmpty && !wakeOne()) grow();
         }
 
@@ -227,12 +259,16 @@ namespace able.net {
             int idle = 0;
             while (true) {
                 if (queue.IsEmpty) {
-                    if (++idle > 20) { watching = false; Interlocked.MemoryBarrier(); if (queue.IsEmpty) work.WaitOne(); watching = true; idle = 0; }
+                    if (++idle > 20) { watching = false; Interlocked.MemoryBarrier(); if (queue.IsEmpty && !more) work.WaitOne(); watching = true; idle = 0; }
                 } else idle = 0;
-                Thread.Sleep(Tick);
+                work.WaitOne(Tick);
+                if (more) { more = false; if (!queue.IsEmpty) grow(); continue; }
                 Worker[] held;
                 lock (door) held = workers.FindAll(w => w.counts && w.busy && Volatile.Read(ref w.round) == w.seen).ToArray();
-                if (!queue.IsEmpty) foreach (var w in held) countOut(w);
+                if (!queue.IsEmpty) {
+                    foreach (var w in held) { slow(w); leave(w); }
+                    foreach (var w in held) if (!queue.IsEmpty && !wakeOne()) grow();
+                }
                 lock (door) foreach (var w in workers) w.seen = w.busy ? Volatile.Read(ref w.round) : -1;
             }
         }

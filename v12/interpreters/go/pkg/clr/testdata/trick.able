@@ -1,3 +1,5 @@
+package clr_trick
+
 struct Holder { xs: Array i32 }
 struct Pair { a: Holder, b: Holder }
 fn grow(h: Holder) -> void { i := 0; while i < 50 { h.xs.push(i); i = i + 1 } }

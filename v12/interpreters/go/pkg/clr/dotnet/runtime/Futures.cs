@@ -104,7 +104,7 @@ namespace able.prog {
         public static FutureTask start(Callable body) {
             var task = new FutureTask(body, true);
             pending[task] = true;
-            task.begin(() => task.run());
+            task.begin(() => _ = task.run());
             return task;
         }
         internal static void retire(FutureTask task) => pending.TryRemove(task, out _);

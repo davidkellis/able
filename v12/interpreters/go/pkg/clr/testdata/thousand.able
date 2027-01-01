@@ -1,0 +1,16 @@
+package clr_thousand
+
+## A thousand endless loops, and a task that talks with main.
+import able.concurrency.{Channel}
+
+fn endless(seed: i64) -> i64 { n := seed; loop { n = (n * 31 + 7) % 1000003; if n < 0 { break } }; n }
+
+fn main() -> void {
+  for i in 0...1000 { spawn endless(i as i64) }
+  ask: Channel i32 := Channel.new(0)
+  answer: Channel i32 := Channel.new(0)
+  spawn do { for n in ask { answer.send(n * 2) } }
+  sum := 0
+  for i in 0...20 { ask.send(i); sum = sum + (answer.receive() or { -1000 }) }
+  print(sum)
+}

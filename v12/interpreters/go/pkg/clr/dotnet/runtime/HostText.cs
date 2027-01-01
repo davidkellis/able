@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Text;
 using able.net;
 
@@ -161,6 +162,25 @@ namespace able.host {
 
     [Effect("none")]
     public static class able_numbers_parse {
+        static double nearest(string text, bool single) => single ? float.Parse(text, CultureInfo.InvariantCulture) : double.Parse(text, CultureInfo.InvariantCulture);
+        public static double host_parse_float(Str text, bool single) => nearest(text.ToString(), single);
+        /** The finite value of plain decimal text. */
+        public static Option<double> host_parse_float_fast(Str text, bool single) {
+            var b = text.bytes;
+            int i = b.Length > 0 && b[0] is (byte)'+' or (byte)'-' ? 1 : 0;
+            int digits(ReadOnlySpan<byte> b) { int from = i; while (i < b.Length && b[i] is >= (byte)'0' and <= (byte)'9') i++; return i - from; }
+            int mantissa = digits(b);
+            if (i < b.Length && b[i] == '.') { i++; mantissa += digits(b); }
+            if (mantissa == 0) return default;
+            if (i < b.Length && b[i] is (byte)'e' or (byte)'E') {
+                i++;
+                if (i < b.Length && b[i] is (byte)'+' or (byte)'-') i++;
+                if (digits(b) == 0) return default;
+            }
+            if (i != b.Length) return default;
+            double value = nearest(text.ToString(), single);
+            return double.IsInfinity(value) ? default : Option<double>.success(value);
+        }
         public static Option<long> host_parse_integer(Str text, int radix, long min, long max) {
             var b = text.bytes;
             if (b.Length == 0 || radix < 2 || radix > 36) return default;

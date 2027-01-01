@@ -1,0 +1,28 @@
+package clr_endless
+
+import able.time.{Instant}
+
+## As many tasks as processors never end and never wait. The others must run
+## at nearly the speed they have alone, and main ends the program in spite of
+## the endless ones.
+fn endless(seed: i64) -> i64 { n := seed; loop { n = (n * 31 + 7) % 1000003; if n < 0 { break } }; n }
+fn work(seed: i64) -> i64 { n := seed; i := 0; while i < 20000000 { n = (n * 31 + 7) % 1000003; i += 1 }; n }
+
+struct Run { sum: i64, nanos: i64 }
+fn timed(tasks: i32) -> Run {
+  from := Instant.now()
+  running: Array (Future i64) := []
+  for i in 0...tasks { running.push(spawn work(i as i64)) }
+  sum: i64 := 0
+  for task in running { sum = sum + (task.value() or { e => -1_i64 }) }
+  Run { sum: sum, nanos: from.elapsed().nanos }
+}
+
+fn main() -> void {
+  timed(4)
+  alone := timed(4)
+  for i in 0...4 { spawn endless(i as i64) }
+  crowded := timed(4)
+  print(alone.sum == crowded.sum)
+  print(if crowded.nanos < alone.nanos * 2 { "fast" } else { `slow: ${crowded.nanos} against ${alone.nanos} ns` })
+}
