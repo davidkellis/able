@@ -1380,5 +1380,8 @@
   {"id": "exec/07_04_05_imported_name_in_dynamic_code", "status": "seeded", "spec_sections": ["7.4.5"], "focus": "dynimport"},
   {"id": "exec/10_02_05_implementation_for_a_union", "status": "seeded", "spec_sections": ["10.2.5", "10.2.8"], "focus": "an implementation for a union serves the union, not its members"},
   {"id": "exec/10_02_05_implementation_for_a_union_diag", "status": "seeded", "spec_sections": ["10.2.5", "10.2.8"], "focus": "an implementation for a union serves the union, not its members"},
-  {"id": "exec/10_02_05_implementation_for_a_union_runtime", "status": "seeded", "spec_sections": ["10.2.5", "10.2.8"], "focus": "an implementation for a union serves the union, not its members"}
+  {"id": "exec/10_02_05_implementation_for_a_union_runtime", "status": "seeded", "spec_sections": ["10.2.5", "10.2.8"], "focus": "an implementation for a union serves the union, not its members"},
+  {"id": "exec/14_01_05_one_equality", "status": "seeded", "spec_sections": ["14.1.5", "10.2.2"], "focus": "a type has one equality; containers use Eq where it holds and PartialEq elsewhere"},
+  {"id": "exec/14_01_05_one_equality_diag", "status": "seeded", "spec_sections": ["14.1.5", "10.2.2"], "focus": "a type has one equality; containers use Eq where it holds and PartialEq elsewhere"},
+  {"id": "exec/14_01_05_one_equality_runtime", "status": "seeded", "spec_sections": ["14.1.5", "10.2.2"], "focus": "a type has one equality; containers use Eq where it holds and PartialEq elsewhere"}
 ]

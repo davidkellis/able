@@ -47,8 +47,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - `Holder { ...h, v: p }` where `h` captured an implementation (10.3.6): does the
   copy keep it or select anew? Now: keeps it.
 - Does an implementation for `union Opt T = nil | T` apply to `?T`? Now: no.
-- `a.eq(b)` on a type with separate `Eq` and `PartialEq` implementations.
-  Now: the one of `Eq`.
 - Does `match` on a `Future T` use the value view (12.3.2)? Now: no.
 - `xs.group_by(f)[key]` needs `import able.collections.hash_map`, since the
   kernel declares `HashMap` but its `Index` and its methods live there (13.5).

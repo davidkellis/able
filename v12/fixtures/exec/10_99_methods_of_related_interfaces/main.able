@@ -11,12 +11,6 @@ derive Eq for P
 impl PartialEq Q for P { fn eq(self: Self, o: Q) -> bool { self.v == o.v } }
 
 struct R { v: i32 }
-impl PartialEq R for R {
-  fn eq(self: Self, o: R) -> bool {
-    print("partial")
-    self.v == o.v
-  }
-}
 impl Eq for R {
   fn eq(self: Self, o: Self) -> bool {
     print("eq")
@@ -85,12 +79,6 @@ derive Eq for P
 impl PartialEq Q for P { fn eq(self: Self, o: Q) -> bool { self.v == o.v } }
 
 struct R { v: i32 }
-impl PartialEq R for R {
-  fn eq(self: Self, o: R) -> bool {
-    print(\"partial\")
-    self.v == o.v
-  }
-}
 impl Eq for R {
   fn eq(self: Self, o: Self) -> bool {
     print(\"eq\")

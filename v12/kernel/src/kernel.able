@@ -188,11 +188,7 @@ impl Default for char { fn default() -> char { '\u{0}' } }
 impl Default for String { fn default() -> String { "" } }
 
 ## Primitive Eq/Ord/Hash implementations (floats have no Eq or Hash).
-## Non-float primitives implement PartialEq/PartialOrd explicitly to satisfy base interfaces.
-impl PartialEq bool for bool {
-  fn eq(self: Self, other: Self) -> bool { self == other }
-}
-
+## Eq gives PartialEq with it.
 impl Eq for bool {
   fn eq(self: Self, other: Self) -> bool {
     if self { other } else { !other }
@@ -223,12 +219,6 @@ impl Ord for bool {
 
 impl Hash for bool {
   fn hash(self: Self, hasher: Hasher) -> void { hasher.write_bool(self) }
-}
-
-impl PartialEq char for char {
-  fn eq(self: Self, other: Self) -> bool {
-    __able_char_to_codepoint(self) == __able_char_to_codepoint(other)
-  }
 }
 
 impl Eq for char {
@@ -268,12 +258,6 @@ fn string_bytes_equal(left: Array u8, right: Array u8) -> bool {
   true
 }
 
-impl PartialEq String for String {
-  fn eq(self: Self, other: Self) -> bool {
-    string_bytes_equal(__able_String_from_builtin(self), __able_String_from_builtin(other))
-  }
-}
-
 impl Eq for String {
   fn eq(self: Self, other: Self) -> bool {
     string_bytes_equal(__able_String_from_builtin(self), __able_String_from_builtin(other))
@@ -299,17 +283,6 @@ impl Ord for String {
 impl Hash for String {
   fn hash(self: Self, hasher: Hasher) -> void { hasher.write_string(self) }
 }
-
-impl PartialEq i8 for i8 { fn eq(self: Self, other: Self) -> bool { self == other } }
-impl PartialEq i16 for i16 { fn eq(self: Self, other: Self) -> bool { self == other } }
-impl PartialEq i32 for i32 { fn eq(self: Self, other: Self) -> bool { self == other } }
-impl PartialEq i64 for i64 { fn eq(self: Self, other: Self) -> bool { self == other } }
-impl PartialEq i128 for i128 { fn eq(self: Self, other: Self) -> bool { self == other } }
-impl PartialEq u8 for u8 { fn eq(self: Self, other: Self) -> bool { self == other } }
-impl PartialEq u16 for u16 { fn eq(self: Self, other: Self) -> bool { self == other } }
-impl PartialEq u32 for u32 { fn eq(self: Self, other: Self) -> bool { self == other } }
-impl PartialEq u64 for u64 { fn eq(self: Self, other: Self) -> bool { self == other } }
-impl PartialEq u128 for u128 { fn eq(self: Self, other: Self) -> bool { self == other } }
 
 impl Eq for i8 { fn eq(self: Self, other: Self) -> bool { self == other } }
 impl Eq for i16 { fn eq(self: Self, other: Self) -> bool { self == other } }

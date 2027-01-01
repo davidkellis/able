@@ -4237,7 +4237,7 @@ Provides bodies for interface methods. Can use `fn #method` shorthand if desired
 *   **Method Lookup Table:** Conceptually, the compiler maintains a mapping: for each pair `(InterfaceName, TargetType)`, it knows the location of the function implementations provided by the corresponding `impl` block. This mapping is crucial for method resolution (Section [9.4](#94-method-call-syntax-resolution)).
 *   **Visibility:** An `impl` block follows the visibility rules of where it is defined, and the association it creates is used only where the implementation is in scope: in its own package, in packages that import it, and, when it is declared with the interface or with the target type, everywhere (§13.5). Several packages can therefore implement one interface for one type, and each module chooses by its imports. Private types or implementations for private interfaces are restricted.
 *   **Dispatch:** When an interface method is called (e.g., `receiver.interface_method()`), the compiler uses the type of `receiver` and the method name to look up the correct implementation via the `(InterfaceName, TargetType)` mapping established by the `impl` block (details in Section [9.4](#94-method-call-syntax-resolution) and Section [10.3](#103-usage)).
-*   **Base interfaces:** An implementation of an interface declared with base interfaces (`interface Eq for Self : PartialEq Self`) also implements those bases for the same target. Its methods supply the bases' methods (an `Eq` impl's `eq` serves `PartialEq`); a base method it does not define comes from a default or is a compile-time error. When a separate implementation of the base for the same target is in scope, that implementation is used for the base instead.
+*   **Base interfaces:** An implementation of an interface declared with base interfaces (`interface Eq for Self : PartialEq Self`) also implements those bases for the same target. Its methods supply the bases' methods (an `Eq` impl's `eq` serves `PartialEq`); a base method it does not define comes from a default or is a compile-time error. When a separate implementation of the base for the same target is in scope, that implementation is used for the base instead. `Eq` and `PartialEq` are the exception: a type has one equality, so the two do not stand beside each other for the same type, and where containers have both, the one of `Eq` is used wherever it holds (§14.1.5).
 
 #### 10.2.3. HKT Implementation Syntax (Refined)
 
@@ -6716,7 +6716,21 @@ a == c                       ## true: Eq compares contents
 b.push(3)                    ## a sees the 3 as well; c does not
 ```
 
-**The `Eq` contract.** An `Eq` implementation must be reflexive (`a == a`), symmetric (`a == b` implies `b == a`) and transitive (`a == b` and `b == c` imply `a == c`). `PartialEq` must be symmetric and transitive but need not be reflexive (`NaN != NaN`). Implementations cannot check these laws; breaking one is a bug in that implementation, and hash-based containers then behave unpredictably.
+**The `Eq` contract.** An `Eq` implementation is an equivalence relation: reflexive (`a == a`), symmetric (`a == b` implies `b == a`) and transitive (`a == b` and `b == c` imply `a == c`). `PartialEq` must be symmetric and transitive but need not be reflexive (`NaN != NaN`). Implementations cannot check these laws; breaking one is a bug in that implementation, and hash-based containers then behave unpredictably.
+
+**One equality for a type.** `Eq` includes `PartialEq`. An unnamed `PartialEq T for T` beside an unnamed `Eq for T`, written or derived, is a compile-time error at the second of the two: one of them would decide `==` and the other never run. They may stand together when the `PartialEq` covers types that the `Eq` does not, as for a container whose elements may have either. The `Eq` is then used wherever it holds, also where only `PartialEq` is asked for. Comparisons with another type (`PartialEq Other for T`) and named implementations are not affected. One `derive Eq, PartialEq for T` declares one implementation (§10.2.6).
+
+```able
+impl Eq for Box T where T: Eq { ... }
+impl PartialEq (Box T) for Box T where T: PartialEq T { ... }   ## allowed: for Box f64
+
+derive Eq for Point
+impl PartialEq Point for Point { ... }        ## error: Point already has an equality
+impl PartialEq String for Point { ... }       ## allowed: compares a Point with a String
+Near = impl PartialEq Point for Point { ... } ## allowed: used only where it is named
+```
+
+**What `==` is for.** `a == b` gives one `bool`, for collections too: two arrays are equal or they are not. Comparing element by element is a method that returns a collection (`xs.zip(ys).map { pair => pair.first == pair.second }`). "Close enough" is no equality, since it is not transitive: give it an interface or a method of its own (`approx_eq(a, b, 1e-9)` of `able.math`), never an implementation of `PartialEq`.
 
 **Identity implies equality for `Eq`.** For a type implementing `Eq`, `a == b` is `true` when `same(a, b)`, without calling `eq`, and `a != b` is then `false`. A type implementing only `PartialEq` gets no such shortcut:
 

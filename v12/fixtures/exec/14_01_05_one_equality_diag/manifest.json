@@ -1,0 +1,12 @@
+{
+  "description": "a type has one equality; containers use Eq where it holds and PartialEq elsewhere",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/14_01_05_one_equality_diag/main.able:4:1 typechecker: A already has an equality (Eq at v12/fixtures/exec/14_01_05_one_equality_diag/main.able:3:1): Eq includes PartialEq, so keep one of the two or give this one a name (spec 14.1.5)",
+      "typechecker: v12/fixtures/exec/14_01_05_one_equality_diag/main.able:7:1 typechecker: B already has an equality (PartialEq at v12/fixtures/exec/14_01_05_one_equality_diag/main.able:6:1): Eq includes PartialEq, so keep one of the two or give this one a name (spec 14.1.5)",
+      "typechecker: v12/fixtures/exec/14_01_05_one_equality_diag/main.able:10:1 typechecker: C U already has an equality (Eq at v12/fixtures/exec/14_01_05_one_equality_diag/main.able:9:1): Eq includes PartialEq, so keep one of the two or give this one a name (spec 14.1.5)",
+      "typechecker: v12/fixtures/exec/14_01_05_one_equality_diag/main.able:13:1 typechecker: D i32 already has an equality (Eq at v12/fixtures/exec/14_01_05_one_equality_diag/main.able:12:1): Eq includes PartialEq, so keep one of the two or give this one a name (spec 14.1.5)",
+      "typechecker: v12/fixtures/exec/14_01_05_one_equality_diag/main.able:15:1 typechecker: String already has an equality (Eq in able.kernel): Eq includes PartialEq, so keep one of the two or give this one a name (spec 14.1.5)"
+    ]
+  }
+}

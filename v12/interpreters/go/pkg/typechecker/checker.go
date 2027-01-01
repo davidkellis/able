@@ -332,6 +332,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	implementations = append(implementations, activeBuiltins...)
 	c.preludeImplCount = len(implementations)
 	c.implementations = append(implementations, c.implementations...)
+	diagnostics = append(diagnostics, c.secondEqualityDiagnostics()...)
 	if len(c.preludeMethodSets) > 0 {
 		base := make([]MethodSetSpec, len(c.preludeMethodSets))
 		copy(base, c.preludeMethodSets)
