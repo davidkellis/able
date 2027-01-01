@@ -123,7 +123,7 @@ func TestFailedPatternStillChecksDuplicateAndNewNames(t *testing.T) {
 
 func TestAssignmentPatternProofRequiresSupportedSubjectDomain(t *testing.T) {
 	g := &gen{file: "pattern_domain.able"}
-	for _, typ := range []valType{stringType(), arrayType(longType()), {kind: kindInterface, class: "example/View"}, {kind: kindUnion, class: "example/Choice"}} {
+	for _, typ := range []valType{stringType(), arrayType(longType()), {kind: kindUnion, class: "example/Choice"}} {
 		pattern := ast.NewStructPattern(nil, false, nil)
 		if impossible, _, err := g.assignmentPatternFacts(pattern, typ); err == nil || impossible {
 			t.Fatalf("unsupported struct domain %v treated as a mismatch: %v, %v", typ, impossible, err)
@@ -134,6 +134,10 @@ func TestAssignmentPatternProofRequiresSupportedSubjectDomain(t *testing.T) {
 		if impossible, _, err := g.assignmentPatternFacts(pattern, typ); err == nil || impossible {
 			t.Fatalf("unsupported array domain %v treated as a mismatch: %v, %v", typ, impossible, err)
 		}
+	}
+	// An interface value may hold any struct: tested when the code runs.
+	if impossible, _, err := g.assignmentPatternFacts(ast.NewStructPattern(nil, false, nil), valType{kind: kindInterface, class: "example/View"}); err != nil || impossible {
+		t.Fatalf("open struct domain classified as impossible: %v, %v", impossible, err)
 	}
 	if impossible, _, err := g.assignmentPatternFacts(ast.NewLiteralPattern(ast.Int(1)), valType{kind: kindInterface, class: "example/View"}); err != nil || impossible {
 		t.Fatalf("open literal domain classified as impossible: %v, %v", impossible, err)
