@@ -193,6 +193,7 @@ func (g *gen) emitFieldValueOwned(typ valType, standalone bool, formatters ...bi
 		g.a.setStack(append(base, fieldValueType().vinfo()))
 		g.a.locals = append([]vinfo(nil), baseLocals...)
 		g.a.label(done)
+		g.declareUnion(typ)
 		g.a.invoke(0xb6, fieldValueClass, "asOutcome", "()"+fieldValueType().descriptor(), true)
 		return nil
 	}

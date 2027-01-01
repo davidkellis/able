@@ -1,0 +1,26 @@
+## The function form of a method converts its first argument as that of any
+## function does (spec 9.4, "Exports and function form").
+
+methods i64 {
+  fn scaled(self: Self, by: i64) -> i64 { self * by }
+}
+
+methods f64 {
+  fn half(self: Self) -> f64 { self / 2.0 }
+}
+
+fn scaled(x: i64) -> i64 { x * 10 }
+fn twice(x: i64) -> i64 { x * 2 }
+
+fn main() -> void {
+  small: i16 := 4
+  print(scaled(5, 3))
+  print(scaled(small, 3))
+  print(scaled(5))
+  print(half(3))
+  print(5_i64.scaled(3))
+  print((small as i64).scaled(3))
+  ## A free function takes a converted receiver.
+  print(5.twice())
+  print(small.twice())
+}

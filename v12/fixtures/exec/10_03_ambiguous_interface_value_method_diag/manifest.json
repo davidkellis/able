@@ -1,0 +1,9 @@
+{
+  "description": "Two base interfaces that declare one method make a call on the interface value ambiguous.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_03_ambiguous_interface_value_method_diag/main.able:15:52 typechecker: ambiguous method 'name' on Both: Left and Right declare it; write `Left.name(value)` or `Right.name(value)` (spec 10.3.3)",
+      "typechecker: v12/fixtures/exec/10_03_ambiguous_interface_value_method_diag/main.able:20:9 typechecker: ambiguous method 'name' on Both: Left and Right declare it; write `Left.name(value)` or `Right.name(value)` (spec 10.3.3)"
+    ]
+  }
+}

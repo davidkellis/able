@@ -266,6 +266,12 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 		if parameters, found := g.formalCallbackInputs(tmpl, index, bound); found {
 			return g.callbackWithInputTypes(arg, parameters, "callback")
 		}
+		if parameters, found, err := g.boundCallbackInputs(tmpl, index, bound); found || err != nil {
+			if err != nil {
+				return valType{}, err
+			}
+			return g.callbackWithInputTypes(arg, parameters, "callback")
+		}
 		if parameters, found := g.callbackUsageInputs(tmpl, index, bound); found {
 			description := "callback"
 			if kernel, found := g.kernelCallbackParameterContext(tmpl, index); found && sameParameterTypes(kernel, parameters) {

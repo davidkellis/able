@@ -1,0 +1,4 @@
+{
+  "description": "See the comment of the program.",
+  "expect": { "stdout": ["u8 7", "u8 8", "void", "u8 9", "u8 10"] }
+}

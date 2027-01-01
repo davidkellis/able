@@ -22,7 +22,7 @@ fn main() {
   print(r or { e => e.message() })
   q: ?AB := a
   print(q match { case nil => "nil", case v: AB => v.message() })
-  print(a match { case e: Error => e.message(), case _ => "no" })
+  print(a match { case e: Error => e.message() })
   c: CD := C
   print(c match { case e: Error => e.message() })
   print(`${c}`)

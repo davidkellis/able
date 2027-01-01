@@ -1,0 +1,16 @@
+## The value of a `break` takes the type that the loop's context gives it, as
+## any number literal does (spec 6.1.1, 8.2).
+
+fn from_loop() -> u8 { loop { break 7 } }
+fn from_while(n: i32) -> u8 | void { while n > 0 { break 8 } }
+fn from_for(xs: Array i32) -> u8 | void { for x in xs { if x > 1 { break 9 } } }
+fn kind(x: u8 | i32 | void) -> String { x match { case n: u8 => `u8 ${n}`, case n: i32 => `i32 ${n}`, case _ => "void" } }
+
+fn main() -> void {
+  print(kind(from_loop()))
+  print(kind(from_while(1)))
+  print(kind(from_while(0)))
+  print(kind(from_for([1, 2])))
+  small: u8 := loop { break 10 }
+  print(kind(small))
+}

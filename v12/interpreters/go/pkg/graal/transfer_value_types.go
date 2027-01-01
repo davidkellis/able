@@ -99,8 +99,15 @@ func (g *gen) noteNonlocalBreakContext(stmt *ast.BreakStatement) {
 }
 
 func (g *gen) openBreakContext(stmt *ast.BreakStatement, want valType) {
-	if stmt.Value == nil || typechecker.UntypedNumericExpression(stmt.Value) {
+	if stmt.Value == nil {
 		return
+	}
+	if typechecker.UntypedNumericExpression(stmt.Value) {
+		number, ok := contextualNumericLiteralType(want)
+		if !ok || !g.openLiteralFits(stmt.Value, number) {
+			return
+		}
+		want = number
 	}
 	if g.breakContexts == nil {
 		g.breakContexts = map[*ast.BreakStatement]valType{}

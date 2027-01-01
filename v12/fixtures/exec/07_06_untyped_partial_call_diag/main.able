@@ -1,0 +1,28 @@
+## A call that leaves out an argument says nothing about the type of that
+## argument (spec 7.4.1), so the function needs a written type.
+
+fn plain() {
+  keep := { x => x }
+  later := keep()
+  print(later(1))
+}
+
+fn second() {
+  first := { x, y => x }
+  rest := first(1)
+  print(rest(2))
+}
+
+fn placeholder() {
+  more := @ + 1
+  print(more(1))
+  later := more()
+  print(later(1))
+  print(more()(1))
+}
+
+fn main() -> void {
+  plain()
+  second()
+  placeholder()
+}

@@ -46,6 +46,11 @@ func referencesKernelScope(module *ast.Module) bool {
 		switch n := node.(type) {
 		case *ast.Identifier:
 			found = kernelLoadNames[n.Name] && !declared[n.Name]
+		case *ast.FunctionCall:
+			// A partial application of `same` binds the kernel's function.
+			if id, ok := n.Callee.(*ast.Identifier); ok && id != nil && id.Name == "same" {
+				found = len(n.Arguments) == 1 && !declared[id.Name]
+			}
 		case *ast.MemberAccessExpression:
 			// A static call on a primitive type name (`i32.default()`)
 			// reaches the kernel's implementations.

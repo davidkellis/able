@@ -78,6 +78,9 @@ func (g *gen) assignmentPatternFacts(pat ast.Pattern, typ valType) (impossible, 
 		}
 		return false, len(p.Elements) != 0 || p.RestPattern == nil, nil
 	case *ast.StructPattern:
+		if g.matchedByClause(p, typ) {
+			return false, true, nil
+		}
 		if plan, err := g.planUnionFields(p, typ); plan != nil || err != nil {
 			if err != nil {
 				return false, false, err

@@ -1,0 +1,18 @@
+{
+  "description": "a lambda takes its parameter type from the bound Apply of its type parameter",
+  "expect": {
+    "stdout": [
+      "5",
+      "a!!",
+      "12",
+      "<1.5>",
+      "[4, 5]",
+      "3",
+      "5",
+      "[1., 2.]",
+      "5",
+      "[1.5, 2.5]"
+    ],
+    "exit": 0
+  }
+}

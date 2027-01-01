@@ -303,7 +303,7 @@ func assignableType(got, want valType, structs map[string]*structLayout) bool {
 		for _, layout := range allUnions {
 			if layout.className == got.class {
 				for _, variant := range layout.variants {
-					if !assignableType(variant, want, structs) {
+					if _, grouped := assignableGroup(got, variant, want, structs); !grouped && !assignableType(variant, want, structs) {
 						return unionViewOf(got, want, structs)
 					}
 				}

@@ -1,0 +1,10 @@
+{
+  "description": "An iterator's driver is used through yield and stop.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_07_driver_members_diag/main.able:5:30 typechecker: gen has no member 'push': an iterator's driver has `yield` and `stop`",
+      "typechecker: v12/fixtures/exec/06_07_driver_members_diag/main.able:6:36 typechecker: gen has no member 'size': an iterator's driver has `yield` and `stop`",
+      "typechecker: v12/fixtures/exec/06_07_driver_members_diag/main.able:7:30 typechecker: gen.next takes 0 arguments, got 1"
+    ]
+  }
+}

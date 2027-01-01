@@ -62,3 +62,32 @@ func (g *gen) emitInterfaceMemberValue(p *ast.TypedPattern, subject, member valT
 	}
 	return nil
 }
+
+// emitStaticInterfacePattern matches an interface pattern on a value whose
+// static type implements the interface: every such value matches. A union can
+// have an implementation of its own, which its members do not have.
+func (g *gen) emitStaticInterfacePattern(p *ast.TypedPattern, subject, target valType, miss string, load func()) error {
+	var failed error
+	err := g.emitPatternOn(p.Pattern, target, miss, func() {
+		load()
+		if err := g.coerce(subject, target, p); err != nil && failed == nil {
+			failed = err
+		}
+	})
+	if failed != nil {
+		return failed
+	}
+	return err
+}
+
+// unionImplementsWhole reports a union with an implementation of its own. One
+// made from those of its members is no reason to take the value whole: it is
+// itself written as a match over the members.
+func (g *gen) unionImplementsWhole(union, iface valType) bool {
+	layout := allIfaces[iface.class]
+	if layout == nil || !typeImplementsClass(union, iface.class, g.structs) {
+		return false
+	}
+	selected, err := selectTypeInterfaceImplementation(union, layout, g.structs)
+	return err == nil && !followsMembers(selected)
+}

@@ -1,0 +1,4 @@
+{
+  "description": "See the comment of the program.",
+  "expect": { "stdout": ["1", "7", "show 2", "15", "6", "2", "false"] }
+}

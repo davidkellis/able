@@ -1,0 +1,9 @@
+## An interface method without a return type returns void, and its `self` needs
+## a type as any parameter does (spec 10.1).
+
+interface Even for T { fn even(self: Self) }
+interface Odd for T { fn odd(self) -> bool }
+struct Box {}
+impl Even for Box { fn even(self: Self) -> bool { false } }
+
+fn main() -> void { print(Box {}.even()) }

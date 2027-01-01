@@ -27,6 +27,13 @@ func TestForeignSyntaxIsExplained(t *testing.T) {
 		"fn f() { \"a ?? b\" + }":                           "near",
 		"fn f() { x := 1__0 }":                              "between two digits",
 		"fn f() { x := 0x_1 }":                              "between two digits",
+		"fn f() { x := 1_i99 }":                             "`1_i99` is no number; there is no number type i99, the types are i8 to i128, u8 to u128, f32 and f64 (line 2, column 15)",
+		"fn f() { x := 1_000u8 + 2_i64 }":                   "`1_000u8` is no number; a type is written after `_`: `1000_u8`",
+		"fn f() { x := 1.5f32 }":                            "`1.5_f32`",
+		"fn f() { x := [1, 0b102_u8] }":                     "`0b102_u8` is no number; `0b` is followed by the digits 0 and 1",
+		"fn f() { x := 0o9 }":                               "digits 0 to 7",
+		"fn f() { x := 0xfg }":                              "digits 0 to 9 and a to f",
+		"fn f() { x := 100L }":                              "`100L` is no number (",
 		"fn f() { a ^= 2 }":                                 "a = a ^ b",
 		"fn f() {\n  [a, ...r, b] := xs else { return }\n}": "comes last",
 		"fn f() {\n  [a, ...[b]] := xs else { return }\n}":  "unsupported rest pattern type",
@@ -47,7 +54,7 @@ func TestForeignSyntaxIsExplained(t *testing.T) {
 
 // No correct line may look foreign.
 func TestCorrectCodeIsNotForeign(t *testing.T) {
-	files, err := filepath.Glob("../../../../fixtures/exec/1*/*.able")
+	files, err := filepath.Glob("../../../../fixtures/exec/*/*.able")
 	kernel, _ := filepath.Glob("../../../../kernel/src/*.able")
 	if err != nil || len(files) == 0 || len(kernel) == 0 {
 		t.Fatal("no sources", err)
@@ -56,13 +63,17 @@ func TestCorrectCodeIsNotForeign(t *testing.T) {
 		if strings.Contains(file, "_diag/") {
 			continue
 		}
+		first := strings.Contains(file, "/1") || strings.Contains(file, "kernel") // the forms are tried on these, numbers on all
 		source, err := os.ReadFile(file)
 		if err != nil {
 			t.Fatal(err)
 		}
 		for i, line := range bytes.Split(plainText(source), []byte("\n")) {
+			if advice, _ := wrongNumber(line); advice != "" {
+				t.Errorf("%s:%d: %s: %s", file, i+1, line, advice)
+			}
 			for _, form := range foreignForms {
-				if form.pattern.Match(line) {
+				if first && form.pattern.Match(line) {
 					t.Errorf("%s:%d: %s: %s", file, i+1, line, form.advice)
 				}
 			}

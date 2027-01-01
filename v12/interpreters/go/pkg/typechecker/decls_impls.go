@@ -198,7 +198,7 @@ func (c *declarationCollector) collectImplementationDefinition(def *ast.Implemen
 		explicitParams = c.interfaceExplicitParamCount(interfaceName, ifaceType)
 	}
 
-	if interfaceName != "" {
+	if ifaceType.InterfaceName != "" {
 		providedArgs := len(def.InterfaceArgs)
 		if explicitParams == 0 && providedArgs > 0 {
 			c.diags = append(c.diags, Diagnostic{

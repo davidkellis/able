@@ -1,0 +1,35 @@
+## A branch that gives a union with an implementation of its own beside another
+## value keeps that implementation (spec 10.2.5, 11.3).
+struct Aa { n: i32 }
+struct Bb { n: i32 }
+union AB = Aa | Bb
+impl Error for AB { fn message(self: Self) -> String { "mu" } }
+fn ab() -> AB { Aa { n: 4 } }
+fn lit(n: i32) -> !i32 { if n > 3 { ab() } else { n } }
+fn mat(n: i32) -> !i32 { n match { case 1 => ab(), case _ => n } }
+fn val(n: i32) -> !i32 { x: !i32 := if n > 3 { ab() } else { n }; x }
+interface Nm for T { fn nm(self: Self) -> String }
+impl Nm for AB { fn nm(self: Self) -> String { "AB" } }
+impl Nm for i32 { fn nm(self: Self) -> String { "i32" } }
+fn named(n: i32) -> ?Nm { if n > 3 { ab() } else { if n == 1 { nil } else { n } } }
+fn name(v: ?Nm) -> String { v match { case nil => "nil", case v: Nm => v.nm() } }
+
+## A declared union with the members of AB and i32.
+union Either = AB | i32
+fn either(n: i32) -> Either { if n > 3 { Bb { n: 1 } } else { n } }
+fn passed(n: i32) -> !i32 { either(n) }
+
+fn show(v: !i32) -> String { v match { case n: i32 => "ok", case t: AB => "U", case e: Error => "lost" } }
+fn main() {
+  print(show(lit(5)))
+  print(show(lit(1)))
+  print(show(mat(1)))
+  print(show(val(5)))
+  print(show(val(2)))
+  print(show(if true { ab() } else { 3 }))
+  print(show(passed(5)))
+  print(show(passed(1)))
+  print(name(named(5)))
+  print(name(named(2)))
+  print(name(named(1)))
+}

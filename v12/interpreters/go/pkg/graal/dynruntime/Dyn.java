@@ -176,7 +176,7 @@ public final class Dyn {
 				String unit = retainedSource.isEmpty() ? source : source + "\n" + retainedSource;
 				var typeImports = DynDeclarationImports.capture(declarationOwners, context.snapshot, context.typeOwners);
 				Path jar;
-				try { jar = compile(unit, caller, context.snapshot, evaluate, null, null, typeImports); }
+				try { jar = DynCompiler.compile(unit, caller, context.snapshot, evaluate, null, null, typeImports); }
 				catch (DynParseFailure failure) {
 					// Its position must not count the retained imports.
 					if (unit != source) DynRouting.parse(pkg.name, source);
@@ -332,6 +332,28 @@ public final class Dyn {
 		protected ConcurrentHashMap<String, FieldValue> computeValue(Class<?> type) { return new ConcurrentHashMap<>(); }
 	};
 
+	/** The function of a union's package that calls a method with a value of the union, or null. */
+	static FieldValue unionMethod(String union, String name, String contracts) {
+		int dot = union.lastIndexOf('.');
+		Symbol own = symbols.get(union.substring(0, dot + 1) + name), impl = symbols.get(union.substring(0, dot + 1) + IMPLEMENTATION + name);
+		boolean known = own != null && own.isMethod() || impl != null && impl.offered(contracts, "*" + union.substring(dot + 1));
+		return known ? unionMember(union, RECEIVER + name) : null;
+	}
+
+	/** The function of a union's package that converts a value of the union to an interface, or null. */
+	static FieldValue unionView(String union, String iface) {
+		var owner = declarationOwners.get(union.substring(0, union.lastIndexOf('.')));
+		if (owner == null) return null;
+		try { symbols.computeIfAbsent(union + VIEW + iface, Symbol::new).variableCaller(1, owner.program()); }
+		catch (IllegalStateException absent) { return null; }
+		return unionMember(union, VIEW + iface);
+	}
+
+	private static FieldValue unionMember(String union, String member) {
+		var owner = declarationOwners.get(union.substring(0, union.lastIndexOf('.')));
+		return owner == null ? null : symbols.computeIfAbsent(union + member, Symbol::new).reference(owner.program());
+	}
+
 	private static Object unavailable(String message) {
 		throw new IllegalStateException(message);
 	}
@@ -350,6 +372,7 @@ public final class Dyn {
 	/** Prefix of the function that calls the value a package variable holds. */
 	private static final String CALLER = "__able_call_";
 	private static final String MEMBER = "#";
+	private static final String RECEIVER = MEMBER + "^", VIEW = MEMBER + ">";
 	private static final String CONSTRUCTOR = "$new$", CONSTRUCTOR_SOURCE = "__able_new_";
 
 	static final class Symbol {
@@ -580,7 +603,12 @@ public final class Dyn {
 		}
 
 		private FieldValue method(Class<?> caller) {
-			synchronized (this) { if (template == null || !template.method) return null; }
+			return isMethod() ? reference(caller) : null;
+		}
+
+		private synchronized boolean isMethod() { return template != null && template.method; }
+
+		private FieldValue reference(Class<?> caller) {
 			var capture = link(MethodType.methodType(DynSpawns.Target.class), "capture", caller).dynamicInvoker();
 			return DynReferences.reference(this, capture, caller);
 		}
@@ -603,16 +631,23 @@ public final class Dyn {
 		// for that arity, `fn (a0) { f(a0) }`, so the call converts as any other.
 		private Symbol variableCaller(int arity, Class<?> caller) {
 			int dot = name.lastIndexOf('.');
-			String owner = name.substring(0, dot), callee = name.substring(dot + 1).replace(MEMBER, ".");
-			String entry = CALLER + arity + "_" + callee.replace(".", "__");
+			String owner = name.substring(0, dot), callee = name.substring(dot + 1);
+			String entry = CALLER + arity + "_" + callee.replace(VIEW, "__as_").replace(RECEIVER, "__with_").replace(MEMBER, "__");
 			Symbol forward = symbols.computeIfAbsent(owner + "." + entry, Symbol::new);
 			boolean defined;
 			synchronized (forward) { defined = forward.target != null || forward.template != null; }
 			if (!defined) {
 				String params = java.util.stream.IntStream.range(0, arity).mapToObj(i -> "a" + i)
 					.collect(java.util.stream.Collectors.joining(", "));
-				compileDefinition(new DynPackage(owner), "fn " + entry + "(" + params + ") { "
-					+ callee + "(" + params + ") }", caller, false);
+				String typed = params, body = callee.replace(MEMBER, ".") + "(" + params + ")", result = "";
+				int member = callee.indexOf(MEMBER);
+				boolean view = member > 0 && callee.startsWith(VIEW, member);
+				if (view || member > 0 && callee.startsWith(RECEIVER, member)) {
+					typed = "a0: " + callee.substring(0, member) + params.substring(2);
+					result = view ? "-> " + callee.substring(member + VIEW.length()) + " " : "";
+					body = view ? "a0" : "a0." + callee.substring(member + RECEIVER.length()) + "(" + (arity > 1 ? params.substring(4) : "") + ")";
+				}
+				compileDefinition(new DynPackage(owner), "fn " + entry + "(" + typed + ") " + result + "{ " + body + " }", caller, false);
 			}
 			return forward;
 		}
@@ -698,78 +733,9 @@ public final class Dyn {
 		return source + "\nfn main() {}\n";
 	}
 
-	private static Path compile(String source, Class<?> caller) throws IOException, InterruptedException {
-		return compile(source, caller, null);
-	}
-
-	private static Path compile(String source, Class<?> caller, DynDeclarations.Snapshot snapshot) throws IOException, InterruptedException {
-		return compile(source, caller, snapshot, false);
-	}
-
-	private static Path compile(String source, Class<?> caller, DynDeclarations.Snapshot snapshot, boolean evaluate) throws IOException, InterruptedException {
-		return compile(source, caller, snapshot, evaluate, null, null);
-	}
-
 	static Path compileSpecialization(DynDeclarations.Snapshot snapshot, String request, String arguments, Class<?> caller) throws IOException, InterruptedException {
-		return compile("", caller, snapshot, false, request, arguments);
-	}
-
-	private static Path compile(String source, Class<?> caller, DynDeclarations.Snapshot snapshot, boolean evaluate, String request, String genericArguments) throws IOException, InterruptedException {
-		return compile(source, caller, snapshot, evaluate, request, genericArguments,
+		return DynCompiler.compile("", caller, snapshot, false, request, arguments,
 			DynDeclarationImports.capture(declarationOwners, snapshot, Map.of()));
-	}
-
-	private static Path compile(String source, Class<?> caller, DynDeclarations.Snapshot snapshot, boolean evaluate, String request, String genericArguments, DynDeclarationImports.Input typeImports) throws IOException, InterruptedException {
-
-		String compiler = ProcessState.environment("ABLEGRAAL");
-		if (compiler == null || compiler.isEmpty()) {
-			throw new IllegalStateException(DynCompiler.missing());
-		}
-		Path dir = DynArtifacts.directory("source-");
-		boolean retained = false;
-		try {
-			Path src = dir.resolve("dyn.able");
-			Path jar = dir.resolve("dyn.jar");
-			Path diagnostic = dir.resolve("parse-error.txt");
-			Files.writeString(src, source, StandardCharsets.UTF_8);
-			List<String> args = new ArrayList<>(List.of(compiler, "-dynamic-source", "-dynamic-diagnostic", diagnostic.toString(), "-o", jar.toString()));
-			typeImports.arguments(args, dir);
-			if (evaluate) args.add("-dynamic-eval");
-			if (request != null) {
-				Path demand = dir.resolve("generic-request.json");
-				Files.writeString(demand, request, StandardCharsets.UTF_8);
-				args.addAll(List.of("-dynamic-generic", demand.toString()));
-			}
-			if (genericArguments != null && !genericArguments.isEmpty()) {
-				Path types = dir.resolve("generic-arguments.txt");
-				Files.writeString(types, genericArguments, StandardCharsets.UTF_8);
-				args.addAll(List.of("-dynamic-generic-arguments", types.toString()));
-			}
-			if (snapshot != null) {
-				Path prior = dir.resolve("declarations.txt");
-				Files.writeString(prior, snapshot.source(), StandardCharsets.UTF_8);
-				args.addAll(List.of("-dynamic-state", prior.toString()));
-			}
-			DynSource.arguments(args, caller);
-			String anchor = DynSource.context(caller);
-			if (anchor != null) args.addAll(List.of("-context-entry", anchor));
-			try {
-				InterfaceDemands.arguments(args, caller, dir);
-				InterfaceDemands.retained(args, snapshot, dir);
-			}
-			catch (Exception exc) { throw new IOException("interface method requests: " + exc.getMessage(), exc); }
-			args.add(src.toString());
-			DynCompiler.Result compiled = LinkedLibraries.compile(args, caller, jar);
-			byte[] output = compiled.output();
-			int code = compiled.exit();
-			if (code != 0) {
-				DynParseFailure failure = DynParseFailure.read(diagnostic, source.getBytes(StandardCharsets.UTF_8).length);
-				if (failure != null) throw failure;
-				throw new IllegalStateException(DynCompiler.message(output));
-			}
-			retained = true;
-			return jar;
-		} finally { if (!retained && request != null) DynArtifacts.remove(dir); }
 	}
 
 	static void loadSourcePackage(String pkg, Path jar, Class<?> caller) throws Exception {

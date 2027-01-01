@@ -619,7 +619,7 @@ func (c *declarationCollector) convertFunctionSignature(sig *ast.FunctionSignatu
 		}
 		paramTypes[idx] = c.resolveTypeExpression(param.ParamType, scope)
 	}
-	var returnType Type = UnknownType{}
+	var returnType Type = StructType{StructName: "void"}
 	if sig.ReturnType != nil {
 		returnType = c.resolveTypeExpression(sig.ReturnType, scope)
 	}

@@ -2,6 +2,7 @@ package graal
 
 import (
 	"fmt"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -33,7 +34,7 @@ func (g *gen) partialValue(expr ast.Expression) (*partialPlan, error) {
 	if call, ok := expr.(*ast.FunctionCall); ok {
 		g.noteCalledLambda(call)
 	}
-	if expr == nil || containsPlaceholder(expr) {
+	if expr == nil || containsPlaceholder(expr) && !g.callsPlaceholderFunction(expr) {
 		return nil, nil
 	}
 	if plan := g.partials[expr]; plan != nil {
@@ -56,6 +57,13 @@ func (g *gen) partialValue(expr ast.Expression) (*partialPlan, error) {
 		g.partials[expr] = plan
 	}
 	return plan, err
+}
+
+// callsPlaceholderFunction reports a call of the function that a placeholder
+// in the callee makes, `add(@)()`: the call itself is no placeholder lambda.
+func (g *gen) callsPlaceholderFunction(expr ast.Expression) bool {
+	call, ok := expr.(*ast.FunctionCall)
+	return ok && !slices.ContainsFunc(call.Arguments, func(arg ast.Expression) bool { return containsPlaceholder(arg) }) && !g.ownsPlaceholder(call)
 }
 
 func (g *gen) partialCall(call *ast.FunctionCall) (*partialPlan, error) {
@@ -86,6 +94,10 @@ func (g *gen) partialCall(call *ast.FunctionCall) (*partialPlan, error) {
 				return g.partialFunctionValue(call, view)
 			}
 			return nil, nil
+		}
+		if id.Name == "same" && len(call.Arguments) == 1 {
+			concrete, template := g.functionNamed(id.Name)
+			return g.partialNamedCall(call, concrete, template)
 		}
 		if len(functionGroup(g.fns[id.Name], g.generics[id.Name])) > 0 {
 			methods := activeGlobals.hasMethodNamed(id.Name)

@@ -1,0 +1,15 @@
+## A function or an array is never a value of an optional type or union whose
+## alternatives are all of other kinds (spec 5.2.8).
+
+struct Leaf {}
+struct Box T { v: T }
+methods Box T { fn unit(x: T) -> Box T { Box { v: x } } }
+union Tree = Leaf | i32
+
+fn main() -> void {
+  a: ?i32 := { => 3 }
+  b: Tree := []
+  c: Tree := { => Leaf {} }
+  d: Array ?i32 := [1, nil, []]
+  e: Box u8 := Box.unit([])
+}

@@ -1,0 +1,8 @@
+## An interface that is not imported gives one error for its implementation,
+## and none about its type arguments (spec 10.2, 13.4).
+struct Add { by: i32 }
+impl Apply i32 i32 for Add { fn apply(self: Self, n: i32) -> i32 { self.by + n } }
+struct Other
+impl Missing String for Other { fn run(self: Self) -> void {} }
+
+fn main() { print(Add { by: 1 }.by) }

@@ -435,7 +435,7 @@ func (g *gen) unifyTypes(types []valType, at ast.Node) (valType, error) {
 	if whole, found := containingUnion(types); found {
 		return whole, nil
 	}
-	if union := exactUnionFor(types); union != nil {
+	if union := exactUnionFor(types); union != nil && union.source != "" {
 		return unionType(union), nil
 	}
 	return g.unionOf(types)

@@ -42,6 +42,12 @@ func checkCompilerProgram(path, contextEntry, mode string, output io.Writer) (ty
 	if err != nil {
 		return typechecker.CheckResult{}, err
 	}
+	checkedPackages = map[string]string{}
+	for _, module := range program.Modules {
+		for _, file := range module.Files {
+			checkedPackages[declarationPath(file)] = module.Package
+		}
+	}
 	result, err := typechecker.CheckWithLibraryHints(jvmProgramChecker, program, func() (*driver.Program, error) {
 		options := compilerLoadOptions()
 		options.IncludeLibrary = true

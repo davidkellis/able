@@ -67,6 +67,9 @@ func (g *gen) checkedNameType(id *ast.Identifier) (valType, bool) {
 // checkedFactKey finds the checker's fact about id in the file being lowered.
 func (g *gen) checkedFactKey(id *ast.Identifier) boundReceiverKey {
 	file := sourceOrigins[id]
+	if file == "" && g.fn != nil && g.fn.fn != nil {
+		file = sourceOrigins[g.fn.fn] // return inference may run before the file is lowered
+	}
 	if file == "" {
 		file = g.file
 	}

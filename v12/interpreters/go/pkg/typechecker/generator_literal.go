@@ -115,6 +115,7 @@ func (c *Checker) checkIteratorLiteral(env *Environment, lit *ast.IteratorLitera
 			diags = append(diags, c.unusedError(value)...)
 		}
 	}
+	diags = append(diags, c.driverMembers(bodyEnv, lit, expected)...)
 	elementType := expected
 	if elementType == nil || isUnknownType(elementType) {
 		elementType = inferred

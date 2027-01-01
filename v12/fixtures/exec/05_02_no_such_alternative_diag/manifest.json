@@ -1,0 +1,12 @@
+{
+  "description": "A function or array is refused for a type without such an alternative.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_02_no_such_alternative_diag/main.able:10:3 typechecker: a value of type () -> i32 can never have type ?i32 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/05_02_no_such_alternative_diag/main.able:11:3 typechecker: a value of type Array Unknown can never have type Tree (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/05_02_no_such_alternative_diag/main.able:12:3 typechecker: a value of type () -> Leaf can never have type Tree (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/05_02_no_such_alternative_diag/main.able:13:3 typechecker: a value of type Array (nil | i32 | Array Unknown) can never have type Array ?i32 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/05_02_no_such_alternative_diag/main.able:14:3 typechecker: a value of type Box (Array Unknown) can never have type Box u8 (spec 5.2.8)"
+    ]
+  }
+}

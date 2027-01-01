@@ -1,0 +1,11 @@
+{
+  "description": "Values of different applications of a generic type are not compared.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/14_01_equality_of_applications_diag/main.able:20:9 typechecker: '==' has no implementation for Pair i32 String and Pair i32 i64",
+      "typechecker: v12/fixtures/exec/14_01_equality_of_applications_diag/main.able:21:9 typechecker: '==' has no implementation for Array i32 and Array String",
+      "typechecker: v12/fixtures/exec/14_01_equality_of_applications_diag/main.able:24:9 typechecker: '!=' has no implementation for Array i32 and Array String",
+      "typechecker: v12/fixtures/exec/14_01_equality_of_applications_diag/main.able:25:9 typechecker: '==' has no implementation for HashMap String i32 and HashMap i32 i32"
+    ]
+  }
+}

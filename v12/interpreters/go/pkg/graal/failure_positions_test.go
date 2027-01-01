@@ -1,6 +1,11 @@
 package graal
 
-import "testing"
+import (
+	"io"
+	"os"
+	"path/filepath"
+	"testing"
+)
 
 // Errors only the compiler finds print as the checker's do, at the written
 // operation.
@@ -16,5 +21,31 @@ func TestCompileFailuresNameTheirPosition(t *testing.T) {
 		if err == nil || describeCompileFailure(err) != test.want {
 			t.Errorf("%s: got %v, want %s", name, err, test.want)
 		}
+	}
+}
+
+// Like the checker's, they name the package of the file.
+func TestCompileFailuresNameTheirPackage(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, text string) string {
+		path := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	write("package.yml", "name: named\n")
+	library := write("sub/s.able", "fn bad() -> i32 { print(\"a\" |> (@ + 1)); 2 }\n")
+	entry := write("main.able", "import named.sub.{bad}\nfn main() { print(bad()) }\n")
+	// The checker finds this one too; the compiler reports what it finds alone
+	// in the same way, with the packages that the checker has read.
+	_, _ = checkCompilerProgram(entry, entry, "strict", io.Discard)
+	_, err := compileFileWithContext(entry, entry, false)
+	want := "typechecker: " + library + ":1:32 named.sub: typechecker: '+' has no implementation for String and i32"
+	if err == nil || describeCompileFailure(err) != want {
+		t.Fatalf("got %v, want %s", err, want)
 	}
 }

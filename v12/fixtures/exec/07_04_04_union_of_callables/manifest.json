@@ -1,0 +1,19 @@
+{
+  "description": "a union of values that can all be called is callable, and its function member types a lambda",
+  "expect": {
+    "stdout": [
+      "7",
+      "10",
+      "12",
+      "[2, 4]",
+      "8",
+      "4",
+      "40",
+      "function 10",
+      "Inc 7",
+      "text",
+      "2"
+    ],
+    "exit": 0
+  }
+}

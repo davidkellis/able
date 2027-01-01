@@ -169,3 +169,19 @@ func containingUnion(types []valType) (valType, bool) {
 	}
 	return valType{}, false
 }
+
+// assignableGroup finds the named union that a member of value came from, where
+// only that union is assignable: in `if c { ab } else { 1 }` the value of ab
+// is an Error through `impl Error for AB`, which its member has not.
+func assignableGroup(value, member, want valType, structs map[string]*structLayout) (valType, bool) {
+	layout := unionValueLayout(value)
+	if layout == nil || len(layout.groups) == 0 || assignableType(member, want, structs) {
+		return valType{}, false
+	}
+	for _, group := range layout.groups {
+		if !group.same(value) && unionTargetContains(group, member) && assignableType(group, want, structs) {
+			return group, true
+		}
+	}
+	return valType{}, false
+}

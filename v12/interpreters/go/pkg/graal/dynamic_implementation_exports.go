@@ -64,7 +64,8 @@ func namedInterface(template *interfaceImplTemplate) *ifaceLayout {
 }
 
 // offeredTarget names the struct of its own package that an implementation is
-// for, or is "*" when values of several types can have it.
+// for, or is "*" when values of several types can have it. A union that the
+// package declares follows the "*": its alternatives can be of any type.
 func offeredTarget(template *interfaceImplTemplate) string {
 	if template.home == nil || template.home.ast == nil { // such as a program that is one source
 		return "*"
@@ -81,6 +82,9 @@ func offeredTarget(template *interfaceImplTemplate) string {
 	for _, statement := range template.home.ast.Body {
 		if definition, ok := statement.(*ast.StructDefinition); ok && definition.ID != nil && definition.ID.Name == name {
 			return name
+		}
+		if definition, ok := statement.(*ast.UnionDefinition); ok && definition.ID != nil && definition.ID.Name == name {
+			return "*" + name
 		}
 	}
 	return "*"

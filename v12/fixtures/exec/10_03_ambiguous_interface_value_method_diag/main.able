@@ -1,0 +1,21 @@
+## A method that two bases of an interface declare is ambiguous for a value of
+## the interface as it is for a type parameter (spec 10.3.3).
+
+interface Left for T { fn name(self: Self) -> String { "left" } }
+interface Right for T { fn name(self: Self) -> String { "right" } }
+interface Both for T : Left + Right { fn both(self: Self) -> String { Left.name(self) + Right.name(self) } }
+interface Settled for T : Left + Right { fn name(self: Self) -> String { "settled" } }
+
+struct Item {}
+impl Left for Item {}
+impl Right for Item {}
+impl Both for Item {}
+
+fn use(value: Both, other: Settled) -> String {
+  value.both() + Left.name(value) + other.name() + value.name()
+}
+
+fn main() -> void {
+  value: Both := Item {}
+  print(value.name())
+}

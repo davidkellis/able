@@ -291,7 +291,7 @@ func (context *dynamicTypeImportContext) restore(record dynamicTypeImport, units
 	if err != nil {
 		return nil, fmt.Errorf("imported declarations from %s: %w", record.pkg, err)
 	}
-	scope.unavailableProducer, scope.producer = unavailable, record.pkg
+	scope.unavailableProducer, scope.producer, scope.producerDeclarations = unavailable, record.pkg, state.declarations
 	context.scopes[id] = scope
 	return scope, nil
 }

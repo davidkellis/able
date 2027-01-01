@@ -1,0 +1,39 @@
+## A struct pattern without a type name takes apart an interface value or a
+## value of loaded code in a condition and in a declaration with `else`, as in
+## `match`; another value fails it (spec 5.2, 5.2.3, 6.10).
+interface Named for T { fn name(self: Self) -> String }
+struct Cat { age: i32, home: Home }
+struct Home { city: String }
+struct Dog { tag: String }
+impl Named for Cat { fn name(self: Self) -> String { "cat" } }
+impl Named for Dog { fn name(self: Self) -> String { "dog" } }
+impl Named for i32 { fn name(self: Self) -> String { "number" } }
+
+fn age(v: Named) -> String { if {age} := v { `age ${age}` } else { "none" } }
+fn tag(v: Named) -> String { {tag::text} := v else { return "none" }; text }
+fn city(v: Named) -> String { if {home {city}, age: 3} := v { `${city}` } else { "none" } }
+fn unknown(v: Named) -> String { if {wings} := v { `${wings}` } else { "none" } }
+fn maybe(v: ?Named) -> String { if {tag} := v { `${tag}` } else { "none" } }
+
+fn main() {
+  cat := Cat { age: 3, home: Home { city: "Oslo" } }
+  dog := Dog { tag: "rex" }
+  print(age(cat)); print(age(dog)); print(age(1))
+  print(tag(cat)); print(tag(dog))
+  print(city(cat)); print(city(Cat { age: 4, home: Home { city: "Rome" } })); print(city(2))
+  print(unknown(cat)); print(unknown(7))
+  print(maybe(dog)); print(maybe(cat)); print(maybe(nil))
+
+  saved: Array (() -> String) := []
+  named: Array Named := [cat, dog, 5]
+  for v in named { if {tag} := v { saved.push({ => `kept ${tag}` }) } }
+  print(saved[0]!!())
+
+  loaded := dyn.eval("struct Point { x: i32, y: i32 }\nPoint { x: 1, y: 2 }")!!
+  if {x, y} := loaded { print(`${x} ${y}`) }
+  if {z} := loaded { print(z) } else { print("no z") }
+  if Cat {age} := loaded { print(age) } else { print("no cat") }
+  {y} := loaded else { return }
+  print(y)
+  do { {q} := loaded; print(q) } rescue { case e => print(e.message()) }
+}

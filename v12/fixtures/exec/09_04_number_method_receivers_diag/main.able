@@ -1,0 +1,31 @@
+## A method belongs to the receiver's own type (spec 9.4): a number without a
+## suffix is an i32 and has no method of `methods i64`.
+
+interface Named for T {
+  fn title(self: Self) -> String
+}
+
+impl Named for i64 {
+  fn title(self: Self) -> String { `number ${self}` }
+}
+
+methods i64 {
+  fn double(self: Self) -> i64 { self * 2 }
+}
+
+methods f64 {
+  fn half(self: Self) -> f64 { self / 2.0 }
+}
+
+fn main() -> void {
+  small: i16 := 4
+  n := 7
+  print(5.double())
+  print(small.double())
+  print(n.double())
+  print((2 + 3).double())
+  print(5.half())
+  print(5.title())
+  f := 5.double
+  print(f())
+}
