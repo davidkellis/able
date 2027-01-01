@@ -210,7 +210,7 @@ func argumentParameter(callee Type, index int) Type {
 func argumentExpectsFunction(callee Type, args, index int) bool {
 	switch fn := callee.(type) {
 	case FunctionType:
-		return index < len(fn.Params) && isFunctionParameterType(fn.Params[index])
+		return index < len(fn.Params) && (isFunctionParameterType(fn.Params[index]) || applyObligation(fn, index) >= 0)
 	case FunctionOverloadType:
 		var agreed Type
 		for _, overload := range fn.Overloads {
