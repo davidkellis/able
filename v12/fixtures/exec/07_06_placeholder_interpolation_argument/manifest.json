@@ -1,0 +1,4 @@
+{
+  "description": "A placeholder in a call inside an interpolation that is a callable argument",
+  "expect": { "stdout": ["<f(3)>"] }
+}

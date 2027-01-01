@@ -3330,7 +3330,7 @@ Placeholders in expression positions create anonymous functions.
     *   `@1 + @1` → `{ x => x + x }`
 *   Mixing is allowed; arity is the maximum placeholder index used:
     *   `f(@1, @2, @3)` → `{ x, y, z => f(x, y, z) }`
-*   Scope: The smallest enclosing expression that expects a function determines the lambda boundary. If a placeholder spans a whole block, the entire block becomes the lambda body. Parentheses may be used for clarity without changing scope.
+*   Scope: The smallest enclosing expression that expects a function determines the lambda boundary: `items.map(@.price() * 2)` passes `{ x => x.price() * 2 }`, and in `items.map(@.tags.filter(@ > 2).len())` the inner `@ > 2` is a lambda of its own. Where no function is expected, the smallest call with a placeholder is the lambda (partial application, §7.5): `print(f(@))` prints a function. If a placeholder spans a whole block, the entire block becomes the lambda body. Parentheses may be used for clarity without changing scope.
 *   Nesting: Placeholders inside an explicit lambda (`{ ... }`), iterator body, or `spawn` are scoped to that construct; they do not implicitly convert the outer expression into a placeholder lambda.
 *   Errors:
     *   Using `@`/`@n` where a named identifier is required (outside expression placeholders) is a compile-time error.

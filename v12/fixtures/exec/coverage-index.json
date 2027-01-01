@@ -321,7 +321,7 @@
   {"id": "exec/07_06_pipe_first_parameter","spec_sections": ["6.2","7.6.1"],"status": "seeded","focus": "Pipes preserve lexical first-parameter receivers and pass subjects to bound methods and callable fields"},
   {"id": "exec/07_06_placeholder_smallest_call","status": "seeded","spec_sections": ["7.6.3"],"focus": "print(f(@)) means print(x => f(x)): the smallest call enclosing @ is the lambda"},
   {"id": "exec/07_06_placeholder_generic_argument","status": "seeded","spec_sections": ["7.6.3"],"focus": "show(f(@)) with a generic show passes { x => f(x) }: the smallest call enclosing @ is the lambda, also as a generic argument"},
-  {"id": "exec/07_06_placeholder_interpolation_argument_diag","status": "seeded","spec_sections": ["7.6.3"],"focus": "run(`<${f(@)}>`) is rejected: f(@) is the lambda, so run receives a String"},
+  {"id": "exec/07_06_placeholder_interpolation_argument","status": "seeded","spec_sections": ["7.6.3"],"focus": "run(`<${f(@)}>`): run expects a function, so the whole interpolation is the lambda"},
   {"id": "exec/07_06_placeholder_call_boundaries","status": "seeded","spec_sections": ["7.6.3","7.7"],"focus": "an argument whose parameter expects a function is its own placeholder lambda for method, interface, free, overloaded and generic callees; other calls, pipe steps, nested calls, operators and casts"},
   {"id": "exec/07_06_placeholder_expression_forms","status": "seeded","spec_sections": ["7.6.3"],"focus": "placeholder lambdas built from comparisons, concatenation, member calls, literals, void calls and logic; callee placeholders stay in the callee"},
   {"id": "exec/07_06_placeholder_generic_callbacks","status": "seeded","spec_sections": ["7.6.3"],"focus": "placeholder arguments for generic callback parameters take inputs from the call and fix the result type"},
@@ -1423,5 +1423,7 @@
   {"id": "exec/13_04_import_of_the_method_diag", "status": "seeded", "spec_sections": ["13.4", "9.4"], "focus": "a method whose package is not imported: the error names the import to add"},
   {"id": "exec/15_03_error_causes", "status": "seeded", "spec_sections": ["15.3", "11.3"], "focus": "an error that nobody handles is printed with its causes"},
   {"id": "exec/13_04_import_both_ways", "status": "seeded", "spec_sections": ["13.4"], "focus": "import and dynimport of one package: separate variables, the same types"},
-  {"id": "exec/11_02_declared_failure_generic", "status": "seeded", "spec_sections": ["11.2.2", "11.2.3", "11.2.4"], "focus": "In generic code the declaration says what fails: a nil that T brings is a value of !T"}
+  {"id": "exec/11_02_declared_failure_generic", "status": "seeded", "spec_sections": ["11.2.2", "11.2.3", "11.2.4"], "focus": "In generic code the declaration says what fails: a nil that T brings is a value of !T"},
+  {"id": "exec/07_06_placeholder_whole_argument", "status": "seeded", "spec_sections": ["7.6.3"], "focus": "The placeholders of nested calls belong to the expression whose position expects a function"},
+  {"id": "exec/07_06_placeholder_call_operand_diag", "status": "seeded", "spec_sections": ["7.6.3"], "focus": "An operand like f(@) where no function is expected: the error says that the call is a function by itself"}
 ]

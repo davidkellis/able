@@ -336,7 +336,8 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 			}
 		}
 	}
-	if _, callable := expected.(FunctionType); callable {
+	if _, callable := expected.(FunctionType); callable && ast.ContainsPlaceholder(expr) {
+		c.expectsFunction(expr)
 		// A placeholder lambda (`@ + x` returned as `i32 -> i32`) takes the
 		// expected function type of its arity (spec 7.6.3).
 		if _, lambda := c.placeholderLambdaPlan(env, expr); lambda {
@@ -402,7 +403,8 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	if match, ok := expr.(*ast.MatchExpression); ok && match != nil && !ast.HasVisiblePlaceholder(match.Subject) {
 		return c.checkMatchExpressionWithExpectedType(env, match, expected)
 	}
-	if _, callable := callableContext(expected); callable {
+	if _, callable := callableContext(expected); callable && ast.ContainsPlaceholder(expr) {
+		c.expectsFunction(expr)
 		// A placeholder lambda (`@ + x` returned as `i32 -> i32`) takes the
 		// expected function type of its arity (spec 7.6.3).
 		if _, lambda := c.placeholderLambdaPlan(env, expr); lambda {

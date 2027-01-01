@@ -106,7 +106,7 @@ func (g *gen) nonlocalBreakTypes(body *ast.BlockExpression, target string) ([]va
 		lambdas = append(lambdas, generatorLambda(literal, valType{kind: kindIter, class: generatorInferenceClass}))
 	}
 	var types []valType
-	eachPlaceholderLambda(body, g.rootsPlaceholder, func(expr ast.Expression) {
+	eachPlaceholderLambda(body, g.rootsPlaceholder, g.expectsFunction, func(expr ast.Expression) {
 		if leavesBreakTarget(expr, target) {
 			// Its parameter types are not settled yet.
 			lambdas = append(lambdas, ast.NewLambdaExpression([]*ast.FunctionParameter{ast.NewFunctionParameter(ast.ID("@"), nil)}, expr, nil, nil, nil, false))

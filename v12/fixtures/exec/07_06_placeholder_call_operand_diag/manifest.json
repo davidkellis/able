@@ -1,0 +1,9 @@
+{
+  "description": "An operand with a placeholder call where no function is expected",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_06_placeholder_call_operand_diag/main.able:6:8 typechecker: '+' has no implementation for (Unknown) -> Unknown and i32: no function is expected here, so the call with `@` is a function by itself (spec 7.6.3); write a lambda, `{ x => ... }`, for more than the call",
+      "typechecker: v12/fixtures/exec/07_06_placeholder_call_operand_diag/main.able:7:8 typechecker: '!!' requires an Option or Result value, got (Unknown) -> Unknown: no function is expected here, so the call with `@` is a function by itself (spec 7.6.3); write a lambda, `{ x => ... }`, for more than the call"
+    ]
+  }
+}

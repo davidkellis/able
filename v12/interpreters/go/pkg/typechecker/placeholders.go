@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -30,14 +31,18 @@ func (c *Checker) placeholderLambdaPlan(env *Environment, expr ast.Expression) (
 	if literal, ok := expr.(*ast.StructLiteral); ok && c.literalBoundsPlaceholders(literal, nil) {
 		return placeholderPlan{}, false
 	}
+	if c.functionPositions[expr] {
+		c.boundNestedPlaceholders(env, expr, nil)
+		arity, ok, err := ast.PlaceholderFunctionArity(expr)
+		return placeholderPlan{paramCount: arity}, ok && err == nil
+	}
 	call, isCall := expr.(*ast.FunctionCall)
-	// A call on a placeholder receiver (`@.filter(@ > 2)`) is marked from the
-	// lambda's expected type (markPlaceholderReceiverCall); keep that record.
+	// Keep the record of a call on a placeholder receiver (`@.filter(@ > 2)`).
 	if isCall && call != nil && call.PlaceholderCallableArgs != nil && !ast.HasVisiblePlaceholder(call.Callee) {
 		call.PlaceholderCallableArgs = nil
 	}
 	plan, ok := placeholderFunctionPlan(expr)
-	if !ok || !isCall || call == nil || ast.HasVisiblePlaceholder(call.Callee) {
+	if !isCall || call == nil || ast.HasVisiblePlaceholder(call.Callee) || !ok && !slices.ContainsFunc(call.Arguments, ast.ContainsPlaceholder) {
 		return plan, ok
 	}
 	if !c.markPlaceholderCallableArguments(env, call) {
@@ -58,9 +63,53 @@ func (c *Checker) markPlaceholderCallableArguments(env *Environment, call *ast.F
 			marks = make([]bool, len(call.Arguments))
 		}
 		marks[index] = true
+		if argumentExpectsFunction(callee, len(call.Arguments), index) {
+			c.expectsFunction(arg)
+		}
 	}
 	call.PlaceholderCallableArgs = marks
 	return marks != nil
+}
+
+// expectsFunction notes that the position of expr expects a function.
+func (c *Checker) expectsFunction(expr ast.Expression) {
+	c.functionPositions[expr] = true
+}
+
+// boundNestedPlaceholders walks expr, which stands where a function is
+// expected, and records the arguments of its calls that are lambdas of their
+// own (`@.filter(@ > 2).len()`). own gets the other placeholders, a receiver's
+// before those of the arguments, which depend on its type.
+func (c *Checker) boundNestedPlaceholders(env *Environment, expr ast.Node, own func(*ast.PlaceholderExpression)) {
+	ast.Walk(expr, func(node ast.Node) bool {
+		switch n := node.(type) {
+		case *ast.LambdaExpression, *ast.IteratorLiteral, *ast.SpawnExpression, *ast.AwaitExpression, *ast.FunctionDefinition:
+			return false
+		case *ast.BinaryExpression:
+			return n.Operator != "|>" && n.Operator != "|>>"
+		case *ast.PlaceholderExpression:
+			if own != nil {
+				own(n)
+			}
+		case *ast.FunctionCall:
+			if n == nil {
+				return false
+			}
+			c.boundNestedPlaceholders(env, n.Callee, own)
+			n.PlaceholderCallableArgs = nil
+			holds := slices.ContainsFunc(n.Arguments, ast.ContainsPlaceholder)
+			if holds && (own != nil || !ast.ContainsPlaceholder(n.Callee)) {
+				c.markPlaceholderCallableArguments(env, n)
+			}
+			for i, arg := range n.Arguments {
+				if !n.PlaceholderCallableArgument(i) {
+					c.boundNestedPlaceholders(env, arg, own)
+				}
+			}
+			return false
+		}
+		return true
+	})
 }
 
 // placeholderCalleeType resolves a call's callee before its arguments are
@@ -192,7 +241,6 @@ func (c *Checker) checkPlaceholderArgument(env *Environment, arg ast.Expression,
 		return diags, typ
 	}
 	if got, isFunction := typ.(FunctionType); isFunction && len(got.Params) == len(want.Params) {
-		c.markPlaceholderReceiverCall(env, arg, want)
 		bodyDiags, want := c.checkPlaceholderBody(env, arg, want)
 		diags = append(diags, bodyDiags...)
 		c.infer.set(arg, want)
@@ -207,57 +255,24 @@ func (c *Checker) checkPlaceholderArgument(env *Environment, arg ast.Expression,
 	return diags, typ
 }
 
+// placeholderCallNote explains an operand like `f(@)` where no function is
+// expected: the call is then a function by itself.
+func placeholderCallNote(operand ast.Expression) string {
+	call, ok := operand.(*ast.FunctionCall)
+	if !ok {
+		return ""
+	}
+	if _, lambda := placeholderFunctionPlan(call); !lambda {
+		return ""
+	}
+	return ": no function is expected here, so the call with `@` is a function by itself (spec 7.6.3); write a lambda, `{ x => ... }`, for more than the call"
+}
+
 func argumentCount(n int) string {
 	if n == 1 {
 		return "1 argument"
 	}
 	return fmt.Sprintf("%d arguments", n)
-}
-
-// markPlaceholderReceiverCall records the callable arguments of a lambda
-// whose root is a method call on a placeholder (`@.filter(@ > 2)` passed as
-// `Array i32 -> Array i32`). The expected type gives the receiver's type, so
-// filter's parameter is known to expect a function and `@ > 2` is a lambda
-// of its own (spec 7.6.3).
-func (c *Checker) markPlaceholderReceiverCall(env *Environment, expr ast.Expression, want FunctionType) {
-	call, ok := expr.(*ast.FunctionCall)
-	if !ok || call == nil {
-		return
-	}
-	member, ok := call.Callee.(*ast.MemberAccessExpression)
-	if !ok || member == nil {
-		return
-	}
-	placeholder, ok := member.Object.(*ast.PlaceholderExpression)
-	if !ok || placeholder == nil {
-		return
-	}
-	index := 1
-	if placeholder.Index != nil {
-		index = *placeholder.Index
-	}
-	if index < 1 || index > len(want.Params) || isUnknownType(want.Params[index-1]) {
-		return
-	}
-	scope := env.Extend()
-	const receiver = "__placeholder_receiver"
-	scope.Define(receiver, want.Params[index-1])
-	probe := &ast.FunctionCall{
-		Callee:    ast.NewMemberAccessExpression(ast.NewIdentifier(receiver), member.Member),
-		Arguments: call.Arguments,
-	}
-	callee := c.placeholderCalleeType(scope, probe)
-	var marks []bool
-	for position, arg := range call.Arguments {
-		if !ast.ContainsPlaceholder(arg) || !argumentExpectsFunction(callee, len(call.Arguments), position) {
-			continue
-		}
-		if marks == nil {
-			marks = make([]bool, len(call.Arguments))
-		}
-		marks[position] = true
-	}
-	call.PlaceholderCallableArgs = marks
 }
 
 func isFunctionParameterType(t Type) bool {

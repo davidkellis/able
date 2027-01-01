@@ -133,8 +133,9 @@ func rewritePlaceholderBlock(body *ast.BlockExpression, prefix string) *ast.Bloc
 }
 
 // eachPlaceholderLambda visits the outermost placeholder lambdas written in
-// body itself, not in its nested functions.
-func eachPlaceholderLambda(body ast.Node, root func(ast.Expression) bool, visit func(ast.Expression)) {
+// body itself, not in its nested functions. argument reports an argument whose
+// parameter may expect a function.
+func eachPlaceholderLambda(body ast.Node, root func(ast.Expression) bool, argument func(*ast.FunctionCall, int) bool, visit func(ast.Expression)) {
 	ast.Walk(body, func(node ast.Node) bool {
 		switch n := node.(type) {
 		case *ast.LambdaExpression, *ast.FunctionDefinition, *ast.IteratorLiteral:
@@ -159,12 +160,37 @@ func eachPlaceholderLambda(body ast.Node, root func(ast.Expression) bool, visit 
 			visit(expr)
 			return false
 		}
+		if call, ok := expr.(*ast.FunctionCall); ok {
+			for i, arg := range call.Arguments {
+				if containsPlaceholder(arg) && !root(arg) && argument(call, i) {
+					visit(arg)
+				}
+			}
+		}
 		return true
 	})
 }
 
+func (g *gen) expectsFunction(call *ast.FunctionCall, index int) bool {
+	params := g.placeholderArgumentContexts(call)
+	return index < len(params) && params[index].kind == kindFunc && g.placeholderIn(call.Arguments[index], true, true, valType{})
+}
+
+func mayExpectFunction(*ast.FunctionCall, int) bool { return true }
+
 func (g *gen) rootsPlaceholder(expr ast.Expression) bool {
-	return g.visiblePlaceholder(expr, true, valType{})
+	return g.visiblePlaceholder(expr, true, valType{}) || operatorForm(expr) && g.placeholderIn(expr, true, true, valType{})
+}
+
+// operatorForm reports a form whose operands are never functions: with a nested
+// call on `@` it is a lambda itself (`inc(@) + n`), or the program is refused.
+func operatorForm(expr ast.Expression) bool {
+	switch expr.(type) {
+	case *ast.BinaryExpression, *ast.UnaryExpression, *ast.PropagationExpression, *ast.UnwrapExpression,
+		*ast.OrElseExpression, *ast.MatchExpression, *ast.TypeCastExpression, *ast.MemberAccessExpression, *ast.IndexExpression, *ast.StringInterpolation:
+		return true
+	}
+	return false
 }
 
 // mayRootPlaceholder decides without types: a call may be the lambda even if
@@ -174,14 +200,18 @@ func mayRootPlaceholder(expr ast.Expression) bool {
 	case *ast.IfExpression, *ast.BlockExpression, *ast.LoopExpression, *ast.EnsureExpression:
 		return false
 	}
-	_, root, err := ast.PlaceholderLambdaArity(expr)
+	arity := ast.PlaceholderLambdaArity
+	if operatorForm(expr) {
+		arity = ast.PlaceholderFunctionArity
+	}
+	_, root, err := arity(expr)
 	return root || err != nil
 }
 
 // placeholderFrees names what the body's placeholder lambdas may capture.
-func placeholderFrees(body *ast.BlockExpression, root func(ast.Expression) bool) []string {
+func placeholderFrees(body *ast.BlockExpression, root func(ast.Expression) bool, argument func(*ast.FunctionCall, int) bool) []string {
 	found := map[string]bool{}
-	eachPlaceholderLambda(body, root, func(expr ast.Expression) {
+	eachPlaceholderLambda(body, root, argument, func(expr ast.Expression) {
 		ast.Walk(expr, func(node ast.Node) bool {
 			if id, ok := node.(*ast.Identifier); ok && id != nil {
 				found[id.Name] = true

@@ -71,7 +71,7 @@ func (g *gen) bindNestedPlaceholderArguments(expr ast.Expression, context valTyp
 				// is not chosen yet, so the lambda stays generic.
 				savedOpen := g.openPlaceholder
 				g.openPlaceholder = !typed && placeholderReceiver(n)
-				lambda, owned, failure := g.placeholderLambda(arg)
+				lambda, owned, failure := g.placeholderFunction(arg)
 				g.hint, g.hinted, g.openPlaceholder = saved, hinted, savedOpen
 				if failure != nil {
 					return nil, failure
@@ -119,13 +119,22 @@ func (g *gen) bindNestedPlaceholderArguments(expr ast.Expression, context valTyp
 	return expr, err
 }
 
+// placeholderFunction is placeholderLambda for an expression whose position
+// expects a function.
+func (g *gen) placeholderFunction(expr ast.Expression) (*ast.LambdaExpression, bool, error) {
+	outer := g.functionPosition
+	defer func() { g.functionPosition = outer }()
+	g.functionPosition = expr
+	return g.placeholderLambda(expr)
+}
+
 // bindPlaceholderBoundary makes a value in a position that expects a function
 // an explicit lambda when it holds its own placeholders.
 func (g *gen) bindPlaceholderBoundary(value ast.Expression, want valType) (ast.Expression, error) {
 	saved, hinted := g.hint, g.hinted
 	_, typed := knownFunctionShape(want)
 	g.hint, g.hinted = want, typed
-	lambda, owned, err := g.placeholderLambda(value)
+	lambda, owned, err := g.placeholderFunction(value)
 	g.hint, g.hinted = saved, hinted
 	if err != nil {
 		return nil, err

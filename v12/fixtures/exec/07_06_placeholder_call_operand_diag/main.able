@@ -1,0 +1,8 @@
+fn inc(x: i32) -> i32 { x + 1 }
+fn checked(x: i32) -> !i32 { x }
+
+## Nothing expects a function here, so `inc(@)` is one by itself.
+fn main() {
+  a := inc(@) + 1
+  b := checked(@)!!
+}
