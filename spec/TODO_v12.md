@@ -43,4 +43,3 @@ Adopted on 2027-01-01. The text is complete; the JVM compiler follows.
 - Functions for any container, `fn add_one(x: F i32) -> F i32 where F: Functor`
   (7.1.6; also 4.1.4 to 4.1.7). Built after the work on type inference. The untyped
   form, `fn add_one(x) { x.fmap { n => n + 1 } }`, works today.
-- Importing a package that package.yml does not list is an error (13.3). Now: accepted.
