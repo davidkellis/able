@@ -76,6 +76,14 @@ namespace able.prog {
             if (terminal) drain();
             else if (!waiting) { waiting = true; flusher.Change(200, Timeout.Infinite); }
         }
+        /** What a program writes to its standard output as a stream. */
+        internal static void write(ReadOnlySpan<byte> bytes) {
+            lock (door) {
+                if (bytes.Length > buffer.Length - used) drain();
+                if (bytes.Length > buffer.Length) stdout.Write(bytes);
+                else { bytes.CopyTo(buffer.AsSpan(used)); used += bytes.Length; settle(); }
+            }
+        }
         static void line(ReadOnlySpan<byte> text) {
             lock (door) {
                 if (text.Length >= buffer.Length - used) drain();

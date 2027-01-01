@@ -131,7 +131,7 @@ func (g *gen) emitAffineScalarIndex(site scalarArrayIndex, expr ast.Expression, 
 	if !known {
 		g.a.setStack(prefix)
 		g.a.label(bad)
-		if err := g.emitScalarIndexError(site, expr); err != nil {
+		if err := g.emitScalarIndexError(site, valType{}, expr); err != nil {
 			return err
 		}
 	}

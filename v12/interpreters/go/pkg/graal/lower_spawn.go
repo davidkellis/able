@@ -310,7 +310,7 @@ func (g *gen) emitSpawnCall(pool *constPool, site spawnSite) (methodInfo, error)
 			return methodInfo{}, err
 		}
 		if site.ret.kind == kindOption {
-			context.packSuccess(want)
+			context.makeSuccess(site.ret)
 		}
 	}
 	if site.openResult {

@@ -35,6 +35,7 @@ type emitter struct {
 	result  string
 	returns bool // through the place behind all protected ranges
 	again   func(block int)
+	lacks   []string // what the runtime for .NET does not have
 }
 
 // state is what is known where a block begins.
@@ -80,6 +81,15 @@ func (e *emitter) refuse(format string, args ...any) {
 	panic(unsupported{fmt.Sprintf(format, args...)})
 }
 
+// lack notes what the runtime for .NET does not have, and goes on with a value
+// in its place, so that a refusal names everything that a method needs.
+func (e *emitter) lack(result, format string, args ...any) {
+	e.lacks = append(e.lacks, fmt.Sprintf(format, args...))
+	if t := stackType(e.l.table.desc(result)); t != "void" {
+		e.made(t)
+	}
+}
+
 func (e *emitter) put(name, arg string) {
 	if !e.quiet {
 		e.code = append(e.code, op{name, arg, -1})
@@ -94,23 +104,26 @@ func (e *emitter) putLocal(name, key, typ string) {
 	if !ok {
 		n = len(e.locals)
 		e.places[key] = n
-		e.locals = append(e.locals, typ)
+		e.locals = append(e.locals, plain(typ))
 		e.l.mention(typ)
 	}
 	e.code = append(e.code, op{name, strconv.Itoa(n), n})
 }
 
-func slotKey(slot int, typ string) string   { return "v" + strconv.Itoa(slot) + ":" + typ }
-func stackKey(depth int, typ string) string { return "s" + strconv.Itoa(depth) + ":" + typ }
+func slotKey(slot int, typ string) string   { return "v" + strconv.Itoa(slot) + ":" + plain(typ) }
+func stackKey(depth int, typ string) string { return "s" + strconv.Itoa(depth) + ":" + plain(typ) }
 
 func (e *emitter) emit() (err error) {
 	defer func() {
 		if p := recover(); p != nil {
 			if u, ok := p.(unsupported); ok {
-				err = fmt.Errorf("%s: %s", e.m.Key(), u.what)
-				return
+				e.lacks = append(e.lacks, u.what)
+			} else {
+				panic(p)
 			}
-			panic(p)
+		}
+		if len(e.lacks) > 0 {
+			err = &Unsupported{e.lacks}
 		}
 	}()
 	f := e.b.Flow
@@ -412,9 +425,19 @@ func (e *emitter) push(it item, want string) {
 	if want == "" || want == "null" {
 		want = it.typ
 	}
+	if inner, ok := unboxed(it.typ); ok && (it.form == inConst || it.form == inCmp) {
+		box := it.typ
+		it.typ = stackType(inner)
+		e.push(it, "")
+		e.convert(box, want)
+		return
+	}
 	switch it.form {
 	case inConst:
 		switch {
+		case it.str && refType(want) && want != "str":
+			e.put("strobj", fmt.Sprintf("%x", it.text)) // always the same object
+			return
 		case it.str:
 			e.put("str", fmt.Sprintf("%x", it.text))
 		case it.null:
@@ -470,6 +493,17 @@ func (e *emitter) push(it item, want string) {
 }
 
 func (e *emitter) convert(from, to string) {
+	if inner, ok := unboxed(from); ok && from != to && to != "" {
+		if outer, ok := unboxed(to); ok || number(to) {
+			if !ok {
+				outer = to
+			}
+			e.convert(stackType(inner), stackType(outer))
+			return
+		}
+		e.box(inner)
+		from = "obj"
+	}
 	switch {
 	case from == to || to == "":
 	case from == "i4" && to == "i8":

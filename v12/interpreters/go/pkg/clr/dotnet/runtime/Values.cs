@@ -113,6 +113,7 @@ namespace able.net {
             d[n] = default; size = n;
             return Option<T>.success(last);
         }
+        public long capacity() => data.Length;
         public void clear() => size = 0;
         public bool is_empty() => size == 0;
     }
@@ -156,43 +157,17 @@ namespace able.prog {
             if (asked > most) above(asked);
             return (int)asked;
         }
-        static void above(long asked) => throw new Raised(new MessageError { message_ = Str.of("array size " + asked + " is above the limit of " + most) });
+        internal static string arrayMessage(long asked) => "array size " + asked + " is above the limit of " + most;
+        static void above(long asked) => throw new Raised(new MessageError { message_ = Str.of(arrayMessage(asked)) });
+        internal static int textLength(long length) {
+            if (length > most) throw new Raised(new MessageError { message_ = Str.of("string size " + length + " (UTF-16 code units) is above the limit of " + most) });
+            return (int)length;
+        }
         /** Able's answer to a text that could not be made; it has to fit in the heap here. */
         public static Exception textFailure(OutOfMemoryException failure, long _) => throw failure;
     }
     public static class Sizes {
         public static long more(long length, Str part) => length + part.length;
         public static long more(long length, long part) => length + part.ToString().Length;
-    }
-    public static class Numerics {
-        /** As the JVM's: through a float when the value has more than 52 bits. */
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static long truncatedQuotient(long value, long divisor) =>
-            (ulong)(value + (1L << 52)) >> 53 == 0 ? value / divisor : (long)((double)value / divisor);
-        public static long castInteger(long value, int bits, bool unsigned) =>
-            bits == 64 ? value : unsigned ? value & ((1L << bits) - 1) : value << (64 - bits) >> (64 - bits);
-        public static long negate(long value, int bits, bool unsigned) {
-            if (unsigned && value != 0) throw new OverflowException();
-            return Ops.check(checked(-value), bits, unsigned ? 1 : 0);
-        }
-    }
-}
-
-namespace java.lang {
-    public class IllegalStateException : Exception {
-        public IllegalStateException(Str message) : base(message.ToString()) { }
-    }
-    public static class Throwable {
-        public static Str getMessage(Exception self) => self is able.prog.KernelFailure f ? f.text : Str.of(self.Message);
-    }
-    public static class Math {
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double sqrt(double x) => System.Math.Sqrt(x);
-        public static long min(long a, long b) => System.Math.Min(a, b);
-        public static long max(long a, long b) => System.Math.Max(a, b);
-        public static double abs(double a) => System.Math.Abs(a);
-    }
-    public static class Long {
-        public static int numberOfLeadingZeros(long n) => System.Numerics.BitOperations.LeadingZeroCount((ulong)n);
-        public static long longValue(object self) => (long)self;
     }
 }

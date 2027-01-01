@@ -141,7 +141,7 @@ func (g *gen) emitScalarOutcomeIndexValue(expr *ast.IndexExpression, value ast.E
 	g.a.label(bad)
 	failure := site
 	failure.outcome = !site.write || wantValue // an unused write raises
-	if err := g.emitScalarIndexError(failure, expr); err != nil {
+	if err := g.emitScalarIndexError(failure, result, expr); err != nil {
 		return valType{}, true, err
 	}
 	if failure.outcome {

@@ -86,6 +86,7 @@ sealed class Assembly {
     readonly List<(ILGenerator il, string[] locals, List<string[]> code)> bodies = [];
     readonly TypeBuilder literals;
     readonly List<FieldBuilder> literalFields = [];
+    readonly Dictionary<string, FieldBuilder> textObjects = new();
 
     public Assembly(string name, IEnumerator<string> lines) {
         this.lines = lines;
@@ -146,7 +147,7 @@ sealed class Assembly {
             return of.MakeGenericType(type(name[4..^1]));
         }
         if (types.TryGetValue(name, out var made)) return made;
-        return Names.Runtime.GetType(name[2..].Replace('/', '.')) ?? throw new InvalidDataException("no type " + name);
+        return Names.Runtime.GetType(name[2..].Replace('/', '.').Replace('$', '+')) ?? throw new InvalidDataException("no type " + name);
     }
 
     static string key(string type, string name, IEnumerable<string> signature) => type + " " + name + " " + string.Join(' ', signature);
@@ -179,7 +180,7 @@ sealed class Assembly {
         if (methods.TryGetValue(id, out var found)) return found;
         if (w[1] == "obj") return typeof(object).GetConstructor([]);
         // Some of Java's classes are classes of .NET, and a class of ours has their methods.
-        var helpers = w[3] == "static" && w[1].StartsWith("C:java/") ? Names.Runtime.GetType(w[1][2..].Replace('/', '.')) : null;
+        var helpers = w[3] == "static" && w[1].StartsWith("C:java/") ? Names.Runtime.GetType(w[1][2..].Replace('/', '.').Replace('$', '+')) : null;
         var t = helpers ?? type(w[1]);
         bool generic = t.IsGenericType;
         var of = generic ? t.GetGenericTypeDefinition() : t;
@@ -232,6 +233,7 @@ sealed class Assembly {
                 case "catch": il.BeginCatchBlock(type(w[1])); break;
                 case "endtry": il.EndExceptionBlock(); break;
                 case "str": il.Emit(OpCodes.Ldsfld, text(w.Length > 1 ? w[1] : "")); break;
+                case "strobj": il.Emit(OpCodes.Ldsfld, textObject(w.Length > 1 ? w[1] : "")); break;
                 case "ldc.i4": il.Emit(OpCodes.Ldc_I4, int.Parse(w[1], CultureInfo.InvariantCulture)); break;
                 case "ldc.i8": il.Emit(OpCodes.Ldc_I8, long.Parse(w[1], CultureInfo.InvariantCulture)); break;
                 case "ldc.r4": il.Emit(OpCodes.Ldc_R4, BitConverter.Int32BitsToSingle((int)uint.Parse(w[1], NumberStyles.HexNumber))); break;
@@ -261,6 +263,14 @@ sealed class Assembly {
         return literalFields[i];
     }
 
+    /** The one object of a text, where the program asks for objects. */
+    FieldInfo textObject(string hex) {
+        text(hex);
+        if (!textObjects.TryGetValue(hex, out var field))
+            textObjects[hex] = field = literals.DefineField("o" + texts[hex], typeof(object), FieldAttributes.Public | FieldAttributes.Static | FieldAttributes.InitOnly);
+        return field;
+    }
+
     void writeTexts() {
         if (texts.Count == 0) return;
         var il = literals.DefineTypeInitializer().GetILGenerator();
@@ -268,6 +278,11 @@ sealed class Assembly {
             byte[] bytes = Convert.FromHexString(hex);
             il.Emit(OpCodes.Ldstr, Encoding.UTF8.GetString(bytes));
             il.Emit(OpCodes.Call, typeof(Str).GetMethod("of"));
+            if (textObjects.TryGetValue(hex, out var o)) {
+                il.Emit(OpCodes.Dup);
+                il.Emit(OpCodes.Box, typeof(Str));
+                il.Emit(OpCodes.Stsfld, o);
+            }
             il.Emit(OpCodes.Stsfld, literalFields[i]);
         }
         il.Emit(OpCodes.Ret);

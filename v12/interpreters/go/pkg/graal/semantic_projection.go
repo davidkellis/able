@@ -234,7 +234,7 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 			a.dup()
 			pushMessage()
 			a.putfield("able/prog/MessageError", "message", "Ljava/lang/String;")
-			context.packFailure()
+			context.makeFailure(outcomeType(kindResult, want))
 			a.areturn()
 		} else {
 			pushMessage()
@@ -247,7 +247,7 @@ func (g *gen) semanticProjector(class string, want valType, at ast.Node, mode se
 		a.setStack([]vinfo{want.vinfo()})
 		a.locals = append([]vinfo(nil), entry...)
 		a.label(success)
-		context.packSuccess(want)
+		context.makeSuccess(outcomeType(kindResult, want))
 		a.areturn()
 	}
 	project, err := a.finish(0x0009, "project", methodDesc([]valType{fieldValueType()}, result))

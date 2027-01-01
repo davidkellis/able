@@ -162,7 +162,7 @@ func (g *gen) emitSafeMember(expr *ast.MemberAccessExpression) (valType, error) 
 	if fieldType.kind == kindFieldValue {
 		emitNilFieldValue(g.a)
 	} else {
-		g.packNil()
+		g.makeNil(result)
 	}
 	g.a.gotoLabel(done)
 	g.a.setStack(prefix)
@@ -175,7 +175,7 @@ func (g *gen) emitSafeMember(expr *ast.MemberAccessExpression) (valType, error) 
 		return valType{}, err
 	}
 	if fieldType.kind != kindOption && fieldType.kind != kindFieldValue {
-		g.packSuccess(fieldType)
+		g.makeSuccess(result)
 	}
 	g.a.gotoLabel(done)
 	g.a.setStack(append(prefix, result.vinfo()))

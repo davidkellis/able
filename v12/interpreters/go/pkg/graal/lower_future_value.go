@@ -31,9 +31,9 @@ func (g *gen) emitFutureValue(payload valType) (valType, error) {
 			if extendsError(payload) {
 				g.emitErrorOfView()
 			}
-			g.packFailure()
+			g.makeFailure(futureValueType(payload))
 		} else {
-			g.packSuccess(payload)
+			g.makeSuccess(futureValueType(payload))
 		}
 	}
 	result := append([]vinfo(nil), g.a.stack...)
@@ -41,7 +41,7 @@ func (g *gen) emitFutureValue(payload valType) (valType, error) {
 	g.a.setStack(prefix)
 	g.a.label(failed)
 	g.emitObservedError()
-	g.packFailure()
+	g.makeFailure(futureValueType(payload))
 	g.a.setStack(result)
 	g.a.label(done)
 	return futureValueType(payload), nil

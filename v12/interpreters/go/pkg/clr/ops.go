@@ -101,7 +101,7 @@ func (e *emitter) step(k int) {
 		e.test(k, e.pop(), int(op)-0x9f)
 	case op == 0xa5 || op == 0xa6:
 		b, a := e.pop(), e.pop()
-		if structType(a.typ) || structType(b.typ) {
+		if structType(a.typ) && !a.str || structType(b.typ) && !b.str {
 			e.refuse("the identity of a value")
 		}
 		name := "beq"
@@ -109,8 +109,8 @@ func (e *emitter) step(k int) {
 			name = "bne.un"
 		}
 		e.branch(e.target(k), e.next(k), func(label string) {
-			e.push(a, "")
-			e.push(b, "")
+			e.push(a, "obj")
+			e.push(b, "obj")
 			e.put(name, label)
 		})
 	case op == opIfNull || op == opIfNonNull:
@@ -144,6 +144,11 @@ func (e *emitter) step(k int) {
 		e.cast(e.l.table.class(in.Ref.Class))
 	case op == opInstanceof:
 		t := e.l.table.class(in.Ref.Class)
+		if inner := boxes[in.Ref.Class]; inner != "" {
+			t = inner
+		} else if t == "obj" && in.Ref.Class != "java/lang/Object" {
+			e.refuse("the .NET target does not know a %s", plainName(in.Ref.Class))
+		}
 		e.l.mention(t)
 		e.push(e.pop(), "obj")
 		e.put("isinst", t)
@@ -282,6 +287,14 @@ func (e *emitter) test(k int, it item, relation int) {
 }
 
 func (e *emitter) nullTest(k int, it item, null bool) {
+	if _, ok := unboxed(it.typ); ok || it.null || it.str {
+		if it.null == null {
+			e.jump(e.target(k))
+		} else {
+			e.jump(e.next(k))
+		}
+		return
+	}
 	e.branch(e.target(k), e.next(k), func(label string) {
 		name := "brtrue"
 		if null {
@@ -355,6 +368,10 @@ func (e *emitter) cast(t string) {
 	}
 	if it.null {
 		it.typ = t
+		e.have(it)
+		return
+	}
+	if _, ok := unboxed(it.typ); ok && t == "obj" {
 		e.have(it)
 		return
 	}
@@ -497,7 +514,8 @@ func (e *emitter) field(in *Insn) {
 	if e.l.manifest.Has(typ) {
 		m, ok := e.l.manifest.Field(typ, name)
 		if !ok || m.Static != static {
-			e.refuse("the .NET runtime does not have %s.%s yet", plainName(typ), name)
+			e.lack(map[bool]string{true: in.Ref.Desc, false: "V"}[value.typ == ""], "the .NET runtime does not have %s.%s yet", plainName(typ), name)
+			return
 		}
 		stored = m.Result
 	} else {
@@ -529,5 +547,9 @@ func (e *emitter) field(in *Insn) {
 		return
 	}
 	e.loaded(stored)
-	e.made(stackType(stored))
+	if t := stackType(stored); number(t) && in.Ref.Desc[0] == 'L' {
+		e.made(boxOf(stored)) // the JVM has an object
+	} else {
+		e.made(t)
+	}
 }

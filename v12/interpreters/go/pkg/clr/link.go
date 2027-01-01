@@ -3,8 +3,10 @@ package clr
 import (
 	"archive/zip"
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
+	"os"
 	"sort"
 	"strings"
 )
@@ -139,7 +141,13 @@ func (l *linker) link() ([]byte, error) {
 	for _, m := range methods {
 		e, err := l.translate(m)
 		if err != nil {
-			refused = append(refused, err.Error())
+			var lacks *Unsupported
+			if !errors.As(err, &lacks) {
+				return nil, err
+			}
+			for _, what := range lacks.What {
+				refused = append(refused, m.Key()+": "+what)
+			}
 			continue
 		}
 		code[m.Class.Name] = append(code[m.Class.Name], e)
@@ -155,7 +163,7 @@ type Unsupported struct{ What []string }
 
 func (u *Unsupported) Error() string {
 	shown, more := u.What, ""
-	if len(shown) > 5 {
+	if len(shown) > 5 && os.Getenv("ABLE_CLR_ALL") == "" {
 		shown, more = shown[:5], fmt.Sprintf("\n  and %d more", len(u.What)-5)
 	}
 	return "the .NET target cannot build this program yet:\n  " + strings.Join(shown, "\n  ") + more

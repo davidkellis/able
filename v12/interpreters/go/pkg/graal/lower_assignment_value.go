@@ -172,7 +172,7 @@ func (g *gen) emitCompletingWrite(expr *ast.AssignmentExpression) error {
 	g.a.ifBranch(0x99, done)
 	g.a.popCat1()
 	g.emitUnit()
-	g.packSuccess(unitType())
+	g.makeSuccess(outcomeType(kindResult, unitType()))
 	g.a.label(done)
 	return nil
 }

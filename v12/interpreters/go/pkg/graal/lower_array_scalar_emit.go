@@ -180,7 +180,7 @@ func (g *gen) emitScalarIndex(expr *ast.IndexExpression, value ast.Expression) (
 	}
 	g.a.setStack(prefix)
 	g.a.label(bad)
-	if err := g.emitScalarIndexError(site, expr); err != nil {
+	if err := g.emitScalarIndexError(site, valType{}, expr); err != nil {
 		return valType{}, true, err
 	}
 	result := append([]vinfo(nil), prefix...)
@@ -216,7 +216,7 @@ func (g *gen) emitScalarElement(site scalarArrayIndex, index int) {
 	}
 }
 
-func (g *gen) emitScalarIndexError(site scalarArrayIndex, at ast.Node) error {
+func (g *gen) emitScalarIndexError(site scalarArrayIndex, result valType, at ast.Node) error {
 	g.a.newObject(indexErrorClass)
 	g.a.dup()
 	g.a.invoke(0xb7, indexErrorClass, "<init>", "()V", true)
@@ -227,7 +227,7 @@ func (g *gen) emitScalarIndexError(site scalarArrayIndex, at ast.Node) error {
 	g.a.lconst(int64(len(site.array.literal.Elements)))
 	g.a.putfield(indexErrorClass, "length", "J")
 	if site.outcome {
-		g.packFailure()
+		g.makeFailure(result)
 		return nil
 	}
 	if site.propagate {

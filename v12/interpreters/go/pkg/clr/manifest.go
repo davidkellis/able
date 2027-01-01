@@ -67,6 +67,10 @@ func with(t, elem string) string {
 	return strings.ReplaceAll(t, "(T)", "("+elem+")")
 }
 
+// anyInteger is an argument of a host function: the library declares an integer
+// of less than 64 bits as that, and a call says i64 for every one.
+const anyInteger = "integer"
+
 // Method finds a method of the runtime for a call. Instance methods may be
 // static ones there that take the object first.
 func (m *Manifest) Method(t, name string, static bool, args []string) (Member, bool) {
@@ -91,6 +95,8 @@ func (m *Manifest) Method(t, name string, static bool, args []string) (Member, b
 			params[i] = p
 			s, h := stackType(p), stackType(have[i])
 			switch {
+			case have[i] == anyInteger && (s == "i4" || s == "i8"):
+				score += 2
 			case c.Params[i] != "T" && (p == "bool") != (have[i] == "bool") && number(s):
 				score = -1000
 			case s == h:

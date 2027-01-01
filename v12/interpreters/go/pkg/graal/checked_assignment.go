@@ -77,7 +77,7 @@ func (g *gen) assignmentConverter(class string, want valType) ([]byte, error) {
 		if err := context.coerceFieldAssignment(want); err != nil {
 			return nil, err
 		}
-		context.packSuccess(want)
+		context.makeSuccess(outcomeType(kindResult, want))
 	} else if err := context.projectSemanticMode(want, nil, projectionAssignmentOutcome); err != nil {
 		return nil, err
 	}
@@ -93,7 +93,7 @@ func (g *gen) assignmentConverter(class string, want valType) ([]byte, error) {
 	a.dup()
 	a.aload(context.scratchRef)
 	a.putfield("able/prog/MessageError", "message", "Ljava/lang/String;")
-	context.packFailure()
+	context.makeFailure(outcomeType(kindResult, want))
 	a.areturn()
 	a.handlers = append(a.handlers, exRange{start: start, end: end, handler: failed, catch: assignmentMismatchClass})
 	method, err := a.finish(0x0009, "convert", methodDesc([]valType{fieldValueType()}, outcomeType(kindResult, want)))

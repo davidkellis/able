@@ -145,13 +145,13 @@ func (g *gen) emitHashWordLookup(call *ast.FunctionCall, bridge hashBridge, read
 		prefix := append([]vinfo(nil), g.a.stack...)
 		value := *bridge.ret.elem
 		g.a.invoke(0xb8, hashStorageClass, reader, "("+hashDataDesc+"I)"+value.descriptor(), false)
-		g.packSuccess(value)
+		g.makeSuccess(outcomeType(kindOption, value))
 		g.a.gotoLabel(done)
 		g.a.setStack(prefix)
 		g.a.label(missing)
 		g.a.popInt()
 		g.a.popCat1()
-		g.packNil()
+		g.makeNil(bridge.ret)
 		g.a.label(done)
 		return bridge.ret, nil
 	})
@@ -170,11 +170,11 @@ func (g *gen) emitHashLookupValue(value valType) {
 	g.a.branch(0xa5, missing) // if_acmpeq
 	g.a.aload(g.scratchObj)
 	g.unbox(value)
-	g.packSuccess(value)
+	g.makeSuccess(outcomeType(kindOption, value))
 	g.a.gotoLabel(done)
 	g.a.setStack(prefix)
 	g.a.label(missing)
-	g.packNil()
+	g.makeNil(outcomeType(kindOption, value))
 	g.a.label(done)
 }
 

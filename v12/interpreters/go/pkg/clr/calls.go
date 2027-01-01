@@ -34,7 +34,7 @@ func (e *emitter) invoke(k int, in *Insn) {
 			return
 		}
 	}
-	if static && e.operation(in, args) {
+	if static && e.operation(in, args) || e.boxing(in, args) {
 		return
 	}
 	if in.Ref.Class == netArray || in.Op == opInvokeVirtual && arrayClass(in.Ref.Class) {
@@ -52,7 +52,15 @@ func (e *emitter) invoke(k int, in *Insn) {
 	}
 	target := e.l.program.Find(in.Ref)
 	if target == nil {
-		e.refuse("a call of %s, which the program does not have", in.Ref.Name)
+		// The JVM fails when it comes here; only methods that nothing calls do.
+		e.push(item{typ: "str", str: true, text: in.Ref.Name}, "str")
+		e.callRuntime("C:able/net/Ops", "noMethod", true, []string{"str"})
+		if _, result := splitDesc(in.Ref.Desc); result != "V" {
+			typ := e.l.table.desc(result)
+			e.putLocal("ldloc", "zero:"+typ, typ)
+			e.made(typ)
+		}
+		return
 	}
 	params, result := e.l.table.signature(target.Class.Name, target.Name, target.Desc)
 	owner := "C:" + class
@@ -104,26 +112,37 @@ func (e *emitter) runtimeCall(typ, helpers, name string, static bool, args []ite
 			types[at] = e.l.table.desc(desc)
 			if desc == "Z" {
 				types[at] = "bool"
+			} else if desc == "J" && strings.HasPrefix(typ, "C:able/host/") {
+				types[at] = anyInteger
 			}
 		}
 	}
-	rest := types
-	if !static {
-		rest = types[1:]
-	}
-	m, ok := e.l.manifest.Method(typ, name, static, rest)
-	if !ok && helpers != "" {
-		m, ok = e.l.manifest.Method(helpers, name, true, types)
+	var m Member
+	ok := false
+	for _, types := range without(types) {
+		rest := types
+		if !static {
+			rest = types[1:]
+		}
+		m, ok = e.l.manifest.Method(typ, name, static, rest)
+		if !ok && helpers != "" {
+			m, ok = e.l.manifest.Method(helpers, name, true, types)
+		}
+		if ok {
+			break
+		}
 	}
 	if !ok {
 		if helpers == "" {
 			helpers = typ
 		}
-		e.refuse("the .NET runtime does not have %s.%s yet", plainName(helpers), name)
+		e.lack(result, "the .NET runtime does not have %s.%s%s yet", plainName(helpers), name, desc)
+		return
 	}
 	if want, have := stackType(e.l.table.desc(result)), stackType(m.Result); number(want) != number(have) || (want == "void") != (have == "void") ||
 		want != have && (structType(want) || structType(have)) || floats(want) != floats(have) {
-		e.refuse("the .NET runtime's %s.%s returns %s, not %s", plainName(typ), name, have, want)
+		e.lack(result, "the .NET runtime's %s.%s returns %s, not %s", plainName(typ), name, have, want)
+		return
 	}
 	e.l.mention(typ)
 	how := "call"
@@ -145,18 +164,11 @@ func (e *emitter) runtimeCall(typ, helpers, name string, static bool, args []ite
 func (e *emitter) construct(in *Insn, object item, args []item) {
 	if in.Ref.Class == outcome && len(args) == 0 {
 		// Without anything in it: what every ?T and !T starts as.
-		for i := range e.stack {
-			if s := &e.stack[i]; s.form == inNew && s.n == object.n {
-				*s = item{typ: "null", null: true}
-			}
-		}
+		e.constructed(object, item{typ: "null", null: true})
 		return
 	}
 	typ := e.l.table.class(in.Ref.Class)
-	if object.form != inNew {
-		if in.Ref.Class != "java/lang/Object" || len(args) != 0 {
-			e.refuse("a class above %s", e.m.Class.Name)
-		}
+	if object.form != inNew && in.Ref.Class == "java/lang/Object" {
 		e.push(object, "")
 		e.put("call", "obj <init> instance void")
 		return
@@ -169,25 +181,40 @@ func (e *emitter) construct(in *Insn, object item, args []item) {
 		}
 		found, ok := e.l.manifest.Method(typ, "<init>", false, types)
 		if !ok {
-			e.refuse("the .NET runtime cannot make a %s like this yet", plainName(typ))
+			e.lack("V", "the .NET runtime cannot make a %s%s yet", plainName(typ), in.Ref.Desc)
+			e.constructed(object, item{typ: typ})
+			return
 		}
 		m = found
 	} else {
 		if !e.l.emitted(in.Ref.Class) {
-			e.refuse("the .NET runtime does not have %s yet", plainName(typ))
+			e.lack("V", "the .NET runtime does not have %s%s yet", plainName(typ), in.Ref.Desc)
+			e.constructed(object, item{typ: typ})
+			return
 		}
 		params, _ := e.l.table.signature(in.Ref.Class, "<init>", in.Ref.Desc)
 		m = Member{Type: typ, Name: "<init>", Result: "void", Params: params}
 	}
 	e.l.mention(typ)
+	if object.form != inNew {
+		e.push(object, typ) // another constructor of this object
+	}
 	for i, a := range args {
 		e.pushStored(a, m.Params[i])
 	}
+	if object.form != inNew {
+		e.putCall("call", m)
+		return
+	}
 	e.putCall("newobj", m)
-	t := e.temp(typ)
+	e.constructed(object, e.temp(typ))
+}
+
+// constructed puts a value where the new object is on the stack.
+func (e *emitter) constructed(object, value item) {
 	for i := range e.stack {
 		if s := &e.stack[i]; s.form == inNew && s.n == object.n {
-			*s = t
+			*s = value
 		}
 	}
 }
@@ -212,11 +239,6 @@ func (e *emitter) operation(in *Insn, args []item) bool {
 		switch name {
 		case "compareUnsigned":
 			e.compare(args[0], args[1], join(args[0].typ, args[1].typ), true, 0)
-			return true
-		case "valueOf":
-			e.push(args[0], "i8")
-			e.put("box", "i8")
-			e.made("obj")
 			return true
 		}
 	case javaMath:

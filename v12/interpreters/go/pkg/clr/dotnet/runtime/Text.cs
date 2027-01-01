@@ -9,6 +9,9 @@ namespace able.net {
         public Str(byte[] data, int start, int length) { this.data = data; this.start = start; this.length = length; }
         public Str(byte[] data) : this(data, 0, data.Length) { }
         public static Str of(string text) => new(Encoding.UTF8.GetBytes(text));
+        /** A part of it, which is a character's first byte to another's last. */
+        public Str part(int from, int count) => new(data, start + from, count);
+        internal StringRuneEnumeration runes() => new(this);
         public ReadOnlySpan<byte> bytes => new(data, start, length);
         public bool Equals(Str other) => bytes.SequenceEqual(other.bytes) && data == null == (other.data == null);
         public override bool Equals(object other) => other is Str s && Equals(s);
@@ -16,11 +19,25 @@ namespace able.net {
         public override string ToString() => data == null ? "null" : Encoding.UTF8.GetString(bytes);
     }
 
+    /** The characters of a text. */
+    struct StringRuneEnumeration(Str text) {
+        readonly Str text = text; int at; Rune current;
+        public readonly StringRuneEnumeration GetEnumerator() => this;
+        public readonly Rune Current => current;
+        public bool MoveNext() {
+            if (at >= text.length) return false;
+            Rune.DecodeFromUtf8(text.bytes[at..], out current, out int n);
+            at += n;
+            return true;
+        }
+    }
+
     /** What translated code needs besides instructions. */
     public static class Ops {
         public static object box(Str s) => s.data == null ? null : s;
         public static Str unbox(object o) => o == null ? default : (Str)o;
         public static bool present(Str s) => s.data != null;
+        public static void noMethod(Str name) => throw new MissingMethodException(name.ToString());
 
         public static int compare(int a, int b) => a < b ? -1 : a == b ? 0 : 1;
         public static int compare(long a, long b) => a < b ? -1 : a == b ? 0 : 1;
@@ -46,6 +63,7 @@ namespace able.net {
             if (value < min || value > max) throw new OverflowException();
             return value;
         }
+        public static long check(long value, int bits, bool unsigned) => check(value, bits, unsigned ? 1 : 0);
 
         public static Str text(long value) => Str.of(value.ToString(System.Globalization.CultureInfo.InvariantCulture));
         /** Of a bool. */
@@ -70,6 +88,11 @@ namespace able.net {
 namespace able.prog {
     using able.net;
     public static class UnicodeFold {
+        public static long fromCodepoint(long value) {
+            if (value < 0 || value > 0x10ffff) throw new KernelFailure(Str.of("StringEncodingError"), Str.of("codepoint must be within Unicode range 0..0x10FFFF"));
+            if (value >= 0xd800 && value <= 0xdfff) throw new KernelFailure(Str.of("StringEncodingError"), Str.of("invalid Unicode codepoint " + value));
+            return value;
+        }
         /** The String of valid UTF-8 bytes. */
         public static Str decode(byte[] bytes, int size) {
             int bad = System.Text.Unicode.Utf8.IsValid(bytes.AsSpan(0, size)) ? -1 : 0;
@@ -78,27 +101,5 @@ namespace able.prog {
             while (Rune.DecodeFromUtf8(left, out _, out int used) == System.Buffers.OperationStatus.Done) { left = left[used..]; bad += used; }
             throw new KernelFailure(Str.of("StringEncodingError"), Str.of("invalid UTF-8 at byte " + bad));
         }
-    }
-}
-
-namespace java.nio.charset {
-    public sealed class Charset { }
-    public static class StandardCharsets { public static readonly Charset UTF_8 = new(); }
-}
-
-namespace java.lang {
-    using able.net;
-    /** Methods of java.lang.String, for an Able String. */
-    public static class String {
-        public static bool equals(Str self, Str other) => self.Equals(other);
-        public static bool equals(Str self, object other) => other is Str s && self.Equals(s);
-        public static byte[] getBytes(Str self, java.nio.charset.Charset _) => self.bytes.ToArray();
-    }
-    /** Collects a text in UTF-8. */
-    public sealed class StringBuilder {
-        readonly System.Text.StringBuilder text = new();
-        public StringBuilder append(Str s) { text.Append(s.ToString()); return this; }
-        public StringBuilder append(long n) { text.Append(n); return this; }
-        public Str toString() => Str.of(text.ToString());
     }
 }

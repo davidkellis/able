@@ -206,7 +206,7 @@ func (g *gen) emitSafeMemberCall(plan *safeMemberCallPlan) (valType, error) {
 			g.a.aconstNull()
 			g.a.checkcast("java/lang/Object")
 		} else {
-			g.packNil()
+			g.makeNil(result)
 		}
 		g.a.gotoLabel(done)
 		g.a.setStack(prefix)
@@ -225,7 +225,7 @@ func (g *gen) emitSafeMemberCall(plan *safeMemberCallPlan) (valType, error) {
 		return value, nil
 	}
 	if value.kind != kindNever && value.kind != kindOption {
-		g.packSuccess(value)
+		g.makeSuccess(outcomeType(kindOption, value))
 	}
 	if plan.optional {
 		if value.kind != kindNever {

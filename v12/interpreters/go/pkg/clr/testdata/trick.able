@@ -1,0 +1,31 @@
+struct Holder { xs: Array i32 }
+struct Pair { a: Holder, b: Holder }
+fn grow(h: Holder) -> void { i := 0; while i < 50 { h.xs.push(i); i = i + 1 } }
+fn swap_list(h: Holder) -> void { h.xs = [7, 7, 7, 7, 7, 7, 7, 7, 7, 7] }
+## a field's list is replaced in the middle
+fn replaced(h: Holder) -> i32 { s := 0; i := 0; while i < 8 { if i == 4 { swap_list(h) }; s = s + (h.xs.get(i) or { -1 }); i = i + 1 }; s }
+## the same list under two names, one grows it (new storage), then writes through the other
+fn two_names(xs: Array i32, ys: Array i32) -> i32 { s := 0; i := 0; while i < 4 { xs.push(100 + i); ys[i] = 1000 + i; s = s + xs.read_slot(i); i = i + 1 }; s }
+## a lambda changes it
+fn by_lambda() -> i32 { xs := [1, 2, 3, 4, 5, 6]; f := { => { xs.pop(); xs.pop(); nil } }; s := 0; i := 0; while i < 6 { if i == 2 { f() }; s = s * 3 + (xs.get(i) or { 9 }); i = i + 1 }; s }
+## shortened: the index test must see the new size
+fn shortened(xs: Array i32) -> i32 { hits := 0; i := 0; while i < 10 { if xs.get(i) != nil { hits = hits + 1 }; if i == 3 { xs.clear() }; i = i + 1 }; hits }
+## two fields hold one list
+fn shared(p: Pair) -> i32 { s := 0; i := 0; while i < 6 { s = s * 2 + (p.a.xs.get(i) or { 5 }); if i == 1 { grow(p.b) }; if i == 2 { p.b.xs[3] = 77 }; i = i + 1 }; s }
+## the size is read in the condition while the body grows
+fn grows_itself() -> i64 { xs := [1]; i: i64 := 0; while i < xs.len() && i < 5000 { xs.push(1); i = i + 1 }; xs.len() }
+## writes at the end
+fn at_end() -> i32 { xs: Array i32 := []; i := 0; while i < 20 { xs.push(0); xs[i] = i * i; i = i + 1 }; s := 0; i = 0; while i < 20 { s = s + xs.read_slot(i); i = i + 1 }; s }
+## an index that is right once and wrong later
+fn index_changes(xs: Array i32) -> i32 { s := 0; i := 0; while i < 5 { s = s + xs.read_slot(i); j := i + 3; s = s + (xs.get(j) or { 1000 }); i = i + 1 }; s }
+fn negative(xs: Array i32) -> i32 { s := 0; i := 3; loop { s = s * 10 + (xs.get(i) or { 8 }); i = i - 1; if i < -3 { break } }; s }
+fn inner(rows: Array (Array i32)) -> i32 { s := 0; r := 0; while r < 3 { c := 0; while c < 4 { s = s + rows.read_slot(r).read_slot(c); if c == 1 && r == 1 { rows[1] = [50, 50, 50, 50] }; c = c + 1 }; r = r + 1 }; s }
+fn main() -> void {
+  print(replaced(Holder { xs: [1, 2, 3, 4, 5, 6, 7, 8] }))
+  one := [1, 2, 3, 4]; print(two_names(one, one)); print(two_names([1, 2, 3, 4], [1, 2, 3, 4]))
+  print(by_lambda()); print(shortened([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]))
+  h := Holder { xs: [1, 2, 3, 4, 5, 6] }; print(shared(Pair { a: h, b: h }))
+  ys := [1, 2, 3, 4, 5, 6]; print(shared(Pair { a: Holder { xs: ys }, b: Holder { xs: ys } }))
+  print(grows_itself()); print(at_end()); print(index_changes([1, 2, 3, 4, 5, 6])); print(negative([1, 2, 3, 4]))
+  print(inner([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]))
+}

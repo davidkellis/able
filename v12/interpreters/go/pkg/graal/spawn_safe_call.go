@@ -164,7 +164,7 @@ func (g *gen) emitSafeSpawnCall(plan *safeSpawnCallPlan) error {
 				return err
 			}
 		} else {
-			g.packNil()
+			g.makeNil(plan.result)
 		}
 		g.store(plan.nil.slot, plan.nil.typ)
 		if err := g.launchSpawn(spawnSite{result: true, inline: true, argc: 1,

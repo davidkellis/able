@@ -15,6 +15,7 @@ import (
 //	res(T) opt(T)       a !T and a ?T
 //	[]T                 a .NET array
 //	&T                  a place inside one
+//	box:T               a number of which the source has an object (boxes.go)
 //	null                the constant, until it is used as something
 //
 // An integer is an i4 when it is known to fit, whatever its Able type, and an
@@ -221,6 +222,8 @@ func join(a, b string) string {
 		return a
 	case a == "" || b == "":
 		return ""
+	case strings.HasPrefix(a, boxPrefix) || strings.HasPrefix(b, boxPrefix):
+		return joinBoxes(a, b)
 	case a == "null" && !number(b):
 		return b
 	case b == "null" && !number(a):
