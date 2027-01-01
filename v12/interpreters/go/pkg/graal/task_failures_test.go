@@ -64,7 +64,7 @@ fn start() -> void { spawn divide(0) }")!!
 func TestUnaskedFailuresAreReportedOnce(t *testing.T) {
 	source := taskFailureError + `fn main() -> void {
   asked: Array (Future i64) := []
-  for i in 0...500 { spawn lose(`+"`alone ${i}`"+`); asked.push(spawn lose("asked")) }
+  for i in 0...500 { spawn lose(` + "`alone ${i}`" + `); asked.push(spawn lose("asked")) }
   for task in asked { task.value() or { 0 } }
   future_flush()
 }`
