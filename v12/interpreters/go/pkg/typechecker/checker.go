@@ -20,6 +20,8 @@ type Checker struct {
 	moduleEnv              *Environment
 	nodeOrigins            map[ast.Node]string
 	returnTypeStack        []Type
+	receiverless           string                             // the method being checked (advice.go)
+	voidBindings           map[string]ast.Expression          // names declared with a void value (advice.go)
 	propagatedFailureStack []failureFrame                     // context.go
 	taskBodyDepth          int                                // spawn and iterator bodies
 	generatorFrame         int                                // len(returnTypeStack)+1 directly inside a generator body

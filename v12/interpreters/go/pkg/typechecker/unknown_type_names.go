@@ -64,9 +64,9 @@ func unknownTypeMessage(env *Environment, params []string, name string, owner ty
 	}
 	if strings.HasPrefix(name, "(") {
 		if strings.Contains(name, ",") {
-			return fmt.Sprintf("typechecker: %s is no type; declare a struct, or use `Pair A B` for two values", name)
+			return fmt.Sprintf("typechecker: %s is not a type; declare a struct, or use `Pair A B` for two values", name)
 		}
-		return fmt.Sprintf("typechecker: %s is no type; the type without a value is `void`", name)
+		return fmt.Sprintf("typechecker: %s is not a type; the type without a value is `void`", name)
 	}
 	message := fmt.Sprintf("typechecker: unknown type '%s'", name)
 	if hint := packageHint(env, name); hint != "" {

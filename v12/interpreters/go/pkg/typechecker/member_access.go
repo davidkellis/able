@@ -180,7 +180,7 @@ func (c *Checker) checkMemberOf(env *Environment, expr *ast.MemberAccessExpressi
 			return diags, final
 		}
 		diags = append(diags, Diagnostic{
-			Message: c.missingMemberMessage(objectType, ty.StructName, memberName),
+			Message: c.missingMemberMessage(expr.Object, objectType, ty.StructName, memberName),
 			Node:    expr,
 		})
 	case StructInstanceType:
@@ -256,7 +256,7 @@ func (c *Checker) checkMemberOf(env *Environment, expr *ast.MemberAccessExpressi
 			return diags, final
 		}
 		diags = append(diags, Diagnostic{
-			Message: c.missingMemberMessage(objectType, ty.StructName, memberName),
+			Message: c.missingMemberMessage(expr.Object, objectType, ty.StructName, memberName),
 			Node:    expr,
 		})
 	case ArrayType:

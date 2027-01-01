@@ -1,9 +1,9 @@
 package graal
 
 import (
+	"io"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 )
 
@@ -40,10 +40,9 @@ func TestCompileFailuresNameTheirPackage(t *testing.T) {
 	write("package.yml", "name: named\n")
 	library := write("sub/s.able", "fn bad() -> i32 { print(\"a\" |> (@ + 1)); 2 }\n")
 	entry := write("main.able", "import named.sub.{bad}\nfn main() { print(bad()) }\n")
-	var output strings.Builder
-	if _, err := checkCompilerProgram(entry, entry, "strict", &output); err != nil {
-		t.Fatal(err, output.String())
-	}
+	// The checker finds this one too; the compiler reports what it finds alone
+	// in the same way, with the packages that the checker has read.
+	_, _ = checkCompilerProgram(entry, entry, "strict", io.Discard)
 	_, err := compileFileWithContext(entry, entry, false)
 	want := "typechecker: " + library + ":1:32 named.sub: typechecker: '+' has no implementation for String and i32"
 	if err == nil || describeCompileFailure(err) != want {

@@ -53,7 +53,7 @@ func (c *Checker) checkPropagationReturn(expr *ast.PropagationExpression, operan
 		if inferred {
 			c.notePropagatedFailure(typ)
 		} else if !c.propagatedFailureFits(typ, expected, map[string]bool{}) {
-			diags = append(diags, Diagnostic{Node: expr, Message: fmt.Sprintf("typechecker: enclosing return type %s must accept propagated %s", typeName(expected), typeName(typ))})
+			diags = append(diags, Diagnostic{Node: expr, Message: fmt.Sprintf("typechecker: enclosing return type %s must accept propagated %s", typeName(expected), typeName(typ)) + propagationAdvice})
 		}
 	}
 	visit(operand)

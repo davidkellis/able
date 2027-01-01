@@ -203,7 +203,8 @@ func argumentParameter(callee Type, index int) Type {
 	return nil
 }
 
-// argumentExpectsFunction reports a function-typed parameter at index. An
+// argumentExpectsFunction reports a parameter at index that is a function or
+// has the bound Apply. An
 // overloaded callee supplies it only when every candidate of this arity has
 // the same parameter type there (spec 7.7).
 func argumentExpectsFunction(callee Type, args, index int) bool {
@@ -395,8 +396,5 @@ func (c *Checker) checkPlaceholderCallArity(env *Environment, call *ast.Function
 	if accepts < 0 || len(call.Arguments) <= accepts {
 		return nil
 	}
-	return []Diagnostic{{
-		Message: fmt.Sprintf("typechecker: function expects %d arguments, got %d", accepts, len(call.Arguments)),
-		Node:    call,
-	}}
+	return []Diagnostic{c.tooManyArguments(call, accepts, len(call.Arguments))}
 }

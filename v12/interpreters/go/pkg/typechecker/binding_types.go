@@ -68,6 +68,7 @@ func (c *Checker) bindingTypeDiagnostics(s *ast.AssignmentExpression, value, bin
 		}
 		return nil
 	}
+	c.noteVoidBinding(ident.Name, s.Right, value)
 	// Only a literal `nil`: a computed value typed nil may be one whose other
 	// cases the checker could not type.
 	if _, literal := s.Right.(*ast.NilLiteral); literal {

@@ -25,9 +25,14 @@ func (c *Checker) checkMethodBodies(env *Environment, defs []*ast.FunctionDefini
 		bodyEnv := env.Extend()
 		sig = bindShorthandSelf(bodyEnv, def, sig)
 		mark := len(c.pendingLocals)
+		c.receiverless = ""
+		if def.ID != nil {
+			c.receiverless = def.ID.Name
+		}
 		c.pushFunctionGenericContext(def)
 		diags = append(diags, c.checkFunctionBodyWithSignature(nil, bodyEnv, def, sig)...)
 		c.popFunctionGenericContext()
+		c.receiverless = ""
 		diags = append(diags, c.undeterminedLocalDiagnostics(mark)...)
 	}
 	return diags
