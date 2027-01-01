@@ -14,6 +14,7 @@ import (
 var kernelScopeTypeNames = []string{
 	"DivisionByZeroError", "OverflowError", "ShiftOutOfRangeError", "RangeError",
 	"Span", "ParseError", "UnwrapError", "MatchError", "IndexError",
+	"Failure",
 	"IteratorEnd", "Indexed", "Pair", "Partition", "MapEntry", "ArrayIterator",
 	"I32RangeIterator", "MapAdapter", "FilterAdapter", "FilterMapAdapter",
 	"TakeAdapter", "DropAdapter", "TakeWhileAdapter", "DropWhileAdapter",

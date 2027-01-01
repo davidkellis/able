@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"bytes"
 	"fmt"
 
 	sitter "github.com/tree-sitter/go-tree-sitter"
@@ -17,6 +18,9 @@ func (ctx *parseContext) parseTypeReceiver(node *sitter.Node) (ast.Expression, e
 		operand = parent
 	}
 	if next := operand.NextNamedSibling(); next == nil || nodeKind(next) != "member_access" {
+		if bytes.IndexByte(ctx.source[node.StartByte():node.EndByte()], ',') >= 0 {
+			return nil, wrapParseError(node, fmt.Errorf("parser: %s", tupleAdvice))
+		}
 		return nil, wrapParseError(node, fmt.Errorf("parser: a type is not a value; name a member of it, as in `(Array i32).new()`"))
 	}
 	var typ ast.TypeExpression

@@ -70,7 +70,7 @@ func TestGenericAnonymousConstraintsAndArityAreChecked(t *testing.T) {
 	for _, tc := range []struct{ source, diagnostic string }{
 		{`interface Show {fn show(self:Self)->String};fn main() {f:=fn<T:Show>(x:T)->T {x};f(7)}`, "does not implement"},
 		{`fn main() {f:=fn<T>(x:T)->T {x};f<i64,String>(7)}`, "type arguments"},
-		{`fn main() {f:=fn<T>(x:T)->T {x};f(1,2)}`, "expects 1 arguments"},
+		{`fn main() {f:=fn<T>(x:T)->T {x};f(1,2)}`, "expects 1 argument"},
 		{`fn main() {f:=fn<T>(x:T)->String {"x"};g:(i32)->i32:=f;g(1)}`, "callable context"},
 	} {
 		if _, err := compileSource("generic_reject.able", []byte(tc.source)); err == nil || !strings.Contains(err.Error(), tc.diagnostic) {

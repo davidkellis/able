@@ -39,7 +39,7 @@ func (g *gen) groupArgumentContexts(call *ast.FunctionCall) []valType {
 		if candidate == nil || candidate.fn == nil || !arityAccepts(candidate.fn.Params, len(call.Arguments)) {
 			continue
 		}
-		lists = append(lists, candidate.fn.Params)
+		lists = append(lists, appliedParameters(candidate.fn.Params, candidate.fn.GenericParams, candidate.fn.WhereClause))
 		only = candidate
 	}
 	contexts := callableParameterContexts(lists, len(call.Arguments), 0)
@@ -111,7 +111,7 @@ func interfaceMethodContexts(methods []ifaceMethod, name string, args int) ([]va
 	var only ifaceMethod
 	for _, method := range methods {
 		if method.sig != nil && len(method.sig.Params) == args+1 {
-			lists = append(lists, method.sig.Params)
+			lists = append(lists, appliedParameters(method.sig.Params, method.sig.GenericParams, method.sig.WhereClause))
 			only = method
 		}
 	}

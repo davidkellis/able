@@ -3,6 +3,7 @@ package typechecker
 import (
 	"fmt"
 	"math/big"
+	"strings"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -150,6 +151,8 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 		}
 		if note := placeholderCallNote(expr.Left) + placeholderCallNote(expr.Right); note != "" && len(diags) != 0 {
 			diags[0].Message += note
+		} else if len(diags) != 0 && expr.Operator != "&&" && expr.Operator != "||" && !strings.Contains(diags[0].Message, "; add `import") {
+			diags[0].Message += c.operandAdvice(expr, leftType, rightType)
 		}
 	}
 	return diags, result

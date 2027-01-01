@@ -13,6 +13,7 @@ func runTest(args []string, execMode interpreterMode) int {
 		fmt.Print(testclipkg.Usage)
 		return 0
 	}
+	args, locked := takeLocked(args)
 	config, err := parseTestArguments(args)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "able test: %v\n", err)
@@ -35,6 +36,11 @@ func runTest(args []string, execMode interpreterMode) int {
 		message, status := config.NoTests(false)
 		fmt.Fprintln(os.Stderr, message)
 		return status
+	}
+
+	if err := readyProjects(testFiles, locked); err != nil {
+		fmt.Fprintf(os.Stderr, "able test: %v\n", err)
+		return 2
 	}
 
 	if config.Compiled && !config.ListOnly && !config.DryRun {

@@ -64,7 +64,7 @@ fn main() -> void {
 	if err != nil {
 		t.Fatalf("LoadLockfile: %v", err)
 	}
-	if len(lock.Packages) != 3 {
+	if len(lock.Packages) != 1 {
 		t.Fatalf("lock packages unexpected: %#v", lock.Packages)
 	}
 	pkg := requireLockedPackage(t, lock.Packages, "util")
@@ -75,7 +75,6 @@ fn main() -> void {
 	if pkg.Source != expectedSource {
 		t.Fatalf("pkg.Source = %q, want %q", pkg.Source, expectedSource)
 	}
-	requireLockedStdlibAndKernel(t, lock.Packages)
 
 	stdout := runCLIExpectSuccess(t, "run")
 	assertOutputContainsAll(t, stdout, "util dependency")

@@ -7,9 +7,8 @@ import (
 
 func TestWriteAndLoadLockfile(t *testing.T) {
 	lock := &Lockfile{
-		Root:      "app-kit",
-		Tool:      "able-cli 0.0.0-dev",
-		Generated: "2025-01-01T00:00:00Z",
+		Root: "app-kit",
+		Tool: "able-cli 0.0.0-dev",
 		Packages: []*LockedPackage{
 			{
 				Name:     "util-strings",

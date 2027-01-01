@@ -216,6 +216,24 @@ func (g *gen) semanticIterationViews(pool *constPool, class string, typ valType,
 				a.lreturn()
 				return nil
 			})
+			if err != nil {
+				return nil, err
+			}
+			err = add("tail", "("+value+"J)"+value, 5, func(a *assembler, context *gen) error {
+				receiver(a, context)
+				context.emitOpenArraySnapshot(typ.class)
+				a.astore(4, typ.class)
+				a.aload(4)
+				a.lload(2)
+				a.aload(4)
+				a.invoke(0xb6, typ.class, "size", "()J", true)
+				a.invoke(0xb6, typ.class, "slice", "(JJ)"+typ.descriptor(), true)
+				if err := context.emitSemanticValue(typ); err != nil {
+					return err
+				}
+				a.areturn()
+				return nil
+			})
 			return methods, err
 		}
 		err := add("rangeBounds", "("+value+")[J", 2, func(a *assembler, context *gen) error {

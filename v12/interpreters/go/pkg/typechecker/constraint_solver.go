@@ -193,7 +193,11 @@ func (c *Checker) interfaceFromName(name string) interfaceResolution {
 	}
 	decl, ok := lookupTypeNameIn(c.global, name)
 	if !ok {
-		return interfaceResolution{err: fmt.Sprintf("references unknown interface '%s'", name) + similarInterfaceNote(c.global, name), name: name}
+		text := fmt.Sprintf("references unknown interface '%s'", name)
+		if !c.importsMissing { // else the name may be right, and nobody reads the message
+			text += similarInterfaceNote(c.global, name)
+		}
+		return interfaceResolution{err: text, name: name}
 	}
 	iface, args, ok := resolveInterfaceDecl(decl, nil)
 	if !ok {

@@ -1,0 +1,23 @@
+{
+  "description": "Lines that continue an expression: else, elsif, or, match, operators and members, inside brackets and below comments; .~x starts a value.",
+  "expect": {
+    "stdout": [
+      "b",
+      "2",
+      "[x, y]",
+      "z",
+      "none",
+      "1",
+      "[4, 6]",
+      "3",
+      "zero",
+      "some",
+      "true",
+      "7",
+      "[-1, -2]",
+      "-8",
+      "-6"
+    ],
+    "exit": 0
+  }
+}

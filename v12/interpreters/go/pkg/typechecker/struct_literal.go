@@ -218,8 +218,10 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 		if field.IsShorthand && valueExpr == nil && field.Name != nil {
 			valueExpr = field.Name
 		}
-		// A concrete field type is the value's expected type, so a generic
-		// constructor such as `Array.new()` takes the field's element type.
+		// The field's type is the value's expected type once the literal's
+		// arguments are known, so a generic constructor such as `Array.new()`
+		// takes the field's element type. Type parameters left in it then are
+		// those of the enclosing function.
 		var hint Type
 		if hasInfo {
 			if name != "" {
@@ -230,6 +232,7 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 			contextual := false
 			if hint != nil && len(structSubst) > 0 {
 				hint = substituteType(hint, structSubst)
+				contextual = true
 			} else if hint != nil && contextSubst != nil {
 				hint = substituteType(hint, contextSubst)
 				contextual = true

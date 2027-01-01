@@ -36,7 +36,7 @@ func runSetup(args []string) int {
 	// Download stdlib via git.
 	installer := newDependencyInstaller(nil, cacheDir)
 	installer.manifestRoot = cacheDir
-	resolved, err := installer.resolveStdlibDependency(&driver.DependencySpec{})
+	library, err := installer.findStdlib("")
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "failed to download stdlib: %v\n", err)
 		return 1
@@ -45,13 +45,8 @@ func runSetup(args []string) int {
 		fmt.Fprintln(os.Stdout, line)
 	}
 
-	stdlibPath := resolved.root
-	if resolved.pkg != nil {
-		if src := strings.TrimPrefix(resolved.pkg.Source, "path:"); src != "" {
-			stdlibPath = src
-		}
-	}
-	fmt.Fprintf(os.Stdout, "stdlib %s cached at %s\n", resolved.pkg.Version, stdlibPath)
+	stdlibPath := library.source
+	fmt.Fprintf(os.Stdout, "stdlib %s cached at %s\n", library.version, stdlibPath)
 
 	if prewarmExtern {
 		searchPaths := setupPrewarmSearchPaths(resolvePackageSrcPath(stdlibPath), kernelPath)
@@ -71,9 +66,7 @@ func runSetup(args []string) int {
 			Version: kernelVersion,
 			Source:  fmt.Sprintf("path:%s", kernelPath),
 		},
-	}
-	if resolved.pkg != nil {
-		markerLock.Packages = append(markerLock.Packages, resolved.pkg)
+		{Name: "able", Version: library.version, Source: fmt.Sprintf("path:%s", stdlibPath)},
 	}
 	markerPath := filepath.Join(cacheDir, "setup.lock")
 	if err := driver.WriteLockfile(markerLock, markerPath); err != nil {

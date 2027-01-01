@@ -251,7 +251,7 @@ A type expression is the syntactic representation used in the Able source code t
     *   The wildcard placeholder `_` is explicitly used in its position. See Section [4.4](#44-reserved-identifier-_-in-types).
 *   **Concrete Type:** A type expression denotes a **concrete type** if *all* of its inherent type parameters (and those of any nested types) are bound to specific types or type variables. Values can only have concrete types.
     *   Examples: `i32`, `String`, `Array bool`, `Map String (Array i32)`, `Point`, `?String`.
-*   **Polymorphic Type / Type Constructor:** A type expression denotes a **polymorphic type** (or acts as a **type constructor**) if it has one or more unbound type parameters. Type constructors are compile-time expressions, never runtime values. V12 permits them only in type-constructor aliases, explicit interface self patterns, and the matching implementation targets described in §§4.1.7 and 10.2.3. They are not ordinary type arguments. Interface-typed existentials such as `Display` are concrete runtime types; `Display _` (an interface with an unbound parameter) is not a concrete type unless all its parameters are bound. When using interface names in type positions (existential/dynamic types), all interface type parameters must be fully bound. For example, `Display` is valid, `Display String` (if parameterized) is valid, but `Mappable _` is not a valid type and cannot appear in type positions.
+*   **Polymorphic Type / Type Constructor:** A type expression denotes a **polymorphic type** (or acts as a **type constructor**) if it has one or more unbound type parameters. Type constructors are compile-time expressions, never runtime values. V12 permits them only in type-constructor aliases, explicit interface self patterns, the matching implementation targets described in §§4.1.7 and 10.2.3, and as the arguments of constructor parameters (§7.1.6). They are not arguments of ordinary type parameters. Interface-typed existentials such as `Display` are concrete runtime types; `Display _` (an interface with an unbound parameter) is not a concrete type unless all its parameters are bound. When using interface names in type positions (existential/dynamic types), all interface type parameters must be fully bound. For example, `Display` is valid, `Display String` (if parameterized) is valid, but `Mappable _` is not a valid type and cannot appear in type positions.
     *   Examples:
         *   `Array` (parameter is unspecified) - represents the "Array-ness" ready to accept an element type.
         *   `Array _` (parameter explicitly unbound) - same as above.
@@ -335,6 +335,8 @@ Type constraints restrict the types that can be used for a generic type paramete
         }
         ```
 
+*   **Constructor parameters:** A parameter declared as `F _` (§7.1.6) is bounded by interfaces for constructors, and the bound leaves out the parameters that stand for the open places: `where F: Functor` for `interface Functor A for F _`. A bound may also be on an application of it: `where F i64: Display`.
+
 *   **Semantics:** The compiler enforces these constraints regardless of whether they are defined inline or in a `where` clause. If a type argument provided for a constrained parameter does not implement the required interface(s), a compile-time error occurs. Constraints allow the code within the generic scope to safely use the methods defined by the required interfaces on values of the constrained type parameter.
 
 #### 4.1.6. Subtyping and Inference (clarifications)
@@ -352,7 +354,8 @@ Type constraints restrict the types that can be used for a generic type paramete
   through the single implementation that the resulting upcast selects
   (§7.1.4, §10.3.4); this does not make implementations a subtyping relation.
   It neither generalizes a local value binding
-  nor infers a type parameter's kind from an application such as `F T`.
+  nor infers a type parameter's kind from an application such as `F T`, except
+  where a function applies its own parameter (§7.1.6).
 - Every ordinary type parameter has value-type kind: after substitution it
   denotes one fully bound type. All call-site type arguments must therefore
   resolve to concrete types. Where inference cannot bind every parameter,
@@ -387,26 +390,30 @@ Type constraints restrict the types that can be used for a generic type paramete
     fn bad_pop(xs: Array i64) -> !void { xs.pop() }          ## error: ?i64 fits no member
     ```
     The error of an indexed assignment that fails (§14.1.1) is the result when the union can hold any `Error`: `put([])` returns the `IndexError`. In a function that returns `?void` or `BadName | void` it is raised, as after an assignment in the middle of a body.
-- HKTs (higher-kinded interfaces):
-  - V12 has one higher-kinded form: an explicit interface self pattern such as
+- HKTs (type constructors as parameters):
+  - V12 has two higher-kinded forms. A function or method may declare a
+    constructor parameter, `fn add_one<F _>(x: F i32) -> F i32`, or show it by
+    its use alone (§7.1.6).
+    An interface may have an explicit self pattern such as
     `for M _` (or a multi-parameter pattern containing additional `_`
     positions). The pattern binds `M` as a compile-time constructor within
     that interface. `Self A` and `M A` may appear in its signatures, defaults,
     constraints, and matching implementation validation.
   - An implementation supplies the constructor through its bare target, as in
     `impl Mappable A for Array`. Selection from a concrete receiver fixes that
-    constructor before a call is lowered. The constructor is not inferred as
-    an ordinary call-site type argument and is not carried at runtime.
+    constructor before a call is lowered. No constructor is carried at
+    runtime.
   - A type alias may contain `_` and thereby name a compile-time constructor.
     Such an alias is not a valid parameter, field, local, or return annotation
     until every parameter is bound. A parameterized alias such as
     `type Items T = Array T` is the ordinary way to produce concrete alias
     applications.
-  - Ordinary generic parameters cannot be applied as constructors (`F T`),
-    and a bare or partially applied constructor cannot be passed as an
-    ordinary type argument. V12 has no first-class constructor values,
-    constructor-valued fields, higher-rank constructor arguments, kind
-    inference, or runtime constructor dictionaries.
+  - A parameter that a signature uses as a type of its own (`x: T`) cannot be
+    applied in it as well (`T i32`), and a bare or partially applied
+    constructor cannot be passed for it. V12 has no first-class constructor
+    values, constructor-valued fields, constructor parameters that take
+    constructors themselves (`<F (_ _)>`), or runtime constructor
+    dictionaries.
   - The only erased `_` value signatures are explicit host `extern`/kernel
     ABI declarations. They mark a deliberate dynamic host boundary and do not
     extend the source-language HKT system.
@@ -1136,7 +1143,7 @@ The wildcard `_` matches any value but does not bind it to any identifier. It's 
 Note on `_` vs `%` vs `@`:
 
 - `_` in patterns: wildcard (ignore value) — only valid in pattern positions (§5.2). Not an identifier.
-- `_` in types: unbound type parameter placeholder (§4.4). Forms a polymorphic type constructor.
+- `_` in types: unbound type parameter placeholder (§4.4). Forms a polymorphic type constructor. In the `<...>` list of a function, `F _` declares a constructor parameter (§7.1.6).
 - `%` in expressions: modulo operator (§6.3.2). No dedicated pipe-topic token exists.
 - `@`, `@n` in expressions: placeholder lambdas (§7.6.3).
 
@@ -1248,6 +1255,7 @@ Destructures instances of the built-in `Array` type.
     [existing_head, element_1] = [element_1, existing_head] ## Swap
     ```
 *   **Semantics**: Matches elements by position. A pattern without a rest matches only arrays of exactly that length; one with a rest matches arrays at least that long. Because an `Array` type does not fix its length, an array pattern is refutable unless it is `[...]` or `[...rest]`, or the value is an array literal whose element count the pattern accepts. The clauses of a `match` can cover all lengths together, as `case []` and `case [first, ...rest]` do (§8.1.2). Rest patterns must be identifiers or `_`; other forms raise `"unsupported rest pattern type"`.
+*   **Values of an open type**: Whether an interface value, such as the `Error` of a `!T`, a value of a type parameter, or a value from code loaded at run time (§6.10) is an array shows when the code runs. An array pattern tests it then: another value does not match, and the elements that it binds have no static type. Write `case xs: Array i32` where their type matters.
 *   **Mutability:** Array elements themselves are mutable (via index assignment `arr[idx] = val`). This uses the `IndexMut` protocol defined in §14.
 
 #### 5.2.6. Nested Patterns
@@ -1430,7 +1438,7 @@ Literals are the source code representation of fixed values.
         offset := 0         ## No annotation ⇒ defaults to i32 until constrained later
         ```
     *   **Operands:** An unsuffixed literal that is an operand of a binary arithmetic (`+`, `-`, `*`, `/`, `//`, `%`, `/%`), comparison (`==`, `!=`, `<`, `<=`, `>`, `>=`), bitwise (`.&`, `.|`, `.^`) or range (`..`, `...`) operator adopts the other operand's type when that type is a primitive numeric type. An integer literal adopts integer and float types. A float literal adopts only float types; next to an integer operand it keeps `f64`, and §6.3.2 makes the expression `f64`. The typed operand decides; an expected type for the whole expression does not override it.
-    *   **Operator implementations:** When the other operand has a non-primitive type `L`, the literal adopts the operand type `R` of `L`'s implementation of the operator's interface (`impl Mul R for L`, §14.1) if `L` has exactly one such implementation. If `L` has several, the literal keeps its default type (`i32` for an integer literal, `f64` for a float literal) when one of them takes that type, and otherwise the expression is ambiguous (compile-time error). `d * 3` with only `impl Mul i64 for Duration` multiplies by `3_i64`.
+    *   **Operator implementations:** When the other operand has a non-primitive type `L`, the literal adopts the operand type `R` of `L`'s implementation of the operator's interface (`impl Mul R for L`, §14.1) if `L` has exactly one such implementation. Implementations whose operand type no number has, such as a struct, do not count: with `impl Sub Date i64 for Date` and `impl Sub i64 Date for Date`, `date - 7` is the second. If several are left, the literal keeps its default type (`i32` for an integer literal, `f64` for a float literal) when one of them takes that type, and otherwise the expression is ambiguous (compile-time error). `d * 3` with only `impl Mul i64 for Duration` multiplies by `3_i64`.
     *   **Literal-only expressions:** An expression built only from unsuffixed literals, parentheses, unary `-` and the operators above is adopted as a unit: every literal in it adopts the same type as an operand would (so a float literal adopts only a float type), whether that type comes from a typed operand next to the expression or from an expected numeric type of the expression (annotation, parameter, field, return). Arithmetic on the adopted literals is ordinary typed arithmetic of that type.
     *   **Siblings:** In the results of the branches of `if`, `match`, `rescue` and `or`, the values a `loop` or `breakpoint` may give, and the elements of an array literal (and the keys or values of a map literal), an unsuffixed literal or literal-only expression adopts the type of its typed siblings when they all have the same primitive numeric type, under the same rules as operands. `if c { b } else { 0 }` and `[b, 0]` with `b: u8` are `u8` and `Array u8`.
     *   **`/%`:** Two literal-only operands take the integer type `T` of an expected `DivMod T`: `d: DivMod i64 := 9 /% 4`.
@@ -2138,6 +2146,7 @@ This section defines source comments and identifier rules.
 
 -   Newlines separate expressions/statements. Semicolons are optional and generally not used.
 -   Implicit line joining applies within open delimiters `(` `[` `{` until their closing counterpart.
+-   A line that starts with a binary operator, `.`, `?.`, `|>`, `else`, `elsif`, `or`, `rescue` or `ensure` continues the expression before it, inside brackets as well as outside. Empty lines and comments may stand between the two. A `+` or `-` continues only with a space after it (`-x` starts a new expression), and `.~x` starts a new one as well.
 
 #### Trailing Commas
 
@@ -2192,6 +2201,9 @@ methods dyn.Package {
 
   ## Evaluate Able source text in this package and return the last value (or `void`).
   fn eval(self: Self, code: String) -> !Value
+
+  ## Take this package out of the program (see "Removing a Package").
+  fn remove(self: Self) -> void
 }
 
 ## Evaluate Able source text in the implicit dynamic package "dyn.eval".
@@ -2239,6 +2251,24 @@ Package headers inside `def`:
 
 Special-form block sugar:
 -   `p.def { ... }` is sugar for passing the enclosed Able source to `p.def("...")`. The block uses normal Able grammar (braces; no special `end`).
+
+#### Removing a Package
+
+`remove()` takes a package that was made at run time out of the program, with the packages below it that were made at run time.
+
+```able
+space := dyn.package("plugins.dragon")!
+space.remove()
+```
+
+-   Its name is free. `dyn.package(name)` returns its usual `Error`, and `dyn.def_package(name)` makes a new, empty package, without the imports and variables of the old one.
+-   Objects, functions and running tasks that are still in use go on working as before, the calls between functions of the removed package included.
+-   A name bound by `dynimport`, or imported by another package loaded at run time, is looked up where it is used: after the removal that use raises the usual `Error` for a missing package, or finds the new package of that name.
+-   `def` and `eval` on the removed package object return an `Error` ("the package plugins.dragon was removed"), also when a new package has the name. Removing it again does nothing.
+-   A package that is compiled into the program cannot be removed; `remove` raises an `Error` and leaves it as it is, with what `def` has added to it.
+-   Beside other tasks, a lookup finds the package either as before the removal or as after it. A `def` that is running completes before it or returns the `Error`.
+
+**Memory.** A removed package, and a version of a function, type or implementation that a later `def` has replaced, is garbage like any other value: its memory is released once no object, function or task of it is in use. A package that is not removed stays, since its name can be looked up at any time.
 
 #### Dynamic Imports and Late Binding
 
@@ -2454,7 +2484,7 @@ fn count_keys<K, V>(m: HashMap K V) -> i64 {   ## K: Hash + Eq is implied
 
 **Kernel-resident errors (always in scope, re-exported by `able.core.errors` and `able.core.interfaces`):**
 - The `Error` interface (§11.3).
-- The standard error types the language and runtime raise (§11.3, "Standard Error Types"): `DivisionByZeroError`, `OverflowError`, `ShiftOutOfRangeError`, `RangeError`, `IndexError`, `Span`, `ParseError`, `UnwrapError`, `MatchError`.
+- The standard error types the language and runtime raise (§11.3, "Standard Error Types"): `DivisionByZeroError`, `OverflowError`, `ShiftOutOfRangeError`, `RangeError`, `IndexError`, `Span`, `ParseError`, `UnwrapError`, `MatchError`, and `Failure`, which is for programs.
 
 **Kernel-resident iteration (always in scope, re-exported by `able.core.iteration`):**
 - The `Iterator T` and `Iterable T` interfaces, `IteratorEnd`, their default methods and the adapter structs those methods return (`map`, `filter`, `take`, `zip`, ...).
@@ -2736,7 +2766,7 @@ fn Identifier[<GenericParamList>] ([ParameterList]) [-> ReturnType] [where <Cons
 
 -   **`fn`**: Keyword introducing a function definition.
 -   **`Identifier`**: The function name (e.g., `add`, `process_data`).
--   **`[<GenericParamList>]`**: Optional **comma-delimited** generic parameters and constraints enclosed in angle brackets (e.g., `<T>`, `<T: Display>`, `<A, B, C>`). Constraints can be specified inline here or in the `where` clause.
+-   **`[<GenericParamList>]`**: Optional **comma-delimited** generic parameters and constraints enclosed in angle brackets (e.g., `<T>`, `<T: Display>`, `<A, B, C>`). Constraints can be specified inline here or in the `where` clause. `F _` declares a parameter that stands for a type with an open place, such as `Array` (§7.1.6).
 -   **`([ParameterList])`**: Required parentheses enclosing the parameter list.
     -   **`ParameterList`**: Comma-separated list of parameters, each defined as `Identifier: Type` (e.g., `a: i32`, `user: User`). Type annotations are generally required unless future inference rules allow omission.
     -   May be empty: `()`.
@@ -2849,9 +2879,7 @@ fn process(x: i32) -> String {
   m := eq("a")                     ## no expected type: EqMatcher String
   ```
 - Inference is invariant and rank-1. It binds ordinary parameters to concrete
-  types only; it does not infer that an ordinary parameter is a type
-  constructor from syntax such as `F T`, and it does not pass polymorphic
-  constructors between calls.
+  types and constructor parameters to constructors (§7.1.6).
 - Annotations in value positions must be concrete. To accept values of a polymorphic family (e.g., any `Array T`), introduce a generic parameter and use it in the annotation: `fn f<T>(xs: Array T) { ... }`.
 - When inference is insufficient or ambiguous, provide explicit generics: `identity<i64>(0)`.
 - It is a compile-time error to annotate parameters, locals, or fields with unbound type constructors (e.g., `Array`, `Map String _`).
@@ -2893,6 +2921,7 @@ Able infers function-level type parameters when the signature uses free type nam
 1.  Collect every type identifier used in the parameter list, return type, and `where` clause.
 2.  Remove identifiers that refer to known types in scope (structs, aliases, interfaces, type parameters from enclosing scopes, etc.). A single letter that names a type in scope is that type.
 3.  Any remaining identifiers of the short form are treated as inferred generic parameters. The compiler synthesizes a `<...>` list in lexical order of first appearance and applies the same constraint rules as if the parameters had been declared explicitly.
+    One that is applied to arguments (`F i32`) is inferred as a constructor parameter with that many places, `<F _>` (§7.1.6).
 4.  Any other remaining identifier is a compile-time error, so that a misspelled type name never becomes a type parameter. A type parameter with a longer name must be declared: `fn first<Item>(xs: Array Item) -> ?Item`.
 
 The same rule holds wherever type parameters are inferred: in functions and methods, in the fields of a struct (§4.5.2), in the signatures of an interface and its self type pattern (§10.1.2), and in the targets and interface arguments of `methods`, `impl` and `derive` (§§9.1, 10.2.1, 10.2.6). Everywhere else, such as in union declarations, type aliases, lambdas, annotations and casts, every type name must be a type in scope or a declared type parameter, single letters included. Runtime-defined code (§6.10) follows the same rule; there a definition with an unknown type name fails with an `Error`.
@@ -2928,6 +2957,69 @@ fn pick<Item>(xs: Array Item, i: i64) -> !Item { xs[i] }
 - An unknown type name is reported with the types in scope that have a similar name: “unknown type 'Strng'; did you mean String?”. Without a similar name, the message says how to declare a type parameter.
 - If the compiler cannot infer all type arguments at call sites, it reports “cannot infer type for parameter `<T>`” just as if `<T>` had been written explicitly.
 - If an inferred name collides with a type imported into the same scope, the spec requires the author to disambiguate via explicit `<>` syntax. Implementations should point to both declarations in the error message.
+
+#### 7.1.6. Functions for Any Container (Constructor Parameters)
+
+An ordinary type parameter stands for a complete type. A **constructor parameter** stands for a type with open places, such as `Array` or `HashMap String`. With one, a function can say "the same container, with other contents":
+
+```able
+interface Functor A for F _ {
+  fn fmap<B>(self: F A, f: A -> B) -> F B
+}
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+impl Functor A for Box   { fn fmap<B>(self: Box A, f: A -> B) -> Box B { Box { value: f(self.value) } } }
+
+fn add_one(x: F i32) -> F i32 where F: Functor { x.fmap { n => n + 1 } }
+fn lengths(x: F String) -> F i64 where F: Functor { x.fmap { s => s.len_chars() } }
+
+add_one([1, 2, 3])          ## Array i32: [2, 3, 4]
+add_one(Box { value: 5 })   ## Box i32
+lengths(["a", "bcd"])       ## Array i64: [1, 3]
+## add_one(5)               ## error at this call: i32 has no open place for `F i32`
+```
+
+**Declaration.** `F _` in the `<...>` list of a function or method, with one `_` for each open place (`<F _, M _ _, T>`). As with `<T>`, what the signature shows may be left out: the places, since `F i32` has one, and the whole declaration when the name has the short form (§7.1.5). These four mean the same:
+
+```able
+fn add_one<F _: Functor>(x: F i32) -> F i32 { ... }
+fn add_one<F: Functor>(x: F i32) -> F i32 { ... }
+fn add_one<F _>(x: F i32) -> F i32 where F: Functor { ... }
+fn add_one(x: F i32) -> F i32 where F: Functor { ... }
+```
+
+In the signature and the body, `F` is applied to the same number of types everywhere, and `F i32` is then a complete type like any other: the type of a parameter, a result, a local variable or an argument (`Array (F i32)`). `F` alone is no type of a value. Structs, unions, aliases and lambdas do not declare constructor parameters.
+
+**Finding `F`.** A call finds `F` as it finds other type arguments (§7.1.4), from the arguments first and then from the expected type:
+
+-   `F X` matches a type made of a name and its arguments: a struct, a named union, an interface type such as `Iterator i32`, or a type of the kernel such as `Array i32`. An alias counts as what it stands for.
+-   The last arguments are the open places, and those before them belong to `F`: `HashMap String i32` matches `F i32` with `F = HashMap String`. Implementations divide a type the same way (`impl Functor V for HashMap K`).
+-   Each use of `F` in one call is the same constructor: with `fn join<F _>(a: F i32, b: F i32)`, an `Array i32` and a `Box i32` do not go together.
+-   The shorthands `?T` and `!T`, unnamed unions, function types and types without arguments match no constructor parameter.
+-   It can be written out as well: `add_one<Array>([1, 2])`, `add_one<HashMap String>(ages)`.
+
+**Bounds.** `where F: Functor`, or `F: Functor` in the `<...>` list (§4.1.5), asks for an implementation of `Functor` for the constructor. The parameters of the interface that stand for the open places, its last ones, are left out; the others are written: `where F: Keyed String` for `interface Keyed K A for F _`. In the body, a value of type `F X` has the methods of the bounds, with `X` in the open place, so that `fmap` with a function `X -> Y` gives an `F Y`.
+
+An implementation may ask something of the elements, as `impl Enumerable A for HashSet where A: Hash + Eq` does. That has to hold for each `F X` on which the function calls a method of the interface, and for each `F Y` that such a call gives. It is checked where `F` is known, and the error stands at the call that chose `F`: `key_lengths(a_hash_set)` names the element type that has no `Hash`. Other needs are bounds of their own: `where F: Functor, F i64: Display`.
+
+**Making a container.** A function of the interface without a receiver is called on the parameter, as on a type (§10.3.2). Its element type comes from the arguments or from the expected type:
+
+```able
+interface Monad A for M _ {
+  fn pure(value: A) -> M A
+  fn then<B>(self: M A, f: A -> M B) -> M B
+}
+
+fn sum_both(x: M i32, y: M i32) -> M i32 where M: Monad {
+  x.then { a => y.then { b => M.pure(a + b) } }
+}
+sum_both([1, 2], [10, 20])   ## [11, 21, 12, 22]
+```
+
+**Overloads.** A parameter of type `F X` is less specific than one that names the constructor (`Array X`) and more specific than a bare type parameter (§7.7).
+
+**Methods of interfaces** may declare constructor parameters too: `fn traverse<F _, B>(self: T A, f: A -> F B) -> F (T B) where F: Monad`. Such a method cannot be called on an interface value (§10.3.4), since the constructor has to be known when the program is compiled.
+
+Every call is compiled for the constructor it names, as calls of other generic functions are for their types. There is no conversion and no interface value in between.
 
 ### 7.2. Anonymous Functions and Closures
 
@@ -3337,7 +3429,7 @@ Placeholders in expression positions create anonymous functions.
     *   `@1 + @1` → `{ x => x + x }`
 *   Mixing is allowed; arity is the maximum placeholder index used:
     *   `f(@1, @2, @3)` → `{ x, y, z => f(x, y, z) }`
-*   Scope: The smallest enclosing expression that expects a function determines the lambda boundary: `items.map(@.price() * 2)` passes `{ x => x.price() * 2 }`, and in `items.map(@.tags.filter(@ > 2).len())` the inner `@ > 2` is a lambda of its own. Where no function is expected, the smallest call with a placeholder is the lambda (partial application, §7.5): `print(f(@))` prints a function. If a placeholder spans a whole block, the entire block becomes the lambda body. Parentheses may be used for clarity without changing scope.
+*   Scope: The smallest enclosing expression that expects a function determines the lambda boundary: `items.map(@.price() * 2)` passes `{ x => x.price() * 2 }`, and in `items.map(@.tags.filter(@ > 2).len())` the inner `@ > 2` is a lambda of its own. A parameter `f: F` with the bound `F: Apply A R` (§14.1.3) expects a function like one of type `A -> R`: `twice(@ + 1, 3)`. Where no function is expected, the smallest call with a placeholder is the lambda (partial application, §7.5): `print(f(@))` prints a function. If a placeholder spans a whole block, the entire block becomes the lambda body. Parentheses may be used for clarity without changing scope.
 *   Nesting: Placeholders inside an explicit lambda (`{ ... }`), iterator body, or `spawn` are scoped to that construct; they do not implicitly convert the outer expression into a placeholder lambda.
 *   Errors:
     *   Using `@`/`@n` where a named identifier is required (outside expression placeholders) is a compile-time error.
@@ -3541,6 +3633,10 @@ SubjectExpression match? { ... }  ## same clauses; need not be exhaustive
         `case _: Error` cover the open `Error` component. Enumerating concrete
         implementations never exhausts an interface, regardless of which
         implementations are visible during compilation.
+    *   A named union's own implementation: `case v: Interface` covers the
+        members of a named union `U` that itself implements the interface,
+        and that implementation serves them (§10.2.5). It does so too where
+        `U` is written in another type: `?U`, `!U`, `U | i32`.
     *   `match` must be exhaustive: it is a compile-time error when these
         coverage rules cannot prove that some clause matches every value of
         the subject's static type. Its type is the common type of its
@@ -4242,6 +4338,23 @@ interface NewInterfaceName [GenericParams] [for SelfTypePattern] = Interface1 [A
     An incompatible or under-specified composite is a compile-time error; the
     diagnostic must identify the composite, the conflicting constituent, and
     both effective self patterns.
+
+**Declaring a base's method again.** An interface that builds on others (`interface Derived ... : Base`) may declare a method of a base again, also with another result type, other parameters after the receiver, or a default body of its own.
+
+-   The new declaration replaces the base's for every type that implements `Derived`: in method calls on such a type, on a value of the type `Derived`, and in generic code bounded by `Derived`.
+-   Seen as the base, by a value of the type `Base` or in code bounded by `Base` alone, the type still has the base's method with the base's signature. Where both signatures are the same, one body serves both (§10.2.2). Where they differ, the base's method is the one that the base's implementation gives: its default body, or the one of a separate `impl Base`. If there is neither, the `impl Derived` is a compile-time error that says so.
+-   Two bases that declare a method of one name with different signatures are an error at the derived interface, unless it declares the method itself.
+-   A type that implements two interfaces with such a method by separate implementations, one of them the base of the other, uses the derived one's.
+
+`Enumerable` uses this: `map` on any `Iterable` gives an array, and on an `Enumerable` a collection of the same kind (§14.1.2).
+
+```able
+fn doubled(xs: Iterable i32) -> Array i32 { xs.map { n => n * 2 } }
+
+seen := HashSet.from([1, 2])
+seen.map { n => n * 2 }     ## a HashSet
+doubled(seen)               ## an Array: `doubled` knows only that it is an Iterable
+```
 
 **Example:**
 ```able
@@ -4991,6 +5104,7 @@ Static methods defined within an interface (those not taking `self`) are called 
     numbers := Array.unit(5)              ## Array i32, from the argument
     bytes: Array u8 := Array.unit(5)      ## Array u8, from the expected type
     ```
+*   **Constructor parameter:** In a function with `where M: Monad`, where `M` stands for a container, `M.pure(5)` is such a call on the constructor that the caller's argument fixed (§7.1.6).
 *   **Disambiguation using Named Impls:** If multiple `impl` blocks could provide the static method (e.g., `Sum` and `Product` implementing `Monoid`), use the implementation name:
     ```able
     sum_id = Sum.id()       ## Calls static 'id' from 'Sum = impl Monoid for i32'
@@ -5613,7 +5727,13 @@ impl Error for IndexError { fn message(self: Self) -> String { `index ${self.ind
 struct Span { start: i64, end: i64 }
 struct ParseError { message: String, span: Span, is_incomplete: bool }
 impl Error for ParseError { fn message(self: Self) -> String { self.message } fn cause(self: Self) -> ?Error { nil } }
+
+## For programs: an error that is only a text
+struct Failure { message: String }
+impl Error for Failure { fn message(self: Self) -> String { self.message } }
 ```
+
+The language itself never raises a `Failure`. It is in scope everywhere, like the others: `raise Failure { message: "no such user" }`. A struct of one's own is for errors that callers tell apart or that carry more than a text.
 
 `Span` offsets are measured in UTF-8 bytes (`start` inclusive, `end` exclusive). `ParseError.is_incomplete` is true when the parser detects a missing token at end-of-input (e.g., an incomplete statement).
 
@@ -6255,7 +6375,7 @@ Every key but `name` is optional. An unknown key is an error that names it.
 | `version`, `license`, `authors` | Facts about the package. |
 | `targets` | Programs by name: `count: tools/count.able`. `able run count` and `able build count` mean that file, and the first target is the one meant without a name. A project needs none: every package with a public `fn main` is a program under its package name. |
 | `dependencies` | The packages that this one needs, each under the name it is imported by. |
-| `dev_dependencies` | The same, for tests only. |
+| `dev_dependencies` | The same, for tests only: test files (`*.test.able`, `*.spec.able`) and files under the directory `tests` may import them, and the packages that depend on this one do not get them. |
 
 A dependency is a version constraint (`collections: ~>0.16.0`) or a mapping that says where the package is:
 
@@ -6265,7 +6385,22 @@ A dependency is a version constraint (`collections: ~>0.16.0`) or a mapping that
 | `github` | A repository `owner/name` on GitHub. |
 | `git` | The URL of any other Git repository. Not together with `github`. |
 | `tag`, `branch`, `rev` | The tag, branch or commit to take from the repository. Without one, `version` chooses among its tags. |
-| `path` | A directory, relative to `package.yml`, for packages that are developed together. |
+| `path` | A directory, relative to `package.yml`, for packages that are developed together. It may be a directory of the project itself, such as `lib/money`. |
+
+*   **The key is the name.** A dependency is imported by its key in `dependencies`, whatever name its own `package.yml` gives it: with `shapes: {github: someone/able-shapes}`, `import shapes`. In its own files the package keeps its own name, and two packages may use different keys for one dependency. A key cannot be the name of the project itself.
+*   **What is imported is listed.** A file may import packages of its own project, the standard library (`able`) and the packages listed in the `package.yml` of its own package, `dev_dependencies` in test files only. Any other import is a compile-time error, also when the package is there because another dependency needs it: `main.able:2:1 colors is not listed in package.yml; add it under dependencies`. A program then does not break when a dependency stops using a package. The rule holds for the files of each dependency and its own `package.yml`. A program without a `package.yml` has no dependencies.
+*   **A directory with its own `package.yml`** is a package root of its own. Its files do not belong to the project around it, which can use them as a dependency by `path` only.
+*   **One version.** A program has one version of each package. When two packages ask for the same one, its version has to satisfy both; if none does, that is an error that names them.
+
+**Lockfile.** `able deps install` and the commands below choose a version of each dependency, and of what the dependencies need, and record the choice in `package.lock` beside `package.yml`. The file belongs under version control. It means the same on every machine: a `path` is relative to it, and it holds no time, no place of a package cache and nothing about the standard library or the kernel in use. A `branch` is recorded as the commit it was at; `able deps update` takes newer versions and commits.
+
+`able run`, `check`, `build` and `test` compare the lockfile with `package.yml` first:
+
+*   If the locked versions still satisfy it, they are used, also when newer ones exist, and the file stays as it is.
+*   Otherwise, and when there is no lockfile, the dependencies are resolved again, what still fits stays, and the file is written. One line on standard error says so and why.
+*   With `--locked` the second case is an error, which names `able deps install`. That is for automatic builds, which should use what was tested. For `able run`, the option stands before the program.
+
+Locked packages that are missing from the cache are fetched in either case.
 
 ### 13.4. Importing Packages (`import`)
 
@@ -6408,7 +6543,7 @@ Typing and dynamic imports:
 -   **A missing library:** when no stdlib is selected (§13.6.3) and none is installed, every command that needs it installs it. In a terminal it asks first, `The standard library isn't installed. Install it now? [Y/n]`; Enter means yes, and the command goes on once it is installed. Without a terminal it is installed unasked, and one line on standard error says so. If the answer is no or the installation fails, for example without a network, the command ends with an error that names `able setup`. A program never runs without the library.
 -   `import able.*` always resolves against whichever canonical `able` root the loader selects. User code MUST NOT publish an `able` namespace; any root whose manifest declares `name: able` is treated as stdlib, not ordinary user code. Distinct visible `able` roots are never silently shadowed and never merged.
 -   Global resolver overrides map canonical git URLs to local package roots (persisted under `$ABLE_HOME/overrides.yml`; CLI surface: `able override add/remove/list`). Overrides are intended for development/testing and apply before remote fetch for matching git dependencies.
--   Lockfiles record the resolved stdlib version/source. Override-backed stdlib resolutions may intentionally diverge from the toolchain pin and are treated as explicit local-development opt-ins.
+-   Lockfiles do not record the stdlib (§13.3): which one is used follows from the toolchain, the constraint for `able` in `package.yml` if there is one, and the machine (§13.6.3). A manifest that names a `path` or `git` source for `able` is the exception. Override-backed stdlib resolutions may intentionally diverge from the toolchain pin and are treated as explicit local-development opt-ins.
 -   Tooling treats resolved kernel/stdlib roots as read-only inputs at runtime. Local edits rely on dependency resolution controls (lockfile pin, global override, or `ABLE_MODULE_PATHS` search roots).
 
 #### 13.6.1. Candidate `able` roots and canonicalization
@@ -6637,6 +6772,10 @@ interface Iterable T for Self {
   fn collect<C>(self: Self) -> C where C: Default + Extend T { ... }
   fn sum(self: Self) -> T where T: Numeric { self.fold(T.zero()) { total, x => total + x } }
   fn product(self: Self) -> T where T: Numeric { self.fold(T.one()) { total, x => total * x } }
+  fn map<U>(self: Self, f: T -> U) -> Array U { ... }
+  fn filter(self: Self, predicate: T -> bool) -> Array T { ... }
+  fn filter_map<U>(self: Self, f: T -> ?U) -> Array U { ... }
+  fn flat_map<U>(self: Self, f: T -> Iterable U) -> Array U { ... }
 }
 
 ## Every iterator is iterable over its remaining elements.
@@ -6673,7 +6812,19 @@ interface Enumerable A for C _ : Iterable A {
 -   Implementers may override `each` or `iterator` (or both) for efficiency. At least one must be supplied; the companion default derives the other.
 -   Operations that consume the elements (`fold`, `collect`, `sum`, `product`, and the stdlib's other terminal operations) are default methods on `Iterable`, so they are the same on collections, ranges and iterators. `collect` relies on `Default` + `Extend` to build an accumulator.
 -   `sum` and `product` combine the elements in iteration order starting from `T.zero()` or `T.one()`, so an empty iterable yields that identity: `[1, 2, 3].sum()` is `6`, and an empty `Array i64` sums to `0_i64`. Overflow raises `OverflowError`, as the operators do.
--   Collections implement `Enumerable` for eager, type-preserving transforms; call `collection.lazy()` (or `collection.iterator()`) to opt into lazy adapters.
+-   **`map`, `filter`, `filter_map` and `flat_map`** exist on everything that a `for` loop can go through. What they give depends on the most specific interface that the type has (§10.1.5, "Declaring a base's method again"):
+
+    | The type is | The result is |
+    | --- | --- |
+    | only an `Iterable`, such as a type of one's own or a range | an `Array`, at once |
+    | an `Enumerable`, such as `HashSet` | a collection of the same kind, at once |
+    | an `Iterator` | another `Iterator`, which works as it is read |
+
+    A type's own method of that name in a `methods` block comes first, as always (§9.4).
+    ```able
+    Countdown { from: 3 }.map { n => n * 2 }   ## [6, 4, 2], with no more than `impl Iterable i32 for Countdown`
+    ```
+-   Call `collection.lazy()` (or `collection.iterator()`) to opt into lazy adapters.
 -   `close()` is the public iterator lifecycle operation. Its default is an
     idempotent no-op. Resource-owning implementations override it; after a
     successful close, `next()` returns `IteratorEnd` without resuming work.
@@ -7099,10 +7250,17 @@ interface Iterable T for SelfType {
 
   ## Collects values into an accumulator defined by Default + Extend.
   fn collect<C>(self: Self) -> C where C: Default + Extend T { ... }
+
+  ## Also `filter`, `filter_map` and `flat_map`: an array, at once (§14.1.2).
+  fn map<U>(self: Self, f: T -> U) -> Array U {
+    result: Array U := []
+    for value in self { result.push(f(value)) }
+    result
+  }
 }
 ```
 
-Eager, type-preserving transforms live on `Enumerable` (HKT):
+Eager, type-preserving transforms live on `Enumerable` (HKT), which declares `map` and the others again:
 
 ```able
 interface Enumerable A for C _ : Iterable A {
@@ -7170,8 +7328,8 @@ interface Awaitable Output for SelfType {
     -   `struct RegexCompileFailure { message: String }`
 -   `struct Span { start: i64, end: i64 }` — byte offsets into the haystack (`start` inclusive, `end` exclusive). Offsets are measured in UTF-8 bytes and never exceed `String.len_bytes()`.
 -   `struct Match { matched: String, span: Span, groups: Array Group, named_groups: Map String Group }`
+    -   `found["year"]` and `found[1]` (`!String`) are the text of a group by its name and by its number, counted as in a replacement text: 1 is the first, 0 the whole match. A group that the pattern does not have, or that did not participate, is a `MissingGroupError`. `found.group(...)` takes the same and is `nil` then.
 -   `struct Group { name: ?String, value: ?String, span: ?Span }` — `span=nil` when the group did not participate in the match.
--   `union Replacement = ReplacementLiteral | ReplacementFunction`, of `struct ReplacementLiteral { value: String }` and `struct ReplacementFunction { callback: Match -> String }`; `Literal` and `Function` are short names (aliases) for the two: `Literal { value: "$1" }`
 -   `struct RegexIter` implements `(Iterator Match)` and yields successive matches against a haystack.
 -   `struct RegexSet` stores multiple compiled patterns and exposes aggregate matching APIs.
 -   `struct RegexSetMatch { pattern_index: i64, span: Span }` identifies one pattern accepted at an iterator-selected span.
@@ -7196,7 +7354,8 @@ All structs are shareable across threads/procs; compiled programs are immutable 
 | `Regex.is_match` | `fn is_match(self: Regex, haystack: String) -> bool` | Returns true if at least one match exists. |
 | `Regex.match` | `fn match(self: Regex, haystack: String) -> ?Match` | Returns the first match (if any). |
 | `Regex.find_all` | `fn find_all(self: Regex, haystack: String) -> RegexIter` | Returns an iterator over non-overlapping matches. The iterator captures a reference to the haystack to keep spans valid. |
-| `Regex.replace` | `fn replace(self: Regex, haystack: String, replacement: Replacement) -> !String` | Applies either a literal replacement (`$1`/`\k<name>` substitutions follow the RE2 rules) or a synchronous callback. The callback receives one fully populated `Match` per non-overlapping match, in search order. |
+| `Regex.replace` | `fn replace(self: Regex, haystack: String, replacement: String) -> !String` | Puts `replacement` in the place of every match, after substituting `$1` and `\k<name>` in it by the RE2 rules. |
+| `Regex.replace` | `fn replace(self: Regex, haystack: String, replacement: Match -> String) -> String` | Puts what the function returns in the place of every match. It is called synchronously with one fully populated `Match` per non-overlapping match, in search order. |
 | `Regex.split` | `fn split(self: Regex, haystack: String, limit: ?i64 = nil) -> Array String` | Splits on non-overlapping matches, preserving empty edge segments. `limit` is the maximum number of delimiter matches to consume; `nil` is unlimited. |
 | `Regex.scan` | `fn scan(self: Regex, haystack: String) -> RegexScanner` | Produces a stateful scanner when chunked processing is required. |
 | `Regex.from_builder` | `fn from_builder(builder: RegexBuilder, options: RegexOptions) -> !Regex` | Compiles the already-validated builder expression with the same options and NFA semantics as textual compilation. |

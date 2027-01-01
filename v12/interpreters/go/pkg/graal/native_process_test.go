@@ -2,7 +2,9 @@ package graal
 
 import (
 	"context"
+	"os"
 	"os/exec"
+	"strings"
 	"testing"
 	"time"
 )
@@ -57,5 +59,28 @@ fn main() {
 	output, err := exec.CommandContext(ctx, graalJava(t), "-Djdk.virtualThreadScheduler.parallelism=1", "-Djdk.virtualThreadScheduler.maxPoolSize=1", "-jar", jar).CombinedOutput()
 	if err != nil || string(output) != "97\n7\n0\n" {
 		t.Fatalf("native pipe fairness: %v: %s", err, output)
+	}
+}
+
+// A kept process and what it has started end with the program.
+func TestNativeProcessKeptEndsWithProgram(t *testing.T) {
+	source := `extern java fn start()->String {
+ var child=NativeProcess.spawn("/bin/sh",new String[]{"-c","sleep 60 & echo $$ $!; exec sleep 60"},null,null,null,null,null);
+ child.keep(1_000_000_000L);
+ return new java.io.BufferedReader(new java.io.InputStreamReader((java.io.InputStream)child.stdout)).readLine();
+}
+fn main() -> i32 {print(start());4}`
+	output, err := exec.Command(graalJava(t), "-jar", compileJar(t, "native_process_kept.able", source)).Output()
+	if exit, ok := err.(*exec.ExitError); !ok || exit.ExitCode() != 4 {
+		t.Fatalf("exit: %v: %s", err, output)
+	}
+	ids := strings.Fields(string(output))
+	if len(ids) != 2 {
+		t.Fatalf("two ids: %q", output)
+	}
+	for _, id := range ids {
+		if state, err := os.ReadFile("/proc/" + id + "/stat"); err == nil && !strings.Contains(string(state), ") Z ") {
+			t.Errorf("process %s is left: %s", id, state)
+		}
 	}
 }

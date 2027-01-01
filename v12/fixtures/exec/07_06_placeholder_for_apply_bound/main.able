@@ -1,0 +1,31 @@
+package exec_07_06_placeholder_for_apply_bound
+
+## A parameter `f: F` with the bound `F: Apply A R` expects a function, so a
+## placeholder in its argument makes that argument a function (spec 7.6.3).
+
+import able.core.interfaces.{Apply}
+
+struct Add { n: i32 }
+impl Apply i32 i32 for Add { fn apply(self: Self, x: i32) -> i32 { self.n + x } }
+
+struct Box T { value: T }
+methods Box T {
+  fn change<F, R>(self: Self, f: F) -> Box R where F: Apply T R { Box R { value: f(self.value) } }
+}
+
+fn twice<F, A>(f: F, x: A) -> A where F: Apply A A { f(f(x)) }
+fn pass<F: Apply A B, A, B>(x: A, f: F) -> B { f(x) }
+fn each(x: i32, f: i32 -> i32) -> i32 { f(x) }
+fn same_value(x: T) -> T { x }
+
+fn main() {
+  base := 10
+  print(twice(@ + 1, 3))
+  print(twice(@ * @ + base, 3))
+  print(twice({ n => n * 2 }, 3))
+  print(twice(Add { n: 4 }, 3))
+  print(twice(same_value, 3))
+  print(pass("abc", @ == "abc"))
+  print(Box { value: 4 }.change(`v${@}`).value)
+  print(each(5, twice(@ + 1, @)))
+}

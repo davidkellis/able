@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"able/interpreter-go/internal/moduleenv"
 	"able/interpreter-go/pkg/driver"
 )
 
@@ -54,7 +55,7 @@ version: 0.2.0
 	if len(logs) == 0 {
 		t.Fatalf("expected logging output for dependency resolution")
 	}
-	if len(lock.Packages) != 3 {
+	if len(lock.Packages) != 1 {
 		t.Fatalf("lock packages = %#v", lock.Packages)
 	}
 	depPkg := findLockedPackage(lock.Packages, "dep")
@@ -64,13 +65,12 @@ version: 0.2.0
 	if depPkg.Version != "0.2.0" {
 		t.Fatalf("dep version unexpected: %#v", depPkg)
 	}
-	if !strings.HasPrefix(depPkg.Source, "path:") {
-		t.Fatalf("expected path source, got %q", depPkg.Source)
+	if depPkg.Source != "path:../dep" {
+		t.Fatalf("expected a path relative to the lockfile, got %q", depPkg.Source)
 	}
 	if len(depPkg.Dependencies) != 0 {
 		t.Fatalf("expected no transitive dependencies, got %#v", depPkg.Dependencies)
 	}
-	requireLockedStdlibAndKernel(t, lock.Packages)
 }
 
 func TestDependencyInstaller_PathDependencyTransitive(t *testing.T) {
@@ -127,8 +127,8 @@ version: 2.0.0
 	if !changed {
 		t.Fatalf("expected lockfile to record new dependencies")
 	}
-	if len(lock.Packages) != 4 {
-		t.Fatalf("expected four packages in lock, got %#v", lock.Packages)
+	if len(lock.Packages) != 2 {
+		t.Fatalf("expected two packages in lock, got %#v", lock.Packages)
 	}
 	if dep := findLockedPackage(lock.Packages, "dep"); dep == nil {
 		t.Fatalf("expected dep package in lock")
@@ -140,7 +140,6 @@ version: 2.0.0
 	} else if len(sub.Dependencies) != 0 {
 		t.Fatalf("sub should have no dependencies, got %#v", sub.Dependencies)
 	}
-	requireLockedStdlibAndKernel(t, lock.Packages)
 }
 
 func TestDependencyInstaller_RegistryDependency(t *testing.T) {
@@ -210,12 +209,11 @@ dependencies:
 	if !changed {
 		t.Fatalf("expected lockfile change for registry dependency")
 	}
-	if len(lock.Packages) != 4 {
-		t.Fatalf("expected four packages in lockfile, got %#v", lock.Packages)
+	if len(lock.Packages) != 2 {
+		t.Fatalf("expected two packages in lockfile, got %#v", lock.Packages)
 	}
 	mathPkg := requireLockedPackage(t, lock.Packages, "math")
 	helperPkg := requireLockedPackage(t, lock.Packages, "helper")
-	requireLockedStdlibAndKernel(t, lock.Packages)
 	if len(mathPkg.Dependencies) != 1 || mathPkg.Dependencies[0].Name != "helper" {
 		t.Fatalf("math dependencies incorrect: %#v", mathPkg.Dependencies)
 	}
@@ -270,7 +268,7 @@ dependencies:
 	if !changed {
 		t.Fatalf("expected lockfile change for git dependency")
 	}
-	if len(lock.Packages) != 3 {
+	if len(lock.Packages) != 1 {
 		t.Fatalf("lock packages unexpected: %#v", lock.Packages)
 	}
 	pkg := findLockedPackage(lock.Packages, "gitpkg")
@@ -281,7 +279,7 @@ dependencies:
 	if pkg.Source != expectedSource {
 		t.Fatalf("pkg.Source = %q, want %q", pkg.Source, expectedSource)
 	}
-	cached := filepath.Join(cacheDir, "pkg", "src", pkg.Name, sanitizePathSegment(pkg.Version))
+	cached := filepath.Join(cacheDir, "pkg", "src", moduleenv.GitCacheName(repo), sanitizePathSegment(pkg.Version))
 	if _, err := os.Stat(cached); err != nil {
 		t.Fatalf("expected cached git package at %s: %v", cached, err)
 	}
@@ -291,7 +289,6 @@ dependencies:
 	if len(pkg.Dependencies) != 0 {
 		t.Fatalf("expected no transitive dependencies for git package, got %#v", pkg.Dependencies)
 	}
-	requireLockedStdlibAndKernel(t, lock.Packages)
 }
 
 func TestDependencyInstaller_GitDependencyBranch(t *testing.T) {
@@ -340,7 +337,7 @@ dependencies:
 	if !changed {
 		t.Fatalf("expected lockfile change for git branch dependency")
 	}
-	if len(lock.Packages) != 3 {
+	if len(lock.Packages) != 1 {
 		t.Fatalf("lock packages unexpected: %#v", lock.Packages)
 	}
 	pkg := findLockedPackage(lock.Packages, "gitpkg")
@@ -355,11 +352,10 @@ dependencies:
 	if pkg.Source != expectedSource {
 		t.Fatalf("pkg.Source = %q, want %q", pkg.Source, expectedSource)
 	}
-	cached := filepath.Join(cacheDir, "pkg", "src", pkg.Name, sanitizePathSegment(pkg.Version))
+	cached := filepath.Join(cacheDir, "pkg", "src", moduleenv.GitCacheName(repo), sanitizePathSegment(pkg.Version))
 	if _, err := os.Stat(cached); err != nil {
 		t.Fatalf("expected cached git package at %s: %v", cached, err)
 	}
-	requireLockedStdlibAndKernel(t, lock.Packages)
 }
 
 func TestDependencyInstaller_PinsEnvironmentStdlib(t *testing.T) {
@@ -409,25 +405,10 @@ version: 0.0.1
 	if err != nil {
 		t.Fatalf("Install returned error: %v (logs: %v)", err, logs)
 	}
-	if !changed {
-		t.Fatalf("expected lockfile to include stdlib entry")
+	if changed || len(lock.Packages) != 0 {
+		t.Fatalf("the lockfile must not name the stdlib or the kernel, got %#v", lock.Packages)
 	}
-	if len(lock.Packages) != 2 {
-		t.Fatalf("expected stdlib and kernel entries, got %#v", lock.Packages)
-	}
-	stdlib, kernel := requireLockedStdlibAndKernel(t, lock.Packages)
-	if stdlib.Version != defaultStdlibVersion {
-		t.Fatalf("unexpected stdlib lock entry: %#v", stdlib)
-	}
-	if stdlib.Source != fmt.Sprintf("path:%s", stdlibSrc) {
-		t.Fatalf("expected stdlib source %s, got %s", stdlibSrc, stdlib.Source)
-	}
-	if kernel.Source == "" {
-		t.Fatalf("expected kernel entry, got %#v", kernel)
-	}
-	if kernel.Source != fmt.Sprintf("path:%s", kernelSrc) {
-		t.Fatalf("expected kernel source %s, got %s", kernelSrc, kernel.Source)
-	}
+	assertTextContainsAll(t, strings.Join(logs, "\n"), "using stdlib "+defaultStdlibVersion+" ("+stdlibSrc+", from the environment)", "using kernel 0.0.0 ("+kernelSrc+")")
 }
 
 func TestDependencyInstaller_IgnoresNearbyStdlib(t *testing.T) {
@@ -485,20 +466,8 @@ version: 0.0.1
 	if err != nil {
 		t.Fatalf("Install returned error: %v (logs: %v)", err, logs)
 	}
-	if !changed {
-		t.Fatalf("expected lockfile to include stdlib entry")
+	if changed || len(lock.Packages) != 0 {
+		t.Fatalf("the lockfile must not name the stdlib or the kernel, got %#v", lock.Packages)
 	}
-	if len(lock.Packages) != 2 {
-		t.Fatalf("expected stdlib and kernel entries, got %#v", lock.Packages)
-	}
-	stdlib, _ := requireLockedStdlibAndKernel(t, lock.Packages)
-	if stdlib.Version != defaultStdlibVersion {
-		t.Fatalf("unexpected stdlib lock entry: %#v", stdlib)
-	}
-	if stdlib.Source != fmt.Sprintf("path:%s", cachedStdlibSrc) {
-		t.Fatalf("expected stdlib source %s, got %s", cachedStdlibSrc, stdlib.Source)
-	}
-	if stdlib.Source == fmt.Sprintf("path:%s", stdlibSrc) {
-		t.Fatalf("expected the stdlib in an ancestor directory to be ignored")
-	}
+	assertTextContainsAll(t, strings.Join(logs, "\n"), "using stdlib "+defaultStdlibVersion+" ("+cachedStdlibSrc+", cached)")
 }

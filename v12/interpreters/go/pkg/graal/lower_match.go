@@ -138,6 +138,11 @@ func (g *gen) scanPattern(pat ast.Pattern, expect valType) error {
 		if arraySubject.kind == kindArray {
 			expect = arraySubject
 		}
+		if expect.kind != kindArray {
+			if open, err := g.scanOpenArrayPattern(p, expect); open || err != nil {
+				return err
+			}
+		}
 		if expect.kind != kindArray || expect.elem == nil {
 			return g.fail(p, "array pattern requires an array subject")
 		}
@@ -719,6 +724,9 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		}
 		return g.emitStructPatternFields(p, slot, next)
 	case *ast.ArrayPattern:
+		if plan := g.openArrayPatterns[p]; plan != nil {
+			return g.emitOpenArrayPattern(p, plan, expect, next, load)
+		}
 		if plan := g.arrayUnionPatterns[p]; plan != nil && expect.kind == kindUnion {
 			return g.emitArrayUnionPattern(p, plan, expect, next, load)
 		}

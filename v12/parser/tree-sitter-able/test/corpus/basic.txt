@@ -110,7 +110,6 @@ do_step := do {
                                             (primary_expression
                                               (do_expression
                                                 (block
-                                                  (comment)
                                                   (expression_statement
                                                     (low_precedence_pipe_expression
                                                       (assignment_expression

@@ -287,7 +287,14 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 		}
 	}
 	if wantErr != nil {
-		if inputs, found := g.formalCallbackInputs(tmpl, index, bound); found {
+		inputs, found := g.formalCallbackInputs(tmpl, index, bound)
+		if !found && containsPlaceholder(arg) {
+			var err error
+			if inputs, found, err = g.boundCallbackInputs(tmpl, index, bound); err != nil {
+				return valType{}, err
+			}
+		}
+		if found {
 			if typ, handled, err := g.placeholderWithInputs(arg, inputs); handled {
 				return typ, err
 			}
@@ -347,6 +354,15 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 				return funcType(sig.params, sig.ret), nil
 			}
 			return valType{}, &pendingTypeArgument{name: "the parameter types of this function value; annotate them or write the call's type arguments"}
+		}
+		if inputs, found, err := g.boundCallbackInputs(tmpl, index, bound); err != nil {
+			return valType{}, err
+		} else if found {
+			sig, err := g.genericLambdaForInputs(typ, inputs, nil, arg)
+			if err != nil {
+				return valType{}, err
+			}
+			return funcType(sig.params, sig.ret), nil
 		}
 	}
 	if err == nil && index < len(tmpl.fn.Params) && g.hasApply(typ) {

@@ -2,7 +2,7 @@ import able.kernel.{Array}
 import able.collections.array
 import able.test.harness.{discover_all,run_plan}
 import able.test.registry.{enter_test_file}
-import able.test.protocol.{DiscoveryRequest,RunOptions,TestPlan,TestDescriptor,MetadataEntry,SourceLocation,Failure,Reporter,TestEvent,case_started,case_passed,case_failed,case_skipped,framework_error}
+import able.test.protocol.{DiscoveryRequest,RunOptions,TestPlan,TestDescriptor,MetadataEntry,SourceLocation,TestFailure,Reporter,TestEvent,case_started,case_passed,case_failed,case_skipped,framework_error}
 import able.test.reporters.{DocReporter,ProgressReporter}
 
 extern java fn test_cli_complete(code:i32)->void {
@@ -16,7 +16,7 @@ extern java fn test_cli_complete(code:i32)->void {
 fn test_cli_audit(files:String,pkg:String)->void {
  request:=DiscoveryRequest{include_paths:[],exclude_paths:[],include_names:[],exclude_names:[],include_tags:[],exclude_tags:[],list_only:true}
  discover_all(request) match {
-  case err:Failure=>{test_cli_framework_error(err.message);test_cli_complete(2)},
+  case err:TestFailure=>{test_cli_framework_error(err.message);test_cli_complete(2)},
   case descriptors:Array TestDescriptor=>{
    keys:Array String:=[]
    for descriptor in descriptors {keys.push(`${descriptor.framework_id} ${descriptor.test_id}`)}
@@ -60,7 +60,7 @@ fn test_cli_run()->void {
  request:=__REQUEST__
  options:=__OPTIONS__
  discover_all(request) match {
-  case err:Failure=>{test_cli_framework_error(err.message);test_cli_complete(2)},
+  case err:TestFailure=>{test_cli_framework_error(err.message);test_cli_complete(2)},
   case descriptors:Array TestDescriptor=>{
    if descriptors.len()==0 {
     if __LIST_ONLY__ {if __FORMAT__ == "json" {print("[]")}} else {if __FORMAT__ == "tap" {print("TAP version 13");print("1..0 # SKIP no tests to run")}}
@@ -78,7 +78,7 @@ fn test_cli_run()->void {
    if __FORMAT__ == "tap" {print("TAP version 13")}
    failure:=run_plan(TestPlan{descriptors},options,reporter)
    if __FORMAT__ == "progress" {progress.finish()}
-   failure match {case nil=>void,case err:Failure=>{test_cli_framework_error(err.message);test_cli_complete(2)}}
+   failure match {case nil=>void,case err:TestFailure=>{test_cli_framework_error(err.message);test_cli_complete(2)}}
    if __FORMAT__ == "tap" {print(`1..${reporter.index}`)}
    if reporter.framework_errors>0 {test_cli_complete(2)}
    if reporter.failed>0 {test_cli_complete(1)}

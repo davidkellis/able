@@ -112,6 +112,7 @@ cat "$RECORD/$n.output"; exit $code
 		"RECORD="+saved, "RECORD_COMPILER="+compiler, "RECORD_FILES="+temporary)
 	run.Stdin = nil
 	output, _ := run.CombinedOutput() // fixtures may exit with any status
+	t.Logf("program: %s", output)
 	if ctx.Err() != nil {
 		t.Fatalf("program did not end: %s", output)
 	}
@@ -235,14 +236,17 @@ fn main() {
   dynimport served.one.{make, sum, list}
   print(sum(make(1)))
   print(list().len())
-  print(dyn.eval("[1, 2].map({ x => x + 1 })")!!)
+  print(dyn.eval("[1, 2].len() + 1")!!)
   p.def("fn sum(p) { 9 }")!!
   print(sum(make(1)))
+  p.def("import able.std\nfn doubled(n: i64) -> i64 { [n, 2].map { x => x * 2 }.sum() }")!!
+  p.def("fn tripled(n: i64) -> i64 { [n, 2].map { x => x * 3 }.sum() }")!!
+  print(p.eval("doubled(3) + tripled(4)")!!)
 }`)
 	directory := t.TempDir()
 	environment := testCompilerEnvironment(t)
 	requests := recordCompilations(t, compiler, java, jar, directory, environment)
-	if len(requests) < 6 {
+	if len(requests) < 11 { // else the program stopped early
 		t.Fatalf("%d requests recorded", len(requests))
 	}
 	server := startCompileServer(t, compiler)

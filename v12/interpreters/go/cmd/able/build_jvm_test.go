@@ -22,6 +22,10 @@ var jvmTestHome struct {
 // checked-out stdlib: no test writes to the developer's home, fetches the
 // release's stdlib or prints the note about it.
 func TestMain(m *testing.M) {
+	// A program that a test runs calls its compiler, which is this binary.
+	if len(os.Args) > 1 && strings.HasPrefix(os.Args[1], "__") {
+		os.Exit(runAs(os.Args))
+	}
 	// ABLE_STDLIB_ROOT selects a stdlib root, and these tests build their
 	// own stdlib layouts; a developer's or harness's setting must not leak in.
 	_ = os.Unsetenv("ABLE_STDLIB_ROOT")

@@ -91,3 +91,21 @@ func (g *gen) unionImplementsWhole(union, iface valType) bool {
 	selected, err := selectTypeInterfaceImplementation(union, layout, g.structs)
 	return err == nil && !followsMembers(selected)
 }
+
+// servingGroup finds the named union that member was written in (`AB | i32`)
+// where that union has an implementation of its own of the interface that a
+// pattern names: it serves each of its values (spec 10.2.5).
+func (g *gen) servingGroup(layout *unionLayout, member, iface valType) (valType, bool) {
+	if iface.kind != kindInterface {
+		return valType{}, false
+	}
+	for _, group := range layout.groups {
+		if !unionTargetContains(group, member) {
+			continue
+		}
+		if iface.class == errorClass && valueError(group, g.structs) || iface.class != errorClass && g.unionImplementsWhole(group, iface) {
+			return group, true
+		}
+	}
+	return valType{}, false
+}

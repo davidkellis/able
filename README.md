@@ -35,7 +35,8 @@ describe the pinned dependencies and the runtime-only smoke test.
 ### Build the development CLI
 
 The development CLI builds from Go source and uses the Java and C toolchain
-to prepare its JVM runtime helpers. Its default REPL uses the Go tree-walker.
+to prepare its JVM runtime helpers. Its REPL is the one of the release, from
+the standard library in use.
 The Go toolchain is selected by [the Go module](v12/interpreters/go/go.mod).
 
 From the repository root, set `JAVA_HOME` to your JDK and build the CLI.
@@ -161,8 +162,13 @@ dependencies:
 - Sources can lie beside `package.yml` or in a `src` folder beside it, which is
   not part of package names: `store/item.able` and `src/store/item.able` are
   both `hello_world.store`. Keep each package in one of the two.
+- A dependency is imported by its key: `import collections`. `dev_dependencies`
+  are for tests only. A `path` may point into the project, such as `lib/money`.
 - `able deps install` fetches the dependencies and records them in
-  `package.lock`.
+  `package.lock`, which you commit: it holds nothing about your machine.
+  `able run`, `check`, `build` and `test` do the same by themselves when the
+  lockfile no longer satisfies `package.yml`, and say so; with `--locked` they
+  fail instead. `able deps update` takes newer versions.
 - `able run` runs the project's program; with several, name one:
   `able run tools.count`. A `targets:` section can name programs explicitly.
 - `able build` builds every program: package `hello_world.tools.count`

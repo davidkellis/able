@@ -1,0 +1,7 @@
+## What a plugin must offer. It has a package of its own, so that both the
+## engine and the plugins can import it.
+
+interface EnginePlugin for Self {
+  fn name(self: Self) -> String
+  fn update(self: Self, tick: i32) -> String
+}

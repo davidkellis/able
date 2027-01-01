@@ -29,7 +29,7 @@ func EntrySearchPaths(entry string) ([]driver.SearchPath, error) {
 	if err != nil {
 		return nil, err
 	}
-	paths, err := CollectSearchPaths(filepath.Dir(abs), SearchPathOptions{SkipStdlibDiscovery: lock != nil}, extra...)
+	paths, err := CollectSearchPaths(filepath.Dir(abs), SearchPathOptions{SkipStdlibDiscovery: SelectsLibrary(extra)}, extra...)
 	if err != nil {
 		return nil, err
 	}

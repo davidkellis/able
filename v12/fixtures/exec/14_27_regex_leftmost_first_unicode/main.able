@@ -8,7 +8,7 @@ package exec_14_27_regex_leftmost_first_unicode
 ## \p{Name} / \P{Name} match general categories and scripts.
 
 import able.kernel.{Array}
-import able.text.regex.{Regex, Match, RegexOptions, ReplacementLiteral, Span}
+import able.text.regex.{Regex, Match, RegexOptions, Span}
 
 fn describe_match(found: Match) -> String {
   parts: Array String := Array.new()
@@ -63,7 +63,7 @@ fn main() -> void {
   show_all("lazy-all", "a+?", "aaa")
   show_all("alt-all", "foo|foobar", "foobar foo")
   Regex.compile("a|ab") match {
-    case regex: Regex => regex.replace("abab", ReplacementLiteral { value: "X" }) match {
+    case regex: Regex => regex.replace("abab", "X") match {
       case text: String => print(`replace ${text}`),
       case err: Error => print(`replace error ${err.message()}`)
     },

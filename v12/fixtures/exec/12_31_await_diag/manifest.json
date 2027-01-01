@@ -11,7 +11,7 @@
       "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:17:3 typechecker: this pattern does not match every value of type !i32; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)",
       "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:19:3 typechecker: this pattern does not match every value of type ?String; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)",
       "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:21:3 typechecker: type 'Channel String' has no member 'await_receive'",
-      "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:22:3 typechecker: function expects 1 arguments, got 2",
+      "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:22:3 typechecker: function expects 1 argument, got 2",
       "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:23:3 typechecker: await takes a task, a channel, another Awaitable value or a list of these (got i32)"
     ]
   }

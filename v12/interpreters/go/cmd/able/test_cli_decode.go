@@ -36,7 +36,7 @@ func decodeDescriptor(interp *interpreter.Interpreter, value runtime.Value) (*te
 func decodeFailure(interp *interpreter.Interpreter, value runtime.Value) (*failureData, error) {
 	inst, ok := value.(*runtime.StructInstanceValue)
 	if !ok || inst == nil {
-		return nil, fmt.Errorf("expected Failure struct")
+		return nil, fmt.Errorf("expected TestFailure struct")
 	}
 	return &failureData{
 		Message:  decodeString(interp, structField(inst, "message")),
@@ -208,7 +208,7 @@ func extractFailure(interp *interpreter.Interpreter, value runtime.Value) *harne
 	if !ok || inst == nil {
 		return nil
 	}
-	if structTag(inst) != "Failure" {
+	if structTag(inst) != "TestFailure" {
 		return nil
 	}
 	message := decodeString(interp, structField(inst, "message"))

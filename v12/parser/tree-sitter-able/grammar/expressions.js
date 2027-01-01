@@ -3,6 +3,10 @@
 
 const { ASSIGN_OPERATORS, PREC, sep1, lineOp, lineKeyword } = require("./helpers");
 
+// `else` and `elsif` may start a line, inside brackets as elsewhere.
+const elseWord = () => choice("else", lineKeyword("else"));
+const elsifWord = () => choice("elsif", lineKeyword("elsif"));
+
 // What may follow the first part of a postfix expression.
 const postfixSuffix = $ => choice(
   $.type_arguments,
@@ -103,6 +107,7 @@ module.exports = {
     "match",
     // `match?` (spec 8.1.2) need not be exhaustive and yields nil on no match.
     optional(alias(token.immediate(prec(1, "?")), $.optional_match)),
+    optional($._line_breaks),
     "{",
     repeat($._statement_sep),
     repeat1(seq($.match_clause, repeat($._statement_sep))),
@@ -156,7 +161,7 @@ module.exports = {
         optional($._line_breaks),
         field("right", $.assignment_expression),
         // Declaration `else` (spec 5.4): runs when the pattern does not match.
-        optional(seq("else", field("else", $.block))),
+        optional(seq(elseWord(), optional($._line_breaks), field("else", $.block))),
       ),
     ),
     $.pipe_expression,
@@ -643,7 +648,9 @@ module.exports = {
     PREC.logical_or,
     seq(
       "if",
+      optional($._line_breaks),
       field("condition", $.expression),
+      optional($._line_breaks),
       field("consequence", $.block),
       repeat(field("elsif_clause", $.elsif_clause)),
       field("else_clause", $.else_clause),
@@ -654,20 +661,25 @@ module.exports = {
     PREC.logical_or - 1,
     seq(
       "if",
+      optional($._line_breaks),
       field("condition", $.expression),
+      optional($._line_breaks),
       field("consequence", $.block),
       repeat(field("elsif_clause", $.elsif_clause)),
     ),
   ),
 
   elsif_clause: $ => seq(
-    "elsif",
+    elsifWord(),
+    optional($._line_breaks),
     field("condition", $.expression),
+    optional($._line_breaks),
     field("consequence", $.block),
   ),
 
   else_clause: $ => seq(
-    "else",
+    elseWord(),
+    optional($._line_breaks),
     field("alternative", $.block),
   ),
 

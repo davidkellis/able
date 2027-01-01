@@ -51,6 +51,7 @@ func (g *gen) initScanState(fn *ast.FunctionDefinition) {
 	g.narrowedSlots = map[ast.Pattern]binding{}
 	g.unionFields = nil
 	g.matchedPatterns = nil
+	g.openArrayPatterns = nil
 	g.matchSubject = map[*ast.MatchExpression]binding{}
 	g.matchSeen = map[*ast.MatchExpression]bool{}
 	g.rescues = map[*ast.RescueExpression]rescueState{}

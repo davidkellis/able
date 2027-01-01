@@ -1,5 +1,5 @@
 import able.collections.hash_map.{HashMap}
-import able.text.regex.{Regex, RegexOptions, RegexError, RegexSet, Match, RegexInvalidPattern, RegexUnsupportedFeature, Literal, Function, Replacement, regex_is_match}
+import able.text.regex.{Regex, RegexOptions, RegexError, RegexSet, Match, RegexInvalidPattern, RegexUnsupportedFeature, regex_is_match}
 import able.core.iteration.{IteratorEnd}
 import able.text.string
 
@@ -36,10 +36,10 @@ fn main() -> !void {
     case _: RegexUnsupportedFeature => print("unsupported"),
     case _ => print("other")
   }
-  swap: Replacement := Literal { value: "<$0>" }
+  swap := "<$0>"
   print(compiled("b", folded).replace("abc", swap)!)
-  upper: Replacement := Function { callback: { m: Match => m.matched.to_upper() } }
-  print(compiled("b", folded).replace("abc", upper)!)
+  upper := { m: Match => m.matched.to_upper() }
+  print(compiled("b", folded).replace("abc", upper))
 
   ## "." takes a whole cluster: e + acute is 3 bytes, the family 18, a flag 8.
   print(Regex.compile("^.$") match { case r: Regex => `${r.is_match("e\u{301}")}`, case _ => "error" })
@@ -54,8 +54,8 @@ fn main() -> !void {
   print(`${found("a*", "\u{301}a")} ${found("(a|b)*?$", "e\u{301}ab")} ${found("\\bb", "e\u{301} b")}`)
 
   accents := "e\u{301}o\u{308}"
-  print(compiled(".", graphemes()).replace(accents, Literal { value: "[$0]" })! == "[e\u{301}][o\u{308}]")
-  print(compiled("", graphemes()).replace(accents, Literal { value: "-" })! == "-e\u{301}-o\u{308}-")
+  print(compiled(".", graphemes()).replace(accents, "[$0]")! == "[e\u{301}][o\u{308}]")
+  print(compiled("", graphemes()).replace(accents, "-")! == "-e\u{301}-o\u{308}-")
   print(compiled("", graphemes()).split(accents).len())
   print(compiled("(.)(?P<last>.)", graphemes()).match(accents) match {
     case m: Match => m.named_groups.get("last") match { case nil => "none", case g => g.span match { case nil => "nil", case s => `${s.start}..${s.end}` } },

@@ -1,16 +1,7 @@
 package exceptions
 
-import able.core.interfaces.{Error}
-
-struct NetworkError { message: String }
-
-impl Error for NetworkError {
-  fn message(self: Self) -> String { self.message }
-  fn cause(self: Self) -> ?Error { nil }
-}
-
 fn fetch(url: String) -> String {
-  if url == "" { raise NetworkError { message: "missing url" } }
+  if url == "" { raise Failure { message: "missing url" } }
   `body from ${url}`
 }
 

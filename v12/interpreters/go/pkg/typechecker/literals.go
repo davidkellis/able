@@ -188,7 +188,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 			c.infer.set(e, UnknownType{})
 			return nil, UnknownType{}
 		}
-		diag := Diagnostic{Message: undefinedIdentifierMessage(env, e.Name), Node: expr}
+		diag := Diagnostic{Message: undefinedIdentifierMessage(env, e.Name) + c.selfAdvice(e.Name), Node: expr}
 		return []Diagnostic{diag}, UnknownType{}
 	default:
 		diag := Diagnostic{Message: fmt.Sprintf("typechecker: unsupported expression %T", expr), Node: expr}
@@ -586,7 +586,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			c.infer.set(e.Callee, UnknownType{})
 		} else {
 			diags = append(diags, Diagnostic{
-				Message: undefinedIdentifierMessage(env, ident.Name),
+				Message: undefinedIdentifierMessage(env, ident.Name) + c.selfAdvice(ident.Name),
 				Node:    e.Callee,
 			})
 		}
@@ -780,10 +780,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			minArgs = paramCount - 1
 		}
 		if argCount > paramCount {
-			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: function expects %d arguments, got %d", paramCount, argCount),
-				Node:    e,
-			})
+			diags = append(diags, c.tooManyArguments(e, paramCount, argCount))
 			c.infer.set(e, instantiated.Return)
 			return diags, instantiated.Return
 		}
@@ -823,7 +820,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 	} else if !isUnknownType(calleeType) {
 		note := c.uncallableFieldNote(e.Callee)
 		note += taskNote(e.Callee, calleeType)
-		reason := "it is no function and has no method `apply`"
+		reason := "it is not a function and has no method `apply`"
 		if typeIncludesNil(calleeType) {
 			reason = "it may be nil: test it for nil before the call"
 		}

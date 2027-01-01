@@ -1,0 +1,15 @@
+{
+  "description": "A lambda in a struct literal takes the type of its field inside generic code, and nil fixes the T of !T",
+  "expect": {
+    "stdout": [
+      "n = 3",
+      "true",
+      "1 two",
+      "done",
+      "done",
+      "true",
+      "nil"
+    ],
+    "exit": 0
+  }
+}

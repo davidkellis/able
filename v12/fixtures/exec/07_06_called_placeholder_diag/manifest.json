@@ -2,9 +2,9 @@
   "description": "The body of a placeholder function is checked with the arguments of its call",
   "expect": {
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/07_06_called_placeholder_diag/main.able:3:17 typechecker: '+' has no implementation for String and i32",
-      "typechecker: v12/fixtures/exec/07_06_called_placeholder_diag/main.able:4:10 typechecker: '+' has no implementation for String and i32",
-      "typechecker: v12/fixtures/exec/07_06_called_placeholder_diag/main.able:5:11 typechecker: '+' has no implementation for String and i32"
+      "typechecker: v12/fixtures/exec/07_06_called_placeholder_diag/main.able:3:17 typechecker: '+' has no implementation for String and i32; write one text with the values in it: `a ${x}`",
+      "typechecker: v12/fixtures/exec/07_06_called_placeholder_diag/main.able:4:10 typechecker: '+' has no implementation for String and i32; write one text with the values in it: `a ${x}`",
+      "typechecker: v12/fixtures/exec/07_06_called_placeholder_diag/main.able:5:11 typechecker: '+' has no implementation for String and i32; write one text with the values in it: `a ${x}`"
     ]
   }
 }

@@ -124,6 +124,7 @@ func compileLoaded(path string, searchPaths []driver.SearchPath, dynamicSource .
 			return nil, err
 		}
 	}
+	useLibraryFacts(program)
 	if err := checkSourceDerives(path, searchPaths, program); err != nil {
 		return nil, err
 	}

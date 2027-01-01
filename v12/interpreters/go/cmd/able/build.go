@@ -16,6 +16,7 @@ type buildConfig struct {
 	WithTests     bool
 	BundleRuntime bool
 	SkipTypecheck bool
+	Locked        bool // package.lock must not change
 	ShowHelp      bool
 	Native        bool   // one executable file, made with native-image
 	Small         bool   // optimize it for size
@@ -62,6 +63,14 @@ func runBuild(args []string) int {
 		fmt.Fprintf(os.Stderr, "able build: --bin names one program, but %v\n", err)
 		return 1
 	}
+	files := make([]string, len(programs))
+	for i, program := range programs {
+		files[i] = program.file
+	}
+	if err := readyProjects(files, config.Locked); err != nil {
+		fmt.Fprintf(os.Stderr, "able build: %v\n", err)
+		return 1
+	}
 	for _, program := range programs {
 		build := runJVMBuild
 		if config.Native {
@@ -103,6 +112,8 @@ func parseBuildArguments(args []string) (buildConfig, []string, error) {
 			config.Target = strings.TrimPrefix(arg, "--target=")
 		case arg == "--with-tests":
 			config.WithTests = true
+		case arg == "--locked":
+			config.Locked = true
 		case arg == "--native":
 			config.Native = true
 		case arg == "--small":
@@ -153,9 +164,6 @@ func resolveBuildPrograms(args []string) ([]executable, error) {
 	}
 	if manifest != nil {
 		if target := manifestTarget(manifest, candidate); target != nil {
-			if _, err := loadLockfileForManifest(manifest); err != nil {
-				return nil, err
-			}
 			entry, err := resolveTargetMain(manifest, target)
 			return []executable{{pkg: target.OriginalName, file: entry, target: true}}, err
 		}
@@ -178,10 +186,7 @@ func resolveBuildPrograms(args []string) ([]executable, error) {
 		return nil, err
 	}
 	name := strings.TrimSuffix(filepath.Base(entry), filepath.Ext(entry))
-	if own, err := loadManifestFrom(filepath.Dir(entry)); err == nil {
-		if _, err := loadLockfileForManifest(own); err != nil {
-			return nil, err
-		}
+	if _, err := loadManifestFrom(filepath.Dir(entry)); err == nil {
 		if name, err = driver.SourcePackage(entry); err != nil {
 			return nil, err
 		}
@@ -235,6 +240,7 @@ func printBuildUsage() {
 	fmt.Fprintln(os.Stderr, "      --bin <path>  launcher path (default: <out>/<name>); the jar is <path>.jar")
 	fmt.Fprintln(os.Stderr, "      --target jvm  the JVM (default). clr is a trial of .NET for a few programs: it needs the")
 	fmt.Fprintln(os.Stderr, "                    .NET 11 SDK, and refuses a program that uses what it cannot do yet")
+	fmt.Fprintln(os.Stderr, "      --locked      fail when package.lock does not fit package.yml, instead of writing it")
 	fmt.Fprintln(os.Stderr, "      --with-tests  include test modules in the build")
 	fmt.Fprintln(os.Stderr, "      --bundle-runtime  put a private Java runtime in <out>/runtime (otherwise the")
 	fmt.Fprintln(os.Stderr, "                    launcher uses the shared one in $ABLE_HOME/runtime)")

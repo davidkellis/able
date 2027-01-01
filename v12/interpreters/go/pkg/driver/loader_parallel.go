@@ -59,7 +59,7 @@ func parseAhead(names []string, finder *packageFinder, dynamic bool) map[string]
 			defer mp.Close()
 			worker := &Loader{parser: mp}
 			for next := range jobs {
-				module, err := worker.parseFile(next.path, next.loc.rootDir, next.loc.rootName, next.loc.kind)
+				module, err := worker.parseFile(next.path, next.loc)
 				results <- result{next.path, parsedFile{module, err}}
 			}
 		}()

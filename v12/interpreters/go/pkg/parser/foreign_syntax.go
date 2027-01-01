@@ -13,10 +13,24 @@ import (
 type foreignForm struct {
 	pattern *regexp.Regexp
 	advice  string
+	// unless excludes lines, such as the fields `{ i32 -> i32 }` of a struct.
+	unless *regexp.Regexp
 }
 
 func form(pattern, advice string) foreignForm {
-	return foreignForm{regexp.MustCompile(pattern), advice}
+	return foreignForm{pattern: regexp.MustCompile(pattern), advice: advice}
+}
+
+func formUnless(unless, pattern, advice string) foreignForm {
+	return foreignForm{regexp.MustCompile(pattern), advice, regexp.MustCompile(unless)}
+}
+
+// find returns the place of the form in a line, and nil when it has none.
+func (f foreignForm) find(line []byte) []int {
+	if f.unless != nil && f.unless.Match(line) {
+		return nil
+	}
+	return f.pattern.FindSubmatchIndex(line)
 }
 
 const (
@@ -25,7 +39,9 @@ const (
 	commentAdvice = "a comment starts with `##`"
 	rangeAdvice   = "a pattern has no ranges; write a guard: `case n if n >= 1 && n <= 3 => ...`"
 	tupleAdvice   = "there are no tuples: write a struct such as `Pair { first: a, second: b }`, or an array"
-	valueAdvice   = "a function returns one value: a struct such as `Pair { first: a, second: b }`, or an array"
+	branchAdvice  = "the branches of an `if` stand in braces: `if a { b } else { c }`"
+	caseAdvice    = "a clause of `match` starts with `case`"
+	valueAdvice   = "there are no tuples: a function returns one value: a struct such as `Pair { first: a, second: b }`, or an array"
 )
 
 var foreignForms = []foreignForm{
@@ -42,8 +58,10 @@ var foreignForms = []foreignForm{
 	form(`^\s*\w+\s*:\s*(\[)\w+\]\s*:?=`, "the type of an array is `Array T`"),
 	form(`\b(?:Array|List|Set|Map|HashMap|HashSet)(\[)\w`, "type arguments follow the type without brackets: `Array i64`, `HashMap String i64`"),
 	form(`(?:\bas|:|->)\s*(\w+)\?(?:[\s,)]|$)`, "the type of a value that may be absent is `?%`"),
+	form(`\bfn\s+#?\w+(?:<[^>]*>)?\((?:[^()]|\([^()]*\))*\)\s*->\s*[\w ?!]*\w\s*(,)\s*[\w ?!]+\{`, valueAdvice),
+	form(`\bfn\s+#?\w+(?:<[^>]*>)?\((?:[^()]|\([^()]*\))*\)\s*->\s*[?!]?(\([^()]*,[^()]*\))\s*\{`, valueAdvice),
 	form(`\bstruct\s+\w+(\()`, "the fields of a struct stand in braces: `struct A { x: i64 }` or `struct A { i64, i64 }`"),
-	form(`\bstruct\s+\w+[^{]*\{[^}=]*:[^,}=]*(=)`, "a field has no default value; write a function that makes the struct, or update one: `A { ...base, x: 1 }`"),
+	formUnless(`\bderive\b`, `\bstruct\s+\w+[^{]*\{[^}=]*:[^,}=]*(=)`, "a field has no default value; write a function that makes the struct, or update one: `A { ...base, x: 1 }`"),
 	form(`\bstruct\s+\w+[^{]*\{[^};]*:[^};]*(;)`, "fields are separated by commas or line breaks"),
 	form(`^\s*(impl)\s+\w+\s*\{`, "the methods of a type stand in `methods A { ... }`; an implementation is `impl Interface for A { ... }`"),
 	form(`^\s*impl\s+\w+\s*(:)\s*\w+\s*\{`, "an implementation is written `impl Interface for Type { ... }`"),
@@ -57,6 +75,7 @@ var foreignForms = []foreignForm{
 
 	// Statements.
 	form(`(else\s+if)\b`, "write `elsif`"),
+	form(`\b(?:if|elsif)\s[^{]*[\w)\]"]\s+(then)(?:\s|$)`, branchAdvice),
 	form(`\b(elif|elseif)\b`, "write `elsif`"),
 	form(`^\s*for\s*(\()[^)]*\bin\b`, "write `for x in xs { ... }` without parentheses"),
 	form(`^\s*for\s+([^{;]*;[^{;]*;)`, "`for` goes over values: `for i in 0...n { ... }`, or write `while condition { ... }`"),
@@ -71,7 +90,8 @@ var foreignForms = []foreignForm{
 	form(`(?:^|[^\w.])(await)[ \t]+[\w(\[]`, "`await` is a function: `await(task)`, `await([...])`"),
 	form(`^\s*(switch)\b[^{]*\{`, "write `value match { case pattern => ... }`"),
 	form(`(?:^|[=({])\s*(match)\s+\w[^{]*\{`, "the value stands before `match`: `value match { case pattern => ... }`"),
-	form(`\bmatch\s*\{\s*([\w"'-]+)\s*=>`, "a clause of `match` starts with `case`"),
+	form(`\bmatch\s*\{\s*([\w"'-]+)\s*=>`, caseAdvice),
+	form(`^\s*(-?\d[\w.]*|"[^"]*"|'[^']*'|true|false|nil)\s*=>`, caseAdvice),
 	form(`\bcase\b[^=|]*(->)[^=]*$`, "`=>` stands between a pattern and its result"),
 	form(`\bcase\s+(-?[\w']+\s*\.\.)`, rangeAdvice),
 	form(`\bcase\s+(?:["'\d-][^=>|]*|[a-z_][^:=>|]*|[^:=>|]*\}\s*)(\|)[^>]*=>`, "a pattern has no alternatives with `|`; write a clause for each, or a guard: `case x if x == a || x == b => ...`"),
@@ -106,9 +126,12 @@ var foreignForms = []foreignForm{
 	form(`(?:[=,(])\s*(\(\s*\w+(?:\s*,\s*\w+)*\s*\)\s*=>)`, lambdaAdvice),
 	form(`\(\s*(\w+\s*=>)`, lambdaAdvice),
 	form(`[({=]\s*(\|[\w, ]*\|)\s*\w`, lambdaAdvice),
+	formUnless(`\bstruct\b`, `\{\s*([a-z_]\w*(?:\s*,\s*[a-z_]\w*)*\s*->)\s`, "a lambda has `=>` between its parameters and its body: `{ x => ... }`"),
 	form(`:=\s*(\\?\w+\s*->)`, lambdaAdvice),
 	form(`\(\s*(\\\w+[\w ]*->)`, lambdaAdvice),
-	form(`(?:[=,({]|=>|\breturn)\s*(\((?:[^(),]|\([^()]*\))+,(?:[^()]|\([^()]*\))*\))\s*(?:$|[^=\s-]|\s[^=-])`, tupleAdvice),
+	form(`\bfor\s*(\([^()]*,[^()]*\))\s*in\b`, "there are no tuples: an item is taken apart by its fields, `for { key, value } in map { ... }`"),
+	form(`\{\s*(\([^()]*\))\s*=>`, "no parentheses stand around the parameters of a lambda: `{ a, b => ... }`; there are no tuples, so a lambda over a map takes an entry: `{ e => e.key }`"),
+	form(`\bcase\s*(\([^()]*,[^()]*\))`, tupleAdvice),
 	form(`\b(new)\s+[A-Z]\w*\(`, "a struct is made with its fields, `Point { x: 1, y: 2 }`, or by a function of its type"),
 	form(`(?:^\s*|[=({,]\s*|=>\s*|\breturn\s+)([A-Z]\w*)\(\s*\w+\s*:\s*[^:]`, "a struct is made with braces: `% { x: 1, y: 2 }`"),
 	form(`[\w)]\s+(is|instanceof)\s+[A-Z]`, "the type of a value is asked with `match`: `x match { case s: String => ..., case _ => ... }`"),
@@ -128,6 +151,14 @@ var unionBar = regexp.MustCompile(`^[ \t]*(\|)`)
 // lambdaLine matches a line that starts with a lambda.
 var lambdaLine = regexp.MustCompile(`^[ \t]*(\{)[ \t]*\w[\w \t,:]*=>`)
 
+// matchOpens matches the line before a clause of a match, and clauseStart a line
+// that may be one.
+var (
+	matchOpens  = regexp.MustCompile(`\bmatch\s*\{$|^\s*case\b.*=>.*,$`)
+	clauseStart = regexp.MustCompile(`^\s*([^\s=}][^=]*?)\s*(?:\bif\b[^{]*)?=>`)
+	caseWord    = regexp.MustCompile(`^\s*case\b`)
+)
+
 // foreignSyntax explains such a form in the line of an error or, as a parser may
 // give up far before the cause, in the unreadable text up to end. It returns the
 // offset of the form.
@@ -137,28 +168,96 @@ func foreignSyntax(source []byte, at, end uint) (string, uint) {
 	plain := plainText(source)
 	start := uint(bytes.LastIndexByte(plain[:at], '\n') + 1)
 	for start < size {
-		line, _, _ := bytes.Cut(plain[start:], []byte("\n"))
-		if match := unionBar.FindSubmatchIndex(line); match != nil && bytes.HasSuffix(bytes.TrimSpace(plain[:start]), []byte("=")) {
-			return "no `|` stands before the first member of a union", start + uint(match[2])
+		if advice, place := foreignLine(plain, start); advice != "" {
+			return advice, place
 		}
-		next := min(start+uint(len(line))+1, size)
-		if match := lambdaLine.FindSubmatchIndex(plain[next:]); match != nil && bytes.HasSuffix(bytes.TrimSpace(line), []byte(")")) {
-			return "a trailing lambda starts on the line where its call ends: `xs.map(...) { x => ... }`", next + uint(match[2])
-		}
-		if advice, place := wrongNumber(line); advice != "" {
-			return advice, start + uint(place)
-		}
-		for _, form := range foreignForms {
-			if match := form.pattern.FindSubmatchIndex(line); match != nil {
-				return strings.ReplaceAll(form.advice, "%", string(line[match[2]:match[3]])), start + uint(match[2])
-			}
-		}
-		start += uint(len(line)) + 1
-		if start >= end {
+		next := bytes.IndexByte(plain[start:], '\n')
+		if next < 0 || start+uint(next)+1 >= end {
 			break
 		}
+		start += uint(next) + 1
 	}
 	return "", 0
+}
+
+// foreignLine looks at the line of plain that begins at start.
+func foreignLine(plain []byte, start uint) (string, uint) {
+	line, _, _ := bytes.Cut(plain[start:], []byte("\n"))
+	before := bytes.TrimSpace(plain[:start])
+	if match := unionBar.FindSubmatchIndex(line); match != nil && bytes.HasSuffix(before, []byte("=")) {
+		return "no `|` stands before the first member of a union", start + uint(match[2])
+	}
+	next := min(start+uint(len(line))+1, uint(len(plain)))
+	if match := lambdaLine.FindSubmatchIndex(plain[next:]); match != nil && bytes.HasSuffix(bytes.TrimSpace(line), []byte(")")) && inBrackets(plain[:next]) {
+		return "a trailing lambda starts on the line where its call ends: `xs.map(...) { x => ... }`", next + uint(match[2])
+	}
+	if match := clauseStart.FindSubmatchIndex(line); match != nil && !caseWord.Match(line) && matchOpens.Match(before[bytes.LastIndexByte(before, '\n')+1:]) {
+		return caseAdvice, start + uint(match[2])
+	}
+	if advice, place := wrongNumber(line); advice != "" {
+		return advice, start + uint(place)
+	}
+	for _, form := range foreignForms {
+		if match := form.find(line); match != nil {
+			return strings.ReplaceAll(form.advice, "%", string(line[match[2]:match[3]])), start + uint(match[2])
+		}
+	}
+	if place := tupleIn(line); place >= 0 {
+		return tupleAdvice, start + uint(place)
+	}
+	return "", 0
+}
+
+// inBrackets reports whether the innermost bracket that text leaves open is a
+// parenthesis or a square one, where a line break separates no statements.
+func inBrackets(text []byte) bool {
+	var open []byte
+	for _, c := range text {
+		switch c {
+		case '(', '[', '{':
+			open = append(open, c)
+		case ')', ']', '}':
+			open = open[:max(len(open)-1, 0)]
+		}
+	}
+	return len(open) != 0 && open[len(open)-1] != '{'
+}
+
+var (
+	// tupleBefore matches what stands before a parenthesis that begins a
+	// value, unlike that of a call, and tupleAfter what follows one that is
+	// neither the parameters of a lambda nor those of a function type.
+	tupleBefore = regexp.MustCompile(`(?:^|[=,({\[]|=>|\breturn)\s*$`)
+	tupleAfter  = regexp.MustCompile(`^\s*(?:$|[^=\s-]|=[^>]|-[^>])`)
+)
+
+// tupleIn returns the place of the first `(a, b)` in a line that is a value, or -1.
+func tupleIn(line []byte) int {
+	type bracket struct {
+		at    int
+		comma bool
+	}
+	var open []bracket
+	for i, c := range line {
+		switch c {
+		case '(', '[', '{':
+			open = append(open, bracket{at: i})
+		case ',':
+			if len(open) != 0 {
+				open[len(open)-1].comma = true
+			}
+		case ')', ']', '}':
+			if len(open) == 0 {
+				continue
+			}
+			last := open[len(open)-1]
+			open = open[:len(open)-1]
+			if c == ')' && last.comma && line[last.at] == '(' && tupleBefore.Match(line[:last.at]) && tupleAfter.Match(line[i+1:]) {
+				return last.at
+			}
+		}
+	}
+	return -1
 }
 
 // hostCode matches the start of a block in another language.

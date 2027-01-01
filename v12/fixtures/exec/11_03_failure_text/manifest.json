@@ -1,0 +1,15 @@
+{
+  "description": "spec 11.3.2: Failure, an error that is only a text, is in scope without an import",
+  "expect": {
+    "stdout": [
+      "3",
+      "3 is odd",
+      "1",
+      "plain true"
+    ],
+    "stderr": [
+      "7 is odd"
+    ],
+    "exit": 1
+  }
+}

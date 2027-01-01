@@ -1,0 +1,16 @@
+{
+  "description": "A parameter with the bound Apply expects a function, so a placeholder in its argument makes that argument a function",
+  "expect": {
+    "stdout": [
+      "5",
+      "371",
+      "12",
+      "11",
+      "3",
+      "true",
+      "v4",
+      "7"
+    ],
+    "exit": 0
+  }
+}

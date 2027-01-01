@@ -124,6 +124,9 @@ func indexSourceFiles(rootDir, rootPackage string, kind RootKind, includeTests b
 			if d.Name() == quarantineDirectory {
 				return fs.SkipDir
 			}
+			if project && path != rootDir && isPackageRoot(path) {
+				return fs.SkipDir // another project: its packages have its name
+			}
 			return nil
 		}
 		if !isSourceFile(path, includeTests) {

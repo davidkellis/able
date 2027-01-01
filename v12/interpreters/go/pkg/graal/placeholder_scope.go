@@ -116,13 +116,14 @@ func methodArgumentParameters(fn *ast.FunctionDefinition, args int) []*ast.Funct
 	if fn == nil {
 		return nil
 	}
-	switch {
-	case fn.IsMethodShorthand && len(fn.Params) == args:
-		return fn.Params
-	case !fn.IsMethodShorthand && len(fn.Params) == args+1:
-		return fn.Params[1:]
+	params := fn.Params
+	if !fn.IsMethodShorthand && len(params) != 0 {
+		params = params[1:]
 	}
-	return nil
+	if len(params) != args || !fn.IsMethodShorthand && len(fn.Params) == 0 {
+		return nil
+	}
+	return appliedParameters(params, fn.GenericParams, fn.WhereClause)
 }
 
 func (g *gen) receiverPlaceholderContexts(name string, args int) []valType {
@@ -137,7 +138,7 @@ func (g *gen) receiverPlaceholderContexts(name string, args int) []valType {
 	}
 	for _, method := range g.interfaceMethodsNamed(name) {
 		if len(method.sig.Params) == args+1 {
-			declared = append(declared, method.sig.Params[1:])
+			declared = append(declared, appliedParameters(method.sig.Params[1:], method.sig.GenericParams, method.sig.WhereClause))
 		}
 	}
 	return openCallableContexts(declared, args)

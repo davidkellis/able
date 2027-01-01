@@ -1,9 +1,7 @@
 package graal
 
 import (
-	"crypto/sha256"
 	"errors"
-	"fmt"
 
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/derive"
@@ -56,26 +54,12 @@ var provenDerives = map[string]bool{}
 // when no other package has a derive. The proof of a derive reads only its
 // package and those it depends on, so it then holds for every such program.
 func libraryDerives(program *driver.Program) string {
-	hash := sha256.New()
 	for _, module := range program.Modules {
-		if module == nil || module.AST == nil {
-			continue
-		}
-		if !libraryPackage(module.Package) {
-			if moduleHasDerives(module) {
-				return ""
-			}
-			continue
-		}
-		if len(module.SourceFiles) == 0 {
+		if module != nil && module.AST != nil && !libraryPackage(module.Package) && moduleHasDerives(module) {
 			return ""
 		}
-		fmt.Fprintf(hash, "%s\n", module.Package)
-		for _, file := range module.SourceFiles {
-			fmt.Fprintf(hash, "%s\n%x\n", file.Path, file.SHA256)
-		}
 	}
-	return string(hash.Sum(nil))
+	return librarySources(program)
 }
 
 func noteProvenDerives(library string, failure error) error {
