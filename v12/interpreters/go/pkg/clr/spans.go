@@ -422,11 +422,7 @@ func (s *spans) made(k, block int) (span, bool) {
 			if !two() {
 				return all, false
 			}
-			r, fits := operate(map[string]byte{"add": 0, "sub": 1, "mul": 2}[name], args[0], args[1], all)
-			if !fits {
-				return all, true
-			}
-			return r.and(all), true // or an error
+			return exactSpan(name, args[0], args[1]).and(all), true // or an error
 		}
 		return s.called(in, takes).and(all), true
 	}
@@ -505,6 +501,47 @@ func magnitude(a int64) int64 {
 		return -a
 	}
 	return a
+}
+
+// exactSpan is the interval of an exact operation that succeeds: what does not
+// fit an i64 is cut off.
+func exactSpan(name string, a, b span) span {
+	cut := func(x, y int64) int64 {
+		lo := uint64(x) + uint64(y)
+		switch name {
+		case "mul":
+			if p, ok := times(x, y); ok {
+				return p
+			} else if (x < 0) != (y < 0) {
+				return math.MinInt64
+			}
+			return math.MaxInt64
+		case "sub":
+			lo = uint64(x) - uint64(y)
+			y = ^y // of the other sign
+		}
+		if (x < 0) == (y < 0) && (int64(lo) < 0) != (x < 0) {
+			if x < 0 {
+				return math.MinInt64
+			}
+			return math.MaxInt64
+		}
+		return int64(lo)
+	}
+	switch name {
+	case "add":
+		return span{cut(a.lo, b.lo), cut(a.hi, b.hi)}
+	case "sub":
+		return span{cut(a.lo, b.hi), cut(a.hi, b.lo)}
+	}
+	r := span{math.MaxInt64, math.MinInt64}
+	for _, x := range []int64{a.lo, a.hi} {
+		for _, y := range []int64{b.lo, b.hi} {
+			p := cut(x, y)
+			r = r.with(span{p, p})
+		}
+	}
+	return r
 }
 
 // operate is the interval of an arithmetic operation, in the order of the
