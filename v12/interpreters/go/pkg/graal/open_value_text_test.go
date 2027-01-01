@@ -28,7 +28,7 @@ func TestRuntimeCompositeFormattingCapturedViews(t *testing.T) {
 }
 
 func TestRuntimeCompositeFormattingFutureAndCompletionLeaves(t *testing.T) {
-	definitions := `struct Issue{code:i64};impl Error for Issue{fn message(self:Self)->String{"issue"};fn cause(self:Self)->?Error{nil}};struct Leaves{task:Future i64,callback:fn(i64)->i64,empty:nil,done:void,flag:bool};fn callback(n:i64)->i64{n};fn fail()->i64{raise Issue{code:7_i64}};fn make()->Leaves{task:=spawn fail();Leaves{task:task,callback:callback,empty:nil,done:void,flag:false}};fn unit()->!void{void};fn empty()->?i64{nil}`
+	definitions := `struct Issue{code:i64};impl Error for Issue{fn message(self:Self)->String{"issue"};fn cause(self:Self)->?Error{nil}};struct Leaves{task:Future i64,callback:fn(i64)->i64,empty:nil,done:void,flag:bool};fn callback(n:i64)->i64{n};fn fail()->i64{raise Issue{code:7_i64}};fn make()->Leaves{task:=spawn fail();task.value() or {0_i64};Leaves{task:task,callback:callback,empty:nil,done:void,flag:false}};fn unit()->!void{void};fn empty()->?i64{nil}`
 	source := fmt.Sprintf(`fn main()->void{p:=dyn.def_package("format.runtime.leaves")or{e=>raise e};p.def(%q)or{e=>raise e};print(p.eval("make()"));print(p.eval("[unit(),unit()]"));print(p.eval("[empty(),empty()]"));print(p.eval("[Issue{code:9_i64}]"));print("after")}`, definitions)
 	runScopedSource(t, source, "Leaves { task: [future], callback: <function>, empty: nil, done: void, flag: false }\n[void, void]\n[nil, nil]\n[issue]\nafter\n", true)
 }

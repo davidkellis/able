@@ -1,0 +1,22 @@
+package main
+
+## A name in a clause that starts with a capital letter must name a type: as a
+## variable it would match every value (spec 5.2.1).
+import able.std
+
+struct Red
+struct Green
+struct Circle { r: f64 }
+union Colour = Red | Green | Circle
+RATE := 3
+
+fn a(c: Colour) -> String { c match { case Red => "stop", case Circle => "c", case _ => "x" } }
+fn b(c: Colour) -> String { c match { case Gren => "stop", case Circle { r } => "c", case _ => "x" } }
+fn d(c: Colour) -> String { c match { case Red => "stop", case Purple => "go" } }
+fn e(c: i32) -> String { c match { case 1 => "stop", case RATE => "go" } }
+fn f(c: Array Colour) -> String { c match { case [Red, Gren] => "stop", case _ => "go" } }
+fn g(c: i32) -> ?String { c match? { case HashMup => "go" } }
+fn h(c: i32) -> String { do { "x" } rescue { case ParseErrr => "go" } }
+## `:=` and the names inside a struct pattern are left alone.
+fn k(c: Circle) -> f64 { Circle { r::Radius } := c; Radius }
+fn main() -> void { }

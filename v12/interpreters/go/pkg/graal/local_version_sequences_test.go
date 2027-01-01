@@ -44,7 +44,7 @@ func TestLinearLocalCompoundPromotion(t *testing.T) {
 		{"float_integer_literal", `n:=0.5_f64;do {n=7};print(width(n))`, "164\n"},
 		{"rhs_rebind", `n:=0;before:=n;n=do {n=7_i64;print(n);2_i32};print(n);print(before);print(width(n))`, "7\n2\n0\n32\n"},
 		{"rhs_rebind_context", `n:=0_i64;n=do {n=2_i32;7};print(n);print(width(n))`, "7\n64\n"},
-		{"compound_rhs_rebind", `n:=0;n+=do {n=7_i64;2_i64};print(n);print(width(n))`, "9\n64\n"},
+		{"compound_rhs_rebind", `n:=0;n+=do {n=7_i64;2_i64};print(n);print(width(n))`, "2\n64\n"},
 		{"nominal_compound", `before:=Parcel {value:3};n:=before;r:=(n+=4);print(n);print(r);print(before.value)`, "7\n7\n3\n"},
 	} {
 		for _, dynamic := range []bool{false, true} {
@@ -68,5 +68,5 @@ func TestLinearLocalCompoundPromotion(t *testing.T) {
 
 func TestLinearLocalVersionsSharedFixture(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
-	runImplementationEntry(t, "../../../../fixtures/exec/05_03_linear_local_versions/main.able", "7\n64\n7\n7\n64\n64\n3.5\n164\n7\n64\n7\n64\n64\n32\n3\nrhs\n7\n64\n7\n64\n64\n64\n64\n64\n2147483648\n64\n2147483648\n64\n32\n64\noverflow\n64\n64\n164\n7\n2\n0\n64\n7\n64\n9\n64\n7\n64\n7\n7\n64\n64\n32\n9\n64\n13\n128\n3.5\n164\n3.75\n164\n7\n64\n7\n64\n64\n32\n3\nrhs\n7\n64\nafter\n7\n64\n32\n32\n32\n2147483648\n64\n-1\n128\n32\n64\n3\nafter\noverflow\n7\n2\n0\n32\n9\n64\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/05_03_linear_local_versions/main.able", "7\n64\n7\n7\n64\n64\n3.5\n164\n7\n64\n7\n64\n64\n32\n3\nrhs\n7\n64\n7\n64\n64\n64\n64\n64\n2147483648\n64\n2147483648\n64\n32\n64\noverflow\n64\n64\n164\n7\n2\n0\n64\n7\n64\n2\n64\n7\n64\n7\n7\n64\n64\n32\n9\n64\n13\n128\n3.5\n164\n3.75\n164\n7\n64\n7\n64\n64\n32\n3\nrhs\n7\n64\nafter\n7\n64\n32\n32\n32\n2147483648\n64\n-1\n128\n32\n64\n3\nafter\noverflow\n7\n2\n0\n32\n2\n64\n")
 }

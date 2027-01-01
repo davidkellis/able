@@ -1,0 +1,39 @@
+package main
+
+## Typed patterns as tests inside other patterns and in every position (spec
+## 5.2.7).
+import able.std
+struct P { v: i32 | i64 }
+fn f1(p: P) -> String { p match { case P { v: i64 } => `long ${v}`, case _ => "short" } }
+fn f2(p: P) -> String { if P { v: i64 } := p { `long ${v}` } else { "no" } }
+fn f3(p: P) -> String { P { v: i64 } := p else { return "no" }; `long ${v}` }
+fn f4(a: Array (i32 | i64)) -> String { a match { case [x: i64, y: i32] => "long short", case [x: i32, y: i64] => "short long", case _ => "other" } }
+fn f5(a: !i32 | i64) -> String { a match { case _: Error => "error", case _: i64 => "long", case _: i32 => "short" } }
+fn f6(v: f32 | f64 | i32) -> String { v match { case _: f64 => "f64", case _: f32 => "f32", case _: i32 => "i32" } }
+fn f7(v: u8 | i32 | u32) -> String { v match? { case _: i32 => "i32", case _: u32 => "u32" } or { "u8" } }
+fn f8(v: i32 | i64 | nil) -> String { v match { case n: ?i64 => `?i64 ${n}`, case n: i32 => "i32" } }
+fn f9(v: i32 | i64 | String) -> String { v match { case n: i64 | String => "long or text", case _ => "other" } }
+fn g1(v: i32 | i64) -> String {
+  w: i32 | i64 | nil := v
+  n := 0
+  while x: i32 := w { n += x; w = 5_i64 }
+  if y: i64 := w { `${n} then ${y}` } elsif z: i32 := w { "never" } else { "none" }
+}
+fn long() -> P { w: i32 | i64 := 1_i64; P { v: w } }
+type Id = i32
+fn g2(v: i32 | i64) -> String { v match { case Id => "id", case _ => "other" } }
+fn g3<T>(v: T) -> String { v match { case _: f64 => "f64", case _: i32 => "i32", case _ => "other" } }
+fn g4(v: Display | i32) -> String { v match { case i: i32 => "i32", case d: Display => `display ${d}` } }
+
+fn g6(v: i32) -> String { v match { case n: i32 | i64 => "either", } }
+fn main() -> void {
+  print(`${f1(P { v: 1_i32 })} ${f1(long())} ${f2(P { v: 1_i32 })} ${f2(long())} ${f3(P { v: 1_i32 })} ${f3(long())}`)
+  print(`${f4([1_i32, 2_i64])} ${f4([1_i64, 2_i32])} ${f5(1_i32)} ${f5(1_i64)}`)
+  print(`${f6(1)} ${f6(1.0_f32)} ${f6(1.0_f64)} ${f7(1_u8)} ${f7(1_i32)} ${f7(1_u32)}`)
+  print(`${f8(nil)} ${f8(3_i64)} ${f8(3_i32)} ${f9(1_i32)} ${f9(1_i64)} ${f9("a")}`)
+  print(`${g1(4_i32)} ${g1(4_i64)} ${g2(1_i32)} ${g2(1_i64)} ${g3(1)} ${g3(1.5)} ${g3(1_i64)} ${g4(3)} ${g4(3_i64)} ${g6(1)}`)
+  if x: i64 := 5 { print(x + 1_i64) }
+  y: i64 := 7 else { return }
+  print(y)
+
+}

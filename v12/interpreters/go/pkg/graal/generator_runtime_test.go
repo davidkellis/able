@@ -68,7 +68,7 @@ public class GeneratorRuntimeCheck {
     GeneratorRuntime migrated=new GeneratorRuntime(){
       protected void execute(){context.set(Futures.cancelled());publish();context.set(Futures.cancelled());publish();}
     };
-    if(!Futures.start(()->migrated.advance()).get(3,TimeUnit.SECONDS)||context.get()!=0)
+    if(!Futures.start(()->migrated.advance(), Void.class, 0).get(3,TimeUnit.SECONDS)||context.get()!=0)
       throw new AssertionError("missing consumer task context");
     if(!migrated.advance()||context.get()!=-1)throw new AssertionError("stale task context");
     migrated.close();
@@ -80,7 +80,7 @@ public class GeneratorRuntimeCheck {
         finally {finished.countDown();}
       }
     };
-    FutureTask<Boolean> task=Futures.start(()->{try{return cancellable.advance();}finally{cancellable.close();}});
+    FutureTask<Boolean> task=Futures.start(()->{try{return cancellable.advance();}finally{cancellable.close();}}, Void.class, 0);
     await(entered);
     task.cancel(true);
     await(finished);

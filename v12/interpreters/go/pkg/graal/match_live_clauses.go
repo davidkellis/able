@@ -2,14 +2,15 @@ package graal
 
 import "able/interpreter-go/pkg/ast"
 
-// liveClauses are the clauses of a match without those whose array pattern, or
-// struct pattern without a name, cannot match the subject in this instance of a
-// generic function: nothing gives the names they bind a type. The checker rejects
+// liveClauses are the clauses of a match without those whose array pattern,
+// struct pattern without a name or plain type cannot match the subject in this
+// instance of a generic function: nothing gives the names they bind a type, and
+// the value of the match is never theirs. The checker rejects
 // such a clause where the subject's type is not a type parameter (spec 5.2.8).
 func (g *gen) liveClauses(expr *ast.MatchExpression) []*ast.MatchClause {
 	shaped := false
 	for _, clause := range expr.Clauses {
-		shaped = shaped || clause != nil && shapePattern(clause.Pattern)
+		shaped = shaped || clause != nil && (shapePattern(clause.Pattern) || g.fn.subst != nil && typedClause(clause.Pattern))
 	}
 	if !shaped {
 		return expr.Clauses
@@ -23,7 +24,7 @@ func (g *gen) liveClauses(expr *ast.MatchExpression) []*ast.MatchClause {
 	}
 	live := make([]*ast.MatchClause, 0, len(expr.Clauses))
 	for _, clause := range expr.Clauses {
-		if clause == nil || !shapeCannotMatch(clause.Pattern, subject) {
+		if clause == nil || !shapeCannotMatch(clause.Pattern, subject) && !g.instanceCannotMatch(clause.Pattern, subject) {
 			live = append(live, clause)
 		}
 	}
@@ -35,6 +36,22 @@ func (g *gen) liveClauses(expr *ast.MatchExpression) []*ast.MatchClause {
 	}
 	g.liveMatchClauses[expr] = live
 	return live
+}
+
+func typedClause(pattern ast.Pattern) bool {
+	_, typed := pattern.(*ast.TypedPattern)
+	return typed
+}
+
+// instanceCannotMatch reports `case s: String` where x is an i32 here, in a
+// function that is called with a String too.
+func (g *gen) instanceCannotMatch(pattern ast.Pattern, subject valType) bool {
+	typed, ok := pattern.(*ast.TypedPattern)
+	if !ok || g.fn.subst == nil {
+		return false
+	}
+	typ, err := g.testedType(typed.TypeAnnotation)
+	return err == nil && g.distinctPlain(valueType(typ), subject)
 }
 
 func shapePattern(pattern ast.Pattern) bool {

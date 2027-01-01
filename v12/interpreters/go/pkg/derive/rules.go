@@ -75,10 +75,14 @@ func checkRules(module *ast.Module) (*ast.DeriveRuleDefinition, error) {
 		if iface == nil {
 			return rule, fmt.Errorf("a derive rule stands in the package that declares its interface, and this one declares no interface %s", name)
 		}
-		if seen[name] {
+		form := fmt.Sprintf("%s %v %v", name, rule.IsUnion, rule.KindField != nil)
+		if seen[form] {
+			if rule.IsUnion {
+				return rule, fmt.Errorf("%s has two derive rules for unions of this form", name)
+			}
 			return rule, fmt.Errorf("%s has two derive rules", name)
 		}
-		seen[name] = true
+		seen[form] = true
 		if len(rule.InterfaceArgs) != len(iface.GenericParams) {
 			return rule, fmt.Errorf("the derive rule names %d type arguments of %s, which has %d", len(rule.InterfaceArgs), name, len(iface.GenericParams))
 		}
@@ -90,10 +94,13 @@ func checkRules(module *ast.Module) (*ast.DeriveRuleDefinition, error) {
 			}
 		}
 		names := map[string]bool{rule.Parameter.Name: true}
+		if rule.KindField != nil {
+			names[rule.KindField.Name] = true
+		}
 		for _, arg := range rule.InterfaceArgs {
 			argument, rest := namedType(arg)
 			if argument == "" || len(rest) != 0 || names[argument] || knownName(argument) || declaresName(module, argument) {
-				return rule, fmt.Errorf("a derive rule holds for every type argument of its interface, so %s stands for one with a new name: `derive rule %s A for struct %s`", ast.TypeLabel(arg), name, rule.Parameter.Name)
+				return rule, fmt.Errorf("a derive rule holds for every type argument of its interface, so %s stands for one with a new name: `derive rule %s A for %s %s`", ast.TypeLabel(arg), name, rule.Form(), rule.Parameter.Name)
 			}
 			names[argument] = true
 		}
@@ -147,43 +154,59 @@ func (set *packageSet) applyRule(impl *ast.ImplementationDefinition, iface *ast.
 	if module == nil {
 		return noRuleError(name, nil, "")
 	}
-	var rule *ast.DeriveRuleDefinition
+	var rules []*ast.DeriveRuleDefinition
 	for _, candidate := range moduleRules(module) {
 		if candidate.InterfaceName.Name == iface.ID.Name {
-			rule = candidate
+			rules = append(rules, candidate)
 		}
 	}
-	if rule == nil {
+	if len(rules) == 0 {
 		return noRuleError(name, iface, owner)
-	}
-	if len(impl.InterfaceArgs) != len(rule.InterfaceArgs) {
-		return fmt.Errorf("%s has %d type arguments, and this derive gives %d", name, len(rule.InterfaceArgs), len(impl.InterfaceArgs))
 	}
 	target, targetArgs, err := resolveTarget(impl.TargetType, lookup, nil)
 	if err != nil {
 		return err
 	}
 	label := ast.TypeLabel(impl.TargetType)
-	decl, ok := target.(*ast.StructDefinition)
-	if _, union := target.(*ast.UnionDefinition); union {
-		return fmt.Errorf("cannot derive %s for %s: it is a union, and `derive rule %s` is for structs; write `impl %s for %s`", name, label, iface.ID.Name, name, label)
+	decl, _ := target.(*ast.StructDefinition)
+	union, isUnion := target.(*ast.UnionDefinition)
+	if !isUnion && (decl == nil || isPrimitiveType(decl.ID.Name) || decl.ID.Name == "Array") {
+		return fmt.Errorf("derive needs a struct %stype: %s", unionToo(rules), label)
 	}
-	if !ok || isPrimitiveType(decl.ID.Name) || decl.ID.Name == "Array" {
-		return fmt.Errorf("derive needs a struct type: %s", label)
-	}
-	fields, err := set.structFields(decl, targetArgs, label)
+	rule, err := matchingRule(impl, rules, name, isUnion)
 	if err != nil {
 		return err
 	}
-	body := &ruleBody{set: set, owner: owner, module: module, rule: rule, target: impl.TargetType,
-		construct: structConstructor(impl.TargetType, decl, targetArgs, lookup, importedConstructor),
-		kind:      decl.Kind, arguments: map[string]ast.TypeExpression{}}
-	for index, field := range decl.Fields {
-		described := ruleField{index: index, typ: fields[index]}
-		if decl.Kind != ast.StructKindPositional && field.Name != nil {
-			described.name = field.Name.Name
+	if len(impl.InterfaceArgs) != len(rule.InterfaceArgs) {
+		return fmt.Errorf("%s has %d type arguments, and this derive gives %d", name, len(rule.InterfaceArgs), len(impl.InterfaceArgs))
+	}
+	body := &ruleBody{set: set, owner: owner, module: module, rule: rule, target: impl.TargetType, kindField: kindFieldName(impl), arguments: map[string]ast.TypeExpression{}}
+	var fields []ast.TypeExpression
+	if isUnion {
+		members, err := set.ruleMembers(impl, union, targetArgs, lookup)
+		if err != nil {
+			return fmt.Errorf("cannot derive %s for %s: %w", name, label, err)
 		}
-		body.fields = append(body.fields, described)
+		body.fields = members
+		for _, member := range members {
+			if member.empty == nil {
+				fields = append(fields, member.typ)
+			}
+		}
+	} else {
+		types, err := set.structFields(decl, targetArgs, label)
+		if err != nil {
+			return err
+		}
+		fields, body.kind = types, decl.Kind
+		body.construct = structConstructor(impl.TargetType, decl, targetArgs, lookup, importedConstructor)
+		for index, field := range decl.Fields {
+			described := ruleField{index: index, typ: fields[index]}
+			if decl.Kind != ast.StructKindPositional && field.Name != nil {
+				described.name = field.Name.Name
+			}
+			body.fields = append(body.fields, described)
+		}
 	}
 	for index, arg := range rule.InterfaceArgs {
 		parameter, _ := namedType(arg)
@@ -191,21 +214,29 @@ func (set *packageSet) applyRule(impl *ast.ImplementationDefinition, iface *ast.
 	}
 	if ruleReadsFields(rule) {
 		for index, field := range body.fields {
+			if field.empty != nil {
+				continue
+			}
 			label := field.name
-			if label == "" {
+			if field.member {
+				label = ""
+			} else if label == "" {
 				label = fmt.Sprint(index)
 			}
 			impl.DerivedFields = append(impl.DerivedFields, ast.DerivedField{Name: label, Type: field.typ})
 		}
 		impl.DerivedBounds = []ast.TypeExpression{interfaceType(impl)}
 		if len(rule.FieldBounds) != 0 {
-			impl.DerivedBounds = nil
-			scope := (*ruleScope)(nil).inner()
-			for _, bound := range rule.FieldBounds {
-				bound = ast.Copy(bound)
-				body.visit(&bound, scope)
-				impl.DerivedBounds = append(impl.DerivedBounds, bound)
+			impl.DerivedBounds = body.bounds(rule.FieldBounds)
+		}
+		for index, bound := range body.bounds(rule.SingleBounds) {
+			single := ast.DerivedField{Type: bound}
+			for _, counted := range rule.EmptyBounds {
+				if ast.TypeLabel(counted) == ast.TypeLabel(rule.SingleBounds[index]) {
+					single.Name = firstEmpty(body.fields)
+				}
 			}
+			impl.DerivedSingle = append(impl.DerivedSingle, single)
 		}
 	}
 	impl.Definitions = make([]*ast.FunctionDefinition, 0, len(rule.Definitions))
@@ -227,6 +258,15 @@ func (set *packageSet) applyRule(impl *ast.ImplementationDefinition, iface *ast.
 		impl.WhereClause = inferRuleBounds(impl, fields, lookup)
 	}
 	return nil
+}
+
+func unionToo(rules []*ast.DeriveRuleDefinition) string {
+	for _, rule := range rules {
+		if rule.IsUnion {
+			return "or union "
+		}
+	}
+	return ""
 }
 
 // structFields gives the types of a struct's fields for the arguments of a
@@ -259,7 +299,7 @@ func interfaceType(impl *ast.ImplementationDefinition) ast.TypeExpression {
 // ruleReadsFields reports a rule that uses the values or the types of the
 // fields. One that uses only their names asks nothing of them.
 func ruleReadsFields(rule *ast.DeriveRuleDefinition) bool {
-	if len(rule.FieldBounds) != 0 {
+	if len(rule.FieldBounds) != 0 || len(rule.SingleBounds) != 0 {
 		return true
 	}
 	found := false
@@ -269,7 +309,9 @@ func ruleReadsFields(rule *ast.DeriveRuleDefinition) bool {
 			case *ast.EachField:
 				found = found || readsField(n.Value, n.Binding.Name)
 			case *ast.EachStatement:
-				found = found || readsField(n.Body, n.Binding.Name)
+				found = found || !n.OfEmpty && readsField(n.Body, n.Binding.Name)
+			case *ast.MatchClause:
+				found = found || n.Each != nil && !n.OfEmpty && readsField(n.Body, n.Each.Name)
 			}
 			return !found
 		})

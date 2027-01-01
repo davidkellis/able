@@ -319,14 +319,7 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 		c.narrowLocalFromIndexRead(env, index, expected)
 	}
 	if lambda, ok := expr.(*ast.LambdaExpression); ok && lambda != nil {
-		// `?(A -> B)` and `!(A -> B)` type a lambda through their callable.
-		inner := expected
-		if nullable, ok := inner.(NullableType); ok {
-			inner = nullable.Inner
-		} else if success, ok := resultSuccessType(inner); ok {
-			inner = success
-		}
-		if callable, ok := callableContext(inner); ok {
+		if callable, ok := c.lambdaContext(lambda, expected); ok {
 			return c.checkLambdaExpressionWithExpectedType(env, lambda, &callable)
 		}
 	}
@@ -442,6 +435,7 @@ func (c *Checker) checkBlockExpressionWithExpectedType(env *Environment, e *ast.
 	c.pushBlockImportFrame()
 	defer c.popBlockImportFrame()
 	c.defineLocalFunctions(blockEnv, e)
+	c.noteLocalUntypedFunctions(blockEnv, e)
 	var (
 		diags      []Diagnostic
 		resultType Type = UnknownType{}
@@ -817,6 +811,12 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			}
 		}
 		resultType = c.callResultType(instantiated, argTypesForCheck)
+		noteCallbackUses(fnType, instantiated.Params, argTypesForCheck)
+		if !hasErrors(diags) {
+			var bodyDiags []Diagnostic
+			bodyDiags, resultType = c.checkUntypedCall(env, e, instantiated.Definition, instantiated.Params, argTypesForCheck, resultType)
+			diags = append(diags, bodyDiags...)
+		}
 	} else if !isUnknownType(calleeType) {
 		note := c.uncallableFieldNote(e.Callee)
 		note += taskNote(e.Callee, calleeType)

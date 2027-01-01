@@ -1,11 +1,9 @@
 {
-  "description": "imported singleton type/value aliases remain patterns with local shadowing",
+  "description": "imported singleton type/value aliases remain patterns",
   "expect": {
     "stdout": [
       "red",
-      "blue",
-      "bound",
-      "bound"
+      "blue"
     ],
     "exit": 0
   }

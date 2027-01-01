@@ -1,0 +1,31 @@
+package main
+
+## A typed pattern in a clause, a condition or a declaration with `else` tests
+## for the type and converts nothing; a declaration converts (spec 5.2.7).
+import able.std
+fn lit(v: i32 | i64) -> String { v match { case 3 => "three", case _ => "no" } }
+fn lit64(v: i32 | i64) -> String { v match { case 3_i64 => "three", case _ => "no" } }
+fn sub(v: i32 | i64 | String) -> String { v match { case n: i64 | String => "long or text", case _ => "other" } }
+fn c1(v: i32 | i64) -> String { if x: i64 := v { `long ${x}` } else { "no" } }
+fn c2(v: i32 | i64) -> String { x: i64 := v else { return "no" }; `long ${x}` }
+fn c3(v: i32 | i64) -> i64 { x: i64 := v; x }
+fn take(x: i64) -> i64 { x }
+fn c4(v: i32 | i64) -> i64 { take(v) }
+fn c5(v: i32 | i64) -> String { (v as? i64) match { case nil => "nil", case x: i64 => `long ${x}` } }
+fn c6(v: i32 | i64) -> i64 { v as i64 }
+fn g1<T>(v: T) -> String { v match { case _: i64 => "long", case _: i32 => "short", case _ => "other" } }
+fn g2<T>(v: T | String) -> String { v match { case _: i64 => "long", case _: i32 => "short", case _ => "other" } }
+fn g3<T>(v: ?T) -> String { if _: i64 := v { "long" } else { "no" } }
+fn ifc(v: Display) -> String { v match { case n: i64 => "long", case n: i32 => "short", case _ => "other" } }
+fn main() -> void {
+  print(`lit ${lit(3_i32)} ${lit(3_i64)}`)
+  print(`lit64 ${lit64(3_i32)} ${lit64(3_i64)}`)
+  print(`sub ${sub(3_i32)} ${sub(3_i64)}`)
+  print(`if ${c1(3_i32)} ${c1(3_i64)}`)
+  print(`else ${c2(3_i32)} ${c2(3_i64)}`)
+  print(`decl ${c3(3_i32)} ${c4(3_i32)}`)
+  print(`as? ${c5(3_i32)} ${c5(3_i64)}`)
+  print(`as ${c6(3_i32)} ${c6(3_i64)}`)
+  print(`generic ${g1(3_i32)} ${g1(3_i64)} ${g2(3_i32)} ${g2(3_i64)} ${g3(3_i32)} ${g3(3_i64)}`)
+  print(`opt ${ifc(3)}`)
+}

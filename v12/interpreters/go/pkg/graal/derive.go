@@ -103,8 +103,10 @@ func bodyHasDerives(body []ast.Statement) bool {
 	return false
 }
 
-// expandDerives fills the derives of a single source file.
+// expandDerives fills the derives of a single source file, and the parameter
+// types that its implementations leave out.
 func expandDerives(filename string, module *ast.Module) error {
+	derive.FillImplementationTypes(module, nil)
 	origins := map[ast.Node]string{}
 	for _, statement := range module.Body {
 		origins[statement] = filename

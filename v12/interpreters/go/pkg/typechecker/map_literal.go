@@ -119,6 +119,7 @@ func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, exp
 	if openValue {
 		value = UnknownType{}
 		var issues []Diagnostic
+		diags = append(diags, c.adoptFunctionSiblings(env, valueExprs, valueTypes)...)
 		valueTypes, issues = c.adoptUntypedSiblings(valueExprs, valueTypes)
 		diags = append(diags, issues...)
 		valueTypes = c.adoptEmptyLiteralSiblings(valueExprs, valueTypes)

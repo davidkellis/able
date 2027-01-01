@@ -1,7 +1,23 @@
 {
   "description": "Unit literals preserve value, type, pattern and aggregate semantics",
   "expect": {
-    "stdout": ["void", "void", "void", "true", "false", "unit", "nil", "7", "void", "void", "void", "3"],
-    "exit": 0
+    "stdout": [
+      "void",
+      "void",
+      "void",
+      "true",
+      "false",
+      "unit",
+      "nil",
+      "7",
+      "void",
+      "void",
+      "void",
+      "3"
+    ],
+    "exit": 0,
+    "warnings": [
+      "warning: v12/fixtures/exec/04_02_unit_literal/main.able:13:9 '== nil' is always false here: a value of type void is never nil"
+    ]
   }
 }

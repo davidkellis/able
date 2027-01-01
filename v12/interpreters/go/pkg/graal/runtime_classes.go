@@ -77,6 +77,7 @@ var (
 		"ForeignSlotCalls.java",
 		"TextCycles.java",
 		"Futures.java",
+		"TaskFailures.java",
 		"GeneratorRuntime.java",
 		"Graphemes.java",
 		"HashStorage.java",

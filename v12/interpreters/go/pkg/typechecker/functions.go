@@ -20,7 +20,7 @@ func isVoidType(t Type) bool {
 func (c *Checker) checkFunctionDefinition(env *Environment, def *ast.FunctionDefinition) []Diagnostic {
 	mark := len(c.pendingLocals)
 	diags := c.checkFunctionDefinitionBody(env, def)
-	return append(diags, c.undeterminedLocalDiagnostics(mark)...)
+	return append(diags, c.undeterminedBodyLocals(def, mark)...)
 }
 
 func (c *Checker) checkFunctionDefinitionBody(env *Environment, def *ast.FunctionDefinition) []Diagnostic {
@@ -609,6 +609,8 @@ func (c *Checker) checkImplementationDefinition(env *Environment, def *ast.Imple
 		defer func() { c.bodySelf = previousSelf }()
 		bodyDiags := c.checkMethodBodies(env, def.Definitions, implementationMethodSignature(spec))
 		if def.Derived && def.DerivedRule != "" {
+			// What the types of this one derive make needless is no mistake.
+			bodyDiags = slices.DeleteFunc(bodyDiags, func(diag Diagnostic) bool { return diag.thisType })
 			for i := range bodyDiags {
 				bodyDiags[i].Message += derivedRuleNote(def.DerivedRule)
 			}

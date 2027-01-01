@@ -1,0 +1,39 @@
+package main
+import able.std
+
+## A function without parameter types may look at the type of what it is given: a
+## clause, condition or `or` that one call has no use for is there for the others
+## (spec 7.1.1). What cannot match adds nothing to the result of that call.
+
+struct Circle { r: i32 }
+struct Red;
+struct Bad {}
+impl Error for Bad { fn message(self) -> String { "bad" } fn cause(self) -> ?Error { nil } }
+
+fn show(x) { x match { case n: i32 => `i32 ${n}`, case s: String => `String ${s}`, case Circle { r } => `circle ${r}`, case _ => "other" } }
+fn same_kind(x) { x match { case n: i32 => n, case s: String => s } }
+fn kind(x) { if n: i32 = x { "number" } else { "something else" } }
+fn or_zero(x) { x or { 0 } }
+fn pass(x) { x! }
+fn text(x) { x match { case e: Error => e.message(), case v => `${v}` } }
+fn head(x) { if [a] = x { a } else { 0 } }
+fn pick<T>(value, fallback: T) -> T { value match { case nil => fallback, case some => some } }
+
+struct Cell T { v: ?T }
+methods Cell T { fn or(self, other) -> T { self.v match { case nil => other, case x => x } } }
+
+## A callback that goes on to a function with several versions.
+fn apply(x: i64, f: i64 -> i64) -> i64 { f(x) }
+fn apply(x: String, f: String -> String) -> String { f(x) }
+fn relay(x: i64, f) { apply(x, f) }
+
+fn main() -> void {
+  print(show(1)); print(show("a")); print(show(Circle { r: 2 })); print(show(Red))
+  print(same_kind(1) + 1); print(same_kind("s") + "x")
+  print(kind(1)); print(kind("s"))
+  print(or_zero(nil as ?i32)); print(or_zero(5)); print(pass(5))
+  print(text(4)); print(text(Bad {}))
+  print(head([2])); print(head([3, 4]))
+  print(pick(3 as ?i32, 4)); print(pick(nil as ?i32, 4)); print(Cell { v: 3 }.or(4))
+  print(relay(7, { v => v + 2 }))
+}

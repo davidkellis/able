@@ -113,7 +113,7 @@ func TestDynamicIndexCompoundUsesMemoizedFutureReceiver(t *testing.T) {
 	}
 }
 
-func TestDynamicIndexCompoundEvaluatesRHSReceiverAndKeyOnce(t *testing.T) {
+func TestDynamicIndexCompoundEvaluatesReceiverKeyAndRHSOnce(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	source := dynamicIndexProgram("write_order", `fn make()->Array i64 {[7_i64]}`, `
  values:=make()
@@ -124,7 +124,7 @@ func TestDynamicIndexCompoundEvaluatesRHSReceiverAndKeyOnce(t *testing.T) {
  p:=dyn.package("index.write_order.producer") or {err=>raise err}
  p.def("fn make()->Array String {[\"a\"]}") or {err=>raise err}
  values=make();print(receiver()[key()]+="b");print(values[0])`)
-	want := "rhs\nreceiver\nkey\n109\n9\nreceiver\nkey\nab\nab\n"
+	want := "receiver\nkey\nrhs\n109\n9\nreceiver\nkey\nab\nab\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "open_index_write_order.able", source)); got != want {
 		t.Fatalf("dynamic update evaluation order: %q, want %q", got, want)
 	}
@@ -148,7 +148,7 @@ func TestDynamicIndexCompoundPreservesRaisedFailureOrder(t *testing.T) {
  p:=dyn.package("index.write_failures.producer") or {err=>raise err}
  p.def("fn make()->bool {false}") or {err=>raise err};values=make()
  do {print(receiver()[key()]+=rhs())} rescue {case _:Error=>print("receiver failed")}`)
-	want := "rhs\nreceiver\nraised\nkey failed\nraised\nrhs failed\nrhs\nfuture failed\nrhs\nreceiver\nkey\nreceiver failed\n"
+	want := "receiver\nraised\nkey failed\nreceiver\nkey\nraised\nrhs failed\nfuture failed\nreceiver\nkey\nreceiver failed\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "open_index_write_failures.able", source)); got != want {
 		t.Fatalf("dynamic update raised failures: %q, want %q", got, want)
 	}

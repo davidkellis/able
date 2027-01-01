@@ -1,0 +1,15 @@
+{
+  "description": "The same rule in code compiled at run time",
+  "expect": {
+    "stdout": [
+      "short 1 long 2 f64 other",
+      "short 1 long 2 ?i64 nil i32 ?i64 2",
+      "no long 2 no long 2",
+      "nil 2 1 1",
+      "no long 2 short long",
+      "5",
+      "short 3 long 3 short 3 long 3"
+    ],
+    "exit": 0
+  }
+}

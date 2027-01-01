@@ -1,0 +1,27 @@
+{
+  "description": "JSON of unions by derive, with and without a field for the member; decode errors (spec 10.2.7)",
+  "expect": {
+    "stdout": [
+      "[{\"Circle\":{\"r\":1.0}},{\"Path\":{\"points\":[1]}},\"Red\",7,true,null,[\"a\"]]",
+      "[{\"Circle\":{\"r\":1.0}},{\"Path\":{\"points\":[1]}},\"Red\",7,true,null,[\"a\"]]",
+      "$[0].Circle.r: expected a number, got a string",
+      "$[0]: expected \"Red\", \"Blue\", {\"Circle\": ...}, {\"Path\": ...}, a number, a bool, null or an array, got \"Blu\"",
+      "$[0]: expected \"Red\", \"Blue\", {\"Circle\": ...}, {\"Path\": ...}, a number, a bool, null or an array, got {\"Cirle\": ...}",
+      "$[0]: expected \"Red\", \"Blue\", {\"Circle\": ...}, {\"Path\": ...}, a number, a bool, null or an array, got {}",
+      "$[0]: expected an integer, got 1.5",
+      "{\"item\":null,\"shape\":null}",
+      "{\"item\":\"Blue\",\"shape\":{\"Path\":{\"points\":[]}}}",
+      "$.shape: expected {\"Circle\": ...} or {\"Path\": ...}, got an integer",
+      "{\"Fork\":{\"left\":{\"Leaf\":{\"value\":1}},\"right\":{\"Leaf\":{\"value\":2}}}}",
+      "{\"Fork\":{\"left\":{\"Leaf\":{\"value\":1}},\"right\":{\"Leaf\":{\"value\":2}}}}",
+      "\"Red\"",
+      "{\"Circle\":{\"r\":2.0}}",
+      "[{\"type\":\"circle\",\"r\":2.0},{\"type\":\"path\",\"points\":[3]},{\"type\":\"red\"}]",
+      "$[0].type: expected \"red\", \"circle\" or \"path\", got \"cirle\"",
+      "$[0].type: missing",
+      "$[0].r: expected a number, got a bool",
+      "$: expected an object, got an integer"
+    ],
+    "exit": 0
+  }
+}

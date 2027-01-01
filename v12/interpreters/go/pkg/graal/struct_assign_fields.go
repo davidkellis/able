@@ -87,11 +87,11 @@ func (g *gen) acceptTyped(pat ast.Pattern, expect valType) (typedDecision, error
 		return typedDecision{}, g.fail(typed, "%v", err)
 	}
 	view := typedDecision{inner: typed.Pattern, typ: annotated}
-	overlaps, always := g.typedPatternOverlap(expect, annotated)
+	overlaps, always := g.typedPatternOverlap(expect, annotated, typed.Tests)
 	switch {
 	case annotated.same(expect):
 		view.typ, view.kind = expect, typedAsIs
-	case g.canNarrow(expect, annotated) && (compositePattern(typed.Pattern) || g.exactMember(expect, annotated)):
+	case g.canNarrow(expect, annotated) && !(typed.Tests && expect.kind == kindFieldValue) && (compositePattern(typed.Pattern) || g.exactMember(expect, annotated)):
 		view.kind = typedNarrow
 	case !overlaps:
 		view.kind = typedFail
@@ -117,9 +117,13 @@ func (g *gen) exactMember(expect, annotated valType) bool {
 
 // typedPatternOverlap reports whether some, and whether every, value of the
 // static type passes a typed pattern with the annotation (spec 5.2.7).
-func (g *gen) typedPatternOverlap(static, annotated valType) (some, every bool) {
+func (g *gen) typedPatternOverlap(static, annotated valType, tests bool) (some, every bool) {
 	every = true
 	for _, member := range patternAlternatives(static) {
+		if tests && member.numeric() && !numberAmong(member, annotated) {
+			every = false
+			continue
+		}
 		if member.same(annotated) || member.kind != kindUnit && annotated.kind != kindUnit &&
 			(g.assignable(member, annotated) || numericPatternWidening(member, annotated)) {
 			some = true

@@ -8,6 +8,9 @@ func (g *gen) emitUnionTypedPattern(pattern *ast.TypedPattern, subject, annotati
 	done := g.fresh("typed_pattern_match")
 	for tag, variant := range layout.variants {
 		group, grouped := g.servingGroup(layout, variant, annotation)
+		if pattern.Tests && variant.numeric() && !numberAmong(variant, annotation) {
+			continue
+		}
 		if !grouped && !variant.same(annotation) && !numericPatternWidening(variant, annotation) &&
 			variant.kind != kindInterface && variant.kind != kindOption && variant.kind != kindResult && variant.kind != kindFieldValue &&
 			!((annotation.kind == kindOption || annotation.kind == kindResult || annotation.kind == kindUnion) && g.assignable(variant, annotation)) &&

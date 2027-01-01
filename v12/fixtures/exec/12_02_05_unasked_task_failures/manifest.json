@@ -1,0 +1,50 @@
+{
+  "description": "a failed task that nobody asks is reported on stderr, and the program goes on (spec 12.2.5)",
+  "expect": {
+    "stdout": [
+      "statement",
+      "call",
+      "propagated",
+      "tail of a void function",
+      "branch",
+      "assigned to nothing",
+      "value: cannot save",
+      "await: -1",
+      "status: cannot save",
+      "group",
+      "group: cannot save",
+      "returned",
+      "end"
+    ],
+    "exit": 0,
+    "stderr": [
+      "Unhandled error in a task: cannot save",
+      "  at main.able:16:55",
+      "  caused by: no room for statement",
+      "  called from main.able:25:11",
+      "  task started at main.able:25:3",
+      "Unhandled error in a task: division by zero",
+      "  at main.able:17:36",
+      "  task started at main.able:26:3",
+      "Unhandled error in a task: no room for propagated",
+      "  at main.able:27:14",
+      "  task started at main.able:27:3",
+      "Unhandled error in a task: cannot save",
+      "  at main.able:16:55",
+      "  caused by: no room for tail",
+      "  task started at main.able:18:27",
+      "Unhandled error in a task: cannot save",
+      "  at main.able:16:55",
+      "  caused by: no room for branch",
+      "  task started at main.able:19:45",
+      "Unhandled error in a task: cannot save",
+      "  at main.able:16:55",
+      "  caused by: no room for nowhere",
+      "  task started at main.able:30:7",
+      "Unhandled error in a task: cannot save",
+      "  at main.able:16:55",
+      "  caused by: no room for kept",
+      "  task started at main.able:48:11"
+    ]
+  }
+}

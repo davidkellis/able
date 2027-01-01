@@ -312,10 +312,15 @@ func (ctx *parseContext) parseMatchExpression(node *sitter.Node) (ast.Expression
 			optional = true // `match?`
 			continue
 		}
-		if child == nil || nodeKind(child) != "match_clause" {
+		var clause *ast.MatchClause
+		switch nodeKind(child) {
+		case "match_clause":
+			clause, err = ctx.parseMatchClause(child)
+		case "match_each":
+			clause, err = ctx.parseMatchEach(child)
+		default:
 			continue
 		}
-		clause, err := ctx.parseMatchClause(child)
 		if err != nil {
 			return nil, err
 		}
@@ -358,23 +363,28 @@ func (ctx *parseContext) parseMatchClause(node *sitter.Node) (*ast.MatchClause, 
 		guardExpr = expr
 	}
 
+	result, err := ctx.parseClauseBody(node)
+	if err != nil {
+		return nil, err
+	}
+	clause := ast.NewMatchClause(pattern, result, guardExpr)
+	annotateSpan(clause, node)
+	return clause, nil
+}
+
+func (ctx *parseContext) parseClauseBody(node *sitter.Node) (ast.Expression, error) {
 	bodyNode := childByFieldName(node, "body")
 	if bodyNode == nil {
 		return nil, fmt.Errorf("parser: match clause missing body")
 	}
-
 	body, err := ctx.parseBlock(bodyNode)
 	if err != nil {
 		return nil, err
 	}
-	var result ast.Expression = body
 	if nodeKind(bodyNode) == "expression_list" {
-		result = unwrapSingleExpression(body)
+		return unwrapSingleExpression(body), nil
 	}
-
-	clause := ast.NewMatchClause(pattern, result, guardExpr)
-	annotateSpan(clause, node)
-	return clause, nil
+	return body, nil
 }
 
 func (ctx *parseContext) parseIfExpression(node *sitter.Node) (ast.Expression, error) {

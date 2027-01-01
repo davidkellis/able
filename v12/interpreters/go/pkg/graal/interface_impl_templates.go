@@ -355,6 +355,11 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 	if err != nil {
 		return false, err
 	}
+	if implementationCarrierLayout(valueType(target), structs) == nil {
+		// `impl I for T` covers every type that can carry an implementation;
+		// the handle of a runtime package, for one, cannot.
+		return false, nil
+	}
 	target = mergeTypeEvidence(target, bound["Self"])
 	if strings.HasPrefix(receiverKey, captureRequest) {
 		// The kept choice also covers an argument the target names itself.

@@ -7,8 +7,12 @@ import (
 	"able/interpreter-go/pkg/typechecker"
 )
 
-// Evaluate the RHS first, then capture the address and read its current value.
-// The operator and ordinary assignment reuse those single evaluations (§5.3).
+// compoundOperandAt has the place of the operand in the body of a compound
+// assignment to a field or a package variable (compound_order.go).
+var compoundOperandAt map[*ast.BlockExpression]int
+
+// compound writes `target OP= e` as its steps (spec 5.3.1): the parts of the
+// target once each, the old value, e, the operation, the store.
 // Lexical temporaries keep nested assignments and loops independent.
 func (r *bindingResolver) compound(expr *ast.AssignmentExpression, op string) ast.Expression {
 	var statements []ast.Statement
@@ -21,17 +25,25 @@ func (r *bindingResolver) compound(expr *ast.AssignmentExpression, op string) as
 		statements = append(statements, decl)
 		return id
 	}
-	rhs := expr.Right
 	// A literal-only operand stays in the operation, where it adopts the
-	// target's type (spec 6.1.1). It has no effects to order before the read.
-	if !typechecker.UntypedNumericExpression(rhs) {
-		rhs = temporary(rhs)
+	// target's type (spec 6.1.1). It has no effects to order.
+	rhs, operand := expr.Right, (*ast.AssignmentExpression)(nil)
+	literal := typechecker.UntypedNumericExpression(rhs)
+	stage := func() {
+		if !literal {
+			rhs = temporary(rhs)
+			operand = statements[len(statements)-1].(*ast.AssignmentExpression)
+		}
 	}
 	var target ast.AssignmentTarget
 	var read ast.Expression
+	local, first, indexed := false, false, false
 	switch left := expr.Left.(type) {
 	case *ast.Identifier:
 		target, read = left, left
+		resolved := r.lookup(left.Name)
+		local = activeGlobals == nil || activeGlobals.byID[resolved] == nil
+		first = local && !r.writtenByOperand(left.Name, rhs)
 	case *ast.MemberAccessExpression:
 		object := temporary(left.Object)
 		member := ast.NewMemberAccessExpression(object, left.Member)
@@ -41,20 +53,26 @@ func (r *bindingResolver) compound(expr *ast.AssignmentExpression, op string) as
 		target, read = left, left
 	case *ast.IndexExpression:
 		object, index := temporary(left.Object), temporary(left.Index)
-		indexed := ast.NewIndexExpression(object, index)
-		ast.SetSpan(indexed, left.Span())
-		target, read = indexed, indexed
+		element := ast.NewIndexExpression(object, index)
+		ast.SetSpan(element, left.Span())
+		target, read, indexed = element, element, true
 	default:
 		return expr
 	}
-	readIndex := len(statements)
+	if first {
+		stage()
+	}
 	old := temporary(read)
+	at := len(statements)
+	if !first {
+		stage()
+	}
 	operation := ast.NewBinaryExpression(op, old, rhs)
 	ast.SetSpan(operation, expr.Span())
 	value := temporary(operation)
 	write := ast.NewAssignmentExpression(ast.AssignmentAssign, target, value)
-	if _, local := target.(*ast.Identifier); local && rhs != expr.Right && op != ".<<" && op != ".>>" {
-		compoundOperands[write] = statements[0].(*ast.AssignmentExpression)
+	if _, name := target.(*ast.Identifier); name && operand != nil && op != ".<<" && op != ".>>" {
+		compoundOperands[write] = operand
 	}
 	ast.SetSpan(write, expr.Span())
 	// The final store converts the computed value and fails as a plain `=`
@@ -62,8 +80,10 @@ func (r *bindingResolver) compound(expr *ast.AssignmentExpression, op string) as
 	statements = append(statements, write)
 	body := ast.NewBlockExpression(statements)
 	ast.SetSpan(body, expr.Span())
-	if _, indexed := read.(*ast.IndexExpression); indexed {
-		indexCompoundReads[body] = readIndex
+	if indexed {
+		indexCompoundReads[body] = true
+	} else if !local && operand != nil {
+		compoundOperandAt[body] = at
 	}
 	return body
 }

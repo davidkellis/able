@@ -69,7 +69,7 @@ func (g *gen) patternCovers(pattern ast.Pattern, variant valType) bool {
 	case *ast.TypedPattern:
 		typ, err := g.testedType(p.TypeAnnotation)
 		typ = valueType(typ)
-		return err == nil && (typ.same(variant) || numericPatternWidening(variant, typ)) && g.catchallPattern(p.Pattern)
+		return err == nil && (typ.same(variant) || !p.Tests && numericPatternWidening(variant, typ)) && g.catchallPattern(p.Pattern)
 	case *ast.StructPattern:
 		bound, ok := g.patBind[p]
 		if !ok || !bound.typ.same(variant) {

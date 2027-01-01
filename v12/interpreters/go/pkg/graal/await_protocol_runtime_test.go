@@ -103,7 +103,7 @@ public final class AwaitProtocolCheck {
         return ()->{cancel.run();retired.countDown();};
       }
     };
-    FutureTask<Object> task=Futures.start(()->choose(blocked));
+    FutureTask<Object> task=Futures.start(()->choose(blocked), Void.class, 0);
     waitFor(blocked.registered);task.cancel(true);waitFor(retired);
     check(blocked.commits.get()==0 && blocked.cancellations.get()==1,"cancelled operation committed or leaked");
 

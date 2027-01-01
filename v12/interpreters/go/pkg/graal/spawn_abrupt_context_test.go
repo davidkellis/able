@@ -55,7 +55,7 @@ func TestSpawnAbruptKeepsKnownPayloadInvariance(t *testing.T) {
 		{"void", "void", "", "spawn do{void}"},
 		{"i32", "i32", "", "spawn do{7_i32}"},
 		{"existing", "void", "source:=spawn do{void};", "source"},
-		{"mixed", "void", "", "spawn do{if true{raise Boom{code:7_i64}}else{void}}"},
+		{"mixed", "void", "fails:=[1_i64].len()>3;", "spawn do{if fails{raise Boom{code:7_i64}}else{void}}"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			source := spawnAbruptIssue + `fn main()->void{` + tt.prefix + `print(do{task:Future i64:=` + tt.expr + `;"wrong"}rescue{case e:Error=>e.message()})}`

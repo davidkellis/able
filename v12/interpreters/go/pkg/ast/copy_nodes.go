@@ -99,7 +99,10 @@ func (c *copier) fields(node Node) Node {
 		d.InterfaceName = copyNode(c, d.InterfaceName)
 		d.InterfaceArgs = copyNodes(c, d.InterfaceArgs)
 		d.Parameter = copyNode(c, d.Parameter)
+		d.KindField = copyNode(c, d.KindField)
 		d.FieldBounds = copyNodes(c, d.FieldBounds)
+		d.SingleBounds = copyNodes(c, d.SingleBounds)
+		d.EmptyBounds = copyNodes(c, d.EmptyBounds)
 		d.Definitions = copyNodes(c, d.Definitions)
 		return &d
 	case *DynImportStatement:
@@ -281,6 +284,15 @@ func (c *copier) fields(node Node) Node {
 			d.DerivedFields[i0].Type = copyNode(c, d.DerivedFields[i0].Type)
 		}
 		d.DerivedBounds = copyNodes(c, d.DerivedBounds)
+		d.DerivedSingle = slices.Clone(d.DerivedSingle)
+		for i0 := range d.DerivedSingle {
+			d.DerivedSingle[i0].Type = copyNode(c, d.DerivedSingle[i0].Type)
+		}
+		d.KindField = copyNode(c, d.KindField)
+		d.MemberNames = slices.Clone(d.MemberNames)
+		for i0 := range d.MemberNames {
+			d.MemberNames[i0].Type = copyNode(c, d.MemberNames[i0].Type)
+		}
 		return &d
 	case *ImplicitMemberExpression:
 		if n == nil {
@@ -410,6 +422,7 @@ func (c *copier) fields(node Node) Node {
 		d.Pattern = copyNode(c, d.Pattern)
 		d.Guard = copyNode(c, d.Guard)
 		d.Body = copyNode(c, d.Body)
+		d.Each = copyNode(c, d.Each)
 		return &d
 	case *MatchExpression:
 		if n == nil {

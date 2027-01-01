@@ -70,10 +70,12 @@ public final class Futures {
         value(entry);
     }
 
-    public static <T> FutureTask<T> start(Callable<T> body) {
-        if (body instanceof OpenSpawn.PureCallable) return startInline(body);
+    // Each start names the program and the source site of its `spawn`, which the
+    // message about a failure that nobody asks for needs (TaskFailures).
+    public static <T> FutureTask<T> start(Callable<T> body, Class<?> program, int site) {
+        if (body instanceof OpenSpawn.PureCallable) return startInline(body, program, site);
         enablePolling();
-        Task<T> task = new Task<>(body,false,true);
+        Task<T> task = new Task<>(body,false,true,program,site);
         Thread thread = Thread.ofVirtual().unstarted(task);
         task.scheduled = thread;
         // Count before publishing runnable work. Polls need only an exact
@@ -85,33 +87,33 @@ public final class Futures {
         return task;
     }
 
-    public static <T> FutureTask<T> startInline(Callable<T> body) {
+    public static <T> FutureTask<T> startInline(Callable<T> body, Class<?> program, int site) {
         // Only closed, pure, bounded bodies reach this lane. Running such a
         // task before returning its already terminal handle is observationally
         // a permitted child-first schedule. It creates no additional runnable
         // work, so the single-thread polling assumption remains valid.
-        Task<T> task = new Task<>(body,true,false);
+        Task<T> task = new Task<>(body,true,false,program,site);
         task.runEager(body);
         return task;
     }
 
-    public static <T> FutureTask<T> startBounded(Callable<T> body) {
+    public static <T> FutureTask<T> startBounded(Callable<T> body, Class<?> program, int site) {
         // A closed bounded body may inspect its own task context. Its handle
         // cannot escape before this child-first schedule reaches completion.
         // No independent runnable work is created. The proof excludes handles,
         // shared effects and queue inspection; only the private task context
         // needs installing for cancellation/yield helpers.
-        Task<T> task = new Task<>(body, false, false);
+        Task<T> task = new Task<>(body, false, false, program, site);
         task.runEager(body);
         return task;
     }
 
-    public static <T> FutureTask<T> startJoined(Callable<T> body) {
+    public static <T> FutureTask<T> startJoined(Callable<T> body, Class<?> program, int site) {
         // The next caller operation unconditionally joins this fresh handle.
         // The compiler proves the native body cannot suspend or invoke user
         // callbacks. Shared mutations remain real; this is not a pure task.
         // Keep child context and terminal Future publication, including errors.
-        Task<T> task = new Task<>(body, false, false);
+        Task<T> task = new Task<>(body, false, false, program, site);
         task.runEager(body);
         return task;
     }
@@ -154,8 +156,44 @@ public final class Futures {
             case RUNNING -> 0;
             case SUCCESS -> 1;
             case CANCELLED -> 2;
-            case FAILED -> 3;
+            case FAILED -> {
+                asked(task);
+                yield 3;
+            }
         };
+    }
+
+    /** Somebody has seen that the task failed. */
+    private static void asked(FutureTask<?> failed) {
+        if (failed instanceof Task<?> task) task.ask();
+    }
+
+    /** Nothing holds the task, so a failure of it is reported at once. */
+    public static void detach(FutureTask<?> started) {
+        if (!(started instanceof Task<?> task)) return;
+        task.detached = true;
+        TaskFailures.Failure failure = task.failure;
+        if (failure != null) failure.report();
+    }
+
+    /** The running task hands its failure to somebody itself, as a task group's does. */
+    public static void failureTaken() {
+        Task<?> task = current.get();
+        if (task != null) task.ask();
+    }
+
+    // The test that runs outside every task; others are in the scope of a task.
+    private static TaskFailures.Scope rootScope;
+
+    static TaskFailures.Scope scope() {
+        Task<?> task = current.get();
+        return task == null ? rootScope : task.scope;
+    }
+
+    static void scope(TaskFailures.Scope scope) {
+        Task<?> task = current.get();
+        if (task == null) rootScope = scope;
+        else task.scope = scope;
     }
 
     // The Error the task's body raised, or null for any other failure.
@@ -209,6 +247,7 @@ public final class Futures {
         try { return task.get(); }
         catch (CancellationException cancelled) { throw new Failure("Future cancelled", cancelled); }
         catch (ExecutionException failed) {
+            asked(task);
             // await raises the task's original failure.
             if (failed.getCause() != null) throw failed.getCause();
             throw new Failure("future failed", failed);
@@ -250,6 +289,7 @@ public final class Futures {
             return new Observed(false, null, "Future cancelled");
         }
         catch (ExecutionException failed) {
+            asked(task);
             return Observed.failed(failed.getCause() == null ? failed : failed.getCause());
         }
         catch (InterruptedException interrupted) {
@@ -291,6 +331,13 @@ public final class Futures {
         Thread scheduled;
         volatile boolean started;
         private Replacements.Entry replacements;
+        /** Where the `spawn` is. */
+        private final Class<?> program;
+        private final int site;
+        TaskFailures.Scope scope;
+        volatile boolean detached;
+        private volatile boolean asked;
+        volatile TaskFailures.Failure failure;
         private volatile ArrayList<Runnable> listeners;
         Runnable register(Runnable waker) {
             synchronized (this) {
@@ -316,13 +363,21 @@ public final class Futures {
                     try { waker.run(); } catch (Throwable ignored) { }
                 }
         }
-        Task(Callable<T> body,boolean inline,boolean registered) {
+        void ask() {
+            asked = true;
+            TaskFailures.Failure seen = failure;
+            if (seen != null) seen.settle();
+        }
+        Task(Callable<T> body,boolean inline,boolean registered,Class<?> program,int site) {
             super(body);
+            this.program=program;
+            this.site=site;
             this.inline=inline;
             this.registered=registered;
             this.replacements = Replacements.inherited();
             Task<?> parent = inline ? null : current.get();
             this.root = inline ? null : parent == null ? Thread.currentThread() : parent.root;
+            this.scope = parent == null ? rootScope : parent.scope;
         }
         @Override public void run() {
             if (!claim.compareAndSet(this,0,1)) return;
@@ -375,6 +430,13 @@ public final class Futures {
                 }
             }
             super.setException(error);
+            if (asked || state() != State.FAILED) return; // or it was cancelled
+            // An inline task runs in the context of the one that started it.
+            TaskFailures.Failure unseen = new TaskFailures.Failure(error, program, site, inline ? scope() : scope);
+            failure = unseen;
+            if (asked) unseen.settle();
+            else if (detached) unseen.report();
+            else TaskFailures.failed(this, unseen);
         }
     }
 }

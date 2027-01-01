@@ -1,0 +1,22 @@
+## An implementation for every type, in a program that also makes packages while it runs.
+import able.json
+import able.json.{ToJson}
+
+interface Mark for T { fn kind(self: Self) -> String { "any" } }
+impl Mark for T {}
+impl Mark for bool { fn kind(self: Self) -> String { "a bool" } }
+
+struct Circle { r: i64 }
+union Shape = Circle | String
+derive ToJson for Circle
+derive ToJson for Shape
+
+fn main() -> void {
+  p := dyn.def_package("made")!!
+  p.def("fn twice(n: i64) -> i64 { n * 2 }")!!
+  dynimport made.{twice}
+  n: i64 := twice(4)
+  print(`${n.kind()} ${true.kind()} ${"s".kind()}`)
+  shape: Shape := Circle { r: n }
+  print(json.encode(shape)!!)
+}

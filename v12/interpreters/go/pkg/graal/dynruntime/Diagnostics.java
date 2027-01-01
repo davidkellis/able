@@ -62,6 +62,52 @@ public final class Diagnostics {
             return;
         }
         boolean first = true;
+        for (String position : positions(error)) {
+            System.err.println((first ? "runtime: " : "note: ") + position +
+                               (first ? " " + message : " called from here"));
+            if (first) printCauses(raised(error));
+            first = false;
+        }
+        if (first) {
+            System.err.println("runtime: " + message);
+            printCauses(raised(error));
+        }
+    }
+
+    /**
+     * The message about a failed task that nobody asked (spec 12.2.5), for a task
+     * that was started at the site of the program, in the test if any.
+     */
+    static String taskFailure(Throwable error, Class<?> program, int site, String test) {
+        register(program);
+        StringBuilder text = new StringBuilder("Unhandled error in a task");
+        if (test != null) text.append(" of the test \"").append(test).append('"');
+        text.append(": ").append(failureText(error)).append('\n');
+        boolean first = true;
+        for (String position : positions(error)) {
+            text.append(first ? "  at " : "  called from ").append(position).append('\n');
+            if (first) for (String cause : causes(raised(error))) text.append("  caused by: ").append(cause).append('\n');
+            first = false;
+        }
+        if (first) for (String cause : causes(raised(error))) text.append("  caused by: ").append(cause).append('\n');
+        ClassLoader loader = program.getClassLoader();
+        String[] sites = positions(loaderName(NativeImage.IMAGE || loader == null ? null : loader.getName()));
+        if (sites != null && site > 0 && site < sites.length)
+            text.append("  task started at ").append(sites[site].split("\n")[0]).append('\n');
+        return text.toString();
+    }
+
+    /** What an error says; for a failure of the host, as FutureError does. */
+    static String failureText(Throwable error) {
+        if (error instanceof StackOverflowError) return STACK_OVERFLOW;
+        String message = message(error);
+        if (message == null) message = error.getMessage();
+        return message == null ? error.getClass().getSimpleName() : message;
+    }
+
+    /** Where the error was raised, and the calls that led there. */
+    private static ArrayList<String> positions(Throwable error) {
+        ArrayList<String> found = new ArrayList<>();
         var known = new java.util.HashMap<String, String[]>();
         for (StackTraceElement frame : error.getStackTrace()) {
             if ((!ProgramParts.programClass(frame.getClassName()) &&
@@ -71,17 +117,9 @@ public final class Diagnostics {
             int site = frame.getLineNumber();
             if (positions == null || site <= 0 || site >= positions.length) continue;
             site += Math.max(0, java.util.Arrays.asList(positions).indexOf("#" + frame.getClassName()));
-            for (String position : positions[site].split("\n")) {
-                System.err.println((first ? "runtime: " : "note: ") + position +
-                                   (first ? " " + message : " called from here"));
-                if (first) causes(raised(error));
-                first = false;
-            }
+            found.addAll(java.util.Arrays.asList(positions[site].split("\n")));
         }
-        if (first) {
-            System.err.println("runtime: " + message);
-            causes(raised(error));
-        }
+        return found;
     }
 
     private static final java.util.concurrent.atomic.AtomicBoolean overflowed = new java.util.concurrent.atomic.AtomicBoolean();
@@ -140,7 +178,7 @@ public final class Diagnostics {
         String message = errorMessage(payload);
         if (message != null) {
             System.err.println(message);
-            causes(payload);
+            printCauses(payload);
             mainExitCode = exitStatus(payload);
         }
     }
@@ -191,17 +229,23 @@ public final class Diagnostics {
     }
 
     /** Prints what caused an error, the cause of that, and so on (spec 15.3). */
-    private static void causes(Object error) {
+    private static void printCauses(Object error) {
+        for (String cause : causes(error)) System.err.println("caused by: " + cause);
+    }
+
+    private static ArrayList<String> causes(Object error) {
+        ArrayList<String> found = new ArrayList<>();
         var seen = new java.util.IdentityHashMap<Object, Object>();
         try {
             while (error != null && seen.put(error, error) == null) {
                 Object cause = error.getClass().getMethod("cause").invoke(error);
-                if (cause == null || !cause.getClass().getField("ok").getBoolean(cause)) return;
+                if (cause == null || !cause.getClass().getField("ok").getBoolean(cause)) return found;
                 error = cause.getClass().getField("value").get(cause);
                 String message = errorMessage(error);
-                if (message != null && !seen.containsKey(error)) System.err.println("caused by: " + message);
+                if (message != null && !seen.containsKey(error)) found.add(message);
             }
         } catch (ReflectiveOperationException unavailable) { }
+        return found;
     }
 
     // Able's Error compiles to able.prog.Error or able.prog.I_<package>_Error.

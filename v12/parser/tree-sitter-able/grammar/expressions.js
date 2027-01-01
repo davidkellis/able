@@ -110,8 +110,20 @@ module.exports = {
     optional($._line_breaks),
     "{",
     repeat($._statement_sep),
-    repeat1(seq($.match_clause, repeat($._statement_sep))),
+    repeat1(seq(choice($.match_clause, $.match_each), repeat($._statement_sep))),
     "}",
+  ),
+
+  // `case each member => e` in a derive rule for unions (§10.2.7).
+  match_each: $ => seq(
+    "case",
+    field("keyword", $.identifier),
+    optional(field("modifier", $.identifier)),
+    field("binding", $.identifier),
+    "=>",
+    optional($._line_breaks),
+    field("body", choice($.block, $.expression_list)),
+    optional($._comma_sep),
   ),
 
   match_clause: $ => seq(

@@ -14,6 +14,7 @@ import (
 func (c *Checker) speculativeChecker() *Checker {
 	s := *c
 	s.infer = maps.Clone(c.infer)
+	s.unusedFunctions = map[ast.Expression]string{}
 	s.laterUseTypes = maps.Clone(c.laterUseTypes)
 	s.boundReceivers = maps.Clone(c.boundReceivers)
 	s.literalTypes = maps.Clone(c.literalTypes)

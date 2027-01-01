@@ -1,0 +1,63 @@
+package exec_10_02_derive_union_rule
+
+interface Show for T { fn show(self: Self) -> String fn pick(n: i32) -> ?Self }
+impl Show for i32 { fn show(self: Self) -> String { `${self}` } fn pick(n: i32) -> ?i32 { n } }
+impl Show for String { fn show(self: Self) -> String { self } fn pick(n: i32) -> ?String { "s" } }
+impl Show for Array T where T: Show { fn show(self: Self) -> String { "array" } fn pick(n: i32) -> ?(Array T) { [] } }
+impl Show for nil { fn show(self: Self) -> String { "nil" } fn pick(n: i32) -> ?nil { nil } }
+interface Num for T {}
+impl Num for i32 {}
+impl Num for i64 {}
+derive rule Show for struct T {
+  fn show(self: Self) -> String { s := ""; each f in T { s = `${s} ${f.name}=${f.value.show()}` }; `{${s} }` }
+  fn pick(n: i32) -> ?T { T { each f => f.Type.pick(n)! } }
+}
+derive rule Show for union T where each member: Show, one member: Num {
+  fn show(self: Self) -> String {
+    self match {
+      case each empty member => member.name,
+      case each member => `${member.name}:${member.value.show()}`
+    }
+  }
+  fn pick(n: i32) -> ?T {
+    i := 0
+    each empty member in T { if n == i { return member.value }; i += 1 }
+    each member in T { if n == i { return member.Type.pick(n) match { case nil => nil, case v: member.Type => v } }; i += 1 }
+    nil
+  }
+}
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String {
+    self match { case each empty m => `[${kind}=${m.name}]`, case each m => `[${kind}=${m.name}${m.value.show()}]` }
+  }
+  fn pick(n: i32) -> ?T { nil }
+}
+struct Circle { r: i32 }
+struct Path { points: Array i32 }
+struct Red
+struct Unit {}
+union Shape = Circle | Path
+union Item = Shape | Red | Unit | i32 | String | nil
+struct Leaf T { value: T }
+struct Fork T { left: Tree T, right: Tree T }
+union Tree T = Leaf T | Fork T
+union Outcome T = T | Red
+derive Show for Circle
+derive Show for Path
+derive Show for Leaf T
+derive Show for Fork T
+derive Show for Tree T
+derive Show for Item { Circle: "circle", Red: "red" }
+derive Show for Shape with field "type" { Path: "path" }
+derive Show for Outcome i32
+fn main() -> void {
+  items: Array Item := [Circle { r: 1 }, Path { points: [] }, Red, Unit {}, 7, "x", nil]
+  for item in items { print(item.show()) }
+  for i in 0...8 { Item.pick(i) match { case nil => print("none"), case it: Item => print(it.show()) } }
+  shapes: Array Shape := [Circle { r: 1 }, Path { points: [] }]
+  for item in shapes { print(item.show()) }
+  tree: Tree i32 := Fork { left: Leaf { value: 1 }, right: Leaf { value: 2 } }
+  print(tree.show())
+  o: Outcome i32 := 4
+  print(o.show())
+}

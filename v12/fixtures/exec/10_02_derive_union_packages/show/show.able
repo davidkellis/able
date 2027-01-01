@@ -1,0 +1,21 @@
+
+## The rule uses a private function and a private constant of its package.
+interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { quoted(self) } }
+
+private fn quoted(text: String) -> String { `'${text}'` }
+private open := "<"
+
+derive rule Show for struct T {
+  fn show(self: Self) -> String { out := open; each field in T { out = `${out}${field.name}=${field.value.show()};` }; `${out}>` }
+}
+
+derive rule Show for union T {
+  fn show(self: Self) -> String {
+    self match {
+      case each empty member => quoted(member.name),
+      case each member => `${member.name}${member.value.show()}`
+    }
+  }
+}

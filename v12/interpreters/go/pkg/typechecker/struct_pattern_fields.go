@@ -119,7 +119,8 @@ func (c *Checker) impossiblePattern(env *Environment, s *ast.AssignmentExpressio
 		return nil
 	}
 	return []Diagnostic{{
-		Message: fmt.Sprintf("typechecker: pattern can never match a value of type %s (spec 5.2.8)%s", typeName(value), taskNote(s.Right, value)),
-		Node:    s.Left,
+		Message:  fmt.Sprintf("typechecker: pattern can never match a value of type %s (spec 5.2.8)%s", typeName(value), taskNote(s.Right, value)),
+		thisType: c.conditionAssignments[s],
+		Node:     s.Left,
 	}}
 }

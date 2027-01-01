@@ -1,0 +1,34 @@
+package main
+import able.std
+
+## A function that a statement makes or names and that nothing uses is a warning:
+## on stderr, and the program runs (spec 7.5).
+
+struct Log { lines: Array String }
+methods Log { fn note(self, kind: String, text: String) -> void { self.lines.push(`${kind} ${text}`) } fn clear(self) -> void { self.lines = [] } }
+fn save(name: String, text: String) -> void { print(`${name}: ${text}`) }
+fn add(a: i32, b: i32) -> i32 { a + b }
+fn adder(a: i32) -> (i32 -> i32) { { b => a + b } }
+fn tail() -> void { save("end.txt") }
+fn give() { save("given.txt") }
+fn twice<T>(f: T -> void, x: T) -> void { f(x); f(x) }
+fn opt(a: i32, b: ?i32) -> void { print(a) }
+fn main() -> void {
+  save("out.txt")
+  save()
+  save
+  { x: i32 => x + 1 }
+  add(@, 2)
+  log := Log { lines: [] }
+  log.note("info")
+  log.clear
+  if log.lines.is_empty() { save("b") } else { add }
+  for i in 0...1 { save("loop") }
+  tail()
+  ## Used, or complete: no warning.
+  give()("text"); _ = save("x"); adder(1); opt(1)
+  f := save("kept"); f
+  twice(save("twice"), "t")
+  ["a"].each(save("each"))
+  [1].each { x => add(x, 1) }
+}

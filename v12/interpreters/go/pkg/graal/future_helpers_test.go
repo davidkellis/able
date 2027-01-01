@@ -118,7 +118,7 @@ public class FutureRuntimeCheck {
     MethodHandle poll=Futures.bootstrapPoll(MethodHandles.lookup(),"pollingEnabled",MethodType.methodType(boolean.class)).dynamicInvoker();
     for (int i=0;i<100_000;i++) if ((boolean)poll.invokeExact()) throw new AssertionError("polling before spawn");
     CountDownLatch entered=new CountDownLatch(1), release=new CountDownLatch(1);
-    FutureTask<Long> blocked=Futures.start(()->{entered.countDown(); release.await(); return 7L;});
+    FutureTask<Long> blocked=Futures.start(()->{entered.countDown(); release.await(); return 7L;}, Void.class, 0);
     if (!(boolean)poll.invokeExact()) throw new AssertionError("spawn did not invalidate polling assumption");
     MethodHandle latePoll=Futures.bootstrapPoll(MethodHandles.lookup(),"pollingEnabled",MethodType.methodType(boolean.class)).dynamicInvoker();
     if (!(boolean)latePoll.invokeExact()) throw new AssertionError("late-linked polling assumption");
@@ -134,7 +134,7 @@ public class FutureRuntimeCheck {
       running.countDown();
       while (Futures.cancelled()==0) Futures.yield();
       observed.set(1); finished.countDown(); return 0L;
-    });
+    }, Void.class, 0);
     await(running); cancellable.cancel(true); await(finished);
     if (observed.get()!=1 || !cancellable.isCancelled()) throw new AssertionError("cancellation");
     Futures.flush();
@@ -143,16 +143,16 @@ public class FutureRuntimeCheck {
       long sum=0;
       for (long i=0;i<100_000;i++) {sum+=i; if (i%100==0) Futures.yield();}
       return sum;
-    });
+    }, Void.class, 0);
     Futures.flush();
     if (!runnable.isDone() || runnable.get()!=4_999_950_000L) throw new AssertionError("runnable drain");
-    FutureTask<Long> nested=Futures.start(()->Futures.start(()->41L).get()+1);
+    FutureTask<Long> nested=Futures.start(()->Futures.start(()->41L, Void.class, 0).get()+1, Void.class, 0);
     if (nested.get(3,TimeUnit.SECONDS)!=42) throw new AssertionError("reentrant wait");
     CountDownLatch unawaited=new CountDownLatch(1);
-    Futures.startInline(()->{unawaited.countDown();return 0L;});
+    Futures.startInline(()->{unawaited.countDown();return 0L;}, Void.class, 0);
     await(unawaited);
     RuntimeException original=new RuntimeException("original failure");
-    FutureTask<Long> failed=Futures.start(()->{throw original;});
+    FutureTask<Long> failed=Futures.start(()->{throw original;}, Void.class, 0);
     for (int i=0;i<2;i++) {
       try { Futures.value(failed); throw new AssertionError("failure disappeared"); }
       catch (Throwable error) { if (error!=original) throw new AssertionError("memoized failure was replaced",error); }

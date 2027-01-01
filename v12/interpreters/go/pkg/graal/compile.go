@@ -98,6 +98,7 @@ type spawnSite struct {
 }
 
 type gen struct {
+	spawnSite              int                        // source site of the `spawn` being lowered
 	completingIfs          map[*ast.IfExpression]bool // see noteCompletingIfs
 	completingAssignments  map[*ast.AssignmentExpression]bool
 	failed                 failedNode        // the last error and where it arose
@@ -327,6 +328,7 @@ func compileSource(filename string, source []byte, dynamicSource ...bool) ([]byt
 	if err != nil {
 		return nil, err
 	}
+	nameClauseTypes(module, structs, ifaces)
 	if runtimeSourceFlag(dynamicSource) {
 		if err := rejectUndeclaredTypeNames(filename, module, structs, ifaces); err != nil {
 			return nil, err
@@ -530,6 +532,9 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		return true, err
 	}
 	if expr, ok := stmt.(ast.Expression); ok {
+		if spawn := discardedSpawn(expr); spawn != nil {
+			return false, g.emitDetachedSpawn(spawn)
+		}
 		if err := g.checkUnusedError(expr); err != nil {
 			return false, err
 		}
@@ -538,6 +543,15 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 				return false, err
 			}
 			return g.emitStmt(native)
+		}
+		if _, call := expr.(*ast.FunctionCall); call && containsPlaceholder(expr) {
+			// `add(@, 2)` alone makes a function that nothing uses.
+			if typ, made, err := g.emitPlaceholder(expr); made || err != nil {
+				if err == nil {
+					g.discard(typ)
+				}
+				return false, err
+			}
 		}
 		if done, err := g.emitPlannedCallStatement(expr); done || err != nil {
 			return false, err
@@ -678,11 +692,7 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		}
 		return false, g.callDiscarded(sig)
 	case *ast.SpawnExpression:
-		if err := g.emitSpawnRef(n); err != nil {
-			return false, err
-		}
-		g.a.popCat1()
-		return false, nil
+		return false, g.emitDetachedSpawn(n)
 	case *ast.DynImportStatement:
 		return false, g.emitDynImport(n)
 	case *ast.RaiseStatement:

@@ -1,0 +1,20 @@
+package main
+import able.std
+fn main() -> void {
+  p := dyn.def_package("shapes")!!
+  p.def {
+    interface Scale for T { fn scale(self, by: i32, name: String) -> Self }
+    struct P { v: i32 }
+    methods P { fn get(self) { self.v } }
+    impl Scale for P { fn scale(self, by, name) { print(name); P { v: self.v * by } } }
+    impl Display for P { fn to_string(self) { `P${self.v}` } }
+    impl PartialEq P for P { fn eq(self, other) { self.v == other.v } }
+  }!!
+  p.def {
+    struct Q { v: i32 }
+    impl Scale for Q { fn scale(self, by, name) { print(name); Q { v: self.v + by } } }
+    fn run() -> void { p := P { v: 2 }.scale(3, "x"); print(p); print(p.get()); print(Q { v: 1 }.scale(4, "q").v); print(p == P { v: 6 }) }
+  }!!
+  dynimport shapes.{run}
+  run()
+}

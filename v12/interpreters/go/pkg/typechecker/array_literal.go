@@ -136,6 +136,7 @@ func (c *Checker) checkArrayLiteralSiblings(env *Environment, expr *ast.ArrayLit
 		elements = append(elements, element)
 		types = append(types, elemType)
 	}
+	diags = append(diags, c.adoptFunctionSiblings(env, elements, types)...)
 	types, adoptDiags := c.adoptUntypedSiblings(elements, types)
 	diags = append(diags, adoptDiags...)
 	diags = append(diags, c.decideOverloadedSiblings(elements, types)...)

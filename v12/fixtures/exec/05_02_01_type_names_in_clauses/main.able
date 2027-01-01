@@ -1,0 +1,30 @@
+package main
+
+## The plain name of a type in a clause tests for that type, as `_: Circle`
+## does (spec 5.2.1).
+import able.std
+
+struct Box T { v: T }
+struct Circle { r: f64 }
+struct Pair { i32, i32 }
+struct Oops { text: String }
+impl Error for Oops { fn message(self: Self) -> String { self.text } fn cause(self: Self) -> ?Error { nil } }
+union Shape = Circle | Pair
+interface Named { fn name(self: Self) -> String }
+impl Named for Pair { fn name(self: Self) -> String { "pair" } }
+type Ring = Circle
+fn say(c: Box i32 | i32 | Circle | Pair | String | Array i32) -> String {
+  c match { case Box => "box", case Circle => "circle", case Pair => "pair", case String => "text", case Array => "array", case i: i32 => "number" }
+}
+fn shape(c: Shape | i32) -> String { c match { case Shape => "shape", case _ => "number" } }
+fn ring(c: Shape | i32) -> String { c match { case Ring => "ring", case _ => "other" } }
+fn named(c: Shape | i32) -> String { c match { case Named => "named", case _ => "other" } }
+fn fails(c: !i32) -> String { c match { case Oops => "oops", case Error => "error", case _ => "number" } }
+fn own<T>(c: T | nil) -> String { c match { case nil => "nil", case T => "T" } }
+fn all(c: Array Shape) -> String { c match { case [Pair, Circle] => "pair circle", case _ => "other" } }
+fn main() -> void {
+  print(`${say(Box { v: 1 })} ${say(Circle { r: 1.0 })} ${say(Pair { 1, 2 })} ${say("a")} ${say([1])} ${say(4)}`)
+  print(`${shape(Pair { 1, 2 })} ${shape(3)} ${ring(Circle { r: 1.0 })} ${ring(Pair { 1, 2 })} ${named(Pair { 1, 2 })} ${named(Circle { r: 1.0 })}`)
+  print(`${fails(3)} ${fails(Oops { text: "x" })} ${own(3)} ${all([Pair { 1, 2 }, Circle { r: 1.0 }])} ${all([Circle { r: 1.0 }])}`)
+  print(do { raise Oops { text: "x" }; "no" } rescue { case Oops => "caught" })
+}

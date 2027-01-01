@@ -242,6 +242,7 @@ fn add<T: Numeric>(a: T, b: T) -> T { a + b }
 - The return type defaults to the last expression; `-> void` is explicit.
 - Early return: `return expr`.
 - Generic parameters may be explicit or inferred.
+- Parameters may go without types: `fn twice(x) { x + x }` is checked for the arguments of each call. `self` needs no type, and a method of an `impl` takes the types that it leaves out from the interface.
 
 ### 5.2 Anonymous Functions & Lambdas
 
@@ -253,8 +254,9 @@ fn add<T: Numeric>(a: T, b: T) -> T { a + b }
 ### 5.3 Shorthand Notation
 
 - Implicit first param (`#member`): inside functions/methods, `#field` means `self.field`.
-- Implicit self parameter: `fn #increment(by: i32) { #value = #value + by }`
+- Implicit self parameter: `fn #increment(by: i32) { #value = #value + by }`, the same as `fn increment(self, by: i32)`
 - Placeholder lambdas: `numbers.map(@ * 2)`, `add_prefix = add("hi", @2)`
+- A call with too few arguments makes a function of the rest: `save("out.txt")` still needs its text. Alone on a line it does nothing, and the compiler warns: ``warning: main.able:4:3 save("out.txt") makes a function that still needs `text`, and nothing uses it``. Warnings go to stderr and stop nothing.
 - Pipe forward: `value |> (@.trim().to_string()) |> (@ + "!")`
 
 ### 5.4 Calls & Callable Values
@@ -411,6 +413,16 @@ body := page.value() or { "fallback" }   ## waits
 ```
 
 `Future` has `status()`, `value() -> !T`, and `cancel()`. Helpers: `future_yield()`, `future_cancelled()` (false outside a task), `future_flush()`, `future_pending_tasks()` (diagnostic).
+
+A failed task keeps its error for whoever asks. When nobody asks, and nobody can any more, the failure is printed on stderr and the program goes on:
+
+```
+Unhandled error in a task: disk full
+  at main.able:5:20
+  task started at main.able:9:3
+```
+
+`on_task_failure { failure => ... }` of `able.concurrency` takes these failures instead, to log them for example.
 
 ### 9.2 A task is an ordinary value
 

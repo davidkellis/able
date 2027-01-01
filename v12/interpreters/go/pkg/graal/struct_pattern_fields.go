@@ -95,6 +95,7 @@ func (g *gen) fieldWhole(field *ast.StructPatternField) ast.Pattern {
 	whole := g.wholePatterns[field]
 	if whole == nil {
 		whole = ast.NewTypedPattern(field.Binding, field.TypeAnnotation)
+		whole.Tests = field.Tests
 		ast.SetSpan(whole, field.Span())
 		if g.wholePatterns == nil {
 			g.wholePatterns = map[*ast.StructPatternField]*ast.TypedPattern{}
@@ -116,6 +117,9 @@ func (g *gen) scanStructPattern(p *ast.StructPattern, expect valType) error {
 		// In this instance of a generic function the clause never matches
 		// (`case IntBox { v }` on a `Box T`); its body still has its types.
 		layout = g.namedStruct(p.StructType.Name)
+	}
+	if layout == nil && len(ast.PatternNames(p)) == 0 && p.StructType != nil && structTemplates[p.StructType.Name] != nil {
+		return nil // `case Box =>`: never matches here, and its body needs no types
 	}
 	if layout == nil {
 		return g.fail(p, "struct pattern does not match the subject")

@@ -2,8 +2,8 @@
   "description": "compiler handles compound assignments with RHS-first evaluation",
   "expect": {
     "stdout": [
-      "x 4",
-      "arr 3",
+      "x 3",
+      "arr 2",
       "and 2",
       "shl 8"
     ],

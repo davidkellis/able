@@ -1,0 +1,13 @@
+package main
+
+## A test for a number type that the value cannot have is impossible (spec 5.2.8);
+## the message says how to convert.
+import able.std
+fn a(v: i32) -> String { if x: i64 := v { "long" } else { "no" } }
+fn b(v: i32) -> String { x: i64 := v else { return "no" }; "long" }
+fn c(v: u8 | i32) -> String { v match { case n: i64 => "l", case _ => "o" } }
+fn d(v: i32 | String) -> ?i64 { v as? i64 }
+fn e(v: i32 | i64) -> String { v match { case n: i64 => "l" } }
+fn f(v: i32) -> String { v match { case n: f64 => "l", case _ => "o" } }
+fn g(v: i32 | i64) -> String { v match { case n: i64 => "l", case n: i32 => "s", case n: i32 => "again" } }
+fn main() -> void { }

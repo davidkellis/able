@@ -551,3 +551,217 @@ derive rule for P
               (type_identifier
                 (qualified_identifier
                   (identifier))))))))))
+
+==================
+Rule for unions with a field for the member
+==================
+
+derive rule Show for union T with field kind where one member: Text {
+  fn show(self: Self) -> String {
+    each empty m in T { m.name }
+    self match { case each empty m => m.name, case each m => m.value }
+  }
+}
+
+---
+
+(source_file
+  (derive_rule_definition
+    (identifier)
+    (qualified_identifier
+      (identifier))
+    (identifier)
+    (identifier)
+    (identifier)
+    (where_clause
+      (where_constraint
+        (type_union
+          (type_arrow
+            (type_suffix
+              (type_prefix
+                (type_atom
+                  (type_identifier
+                    (qualified_identifier
+                      (identifier)))))
+              (type_prefix
+                (type_atom
+                  (type_identifier
+                    (qualified_identifier
+                      (identifier))))))))
+        (type_bound_list
+          (type_union
+            (type_arrow
+              (type_suffix
+                (type_prefix
+                  (type_atom
+                    (type_identifier
+                      (qualified_identifier
+                        (identifier)))))))))))
+    (method_member
+      (function_definition
+        (identifier)
+        (parameter_list
+          (parameter
+            (typed_pattern
+              (pattern_base
+                (identifier))
+              (type_union
+                (type_arrow
+                  (type_suffix
+                    (type_prefix
+                      (type_atom
+                        (type_identifier)))))))))
+        (return_type
+          (type_union
+            (type_arrow
+              (type_suffix
+                (type_prefix
+                  (type_atom
+                    (type_identifier
+                      (qualified_identifier
+                        (identifier)))))))))
+        (block
+          (each_statement
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (block
+              (expression_statement
+                (low_precedence_pipe_expression
+                  (assignment_expression
+                    (pipe_expression
+                      (matchable_expression
+                        (pipe_operand_base
+                          (range_expression
+                            (logical_or_expression
+                              (logical_and_expression
+                                (equality_expression
+                                  (comparison_expression
+                                    (bitwise_or_expression
+                                      (bitwise_xor_expression
+                                        (bitwise_and_expression
+                                          (shift_expression
+                                            (additive_expression
+                                              (multiplicative_expression
+                                                (unary_expression
+                                                  (exponent_expression
+                                                    (postfix_expression
+                                                      (primary_expression
+                                                        (identifier))
+                                                      (member_access
+                                                        (identifier))))))))))))))))))))))))
+          (expression_statement
+            (low_precedence_pipe_expression
+              (assignment_expression
+                (pipe_expression
+                  (matchable_expression
+                    (pipe_operand_base
+                      (range_expression
+                        (logical_or_expression
+                          (logical_and_expression
+                            (equality_expression
+                              (comparison_expression
+                                (bitwise_or_expression
+                                  (bitwise_xor_expression
+                                    (bitwise_and_expression
+                                      (shift_expression
+                                        (additive_expression
+                                          (multiplicative_expression
+                                            (unary_expression
+                                              (exponent_expression
+                                                (postfix_expression
+                                                  (match_expression
+                                                    (postfix_expression
+                                                      (primary_expression
+                                                        (identifier)))
+                                                    (match_each
+                                                      (identifier)
+                                                      (identifier)
+                                                      (identifier)
+                                                      (expression_list
+                                                        (expression_statement
+                                                          (low_precedence_pipe_expression
+                                                            (assignment_expression
+                                                              (pipe_expression
+                                                                (matchable_expression
+                                                                  (pipe_operand_base
+                                                                    (range_expression
+                                                                      (logical_or_expression
+                                                                        (logical_and_expression
+                                                                          (equality_expression
+                                                                            (comparison_expression
+                                                                              (bitwise_or_expression
+                                                                                (bitwise_xor_expression
+                                                                                  (bitwise_and_expression
+                                                                                    (shift_expression
+                                                                                      (additive_expression
+                                                                                        (multiplicative_expression
+                                                                                          (unary_expression
+                                                                                            (exponent_expression
+                                                                                              (postfix_expression
+                                                                                                (primary_expression
+                                                                                                  (identifier))
+                                                                                                (member_access
+                                                                                                  (identifier))))))))))))))))))))))))
+                                                    (match_each
+                                                      (identifier)
+                                                      (identifier)
+                                                      (expression_list
+                                                        (expression_statement
+                                                          (low_precedence_pipe_expression
+                                                            (assignment_expression
+                                                              (pipe_expression
+                                                                (matchable_expression
+                                                                  (pipe_operand_base
+                                                                    (range_expression
+                                                                      (logical_or_expression
+                                                                        (logical_and_expression
+                                                                          (equality_expression
+                                                                            (comparison_expression
+                                                                              (bitwise_or_expression
+                                                                                (bitwise_xor_expression
+                                                                                  (bitwise_and_expression
+                                                                                    (shift_expression
+                                                                                      (additive_expression
+                                                                                        (multiplicative_expression
+                                                                                          (unary_expression
+                                                                                            (exponent_expression
+                                                                                              (postfix_expression
+                                                                                                (primary_expression
+                                                                                                  (identifier))
+                                                                                                (member_access
+                                                                                                  (identifier))))))))))))))))))))))))))))))))))))))))))))))))))
+
+==================
+Derive with a field and names for the members
+==================
+
+derive Show for Shape with field "type" { Circle: "circle", geo.Path: "path" }
+
+---
+
+(source_file
+  (derive_definition
+    (qualified_identifier
+      (identifier))
+    (type_union
+      (type_arrow
+        (type_suffix
+          (type_prefix
+            (type_atom
+              (type_identifier
+                (qualified_identifier
+                  (identifier))))))))
+    (identifier)
+    (string_literal)
+    (derive_names
+      (derive_name
+        (qualified_identifier
+          (identifier))
+        (string_literal))
+      (derive_name
+        (qualified_identifier
+          (identifier)
+          (identifier))
+        (string_literal)))))
