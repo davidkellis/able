@@ -145,14 +145,8 @@ therefore remain visible, and each compilation starts with an empty index.
   modes enabled before the union index change.
 - Eight canonical stdlib files ran 76 registered tests covering floats,
   formatting, arrays, lazy sequences, maps and iteration. All passed.
-  Some other smoke files define main and register no framework tests.
-  A successful `able test` exit alone provides no coverage for those files.
-  With ABLEGRAAL set to the absolute compiler path and ABLE_STDLIB_ROOT
-  pointing at the checkout, run the standalone programs from
-  v12/interpreters/go under the bounded runner with
-  `ABLE_GRAAL_STDLIB_SMOKE=1 go test -count=1 ./pkg/graal -run '^TestGraalStdlibSmokePrograms$'`.
-  All 25 standalone programs passed. Each compiles in isolation with `-with-tests` and runs under
-  `java -Xverify:all`.
+  The smoke files that once checked everything in `main` are registered tests since
+  2026-12-31, so `able test` counts them, and a file without tests fails.
 
 ### Compiler profile
 
