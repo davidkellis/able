@@ -1,0 +1,32 @@
+package exec_07_04_05_endless_recursion_diag
+
+## Every path through these functions calls them again (7.4.5).
+interface Noise for T { fn noise(self: Self) -> String }
+struct Cat {}
+impl Noise for Cat { fn noise(self: Self) -> String { "meow" } }
+methods Cat { fn purr(self: Self) -> i32 { self.purr() } }
+fn count(n: i64) -> i64 { count(n + 1) }
+fn ping(n: i64) -> i64 { pong(n + 1) }
+fn pong(n: i64) -> i64 { ping(n + 1) }
+fn noise(c: Cat) -> String { c.noise() }
+fn loud(d: Noise) -> String { d.noise() }
+fn first(xs: Array i32) -> i32 { xs.len(); xs.first() }
+fn branches(n: i32) -> i32 { if n > 1 { branches(n - 1) } else { branches(n + 1) } }
+fn after(n: i32) -> i32 { x := after(n); if x > 1 { return 1 }; 2 }
+fn argument(n: i32) -> i32 { 1 + argument(argument(n)) }
+fn looping(n: i32) -> void { loop { looping(n); break } }
+fn condition(n: i32) -> void { while condition2(n) { print("x") } }
+fn condition2(n: i32) -> bool { condition(n); true }
+fn general<T>(x: T) -> i32 { general(x) }
+fn over(x: i32) -> i32 { over("a") }
+fn over(x: String) -> i32 { over(1) }
+fn handled(n: i32) -> i32 { do { handled(n) } rescue { case _ => 0 } }
+fn piped(n: i32) -> i32 { n |> piped }
+struct Dog {}
+impl Noise for Dog { fn noise(self: Self) -> String { Noise.noise(self) } }
+fn caller() -> i64 { count(1) }
+fn main() -> void {
+  fn local(n: i32) -> i32 { local(n + 1) }
+  fn show(d: Noise) -> String { d.show() }
+  print("x")
+}

@@ -241,7 +241,7 @@ func (c *Checker) receiverForExpected(env *Environment, member *ast.MemberAccess
 	if call == nil {
 		_, given = spec.checkMemberAccessWithOptions(env, member, false)
 	} else {
-		_, callee := spec.checkMemberCallTarget(env, member)
+		_, callee := spec.checkMemberCallTarget(env, member, call)
 		if fn, ok := callee.(FunctionType); ok {
 			given = fn.Return
 		}

@@ -53,11 +53,6 @@ fn main() {xs:Array i32:=[7,8];print(xs.len())}`
 
 func TestCallablePoolRejectsAmbiguityWithoutCategoryPriority(t *testing.T) {
 	for name, source := range map[string]string{
-		"interface": `interface Label for Self {fn label(self:Self)->String}
-fn label(value:Label)->String {value.label()}
-fn main() {}`,
-		"error_interface": `fn message(value:Error)->String {value.message()}
-fn main() {}`,
 		"incomparable": `methods Array T {fn choose<U>(self:Self,other:U)->String {"method"}}
 fn choose<T>(receiver:T,other:i32)->String {"free"}
 fn main() {xs:Array i32:=[1];print(xs.choose(3))}`,
@@ -72,13 +67,17 @@ fn main() {xs:Array i32:=[1];print(xs.choose(3))}`,
 
 // An exact tie between a free function named at the call site and an
 // inherent method goes to the free function (§9.4 step 3).
-func TestCallablePoolNamedFunctionWinsExactTie(t *testing.T) {
-	source := `struct Item {}
+// A method of the package and a function of it with the same parameters are the
+// same function defined twice (spec 9.4).
+func TestCallablePoolRejectsFunctionAndMethodAlike(t *testing.T) {
+	for _, label := range []string{"", "interface Label {fn pick(self:Self)->String}\nimpl Label for Item {fn pick(self:Self)->String {\"interface\"}}\n"} {
+		source := label + `struct Item {}
 methods Item {fn pick(self:Self)->String {"method"}}
 fn pick(value:Item)->String {"free"}
 fn main() {print(Item {}.pick())}`
-	if got := runJar(t, graalJava(t), compileJar(t, "equal_tie.able", source)); got != "free\n" {
-		t.Fatalf("exact tie: %q", got)
+		if _, err := compileSource("equal_tie.able", []byte(source)); err == nil || !strings.Contains(err.Error(), "ambiguous overload; candidates: ") {
+			t.Fatalf("exact tie: %v", err)
+		}
 	}
 }
 

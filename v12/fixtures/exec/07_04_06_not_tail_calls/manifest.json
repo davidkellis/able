@@ -1,0 +1,22 @@
+{
+  "description": "calls that are no last step are ordinary calls",
+  "expect": {
+    "stdout": [
+      "0",
+      "e0,e1,e2",
+      "40",
+      "boom 3",
+      "7",
+      "7",
+      "3",
+      "4",
+      "1000",
+      "6",
+      "6",
+      "00",
+      "8",
+      "3"
+    ],
+    "exit": 0
+  }
+}

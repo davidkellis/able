@@ -1,0 +1,16 @@
+package reach
+
+import exec_09_04_most_specific_then_nearest.zoo.{Cat, Noise}
+
+## Another number or type of arguments leaves only one that fits.
+fn label(c: Cat, n: i32) -> String { `with ${n}` }
+fn noise(c: Cat, s: String) -> String { `loud ${s}` }
+fn noise(c: Cat, s: i32) -> String { `count ${s}` }
+fn by_arity(cat: Cat) -> String {
+  `${cat.label()}, ${cat.label(3)}, ${cat.noise()}, ${cat.noise("x")}, ${cat.noise(4)}`
+}
+fn local(cat: Cat) -> String {
+  fn noise(c: Cat) -> String { "inner" }
+  label := { c: Cat => "lambda" }
+  `${cat.noise()} ${cat.label()}`
+}

@@ -158,9 +158,11 @@ type FunctionType struct {
 	Where            []WhereConstraintSpec
 	Obligations      []ConstraintObligation
 	Definition       *ast.FunctionDefinition
+	external         *ast.FunctionDefinition // the signature of an extern function
 	boundReceivers   []boundFunctionReceiver
 	receiverParam    string // Inferred namespace receiver; never a source type argument.
 	receiverConcrete bool
+	pooled           *pooledCallable // see member_nearness.go
 }
 
 type boundFunctionReceiver struct {

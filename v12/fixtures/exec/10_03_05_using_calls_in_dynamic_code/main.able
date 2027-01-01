@@ -1,0 +1,27 @@
+package exec_10_03_05_using_calls_in_dynamic_code
+
+## `using` at a call in code loaded at run time (10.3.5).
+fn main() -> void {
+  dyn.eval("interface Noise for T { fn noise(self: Self) -> String }
+struct Cat { n: i64 }
+impl Noise for Cat { fn noise(self: Self) -> String { \"meow\" } }
+Loud = impl Noise for Cat { fn noise(self: Self) -> String { \"MEOW\" } }
+Shown = impl Display for Cat { fn to_string(self: Self) -> String { \"cat\" } }
+fn announce(n: Noise) -> String { `<${n.noise()}>` }
+fn plain(c: Cat) -> String { c.noise() }
+fn mixed<T: Display>(x: T, n: Noise) -> String { `${x} ${n.noise()}` }
+fn noise(c: Cat) -> String { \"function\" }
+fn one(c: Cat) -> String { c.noise() }
+fn two(c: Cat) -> String { c.noise() using Loud }
+fn three(c: Cat) -> String { announce(c) using Loud }
+fn four(c: Cat) -> String { mixed(c, c) using Shown, Loud }
+fn five(c: Cat) -> String { using Loud
+ announce(c) }")!!
+  print(dyn.eval("one(Cat { n: 1 })")!!)        ## function
+  print(dyn.eval("two(Cat { n: 1 })")!!)        ## MEOW
+  print(dyn.eval("three(Cat { n: 1 })")!!)      ## <MEOW>
+  print(dyn.eval("four(Cat { n: 1 })")!!)       ## cat MEOW
+  print(dyn.eval("five(Cat { n: 1 })")!!)       ## <MEOW>
+  print(dyn.eval("fn six(c: Cat) -> String { plain(c) using Loud }; six(Cat { n: 1 })") match { case e: Error => e.message(), case _ => "none" })      ## line 1: Loud (Noise for Cat) is not used by this call
+  print(dyn.eval("fn seven(c: Cat) -> String { announce(c) using Loud, Shown }; seven(Cat { n: 1 })") match { case e: Error => e.message(), case _ => "none" })      ## line 1: Shown (Display for Cat) is not used by this call
+}

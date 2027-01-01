@@ -1,0 +1,43 @@
+package demo_err
+
+import demo.shop
+import demo.shop.*
+import able.collections.array
+
+replace shop.price with { n => 1 }
+Loud = impl Noise for Cat { fn noise(self: Self) -> String { "LOUD" } }
+ForBox = impl Noise for Box i64 { fn noise(self: Self) -> String { "LOUD" } }
+Shown = impl Display for Cat { fn to_string(self: Self) -> String { "LOUD" } }
+RevInt = impl Ord for i64 { fn cmp(self: Self, other: Self) -> Ordering { Equal } }
+struct Dog {}
+fn wrong(n: String) -> i64 { 1 }
+fn my_pick<T: Clone>(x: T, y: T) -> T { y }
+fn both(a: i64, b: i64) -> i64 { a }
+fn both(a: String, b: String) -> String { a }
+
+fn body() -> void {
+  f := { n: i64 => n }
+  replace f with { n => 2 }
+  replace print with { x => 3 }
+  replace Array.push with { x => 3 }
+  replace shop.nothing with { x => 3 }
+  replace shop.price with { a, b => 3 }
+  replace shop.price with { n => "x" }
+  replace shop.price with wrong
+  replace shop.pick with my_pick
+  replace shop.pick with { x, y => y }
+  replace shop.add with { a, b => a }
+  replace shop.add with both
+  replace shop.add with { a: bool, b: bool => a }
+  replace shop.add with { a => a }
+  replace impl Noise for Dog with Loud
+  replace impl Noise for Cat with ForBox
+  replace impl Noise for Cat with Shown
+  replace impl Noise for Cat with { x => 3 }
+  replace impl Ord for i64 with RevInt
+  replace impl Cat for Dog with Loud
+  replace impl Noise for Dogg with Loud
+  replace Noise.noise with { x => "a" }
+  replace shop.price with shop.price
+  replace secret with { x => 3 }
+}

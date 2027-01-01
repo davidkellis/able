@@ -70,18 +70,24 @@ func splitOversizedFunction(fn *fnSig, err error) *fnSig {
 		// lowers it in a method of its own.
 		pieces = [][]ast.Statement{stmts[:len(stmts)-1], stmts[len(stmts)-1:]}
 	}
-	body := splitPieces(fn.fn, pieces)
 	def := *fn.fn
-	def.Body = body
 	copy := *fn
 	copy.fn = &def
+	if fn.nextRound == nil && hasTailCall(fn.fn.Body) {
+		copy.nextRound = newSplitRound(fn)
+	}
+	def.Body = splitPieces(fn, copy.nextRound, pieces)
 	return &copy
 }
 
-func splitPieces(fn *ast.FunctionDefinition, pieces [][]ast.Statement) *ast.BlockExpression {
+func splitPieces(owner *fnSig, round *splitRound, pieces [][]ast.Statement) *ast.BlockExpression {
+	fn := owner.fn
 	inner := append([]ast.Statement(nil), pieces[len(pieces)-1]...)
 	for i := len(pieces) - 2; i >= 0; i-- {
 		first := inner[0]
+		if round != nil {
+			inner = append(round.mentions(), inner...)
+		}
 		lambda := ast.NewLambdaExpression(nil, ast.NewBlockExpression(inner), fn.ReturnType, nil, nil, true)
 		name := fmt.Sprintf("__able_split_%d", splitSerial)
 		splitSerial++
@@ -90,7 +96,15 @@ func splitPieces(fn *ast.FunctionDefinition, pieces [][]ast.Statement) *ast.Bloc
 		for _, node := range []ast.Node{lambda, lambda.Body, decl, decl.Left, call, call.Callee} {
 			ast.SetSpan(node, first.Span())
 		}
-		inner = append(append([]ast.Statement(nil), pieces[i]...), decl, call)
+		if round != nil {
+			splitRounds[lambda] = round
+		}
+		if round == nil || i > 0 {
+			inner = append(append([]ast.Statement(nil), pieces[i]...), decl, call)
+			continue
+		}
+		inner = append(append(round.declarations(), pieces[i]...), decl)
+		inner = append(inner, round.finish(call, owner.ret)...)
 	}
 	block := ast.NewBlockExpression(inner)
 	ast.SetSpan(block, fn.Body.Span())

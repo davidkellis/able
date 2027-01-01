@@ -55,6 +55,9 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 	if err := captureScopedProgram(program, dynamicSource...); err != nil {
 		return nil, err
 	}
+	if err := prepareReplacements(program, runtimeSourceFlag(dynamicSource)); err != nil {
+		return nil, err
+	}
 	units := map[string]*pkgScope{}
 	for _, mod := range program.Modules {
 		if mod != nil {
@@ -98,6 +101,7 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		}
 		scope.dynamicSource = runtimeSourceFlag(dynamicSource) && mod.Package == program.Entry.Package
 		units[mod.Package] = scope
+		setReplacementHomes(scope)
 		order = append(order, scope)
 	}
 	entry := units[program.Entry.Package]
@@ -144,6 +148,11 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 // compilePackage lowers the declarations of a package. dynamic says that its
 // source was supplied at run time and not checked.
 func compilePackage(full string, module *ast.Module, prefix string, units map[string]*pkgScope, dynamic bool) (*pkgScope, error) {
+	if dynamic {
+		if err := rejectUnusableFunctions(full, module); err != nil {
+			return nil, err
+		}
+	}
 	nameWildcardParameters(module)
 	supplyKernelPrimitiveClone(full, module)
 	supplyKernelPrimitiveDisplay(full, module)

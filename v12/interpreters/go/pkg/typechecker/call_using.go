@@ -25,7 +25,7 @@ type callUsingContext struct {
 	proofs     []callUsingProof
 }
 
-func (c *Checker) checkCallObligations(env *Environment, call *ast.FunctionCall, fn FunctionType) []Diagnostic {
+func (c *Checker) checkCallObligations(env *Environment, call *ast.FunctionCall, fn FunctionType, argTypes []Type) []Diagnostic {
 	if len(fn.Obligations) != 0 {
 		c.noteGenericLiteralCall(fn.Definition, fn.Obligations)
 	}
@@ -40,7 +40,7 @@ func (c *Checker) checkCallObligations(env *Environment, call *ast.FunctionCall,
 		}
 		return diags
 	}
-	if c.deferCallUsing(env, call, fn) {
+	if c.deferCallUsing(env, call, fn, argTypes) {
 		return nil
 	}
 	ctx := &callUsingContext{excluded: make([]byte, len(call.Using))}
@@ -56,6 +56,7 @@ func (c *Checker) checkCallObligations(env *Environment, call *ast.FunctionCall,
 	if len(diags) != 0 {
 		return diags
 	}
+	c.noteCallSelections(call, ctx.selections)
 	if c.partialCallOpen(call, fn.Obligations) {
 		return nil
 	}
@@ -65,6 +66,9 @@ func (c *Checker) checkCallObligations(env *Environment, call *ast.FunctionCall,
 		c.callUsing, c.constraintProofs, c.constraintProofStack = previous, cache, stack
 	}()
 	if diags := c.evaluateObligations(fn.Obligations); len(diags) != 0 {
+		return diags
+	}
+	if diags := c.proveCallItself(call, fn, argTypes); len(diags) != 0 {
 		return diags
 	}
 	return ctx.validateProofs(call)
@@ -151,7 +155,7 @@ func (ctx *callUsingContext) validateProofs(call *ast.FunctionCall) []Diagnostic
 	for index, selection := range ctx.selections {
 		if !used[index] {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: %s (%s for %s) matches no bound of this call", selection.name.Name, selection.impl.InterfaceName, formatType(selection.impl.Target)),
+				Message: fmt.Sprintf("typechecker: %s (%s for %s) is not used by this call", selection.name.Name, selection.impl.InterfaceName, formatType(selection.impl.Target)),
 				Node:    selection.name,
 			})
 		}

@@ -133,7 +133,7 @@ func (g *gen) methodFunctionMatches(scope *globalScope, name string, call *ast.F
 			structs, ifaces, leave := method.enter()
 			patterns, generic := methodCallableShapes(method, sig.subst, structs, ifaces)
 			leave()
-			candidates = append(candidates, &callableCandidate{sig: sig, params: sig.params, ret: sig.ret, generic: generic, patterns: patterns, exported: true})
+			candidates = append(candidates, &callableCandidate{sig: sig, params: sig.params, ret: sig.ret, generic: generic, patterns: patterns, arguments: completeCallArguments(sig.params, call.Arguments), exported: true, function: method})
 		}
 	}
 	addMethods(false)

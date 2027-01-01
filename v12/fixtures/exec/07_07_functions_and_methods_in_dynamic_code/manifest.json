@@ -1,0 +1,10 @@
+{
+  "description": "functions and methods of one name in code loaded at run time; defined twice is an error there too",
+  "expect": {
+    "stdout": [
+      "methodgeneral",
+      "line 3: duplicate declaration 'tag'"
+    ],
+    "exit": 0
+  }
+}

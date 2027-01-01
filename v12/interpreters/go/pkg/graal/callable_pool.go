@@ -19,7 +19,8 @@ type callableCandidate struct {
 	patterns      []callableShape
 	arguments     []ast.Expression
 	inherent      bool
-	exported      bool // a method called by its unqualified name
+	exported      bool          // a method called by its unqualified name
+	function      *methodTarget // that method
 }
 
 // Selection and emission share one pool. A candidate's category supplies its
@@ -45,6 +46,8 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 	if len(site) != 0 {
 		value = g.designatedValue(site[0], value)
 	}
+	defer g.inCallUsing(site...)()
+	construct := constructOf(site)
 	receiver, bounded := g.boundReceiver(site, value)
 	if bounded && len(receiver.Interfaces) == 1 && receiver.Interfaces[0] == "Error" && value.kind != kindInterface {
 		if sig := g.errorMethod(name); sig != nil && len(args) == 0 && len(explicit) == 0 {
@@ -59,7 +62,7 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 			return nil, false, nil
 		}
 	}
-	if value.kind == kindStruct && !bounded {
+	if value.kind == kindStruct && !bounded && construct == "" {
 		if layout := g.layoutByClass(value.class); layout != nil {
 			for _, declaration := range layout.fields {
 				if declaration.name != name {
@@ -87,9 +90,12 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 	var candidates []*callableCandidate
 	var failure error
 	using := usingMethodSite(site)
+	if construct != "" {
+		using = nil // the clause is that of an operand
+	}
 	owner := typeQualifiedOwner(site)
 	methods := methodTargetsNamed(name)
-	if bounded || owner == "" && g.defaultBodyUsesInterface(value, name) {
+	if bounded || construct != "" || owner == "" && g.defaultBodyUsesInterface(value, name) {
 		methods = nil
 	}
 	addMethods := func(member bool) {
@@ -139,7 +145,7 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 	}
 	// Lexical bindings shadow the module free-function binding, while their
 	// signatures compete with other callable categories through the same pool.
-	free := !bounded || len(receiver.Interfaces) == 0
+	free := (!bounded || len(receiver.Interfaces) == 0) && construct == ""
 	lexical := lexicalUFCSName(site)
 	if lexical != "" && free {
 		candidate, err := g.lexicalCallableCandidate(lexical, value, args, explicit)
@@ -206,6 +212,11 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 	if bounded {
 		found = boundReceiverMethods(receiver, found)
 	}
+	if construct != "" {
+		found = slices.DeleteFunc(slices.Clone(found), func(method boundMethod) bool {
+			return !interfaceHasProtocol(method.iface, construct, map[*ifaceLayout]bool{})
+		})
+	}
 	found = g.parameterBoundMethods(value, distinctBoundMethods(found))
 	if len(found) == 0 && (g.implementsError(value) || extendsError(value)) && len(args) == 0 && len(explicit) == 0 {
 		ret := valType{}
@@ -264,7 +275,7 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 	if g.carrierMethodHidden(value, name, candidates) {
 		return nil, false, nil
 	}
-	selected, err := g.selectCallable(candidates, name)
+	selected, err := g.selectCallable(candidates, name, function)
 	return selected, true, err
 }
 

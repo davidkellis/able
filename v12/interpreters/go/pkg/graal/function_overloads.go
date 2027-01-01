@@ -196,11 +196,46 @@ func (g *gen) namedFunction(concrete, template *fnSig, call *ast.FunctionCall) (
 	return sig, normalized, nil
 }
 
+// methodsBesideFunctions gives the scope whose methods of the called name are
+// functions in scope like the group of concrete and template (spec 7.7), or nil.
+func (g *gen) methodsBesideFunctions(concrete, template *fnSig, call *ast.FunctionCall) (*globalScope, string) {
+	if len(functionGroup(concrete, template)) == 0 || g.fn != nil && g.fn.exportedEntry {
+		return nil, ""
+	}
+	scope, name := activeGlobals, ""
+	switch callee := call.Callee.(type) {
+	case *ast.Identifier:
+		name = callee.Name
+	case *ast.MemberAccessExpression:
+		object, named := callee.Object.(*ast.Identifier)
+		member, ok := callee.Member.(*ast.Identifier)
+		if !named || !ok || g.aliases[object.Name] == nil {
+			return nil, ""
+		}
+		scope, name = g.aliases[object.Name].types.globals, member.Name
+	}
+	if !scope.hasMethodNamed(name) {
+		return nil, ""
+	}
+	return scope, name
+}
+
+func (s *globalScope) hasMethodNamed(name string) bool {
+	return s != nil && len(s.methodNames[name]) != 0
+}
+
 // Parameter contexts do not require evaluating the selected function's body.
 func (g *gen) selectFunction(concrete, template *fnSig, call *ast.FunctionCall) (*fnSig, *ast.FunctionCall, error) {
 	g.forgetArgumentCauses(call.Arguments)
+	openCallUsing(call)
+	defer g.inCallUsing(call)()
 	candidates, actuals, err := g.functionCandidates(concrete, template, call)
-	if id, named := call.Callee.(*ast.Identifier); named && g.fn != nil && g.fn.exportedEntry && dynamicMethodExport(g.fn.home, id.Name) {
+	exported := g.fn != nil && g.fn.exportedEntry
+	scope, name := g.methodsBesideFunctions(concrete, template, call)
+	if id, named := call.Callee.(*ast.Identifier); named && exported && dynamicMethodExport(g.fn.home, id.Name) {
+		scope, name = g.fn.home.types.globals, id.Name
+	}
+	if scope != nil {
 		applicable := candidates[:0]
 		for _, candidate := range candidates {
 			if g.callableArgumentsMatch(candidate.params, actuals[candidate.sig].Arguments) {
@@ -208,7 +243,7 @@ func (g *gen) selectFunction(concrete, template *fnSig, call *ast.FunctionCall) 
 			}
 		}
 		candidates = applicable
-		methods, _, methodErr := g.methodFunctionCandidates(g.fn.home.types.globals, id.Name, call)
+		methods, _, methodErr := g.methodFunctionCandidates(scope, name, call)
 		if len(methods) != 0 {
 			if actuals == nil {
 				actuals = map[*fnSig]*ast.FunctionCall{}
@@ -217,8 +252,11 @@ func (g *gen) selectFunction(concrete, template *fnSig, call *ast.FunctionCall) 
 				actuals[method.sig] = call
 			}
 			candidates, err = append(candidates, methods...), nil
-		} else if len(candidates) == 0 && err == nil {
+		} else if len(candidates) == 0 && (err == nil || !exported) {
 			err = methodErr
+		}
+		if err != nil && !exported {
+			err = g.failCall(call, call.Arguments, "no overloads match call to %s", name)
 		}
 	}
 	if err != nil || len(candidates) == 0 {
@@ -230,7 +268,7 @@ func (g *gen) selectFunction(concrete, template *fnSig, call *ast.FunctionCall) 
 	}
 	if len(call.Using) != 0 {
 		if !selected.generic {
-			return nil, call, g.fail(call.Using[0], "%s matches no bound of this call", g.designationImplementation(call.Using[0]).label(call.Using[0].Name))
+			return selected.sig, actuals[selected.sig], g.checkCarriedUsing(call, selected.params, actuals[selected.sig].Arguments)
 		}
 		if group := functionGroup(concrete, template); len(group) > 1 {
 			for _, declaration := range group {
@@ -261,15 +299,18 @@ func (g *gen) namedFunctionValue(id *ast.Identifier) (*fnSig, error) {
 		}
 	}
 	concrete, template := g.functionNamed(id.Name)
-	return g.functionValueBinding(id, concrete, template)
+	return g.functionValueBinding(id, id, concrete, template)
 }
 
-func (g *gen) functionValueBinding(id *ast.Identifier, concrete, template *fnSig) (*fnSig, error) {
+// functionValueBinding is the function that callee, whose last name is id,
+// means as a value.
+func (g *gen) functionValueBinding(callee ast.Expression, id *ast.Identifier, concrete, template *fnSig) (*fnSig, error) {
 	group := functionGroup(concrete, template)
 	if len(group) == 0 {
 		return nil, g.fail(id, "%s", unknownName("unknown name "+id.Name, id.Name))
 	}
-	if len(group) == 1 && !group[0].generic {
+	call := &ast.FunctionCall{Callee: callee}
+	if scope, _ := g.methodsBesideFunctions(concrete, template, call); scope == nil && len(group) == 1 && !group[0].generic {
 		_, err := g.functionReturn(group[0])
 		return group[0], err
 	}
@@ -278,7 +319,6 @@ func (g *gen) functionValueBinding(id *ast.Identifier, concrete, template *fnSig
 		return nil, &overloadContextError{g.fail(id, "overloaded function %s needs a complete callable context", id.Name)}
 	}
 	shape := functionShape(context)
-	call := &ast.FunctionCall{Callee: id}
 	saved := g.overlay
 	hint, hinted := g.hint, g.hinted
 	defer func() { g.overlay, g.hint, g.hinted = saved, hint, hinted }()

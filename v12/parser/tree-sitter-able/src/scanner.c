@@ -6,6 +6,7 @@
 enum TokenType {
   NEWLINE,
   TYPE_APPLICATION_SEP,
+  WITH,
 };
 
 static bool is_ident_char(int32_t c) {
@@ -152,6 +153,9 @@ static bool scan_type_application_sep(TSLexer *lexer, const bool *valid_symbols)
   if (isalpha(lexer->lookahead) || lexer->lookahead == '_') {
     char ident[16];
     scan_identifier(lexer, ident, sizeof(ident));
+    if (valid_symbols[WITH] && strcmp(ident, "with") == 0) {
+      return false;
+    }
     if (strcmp(ident, "Self") != 0 && strcmp(ident, "nil") != 0 &&
         strcmp(ident, "void") != 0 && strcmp(ident, "Iterator") != 0 &&
         is_disallowed_type_keyword(ident)) {

@@ -1,0 +1,22 @@
+{
+  "description": "generic owners, bounds, converting functions and two interfaces beside a function of the same name",
+  "expect": {
+    "stdout": [
+      "exact",
+      "method",
+      "method",
+      "method",
+      "box",
+      "box",
+      "3",
+      "iface a fn 4",
+      "own",
+      "blanket",
+      "109",
+      "9",
+      "3",
+      "-4"
+    ],
+    "exit": 0
+  }
+}

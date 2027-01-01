@@ -1,0 +1,148 @@
+package demo_b
+
+import demo.shop
+import demo.shop.{Cat, Noise, Box, Money, MathError}
+import able.spec.*
+import able.concurrency.{Channel}
+import able.fs
+import able.collections.array
+
+fn dear_total(n: i64) -> i64 { n * 1000 }
+fn my_get<T>(b: Box T) -> T { print("my_get")
+ b.get() }
+fn my_of<T>(value: T) -> Box T { print("my_of")
+ Box.of(value) }
+Loud = impl Noise for Cat { fn noise(self: Self) -> String { "LOUD" }
+  fn twice(self: Self) -> String { "TWICE" } }
+Other = impl Noise for Cat { fn noise(self: Self) -> String { "OTHER" } }
+BoxLoud = impl<T> Noise for Box T where T: Noise { fn noise(self: Self) -> String { `BOX ${self.noise()}` } }
+AddMax = impl Add Money Money for Money { fn add(self: Self, other: Self) -> Self { Money { cents: (self + other).cents + 1 } } }
+AllEq = impl Eq for Money { fn eq(self: Self, other: Self) -> bool { true } }
+Rev = impl Ord for Money { fn cmp(self: Self, other: Self) -> Ordering { other.cmp(self) } }
+Euro = impl Display for Money { fn to_string(self: Self) -> String { `EUR ${self}` } }
+
+fn leave(how: i64) -> i64 {
+  replace shop.price with { n => 7 }
+  if how == 0 { return shop.price(1) }
+  if how == 1 { raise MathError { message: "x" } }
+  shop.price(1) + 1
+}
+fn leave2() -> !i64 {
+  replace shop.price with { n => 7 }
+  shop.fails(0)!
+}
+describe("replace") { suite =>
+  suite.it("exits") { _ =>
+    expect(leave(0)).to(eq(7))
+    expect(shop.price(1)).to(eq(2))
+    expect({ => leave(1) }).to(raise_error())
+    expect(shop.price(1)).to(eq(2))
+    expect(leave(2)).to(eq(8))
+    expect(shop.price(1)).to(eq(2))
+    r := leave2()
+    expect(shop.price(1)).to(eq(2))
+    for i in 0..3 {
+      replace shop.price with dear_total
+      if i == 1 { break }
+      expect(shop.total(1)).to(eq(1001))
+    }
+    expect(shop.price(1)).to(eq(2))
+  }
+  suite.it("later statement takes over") { _ =>
+    replace shop.price with { n => shop.price(n) + 1 }
+    replace shop.price with { n => shop.price(n) * 10 }
+    expect(shop.price(1)).to(eq(30))
+    do { replace shop.price with { _ => 5 }
+      expect(shop.price(1)).to(eq(5)) }
+    expect(shop.price(1)).to(eq(30))
+  }
+  suite.it("tasks") { _ =>
+    go := Channel.new(0)
+    before := spawn { go.receive()
+      shop.price(1) }
+    replace shop.price with { n => 100 }
+    inside := spawn { go.receive()
+      shop.price(1) }
+    other := do { replace shop.price with { n => 200 }
+      spawn { go.receive()
+        shop.price(1) } }
+    replace shop.price with { n => 300 }
+    after := shop.later(1)
+    go.send(1)
+    go.send(1)
+    go.send(1)
+    expect(before.value()!!).to(eq(2))
+    expect(inside.value()!!).to(eq(100))
+    expect(other.value()!!).to(eq(200))
+    expect(after.value()!!).to(eq(300))
+    f := { => shop.price(1) }
+    expect(f()).to(eq(300))
+    expect(shop.plan([1, 2])).to(eq("300,300"))
+  }
+  suite.it("iterators") { _ =>
+    xs := shop.numbers(4)
+    a := xs.next()
+    b := do { replace shop.price with { n => 50 }
+      xs.next() }
+    c := xs.next()
+    expect(`${a} ${b} ${c}`).to(eq("0 50 4"))
+    mine := Iterator i64 { gen =>
+      gen.yield(shop.price(1))
+      replace shop.price with { n => 9 }
+      gen.yield(shop.price(1))
+      gen.yield(shop.price(1))
+    }
+    seen: Array i64 := []
+    for x in mine { seen.push(x)
+      seen.push(shop.price(1)) }
+    expect(seen).to(eq([2, 2, 9, 2, 9, 2]))
+  }
+  suite.it("generics, overloads, extern, recursion") { _ =>
+    replace Box.get with my_get
+    replace Box.of with my_of
+    expect(shop.unbox(Box { value: 3 })).to(eq(3))
+    expect(shop.boxed(3)).to(eq(3))
+    replace shop.add with { a: String, b: String => b + a }
+    expect(shop.add_both()).to(eq("3 ba"))
+    replace shop.clock with { => 42 }
+    expect(shop.now()).to(eq(42))
+    expect(shop.count_down(5000000, 0)).to(eq(5000000))
+    replace shop.count_down with { n, acc => if n > 10 { shop.count_down(n, acc) } else { -1 } }
+    expect(shop.count_down(5000000, 0)).to(eq(5000000))
+    expect(shop.count_down(5, 0)).to(eq(-1))
+    replace fs.read_text with { path => `file ${path}` }
+    expect(shop.config("/nope")!!).to(eq("file /nope"))
+    replace shop.fails with { n => 11 }
+    expect(shop.fails(0)!!).to(eq(11))
+  }
+  suite.it("implementations") { _ =>
+    cat := Cat { name: "a" }
+    box := Box { value: cat }
+    box_value: Noise := box
+    replace impl Noise for Cat with Loud
+    expect(shop.hear_twice(cat)).to(eq("TWICE"))
+    expect(box.noise()).to(eq("[LOUD]"))
+    expect(cat.noise() using Other).to(eq("OTHER"))
+    replace impl Noise for Box Cat with BoxLoud
+    expect(box.noise()).to(eq("BOX [LOUD]"))
+    expect(box_value.noise()).to(eq("BOX [LOUD]"))
+    a := Money { cents: 1 }
+    b := Money { cents: 2 }
+    replace impl Add for Money with AddMax
+    expect(shop.sum_up(a, b).cents).to(eq(4))
+    expect((a + b).cents).to(eq(4))
+    expect(shop.equal(a, b)).to(eq(false))
+    do { replace impl Eq for Money with AllEq
+      expect(shop.equal(a, b)).to(eq(true))
+      expect(a == b).to(eq(true))
+      expect([a] == [b]).to(eq(true))
+      expect([a].contains(b)).to(eq(true)) }
+    expect(shop.below(a, b)).to(eq(true))
+    replace impl Ord for Money with Rev
+    expect(shop.below(a, b)).to(eq(false))
+    expect([a, b].sorted().map { m => m.cents }).to(eq([2, 1]))
+    replace impl Display for Money with Euro
+    expect(shop.text(a)).to(eq("EUR 1 ct"))
+    expect([a].to_string()).to(eq("[EUR 1 ct]"))
+  }
+}

@@ -183,11 +183,11 @@ func (g *gen) emitMethodTarget(value valType, name string, args []ast.Expression
 		return valType{}, found, err
 	}
 	for i, arg := range args {
-		got, err := g.emitExpected(arg, sig.params[i+1])
+		got, region, err := g.emitArgument(arg, sig.params[i+1], at)
 		if err != nil {
 			return valType{}, true, err
 		}
-		if err := g.coerce(got, sig.params[i+1], arg); err != nil {
+		if err := g.coerce(got, sig.params[i+1], region); err != nil {
 			return valType{}, true, err
 		}
 	}

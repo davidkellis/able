@@ -1,6 +1,7 @@
 package graal
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"fmt"
 	"strings"
@@ -184,5 +185,5 @@ func emitJavaExternCall(pool *constPool, fn *fnSig) (methodInfo, error) {
 	default:
 		a.areturn()
 	}
-	return a.finish(0x0009, fn.jvm, fn.desc)
+	return a.finish(0x0009, cmp.Or(fn.emittedAs, fn.jvm), fn.desc)
 }

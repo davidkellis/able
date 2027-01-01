@@ -3,7 +3,8 @@ package exec_09_04_own_method_over_converting_function
 ## The most specific callable wins (spec 9.4 step 3): a method of the receiver's
 ## own type is closer than a free function, or a union's method, that the
 ## receiver only converts to. Each function below calls the method of the same
-## name and would never return if it called itself.
+## name and would never return if it called itself. The package's own inherent
+## methods are functions in scope too, so `own(a)` is the method as well (7.7).
 
 interface Label for T { fn label(self: Self) -> String }
 
@@ -63,6 +64,8 @@ fn main() -> void {
   print(label(a))
   print(a.own())
   print(own(a))
+  maybe: ?A := a
+  print(own(maybe))
   print(a.tag())
   ab: AB := a
   print(ab.tag())
@@ -73,6 +76,8 @@ fn main() -> void {
   box := Box { value: 5_i64 }
   print(box.open())
   print(open(box))
+  wrapped: !(Box i64) := box
+  print(open(wrapped))
   print(box.tag())
   print(box.label())
   print(labelled(box))

@@ -1,0 +1,18 @@
+package exec_07_07_defined_twice_diag
+
+## Two functions of a package with the same name and parameter types (7.7).
+struct Cat { n: i32 }
+fn label(c: Cat) -> String { "a" }
+methods Cat { fn label(self: Self) -> String { "b" } }
+fn one<T>(x: T) -> String { "a" }
+fn one<U>(y: U) -> i32 { 1 }
+methods Cat { fn twice(self: Self) -> i32 { 1 } }
+methods Cat { fn twice(self: Self) -> i32 { 2 } }
+methods Cat { fn before(self: Self, n: i32) -> i32 { 2 } }
+fn before(c: Cat, k: i32) -> i32 { 1 }
+struct Box T { v: T }
+methods Box T { fn get(self: Self) -> T { self.v } }
+fn get<A>(b: Box A) -> A { b.v }
+methods Cat { fn make() -> Cat { Cat { n: 1 } } }
+methods Cat { fn make() -> Cat { Cat { n: 2 } } }
+fn main() -> void { print("x") }

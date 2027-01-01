@@ -13,6 +13,15 @@ func builtinFunctionValue(name string) string {
 	return ""
 }
 
+// namedGenericFunction is the value of a generic function that shares its name
+// with no method in scope.
+func (g *gen) namedGenericFunction(name string) (*genericLambdaPlan, bool, error) {
+	if activeGlobals.hasMethodNamed(name) {
+		return nil, false, nil
+	}
+	return g.namedGenericValue(g.functionNamed(name))
+}
+
 // functionNamed gives the function, or its overloads and generic one, that name
 // has as a value.
 func (g *gen) functionNamed(name string) (concrete, template *fnSig) {

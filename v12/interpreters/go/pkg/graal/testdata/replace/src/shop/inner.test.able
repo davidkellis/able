@@ -1,0 +1,50 @@
+import able.spec.*
+import able.concurrency.{Channel}
+import able.text.string
+
+fn replace(x: i64) -> i64 { x + 1 }
+fn dive(n: i64) -> i64 {
+  if n == 0 { return price(1) }
+  replace price with { x => price(x) + 1 }
+  dive(n - 1)
+}
+fn wrapped<T>(value: T) -> Box T { Box { value } }
+struct Local { n: i64 }
+methods Local { fn double(self: Self) -> i64 { self.n * 2 } }
+fn undouble(l: Local) -> i64 { 0 }
+
+describe("inner") { suite =>
+  suite.it("private") { _ =>
+    with := 3
+    replace secret with { n => n + with }
+    expect(use_secret(1)).to(eq(4))
+    expect(replace(3)).to(eq(4))
+    replace := 5
+    expect(replace).to(eq(5))
+  }
+  suite.it("self call in the block") { _ =>
+    expect(dive(5)).to(eq(7))
+    expect(price(1)).to(eq(2))
+  }
+  suite.it("library") { _ =>
+    c: Channel i64 := Channel.new(3)
+    c.send(1)
+    expect(c.receive()).to(eq(1))
+    replace String.trim with { s => `<${s}>` }
+    expect(" a ".trim()).to(eq("< a >"))
+  }
+  suite.it("methods") { _ =>
+    replace Local.double with undouble
+    expect(Local { n: 4 }.double()).to(eq(0))
+    f := price
+    replace price with { n => 0 }
+    expect(f(3)).to(eq(0))
+    g := { n: i64 => { replace price with { _ => 1 }
+      price(n) } }
+    expect(g(1)).to(eq(1))
+    expect(price(1)).to(eq(0))
+    x := if true { replace price with { _ => 9 }
+      price(1) } else { 3 }
+    expect(x).to(eq(9))
+  }
+}

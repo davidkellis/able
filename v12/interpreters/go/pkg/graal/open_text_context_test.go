@@ -8,13 +8,13 @@ import (
 )
 
 func TestRuntimeCompositeFormattingFirstGenericDisplay(t *testing.T) {
-	producer := `struct Box T{value:T};methods Box T{fn to_string(self:Self)->String{"box"}};fn make()->Box i64{Box{value:7_i64}}`
+	producer := `struct Box T{value:T};impl<T> Display for Box T{fn to_string(self:Self)->String{"box"}};fn make()->Box i64{Box{value:7_i64}}`
 	source := fmt.Sprintf(`fn main()->void{p:=dyn.def_package("format.runtime.generic")or{e=>raise e};p.def(%q)or{e=>raise e};print(p.eval("make()"));print(p.eval("[make(),make()]"))}`, producer)
 	runScopedSource(t, source, "box\n[box, box]\n", true)
 }
 
 func TestRuntimeCompositeFormattingMutationAndBufferGrowth(t *testing.T) {
-	producer := `struct Item{n:i64};items:Array Item:=[];methods Item{fn to_string(self:Self)->String{if self.n==1_i64{other:=items[1]or{e=>raise e};other.n=9_i64;items.push(Item{n:5_i64});items[2]=Item{n:33_i64}};` + "`" + `${self.n}` + "`" + `}};fn prepare()->Array Item{items.push(Item{n:1_i64});items.push(Item{n:2_i64});items.push(Item{n:3_i64});items.push(Item{n:4_i64});items};fn count()->i64{items.len()as i64};fn capacity()->i64{items.capacity()as i64};fn third()->i64{value:=items[2]or{e=>raise e};value.n}`
+	producer := `struct Item{n:i64};items:Array Item:=[];impl Display for Item{fn to_string(self:Self)->String{if self.n==1_i64{other:=items[1]or{e=>raise e};other.n=9_i64;items.push(Item{n:5_i64});items[2]=Item{n:33_i64}};` + "`" + `${self.n}` + "`" + `}};fn prepare()->Array Item{items.push(Item{n:1_i64});items.push(Item{n:2_i64});items.push(Item{n:3_i64});items.push(Item{n:4_i64});items};fn count()->i64{items.len()as i64};fn capacity()->i64{items.capacity()as i64};fn third()->i64{value:=items[2]or{e=>raise e};value.n}`
 	source := fmt.Sprintf(`fn main()->void{p:=dyn.def_package("format.runtime.mutation")or{e=>raise e};p.def(%q)or{e=>raise e};dynimport format.runtime.mutation.{count,capacity,third};print(p.eval("prepare()"));print(count());print(capacity());print(third())}`, producer)
 	runScopedSource(t, source, "[1, 9, 3, 4]\n5\n8\n33\n", true)
 }

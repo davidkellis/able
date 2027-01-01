@@ -1,0 +1,10 @@
+package mine
+
+import exec_09_04_nearest_by_import.zoo.{Cat, Noise}
+
+struct Cow {}
+methods Cow { fn noise(self: Self) -> String { "method" } }
+impl Noise for Cow { fn noise(self: Self) -> String { "interface" } }
+methods Cat { fn noise(self: Self) -> String { "my method" } }
+
+fn all(cat: Cat) -> String { `${cat.noise()}, ${Cow {}.noise()}, ${Noise.noise(Cow {})}` }

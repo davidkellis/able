@@ -5,7 +5,7 @@ package exec_15_08_output_before_stack_overflow
 
 import able.io.{stderr, write_all, string_to_bytes}
 
-fn depth(n: i64) -> i64 { depth(n + 1) + 1 }
+fn depth(n: i64) -> i64 { if n < 0 { 0 } else { depth(n + 1) + 1 } }   ## n is never negative
 
 fn main() -> void {
   print("start")

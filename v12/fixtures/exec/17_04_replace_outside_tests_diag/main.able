@@ -1,0 +1,8 @@
+package exec_17_04_replace_outside_tests_diag
+
+fn f() -> i64 { 1 }
+replace f with { => 3 }
+fn main() -> void {
+  replace f with { => 2 }
+  print(f())
+}

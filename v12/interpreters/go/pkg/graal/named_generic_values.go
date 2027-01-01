@@ -83,6 +83,9 @@ func (g *gen) packageGenericValue(expr *ast.MemberAccessExpression) (*genericLam
 	if expr.Safe || pkg.private[member.Name] {
 		return nil, true, g.fail(expr, "function %s is not available", member.Name)
 	}
+	if pkg.types.globals.hasMethodNamed(member.Name) {
+		return nil, false, nil
+	}
 	return g.namedGenericValue(pkg.fnByName[member.Name], pkg.generics[member.Name])
 }
 

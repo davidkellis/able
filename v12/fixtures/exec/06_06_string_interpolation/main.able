@@ -5,7 +5,7 @@ import able.text.string.*
 
 struct Point { x: i32, y: i32 }
 
-methods Point {
+impl Display for Point {
   fn to_string(self: Self) -> String { `P(${self.x},${self.y})` }
 }
 

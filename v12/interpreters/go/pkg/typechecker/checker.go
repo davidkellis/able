@@ -58,7 +58,18 @@ type Checker struct {
 	patternCoverage        PatternCoverageMap
 	activeMemberAccess     *ast.MemberAccessExpression
 	activeMemberCall       *ast.MemberAccessExpression
-	memberAccessEnv        *Environment // where activeMemberAccess is written
+	memberCallArguments    int                                            // of activeMemberCall
+	memberCallUsing        []*ast.Identifier                              // of activeMemberCall
+	callSelections         map[*ast.FunctionCall][]designation            // of its `using` clause
+	usingFunctions         map[*ast.MemberAccessExpression][]FunctionType // see proveCallItself
+	replacements           []Replacement                                  // see replace.go
+	kernelDefines          func(ast.Node) bool
+	usingReceivers         map[*ast.MemberAccessExpression]Type   // see call_using_call.go
+	memberFunctionUsed     bool                                   // see checkNamedMember
+	hiddenMethods          map[*ast.MemberAccessExpression]string // see noteHiddenMethod
+	pipeCalls              map[ast.Node]*ast.FunctionCall
+	nearNames              map[string]bool // namesNearby
+	memberAccessEnv        *Environment    // where activeMemberAccess is written
 	lastMethodSelection    MethodSelection
 	// typeQualifiedSelfLookup selects Self methods unbound for Type.m(receiver).
 	typeQualifiedSelfLookup bool
@@ -259,7 +270,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.callableSelections = make(CallableSelectionMap)
 	c.patternCoverage = make(PatternCoverageMap)
 	c.activeMemberAccess = nil
-	c.activeMemberCall = nil
+	c.activeMemberCall, c.memberCallUsing, c.usingReceivers, c.callSelections, c.usingFunctions, c.replacements = nil, nil, nil, nil, nil, nil
 	c.lastMethodSelection = MethodSelection{}
 	c.constraintProofs = make(map[string]*constraintProof)
 	c.constraintProofStack = nil
@@ -292,6 +303,8 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.returnTypes = nil
 	c.methodOwners = nil
 	c.bodyResults = nil
+	c.nearNames, c.hiddenMethods = namesNearby(module), nil
+	c.pipeCalls = map[ast.Node]*ast.FunctionCall{}
 	declDiags := c.collectDeclarations(module)
 	var diagnostics []Diagnostic
 	diagnostics = append(diagnostics, declDiags...)
@@ -364,6 +377,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 
 	diagnostics = append(diagnostics, c.checkMainSignatures(module)...)
 	diagnostics = append(diagnostics, packageLevelPropagation(module)...)
+	diagnostics = append(diagnostics, c.endlessRecursion(module)...)
 
 	constraintDiags := c.resolveObligations()
 	diagnostics = append(diagnostics, constraintDiags...)

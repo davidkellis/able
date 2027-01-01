@@ -65,7 +65,7 @@ fn change()->void{read=replacement}`,
 		"main.able": `import collisions.api.*
 fn main(){change();print(Box{value:7}.read())}`,
 	})
-	runImplementationEntry(t, entry, "0\n") // the variable read, not the method (spec 9.4)
+	runImplementationEntry(t, entry, "7\n") // the method is nearer than a name from a wildcard import (spec 9.4)
 }
 
 func TestLexicalUFCSSharedFixtures(t *testing.T) {

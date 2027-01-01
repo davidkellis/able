@@ -39,7 +39,7 @@ func (g *gen) addSemanticText(image *classImage, typ valType) error {
 		a.ldcString("[iterator_end]")
 	} else {
 		g2.load(2, typ)
-		ret, found, err := g2.emitMemberCallable(typ, "to_string", nil, nil, nil)
+		ret, found, err := g2.emitOwnText(typ, nil)
 		if err != nil || found && ret.kind != kindString {
 			message := "open value has no unambiguous String-returning to_string"
 			if err != nil {

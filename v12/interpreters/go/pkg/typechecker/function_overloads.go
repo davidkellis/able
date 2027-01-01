@@ -3,13 +3,13 @@ package typechecker
 func mergeFunctionOverload(existing Type, next FunctionType) (Type, bool, bool) {
 	switch current := existing.(type) {
 	case FunctionType:
-		if functionSignaturesEquivalent(current, next) {
+		if sameDeclaration(current, next) {
 			return existing, true, true
 		}
 		return FunctionOverloadType{Overloads: []FunctionType{current, next}}, true, false
 	case FunctionOverloadType:
 		for _, overload := range current.Overloads {
-			if functionSignaturesEquivalent(overload, next) {
+			if sameDeclaration(overload, next) {
 				return existing, true, true
 			}
 		}

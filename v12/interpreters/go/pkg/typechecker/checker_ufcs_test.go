@@ -1,6 +1,7 @@
 package typechecker
 
 import (
+	"strings"
 	"testing"
 
 	"able/interpreter-go/pkg/ast"
@@ -100,7 +101,7 @@ func TestCallableFieldPreferredOverMethod(t *testing.T) {
 	}
 }
 
-func TestAmbiguousCallablePoolReported(t *testing.T) {
+func TestFunctionAndMethodDefinedTwice(t *testing.T) {
 	checker := New()
 	module := ast.NewModule([]ast.Statement{
 		ast.StructDef(
@@ -155,7 +156,7 @@ func TestAmbiguousCallablePoolReported(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 0 {
-		t.Fatalf("expected inherent method to win without ambiguity, got %v", diags)
+	if len(diags) != 1 || !strings.Contains(diags[0].Message, "duplicate declaration 'describe'") {
+		t.Fatalf("expected the function and the method to be defined twice, got %v", diags)
 	}
 }

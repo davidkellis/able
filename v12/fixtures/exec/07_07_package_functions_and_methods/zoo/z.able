@@ -1,0 +1,4 @@
+struct Cat { n: i32 }
+methods Cat { fn label(self: Self) -> String { "method" } }
+fn label<T>(x: T) -> String { "general" }
+fn only<T>(x: T) -> String { "general only" }

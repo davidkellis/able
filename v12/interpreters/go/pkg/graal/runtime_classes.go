@@ -106,6 +106,7 @@ var (
 		"ProcessState.java",
 		"ProgramParts.java",
 		"RawSync.java",
+		"Replacements.java",
 		"RuntimeABI.java",
 		"ScopedCalls.java",
 		"Sizes.java",

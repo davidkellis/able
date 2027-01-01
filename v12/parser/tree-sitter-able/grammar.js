@@ -22,6 +22,7 @@ module.exports = grammar({
   externals: $ => [
     $._newline,
     $._type_application_sep,
+    "with", // only asked for by the scanner: ends the type of `replace impl`
   ],
 
   word: $ => $.identifier,
@@ -52,9 +53,10 @@ module.exports = grammar({
     [$.postfix_expression],
     [$.pipe_operand_base, $.postfix_expression],
     [$.primary_expression, $.qualified_identifier],
-    [$.each_statement, $.qualified_identifier],
+    [$.each_statement, $.replace_statement, $.qualified_identifier],
+    [$.replaced_function, $.qualified_identifier],
     [$.derive_rule_definition, $.qualified_identifier],
-    [$.each_statement, $.struct_pattern_field, $.qualified_identifier],
+    [$.each_statement, $.replace_statement, $.struct_pattern_field, $.qualified_identifier],
     [$.struct_literal_each, $.qualified_identifier],
     [$.primary_expression, $.pattern_base],
     [$.named_implementation_definition, $.primary_expression, $.pattern_base],

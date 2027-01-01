@@ -51,6 +51,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 	inferred := make(map[string]InferenceMap)
 	laterUse := make(map[string]InferenceMap)
 	bound := make(map[string]BoundReceiverMap)
+	var replacements []Replacement
 	literals := make(map[string]LiteralTypeMap)
 	returns := make(map[string]LiteralTypeMap)
 	dropped := map[string]map[*ast.AssignmentExpression]string{}
@@ -77,6 +78,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		checker.importBinder = pc.blockImportBinder(mod.Package, localTypes)
 		checker.wildcardsDisagree = pc.wildcardsDisagree
 		checker.SetNodeOrigins(mod.NodeOrigins)
+		checker.kernelDefines = pc.kernelDefines
 		checker.packageName = mod.Package
 		checker.genericLiterals = genericLiterals
 		checker.entryModule = mod == program.Entry && definesEntryMain(mod.AST)
@@ -100,6 +102,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		// An unnamed entry module's later-use facts are kept too (under "").
 		laterUse[mod.Package] = checker.LaterUseTypes()
 		bound[mod.Package] = checker.BoundReceivers()
+		replacements = append(replacements, checker.replacements...)
 		literals[mod.Package] = checker.LiteralTypes()
 		returns[mod.Package] = checker.InferredReturns()
 		dropped[mod.Package] = checker.droppedAssignments
@@ -141,6 +144,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		diagnostics = append(diagnostics, pc.checkDeriveRules(mod, packages)...)
 	}
 	diagnostics = pc.withoutRuleEchoes(diagnostics)
+	locateReplacements(program, replacements)
 	for i := range diagnostics {
 		diagnostics[i].Diagnostic.Message = shadow.SourceName(diagnostics[i].Diagnostic.Message)
 	}
@@ -150,6 +154,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		Inferred:           inferred,
 		LaterUse:           laterUse,
 		Bound:              bound,
+		Replacements:       replacements,
 		Literals:           literals,
 		Returns:            returns,
 		DroppedAssignments: dropped,

@@ -283,6 +283,8 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		return c.checkBlockImport(env, s)
 	case *ast.UsingDeclaration:
 		return c.applyBlockDesignation(env, s)
+	case *ast.ReplaceStatement:
+		return c.checkReplaceStatement(env, s)
 	case *ast.DynImportStatement:
 		placeholder := Type(UnknownType{})
 		if s.IsWildcard {

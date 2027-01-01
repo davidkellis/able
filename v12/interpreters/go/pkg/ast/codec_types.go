@@ -243,113 +243,121 @@ func (c *codec) tag(node Node) int {
 		if n != nil {
 			return 60
 		}
-	case *RescueExpression:
+	case *ReplaceStatement:
 		if n != nil {
 			return 61
 		}
-	case *ResultTypeExpression:
+	case *RescueExpression:
 		if n != nil {
 			return 62
 		}
-	case *RethrowStatement:
+	case *ResultTypeExpression:
 		if n != nil {
 			return 63
 		}
-	case *ReturnStatement:
+	case *RethrowStatement:
 		if n != nil {
 			return 64
 		}
-	case *SimpleTypeExpression:
+	case *ReturnStatement:
 		if n != nil {
 			return 65
 		}
-	case *SpawnExpression:
+	case *ScopedImplicitMember:
 		if n != nil {
 			return 66
 		}
-	case *StringInterpolation:
+	case *SimpleTypeExpression:
 		if n != nil {
 			return 67
 		}
-	case *StringLiteral:
+	case *SpawnExpression:
 		if n != nil {
 			return 68
 		}
-	case *StructDefinition:
+	case *StringInterpolation:
 		if n != nil {
 			return 69
 		}
-	case *StructFieldDefinition:
+	case *StringLiteral:
 		if n != nil {
 			return 70
 		}
-	case *StructFieldInitializer:
+	case *StructDefinition:
 		if n != nil {
 			return 71
 		}
-	case *StructLiteral:
+	case *StructFieldDefinition:
 		if n != nil {
 			return 72
 		}
-	case *StructPattern:
+	case *StructFieldInitializer:
 		if n != nil {
 			return 73
 		}
-	case *StructPatternField:
+	case *StructLiteral:
 		if n != nil {
 			return 74
 		}
-	case *TypeAliasDefinition:
+	case *StructPattern:
 		if n != nil {
 			return 75
 		}
-	case *TypeCastExpression:
+	case *StructPatternField:
 		if n != nil {
 			return 76
 		}
-	case *TypedPattern:
+	case *TypeAliasDefinition:
 		if n != nil {
 			return 77
 		}
-	case *UnaryExpression:
+	case *TypeCastExpression:
 		if n != nil {
 			return 78
 		}
-	case *UnionDefinition:
+	case *TypedPattern:
 		if n != nil {
 			return 79
 		}
-	case *UnionTypeExpression:
+	case *UnaryExpression:
 		if n != nil {
 			return 80
 		}
-	case *UnwrapExpression:
+	case *UnionDefinition:
 		if n != nil {
 			return 81
 		}
-	case *UsingDeclaration:
+	case *UnionTypeExpression:
 		if n != nil {
 			return 82
 		}
-	case *WhereClauseConstraint:
+	case *UnwrapExpression:
 		if n != nil {
 			return 83
 		}
-	case *WhileLoop:
+	case *UsingDeclaration:
 		if n != nil {
 			return 84
 		}
-	case *WildcardPattern:
+	case *WhereClauseConstraint:
 		if n != nil {
 			return 85
 		}
-	case *WildcardTypeExpression:
+	case *WhileLoop:
 		if n != nil {
 			return 86
 		}
-	case *YieldStatement:
+	case *WildcardPattern:
 		if n != nil {
 			return 87
+		}
+	case *WildcardTypeExpression:
+		if n != nil {
+			return 88
+		}
+	case *YieldStatement:
+		if n != nil {
+			return 89
 		}
 	default:
 		panic(fmt.Sprintf("ast: cannot encode %T; run go generate ./pkg/ast", node))
@@ -478,58 +486,62 @@ func (c *codec) blank(tag int) Node {
 	case 60:
 		return new(RangeExpression)
 	case 61:
-		return new(RescueExpression)
+		return new(ReplaceStatement)
 	case 62:
-		return new(ResultTypeExpression)
+		return new(RescueExpression)
 	case 63:
-		return new(RethrowStatement)
+		return new(ResultTypeExpression)
 	case 64:
-		return new(ReturnStatement)
+		return new(RethrowStatement)
 	case 65:
-		return new(SimpleTypeExpression)
+		return new(ReturnStatement)
 	case 66:
-		return new(SpawnExpression)
+		return new(ScopedImplicitMember)
 	case 67:
-		return new(StringInterpolation)
+		return new(SimpleTypeExpression)
 	case 68:
-		return new(StringLiteral)
+		return new(SpawnExpression)
 	case 69:
-		return new(StructDefinition)
+		return new(StringInterpolation)
 	case 70:
-		return new(StructFieldDefinition)
+		return new(StringLiteral)
 	case 71:
-		return new(StructFieldInitializer)
+		return new(StructDefinition)
 	case 72:
-		return new(StructLiteral)
+		return new(StructFieldDefinition)
 	case 73:
-		return new(StructPattern)
+		return new(StructFieldInitializer)
 	case 74:
-		return new(StructPatternField)
+		return new(StructLiteral)
 	case 75:
-		return new(TypeAliasDefinition)
+		return new(StructPattern)
 	case 76:
-		return new(TypeCastExpression)
+		return new(StructPatternField)
 	case 77:
-		return new(TypedPattern)
+		return new(TypeAliasDefinition)
 	case 78:
-		return new(UnaryExpression)
+		return new(TypeCastExpression)
 	case 79:
-		return new(UnionDefinition)
+		return new(TypedPattern)
 	case 80:
-		return new(UnionTypeExpression)
+		return new(UnaryExpression)
 	case 81:
-		return new(UnwrapExpression)
+		return new(UnionDefinition)
 	case 82:
-		return new(UsingDeclaration)
+		return new(UnionTypeExpression)
 	case 83:
-		return new(WhereClauseConstraint)
+		return new(UnwrapExpression)
 	case 84:
-		return new(WhileLoop)
+		return new(UsingDeclaration)
 	case 85:
-		return new(WildcardPattern)
+		return new(WhereClauseConstraint)
 	case 86:
-		return new(WildcardTypeExpression)
+		return new(WhileLoop)
 	case 87:
+		return new(WildcardPattern)
+	case 88:
+		return new(WildcardTypeExpression)
+	case 89:
 		return new(YieldStatement)
 	}
 	panic("node type")

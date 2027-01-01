@@ -9,6 +9,19 @@ import (
 
 // This is compiler metadata; the parser and canonical AST remain unchanged.
 var localFunctionNames map[*ast.LambdaExpression]string
+
+// assignedLocals are the local functions whose names are given another value.
+var assignedLocals = map[*ast.LambdaExpression]bool{}
+
+// fixedLocalName is the name that means this local function wherever it is in
+// scope, or "".
+func fixedLocalName(source ast.Node) string {
+	if lambda, ok := source.(*ast.LambdaExpression); ok && !assignedLocals[lambda] {
+		return localFunctionNames[lambda]
+	}
+	return ""
+}
+
 var localFunctionGroups map[ast.Statement][]*ast.AssignmentExpression
 
 func localFunctionDeclaration(declaration *ast.AssignmentExpression) (*ast.LambdaExpression, bool) {

@@ -19,7 +19,7 @@ func TestOverloadCallbackBodyCompatibility(t *testing.T) {
 func TestOverloadCallbackContextPreservesCalls(t *testing.T) {
 	runCallbackUsageCases(t, []callbackUsageCase{
 		{"effects", `fn argument()->i64{print("argument");109_i64};fn choose(value:i64,cb:fn(i64)->bool)->bool{print("wrong");cb(value)};fn choose<R>(value:i64,cb:fn(i64)->R)->R{print("callee");cb(value)};fn main(){offset:=1_i64;f:=fn(v:i64)->i64{v+offset};offset=3_i64;print(choose(argument(),fn(v){print("callback");f(v)}))}`, "argument\ncallee\ncallback\n112\n"},
-		{"void", `fn choose(cb:fn(i64)->void)->String{cb(1_i64);"void"};fn choose<R>(cb:fn(i64)->R)->String{"generic"};fn main(){print(choose(fn(v){print(v);v+2_i64}))}`, "1\nvoid\n"},
+		{"void", `fn choose(cb:fn(i64)->void)->String{cb(1_i64);"void"};fn choose<R>(cb:fn(i64)->R)->String{cb(1_i64);"generic"};fn main(){print(choose(fn(v){print(v);v+2_i64}))}`, "1\ngeneric\n"},
 		{"result_context", `fn none<T>()->?T{nil};fn choose(cb:fn(i64)->?String)->String{cb(1_i64) or {"optional"}};fn choose<R>(cb:fn(i64)->R)->String{"generic"};fn main(){print(choose(fn(v){none()}))}`, "optional\n"},
 		{"method", `struct Box {value:i64};methods Box {fn choose(self:Self,cb:fn(i64)->bool)->bool{cb(self.value)};fn choose<R>(self:Self,cb:fn(i64)->R)->R{cb(self.value)}};fn main(){print(Box{value:111_i64}.choose(fn(v){v+2_i64}))}`, "113\n"},
 		{"ufcs", `fn choose(value:i64,cb:fn(i64)->bool)->bool{cb(value)};fn choose<R>(value:i64,cb:fn(i64)->R)->R{cb(value)};fn main(){print(125_i64.choose(fn(v){v+2_i64}))}`, "127\n"},

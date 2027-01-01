@@ -95,7 +95,7 @@ fn inspect<T>(value:T)->i64{99_i64}
 // once the argument has been evaluated.
 func TestScopedGenericMemberNamedFunctionTieFollowsArguments(t *testing.T) {
 	source := `methods Array T{fn inspect(self:Self,n:i32)->i64{7_i64}}
-fn inspect<T>(value:Array T,n:i32)->i64{99_i64}
+fn inspect(value:Array i64,n:i32)->i64{99_i64}
 ` + scopedArrayProducer + `
  print(a.inspect(do{print("argument");1}))
 }`

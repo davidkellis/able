@@ -1,0 +1,49 @@
+package exec_09_04_constructs_and_other_methods
+
+## Constructs with inherent methods, generic code, interface values, `using` and
+## imported functions; iterators with functions named next and close; await.
+import able.core.iteration.{Iterable, Iterator}
+struct Cat { n: i64 }
+struct Dog {}
+struct Box T { value: T }
+struct Steps { left: i64 }
+struct Road { n: i64 }
+impl Display for Cat { fn to_string(self: Self) -> String { `cat ${self.n}` } }
+Loud = impl Display for Cat { fn to_string(self: Self) -> String { "CAT" } }
+impl Display for Box T where T: Display { fn to_string(self: Self) -> String { `<${self.value}>` } }
+methods Dog { fn #to_string() -> String { "inherent" } }
+impl Iterator i64 for Steps { fn next(self: Self) -> i64 | IteratorEnd { if self.left == 0 { return IteratorEnd {} }
+  self.left -= 1
+  self.left } }
+impl Iterable i64 for Road { fn iterator(self: Self) -> Iterator i64 { Steps { left: self.n } } }
+fn next(s: Steps) -> i64 | IteratorEnd { IteratorEnd {} }
+fn close(s: Steps) -> void { print("closed") }
+fn iterator<T>(r: T) -> Iterator i64 { [7_i64].iterator() }
+fn to_string<T>(b: Box T) -> String { "function" }
+fn to_string(c: ?Cat) -> String { "maybe" }
+fn push(xs: Array i64, x: i64) -> void { }
+fn show<T: Display>(x: T) -> String { `${x}` }
+fn sum<T: Iterable i64>(xs: T) -> i64 { t := 0_i64; for x in xs { t += x }; t }
+fn main() -> void {
+  print(Dog {}.to_string())             ## inherent
+  print(Dog {})                         ## Dog { }
+  cat := Cat { n: 1 }
+  maybe: ?Cat := cat
+  print(maybe)                          ## cat 1
+  print(maybe.to_string())              ## maybe
+  print(Box { value: cat })             ## <cat 1>
+  print((Box { value: 1 }).to_string()) ## function
+  print(show(cat))                      ## cat 1
+  shown: Display := cat
+  print(`${shown}`)                     ## cat 1
+  print(sum(Road { n: 4 }))             ## 6
+  t := 0
+  for x in Road { n: 3 } { t += x }
+  for x in (Steps { left: 3 }) { t += x }
+  print(t)                              ## 6
+  do {
+    using Loud
+    print(cat)                          ## CAT
+    print(`${cat}`)                     ## CAT
+  }
+}

@@ -51,7 +51,7 @@ func (g *gen) scanProtocolFor(loop *ast.ForLoop, typ valType) error {
 		return g.scanOpenFor(loop)
 	}
 	if _, iterator := g.iteratorValueElement(typ); !iterator {
-		call := ast.NewFunctionCall(ast.Member(source, "iterator"), nil, nil, false)
+		call := ast.NewFunctionCall(constructMember(source, "Iterable", "iterator"), nil, nil, false)
 		produced, err := g.inferHandleType(call)
 		if err != nil && g.inDynamicRealm() {
 			return g.scanOpenFor(loop) // unchecked code fails when the loop runs
@@ -87,10 +87,10 @@ func (g *gen) scanProtocolFor(loop *ast.ForLoop, typ valType) error {
 		ast.NewMatchClause(loop.Pattern, loop.Body, nil),
 	}
 	clauses = g.appendLoopMismatch(clauses, loop, name)
-	stepDecl := ast.NewAssignmentExpression(ast.AssignmentDeclare, step, ast.NewFunctionCall(ast.Member(iterator, "next"), nil, nil, false))
+	stepDecl := ast.NewAssignmentExpression(ast.AssignmentDeclare, step, ast.NewFunctionCall(constructMember(iterator, "Iterator", "next"), nil, nil, false))
 	stepMatch := ast.NewMatchExpression(step, clauses)
 	body := ast.NewLoopExpression(ast.NewBlockExpression([]ast.Statement{stepDecl, stepMatch}))
-	protected := ast.NewEnsureExpression(body, ast.NewBlockExpression([]ast.Statement{ast.NewFunctionCall(ast.Member(iterator, "close"), nil, nil, false)}))
+	protected := ast.NewEnsureExpression(body, ast.NewBlockExpression([]ast.Statement{ast.NewFunctionCall(constructMember(iterator, "Iterator", "close"), nil, nil, false)}))
 	block := ast.NewBlockExpression([]ast.Statement{ast.NewAssignmentExpression(ast.AssignmentDeclare, iterator, source), protected})
 	ast.SetSpan(block, loop.Span())
 	if err := g.scanStmt(block.Body[0]); err != nil {
@@ -154,7 +154,7 @@ func (g *gen) keepFutureElements(iteratorType valType, iterator *ast.Identifier,
 	if !ok || !carriesFuture(elem) {
 		return nil
 	}
-	stepType, err := g.inferHandleType(ast.NewFunctionCall(ast.Member(iterator, "next"), nil, nil, false))
+	stepType, err := g.inferHandleType(ast.NewFunctionCall(constructMember(iterator, "Iterator", "next"), nil, nil, false))
 	if err != nil {
 		return err
 	}

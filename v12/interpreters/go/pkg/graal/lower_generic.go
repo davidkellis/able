@@ -614,6 +614,9 @@ func (w *specState) demand(tmpl *fnSig, explicit []ast.TypeExpression, argTypes 
 	if err != nil {
 		return nil, placeError(w.file, at, err)
 	}
+	for i := range selections {
+		selections[i].used = true // selectFunction reports one that nothing uses
+	}
 	if err := checkUnusedCallUsing(selections); err != nil {
 		return nil, placeError(w.file, at, err)
 	}
@@ -884,8 +887,10 @@ func (g *gen) specFor(tmpl *fnSig, call *ast.FunctionCall) (*fnSig, error) {
 	if err != nil {
 		return nil, g.fail(call, "%v", err)
 	}
-	if err := checkUnusedCallUsing(selections); err != nil {
-		return nil, g.fail(call, "%v", err)
+	if len(selections) != 0 {
+		if err := g.checkBoundUsing(selections, tmpl, bound, call); err != nil {
+			return nil, g.fail(call, "%v", err)
+		}
 	}
 	bound = g.erasePolymorphicRecursion(tmpl, bound)
 	specs := func(key string) *fnSig {

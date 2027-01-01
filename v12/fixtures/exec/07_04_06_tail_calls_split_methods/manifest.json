@@ -1,0 +1,10 @@
+{
+  "description": "self tail calls in functions too large for one JVM method",
+  "expect": {
+    "stdout": [
+      "900000 end",
+      "quiet"
+    ],
+    "exit": 0
+  }
+}

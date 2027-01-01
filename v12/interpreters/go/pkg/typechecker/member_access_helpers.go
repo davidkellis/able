@@ -30,10 +30,12 @@ func safeAccessValueType(typ Type) Type {
 	return nullableOf(typ)
 }
 
-func (c *Checker) checkMemberCallTarget(env *Environment, member *ast.MemberAccessExpression) ([]Diagnostic, Type) {
-	previous := c.activeMemberCall
-	c.activeMemberCall = member
-	defer func() { c.activeMemberCall = previous }()
+func (c *Checker) checkMemberCallTarget(env *Environment, member *ast.MemberAccessExpression, call *ast.FunctionCall) ([]Diagnostic, Type) {
+	previous, previousArguments, using := c.activeMemberCall, c.memberCallArguments, c.memberCallUsing
+	c.activeMemberCall, c.memberCallArguments, c.memberCallUsing = member, len(call.Arguments), call.Using
+	defer func() {
+		c.activeMemberCall, c.memberCallArguments, c.memberCallUsing = previous, previousArguments, using
+	}()
 	// Check the present receiver's ordinary callable. The caller adds nil to
 	// the completed call/partial value, while member inference retains ?T.
 	return c.checkMemberAccessWithOptions(env, member, true)
@@ -125,52 +127,6 @@ func (c *Checker) errorMemberType(memberName string) (Type, bool) {
 	default:
 		return nil, false
 	}
-}
-
-// namedFunctionWinsTie applies the §9.4 step 3 tie-break: a free function
-// whose name is bound at the call site and that is as specific as the selected
-// inherent method wins over it. Inherent methods reachable by name are already
-// candidates through their method sets, so they get no name priority (this
-// also covers the method itself imported by name). The free function ties
-// only when its receiver parameter has the method target's nominal type; a
-// bare type parameter or another nominal type (union, interface) is less
-// specific. Of interface methods it beats only those of a blanket
-// implementation; an equally specific one leaves the call ambiguous, which the
-// lowering reports. Type-qualified access (Type.f) never takes a free function.
-func (c *Checker) namedFunctionWinsTie(env *Environment, expr *ast.MemberAccessExpression, name string, methods []FunctionType, ufcs Type) bool {
-	if c.isTypeNamespaceReceiver(env, expr) {
-		return false
-	}
-	selection, ok := c.methodSelections[expr]
-	if !ok || len(methods) != 1 {
-		return false
-	}
-	// A blanket `impl I for T` fits every receiver: a function that says more
-	// about its first parameter is more specific.
-	blanket := selection.Kind == MethodSelectionImplementation && isTypeParameter(selection.Target)
-	if !blanket && (selection.Kind != MethodSelectionMethodSet || selection.Function == nil) {
-		return false
-	}
-	bound, ok := ufcs.(FunctionType)
-	if !ok || bound.Definition == nil || len(bound.Params) != len(methods[0].Params) {
-		return false
-	}
-	if c.isInherentMethodDefinition(bound.Definition) {
-		return false
-	}
-	original, ok := env.Lookup(expr.FreeFunctionName(name))
-	if !ok {
-		return false
-	}
-	fn, ok := original.(FunctionType)
-	if !ok || len(fn.Params) == 0 {
-		return false
-	}
-	if blanket {
-		return !isTypeParameter(fn.Params[0])
-	}
-	receiver := nominalBaseName(fn.Params[0])
-	return receiver != "" && receiver == nominalBaseName(selection.Target)
 }
 
 func (c *Checker) isInherentMethodDefinition(def *ast.FunctionDefinition) bool {

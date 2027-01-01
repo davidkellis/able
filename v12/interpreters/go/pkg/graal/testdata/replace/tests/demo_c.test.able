@@ -1,0 +1,55 @@
+package demo_c
+
+import demo.shop
+import demo.shop.{Cat, MathError}
+import able.spec.*
+import able.collections.array
+import able.text.string
+import able.numbers.primitives
+import able.core.numeric.{Number}
+
+Num = impl Number for i32 {
+  fn abs(self: Self) -> Self { 77 }
+  fn sign(self: Self) -> i32 { 1 }
+  fn min(self: Self, other: Self) -> Self { 1 }
+  fn max(self: Self, other: Self) -> Self { 1 }
+  fn clamp(self: Self, low: Self, high: Self) -> Self { 1 }
+}
+fn my_map<T, U>(xs: Array T, f: T -> U) -> Array U { [] }
+
+describe("more") { suite =>
+  suite.it("tasks inside replacements, rescue, continue") { _ =>
+    replace shop.price with { n =>
+      f := spawn { shop.price(n) }
+      f.value()!! + 10 }
+    expect(shop.price(1)).to(eq(12))
+    ran := do { replace shop.price with { n => 8 }
+      g := spawn { do { shop.price(1) } ensure { nil } }
+      g.value()!! + shop.price(1) }
+    expect(ran).to(eq(16))
+    r := do { replace shop.price with { n => 8 }
+      raise MathError { message: "b" }
+      1 } rescue { case _ => shop.price(1) }
+    expect(r).to(eq(12))
+    for i in 0..1 { replace shop.price with { n => i }
+      if i == 0 { continue }
+      expect(shop.price(9)).to(eq(1)) }
+    expect(shop.price(1)).to(eq(12))
+  }
+  suite.it("local declarations after the statement") { _ =>
+    replace shop.price with { n => 8 }
+    fn local(n: i64) -> i64 { if n == 0 { shop.price(1) } else { local(n - 1) } }
+    import demo.shop.{total}
+    expect(local(5)).to(eq(8))
+    expect(total(1)).to(eq(9))
+  }
+  suite.it("library") { _ =>
+    replace String.split with { s: String, d: String => ["q"] }
+    replace Array.map with my_map
+    expect("a,b".split(",")).to(eq(["q"]))
+    expect([1, 2].map(@ + 1)).to(eq([]))
+    replace impl Number for i32 with Num
+    n := 5
+    expect(n.abs()).to(eq(77))
+  }
+}

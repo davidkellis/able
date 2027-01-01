@@ -96,12 +96,12 @@ func (g *gen) offerSink(sink *outcomeSink, node ast.Node) func() {
 // enterTail makes the sink offered to node the current one. Lowering any
 // other expression or statement hides it.
 func (g *gen) enterTail(node ast.Node) func() {
-	tail := g.tail
-	g.tail = nil
+	tail, last := g.tail, g.inLastCall
+	g.tail, g.inLastCall = nil, node == g.lastCall && node != nil
 	if g.offered != nil && g.offered.node == node {
 		g.tail = g.offered
 	}
-	return func() { g.tail = tail }
+	return func() { g.tail, g.inLastCall = tail, last }
 }
 
 // offerTail passes the current sink on to the value of block, which has type

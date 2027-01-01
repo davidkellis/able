@@ -514,11 +514,11 @@ func (g *gen) emitStaticStructCall(mem *ast.MemberAccessExpression, name string,
 			return valType{}, true, err
 		}
 		for i, arg := range completeCallArguments(sig.params, args) {
-			got, err := g.emitExpected(arg, sig.params[i])
+			got, region, err := g.emitArgument(arg, sig.params[i], mem)
 			if err != nil {
 				return valType{}, true, err
 			}
-			if err := g.coerce(got, sig.params[i], arg); err != nil {
+			if err := g.coerce(got, sig.params[i], region); err != nil {
 				return valType{}, true, err
 			}
 		}

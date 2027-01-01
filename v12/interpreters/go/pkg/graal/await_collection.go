@@ -21,7 +21,7 @@ func (g *gen) awaitCollection(expr *ast.AwaitExpression) (ast.Expression, error)
 	}
 	element, known := g.iteratorValueElement(typ)
 	if !known {
-		produced := ast.NewFunctionCall(ast.Member(expr.Expression, "iterator"), nil, nil, false)
+		produced := ast.NewFunctionCall(constructMember(expr.Expression, "Iterable", "iterator"), nil, nil, false)
 		iterator, err := g.inferHandleType(produced)
 		if err != nil {
 			return nil, g.fail(expr, "await iterable needs an Iterator: %v", err)

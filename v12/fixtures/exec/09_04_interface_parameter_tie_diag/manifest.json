@@ -1,8 +1,0 @@
-{
-  "description": "an interface's method and a function over the interface are equally specific",
-  "expect": {
-    "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/09_04_interface_parameter_tie_diag/main.able:11:31 ambiguous overload; candidates: Showy.show(Self) -> String, show(Showy) -> String"
-    ]
-  }
-}

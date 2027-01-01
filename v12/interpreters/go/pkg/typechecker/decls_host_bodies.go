@@ -19,7 +19,7 @@ func (c *declarationCollector) coalesceFunctionBody(name string, typ FunctionTyp
 		c.functionBodies = make(map[string][]functionBodyDeclaration)
 	}
 	for _, previous := range c.functionBodies[name] {
-		if !functionSignaturesEquivalent(previous.typ, typ) {
+		if !sameDeclaration(previous.typ, typ) {
 			continue
 		}
 		message := ""
@@ -37,7 +37,7 @@ func (c *declarationCollector) coalesceFunctionBody(name string, typ FunctionTyp
 	previous := c.functionBodies[name]
 	c.functionBodies[name] = append(previous, functionBodyDeclaration{typ: typ, node: node, target: target})
 	for _, body := range previous {
-		if !functionSignaturesEquivalent(body.typ, typ) {
+		if !sameDeclaration(body.typ, typ) {
 			continue
 		}
 		if target == "" {
@@ -47,7 +47,7 @@ func (c *declarationCollector) coalesceFunctionBody(name string, typ FunctionTyp
 				c.env.Define(name, typ)
 			case FunctionOverloadType:
 				for index := range current.Overloads {
-					if functionSignaturesEquivalent(current.Overloads[index], typ) {
+					if sameDeclaration(current.Overloads[index], typ) {
 						current.Overloads[index] = typ
 					}
 				}

@@ -1,0 +1,33 @@
+{
+  "description": "a using clause selects the receiver's method and what arguments carry into interface parameters, over designations and nearer functions",
+  "expect": {
+    "stdout": [
+      "MEOW",
+      "MEOWMEOW",
+      "MEOWMEOW",
+      "<MEOW>",
+      "<meow>",
+      "MEOWWUFF",
+      "MEOW",
+      "MEOWMEOW",
+      "dog hears MEOW",
+      "MEOW",
+      "<[meow]>",
+      "<[MEOW]>",
+      "MEOW",
+      "<MEOW>",
+      "MEOW",
+      "MEOWMEOW",
+      "MEOW",
+      "<MEOW>",
+      "<mew>",
+      "abc",
+      "cba",
+      "Less",
+      "function",
+      "MEOW",
+      "MEOW"
+    ],
+    "exit": 0
+  }
+}

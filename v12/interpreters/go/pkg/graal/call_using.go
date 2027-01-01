@@ -102,7 +102,7 @@ func bindCallDictionaries(tmpl *fnSig, explicit []ast.TypeExpression, argTypes [
 func checkUnusedCallUsing(selections []callUsingSelection) error {
 	for _, selection := range selections {
 		if !selection.used {
-			return fmt.Errorf("%s matches no bound of this call", selection.impl.label(selection.name.Name))
+			return fmt.Errorf("%s is not used by this call", selection.impl.label(selection.name.Name))
 		}
 	}
 	if len(selections) == 0 || selections[0].pairs == nil {
@@ -171,7 +171,10 @@ func selectCallUsing(value valType, classes []string, structs map[string]*struct
 		var name string
 		for index := range selections {
 			selection := &selections[index]
-			evidence := namedPrerequisiteEvidence(selection.impl, incoming)
+			evidence, err := prerequisitesFrom(selection.impl, namedPrerequisiteEvidence(selection.impl, incoming), selections, depth)
+			if err != nil {
+				return valType{}, false, err
+			}
 			if err := ensureNamedImplementation(selection.impl, evidence, structs); err != nil {
 				return valType{}, false, err
 			}
@@ -184,6 +187,7 @@ func selectCallUsing(value valType, classes []string, structs map[string]*struct
 					return valType{}, false, fmt.Errorf("%s and %s both match %s for %s", name, selection.name.Name, iface.name, value)
 				}
 				chosen, name = dictionary, selection.name.Name
+				value.arguments, value.elem = evidence.arguments, evidence.elem
 				selection.used = true
 			}
 		}

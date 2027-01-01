@@ -1,11 +1,17 @@
 package graal
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 )
 
 func emitFunction(filename string, pool *constPool, fn *fnSig, fns map[string]*fnSig, spawns *[]spawnSite, structs map[string]*structLayout, arrays map[string]valType, ifaces map[string]*ifaceLayout, generics map[string]*fnSig, specs map[string]*fnSig) (methodInfo, error) {
+	if fn.emittedAs == "" && len(replacedIn) != 0 {
+		if statements := replacementsOf(fn); len(statements) != 0 {
+			return emitReplaceable(filename, pool, fn, statements, fns, spawns, structs, arrays, ifaces, generics, specs)
+		}
+	}
 	method, result, err := lowerFunction(filename, pool, fn, fns, spawns, structs, arrays, ifaces, generics, specs)
 	var tooLarge *methodTooLargeError
 	if result.expanded && (result.code > hugeMethodCode || errors.As(err, &tooLarge)) {
@@ -111,6 +117,7 @@ func (g *gen) lowerBody(pool *constPool) (method methodInfo, err error) {
 	g.planScratchInitializers()
 	g.emitCaptureCheck()
 	g.initializeSchedulerBudget()
+	g.beginRounds()
 	g.zeroFrame()
 	g.emitPolymorphicCaptures()
 	if fn.formatting != nil {
@@ -133,5 +140,5 @@ func (g *gen) lowerBody(pool *constPool) (method methodInfo, err error) {
 		}
 	}
 	g.endStackOverflowGuard(guard)
-	return g.a.finish(0x0009, fn.jvm, fn.desc)
+	return g.a.finish(0x0009, cmp.Or(fn.emittedAs, fn.jvm), fn.desc)
 }

@@ -120,6 +120,7 @@ module.exports = {
       $.while_statement,
       $.for_statement,
       $.each_statement,
+      $.replace_statement,
       $.rethrow_statement,
       $.ellipsis_statement,
       $.expression_statement,
@@ -421,6 +422,27 @@ module.exports = {
     "in",
     field("target", $.identifier),
     field("body", $.block),
+  ),
+
+  // `replace` is an ordinary identifier that the AST mapping checks (§17.4).
+  replace_statement: $ => seq(
+    field("keyword", $.identifier),
+    field("target", choice($.replaced_function, $.replaced_implementation)),
+    "with",
+    field("replacement", choice($.replaced_function, $.lambda_expression)),
+  ),
+
+  replaced_function: $ => seq(
+    $.identifier,
+    repeat(seq(".", reserved("callable_names", $.identifier))),
+  ),
+
+  replaced_implementation: $ => seq(
+    "impl",
+    field("interface", $.qualified_identifier),
+    field("interface_args", optional($.interface_argument_clause)),
+    "for",
+    field("target", $.type_expression),
   ),
 
   named_derive_definition: $ => prec.dynamic(1, seq(

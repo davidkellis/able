@@ -27,13 +27,14 @@ fn main()->void {
 }
 
 func TestNominalFallbackEffectsAndFailures(t *testing.T) {
-	source := `struct Pair {z:i64,a:Change}
+	source := `interface Display {fn to_string(self:Self)->String}
+struct Pair {z:i64,a:Change}
 struct Change {owner:Array Pair}
-methods Change {fn to_string(self:Self)->String {owner:=self.owner[0] or {err=>raise err};owner.z=9_i64;"first"}}
+impl Display for Change {fn to_string(self:Self)->String {owner:=self.owner[0] or {err=>raise err};owner.z=9_i64;"first"}}
 struct Failed {code:i64}
 impl Error for Failed {fn message(self:Self)->String {"format failed"} fn cause(self:Self)->?Error {nil}}
 struct Bad;
-methods Bad {fn to_string(self:Self)->String {raise Failed{code:17_i64}}}
+impl Display for Bad {fn to_string(self:Self)->String {raise Failed{code:17_i64}}}
 struct Wrapper {z:i64,a:Bad}
 struct Counter {value:i64}
 fn make(counter:Counter)->Pair {counter.value+=1_i64;p:=Pair{z:2_i64,a:Change{owner:[]}};p.a.owner.push(p);p}
@@ -80,11 +81,12 @@ func TestCompositeFormattingDeepArrayGraph(t *testing.T) {
 }
 
 func TestCompositeFormattingScopes(t *testing.T) {
+	// A function in scope takes no part in formatting (spec 9.4).
 	source := `struct Plain {value:i64}
 struct Box T {value:T}
 fn to_string(value:Plain)->String {"chosen"}
 fn main()->void {print(Box{value:Plain{value:7_i64}});print(Box{value:9_i64});print(Box{value:"text"})}`
-	if got := runJar(t, graalJava(t), compileJar(t, "format_scope.able", source)); got != "Box { value: chosen }\nBox { value: 9 }\nBox { value: text }\n" {
+	if got := runJar(t, graalJava(t), compileJar(t, "format_scope.able", source)); got != "Box { value: Plain { value: 7 } }\nBox { value: 9 }\nBox { value: text }\n" {
 		t.Fatalf("formatter scope: %q", got)
 	}
 	// Resetting compiler state must not retain earlier formatters or methods.

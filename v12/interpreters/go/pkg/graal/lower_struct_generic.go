@@ -519,7 +519,7 @@ func (g *gen) namedFuncType(id *ast.Identifier) (valType, error) {
 			return plan.typ, nil
 		}
 	}
-	if plan, found, err := g.namedGenericValue(g.functionNamed(id.Name)); found || err != nil {
+	if plan, found, err := g.namedGenericFunction(id.Name); found || err != nil {
 		if err != nil {
 			return valType{}, err
 		}
@@ -544,7 +544,7 @@ func (g *gen) emitNamedFunc(id *ast.Identifier) (valType, error) {
 			return g.emitNamedGenericValue(plan)
 		}
 	}
-	if plan, found, err := g.namedGenericValue(g.functionNamed(id.Name)); found || err != nil {
+	if plan, found, err := g.namedGenericFunction(id.Name); found || err != nil {
 		if err != nil {
 			return valType{}, err
 		}

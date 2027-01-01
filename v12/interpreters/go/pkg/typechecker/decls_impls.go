@@ -500,6 +500,12 @@ func (c *declarationCollector) collectMethodsDefinition(def *ast.MethodsDefiniti
 			fnType.TypeParams = withBlockParams(params, fnType.TypeParams)
 			typeQualified[name] = true
 		}
+		own := methodFunction{name: name, typ: fnType, node: fn}
+		if own.typ.TypeParams = withBlockParams(params, fnType.TypeParams); !isSelfMethod {
+			own.name = baseName + "." + name
+		}
+		own.typ.Where = append(slices.Clone(where), fnType.Where...)
+		c.ownMethods = append(c.ownMethods, own)
 		overloads[name] = append(overloads[name], MethodOverloadSpec{
 			Function:      fnType,
 			TypeQualified: !isSelfMethod,

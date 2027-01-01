@@ -11,7 +11,7 @@ fn pair<A, B>(a: A, b: B) -> Pair A B { Pair { a: a, b: b } }
 fn wrap<T>(v: T) -> Array T { [v] }
 fn pick<T>(a: T, b: T) -> T { a }
 methods Box T {
-  fn same(self: Self) -> Box T { self }
+  fn itself(self: Self) -> Box T { self }
   fn get(self: Self) -> T { self.v }
   fn put(self: Self, other: Box T) -> Box T { other }
 }
@@ -53,9 +53,9 @@ fn beside() -> void {
 }
 
 fn receivers() -> void {
-  a: Box u8 := box(1).same().same()
+  a: Box u8 := box(1).itself().itself()
   print(kind(a))
-  b: u8 := box(1).same().get()
+  b: u8 := box(1).itself().get()
   print(kind(b))
   c: u8 := box(1).v
   print(kind(c))
@@ -69,7 +69,7 @@ fn receivers() -> void {
 
 fn own_types() -> void {
   print(kind(same(box(1))))
-  print(kind(box(1).same()))
+  print(kind(box(1).itself()))
   a: Box i32 | String := same(box(1))
   print(a)
 }

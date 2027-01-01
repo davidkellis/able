@@ -1,0 +1,40 @@
+package exec_07_07_own_methods_are_functions
+
+import able.collections.array
+import able.text.string
+## spec 7.7: own methods are functions in scope for name(value) as well
+struct Cat { n: i32 }
+struct Dog {}
+interface Noise for T { fn noise(self: Self) -> String }
+impl Noise for Cat { fn noise(self: Self) -> String { "meow" } }
+methods Cat {
+  fn label(self: Self) -> String { "method" }
+  fn feed(self: Self, food: String) -> String { "fed " + food }
+}
+methods Dog { fn label(self: Self) -> String { "dog" } }
+fn label<T>(x: T) -> String { "general" }
+fn feed(c: Cat, times: i32) -> String { `fed ${times} times` }
+fn feed(d: Dog) -> String { "fed the dog" }
+fn apply(f: Cat -> String, c: Cat) -> String { f(c) }
+fn main() -> void {
+  cat := Cat { n: 1 }
+  print(label(cat))             ## method
+  print(cat.label())            ## method
+  print(label(Dog {}))          ## dog
+  print(label(3))               ## general
+  print(3.label())              ## general
+  print(feed(cat, "fish"))      ## fed fish
+  print(feed(cat, 2))           ## fed 2 times
+  print(cat.feed(3))            ## fed 3 times
+  print(feed(Dog {}))           ## fed the dog
+  print(cat |> label)           ## method
+  print([1, 2].map(label).join(","))   ## general,general
+  print([cat].map(label).join(","))    ## method
+  f: Cat -> String := label
+  print(f(cat))                 ## method
+  print(apply(label, cat))      ## method
+  t := spawn label(cat)
+  print(t.value()!!)            ## method
+  g := feed(cat, @)
+  print(g(4))                   ## fed 4 times
+}

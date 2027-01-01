@@ -162,7 +162,7 @@ func (g *gen) stringify(at ast.Node, typ valType) error {
 		if own, err := g.hasOwnText(typ); err != nil {
 			return err
 		} else if own {
-			_, _, err := g.emitMemberCallable(typ, "to_string", nil, nil, at)
+			_, _, err := g.emitOwnText(typ, at)
 			return err
 		}
 	}
@@ -216,7 +216,7 @@ func (g *gen) stringify(at ast.Node, typ valType) error {
 		g.a.invoke(0xb8, "java/lang/Boolean", "toString", "(Z)Ljava/lang/String;", false)
 		return nil
 	case kindStruct, kindInterface:
-		ret, ok, err := g.emitMemberCallable(typ, "to_string", nil, nil, at)
+		ret, ok, err := g.emitOwnText(typ, at)
 		if err != nil {
 			return err
 		}

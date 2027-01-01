@@ -1,0 +1,45 @@
+package exec_09_04_nearest_after_generic_ranking
+
+import able.core.numeric.*
+import able.core.interfaces.{Add}
+
+## Generic owners and bounds are ranked before nearness decides (7.7, 9.4 step 3).
+
+struct Box T { v: T }
+methods Box T { fn get(self: Self) -> String { "method" }
+  fn tell(self: Self) -> String { "method" } }
+fn get(b: Box i64) -> String { "exact" }
+fn tell(b: ?(Box i64)) -> String { "converted" }
+fn pick<T>(b: Box T) -> String { "box" }
+fn pick(b: ?(Box i64)) -> String { "converted" }
+interface Shape for T { fn size(self: Self) -> i32 }
+interface File for T { fn size(self: Self) -> i32 }
+struct Sq {}
+struct Rd {}
+impl Shape for Sq { fn size(self: Self) -> i32 { 1 } }
+impl File for Sq { fn size(self: Self) -> i32 { 2 } }
+fn size(s: Sq) -> i32 { 3 }
+interface Loud for T { fn yell(self: Self, s: String) -> String }
+impl Loud for Sq { fn yell(self: Self, s: String) -> String { "iface " + s } }
+fn yell<T>(x: T, n: i32) -> String { `fn ${n}` }
+fn both<T: Loud>(x: T) -> String { x.yell("a") + " " + x.yell(4) }
+interface Any for T { fn kind(self: Self) -> String }
+impl Any for T { fn kind(self: Self) -> String { "blanket" } }
+fn kind(s: Sq) -> String { "own" }
+fn add(x: i32, y: i32) -> i32 { x + y + 100 }
+fn main() -> void {
+  print(Box { v: 1_i64 }.get())     ## exact
+  print(Box { v: "a" }.get())       ## method
+  print(Box { v: "a" }.tell())      ## method
+  print(Box { v: 1_i64 }.tell())    ## method
+  print(Box { v: 1_i64 }.pick())    ## box
+  print(pick(Box { v: 1_i64 }))     ## box
+  print(Sq {}.size())               ## 3
+  print(both(Sq {}))                ## iface a fn 4
+  print(Sq {}.kind())               ## own
+  print(Rd {}.kind())               ## blanket
+  print(4.add(5))                   ## 109
+  print(Add.add(4, 5))              ## 9
+  print(7.div_floor(2))             ## 3
+  print((-7).div_floor(2))          ## -4
+}

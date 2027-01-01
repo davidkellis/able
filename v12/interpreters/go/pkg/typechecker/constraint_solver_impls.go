@@ -411,6 +411,19 @@ func implementationPositionLabel(spec ImplementationSpec) string {
 }
 
 func (c *Checker) selectMostSpecificImplementationMatch(matches []implementationMatch, iface InterfaceType, subject Type) (bool, string) {
+	chosen, contenders := mostSpecificImplementationMatch(matches)
+	if chosen != nil {
+		if c.callUsing != nil {
+			c.callUsing.proofs = append(c.callUsing.proofs, chosen.usingProofs...)
+		}
+		return true, ""
+	}
+	return false, formatAmbiguousImplementationDetail(iface, subject, contenders)
+}
+
+// mostSpecificImplementationMatch gives the match that is used, or nil and
+// those between which the types do not decide.
+func mostSpecificImplementationMatch(matches []implementationMatch) (*implementationMatch, []implementationMatch) {
 	best := matches[0]
 	contenders := []implementationMatch{best}
 	for _, candidate := range matches[1:] {
@@ -436,13 +449,7 @@ func (c *Checker) selectMostSpecificImplementationMatch(matches []implementation
 	} else if chosen = pickInterfaceSpecificityPair(contenders, "Eq", "PartialEq"); chosen == nil {
 		chosen = pickInterfaceSpecificityPair(contenders, "Ord", "PartialOrd")
 	}
-	if chosen != nil {
-		if c.callUsing != nil {
-			c.callUsing.proofs = append(c.callUsing.proofs, chosen.usingProofs...)
-		}
-		return true, ""
-	}
-	return false, formatAmbiguousImplementationDetail(iface, subject, contenders)
+	return chosen, contenders
 }
 
 func pickInterfaceSpecificityPair(contenders []implementationMatch, preferred, fallback string) *implementationMatch {

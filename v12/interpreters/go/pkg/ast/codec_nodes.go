@@ -457,6 +457,7 @@ func (c *codec) fields(node Node) {
 		codeNode(c, &n.Member)
 		c.bool(&n.Safe)
 		codeText(c, &n.FreeName)
+		codeText(c, &n.Construct)
 	case *MethodsDefinition:
 		codeText(c, &n.nodeImpl.Type)
 		c.int(&n.nodeImpl.span.Start.Line)
@@ -553,6 +554,17 @@ func (c *codec) fields(node Node) {
 		codeNode(c, &n.End)
 		c.bool(&n.Inclusive)
 		c.bool(&n.Descending)
+	case *ReplaceStatement:
+		codeText(c, &n.nodeImpl.Type)
+		c.int(&n.nodeImpl.span.Start.Line)
+		c.int(&n.nodeImpl.span.Start.Column)
+		c.int(&n.nodeImpl.span.End.Line)
+		c.int(&n.nodeImpl.span.End.Column)
+		codeNode(c, &n.Function)
+		codeNode(c, &n.InterfaceName)
+		codeNodes(c, &n.InterfaceArgs)
+		codeNode(c, &n.Target)
+		codeNode(c, &n.Replacement)
 	case *RescueExpression:
 		codeText(c, &n.nodeImpl.Type)
 		c.int(&n.nodeImpl.span.Start.Line)
@@ -581,6 +593,10 @@ func (c *codec) fields(node Node) {
 		c.int(&n.nodeImpl.span.End.Line)
 		c.int(&n.nodeImpl.span.End.Column)
 		codeNode(c, &n.Argument)
+		c.bool(&n.TailCall)
+	case *ScopedImplicitMember:
+		codeNode(c, &n.ImplicitMemberExpression)
+		codeText(c, &n.Outer)
 	case *SimpleTypeExpression:
 		codeText(c, &n.nodeImpl.Type)
 		c.int(&n.nodeImpl.span.Start.Line)

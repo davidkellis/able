@@ -1,6 +1,10 @@
 package typechecker
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // Argument-position expected types (§7.1.4). A generic call passed as an
 // argument is inferred against the enclosing callee's parameter type once
@@ -78,6 +82,9 @@ func arityEligibleCallee(callee FunctionOverloadType, call *ast.FunctionCall) Ty
 			eligible = append(eligible, overload)
 		}
 	}
+	if fitting := literalEligible(eligible, call); len(fitting) != 0 {
+		eligible = fitting
+	}
 	switch len(eligible) {
 	case 0:
 		return callee // a partial application, or no match
@@ -85,6 +92,28 @@ func arityEligibleCallee(callee FunctionOverloadType, call *ast.FunctionCall) Ty
 		return eligible[0]
 	}
 	return FunctionOverloadType{Overloads: eligible}
+}
+
+// arrayLiteralTypes are the types that are no union and take an array literal.
+var arrayLiteralTypes = []string{"Array", "Iterator", "Map"}
+
+// literalEligible drops the overloads whose parameter is a type that the form
+// of an argument rules out: an array literal is no struct but Array.
+func literalEligible(overloads []FunctionType, call *ast.FunctionCall) []FunctionType {
+	var fitting []FunctionType
+	for _, overload := range overloads {
+		fits := true
+		for i, arg := range call.Arguments {
+			if _, array := arg.(*ast.ArrayLiteral); array && i < len(overload.Params) {
+				info, isStruct := structInfoFromType(overload.Params[i])
+				fits = fits && (!isStruct || info.isUnion || info.isNullable || slices.Contains(arrayLiteralTypes, info.name))
+			}
+		}
+		if fits {
+			fitting = append(fitting, overload)
+		}
+	}
+	return fitting
 }
 
 func isLambda(arg ast.Expression) bool {
@@ -248,7 +277,25 @@ func (c *Checker) callArgumentExpectedType(callee Type, call *ast.FunctionCall, 
 	if !argumentNeedsExpectedType(arg) {
 		return nil
 	}
-	return c.argumentExpectedType(callee, call, index, prior, outer)
+	expected := c.argumentExpectedType(callee, call, index, prior, outer)
+	switch arg.(type) {
+	case *ast.IfExpression, *ast.MatchExpression, *ast.BlockExpression, *ast.RescueExpression, *ast.EnsureExpression:
+		// The call itself makes the interface value, so that its `using` counts.
+		if holdsInterface(expected) {
+			return nil
+		}
+	}
+	return expected
+}
+
+func holdsInterface(t Type) bool {
+	switch v := t.(type) {
+	case NullableType:
+		return holdsInterface(v.Inner)
+	case UnionLiteralType:
+		return slices.ContainsFunc(v.Members, holdsInterface)
+	}
+	return isInterfaceLikeType(t)
 }
 
 // overloadedFunctionArgument is a bare name of an overloaded function passed

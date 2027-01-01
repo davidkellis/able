@@ -200,6 +200,9 @@ func (g *gen) emitPipe(pipe *ast.BinaryExpression) (valType, error) {
 	}
 	g.store(plan.subject.slot, plan.subject.typ)
 	defer g.pipeScope(plan)()
+	if g.lastCall == pipe {
+		defer g.offerJump(plan.call)()
+	}
 	return g.emitHandle(plan.call)
 }
 

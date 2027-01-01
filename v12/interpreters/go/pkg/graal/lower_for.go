@@ -67,7 +67,7 @@ func (g *gen) scanFor(loop *ast.ForLoop) error {
 	// Array syntax may use the native iterator only after ordinary source
 	// selection. Source implementations own traversal state and cleanup.
 	if typ.kind == kindArray {
-		member := ast.Member(loop.Iterable, "iterator")
+		member := constructMember(loop.Iterable, "Iterable", "iterator")
 		if _, source, err := g.memberCallable(typ, "iterator", nil, nil, member); err != nil {
 			return err
 		} else if source {
