@@ -6,7 +6,7 @@ const outcomeClass = "able/prog/Outcome"
 
 func outcomeType(kind kindTag, elem valType) valType {
 	copied := elem
-	return valType{kind: kind, class: outcomeClass, elem: &copied}
+	return valType{kind: kind, class: outcomeClassOf(kind, elem), elem: &copied}
 }
 
 // nullableTypeOf is a written `?T`. `?(!T)` and `!(?T)` denote one union,
@@ -213,7 +213,7 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 			if err := g.coerce(got, *want.elem, at); err != nil {
 				return err
 			}
-			g.packSuccess(*want.elem)
+			g.makeSuccess(want)
 			return nil
 		}
 		return g.mapUnion(got, want, at)
@@ -233,14 +233,14 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 	if want.kind == kindOption && want.elem != nil {
 		if got.kind == kindNil {
 			g.discard(got)
-			g.packNil()
+			g.makeNil(want)
 			return nil
 		}
 		if g.outcomeMemberAssignable(got, *want.elem) {
 			if err := g.coerce(got, *want.elem, at); err != nil {
 				return err
 			}
-			g.packSuccess(*want.elem)
+			g.makeSuccess(want)
 			return nil
 		}
 	}
@@ -249,14 +249,14 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 			if extendsError(got) {
 				g.emitErrorOfView()
 			}
-			g.packFailure()
+			g.makeFailure(want)
 			return nil
 		}
 		if g.outcomeMemberAssignable(got, *want.elem) {
 			if err := g.coerce(got, *want.elem, at); err != nil {
 				return err
 			}
-			g.packSuccess(*want.elem)
+			g.makeSuccess(want)
 			return nil
 		}
 	}
@@ -331,7 +331,7 @@ func (g *gen) adaptReturn(got valType, node ast.Node) error {
 			if err := g.coerce(got, *ret.elem, node); err != nil {
 				return err
 			}
-			g.packSuccess(*ret.elem)
+			g.makeSuccess(ret)
 			return g.returnValue(ret)
 		}
 	}

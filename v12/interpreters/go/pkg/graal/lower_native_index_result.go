@@ -10,7 +10,7 @@ func (g *gen) emitNativeArrayRead(array valType, at ast.Node, propagate bool) (v
 	g.a.astore(ref, "java/lang/Object")
 	prefix := append([]vinfo(nil), g.a.stack...)
 	bad, done := g.fresh("native_index_error"), g.fresh("native_index_value")
-	g.loadNativeElement(array, ref, index, bad)
+	g.itemOrJump(array, ref, index, bad)
 	resultType := *array.elem
 	var sink *outcomeSink
 	if !propagate {
@@ -48,7 +48,7 @@ func (g *gen) emitNativeArrayRead(array valType, at ast.Node, propagate bool) (v
 		return valType{kind: kindNever}, g.deliver(sink, errorType(), resultType, at)
 	}
 	if !propagate {
-		g.packFailure()
+		g.makeFailure(resultType)
 	} else if err := g.emitIndexFailure(*array.elem, at); err != nil {
 		return valType{}, err
 	}

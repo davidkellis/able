@@ -33,6 +33,7 @@ func Run(args []string) int {
 	withTests := fs.Bool("with-tests", false, "include test modules in the package build/check profile")
 	quiet := fs.Bool("quiet", false, "do not report the written jar")
 	native := fs.Bool("native", false, "write the jar for native-image; refuse a program that loads code at run time")
+	net := fs.Bool("net", false, "write the operations of a program for .NET (pkg/clr)")
 	contextEntry := fs.String("context-entry", "", "entry whose module resolution context is inherited")
 	dynamicRoute := fs.String("dynamic-route", "", "parse the destination of a runtime package definition")
 	dynamicPackage := fs.String("dynamic-package", "", "compile a source-backed dynamic package at runtime")
@@ -81,6 +82,9 @@ func Run(args []string) int {
 	previousNative := nativeImage
 	nativeImage = *native
 	defer func() { nativeImage = previousNative }()
+	previousNet := netTarget
+	netTarget = *net
+	defer func() { netTarget = previousNet }()
 	previousGeneric := incomingDynamicGeneric
 	defer func() { incomingDynamicGeneric = previousGeneric }()
 	var genericErr error

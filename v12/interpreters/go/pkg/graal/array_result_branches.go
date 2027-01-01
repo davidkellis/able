@@ -17,7 +17,7 @@ func (g *gen) emitArrayElement(array valType, at ast.Node) (valType, error) {
 	typ := outcomeType(kindOption, *array.elem)
 	sink := g.arraySink(array, typ)
 	if sink == nil {
-		g.a.invoke(0xb6, array.class, "get_option", "(J)L"+outcomeClass+";", true)
+		g.a.invoke(0xb6, array.class, "get_option", methodDesc([]valType{sizeType()}, typ), true)
 		return typ, nil
 	}
 	ref, index, _, _ := g.holdSlots()
@@ -25,7 +25,7 @@ func (g *gen) emitArrayElement(array valType, at ast.Node) (valType, error) {
 	g.a.astore(ref, "java/lang/Object")
 	prefix := append([]vinfo(nil), g.a.stack...)
 	missing := g.fresh("array_element_missing")
-	g.loadNativeElement(array, ref, index, missing)
+	g.itemOrJump(array, ref, index, missing)
 	if err := g.deliver(sink, *array.elem, typ, at); err != nil {
 		return valType{}, err
 	}

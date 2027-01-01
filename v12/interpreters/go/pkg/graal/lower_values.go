@@ -797,6 +797,7 @@ var longTrueBranch = map[string]byte{
 }
 
 func emitStructClass(layout *structLayout) ([]byte, error) {
+	noteNetFields(layout)
 	pool := newConstPool()
 	fields := make([]fieldInfo, len(layout.fields))
 	for i, field := range layout.fields {
@@ -884,9 +885,7 @@ func emitStructInit(pool *constPool, layout *structLayout) (methodInfo, error) {
 			a.iconst(0)
 			a.invoke(0xb7, field.typ.class, "<init>", "(I)V", true)
 		case kindResult, kindOption:
-			a.newObject(outcomeClass)
-			a.dup()
-			a.invoke(0xb7, outcomeClass, "<init>", "()V", true)
+			(&gen{a: a}).makeNil(field.typ)
 		case kindHostHandle, kindFieldValue, kindInterface, kindFuture, kindChannel, kindMutex, kindFunc, kindPolyFunc, kindIter, kindDyn, kindDefinition:
 			a.aconstNull()
 			a.checkcast(field.typ.class)

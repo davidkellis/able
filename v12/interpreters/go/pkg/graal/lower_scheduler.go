@@ -12,6 +12,9 @@ const schedulerQuantum = 1024
 
 func (g *gen) planSchedulerBudget() {
 	g.schedulerBudget = -1
+	if netTarget {
+		return // no polls: the scheduler for .NET starts another thread instead
+	}
 	if g.fn == nil || g.fn.fn == nil || g.fn.fn.Body == nil {
 		return
 	}

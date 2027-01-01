@@ -679,6 +679,13 @@ func (g *gen) zeroLocal(b binding) {
 		g.a.astore(b.slot, b.typ.class)
 		return
 	}
+	if netTarget && b.typ.vinfo().kind == vtObject {
+		// Nothing reads it: unlike the JVM's, .NET's compiler keeps the object.
+		g.a.aconstNull()
+		g.a.checkcast(b.typ.class)
+		g.a.astore(b.slot, b.typ.class)
+		return
+	}
 	switch b.typ.kind {
 	case kindWide:
 		g.a.getstatic(wideClass, "ZERO", b.typ.descriptor())
@@ -714,8 +721,8 @@ func (g *gen) zeroLocal(b binding) {
 		g.a.invoke(0xb7, b.typ.class, "<init>", "(I)V", true)
 		g.a.astore(b.slot, b.typ.class)
 	case kindResult, kindOption:
-		g.emitFreshOutcome()
-		g.a.astore(b.slot, outcomeClass)
+		g.makeNil(b.typ)
+		g.a.astore(b.slot, b.typ.class)
 	case kindFieldValue, kindDefinition, kindInterface:
 		g.a.aconstNull()
 		g.a.checkcast(b.typ.class)

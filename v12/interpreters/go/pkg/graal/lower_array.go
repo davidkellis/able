@@ -76,6 +76,7 @@ func (g *gen) trackArray(typ valType) valType {
 }
 
 func emitArrayClass(className string, elem valType) ([]byte, error) {
+	noteNetType("array", className, neutralName(elem))
 	layout := layoutArray(className, elem)
 	pool := newConstPool()
 	fields := []fieldInfo{
@@ -751,8 +752,9 @@ func (g *gen) emitArrayMethod(obj valType, name string, args []ast.Expression, m
 		if len(args) != 0 {
 			return valType{}, g.fail(mem, "%s expects no arguments", name)
 		}
-		g.a.invoke(0xb6, obj.class, name, "()L"+outcomeClass+";", true)
-		return outcomeType(kindOption, *obj.elem), nil
+		typ := outcomeType(kindOption, *obj.elem)
+		g.a.invoke(0xb6, obj.class, name, methodDesc(nil, typ), true)
+		return typ, nil
 	case "get":
 		if len(args) != 1 {
 			return valType{}, g.fail(mem, "get expects one argument")
@@ -821,8 +823,9 @@ func (g *gen) emitArrayMethod(obj valType, name string, args []ast.Expression, m
 		if err := g.coerce(got, *obj.elem, args[1]); err != nil {
 			return valType{}, err
 		}
-		g.a.invoke(0xb6, obj.class, "set_result", "(J"+obj.elem.descriptor()+")L"+outcomeClass+";", true)
-		return outcomeType(kindResult, unitType()), nil
+		typ := outcomeType(kindResult, unitType())
+		g.a.invoke(0xb6, obj.class, "set_result", methodDesc([]valType{sizeType(), *obj.elem}, typ), true)
+		return typ, nil
 	case "slice":
 		if len(args) != 2 {
 			return valType{}, g.fail(mem, "slice expects a start and an end")

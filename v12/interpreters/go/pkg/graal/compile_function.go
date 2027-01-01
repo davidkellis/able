@@ -85,6 +85,7 @@ type lowered struct {
 
 func lowerFunction(filename string, pool *constPool, fn *fnSig, fns map[string]*fnSig, spawns *[]spawnSite, structs map[string]*structLayout, arrays map[string]valType, ifaces map[string]*ifaceLayout, generics map[string]*fnSig, specs map[string]*fnSig) (method methodInfo, result lowered, err error) {
 	defer enterFunctionTypes(fn)()
+	noteNetFunction(fn, cmp.Or(fn.emittedAs, fn.jvm))
 	if fn.importedProducer != nil {
 		return methodInfo{}, result, fmt.Errorf("imported producer function must use its original dynamic scope")
 	}

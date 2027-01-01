@@ -68,6 +68,9 @@ func closedProgram(build *programBuild, fns []*fnSig) ([]byte, bool, error) {
 	if nativeImage {
 		return nil, false, notNative("the compiler could not work out what the program reaches.")
 	}
+	if netTarget {
+		return nil, false, fmt.Errorf("the .NET target cannot run code that is loaded at run time yet")
+	}
 	build.closed = false
 	blanketPending = append(blanketPending, activeDeadCode.demand.takeAdmitted()...)
 	return nil, false, c.lowerQueued()
@@ -196,6 +199,12 @@ func (c *closedBuild) compileHosts(r *reachAnalysis) error {
 			c.compiled[external] = true
 		}
 	}
+	if netTarget {
+		for _, external := range externs {
+			noteNetHost(external)
+		}
+		return nil // the runtime for .NET has its own
+	}
 	if !fresh {
 		return nil
 	}
@@ -293,6 +302,9 @@ func (c *closedBuild) jar(r *reachAnalysis) ([]byte, string, error) {
 	}
 	for name, body := range r.entries {
 		files[name] = body
+	}
+	if netTarget {
+		files[NetTypes] = netTypeTable()
 	}
 	if nativeImage {
 		if !r.reaches(futuresClass, "enablePolling") && files[nativeTasksClass+".class"] != nil {

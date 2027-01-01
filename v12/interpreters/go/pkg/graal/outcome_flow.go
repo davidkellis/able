@@ -137,7 +137,7 @@ func (g *gen) dispatchAlternatives(typ valType, split func(valType) bool, succes
 	case kindOption, kindResult:
 		ok := g.fresh("outcome_success")
 		g.a.dup()
-		g.a.getfield(outcomeClass, "ok", "Z")
+		g.a.testOutcome(typ)
 		if g.failureLeaves && nativeImage {
 			failure := g.fresh("outcome_failure")
 			g.a.rarely(0x99, failure)
@@ -146,23 +146,12 @@ func (g *gen) dispatchAlternatives(typ valType, split func(valType) bool, succes
 		} else {
 			g.a.ifBranch(0x9a, ok)
 		}
-		failed := nilType()
-		if typ.kind == kindResult {
-			g.a.getfield(outcomeClass, "error", "Ljava/lang/Object;")
-			failed = errorType()
-			g.unbox(failed)
-		} else {
-			g.a.popCat1()
-			g.a.aconstNull()
-			g.a.checkcast("java/lang/Object")
-		}
-		if err := failure(failed); err != nil {
+		if err := failure(g.failureOf(typ)); err != nil {
 			return err
 		}
 		g.a.setStack(append(prefix, typ.vinfo()))
 		g.a.label(ok)
-		g.a.getfield(outcomeClass, "value", "Ljava/lang/Object;")
-		g.unbox(*typ.elem)
+		g.successOf(typ)
 		return g.dispatchAlternatives(*typ.elem, split, success, failure)
 	default:
 		if extendsError(typ) {

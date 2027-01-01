@@ -67,7 +67,7 @@ func selfRecursive(fn *ast.FunctionDefinition) bool {
 // program with an Able diagnostic instead (stack exhaustion is fatal, as in
 // a Go program). The handler adds no work to the normal path.
 func (g *gen) beginStackOverflowGuard() string {
-	if !recursiveFunction(g.fn.fn) {
+	if netTarget || !recursiveFunction(g.fn.fn) { // .NET cannot catch it
 		return ""
 	}
 	start := g.fresh("stack_guard")
