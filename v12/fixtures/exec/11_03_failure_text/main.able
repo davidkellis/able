@@ -1,0 +1,20 @@
+package main
+
+## An error that is only a text (spec 11.3.2): `Failure` needs no import, and a
+## package's own type of that name is another one.
+
+fn half(n: i64) -> !i64 { if n % 2 == 0 { n // 2 } else { Failure { message: `${n} is odd` } } }
+
+fn quarter(n: i64) -> !i64 { half(half(n)!) }
+
+fn strict(n: i64) -> i64 { quarter(n) or { error => raise Failure { message: `no quarter: ${error.message()}` } } }
+
+fn main() -> !void {
+  print(quarter(12)!)
+  print(quarter(6) or { error => error.message() })
+  print(strict(5) rescue { case Failure { message } => if message == "no quarter: 5 is odd" { 1 } else { 2 }, case _ => 0 })
+  error: Error := Failure { message: "plain" }
+  print(`${error.message()} ${error.cause() == nil}`)
+  quarter(7)!
+  void
+}

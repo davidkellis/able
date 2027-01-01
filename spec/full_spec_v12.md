@@ -2454,7 +2454,7 @@ fn count_keys<K, V>(m: HashMap K V) -> i64 {   ## K: Hash + Eq is implied
 
 **Kernel-resident errors (always in scope, re-exported by `able.core.errors` and `able.core.interfaces`):**
 - The `Error` interface (§11.3).
-- The standard error types the language and runtime raise (§11.3, "Standard Error Types"): `DivisionByZeroError`, `OverflowError`, `ShiftOutOfRangeError`, `RangeError`, `IndexError`, `Span`, `ParseError`, `UnwrapError`, `MatchError`.
+- The standard error types the language and runtime raise (§11.3, "Standard Error Types"): `DivisionByZeroError`, `OverflowError`, `ShiftOutOfRangeError`, `RangeError`, `IndexError`, `Span`, `ParseError`, `UnwrapError`, `MatchError`, and `Failure`, which is for programs.
 
 **Kernel-resident iteration (always in scope, re-exported by `able.core.iteration`):**
 - The `Iterator T` and `Iterable T` interfaces, `IteratorEnd`, their default methods and the adapter structs those methods return (`map`, `filter`, `take`, `zip`, ...).
@@ -5613,7 +5613,13 @@ impl Error for IndexError { fn message(self: Self) -> String { `index ${self.ind
 struct Span { start: i64, end: i64 }
 struct ParseError { message: String, span: Span, is_incomplete: bool }
 impl Error for ParseError { fn message(self: Self) -> String { self.message } fn cause(self: Self) -> ?Error { nil } }
+
+## For programs: an error that is only a text
+struct Failure { message: String }
+impl Error for Failure { fn message(self: Self) -> String { self.message } }
 ```
+
+The language itself never raises a `Failure`. It is in scope everywhere, like the others: `raise Failure { message: "no such user" }`. A struct of one's own is for errors that callers tell apart or that carry more than a text.
 
 `Span` offsets are measured in UTF-8 bytes (`start` inclusive, `end` exclusive). `ParseError.is_incomplete` is true when the parser detects a missing token at end-of-input (e.g., an incomplete statement).
 
