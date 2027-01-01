@@ -93,7 +93,7 @@ func (c *Checker) inferenceSuccess(actual Type) Type {
 	case UnionType:
 		members = union.Variants
 	default:
-		if isFailureType(c, actual) {
+		if isErrorLikeType(c, actual) { // nil is a value of T, as in `() -> !nil`
 			return UnknownType{}
 		}
 		return actual
