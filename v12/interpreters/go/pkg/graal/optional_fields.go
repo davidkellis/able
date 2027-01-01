@@ -11,7 +11,7 @@ package graal
 // optionalFieldCarrier returns the JVM class a field of type typ stores in
 // place of an Outcome, or "" when it stores typ's own carrier.
 func optionalFieldCarrier(typ valType) string {
-	if typ.kind != kindOption || typ.elem == nil {
+	if typ.kind != kindOption || typ.elem == nil || netTarget { // a struct in the field
 		return ""
 	}
 	switch elem := *typ.elem; elem.kind {

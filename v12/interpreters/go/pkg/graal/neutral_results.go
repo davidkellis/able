@@ -44,6 +44,10 @@ func neutralName(typ valType) string {
 		return "bool"
 	case kindVoid:
 		return "void"
+	case kindArray:
+		if typ.elem != nil {
+			noteNetType("array", typ.class, neutralName(*typ.elem))
+		}
 	}
 	return strings.ReplaceAll(typ.class, "/", ".")
 }
