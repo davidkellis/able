@@ -1,0 +1,21 @@
+## Primitives come with implementations; a second unnamed one for the same pair
+## is an error, a named one and one for another operand type are not
+## (spec 14.1.2, 6.3.3).
+impl Eq for String { fn eq(self: Self, o: Self) -> bool { true } }
+impl Hash for i32 { fn hash(self: Self, s: Hasher) -> void { } }
+impl Display for bool { fn to_string(self: Self) -> String { "b" } }
+impl Clone for char { fn clone(self: Self) -> char { self } }
+impl Default for i64 { fn default() -> i64 { 1_i64 } }
+impl PartialOrd String for String { fn partial_cmp(self: Self, o: String) -> ?Ordering { nil } }
+impl Ord for bool { fn cmp(self: Self, o: Self) -> Ordering { Equal } }
+impl Clone for nil { fn clone(self: Self) -> nil { nil } }
+impl Display for IoHandle { fn to_string(self: Self) -> String { "b" } }
+impl Add i32 i32 for i32 { fn add(self: Self, o: i32) -> i32 { 1 } }
+
+struct Point { x: i32 }
+
+impl Add Point i32 for i32 { fn add(self: Self, o: Point) -> i32 { self + o.x } }
+impl Hash for Point { fn hash(self: Self, s: Hasher) -> void { } }
+Loose = impl Eq for String { fn eq(self: Self, o: Self) -> bool { true } }
+
+fn main() {}

@@ -12,7 +12,10 @@ import java.util.zip.ZipFile;
 public final class DynDeclarations {
     private DynDeclarations() {}
 
-    record Snapshot(String source, Set<String> functions, Set<String> globals, String interfaceDemands, String typeImports) {}
+    record Snapshot(String source, Set<String> functions, Set<String> globals, String interfaceDemands, String typeImports) {
+        /** A package that exports another one (`*`) may have any name of that one. */
+        boolean declares(String name) { return functions.contains(name) || globals.contains(name) || functions.contains("*"); }
+    }
 
     static Snapshot read(Path jar) throws IOException {
         try (ZipFile archive = new ZipFile(jar.toFile())) {

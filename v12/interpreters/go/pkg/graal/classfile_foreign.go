@@ -2,6 +2,7 @@ package graal
 
 import (
 	"encoding/binary"
+	"fmt"
 	"strconv"
 )
 
@@ -33,15 +34,22 @@ func (p *constPool) foreignInterfaceAdaptIndex(identity, scope, slots, target, c
 
 // Import visibility is monotonic. Link its effect at the first executed use,
 // then expose an empty stable target instead of repeating runtime map writes.
-func (p *constPool) dynamicImportIndex(scope, pkg string) int {
+// An import at package level stands before everything the program does, so its
+// names are looked up where they are used. One in a block (checked, with its
+// names in pkg) fails where it stands.
+func (p *constPool) dynamicImportIndex(scope, pkg string, checked bool) int {
 	if p.dynamic == nil {
 		p.dynamic = map[string]int{}
 	}
-	key := "$import$" + scope + "\x00" + pkg
+	key := fmt.Sprintf("$import$%t%s\x00%s", checked, scope, pkg)
 	if index, known := p.dynamic[key]; known {
 		return index
 	}
-	ref := p.methodRef(foreignInterfacesClass, "bootstrapImport", dynBootstrapDesc)
+	class, bootstrap := foreignInterfacesClass, "bootstrapImport"
+	if checked {
+		class, bootstrap = "able/prog/DynImports", "bootstrap"
+	}
+	ref := p.methodRef(class, bootstrap, dynBootstrapDesc)
 	var handle [3]byte
 	handle[0] = 6 // REF_invokeStatic
 	binary.BigEndian.PutUint16(handle[1:], uint16(ref))

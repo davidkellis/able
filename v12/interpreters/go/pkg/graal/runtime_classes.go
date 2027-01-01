@@ -42,6 +42,7 @@ var (
 		"DynGenericProfiles.java",
 		"DynGenerics.java",
 		"DynGlobals.java",
+		"DynImports.java",
 		"DynLocals.java",
 		"DynPackage.java",
 		"DynParseFailure.java",

@@ -103,7 +103,7 @@ impl Reporter for TestCliReporter {
    case case_failed{descriptor,duration_ms,failure}=>{
     self.index+=1;self.failed+=1
     if __FORMAT__ == "json" {print(`{"event":"case_failed","descriptor":${test_cli_descriptor(descriptor)},"duration_ms":${duration_ms},"failure":${test_cli_failure(failure)}}`)}
-    if __FORMAT__ == "tap" {print(`not ok ${self.index} - ${descriptor.display_name}`);print("  ---");print(`  message: ${test_cli_quote(failure.message)}`);print("  ...")}
+    if __FORMAT__ == "tap" {print(`not ok ${self.index} - ${descriptor.display_name}`);print("  ---");print(`  message: ${test_cli_quote(failure.message)}`);failure.details match {case nil=>void,case details:String=>print(`  details: ${test_cli_quote(details)}`)};print("  ...")}
    },
    case case_skipped{descriptor,reason}=>{
     self.index+=1

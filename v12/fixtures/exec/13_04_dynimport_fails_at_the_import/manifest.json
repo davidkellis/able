@@ -1,0 +1,21 @@
+{
+  "description": "dynimport of an absent package or name fails where it stands",
+  "expect": {
+    "stdout": [
+      "no package: dynimport nope_pkg: no package has this name",
+      "name of none: dynimport nope_pkg: no package has this name",
+      "blue 3 4",
+      "every kind: imported",
+      "whole: imported",
+      "one missing: dynimport dynimport_names.shop.colour is not defined",
+      "before: dynimport later: no package has this name",
+      "4",
+      "4",
+      "after: imported",
+      "4",
+      "still missing: dynimport later.other is not defined",
+      "used at package level: dynimport nowhere.gone is not defined"
+    ],
+    "exit": 0
+  }
+}

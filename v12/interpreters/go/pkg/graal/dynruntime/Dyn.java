@@ -104,6 +104,14 @@ public final class Dyn {
 		return packages.get(name);
 	}
 
+	/** Whether the package has a function, variable, type or implementation of this name. */
+	static boolean declares(String pkg, String name) {
+		Symbol symbol = symbols.get(pkg + "." + name);
+		if (symbol != null && symbol.defined()) return true;
+		ImportContext context = imports.get(pkg);
+		return context == null || context.snapshot == null || context.snapshot.declares(name);
+	}
+
 	// Null means success. The compiler turns failures into ordinary Able Errors,
 	// so a failed definition can be inspected without leaving the dynamic API.
 	public static Object tryDefine(DynPackage pkg, String source) {
@@ -415,6 +423,8 @@ public final class Dyn {
 			target = null; ambiguousShape = null; targetOwner = null; template = null;
 			MutableCallSite.syncAll(retargetSites());
 		}
+
+		synchronized boolean defined() { return target != null || template != null || reader != null; }
 
 		Symbol(String name) {
 			this.name = name;

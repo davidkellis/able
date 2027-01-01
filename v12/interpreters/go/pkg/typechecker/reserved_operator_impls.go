@@ -1,6 +1,10 @@
 package typechecker
 
-import "fmt"
+import (
+	"fmt"
+	"maps"
+	"slices"
+)
 
 // Spec 6.3.3 reserves unnamed primitive operator and comparison implementations
 // for the kernel. Named implementations are selected explicitly through using.
@@ -21,7 +25,17 @@ func (c *Checker) reservedPrimitiveOperatorImpls() []Diagnostic {
 	}
 	var diags []Diagnostic
 	for _, spec := range c.implementations[start:] {
-		if spec.IsBuiltin || spec.ImplName != "" || spec.Definition == nil || !reservedOperatorInterfaces[spec.InterfaceName] {
+		if spec.IsBuiltin || spec.ImplName != "" || spec.Definition == nil {
+			continue
+		}
+		if kernelImplements(spec, slices.Concat(c.implementations[:start], c.builtinImplementations)) {
+			diags = append(diags, Diagnostic{
+				Message: fmt.Sprintf("typechecker: %s comes with an implementation of %s and can have no other unnamed one; give yours a name, `Mine = impl %s for %s { ... }`, and choose it with `using Mine` (spec 14.1.2)", typeName(spec.Target), spec.InterfaceName, implementedName(spec), typeName(spec.Target)),
+				Node:    spec.Definition,
+			})
+			continue
+		}
+		if !reservedOperatorInterfaces[spec.InterfaceName] {
 			continue
 		}
 		if !primitiveNumberType(spec.Target) {
@@ -43,6 +57,39 @@ func (c *Checker) reservedPrimitiveOperatorImpls() []Diagnostic {
 		})
 	}
 	return diags
+}
+
+// kernelImplements reports an interface and a type without parameters that the
+// kernel has an unnamed implementation for.
+func kernelImplements(spec ImplementationSpec, prelude []ImplementationSpec) bool {
+	if typeHasTypeParameter(spec.Target) {
+		return false
+	}
+	sameKey := func(FunctionType, FunctionType) bool { return true }
+	for _, own := range prelude {
+		if !own.IsBuiltin && own.Package != kernelPackageName || own.ImplName != "" || !sameType(own.Target, spec.Target) {
+			continue
+		}
+		if own.IsBuiltin { // its InterfaceArgs are the target
+			if own.InterfaceName == spec.InterfaceName && maps.EqualFunc(own.Methods, spec.Interface.Methods, sameKey) {
+				return true
+			}
+			continue
+		}
+		if own.InterfaceName == spec.InterfaceName && maps.EqualFunc(own.Interface.Methods, spec.Interface.Methods, sameKey) &&
+			len(own.InterfaceArgs) == len(spec.InterfaceArgs) && slices.EqualFunc(own.InterfaceArgs, spec.InterfaceArgs, sameType) {
+			return true
+		}
+	}
+	return false
+}
+
+func implementedName(spec ImplementationSpec) string {
+	name := spec.InterfaceName
+	for _, arg := range spec.InterfaceArgs {
+		name += " " + typeName(arg)
+	}
+	return name
 }
 
 func primitiveNumberType(t Type) bool {

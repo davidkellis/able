@@ -2,6 +2,7 @@ package graal
 
 import (
 	"maps"
+	"slices"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -12,8 +13,23 @@ func (g *gen) emitDynImport(stmt *ast.DynImportStatement) error {
 		return err
 	}
 	scope := strings.SplitN(g.foreignAdapterScope(), "\n", 2)[0]
-	g.a.invokeDynamicIndex(g.a.pool.dynamicImportIndex(scope, joinPath(stmt.PackagePath)), "()V")
+	names, inBlock := joinPath(stmt.PackagePath), !packageLevelStatement(stmt)
+	if inBlock {
+		for _, selector := range stmt.Selectors {
+			names += "\n" + selector.Name.Name
+		}
+	}
+	start, end := g.fresh("dynamic_import"), g.fresh("dynamic_imported")
+	g.a.label(start)
+	g.a.invokeDynamicIndex(g.a.pool.dynamicImportIndex(scope, names, inBlock), "()V")
+	if inBlock {
+		g.raiseLinkFailures(start, end, g.fresh("dynamic_failed"), g.fresh("dynamic_done"), g.fresh("dynamic_mismatch"))
+	}
 	return nil
+}
+
+func packageLevelStatement(stmt ast.Statement) bool {
+	return activeGlobals != nil && activeGlobals.init != nil && activeGlobals.init.Body != nil && slices.Contains(activeGlobals.init.Body.Body, stmt)
 }
 
 // Lexical resolution gives each import alias its own identity. Namespace calls

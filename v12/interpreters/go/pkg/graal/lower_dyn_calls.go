@@ -15,6 +15,11 @@ func (g *gen) emitDynamicConsumer(binding dynBinding, descriptor, mode string, r
 	mismatched := g.fresh("dynamic_mismatch")
 	g.a.label(start)
 	g.a.invokeDynamicIndex(g.a.pool.dynamicConsumerIndex(binding.pkg, binding.method, descriptor, mode, request...), descriptor)
+	g.raiseLinkFailures(start, end, failed, done, mismatched)
+}
+
+// raiseLinkFailures ends a dynamic use between start and here.
+func (g *gen) raiseLinkFailures(start, end, failed, done, mismatched string) {
 	g.a.label(end)
 	result := append([]vinfo(nil), g.a.stack...)
 	g.a.gotoLabel(done)

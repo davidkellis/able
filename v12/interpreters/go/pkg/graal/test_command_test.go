@@ -117,7 +117,7 @@ func TestGraalTestCommandProgress(t *testing.T) {
 func TestGraalTestCommandTAPFailureAndSkip(t *testing.T) {
 	root := testCommandWorkspace(t, `describe("suite",{s=>{s.it_skip("skip",{ctx=>void});s.it("bad",{ctx=>expect(1_i64).to(eq(2_i64))})}})`)
 	out, err, code := executeTestCommand(t, root, "--format", "tap")
-	if code != 1 || !strings.Contains(out, "# SKIP") || !strings.Contains(out, "not ok 2 - suite bad") || !strings.Contains(out, "1..2") {
+	if code != 1 || !strings.Contains(out, "# SKIP") || !strings.Contains(out, "not ok 2 - suite bad\n  ---\n  message: \"expected values to be equal\"\n  details: \"expected 2, got 1\"\n  ...\n") || !strings.Contains(out, "1..2") {
 		t.Fatalf("TAP exit %d: %s %s", code, out, err)
 	}
 }

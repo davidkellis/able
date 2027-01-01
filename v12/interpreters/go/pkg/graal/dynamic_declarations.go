@@ -202,6 +202,13 @@ func collectDynamicDeclarations(file string, source []byte, module *ast.Module, 
 		}
 		nodes = append(nodes, node)
 	}
+	for _, export := range module.Exports {
+		if export.IsWildcard {
+			state.functions = append(state.functions, "*") // see DynDeclarations.declares
+		} else if export.Name != nil {
+			state.functions = append(state.functions, export.Name.Name)
+		}
+	}
 	for _, node := range nodes {
 		if derive.IsGeneratedDeclaration(node) {
 			continue
@@ -235,6 +242,12 @@ func collectDynamicDeclarations(file string, source []byte, module *ast.Module, 
 			state.functions = append(state.functions, declaration.ID.Name)
 		case *ast.InterfaceDefinition:
 			state.functions = append(state.functions, declaration.ID.Name)
+		case *ast.TypeAliasDefinition:
+			state.functions = append(state.functions, declaration.ID.Name)
+		case *ast.ImplementationDefinition:
+			if declaration.ImplName != nil {
+				state.functions = append(state.functions, declaration.ImplName.Name)
+			}
 		case *ast.MethodsDefinition:
 			// Private receiver replacements retire earlier public symbols.
 			// Static names are type-qualified and do not replace free functions.
