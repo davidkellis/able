@@ -152,7 +152,27 @@ namespace able.net {
             d.AsSpan(0, copy.size).CopyTo(copy.data);
             return copy;
         }
-        [Effect("resizes 0 stores 0")] public void clear() => size = 0;
+        [Effect("resizes 0 stores 0")] public void clear() {
+            if (RuntimeHelpers.IsReferenceOrContainsReferences<T>()) Array.Clear(data, 0, Math.Min(size, data.Length));
+            size = 0;
+        }
+        /** A write of the field `capacity`: it only ever makes room. */
+        [Effect("resizes 0")] public void dollar_set_capacity(long asked) {
+            if (asked < 0) throw negativeSize("capacity");
+            int wanted = able.prog.Limits.arrayCapacity(asked);
+            if (wanted <= data.Length) return;
+            long room = Math.Max(data.Length, 4);
+            while (room < wanted) room = room > 1073741823 ? wanted : Math.Min(2 * room, able.prog.Limits.most);
+            Array.Resize(ref data, (int)room);
+        }
+        /** A write of the field `length`: new places hold the zero of the type. */
+        [Effect("resizes 0 stores 0")] public void dollar_set_length(long asked) {
+            if (asked < 0) throw negativeSize("length");
+            dollar_set_capacity(asked);
+            if (asked > size) Array.Clear(data, size, (int)asked - size);
+            size = (int)asked;
+        }
+        static Exception negativeSize(string what) => new able.prog.Raised(new able.prog.MessageError { message_ = Str.of("array " + what + " must be a non-negative integer") });
         public bool is_empty() => size == 0;
     }
 }
@@ -176,6 +196,23 @@ namespace able.prog {
     public class KernelFailure : Exception {
         public readonly Str type, text;
         public KernelFailure(Str type, Str message) { this.type = type; text = message; }
+    }
+    /** One execution of a breakpoint that nested functions may leave. A rescue does not see it. */
+    [Effect("none")]
+    public sealed class BreakTarget : Exception {
+        readonly Str label;
+        readonly Fiber task = Fiber.current;
+        bool active = true;
+        public object value;
+        public BreakTarget(Str label) { this.label = label; }
+        public void exit() => active = false;
+        [Effect("keeps 1")] public BreakTarget jump(object result) {
+            if (Fiber.current != task) throw failure(" cannot leave its task");
+            if (!active) throw failure(" after its breakpoint has exited");
+            value = result;
+            return this;
+        }
+        KernelFailure failure(string why) => new(Str.of("BreakError"), Str.of("break '" + label + why));
     }
     [Effect("none")]
     public sealed class IndexError : Error {

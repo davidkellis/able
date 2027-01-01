@@ -1,0 +1,7 @@
+"": no such file or directory
+"/etc/passwd": /etc/passwd: not a directory
+"/nothing/here": /nothing/here: no such file or directory
+"/usr/../usr/bin" changed
+".." changed
+/usr
+status 0

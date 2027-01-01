@@ -1,0 +1,18 @@
+package clr_paths
+
+import able.os
+
+## What changing the directory says when it cannot be done.
+fn change(path: String) -> !String {
+  os.chdir(path)!
+  "changed"
+}
+
+fn told(path: String) -> void {
+  change(path) match { case e: Error => print(`"${path}": ${e.message()}`), case s: String => print(`"${path}" ${s}`) }
+}
+
+fn main() -> void {
+  for path in ["", "/etc/passwd", "/nothing/here", "/usr/../usr/bin", ".."] { told(path) }
+  print(os.cwd()!!.to_string())
+}

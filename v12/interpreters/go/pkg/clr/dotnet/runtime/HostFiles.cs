@@ -94,7 +94,7 @@ namespace able.host {
                     foreach (string p in target.Split('/', StringSplitOptions.RemoveEmptyEntries).Reverse()) parts.Push(p);
                     continue;
                 }
-                if (!File.Exists(at) && !Directory.Exists(at)) throw new HostFailure("NotFound", at + ": no such file or directory");
+                if (!File.Exists(at) && !Directory.Exists(at)) throw new HostFailure("NotFound", path + ": no such file or directory");
                 done = at;
             }
             return done;
@@ -110,7 +110,7 @@ namespace able.host {
     sealed class StandardInput : HostHandles.IoHandle {
         internal static readonly StandardInput it = new();
         readonly Stream stream = System.Console.OpenStandardInput();
-        internal override int read(byte[] data) { check(); able.prog.Console.flush(); return stream.Read(data); }
+        internal override int read(byte[] data) { check(); able.prog.Console.flush(); Scheduler.hold(); return stream.Read(data); }
     }
     sealed class StandardOutput(bool error) : HostHandles.IoHandle {
         internal static readonly StandardOutput output = new(false), errors = new(true);

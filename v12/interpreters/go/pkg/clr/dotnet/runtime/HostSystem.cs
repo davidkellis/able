@@ -61,11 +61,14 @@ namespace able.host {
         public static Array<Str> os_env_pairs() => new(all().OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => Str.of(e.Key + "=" + e.Value)).ToArray());
         public static Array<Str> os_java_cwd() => Status.attempt(null, () => Str.of(Paths.real(Paths.directory)));
         public static Array<Str> os_java_chdir(Str path) => Status.attempt(path.ToString(), () => {
+            if (path.length == 0) throw new HostFailure("NotFound", "no such file or directory");
             string next = Paths.real(Paths.resolve(path.ToString()));
             if (!Directory.Exists(next)) throw new HostFailure("NotADirectory", path + ": not a directory");
+            if (access(next, 1) != 0) throw new HostFailure("PermissionDenied", path + ": permission denied");
             Paths.directory = next;
             return Str.of("");
         });
+        [System.Runtime.InteropServices.DllImport("libc")] static extern int access(string path, int mode);
     }
 
     [Effect("none")]
