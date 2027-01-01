@@ -692,7 +692,7 @@ func readPackageName(path string) (string, error) {
 			}
 			value = strings.Trim(value, "\"'")
 			if value != "" {
-				if issue := packageNameIssue(value); issue != "" {
+				if issue := projectNameIssue(value); issue != "" {
 					return "", fmt.Errorf("loader: %s:%d name: %s", path, i+1, issue)
 				}
 			}

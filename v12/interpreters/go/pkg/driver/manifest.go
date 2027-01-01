@@ -111,7 +111,7 @@ func (m *Manifest) validate() error {
 	var errs ValidationError
 	if m.Name == "" {
 		errs.Issues = append(errs.Issues, "name must be provided")
-	} else if issue := packageNameIssue(m.Name); issue != "" {
+	} else if issue := projectNameIssue(m.Name); issue != "" {
 		errs.Issues = append(errs.Issues, "name: "+issue)
 	}
 	for i, author := range m.Authors {
@@ -154,6 +154,9 @@ func (m *Manifest) validate() error {
 				continue
 			}
 			dep.normalize()
+			if issue := projectNameIssue(depName); issue != "" {
+				errs.Issues = append(errs.Issues, groupName+": "+issue)
+			}
 			for _, issue := range dep.validate(true) {
 				errs.Issues = append(errs.Issues, fmt.Sprintf("%s.%s: %s", groupName, depName, issue))
 			}

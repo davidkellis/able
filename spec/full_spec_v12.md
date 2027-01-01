@@ -3066,13 +3066,13 @@ area(3, 4)                         ## area.apply(3, 4)
 [1, 2, 3].map(area)                ## [10, 40, 90]
 ```
 
-#### 7.4.5. Recursive Functions
-
-A function may call itself, directly or through other functions. It needs a way to end: at least one path through its body on which it does not call itself. A function without one can never return, so it is a compile-time error.
 -   **Callees:** a variable, a field (`shop.area(3, 4)`, §9.4) or any other expression (`make_area()(3, 4)`).
 -   **Where a function is expected**, a value fits if its `apply` takes those arguments and its result converts to the expected one (§7.2.4). It is passed as `{ args => value(args) }` would be; the value is evaluated once.
 -   **Nothing else is callable:** a value that may be `nil` (`?(A -> B)`, `?Area`) is tested for `nil` first, also when it is a field (`button.on_click(event)`), or called with `?.`.
 
+#### 7.4.5. Recursive Functions
+
+A function may call itself, directly or through other functions. It needs a way to end: at least one path through its body on which it does not call itself. A function without one can never return, so it is a compile-time error.
 
 ```able
 fn factorial(n: i64) -> i64 { if n <= 1 { 1 } else { n * factorial(n - 1) } }   ## fine
@@ -5960,6 +5960,7 @@ Packages form a tree of namespaces rooted at the name of the library, and the hi
 ### 13.1. Package Naming and Structure
 
 *   **Root Package Name**: Every package has a root package name, defined by the `name` field in the `package.yml` file located in the package's root directory.
+    -   It is one plain name of letters, digits, `_` and `-` that does not start with a digit and is not a reserved word. A dot in it is an error: dots separate the parts of a package name, so a project is called `shop_tools` and not `shop.tools`. The keys under `dependencies` are such names too.
 *   **Unqualified Names**: All individual package name segments (directory names, names declared with `package`) must be valid identifiers.
 *   **Qualified Names**: Package paths are composed of segments delimited by periods (`.`), e.g., `root_package.sub_dir.module_name`.
 *   **Directory Mapping**: Directory names containing source files are part of the package path. Hyphens (`-`) in directory names are treated as underscores (`_`) when used in the package path. Example: A directory `my-utils` becomes `my_utils` in the package path.
@@ -6156,8 +6157,8 @@ Typing and dynamic imports:
 -   Able distributes an Able-authored **kernel** bundle versioned with the toolchain. The kernel lives under `<tool-root>/kernel/src` (or an equivalent embedded extraction cache) and is automatically injected ahead of workspace code to surface host bridges (scheduler/channel/mutex/string/hasher shims).
 -   The standard library is a normal package named `able`, but its canonical source is an external git repository managed by the dependency resolver. Tooling installs/caches it under `$ABLE_HOME/pkg/src/able/<version>/src` (for example via `able setup`) and resolves it through the normal lockfile + search-path model.
 -   When a manifest does not declare an explicit `able` dependency, tooling injects an implicit stdlib dependency pinned to the toolchain stdlib version and resolves the canonical git tag `v<toolchain-stdlib-version>` (not a floating branch). `able setup` and first-run auto-install use the same pin.
--   `import able.*` always resolves against whichever canonical `able` root the loader selects. User code MUST NOT publish an `able` namespace; any root whose manifest declares `name: able` is treated as stdlib, not ordinary user code. Distinct visible `able` roots are never silently shadowed and never merged.
 -   **A missing library:** when no stdlib is selected (§13.6.3) and none is installed, every command that needs it installs it. In a terminal it asks first, `The standard library isn't installed. Install it now? [Y/n]`; Enter means yes, and the command goes on once it is installed. Without a terminal it is installed unasked, and one line on standard error says so. If the answer is no or the installation fails, for example without a network, the command ends with an error that names `able setup`. A program never runs without the library.
+-   `import able.*` always resolves against whichever canonical `able` root the loader selects. User code MUST NOT publish an `able` namespace; any root whose manifest declares `name: able` is treated as stdlib, not ordinary user code. Distinct visible `able` roots are never silently shadowed and never merged.
 -   Global resolver overrides map canonical git URLs to local package roots (persisted under `$ABLE_HOME/overrides.yml`; CLI surface: `able override add/remove/list`). Overrides are intended for development/testing and apply before remote fetch for matching git dependencies.
 -   Lockfiles record the resolved stdlib version/source. Override-backed stdlib resolutions may intentionally diverge from the toolchain pin and are treated as explicit local-development opt-ins.
 -   Tooling treats resolved kernel/stdlib roots as read-only inputs at runtime. Local edits rely on dependency resolution controls (lockfile pin, global override, or `ABLE_MODULE_PATHS` search roots).

@@ -41,15 +41,15 @@ func packageSegmentIssue(name string) string {
 	return ""
 }
 
-// packageNameIssue checks a manifest's name, which may itself be a path of
-// segments (`name: bench.sorting`).
-func packageNameIssue(name string) string {
-	for _, segment := range strings.Split(name, ".") {
-		if issue := packageSegmentIssue(segment); issue != "" {
-			return issue
-		}
+// projectNameIssue says why a manifest's name or the key of a dependency cannot
+// name a project: that name is one plain name, the first part of the names of
+// the project's packages (spec 13.3).
+func projectNameIssue(name string) string {
+	if strings.Contains(name, ".") {
+		plain := strings.Trim(regexp.MustCompile(`\.+`).ReplaceAllString(name, "_"), "_")
+		return fmt.Sprintf("%q has a dot: a project name is one plain name of letters, digits, '_' and '-', such as %s", name, plain)
 	}
-	return ""
+	return packageSegmentIssue(name)
 }
 
 func isPackageRoot(dir string) bool {

@@ -116,6 +116,7 @@ targets:
   cli: src/main.able
 dependencies:
   util: {}
+  shop.tools: 1.0.0
 `)
 
 	_, err := LoadManifest(path)
@@ -126,6 +127,7 @@ dependencies:
 	wantFragments := []string{
 		"name must be provided",
 		"dependencies.util: must specify version, github, git, or path",
+		`dependencies: "shop.tools" has a dot: a project name is one plain name`,
 	}
 	for _, fragment := range wantFragments {
 		if !strings.Contains(msg, fragment) {

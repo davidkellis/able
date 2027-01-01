@@ -56,6 +56,9 @@ func TestLoaderErrorPositions(t *testing.T) {
 		"manifest name": {map[string]string{
 			"package.yml": "## app\nname: bad name!\n", "main.able": "x := 1\n",
 		}, `DIR/package.yml:2 name: "bad name!" cannot name a package`},
+		"dotted manifest name": {map[string]string{
+			"package.yml": "name: shop.tools\n", "main.able": "x := 1\n",
+		}, `DIR/package.yml:1 name: "shop.tools" has a dot: a project name is one plain name of letters, digits, '_' and '-', such as shop_tools`},
 	} {
 		t.Run(name, func(t *testing.T) {
 			dir, err := loadProject(t, test.files)
@@ -69,10 +72,10 @@ func TestLoaderErrorPositions(t *testing.T) {
 
 func TestLoaderAcceptsNames(t *testing.T) {
 	for name, files := range map[string]map[string]string{
-		"hyphens and a dotted root": {"package.yml": "name: bench.my-app # comment\n", "main.able": "import bench.my_app.my_utils\n", "my-utils/a.able": "y := 1\n"},
-		"hidden and nested":         {"package.yml": "name: app\n", "main.able": "x := 1\n", ".cache/2d/a.able": "y := 1\n", "sub/package.yml": "name: sub\n", "sub/2d/a.able": "y := 1\n"},
-		"no manifest":               {"main.able": "x := 1\n", "2026-notes/a.able": "y := 1\n"},
-		"dynamic import back":       {"package.yml": "name: app\n", "main.able": "import app.a\n", "a/a.able": "fn f() -> void { dynimport app.b }\n", "b/b.able": "import app.a\n"},
+		"hyphens":             {"package.yml": "name: my-app # comment\n", "main.able": "import my_app.my_utils\n", "my-utils/a.able": "y := 1\n"},
+		"hidden and nested":   {"package.yml": "name: app\n", "main.able": "x := 1\n", ".cache/2d/a.able": "y := 1\n", "sub/package.yml": "name: sub\n", "sub/2d/a.able": "y := 1\n"},
+		"no manifest":         {"main.able": "x := 1\n", "2026-notes/a.able": "y := 1\n"},
+		"dynamic import back": {"package.yml": "name: app\n", "main.able": "import app.a\n", "a/a.able": "fn f() -> void { dynimport app.b }\n", "b/b.able": "import app.a\n"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := loadProject(t, files); err != nil {
