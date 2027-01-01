@@ -67,7 +67,7 @@ So a compiler reaches what the C# reached. What it took:
   and callees, and the lowering stays one piece. Cost: names and types of the JVM have to be
   undone with a table in the jar, and effects of the runtime are read from the Java classes.
 - **Integers:** what is known to fit is an `int32`, the rest `int64`. nbody did not need i32 indexes.
-- Of 1,659 programs (fixtures, examples, suite; some twice), 264 that are compiled do the same as on the JVM,
+- Of 1,659 programs (fixtures, examples, suite; some twice), 263 that are compiled do the same as on the JVM,
   and 1,168 are refused with the reason. Known differences: no source positions in error messages; an
   endless tail recursion does not end in a stack overflow; a stack overflow prints .NET's text.
 
