@@ -194,8 +194,14 @@ plain form only. Two gaps are closed by small adapters, not by second copies:
   `Ord` during a sort, a `Hash` inside a map). The task then waits with its thread, and the scheduler starts
   another thread if work is waiting. Correct, just dearer; it is what the JVM does for pinned threads.
 
-A second copy of library functions like `map` would keep their plain callers fast when some other
-callback of the same type pauses. Measure first; the analysis per call path is the place to add it.
+The price: when one callback of a type pauses, every function that takes such callbacks exists only in the
+pausing form. Measured with `map` over 1,000 numbers, the callback a multiplication: 3.2 ns an element
+in a program without a pausing callback, 5.4 ns and 7.6 ns (two callers) when another `map` in the program
+pauses, so 1.7 and 2.4 times (the JVM: 1.4 ns in both programs). That is above the 1.2 that was agreed
+on. The remedy would be a second, plain copy of the functions that pause only through a callback, called where
+the callback is known to be plain. It costs code only: all pausing functions together are 32 % of
+the code of future_pipeline and 15 to 60 % of that of the fixtures about tasks, and only some of them take
+callbacks. Not built; no program of the suite mixes the two.
 
 **The fast path stays plain.** A pausing operation has two halves: one that tries (`offer`, `take`) and one that
 waits. The compiler emits `if (!offer(v)) await wait(v)`, so a channel that is ready costs a plain call.
@@ -206,9 +212,17 @@ and `await` are the JVM's algorithms line by line. `main` is a task that keeps t
 its body's continuation, run on the thread of whoever asks for the next value.
 
 **Loops without a pause hold their thread**; there are no polls. The scheduler has as many threads as
-processors. When work is waiting and no task has finished or paused for 10 ms, a watcher adds threads, twice
-as many each time, and they leave again when nothing waits. So every ready task runs eventually (spec 12.2);
-with a thousand endless loops the thousand-and-first task waits for about ten such steps.
+processors, and a watcher that looks at each of them every 10 ms while tasks wait. A thread that is still at the
+task it had the last time is counted out, and another takes its place. Back at the scheduler it stays only if
+there are too few. A thread whose task waits in code that cannot pause is counted out at once. So
+every ready task runs in the end (spec 12.2), endless tasks do not slow the others, and they do not keep
+a finished `main` from ending.
+
+A thousand endless loops are a thousand threads. So that the rest does not get a thousandth of the machine, a
+thread that is counted out for not coming back also gets a tenth of the share of the others (Linux
+`nice` 10; it cannot be taken back, so the thread ends after its task). A task that computes for long in a
+program with many short ones therefore runs behind them when all processors are busy. `testdata/thousand.able`
+takes 2 to 19 s, most of it starting threads on a full machine; the JVM, which polls, takes 0.5 s.
 The limit is the number of threads the system allows, where the JVM version needs none.
 
 **Stacks:** tasks run on threads that reserve a large stack and touch only what they use, so recursion inside a task is
@@ -252,5 +266,5 @@ as deep as in `main`.
 
 - CIL for all control flow the lowering emits. It looks expressible: 8,284
   jumps out of protected ranges become `leave`, and no handlers overlap.
-- Tasks, and most of the library: the trial refuses them. Numbers outside "The trial" are C# written by hand.
+- Code that is loaded at run time, and most of the host functions. Numbers outside "The trial" are C# written by hand.
 - Ordinary allocation-heavy programs. binarytrees is an extreme case.
