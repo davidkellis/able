@@ -31,7 +31,7 @@ fn prefer<T: Rank>(value: T) -> i32 { value.rank() }
 		{name: "unused", call: "plain(4) using ByItem", want: "is not used by this call"},
 		{name: "overload chosen without using", call: "prefer(Item { value: 4 }) using ByItem", want: "is not used by this call"},
 		{name: "unknown", call: "score(Item { value: 4 }) using Missing", want: "does not name a visible implementation"},
-		{name: "overlap", call: "score(Item { value: 4 }) using ByItem, Another", want: "both match the same using obligation"},
+		{name: "overlap", call: "score(Item { value: 4 }) using ByItem, Another", want: "ByItem and Another both implement Rank for Item"},
 		{name: "self dependency", call: "score(Item { value: 4 }) using Delegating", want: "Delegating selected by using requires Item"},
 	}
 	for _, test := range tests {

@@ -1,0 +1,21 @@
+{
+  "description": "Messages name the cause and what to write",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_02_messages_name_the_cause_diag/main.able:11:67 typechecker: unreachable clause: an earlier clause matches every value: `Redd` names no type here, so the pattern is a variable; the value is one of Red, Green",
+      "typechecker: v12/fixtures/exec/05_02_messages_name_the_cause_diag/main.able:26:12 typechecker: the items of a String may be Grapheme, char, u8: write `text.chars()`, `text.bytes()` or `text.graphemes()`",
+      "typechecker: v12/fixtures/exec/05_02_messages_name_the_cause_diag/main.able:27:7 typechecker: a for-loop pattern must match every element of type Array i32; take the whole element and test it in the body: `for x in ... { if pattern := x { ... } }` (spec 8.2.2)",
+      "typechecker: v12/fixtures/exec/05_02_messages_name_the_cause_diag/main.able:28:20 typechecker: twice is (i32) -> i64, and a function of type (i64) -> i64 is expected here; write a lambda that converts",
+      "typechecker: v12/fixtures/exec/05_02_messages_name_the_cause_diag/main.able:29:3 typechecker: a value of type Box i32 can never have type Box u8 (spec 5.2.8); literal 300 does not fit in u8",
+      "typechecker: v12/fixtures/exec/05_02_messages_name_the_cause_diag/main.able:33:16 typechecker: argument 1 takes 2 values, and it is called with 1 value",
+      "typechecker: v12/fixtures/exec/05_02_messages_name_the_cause_diag/main.able:34:32 typechecker: `using` is ambiguous here: ByX and ByY both implement Ord for Named; name one of them after `using`",
+      "typechecker: v12/fixtures/exec/05_02_messages_name_the_cause_diag/main.able:35:9 typechecker: mk takes 2 type arguments (T, U), got 1; write all of them or none",
+      "typechecker: v12/fixtures/exec/05_02_messages_name_the_cause_diag/main.able:36:9 typechecker: box takes 1 type argument (T), got 2",
+      "typechecker: v12/fixtures/exec/05_02_messages_name_the_cause_diag/main.able:37:16 typechecker: the fields of struct 'Ordered' have no names: give the values in order, without 'y:'",
+      "typechecker: v12/fixtures/exec/05_02_messages_name_the_cause_diag/main.able:38:19 typechecker: struct 'Ordered' has 2 fields, and this is value 3",
+      "typechecker: v12/fixtures/exec/05_02_messages_name_the_cause_diag/main.able:39:11 typechecker: the fields of struct 'Named' have names: write `name: value`",
+      "typechecker: v12/fixtures/exec/05_02_messages_name_the_cause_diag/main.able:39:14 typechecker: the fields of struct 'Named' have names: write `name: value`",
+      "typechecker: v12/fixtures/exec/05_02_messages_name_the_cause_diag/main.able:31:9 typechecker: unknown type 'Map'; write `import able.collections.map.{Map}`"
+    ]
+  }
+}

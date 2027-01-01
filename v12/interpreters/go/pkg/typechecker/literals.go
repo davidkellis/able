@@ -687,7 +687,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		}
 		if len(e.TypeArguments) > 0 && len(sourceCallTypeParameters(fnType)) != len(e.TypeArguments) {
 			diags = append(diags, Diagnostic{
-				Message: fmt.Sprintf("typechecker: function expects %d type arguments, got %d", len(sourceCallTypeParameters(fnType)), len(e.TypeArguments)),
+				Message: typeArgumentCountMessage(e, sourceCallTypeParameters(fnType)),
 				Node:    e,
 			})
 		}

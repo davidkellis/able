@@ -64,7 +64,8 @@ fn extra() {
   print(p.message()); q: Error := p; print(q.message())
   print(p match { case e: Error => `E ${e.message()}` })
   print(do { raise p } rescue { case n: u8 => n, case _ => 0 })
-  print((do { raise 8_u8 } rescue { case p: Problem => p.code(), case _ => 0 }))
+  code := do { raise 8_u8 } rescue { case p: Problem => p.code(), case _ => 0 }
+  print(code)
   xs: Array Problem := [true, 7_u8]
   for x in xs { print(`${x}`) }
 }

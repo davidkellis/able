@@ -105,9 +105,25 @@ func (c *Checker) checkLambdaCall(env *Environment, call *ast.FunctionCall, lamb
 	return diags, fn.Return
 }
 
+func valueCount(n int) string {
+	if n == 1 {
+		return "1 value"
+	}
+	return fmt.Sprintf("%d values", n)
+}
+
 func (c *Checker) argumentMismatch(index int, arg ast.Expression, actual, expected Type) Diagnostic {
 	if msg, ok := literalMismatchMessage(actual, expected); ok {
 		return Diagnostic{Message: "typechecker: " + msg, Node: arg}
+	}
+	if given, ok := actual.(FunctionType); ok {
+		if wanted, ok := expected.(FunctionType); ok && len(given.Params) > len(wanted.Params) && !slices.ContainsFunc(given.Params, func(param Type) bool { return !isUnknownType(param) }) {
+			return Diagnostic{
+				Code:    DiagnosticCodeCallableSignatureMismatch,
+				Message: fmt.Sprintf("typechecker: argument %d takes %s, and it is called with %s", index+1, valueCount(len(given.Params)), valueCount(len(wanted.Params))),
+				Node:    arg,
+			}
+		}
 	}
 	return assignabilityDiagnostic(fmt.Sprintf("typechecker: argument %d has type %s, expected %s%s", index+1, typeName(actual), typeName(expected), c.ambiguityNote(actual, expected)), arg, actual, expected)
 }

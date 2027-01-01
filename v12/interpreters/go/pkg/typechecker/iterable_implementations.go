@@ -1,6 +1,7 @@
 package typechecker
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 )
@@ -8,7 +9,7 @@ import (
 // Syntax uses visible nominal protocol evidence, including the substitutions
 // and constraints used for ordinary implementation selection.
 func (c *Checker) checkedIterableElement(t Type) (Type, bool, string) {
-	if element, ok := iterableElementType(t); ok && !c.stringWithoutIteration(t) {
+	if element, ok := iterableElementType(t); ok && !c.stringWithoutOneIteration(t) {
 		return element, true, ""
 	}
 	if element, ok := c.boundedIterationElement(t); ok {
@@ -96,9 +97,34 @@ func (c *Checker) differingElementsNote(t Type) string {
 
 // stringWithoutIteration reports a String where no implementation of Iterable
 // for it is in scope: its implementations come from able.text.string.
-func (c *Checker) stringWithoutIteration(t Type) bool {
+func (c *Checker) stringWithoutOneIteration(t Type) bool {
 	text, ok := t.(PrimitiveType)
-	return ok && text.Kind == PrimitiveString && len(c.iterationImplementationMatches(t, "Iterable")) == 0
+	if !ok || text.Kind != PrimitiveString {
+		return false
+	}
+	matches := c.iterationImplementationMatches(t, "Iterable")
+	return len(matches) == 0 || !iterationElementsAgree(matches)
+}
+
+// severalIterationsMessage says that a value has items of several types, so that
+// a loop over it has to name them.
+func (c *Checker) severalIterationsMessage(t Type) string {
+	matches := c.iterationImplementationMatches(t, "Iterable")
+	if len(matches) < 2 || iterationElementsAgree(matches) {
+		return ""
+	}
+	var items []string
+	for _, match := range matches {
+		if item := typeName(argumentOrUnknown(match.actualArgs, 0)); !slices.Contains(items, item) {
+			items = append(items, item)
+		}
+	}
+	slices.Sort(items)
+	advice := "call the method that gives the ones you mean"
+	if isStringType(t) {
+		advice = "write `text.chars()`, `text.bytes()` or `text.graphemes()`"
+	}
+	return fmt.Sprintf("typechecker: the items of a %s may be %s: %s", typeName(t), strings.Join(items, ", "), advice)
 }
 
 // Select through the declared protocol application, keeping the original

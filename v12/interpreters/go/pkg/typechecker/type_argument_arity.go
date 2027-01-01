@@ -11,7 +11,6 @@ var builtinTypeArgumentArity = map[string]int{
 	"Iterator": 1,
 	"Range":    1,
 	"Future":   1,
-	"Map":      2,
 	"HashMap":  2,
 	"Channel":  1,
 	"Mutex":    0,

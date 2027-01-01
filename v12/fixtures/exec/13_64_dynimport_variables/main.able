@@ -1,6 +1,7 @@
 ## A dynimported package variable reads as its value at the time of use
 ## (spec 6.10.3, 13.4), through a selector and through the package.
 import exec_13_64_dynimport_variables.lib.{count}
+dynimport dv.{later}
 
 fn main() -> void {
   p := dyn.def_package("dv")!!
@@ -41,7 +42,6 @@ own := dyn.def_package(\"dvother\")!!
   print(dv.twice)
   p.def("base := 3")!!
   print(base)
-  dynimport dv.{later}
   p.def("later := 'q'")!!
   print(later)
   if base == 3 { print("three") }

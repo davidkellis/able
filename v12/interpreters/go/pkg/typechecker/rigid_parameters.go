@@ -1,6 +1,11 @@
 package typechecker
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"fmt"
+	"strings"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // A type parameter of the enclosing declaration stands for whatever type the
 // caller picks, so inside the body only a value of that same parameter has its
@@ -149,6 +154,31 @@ func (c *Checker) argumentFits(open map[string]bool) func(actual, expected Type)
 	return func(actual, expected Type) bool {
 		return !c.rejectsParameterValue(actual, expected, open) && c.convertsInExpectedContext(actual, expected)
 	}
+}
+
+// typeArgumentCountMessage names the type parameters that a call has to write
+// all or none of; those of a type come before those of its function.
+func typeArgumentCountMessage(call *ast.FunctionCall, params []GenericParamSpec) string {
+	name := "the function"
+	switch callee := call.Callee.(type) {
+	case *ast.Identifier:
+		name = callee.Name
+	case *ast.MemberAccessExpression:
+		if member, ok := callee.Member.(*ast.Identifier); ok {
+			name = member.Name
+		}
+	}
+	if len(params) == 0 {
+		return fmt.Sprintf("typechecker: %s takes no type arguments", name)
+	}
+	names := make([]string, len(params))
+	for i, param := range params {
+		names[i] = param.Name
+	}
+	if len(params) == 1 {
+		return fmt.Sprintf("typechecker: %s takes 1 type argument (%s), got %d", name, names[0], len(call.TypeArguments))
+	}
+	return fmt.Sprintf("typechecker: %s takes %d type arguments (%s), got %d; write all of them or none", name, len(params), strings.Join(names, ", "), len(call.TypeArguments))
 }
 
 // resultReturn is normalizeResultReturn for a declaration's own result type.

@@ -59,10 +59,12 @@ func (c *Checker) reservedPrimitiveOperatorImpls() []Diagnostic {
 	return diags
 }
 
-// kernelImplements reports an interface and a type without parameters that the
-// kernel has an unnamed implementation for.
+// kernelImplements reports an interface and a primitive type that the kernel has
+// an unnamed implementation for.
 func kernelImplements(spec ImplementationSpec, prelude []ImplementationSpec) bool {
-	if typeHasTypeParameter(spec.Target) {
+	switch spec.Target.(type) {
+	case PrimitiveType, IntegerType, FloatType:
+	default:
 		return false
 	}
 	sameKey := func(FunctionType, FunctionType) bool { return true }

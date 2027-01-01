@@ -1,6 +1,7 @@
 package graal
 
 import (
+	"errors"
 	"fmt"
 	"path/filepath"
 	"sort"
@@ -168,7 +169,12 @@ func javaExternClasses(classes hostClasspath, externs []*javaExtern) (map[string
 		}
 		sources[strings.TrimPrefix(owner, "able/prog/")+".java"] = []byte(body)
 	}
-	return compileHostJava(classes, sources)
+	compiled, err := compileHostJava(classes, sources)
+	var failure *hostJavaFailure
+	if errors.As(err, &failure) {
+		err = failure.explain(sources, groups)
+	}
+	return compiled, err
 }
 
 func javaExternCompiler() (string, []string, error) {

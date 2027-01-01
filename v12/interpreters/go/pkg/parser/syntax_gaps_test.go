@@ -132,7 +132,7 @@ func TestSyntaxErrorsNameTheirPlace(t *testing.T) {
 		{"fn main() {\n  a := (1 + 2\n  b := 2\n}\n", "parser: syntax error: near `1 + 2`; expected ')' (line 2, column 9)"},
 		{"fn main() {\n  print(1\n}\n", "parser: syntax error: expected ')' (line 3, column 1)"},
 		{"fn main() {\n  a := (\n    add(1)\n    { n => n + 1 }\n  )\n}\n", "parser: syntax error: a trailing lambda starts on the line where its call ends: `xs.map(...) { x => ... }` (line 4, column 5)"},
-		{"fn main() {\n  for i in 1..3 {\n    continue 'a\n  }\n}\n", "parser: syntax error: near `'a` (line 3, column 14)"},
+		{"fn main() {\n  for i in 1..3 {\n    continue 'a\n  }\n}\n", "parser: syntax error: Labeled continue not supported: `continue` goes on with the innermost loop; `break 'name` leaves a block `breakpoint 'name { ... }` (line 3, column 14)"},
 	} {
 		p, err := NewModuleParser()
 		if err != nil {

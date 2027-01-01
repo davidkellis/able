@@ -1,0 +1,40 @@
+## Each mistake is named with the word or value that caused it, and with what
+## to write instead.
+import able.collections.array
+import able.collections.hash_map.*
+import able.text.string
+
+struct Red
+struct Green
+union Colour = Red | Green
+
+fn letter(c: Colour) -> String { c match { case Redd => "r", case Green => "g" } }
+
+fn twice(n: i32) -> i64 { n * 2 }
+
+struct Box T { v: T }
+fn box<T>(v: T) -> Box T { Box { v: v } }
+methods Box T { fn mk<U>(u: U) -> U { u } }
+
+struct Named { x: i32, y: i32 }
+struct Ordered { i32, i32 }
+
+ByX = impl Ord for Named { fn cmp(self: Self, other: Self) -> Ordering { self.x.cmp(other.x) } }
+ByY = impl Ord for Named { fn cmp(self: Self, other: Self) -> Ordering { self.y.cmp(other.y) } }
+
+fn main() {
+  for c in "ab" { print(c) }
+  for [a, ...] in [[1, 2], [3]] { print(a) }
+  f: i64 -> i64 := twice
+  e: Box u8 := box(300)
+  table: HashMap String i32 := #{}
+  view: Map String i32 := table
+  xs := [1]
+  print(xs.map(@1 + @2))
+  print([Named { x: 1, y: 2 }].sorted() using ByX, ByY)
+  print(Box.mk<i64>(3))
+  print(box<i64, i32>(3))
+  Ordered { 1, y: 2 }
+  Ordered { 1, 2, 3 }
+  Named { 1, 2 }
+}

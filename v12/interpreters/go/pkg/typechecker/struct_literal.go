@@ -270,10 +270,11 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 						})
 					}
 				} else {
-					diags = append(diags, Diagnostic{
-						Message: fmt.Sprintf("typechecker: struct '%s' has no field '%s'", structInfo.StructName, name),
-						Node:    field,
-					})
+					message := fmt.Sprintf("typechecker: struct '%s' has no field '%s'", structInfo.StructName, name)
+					if len(structInfo.Positional) > 0 {
+						message = fmt.Sprintf("typechecker: the fields of struct '%s' have no names: give the values in order, without '%s:'", structInfo.StructName, name)
+					}
+					diags = append(diags, Diagnostic{Message: message, Node: field})
 				}
 			} else if idx < len(structInfo.Positional) {
 				expected = structInfo.Positional[idx]
@@ -281,10 +282,11 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 					expected = substituteType(expected, structSubst)
 				}
 			} else {
-				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: positional field %d out of range for struct '%s'", idx, structInfo.StructName),
-					Node:    field,
-				})
+				message := fmt.Sprintf("typechecker: struct '%s' has %d fields, and this is value %d", structInfo.StructName, len(structInfo.Positional), idx+1)
+				if len(structInfo.Fields) > 0 {
+					message = fmt.Sprintf("typechecker: the fields of struct '%s' have names: write `name: value`", structInfo.StructName)
+				}
+				diags = append(diags, Diagnostic{Message: message, Node: field})
 			}
 		}
 		if adopted, ok := c.adoptNumericLiteralContext(valueExpr, valueType, expected); ok {

@@ -32,7 +32,6 @@ var reservedTypeNames = map[string]struct{}{
 	"f32":         {},
 	"f64":         {},
 	"Array":       {},
-	"Map":         {},
 	"Range":       {},
 	"Iterator":    {},
 	"IteratorEnd": {},

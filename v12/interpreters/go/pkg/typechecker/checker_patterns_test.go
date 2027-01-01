@@ -302,6 +302,7 @@ func TestStructPatternMatchesUnionVariants(t *testing.T) {
 
 func TestTypedMapPatternAdoptsNestedLiterals(t *testing.T) {
 	checker := New()
+	table := ast.Iface("Map", nil, []*ast.GenericParameter{ast.GenericParam("K"), ast.GenericParam("V")}, ast.Ty("Self"), nil, nil, false)
 	assign := ast.Assign(
 		ast.TypedP(
 			ast.ID("headers"),
@@ -315,7 +316,7 @@ func TestTypedMapPatternAdoptsNestedLiterals(t *testing.T) {
 			ast.MapEntry(ast.Str("ok"), ast.Arr(ast.Int(1), ast.Int(2))),
 		}),
 	)
-	module := ast.NewModule([]ast.Statement{assign}, nil, nil)
+	module := ast.NewModule([]ast.Statement{table, assign}, nil, nil)
 	diags, err := checker.CheckModule(module)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -327,6 +328,7 @@ func TestTypedMapPatternAdoptsNestedLiterals(t *testing.T) {
 
 func TestTypedMapPatternReportsNestedLiteralOverflow(t *testing.T) {
 	checker := New()
+	table := ast.Iface("Map", nil, []*ast.GenericParameter{ast.GenericParam("K"), ast.GenericParam("V")}, ast.Ty("Self"), nil, nil, false)
 	assign := ast.Assign(
 		ast.TypedP(
 			ast.ID("headers"),
@@ -340,7 +342,7 @@ func TestTypedMapPatternReportsNestedLiteralOverflow(t *testing.T) {
 			ast.MapEntry(ast.Str("bad"), ast.Arr(ast.Int(512))),
 		}),
 	)
-	module := ast.NewModule([]ast.Statement{assign}, nil, nil)
+	module := ast.NewModule([]ast.Statement{table, assign}, nil, nil)
 	diags, err := checker.CheckModule(module)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)

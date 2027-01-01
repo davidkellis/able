@@ -92,6 +92,9 @@ func (c *Checker) checkForLoop(env *Environment, loop *ast.ForLoop, expected Typ
 			if iterableDetail != "" {
 				message = iterableDetail
 			}
+			if several := c.severalIterationsMessage(iterableType); several != "" {
+				message = several
+			}
 			diags = append(diags, Diagnostic{
 				Message: message,
 				Node:    loop.Iterable,
