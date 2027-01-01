@@ -1,0 +1,24 @@
+## Loads Able source code at run time: a game engine with a plugin.
+## Run it in this folder: able run main.able
+
+import able.std
+import able.fs
+import game.api.{EnginePlugin}
+
+fn load_plugin(file: String) -> !EnginePlugin {
+  source := fs.read_text(file)!                 ## read the file as text
+  space := dyn.def_package("plugins.dragon")!   ## make a package for it
+  space.def(source)!                            ## compile the text into the package
+  value := space.eval("create()")!              ## call its `create`
+  dyn.as_interface(value, EnginePlugin)!!       ## nil, here an error, if it is no EnginePlugin
+}
+
+fn main() -> !void {
+  plugin := load_plugin("plugins/dragon.able")!
+
+  ## From here on it is an ordinary EnginePlugin.
+  for tick in 1..3 {
+    print(`${plugin.name()} ${plugin.update(tick)}`)
+  }
+  void
+}

@@ -1,0 +1,15 @@
+## A plugin, written by a user of the engine. The engine is compiled without
+## it, and reads this file while it runs.
+
+import game.api.{EnginePlugin}
+
+struct Dragon { fire: i32 }
+
+impl EnginePlugin for Dragon {
+  fn name(self: Self) -> String { "dragon" }
+  fn update(self: Self, tick: i32) -> String { `breathes ${self.fire * tick} fire` }
+}
+
+## The engine calls this to get the plugin. The name `create` is a rule of this
+## engine, not of Able.
+fn create() -> Dragon { Dragon { fire: 10 } }
