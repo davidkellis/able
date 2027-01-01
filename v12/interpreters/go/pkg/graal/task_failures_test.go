@@ -55,7 +55,7 @@ fn start() -> void { spawn divide(0) }")!!
   print("end")
 }`
 	stdout, stderr := runTaskFailures(t, "loaded_task.able", source)
-	if stdout != "end\n" || !strings.HasPrefix(stderr, "Unhandled error in a task: division by zero\n  at ") || !strings.Contains(stderr, "dyn.able:2:22\n") {
+	if stdout != "end\n" || !strings.HasPrefix(stderr, "Unhandled error in a task: division by zero\n  at plug:1:28\n") || !strings.Contains(stderr, "\n  task started at plug:2:22\n") {
 		t.Fatalf("got %q and %q", stdout, stderr)
 	}
 }
