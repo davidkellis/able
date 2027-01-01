@@ -53,3 +53,25 @@ decided yet. "Now" is what the JVM implementation does.
   starts with a small letter". `:=` and `=` are left alone, since package
   constants such as `RATE := 3` are usual, and so are names inside struct
   patterns. Not built.
+
+## Decided, not built: functions for any container
+
+Adopted on 2027-01-01, to be built after the work on type inference. The rules
+are written and shown with examples first; until then 4.1 forbids `F T` outside
+interfaces.
+
+    fn add_one<F _>(x: F i32) -> F i32 where F: Functor { x.fmap { n => n + 1 } }
+
+To settle in the text (4.1, 7.1, 10.1):
+
+- `<F _>` and `<F _ _>` on functions and methods; `F` stands for a type with that
+  many open parameters.
+- How a call fixes `F`: `Array i32` gives `Array`, `HashMap String i32` gives
+  `HashMap String`, the last parameters staying open, as for `impl ... for HashMap K`.
+  What is an error, and that the message stands at the call.
+- `where F: Functor`, and what `x.fmap` returns in the body (`F i32`, `F i64`).
+- `F.pure(5)`: a container made from nothing.
+- Still forbidden: `?T` and `!T` in place of `F`, such a placeholder as the type
+  of a value or field, and placeholders of higher order.
+
+The untyped form, `fn add_one(x) { x.fmap { n => n + 1 } }`, works today.
