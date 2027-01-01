@@ -1,0 +1,3 @@
+runtime: testdata/errors/narrow.able:6:10 integer overflow
+note: testdata/errors/narrow.able:10:3 called from here
+status 1

@@ -1,0 +1,12 @@
+package narrow
+
+## Every check in here knows its place: the note for the call must not get lost.
+fn boom(x: i8) -> i8 {
+  value := x - 1_i8
+  return value // -1_i8
+}
+
+fn main() -> void {
+  boom(-127_i8)
+  return
+}

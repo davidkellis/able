@@ -78,7 +78,9 @@ namespace able.net {
             foreach (var frame in new StackTrace(error).GetFrames().Take(Most)) {
                 var m = frame.GetMethod();
                 if (m == null) continue;
-                if (m.Module == program && table.TryGetValue(name(m.DeclaringType, m.Name, m.GetParameters().Select(p => p.ParameterType)), out var sites)) {
+                // A method in which every failure brings its own place has no row in the table.
+                if (m.Module == program && (table.TryGetValue(name(m.DeclaringType, m.Name, m.GetParameters().Select(p => p.ParameterType)), out var sites)
+                    || first && error is Placed { place: not 0 })) {
                     bool again = above != null && above.DeclaringType == typeof(Trace) && above.Name == nameof(rethrow) && before?.DeclaringType == typeof(ExceptionDispatchInfo);
                     int place = again ? 0 : first && error is Placed { place: not 0 } p ? (int)p.place
                         : first && above == null && error is OverflowException && Array.Find(sites, s => s.callee == "!") is { callee: not null } only ? only.place
