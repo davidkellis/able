@@ -150,6 +150,45 @@ What turned out differently, and what is left out:
 - **Lines share the block they were read in**, up to 64 KB: a program that keeps one short line of each
   block keeps the blocks.
 
+## Speed (stage 3, January 2027)
+
+Goal: at most 1.2 times the JVM version's cycles on average when warm. Same programs, machine and way of
+measuring as in stage 2, whose causes above 1.5 are the starting point:
+
+@TABLE@
+
+What was done, each proved first with plain C# or by changing that one thing:
+
+- **A position in a String is the host's.** The library asks the host for the end, the char at a position and the
+  width of a char (`string_cursor_*` in `text/string_chars.able`): UTF-16 units on the JVM, bytes here. A user never sees
+  a position. The JVM version has the same speed.
+- **A union is two words** (`V:` types, `unions.go`): a mark or object, and the bits of a number. As an object a
+  `char | IteratorEnd` took 26 billion cycles for the work that takes 9 as a struct.
+- **Between which numbers an integer lies** (`spans.go`) saves tests of overflow, corrections of remainders
+  and branches. A division by a constant uses a reciprocal without repair if the range allows one (`divide.go`).
+- **Rows of a table are looked at once** before the loop over them, if the loop cannot change the table (`rows.go`).
+  The look ahead raises nothing: a row that is missing is found at the place where the program reads it (`defer.go`).
+- **Plain copies of functions with callbacks** (`copies.go`, "Tasks" below).
+- **A `?T` of an object or a String is the reference alone** (`may(T)`, `Maybe<T>` in `Values.cs`), not a struct of a
+  reference and a mark. A node of binarytrees has 32 bytes for 48. A `?T` of a number, a union or an interface value
+  that can itself be nil keeps its mark.
+- **Long numbers** add, subtract and shift four words at once (`Words.cs`).
+
+Tried and dropped: channel operations in two halves without a `Task` (3 % in future_pipeline, nothing elsewhere:
+runtime async has such a path already); no dynamic profiling (`TieredPGO=0`: the first run of future_pipeline takes half
+the cycles, but warm quicksort, word_frequency, k_nucleotide and unicode_scalar_pipeline take 20 to 50 % more); a
+larger nursery.
+
+What remains above 1.3, and the floor as far as known:
+
+- **binarytrees: the collector.** C# by hand, with the same 32 bytes for a node, is at 2.20, so this is about the floor.
+- **sudoku:** C# with rows looked at once takes 1.45 times the JVM's cycles. The rest is the array as an object with a size.
+- **unicode_scalar_pipeline:** a loop written by hand over the bytes takes three quarters of the cycles of our
+  iterator, which RyuJIT calls for each char and Graal expands.
+- **future_pipeline:** numbers are objects in a channel, and a received value is another. The program is short: after
+  about eight runs it is faster than in the table. C# by hand is at 0.73.
+- **monte_carlo_pi, k_nucleotide:** not isolated. C# by hand for k_nucleotide is at 1.03.
+
 ## When to look at it again
 
 - Start-up, memory or small native programs become the main wish **and** a native
@@ -241,7 +280,7 @@ compiler, not tied to an array type or a program.
 of the suite's 18 loops that use array items and take at least 5% of their program's time, 13
 qualify for all their arrays, 1 for some, 4 not. Over library, examples and benchmarks,
 tests left out, 61% of 741 such loops qualify fully and 66% at least in part. The commonest reasons against:
-another array in each round (rows of a table), and a call or a push that may change the
+another array in each round (rows of a table; they are looked at once as well now, see stage 3), and a call or a push that may change the
 size of this array or of one that may be the same.
 
 Two more were needed to reach the C# (`pkg/clr/facts.go`, `share.go`): an index that
@@ -264,8 +303,8 @@ compiler knows it exactly. Pausing are the runtime's operations that say so besi
 calls a pausing one. A call through an interface, a callback or an overridden method pauses when any
 function of the program that it could reach does. Nothing else pauses; most programs have no such function.
 
-**One form for each function.** A pausing function exists in the pausing form only, another in the
-plain form only. Two gaps are closed by small adapters, not by second copies:
+**One form for each function, and a plain copy for callbacks that cannot pause.** A pausing function exists
+in the pausing form only, another in the plain form only. Two gaps are closed by small adapters:
 
 - *A plain function called where its neighbours pause* (an interface with one pausing implementation) gets
   an entry that wraps its result.
@@ -273,14 +312,10 @@ plain form only. Two gaps are closed by small adapters, not by second copies:
   `Ord` during a sort, a `Hash` inside a map). The task then waits with its thread, and the scheduler starts
   another thread if work is waiting. Correct, just dearer; it is what the JVM does for pinned threads.
 
-The price: when one callback of a type pauses, every function that takes such callbacks exists only in the
-pausing form. Measured with `map` over 1,000 numbers, the callback a multiplication: 3.2 ns an element
-in a program without a pausing callback, 5.4 ns and 7.6 ns (two callers) when another `map` in the program
-pauses, so 1.7 and 2.4 times (the JVM: 1.4 ns in both programs). That is above the 1.2 that was agreed
-on. The remedy would be a second, plain copy of the functions that pause only through a callback, called where
-the callback is known to be plain. It costs code only: all pausing functions together are 32 % of
-the code of future_pipeline and 15 to 60 % of that of the fixtures about tasks, and only some of them take
-callbacks. Not built; no program of the suite mixes the two.
+A function that pauses only through a callback gets a second, plain copy, called where the callback is known to
+be plain (`pkg/clr/copies.go`). Otherwise one pausing `map` in a program made every other 1.7 to 2.4 times as
+slow. A test program that mixes both went from 610 to 455 ms (the JVM: 430) with 5 % more code; one that does
+nothing else grew by 16 %. No program of the suite mixes the two, and none grew.
 
 **The fast path stays plain.** A pausing operation has two halves: one that tries (`offer`, `take`) and one that
 waits. The compiler emits `if (!offer(v)) await wait(v)`, so a channel that is ready costs a plain call.
