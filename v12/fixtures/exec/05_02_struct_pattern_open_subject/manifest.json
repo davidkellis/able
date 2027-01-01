@@ -1,0 +1,27 @@
+{
+  "description": "a struct pattern without a type name on an interface or loaded value, outside match",
+  "expect": {
+    "stdout": [
+      "age 3",
+      "none",
+      "none",
+      "none",
+      "rex",
+      "Oslo",
+      "none",
+      "none",
+      "none",
+      "none",
+      "rex",
+      "none",
+      "none",
+      "kept rex",
+      "1 2",
+      "no z",
+      "no cat",
+      "2",
+      "Pattern mismatch in assignment: expected struct {q}, got Point"
+    ],
+    "exit": 0
+  }
+}
