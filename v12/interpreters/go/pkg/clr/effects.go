@@ -13,9 +13,10 @@ type Program struct {
 	targets  map[Ref][]*Method    // what calls through classes and interfaces may run
 	subtypes map[string][]string
 	Sites    *siteTable
-	host     func(Ref) (Effect, bool) // what functions say that have one body for each platform
-	foreign  func(class string) bool  // classes that the .NET runtime has
-	pausing  func(*Body, *Insn) bool  // calls that may pause (pauses.go)
+	host     func(Ref) (Effect, bool)  // what functions say that have one body for each platform
+	foreign  func(class string) bool   // classes that the .NET runtime has
+	pausing  func(*Body, *Insn) bool   // calls that may pause (pauses.go)
+	never    func(*Insn, *Method) bool // targets that a call does not have, though its type does (copies.go)
 }
 
 // Body is a method with its flow, its values and what it does to others.
@@ -323,6 +324,9 @@ func (p *Program) effectOf(b *Body, k int, each func(e *CallEffect)) {
 			e.Kept = append(e.Kept, takes...)
 		}
 		for _, t := range targets {
+			if p.never != nil && p.never(in, t) {
+				continue
+			}
 			if t.Name == "$write_beyond" {
 				e.Beyond[t.Class.Name] = where
 				continue // Rare: whoever holds a view looks again behind it.

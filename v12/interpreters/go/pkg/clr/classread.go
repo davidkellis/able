@@ -38,11 +38,20 @@ type Field struct {
 type Method struct {
 	Class      *Class
 	Name, Desc string
+	table      string // the name in the table of types, of a copy (copies.go)
 	Access     uint16
 	Code       []Insn
 	Handlers   []Handler
 	MaxLocals  int
 	Lines      []Line // ascending by instruction
+}
+
+// written is the name that the class file has.
+func (m *Method) written() string {
+	if m.table != "" {
+		return m.table
+	}
+	return m.Name
 }
 
 func (m *Method) Static() bool { return m.Access&0x0008 != 0 }

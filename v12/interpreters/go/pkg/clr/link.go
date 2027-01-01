@@ -147,7 +147,7 @@ func (l *linker) link() ([]byte, error) {
 			return nil, err
 		}
 	}
-	l.findPauses(methods)
+	methods = l.findPauses(methods)
 	code := map[string][]*emitter{}
 	var refused []string
 	for _, m := range methods {
@@ -541,7 +541,7 @@ func (l *linker) declaration(m *Method) (params []string, result string) {
 	if c, ok := l.asked(m); ok {
 		return c.Params, c.Result
 	}
-	return l.table.signature(m.Class.Name, m.Name, m.Desc)
+	return l.table.signature(m.Class.Name, m.written(), m.Desc)
 }
 
 // ofRuntime reports a method that an interface of the runtime asks for.

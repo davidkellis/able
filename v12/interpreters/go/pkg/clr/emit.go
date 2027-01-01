@@ -133,7 +133,7 @@ func (e *emitter) emit() (err error) {
 	f := e.b.Flow
 	e.frames = make([]*state, len(f.Blocks))
 	e.places = map[string]int{}
-	params, result := e.l.table.signature(e.m.Class.Name, e.m.Name, e.m.Desc)
+	params, result := e.l.table.signature(e.m.Class.Name, e.m.written(), e.m.Desc)
 	e.result = result
 	first := &state{slots: make([]string, e.m.MaxLocals+1)}
 	if !e.m.Static() {

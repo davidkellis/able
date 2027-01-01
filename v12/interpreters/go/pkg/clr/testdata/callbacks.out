@@ -1,0 +1,12 @@
+plain [3, 6, 9, 12, 15] 455 45
+waits [1, 3, 5, 7, 9] 325 180
+both 1680 1905 495
+swapped 6 4
+replaced 107 168 30
+some [3, 6, 9, 12, 15] 18
+failed: division by zero
+failed: division by zero
+reduce 15 filter [1, 3, 5]
+waiting filter [1, 3, 5]
+left 141
+status 0

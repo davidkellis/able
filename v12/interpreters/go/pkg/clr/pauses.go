@@ -22,27 +22,18 @@ type pauses struct {
 	methods map[*Method]bool
 	lifted  map[*Method]bool // plain ones, and ones without code, that are called in the pausing form
 	keys    map[string]bool  // names and types of those
+	calm    map[*Insn]bool   // calls of callbacks that are known not to pause (copies.go)
 	plain   map[string]bool  // names and types that are called through an object in the plain form
 }
 
-// findPauses says which of the methods that the program reaches can pause.
-func (l *linker) findPauses(methods []*Method) {
-	ps := &pauses{methods: map[*Method]bool{}, lifted: map[*Method]bool{}, keys: map[string]bool{}, plain: map[string]bool{}}
+// findPauses says which of the methods that the program reaches can pause, and
+// returns the methods to translate.
+func (l *linker) findPauses(methods []*Method) []*Method {
+	ps := &pauses{calm: map[*Insn]bool{}, lifted: map[*Method]bool{}, keys: map[string]bool{}, plain: map[string]bool{}}
 	l.pauses = ps
-	for changed := true; changed; {
-		changed = false
-		for _, m := range methods {
-			if ps.methods[m] || m.Name[0] == '<' {
-				continue
-			}
-			b := l.program.Bodies[m]
-			for k := range m.Code {
-				if b.Flow.Blocks[b.Flow.Of[k]].order >= 0 && l.callPauses(b, &m.Code[k]) {
-					ps.methods[m], changed = true, true
-					break
-				}
-			}
-		}
+	l.pausing(methods)
+	if len(ps.methods) > 0 {
+		methods = l.copyPlain(methods)
 	}
 	for _, m := range methods {
 		b := l.program.Bodies[m]
@@ -71,8 +62,32 @@ func (l *linker) findPauses(methods []*Method) {
 			b.Effect.Syncs = "it may pause"
 		}
 	}
-	if len(ps.methods) > 0 {
-		l.program.pausing = l.callPauses
+	if len(ps.methods) == 0 {
+		return methods
+	}
+	l.program.pausing = l.callPauses
+	l.program.never = func(in *Insn, t *Method) bool { return ps.calm[in] && ps.methods[t] }
+	return methods
+}
+
+// pausing finds them, from nothing.
+func (l *linker) pausing(methods []*Method) {
+	ps := l.pauses
+	ps.methods = map[*Method]bool{}
+	for changed := true; changed; {
+		changed = false
+		for _, m := range methods {
+			if ps.methods[m] || m.Name[0] == '<' {
+				continue
+			}
+			b := l.program.Bodies[m]
+			for k := range m.Code {
+				if b.Flow.Blocks[b.Flow.Of[k]].order >= 0 && l.callPauses(b, &m.Code[k]) {
+					ps.methods[m], changed = true, true
+					break
+				}
+			}
+		}
 	}
 }
 
@@ -96,6 +111,9 @@ func (l *linker) callPauses(b *Body, in *Insn) bool {
 	}
 	if in.Op == opInvokeStatic || in.Op == opInvokeSpecial {
 		return l.pauses.methods[l.program.Find(in.Ref)]
+	}
+	if l.pauses.calm[in] {
+		return false
 	}
 	targets, _ := l.program.Targets(b, in)
 	for _, t := range targets {

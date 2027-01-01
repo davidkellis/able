@@ -1,0 +1,89 @@
+## Functions that take a callback, called with ones that pause and ones that
+## do not: every call gives the same, whichever form of the function runs.
+package callbacks
+
+import able.kernel.{Array, Channel}
+import able.collections.array
+import able.core.iteration
+import able.concurrency
+
+fn twice<T>(start: T, step: T -> T) -> T { step(step(start)) }
+
+## The callback goes on to other functions, and into another callback.
+fn through(values: Array i64, step: i64 -> i64) -> i64 {
+  sum := 0_i64
+  for v in values.map(step) { sum = sum + twice(v, step) }
+  for v in values.map({ x: i64 => step(x) + 1_i64 }) { sum = sum + v }
+  sum
+}
+
+## One of two callbacks may pause.
+fn both(values: Array i64, left: i64 -> i64, right: i64 -> i64) -> i64 {
+  sum := 0_i64
+  for v in values { sum = sum + left(v) * right(v) }
+  sum
+}
+
+## It calls itself with the callback.
+fn down(n: i64, step: i64 -> i64) -> i64 {
+  if n <= 0_i64 { return step(0_i64) }
+  step(n) + down(n - 1_i64, step)
+}
+
+## It calls itself with the callbacks the other way round.
+fn swapped(n: i64, left: i64 -> i64, right: i64 -> i64) -> i64 {
+  if n <= 0_i64 { return 0_i64 }
+  left(n) - right(n) + swapped(n - 1_i64, right, left)
+}
+
+## The variable gets another callback on the way.
+fn replaced(n: i64, step: i64 -> i64, other: i64 -> i64) -> i64 {
+  now := step
+  sum := 0_i64
+  i := 0_i64
+  while i < n {
+    sum = sum + now(i)
+    if i == 2_i64 { now = other }
+    i = i + 1_i64
+  }
+  sum
+}
+
+fn raises(values: Array i64, step: i64 -> i64) -> String {
+  do {
+    sum := 0_i64
+    for v in values { sum = sum + step(v) }
+    `sum ${sum}`
+  } rescue { case e => `failed: ${e.message()}` }
+}
+
+fn main() -> void {
+  values: Array i64 := [1_i64, 2_i64, 3_i64, 4_i64, 5_i64]
+  numbers: Channel i64 := Channel.new(0)
+  feeder := spawn {
+    n := 0_i64
+    loop {
+      if n >= 200_i64 { break }
+      numbers.send(n)
+      n = n + 1_i64
+    }
+    numbers.close()
+  }
+  plain := { x: i64 => x * 3_i64 }
+  waits := { x: i64 => x + numbers.receive()!! }
+  print(`plain ${values.map(plain)} ${through(values, plain)} ${down(5_i64, plain)}`)
+  print(`waits ${values.map(waits)} ${through(values, waits)} ${down(5_i64, waits)}`)
+  print(`both ${both(values, plain, waits)} ${both(values, waits, plain)} ${both(values, plain, plain)}`)
+  print(`swapped ${swapped(4_i64, plain, waits)} ${swapped(4_i64, plain, { x: i64 => x })}`)
+  print(`replaced ${replaced(5_i64, plain, waits)} ${replaced(5_i64, waits, plain)} ${replaced(5_i64, plain, plain)}`)
+  some := if values.len() > 3 { plain } else { waits }
+  print(`some ${values.map(some)} ${down(3_i64, some)}`)
+  print(raises(values, { x: i64 => 12_i64 % (x - 3_i64) }))
+  print(raises(values, { x: i64 => numbers.receive()!! % (x - 4_i64) }))
+  print(`reduce ${values.fold(0_i64, { a: i64, b: i64 => a + b })} filter ${values.filter({ x: i64 => x % 2_i64 == 1_i64 })}`)
+  print(`waiting filter ${values.filter({ x: i64 => numbers.receive()!! % 2_i64 == 0_i64 })}`)
+  left := 0_i64
+  for n in numbers { left = left + 1_i64 }
+  print(`left ${left}`)
+  feeder.value()!!
+}
