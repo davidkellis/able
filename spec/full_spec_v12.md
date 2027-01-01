@@ -3543,6 +3543,10 @@ SubjectExpression match? { ... }  ## same clauses; need not be exhaustive
         `case _: Error` cover the open `Error` component. Enumerating concrete
         implementations never exhausts an interface, regardless of which
         implementations are visible during compilation.
+    *   A named union's own implementation: `case v: Interface` covers the
+        members of a named union `U` that itself implements the interface,
+        and that implementation serves them (§10.2.5). It does so too where
+        `U` is written in another type: `?U`, `!U`, `U | i32`.
     *   `match` must be exhaustive: it is a compile-time error when these
         coverage rules cannot prove that some clause matches every value of
         the subject's static type. Its type is the common type of its

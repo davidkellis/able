@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -110,9 +111,10 @@ func (c *Checker) checkClauseReachability(env *Environment, r *clauseReachabilit
 	return diags
 }
 
-// coveredUnion lists the members of the subject's union, or of the union U of
-// `?U`, when the union as a whole implements the interface that the pattern
-// names: its own implementation serves every value of it (spec 10.2.5).
+// coveredUnion lists the members of the subject's union, and of each named
+// union written in it (`?U`, `!U`, `U | i32`), that as a whole implements the
+// interface that the pattern names: its own implementation serves every value
+// of it (spec 10.2.5).
 func (c *Checker) coveredUnion(env *Environment, pattern ast.Pattern, subject Type) []Type {
 	typed, ok := pattern.(*ast.TypedPattern)
 	if !ok || typed.TypeAnnotation == nil || subject == nil {
@@ -121,26 +123,46 @@ func (c *Checker) coveredUnion(env *Environment, pattern ast.Pattern, subject Ty
 	if _, _, ok := interfaceFromType(c.resolveTypeReference(typed.TypeAnnotation)); !ok {
 		return nil
 	}
+	return c.servedUnions(env, pattern, subject)
+}
+
+func (c *Checker) servedUnions(env *Environment, pattern ast.Pattern, subject Type) []Type {
 	union := normalizeSpecialType(unwrapPatternCoverageAlias(subject))
-	if optional, ok := union.(NullableType); ok {
-		union = normalizeSpecialType(unwrapPatternCoverageAlias(optional.Inner))
-	}
-	switch union.(type) {
-	case UnionType, UnionLiteralType:
+	var nested []Type
+	switch value := union.(type) {
+	case UnionType:
+		nested = value.complete().Variants
+	case UnionLiteralType:
+		nested = value.Members
+	case NullableType:
+		return c.servedUnions(env, pattern, value.Inner)
+	case AppliedType:
+		if success, ok := resultSuccessType(value); ok {
+			return c.servedUnions(env, pattern, success)
+		}
+		return nil
 	default:
 		return nil
 	}
-	if !c.typedPatternWidens(env, pattern, union, nil) {
-		return nil
-	}
-	members, _ := c.patternCoverageComponents(union)
-	for _, member := range members {
-		switch normalizeSpecialType(unwrapPatternCoverageAlias(member)).(type) {
-		case nil, UnknownType, TypeParameterType:
-			return nil // `Source | T`: what T is, and implements, shows at the use
+	if c.typedPatternWidens(env, pattern, union, nil) {
+		members, _ := c.patternCoverageComponents(union)
+		if !slices.ContainsFunc(members, openMember) { // `Source | T`: what T is, and implements, shows at the use
+			return members
 		}
 	}
-	return members
+	var served []Type
+	for _, member := range nested {
+		served = append(served, c.servedUnions(env, pattern, member)...)
+	}
+	return served
+}
+
+func openMember(member Type) bool {
+	switch normalizeSpecialType(unwrapPatternCoverageAlias(member)).(type) {
+	case nil, UnknownType, TypeParameterType:
+		return true
+	}
+	return false
 }
 
 func containsSameType(types []Type, target Type) bool {
