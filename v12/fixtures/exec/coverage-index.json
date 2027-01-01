@@ -1197,6 +1197,7 @@
   {"id": "exec/10_02_derive_spec_rule_build", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "a derive rule that builds structs with field.Type"},
   {"id": "exec/10_02_derive_spec_rule_where", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "where each field, interface parameters and rules over names only"},
   {"id": "exec/10_02_derive_errors", "status": "seeded", "spec_sections": ["10.2.6"], "focus": "every message of a wrong derive of the seven interfaces"},
+  {"id": "exec/10_02_derive_field_names", "status": "seeded", "spec_sections": ["10.2.6", "10.2.7"], "focus": "other names for the fields of a struct in a derive, in JSON, TOML and a rule of the program"},
   {"id": "exec/10_02_derive_rule_errors", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "every message of a wrong derive rule and of its derives"},
   {"id": "exec/10_02_derive_duplicate_diag", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "a derived implementation beside a written one of the same interface is a duplicate"},
   {"id": "exec/10_02_derive_rule_method_diag", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "a derive rule must define the methods without a default"},

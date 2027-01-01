@@ -4754,7 +4754,7 @@ The code is written at compile time. It costs what the written implementation co
 **Syntax.**
 
 ```able
-derive Interface [Args], Interface [Args], ... for Target [with field "name"] [where <ConstraintList>] [{ Member: "name", ... }]
+derive Interface [Args], Interface [Args], ... for Target [with field "name"] [where <ConstraintList>] [{ <field or member>: "name", ... }]
 private derive ...
 Name = derive Interface [Args] for Target [where <ConstraintList>]
 ```
@@ -4765,7 +4765,7 @@ Name = derive Interface [Args] for Target [where <ConstraintList>]
 -   The interfaces that can be derived are the seven below, and any interface whose package declares a derive rule. The seven take no `Args`. For the others, a compound argument stands in parentheses: `derive Encode (Array u8) for Point`.
 -   `Interface` and `Target` may be aliases (§4.7). In a `derive` and in an `impl` the interface may be named with its package: `import able.json` allows `derive json.ToJson for User`, `import able.json::j` allows `derive j.ToJson for User`, and `impl show.Show for User` names `Show` of package `show`.
 -   A `derive` stands where an `impl` may: at the top level of a package, before or after the type, also in dynamic code (§6.10). It cannot stand in a function body.
--   `with field "name"` and the names in braces are for a union and an interface whose derive rule has them (§10.2.7); the seven below have neither.
+-   The names in braces are other names for fields of a struct or members of a union, as `{ id: "ID" }`, and `with field "name"` is for a union. Both need an interface whose derive rule has them (§10.2.7); the seven below have neither.
 -   `Target` is a struct or a union, with its type arguments. Free type names of the short form in it are type parameters, as in an `impl` (§7.1.5).
 
 **What each interface needs and does.** The fields are taken in the order of their declaration; the fields of a positional struct by position. Every field type (or union member) must implement the interface, with the implementations in scope at the `derive`.
@@ -5030,7 +5030,7 @@ impl Show for User {
 
 -   `each field in T { ... }` is a statement of type `void`. Its block is written once for each field, as a block of its own: a name declared in it belongs to that copy. For a struct without fields nothing is written.
 -   `T { each field => expression }` makes the struct, each field with the expression written for it. Braces are used for a positional struct too. Nothing else may stand in the literal.
--   `field.name` is the name of the field, a `String` literal. The fields of a positional struct have no names: a rule that uses `field.name` cannot be derived for one.
+-   `field.name` is the name of the field, a `String` literal: the one that the derive gives it in braces, or else its own. With `derive ToJson, FromJson for User { id: "ID" }` the JSON of a `User` has the key `"ID"`, and the field is still `user.id`. A derive may name any of the fields, and no two may end up with one name. The fields of a positional struct have no names: a rule that uses `field.name` cannot be derived for one.
 -   `field.value` is `self.<field>`, or `self.<position>`. It can be read and assigned. It needs a method with `self`.
 -   `field.Type` is the declared type of the field, with the type arguments of the struct. It stands where a type may, and before a dot to call a static method: `field.Type.default()`.
 -   `field` alone, or with another member, is an error.
@@ -5189,6 +5189,9 @@ In dynamic code (§6.10) a package may use the derive rules of compiled packages
 | two members with the interface of `one member` | ``cannot derive ToJson for Id: members i32 and i64 would look the same, both a DataNumber: put i64 in a struct of its own, such as `struct Other { value: i64 }` `` |
 | a type parameter as a member | `cannot derive ToJson for Outcome T: member T can be any type, so nothing tells it from the other members: put it in a struct, or derive for a union with a type in its place, such as Outcome i64` |
 | two members with one name, and the rule uses `member.name` | `cannot derive ToJson for Boxes: its members Box i64 and Box String are both called "Box": put one of them in a struct of its own` |
+| a name for no field | `cannot derive ToJson for User: idd is not a field; those are id, name` |
+| two fields with one name | `cannot derive ToJson for User: its fields id and name are both called "name"` |
+| names, and the rule does not use `field.name` | ``cannot derive Show for User: `derive rule Show` does not use the names of the fields, so they get no others`` |
 | a name for no member | `cannot derive ToJson for Shape: Circel is not a member with a name; those are Circle, Path` |
 | a field for the member that a member has | ``cannot derive ToJson for Shape: member Path has a field "kind" itself: choose another name in `with field "kind"` `` |
 | the same with a member that is no struct | `cannot derive ToJson for Shape: member i64 has no fields, so it cannot have the field "type": put it in a struct of its own` |

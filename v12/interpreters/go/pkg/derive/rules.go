@@ -219,8 +219,12 @@ func (set *packageSet) applyRule(impl *ast.ImplementationDefinition, iface *ast.
 		}
 		fields, body.kind = types, decl.Kind
 		body.construct = structConstructor(impl.TargetType, decl, targetArgs, lookup, importedConstructor)
+		names, err := fieldNames(impl, decl)
+		if err != nil {
+			return fmt.Errorf("cannot derive %s for %s: %w", name, label, err)
+		}
 		for index, field := range decl.Fields {
-			described := ruleField{index: index, typ: fields[index]}
+			described := ruleField{index: index, typ: fields[index], called: names[index]}
 			if decl.Kind != ast.StructKindPositional && field.Name != nil {
 				described.name = field.Name.Name
 			}
@@ -268,6 +272,12 @@ func (set *packageSet) applyRule(impl *ast.ImplementationDefinition, iface *ast.
 	}
 	if body.err != nil {
 		return fmt.Errorf("cannot derive %s for %s: %w", name, label, body.err)
+	}
+	if !isUnion && len(impl.MemberNames) != 0 && !body.named {
+		return fmt.Errorf("cannot derive %s for %s: `derive rule %s` does not use the names of the fields, so they get no others", name, label, iface.ID.Name)
+	}
+	if !isUnion {
+		impl.MemberNames = nil // names of fields, which no later pass may read as types
 	}
 	impl.DerivedRule = iface.ID.Name
 	if owner != "" {

@@ -211,7 +211,7 @@ func (set *packageSet) expandOne(impl *ast.ImplementationDefinition, recipe stri
 		return false, fmt.Errorf("derive %s takes no type arguments", name)
 	}
 	if impl.KindField != nil || len(impl.MemberNames) != 0 {
-		return false, fmt.Errorf("derive %s has no form with names or a field for the members of a union", name)
+		return false, fmt.Errorf("derive %s writes no names, so it takes neither names in braces nor `with field`", name)
 	}
 	target, targetArgs, err := resolveTarget(impl.TargetType, lookup, nil)
 	if err != nil {
