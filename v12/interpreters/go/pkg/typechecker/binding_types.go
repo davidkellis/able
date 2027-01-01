@@ -115,7 +115,19 @@ func (c *Checker) recordBindingConversion(ident *ast.Identifier, value, binding 
 // sameFunctionScheme reports equal function types up to the names of their type
 // parameters, with the same bounds.
 func sameFunctionScheme(a, b FunctionType) bool {
-	if len(a.TypeParams) != len(b.TypeParams) || !exactTypeEquivalent(a, b) {
+	// A lambda checked against the binding can have its parameters in the result.
+	if result, parameter := a.Return.(TypeParameterType); parameter &&
+		!slices.ContainsFunc(a.TypeParams, func(own GenericParamSpec) bool { return own.Name == result.ParameterName }) {
+		return true
+	}
+	shape := func(fn FunctionType) FunctionType {
+		params := make([]GenericParamSpec, len(fn.TypeParams))
+		for i, param := range fn.TypeParams {
+			params[i].Name = param.Name
+		}
+		return FunctionType{TypeParams: params, Params: fn.Params, Return: fn.Return}
+	}
+	if len(a.TypeParams) != len(b.TypeParams) || !exactTypeEquivalent(shape(a), shape(b)) {
 		return false
 	}
 	bounds := func(fn FunctionType, param GenericParamSpec) []string {
