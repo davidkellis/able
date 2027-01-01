@@ -354,8 +354,8 @@ Type constraints restrict the types that can be used for a generic type paramete
   through the single implementation that the resulting upcast selects
   (§7.1.4, §10.3.4); this does not make implementations a subtyping relation.
   It neither generalizes a local value binding
-  nor infers a type parameter's kind from an application such as `F T`: a
-  parameter that is applied is declared as `F _` (§7.1.6).
+  nor infers a type parameter's kind from an application such as `F T`, except
+  where a function applies its own parameter (§7.1.6).
 - Every ordinary type parameter has value-type kind: after substitution it
   denotes one fully bound type. All call-site type arguments must therefore
   resolve to concrete types. Where inference cannot bind every parameter,
@@ -392,7 +392,8 @@ Type constraints restrict the types that can be used for a generic type paramete
     The error of an indexed assignment that fails (§14.1.1) is the result when the union can hold any `Error`: `put([])` returns the `IndexError`. In a function that returns `?void` or `BadName | void` it is raised, as after an assignment in the middle of a body.
 - HKTs (type constructors as parameters):
   - V12 has two higher-kinded forms. A function or method may declare a
-    constructor parameter, `fn add_one<F _>(x: F i32) -> F i32` (§7.1.6).
+    constructor parameter, `fn add_one<F _>(x: F i32) -> F i32`, or show it by
+    its use alone (§7.1.6).
     An interface may have an explicit self pattern such as
     `for M _` (or a multi-parameter pattern containing additional `_`
     positions). The pattern binds `M` as a compile-time constructor within
@@ -407,11 +408,12 @@ Type constraints restrict the types that can be used for a generic type paramete
     until every parameter is bound. A parameterized alias such as
     `type Items T = Array T` is the ordinary way to produce concrete alias
     applications.
-  - An ordinary generic parameter, declared without `_`, cannot be applied
-    (`F T`), and a bare or partially applied constructor cannot be passed for
-    it. V12 has no first-class constructor values, constructor-valued fields,
-    constructor parameters that take constructors themselves (`<F (_ _)>`),
-    kind inference, or runtime constructor dictionaries.
+  - A parameter that a signature uses as a type of its own (`x: T`) cannot be
+    applied in it as well (`T i32`), and a bare or partially applied
+    constructor cannot be passed for it. V12 has no first-class constructor
+    values, constructor-valued fields, constructor parameters that take
+    constructors themselves (`<F (_ _)>`), or runtime constructor
+    dictionaries.
   - The only erased `_` value signatures are explicit host `extern`/kernel
     ABI declarations. They mark a deliberate dynamic host boundary and do not
     extend the source-language HKT system.
@@ -2877,8 +2879,7 @@ fn process(x: i32) -> String {
   m := eq("a")                     ## no expected type: EqMatcher String
   ```
 - Inference is invariant and rank-1. It binds ordinary parameters to concrete
-  types and constructor parameters to constructors (§7.1.6); it does not infer
-  that an ordinary parameter is a type constructor from syntax such as `F T`.
+  types and constructor parameters to constructors (§7.1.6).
 - Annotations in value positions must be concrete. To accept values of a polymorphic family (e.g., any `Array T`), introduce a generic parameter and use it in the annotation: `fn f<T>(xs: Array T) { ... }`.
 - When inference is insufficient or ambiguous, provide explicit generics: `identity<i64>(0)`.
 - It is a compile-time error to annotate parameters, locals, or fields with unbound type constructors (e.g., `Array`, `Map String _`).
@@ -2920,7 +2921,7 @@ Able infers function-level type parameters when the signature uses free type nam
 1.  Collect every type identifier used in the parameter list, return type, and `where` clause.
 2.  Remove identifiers that refer to known types in scope (structs, aliases, interfaces, type parameters from enclosing scopes, etc.). A single letter that names a type in scope is that type.
 3.  Any remaining identifiers of the short form are treated as inferred generic parameters. The compiler synthesizes a `<...>` list in lexical order of first appearance and applies the same constraint rules as if the parameters had been declared explicitly.
-    A name that is applied to arguments (`F i32`) is not inferred; it is declared as `<F _>` (§7.1.6), and the error says so.
+    One that is applied to arguments (`F i32`) is inferred as a constructor parameter with that many places, `<F _>` (§7.1.6).
 4.  Any other remaining identifier is a compile-time error, so that a misspelled type name never becomes a type parameter. A type parameter with a longer name must be declared: `fn first<Item>(xs: Array Item) -> ?Item`.
 
 The same rule holds wherever type parameters are inferred: in functions and methods, in the fields of a struct (§4.5.2), in the signatures of an interface and its self type pattern (§10.1.2), and in the targets and interface arguments of `methods`, `impl` and `derive` (§§9.1, 10.2.1, 10.2.6). Everywhere else, such as in union declarations, type aliases, lambdas, annotations and casts, every type name must be a type in scope or a declared type parameter, single letters included. Runtime-defined code (§6.10) follows the same rule; there a definition with an unknown type name fails with an `Error`.
@@ -2968,8 +2969,8 @@ interface Functor A for F _ {
 impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
 impl Functor A for Box   { fn fmap<B>(self: Box A, f: A -> B) -> Box B { Box { value: f(self.value) } } }
 
-fn add_one<F _>(x: F i32) -> F i32 where F: Functor { x.fmap { n => n + 1 } }
-fn lengths<F _>(x: F String) -> F i64 where F: Functor { x.fmap { s => s.len_chars() } }
+fn add_one(x: F i32) -> F i32 where F: Functor { x.fmap { n => n + 1 } }
+fn lengths(x: F String) -> F i64 where F: Functor { x.fmap { s => s.len_chars() } }
 
 add_one([1, 2, 3])          ## Array i32: [2, 3, 4]
 add_one(Box { value: 5 })   ## Box i32
@@ -2977,7 +2978,16 @@ lengths(["a", "bcd"])       ## Array i64: [1, 3]
 ## add_one(5)               ## error at this call: i32 has no open place for `F i32`
 ```
 
-**Declaration.** `F _` in the `<...>` list of a function or method, with one `_` for each open place (`<F _, M _ _, T>`). It is always declared; §7.1.5 does not infer it. In the signature and the body, `F` is applied to exactly that many types, and `F i32` is then a complete type like any other: the type of a parameter, a result, a local variable or an argument (`Array (F i32)`). `F` alone is no type of a value. Structs, unions, aliases and lambdas do not declare constructor parameters.
+**Declaration.** `F _` in the `<...>` list of a function or method, with one `_` for each open place (`<F _, M _ _, T>`). As with `<T>`, what the signature shows may be left out: the places, since `F i32` has one, and the whole declaration when the name has the short form (§7.1.5). These four mean the same:
+
+```able
+fn add_one<F _: Functor>(x: F i32) -> F i32 { ... }
+fn add_one<F: Functor>(x: F i32) -> F i32 { ... }
+fn add_one<F _>(x: F i32) -> F i32 where F: Functor { ... }
+fn add_one(x: F i32) -> F i32 where F: Functor { ... }
+```
+
+In the signature and the body, `F` is applied to the same number of types everywhere, and `F i32` is then a complete type like any other: the type of a parameter, a result, a local variable or an argument (`Array (F i32)`). `F` alone is no type of a value. Structs, unions, aliases and lambdas do not declare constructor parameters.
 
 **Finding `F`.** A call finds `F` as it finds other type arguments (§7.1.4), from the arguments first and then from the expected type:
 
@@ -2987,7 +2997,7 @@ lengths(["a", "bcd"])       ## Array i64: [1, 3]
 -   The shorthands `?T` and `!T`, unnamed unions, function types and types without arguments match no constructor parameter.
 -   It can be written out as well: `add_one<Array>([1, 2])`, `add_one<HashMap String>(ages)`.
 
-**Bounds.** `where F: Functor` (or `<F _: Functor>`) asks for an implementation of `Functor` for the constructor. The parameters of the interface that stand for the open places, its last ones, are left out; the others are written: `where F: Keyed String` for `interface Keyed K A for F _`. In the body, a value of type `F X` has the methods of the bounds, with `X` in the open place, so that `fmap` with a function `X -> Y` gives an `F Y`.
+**Bounds.** `where F: Functor`, or `F: Functor` in the `<...>` list (§4.1.5), asks for an implementation of `Functor` for the constructor. The parameters of the interface that stand for the open places, its last ones, are left out; the others are written: `where F: Keyed String` for `interface Keyed K A for F _`. In the body, a value of type `F X` has the methods of the bounds, with `X` in the open place, so that `fmap` with a function `X -> Y` gives an `F Y`.
 
 An implementation may ask something of the elements, as `impl Enumerable A for HashSet where A: Hash + Eq` does. That has to hold for each `F X` on which the function calls a method of the interface, and for each `F Y` that such a call gives. It is checked where `F` is known, and the error stands at the call that chose `F`: `key_lengths(a_hash_set)` names the element type that has no `Hash`. Other needs are bounds of their own: `where F: Functor, F i64: Display`.
 
@@ -2999,7 +3009,7 @@ interface Monad A for M _ {
   fn then<B>(self: M A, f: A -> M B) -> M B
 }
 
-fn sum_both<M _>(x: M i32, y: M i32) -> M i32 where M: Monad {
+fn sum_both(x: M i32, y: M i32) -> M i32 where M: Monad {
   x.then { a => y.then { b => M.pure(a + b) } }
 }
 sum_both([1, 2], [10, 20])   ## [11, 21, 12, 22]
@@ -5094,7 +5104,7 @@ Static methods defined within an interface (those not taking `self`) are called 
     numbers := Array.unit(5)              ## Array i32, from the argument
     bytes: Array u8 := Array.unit(5)      ## Array u8, from the expected type
     ```
-*   **Constructor parameter:** In a function with `<M _>` and `where M: Monad`, `M.pure(5)` is such a call on the constructor that the caller's argument fixed (§7.1.6).
+*   **Constructor parameter:** In a function with `where M: Monad`, where `M` stands for a container, `M.pure(5)` is such a call on the constructor that the caller's argument fixed (§7.1.6).
 *   **Disambiguation using Named Impls:** If multiple `impl` blocks could provide the static method (e.g., `Sum` and `Product` implementing `Monoid`), use the implementation name:
     ```able
     sum_id = Sum.id()       ## Calls static 'id' from 'Sum = impl Monoid for i32'
