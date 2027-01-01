@@ -1,0 +1,13 @@
+{
+  "description": "structs of one name from two packages are two types in unions, patterns and implementations",
+  "expect": {
+    "stdout": [
+      "map 1, score b",
+      "a place, a goal, a box of map, a box of score",
+      "1 b 1 b",
+      "3",
+      "[Point { x: 1 }, Point { name: b }]"
+    ],
+    "exit": 0
+  }
+}

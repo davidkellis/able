@@ -126,7 +126,7 @@ func substituteType(t Type, subst map[string]Type) Type {
 		for name, field := range v.Fields {
 			fields[name] = substituteType(field, subst)
 		}
-		return StructInstanceType{StructName: v.StructName, Fields: fields, Positional: substituteTypes(v.Positional, subst), TypeArgs: substituteTypes(v.TypeArgs, subst)}
+		return StructInstanceType{StructName: v.StructName, Package: v.Package, Fields: fields, Positional: substituteTypes(v.Positional, subst), TypeArgs: substituteTypes(v.TypeArgs, subst)}
 	}
 	return t
 }

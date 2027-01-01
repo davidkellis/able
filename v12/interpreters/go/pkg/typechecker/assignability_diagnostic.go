@@ -54,7 +54,7 @@ func sameInvariantConstructor(actual, expected Type) bool {
 		return ok && exactTypeEquivalent(actualType.Base, expectedType.Base)
 	case StructInstanceType:
 		expectedType, ok := expected.(StructInstanceType)
-		return ok && actualType.StructName == expectedType.StructName
+		return ok && sameStruct(actualType.StructName, actualType.Package, expectedType.StructName, expectedType.Package)
 	case UnionType:
 		expectedType, ok := expected.(UnionType)
 		return ok && actualType.UnionName != "" && actualType.UnionName == expectedType.UnionName

@@ -32,7 +32,7 @@ func expand(set *packageSet, outer, kernel Lookup, origins map[ast.Node]string, 
 		}
 		return err
 	}
-	if rule, err := checkRules(module); err != nil {
+	if rule, err := checkRules(module, moduleScope(module, outer)); err != nil {
 		return located(rule, err)
 	}
 	if place, err := set.tryRules(); err != nil {

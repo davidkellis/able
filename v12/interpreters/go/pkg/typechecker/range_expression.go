@@ -188,7 +188,7 @@ func integerRangeElement(t Type) (Type, bool) {
 		def, _ = value.Base.(StructType)
 		args = value.Arguments
 	case StructInstanceType:
-		def = StructType{StructName: value.StructName, Fields: value.Fields}
+		def = StructType{StructName: value.StructName, Package: value.Package, Fields: value.Fields}
 		args = value.TypeArgs
 	}
 	if def.StructName != "IntegerRange" || len(args) != 1 ||

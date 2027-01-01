@@ -220,7 +220,7 @@ func (c *Checker) structFieldPatternIrrefutable(env *Environment, field *ast.Str
 // in scope; normalizeSpecialType would drop them.
 func appliedStructDeclaration(typ Type) (StructType, bool) {
 	if instance, ok := typ.(StructInstanceType); ok && len(instance.Fields) > 0 {
-		return StructType{StructName: instance.StructName, Fields: instance.Fields}, true
+		return StructType{StructName: instance.StructName, Package: instance.Package, Fields: instance.Fields}, true
 	}
 	applied, ok := typ.(AppliedType)
 	if !ok {
@@ -242,7 +242,7 @@ func patternCoverageStruct(typ Type) (StructType, bool) {
 		return value, true
 	case StructInstanceType:
 		return StructType{
-			StructName: value.StructName,
+			StructName: value.StructName, Package: value.Package,
 			Fields:     value.Fields,
 			Positional: value.Positional,
 		}, true

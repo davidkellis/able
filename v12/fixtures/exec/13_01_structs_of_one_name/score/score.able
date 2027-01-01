@@ -1,0 +1,5 @@
+struct Point { name: String }
+struct Box T { inside: T }
+methods Point { fn show(self) { `score ${self.name}` } }
+fn make() { Point { name: "b" } }
+fn box() { Box { inside: 2 } }

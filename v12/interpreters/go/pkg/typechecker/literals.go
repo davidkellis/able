@@ -269,6 +269,8 @@ func (c *Checker) checkTypeCastExpression(env *Environment, expr *ast.TypeCastEx
 		note = "; write `char.from_code(n)`, a method of able.text.string"
 	case typeName(valueType) == "char" && isIntegerType(targetType):
 		note = "; write `c.code()`, a method of able.text.string"
+	case note == "":
+		note = c.sameSpellingNote(valueType, targetType)
 	}
 	diags = append(diags, Diagnostic{
 		Message: fmt.Sprintf("typechecker: cannot cast %s to %s%s", typeName(valueType), typeName(targetType), note),

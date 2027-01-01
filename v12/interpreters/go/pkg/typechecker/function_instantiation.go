@@ -243,9 +243,9 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 				return c.inferTypeArguments(special, actual, subst, node, index)
 			}
 		case AppliedType:
-			expName, expNamed := structName(exp.Base)
-			actName, actNamed := structName(act.Base)
-			if expNamed && actNamed && expName != actName {
+			_, expNamed := structName(exp.Base)
+			_, actNamed := structName(act.Base)
+			if expNamed && actNamed && !sameStructType(exp.Base, act.Base) {
 				return nil // arguments of different types do not correspond
 			}
 			var result []Diagnostic
@@ -259,15 +259,16 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 			}
 			return result
 		case StructInstanceType:
-			if name, ok := structName(exp.Base); ok && (act.StructName == "" || act.StructName == name) {
+			if name, ok := structName(exp.Base); ok && (act.StructName == "" || sameStructType(act, exp.Base)) {
 				if info, ok := c.structInfoFromType(exp.Base, name); ok {
 					return c.inferStructArguments(info, exp.Arguments, act, subst, node, index)
 				}
 			}
 		case StructType:
-			if name, ok := structName(exp.Base); ok && (act.StructName == "" || act.StructName == name) {
+			if name, ok := structName(exp.Base); ok && (act.StructName == "" || sameStructType(act, exp.Base)) {
 				instance := StructInstanceType{
 					StructName: act.StructName,
+					Package:    act.Package,
 					Fields:     act.Fields,
 					Positional: act.Positional,
 				}
@@ -516,7 +517,7 @@ func (c *Checker) lookupStructType(name string) (StructType, bool) {
 }
 
 func (c *Checker) inferStructArguments(info StructType, args []Type, actual StructInstanceType, subst map[string]Type, node ast.Node, index int) []Diagnostic {
-	if info.StructName != "" && actual.StructName != "" && info.StructName != actual.StructName {
+	if info.StructName != "" && actual.StructName != "" && !sameStructType(info, actual) {
 		return nil
 	}
 	if len(args) > 0 && len(args) == len(actual.TypeArgs) && !slices.ContainsFunc(actual.TypeArgs, containsUnknownType) {

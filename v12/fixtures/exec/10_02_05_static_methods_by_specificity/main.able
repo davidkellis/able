@@ -1,0 +1,37 @@
+package main
+
+## The most specific implementation also gives the static methods (spec 10.2.5).
+interface Number for T {}
+interface Text for T {}
+impl Number for i32 {}
+impl Text for String {}
+
+interface Kind for T { fn kind() -> String { "anything" } }
+impl Kind for T {}
+impl Kind for T where T: Number { fn kind() -> String { "a number" } }
+impl Kind for T where T: Text { fn kind() -> String { "a text" } }
+impl Kind for Array T { fn kind() -> String { "an array" } }
+impl Kind for Array (Array T) { fn kind() -> String { "a table" } }
+
+type Names = Array String
+type Table = Array (Array i32)
+
+fn kind_of<T: Kind>(value: T) -> String { T.kind() }
+
+interface Describe for T { fn describe() -> String }
+derive rule Describe for struct T where each field: Kind {
+  fn describe() -> String {
+    out := ""
+    each field in T { out = `${out}${field.name}: ${field.Type.kind()}; ` }
+    out
+  }
+}
+struct Row { id: i32, name: String, tags: Array String, done: bool }
+derive Describe for Row
+
+fn main() {
+  print(`${i32.kind()}, ${String.kind()}, ${bool.kind()}`)
+  print(`${Names.kind()}, ${Table.kind()}`)
+  print(`${kind_of(1)}, ${kind_of("s")}, ${kind_of(true)}, ${kind_of([1])}, ${kind_of([[1]])}`)
+  print(Row.describe())
+}

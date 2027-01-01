@@ -44,9 +44,7 @@ func (c *Checker) castMemberMatches(member, component Type) bool {
 	// Applications of one generic type match when their arguments may overlap.
 	if left, ok := member.(AppliedType); ok {
 		if right, ok := component.(AppliedType); ok && len(left.Arguments) == len(right.Arguments) {
-			leftName, leftOK := structName(left.Base)
-			rightName, rightOK := structName(right.Base)
-			if leftOK && rightOK && leftName == rightName {
+			if sameStructType(left.Base, right.Base) {
 				for i := range left.Arguments {
 					if !c.typesMayOverlap(left.Arguments[i], right.Arguments[i]) {
 						return false

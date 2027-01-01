@@ -25,7 +25,7 @@ func literalStructInstance(declaration Type, args []Type) (StructInstanceType, b
 			for index, field := range typ.Positional {
 				positional[index] = substituteType(field, bound)
 			}
-			return StructInstanceType{StructName: typ.StructName, TypeArgs: args, Fields: fields, Positional: positional}, true
+			return StructInstanceType{StructName: typ.StructName, Package: typ.Package, TypeArgs: args, Fields: fields, Positional: positional}, true
 		default:
 			return StructInstanceType{}, false
 		}

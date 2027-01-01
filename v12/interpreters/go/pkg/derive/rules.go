@@ -62,7 +62,7 @@ func moduleRules(module *ast.Module) []*ast.DeriveRuleDefinition {
 
 // checkRules checks what can be said about the rules of a package without a
 // struct. The error belongs to the returned rule.
-func checkRules(module *ast.Module) (*ast.DeriveRuleDefinition, error) {
+func checkRules(module *ast.Module, lookup Lookup) (*ast.DeriveRuleDefinition, error) {
 	seen := map[string]bool{}
 	for _, rule := range moduleRules(module) {
 		name := rule.InterfaceName.Name
@@ -93,6 +93,15 @@ func checkRules(module *ast.Module) (*ast.DeriveRuleDefinition, error) {
 				return rule, fmt.Errorf("%s is not a method of %s", method.ID.Name, name)
 			}
 		}
+		for index, bound := range slices.Concat(rule.FieldBounds, rule.SingleBounds) {
+			part := "fields"
+			if rule.IsUnion || index >= len(rule.FieldBounds) {
+				part = "members"
+			}
+			if base, _ := namedType(bound); !mayNameInterface(base, lookup) {
+				return rule, fmt.Errorf("the derive rule of %s asks its %s for %s, which is not an interface", name, part, ast.TypeLabel(bound))
+			}
+		}
 		names := map[string]bool{rule.Parameter.Name: true}
 		if rule.KindField != nil {
 			names[rule.KindField.Name] = true
@@ -106,6 +115,16 @@ func checkRules(module *ast.Module) (*ast.DeriveRuleDefinition, error) {
 		}
 	}
 	return nil, nil
+}
+
+// mayNameInterface reports a name that is an interface or that nothing here
+// declares: the checker knows more about such a name.
+func mayNameInterface(name string, lookup Lookup) bool {
+	if derivedInterface(name, lookup) != nil {
+		return true
+	}
+	declaration, _ := lookup(name)
+	return declaration == nil && !knownName(name)
 }
 
 // noRuleError explains why an interface cannot be derived.

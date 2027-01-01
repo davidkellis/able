@@ -67,6 +67,7 @@ type WhereConstraintSpec struct {
 
 type StructType struct {
 	StructName string
+	Package    string // that declares it; empty where only the name is known
 	TypeParams []GenericParamSpec
 	Fields     map[string]Type
 	Positional []Type
@@ -79,9 +80,23 @@ func (s StructType) Name() string { return "Struct:" + s.StructName }
 
 type StructInstanceType struct {
 	StructName string
+	Package    string // as in StructType
 	Fields     map[string]Type
 	Positional []Type
 	TypeArgs   []Type
+}
+
+// sameStruct compares two structs by name and by the package that declares
+// them, where both are known.
+func sameStruct(name, pkg, otherName, otherPkg string) bool {
+	return name == otherName && (pkg == otherPkg || pkg == "" || otherPkg == "")
+}
+
+// sameStructType reports types of one struct, whatever their arguments.
+func sameStructType(a, b Type) bool {
+	name, pkg, ok := structIdentity(a)
+	otherName, otherPkg, otherOK := structIdentity(b)
+	return ok && otherOK && sameStruct(name, pkg, otherName, otherPkg)
 }
 
 func (s StructInstanceType) Name() string { return "StructInstance:" + s.StructName }

@@ -1,0 +1,30 @@
+import app.map
+import app.score
+import app.map.{Point::Place}
+import app.score.{Point::Goal}
+
+## Structs of one name from two packages are two types.
+union Either = Place | Goal
+
+interface Say for T { fn say(self: Self) -> String }
+impl Say for map.Point { fn say(self: Self) -> String { "a place" } }
+impl Say for score.Point { fn say(self: Self) -> String { "a goal" } }
+impl Say for map.Box T { fn say(self: Self) -> String { "a box of map" } }
+impl Say for score.Box T { fn say(self: Self) -> String { "a box of score" } }
+
+fn say<T: Say>(x: T) { x.say() }
+fn which(p: map.Point | score.Point) {
+  p match { case p: score.Point => p.name, case p: map.Point => `${p.x}` }
+}
+fn either(p: Either) { p match { case p: Place => `${p.x}`, case p: Goal => p.name } }
+fn opened(b: map.Box i32 | score.Box i32) {
+  b match { case b: map.Box i32 => b.value, case b: score.Box i32 => b.inside }
+}
+
+fn main() {
+  print(`${map.make().show()}, ${score.make().show()}`)
+  print(`${map.make().say()}, ${say(score.make())}, ${map.box().say()}, ${say(score.box())}`)
+  print(`${which(map.make())} ${which(score.make())} ${either(map.make())} ${either(score.make())}`)
+  print(opened(map.box()) + opened(score.box()))
+  print([map.make(), score.make()])
+}

@@ -99,7 +99,7 @@ func declaredField(info StructType, member ast.Node) Type {
 
 func structInstance(info StructType, arguments []Type) StructInstanceType {
 	filled := instantiateStructFields(info, arguments)
-	return StructInstanceType{StructName: info.StructName, Fields: filled.Fields, Positional: filled.Positional, TypeArgs: arguments}
+	return StructInstanceType{StructName: info.StructName, Package: info.Package, Fields: filled.Fields, Positional: filled.Positional, TypeArgs: arguments}
 }
 
 // narrowPlace gives the place the type narrowed, and the local the one that

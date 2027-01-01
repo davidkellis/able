@@ -1,0 +1,12 @@
+{
+  "description": "a struct is no struct of the same name from another package",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/13_01_structs_of_one_name_diag/main.able:5:24 typechecker: function 'give' body returns Point, expected Point: `Point` is the struct of app.score in the first and that of app.map in the second",
+      "typechecker: v12/fixtures/exec/13_01_structs_of_one_name_diag/main.able:8:14 typechecker: argument 1 has type Point, expected Point: `Point` is the struct of app.score in the first and that of app.map in the second",
+      "typechecker: v12/fixtures/exec/13_01_structs_of_one_name_diag/main.able:9:3 typechecker: a value of type Point can never have type Point (spec 5.2.8): `Point` is the struct of app.score in the first and that of app.map in the second",
+      "typechecker: v12/fixtures/exec/13_01_structs_of_one_name_diag/main.able:10:8 typechecker: cannot cast Point to Point: `Point` is the struct of app.score in the first and that of app.map in the second",
+      "typechecker: v12/fixtures/exec/13_01_structs_of_one_name_diag/main.able:11:29 typechecker: pattern can never match a value of type Point"
+    ]
+  }
+}

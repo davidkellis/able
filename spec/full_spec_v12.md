@@ -4644,6 +4644,7 @@ When multiple `impl` blocks could apply to a given type and interface, Able uses
 **Applicability set**
 - Consider only the *implicit* impls for `(Interface, TargetType)` that unify with the receiver type (including generic substitutions): the unnamed impls in scope (§13.5), and named impls designated by a `using` declaration in scope (which hide the unnamed impls they overlap, §10.3.5).
 - Named impls are otherwise chosen only by explicit qualification (§10.3.3) or a `using` clause (§10.3.5).
+- The same rules choose a static method: with `impl Make for T` and `impl Make for Array T`, `(Array String).make()`, a `T.make()` where `T` is `Array String`, and `field.Type.make()` in a derive rule are those of `Array T`.
 - An implementation for a union, whether the union has a name or is written `A | B`, is one for values whose static type is that union (the order of the members does not matter). It serves neither a value whose type is one of the members nor a smaller union: a `Dog` may belong to several unions, each with an implementation of its own. Give the value the union's type, or implement the interface for the member. The other direction is §10.2.8.
   ```able
   union Pet = Cat | Dog
@@ -6535,6 +6536,7 @@ Packages form a tree of namespaces rooted at the name of the library, and the hi
     -   It is one plain name of letters, digits, `_` and `-` that does not start with a digit and is not a reserved word. A dot in it is an error: dots separate the parts of a package name, so a project is called `shop_tools` and not `shop.tools`. The keys under `dependencies` are such names too.
 *   **Unqualified Names**: All individual package name segments (directory names, names declared with `package`) must be valid identifiers.
 *   **Qualified Names**: Package paths are composed of segments delimited by periods (`.`), e.g., `root_package.sub_dir.module_name`.
+*   **Types of one name**: a type belongs to the package that declares it. `map.Point` and `score.Point` are two types, each with its own methods and implementations; `map.Point | score.Point` has both as members.
 *   **Directory Mapping**: Directory names containing source files are part of the package path. Hyphens (`-`) in directory names are treated as underscores (`_`) when used in the package path. Example: A directory `my-utils` becomes `my_utils` in the package path.
     -   Imports use the mapped identifier form. For a directory `my-utils`, write `import my_utils;` (not `import my-pkg;`).
 *   **Source directory**: when a directory `src` lies beside `package.yml`, package names start in it: `src/store/item.able` belongs to `inventory.store`, just as `store/item.able` does in a project without `src`. Only that directory is left out of names; a `src` further down (`tools/src`) is a segment like any other, and so is one without a `package.yml` beside it.
