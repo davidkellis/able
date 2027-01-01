@@ -81,6 +81,9 @@ func (g *gen) adoptLiteral(expr ast.Expression, typ valType) {
 		if g.adoptedLiterals == nil {
 			g.adoptedLiterals = map[ast.Expression]valType{}
 		}
+		if known, ok := g.adoptedLiterals[expr]; !ok || !known.same(typ) {
+			g.typeChanges++
+		}
 		g.adoptedLiterals[expr] = typ
 	case *ast.UnaryExpression:
 		g.adoptLiteral(n.Operand, typ)

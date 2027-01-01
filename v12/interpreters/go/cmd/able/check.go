@@ -157,5 +157,9 @@ func reportLoadError(err error) {
 		fmt.Fprintln(os.Stderr, driver.DescribeParserDiagnostic(parseErr.Diagnostic))
 		return
 	}
+	if strings.HasPrefix(err.Error(), "typechecker: ") { // a derive that cannot be expanded
+		fmt.Fprintln(os.Stderr, err)
+		return
+	}
 	fmt.Fprintf(os.Stderr, "failed to load program: %v\n", err)
 }

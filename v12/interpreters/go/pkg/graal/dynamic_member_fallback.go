@@ -68,7 +68,7 @@ func (g *gen) openMemberCall(expr ast.Expression) (*openMemberCallPlan, error) {
 		if err != nil {
 			return nil, nil
 		}
-		foreign = g.foreignReceiver(g.dynamicOperatorType(value), name.Name)
+		foreign = g.foreignReceiver(g.dynamicOperatorType(value), name.Name) && !g.declaredMember(value, member, call)
 		if !foreign && !g.openFieldReceiver(value) {
 			return nil, nil
 		}

@@ -1,0 +1,17 @@
+{
+  "description": "A second unnamed implementation for a primitive is refused",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/14_01_02_second_implementation_for_a_primitive_diag/main.able:4:1 typechecker: String comes with an implementation of Eq and can have no other unnamed one; give yours a name, `Mine = impl Eq for String { ... }`, and choose it with `using Mine` (spec 14.1.2)",
+      "typechecker: v12/fixtures/exec/14_01_02_second_implementation_for_a_primitive_diag/main.able:5:1 typechecker: i32 comes with an implementation of Hash and can have no other unnamed one; give yours a name, `Mine = impl Hash for i32 { ... }`, and choose it with `using Mine` (spec 14.1.2)",
+      "typechecker: v12/fixtures/exec/14_01_02_second_implementation_for_a_primitive_diag/main.able:6:1 typechecker: bool comes with an implementation of Display and can have no other unnamed one; give yours a name, `Mine = impl Display for bool { ... }`, and choose it with `using Mine` (spec 14.1.2)",
+      "typechecker: v12/fixtures/exec/14_01_02_second_implementation_for_a_primitive_diag/main.able:7:1 typechecker: char comes with an implementation of Clone and can have no other unnamed one; give yours a name, `Mine = impl Clone for char { ... }`, and choose it with `using Mine` (spec 14.1.2)",
+      "typechecker: v12/fixtures/exec/14_01_02_second_implementation_for_a_primitive_diag/main.able:8:1 typechecker: i64 comes with an implementation of Default and can have no other unnamed one; give yours a name, `Mine = impl Default for i64 { ... }`, and choose it with `using Mine` (spec 14.1.2)",
+      "typechecker: v12/fixtures/exec/14_01_02_second_implementation_for_a_primitive_diag/main.able:9:1 typechecker: String comes with an implementation of PartialOrd and can have no other unnamed one; give yours a name, `Mine = impl PartialOrd String for String { ... }`, and choose it with `using Mine` (spec 14.1.2)",
+      "typechecker: v12/fixtures/exec/14_01_02_second_implementation_for_a_primitive_diag/main.able:10:1 typechecker: bool comes with an implementation of Ord and can have no other unnamed one; give yours a name, `Mine = impl Ord for bool { ... }`, and choose it with `using Mine` (spec 14.1.2)",
+      "typechecker: v12/fixtures/exec/14_01_02_second_implementation_for_a_primitive_diag/main.able:11:1 typechecker: nil comes with an implementation of Clone and can have no other unnamed one; give yours a name, `Mine = impl Clone for nil { ... }`, and choose it with `using Mine` (spec 14.1.2)",
+      "typechecker: v12/fixtures/exec/14_01_02_second_implementation_for_a_primitive_diag/main.able:12:1 typechecker: IoHandle comes with an implementation of Display and can have no other unnamed one; give yours a name, `Mine = impl Display for IoHandle { ... }`, and choose it with `using Mine` (spec 14.1.2)",
+      "typechecker: v12/fixtures/exec/14_01_02_second_implementation_for_a_primitive_diag/main.able:13:1 typechecker: i32 comes with an implementation of Add and can have no other unnamed one; give yours a name, `Mine = impl Add i32 i32 for i32 { ... }`, and choose it with `using Mine` (spec 14.1.2)"
+    ]
+  }
+}

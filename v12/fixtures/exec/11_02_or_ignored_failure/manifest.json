@@ -1,0 +1,16 @@
+{
+  "description": "spec 11.2.4: or { _ => ... } ignores the failure, with one line, several or none",
+  "expect": {
+    "stdout": [
+      "0",
+      "5",
+      "nothing loaded",
+      "21",
+      "3",
+      "index 7 out of bounds for length 0",
+      "[0, 0]",
+      "4"
+    ],
+    "exit": 0
+  }
+}

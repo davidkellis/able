@@ -118,11 +118,11 @@ fn type_examples(arr: Array i32, pair: (i32, String), cb: (i32, String) -> ?Resu
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -239,11 +239,11 @@ fn generic_where<T, U>(value: T, other: U) -> bool where T: Display + Clone, U: 
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression

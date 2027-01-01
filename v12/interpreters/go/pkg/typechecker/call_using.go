@@ -8,6 +8,10 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
+// severalSelections begins the reason why a `using` clause that names two
+// implementations for one requirement is refused.
+const severalSelections = "`using` is ambiguous here: "
+
 type callUsingSelection struct {
 	name *ast.Identifier
 	impl *ImplementationSpec
@@ -210,7 +214,7 @@ func (c *Checker) selectedCallImplementation(subject Type, iface InterfaceType, 
 			continue
 		}
 		if chosen >= 0 {
-			return true, false, fmt.Sprintf("%s and %s both match the same using obligation", ctx.selections[chosen].name.Name, selection.name.Name)
+			return true, false, fmt.Sprintf("%s%s and %s both implement %s for %s; name one of them after `using`", severalSelections, ctx.selections[chosen].name.Name, selection.name.Name, iface.InterfaceName, typeName(subject))
 		}
 		chosen = index
 		constraints = substituteObligations(populateObligationSubjects(spec.Obligations, subject), bindings)

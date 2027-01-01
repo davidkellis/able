@@ -61,6 +61,9 @@ func typeFits(from, to Type) bool {
 			return true
 		}
 	}
+	if ambiguousLiteralUnion(from, to) {
+		return false
+	}
 	if literalAssignableTo(from, to) {
 		return true
 	}
@@ -295,34 +298,6 @@ func literalAssignableTo(from, to Type) bool {
 	return true
 }
 
-// ambiguousLiteralUnion reports a union of several number types of which none
-// takes an i32: `1` may be either number of `u8 | u16`.
-func ambiguousLiteralUnion(from, to Type) bool {
-	if !isPendingIntegerLiteral(from) {
-		return false
-	}
-	members, union := unionInferenceMembers(to)
-	if !union {
-		return false
-	}
-	integers, floats := 0, 0
-	for _, member := range members {
-		switch member := normalizeSpecialType(member).(type) {
-		case IntegerType:
-			if integerRangeWithin("i32", member.Suffix) {
-				return false
-			}
-			integers++
-		case FloatType:
-			floats++
-		case PrimitiveType, StructType, StructInstanceType, ArrayType:
-		default:
-			return false // a nested union, an interface or a type parameter
-		}
-	}
-	return integers > 1 || integers == 0 && floats > 1
-}
-
 func integerRangeWithin(sourceSuffix, targetSuffix string) bool {
 	sourceBounds, ok := integerBounds[sourceSuffix]
 	if !ok {
@@ -341,6 +316,12 @@ func literalMismatchMessage(from, to Type) (string, bool) {
 	}
 	from = normalizeSpecialType(from)
 	to = normalizeSpecialType(to)
+	if isPendingIntegerLiteral(from) {
+		value := from.(IntegerType).Literal
+		if numbers := ambiguousNumbers(to, value); len(numbers) != 0 {
+			return ambiguousNumberMessage(numbers, value), true
+		}
+	}
 	switch actual := from.(type) {
 	case ArrayType:
 		if expected, ok := to.(ArrayType); ok {

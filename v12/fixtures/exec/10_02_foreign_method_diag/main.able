@@ -1,0 +1,20 @@
+## An implementation defines the methods of its interface and no others.
+interface Greet for T {
+  fn hello(self: Self) -> String
+  fn bye(self: Self) -> String { "bye" }
+}
+
+struct Cat {}
+struct Dog {}
+
+impl Greet for Cat {
+  fn hello(self: Self) -> String { "miau" }
+  fn purr(self: Self) -> String { "rrr" }
+}
+
+impl Greet for Dog {
+  fn hello(self: Self) -> String { "wau" }
+  fn byes(self: Self) -> String { "wuff" }
+}
+
+fn main() { print(Cat {}.hello()) }

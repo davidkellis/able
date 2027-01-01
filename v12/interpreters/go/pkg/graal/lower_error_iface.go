@@ -60,6 +60,9 @@ func collectErrorImpls(filename string, module *ast.Module, structs map[string]*
 			continue // a named implementation is selected with `using` or its name
 		}
 		iface := ifaceNamed(impl.InterfaceName.Name, ifaces, structs)
+		if valueErrorTarget(impl.TargetType, len(impl.GenericParams) > 0, structs, ifaces) {
+			continue // see collectUserImpls
+		}
 		if iface != nil && iface.className == errorClass {
 			impls = append(impls, impl)
 		} else if part := errorPart(impl, iface, structs, ifaces); part != nil {
@@ -91,6 +94,7 @@ func collectErrorImpls(filename string, module *ast.Module, structs map[string]*
 			layout = structs[name]
 		}
 		if target.kind != kindStruct || layout == nil {
+			kernelRequired = kernelRequired || compilingWithoutKernel // for NamedError
 			return nil, fmt.Errorf("%s:%d: impl Error needs a struct target", filename, lineOf(impl))
 		}
 		if index >= separate && layout.implementsError {

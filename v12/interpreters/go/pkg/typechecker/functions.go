@@ -476,7 +476,7 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 	if len(typeParams) != 0 {
 		fnType.Obligations = obligationsFromSpecs("lambda", typeParams, whereSpecs, expr)
 	}
-	c.infer.set(expr, fnType)
+	c.infer.set(expr, c.withoutForeignInputs(expr, fnType))
 	return diags, fnType
 }
 

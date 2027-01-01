@@ -1,0 +1,7 @@
+## A String has bytes, characters and graphemes: a loop says which.
+import able.text.string
+
+fn main() {
+  for c in "ab" { print(c) }
+  for c in "ab".chars() { print(c) }
+}

@@ -1,0 +1,71 @@
+## §10.2, §11: errors of other types behind `raise`, `!T`, `rescue`, casts and interfaces built on Error.
+import able.collections.hash_map.{HashMap}
+struct E1 { n: i32 }
+impl Error for E1 { fn message(self: Self) -> String { `e1 ${self.n}` } }
+struct E2 {}
+union U = E1 | E2 | String
+impl Error for U { fn message(self: Self) -> String { "u" } }
+interface Problem for T: Error { fn code(self: Self) -> i32 }
+impl Problem for bool { fn code(self: Self) -> i32 { if self { 1 } else { 0 } } fn message(self: Self) -> String { `bool ${self}` } }
+impl Error for (i32 -> i32) { fn message(self: Self) -> String { `fn ${self(1)}` } }
+impl Error for HashMap String i32 { fn message(self: Self) -> String { `map ${self.size()}` } }
+impl Error for char { fn message(self: Self) -> String { `char ${self}` } }
+impl Error for f64 { fn message(self: Self) -> String { `f64 ${self}` } }
+impl Error for bool { fn message(self: Self) -> String { `bool ${self}` } }
+union Opt T = None1 | T
+struct None1
+impl<T: Display> Error for Opt T { fn message(self: Self) -> String { self match { case None1 => "none", case v: T => `some ${v}` } } }
+
+fn f(n: i32) -> !void {
+  u: U := E1 { n: 3 }
+  o: Opt i32 := 5
+  n match {
+    case 0 => { raise u },
+    case 1 => { return u },
+    case 2 => { raise true },
+    case 3 => { raise { x: i32 => x + 1 } },
+    case 4 => { raise #{ "a": 1 } },
+    case 5 => { return 'x' },
+    case 6 => { return 2.5 },
+    case 7 => { return o },
+    case 8 => { raise o },
+    case _ => {}
+  }
+}
+fn many() -> !i32 { xs: Array (!i32) := [1, 'c', 2.5, E1 { n: 2 }]; for x in xs { x! }; 0 }
+fn main() {
+  for i in 0..9 { r := f(i) rescue { case e => e }; print(r match { case e: Error => `${i}: ${e.message()}`, case _: void => "void" }) }
+  (f(0) rescue { case E1 { n } => { print(n) } }) match { case _ => {} }
+  (f(0) rescue { case e: E1 => { print(e.n) } }) match { case _ => {} }
+  (f(1)) match { case e: E1 => print(e.n), case _ => print("no") }
+  (f(1)) match { case E1 { n } => print(n), case _ => print("no") }
+  (f(6)) match { case x: f64 => print(x * 2.0), case _ => print("no") }
+  (f(7)) match { case x: Opt i32 => print("opt"), case _ => print("no") }
+  print(many() match { case e: Error => e.message(), case n: i32 => "n" })
+  e: ?Error := 'z'
+  print(e match { case x: Error => x.message(), case nil => "nil" })
+  p: Problem := true
+  print(p.code()); print(p.message()); q: Error := p; print(q.message())
+  w: Error := 'z'
+  d := w as char
+  print(d)
+  print(w as? f64)
+  x: U := "s"
+  y: Error := x
+  print(y match { case s: String => s, case _ => "no" })
+  print(y.value)
+  tasks := [spawn { raise 'q'; 1 }]
+  extra()
+  print(tasks.get(0)!!.value() match { case e: Error => e.message(), case n: i32 => "n" })
+}
+impl Problem for u8 { fn code(self: Self) -> i32 { self as i32 } fn message(self: Self) -> String { `u8 ${self}` } }
+fn extra() {
+  p: Problem := 7_u8
+  print(p.message()); q: Error := p; print(q.message())
+  print(p match { case e: Error => `E ${e.message()}` })
+  print(do { raise p } rescue { case n: u8 => n, case _ => 0 })
+  code := do { raise 8_u8 } rescue { case p: Problem => p.code(), case _ => 0 }
+  print(code)
+  xs: Array Problem := [true, 7_u8]
+  for x in xs { print(`${x}`) }
+}

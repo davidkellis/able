@@ -56,7 +56,7 @@ func (g *gen) emitCheckedInterfaceCast(got, target valType, at ast.Node) error {
 			next := g.fresh("cast_next_type")
 			g.a.aload(g.scratchObj)
 			if got.class == errorClass {
-				g.a.instanceof(value.class)
+				g.testErrorHolds(value)
 			} else {
 				g.a.checkcast(interfaceViewClass)
 				g.a.invokeInterface(interfaceViewClass, "$typeIdentity", "()Ljava/lang/String;")
@@ -68,6 +68,8 @@ func (g *gen) emitCheckedInterfaceCast(got, target valType, at ast.Node) error {
 			if got.class != errorClass {
 				g.a.checkcast(interfaceViewClass)
 				g.a.invokeInterface(interfaceViewClass, "$payload", "()Ljava/lang/Object;")
+			} else if valueErrorImpls {
+				g.emitHeldByError()
 			}
 			if message := g.ambiguousCast(value, target); message != "" {
 				g.a.popCat1()
@@ -113,6 +115,8 @@ func (g *gen) emitErrorPayloadCast(got, target valType, at ast.Node) error {
 	if got.kind == kindInterface && got.class != errorClass {
 		g.a.checkcast(interfaceViewClass)
 		g.a.invokeInterface(interfaceViewClass, "$payload", "()Ljava/lang/Object;")
+	} else if got.kind == kindInterface && valueErrorImpls {
+		g.emitHeldByError()
 	}
 	g.a.astore(g.scratchObj, "java/lang/Object")
 	prefix := append([]vinfo(nil), g.a.stack...)

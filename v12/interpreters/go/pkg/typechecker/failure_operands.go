@@ -16,7 +16,7 @@ func (c *Checker) checkRaisedType(stmt *ast.RaiseStatement, raised Type) []Diagn
 }
 
 func (c *Checker) alwaysError(t Type, active map[string]bool) bool {
-	members, open := failureMembers(t)
+	members, open := c.failureMembers(t)
 	if open {
 		return true
 	}
@@ -134,7 +134,7 @@ func (c *Checker) declaredFailures(operand Type) (hasNil, hasError, parameter, o
 	active := map[string]bool{}
 	var visit func(Type)
 	visit = func(t Type) {
-		members, unknown := failureMembers(t)
+		members, unknown := c.failureMembers(t)
 		switch {
 		case unknown:
 			open = true
@@ -173,7 +173,7 @@ func (c *Checker) noteDeclaredFailures(site ast.Node, operand Type) {
 }
 
 func (c *Checker) mayFail(t Type, active map[string]bool) bool {
-	members, open := failureMembers(t)
+	members, open := c.failureMembers(t)
 	if open {
 		return true
 	}
@@ -190,6 +190,34 @@ func (c *Checker) mayFail(t Type, active map[string]bool) bool {
 		}
 	}
 	return false
+}
+
+// failureMembers lists the members that decide whether a value of type t is a
+// failure. A union with an implementation of Error of its own is one as a
+// whole, whatever it holds.
+func (c *Checker) failureMembers(t Type) (members []Type, open bool) {
+	if c.unionIsError(t) {
+		return nil, false
+	}
+	return failureMembers(t)
+}
+
+func (c *Checker) unionIsError(t Type) bool {
+	t = normalizeSpecialType(expandAliasForUnion(t))
+	if applied, ok := t.(AppliedType); ok {
+		if _, union := applied.Base.(UnionType); !union {
+			return false
+		}
+	} else if _, union := t.(UnionType); !union {
+		if literal, written := t.(UnionLiteralType); !written || len(literal.Members) == 0 {
+			return false
+		}
+	}
+	if _, outcome := resultSuccessType(t); outcome {
+		return false
+	}
+	implemented, _ := c.typeImplementsInterface(t, InterfaceType{InterfaceName: "Error"}, nil)
+	return implemented
 }
 
 // failureMembers lists the members of an option, result or union; open means

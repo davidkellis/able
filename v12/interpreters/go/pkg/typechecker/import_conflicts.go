@@ -76,6 +76,27 @@ func (pc *ProgramChecker) importConflictDiagnostics(module *ast.Module, pkgName 
 	return diags
 }
 
+// exportConflict reports a name that a package publishes with two
+// definitions, at the second `export` (spec 13.4). first and second are where
+// the package has them from, with their types.
+func (pc *ProgramChecker) exportConflict(pkgName string, first, second explicitImport, firstType, secondType Type, node ast.Node) *Diagnostic {
+	one, other := pc.definitionOf(first, nil), pc.definitionOf(second, nil)
+	if one == other {
+		return nil
+	}
+	if sameType(firstType, secondType) {
+		_, firstAlias := firstType.(AliasType)
+		_, secondAlias := secondType.(AliasType)
+		if firstAlias || secondAlias || isNamedImplementationNamespaceType(firstType) {
+			return nil // two names of one type (spec 4.7)
+		}
+	}
+	return &Diagnostic{
+		Message: fmt.Sprintf("typechecker: package '%s' exports '%s' twice, from '%s' and from '%s'; rename one of them, or export the names of '%s' singly (`import %s.{name}`, `export name`)", pkgName, second.symbol, one.pkg, other.pkg, second.pkg, second.pkg),
+		Node:    node,
+	}
+}
+
 // differentDefinitions reports two known symbols that are not one definition
 // reached along two paths. Named implementations have their own diagnostic.
 func (pc *ProgramChecker) differentDefinitions(a, b explicitImport) bool {

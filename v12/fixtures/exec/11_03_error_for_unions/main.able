@@ -1,0 +1,32 @@
+## §11: a union with its own implementation of Error is an error as a whole, as `A | B` or with members that are errors.
+struct A { n: i32 }
+struct B {}
+union AB = A | B
+impl Error for AB { fn message(self: Self) -> String { "ab" } }
+union CD = C | D
+struct C {}
+struct D {}
+impl Error for C { fn message(self: Self) -> String { "c" } }
+impl Error for D { fn message(self: Self) -> String { "d" } }
+impl Error for CD { fn message(self: Self) -> String { "cd" } }
+impl Error for (String | char) { fn message(self: Self) -> String { "sc" } }
+fn f(n: i32) -> !i32 { x: CD := C; if n == 0 { return x }; if n == 1 { return C }; s: String | char := 'c'; if n == 2 { return s }; n }
+fn main() {
+  a: AB := A { n: 3 }
+  e: Error := a
+  b := e as A
+  print(b.n)
+  print((e as? B) match { case nil => "nil", case _ => "b" })
+  for i in 0..4 { print(f(i) match { case e: Error => e.message(), case n: i32 => `${n}` }) }
+  r: !AB := a
+  print(r or { e => e.message() })
+  q: ?AB := a
+  print(q match { case nil => "nil", case v: AB => v.message() })
+  print(a match { case e: Error => e.message(), case _ => "no" })
+  c: CD := C
+  print(c match { case e: Error => e.message() })
+  print(`${c}`)
+  xs: Array Error := [a, c, C]
+  for x in xs { print(x.message()) }
+  a!
+}

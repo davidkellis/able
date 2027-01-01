@@ -1,0 +1,20 @@
+{
+  "description": "loaded code takes an array as an interface and matches it as an array type",
+  "expect": {
+    "stdout": [
+      "[1]",
+      "[1]",
+      "[[1.5]]",
+      "[7]",
+      "i32 1",
+      "String",
+      "other",
+      "array",
+      "array",
+      "array",
+      "Parameter type mismatch for 'v': expected Display, got Array Point",
+      "true"
+    ],
+    "exit": 0
+  }
+}

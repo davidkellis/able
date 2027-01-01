@@ -1,0 +1,10 @@
+## The value of a declaration does not see the new name: it reads the one of an
+## outer scope, or none (spec 5.1). A function that calls itself is an `fn`.
+fn next(x: i32) -> i32 { x + 1 }
+
+fn main() {
+  count := count + 1
+  down := { n: i32 => if n == 0 { 0 } else { down(n - 1) } }
+  next := next(1)
+  print(next)
+}

@@ -768,7 +768,7 @@ func bindTypeExpr(t ast.TypeExpression, got valType, bound map[string]valType, i
 				return nil // converted when the call happens
 			}
 			if !prev.same(got) && !typeImplementsClass(got, prev.class, structs) {
-				return fmt.Errorf("type parameter %s has conflicting types", name)
+				return fmt.Errorf("type parameter %s is %s by one argument and %s by another; write the type of a literal, as in `0_i64`, or the type arguments, `f<...>(...)`", name, prev, got)
 			}
 			if conflictingTypeEvidence(prev, got) {
 				return fmt.Errorf("type parameter %s has conflicting captured interface implementations", name)

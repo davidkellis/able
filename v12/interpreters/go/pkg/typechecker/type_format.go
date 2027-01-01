@@ -249,6 +249,9 @@ func formatType(t Type) string {
 }
 
 // formatTypeExpressionNode renders a type expression in source spelling.
+// TypeExpressionText is a type as it is written.
+func TypeExpressionText(expr ast.TypeExpression) string { return formatTypeExpressionNode(expr) }
+
 func formatTypeExpressionNode(expr ast.TypeExpression) string {
 	return formatTypeExpression(expr).text
 }

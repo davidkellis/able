@@ -147,9 +147,9 @@ func (g *gen) deliver(sink *outcomeSink, got, want valType, at ast.Node) error {
 				return g.deliver(sink, got, *want.elem, at)
 			}
 		case kindResult:
-			if implementsErrorType(got, g.structs) {
-				if extendsError(got) {
-					g.emitErrorOfView()
+			if isError(got, g.structs) {
+				if err := g.emitAsError(got, at); err != nil {
+					return err
 				}
 				g.a.checkcast(errorType().class)
 				return g.deliverLeaf(sink, errorType(), true)

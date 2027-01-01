@@ -112,6 +112,7 @@ type gen struct {
 	dynamicGenericExpected *valType
 	dynamicOutcomeFailure  bool
 	callbackInputs         *callbackInputProbe
+	lambdaBodies           lambdaAnswers // lambda_body_reuse.go
 	file                   string
 	fn                     *fnSig
 	fns                    map[string]*fnSig
@@ -163,6 +164,7 @@ type gen struct {
 	wholePatterns          map[*ast.StructPatternField]*ast.TypedPattern
 	singletonPatterns      map[*ast.Identifier]*ast.TypedPattern
 	typedConversions       map[*ast.TypedPattern]binding
+	openErrorPattern       bool // matching an Error that an open value holds, see errorsView
 	typedStorePatterns     map[*ast.TypedPattern]*ast.TypedPattern
 	typedWholes            map[*ast.TypedPattern]*typedDestructuring
 	patternSubjects        map[*ast.AssignmentExpression]binding
@@ -229,7 +231,7 @@ type gen struct {
 	openMemberCalls    map[ast.Expression]*openMemberCallPlan
 	calledMember       *ast.MemberAccessExpression // the open member whose value is called next
 	wantedTypes        map[ast.Expression]valType  // see inWantedType
-	wantedChanges      int
+	typeChanges        int                         // writes to the maps that give literals and open calls a type
 	wantedNoted        map[wantedContext]bool
 	breakContexts      map[*ast.BreakStatement]valType // see noteBreakContext
 	memberFallbacks    map[ast.Expression]bool

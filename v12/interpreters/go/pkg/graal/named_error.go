@@ -12,6 +12,13 @@ func namedErrorInterface() *ifaceLayout {
 	return kernelHashScope.ifaces["NamedError"]
 }
 
+func namedErrorClass() string {
+	if named := namedErrorInterface(); named != nil {
+		return named.className
+	}
+	return ""
+}
+
 // carriedNamedError rejects a conversion to Error that a named implementation
 // is selected for: the Error would answer with the unnamed one.
 func (g *gen) carriedNamedError(got, want valType, at ast.Node) error {

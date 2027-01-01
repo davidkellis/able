@@ -1,0 +1,4 @@
+{
+  "description": "A loaded package's implementations serve the values it hands to other packages",
+  "expect": { "stdout": ["note", "note", "note", "late notelate note", "late note", "boxbox", "late note", "box"] }
+}

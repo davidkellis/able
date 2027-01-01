@@ -301,7 +301,10 @@ public final class NominalClasses {
     static String localName(Class<?> type) {
         String name = type.getSimpleName();
         int end = packageEnd(name);
-        return end != 0 ? name.substring(end + 1) : name.startsWith("S_") ? name.substring(2) : name;
+        if (end != 0) return name.substring(end + 1);
+        if (!name.startsWith("S_")) return name;
+        // A package that a program defined has the digest of its declaration there.
+        return name.length() > 68 && name.charAt(2) == 'd' && name.charAt(67) == '_' && digest(name.substring(3, 67)) ? name.substring(68) : name.substring(2);
     }
 
     private static String declaringPackage(Class<?> type) {

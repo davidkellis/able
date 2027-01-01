@@ -1,0 +1,33 @@
+## Implementations that a loaded package declares at home serve the values that
+## it hands to other packages, loaded or not (spec 13.5): for a method call, for
+## a parameter of the interface type, and beside types the consumer never sees.
+fn main() -> !void {
+  owner := dyn.def_package("shop.owner")!
+  owner.def(`interface Tag for Self { fn tag(self: Self) -> String }
+struct Note { v: i32 }
+impl Tag for Note { fn tag(self: Self) -> String { if self.v > 3 { "late note" } else { "note" } } }
+struct Box { v: i32 }
+impl Tag for Box { fn tag(self: Self) -> String { "box" } }
+fn make(v: i32) -> Note { Note { v } }
+fn box() -> Box { Box { v: 1 } }
+fn via(t: Tag) -> String { t.tag() }`)!
+
+  consumer := dyn.def_package("shop.consumer")!
+  consumer.def(`dynimport shop.owner.{Tag, Note, make, box, via}
+fn direct() -> String { make(1).tag() }
+fn typed() -> String { n: Note := make(2)
+  n.tag() }
+fn show(t: Tag) -> String { t.tag() }
+fn passed() -> String { show(make(3)) }
+fn built() -> String { show(Note { v: 4 }) + via(Note { v: 5 }) }
+fn converted() -> String { t: Tag := make(6)
+  t.tag() }
+fn unseen() -> String { box().tag() + show(box()) }`)!
+
+  dynimport shop.consumer.{direct, typed, passed, built, converted, unseen}
+  for text in [direct(), typed(), passed(), built(), converted(), unseen()] { print(text) }
+
+  dynimport shop.owner.{make, box}
+  print(make(7).tag())
+  print(box().tag())
+}

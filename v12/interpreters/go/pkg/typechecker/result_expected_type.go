@@ -10,6 +10,9 @@ func (c *Checker) resultMemberAssignable(actual, success Type) bool {
 		}
 		return c.convertsInExpectedContext(inner, success)
 	}
+	if c.unionIsError(actual) {
+		return true
+	}
 	switch source := actual.(type) {
 	case UnionLiteralType:
 		if len(source.Members) == 0 {

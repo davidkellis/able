@@ -1,0 +1,19 @@
+{
+  "description": "An overloaded name is a value only where the expected type selects a declaration",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_04_undecided_overload_value_diag/main.able:28:8 typechecker: an argument of two is missing, and several functions of that name could take the rest; pass it, or say which one with a type, as in `f: (i32 -> String) := two(...)`",
+      "typechecker: v12/fixtures/exec/07_04_undecided_overload_value_diag/main.able:19:8 typechecker: several functions are called over; say which one with a type, as in `f: (i32 -> String) := over`",
+      "typechecker: v12/fixtures/exec/07_04_undecided_overload_value_diag/main.able:20:9 typechecker: several functions are called over; say which one with a type, as in `f: (i32 -> String) := over`",
+      "typechecker: v12/fixtures/exec/07_04_undecided_overload_value_diag/main.able:21:9 typechecker: several functions are called over; say which one with a type, as in `f: (i32 -> String) := over`",
+      "typechecker: v12/fixtures/exec/07_04_undecided_overload_value_diag/main.able:22:6 typechecker: several functions are called over; say which one with a type, as in `f: (i32 -> String) := over`",
+      "typechecker: v12/fixtures/exec/07_04_undecided_overload_value_diag/main.able:23:3 typechecker: several functions are called over; say which one with a type, as in `f: (i32 -> String) := over`",
+      "typechecker: v12/fixtures/exec/07_04_undecided_overload_value_diag/main.able:24:13 typechecker: several functions are called over; say which one with a type, as in `f: (i32 -> String) := over`",
+      "typechecker: v12/fixtures/exec/07_04_undecided_overload_value_diag/main.able:25:18 typechecker: several functions are called over; say which one with a type, as in `f: (i32 -> String) := over`",
+      "typechecker: v12/fixtures/exec/07_04_undecided_overload_value_diag/main.able:25:32 typechecker: several functions are called over; say which one with a type, as in `f: (i32 -> String) := over`",
+      "typechecker: v12/fixtures/exec/07_04_undecided_overload_value_diag/main.able:26:17 typechecker: several functions are called over; say which one with a type, as in `f: (i32 -> String) := over`",
+      "typechecker: v12/fixtures/exec/07_04_undecided_overload_value_diag/main.able:27:11 typechecker: several functions are called over; say which one with a type, as in `f: (i32 -> String) := over`",
+      "typechecker: v12/fixtures/exec/07_04_undecided_overload_value_diag/main.able:29:8 typechecker: several functions are called by; say which one with a type, as in `f: (i32 -> String) := by`"
+    ]
+  }
+}

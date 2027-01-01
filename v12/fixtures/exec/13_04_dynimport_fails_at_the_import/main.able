@@ -1,0 +1,31 @@
+## A `dynimport` in a block fails where it stands when the package or one of
+## its names does not exist, used or not (spec 13.4). One at package level
+## stands before all that the program defines: its names are looked up where
+## they are used (spec 6.10).
+dynimport later.{made}
+dynimport nowhere.{gone}
+
+fn attempt(name: String, f: () -> void) -> void {
+  do { f(); print(`${name}: imported`) } rescue { case e => print(`${name}: ${e.message()}`) }
+}
+
+fn again() -> void { dynimport later.{made}; print(made()) }
+
+fn main() {
+  attempt("no package", { => dynimport nope_pkg })
+  attempt("name of none", { => dynimport nope_pkg.{f} })
+  attempt("every kind", { =>
+    dynimport dynimport_names.shop.{paint, count, P, Solo, U, T, Show, Loud, id}
+    print(`${paint()} ${count} ${id(4)}`)
+  })
+  attempt("whole", { => dynimport dynimport_names.shop })
+  attempt("one missing", { => dynimport dynimport_names.shop.{paint, colour} })
+
+  attempt("before", { => again() })
+  later := dyn.def_package("later") or { _ => return }
+  later.def("fn made() -> i32 { 4 }") or { _ => return }
+  attempt("after", { => again(); again() })
+  print(made())
+  attempt("still missing", { => dynimport later.{made, other} })
+  attempt("used at package level", { => gone() })
+}

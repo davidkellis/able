@@ -24,7 +24,10 @@ type funcShape struct {
 }
 
 func funcType(params []valType, ret valType) valType {
-	typ := callableShapeType(params, ret)
+	return registeredCallable(callableShapeType(params, ret))
+}
+
+func registeredCallable(typ valType) valType {
 	shape := funcShapes[typ.class]
 	if funcIfaces == nil {
 		funcIfaces = map[string]valType{}
@@ -38,8 +41,12 @@ func funcType(params []valType, ret valType) valType {
 // callable interface. Actual function carriers register that interface above.
 func callableShapeType(params []valType, ret valType) valType {
 	ret = valueType(ret)
+	return callableWithABI(params, ret, callableABIShape(funcShape{params: params, ret: ret}))
+}
+
+// callableWithABI is callableShapeType for a shape whose ABI form is known.
+func callableWithABI(params []valType, ret valType, abi funcShape) valType {
 	copied := ret
-	abi := callableABIShape(funcShape{params: params, ret: ret})
 	class := funcClass(abi.params, abi.ret)
 	copiedParams := append([]valType(nil), params...)
 	typ := valType{kind: kindFunc, class: class, elem: &copied, arguments: copiedParams}
@@ -267,7 +274,7 @@ func (g *gen) lambdaType(lambda *ast.LambdaExpression) (valType, error) {
 		sig := g.lambdaInferenceSig(lambda, params)
 		sig.inferReturn = true
 		var err error
-		ret, err = g.functionReturn(sig)
+		ret, err = g.reusedLambdaBody(lambda, sig, func() (valType, error) { return g.functionReturn(sig) })
 		if err != nil {
 			return valType{}, err
 		}

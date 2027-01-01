@@ -165,6 +165,8 @@ Able is a **hybrid functional and imperative** programming language designed wit
 ### 1.2. Document Scope
 This document specifies the syntax and semantics of the Able language core features as defined to date. It does not yet include a full standard library specification, detailed tooling requirements, or finalized definitions for all TBD items.
 
+**Reading the examples.** Blocks with placeholders such as `Identifier [GenericArgs]` or `ExpressionList` show syntax, not programs; square brackets there mark optional parts. The other examples are Able code, mostly fragments: they use names that the text around them introduces, leave out imports of the standard library, write `...` for what does not matter, and show statements that belong in a function without the function. Lines marked `error` are refused on purpose.
+
 ## 2. Lexical Structure
 
 Defines how raw text is converted into tokens.
@@ -269,7 +271,7 @@ A type expression is the syntactic representation used in the Able source code t
     fn len<T>(xs: Array T) -> i64 { ... }
 
     ## INVALID (unbound element type in value position)
-    # fn bad(x: Array) -> i64 { ... }
+    ## fn bad(x: Array) -> i64 { ... }
 
     ## VALID (map with generic value type)
     fn keys<V>(m: Map String V) -> Array String { ... }
@@ -553,9 +555,9 @@ Semantics:
 1.  **Named structs only:** Functional update applies exclusively to named-field structs. Positional structs raise `"Functional update only supported for named structs"` if `...` appears inside the literal.
 2.  **Type compatibility:** Every spread expression must evaluate to the *same struct type* (after substituting concrete type arguments) as the literal being constructed. For generics, both the literal and the spread sources must share identical type arguments after inference; otherwise evaluation raises `"Functional update source must be same struct type"`.
     ```able
-    Point T := struct { x: T, y: T }
-    p_i32 := Point i32 { x: 1, y: 2 }
-    origin_f64 := Point f64 { x: 0.0, y: 0.0 }
+    struct Point T { x: T, y: T }
+    p_i32: Point i32 := Point { x: 1, y: 2 }
+    origin_f64: Point f64 := Point { x: 0.0, y: 0.0 }
     n: i32 := 5
 
     Point { ...p_i32, x: 10 }       ## OK (T inferred as i32)
@@ -575,7 +577,7 @@ Semantics:
 Example combining multiple spreads and overrides:
 
 ```able
-Address := struct {
+struct Address {
   line1: String,
   line2: ?String,
   city: String,
@@ -754,8 +756,8 @@ opt_val: Option i32 = 42
 opt_nothing: Option i32 = nil
 
 ## Result values are directly either Error or T
-# res_ok: Result String = "Data loaded"
-# res_err: Result String = SomeConcreteError { details: "File not found" }
+## res_ok: Result String = "Data loaded"
+## res_err: Result String = SomeConcreteError { details: "File not found" }
 
 val: IntOrString = 100
 val2: IntOrString = "hello"
@@ -779,12 +781,12 @@ The primary way to interact with union values is via `match` expressions (See Se
 ```able
 ## Assuming struct F { deg: f64 }, struct C { deg: f64 }, struct K { deg: f64 }
 ## and union Temp = F | C | K
-# temp: Temp = F { deg: 32.0 }
-# desc = temp match {
-#   case F { deg } => `Fahrenheit: ${deg}`,
-#   case C { deg } => `Celsius: ${deg}`,
-#   case K { deg } => `Kelvin: ${deg}`
-# }
+## temp: Temp = F { deg: 32.0 }
+## desc = temp match {
+##   case F { deg } => `Fahrenheit: ${deg}`,
+##   case C { deg } => `Celsius: ${deg}`,
+##   case K { deg } => `Kelvin: ${deg}`
+## }
 
 maybe_name: ?String = get_name_option()
 display_name = maybe_name match {
@@ -801,6 +803,7 @@ shape_area = shape1 match {
     (s * (s - a) * (s - b) * (s - c)).sqrt() ## Assume sqrt available
   }
 }
+```
 
 What all members of a union can do needs no `match`: when each member implements `Area`, `shape.area()` calls the method of the member that is held, and the union satisfies `T: Area` (§10.2.8).
 
@@ -871,7 +874,7 @@ type Timestamp = time.Instant
 
 ```able
 type Milliseconds = u64
-type Handler T = fn(T) -> void
+type Handler T = T -> void
 type RequestResult = Result Response
 
 fn set_timeout(duration: Milliseconds, cb: Handler void) {
@@ -884,7 +887,6 @@ fn fetch(url: String) -> RequestResult {
 ```
 
 `Milliseconds` is interchangeable with `u64`, but the alias documents intent and enables API-specific validation without inventing a new nominal type. The same applies to `RequestResult`, which is simply `Result Response` with a descriptive name.
-```
 
 ## 5. Bindings, Assignment, and Destructuring
 
@@ -956,7 +958,7 @@ Additional note: There is no `const` keyword and no per-field immutability modif
           local_total = 0  ## Declares new binding because none existed
         }
 
-        { acc, delta } = { acc: 10, delta: 5 }
+        { acc, delta } = Step { acc: 10, delta: 5 }   ## struct Step { acc: i32, delta: i32 }
         ## Declares acc/delta if missing; otherwise reassigns them atomically
         ```
 
@@ -1358,7 +1360,7 @@ Plain `=` is the mechanism for mutating existing bindings, fields, and indexed l
 *   **Mutability checks:** Attempting `=` against an immutable binding, a missing identifier, or a non-assignable location is a compile-time error. Interpreters running without the static checker should surface a runtime error instead of silently ignoring the assignment.
 *   **Destructuring updates:**
     ```able
-    Point := struct { x: i64, y: i64 }
+    struct Point { x: i64, y: i64 }
     current := Point { x: 1, y: 2 }
     Point { x, y } = current
     x = x + 10           ## writes back into x's storage cell
@@ -1422,7 +1424,7 @@ Literals are the source code representation of fixed values.
     *   **Examples:**
         ```able
         small: u8 = 200        ## OK (fits)
-        # too_big: u8 = 300    ## Error: literal does not fit in u8
+        ## too_big: u8 = 300    ## Error: literal does not fit in u8
 
         duration: i64 = 1_000_000_000_000  ## Literal adopts i64 from the annotation
         offset := 0         ## No annotation ⇒ defaults to i32 until constrained later
@@ -1462,7 +1464,7 @@ Literals are the source code representation of fixed values.
     bump(5_i64)    ## 1005
     fn square_plus_one<T: Numeric>(x: T) -> T { x * x + 1 }
     square_plus_one(1.5)   ## 3.25: the 1 is a T, here an f64
-    # bump(5_u8)   ## Error at this call: literal 1000 does not fit in u8
+    ## bump(5_u8)   ## Error at this call: literal 1000 does not fit in u8
     ```
 5.  **Implicit widening contexts:** Assigning or passing an integer literal to a wider integer type (e.g., literal `5` to `i64`, literal `200` to `u32`) is always allowed as long as the literal fits. Able does **not** automatically narrow; when a narrower type is required, ensure the literal fits exactly or add an explicit conversion helper.
 6.  **No hidden rounding:** Integer literals never auto-convert to floats unless the context explicitly requires a floating-point type (e.g., `f64`, `f32`). In such contexts, the literal adopts the requested float type with an exact conversion if representable; otherwise the value is rounded according to IEEE-754 rules.
@@ -1616,7 +1618,7 @@ Operators are evaluated in a specific order determined by precedence (higher bin
 | 9          | `.<<`, `.>>`          | Left Shift, Right Shift                 | Left-to-right |                                                           |
 | 8          | `.&` (binary)         | Bitwise AND                             | Left-to-right |                                                           |
 | 7          | `.^`                  | Bitwise XOR                             | Left-to-right |                                                           |
-| 6          | `.|` (binary)         | Bitwise OR                              | Left-to-right |                                                           |
+| 6.5        | `.|` (binary)         | Bitwise OR                              | Left-to-right |                                                           |
 | 6          | `>`, `<`, `>=`, `<=`    | Ordering Comparisons                    | Non-assoc     | Chaining requires explicit grouping (`(a<b) && (b<c)`) |
 | 5          | `==`, `!=`            | Equality, Inequality Comparisons        | Non-assoc     | Chaining requires explicit grouping                     |
 | 4          | `&&`                  | Logical AND (short-circuiting)          | Left-to-right |                                                           |
@@ -1757,7 +1759,7 @@ Precedence examples:
 ```able
 a = x |> (@ + 1)      ## parses as a = (x |> (@ + 1))
 a := x |> (@ + 1)     ## same, with declaration
-flag = cond || x |> (@ + 1)   ## parses as flag = (cond || (x |> (@ + 1))) because |> binds looser than ||
+ok = cond || x |> check       ## parses as ok = ((cond || x) |> check) because |> binds looser than ||
 a = 5 |>> print    ## parses as (a = 5) first, then pipes the resulting value to print
 ```
 
@@ -2194,9 +2196,9 @@ methods dyn.Package {
 
 ## Evaluate Able source text in the implicit dynamic package "dyn.eval".
 dyn.eval(code: String) -> !Value
+```
 
 Note: `Value` here denotes the runtime value produced by evaluation; `eval` is dynamically typed and does not participate in static inference.
-```
 
 A successful `def` returns the actual `void` value; a failure returns its
 `Error`, preserving diagnostic payload and identity. Unlike definition,
@@ -2245,7 +2247,7 @@ Special-form block sugar:
     dynimport foo.{bar}
     ```
 -   Late binding: names introduced by `dynimport` are resolved at use time. If `foo.bar` is redefined later via `p.def`, subsequent calls to `bar()` see the new definition.
--   Failure modes: If a `dynimport`ed name does not exist or is not callable at the time of use, invoking it raises an `Error`.
+-   Failure modes: A `dynimport` inside a function or block needs its package and names when it runs, and raises an `Error` there if one is missing, whether or not the name is used later. A `dynimport` at package level runs before the program can define a package, so its names are looked up where they are used, and the use raises the `Error`. Calling a name that is not callable raises an `Error` at the call.
 
 #### Interop Surfaces
 
@@ -2569,16 +2571,16 @@ keys removed and inserted again.
 - `__able_channel_receive(handle: ChannelHandle) -> ?_`
 - `__able_channel_try_send(handle: ChannelHandle, value: _) -> bool`
 - `__able_channel_try_receive(handle: ChannelHandle) -> ?_`
-- `__able_channel_await_try_recv(handle: ChannelHandle, callback: fn(?_) -> _) -> (Awaitable _)`
-- `__able_channel_await_try_send(handle: ChannelHandle, value: _, callback: fn() -> _) -> (Awaitable _)`
+- `__able_channel_await_try_recv(handle: ChannelHandle, callback: (?_) -> _) -> (Awaitable _)`
+- `__able_channel_await_try_send(handle: ChannelHandle, value: _, callback: () -> _) -> (Awaitable _)`
 - `__able_channel_close(handle: ChannelHandle) -> void`
 - `__able_channel_is_closed(handle: ChannelHandle) -> bool`
 - `__able_mutex_new() -> MutexHandle`
 - `__able_mutex_lock(handle: MutexHandle) -> void`
 - `__able_mutex_unlock(handle: MutexHandle) -> void`
-- `__able_mutex_await_lock(handle: MutexHandle, callback: fn() -> _) -> (Awaitable _)`
-- `__able_await_default(callback: fn() -> _) -> (Awaitable _)`
-- `__able_await_sleep_ms(duration: i64, callback: fn() -> _) -> (Awaitable _)`
+- `__able_mutex_await_lock(handle: MutexHandle, callback: () -> _) -> (Awaitable _)`
+- `__able_await_default(callback: () -> _) -> (Awaitable _)`
+- `__able_await_sleep_ms(duration: i64, callback: () -> _) -> (Awaitable _)`
 
 **Numeric bridges (host-provided):**
 - `__able_ratio_from_float(value: f64) -> Ratio`
@@ -2814,9 +2816,9 @@ fn process(x: i32) -> String {
   n: u8 := 7
   c := [box(1), box(n)]           ## Array (Box u8)
   d := box(1).same()              ## Box i32: nothing asks for another type
-  # e: Box u8 := same(box(300))   ## error: 300 is no u8, so this is a Box i32
+  ## e: Box u8 := same(box(300))   ## error: 300 is no u8, so this is a Box i32
   m := box(1)
-  # f: Box u8 := m                ## error: m is a Box i32; only literals stay open in a name (§5.1.2)
+  ## f: Box u8 := m                ## error: m is a Box i32; only literals stay open in a name (§5.1.2)
   ```
 - **Expected interface types:** If the expected type is an interface application `I A1 … An` and the call's result type is a nominal type `N T1 … Tm` other than `I`, inference considers the implicit implementations of `I` for `N` (§10.2.5). If exactly one most-specific implementation `impl I B1 … Bn for N P1 … Pm` applies, unifying its `Bi` with the `Ai` binds the call's remaining type parameters, and the result is upcast through that same implementation (§10.3.4). If no implementation or no single most-specific one applies, the expected type binds nothing and ordinary assignability reports any mismatch.
 - **Precedence:** Types of the arguments bind first. The expected type binds only parameters that are still unbound and must agree with existing bindings, because inference is invariant. An unsuffixed literal argument does not bind a parameter by itself; it stays pending (§6.1.1, rule 4) and adopts the type the expected type resolves, falling back to its default only when nothing else constrains it. The same holds for an array or map literal of such literals, and for a name that one declared and no use has decided yet (§5.1.2): `same([1], [2_i64])` has `T = Array i64`.
@@ -2831,7 +2833,7 @@ fn process(x: i32) -> String {
 
   take(Ones {})                 ## V = i32
   text: String := take(Two {})  ## V = String, from the expected type
-  # take(Two {})                ## error: Two implements Source String and Source i64
+  ## take(Two {})                ## error: Two implements Source String and Source i64
   take<Two, i64>(Two {})        ## OK
   ```
 - **Widening to the expected type:** If the call's result type under those bindings is not assignable to the expected type, inference is repeated with the expected type first: explicit type arguments and receiver bindings stay fixed, the expected type (including the interface rule above) binds the parameters it determines, and the arguments bind only the parameters left unbound. The repeated inference is used when every argument is assignable to its substituted parameter type, using the conversions of §4.1.7 (upcasts into a union, a nullable type, or an interface), and the new result is assignable to the expected type. Otherwise the original bindings stand and ordinary assignability reports the mismatch. A call whose result already fits keeps its argument bindings. For an overloaded callee, this step applies only to the candidate that overload resolution selected (§7.7); it never changes which candidate is selected.
@@ -2878,7 +2880,7 @@ expect(n).to(eq(5))         ## T = i64; the literal adopts i64
 fn wanted() -> Matcher i64 { eq(5) }   ## return position: T = i64
 
 y: i32 := 5
-# expect(x).to(eq(y))       ## Error: y binds T = i32, and EqMatcher i32 is not Matcher ?i32
+## expect(x).to(eq(y))       ## Error: y binds T = i32, and EqMatcher i32 is not Matcher ?i32
 expect(x).to(eq<?i32>(y))   ## OK: explicit type argument
 ```
 
@@ -2914,11 +2916,11 @@ fn choose_first(first: T, second: U) -> T { first }
 fn render(item: T) -> String where T: Display { item.to_string() }
 
 ## Mixed explicit + implicit: OK but redundant; prefer one style
-fn map<T>(value: T, map_fn: (T) -> U) -> Array T { [ map_fn(value) ] }
+fn map<T>(value: T, map_fn: (T) -> U) -> Array U { [ map_fn(value) ] }
 
 ## A longer name must be declared
 fn pick<Item>(xs: Array Item, i: i64) -> !Item { xs[i] }
-# fn shout(text: Strng) -> String { ... }  ## Error: unknown type 'Strng'; did you mean String?
+## fn shout(text: Strng) -> String { ... }  ## Error: unknown type 'Strng'; did you mean String?
 ```
 
 **Diagnostics:**
@@ -3234,8 +3236,8 @@ add_10 = add(@, 10)      ## Function expects one arg: add(arg, 10)
 result = add_10(5)       ## result is 15
 
 ## Assuming prepend exists: fn prepend(prefix: String, body: String) -> String
-# prefix_hello = prepend("Hello, ", @) ## Function expects one arg
-# msg = prefix_hello("World")          ## msg is "Hello, World"
+## prefix_hello = prepend("Hello, ", @) ## Function expects one arg
+## msg = prefix_hello("World")          ## msg is "Hello, World"
 
 ## method call syntax access creates partially applied function
 add_five = 5.add ## Creates function add(5, @) via Method Call Syntax access
@@ -3309,9 +3311,9 @@ methods Counter {
   }
 
   ## Equivalent explicit definition:
-  # fn increment(self: Self) -> void {
-  #  self.value = self.value + 1
-  # }
+  ## fn increment(self: Self) -> void {
+  ##  self.value = self.value + 1
+  ## }
 
   ## Define add using shorthand
   fn #add(amount: i32) -> void {
@@ -3870,11 +3872,10 @@ first_even = loop {
 
 ## Retry until an operation succeeds, then return its payload
 result = loop {
-  outcome = try_fetch()
-  outcome match {
-    case { ok::payload } => break payload,
-    case { retry } => continue,
-    case { fatal::err } => break err
+  try_fetch() match {
+    case Fetched { payload } => break payload,
+    case Retry => continue,
+    case Fatal { reason } => break reason
   }
 }
 ```
@@ -3910,7 +3911,7 @@ Within a `methods TypeName { ... }` block:
 2.  **Type-qualified functions (first param not `Self`):** Associated with the nominal type but **not** usable via receiver syntax.
     *   Defined without `self` as the first parameter and without `#`.
     *   Exported symbol is `TypeName.function_name` (TypeName = the base nominal name; generic arguments are ignored for the symbol).
-    *   Called only with type qualification: `TypeName.function_name<T>(...)` or `pkg.TypeName.function_name<T>(...)`. The qualifier never carries type arguments; they follow the function name with angle brackets.
+    *   Called only with type qualification: `TypeName.function_name<T>(...)` or `pkg.TypeName.function_name<T>(...)`. The function's own type arguments follow its name in angle brackets. The qualifier may carry the type's arguments in parentheses, `(Array i32).new()` (§10.3.2).
     *   Never participates in method-call sugar/UFCS because the first parameter is not `Self`.
     *   May share its name with a field of the type. The two are written differently: a value has the field, the type has the function.
         ```able
@@ -4048,7 +4049,7 @@ When method resolution (Section [9.4](#94-method-call-syntax-resolution)) select
 **Example**
 
 ```able
-interface Display { fn show(Self) -> String }
+interface Display { fn show(self: Self) -> String }
 
 struct Wrapper { value: String }
 
@@ -4346,7 +4347,7 @@ argument, or permission to erase `Self A`/`Self B` into a dynamic carrier.
 ```able
 ## Implementing Display (defined 'for T') for Point
 impl Display for Point {
-  fn to_string(self: Self) -> String { `Point({self.x}, {self.y})` } ## Self is Point
+  fn to_string(self: Self) -> String { `Point(${self.x}, ${self.y})` } ## Self is Point
 }
 
 ## Implementing Hashable (defined without 'for') for i32
@@ -4360,7 +4361,7 @@ impl Hashable for Point {
 }
 
 ## ERROR: Cannot implement Hashable (no 'for') for a type constructor
-# impl Hashable A for Array { ... }
+## impl Hashable A for Array { ... }
 
 ## Implementing Blank (defined 'for T', static method) for i32
 impl Blank for i32 {
@@ -5033,8 +5034,8 @@ Using an interface name as a type denotes a dynamic/existential interface value:
     struct Circle { radius: f64 }
     struct Square { side: f64 }
 
-    impl Display for Circle { fn to_string(self: Self) -> String { $"Circle({self.radius})" } }
-    impl Display for Square { fn to_string(self: Self) -> String { $"Square({self.side})" } }
+    impl Display for Circle { fn to_string(self: Self) -> String { `Circle(${self.radius})` } }
+    impl Display for Square { fn to_string(self: Self) -> String { `Square(${self.side})` } }
 
     ## Create an array holding values viewed through the 'Display' interface lens
     shapes: Array Display = [Circle { radius: 1.0 }, Square { side: 2.0 }]
@@ -5519,14 +5520,14 @@ raise ExceptionValue
 struct DivideByZeroError {} ## Implement Error interface
 impl Error for DivideByZeroError {
   fn message(self: Self) -> String { "Division by zero" }
-  fn cause(self: Self) -> ?Error { nil } }
+  fn cause(self: Self) -> ?Error { nil }
 }
 
 fn divide(a: i32, b: i32) -> i32 {
     if b == 0 {
         raise DivideByZeroError {}
     }
-    a / b
+    a // b
 }
 ```
 
@@ -5586,6 +5587,7 @@ interface Error {
   fn message(self: Self) -> String
   fn cause(self: Self) -> ?Error { nil }
 }
+```
 
 Runtime-generated errors (raised by the interpreter or stdlib helpers) automatically implement these members. They also expose a `value` field that returns the underlying payload used to construct the error (or `nil` when no payload exists). This enables Able programs to write handlers such as `err.value match? { case ChannelClosed {} => ... }` (`match?`, since the payload may be anything) without needing to reify the channel helper structs manually.
 
@@ -5639,7 +5641,6 @@ uses the exception rules below.
 -   A compiler may omit only the unmatched-handler re-propagation branch after
     a positive proof. That proof does not imply that a selected handler body
     cannot itself raise, rethrow, return, or otherwise transfer control.
-```
 
 ##### Rethrow
 
@@ -5828,7 +5829,7 @@ Implementations may enrich `FutureError` with platform-specific fields, but they
 page: Future String = spawn fetch("http://example.com")
 
 ## Ask for the status; this does not wait.
-if match page.status() { case Pending => true } { print("Still working...") }
+if page.status() match { case Pending => true, case _ => false } { print("Still working...") }
 
 ## Wait for the result, and handle a failure.
 page.value() match {
@@ -5962,7 +5963,7 @@ Construction:
 ch: Channel i32 = Channel.new(0)
 
 ## Buffered
-ch_buf = Channel String |> new(64)
+ch_buf: Channel String = Channel.new(64)
 ```
 
 Core API:
@@ -6021,8 +6022,9 @@ impl Iterable T for Channel T {
 }
 
 for v in ch { print(v) } ## Ends when channel is closed and drained
+```
 
-- Notes:
+Notes:
 -   `await` (§12.6) takes channels as they are, together with tasks, timers and other channels: `await([orders, phone])`.
 -   Timeouts and cancellation can be modeled using auxiliary channels or higher-level APIs. Long-running tasks should periodically check for cancellation via user-defined channels or flags; there is no implicit ambient cancellation context.
 -   Implementation note: no dedicated AST nodes exist for channels or mutexes. All operations are ordinary method calls; runtimes must extend their value representations (e.g., `V10Value`) with host-backed channel/mutex variants and integrate blocking operations with the cooperative scheduler.
@@ -6326,7 +6328,7 @@ The `dynimport` statement binds identifiers from dynamically defined packages (c
     *   Renamed import: `dynimport foo::f;`
 *   **Resolution**:
     *   Looks up a dynamic package object via `dyn.package("foo")` and binds requested names from its current dynamic namespace.
-    *   Fails at runtime with `Error` if the package or names do not exist.
+    *   Fails at runtime with `Error` if the package or names do not exist: inside a function or block when the import runs, at package level where the name is first used (§6.10).
 *   **Scope**: May appear at top level or in local scopes of interpreted execution.
 *   **Interoperability**: Dynamic imports can coexist with static imports; identical names follow normal shadowing rules (innermost wins).
 *   **The same package imported both ways**: `import counter` and `dynimport counter` give two copies of the package's variables, each with its own start-up, since loaded code may be redefined while the program runs. The types are the same: a `counter.Mark` made by one is a `counter.Mark` for the other.
@@ -6373,19 +6375,19 @@ private impl Display for Hidden { fn to_string(self: Self) -> String { `${self.v
 fn make_display() -> Display { Hidden { value: 42 } }
 
 ## In another package, resolution via imports
-# import my_pkg
-# d = my_pkg.make_display()
-# print(d.to_string())        ## OK: dynamic dispatch works; impl dictionary came with 'd'
-# h = my_pkg.Hidden { value: 7 } ## ERROR: 'Hidden' is private
-#
-# ## Competing third-party impls are isolated by imports
-# ## If two packages provide different default impls for the same (Interface, Type),
-# ## each consuming package chooses which one to import; only imported impls participate.
-# import shop.money.{Money}
-# import shop.us              ## impl Display for Money: "$5"
-# import shop.report.{line}   ## itself imports shop.eu: "5 EUR"
-# print(money.to_string())    ## "$5"; without `import shop.us`, an error naming it
-# print(line(money))          ## "5 EUR": shop.report chose for its own code
+## import my_pkg
+## d = my_pkg.make_display()
+## print(d.to_string())        ## OK: dynamic dispatch works; impl dictionary came with 'd'
+## h = my_pkg.Hidden { value: 7 } ## ERROR: 'Hidden' is private
+##
+## Competing third-party impls are isolated by imports
+## If two packages provide different default impls for the same (Interface, Type),
+## each consuming package chooses which one to import; only imported impls participate.
+## import shop.money.{Money}
+## import shop.us              ## impl Display for Money: "$5"
+## import shop.report.{line}   ## itself imports shop.eu: "5 EUR"
+## print(money.to_string())    ## "$5"; without `import shop.us`, an error naming it
+## print(line(money))          ## "5 EUR": shop.report chose for its own code
 ```
 
 Typing and dynamic imports:
@@ -6685,7 +6687,7 @@ impl Iterable i64 for RingBuffer {
     Iterator i64 { gen =>
       i = 0
       while i < self.len {
-        gen.yield(self.storage[i])
+        gen.yield(self.storage[i]!!)
         i = i + 1
       }
     }
@@ -6856,7 +6858,8 @@ Near = impl PartialEq Point for Point { ... } ## allowed: used only where it is 
 **Identity implies equality for `Eq`.** For a type implementing `Eq`, `a == b` is `true` when `same(a, b)`, without calling `eq`, and `a != b` is then `false`. A type implementing only `PartialEq` gets no such shortcut:
 
 ```able
-xs := [1.0, NaN]
+nan := 0.0 / 0.0             ## there is no literal for it (§6.1.2)
+xs := [1.0, nan]
 xs == xs                     ## false: f64 is only PartialEq, so the elements are compared
 ys := [1, 2]
 ys == ys                     ## true at once; no element is compared
@@ -6866,7 +6869,7 @@ ys == ys                     ## true at once; no element is compared
 interface PartialEq Rhs for Self { fn eq(self: Self, other: Rhs) -> bool }
 interface Eq for Self : PartialEq Self { fn eq(self: Self, other: Self) -> bool } ## Total equality
 
-enum Ordering = Less | Equal | Greater
+union Ordering = Less | Equal | Greater
 interface PartialOrd Rhs for Self { fn partial_cmp(self: Self, other: Rhs) -> ?Ordering } ## nil: cannot be compared
 interface Ord for Self : PartialOrd Self {
   fn cmp(self: Self, other: Self) -> Ordering;
@@ -6933,8 +6936,8 @@ Primitive interface impls mirror these intrinsic semantics, except the total ord
 **The total order of floats.** `f32` and `f64` implement `Ord`. `Ord.cmp` orders numbers as `<` does, puts `NaN` after every other value, `inf` included, and makes `NaN` equal to itself and `-0.0` equal to `0.0`. It therefore agrees with `<` and `==` except where a `NaN` takes part, and everything that asks for `T: Ord` (`sort`, `sorted_by`, `min`, `max`, `TreeMap` keys, a derived `Ord`) accepts floats:
 
 ```able
-[2.0, NaN, -1.0].sorted()   ## [-1.0, 2.0, NaN]
-[2.0, NaN, -1.0].max()      ## NaN
+[2.0, 0.0 / 0.0, -1.0].sorted()   ## [-1.0, 2.0, NaN]
+[2.0, 0.0 / 0.0, -1.0].max()      ## NaN
 ```
 
 `Ord` does not extend `Eq`, and floats implement neither `Eq` nor `Hash`: a `NaN` that is not equal to itself could not be found again in a `HashMap`.
@@ -6948,9 +6951,10 @@ The operators `<`, `<=`, `>` and `>=` have one of two meanings on floats, by wha
 fn less<T: Ord>(a: T, b: T) -> bool { a < b }
 fn partly_less<T: PartialOrd T>(a: T, b: T) -> bool { a < b }
 
-1.0 < NaN              ## false
-partly_less(1.0, NaN)  ## false
-less(1.0, NaN)         ## true: NaN comes last
+nan := 0.0 / 0.0
+1.0 < nan              ## false
+partly_less(1.0, nan)  ## false
+less(1.0, nan)         ## true: NaN comes last
 ```
 
 `partial_cmp` on a float gives `nil` when a `NaN` takes part, also through `T: Ord`; `cmp` always gives an `Ordering`.
@@ -7070,7 +7074,7 @@ interface Iterable T for SelfType {
     do {
       loop {
         nxt = it.next()
-        match nxt {
+        nxt match {
           case v: T => visit(v),
           case IteratorEnd => break
         }
@@ -7106,11 +7110,11 @@ interface Enumerable A for C _ : Iterable A {
     acc
   }
 }
-```
 
 interface Extend T for Self {
   fn extend(self: Self, value: T) -> Self
 }
+```
 
 #### Range Interface
 
@@ -7131,8 +7135,8 @@ for the operand types.
 `await` (§12.6) relies on the following runtime protocol:
 
 ```able
-struct AwaitWaker { wake: fn() -> void }
-struct AwaitRegistration { cancel: fn() -> void }
+struct AwaitWaker { wake: () -> void }
+struct AwaitRegistration { cancel: () -> void }
 
 interface Awaitable Output for SelfType {
   fn is_ready(self: Self) -> bool;
@@ -7142,7 +7146,7 @@ interface Awaitable Output for SelfType {
 }
 ```
 
--   `Await.default(fn() -> R)` is defined as an always-ready implementation whose `is_ready` returns `true`, whose `register` is a no-op, and whose `commit` simply invokes the supplied callback.
+-   `Await.default`, which takes a `() -> R`, is defined as an always-ready implementation whose `is_ready` returns `true`, whose `register` is a no-op, and whose `commit` simply invokes the supplied callback.
 -   `is_default()` is reserved for that helper; other awaitables leave it at the default `false` implementation so the runtime can spot the single fallback arm.
 -   Timers, tasks and other async APIs implement this interface; `await` makes such an arm for each channel.
 -   Cooperative runtimes drive the protocol directly; host runtimes (Go, TS, etc.) adapt `register`/`waker` to their native event APIs (wait queues, promises, epoll, …).
@@ -7164,7 +7168,7 @@ interface Awaitable Output for SelfType {
 -   `struct Span { start: i64, end: i64 }` — byte offsets into the haystack (`start` inclusive, `end` exclusive). Offsets are measured in UTF-8 bytes and never exceed `String.len_bytes()`.
 -   `struct Match { matched: String, span: Span, groups: Array Group, named_groups: Map String Group }`
 -   `struct Group { name: ?String, value: ?String, span: ?Span }` — `span=nil` when the group did not participate in the match.
--   `struct Replacement = Literal(String) | Function(fn (match: Match) -> String)`
+-   `union Replacement = ReplacementLiteral | ReplacementFunction`, of `struct ReplacementLiteral { value: String }` and `struct ReplacementFunction { callback: Match -> String }`; `Literal` and `Function` are short names (aliases) for the two: `Literal { value: "$1" }`
 -   `struct RegexIter` implements `(Iterator Match)` and yields successive matches against a haystack.
 -   `struct RegexSet` stores multiple compiled patterns and exposes aggregate matching APIs.
 -   `struct RegexSetMatch { pattern_index: i64, span: Span }` identifies one pattern accepted at an iterator-selected span.

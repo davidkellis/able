@@ -1,0 +1,11 @@
+{
+  "description": "A name exported with two definitions is refused at the second export",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/13_04_export_conflict_diag/c/c.able:6:1 typechecker: package 'export_conflict.c' exports 'Shape' twice, from 'export_conflict.a' and from 'export_conflict.b'; rename one of them, or export the names of 'export_conflict.b' singly (`import export_conflict.b.{name}`, `export name`)",
+      "typechecker: v12/fixtures/exec/13_04_export_conflict_diag/c/c.able:6:1 typechecker: package 'export_conflict.c' exports 'limit' twice, from 'export_conflict.a' and from 'export_conflict.b'; rename one of them, or export the names of 'export_conflict.b' singly (`import export_conflict.b.{name}`, `export name`)",
+      "typechecker: v12/fixtures/exec/13_04_export_conflict_diag/c/c.able:6:1 typechecker: package 'export_conflict.c' exports 'local' twice, from 'export_conflict.c' and from 'export_conflict.b'; rename one of them, or export the names of 'export_conflict.b' singly (`import export_conflict.b.{name}`, `export name`)",
+      "typechecker: v12/fixtures/exec/13_04_export_conflict_diag/c/c.able:6:1 typechecker: package 'export_conflict.c' exports 'paint' twice, from 'export_conflict.a' and from 'export_conflict.b'; rename one of them, or export the names of 'export_conflict.b' singly (`import export_conflict.b.{name}`, `export name`)"
+    ]
+  }
+}

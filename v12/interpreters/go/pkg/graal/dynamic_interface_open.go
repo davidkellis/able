@@ -118,9 +118,17 @@ func (g *gen) openInterfaceMissClass(class string, target valType, missing []val
 	}
 	var tested []valType
 	for _, actual := range missing {
-		if fieldValueKind(actual) == 0 {
-			tested = append(tested, actual)
+		if fieldValueKind(actual) != 0 {
+			continue
 		}
+		// The class of a type that a dynimport brings may be missing here. The
+		// bridge knows what its package publishes for it.
+		if actual.kind == kindStruct {
+			if layout := g.layoutByClass(actual.class); layout != nil && layout.restored() {
+				continue
+			}
+		}
+		tested = append(tested, actual)
 	}
 	var helpers []methodInfo
 	if len(tested) <= maxInterfaceMissTests {
@@ -158,6 +166,13 @@ func (g *gen) openInterfaceMissClass(class string, target valType, missing []val
 		// already accepted by the captured-value check before this cold path.
 		a.gotoLabel(known)
 	} else {
+		request, err := g.openArrayViewRequest(target)
+		if err != nil {
+			return nil, err
+		}
+		if request != "" {
+			context.emitOpenArrayView(target, request)
+		}
 		a.aload(0)
 		a.invoke(0xb8, g.foreignInterfaceBridge(target), "adapt", methodDesc([]valType{fieldValueType()}, outcomeType(kindOption, target)), false)
 		a.areturn()

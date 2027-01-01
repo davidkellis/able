@@ -50,8 +50,6 @@ methods Point { fn up(self: Self) -> i64 { self.x + 1 } }")!!
   p2.def("struct Point { a: i32, b: i32 }")!!
   show("changed", fn() -> String { mk(1) })
   print(Q { a: 7, b: 8 })
-  dynimport shapes.{Nope}
-  show("nope", fn() -> String { `${Nope { a: 1 }}` })
-  dynimport nopkg.{Lost}
-  show("lost", fn() -> String { `${Lost { a: 1 }}` })
+  show("nope", fn() -> String { dynimport shapes.{Nope}; `${Nope { a: 1 }}` })
+  show("lost", fn() -> String { dynimport nopkg.{Lost}; `${Lost { a: 1 }}` })
 }

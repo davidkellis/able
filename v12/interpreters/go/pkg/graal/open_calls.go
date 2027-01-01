@@ -118,7 +118,7 @@ func (g *gen) wantType(expr ast.Expression, typ valType) {
 		g.wantedTypes = map[ast.Expression]valType{}
 	}
 	if known, ok := g.wantedTypes[expr]; !ok || !known.same(typ) {
-		g.wantedChanges++
+		g.typeChanges++
 	}
 	g.wantedTypes[expr] = typ
 }

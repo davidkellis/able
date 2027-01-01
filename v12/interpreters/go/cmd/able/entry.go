@@ -65,6 +65,7 @@ func runEntry(args []string, execMode interpreterMode) int {
 	if len(args) > 0 {
 		candidate, programArgs = strings.TrimSpace(args[0]), append(programArgs, args[1:]...)
 	}
+	var unread error // of the manifest here; the entry may have its own
 	manifest, err := loadManifestFrom(".")
 	if err != nil {
 		manifest = nil
@@ -73,7 +74,7 @@ func runEntry(args []string, execMode interpreterMode) int {
 				fmt.Fprintf(os.Stderr, "failed to load manifest: %v\n", err)
 				return 1
 			}
-			fmt.Fprintf(os.Stderr, "warning: unable to load manifest (%v); falling back to direct file execution\n", err)
+			unread = err
 		}
 	}
 	entry, err := resolveRunEntry(manifest, candidate)
@@ -88,6 +89,9 @@ func runEntry(args []string, execMode interpreterMode) int {
 			fmt.Fprintf(os.Stderr, "failed to read manifest for %s: %v\n", entry, err)
 			return 1
 		}
+	}
+	if unread != nil {
+		fmt.Fprintf(os.Stderr, "warning: the manifest here is not used: %v\n", unread)
 	}
 	lock, err := loadLockfileForManifest(entryManifest)
 	if err != nil {

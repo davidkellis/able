@@ -38,7 +38,7 @@ fn main() {
   source: i32 | String := 13_i32
   union_value: i64 | String := 0_i64
   union_result := (union_value = source)
-  print(union_result match { case _: i32 => 32, case _: i64 => 64, case _ => 0 })
+  print(union_result match { case _: i64 => 64, case _ => 0 })
   optional_source: ?i32 := 13_i32
   optional: ?i64 := 0_i64
   optional_result := (optional = optional_source)

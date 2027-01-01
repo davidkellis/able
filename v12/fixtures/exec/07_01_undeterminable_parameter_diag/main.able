@@ -1,0 +1,29 @@
+## A type parameter that neither the arguments nor the expected type decide has
+## to be written.
+struct Box T { v: T }
+methods Box T {
+  fn tag() -> String { "t" }
+  fn size<U>(self: Self) -> i32 { 1 }
+  fn none() -> ?Box T { nil }
+}
+
+interface Named for T { fn name() -> String }
+impl Named for Box T { fn name() -> String { "box" } }
+
+fn count<U>() -> i32 { 1 }
+
+fn main() {
+  box := Box { v: 1 }
+  print(Box.tag())
+  print(box.size())
+  print(count())
+  print(Box.name())
+  f := Box.tag
+
+  ## These are decided.
+  print(Box.tag<i32>())
+  print(box.size<String>())
+  print(count<i32>())
+  empty: ?Box i32 := Box.none()
+  print(empty == nil)
+}

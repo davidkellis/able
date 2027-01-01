@@ -1,0 +1,16 @@
+## A parameter that nothing gives a type needs one.
+struct Box T { v: T }
+
+fn id<T>(x: T) -> T { x }
+fn feed<T, U>(f: T -> U) -> void {}
+
+fn main() {
+  id({ x => x })
+  feed({ y => 1 })
+  box := Box { v: { z => z } }
+  unused := { u => u }
+
+  ## The call of a local function gives its types.
+  inc := { n => n + 1 }
+  print(inc(1))
+}

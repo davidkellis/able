@@ -147,6 +147,9 @@ func (c *Checker) evaluateObligation(ob ConstraintObligation) []Diagnostic {
 		if detail != "" {
 			reason = ": " + detail
 		}
+		if strings.HasPrefix(detail, severalSelections) {
+			return []Diagnostic{{Message: "typechecker: " + detail, Node: ob.Node}}
+		}
 		return []Diagnostic{{
 			Message: fmt.Sprintf("typechecker: %s constraint on %s%s is not satisfied: %s does not implement %s%s", ob.Owner, ob.TypeParam, contextLabel, subject, interfaceLabel, reason),
 			Node:    ob.Node,

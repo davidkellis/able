@@ -40,7 +40,12 @@ func (c *Checker) defaultLiteralMisfits(module *ast.Module, earlier []Diagnostic
 		case *ast.FunctionCall:
 			// The call checked these arguments against its parameters.
 			ast.Walk(n.Callee, visit)
+			anyValue := (openValueFlow{c: c}).builtin(n.Callee) // print has no parameter type
 			for _, argument := range n.Arguments {
+				if anyValue {
+					ast.Walk(argument, visit)
+					continue
+				}
 				switch argument.(type) {
 				case *ast.BlockExpression, *ast.IfExpression, *ast.MatchExpression:
 					continue // their last expressions are the argument

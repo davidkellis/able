@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // A callable's inputs can be known before its generic result. Infer the lambda
 // body using those inputs, then bind the result through ordinary call inference.
@@ -10,8 +14,40 @@ func (g *gen) formalCallbackInputs(fn *fnSig, index int, bound map[string]valTyp
 	}
 	defer enterFunctionTypes(fn)()
 	context := g.inferenceContext(fn)
+	known := mergeSubst(fn.subst, bound)
+	if input, ok := fn.applyInput(index, context.ifaces); ok {
+		typ, err := resolveTypeEnv(input, context.structs, context.ifaces, known)
+		return []valType{valueType(typ)}, err == nil
+	}
 	return callbackContractInputs(paramTypeExpr(fn.fn.Params[index]), context.structs, context.ifaces,
-		mergeSubst(fn.subst, bound), map[any]bool{})
+		known, map[any]bool{})
+}
+
+// applyInput is the input type that the bound `F: Apply A R` gives a function
+// passed as an F.
+func (fn *fnSig) applyInput(index int, ifaces map[string]*ifaceLayout) (ast.TypeExpression, bool) {
+	name, ok := typeNameOf(paramTypeExpr(fn.fn.Params[index]))
+	if !ok || !slices.Contains(fn.typeParams, name) {
+		return nil, false
+	}
+	for _, bound := range fn.bounds() {
+		applied, ok := bound.constraint.InterfaceType.(*ast.GenericTypeExpression)
+		if bound.subject != name || !ok || len(applied.Arguments) != 2 {
+			continue
+		}
+		if base, _ := typeNameOf(applied.Base); ifaces[base] != nil && ifaces[base].name == "Apply" {
+			return applied.Arguments[0], true
+		}
+	}
+	return nil, false
+}
+
+// awaitsApplyInput reports that the input of fn's bound Apply is still open.
+func (g *gen) awaitsApplyInput(fn *fnSig, index int, bound map[string]valType) bool {
+	defer enterFunctionTypes(fn)()
+	_, bounded := fn.applyInput(index, g.inferenceContext(fn).ifaces)
+	_, known := g.formalCallbackInputs(fn, index, bound)
+	return bounded && !known
 }
 
 func callbackContractInputs(expr ast.TypeExpression, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, bound map[string]valType, visiting map[any]bool) ([]valType, bool) {

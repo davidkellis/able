@@ -23,11 +23,11 @@ value = source or { fallback }
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -47,11 +47,11 @@ value = source or { fallback }
                                 (range_expression
                                   (logical_or_expression
                                     (logical_and_expression
-                                      (bitwise_or_expression
-                                        (bitwise_xor_expression
-                                          (bitwise_and_expression
-                                            (equality_expression
-                                              (comparison_expression
+                                      (equality_expression
+                                        (comparison_expression
+                                          (bitwise_or_expression
+                                            (bitwise_xor_expression
+                                              (bitwise_and_expression
                                                 (shift_expression
                                                   (additive_expression
                                                     (multiplicative_expression
@@ -80,11 +80,11 @@ Parenthesized assignment is the handler subject
                 (range_expression
                   (logical_or_expression
                     (logical_and_expression
-                      (bitwise_or_expression
-                        (bitwise_xor_expression
-                          (bitwise_and_expression
-                            (equality_expression
-                              (comparison_expression
+                      (equality_expression
+                        (comparison_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
                                 (shift_expression
                                   (additive_expression
                                     (multiplicative_expression
@@ -106,11 +106,11 @@ Parenthesized assignment is the handler subject
                                                             (range_expression
                                                               (logical_or_expression
                                                                 (logical_and_expression
-                                                                  (bitwise_or_expression
-                                                                    (bitwise_xor_expression
-                                                                      (bitwise_and_expression
-                                                                        (equality_expression
-                                                                          (comparison_expression
+                                                                  (equality_expression
+                                                                    (comparison_expression
+                                                                      (bitwise_or_expression
+                                                                        (bitwise_xor_expression
+                                                                          (bitwise_and_expression
                                                                             (shift_expression
                                                                               (additive_expression
                                                                                 (multiplicative_expression
@@ -130,11 +130,11 @@ Parenthesized assignment is the handler subject
                               (range_expression
                                 (logical_or_expression
                                   (logical_and_expression
-                                    (bitwise_or_expression
-                                      (bitwise_xor_expression
-                                        (bitwise_and_expression
-                                          (equality_expression
-                                            (comparison_expression
+                                    (equality_expression
+                                      (comparison_expression
+                                        (bitwise_or_expression
+                                          (bitwise_xor_expression
+                                            (bitwise_and_expression
                                               (shift_expression
                                                 (additive_expression
                                                   (multiplicative_expression
@@ -163,11 +163,11 @@ Nested parentheses preserve the assignment handler subject
                 (range_expression
                   (logical_or_expression
                     (logical_and_expression
-                      (bitwise_or_expression
-                        (bitwise_xor_expression
-                          (bitwise_and_expression
-                            (equality_expression
-                              (comparison_expression
+                      (equality_expression
+                        (comparison_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
                                 (shift_expression
                                   (additive_expression
                                     (multiplicative_expression
@@ -184,11 +184,11 @@ Nested parentheses preserve the assignment handler subject
                                                           (range_expression
                                                             (logical_or_expression
                                                               (logical_and_expression
-                                                                (bitwise_or_expression
-                                                                  (bitwise_xor_expression
-                                                                    (bitwise_and_expression
-                                                                      (equality_expression
-                                                                        (comparison_expression
+                                                                (equality_expression
+                                                                  (comparison_expression
+                                                                    (bitwise_or_expression
+                                                                      (bitwise_xor_expression
+                                                                        (bitwise_and_expression
                                                                           (shift_expression
                                                                             (additive_expression
                                                                               (multiplicative_expression
@@ -210,11 +210,11 @@ Nested parentheses preserve the assignment handler subject
                                                                                                       (range_expression
                                                                                                         (logical_or_expression
                                                                                                           (logical_and_expression
-                                                                                                            (bitwise_or_expression
-                                                                                                              (bitwise_xor_expression
-                                                                                                                (bitwise_and_expression
-                                                                                                                  (equality_expression
-                                                                                                                    (comparison_expression
+                                                                                                            (equality_expression
+                                                                                                              (comparison_expression
+                                                                                                                (bitwise_or_expression
+                                                                                                                  (bitwise_xor_expression
+                                                                                                                    (bitwise_and_expression
                                                                                                                       (shift_expression
                                                                                                                         (additive_expression
                                                                                                                           (multiplicative_expression
@@ -234,11 +234,11 @@ Nested parentheses preserve the assignment handler subject
                               (range_expression
                                 (logical_or_expression
                                   (logical_and_expression
-                                    (bitwise_or_expression
-                                      (bitwise_xor_expression
-                                        (bitwise_and_expression
-                                          (equality_expression
-                                            (comparison_expression
+                                    (equality_expression
+                                      (comparison_expression
+                                        (bitwise_or_expression
+                                          (bitwise_xor_expression
+                                            (bitwise_and_expression
                                               (shift_expression
                                                 (additive_expression
                                                   (multiplicative_expression
@@ -272,11 +272,11 @@ result := (value = source) or { fallback }
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -298,11 +298,11 @@ result := (value = source) or { fallback }
                                                               (range_expression
                                                                 (logical_or_expression
                                                                   (logical_and_expression
-                                                                    (bitwise_or_expression
-                                                                      (bitwise_xor_expression
-                                                                        (bitwise_and_expression
-                                                                          (equality_expression
-                                                                            (comparison_expression
+                                                                    (equality_expression
+                                                                      (comparison_expression
+                                                                        (bitwise_or_expression
+                                                                          (bitwise_xor_expression
+                                                                            (bitwise_and_expression
                                                                               (shift_expression
                                                                                 (additive_expression
                                                                                   (multiplicative_expression
@@ -322,11 +322,11 @@ result := (value = source) or { fallback }
                                 (range_expression
                                   (logical_or_expression
                                     (logical_and_expression
-                                      (bitwise_or_expression
-                                        (bitwise_xor_expression
-                                          (bitwise_and_expression
-                                            (equality_expression
-                                              (comparison_expression
+                                      (equality_expression
+                                        (comparison_expression
+                                          (bitwise_or_expression
+                                            (bitwise_xor_expression
+                                              (bitwise_and_expression
                                                 (shift_expression
                                                   (additive_expression
                                                     (multiplicative_expression

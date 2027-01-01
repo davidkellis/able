@@ -1,5 +1,12 @@
 package typechecker
 
+import (
+	"fmt"
+	"strings"
+
+	"able/interpreter-go/pkg/ast"
+)
+
 // A type parameter of the enclosing declaration stands for whatever type the
 // caller picks, so inside the body only a value of that same parameter has its
 // type (spec 4.1.5): `fn f<T>(x: T) -> T { 3 }` is an error in f, not in some
@@ -25,6 +32,12 @@ func (c *Checker) rejectsParameterValue(actual, expected Type, open map[string]b
 	if undecided || len(rigid) == 0 {
 		return false
 	}
+	// `Array U` is no `Array T` either.
+	eachTypeParameter(actual, func(name string) {
+		if !open[name] && c.typeParamInScope(name) {
+			rigid[name] = StructType{StructName: "type parameter " + name}
+		}
+	})
 	targets := c.valueAlternatives(expected, nil, 0)
 	for _, source := range c.valueAlternatives(actual, nil, 0) {
 		if !c.parameterValueFits(source, targets, rigid) {
@@ -123,6 +136,18 @@ func openCallParameters(fn FunctionType) map[string]bool {
 	return open
 }
 
+// closeInferredParameters removes the parameters whose arguments the call has
+// inferred: a name that is still there is one of the calling function's.
+func closeInferredParameters(open map[string]bool, params []GenericParamSpec, inferred []ast.TypeExpression) {
+	for i, param := range params {
+		if i < len(inferred) {
+			if _, unknown := inferred[i].(*ast.WildcardTypeExpression); !unknown {
+				delete(open, param.Name)
+			}
+		}
+	}
+}
+
 // argumentFits compares call arguments with the instantiated parameters of a
 // callee whose own type parameters are named by open.
 func (c *Checker) argumentFits(open map[string]bool) func(actual, expected Type) bool {
@@ -131,9 +156,34 @@ func (c *Checker) argumentFits(open map[string]bool) func(actual, expected Type)
 	}
 }
 
+// typeArgumentCountMessage names the type parameters that a call has to write
+// all or none of; those of a type come before those of its function.
+func typeArgumentCountMessage(call *ast.FunctionCall, params []GenericParamSpec) string {
+	name := "the function"
+	switch callee := call.Callee.(type) {
+	case *ast.Identifier:
+		name = callee.Name
+	case *ast.MemberAccessExpression:
+		if member, ok := callee.Member.(*ast.Identifier); ok {
+			name = member.Name
+		}
+	}
+	if len(params) == 0 {
+		return fmt.Sprintf("typechecker: %s takes no type arguments", name)
+	}
+	names := make([]string, len(params))
+	for i, param := range params {
+		names[i] = param.Name
+	}
+	if len(params) == 1 {
+		return fmt.Sprintf("typechecker: %s takes 1 type argument (%s), got %d", name, names[0], len(call.TypeArguments))
+	}
+	return fmt.Sprintf("typechecker: %s takes %d type arguments (%s), got %d; write all of them or none", name, len(params), strings.Join(names, ", "), len(call.TypeArguments))
+}
+
 // resultReturn is normalizeResultReturn for a declaration's own result type.
 func (c *Checker) resultReturn(actual, expected Type) (Type, bool) {
-	if c.rejectsParameterValue(actual, expected, nil) || ambiguousLiteralUnion(actual, expected) {
+	if c.rejectsParameterValue(actual, expected, nil) {
 		return actual, false
 	}
 	return normalizeResultReturn(actual, expected)

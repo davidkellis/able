@@ -65,7 +65,7 @@ func (g *gen) patternNeedsOutcomeValue(pat ast.Pattern, expect valType) bool {
 		_, bound := g.patBind[p]
 		return !bound
 	case *ast.TypedPattern:
-		typ, err := g.typeOf(p.TypeAnnotation)
+		typ, err := g.testedType(p.TypeAnnotation)
 		return err != nil || !valueType(typ).same(expect)
 	}
 	return true

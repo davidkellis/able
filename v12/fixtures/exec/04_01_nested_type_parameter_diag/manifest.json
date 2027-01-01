@@ -1,0 +1,21 @@
+{
+  "description": "A nested mismatch of type parameters is an error at the definition",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/04_01_nested_type_parameter_diag/main.able:11:33 typechecker: function 'array' body returns Array U, expected Array T",
+      "typechecker: v12/fixtures/exec/04_01_nested_type_parameter_diag/main.able:13:39 typechecker: function 'given' body returns Array U, expected Array T",
+      "typechecker: v12/fixtures/exec/04_01_nested_type_parameter_diag/main.able:15:42 typechecker: function 'nested' body returns Array (Array U), expected Array (Array T)",
+      "typechecker: v12/fixtures/exec/04_01_nested_type_parameter_diag/main.able:17:44 typechecker: function 'boxed' body returns Box U, expected Box T",
+      "typechecker: v12/fixtures/exec/04_01_nested_type_parameter_diag/main.able:19:59 typechecker: struct field 'v' expects T, got U",
+      "typechecker: v12/fixtures/exec/04_01_nested_type_parameter_diag/main.able:21:45 typechecker: function 'mapped' body returns Array U, expected Array T",
+      "typechecker: v12/fixtures/exec/04_01_nested_type_parameter_diag/main.able:23:37 typechecker: function 'result' body returns Array U, expected !(Array T)",
+      "typechecker: v12/fixtures/exec/04_01_nested_type_parameter_diag/main.able:26:10 typechecker: return expects Array T, got Array U",
+      "typechecker: v12/fixtures/exec/04_01_nested_type_parameter_diag/main.able:31:3 typechecker: a value of type Array U is no Array T: the caller picks each type parameter",
+      "typechecker: v12/fixtures/exec/04_01_nested_type_parameter_diag/main.able:38:11 typechecker: argument 1 has type Array U, expected Array T",
+      "typechecker: v12/fixtures/exec/04_01_nested_type_parameter_diag/main.able:39:11 typechecker: argument 1 has type Array U, expected Array T",
+      "typechecker: v12/fixtures/exec/04_01_nested_type_parameter_diag/main.able:40:13 typechecker: argument 2 has type Array U, expected Array T",
+      "typechecker: v12/fixtures/exec/04_01_nested_type_parameter_diag/main.able:44:3 typechecker: cannot assign Array U to member (expected Array T)",
+      "typechecker: v12/fixtures/exec/04_01_nested_type_parameter_diag/main.able:48:39 typechecker: function 'put' body returns Box U, expected Box T"
+    ]
+  }
+}

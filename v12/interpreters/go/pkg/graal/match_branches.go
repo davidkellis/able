@@ -108,7 +108,7 @@ func (g *gen) leafMatches(pattern ast.Pattern, leaf valType) (may, always, ok bo
 		}
 		return literalMayMatch(p.Literal, leaf), false, true
 	case *ast.TypedPattern:
-		typ, err := g.typeOf(p.TypeAnnotation)
+		typ, err := g.testedType(p.TypeAnnotation)
 		if err != nil {
 			return false, false, false
 		}
@@ -118,7 +118,7 @@ func (g *gen) leafMatches(pattern ast.Pattern, leaf valType) (may, always, ok bo
 		if typ.same(leaf) {
 			return true, whole, inner
 		}
-		if distinctPlain(typ, leaf) {
+		if g.distinctPlain(typ, leaf) {
 			return false, false, true
 		}
 		return true, false, inner
@@ -126,8 +126,12 @@ func (g *gen) leafMatches(pattern ast.Pattern, leaf valType) (may, always, ok bo
 	return true, false, true
 }
 
-// distinctPlain reports two types no value has both of.
-func distinctPlain(a, b valType) bool {
+// distinctPlain reports two types no value has both of. An Error may view a
+// value of any type that implements it (value_error.go).
+func (g *gen) distinctPlain(a, b valType) bool {
+	if a.same(errorType()) && valueError(b, g.structs) || b.same(errorType()) && valueError(a, g.structs) {
+		return false
+	}
 	plain := func(t valType) bool {
 		switch t.kind {
 		case kindNil, kindLong, kindFloat, kindDouble, kindBool, kindString, kindArray, kindWide:

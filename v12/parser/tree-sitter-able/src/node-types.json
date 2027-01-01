@@ -342,7 +342,7 @@
       "required": true,
       "types": [
         {
-          "type": "equality_expression",
+          "type": "shift_expression",
           "named": true
         }
       ]
@@ -552,7 +552,7 @@
       "required": true,
       "types": [
         {
-          "type": "shift_expression",
+          "type": "bitwise_or_expression",
           "named": true
         }
       ]
@@ -2075,7 +2075,7 @@
       "required": true,
       "types": [
         {
-          "type": "bitwise_or_expression",
+          "type": "equality_expression",
           "named": true
         }
       ]

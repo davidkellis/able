@@ -109,7 +109,7 @@ func (g *gen) scanPattern(pat ast.Pattern, expect valType) error {
 	case *ast.LiteralPattern:
 		return nil // One that cannot match is an error of the checker, or a miss for this type argument.
 	case *ast.TypedPattern:
-		typ, err := g.typeOf(p.TypeAnnotation)
+		typ, err := g.testedType(p.TypeAnnotation)
 		typ = valueType(typ)
 		if err != nil {
 			return err
@@ -532,7 +532,7 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		}
 	}
 	if p, typed := pat.(*ast.TypedPattern); typed {
-		typ, err := g.typeOf(p.TypeAnnotation)
+		typ, err := g.testedType(p.TypeAnnotation)
 		if err != nil {
 			return err
 		}
@@ -582,7 +582,7 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		load()
 		return g.emitLiteralTest(p.Literal, next, expect)
 	case *ast.TypedPattern:
-		typ, err := g.typeOf(p.TypeAnnotation)
+		typ, err := g.testedType(p.TypeAnnotation)
 		typ = valueType(typ)
 		if err != nil {
 			return err
@@ -592,6 +592,15 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		}
 		if expect.kind == kindInterface && (typ.kind == kindUnion || typ.kind == kindOption || typ.kind == kindResult) {
 			return g.emitInterfaceUnionPattern(p, expect, typ, next, load)
+		}
+		if g.errorsView() && expect.same(errorType()) && typ.kind != kindInterface {
+			converted, planned := g.typedConversions[p]
+			if !planned {
+				return g.fail(p, "typed pattern conversion was not planned")
+			}
+			g.emitValueOfError(typ, next, load)
+			g.store(converted.slot, typ)
+			return g.emitPatternOn(p.Pattern, typ, next, func() { g.load(converted.slot, typ) })
 		}
 		if expect.kind == kindInterface && expect.class != errorClass && typ.kind != kindInterface {
 			load()
@@ -605,6 +614,9 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 				g.unbox(typ)
 			})
 		}
+		if typ.same(errorType()) && valueError(expect, g.structs) {
+			return g.emitErrorPattern(p, expect, next, load)
+		}
 		if expect.kind == kindUnion {
 			return g.emitUnionTypedPattern(p, expect, typ, next, load)
 		}
@@ -617,8 +629,7 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		}
 		if typ.kind == kindInterface && typ.class == errorClass && implementsErrorType(expect, g.structs) {
 			if extendsError(expect) {
-				view := load
-				load = func() { view(); g.emitErrorOfView() }
+				return g.emitErrorPattern(p, expect, next, load)
 			}
 			return g.emitPatternOn(p.Pattern, typ, next, load)
 		}
@@ -644,6 +655,20 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 					g.a.checkcast(typ.class)
 				})
 			}
+			if typ.kind == kindInterface && expect.kind != kindInterface && g.assignable(expect, typ) {
+				// Every value of this type implements the interface.
+				var failed error
+				err := g.emitPatternOn(p.Pattern, typ, next, func() {
+					load()
+					if err := g.coerce(expect, typ, p); err != nil && failed == nil {
+						failed = err
+					}
+				})
+				if failed != nil {
+					return failed
+				}
+				return err
+			}
 			g.skipArm(next)
 			return nil
 		}
@@ -665,6 +690,9 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		if expect.kind == kindInterface && expect.class != errorClass {
 			original := load
 			load = func() { original(); g.a.invokeInterface(interfaceViewClass, "$payload", "()Ljava/lang/Object;") }
+		} else if expect.kind == kindInterface && g.errorsView() {
+			original := load
+			load = func() { original(); g.emitHeldByError() }
 		}
 		if expect.kind == kindUnion {
 			tag := g.variantTag(expect, slot.typ)

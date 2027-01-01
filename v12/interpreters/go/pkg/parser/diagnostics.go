@@ -87,6 +87,9 @@ func syntaxError(root *sitter.Node, source []byte) *ParseError {
 	if errorNode != nil && spreadInArray(source, errorNode.StartByte()) {
 		problem = "an array literal takes no `...`; join arrays with `xs.concat(ys)`"
 	}
+	if errorNode != nil && errorNode.IsError() && lastComma.Match(source[errorNode.StartByte():]) {
+		problem = "no comma follows the last argument"
+	}
 	if at, found := spawnWithoutCall(root, source, span); found {
 		problem = "`spawn` starts a call or a block: `spawn f(x)` or `spawn do { ... }`"
 		location = locationAt(source, at)
@@ -120,6 +123,9 @@ func syntaxError(root *sitter.Node, source []byte) *ParseError {
 	result.IsIncomplete = result.IsIncomplete && !invalidDelimiterPrefix(root, source)
 	return result
 }
+
+// lastComma matches a comma before the end of the arguments of a call.
+var lastComma = regexp.MustCompile(`^\s*,\s*\)`)
 
 // arrayWithSpread matches an array literal with an element `...xs`: not an index
 // before it, nor the `:=` or `=` of a pattern behind it.

@@ -219,9 +219,9 @@ func (c *Checker) resolveTypeReferenceWithOptions(expr ast.TypeExpression, skipA
 			return PrimitiveType{Kind: PrimitiveChar}
 		case "nil":
 			return PrimitiveType{Kind: PrimitiveNil}
-		case "i8", "i16", "i32", "i64", "i128", "isize":
+		case "i8", "i16", "i32", "i64", "i128":
 			return IntegerType{Suffix: name}
-		case "u8", "u16", "u32", "u64", "u128", "usize":
+		case "u8", "u16", "u32", "u64", "u128":
 			return IntegerType{Suffix: name}
 		case "f32", "f64":
 			return FloatType{Suffix: name}

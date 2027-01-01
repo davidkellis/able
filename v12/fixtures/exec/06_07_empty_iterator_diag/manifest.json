@@ -1,0 +1,9 @@
+{
+  "description": "An iterator that yields nothing needs an element type",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_07_empty_iterator_diag/main.able:6:8 typechecker: cannot infer the element type of this iterator, which yields nothing; write `Iterator T { ... }`",
+      "typechecker: v12/fixtures/exec/06_07_empty_iterator_diag/main.able:7:8 typechecker: cannot infer the element type of this iterator, which yields nothing; write `Iterator T { ... }`"
+    ]
+  }
+}

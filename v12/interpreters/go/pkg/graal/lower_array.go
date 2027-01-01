@@ -68,6 +68,17 @@ func noteArrayType(arrays map[string]valType, typ valType) {
 	noteArrayType(arrays, *typ.elem)
 }
 
+// testedType is the type that a pattern or cast asks a value for. The test names
+// the class of an array type, which the jar must have although nothing in the
+// program may make such an array.
+func (g *gen) testedType(t ast.TypeExpression) (valType, error) {
+	typ, err := g.typeOf(t)
+	if err == nil {
+		g.trackArray(valueType(typ))
+	}
+	return typ, err
+}
+
 func (g *gen) trackArray(typ valType) valType {
 	if g.arrays != nil {
 		noteArrayType(g.arrays, typ)

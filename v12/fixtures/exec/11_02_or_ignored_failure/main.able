@@ -1,0 +1,23 @@
+## §11.2.4: `or { _ => ... }` ignores the failure, as `or { ... }` does.
+import able.collections.array
+fn find(n: i32) -> ?i32 { if n > 0 { n } else { nil } }
+fn load(n: i32) -> !i32 { if n > 0 { n } else { IndexError { index: 7, length: 0 } } }
+
+fn main() {
+  xs := [1]
+  print((xs[9] = 7) or { _ => 0 })
+  print(find(0) or { _ => 5 })
+  total := load(0) or { _ =>
+    print("nothing loaded")
+    a := 20
+    a + 1
+  }
+  print(total)
+  load(0) or { _ => }
+  print(load(3) or { _ => 0 })
+  load(0) or { _ => load(0) or { e => print(e.message()); 0 } }
+  numbers := Iterator i32 { _ => }
+  for n in numbers { print(n) }
+  print([1, 2].map { _ => 0 })
+  print(dyn.eval("nil or { _ => 4 }")!!)
+}

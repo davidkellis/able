@@ -45,5 +45,5 @@ func (g *gen) checkUnusedError(expr ast.Expression) error {
 
 func (g *gen) certainError(expr ast.Expression) bool {
 	typ, err := g.inferType(expr)
-	return err == nil && typ.kind != kindOption && typ.kind != kindResult && typ.kind != kindUnion && implementsErrorType(typ, g.structs)
+	return err == nil && typ.kind != kindOption && typ.kind != kindResult && (typ.kind != kindUnion || valueError(typ, g.structs)) && isError(typ, g.structs)
 }

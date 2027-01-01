@@ -1,0 +1,9 @@
+{
+  "description": "A typed number pattern matches only a type the value's type widens to",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_02_number_pattern_diag/main.able:6:10 typechecker: pattern can never match a value of type i32",
+      "typechecker: v12/fixtures/exec/05_02_number_pattern_diag/main.able:9:3 typechecker: a value of type i32 can never have type u8 | u16 (spec 5.2.8)"
+    ]
+  }
+}

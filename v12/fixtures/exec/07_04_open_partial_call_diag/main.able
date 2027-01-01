@@ -1,0 +1,19 @@
+## A call with fewer arguments is a function value, which has one type: what it
+## leaves open must come from a written type.
+fn copy<T>(v: T) -> T { v }
+fn first<T, U>(a: T, b: U) -> T { a }
+fn count<T>(v: ?T) -> i32 { 1 }
+
+fn open() {
+  print(copy())
+  known: (i32 -> i32) := copy()
+  print(known(3))
+  typed: (String -> i32) := first(7)
+  print(typed("a"))
+  print(count())
+}
+
+fn main() {
+  print()
+  print(5000000000)
+}

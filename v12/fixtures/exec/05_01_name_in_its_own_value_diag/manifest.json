@@ -1,0 +1,9 @@
+{
+  "description": "A declaration's value does not see the declared name",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_01_name_in_its_own_value_diag/main.able:6:12 typechecker: undefined identifier 'count'",
+      "typechecker: v12/fixtures/exec/05_01_name_in_its_own_value_diag/main.able:7:46 typechecker: undefined identifier 'down'"
+    ]
+  }
+}

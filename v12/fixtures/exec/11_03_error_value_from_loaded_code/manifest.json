@@ -1,0 +1,32 @@
+{
+  "description": "An error that is a String, a number, an array or a union keeps its type on every path, from loaded code to the program",
+  "expect": {
+    "stdout": [
+      "S",
+      "S",
+      "S",
+      "S",
+      "S",
+      "S",
+      "I",
+      "I",
+      "I",
+      "I",
+      "I",
+      "I",
+      "A",
+      "A",
+      "A",
+      "A",
+      "A",
+      "A",
+      "B",
+      "B",
+      "B",
+      "B",
+      "B",
+      "B"
+    ],
+    "exit": 0
+  }
+}

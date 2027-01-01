@@ -67,7 +67,8 @@ func (g *gen) calledValueType(call *ast.FunctionCall) (valType, bool) {
 		return valType{}, false
 	case *ast.Identifier:
 		if bound, ok := g.lookupBinding(callee.Name); ok {
-			return bound.typ, true
+			typ, err := g.nilCheckedType(callee, bound.typ)
+			return typ, err == nil
 		}
 		if g.fns[callee.Name] != nil || g.generics[callee.Name] != nil {
 			return valType{}, false

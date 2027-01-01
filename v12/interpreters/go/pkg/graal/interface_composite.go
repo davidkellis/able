@@ -14,7 +14,7 @@ var compositeResolving map[string]bool
 func compositeImplementation(value valType, want *ifaceLayout, structs map[string]*structLayout) (*ifaceLayout, error) {
 	builtOnError := ifaceExtends(want.className, errorClass)
 	if !want.composite || len(want.bases)+len(want.selfBases) == 0 && !builtOnError || value.kind == kindInterface ||
-		builtOnError && !implementsErrorType(value, structs) {
+		builtOnError && !isError(value, structs) {
 		return nil, fmt.Errorf("missing implementation of %s", want.name)
 	}
 	proof := typeKey(value) + ":" + want.className

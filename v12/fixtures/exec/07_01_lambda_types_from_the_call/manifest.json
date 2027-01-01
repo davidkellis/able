@@ -1,0 +1,4 @@
+{
+  "description": "Function literals take parameter types from other arguments, through Apply bounds and from written types",
+  "expect": { "stdout": ["5", "12", "<<a>>", "3!", "2", "10000000003", "3", "2.5", "2"] }
+}

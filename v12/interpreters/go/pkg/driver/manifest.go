@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"sort"
@@ -97,6 +98,9 @@ func LoadManifest(path string) (*Manifest, error) {
 		if errors.Is(err, io.EOF) {
 			return nil, fmt.Errorf("manifest: %s is empty", absPath)
 		}
+		if unknown := unknownManifestKey.FindStringSubmatch(err.Error()); unknown != nil {
+			return nil, fmt.Errorf("manifest: %s:%s: unknown key `%s`; the keys are %s", absPath, unknown[1], unknown[2], strings.Join(manifestKeys(), ", "))
+		}
 		return nil, fmt.Errorf("manifest: parse %s: %w", absPath, err)
 	}
 
@@ -105,6 +109,18 @@ func LoadManifest(path string) (*Manifest, error) {
 		return nil, err
 	}
 	return manifest, nil
+}
+
+// unknownManifestKey matches what the YAML decoder says about a key.
+var unknownManifestKey = regexp.MustCompile(`line (\d+): field (.*) not found in type `)
+
+func manifestKeys() []string {
+	fields := reflect.TypeFor[manifestFile]()
+	keys := make([]string, fields.NumField())
+	for i := range keys {
+		keys[i] = fields.Field(i).Tag.Get("yaml")
+	}
+	return keys
 }
 
 func (m *Manifest) validate() error {

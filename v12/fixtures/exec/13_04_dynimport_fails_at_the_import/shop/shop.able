@@ -1,0 +1,9 @@
+fn paint() -> String { "blue" }
+count := 3
+struct P { x: i32 }
+struct Solo
+union U = P | i32
+type T = Array i32
+interface Show for Self { fn show(self: Self) -> String }
+Loud = impl Show for P { fn show(self: Self) -> String { "p" } }
+fn id<X>(x: X) -> X { x }

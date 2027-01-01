@@ -38,6 +38,9 @@ func stripOptionOrResultType(c *Checker, t Type) Type {
 	if t == nil || isUnknownType(t) {
 		return t
 	}
+	if c.unionIsError(t) {
+		return buildUnionType()
+	}
 	switch v := t.(type) {
 	case NullableType:
 		return stripOptionOrResultType(c, v.Inner)

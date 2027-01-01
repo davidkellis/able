@@ -61,6 +61,16 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 		}
 		types[i], done[i] = typ, true
 	}
+	for i, arg := range call.Arguments {
+		if lambda, ok := arg.(*ast.LambdaExpression); !ok || !hasUntypedParameters(lambda.Params) {
+			written := copyEnv(bound) // the complete type is compared below
+			if g.bindAnnotatedInputs(tmpl, arg, i, written) == nil {
+				bound = written
+			}
+		} else if err := g.bindAnnotatedInputs(tmpl, arg, i, bound); err != nil {
+			return nil, nil, err
+		}
+	}
 	for _, i := range openCallArguments(call.Arguments) {
 		if g.awaitsFloatLiteral(tmpl, call.Arguments, i, bound, params) {
 			continue
@@ -76,7 +86,7 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 		}
 		types[i], done[i] = typ, true
 	}
-	g.bindThroughBounds(tmpl, bound, params)
+	g.bindThroughBounds(tmpl, call.Arguments, bound, params)
 	if g.hinted && tmpl.fn.ReturnType != nil {
 		bound = g.bindExpectedReturn(tmpl, bound, params)
 	}
@@ -113,7 +123,7 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 				if err := bind(i, typ); err != nil {
 					return nil, nil, err
 				}
-				g.bindThroughBounds(tmpl, bound, params)
+				g.bindThroughBounds(tmpl, call.Arguments, bound, params)
 			}
 			types[i], done[i], progress = typ, true, true
 		}
@@ -266,6 +276,9 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 		if parameters, found := g.kernelCallbackParameterContext(tmpl, index); found {
 			return g.awaitCallbackWithParams(arg, parameters)
 		}
+		if g.awaitsApplyInput(tmpl, index, bound) {
+			return valType{}, &pendingTypeArgument{name: "the parameter types of this function value"}
+		}
 	}
 	if wantErr != nil {
 		if inputs, found := g.formalCallbackInputs(tmpl, index, bound); found {
@@ -331,7 +344,9 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 		}
 	}
 	if err == nil && index < len(tmpl.fn.Params) && g.hasApply(typ) {
-		if inputs, found := g.formalCallbackInputs(tmpl, index, bound); found {
+		// Passed as an F with the bound `F: Apply A R` it stays what it is.
+		_, bounded := tmpl.applyInput(index, g.ifaces)
+		if inputs, found := g.formalCallbackInputs(tmpl, index, bound); found && !bounded {
 			if called := g.calledAsFunction(typ, funcType(inputs, unitType())); called != nil {
 				return funcType(inputs, valueType(called.ret)), nil
 			}
@@ -341,11 +356,10 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 }
 
 // bindAnnotatedInputs binds the type parameters that the written parameter types
-// of a lambda determine where its other parameters wait for the callee:
-// `xs.fold([], { acc: Array i32, x => ... })`.
+// of a lambda determine: `xs.fold([], { acc: Array i32, x => ... })`.
 func (g *gen) bindAnnotatedInputs(tmpl *fnSig, arg ast.Expression, index int, bound map[string]valType) error {
 	lambda, ok := arg.(*ast.LambdaExpression)
-	if !ok || index >= len(tmpl.fn.Params) || !hasUntypedParameters(lambda.Params) {
+	if !ok || len(lambda.GenericParams) != 0 || index >= len(tmpl.fn.Params) {
 		return nil
 	}
 	formal, ok := paramTypeExpr(tmpl.fn.Params[index]).(*ast.FunctionTypeExpression)

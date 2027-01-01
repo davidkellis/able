@@ -23,11 +23,11 @@ h := { v: i32 | String, k: (i32 -> i32) => v }
                 (range_expression
                   (logical_or_expression
                     (logical_and_expression
-                      (bitwise_or_expression
-                        (bitwise_xor_expression
-                          (bitwise_and_expression
-                            (equality_expression
-                              (comparison_expression
+                      (equality_expression
+                        (comparison_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
                                 (shift_expression
                                   (additive_expression
                                     (multiplicative_expression
@@ -56,11 +56,11 @@ h := { v: i32 | String, k: (i32 -> i32) => v }
                                                               (range_expression
                                                                 (logical_or_expression
                                                                   (logical_and_expression
-                                                                    (bitwise_or_expression
-                                                                      (bitwise_xor_expression
-                                                                        (bitwise_and_expression
-                                                                          (equality_expression
-                                                                            (comparison_expression
+                                                                    (equality_expression
+                                                                      (comparison_expression
+                                                                        (bitwise_or_expression
+                                                                          (bitwise_xor_expression
+                                                                            (bitwise_and_expression
                                                                               (shift_expression
                                                                                 (additive_expression
                                                                                   (multiplicative_expression
@@ -83,11 +83,11 @@ h := { v: i32 | String, k: (i32 -> i32) => v }
                 (range_expression
                   (logical_or_expression
                     (logical_and_expression
-                      (bitwise_or_expression
-                        (bitwise_xor_expression
-                          (bitwise_and_expression
-                            (equality_expression
-                              (comparison_expression
+                      (equality_expression
+                        (comparison_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
                                 (shift_expression
                                   (additive_expression
                                     (multiplicative_expression
@@ -126,11 +126,11 @@ h := { v: i32 | String, k: (i32 -> i32) => v }
                                                               (range_expression
                                                                 (logical_or_expression
                                                                   (logical_and_expression
-                                                                    (bitwise_or_expression
-                                                                      (bitwise_xor_expression
-                                                                        (bitwise_and_expression
-                                                                          (equality_expression
-                                                                            (comparison_expression
+                                                                    (equality_expression
+                                                                      (comparison_expression
+                                                                        (bitwise_or_expression
+                                                                          (bitwise_xor_expression
+                                                                            (bitwise_and_expression
                                                                               (shift_expression
                                                                                 (additive_expression
                                                                                   (multiplicative_expression
@@ -153,11 +153,11 @@ h := { v: i32 | String, k: (i32 -> i32) => v }
                 (range_expression
                   (logical_or_expression
                     (logical_and_expression
-                      (bitwise_or_expression
-                        (bitwise_xor_expression
-                          (bitwise_and_expression
-                            (equality_expression
-                              (comparison_expression
+                      (equality_expression
+                        (comparison_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
                                 (shift_expression
                                   (additive_expression
                                     (multiplicative_expression
@@ -214,11 +214,11 @@ h := { v: i32 | String, k: (i32 -> i32) => v }
                                                               (range_expression
                                                                 (logical_or_expression
                                                                   (logical_and_expression
-                                                                    (bitwise_or_expression
-                                                                      (bitwise_xor_expression
-                                                                        (bitwise_and_expression
-                                                                          (equality_expression
-                                                                            (comparison_expression
+                                                                    (equality_expression
+                                                                      (comparison_expression
+                                                                        (bitwise_or_expression
+                                                                          (bitwise_xor_expression
+                                                                            (bitwise_and_expression
                                                                               (shift_expression
                                                                                 (additive_expression
                                                                                   (multiplicative_expression
@@ -251,11 +251,11 @@ a := 2 ^ -1
                 (range_expression
                   (logical_or_expression
                     (logical_and_expression
-                      (bitwise_or_expression
-                        (bitwise_xor_expression
-                          (bitwise_and_expression
-                            (equality_expression
-                              (comparison_expression
+                      (equality_expression
+                        (comparison_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
                                 (shift_expression
                                   (additive_expression
                                     (multiplicative_expression
@@ -293,11 +293,11 @@ for pair in pairs {
               (range_expression
                 (logical_or_expression
                   (logical_and_expression
-                    (bitwise_or_expression
-                      (bitwise_xor_expression
-                        (bitwise_and_expression
-                          (equality_expression
-                            (comparison_expression
+                    (equality_expression
+                      (comparison_expression
+                        (bitwise_or_expression
+                          (bitwise_xor_expression
+                            (bitwise_and_expression
                               (shift_expression
                                 (additive_expression
                                   (multiplicative_expression
@@ -325,11 +325,11 @@ for pair in pairs {
                     (range_expression
                       (logical_or_expression
                         (logical_and_expression
-                          (bitwise_or_expression
-                            (bitwise_xor_expression
-                              (bitwise_and_expression
-                                (equality_expression
-                                  (comparison_expression
+                          (equality_expression
+                            (comparison_expression
+                              (bitwise_or_expression
+                                (bitwise_xor_expression
+                                  (bitwise_and_expression
                                     (shift_expression
                                       (additive_expression
                                         (multiplicative_expression
@@ -366,11 +366,11 @@ while i < 3 { i = i + 1 }
                 (range_expression
                   (logical_or_expression
                     (logical_and_expression
-                      (bitwise_or_expression
-                        (bitwise_xor_expression
-                          (bitwise_and_expression
-                            (equality_expression
-                              (comparison_expression
+                      (equality_expression
+                        (comparison_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
                                 (shift_expression
                                   (additive_expression
                                     (multiplicative_expression
@@ -389,11 +389,11 @@ while i < 3 { i = i + 1 }
                                                           (range_expression
                                                             (logical_or_expression
                                                               (logical_and_expression
-                                                                (bitwise_or_expression
-                                                                  (bitwise_xor_expression
-                                                                    (bitwise_and_expression
-                                                                      (equality_expression
-                                                                        (comparison_expression
+                                                                (equality_expression
+                                                                  (comparison_expression
+                                                                    (bitwise_or_expression
+                                                                      (bitwise_xor_expression
+                                                                        (bitwise_and_expression
                                                                           (shift_expression
                                                                             (additive_expression
                                                                               (multiplicative_expression
@@ -412,11 +412,11 @@ while i < 3 { i = i + 1 }
                                                               (range_expression
                                                                 (logical_or_expression
                                                                   (logical_and_expression
-                                                                    (bitwise_or_expression
-                                                                      (bitwise_xor_expression
-                                                                        (bitwise_and_expression
-                                                                          (equality_expression
-                                                                            (comparison_expression
+                                                                    (equality_expression
+                                                                      (comparison_expression
+                                                                        (bitwise_or_expression
+                                                                          (bitwise_xor_expression
+                                                                            (bitwise_and_expression
                                                                               (shift_expression
                                                                                 (additive_expression
                                                                                   (multiplicative_expression
@@ -439,11 +439,11 @@ while i < 3 { i = i + 1 }
                 (range_expression
                   (logical_or_expression
                     (logical_and_expression
-                      (bitwise_or_expression
-                        (bitwise_xor_expression
-                          (bitwise_and_expression
-                            (equality_expression
-                              (comparison_expression
+                      (equality_expression
+                        (comparison_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
                                 (shift_expression
                                   (additive_expression
                                     (multiplicative_expression
@@ -460,11 +460,11 @@ while i < 3 { i = i + 1 }
                                                           (range_expression
                                                             (logical_or_expression
                                                               (logical_and_expression
-                                                                (bitwise_or_expression
-                                                                  (bitwise_xor_expression
-                                                                    (bitwise_and_expression
-                                                                      (equality_expression
-                                                                        (comparison_expression
+                                                                (equality_expression
+                                                                  (comparison_expression
+                                                                    (bitwise_or_expression
+                                                                      (bitwise_xor_expression
+                                                                        (bitwise_and_expression
                                                                           (shift_expression
                                                                             (additive_expression
                                                                               (multiplicative_expression
@@ -472,7 +472,10 @@ while i < 3 { i = i + 1 }
                                                                                   (exponent_expression
                                                                                     (postfix_expression
                                                                                       (primary_expression
-                                                                                        (identifier))))))))
+                                                                                        (identifier)))))))))))
+                                                                    (bitwise_or_expression
+                                                                      (bitwise_xor_expression
+                                                                        (bitwise_and_expression
                                                                           (shift_expression
                                                                             (additive_expression
                                                                               (multiplicative_expression
@@ -497,11 +500,11 @@ while i < 3 { i = i + 1 }
                                                                 (range_expression
                                                                   (logical_or_expression
                                                                     (logical_and_expression
-                                                                      (bitwise_or_expression
-                                                                        (bitwise_xor_expression
-                                                                          (bitwise_and_expression
-                                                                            (equality_expression
-                                                                              (comparison_expression
+                                                                      (equality_expression
+                                                                        (comparison_expression
+                                                                          (bitwise_or_expression
+                                                                            (bitwise_xor_expression
+                                                                              (bitwise_and_expression
                                                                                 (shift_expression
                                                                                   (additive_expression
                                                                                     (multiplicative_expression
@@ -525,11 +528,11 @@ while i < 3 { i = i + 1 }
               (range_expression
                 (logical_or_expression
                   (logical_and_expression
-                    (bitwise_or_expression
-                      (bitwise_xor_expression
-                        (bitwise_and_expression
-                          (equality_expression
-                            (comparison_expression
+                    (equality_expression
+                      (comparison_expression
+                        (bitwise_or_expression
+                          (bitwise_xor_expression
+                            (bitwise_and_expression
                               (shift_expression
                                 (additive_expression
                                   (multiplicative_expression
@@ -537,7 +540,10 @@ while i < 3 { i = i + 1 }
                                       (exponent_expression
                                         (postfix_expression
                                           (primary_expression
-                                            (identifier))))))))
+                                            (identifier)))))))))))
+                        (bitwise_or_expression
+                          (bitwise_xor_expression
+                            (bitwise_and_expression
                               (shift_expression
                                 (additive_expression
                                   (multiplicative_expression
@@ -562,11 +568,11 @@ while i < 3 { i = i + 1 }
                     (range_expression
                       (logical_or_expression
                         (logical_and_expression
-                          (bitwise_or_expression
-                            (bitwise_xor_expression
-                              (bitwise_and_expression
-                                (equality_expression
-                                  (comparison_expression
+                          (equality_expression
+                            (comparison_expression
+                              (bitwise_or_expression
+                                (bitwise_xor_expression
+                                  (bitwise_and_expression
                                     (shift_expression
                                       (additive_expression
                                         (multiplicative_expression
@@ -602,11 +608,11 @@ p.def {
               (range_expression
                 (logical_or_expression
                   (logical_and_expression
-                    (bitwise_or_expression
-                      (bitwise_xor_expression
-                        (bitwise_and_expression
-                          (equality_expression
-                            (comparison_expression
+                    (equality_expression
+                      (comparison_expression
+                        (bitwise_or_expression
+                          (bitwise_xor_expression
+                            (bitwise_and_expression
                               (shift_expression
                                 (additive_expression
                                   (multiplicative_expression
@@ -640,11 +646,11 @@ p.def {
                                                             (range_expression
                                                               (logical_or_expression
                                                                 (logical_and_expression
-                                                                  (bitwise_or_expression
-                                                                    (bitwise_xor_expression
-                                                                      (bitwise_and_expression
-                                                                        (equality_expression
-                                                                          (comparison_expression
+                                                                  (equality_expression
+                                                                    (comparison_expression
+                                                                      (bitwise_or_expression
+                                                                        (bitwise_xor_expression
+                                                                          (bitwise_and_expression
                                                                             (shift_expression
                                                                               (additive_expression
                                                                                 (multiplicative_expression
@@ -679,11 +685,11 @@ private count := 3
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -707,11 +713,11 @@ private count := 3
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression

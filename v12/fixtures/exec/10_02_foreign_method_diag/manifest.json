@@ -1,0 +1,9 @@
+{
+  "description": "An implementation defines no method that its interface lacks",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_foreign_method_diag/main.able:12:6 typechecker: impl Greet for Cat: purr is not a method of Greet; move it to `methods Cat { ... }`",
+      "typechecker: v12/fixtures/exec/10_02_foreign_method_diag/main.able:17:6 typechecker: impl Greet for Dog: byes is not a method of Greet; move it to `methods Dog { ... }`"
+    ]
+  }
+}

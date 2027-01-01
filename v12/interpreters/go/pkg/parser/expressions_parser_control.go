@@ -148,7 +148,8 @@ func (ctx *parseContext) parseHandlingBlock(node *sitter.Node) (*ast.BlockExpres
 	}
 
 	var binding *ast.Identifier
-	if bindingNode := childByFieldName(node, "binding"); bindingNode != nil {
+	// `or { _ => ... }` takes the failure and has no use for it, as `or { ... }`.
+	if bindingNode := childByFieldName(node, "binding"); bindingNode != nil && sliceContent(bindingNode, ctx.source) != "_" {
 		id, err := parseIdentifier(bindingNode, ctx.source)
 		if err != nil {
 			return nil, nil, err

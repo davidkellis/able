@@ -16,6 +16,8 @@ type javaExtern struct {
 	preludes []string
 	sig      *fnSig
 	at       nodePosition
+	node     *ast.ExternFunctionBody
+	file     string
 }
 
 var javaExternDefinitions map[*ast.FunctionDefinition]*javaExtern
@@ -122,7 +124,7 @@ func selectJavaExterns(filename string, module *ast.Module, prefix string, struc
 		fn := *node.Signature
 		fn.Body = ast.Block()
 		sourceOrigins[&fn] = sourceFile(node, filename)
-		javaExternDefinitions[&fn] = &javaExtern{owner: owner, body: node.Body, preludes: preludes, at: lineOf(node)}
+		javaExternDefinitions[&fn] = &javaExtern{owner: owner, body: node.Body, preludes: preludes, at: lineOf(node), node: node, file: filename}
 		copy.Body = append(copy.Body, &fn)
 	}
 	return &copy, nil

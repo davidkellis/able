@@ -379,11 +379,10 @@ func (c *Checker) selectPartialOverload(
 	argTypes []Type,
 	expectedReturn Type,
 	explicitTypeArgs int,
-) (overloadCandidate, bool) {
+) (best overloadCandidate, found, ambiguous bool) {
 	allowUnknown := len(overloads) <= 1
 	argCount := len(argTypes)
-	var best overloadCandidate
-	bestSet := false
+	var candidates []overloadCandidate
 	for _, fn := range overloads {
 		if explicitTypeArgs > 0 && len(sourceCallTypeParameters(fn)) != explicitTypeArgs {
 			continue
@@ -397,29 +396,42 @@ func (c *Checker) selectPartialOverload(
 		if argCount >= minArgs {
 			continue
 		}
-		prefix := inst.Params
-		if argCount < len(prefix) {
-			prefix = prefix[:argCount]
-		}
-		score := c.scoreCompatibility(prefix, argTypes, allowUnknown)
+		score := c.scoreCompatibility(inst.Params[:argCount], argTypes, allowUnknown)
 		if score < 0 {
 			continue
 		}
-		remaining := len(inst.Params) - argCount
-		if !bestSet || remaining < len(best.inst.Params)-argCount {
-			best = overloadCandidate{
-				fn:               fn,
-				inst:             inst,
-				params:           inst.Params,
-				optionalLast:     optionalLast,
-				score:            score,
-				inferredTypeArgs: inferred,
-				diags:            instDiags,
-			}
-			bestSet = true
+		candidates = append(candidates, overloadCandidate{
+			fn:               fn,
+			inst:             inst,
+			params:           inst.Params,
+			optionalLast:     optionalLast,
+			score:            score,
+			inferredTypeArgs: inferred,
+			diags:            instDiags,
+		})
+	}
+	if len(candidates) == 0 {
+		return overloadCandidate{}, false, false
+	}
+	rest := func(candidate overloadCandidate) []Type { return candidate.inst.Params[argCount:] }
+	if context, ok := callableContext(expectedReturn); ok {
+		matching := slices.DeleteFunc(slices.Clone(candidates), func(candidate overloadCandidate) bool {
+			return !invariantTypeArgumentsEquivalentWithUnknown(rest(candidate), context.Params, true)
+		})
+		if len(matching) != 0 {
+			candidates = matching
 		}
 	}
-	return best, bestSet
+	best = candidates[0]
+	for _, candidate := range candidates[1:] {
+		if !invariantTypeArgumentsEquivalentWithUnknown(rest(candidate), rest(best), false) {
+			ambiguous = true
+		}
+		if len(rest(candidate)) < len(rest(best)) {
+			best = candidate
+		}
+	}
+	return best, true, ambiguous
 }
 
 func (c *Checker) applyFunctionCallSignature(
@@ -580,7 +592,13 @@ func (c *Checker) checkOverloadedFunctionCall(
 		c.notePooledReceiver(call, best.fn.pooled)
 		return c.applyFunctionCallSignature(call, best.inst, args, argTypes, diags)
 	}
-	if partial, ok := c.selectPartialOverload(overloads, call, argTypes, expectedReturn, explicitTypeArgs); ok {
+	if partial, ok, ambiguous := c.selectPartialOverload(overloads, call, argTypes, expectedReturn, explicitTypeArgs); ok {
+		if ambiguous && c.awaitsLambdaParameter(argTypes) {
+			return nil, UnknownType{}
+		}
+		if ambiguous {
+			return []Diagnostic{undecidedPartialCall(call)}, UnknownType{}
+		}
 		partial = c.instantiateSelectedOverload(partial, call, argTypes, expectedReturn)
 		diags := append([]Diagnostic{}, partial.diags...)
 		if call != nil && len(call.TypeArguments) == 0 && len(partial.inferredTypeArgs) > 0 {

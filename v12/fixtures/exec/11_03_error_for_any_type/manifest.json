@@ -1,0 +1,41 @@
+{
+  "description": "spec 10, 11: unions, primitives and arrays may implement Error",
+  "expect": {
+    "stdout": [
+      "denied 4",
+      "code 4",
+      "denied 4",
+      "denied 4",
+      "missing",
+      "denied 1",
+      "true",
+      "a string zero",
+      "strings 2",
+      "bytes 1",
+      "false",
+      "missing",
+      "denied 4",
+      "text t",
+      "several [1, 2]",
+      "code 3",
+      "a failure: denied 4",
+      "a missing",
+      "a string s",
+      "a number 8",
+      "bytes 1",
+      "direct",
+      "4",
+      "0",
+      "text abc",
+      "text u",
+      "true",
+      "denied 4",
+      "denied 4"
+    ],
+    "stderr": [
+      "runtime: v12/fixtures/exec/11_03_error_for_any_type/main.able:57:3 denied 4",
+      "caused by: code 4"
+    ],
+    "exit": 1
+  }
+}

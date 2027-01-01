@@ -89,7 +89,7 @@ module.exports = {
     "{",
     repeat($._statement_sep),
     optional(seq(
-      field("binding", $.identifier),
+      field("binding", choice($.identifier, alias("_", $.identifier))),
       "=>",
       repeat($._statement_sep),
     )),
@@ -205,9 +205,47 @@ module.exports = {
   logical_and_expression: $ => prec.left(
     PREC.logical_and,
     seq(
-      $.bitwise_or_expression,
+      $.equality_expression,
       repeat(seq(
         choice("&&", lineOp("&&")),
+        optional($._line_breaks),
+        $.equality_expression,
+      )),
+    ),
+  ),
+
+  equality_expression: $ => prec.left(
+    PREC.equality,
+    seq(
+      $.comparison_expression,
+      repeat(seq(
+        choice(
+          "==",
+          "!=",
+          lineOp("=="),
+          lineOp("!="),
+        ),
+        optional($._line_breaks),
+        $.comparison_expression,
+      )),
+    ),
+  ),
+
+  comparison_expression: $ => prec.left(
+    PREC.comparison,
+    seq(
+      $.bitwise_or_expression,
+      repeat(seq(
+        choice(
+          ">",
+          "<",
+          ">=",
+          "<=",
+          lineOp(">"),
+          lineOp("<"),
+          lineOp(">="),
+          lineOp("<="),
+        ),
         optional($._line_breaks),
         $.bitwise_or_expression,
       )),
@@ -241,47 +279,9 @@ module.exports = {
   bitwise_and_expression: $ => prec.left(
     PREC.bit_and,
     seq(
-      $.equality_expression,
-      repeat(seq(
-        choice(".&", lineOp(".&")),
-        optional($._line_breaks),
-        $.equality_expression,
-      )),
-    ),
-  ),
-
-  equality_expression: $ => prec.left(
-    PREC.equality,
-    seq(
-      $.comparison_expression,
-      repeat(seq(
-        choice(
-          "==",
-          "!=",
-          lineOp("=="),
-          lineOp("!="),
-        ),
-        optional($._line_breaks),
-        $.comparison_expression,
-      )),
-    ),
-  ),
-
-  comparison_expression: $ => prec.left(
-    PREC.comparison,
-    seq(
       $.shift_expression,
       repeat(seq(
-        choice(
-          ">",
-          "<",
-          ">=",
-          "<=",
-          lineOp(">"),
-          lineOp("<"),
-          lineOp(">="),
-          lineOp("<="),
-        ),
+        choice(".&", lineOp(".&")),
         optional($._line_breaks),
         $.shift_expression,
       )),
@@ -707,7 +707,7 @@ module.exports = {
     "{",
     repeat($._statement_sep),
     optional(seq(
-      field("binding", $.identifier),
+      field("binding", choice($.identifier, alias("_", $.identifier))),
       "=>",
       repeat($._statement_sep),
     )),

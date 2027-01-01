@@ -23,11 +23,11 @@ fn f() {
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -46,11 +46,11 @@ fn f() {
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -72,11 +72,11 @@ fn f() {
                                                                 (range_expression
                                                                   (logical_or_expression
                                                                     (logical_and_expression
-                                                                      (bitwise_or_expression
-                                                                        (bitwise_xor_expression
-                                                                          (bitwise_and_expression
-                                                                            (equality_expression
-                                                                              (comparison_expression
+                                                                      (equality_expression
+                                                                        (comparison_expression
+                                                                          (bitwise_or_expression
+                                                                            (bitwise_xor_expression
+                                                                              (bitwise_and_expression
                                                                                 (shift_expression
                                                                                   (additive_expression
                                                                                     (multiplicative_expression
@@ -108,11 +108,11 @@ fn f() { g(); { x => x } }
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -131,11 +131,11 @@ fn f() { g(); { x => x } }
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -157,11 +157,11 @@ fn f() { g(); { x => x } }
                                                                 (range_expression
                                                                   (logical_or_expression
                                                                     (logical_and_expression
-                                                                      (bitwise_or_expression
-                                                                        (bitwise_xor_expression
-                                                                          (bitwise_and_expression
-                                                                            (equality_expression
-                                                                              (comparison_expression
+                                                                      (equality_expression
+                                                                        (comparison_expression
+                                                                          (bitwise_or_expression
+                                                                            (bitwise_xor_expression
+                                                                              (bitwise_and_expression
                                                                                 (shift_expression
                                                                                   (additive_expression
                                                                                     (multiplicative_expression

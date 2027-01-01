@@ -796,7 +796,8 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 	}
 
 	var exportDiags []Diagnostic
-	publishExport := func(name string, typ Type, node ast.Node, namespace bool, method Type) {
+	origins := map[string]explicitImport{} // of re-exported names
+	publishExport := func(name string, typ Type, node ast.Node, namespace bool, method Type, origin explicitImport) {
 		if name == "" || typ == nil {
 			return
 		}
@@ -810,15 +811,16 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 					return
 				}
 			}
-			if !sameType(existing, typ) {
-				exportDiags = append(exportDiags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: re-export '%s' conflicts with an existing public binding", name),
-					Node:    node,
-				})
+			first, reexported := origins[name]
+			if !reexported {
+				first = explicitImport{mod.Package, name}
+			}
+			if conflict := pc.exportConflict(mod.Package, first, origin, existing, typ, node); conflict != nil {
+				exportDiags = append(exportDiags, *conflict)
 			}
 			return
 		}
-		export.symbols[name] = typ
+		export.symbols[name], origins[name] = typ, origin
 		if method != nil {
 			export.methodFunctions[name] = method
 		}
@@ -906,7 +908,7 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 					exportDiags = append(exportDiags, Diagnostic{Message: fmt.Sprintf("typechecker: export references unknown symbol '%s'", name), Node: stmt})
 					continue
 				}
-				publishExport(name, typ, stmt, exportEnv.isTypeNamespace(name), nil)
+				publishExport(name, typ, stmt, exportEnv.isTypeNamespace(name), nil, pc.importedSource(mod.AST, explicitImport{mod.Package, name}))
 				continue
 			}
 
@@ -923,7 +925,7 @@ func (pc *ProgramChecker) captureExports(mod *driver.Module, checker *Checker) [
 			appendImport(pkgName)
 			export.wildcards = append(export.wildcards, pkgName)
 			for _, name := range slices.Sorted(maps.Keys(source.symbols)) {
-				publishExport(name, source.symbols[name], stmt, pc.exportTypeNamespace(pkgName, name), source.methodFunctions[name])
+				publishExport(name, source.symbols[name], stmt, pc.exportTypeNamespace(pkgName, name), source.methodFunctions[name], explicitImport{pkgName, name})
 			}
 		}
 	}

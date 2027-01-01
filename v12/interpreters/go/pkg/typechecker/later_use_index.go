@@ -1,6 +1,10 @@
 package typechecker
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"strings"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // Index forms as later uses (spec §5.1.2): `m[k]` and `m[k] = v` stand for
 // Index.get and IndexMut.set, so they determine the type of a pending local
@@ -71,7 +75,7 @@ func (c *Checker) narrowLocalFromIndexRead(env *Environment, expr *ast.IndexExpr
 	if pending == nil {
 		return
 	}
-	indexType := c.trialType(env, expr.Index)
+	indexType := c.trialIndex(env, expr.Index)
 	solved, complete, weak := c.solveIndexUse(pending.declared, indexUse{
 		iface: "Index", method: "get", args: []ast.Expression{expr.Index}, types: []Type{indexType}, result: expected,
 	})
@@ -90,7 +94,7 @@ func (c *Checker) narrowLocalFromIndexAssignment(env *Environment, assignment *a
 	use := indexUse{
 		iface: "IndexMut", method: "set",
 		args:  []ast.Expression{expr.Index, assignment.Right},
-		types: []Type{c.trialType(env, expr.Index), nil},
+		types: []Type{c.trialIndex(env, expr.Index), nil},
 	}
 	// The value may read the local (`m[k] = (m[k] or { 0 }) + 1`), whose key
 	// type is known by now.
@@ -123,6 +127,34 @@ func (c *Checker) closedUnderOperator(op string, typ Type) bool {
 // behind: the form is checked as usual once the local's type is known.
 func (c *Checker) trialType(env *Environment, expr ast.Expression) Type {
 	return c.trialTypeExpecting(env, expr, nil)
+}
+
+// indexTrial is one trialIndex in a statement. In `xs[xs[xs[0]!!]!!]!!` each
+// index is tried and then checked: without the answers every level would double
+// the work.
+type indexTrial struct {
+	env    *Environment
+	index  ast.Expression
+	locals string // what the pending locals were
+}
+
+// trialIndex is trialType for an index, asked once per statement.
+func (c *Checker) trialIndex(env *Environment, index ast.Expression) Type {
+	var locals strings.Builder
+	for _, pending := range c.pendingLocals {
+		locals.WriteString(typeName(pending.env.symbols[pending.name]))
+		locals.WriteByte(';')
+	}
+	key := indexTrial{env: env, index: index, locals: locals.String()}
+	if typ, known := c.indexTrials[key]; known {
+		return typ
+	}
+	typ := c.trialType(env, index)
+	if c.indexTrials == nil {
+		c.indexTrials = map[indexTrial]Type{}
+	}
+	c.indexTrials[key] = typ
+	return typ
 }
 
 // trialTypeExpecting is the type of expr where want is expected, or nil when

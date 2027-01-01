@@ -3,7 +3,7 @@
   "expect": {
     "typecheckDiagnostics": [
       "typechecker: v12/fixtures/exec/07_06_placeholder_arity_diag/main.able:12:15 typechecker: this placeholder function takes 2 arguments, but (i32) -> i32 is expected (spec 7.6.3)",
-      "typechecker: v12/fixtures/exec/07_06_placeholder_arity_diag/main.able:13:18 typechecker: argument 2 has type (Unknown, Unknown) -> Unknown, expected (i32) -> i32"
+      "typechecker: v12/fixtures/exec/07_06_placeholder_arity_diag/main.able:13:18 typechecker: the function in argument 2 takes 2 values, and it is called with 1 value"
     ]
   }
 }

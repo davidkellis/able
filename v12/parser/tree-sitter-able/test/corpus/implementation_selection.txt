@@ -54,11 +54,11 @@ fn report(points: Array Point) {
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -76,11 +76,11 @@ fn report(points: Array Point) {
                                                           (range_expression
                                                             (logical_or_expression
                                                               (logical_and_expression
-                                                                (bitwise_or_expression
-                                                                  (bitwise_xor_expression
-                                                                    (bitwise_and_expression
-                                                                      (equality_expression
-                                                                        (comparison_expression
+                                                                (equality_expression
+                                                                  (comparison_expression
+                                                                    (bitwise_or_expression
+                                                                      (bitwise_xor_expression
+                                                                        (bitwise_and_expression
                                                                           (shift_expression
                                                                             (additive_expression
                                                                               (multiplicative_expression
@@ -98,11 +98,11 @@ fn report(points: Array Point) {
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -125,11 +125,11 @@ fn report(points: Array Point) {
                                                                 (range_expression
                                                                   (logical_or_expression
                                                                     (logical_and_expression
-                                                                      (bitwise_or_expression
-                                                                        (bitwise_xor_expression
-                                                                          (bitwise_and_expression
-                                                                            (equality_expression
-                                                                              (comparison_expression
+                                                                      (equality_expression
+                                                                        (comparison_expression
+                                                                          (bitwise_or_expression
+                                                                            (bitwise_xor_expression
+                                                                              (bitwise_and_expression
                                                                                 (shift_expression
                                                                                   (additive_expression
                                                                                     (multiplicative_expression
@@ -147,11 +147,11 @@ fn report(points: Array Point) {
                                                                                                         (range_expression
                                                                                                           (logical_or_expression
                                                                                                             (logical_and_expression
-                                                                                                              (bitwise_or_expression
-                                                                                                                (bitwise_xor_expression
-                                                                                                                  (bitwise_and_expression
-                                                                                                                    (equality_expression
-                                                                                                                      (comparison_expression
+                                                                                                              (equality_expression
+                                                                                                                (comparison_expression
+                                                                                                                  (bitwise_or_expression
+                                                                                                                    (bitwise_xor_expression
+                                                                                                                      (bitwise_and_expression
                                                                                                                         (shift_expression
                                                                                                                           (additive_expression
                                                                                                                             (multiplicative_expression
@@ -184,11 +184,11 @@ resolved := (parse(text) using Strict)!
               (range_expression
                 (logical_or_expression
                   (logical_and_expression
-                    (bitwise_or_expression
-                      (bitwise_xor_expression
-                        (bitwise_and_expression
-                          (equality_expression
-                            (comparison_expression
+                    (equality_expression
+                      (comparison_expression
+                        (bitwise_or_expression
+                          (bitwise_xor_expression
+                            (bitwise_and_expression
                               (shift_expression
                                 (additive_expression
                                   (multiplicative_expression
@@ -206,11 +206,11 @@ resolved := (parse(text) using Strict)!
                                                       (range_expression
                                                         (logical_or_expression
                                                           (logical_and_expression
-                                                            (bitwise_or_expression
-                                                              (bitwise_xor_expression
-                                                                (bitwise_and_expression
-                                                                  (equality_expression
-                                                                    (comparison_expression
+                                                            (equality_expression
+                                                              (comparison_expression
+                                                                (bitwise_or_expression
+                                                                  (bitwise_xor_expression
+                                                                    (bitwise_and_expression
                                                                       (shift_expression
                                                                         (additive_expression
                                                                           (multiplicative_expression
@@ -232,11 +232,11 @@ resolved := (parse(text) using Strict)!
               (range_expression
                 (logical_or_expression
                   (logical_and_expression
-                    (bitwise_or_expression
-                      (bitwise_xor_expression
-                        (bitwise_and_expression
-                          (equality_expression
-                            (comparison_expression
+                    (equality_expression
+                      (comparison_expression
+                        (bitwise_or_expression
+                          (bitwise_xor_expression
+                            (bitwise_and_expression
                               (shift_expression
                                 (additive_expression
                                   (multiplicative_expression
@@ -260,11 +260,11 @@ resolved := (parse(text) using Strict)!
               (range_expression
                 (logical_or_expression
                   (logical_and_expression
-                    (bitwise_or_expression
-                      (bitwise_xor_expression
-                        (bitwise_and_expression
-                          (equality_expression
-                            (comparison_expression
+                    (equality_expression
+                      (comparison_expression
+                        (bitwise_or_expression
+                          (bitwise_xor_expression
+                            (bitwise_and_expression
                               (shift_expression
                                 (additive_expression
                                   (multiplicative_expression
@@ -290,11 +290,11 @@ resolved := (parse(text) using Strict)!
               (range_expression
                 (logical_or_expression
                   (logical_and_expression
-                    (bitwise_or_expression
-                      (bitwise_xor_expression
-                        (bitwise_and_expression
-                          (equality_expression
-                            (comparison_expression
+                    (equality_expression
+                      (comparison_expression
+                        (bitwise_or_expression
+                          (bitwise_xor_expression
+                            (bitwise_and_expression
                               (shift_expression
                                 (additive_expression
                                   (multiplicative_expression
@@ -319,11 +319,11 @@ resolved := (parse(text) using Strict)!
                                                           (range_expression
                                                             (logical_or_expression
                                                               (logical_and_expression
-                                                                (bitwise_or_expression
-                                                                  (bitwise_xor_expression
-                                                                    (bitwise_and_expression
-                                                                      (equality_expression
-                                                                        (comparison_expression
+                                                                (equality_expression
+                                                                  (comparison_expression
+                                                                    (bitwise_or_expression
+                                                                      (bitwise_xor_expression
+                                                                        (bitwise_and_expression
                                                                           (shift_expression
                                                                             (additive_expression
                                                                               (multiplicative_expression
@@ -346,11 +346,11 @@ resolved := (parse(text) using Strict)!
               (range_expression
                 (logical_or_expression
                   (logical_and_expression
-                    (bitwise_or_expression
-                      (bitwise_xor_expression
-                        (bitwise_and_expression
-                          (equality_expression
-                            (comparison_expression
+                    (equality_expression
+                      (comparison_expression
+                        (bitwise_or_expression
+                          (bitwise_xor_expression
+                            (bitwise_and_expression
                               (shift_expression
                                 (additive_expression
                                   (multiplicative_expression
@@ -368,11 +368,11 @@ resolved := (parse(text) using Strict)!
                                                       (range_expression
                                                         (logical_or_expression
                                                           (logical_and_expression
-                                                            (bitwise_or_expression
-                                                              (bitwise_xor_expression
-                                                                (bitwise_and_expression
-                                                                  (equality_expression
-                                                                    (comparison_expression
+                                                            (equality_expression
+                                                              (comparison_expression
+                                                                (bitwise_or_expression
+                                                                  (bitwise_xor_expression
+                                                                    (bitwise_and_expression
                                                                       (shift_expression
                                                                         (additive_expression
                                                                           (multiplicative_expression
@@ -397,11 +397,11 @@ resolved := (parse(text) using Strict)!
                                                           (range_expression
                                                             (logical_or_expression
                                                               (logical_and_expression
-                                                                (bitwise_or_expression
-                                                                  (bitwise_xor_expression
-                                                                    (bitwise_and_expression
-                                                                      (equality_expression
-                                                                        (comparison_expression
+                                                                (equality_expression
+                                                                  (comparison_expression
+                                                                    (bitwise_or_expression
+                                                                      (bitwise_xor_expression
+                                                                        (bitwise_and_expression
                                                                           (shift_expression
                                                                             (additive_expression
                                                                               (multiplicative_expression
@@ -411,7 +411,10 @@ resolved := (parse(text) using Strict)!
                                                                                       (primary_expression
                                                                                         (identifier))
                                                                                       (member_access
-                                                                                        (identifier))))))))
+                                                                                        (identifier)))))))))))
+                                                                    (bitwise_or_expression
+                                                                      (bitwise_xor_expression
+                                                                        (bitwise_and_expression
                                                                           (shift_expression
                                                                             (additive_expression
                                                                               (multiplicative_expression
@@ -439,11 +442,11 @@ resolved := (parse(text) using Strict)!
                 (range_expression
                   (logical_or_expression
                     (logical_and_expression
-                      (bitwise_or_expression
-                        (bitwise_xor_expression
-                          (bitwise_and_expression
-                            (equality_expression
-                              (comparison_expression
+                      (equality_expression
+                        (comparison_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
                                 (shift_expression
                                   (additive_expression
                                     (multiplicative_expression
@@ -460,11 +463,11 @@ resolved := (parse(text) using Strict)!
                                                           (range_expression
                                                             (logical_or_expression
                                                               (logical_and_expression
-                                                                (bitwise_or_expression
-                                                                  (bitwise_xor_expression
-                                                                    (bitwise_and_expression
-                                                                      (equality_expression
-                                                                        (comparison_expression
+                                                                (equality_expression
+                                                                  (comparison_expression
+                                                                    (bitwise_or_expression
+                                                                      (bitwise_xor_expression
+                                                                        (bitwise_and_expression
                                                                           (shift_expression
                                                                             (additive_expression
                                                                               (multiplicative_expression
@@ -482,11 +485,11 @@ resolved := (parse(text) using Strict)!
                                                                                                   (range_expression
                                                                                                     (logical_or_expression
                                                                                                       (logical_and_expression
-                                                                                                        (bitwise_or_expression
-                                                                                                          (bitwise_xor_expression
-                                                                                                            (bitwise_and_expression
-                                                                                                              (equality_expression
-                                                                                                                (comparison_expression
+                                                                                                        (equality_expression
+                                                                                                          (comparison_expression
+                                                                                                            (bitwise_or_expression
+                                                                                                              (bitwise_xor_expression
+                                                                                                                (bitwise_and_expression
                                                                                                                   (shift_expression
                                                                                                                     (additive_expression
                                                                                                                       (multiplicative_expression
@@ -519,11 +522,11 @@ using ByX
               (range_expression
                 (logical_or_expression
                   (logical_and_expression
-                    (bitwise_or_expression
-                      (bitwise_xor_expression
-                        (bitwise_and_expression
-                          (equality_expression
-                            (comparison_expression
+                    (equality_expression
+                      (comparison_expression
+                        (bitwise_or_expression
+                          (bitwise_xor_expression
+                            (bitwise_and_expression
                               (shift_expression
                                 (additive_expression
                                   (multiplicative_expression
@@ -541,11 +544,11 @@ using ByX
                                                       (range_expression
                                                         (logical_or_expression
                                                           (logical_and_expression
-                                                            (bitwise_or_expression
-                                                              (bitwise_xor_expression
-                                                                (bitwise_and_expression
-                                                                  (equality_expression
-                                                                    (comparison_expression
+                                                            (equality_expression
+                                                              (comparison_expression
+                                                                (bitwise_or_expression
+                                                                  (bitwise_xor_expression
+                                                                    (bitwise_and_expression
                                                                       (shift_expression
                                                                         (additive_expression
                                                                           (multiplicative_expression
@@ -577,3 +580,5 @@ Postfix propagation of a selected call needs grouping
 parse(text) using Strict!
 
 ---
+
+

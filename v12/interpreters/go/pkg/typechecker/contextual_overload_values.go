@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"strings"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -33,13 +34,6 @@ func (c *Checker) contextualFunctionValue(expr ast.Expression, actual Type, expe
 		Message: message, Node: expr}}, expected
 }
 
-// overloadedValue reports `f := over`: nothing says which function of that name
-// is meant.
-func overloadedValue(decl *ast.AssignmentExpression) Diagnostic {
-	name := calleeText(decl.Right)
-	return Diagnostic{Node: decl.Right, Message: fmt.Sprintf("typechecker: several functions are called %s; say which one with a type, as in `f: (i32 -> String) := %s`", name, name)}
-}
-
 // convertedOverload is the one declaration whose value converts to expected,
 // for the case that none has its parameter types.
 func (c *Checker) convertedOverload(declarations []FunctionType, expected FunctionType) (Type, bool) {
@@ -61,6 +55,7 @@ func (c *Checker) convertedOverload(declarations []FunctionType, expected Functi
 func (c *Checker) selectContextualOverload(expr ast.Expression, declarations []FunctionType, params []Type, ret Type) (FunctionType, string) {
 	call := &ast.FunctionCall{Callee: expr}
 	var candidates []overloadCandidate
+	refused := "" // the bound that the only declaration with these parameters needs
 	for _, fn := range declarations {
 		if len(fn.Params) != len(params) {
 			continue
@@ -70,7 +65,8 @@ func (c *Checker) selectContextualOverload(expr ast.Expression, declarations []F
 			!invariantTypeArgumentsEquivalentWithUnknown(inst.Params, params, false) {
 			continue
 		}
-		if len(c.evaluateObligations(inst.Obligations)) != 0 {
+		if unmet := c.evaluateObligations(inst.Obligations); len(unmet) != 0 {
+			refused = unmet[0].Message
 			continue
 		}
 		// The selected monomorphic value has discharged these requirements.
@@ -82,13 +78,38 @@ func (c *Checker) selectContextualOverload(expr ast.Expression, declarations []F
 		})
 	}
 	if len(candidates) == 0 {
-		return FunctionType{}, "typechecker: no overloads match callable context"
+		if refused != "" && len(declarations) == 1 {
+			return FunctionType{}, refused
+		}
+		return FunctionType{}, unfitFunctionMessage(expr, declarations, FunctionType{Params: params, Return: ret})
 	}
 	best, ambiguous := c.selectBestOverload(candidates)
 	if ambiguous {
 		return FunctionType{}, ambiguousOverloadMessage(tiedOverloadLabels("", candidates))
 	}
 	return best.inst, ""
+}
+
+// unfitFunctionMessage names the types that a function has and the one that is
+// expected where it stands as a value.
+func unfitFunctionMessage(expr ast.Expression, declarations []FunctionType, expected FunctionType) string {
+	name := calleeText(expr)
+	if name == "" {
+		name = "the function"
+	}
+	types := make([]string, 0, len(declarations))
+	for _, fn := range declarations {
+		types = append(types, typeName(fn))
+	}
+	wanted := make([]string, len(expected.Params))
+	for i, param := range expected.Params {
+		wanted[i] = typeName(param)
+	}
+	what := "(" + strings.Join(wanted, ", ") + ")"
+	if expected.Return != nil {
+		what = typeName(expected)
+	}
+	return fmt.Sprintf("typechecker: %s is %s, and a function of type %s is expected here; write a lambda that converts", name, strings.Join(types, " and "), what)
 }
 
 // overloadContext is the function type that selects a declaration of an

@@ -19,7 +19,7 @@ func (g *gen) planNarrowingCast(expr *ast.TypeCastExpression) ast.Expression {
 	if planned, ok := g.castMatches[expr]; ok {
 		return planned
 	}
-	target, err := g.typeOf(expr.TargetType)
+	target, err := g.testedType(expr.TargetType)
 	if err != nil {
 		return nil // reported when the cast is emitted
 	}

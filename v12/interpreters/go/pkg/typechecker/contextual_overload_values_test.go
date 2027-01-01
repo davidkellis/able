@@ -123,7 +123,7 @@ func TestContextualGenericFunctionValueChecksConstraints(t *testing.T) {
 	diags, err := New().CheckModule(ast.Mod([]ast.Statement{allowed, identity,
 		ast.Assign(ast.TypedP(ast.ID("callback"), signature), ast.ID("choose")),
 	}, nil, nil))
-	if err != nil || len(diags) != 1 || !strings.Contains(diags[0].Message, "no overloads match callable context") {
+	if err != nil || len(diags) != 1 || !strings.Contains(diags[0].Message, "i32 does not implement Allowed") {
 		t.Fatalf("expected unsatisfied constraint: err=%v diagnostics=%v", err, diags)
 	}
 }

@@ -1,0 +1,6 @@
+## §11.3.1: an implementation of Error names a type: not every type, no interface, and no union with nil.
+interface Named for T { fn name(self: Self) -> String }
+impl<T: Named> Error for T { fn message(self: Self) -> String { self.name() } }
+impl Error for Named { fn message(self: Self) -> String { self.name() } }
+impl Error for ?i32 { fn message(self: Self) -> String { "none" } }
+fn main() {}

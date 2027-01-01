@@ -37,11 +37,11 @@ fn compact(n:i32){i:=0;while i<n{i+=1};i}
                     (range_expression
                       (logical_or_expression
                         (logical_and_expression
-                          (bitwise_or_expression
-                            (bitwise_xor_expression
-                              (bitwise_and_expression
-                                (equality_expression
-                                  (comparison_expression
+                          (equality_expression
+                            (comparison_expression
+                              (bitwise_or_expression
+                                (bitwise_xor_expression
+                                  (bitwise_and_expression
                                     (shift_expression
                                       (additive_expression
                                         (multiplicative_expression
@@ -59,11 +59,11 @@ fn compact(n:i32){i:=0;while i<n{i+=1};i}
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -71,7 +71,10 @@ fn compact(n:i32){i:=0;while i<n{i+=1};i}
                                           (exponent_expression
                                             (postfix_expression
                                               (primary_expression
-                                                (identifier))))))))
+                                                (identifier)))))))))))
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -95,11 +98,11 @@ fn compact(n:i32){i:=0;while i<n{i+=1};i}
                         (range_expression
                           (logical_or_expression
                             (logical_and_expression
-                              (bitwise_or_expression
-                                (bitwise_xor_expression
-                                  (bitwise_and_expression
-                                    (equality_expression
-                                      (comparison_expression
+                              (equality_expression
+                                (comparison_expression
+                                  (bitwise_or_expression
+                                    (bitwise_xor_expression
+                                      (bitwise_and_expression
                                         (shift_expression
                                           (additive_expression
                                             (multiplicative_expression
@@ -117,11 +120,11 @@ fn compact(n:i32){i:=0;while i<n{i+=1};i}
                   (range_expression
                     (logical_or_expression
                       (logical_and_expression
-                        (bitwise_or_expression
-                          (bitwise_xor_expression
-                            (bitwise_and_expression
-                              (equality_expression
-                                (comparison_expression
+                        (equality_expression
+                          (comparison_expression
+                            (bitwise_or_expression
+                              (bitwise_xor_expression
+                                (bitwise_and_expression
                                   (shift_expression
                                     (additive_expression
                                       (multiplicative_expression
@@ -156,11 +159,11 @@ result:=identity <i64>(7_i64)
                 (range_expression
                   (logical_or_expression
                     (logical_and_expression
-                      (bitwise_or_expression
-                        (bitwise_xor_expression
-                          (bitwise_and_expression
-                            (equality_expression
-                              (comparison_expression
+                      (equality_expression
+                        (comparison_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
                                 (shift_expression
                                   (additive_expression
                                     (multiplicative_expression
@@ -168,42 +171,10 @@ result:=identity <i64>(7_i64)
                                         (exponent_expression
                                           (postfix_expression
                                             (primary_expression
-                                              (identifier))))))))
-                                (shift_expression
-                                  (additive_expression
-                                    (multiplicative_expression
-                                      (unary_expression
-                                        (exponent_expression
-                                          (postfix_expression
-                                            (primary_expression
-                                              (identifier)))))))))))))))))))))))
-  (expression_statement
-    (low_precedence_pipe_expression
-      (assignment_expression
-        (assignment_target
-          (pattern_base
-            (identifier)))
-        (assignment_operator)
-        (assignment_expression
-          (pipe_expression
-            (matchable_expression
-              (pipe_operand_base
-                (range_expression
-                  (logical_or_expression
-                    (logical_and_expression
-                      (bitwise_or_expression
-                        (bitwise_xor_expression
-                          (bitwise_and_expression
-                            (equality_expression
-                              (comparison_expression
-                                (shift_expression
-                                  (additive_expression
-                                    (multiplicative_expression
-                                      (unary_expression
-                                        (exponent_expression
-                                          (postfix_expression
-                                            (primary_expression
-                                              (identifier))))))))
+                                              (identifier)))))))))))
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
                                 (shift_expression
                                   (additive_expression
                                     (multiplicative_expression
@@ -226,11 +197,49 @@ result:=identity <i64>(7_i64)
                 (range_expression
                   (logical_or_expression
                     (logical_and_expression
-                      (bitwise_or_expression
-                        (bitwise_xor_expression
-                          (bitwise_and_expression
-                            (equality_expression
-                              (comparison_expression
+                      (equality_expression
+                        (comparison_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
+                                (shift_expression
+                                  (additive_expression
+                                    (multiplicative_expression
+                                      (unary_expression
+                                        (exponent_expression
+                                          (postfix_expression
+                                            (primary_expression
+                                              (identifier)))))))))))
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
+                                (shift_expression
+                                  (additive_expression
+                                    (multiplicative_expression
+                                      (unary_expression
+                                        (exponent_expression
+                                          (postfix_expression
+                                            (primary_expression
+                                              (identifier)))))))))))))))))))))))
+  (expression_statement
+    (low_precedence_pipe_expression
+      (assignment_expression
+        (assignment_target
+          (pattern_base
+            (identifier)))
+        (assignment_operator)
+        (assignment_expression
+          (pipe_expression
+            (matchable_expression
+              (pipe_operand_base
+                (range_expression
+                  (logical_or_expression
+                    (logical_and_expression
+                      (equality_expression
+                        (comparison_expression
+                          (bitwise_or_expression
+                            (bitwise_xor_expression
+                              (bitwise_and_expression
                                 (shift_expression
                                   (additive_expression
                                     (multiplicative_expression
@@ -257,11 +266,11 @@ result:=identity <i64>(7_i64)
                                                         (range_expression
                                                           (logical_or_expression
                                                             (logical_and_expression
-                                                              (bitwise_or_expression
-                                                                (bitwise_xor_expression
-                                                                  (bitwise_and_expression
-                                                                    (equality_expression
-                                                                      (comparison_expression
+                                                              (equality_expression
+                                                                (comparison_expression
+                                                                  (bitwise_or_expression
+                                                                    (bitwise_xor_expression
+                                                                      (bitwise_and_expression
                                                                         (shift_expression
                                                                           (additive_expression
                                                                             (multiplicative_expression

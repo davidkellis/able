@@ -1,0 +1,56 @@
+## The caller picks each type parameter, so a U is no T, and no `Array U` is an
+## `Array T`, wherever the parameter stands (spec 4.1.5). Each function is an
+## error of its own.
+import able.collections.array.*
+
+struct Box T {
+  v: T,
+  all: Array T
+}
+
+fn array<T, U>(b: U) -> Array T { [b] }
+
+fn given<T, U>(b: Array U) -> Array T { b }
+
+fn nested<T, U>(b: U) -> Array (Array T) { [[b]] }
+
+fn boxed<T, U>(b: U, xs: Array T) -> Box T { Box { v: b, all: xs } }
+
+fn written<T, U>(b: U, xs: Array T) -> Box T { Box T { v: b, all: xs } }
+
+fn mapped<T, U>(f: T -> U, b: T) -> Array T { [b].map(f) }
+
+fn result<T, U>(b: U) -> !(Array T) { [b] }
+
+fn returned<T, U>(c: bool, b: Array U, xs: Array T) -> Array T {
+  if c { return b }
+  xs
+}
+
+fn bound<T, U>(b: U) -> i32 {
+  xs: Array T := [b]
+  1
+}
+
+fn same<A>(one: A, all: Array A) -> i32 { 1 }
+
+fn argument<T, U>(b: U, xs: Array U, ys: Array (Array T), one: T) -> i32 {
+  ys.push(xs)
+  ys.push([b])
+  same(one, [b])
+}
+
+fn field<T, U>(box: Box T, xs: Array U) -> void {
+  box.all = xs
+}
+
+methods Box T {
+  fn put<U>(self: Self, b: U) -> Self { Box { v: b, all: [] } }
+}
+
+## Right ones.
+fn swapped<T, U>(b: U, t: T) -> Array U { xs := [b]; same(t, [t]); xs }
+
+fn both<T, U>(t: T, b: U) -> Array (T | U) { [t, b] }
+
+fn main() {}

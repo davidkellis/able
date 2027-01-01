@@ -1,0 +1,21 @@
+{
+  "description": "an interface pattern matches a value whose static type implements the interface",
+  "expect": {
+    "stdout": [
+      "cat 3",
+      "number 5",
+      "none",
+      "none",
+      "array",
+      "cat 3",
+      "nil",
+      "cat 3",
+      "cat 3",
+      "number 6",
+      "array",
+      "none",
+      "none"
+    ],
+    "exit": 0
+  }
+}

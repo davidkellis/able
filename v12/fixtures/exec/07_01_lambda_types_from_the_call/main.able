@@ -1,0 +1,24 @@
+## The parameters of a function literal take their types from the other
+## arguments, also through the bound `F: Apply A R`, and a written type of one
+## decides for a number without a suffix.
+import able.core.interfaces.{Apply}
+import able.collections.array
+
+fn twice<F: Apply A A, A>(f: F, x: A) -> A { f(f(x)) }
+fn through<A, B, F: Apply A B>(x: A, f: F) -> B { f(x) }
+fn where_bound<F>(f: F, x: i32) -> i32 where F: Apply i32 i32 { f(x) }
+
+fn main() {
+  print(twice({ x => x + 1 }, 3))
+  print(twice({ x: i32 => x * 2 }, 3))
+  print(twice({ s => `<${s}>` }, "a"))
+  print(through(3, { x => `${x}!` }))
+  print(where_bound({ x => x - 1 }, 3))
+
+  xs: Array i32 := [1, 2]
+  big := xs.fold(0) { acc: i64, x => acc + x + 5000000000 }
+  print(big)
+  print(xs.fold(0) { acc: i64, x: i32 => acc + x })
+  print(xs.fold(0.5) { acc: f32, x => acc + 1 })
+  print(xs.fold(nil) { acc: ?i64, x => x })
+}

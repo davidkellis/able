@@ -29,8 +29,14 @@ func (c *Checker) noteOpenValue(expr ast.Expression, typ Type) {
 // noteOpenCall remembers a call that leaves type arguments of its result open,
 // though the types of its arguments are known.
 func (c *Checker) noteOpenCall(call *ast.FunctionCall, result Type) {
-	if _, function := result.(FunctionType); function || result == nil || isUnknownType(result) {
-		return // a partial application, or a dynamic value
+	if result == nil || isUnknownType(result) {
+		return // a dynamic value
+	}
+	if _, function := result.(FunctionType); function {
+		if c.openPartial(call) {
+			c.openValues = append(c.openValues, call)
+		}
+		return
 	}
 	if c.typeUndetermined(result) && c.undeterminedConstructor(call) && c.ownParameterOpen(call, result) || c.openNilArgument(call) {
 		c.openValues = append(c.openValues, call)
@@ -41,9 +47,19 @@ func (c *Checker) noteOpenCall(call *ast.FunctionCall, result Type) {
 // or of a function whose types do not mention T: nothing binds T, whether or
 // not the result mentions it.
 func (c *Checker) openNilArgument(call *ast.FunctionCall) bool {
+	if c.openPartial(call) {
+		return true
+	}
+	if c.undeterminableParameter(call) != "" {
+		return true
+	}
 	callee, _ := c.infer.get(call.Callee)
 	fn, ok := callee.(FunctionType)
-	if !ok || len(fn.TypeParams) == 0 || len(call.Arguments) != len(fn.Params) {
+	if !ok || len(fn.TypeParams) == 0 {
+		return false
+	}
+	omitted := len(call.Arguments) == len(fn.Params)-1 && hasOptionalLastParam(fn.Params)
+	if len(call.Arguments) != len(fn.Params) && !omitted {
 		return false
 	}
 	if _, name := call.Callee.(*ast.Identifier); name && fn.Definition != nil {
@@ -57,7 +73,7 @@ func (c *Checker) openNilArgument(call *ast.FunctionCall) bool {
 		}
 	}
 	bound := map[string]Type{}
-	null := false
+	null := omitted // which passes nil
 	for i, arg := range call.Arguments {
 		typ, known := c.infer.get(arg)
 		if !known || containsUnknownType(typ) || c.typeUndetermined(typ) {
@@ -73,6 +89,50 @@ func (c *Checker) openNilArgument(call *ast.FunctionCall) bool {
 		name := map[string]bool{param.Name: true}
 		if bound[param.Name] == nil && !typeMentionsParameters(fn.Return, name) &&
 			slices.ContainsFunc(fn.Params, func(typ Type) bool { return typeMentionsParameters(typ, name) }) && c.ownParameterOpen(call, TypeParameterType{ParameterName: param.Name}) {
+			return true
+		}
+	}
+	return false
+}
+
+// partialForExpected gives a partial application the types that a written
+// function type says: U of `first: String -> i32 := choose(7)` for
+// `fn choose<T, U>(first: T, second: U) -> T`.
+func (c *Checker) partialForExpected(partial FunctionType, expected Type, own map[string]bool) FunctionType {
+	want, ok := expected.(FunctionType)
+	if !ok || len(want.Params) != len(partial.Params) || !typeMentionsParameters(partial, own) {
+		return partial
+	}
+	found := map[string]Type{}
+	for i, param := range partial.Params {
+		_ = c.inferTypeArguments(param, want.Params[i], found, nil, -1)
+	}
+	_ = c.inferTypeArguments(partial.Return, want.Return, found, nil, -1)
+	for name := range found {
+		if !own[name] || c.typeParamInScope(name) {
+			delete(found, name)
+		}
+	}
+	return substituteFunctionType(partial, found)
+}
+
+// openPartial reports a call with fewer arguments than parameters that leaves
+// a type parameter of the function open, as in `copy()` for `fn copy<T>(v: T)`:
+// a function value has one type.
+func (c *Checker) openPartial(call *ast.FunctionCall) bool {
+	callee, _ := c.infer.get(call.Callee)
+	fn, generic := callee.(FunctionType)
+	result, _ := c.infer.get(call)
+	rest, partial := result.(FunctionType)
+	if !generic || !partial || len(fn.TypeParams) == 0 || len(rest.Params) != len(fn.Params)-len(call.Arguments) || len(rest.Params) == 0 {
+		return false
+	}
+	for _, param := range fn.TypeParams {
+		name := map[string]bool{param.Name: true}
+		if param.Name == "" || !typeMentionsParameters(rest, name) {
+			continue
+		}
+		if !slices.ContainsFunc(fn.Params[:len(call.Arguments)], func(typ Type) bool { return typeMentionsParameters(typ, name) }) && !c.typeParamInScope(param.Name) {
 			return true
 		}
 	}
@@ -181,6 +241,9 @@ func (c *Checker) openValueMessage(value ast.Expression) string {
 		}
 		return fmt.Sprintf("typechecker: cannot infer the type arguments of %s here; write them, as in %s<Type> { ... }", name, name)
 	case *ast.FunctionCall:
+		if message, ok := c.undeterminableMessage(v); ok {
+			return message
+		}
 		callee := calleeText(v.Callee)
 		return fmt.Sprintf("typechecker: cannot infer %s of this call to %s; write it explicitly, as in %s<Type>(...)", c.openArgumentNames(v), callee, callee)
 	}
@@ -188,6 +251,9 @@ func (c *Checker) openValueMessage(value ast.Expression) string {
 }
 
 func (c *Checker) openArgumentNames(call *ast.FunctionCall) string {
+	if name := c.undeterminableParameter(call); name != "" {
+		return "type argument " + name
+	}
 	callee, _ := c.infer.get(call.Callee)
 	if fn, ok := callee.(FunctionType); ok {
 		for _, param := range sourceCallTypeParameters(fn) {

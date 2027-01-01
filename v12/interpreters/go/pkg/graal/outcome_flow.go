@@ -25,6 +25,9 @@ func (g *gen) successTypeUnder(rule failureRule, typ valType) (valType, error) {
 		case kindFieldValue:
 			successes = append(successes, dynamicValueType())
 		case kindUnion:
+			if valueError(value, g.structs) {
+				return
+			}
 			if !g.unionCanFail(value) {
 				successes = append(successes, value)
 				return
@@ -33,7 +36,7 @@ func (g *gen) successTypeUnder(rule failureRule, typ valType) (valType, error) {
 				visit(member)
 			}
 		default:
-			if value.kind != kindNil && !implementsErrorType(value, g.structs) {
+			if value.kind != kindNil && !isError(value, g.structs) {
 				successes = append(successes, value)
 			}
 		}
@@ -82,6 +85,9 @@ func (g *gen) unionCanFail(typ valType) bool {
 	case kindOption, kindResult:
 		return true
 	case kindUnion:
+		if valueError(typ, g.structs) {
+			return true
+		}
 		for _, variant := range unionValueLayout(typ).variants {
 			if g.unionCanFail(variant) {
 				return true
@@ -89,7 +95,7 @@ func (g *gen) unionCanFail(typ valType) bool {
 		}
 		return false
 	}
-	return typ.kind == kindNil || implementsErrorType(typ, g.structs)
+	return typ.kind == kindNil || isError(typ, g.structs)
 }
 
 // dispatchOutcome runs success or failure for the alternative a value holds. A
@@ -110,6 +116,12 @@ func (g *gen) dispatchAlternatives(typ valType, rule failureRule, split func(val
 		return success(typ)
 	}
 	prefix := append([]vinfo(nil), g.a.stack[:len(g.a.stack)-1]...)
+	if valueError(typ, g.structs) {
+		if err := g.emitAsError(typ, nil); err != nil {
+			return err
+		}
+		return failure(errorType())
+	}
 	switch typ.kind {
 	case kindFieldValue:
 		return g.dispatchFieldOutcome(success, func(value valType) error {
@@ -172,10 +184,12 @@ func (g *gen) dispatchAlternatives(typ valType, rule failureRule, split func(val
 		return g.dispatchAlternatives(*typ.elem, rule, split, success, failure)
 	default:
 		if extendsError(typ) {
-			g.emitErrorOfView()
+			if err := g.emitAsError(typ, nil); err != nil {
+				return err
+			}
 			return failure(errorType())
 		}
-		if typ.kind == kindNil || implementsErrorType(typ, g.structs) {
+		if typ.kind == kindNil || isError(typ, g.structs) {
 			return failure(typ)
 		}
 		return success(typ)
@@ -337,13 +351,13 @@ func (g *gen) checkPropagated(typ, inner valType, at ast.Node) error {
 			return err
 		}
 		return g.checkPropagated(*typ.elem, inner, at)
-	case typ.kind == kindUnion && g.unionCanFail(typ):
+	case typ.kind == kindUnion && !valueError(typ, g.structs) && g.unionCanFail(typ):
 		for _, member := range unionMembers(typ) {
 			if err := g.checkPropagated(member, inner, at); err != nil {
 				return err
 			}
 		}
-	case typ.kind == kindNil || implementsErrorType(typ, g.structs):
+	case typ.kind == kindNil || isError(typ, g.structs):
 		if g.refusesPropagated(typ, inner) {
 			return g.fail(at, "the enclosing function must accept propagated %s", typ.String())
 		}

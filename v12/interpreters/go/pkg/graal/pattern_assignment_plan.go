@@ -205,7 +205,7 @@ func (g *gen) declareFailedPattern(expr *ast.AssignmentExpression, pat ast.Patte
 		g.patternAssignmentState().pending[p.Name] = &pendingPatternBinding{declaration: expr, at: p}
 		return 1, nil
 	case *ast.TypedPattern:
-		typ, err := g.typeOf(p.TypeAnnotation)
+		typ, err := g.testedType(p.TypeAnnotation)
 		if err != nil {
 			return 0, g.fail(p, "%v", err)
 		}

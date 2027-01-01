@@ -89,7 +89,7 @@ func (g *gen) equalityLeafExpression(expr *ast.BinaryExpression, left, right val
 	if left.kind == kindFieldValue || right.kind == kindFieldValue {
 		return expr, nil
 	}
-	if left.kind == kindInterface && (left.class != errorClass || implementsErrorType(right, g.structs)) || right.kind == kindInterface && (right.class != errorClass || implementsErrorType(left, g.structs)) {
+	if left.kind == kindInterface && (left.class != errorClass || isError(right, g.structs)) || right.kind == kindInterface && (right.class != errorClass || isError(left, g.structs)) {
 		return expr, nil
 	}
 	return ast.Bool(expr.Operator == "!="), nil

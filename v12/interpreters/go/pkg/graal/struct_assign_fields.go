@@ -81,7 +81,7 @@ func (g *gen) acceptTyped(pat ast.Pattern, expect valType) (typedDecision, error
 	if typed.TypeAnnotation == nil || typed.Pattern == nil {
 		return typedDecision{}, g.fail(typed, "typed pattern is missing a type")
 	}
-	annotated, err := g.typeOf(typed.TypeAnnotation)
+	annotated, err := g.testedType(typed.TypeAnnotation)
 	annotated = valueType(annotated)
 	if err != nil {
 		return typedDecision{}, g.fail(typed, "%v", err)

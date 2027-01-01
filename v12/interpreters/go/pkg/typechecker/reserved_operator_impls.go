@@ -1,6 +1,10 @@
 package typechecker
 
-import "fmt"
+import (
+	"fmt"
+	"maps"
+	"slices"
+)
 
 // Spec 6.3.3 reserves unnamed primitive operator and comparison implementations
 // for the kernel. Named implementations are selected explicitly through using.
@@ -21,7 +25,17 @@ func (c *Checker) reservedPrimitiveOperatorImpls() []Diagnostic {
 	}
 	var diags []Diagnostic
 	for _, spec := range c.implementations[start:] {
-		if spec.IsBuiltin || spec.ImplName != "" || spec.Definition == nil || !reservedOperatorInterfaces[spec.InterfaceName] {
+		if spec.IsBuiltin || spec.ImplName != "" || spec.Definition == nil {
+			continue
+		}
+		if kernelImplements(spec, slices.Concat(c.implementations[:start], c.builtinImplementations)) {
+			diags = append(diags, Diagnostic{
+				Message: fmt.Sprintf("typechecker: %s comes with an implementation of %s and can have no other unnamed one; give yours a name, `Mine = impl %s for %s { ... }`, and choose it with `using Mine` (spec 14.1.2)", typeName(spec.Target), spec.InterfaceName, implementedName(spec), typeName(spec.Target)),
+				Node:    spec.Definition,
+			})
+			continue
+		}
+		if !reservedOperatorInterfaces[spec.InterfaceName] {
 			continue
 		}
 		if !primitiveNumberType(spec.Target) {
@@ -45,6 +59,41 @@ func (c *Checker) reservedPrimitiveOperatorImpls() []Diagnostic {
 	return diags
 }
 
+// kernelImplements reports an interface and a primitive type that the kernel has
+// an unnamed implementation for.
+func kernelImplements(spec ImplementationSpec, prelude []ImplementationSpec) bool {
+	switch spec.Target.(type) {
+	case PrimitiveType, IntegerType, FloatType:
+	default:
+		return false
+	}
+	sameKey := func(FunctionType, FunctionType) bool { return true }
+	for _, own := range prelude {
+		if !own.IsBuiltin && own.Package != kernelPackageName || own.ImplName != "" || !sameType(own.Target, spec.Target) {
+			continue
+		}
+		if own.IsBuiltin { // its InterfaceArgs are the target
+			if own.InterfaceName == spec.InterfaceName && maps.EqualFunc(own.Methods, spec.Interface.Methods, sameKey) {
+				return true
+			}
+			continue
+		}
+		if own.InterfaceName == spec.InterfaceName && maps.EqualFunc(own.Interface.Methods, spec.Interface.Methods, sameKey) &&
+			len(own.InterfaceArgs) == len(spec.InterfaceArgs) && slices.EqualFunc(own.InterfaceArgs, spec.InterfaceArgs, sameType) {
+			return true
+		}
+	}
+	return false
+}
+
+func implementedName(spec ImplementationSpec) string {
+	name := spec.InterfaceName
+	for _, arg := range spec.InterfaceArgs {
+		name += " " + typeName(arg)
+	}
+	return name
+}
+
 func primitiveNumberType(t Type) bool {
 	_, ok := primitiveNumericTarget(t)
 	return ok
@@ -64,6 +113,19 @@ func (c *Checker) reservedErrorImpls() []Diagnostic {
 			continue
 		}
 		reserved := ""
+		_, every := spec.Target.(TypeParameterType)
+		_, _, iface := interfaceFromType(spec.Target)
+		if every || iface {
+			reason := "it would cover void and nil too, which cannot be an Error"
+			if iface {
+				reason = "an error has the implementation of its own type"
+			}
+			diags = append(diags, Diagnostic{
+				Message: fmt.Sprintf("typechecker: impl Error for %s is not allowed: %s; write one for each type", typeName(spec.Target), reason),
+				Node:    spec.Definition,
+			})
+			continue
+		}
 		if c.targetCoversMember(spec.Target, isVoidType) {
 			reserved = "void is successful completion"
 		} else if c.targetCoversMember(spec.Target, isNilType) {

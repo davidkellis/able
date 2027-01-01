@@ -8,6 +8,7 @@
       "typechecker: v12/fixtures/exec/08_02_range_declarations_diag/main.able:17:9 typechecker: impl Other for Range u8: u8 does not implement Named",
       "typechecker: v12/fixtures/exec/08_02_range_declarations_diag/main.able:18:9 typechecker: cannot access member 'only_i32' on type Range u8",
       "typechecker: v12/fixtures/exec/08_02_range_declarations_diag/main.able:19:9 typechecker: cannot access member 'map' on type Range i32; add `import able.collections.ranges` for the method",
+      "typechecker: v12/fixtures/exec/08_02_range_declarations_diag/main.able:11:29 typechecker: impl Named for Range T: nam is not a method of Named; move it to `methods Range T { ... }`",
       "typechecker: v12/fixtures/exec/08_02_range_declarations_diag/main.able:11:1 typechecker: impl Named for Range T missing method 'name'"
     ]
   }

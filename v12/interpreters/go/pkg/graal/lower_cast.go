@@ -9,7 +9,7 @@ func (g *gen) castType(expr *ast.TypeCastExpression) (valType, error) {
 	if expr == nil || expr.TargetType == nil {
 		return valType{}, g.fail(expr, "cast is missing a type")
 	}
-	target, err := g.typeOf(expr.TargetType)
+	target, err := g.testedType(expr.TargetType)
 	if err != nil || !expr.Optional {
 		return target, err
 	}
@@ -20,13 +20,13 @@ func (g *gen) castType(expr *ast.TypeCastExpression) (valType, error) {
 // array or map literal that is open.
 func (g *gen) castOperandContext(expr *ast.TypeCastExpression) (valType, bool) {
 	if typechecker.CastTypesLiteral(expr.Expression) {
-		target, err := g.typeOf(expr.TargetType)
+		target, err := g.testedType(expr.TargetType)
 		return target, err == nil
 	}
 	if !typechecker.OpenCallExpression(expr.Expression) {
 		return valType{}, false
 	}
-	target, err := g.typeOf(expr.TargetType)
+	target, err := g.testedType(expr.TargetType)
 	if err != nil || target.numeric() {
 		return valType{}, false
 	}

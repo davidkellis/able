@@ -12,9 +12,67 @@ func fieldPatternPrimitives() []valType {
 }
 
 func (g *gen) emitFieldValuePattern(pat ast.Pattern, miss string, load func()) (bool, error) {
+	handled := true
+	err := g.matchHeldError(pat, miss, load, func() (err error) {
+		handled, err = g.emitOpenValuePattern(pat, miss, load)
+		return err
+	})
+	return handled, err
+}
+
+// matchHeldError matches an open value. An Error it holds may view a value of
+// another type, and is matched as an Error is elsewhere; plain matches any
+// other value.
+func (g *gen) matchHeldError(pat ast.Pattern, miss string, load func(), plain func() error) error {
+	if g.openErrorPattern || !g.looksThroughError(pat) {
+		return plain()
+	}
+	base := append([]vinfo(nil), g.a.stack...)
+	locals := append([]vinfo(nil), g.a.locals...)
+	other, done := g.fresh("open_plain"), g.fresh("open_matched")
+	value := func() {
+		load()
+		g.a.getfield(fieldValueClass, "value", "Ljava/lang/Object;")
+	}
+	value()
+	g.a.instanceof(errorClass)
+	g.a.ifBranch(0x99, other)
+	g.openErrorPattern = true
+	err := g.emitPatternOn(pat, errorType(), miss, func() { value(); g.a.checkcast(errorClass) })
+	g.openErrorPattern = false
+	if err != nil {
+		return err
+	}
+	g.a.gotoLabel(done)
+	g.a.setStack(base)
+	g.a.locals = append([]vinfo(nil), locals...)
+	g.a.label(other)
+	if err := plain(); err != nil {
+		return err
+	}
+	g.a.gotoLabel(done)
+	g.a.setStack(base)
+	g.a.label(done)
+	return nil
+}
+
+// looksThroughError reports a pattern for a type other than an interface.
+func (g *gen) looksThroughError(pat ast.Pattern) bool {
+	switch p := pat.(type) {
+	case *ast.LiteralPattern:
+		_, isNil := p.Literal.(*ast.NilLiteral)
+		return !isNil
+	case *ast.TypedPattern:
+		typ, err := g.testedType(p.TypeAnnotation)
+		return err == nil && valueType(typ).kind != kindInterface
+	}
+	return false
+}
+
+func (g *gen) emitOpenValuePattern(pat ast.Pattern, miss string, load func()) (bool, error) {
 	switch p := pat.(type) {
 	case *ast.TypedPattern:
-		typ, err := g.typeOf(p.TypeAnnotation)
+		typ, err := g.testedType(p.TypeAnnotation)
 		if err != nil {
 			return true, err
 		}

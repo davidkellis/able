@@ -1,0 +1,8 @@
+## `size` stays one overloaded name; the same definition may come twice.
+import export_conflict.a.{Left}
+
+export Left
+export * from export_conflict.a
+export * from export_conflict.b
+
+fn local() -> i32 { 2 }

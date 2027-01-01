@@ -28,6 +28,7 @@ type returnInference struct {
 	guesses     map[*fnSig]valType
 	assumptions map[*fnSig]valType
 	seeding     bool
+	asked       int // requests answered with a guess (lambdaAnswers)
 	// While one function is seeded: whether some result has a type of its own,
 	// and the typed operands that recursive results are combined with.
 	typedSeed bool
@@ -78,6 +79,7 @@ func (g *gen) solveFunctionReturns(fn *fnSig) (valType, error) {
 
 func (g *gen) recursiveReturn(fn *fnSig) (valType, error) {
 	s := g.returnInference
+	s.asked++
 	if _, found := s.guesses[fn]; !found && !s.seeding {
 		if err := g.seedRecursiveReturns(); err != nil {
 			return valType{}, err

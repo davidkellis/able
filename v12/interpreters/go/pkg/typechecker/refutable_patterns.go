@@ -52,12 +52,26 @@ func (c *Checker) refutableDeclarationDiagnostics(env *Environment, s *ast.Assig
 		if _, task := taskType(annotation); !task {
 			note = taskNote(s.Right, value)
 		}
+		if note == "" {
+			note = misfitLiteralNote(s.Right, annotation)
+		}
 		return []Diagnostic{{
 			Message: fmt.Sprintf("typechecker: a value of type %s can never have type %s (spec 5.2.8)%s", typeName(value), typeName(annotation), note),
 			Node:    s.Left,
 		}}
 	}
-	if c.conditionAssignments[s] || !c.patternRefutable(env, pattern, value, s.Right) {
+	if c.conditionAssignments[s] {
+		return nil
+	}
+	if !c.patternRefutable(env, pattern, value, s.Right) {
+		if typed, ok := pattern.(*ast.TypedPattern); ok && typed.TypeAnnotation != nil {
+			if annotation := c.resolveTypeReference(typed.TypeAnnotation); c.rejectsParameterValue(value, annotation, nil) {
+				return []Diagnostic{{
+					Message: fmt.Sprintf("typechecker: a value of type %s is no %s: the caller picks each type parameter", typeName(value), typeName(annotation)),
+					Node:    s.Left,
+				}}
+			}
+		}
 		return nil
 	}
 	if message := c.missingImplementationMessage(pattern, value); message != "" {
@@ -69,13 +83,43 @@ func (c *Checker) refutableDeclarationDiagnostics(env *Environment, s *ast.Assig
 	}}
 }
 
+// misfitLiteralNote names the literal inside value that keeps it from the
+// expected type: `box(300)` is no `Box u8`.
+func misfitLiteralNote(value ast.Expression, expected Type) string {
+	applied, ok := normalizeSpecialType(expandAliasForUnion(expected)).(AppliedType)
+	if !ok {
+		return ""
+	}
+	var parts []ast.Expression
+	switch e := value.(type) {
+	case *ast.FunctionCall:
+		parts = e.Arguments
+	case *ast.StructLiteral:
+		for _, field := range e.Fields {
+			if field != nil {
+				parts = append(parts, field.Value)
+			}
+		}
+	}
+	for _, part := range parts {
+		for _, argument := range applied.Arguments {
+			if target, ok := primitiveNumericTarget(argument); ok && untypedNumericExpression(part) {
+				if _, message := untypedLiteralFit(part, target); message != "" {
+					return "; " + message
+				}
+			}
+		}
+	}
+	return ""
+}
+
 func (c *Checker) refutableForPatternDiagnostics(env *Environment, pattern ast.Pattern, element Type) []Diagnostic {
 	if !c.patternRefutable(env, pattern, element, nil) {
 		return nil
 	}
 	node, _ := pattern.(ast.Node)
 	return []Diagnostic{{
-		Message: fmt.Sprintf("typechecker: a for-loop pattern must match every element of type %s; test elements in the body (spec 8.2.2)", typeName(element)),
+		Message: fmt.Sprintf("typechecker: a for-loop pattern must match every element of type %s; take the whole element and test it in the body: `for x in ... { if pattern := x { ... } }` (spec 8.2.2)", typeName(element)),
 		Node:    node,
 	}}
 }

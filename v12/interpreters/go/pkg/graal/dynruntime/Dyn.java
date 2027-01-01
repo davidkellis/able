@@ -104,6 +104,12 @@ public final class Dyn {
 		return packages.get(name);
 	}
 
+	/** The functions, variables, types and implementations of a package; null when they are not known. */
+	static List<DynDeclarations.Name> names(String pkg) {
+		ImportContext context = imports.get(pkg);
+		return context == null || context.snapshot == null ? null : context.snapshot.names();
+	}
+
 	// Null means success. The compiler turns failures into ordinary Able Errors,
 	// so a failed definition can be inspected without leaving the dynamic API.
 	public static Object tryDefine(DynPackage pkg, String source) {
@@ -244,7 +250,8 @@ public final class Dyn {
 			if (exc.getClass().getName().equals("able.prog.Raised")) {
 				try {
 					Object error = exc.getClass().getField("value").get(exc);
-					Object value = error.getClass().getMethod("$errorValue").invoke(error);
+					// A String or a union that is an error is one only in a view; its value alone is none.
+					Object value = error instanceof InterfaceView ? null : error.getClass().getMethod("$errorValue").invoke(error);
 					if (value instanceof FieldValue field && field.kind != 6) return field.asOutcome();
 					return error.getClass().getMethod("message").invoke(error);
 				} catch (ReflectiveOperationException failure) { return "dynamic eval error"; }
@@ -539,6 +546,8 @@ public final class Dyn {
 		private MethodHandle resolveReference(Site site) {
 			try {
 				DynSource.load(site.caller(), name.substring(0, name.lastIndexOf('.')));
+				Symbol exported = exported(site.caller());
+				if (exported != null) return exported.link(site.type(), site.mode(), site.caller()).dynamicInvoker();
 			} catch (IllegalStateException absent) {}
 			synchronized (this) {
 				MutableCallSite call = sites.get(site);
@@ -557,6 +566,19 @@ public final class Dyn {
 			return DynReferences.reference(callee, capture, caller);
 		}
 
+		/** The symbol of the package that declares a name this one only exports; null when it is no such name. */
+		private Symbol exported(Class<?> caller) {
+			int dot = name.lastIndexOf('.');
+			String local = name.substring(dot + 1);
+			boolean literal = local.startsWith(CONSTRUCTOR);
+			int start = literal ? CONSTRUCTOR.length() : 0, end = local.indexOf(literal ? "$" : MEMBER, start);
+			if (end < 0) end = local.length();
+			String origin = DynImports.origin(name.substring(0, dot), local.substring(start, end), caller);
+			if (origin == null) return null;
+			dot = origin.lastIndexOf('.') + 1;
+			return symbols.computeIfAbsent(origin.substring(0, dot) + local.substring(0, start) + origin.substring(dot) + local.substring(end), Symbol::new);
+		}
+
 		private FieldValue method(Class<?> caller) {
 			synchronized (this) { if (template == null || !template.method) return null; }
 			var capture = link(MethodType.methodType(DynSpawns.Target.class), "capture", caller).dynamicInvoker();
@@ -566,8 +588,9 @@ public final class Dyn {
 		private synchronized boolean offered(String contracts, String type) {
 			return template != null && template.contracts.stream().anyMatch(contract -> {
 				int colon = contract.lastIndexOf(':');
-				String target = contract.substring(colon + 1);
-				return contracts.contains("\n" + contract.substring(0, colon) + "\n")
+				String target = contract.substring(colon + 1), owner = contract.substring(0, colon);
+				if (owner.equals("$own")) owner = name.substring(0, name.indexOf("." + IMPLEMENTATION));
+				return contracts.contains("\n" + owner + "\n")
 					&& (target.equals("*") || type.equals(target) || type.startsWith(target + "_"));
 			});
 		}
@@ -643,6 +666,18 @@ public final class Dyn {
 					DynSource.load(site.caller(), name.substring(0, name.lastIndexOf('.')));
 				} catch (IllegalStateException exc) {
 					throw new IllegalStateException("dynimport " + name + " is not defined: " + exc.getMessage(), exc);
+				}
+				Symbol exported = exported(site.caller());
+				if (exported != null) {
+					var request = site.request() == null ? null
+						: new DynGenerics.Request(DynGenerics.renamed(site.request().body(), exported.name.substring(exported.name.lastIndexOf('.') + 1)), site.request().open());
+					MethodHandle forward = exported.link(site.type(), site.mode(), site.caller(), request).dynamicInvoker();
+					synchronized (this) {
+						if (target != null || template != null || reader != null) continue;
+						MutableCallSite call = sites.get(site);
+						if (call != null) call.setTarget(forward);
+					}
+					return forward;
 				}
 				String local = name.substring(name.lastIndexOf('.') + 1), owner = name.substring(0, name.lastIndexOf('.'));
 				if (local.startsWith(CONSTRUCTOR)) {
