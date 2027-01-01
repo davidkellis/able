@@ -81,9 +81,12 @@ func validateKernelImport(t *testing.T, entry string) {
 	envFile(t, filepath.Join(stdlib, "package.yml"), "name: able\nversion: 0.1.0\n")
 	envFile(t, filepath.Join(stdlib, "src", "marker.able"), "package marker\nfn number()->i32 {1}\n")
 	envFile(t, entry, "package main\nimport able.kernel.boot.{ready}\nfn main() {print(ready())}\n")
-	paths := CollectSearchPaths(filepath.Dir(entry), SearchPathOptions{EnsureStdlib: func() (string, error) {
+	paths, err := CollectSearchPaths(filepath.Dir(entry), SearchPathOptions{EnsureStdlib: func() (string, error) {
 		return filepath.Join(stdlib, "src"), nil
 	}})
+	if err != nil {
+		t.Fatal(err)
+	}
 	loader, err := driver.NewLoader(paths)
 	if err != nil {
 		t.Fatal(err)

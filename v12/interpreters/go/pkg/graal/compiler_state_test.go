@@ -34,7 +34,8 @@ var keptState = map[string]string{
 	"graal.receiverReuse":                          "reset by forgetCompilation",
 	"graal.declaredNominals":                       "reset by forgetCompilation",
 	"graal.typeQualifiedCalls":                     "reset by forgetCompilation",
-	"moduleenv.releaseStdlibFallbackOutput":        "changed by tests alone",
+	"moduleenv.stdlibDeclined":                     "answer of the person at the terminal",
+	"moduleenv.stdlibTerminal":                     "changed by tests alone",
 }
 
 // Every package-level variable of the packages that compile is reset for each

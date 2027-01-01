@@ -91,14 +91,13 @@ func TestEnvironmentStdlibSelectionAndCacheCollision(t *testing.T) {
 		t.Fatal("an explicit env stdlib must not trigger an unrelated install")
 		return "", nil
 	}}
-	paths := CollectSearchPaths(root, options)
-	if _, err := FinalizeSearchPaths(paths, false); err != nil {
+	if _, err := finalSearchPaths(root, options); err != nil {
 		t.Fatalf("duplicate canonical env roots: %v", err)
 	}
 	cached := filepath.Join(root, "home", "pkg", "src", "able", DefaultStdlibVersion)
 	envFile(t, filepath.Join(cached, "package.yml"), "name: able\nversion: "+DefaultStdlibVersion+"\n")
 	envFile(t, filepath.Join(cached, "src", "ready.able"), "fn ready()->bool {false}\n")
-	_, err := FinalizeSearchPaths(CollectSearchPaths(root, options), false)
+	_, err := finalSearchPaths(root, options)
 	if err == nil || !strings.Contains(err.Error(), "stdlib collision") || !strings.Contains(err.Error(), "env") || !strings.Contains(err.Error(), "cache") {
 		t.Fatalf("distinct stdlib roots: %v", err)
 	}

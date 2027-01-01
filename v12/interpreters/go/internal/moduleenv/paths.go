@@ -25,7 +25,7 @@ func (opts SearchPathOptions) ensureStdlib() (string, error) {
 	return EnsureCachedStdlib()
 }
 
-func CollectSearchPaths(base string, opts SearchPathOptions, extra ...driver.SearchPath) []driver.SearchPath {
+func CollectSearchPaths(base string, opts SearchPathOptions, extra ...driver.SearchPath) ([]driver.SearchPath, error) {
 	seen := make(map[string]int)
 	var paths []driver.SearchPath
 
@@ -104,7 +104,9 @@ func CollectSearchPaths(base string, opts SearchPathOptions, extra ...driver.Sea
 			if cached, err := InstalledStdlib(); err == nil {
 				add(cached, driver.RootStdlib, driver.StdlibSourceCache)
 			}
-		} else if cachedPath, err := opts.ensureStdlib(); err == nil {
+		} else if cachedPath, err := opts.ensureStdlib(); err != nil {
+			return nil, err
+		} else {
 			add(cachedPath, driver.RootStdlib, driver.StdlibSourceCache)
 		}
 		// Kernel: always use filesystem walk / embedded (no overrides).
@@ -119,7 +121,7 @@ func CollectSearchPaths(base string, opts SearchPathOptions, extra ...driver.Sea
 		}
 	}
 
-	return paths
+	return paths, nil
 }
 
 func hasKernelRoot(paths []driver.SearchPath) bool {

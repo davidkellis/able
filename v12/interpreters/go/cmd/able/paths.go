@@ -13,7 +13,7 @@ const defaultStdlibVersion = moduleenv.DefaultStdlibVersion
 
 type searchPathOptions struct{ skipStdlibDiscovery bool }
 
-func collectSearchPaths(base string, opts searchPathOptions, extra ...driver.SearchPath) []driver.SearchPath {
+func collectSearchPaths(base string, opts searchPathOptions, extra ...driver.SearchPath) ([]driver.SearchPath, error) {
 	return moduleenv.CollectSearchPaths(base, moduleenv.SearchPathOptions{SkipStdlibDiscovery: opts.skipStdlibDiscovery, EnsureStdlib: ensureCachedStdlib}, extra...)
 }
 func sourceRootOnlySearchPaths() bool { return moduleenv.SourceRootOnlySearchPaths() }

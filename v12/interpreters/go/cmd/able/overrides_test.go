@@ -313,7 +313,10 @@ func TestCollectSearchPathsUsesStdlibOverride(t *testing.T) {
 		t.Fatalf("mkdir project: %v", err)
 	}
 
-	paths := collectSearchPaths(projectDir, searchPathOptions{})
+	paths, err := collectSearchPaths(projectDir, searchPathOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if !containsSearchPath(paths, stdlibSrc) {
 		t.Fatalf("expected search paths to contain stdlib override %s, got %v", stdlibSrc, paths)
 	}

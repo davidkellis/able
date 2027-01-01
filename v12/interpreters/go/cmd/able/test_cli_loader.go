@@ -54,7 +54,11 @@ func loadTestPrograms(testFiles []string) (*testLoadResult, error) {
 
 func resolveTestSearchPaths(testFiles []string) ([]driver.SearchPath, error) {
 	if len(testFiles) == 0 {
-		return finalizeSearchPaths(collectSearchPaths("", searchPathOptions{}), false)
+		paths, err := collectSearchPaths("", searchPathOptions{})
+		if err != nil {
+			return nil, err
+		}
+		return finalizeSearchPaths(paths, false)
 	}
 	seen := make(map[string]struct{})
 	var merged []driver.SearchPath
@@ -78,7 +82,10 @@ func resolveTestSearchPaths(testFiles []string) ([]driver.SearchPath, error) {
 			return nil, err
 		}
 		opts := searchPathOptions{skipStdlibDiscovery: lock != nil}
-		paths := collectSearchPaths(base, opts, extras...)
+		paths, err := collectSearchPaths(base, opts, extras...)
+		if err != nil {
+			return nil, err
+		}
 		for _, sp := range paths {
 			clean := filepath.Clean(sp.Path)
 			if _, ok := seen[clean]; ok {

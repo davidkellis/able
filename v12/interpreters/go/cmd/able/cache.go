@@ -34,7 +34,10 @@ func runCache(args []string) int {
 
 func cachePrewarmSearchPaths() ([]driver.SearchPath, error) {
 	// collectSearchPaths includes ABLE_STDLIB_ROOT, as every frontend does.
-	paths := collectSearchPaths("", searchPathOptions{skipStdlibDiscovery: true})
+	paths, err := collectSearchPaths("", searchPathOptions{skipStdlibDiscovery: true})
+	if err != nil {
+		return nil, err
+	}
 	return finalizeSearchPaths(paths, false)
 }
 

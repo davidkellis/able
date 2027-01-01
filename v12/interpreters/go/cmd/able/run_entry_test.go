@@ -6,7 +6,6 @@ import (
 	"strings"
 	"testing"
 
-	"able/interpreter-go/internal/moduleenv"
 	"able/interpreter-go/pkg/driver"
 )
 
@@ -173,7 +172,10 @@ fn stdlib_message() -> string {
 	t.Setenv("ABLE_MODULE_PATHS", stdlibSrc)
 	enterWorkingDir(t, projectDir)
 
-	paths := collectSearchPaths(tempDir, searchPathOptions{})
+	paths, err := collectSearchPaths(tempDir, searchPathOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if !containsSearchPath(paths, stdlibSrc) && !containsSearchPath(paths, stdlibRoot) {
 		t.Fatalf("expected search paths to include stdlib: %v", paths)
 	}
@@ -242,7 +244,10 @@ func TestCollectSearchPathsIncludesAbleModulePaths(t *testing.T) {
 	joined := strings.Join([]string{extraOne, extraTwo}, string(os.PathListSeparator))
 	t.Setenv("ABLE_MODULE_PATHS", joined)
 
-	paths := collectSearchPaths(tempDir, searchPathOptions{})
+	paths, err := collectSearchPaths(tempDir, searchPathOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if !containsSearchPath(paths, extraOne) || !containsSearchPath(paths, extraTwo) {
 		t.Fatalf("expected search paths to include %s and %s, got %v", extraOne, extraTwo, paths)
 	}
@@ -353,10 +358,7 @@ fn main() {
 	t.Setenv("ABLE_HOME", cacheDir)
 
 	enterWorkingDir(t, appRoot)
-	moduleenv.RepeatNotes() // an earlier test may have said it
-	stdout, stderr := runCLIExpectSuccessAllowingStderr(t, "main.able")
-	assertOutputContainsAll(t, stdout, "hello from cached stdlib")
-	assertTextContainsAll(t, stderr, "falling back to the release stdlib", stdlibSrc)
+	assertOutputContainsAll(t, runCLIExpectSuccess(t, "main.able"), "hello from cached stdlib")
 }
 
 func TestRunUsesManifestLockForStdlibAndKernel(t *testing.T) {

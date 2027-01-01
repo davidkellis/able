@@ -23,10 +23,13 @@ func TestEntryInsideEnvironmentStdlib(t *testing.T) {
 	}
 	t.Setenv("ABLE_HOME", t.TempDir())
 	t.Setenv("ABLE_STDLIB_ROOT", filepath.Dir(src))
-	paths := CollectSearchPaths(src, SearchPathOptions{EnsureStdlib: func() (string, error) {
+	paths, err := CollectSearchPaths(src, SearchPathOptions{EnsureStdlib: func() (string, error) {
 		t.Error("looked for a release stdlib")
 		return "", os.ErrNotExist
 	}})
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, path := range paths {
 		if path.Path == src && path.StdlibSource != driver.StdlibSourceEnv {
 			t.Errorf("source class %v", path.StdlibSource)

@@ -6157,6 +6157,7 @@ Typing and dynamic imports:
 -   The standard library is a normal package named `able`, but its canonical source is an external git repository managed by the dependency resolver. Tooling installs/caches it under `$ABLE_HOME/pkg/src/able/<version>/src` (for example via `able setup`) and resolves it through the normal lockfile + search-path model.
 -   When a manifest does not declare an explicit `able` dependency, tooling injects an implicit stdlib dependency pinned to the toolchain stdlib version and resolves the canonical git tag `v<toolchain-stdlib-version>` (not a floating branch). `able setup` and first-run auto-install use the same pin.
 -   `import able.*` always resolves against whichever canonical `able` root the loader selects. User code MUST NOT publish an `able` namespace; any root whose manifest declares `name: able` is treated as stdlib, not ordinary user code. Distinct visible `able` roots are never silently shadowed and never merged.
+-   **A missing library:** when no stdlib is selected (§13.6.3) and none is installed, every command that needs it installs it. In a terminal it asks first, `The standard library isn't installed. Install it now? [Y/n]`; Enter means yes, and the command goes on once it is installed. Without a terminal it is installed unasked, and one line on standard error says so. If the answer is no or the installation fails, for example without a network, the command ends with an error that names `able setup`. A program never runs without the library.
 -   Global resolver overrides map canonical git URLs to local package roots (persisted under `$ABLE_HOME/overrides.yml`; CLI surface: `able override add/remove/list`). Overrides are intended for development/testing and apply before remote fetch for matching git dependencies.
 -   Lockfiles record the resolved stdlib version/source. Override-backed stdlib resolutions may intentionally diverge from the toolchain pin and are treated as explicit local-development opt-ins.
 -   Tooling treats resolved kernel/stdlib roots as read-only inputs at runtime. Local edits rely on dependency resolution controls (lockfile pin, global override, or `ABLE_MODULE_PATHS` search roots).
@@ -6216,14 +6217,14 @@ For **manifest-based** runs (that is, runs whose entry resolution is governed by
 2.  Otherwise, if a global override for the canonical stdlib git URL is present, select that override root.
 3.  Otherwise, if exactly one `env` candidate `able` root is visible through `ABLE_MODULE_PATHS` / `ABLE_PATH`, select it.
 4.  Otherwise, if a cached canonical installed stdlib is present under `$ABLE_HOME/pkg/src/able/<version>/src`, select it.
-5.  Otherwise, report an error: no stdlib root is available.
+5.  Otherwise, install it (§13.6); if that fails, report an error: no stdlib root is available.
 
 For **ad hoc / no-manifest** runs:
 
 1.  If a global override for the canonical stdlib git URL is present, select that override root.
 2.  Otherwise, if exactly one `env` candidate `able` root is visible through `ABLE_MODULE_PATHS` / `ABLE_PATH`, select it.
 3.  Otherwise, if a cached canonical installed stdlib is present under `$ABLE_HOME/pkg/src/able/<version>/src`, select it.
-4.  Otherwise, report an error: no stdlib root is available.
+4.  Otherwise, install it (§13.6); if that fails, report an error: no stdlib root is available.
 
 This precedence exists to preserve reproducibility:
 

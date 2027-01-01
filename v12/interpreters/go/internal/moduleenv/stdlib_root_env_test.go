@@ -1,11 +1,7 @@
 package moduleenv
 
 import (
-	"bytes"
-	"fmt"
 	"path/filepath"
-	"strings"
-	"sync"
 	"testing"
 
 	"able/interpreter-go/pkg/driver"
@@ -26,7 +22,7 @@ func TestStdlibRootEnvironmentSelectsTheStdlib(t *testing.T) {
 			t.Fatal("ABLE_STDLIB_ROOT must not fall back to the release stdlib")
 			return "", nil
 		}}
-		paths, err := FinalizeSearchPaths(CollectSearchPaths(root, options), false)
+		paths, err := finalSearchPaths(root, options)
 		if err != nil {
 			t.Fatalf("%s: %v", spelling, err)
 		}
@@ -46,7 +42,7 @@ func TestStdlibRootEnvironmentSelectsTheStdlib(t *testing.T) {
 		t.Fatalf("entry search paths miss the stdlib root: %#v", paths)
 	}
 	envFile(t, filepath.Join(root, "home", "overrides.yml"), DefaultStdlibGitURL+": "+pkg+"\n")
-	if _, err := FinalizeSearchPaths(CollectSearchPaths(root, SearchPathOptions{}), false); err != nil {
+	if _, err := finalSearchPaths(root, SearchPathOptions{}); err != nil {
 		t.Fatalf("an override naming the same checkout: %v", err)
 	}
 }
@@ -60,38 +56,10 @@ func hasStdlibRoot(paths []driver.SearchPath, want string, source driver.StdlibS
 	return false
 }
 
-// A development build that finds no configured stdlib falls back to the
-// pinned release, which is usually older than the build; it says so once.
-func TestReleaseStdlibFallbackIsReported(t *testing.T) {
-	root := isolateEnvironment(t)
-	cached := filepath.Join(root, "home", "pkg", "src", "able", DefaultStdlibVersion)
-	envFile(t, filepath.Join(cached, "package.yml"), "name: able\nversion: "+DefaultStdlibVersion+"\n")
-	envFile(t, filepath.Join(cached, "src", "ready.able"), "fn ready()->bool {false}\n")
-	var out bytes.Buffer
-	saved := releaseStdlibFallbackOutput
-	releaseStdlibFallbackOutput = &out
-	releaseStdlibFallbackOnce = sync.Once{}
-	t.Cleanup(func() { releaseStdlibFallbackOutput = saved; releaseStdlibFallbackOnce = sync.Once{} })
-	noFetch := func(string, string, *driver.DependencySpec) (string, string, error) {
-		return "", "", fmt.Errorf("the cached release must be reused")
+func finalSearchPaths(base string, options SearchPathOptions) ([]driver.SearchPath, error) {
+	paths, err := CollectSearchPaths(base, options)
+	if err != nil {
+		return nil, err
 	}
-	for range 2 {
-		if _, err := ensureCachedStdlib(noFetch); err != nil {
-			t.Fatal(err)
-		}
-	}
-	note := out.String()
-	if strings.Count(note, "\n") != 1 || !strings.Contains(note, "release stdlib v"+DefaultStdlibVersion) || !strings.Contains(note, filepath.Join(cached, "src")) {
-		t.Fatalf("fallback note = %q", note)
-	}
-
-	out.Reset()
-	releaseStdlibFallbackOnce = sync.Once{}
-	envFile(t, filepath.Join(root, "home", "overrides.yml"), DefaultStdlibGitURL+": "+cached+"\n")
-	if _, err := ensureCachedStdlib(noFetch); err != nil {
-		t.Fatal(err)
-	}
-	if out.Len() != 0 {
-		t.Fatalf("an override is configured, yet: %q", out.String())
-	}
+	return FinalizeSearchPaths(paths, false)
 }

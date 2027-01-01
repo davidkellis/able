@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"sync"
 
 	"able/interpreter-go/internal/releaseassets"
 	"able/interpreter-go/pkg/driver"
@@ -95,13 +94,17 @@ func ensureCachedStdlib(fetch func(string, string, *driver.DependencySpec) (stri
 	if override := LoadGlobalOverrides()[NormalizeGitURL(DefaultStdlibGitURL)]; override != "" {
 		return ResolvePackageSrcPath(override), nil
 	}
+	console := currentStdlibConsole()
 	if info, err := os.Stat(filepath.Join(target, "src")); err == nil && info.IsDir() {
-		noteReleaseStdlibFallback(filepath.Join(target, "src"))
+		noteReleaseStdlibFallback(console, filepath.Join(target, "src"))
 		return filepath.Join(target, "src"), nil
+	}
+	if err := confirmStdlibInstall(console); err != nil {
+		return "", err
 	}
 	version, _, err := fetch(base, DefaultStdlibGitURL, &driver.DependencySpec{Git: DefaultStdlibGitURL, Tag: "v" + DefaultStdlibVersion})
 	if err != nil {
-		return "", fmt.Errorf("auto-install stdlib %s: %w", DefaultStdlibVersion, err)
+		return "", stdlibInstallFailed(err)
 	}
 	checkout := filepath.Join(base, SanitizePathSegment(version))
 	manifest, err := driver.LoadManifest(filepath.Join(checkout, "package.yml"))
@@ -141,36 +144,12 @@ func ensureCachedStdlib(fetch func(string, string, *driver.DependencySpec) (stri
 			return "", err
 		}
 	}
-	noteReleaseStdlibFallback(filepath.Join(target, "src"))
+	if !console.interactive {
+		fmt.Fprintf(console.out, "able: installed the standard library %s in %s\n", DefaultStdlibVersion, target)
+	}
+	noteReleaseStdlibFallback(console, filepath.Join(target, "src"))
 	return filepath.Join(target, "src"), nil
 }
-
-// releaseStdlibFallbackOutput receives the note a development build prints
-// when nothing names a stdlib and it falls back to the pinned release; nil is
-// the standard error of the moment.
-var releaseStdlibFallbackOutput io.Writer
-
-var releaseStdlibFallbackOnce sync.Once
-
-// noteReleaseStdlibFallback says, once per process, that a development build
-// (one without bundled release assets) is using the pinned release stdlib.
-// That release is usually older than the compiler and kernel being developed,
-// and its failures otherwise look like compiler bugs.
-func noteReleaseStdlibFallback(src string) {
-	releaseStdlibFallbackOnce.Do(func() {
-		out := releaseStdlibFallbackOutput
-		if out == nil {
-			out = os.Stderr
-		}
-		fmt.Fprintf(out,
-			"able: no stdlib is configured (ABLE_STDLIB_ROOT, ABLE_PATH, ABLE_MODULE_PATHS or an able-stdlib override in $ABLE_HOME/overrides.yml); falling back to the release stdlib v%s at %s, which may be older than this development build expects\n",
-			DefaultStdlibVersion, src)
-	})
-}
-
-// RepeatNotes makes what is said once per process be said again: a process that
-// serves several compilations says it in each.
-func RepeatNotes() { releaseStdlibFallbackOnce = sync.Once{} }
 
 func copySourceFile(src, dst string) error {
 	in, err := os.Open(src)
