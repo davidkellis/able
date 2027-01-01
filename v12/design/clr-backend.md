@@ -197,6 +197,9 @@ What was done, each proved first with plain C# or by changing that one thing:
   that can itself be nil keeps its mark.
 - **Long numbers** add, subtract and shift four words at once (`Words.cs`).
 
+The code of the suite's programs did not grow (1 % less in all). Of 1,732 programs 1,069 do the same as on the
+JVM, 394 are refused and 263 do not pass the checker, on purpose; the other six are those of stage 2.
+
 Tried and dropped: channel operations in two halves without a `Task` (3 % in future_pipeline, nothing elsewhere:
 runtime async has such a path already); no dynamic profiling (`TieredPGO=0`: the first run of future_pipeline takes half
 the cycles, but warm quicksort, word_frequency, k_nucleotide and unicode_scalar_pipeline take 20 to 50 % more); a
