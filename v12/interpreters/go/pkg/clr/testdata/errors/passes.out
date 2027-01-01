@@ -1,0 +1,11 @@
+6
+clean
+-66
+clean
+integer overflow
+runtime: testdata/errors/passes.able:21:3 integer overflow
+note: testdata/errors/passes.able:25:8 called from here
+note: testdata/errors/passes.able:29:8 called from here
+note: testdata/errors/passes.able:43:32 called from here
+note: testdata/errors/passes.able:44:9 called from here
+status 1

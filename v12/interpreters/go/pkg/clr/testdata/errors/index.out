@@ -1,0 +1,5 @@
+24
+runtime: testdata/errors/index.able:5:46 index 2 out of bounds for length 2
+note: testdata/errors/index.able:12:31 called from here
+note: testdata/errors/index.able:20:9 called from here
+status 1

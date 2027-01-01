@@ -49,4 +49,5 @@ true
 5
 6
 7
-runtime: unwrapped nil
+runtime: testdata/arrays.able:169:24 unwrapped nil
+status 1

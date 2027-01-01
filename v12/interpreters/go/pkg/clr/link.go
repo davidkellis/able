@@ -124,6 +124,7 @@ func (l *linker) link() ([]byte, error) {
 	l.inherited()
 	// The writer's Main makes an Entry and runs it.
 	l.reach(l.program.own(entryClass, "<init>", "()V"))
+	l.reach(l.program.own(entryClass, "run", "()V"))
 	l.made[entryClass] = true
 	l.make(entryClass)
 	status := l.program.own(exitStatusClass, "exitStatus", "(Ljava/lang/Object;)I")

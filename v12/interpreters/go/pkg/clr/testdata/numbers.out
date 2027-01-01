@@ -22,4 +22,6 @@ false
 true
 not less
 not at least
-runtime: integer overflow
+runtime: testdata/numbers.able:6:33 integer overflow
+note: testdata/numbers.able:33:9 called from here
+status 1

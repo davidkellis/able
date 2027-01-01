@@ -6,7 +6,7 @@ using able.net;
 
 namespace able.net {
     /** A ?T or a !T as an object. */
-    public interface Outcome { object content { get; } bool failed { get; } }
+    [Effect("none")] public interface Outcome { object content { get; } bool failed { get; } }
 
     /** A ?T. Its default value is nil. */
     [Effect("keeps 0")]

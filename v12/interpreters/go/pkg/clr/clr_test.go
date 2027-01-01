@@ -2,9 +2,11 @@ package clr
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -132,17 +134,16 @@ method C:x static show void r8
 	}
 }
 
-// The programs in testdata do on .NET what they do on the JVM. Runs only
-// where DOTNET_ROOT asks for it, not with any SDK that happens to be installed.
+// The programs in testdata do on .NET what they do on the JVM, which the .out
+// files hold: both outputs, then the status. Runs only where DOTNET_ROOT asks
+// for it, not with any SDK that happens to be installed.
+//
+// endless and thousand are about tasks that never wait: the others run beside
+// them, and main ends.
 func TestProgramsOnNet(t *testing.T) {
-	if os.Getenv("DOTNET_ROOT") == "" {
-		t.Skip("DOTNET_ROOT does not name a .NET SDK")
-	}
-	tools, err := OpenToolchain(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, name := range []string{"arrays", "numbers"} {
+	tools := toolchain(t)
+	for _, name := range []string{"arrays", "numbers", "views", "trick", "endless", "thousand", "errors/caused", "errors/divides",
+		"errors/index", "errors/passes", "errors/returned", "errors/status"} {
 		t.Run(name, func(t *testing.T) {
 			source := testdata(t, name+".able")
 			text, err := Translate(lower(t, source), tools.Manifest)
@@ -158,15 +159,59 @@ func TestProgramsOnNet(t *testing.T) {
 				t.Fatal(err)
 			}
 			command := exec.Command(tools.Dotnet, filepath.Join(dir, "program.dll"))
+			command.Env = append(os.Environ(), "DOTNET_PROCESSOR_COUNT=4")
 			var out bytes.Buffer
 			command.Stdout, command.Stderr = &out, &out
-			err = command.Run()
-			if exit, ok := err.(*exec.ExitError); !ok || exit.ExitCode() != 1 {
-				t.Errorf("status: %v, expected 1", err)
+			if err := command.Run(); command.ProcessState == nil {
+				t.Fatal(err)
 			}
-			if out.String() != string(want) {
-				t.Errorf("printed\n%s\nexpected\n%s", out.String(), want)
+			fmt.Fprintf(&out, "status %d\n", command.ProcessState.ExitCode())
+			if got := out.String(); got != string(want) {
+				t.Errorf("printed\n%s\nexpected\n%s", got, want)
 			}
 		})
+	}
+}
+
+func toolchain(t *testing.T) *Toolchain {
+	t.Helper()
+	if os.Getenv("DOTNET_ROOT") == "" {
+		t.Skip("DOTNET_ROOT does not name a .NET SDK")
+	}
+	tools, err := OpenToolchain(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return tools
+}
+
+// Every function of the C# runtime says what it does to the objects it gets,
+// and a program that calls one that says nothing, or something else than the
+// JVM's does, is refused.
+func TestEffectsAreStated(t *testing.T) {
+	tools := toolchain(t)
+	jar := lower(t, testdata(t, "trick.able"))
+	for key, methods := range tools.Manifest.methods {
+		for _, m := range methods {
+			if _, err := stated(m.Effect); err != nil {
+				t.Errorf("%s: %v", key, err)
+			}
+		}
+	}
+	const key = "arr(T) push"
+	for _, effect := range []string{"", "none"} {
+		right := tools.Manifest.methods[key]
+		if len(right) == 0 {
+			t.Fatalf("the runtime has no %s", key)
+		}
+		wrong := slices.Clone(right)
+		for i := range wrong {
+			wrong[i].Effect = effect
+		}
+		tools.Manifest.methods[key] = wrong
+		if _, err := Translate(jar, tools.Manifest); err == nil || !strings.Contains(err.Error(), "push") {
+			t.Errorf("a push that says %q is taken: %v", effect, err)
+		}
+		tools.Manifest.methods[key] = right
 	}
 }

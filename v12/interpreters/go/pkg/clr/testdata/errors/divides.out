@@ -1,0 +1,9 @@
+28
+runtime: testdata/errors/divides.able:4:34 division by zero
+note: testdata/errors/divides.able:5:72 called from here
+note: testdata/errors/divides.able:6:38 called from here
+note: testdata/errors/divides.able:6:62 called from here
+note: testdata/errors/divides.able:6:62 called from here
+note: testdata/errors/divides.able:6:62 called from here
+note: testdata/errors/divides.able:10:9 called from here
+status 1
