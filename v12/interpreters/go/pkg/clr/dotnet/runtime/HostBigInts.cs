@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using able.net;
 
@@ -217,15 +218,8 @@ namespace able.host {
             return;
           }
           reserve(count + 1);
-          long carry = 0;
-          int i = 0;
-          Span<long> xs = a.words.AsSpan(0, count), ys = b.words.AsSpan(0, b.length), to = words.AsSpan(0, count);
-          for (; i < ys.Length && i < xs.Length && i < to.Length; i++) {
-            long x = xs[i], y = ys[i];
-            long sum = x + y + carry;
-            to[i] = sum;
-            carry = ((x & y) | ((x | y) & ~sum)) >>> 63;
-          }
+          int i = b.length;
+          long carry = plus(a.words.AsSpan(0, count), b.words.AsSpan(0, i), words.AsSpan(0, count));
           for (; i < count && carry != 0; i++) {
             long sum = a.words[i] + 1;
             words[i] = sum;
@@ -239,15 +233,8 @@ namespace able.host {
         internal void subtractMagnitude(Magnitude a, Magnitude b, int newSign) {
           int count = a.length;
           reserve(count);
-          long borrow = 0;
-          int i = 0;
-          Span<long> xs = a.words.AsSpan(0, count), ys = b.words.AsSpan(0, b.length), to = words.AsSpan(0, count);
-          for (; i < ys.Length && i < xs.Length && i < to.Length; i++) {
-            long x = xs[i], y = ys[i];
-            long diff = x - y - borrow;
-            to[i] = diff;
-            borrow = ((~x & y) | ((~x | y) & diff)) >>> 63;
-          }
+          int i = b.length;
+          long borrow = minus(a.words.AsSpan(0, count), b.words.AsSpan(0, i), words.AsSpan(0, count));
           for (; i < count && borrow != 0; i++) {
             long x = a.words[i];
             words[i] = x - 1;
@@ -255,6 +242,41 @@ namespace able.host {
           }
           if (this != a && i < count) Array.Copy(a.words, i, words, i, count - i);
           finish(newSign, count);
+        }
+
+        // The loops over words are functions of their own: inside a longer one RyuJIT
+        // keeps the carry on the stack, and each word waits for it there.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static long times(ReadOnlySpan<long> xs, ulong by, Span<long> to) {
+          ulong carry = 0;
+          for (int i = 0; i < xs.Length && i < to.Length; i++) {
+            ulong high = Math.BigMul((ulong)xs[i], by, out ulong low), sum = low + carry;
+            to[i] = (long)sum;
+            carry = high + (sum < low ? 1UL : 0);
+          }
+          return (long)carry;
+        }
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static long plus(ReadOnlySpan<long> xs, ReadOnlySpan<long> ys, Span<long> to) {
+          long carry = 0;
+          for (int i = 0; i < ys.Length && i < xs.Length && i < to.Length; i++) {
+            long x = xs[i], y = ys[i];
+            long sum = x + y + carry;
+            to[i] = sum;
+            carry = ((x & y) | ((x | y) & ~sum)) >>> 63;
+          }
+          return carry;
+        }
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static long minus(ReadOnlySpan<long> xs, ReadOnlySpan<long> ys, Span<long> to) {
+          long borrow = 0;
+          for (int i = 0; i < ys.Length && i < xs.Length && i < to.Length; i++) {
+            long x = xs[i], y = ys[i];
+            long diff = x - y - borrow;
+            to[i] = diff;
+            borrow = ((~x & y) | ((~x | y) & diff)) >>> 63;
+          }
+          return borrow;
         }
 
         internal void multiplyWord(Magnitude a, int newSign, long factor) {
@@ -274,14 +296,7 @@ namespace able.host {
             return;
           }
           reserve(count + 1);
-          ulong carry = 0, by = (ulong)factor;
-          Span<long> xs = a.words.AsSpan(0, count), to = words.AsSpan(0, count);
-          for (int i = 0; i < xs.Length && i < to.Length; i++) {
-            ulong high = Math.BigMul((ulong)xs[i], by, out ulong low), sum = low + carry;
-            to[i] = (long)sum;
-            carry = high + (sum < low ? 1UL : 0);
-          }
-          words[count] = (long)carry;
+          words[count] = times(a.words.AsSpan(0, count), (ulong)factor, words.AsSpan(0, count));
           finish(newSign, count + 1);
         }
 
