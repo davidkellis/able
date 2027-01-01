@@ -22,11 +22,11 @@ fn fairness_test()->void {
  runner:=spawn do {
   trace:=""
   index:=0_i32
-  while index<4 {trace=trace+await [first.await_receive(take),second.await_receive(take)];index+=1_i32}
+  while index<4 {trace=trace+take(await([first,second]));index+=1_i32}
   trace
  }
  print(runner.value() or {e=>raise e})
- defaulted:=spawn do {await [Await.default(fn()->String {"idle"})]}
+ defaulted:=spawn do {await([Await.default(fn()->String {"idle"})])}
  print(defaulted.value() or {e=>raise e})
 }
 prelude java {
@@ -95,7 +95,7 @@ impl Awaitable String for Never {
 }
 fn cancellation_test()->void {
  arm:Awaitable String:=Never {}
- task:=spawn do {await [arm]}
+ task:=spawn do {await([arm])}
  wait_registered();task.cancel();wait_cancelled()
  print(task.status() match {case Cancelled {}=>true,case _=>false})
  print(task.value() match {case _:FutureError=>true,case _=>false})

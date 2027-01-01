@@ -24,7 +24,7 @@ func TestAwaitNativeRuntimeSelections(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
 	output, err := exec.CommandContext(ctx, java, "-cp", jar+string(os.PathListSeparator)+dir, "AwaitNativeCheck").CombinedOutput()
-	if err != nil || string(output) != "native await checks passed\n" {
+	if err != nil || string(output) != "native await(checks) passed\n" {
 		t.Fatalf("native await: %v\n%s", err, output)
 	}
 }
@@ -76,7 +76,7 @@ public final class AwaitNativeCheck {
       Chan channel=Chan.create(0);
       FutureTask<Object> receiver=start(()->choose(recv(channel)));
       FutureTask<Object> sender=start(()->choose(send(channel,"rendezvous")));
-      check(get(sender).equals("rendezvous") && payload(get(receiver)).equals("rendezvous"),"await rendezvous lost value");
+      check(get(sender).equals("rendezvous") && payload(get(receiver)).equals("rendezvous"),"await(rendezvous) lost value");
       check(registrations(channel)==0,"completed rendezvous leaked");
     }
     Chan channel=Chan.create(0);
@@ -208,7 +208,7 @@ public final class AwaitNativeCheck {
     };
     FutureTask<Object> locker=start(()->choose(lock));check(waiting.await(3,TimeUnit.SECONDS),"mutex did not register");
     mutex.unlock();check(get(locker).equals("locked"),"mutex did not wake await");mutex.unlock();
-    System.out.println("native await checks passed");
+    System.out.println("native await(checks) passed");
   }
 }
 `

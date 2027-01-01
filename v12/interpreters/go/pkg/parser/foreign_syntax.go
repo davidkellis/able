@@ -68,6 +68,7 @@ var foreignForms = []foreignForm{
 	form(`(?:^|[{;])\s*(defer)\s+\w`, "write `do { ... } ensure { ... }`"),
 	form(`(?:^|[{;])\s*(go)\s+\w`, "a task is started with `spawn f()`"),
 	form(`\b(async)\s+\w`, "a task is started with `spawn f()`; `task.value()` waits for it"),
+	form(`(?:^|[^\w.])(await)[ \t]+[\w(\[]`, "`await` is a function: `await(task)`, `await([...])`"),
 	form(`^\s*(switch)\b[^{]*\{`, "write `value match { case pattern => ... }`"),
 	form(`(?:^|[=({])\s*(match)\s+\w[^{]*\{`, "the value stands before `match`: `value match { case pattern => ... }`"),
 	form(`\bmatch\s*\{\s*([\w"'-]+)\s*=>`, "a clause of `match` starts with `case`"),

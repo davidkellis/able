@@ -33,7 +33,7 @@ fn printing(n:i64)->i64 {print(n);n}
 primitive_global:=7
 fn primitive_read()->i64 {primitive_global}
 gate:=spawn yielding_work(7)
-fn global_read()->i64 {gate}
+fn global_read()->i64 {gate.value()!!}
 fn main() {
   a:=spawn cpu_work(3)
   b:=spawn yielding_work(4)

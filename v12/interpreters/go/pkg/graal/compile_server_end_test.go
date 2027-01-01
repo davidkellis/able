@@ -69,7 +69,7 @@ func (p *servedProgram) line() string {
 	return p.lines.Text()
 }
 
-// await waits until the program has written a file of this name; its output
+// await(waits) until the program has written a file of this name; its output
 // can stay in a buffer until it ends.
 func (p *servedProgram) await(name string) {
 	p.t.Helper()
@@ -132,7 +132,7 @@ func TestCompileServerEndsWithItsProgram(t *testing.T) {
 	const define = "  p := dyn.def_package(\"ends.one\")!!\n  p.def(\"fn one() { 1 }\")!!\n  dynimport ends.one.{one}\n  print(one())\n"
 	const ready = "  fs.touch(\"ready\")!!\n"
 	const more = ready + "  i := 0\n  loop {\n    i += 1\n    p.def(`fn more${i}(x: i32) { x + ${i} }`)!!\n  }\n"
-	const rest = ready + "  await [Await.sleep_ms(50000_i64, { => 0 })]\n"
+	const rest = ready + "  await([Await.sleep_ms(50000_i64, { => 0 })])\n"
 	for _, test := range []struct {
 		name, source string
 		signal       syscall.Signal
@@ -193,7 +193,7 @@ func TestCompileServerIsReplaced(t *testing.T) {
 		}
 	})
 	t.Run("when it was killed", func(t *testing.T) {
-		program := startServedProgram(t, "import able.fs\n"+define+"  fs.touch(\"ready\")!!\n  while !fs.exists(\"go\") { await [Await.sleep_ms(10_i64, { => 0 })] }\n  p.def(\"fn one() { 2 }\")!!\n  dynimport again.one.{one}\n  print(one())\n}", "")
+		program := startServedProgram(t, "import able.fs\n"+define+"  fs.touch(\"ready\")!!\n  while !fs.exists(\"go\") { await([Await.sleep_ms(10_i64, { => 0 })]) }\n  p.def(\"fn one() { 2 }\")!!\n  dynimport again.one.{one}\n  print(one())\n}", "")
 		program.await("ready")
 		id := program.servers()[0]
 		if !program.serves(id) {

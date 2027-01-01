@@ -155,7 +155,7 @@ func TestRawSyncConcurrentHandlePublication(t *testing.T) {
 fn main() {
  a:=spawn {allocate(0_i64)};b:=spawn {allocate(1000_i64)}
  c:=spawn {allocate(2000_i64)};d:=spawn {allocate(3000_i64)}
- av:i64:=a;bv:i64:=b;cv:i64:=c;dv:i64:=d
+ av:=a.value()!!;bv:=b.value()!!;cv:=c.value()!!;dv:=d.value()!!
  print(av + bv + cv + dv)
  do {__able_channel_close(9223372036854775807_i64)} rescue {case _=>print("invalid")}
 }`

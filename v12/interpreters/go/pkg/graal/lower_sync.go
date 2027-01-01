@@ -141,7 +141,7 @@ func (g *gen) findSendElem(binding string) (valType, error) {
 		if obj == nil || member == nil || obj.Name != binding {
 			return nil
 		}
-		if (member.Name == "send" || member.Name == "try_send" || member.Name == "await_send") && len(call.Arguments) >= 1 {
+		if (member.Name == "send" || member.Name == "try_send") && len(call.Arguments) >= 1 {
 			typ, err := g.inferType(call.Arguments[0])
 			if err != nil {
 				return err

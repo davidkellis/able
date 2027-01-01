@@ -14,6 +14,14 @@ fn lane_score(value: i64, lane: i64) -> i64 {
   score
 }
 
+## The left lane carries odd values, the right one even values.
+fn score(received: ?i64) -> i64 {
+  received match {
+    case value: i64 => lane_score(value, if value % 2_i64 == 0_i64 { 1_i64 } else { 0_i64 }),
+    case nil => 0_i64
+  }
+}
+
 fn main() -> void {
   rounds := 512_i64
   left: Channel i64 = Channel.new(1)
@@ -27,10 +35,7 @@ fn main() -> void {
     current := round
     send_left := (current % 2_i64) == 0_i64
     receiver := spawn {
-      await [
-        left.await_receive({ value => lane_score(value as i64, 0_i64) }),
-        right.await_receive({ value => lane_score(value as i64, 1_i64) })
-      ]
+      score(await([left, right]))
     }
     future_flush()
     sender := spawn {
@@ -46,11 +51,7 @@ fn main() -> void {
     sender.value()
 
     idle := spawn {
-      await [
-        left.await_receive({ value => lane_score(value as i64, 0_i64) }),
-        right.await_receive({ value => lane_score(value as i64, 1_i64) }),
-        Await.default({ => -1_i64 })
-      ]
+      await([left, right, Await.default({ => -1_i64 })]) or { 0_i64 }
     }
     idle_hits = idle_hits + (idle.value()!! as i64)
     round = round + 1_i64

@@ -123,10 +123,14 @@ public final class Futures {
         return task == null ? -1 : task.isCancelled() ? 1 : 0;
     }
 
+    /** Whether the running task was asked to stop; false outside a task. */
+    public static boolean isCancelled() { return cancelled() > 0; }
+
+    /** Lets other tasks run; outside a task it does nothing. */
     public static void yield() {
         Task<?> task = current.get();
         Thread caller = Thread.currentThread();
-        if (task == null) { Thread.yield(); return; }
+        if (task == null) return;
         Thread root = task.root;
         if (root != caller && root.isVirtual() && root.getState() == Thread.State.RUNNABLE) {
             Thread.yield();

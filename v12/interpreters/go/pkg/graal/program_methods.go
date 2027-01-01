@@ -14,7 +14,6 @@ type programBuild struct {
 	fields      []fieldInfo
 
 	unions, structMethods, lambdas int // how many of the pending methods are in methods
-	awaits                         int // one more than the await fallbacks in methods
 	generators                     map[string]bool
 	slotDefaults                   map[string]bool
 	encodes, decodes               bool
@@ -109,17 +108,6 @@ func (b *programBuild) collect() error {
 			return err
 		}
 		b.put(owner)
-	}
-	if b.awaits == 0 || len(awaitFallbacks) >= b.awaits {
-		for _, fallback := range awaitFallbacks {
-			b.put(fallback.method)
-		}
-		fallback, err := emitAwaitFallback(b.pool)
-		if err != nil {
-			return err
-		}
-		b.put(fallback)
-		b.awaits = 1 + len(awaitFallbacks)
 	}
 	return b.emitCaptureRouteMethods()
 }

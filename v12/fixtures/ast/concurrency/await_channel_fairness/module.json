@@ -157,74 +157,81 @@
                   "name": "trace"
                 },
                 "right": {
-                  "type": "AwaitExpression",
-                  "expression": {
-                    "type": "ArrayLiteral",
-                    "elements": [
-                      {
-                        "type": "FunctionCall",
-                        "callee": {
-                          "type": "Identifier",
-                          "name": "__able_channel_await_try_recv"
-                        },
-                        "arguments": [
-                          {
+                  "arguments": [
+                    {
+                      "type": "ArrayLiteral",
+                      "elements": [
+                        {
+                          "type": "FunctionCall",
+                          "callee": {
                             "type": "Identifier",
-                            "name": "ch1"
+                            "name": "__able_channel_await_try_recv"
                           },
-                          {
-                            "type": "LambdaExpression",
-                            "params": [
-                              {
-                                "type": "FunctionParameter",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "v"
-                                }
-                              }
-                            ],
-                            "body": {
+                          "arguments": [
+                            {
                               "type": "Identifier",
-                              "name": "v"
+                              "name": "ch1"
                             },
-                            "isVerboseSyntax": false
-                          }
-                        ],
-                        "isTrailingLambda": false
-                      },
-                      {
-                        "type": "FunctionCall",
-                        "callee": {
-                          "type": "Identifier",
-                          "name": "__able_channel_await_try_recv"
+                            {
+                              "type": "LambdaExpression",
+                              "params": [
+                                {
+                                  "type": "FunctionParameter",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "v"
+                                  }
+                                }
+                              ],
+                              "body": {
+                                "type": "Identifier",
+                                "name": "v"
+                              },
+                              "isVerboseSyntax": false
+                            }
+                          ],
+                          "isTrailingLambda": false
                         },
-                        "arguments": [
-                          {
+                        {
+                          "type": "FunctionCall",
+                          "callee": {
                             "type": "Identifier",
-                            "name": "ch2"
+                            "name": "__able_channel_await_try_recv"
                           },
-                          {
-                            "type": "LambdaExpression",
-                            "params": [
-                              {
-                                "type": "FunctionParameter",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "v"
-                                }
-                              }
-                            ],
-                            "body": {
+                          "arguments": [
+                            {
                               "type": "Identifier",
-                              "name": "v"
+                              "name": "ch2"
                             },
-                            "isVerboseSyntax": false
-                          }
-                        ],
-                        "isTrailingLambda": false
-                      }
-                    ]
-                  }
+                            {
+                              "type": "LambdaExpression",
+                              "params": [
+                                {
+                                  "type": "FunctionParameter",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "v"
+                                  }
+                                }
+                              ],
+                              "body": {
+                                "type": "Identifier",
+                                "name": "v"
+                              },
+                              "isVerboseSyntax": false
+                            }
+                          ],
+                          "isTrailingLambda": false
+                        }
+                      ]
+                    }
+                  ],
+                  "callee": {
+                    "name": "await",
+                    "type": "Identifier"
+                  },
+                  "isTrailingLambda": false,
+                  "type": "FunctionCall"
                 }
               }
             },
@@ -243,74 +250,81 @@
                   "name": "trace"
                 },
                 "right": {
-                  "type": "AwaitExpression",
-                  "expression": {
-                    "type": "ArrayLiteral",
-                    "elements": [
-                      {
-                        "type": "FunctionCall",
-                        "callee": {
-                          "type": "Identifier",
-                          "name": "__able_channel_await_try_recv"
-                        },
-                        "arguments": [
-                          {
+                  "arguments": [
+                    {
+                      "type": "ArrayLiteral",
+                      "elements": [
+                        {
+                          "type": "FunctionCall",
+                          "callee": {
                             "type": "Identifier",
-                            "name": "ch1"
+                            "name": "__able_channel_await_try_recv"
                           },
-                          {
-                            "type": "LambdaExpression",
-                            "params": [
-                              {
-                                "type": "FunctionParameter",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "v"
-                                }
-                              }
-                            ],
-                            "body": {
+                          "arguments": [
+                            {
                               "type": "Identifier",
-                              "name": "v"
+                              "name": "ch1"
                             },
-                            "isVerboseSyntax": false
-                          }
-                        ],
-                        "isTrailingLambda": false
-                      },
-                      {
-                        "type": "FunctionCall",
-                        "callee": {
-                          "type": "Identifier",
-                          "name": "__able_channel_await_try_recv"
+                            {
+                              "type": "LambdaExpression",
+                              "params": [
+                                {
+                                  "type": "FunctionParameter",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "v"
+                                  }
+                                }
+                              ],
+                              "body": {
+                                "type": "Identifier",
+                                "name": "v"
+                              },
+                              "isVerboseSyntax": false
+                            }
+                          ],
+                          "isTrailingLambda": false
                         },
-                        "arguments": [
-                          {
+                        {
+                          "type": "FunctionCall",
+                          "callee": {
                             "type": "Identifier",
-                            "name": "ch2"
+                            "name": "__able_channel_await_try_recv"
                           },
-                          {
-                            "type": "LambdaExpression",
-                            "params": [
-                              {
-                                "type": "FunctionParameter",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "v"
-                                }
-                              }
-                            ],
-                            "body": {
+                          "arguments": [
+                            {
                               "type": "Identifier",
-                              "name": "v"
+                              "name": "ch2"
                             },
-                            "isVerboseSyntax": false
-                          }
-                        ],
-                        "isTrailingLambda": false
-                      }
-                    ]
-                  }
+                            {
+                              "type": "LambdaExpression",
+                              "params": [
+                                {
+                                  "type": "FunctionParameter",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "v"
+                                  }
+                                }
+                              ],
+                              "body": {
+                                "type": "Identifier",
+                                "name": "v"
+                              },
+                              "isVerboseSyntax": false
+                            }
+                          ],
+                          "isTrailingLambda": false
+                        }
+                      ]
+                    }
+                  ],
+                  "callee": {
+                    "name": "await",
+                    "type": "Identifier"
+                  },
+                  "isTrailingLambda": false,
+                  "type": "FunctionCall"
                 }
               }
             },
@@ -329,74 +343,81 @@
                   "name": "trace"
                 },
                 "right": {
-                  "type": "AwaitExpression",
-                  "expression": {
-                    "type": "ArrayLiteral",
-                    "elements": [
-                      {
-                        "type": "FunctionCall",
-                        "callee": {
-                          "type": "Identifier",
-                          "name": "__able_channel_await_try_recv"
-                        },
-                        "arguments": [
-                          {
+                  "arguments": [
+                    {
+                      "type": "ArrayLiteral",
+                      "elements": [
+                        {
+                          "type": "FunctionCall",
+                          "callee": {
                             "type": "Identifier",
-                            "name": "ch1"
+                            "name": "__able_channel_await_try_recv"
                           },
-                          {
-                            "type": "LambdaExpression",
-                            "params": [
-                              {
-                                "type": "FunctionParameter",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "v"
-                                }
-                              }
-                            ],
-                            "body": {
+                          "arguments": [
+                            {
                               "type": "Identifier",
-                              "name": "v"
+                              "name": "ch1"
                             },
-                            "isVerboseSyntax": false
-                          }
-                        ],
-                        "isTrailingLambda": false
-                      },
-                      {
-                        "type": "FunctionCall",
-                        "callee": {
-                          "type": "Identifier",
-                          "name": "__able_channel_await_try_recv"
+                            {
+                              "type": "LambdaExpression",
+                              "params": [
+                                {
+                                  "type": "FunctionParameter",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "v"
+                                  }
+                                }
+                              ],
+                              "body": {
+                                "type": "Identifier",
+                                "name": "v"
+                              },
+                              "isVerboseSyntax": false
+                            }
+                          ],
+                          "isTrailingLambda": false
                         },
-                        "arguments": [
-                          {
+                        {
+                          "type": "FunctionCall",
+                          "callee": {
                             "type": "Identifier",
-                            "name": "ch2"
+                            "name": "__able_channel_await_try_recv"
                           },
-                          {
-                            "type": "LambdaExpression",
-                            "params": [
-                              {
-                                "type": "FunctionParameter",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "v"
-                                }
-                              }
-                            ],
-                            "body": {
+                          "arguments": [
+                            {
                               "type": "Identifier",
-                              "name": "v"
+                              "name": "ch2"
                             },
-                            "isVerboseSyntax": false
-                          }
-                        ],
-                        "isTrailingLambda": false
-                      }
-                    ]
-                  }
+                            {
+                              "type": "LambdaExpression",
+                              "params": [
+                                {
+                                  "type": "FunctionParameter",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "v"
+                                  }
+                                }
+                              ],
+                              "body": {
+                                "type": "Identifier",
+                                "name": "v"
+                              },
+                              "isVerboseSyntax": false
+                            }
+                          ],
+                          "isTrailingLambda": false
+                        }
+                      ]
+                    }
+                  ],
+                  "callee": {
+                    "name": "await",
+                    "type": "Identifier"
+                  },
+                  "isTrailingLambda": false,
+                  "type": "FunctionCall"
                 }
               }
             },
@@ -415,74 +436,81 @@
                   "name": "trace"
                 },
                 "right": {
-                  "type": "AwaitExpression",
-                  "expression": {
-                    "type": "ArrayLiteral",
-                    "elements": [
-                      {
-                        "type": "FunctionCall",
-                        "callee": {
-                          "type": "Identifier",
-                          "name": "__able_channel_await_try_recv"
-                        },
-                        "arguments": [
-                          {
+                  "arguments": [
+                    {
+                      "type": "ArrayLiteral",
+                      "elements": [
+                        {
+                          "type": "FunctionCall",
+                          "callee": {
                             "type": "Identifier",
-                            "name": "ch1"
+                            "name": "__able_channel_await_try_recv"
                           },
-                          {
-                            "type": "LambdaExpression",
-                            "params": [
-                              {
-                                "type": "FunctionParameter",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "v"
-                                }
-                              }
-                            ],
-                            "body": {
+                          "arguments": [
+                            {
                               "type": "Identifier",
-                              "name": "v"
+                              "name": "ch1"
                             },
-                            "isVerboseSyntax": false
-                          }
-                        ],
-                        "isTrailingLambda": false
-                      },
-                      {
-                        "type": "FunctionCall",
-                        "callee": {
-                          "type": "Identifier",
-                          "name": "__able_channel_await_try_recv"
+                            {
+                              "type": "LambdaExpression",
+                              "params": [
+                                {
+                                  "type": "FunctionParameter",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "v"
+                                  }
+                                }
+                              ],
+                              "body": {
+                                "type": "Identifier",
+                                "name": "v"
+                              },
+                              "isVerboseSyntax": false
+                            }
+                          ],
+                          "isTrailingLambda": false
                         },
-                        "arguments": [
-                          {
+                        {
+                          "type": "FunctionCall",
+                          "callee": {
                             "type": "Identifier",
-                            "name": "ch2"
+                            "name": "__able_channel_await_try_recv"
                           },
-                          {
-                            "type": "LambdaExpression",
-                            "params": [
-                              {
-                                "type": "FunctionParameter",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "v"
-                                }
-                              }
-                            ],
-                            "body": {
+                          "arguments": [
+                            {
                               "type": "Identifier",
-                              "name": "v"
+                              "name": "ch2"
                             },
-                            "isVerboseSyntax": false
-                          }
-                        ],
-                        "isTrailingLambda": false
-                      }
-                    ]
-                  }
+                            {
+                              "type": "LambdaExpression",
+                              "params": [
+                                {
+                                  "type": "FunctionParameter",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "v"
+                                  }
+                                }
+                              ],
+                              "body": {
+                                "type": "Identifier",
+                                "name": "v"
+                              },
+                              "isVerboseSyntax": false
+                            }
+                          ],
+                          "isTrailingLambda": false
+                        }
+                      ]
+                    }
+                  ],
+                  "callee": {
+                    "name": "await",
+                    "type": "Identifier"
+                  },
+                  "isTrailingLambda": false,
+                  "type": "FunctionCall"
                 }
               }
             },

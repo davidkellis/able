@@ -12,7 +12,7 @@ import able.concurrency.{
   Semaphore,
   TimeoutError,
   WaitGroup,
-  join_all,
+  await_all,
   parallel_map,
   pause,
   value_timeout
@@ -110,7 +110,7 @@ fn rounds() -> void {
     })
     task = task + 1
   }
-  joined := join_all(tasks) match {
+  joined := await_all(tasks) match {
     case done: Array bool => done.len(),
     case _: Error => -1
   }

@@ -31,11 +31,11 @@ fn main()->void {
  print(__able_channel_try_receive(data)==nil)
 
  __able_channel_send(data,"ready")
- selected:=spawn {await [__able_channel_await_try_recv(data,fn(value){value}),Await.default(fn()->String {"idle"})]}
+ selected:=spawn {await([__able_channel_await_try_recv(data,fn(value){value}),Await.default(fn()->String {"idle"})])}
  print(selected.value())
- idle:=spawn {await [Await.default(fn()->String {"idle"})]};print(idle.value())
+ idle:=spawn {await([Await.default(fn()->String {"idle"})])};print(idle.value())
  __able_channel_close(data)
- drained:=spawn {await [__able_channel_await_try_recv(data,fn(value){value==nil})]};print(drained.value())
+ drained:=spawn {await([__able_channel_await_try_recv(data,fn(value){value==nil})])};print(drained.value())
 
  mutex:=__able_mutex_new()
  __able_mutex_lock(mutex)
@@ -45,7 +45,7 @@ fn main()->void {
 
  hits:=0
  waiting:=__able_channel_new(0)
- task:=spawn {await [__able_channel_await_try_recv(waiting,fn(value){hits+=1;value})]}
+ task:=spawn {await([__able_channel_await_try_recv(waiting,fn(value){hits+=1;value})])}
  future_flush();task.cancel();future_flush()
  print(hits);print(task_status_name(task.status()))
 }

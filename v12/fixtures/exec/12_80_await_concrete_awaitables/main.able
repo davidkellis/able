@@ -18,15 +18,15 @@ impl Awaitable T for Later T {
   fn commit(self: Self) -> T { self.v }
 }
 
-fn first<A>(arm: A) -> i32 where A: Awaitable i32 { await [arm] }
+fn first<A>(arm: A) -> i32 where A: Awaitable i32 { await([arm]) }
 
 fn main() -> !void {
-  print(await [Ready { v: 5 }])                       ## 5
-  print(await [Later { on: false, v: "late" }])       ## late
+  print(await([Ready { v: 5 }]))                       ## 5
+  print(await([Later { on: false, v: "late" }]))       ## late
   arms := [Later { on: false, v: 7_i64 }]
-  n: i64 := await arms
+  n: i64 := await(arms)
   print(n)                                            ## 7
-  mixed: i32 | String := await [Later { on: false, v: "never" }, Ready { v: 6 }]
+  mixed: i32 | String := await([Later { on: false, v: "never" }, Ready { v: 6 }])
   print(mixed)                                        ## 6
   print(first(Ready { v: 8 }))                        ## 8
   print(first(Later { on: false, v: 9 }))             ## 9
@@ -39,7 +39,7 @@ impl Awaitable i64 for Now {
   fn register(self: Self, w: AwaitWaker) -> AwaitRegistration { AwaitRegistration { cancel: { => void } } }
   fn commit(self: Self) -> i64 { self.v }
 }
-fn run() -> void { print(await [Now { v: 11_i64 }]) }
+fn run() -> void { print(await([Now { v: 11_i64 }])) }
 `)!
   run()
 }

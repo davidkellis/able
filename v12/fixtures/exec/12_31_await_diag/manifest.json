@@ -1,0 +1,18 @@
+{
+  "description": "What await does not take, and what its result is not (spec 12.6).",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:7:9 typechecker: nothing to wait for: the list is empty",
+      "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:8:9 typechecker: await takes a task, a channel, another Awaitable value or a list of these (got i32)",
+      "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:9:9 typechecker: await takes a list of tasks, channels and other Awaitable values, not of i32",
+      "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:10:9 typechecker: await takes a list of tasks, channels and other Awaitable values, not of Future i32 | i32",
+      "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:13:9 typechecker: await takes a task, a channel, another Awaitable value or a list of these (got Future i32 | Array (Future i32))",
+      "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:15:9 typechecker: await takes a task, a channel, another Awaitable value or a list of these (got ?(Future i32))",
+      "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:17:3 typechecker: this pattern does not match every value of type !i32; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)",
+      "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:19:3 typechecker: this pattern does not match every value of type ?String; narrow with `as`, test it in an if condition or match, or add `else { ... }` (spec 5.2)",
+      "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:21:3 typechecker: type 'Channel String' has no member 'await_receive'",
+      "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:22:3 typechecker: function expects 1 arguments, got 2",
+      "typechecker: v12/fixtures/exec/12_31_await_diag/main.able:23:3 typechecker: await takes a task, a channel, another Awaitable value or a list of these (got i32)"
+    ]
+  }
+}

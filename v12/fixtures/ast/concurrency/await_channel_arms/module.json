@@ -68,43 +68,50 @@
                 "name": "receiver_result"
               },
               "right": {
-                "type": "AwaitExpression",
-                "expression": {
-                  "type": "ArrayLiteral",
-                  "elements": [
-                    {
-                      "type": "FunctionCall",
-                      "callee": {
-                        "type": "Identifier",
-                        "name": "__able_channel_await_try_recv"
-                      },
-                      "arguments": [
-                        {
+                "arguments": [
+                  {
+                    "type": "ArrayLiteral",
+                    "elements": [
+                      {
+                        "type": "FunctionCall",
+                        "callee": {
                           "type": "Identifier",
-                          "name": "ch"
+                          "name": "__able_channel_await_try_recv"
                         },
-                        {
-                          "type": "LambdaExpression",
-                          "params": [
-                            {
-                              "type": "FunctionParameter",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "v"
-                              }
-                            }
-                          ],
-                          "body": {
+                        "arguments": [
+                          {
                             "type": "Identifier",
-                            "name": "v"
+                            "name": "ch"
                           },
-                          "isVerboseSyntax": false
-                        }
-                      ],
-                      "isTrailingLambda": false
-                    }
-                  ]
-                }
+                          {
+                            "type": "LambdaExpression",
+                            "params": [
+                              {
+                                "type": "FunctionParameter",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "v"
+                                }
+                              }
+                            ],
+                            "body": {
+                              "type": "Identifier",
+                              "name": "v"
+                            },
+                            "isVerboseSyntax": false
+                          }
+                        ],
+                        "isTrailingLambda": false
+                      }
+                    ]
+                  }
+                ],
+                "callee": {
+                  "name": "await",
+                  "type": "Identifier"
+                },
+                "isTrailingLambda": false,
+                "type": "FunctionCall"
               }
             },
             {
@@ -135,39 +142,46 @@
                 "name": "sender_result"
               },
               "right": {
-                "type": "AwaitExpression",
-                "expression": {
-                  "type": "ArrayLiteral",
-                  "elements": [
-                    {
-                      "type": "FunctionCall",
-                      "callee": {
-                        "type": "Identifier",
-                        "name": "__able_channel_await_try_send"
-                      },
-                      "arguments": [
-                        {
+                "arguments": [
+                  {
+                    "type": "ArrayLiteral",
+                    "elements": [
+                      {
+                        "type": "FunctionCall",
+                        "callee": {
                           "type": "Identifier",
-                          "name": "ch"
+                          "name": "__able_channel_await_try_send"
                         },
-                        {
-                          "type": "StringLiteral",
-                          "value": "payload"
-                        },
-                        {
-                          "type": "LambdaExpression",
-                          "params": null,
-                          "body": {
-                            "type": "StringLiteral",
-                            "value": "sent"
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "ch"
                           },
-                          "isVerboseSyntax": false
-                        }
-                      ],
-                      "isTrailingLambda": false
-                    }
-                  ]
-                }
+                          {
+                            "type": "StringLiteral",
+                            "value": "payload"
+                          },
+                          {
+                            "type": "LambdaExpression",
+                            "params": null,
+                            "body": {
+                              "type": "StringLiteral",
+                              "value": "sent"
+                            },
+                            "isVerboseSyntax": false
+                          }
+                        ],
+                        "isTrailingLambda": false
+                      }
+                    ]
+                  }
+                ],
+                "callee": {
+                  "name": "await",
+                  "type": "Identifier"
+                },
+                "isTrailingLambda": false,
+                "type": "FunctionCall"
               }
             },
             {

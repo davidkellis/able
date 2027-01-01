@@ -1,5 +1,5 @@
 {
-  "description": "A task implements Awaitable: it can be stored, passed and collected as an `Awaitable T` (spec 12.6).",
+  "description": "A task implements Awaitable: it can be stored, passed and collected as an `Awaitable (!T)` (spec 12.6).",
   "expect": {
     "stdout": [
       "1",

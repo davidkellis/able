@@ -20,10 +20,7 @@ fn select(count: i64) -> i64 {
   total: i64 := 0
   taken: i64 := 0
   while taken < 2 * count {
-    total = total + await [
-      left.await_receive(fn(value: ?i64) -> i64 { value or { 0 } }),
-      right.await_receive(fn(value: ?i64) -> i64 { (value or { 0 }) * 2 })
-    ]
+    total = total + (await([left, right]) or { 0 })
     taken = taken + 1
   }
   total

@@ -65,7 +65,7 @@ func TestIndexRangeLoopEligibility(t *testing.T) {
 func TestIndexRangeCyclesAndCounterState(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	var body, want strings.Builder
-	body.WriteString(`warm:=spawn {0_i64};print(warm+0_i64);`)
+	body.WriteString(`warm:=spawn {0_i64};print(warm.value()!!+0_i64);`)
 	want.WriteString("0\n")
 	for _, mask := range []int{0, 1, 2, 3, 5, 7, 15} {
 		fmt.Fprintf(&body, `fn cycle%d(start:i64,count:i64)->void {values:=make();index:=start;while index < count {values[index .& %d_i64]+=index;index+=1_i64};for key in 0..15 {print(values[key])};print(index);print(index match {case _:i64=>true,case _=>false})};`, mask, mask)
@@ -111,7 +111,7 @@ func TestIndexRangeLoopsPreserveCheckedBehavior(t *testing.T) {
 		{"unsigned-term", `fn make()->Array i64{[0_i64]}`, `values:=make();index:=0_i64;while index < 1_i64 {do {values[0]+=1_u64} rescue {case _:MatchError=>print("conversion")};index+=1_i64};print(values[0])`, "conversion\n0\n"},
 		// A compound write that does not fit raises in dynamic code (spec 5.3).
 		{"unhandled-unsigned-term", `fn make()->Array i64{[0_i64]}`, `values:=make();index:=0_i64;do {while index < 1_i64 {values[0]+=1_u64;index+=1_i64}} rescue {case _:MatchError=>print("raised")};print(values[0])`, "raised\n0\n"},
-		{"future", `fn make()->Future (Array i64){spawn {[0_i64]}}`, `values:=make();index:=0_i64;while index < 3_i64 {values[0]+=index;index+=1_i64};print(values[0])`, "3\n"},
+		{"future", `fn make()->Future (Array i64){spawn {[0_i64]}}`, `values:=make().value()!!;index:=0_i64;while index < 3_i64 {values[0]+=index;index+=1_i64};print(values[0])`, "3\n"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			source := dynamicIndexProgram("range_"+tc.name, tc.producer, tc.body)

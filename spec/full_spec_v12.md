@@ -137,7 +137,7 @@
     *   [12.3. Tasks Are Ordinary Values](#123-tasks-are-ordinary-values)
     *   [12.4. Scheduling and Blocking](#124-scheduling-and-blocking)
     *   [12.5. Synchronization Primitives (Crystal-style APIs, Go semantics)](#125-synchronization-primitives-crystal-style-apis-go-semantics)
-    *   [12.6. `await` Expression and the `Awaitable` Protocol](#126-await-expression-and-the-awaitable-protocol)
+    *   [12.6. `await` and the `Awaitable` Protocol](#126-await-and-the-awaitable-protocol)
     *   [12.7. Channel and Mutex Error Types](#127-channel-and-mutex-error-types)
 13. [Packages and Modules](#13-packages-and-modules)
     *   [13.1. Package Naming and Structure](#131-package-naming-and-structure)
@@ -2433,8 +2433,8 @@ fn count_keys<K, V>(m: HashMap K V) -> i64 {   ## K: Hash + Eq is implied
   `raw_contains`, `raw_size`, `raw_clear`, `raw_for_each`, `raw_clone`,
   and the provisional public cursor methods `raw_stamp`, `raw_next_slot`,
   `raw_slot_seq`, `raw_slot_key`, `raw_slot_value`
-- `Channel T`: `new`, `send`, `receive`, `try_send`, `try_receive`, `await_receive`,
-  `await_send`, `close`, `is_closed`
+- `Channel T`: `new`, `send`, `receive`, `try_send`, `try_receive`,
+  `receive_into`, `close`, `is_closed`
 - `Mutex`: `new`, `lock`, `unlock`, `await_lock`
 - `RangeFactory`: `inclusive_range`, `exclusive_range`
 - `Range`: `is_inclusive`, `len`, `is_empty`, `contains`, `step_by` (§8.2.5)
@@ -2461,6 +2461,7 @@ type MutexHandle = i64
   - Errors: the error message string
   - Functions/interfaces: `<function>`, `<interface Name>`, etc.
 - `same(a: T, b: T) -> bool` — identity: whether both operands are the same object (§14.1.5).
+- `await(x)` — waits for a task, a channel, another `Awaitable` or the first of a list of these (§12.6).
 - `future_yield() -> void`
 - `future_cancelled() -> bool`
 - `future_flush() -> void`
@@ -5637,8 +5638,8 @@ st = handle.status()
 
 Able exposes a small set of helper functions for coordinating asynchronous work. These functions are implemented natively by each runtime but share the same observable behaviour:
 
--   **`future_yield()`** - May only be called from inside a `spawn` task. Signals the executor that the current task is willing to yield so other queued work can run. Cooperative executors MUST requeue the yielding task behind any currently runnable work (providing a round-robin effect when multiple tasks yield). On Go’s goroutine executor the call is a no-op advisory hint: Go’s scheduler decides when the goroutine runs next. Programs MUST NOT rely on fairness guarantees beyond “other tasks have an opportunity to make progress”.
--   **`future_cancelled()`** - May be called from inside a `spawn` task to observe whether cancellation has been requested. Returns `true` when the task’s handle has been cancelled; `false` otherwise. Calling it outside asynchronous context raises a runtime error. Implementations SHOULD integrate this check with their cancellation primitives (e.g., Go `context.Context`).
+-   **`future_yield()`** - Signals the executor that the current task is willing to yield so other queued work can run. Cooperative executors MUST requeue the yielding task behind any currently runnable work (providing a round-robin effect when multiple tasks yield). On Go’s goroutine executor the call is a no-op advisory hint: Go’s scheduler decides when the goroutine runs next. Programs MUST NOT rely on fairness guarantees beyond “other tasks have an opportunity to make progress”. Outside a task it does nothing.
+-   **`future_cancelled()`** - Returns `true` when the cancellation of the running task has been requested, `false` otherwise. Outside a task it returns `false`. Implementations SHOULD integrate this check with their cancellation primitives (e.g., Go `context.Context`).
 -   **`future_flush()`** - Invokes the current executor's drain operation.
     It takes no arguments. It is provided primarily for deterministic testing
     and fixture harnesses. A serial executor drains runnable queued work; a
@@ -5664,7 +5665,7 @@ Runtimes can provide different executor implementations (goroutine-backed, coope
 
 ### 12.3. Tasks Are Ordinary Values
 
-A `Future T` is a value like any other: it can be assigned, stored in fields and collections, passed, returned and captured, and none of this waits for it. Nothing turns a task into its result but `value()`, which returns `!T` (§12.2.3), and `await` (§12.6).
+A `Future T` is a value like any other: it can be assigned, stored in fields and collections, passed, returned and captured, and none of this waits for it. Nothing turns a task into its result but `value()` and `await(task)`, which return `!T` (§12.2.3, §12.6).
 
 ```able
 fn expensive(n: i32) -> i32 { n * n }
@@ -5762,9 +5763,9 @@ methods Channel T {
   ## Returns true if the channel has been closed.
   fn is_closed(self: Self) -> bool
 
-  ## Async helpers used by await (§12.6). They return Awaitable arms that invoke callbacks when ready.
-  fn try_recv<R>(self: Self, cb: fn(T) -> R) -> (Awaitable R)
-  fn try_send<R>(self: Self, value: T, cb: fn(void) -> R) -> (Awaitable R)
+  ## Receives into `target`; false once the channel is closed and drained. Unlike
+  ## `receive`, it tells a nil that was sent from the end.
+  fn receive_into(self: Self, target: Array T) -> bool
 }
 ```
 
@@ -5798,7 +5799,7 @@ impl Iterable T for Channel T {
 for v in ch { print(v) } ## Ends when channel is closed and drained
 
 - Notes:
--   Use the `await` expression (§12.6) when coordinating channel operations with timers, sockets, or other async primitives.
+-   `await` (§12.6) takes channels as they are, together with tasks, timers and other channels: `await([orders, phone])`.
 -   Timeouts and cancellation can be modeled using auxiliary channels or higher-level APIs. Long-running tasks should periodically check for cancellation via user-defined channels or flags; there is no implicit ambient cancellation context.
 -   Implementation note: no dedicated AST nodes exist for channels or mutexes. All operations are ordinary method calls; runtimes must extend their value representations (e.g., `V10Value`) with host-backed channel/mutex variants and integrate blocking operations with the cooperative scheduler.
 
@@ -5841,28 +5842,46 @@ Semantics:
     discover the values it protects; every task must consistently guard
     conflicting accesses to those values.
 
-### 12.6. `await` Expression and the `Awaitable` Protocol
+### 12.6. `await` and the `Awaitable` Protocol
 
-The `await` expression multiplexes asynchronous operations. Any value that implements the `Awaitable` interface can participate, allowing channels, timers, sockets, futures, and user-defined async helpers to share the same orchestration surface.
+`await` waits for one thing, or for the first of several. It is a function like `print`: always in scope, and a declaration of that name hides it (§7.4).
 
-#### 12.6.1. Syntax
+#### 12.6.1. Operands and Results
+
+| Operand | Result | The same as |
+| --- | --- | --- |
+| `task: Future T` | `!T` | `task.value()` |
+| `channel: Channel T` | `?T`, `nil` once it is closed and drained | `channel.receive()` |
+| `arm: Awaitable T` | `T` | what `arm.commit()` returns |
+| an iterable of these | the result of the element that is ready first | |
 
 ```able
-await [ Awaitable1, Awaitable2, ... ]
+await(task)!
+await(orders) or { "no more orders" }
+
+await([orders, phone, Await.sleep(2.seconds()) { => "late" }]) match {
+  case text: String => print(text),          ## from `orders`, or the timer
+  case number: i64 => print(number),         ## from `phone`
+  case nil => print("closed")
+}
 ```
 
--   The iterable may be an array literal or any collection of `Awaitable`s.
--   Each element may capture a callback. When `await` commits to an element, it invokes the element’s callback and yields that callback’s return value.
--   `Await.default(fn() -> R)` returns an always-ready arm that runs only when every other arm is pending. Only one default arm is permitted.
+-   **Lists:** any iterable of any length, and tasks, channels, timers and other arms may be mixed. The result type is the union of what the elements give. A list that is empty raises an `Error`: "nothing to wait for: the list is empty"; for the literal `[]` it is a compile-time error.
+-   **One value is taken:** only the winner gives its value. What the other channels hold stays there, and the other tasks go on.
+-   **Failures are values:** a task that failed gives its error, as `value()` does; `await` does not raise it.
+-   **One before many:** an operand that can be awaited itself is awaited itself, although it is iterable: `await(c)` with `c: Channel (Future T)` gives the next task. An operand whose type is a union of one and many is a compile-time error.
+-   **As a method and as a value:** `tasks.await()` is `await(tasks)` unless the operand has a method of that name (§9.4), and `tasks.map(await)` gives an array of results.
+-   **`Await.default { => value }`** is an arm that wins at once when no other arm is ready. A list may have one.
+-   **`Await.sleep(duration) { => value }`** is an arm that is ready after `duration`.
 
 #### 12.6.2. Evaluation Rules
 
-1.  Evaluate the iterable once, collecting the arms in source order.
-2.  For every non-default arm call `is_ready()` (see §12.6.3). If one or more arms report `Ready(payload)`, choose a winner using fairness rules and execute its callback immediately.
-3.  If none report ready:
-    - Execute the default arm immediately if present; otherwise
-    - Call `register(waker)` on every arm, park the current task, and block until any waker fires. When woken, the runtime re-checks readiness, commits to the ready arm, and cancels the others via their registration handles.
-4.  The value of the `await` expression is the result returned by the chosen arm’s callback.
+1.  Evaluate the operand once; a list is read to its end, and the arms keep its order.
+2.  For every non-default arm ask whether it is ready (`is_ready()`, §12.6.3). If one or more are, choose a winner by the fairness rule (§12.6.5).
+3.  If none is ready:
+    - take the default arm if there is one; otherwise
+    - call `register(waker)` on every arm, park the current task, and block until a waker fires. The runtime then looks again, takes the ready arm, and cancels the other registrations.
+4.  The result is what the winner's `commit()` returns. If another task was faster and the winner has nothing to give any more, go on with step 2.
 
 #### 12.6.3. `Awaitable` Interface
 
@@ -5878,42 +5897,33 @@ interface Awaitable Output for SelfType {
 -   `is_ready()` is a non-blocking probe. It must not consume the underlying resource irrevocably; if the arm needs to capture data (e.g., received channel value) it stores it internally so `commit()` can read it later.
 -   `register` attaches the arm to the runtime scheduler. Arms MUST call `waker.wake()` when they transition from pending to ready.
 -   `AwaitRegistration` is an opaque handle the runtime uses to cancel the arm if another arm wins first.
--   `commit()` executes exactly once for the winning arm; it should invoke the user callback and return its result. Any buffered value captured during `is_ready()` is consumed here.
+-   `commit()` executes exactly once for the winning arm and returns the result of `await`; an arm made with a callback invokes it here. Any buffered value captured during `is_ready()` is consumed here.
 -   `is_default()` returns `true` only for the default arm returned by `Await.default`; the default implementation returns `false` so other awaitables do not opt in accidentally.
 
-Channels, timers, sockets, futures, and other async APIs expose concrete `Awaitable` implementations that wrap their existing blocking operations. None of the underlying semantics change; only the orchestration surface does.
+A `Future T` is an `Awaitable (!T)`: a task can be kept and passed where such an arm is wanted. A `Channel T` is no `Awaitable`, as several tasks may wait for the same channel; `await` makes an arm for each channel it is given.
 
 #### 12.6.4. Examples
 
 ```able
-result = await [
-  channel1.try_recv { msg =>
-    print(`ch1: ${msg}`)
-    msg
-  },
-  channel2.try_send(packet) { =>
-    print("sent packet")
-    true
-  },
-  Await.sleep(2.seconds) { =>
-    print("timeout")
-  },
-  Await.default { =>
-    print("idle")
+## Serves whichever shop calls first, until all have closed.
+open := shops
+while open.len() > 0 {
+  await(open.map { shop => shop.orders }) match {
+    case order: Order => serve(order),
+    case nil => open = open.filter { shop => !shop.orders.is_closed() }
   }
-]
+}
 
-arms := sockets.map { sock => sock.try_recv { bytes => handle_sock(sock, bytes) } }
-arms.push(cancel.try_recv(fn(_) => "cancelled"))
-result = await arms
+## The first answer wins; the other tasks are then not needed.
+answers := mirrors.map { mirror => spawn { download(mirror) } }
+page := await(answers)!
+for task in answers { task.cancel() }
 ```
-
-Because `await` accepts any iterable, callers can build arm lists dynamically.
 
 #### 12.6.5. Fairness & Cancellation
 
 -   **Fair selection:** When multiple arms become ready, runtimes must choose fairly so no arm is starved by source order (shuffle, rotating cursor, etc.).
--   **Blocking:** Only the winning arm’s operation commits; others remain pending for future `await` invocations.
+-   **Blocking:** Only the winning arm’s operation commits; others remain pending for later calls of `await`.
 -   **Cancellation:** If the enclosing spawned task is cancelled while blocked, runtimes must wake the awaiting task and propagate the same cancellation error used by other blocking primitives.
 
 ### 12.7. Channel and Mutex Error Types
@@ -5922,7 +5932,7 @@ Standardized error structs:
 
 - `ChannelClosed`: Raised by APIs that treat closure as exceptional (e.g., strict receive helpers).
 - `ChannelNil`: Raised when attempting to operate on a `nil` channel reference.
-- `ChannelSendOnClosed`: Raised immediately when sending on a closed channel (including inside `await`).
+- `ChannelSendOnClosed`: Raised immediately when sending on a closed channel (also by an arm of `await`).
 - `ChannelTimeout`: Raised by helper APIs that implement deadlines/timeouts.
 - `MutexUnlocked`: Raised when `unlock()` is called on an unlocked mutex.
 - `MutexPoisoned`: Reserved for future poisoned-mutex semantics when a task panics while holding the lock.
@@ -6840,7 +6850,7 @@ interface Awaitable Output for SelfType {
 
 -   `Await.default(fn() -> R)` is defined as an always-ready implementation whose `is_ready` returns `true`, whose `register` is a no-op, and whose `commit` simply invokes the supplied callback.
 -   `is_default()` is reserved for that helper; other awaitables leave it at the default `false` implementation so the runtime can spot the single fallback arm.
--   Channel helpers, timers, sockets, futures, and other async APIs MUST implement this interface so the scheduler can coordinate them uniformly.
+-   Timers, tasks and other async APIs implement this interface; `await` makes such an arm for each channel.
 -   Cooperative runtimes drive the protocol directly; host runtimes (Go, TS, etc.) adapt `register`/`waker` to their native event APIs (wait queues, promises, epoll, …).
 
 ### 14.2. Text Modules (`able.text.regex`)

@@ -42,7 +42,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 
 - A value several members of a union could hold (`i16` into `i32 | i64`).
   Now: the narrowest member that fits, then the one of the same signedness.
-- `Channel.try_recv(cb)` on a closed, drained channel. Now: raises.
 - `!` and `or` on a `void` operand. Now: accepted.
 - `n := 0; print(n); n += 7_i64`: the later use makes `n` an i64. Is the
   earlier read one too? Now: yes, the binding has one type.
@@ -108,8 +107,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - `u128 + i32` gives `u128` (6.3.2), though an `i32` may be negative.
 - Character classes on multi-scalar clusters in grapheme mode. Now: every scalar
   must be in the class.
-- `future_yield` outside a task: rejected only where certain (package level and
-  directly in `main`).
 - A raised error that leaves `main` prints `runtime: file:line:col message`;
   15.3 says it prints the message.
 - Preludes in dynamic packages (16.5 bans extern bodies only).

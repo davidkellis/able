@@ -27,7 +27,7 @@ fn sm<T>(xs: Array T) -> T where T: Numeric { t: T := 0; for x in xs { t = t + x
 fn u1<T>(x: T, n: bool) -> T | String { if n { x } else { "s" } }
 fn rec<T>(x: T, n: i32) -> T { if n == 0 { x } else { rec(x, n - 1) } }
 fn rs<T>(x: T, e: Error) -> T { if false { raise e }; x }
-fn sp<T>(x: T) -> T { h := spawn { x }; h }
+fn sp<T>(x: T) -> T { h := spawn { x }; h.value()!! }
 fn nn<T>(x: ?T) -> T { x!! }
 fn cl<T>(x: T) -> (() -> T) { { => x } }
 fn cst<T>(x: Error | T) -> ?T { x match { case e: Error => nil, case v => v } }

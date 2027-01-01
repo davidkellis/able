@@ -26,7 +26,7 @@ fn main()->void{
  before:=a.allocated;a.reserve(zero())or{raise "wrong"};print(alias.allocated==before)
  print(alias.read_slot(zero()));print(alias.read_slot(1))
  print(a[0]=19);print(alias.read_slot(0))
- h:=spawn do{3};b:Array i32:=Array.with_capacity(h);print(b.allocated);print(b.length)
+ h:=spawn do{3};b:Array i32:=Array.with_capacity(h.value()!!);print(b.allocated);print(b.length)
 }`
 	runScopedSource(t, source, "continued\n2\ntrue\ntrue\n7\n11\n19\n19\n3\n0\n", false)
 }

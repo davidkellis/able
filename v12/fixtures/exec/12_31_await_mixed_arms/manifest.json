@@ -1,7 +1,27 @@
 {
-  "description": "One await accepts arms of different Awaitable types, a Future among them, and yields the union of their results; a user-defined Awaitable participates directly (spec 12.6).",
+  "description": "`await` takes a task, a channel, another Awaitable or a list of them: what each gives, one value taken from a list, `x.await()`, `await` as a function value and a local of that name (spec 12.6).",
   "expect": {
-    "stdout": ["7", "received", "5", "42"],
+    "stdout": [
+      "tea",
+      "none",
+      "5",
+      "lost it",
+      "42",
+      "6",
+      "idle",
+      "7",
+      "8 first",
+      "closed",
+      "lost it",
+      "5",
+      "true",
+      "3",
+      "3",
+      "3",
+      "9",
+      "9",
+      "own await"
+    ],
     "exit": 0
   }
 }

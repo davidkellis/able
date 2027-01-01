@@ -68,6 +68,9 @@ func (g *gen) sourceAwaitArms(expr *ast.AwaitExpression) ([]sourceAwaitArm, valT
 
 func (g *gen) planAwaitArm(expr ast.Expression, typ valType, spec *awaitArmSpec) (sourceAwaitArm, error) {
 	plan := sourceAwaitArm{expr: expr, typ: typ, native: spec}
+	if typ.kind == kindFieldValue {
+		return plan, g.fail(expr, "a list for await needs elements of known types: write `tasks: Array (Future T) := ...`")
+	}
 	if spec != nil && spec.kind != 0 {
 		callback, err := g.awaitCallbackType(*spec)
 		if err != nil {
@@ -77,10 +80,13 @@ func (g *gen) planAwaitArm(expr ast.Expression, typ valType, spec *awaitArmSpec)
 		return plan, nil
 	}
 	if typ.kind == kindFuture {
-		if spec == nil {
-			plan.native = &awaitArmSpec{carrier: expr}
-		}
-		plan.result = typ.futureResult()
+		plan.native = &awaitArmSpec{carrier: expr}
+		plan.result = futureValueType(typ.futureResult())
+		return plan, nil
+	}
+	if typ.kind == kindChannel && typ.elem != nil {
+		plan.native = &awaitArmSpec{kind: receiveArm, carrier: expr}
+		plan.result = outcomeType(kindOption, *typ.elem)
 		return plan, nil
 	}
 	return g.sourceAwaitArm(expr, typ)
@@ -169,7 +175,7 @@ func (g *gen) emitSourceAwait(expr *ast.AwaitExpression) (valType, bool, error) 
 			}
 			from := plan.result
 			if plan.typ.kind == kindFuture {
-				from = futurePayloadABI(from)
+				from = plan.typ
 			}
 			if err := g.emitAwaitResultAdapter(from, result, plan.expr); err != nil {
 				return valType{}, true, err

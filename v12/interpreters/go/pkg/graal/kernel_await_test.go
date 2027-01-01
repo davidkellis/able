@@ -9,13 +9,13 @@ fn main() {
  callback:=fn()->String {count+=1;"old"}
  arm:=__able_await_default(callback)
  callback=fn()->String {"new"}
- task:=spawn {await [arm]}
+ task:=spawn {await([arm])}
  print(task.value());print(count)
  timer:=__able_await_sleep_ms(1_i64,fn()->i32 {count+=1;7_i32})
- later:=spawn {await [timer]}
+ later:=spawn {await([timer])}
  print(later.value());print(count)
  unit:=__able_await_default(fn()->void {count+=1;void})
- done:=spawn {await [unit]}
+ done:=spawn {await([unit])}
  done.value()!
  print(count)
 }`
@@ -38,10 +38,10 @@ impl Awaitable String for Ready {
  fn commit(self:Self)->String {self.value}
 }
 fn main() {
- first:=spawn {await [Ready {value:"ready"},Await.default(fn()->String {"default"})]}
+ first:=spawn {await([Ready {value:"ready"},Await.default(fn()->String {"default"})])}
  print(first.value())
  arms:Array (Awaitable String):=[Await.sleep(9223372036854775807_i64,fn()->String {"too soon"}),Await.default(fn()->String {"idle"})]
- second:=spawn {await arms}
+ second:=spawn {await(arms)}
  print(second.value())
 }`
 	if got := runJar(t, graalJava(t), hashKernelJar(t, source)); got != "ready\nidle\n" {
@@ -60,7 +60,7 @@ impl Awaitable String for Ready {
 
 struct Await {}
 methods Await {fn default(callback:fn()->String)->Ready {print("ordinary");Ready {value:callback()}}}
-fn main(){task:=spawn {await [Await.default(fn()->String {"value"})]};print(task.value())}`
+fn main(){task:=spawn {await([Await.default(fn()->String {"value"})])};print(task.value())}`
 	if got := runJar(t, graalJava(t), hashKernelJar(t, source)); got != "ordinary\nvalue\n" {
 		t.Fatalf("named user type: %q", got)
 	}
@@ -71,7 +71,7 @@ func TestStandaloneAwaitImportLoadsCanonicalDefinitions(t *testing.T) {
 fn main() {
  arm:=Await.default(fn()->String {"canonical"})
  print(arm.is_default())
- task:=spawn {await [arm]}
+ task:=spawn {await([arm])}
  print(task.value())
 }`})
 	runImplementationEntry(t, entry, "true\ncanonical\n")
@@ -83,7 +83,7 @@ fn main() {
  channel:Channel i64=Channel.new(2)
  channel.send(7_i64);channel.close()
  for value in channel {print(value)}
- task:=spawn {await [Await.default(fn()->i64 {11_i64})]}
+ task:=spawn {await([Await.default(fn()->i64 {11_i64})])}
  print(task.value())
 }`})
 	runImplementationEntry(t, entry, "7\n11\n")
@@ -99,7 +99,7 @@ impl Awaitable String for Source {
 }
 fn choose(ready:bool)->String {
  native:=__able_await_default(fn()->i64 {11_i64})
- result:=await [Source {ready},native]
+ result:=await([Source {ready},native])
  result match {case number:i64=>` + "`" + `native ${number+1_i64}` + "`" + `,case text:String=>text}
 }
 fn main(){first:=spawn {choose(false)};print(first.value());second:=spawn {choose(true)};print(second.value())}`

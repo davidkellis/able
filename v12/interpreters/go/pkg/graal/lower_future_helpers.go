@@ -56,31 +56,10 @@ func (g *gen) emitFutureHelper(call *ast.FunctionCall) (valType, bool, error) {
 		g.a.invoke(0xb8, replacementsClass, "end", "()V", false)
 	case "future_flush":
 		g.a.invoke(0xb8, futuresClass, "flush", "()V", false)
-	default:
-		prefix := append([]vinfo(nil), g.a.stack...)
-		bad, done := g.fresh("future_context_missing"), g.fresh("future_context_checked")
-		g.a.invoke(0xb8, futuresClass, "cancelled", "()I", false)
-		g.a.istore(g.scratchInt)
-		g.a.iload(g.scratchInt)
-		g.a.ifBranch(0x9b, bad)
-		if id.Name == "future_cancelled" {
-			g.a.iload(g.scratchInt)
-		} else {
-			g.a.invoke(0xb8, futuresClass, "yield", "()V", false)
-		}
-		result := append([]vinfo(nil), g.a.stack...)
-		g.a.gotoLabel(done)
-		g.a.setStack(prefix)
-		g.a.label(bad)
-		g.a.newObject(futureErrorClass)
-		g.a.dup()
-		g.a.invoke(0xb7, futureErrorClass, "<init>", "()V", true)
-		g.a.dup()
-		g.a.ldcString(id.Name + "() called outside a spawned task")
-		g.a.putfield(futureErrorClass, "details", "Ljava/lang/String;")
-		g.wrapRaised()
-		g.a.setStack(result)
-		g.a.label(done)
+	case "future_yield":
+		g.a.invoke(0xb8, futuresClass, "yield", "()V", false)
+	case "future_cancelled":
+		g.a.invoke(0xb8, futuresClass, "isCancelled", "()Z", false)
 	}
 	return typ, true, nil
 }

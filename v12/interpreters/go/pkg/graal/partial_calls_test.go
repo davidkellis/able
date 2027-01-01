@@ -127,7 +127,7 @@ func TestPartialPrimitiveAndVoidCarriers(t *testing.T) {
 	source := `fn floats(a:f32,b:f32)->f32 {a+b}
 fn wide(a:u128,b:u128)->u128 {a+b}
 fn effect(a:i32,b:i32)->void {print(a+b)}
-fn future(a:Future i32,b:i32)->i32 {a+b}
+fn future(a:Future i32,b:i32)->i32 {a.value()!!+b}
 fn main(){f:=floats(1.5_f32);print(f(2.5_f32)==4.0_f32)
  w:=wide(18446744073709551616_u128);print(w(2_u128)==18446744073709551618_u128)
  p:=effect(4);p(5)

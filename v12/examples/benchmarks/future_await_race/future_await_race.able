@@ -44,9 +44,9 @@ fn main() -> void {
       wave_score((round * 2_i64) + 1_i64)
     }
     joined = spawn {
-      left_value = await [left]
-      right_value = await [right]
-      (left_value as i64) + (right_value as i64)
+      left_value := await(left)!!
+      right_value := await(right)!!
+      left_value + right_value
     }
     total = total + (joined.value()!! as i64)
     round = round + 1_i64

@@ -13,7 +13,7 @@ func TestDynamicNumericCastsUsePrimitiveConversions(t *testing.T) {
  value:=make();print(value as i64);print(value as u8);print(value as f32)
  whole:=integer();print(whole as u8);print(whole as i128)
  large:=wide();print(large as u64);print(large as i128)
- task:=later();print(task as i64)`)
+ task:=later();print(task.value()!! as i64)`)
 	if got := runJar(t, graalJava(t), compileJar(t, "dynamic_numeric_cast.able", source)); got != "254\n254\n254.75\n44\n300\n18446744073709551615\n-1\n9\n" {
 		t.Fatalf("dynamic numeric conversions: %q", got)
 	}

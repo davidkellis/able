@@ -52,8 +52,12 @@ func (g *gen) emitSourceAwaitArray(expr *ast.AwaitExpression, plan sourceAwaitAr
 	g.a.aload(arms)
 	g.a.iload(index)
 	if plan.native != nil {
-		g.emitNativeAwaitFromSlot(value, plan.typ)
-		if err := g.emitAwaitResultAdapter(futurePayloadABI(plan.result), result, expr); err != nil {
+		g.emitNativeAwaitFromSlot(plan.native.kind, value, plan.typ)
+		from := result
+		if plan.typ.kind == kindFuture {
+			from = plan.typ
+		}
+		if err := g.emitAwaitResultAdapter(from, result, expr); err != nil {
 			return valType{}, err
 		}
 	} else {

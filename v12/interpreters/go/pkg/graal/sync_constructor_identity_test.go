@@ -28,14 +28,13 @@ fn main() {
 }
 
 func TestKernelSyncFunctionExportsPreserveAliasesAndLocalShadowing(t *testing.T) {
-	entry := writeReexportPackage(t, map[string]string{"main.able": `import able.kernel.{Channel,Awaitable,AwaitWaker,AwaitRegistration,send::put,receive::take,await_receive::receive_arm}
+	entry := writeReexportPackage(t, map[string]string{"main.able": `import able.kernel.{Channel,Awaitable,AwaitWaker,AwaitRegistration,send::put,receive::take}
 fn main() {
  channel:Channel i32:=Channel.new(1)
  put(channel,7_i32)
  print(take(channel))
  put(channel,8_i32)
- arm:Awaitable String:=receive_arm(channel,fn(value:?i32)->String {value match {case 8_i32=>"received",case _=>"wrong"}})
- task:=spawn {await [arm]};print(task.value())
+ task:=spawn {await([channel]) match {case 8_i32=>"received",case _=>"wrong"}};print(task.value())
  put:fn(String)->String:=fn(value:String)->String {value}
  print(put("local"))
 }`})

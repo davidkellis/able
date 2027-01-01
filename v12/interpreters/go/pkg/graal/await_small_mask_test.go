@@ -23,7 +23,7 @@ func TestAwaitSmallSelectionPreservesProtocolAndWideFallback(t *testing.T) {
   fn register(self:Self,waker:AwaitWaker)->AwaitRegistration {raise "ready arm registered"}
   fn commit(self:Self)->i64 {self.value}
  }
- fn main() {task:=spawn {await [Ready {value:7_i64}]};print(task.value())}`
+ fn main() {task:=spawn {await([Ready {value:7_i64}])};print(task.value())}`
 	jar := compileJar(t, "await_small_mask.able", source)
 	java := graalJava(t)
 	work := t.TempDir()

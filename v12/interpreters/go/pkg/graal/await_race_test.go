@@ -5,7 +5,7 @@ import "testing"
 func TestAwaitCancellationUnparksAndRetiresTask(t *testing.T) {
 	source := `fn main() {
   gate:Channel String:=Channel.new(0)
-  task:=spawn {await [gate.await_receive(fn(value:?String)->i64 {1_i64})]}
+  task:=spawn {await(gate);1_i64}
   future_flush()
   task.cancel()
   while future_pending_tasks()>0 {}
@@ -18,9 +18,7 @@ func TestAwaitCancellationUnparksAndRetiresTask(t *testing.T) {
 
 func TestAwaitCompetingReceiversCommitExactlyOnce(t *testing.T) {
 	source := `fn receive(gate:Channel String)->i64 {
-  await [gate.await_receive(fn(value:?String)->i64 {
-    value match {case text:String=>1_i64,case _=>1000_i64}
-  }), Await.default(fn()->i64 {0_i64})]
+  await([gate, Await.default(fn()->i64 {0_i64})]) match {case text:String=>1_i64,case n:i64=>n,case nil=>1000_i64}
 }
 fn main() {
   sum:=0_i64
@@ -30,8 +28,8 @@ fn main() {
     gate.send("single")
     first:=spawn receive(gate)
     second:=spawn receive(gate)
-    a:i64:=first
-    b:i64:=second
+    a:=first.value()!!
+    b:=second.value()!!
     sum=sum+a+b
     i=i+1
   }

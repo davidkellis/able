@@ -43,10 +43,10 @@ func (g *gen) emitNativeAwaitArm(spec awaitArmSpec) error {
 	return nil
 }
 
-func (g *gen) emitNativeAwaitFromSlot(slot int, typ valType) {
+func (g *gen) emitNativeAwaitFromSlot(kind, slot int, typ valType) {
 	g.a.newObject(armClass)
 	g.a.dup()
-	g.a.iconst(0)
+	g.a.iconst(kind)
 	g.load(slot, typ)
 	g.a.aconstNull()
 	g.a.checkcast("java/lang/Object")

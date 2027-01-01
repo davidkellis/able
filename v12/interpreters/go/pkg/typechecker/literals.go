@@ -196,8 +196,6 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		return c.checkStringInterpolation(env, e)
 	case *ast.SpawnExpression:
 		return c.checkSpawnExpression(env, e)
-	case *ast.AwaitExpression:
-		return c.checkAwaitExpression(env, e)
 	case *ast.PropagationExpression:
 		return c.checkPropagationExpression(env, e, nil)
 	case *ast.UnwrapExpression:
@@ -511,15 +509,15 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		c.noteOpenCall(e, resultType)
 		c.explainEarlierUse(env, e, diags)
 	}()
-	var builtinName string
-	if ident, ok := e.Callee.(*ast.Identifier); ok && ident != nil {
-		builtinName = ident.Name
-	}
 	if yieldDiags, yielded := c.checkGeneratorYieldCall(env, e); yielded {
 		return yieldDiags, StructType{StructName: "void"}
 	}
 	if rangeDiags, rangeType, isRange := c.checkRangeCall(env, e); isRange {
 		return rangeDiags, rangeType
+	}
+	if awaitDiags, awaited, ok := c.checkAwaitCall(env, e); ok {
+		c.infer.set(e, awaited)
+		return awaitDiags, awaited
 	}
 	argTypes := make([]Type, len(e.Arguments))
 	calleeType := Type(UnknownType{})
@@ -637,7 +635,6 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		overloadDiags, overloadType := c.checkOverloadedFunctionCall(env, e, overloads.Overloads, argsForCheck, argTypesForCheck, expectedReturn)
 		diags = append(diags, overloadDiags...)
 		resultType = overloadType
-		diags = append(diags, c.checkBuiltinCallContext(builtinName, e)...)
 		c.infer.set(e, resultType)
 		return diags, resultType
 	}
@@ -790,8 +787,6 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			Node:    e.Callee,
 		})
 	}
-
-	diags = append(diags, c.checkBuiltinCallContext(builtinName, e)...)
 
 	c.infer.set(e, resultType)
 	return diags, resultType

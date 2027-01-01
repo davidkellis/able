@@ -34,7 +34,7 @@ fn claim_job(queue: WorkQueue, mutex: Mutex, jobs: i64) -> i64 {
 }
 
 fn commit_job(queue: WorkQueue, mutex: Mutex, job: i64, score: i64) -> i64 {
-  await [mutex.await_lock(fn() -> i64 {
+  await([mutex.await_lock(fn() -> i64 {
     do {
       queue.completed = queue.completed + 1_i64
       queue.total = queue.total + score
@@ -43,7 +43,7 @@ fn commit_job(queue: WorkQueue, mutex: Mutex, job: i64, score: i64) -> i64 {
     } ensure {
       mutex.unlock()
     }
-  })]
+  })])
 }
 
 fn run_worker(queue: WorkQueue, mutex: Mutex, jobs: i64) -> i64 {

@@ -56,64 +56,71 @@
                 "name": "result"
               },
               "right": {
-                "type": "AwaitExpression",
-                "expression": {
-                  "type": "ArrayLiteral",
-                  "elements": [
-                    {
-                      "type": "FunctionCall",
-                      "callee": {
-                        "type": "Identifier",
-                        "name": "__able_channel_await_try_send"
-                      },
-                      "arguments": [
-                        {
+                "arguments": [
+                  {
+                    "type": "ArrayLiteral",
+                    "elements": [
+                      {
+                        "type": "FunctionCall",
+                        "callee": {
                           "type": "Identifier",
-                          "name": "ch"
+                          "name": "__able_channel_await_try_send"
                         },
-                        {
-                          "type": "StringLiteral",
-                          "value": "payload"
-                        },
-                        {
-                          "type": "LambdaExpression",
-                          "params": null,
-                          "body": {
-                            "type": "BlockExpression",
-                            "body": [
-                              {
-                                "type": "AssignmentExpression",
-                                "operator": "=",
-                                "left": {
-                                  "type": "Identifier",
-                                  "name": "hits"
-                                },
-                                "right": {
-                                  "type": "BinaryExpression",
-                                  "operator": "+",
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "ch"
+                          },
+                          {
+                            "type": "StringLiteral",
+                            "value": "payload"
+                          },
+                          {
+                            "type": "LambdaExpression",
+                            "params": null,
+                            "body": {
+                              "type": "BlockExpression",
+                              "body": [
+                                {
+                                  "type": "AssignmentExpression",
+                                  "operator": "=",
                                   "left": {
                                     "type": "Identifier",
                                     "name": "hits"
                                   },
                                   "right": {
-                                    "type": "IntegerLiteral",
-                                    "value": 1
+                                    "type": "BinaryExpression",
+                                    "operator": "+",
+                                    "left": {
+                                      "type": "Identifier",
+                                      "name": "hits"
+                                    },
+                                    "right": {
+                                      "type": "IntegerLiteral",
+                                      "value": 1
+                                    }
                                   }
+                                },
+                                {
+                                  "type": "StringLiteral",
+                                  "value": "sent"
                                 }
-                              },
-                              {
-                                "type": "StringLiteral",
-                                "value": "sent"
-                              }
-                            ]
-                          },
-                          "isVerboseSyntax": false
-                        }
-                      ],
-                      "isTrailingLambda": false
-                    }
-                  ]
-                }
+                              ]
+                            },
+                            "isVerboseSyntax": false
+                          }
+                        ],
+                        "isTrailingLambda": false
+                      }
+                    ]
+                  }
+                ],
+                "callee": {
+                  "name": "await",
+                  "type": "Identifier"
+                },
+                "isTrailingLambda": false,
+                "type": "FunctionCall"
               }
             },
             {

@@ -1,6 +1,6 @@
 package exec_12_16_typed_await_protocol
 
-import able.kernel.{Channel, Mutex, Awaitable, AwaitWaker, AwaitRegistration}
+import able.kernel.{Channel, Mutex, Awaitable, AwaitWaker, AwaitRegistration, __able_channel_await_try_recv, __able_channel_await_try_send}
 import able.concurrency.{Await}
 
 struct State {calls:i32, registrations:i32, cancelled:i32, ready:bool}
@@ -25,37 +25,33 @@ fn main()->void {
   count:=0_i32
   callback:fn()->String:=fn()->String {count+=1_i32;"captured"}
   default:=Await.default(callback)
-  first:=spawn {await [default]}
+  first:=spawn {await([default])}
   print(first.value());print(count)
 
   gate:Channel i32:=Channel.new(1)
   gate.send(42_i32)
-  ready:=spawn {await [
-    gate.await_receive(fn(value:?i32)->String {value match {case 42_i32=>"received",case _=>"wrong"}}),
-    Await.default(fn()->String {"idle"})
-  ]}
+  ready:=spawn {await([gate,Await.default(fn()->String {"idle"})]) match {case 42_i32=>"received",case text:String=>text,case _=>"wrong"}}
   print(ready.value())
-  idle:=spawn {await [gate.await_receive(fn(value:?i32)->String {"wrong"}),Await.default(callback)]}
+  idle:=spawn {await([gate,Await.default(callback)]) match {case text:String=>text,case _=>"wrong"}}
   print(idle.value());print(count)
 
   state:=State {calls:0_i32,registrations:0_i32,cancelled:0_i32,ready:false}
-  custom:=spawn {await arms(state)}
+  custom:=spawn {await(arms(state))}
   print(custom.value());print(state.calls);print(state.registrations);print(state.cancelled)
 
-  rendezvous:Channel i32:=Channel.new(0)
-  receive:Awaitable String:=rendezvous.await_receive(fn(value:?i32)->String {value match {case 7_i32=>"seven",case _=>"wrong"}})
-  send:Awaitable String:=rendezvous.await_send(7_i32,fn()->String {"sent"})
-  receives:Array (Awaitable String):=[receive]
+  rendezvous:=__able_channel_new(0)
+  send:Awaitable String:=__able_channel_await_try_send(rendezvous,7_i32,fn()->String {"sent"})
+  receive:Awaitable String:=__able_channel_await_try_recv(rendezvous,fn(value)->String {value match {case 7_i32=>"seven",case _=>"wrong"}})
   sends:Array (Awaitable String):=[send]
-  receiver:=spawn {await receives}
-  sender:=spawn {await sends}
+  receiver:=spawn {await(receive)}
+  sender:=spawn {await(sends)}
   print(sender.value());print(receiver.value())
 
   mutex:=Mutex.new()
   lock:Awaitable String:=mutex.await_lock(fn()->String {"locked"})
-  locked:=spawn {await [lock]}
+  locked:=spawn {await([lock])}
   print(locked.value());mutex.unlock()
 
-  slept:=spawn {await [Await.sleep_ms(1_i64,fn()->bool {true})]}
+  slept:=spawn {await([Await.sleep_ms(1_i64,fn()->bool {true})])}
   print(slept.value())
 }

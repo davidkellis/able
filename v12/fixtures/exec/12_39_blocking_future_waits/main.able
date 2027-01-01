@@ -5,7 +5,7 @@ import able.concurrency.{Channel, Await}
 ## A task that is parked on a timer must still finish when main waits on it.
 fn timer_from_main() -> void {
   timed := spawn do {
-    await [Await.sleep(20, fn() -> String { "timer fired" })]
+    await([Await.sleep(20, fn() -> String { "timer fired" })])
   }
   print(timed.value())
 }
@@ -47,7 +47,7 @@ fn cancel_while_waiting() -> void {
     do { blocked.value() } ensure { cleaned = true }
     cleaned
   }
-  settle := spawn do { await [Await.sleep(20, fn() -> bool { true })] }
+  settle := spawn do { await([Await.sleep(20, fn() -> bool { true })]) }
   settle.value()
   waiter.cancel()
   print(waiter.value() match {

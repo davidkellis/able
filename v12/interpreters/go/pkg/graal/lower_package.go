@@ -449,7 +449,6 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	splitSerial = 0
 	arrayChunkSerial = 0
 	funcValueClasses = map[string]string{}
-	awaitFallbacks = nil
 	pool := activeDeadCode.programPool(newConstPool())
 	var spawns []spawnSite
 	arrays := map[string]valType{}

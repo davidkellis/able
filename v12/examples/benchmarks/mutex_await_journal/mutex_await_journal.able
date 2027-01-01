@@ -25,7 +25,7 @@ fn run_lane(lane: i64, rounds: i64, journal: Journal, mutex: Mutex) -> i64 {
   loop {
     if index >= rounds { break }
     amount := entry_score(lane, index)
-    committed := await [mutex.await_lock(fn() -> i64 {
+    committed := await([mutex.await_lock(fn() -> i64 {
       do {
         journal.total = journal.total + amount
         journal.commits = journal.commits + 1_i64
@@ -34,7 +34,7 @@ fn run_lane(lane: i64, rounds: i64, journal: Journal, mutex: Mutex) -> i64 {
       } ensure {
         mutex.unlock()
       }
-    })]
+    })])
     subtotal = subtotal + committed
     index = index + 1_i64
   }

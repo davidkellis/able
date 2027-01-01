@@ -6,6 +6,8 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
+// emitAwaitResultAdapter makes an arm on the stack give `to`. An arm of a task
+// gives what `value()` gives: a failure is a value, not raised.
 // Runtime arms transport boxed values, but joins still use the shared Able
 // coercion rules (including option/result tags and interface evidence).
 func (g *gen) emitAwaitResultAdapter(from, to valType, at ast.Node) error {
@@ -55,8 +57,21 @@ func (g *gen) awaitResultClass(class string, from, to valType, at ast.Node) ([]b
 		if entry.name == "register" {
 			a.aload(1)
 		}
-		a.invokeInterface(awaitProtocolArmClass, entry.name, entry.desc)
-		if entry.name == "commit" {
+		if entry.name != "commit" {
+			a.invokeInterface(awaitProtocolArmClass, entry.name, entry.desc)
+		} else {
+			if from.kind == kindFuture {
+				if err := g.taskArmResult(a, from, to, at); err != nil {
+					return nil, err
+				}
+				method, err := a.finish(0x0001, entry.name, entry.desc)
+				if err != nil {
+					return nil, err
+				}
+				methods = append(methods, method)
+				continue
+			}
+			a.invokeInterface(awaitProtocolArmClass, entry.name, entry.desc)
 			a.dup()
 			a.invoke(0xb8, futuresClass, "awaitRetry", "(Ljava/lang/Object;)Z", false)
 			a.ifBranch(0x99, "convert")
@@ -83,4 +98,22 @@ func (g *gen) awaitResultClass(class string, from, to valType, at ast.Node) ([]b
 	}
 	return (&classImage{name: class, super: "java/lang/Object", access: 0x0031, pool: pool,
 		interfaces: []string{awaitProtocolArmClass}, fields: []fieldInfo{{access: 0x0012, name: "arm", desc: "L" + awaitProtocolArmClass + ";"}}, methods: methods}).bytes(), nil
+}
+
+// taskArmResult finishes `commit` for the arm of a task, which is on the stack.
+func (g *gen) taskArmResult(a *assembler, task, to valType, at ast.Node) error {
+	a.checkcast(armClass)
+	a.getfield(armClass, "carrier", "Ljava/lang/Object;")
+	a.checkcast(futureClass)
+	context := g.awaitAdapterContext(a)
+	from, err := context.emitFutureValue(task.futureResult())
+	if err != nil {
+		return err
+	}
+	if err := context.convertBoundaryValue(from, to, at); err != nil {
+		return err
+	}
+	context.box(to)
+	a.areturn()
+	return nil
 }

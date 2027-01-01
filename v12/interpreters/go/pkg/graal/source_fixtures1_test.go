@@ -293,7 +293,7 @@ fn sum(a: i64, b: i64) -> i64 { a + b }
 fn join_both() -> i64 {
   left := spawn answer()
   right := spawn twice(answer())
-  sum(await [left], await [right])
+  sum(await([left]), await([right]))
 }
 
 fn pick_ready() -> i64 {
@@ -301,21 +301,21 @@ fn pick_ready() -> i64 {
   right := spawn twice(answer())
   left.value()
   right.value()
-  first := await [left, right]
-  second := await [left, right]
+  first := await([left, right])
+  second := await([left, right])
   print(first)
   print(second)
   0
 }
 
 fn use_default() -> i64 {
-  await [Await.default(fn() -> i64 { seven() })]
+  await([Await.default(fn() -> i64 { seven() })])
 }
 
 fn prefer_ready() -> i64 {
   done := spawn answer()
   done.value()
-  await [done, Await.default(fn() -> i64 { seven() })]
+  await([done, Await.default(fn() -> i64 { seven() })])!!
 }
 
 fn nine() -> i64 { 9 }
@@ -323,36 +323,33 @@ fn nine() -> i64 { 9 }
 fn recv_ready() -> i64 {
   ch := Channel.new(1)
   ch.send("go")
-  await [ch.await_receive(fn(value: ?String) -> i64 { seven() })]
+  await([ch]) match { case text: String => seven(), case nil => 0 }
 }
 
 fn recv_default() -> i64 {
   ch := Channel.new(1)
-  got := await [
-    ch.await_receive(fn(value: ?String) -> i64 { seven() }),
-    Await.default(fn() -> i64 { nine() })
-  ]
+  got := await([ch, Await.default(fn() -> i64 { nine() })]) match { case n: i64 => n, case _ => seven() }
   ch.send("go")
   got
 }
 
 fn send_ready() -> i64 {
   ch := Channel.new(1)
-  await [ch.await_send("go", fn() -> i64 { seven() })]
+  if ch.try_send("go") { seven() } else { 0 }
 }
 
 fn lock_ready() -> i64 {
   m := Mutex.new()
-  await [m.await_lock(fn() -> i64 { nine() })]
+  await([m.await_lock(fn() -> i64 { nine() })])
 }
 
 fn lock_default() -> i64 {
   m := Mutex.new()
   m.lock()
-  await [
+  await([
     m.await_lock(fn() -> i64 { seven() }),
     Await.default(fn() -> i64 { nine() })
-  ]
+  ])
 }
 
 fn zero() -> i64 { 0 }
@@ -360,21 +357,21 @@ fn zero() -> i64 { 0 }
 fn minute() -> i64 { 60000 }
 
 fn sleep_now() -> i64 {
-  await [Await.sleep_ms(zero(), fn() -> i64 { seven() })]
+  await([Await.sleep_ms(zero(), fn() -> i64 { seven() })])
 }
 
 fn sleep_later() -> i64 {
-  await [
+  await([
     Await.sleep_ms(minute(), fn() -> i64 { seven() }),
     Await.default(fn() -> i64 { nine() })
-  ]
+  ])
 }
 
 fn sleep_zero() -> i64 {
-  await [
+  await([
     Await.sleep(zero(), fn() -> i64 { seven() }),
     Await.default(fn() -> i64 { nine() })
-  ]
+  ])
 }
 
 fn main() {

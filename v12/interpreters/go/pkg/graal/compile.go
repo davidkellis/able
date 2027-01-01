@@ -149,6 +149,8 @@ type gen struct {
 	channelElem            *valType
 	channelNews            map[*ast.MemberAccessExpression]valType
 	causes                 argumentCauses
+	openAwaits             map[*ast.AwaitExpression]*openAwait
+	awaitedValues          map[*ast.AwaitExpression]ast.Expression
 	awaitCollections       map[*ast.AwaitExpression]*ast.BlockExpression
 	dynNames               map[string]dynBinding
 	arrays                 map[string]valType
@@ -590,7 +592,7 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 			}
 			return false, err
 		}
-		if member, ok := n.Callee.(*ast.MemberAccessExpression); ok && (member.Safe || g.rangeCall(n) != nil) {
+		if member, ok := n.Callee.(*ast.MemberAccessExpression); ok && (member.Safe || g.rangeCall(n) != nil || g.awaited(n) != nil) {
 			typ, err := g.emitExpr(n)
 			if err == nil {
 				g.discard(typ)

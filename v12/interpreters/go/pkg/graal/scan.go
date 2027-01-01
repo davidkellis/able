@@ -265,6 +265,9 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 	if ranged := g.rangeCall(expr); ranged != nil {
 		return g.scanExpr(ranged)
 	}
+	if value := g.awaited(expr); value != nil {
+		return g.scanExpr(value)
+	}
 	if plan, err := g.prepareUsingMethodCall(expr); plan != nil || err != nil {
 		if err != nil {
 			return err
@@ -408,6 +411,9 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 	case *ast.UnwrapExpression:
 		return g.scanExpr(n.Expression)
 	case *ast.AwaitExpression:
+		if open := g.openAwaitOf(n); open != nil {
+			return g.scanOpenAwait(n, open)
+		}
 		collection, err := g.awaitCollection(n)
 		if err != nil {
 			return err

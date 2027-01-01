@@ -12,8 +12,8 @@ impl Awaitable String for Ready {
 }
 fn main() {
  a:=Ready {value:"first"};b:=Ready {value:"second"}
- one:=spawn {await [a,b]};print(one.value())
- two:=spawn {await [a,b]};print(two.value())
+ one:=spawn {await([a,b])};print(one.value())
+ two:=spawn {await([a,b])};print(two.value())
 }`})
 	runImplementationEntry(t, entry, "first\nsecond\n")
 }
@@ -35,7 +35,7 @@ impl Awaitable String for Arm {
 fn main() {
  state:=State {ready:false,registrations:0_i32,cancelled:0_i32}
  arm:=Arm {state:state}
- task:=spawn {await [arm]}
+ task:=spawn {await([arm])}
  print(task.value());print(state.registrations);print(state.cancelled)
 }`})
 	runImplementationEntry(t, entry, "ready\n1\n1\n")
@@ -54,7 +54,7 @@ fn arms()->Array (Awaitable String) {
  values:Array (Awaitable String):=[Ready {value:"first"},Ready {value:"second"}]
  values
 }
-fn wait(values:Array (Awaitable String))->String {await values}
+fn wait(values:Array (Awaitable String))->String {await(values)}
 fn main(){task:=spawn {wait(arms())};print(task.value())}`})
 	runImplementationEntry(t, entry, "collected\nfirst\n")
 }
@@ -87,7 +87,7 @@ impl Iterable Ready for Sequence {
 fn sequence(state:State)->Sequence {state.starts+=1_i32;Sequence {state:state}}
 fn main() {
  state:=State {starts:0_i32,closes:0_i32}
- task:=spawn {await sequence(state)}
+ task:=spawn {await(sequence(state))}
  print(task.value());print(state.starts);print(state.closes)
 }`})
 	runImplementationEntry(t, entry, "iterable\n1\n1\n")
@@ -112,7 +112,7 @@ fn main() {
  arms:Array Ready:=[]
  replace:=fn()->void {arms[0]=Ready {value:"replacement",probe:fn()->void {void}}}
  arms.push(Ready {value:"original",probe:replace})
- task:=spawn {await arms};print(task.value());print((arms[0] or {err=>raise err}).value)
+ task:=spawn {await(arms)};print(task.value());print((arms[0] or {err=>raise err}).value)
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "await_snapshot.able", source)); got != "original\nreplacement\n" {
 		t.Fatalf("await snapshot mutation: %q", got)

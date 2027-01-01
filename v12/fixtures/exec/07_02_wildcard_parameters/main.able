@@ -14,9 +14,9 @@ fn main() -> void {
   g := fn(_: String) -> i32 { 1 }
   print(g("x"))
   h := spawn do {
-    await [Await.sleep(10, fn() { void })]
+    await([Await.sleep(10, fn() { void })])
     print("slept")
-    await [Await.sleep(5, fn() { "done" })]
+    await([Await.sleep(5, fn() { "done" })])
   }
   print(h.value())
 }

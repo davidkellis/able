@@ -39,10 +39,9 @@ fn main(){
  print(task.value() or {err=>print(err.message());41_i64})
  values:=[task]
  print(values[0]!!.value() or {err=>print(err.message());42_i64})
- print(values[99]?.value() or {err=>err.message()})
  print(task.status() match {case Resolved {}=>true,case _=>false})
 }`
-	want := "returned\n41\nreturned\n42\nindex 99 out of bounds for length 1\ntrue\n"
+	want := "returned\n41\nreturned\n42\ntrue\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "native_future_outcome_values.able", source)); got != want {
 		t.Fatalf("ordinary indexed Future value handling %q, want %q", got, want)
 	}

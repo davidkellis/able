@@ -1,4 +1,5 @@
 import able.core.interfaces.{Error}
+import able.kernel.{__able_channel_await_try_send}
 import able.concurrency.{Channel, ChannelNil, ChannelClosed, ChannelSendOnClosed}
 import able.concurrency.{Mutex, MutexUnlocked}
 fn label(error: Error) -> String {
@@ -40,7 +41,7 @@ fn main() {
   typed_mutex := Mutex.new()
   inspect(fn() -> void { typed_mutex.unlock() })
   task := spawn {
-    do { await [channel.await_send(2_i64, fn() -> i64 { 1_i64 })] }
+    do { await([__able_channel_await_try_send(handle, 2_i64, fn() -> i64 { 1_i64 })]) }
     rescue { case error: Error => { print(label(error)); 9_i64 } }
   }
   print(task.value())

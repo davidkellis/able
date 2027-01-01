@@ -139,11 +139,6 @@ module.exports = {
     ),
   )),
 
-  await_expression: $ => prec.right(PREC.unary, seq(
-    "await",
-    $.postfix_expression,
-  )),
-
   breakpoint_expression: $ => seq(
     "breakpoint",
     optional(field("label", $.label)),
@@ -351,7 +346,6 @@ module.exports = {
   ),
 
   unary_expression: $ => choice(
-    $.await_expression,
     $.spawn_expression,
     prec.right(
       PREC.unary,

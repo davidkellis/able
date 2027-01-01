@@ -15,7 +15,7 @@ func TestCallbackForwardGroupsKnownArguments(t *testing.T) {
 		{"first", `fn choose(cb:fn(i64)->i64,v:i64)->i64{cb(v)};fn choose(cb:fn(String)->String,v:String)->String{cb(v)};fn relay(cb,v:i64){choose(cb,v)};fn main(){print(relay(fn(v){v+2_i64},167_i64))}`, "169\n"},
 		{"nullable", `fn choose(v:i64,cb:fn(i64)->i64,tag:?String)->i64{cb(v)};fn choose(v:String,cb:fn(String)->String,tag:?String)->String{cb(v)};fn relay(v:i64,cb){choose(v,cb)};fn main(){print(relay(171_i64,fn(v){v+2_i64}))}`, "173\n"},
 		{"explicit", `fn choose<T>(v:T,cb:fn(i64)->i64)->i64{cb(177_i64)};fn choose(v:String,cb:fn(String)->String)->String{cb(v)};fn relay(v:i64,cb){choose<i64>(v,cb)};fn main(){print(relay(1_i64,fn(v){v+2_i64}))}`, "179\n"},
-		{"future", callbackForwardChoices + `fn relay(v:Future i64,cb){choose(v,cb)};fn main(){task:=spawn{179_i64};print(relay(task,fn(v){v+2_i64}))}`, "181\n"},
+		{"future", callbackForwardChoices + `fn relay(v:Future i64,cb){choose(v.value()!!,cb)};fn main(){task:=spawn{179_i64};print(relay(task,fn(v){v+2_i64}))}`, "181\n"},
 	})
 }
 

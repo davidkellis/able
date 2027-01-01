@@ -2,7 +2,6 @@ package typechecker
 
 import (
 	"able/interpreter-go/pkg/ast"
-	"strings"
 	"testing"
 )
 
@@ -98,7 +97,7 @@ func TestFutureCancelAllowed(t *testing.T) {
 		t.Fatalf("expected no diagnostics for future cancel(), got %v", diags)
 	}
 }
-func TestFutureCancelledRequiresAsyncContext(t *testing.T) {
+func TestFutureCancelledAllowedOutsideTask(t *testing.T) {
 	checker := New()
 	call := ast.Call("future_cancelled")
 	module := ast.NewModule([]ast.Statement{call}, nil, nil)
@@ -133,26 +132,14 @@ func TestFutureCancelledAllowedInsideSpawn(t *testing.T) {
 		t.Fatalf("expected future result bool, got %#v", futureType.Result)
 	}
 }
-func TestFutureYieldRequiresAsyncContext(t *testing.T) {
+func TestFutureYieldAllowedOutsideTask(t *testing.T) {
 	checker := New()
-	call := ast.Call("future_yield")
-	module := ast.NewModule([]ast.Statement{call}, nil, nil)
-	diags, err := checker.CheckModule(module)
+	diags, err := checker.CheckModule(ast.NewModule([]ast.Statement{ast.Call("future_yield")}, nil, nil))
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) == 0 {
-		t.Fatalf("expected diagnostic for future_yield outside async context")
-	}
-	found := false
-	for _, d := range diags {
-		if strings.Contains(d.Message, "future_yield() may only be called") {
-			found = true
-			break
-		}
-	}
-	if !found {
-		t.Fatalf("expected future_yield context diagnostic, got %v", diags)
+	if len(diags) != 0 {
+		t.Fatalf("expected no diagnostics for future_yield outside a task, got %v", diags)
 	}
 }
 func TestFutureYieldAllowedInsideSpawn(t *testing.T) {

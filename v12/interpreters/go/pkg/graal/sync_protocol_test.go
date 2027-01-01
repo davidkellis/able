@@ -31,7 +31,7 @@ func TestSynchronizationErrorsAreCanonicalAbleValues(t *testing.T) {
   sender:=spawn {ch.send("blocked"); 1_i64}
   future_flush()
   ch.close()
-  print(sender rescue {case err:ChannelSendOnClosed=>5_i64})
+  print(sender.value() match {case err:ChannelSendOnClosed=>5_i64,case n:i64=>n,case _:Error=>0_i64})
   print(ch.receive() or {"missing"})
   print(ch.receive() or {"drained"})
   print(ch.try_send("x") rescue {case err:ChannelSendOnClosed=>false})

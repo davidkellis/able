@@ -99,6 +99,7 @@ func resetCompileState() {
 	funcIfaces = map[string]valType{}
 	funcShapes = map[string]funcShape{}
 	lexicalUFCSNames = map[ast.Node]string{}
+	awaitMemberCalls = map[*ast.FunctionCall]*ast.AwaitExpression{}
 	ruleFunctionNames = map[ast.Node]string{}
 	localFunctionNames = map[*ast.LambdaExpression]string{}
 	localFunctionGroups = map[ast.Statement][]*ast.AssignmentExpression{}

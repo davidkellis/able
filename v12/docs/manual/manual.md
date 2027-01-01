@@ -410,7 +410,7 @@ page.status() match {              ## does not wait
 body := page.value() or { "fallback" }   ## waits
 ```
 
-`Future` has `status()`, `value() -> !T`, and `cancel()`. Helpers inside async bodies: `future_yield()`, `future_cancelled()`, `future_flush()`, `future_pending_tasks()` (diagnostic).
+`Future` has `status()`, `value() -> !T`, and `cancel()`. Helpers: `future_yield()`, `future_cancelled()` (false outside a task), `future_flush()`, `future_pending_tasks()` (diagnostic).
 
 ### 9.2 A task is an ordinary value
 
@@ -422,13 +422,23 @@ print(total + 1)                   ## error: `total.value()` waits for the task'
 print(total.value()!! + 1)
 ```
 
-### 9.3 `await` & `Awaitable`
+### 9.3 `await`
 
-`await [arms...]` selects the first ready `Awaitable`, applying its callback and returning that result. Arms expose `is_ready`, `register(waker)`, and `commit` to integrate with the scheduler. `Await.default` provides a single default arm. Runtimes must choose fairly when multiple arms are ready and honour cancellation by waking blocked tasks.
+`await` is a function that takes a task, a channel, a timer, or a list of any of them. It gives what `value()` of a task (`!T`) or `receive()` of a channel (`?T`) would give; of a list it takes the first value that is ready and leaves the others where they are.
+
+```able
+await([orders, phone, Await.sleep(2.seconds()) { => "late" }]) match {
+  case text: String => print(text),
+  case number: i64 => print(number),
+  case nil => print("closed")
+}
+```
+
+`Await.default { => value }` wins at once when nothing else is ready. Your own types take part by implementing `Awaitable`: `is_ready`, `register(waker)` and `commit`. When several are ready the choice is fair, and a cancelled task stops waiting.
 
 ### 9.4 Channels & Mutexes
 
-- `Channel T`: Go semantics (rendezvous when unbuffered, FIFO buffering). `send`, `receive -> ?T`, `try_send`, `try_receive`, `close`, `is_closed`. Iteration drains until closed. Await arms `try_recv/try_send` integrate with `await`. Errors: `ChannelClosed`, `ChannelNil`, `ChannelSendOnClosed`, `ChannelTimeout`.
+- `Channel T`: Go semantics (rendezvous when unbuffered, FIFO buffering). `send`, `receive -> ?T`, `try_send`, `try_receive`, `close`, `is_closed`. Iteration drains until closed. `receive_into(target)` tells a `nil` that was sent from the end. Errors: `ChannelClosed`, `ChannelNil`, `ChannelSendOnClosed`, `ChannelTimeout`.
 - `Mutex`: non-reentrant mutual exclusion. `lock`, `unlock`; helper patterns ensure unlock on every path. Errors include `MutexUnlocked` (and reserved `MutexPoisoned`).
 
 ### 9.5 Cancellation & Re-entrancy

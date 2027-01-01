@@ -7,11 +7,11 @@ import able.concurrency.{Channel, Await}
 fn main() -> void {
   handle := spawn do {
     ch: Channel i64 := Channel.new(1)
-    await [ch.await_receive(fn(v: ?i64) { "received" }), Await.sleep(20, fn() { "timeout" })]
+    await([ch, Await.sleep(20, fn() { "timeout" })]) match { case text: String => text, case _ => "received" }
   }
   print(handle.value())
   second := spawn do {
-    await [Await.sleep(5, fn() { "slept" })]
+    await(Await.sleep(5, fn() { "slept" }))
   }
   print(second.value())
 }

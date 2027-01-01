@@ -799,9 +799,9 @@
   {"id": "exec/06_01_array_literal_expected_interface","status": "seeded","spec_sections": ["6.1.1","7.1.4"],"focus": "an array literal expected as Iterable i64 takes i64 elements through impl Iterable T for Array T"},
   {"id": "exec/10_71_generic_interface_field_assignment","status": "seeded","spec_sections": ["4.5","10.3.4"],"focus": "assignment to a field typed with a generic interface replaces its value"},
   {"id": "exec/12_30_future_value_operands", "status": "seeded", "spec_sections": ["12.3"], "focus": "a Future as an operand, under propagation and through type inference"},
-  {"id": "exec/12_31_await_mixed_arms", "status": "seeded", "spec_sections": ["12.6"], "focus": "await arms of different Awaitable types, futures and user-defined arms"},
+  {"id": "exec/12_31_await_mixed_arms", "status": "seeded", "spec_sections": ["12.6"], "focus": "await on a task, a channel, an Awaitable and lists of them; await as a function value"},
   {"id": "exec/12_40_task_nil_and_status", "status": "seeded", "spec_sections": ["12.2", "12.3"], "focus": "nil propagation, status values of tasks"},
-  {"id": "exec/12_41_channel_arms_and_cleanup", "status": "seeded", "spec_sections": ["12.5", "12.6"], "focus": "try_recv/try_send await arms and channel use in cancelled tasks"},
+  {"id": "exec/12_41_channel_arms_and_cleanup", "status": "seeded", "spec_sections": ["12.5", "12.6"], "focus": "channels as await arms and channel use in cancelled tasks"},
   {"id": "exec/13_63_import_forms", "status": "seeded", "spec_sections": ["9.4", "13.4"], "focus": "types through block imports and package aliases, re-exported method sets, dynimport without alias"},
   {"id": "exec/12_42_future_as_awaitable", "status": "seeded", "spec_sections": ["12.3", "12.6"], "focus": "Future handles as Awaitable values"},
   {"id": "exec/05_02_typed_field_patterns", "status": "seeded", "spec_sections": ["5.2.3", "5.2.6", "5.2.7", "5.4"], "focus": "A field annotation in a struct pattern tests, narrows or widens the field"},
@@ -904,7 +904,7 @@
   {"id": "exec/07_17_generic_callback_mismatch_diag", "status": "seeded", "spec_sections": ["7.1.4"], "focus": "generic callbacks that cannot fit are rejected"},
   {"id": "exec/07_16_recursive_literal_results", "status": "seeded", "spec_sections": ["6.1.1", "7.1.1"], "focus": "literal base cases adopt a recursive result's type"},
   {"id": "exec/12_19_yield_in_helpers", "status": "seeded", "spec_sections": ["12.2"], "focus": "future_yield in functions and lambdas called by a task"},
-  {"id": "exec/12_19_yield_in_main_diag", "status": "seeded", "spec_sections": ["12.2"], "focus": "future_yield directly in main is rejected"},
+  {"id": "exec/12_19_yield_outside_a_task", "status": "seeded", "spec_sections": ["12.2"], "focus": "future_yield and future_cancelled outside a task"},
   {"id": "exec/06_03_alternative_shift_power", "status": "seeded", "spec_sections": ["6.3.2"], "focus": "shift of a union of integers"},
   {"id": "exec/10_24_named_impl_and_base_calls", "status": "seeded", "spec_sections": ["10.1", "10.2", "10.3"], "focus": "named implementation defaults, base interface receivers, interface self variables"},
   {"id": "exec/10_24_named_impl_and_base_calls_diag", "status": "seeded", "spec_sections": ["10.1", "10.3"], "focus": "wrong receivers of named implementations and derived interfaces"},
@@ -1338,5 +1338,6 @@
   {"id": "exec/06_11_error_conditions_diag", "status": "seeded", "spec_sections": ["6.11", "8.1.1", "8.2.1"], "focus": "Conditions that may be an error"},
   {"id": "exec/06_11_errors_are_truthy", "status": "seeded", "spec_sections": ["6.11", "6.3.2", "8.1.1"], "focus": "Errors are truthy; conditions about failures"},
   {"id": "exec/12_02_task_is_a_value", "status": "seeded", "spec_sections": ["12.2.3"], "focus": "A task is an ordinary value; only value() waits"},
-  {"id": "exec/12_02_task_is_a_value_diag", "status": "seeded", "spec_sections": ["12.2.3"], "focus": "Uses of a task where its result is needed are refused with the hint value()"}
+  {"id": "exec/12_02_task_is_a_value_diag", "status": "seeded", "spec_sections": ["12.2.3"], "focus": "Uses of a task where its result is needed are refused with the hint value()"},
+  {"id": "exec/12_31_await_diag", "status": "seeded", "spec_sections": ["12.6"], "focus": "operands await does not take; its result may be an error or nil; channel arms are gone"}
 ]

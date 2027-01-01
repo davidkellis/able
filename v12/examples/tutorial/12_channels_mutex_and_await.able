@@ -2,7 +2,7 @@ package sync
 
 import able.kernel.{Channel, Mutex}
 import able.concurrency
-import able.concurrency.{with_lock}
+import able.concurrency.{Await, with_lock}
 
 fn main() -> void {
   ch: Channel String = Channel.new(2)
@@ -23,6 +23,19 @@ fn main() -> void {
   received match {
     case nil => print("channel empty"),
     case value => print(`saw ${value}`),
+  }
+
+  ## await waits for a task, a channel, or the first of several things.
+  doubled := await(spawn { 21 * 2 }) or { 0 }
+  print(`the task gave ${doubled}`)
+  orders: Channel String := Channel.new(1)
+  orders.send("green tea")
+  for _ in 1..2 {
+    await([orders, buffered, Await.default { => 0 }]) match {
+      case text: String => print(`ordered ${text}`),
+      case number: i32 => print(`nothing yet (${number})`),
+      case nil => print("closed")
+    }
   }
 
   shared := 0

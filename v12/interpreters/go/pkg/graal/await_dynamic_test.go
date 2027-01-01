@@ -11,12 +11,10 @@ func TestAwaitDynamicModulesShareReadinessAndRendezvousRuntime(t *testing.T) {
 	definition := `import able.kernel.{Channel,Awaitable,AwaitWaker,AwaitRegistration}
 fn step(n:i64)->i64 {
  gate:Channel i64:=Channel.new(0)
- receive:Awaitable i64:=gate.await_receive(fn(value:?i64)->i64 {value or {raise "closed"}})
- send:Awaitable i64:=gate.await_send(n,fn()->i64 {1_i64})
- receiver:=spawn {await [receive]}
- sender:=spawn {await [send]}
- a:i64:=sender
- b:i64:=receiver
+ receiver:=spawn {await([gate]) or {raise "closed"}}
+ sender:=spawn {gate.send(n);1_i64}
+ a:=await(sender)!!
+ b:=await(receiver)!!
  a+b
 }`
 	quoted, err := json.Marshal(definition)

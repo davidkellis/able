@@ -23,7 +23,7 @@ fn main() {
  cell:=Cell {value:4_i64};wrapped:Value:=cell;cell.value=9_i64;print(label(wrapped))
  print(truth(false));print(truth(true));print(truth(nil));print(truth(0_i64));print(truth(""))
  print(show(larger(12_i64)));print(show(larger(false)))
- saved:Value:=17_i64;print(label((spawn {saved})))
+ saved:Value:=17_i64;print(label((spawn {saved}).value()!!))
 }`
 	// Numeric widths must remain distinct even when their JVM carriers match.
 	// The mutable Cell must retain identity through the union and the spawn.

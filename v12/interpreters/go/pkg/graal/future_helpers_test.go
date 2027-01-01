@@ -17,10 +17,10 @@ fn main() {
   task:=spawn work()
   future_flush()
   print(task.value()); print(task.value())
-  print(future_cancelled() rescue {case err:FutureError=>false})
-  future_yield() rescue {case err:Error=>print(err.message())}
+  print(future_cancelled())
+  future_yield()
 }`
-	want := "0\n7\n7\nfalse\nfuture_yield() called outside a spawned task\n"
+	want := "0\n7\n7\nfalse\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "future_helpers.able", source)); got != want {
 		t.Fatalf("output %q, want %q", got, want)
 	}

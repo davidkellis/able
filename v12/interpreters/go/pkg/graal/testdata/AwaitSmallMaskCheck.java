@@ -105,7 +105,7 @@ public final class AwaitSmallMaskCheck {
         catch (Throwable failure) {check(failure==marker,"probe failure identity");}
         check(throwing.commits==0 && throwing.registrations==0,"effects after probe failure");
 
-        error("await requires at least one arm",() -> AwaitProtocol.chooseCollected(new Arm[0]));
+        error("nothing to wait for: the list is empty",() -> AwaitProtocol.chooseCollected(new Arm[0]));
         error("await arm is nil",() -> AwaitProtocol.chooseCollected(new Arm[]{null}));
         Arm beforeNil=new Arm(0,true,false);
         error("await arm is nil",() -> AwaitProtocol.chooseCollected(new Arm[]{beforeNil,null}));

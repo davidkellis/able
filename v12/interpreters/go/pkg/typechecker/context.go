@@ -61,36 +61,6 @@ func (c *Checker) inRescueContext() bool {
 	return c.rescueDepth > 0
 }
 
-func (c *Checker) pushAsyncContext() {
-	c.asyncDepth++
-}
-
-func (c *Checker) popAsyncContext() {
-	if c.asyncDepth > 0 {
-		c.asyncDepth--
-	}
-}
-
-func (c *Checker) inAsyncContext() bool {
-	return c.asyncDepth > 0
-}
-
-// certainlyOutsideTask reports code that no task can reach: package-level
-// statements and the body of the program's main. A task may call any other
-// function, lambda or generator, so code there may be running inside one.
-func (c *Checker) certainlyOutsideTask() bool {
-	if c.inAsyncContext() || c.generatorFrame == len(c.returnTypeStack)+1 {
-		return false
-	}
-	switch len(c.returnTypeStack) {
-	case 0:
-		return true
-	case 1:
-		return c.entryModule && len(c.functionGenericStack) == 1 && isEntryMain(c.functionGenericStack[0].def)
-	}
-	return false
-}
-
 func (c *Checker) pushConstraintScope(params []GenericParamSpec, where []WhereConstraintSpec) {
 	scope := make(map[string][]Type)
 	for _, param := range params {

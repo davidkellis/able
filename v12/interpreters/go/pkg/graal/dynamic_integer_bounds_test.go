@@ -78,10 +78,10 @@ func TestOpenWhileStepsPreserveBoundsAndOverflow(t *testing.T) {
  dynimport open.bounds.{small}
  n=bound();i=9223372036854775807_i64
  do {while i < n {n=small();i+=1_i64};print("unexpected")} rescue {case _:Error=>print("mutable overflow")}
- p.def("fn bound()->Future i64 {spawn {5_i64}}") or{e=>raise e}
+ p.def("fn bound()->i64 {(spawn {5_i64}).value()!!}") or{e=>raise e}
  n=bound();i=4_i64
  while i < n {i+=1_i64};print(i)
- p.def("fn bound()->Future i64 {spawn {raise \"original\"}}") or{e=>raise e}
+ p.def("fn bound()->i64 {(spawn {raise \"original\"}).value()!!}") or{e=>raise e}
  i=0_i64
  do {n=bound();while i < n {print("unexpected");i+=1_i64}} rescue {case e:Error=>print(e.message())}
 }`

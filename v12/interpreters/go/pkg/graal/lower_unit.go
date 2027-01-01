@@ -38,6 +38,9 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 	if ranged := g.rangeCall(expr); ranged != nil {
 		return g.emitTransferExpr(ranged)
 	}
+	if value := g.awaited(expr); value != nil {
+		return g.emitTransferExpr(value)
+	}
 	defer g.source(expr)()
 	defer g.inRegion(expr)()
 	defer g.enterTail(expr)()
@@ -104,6 +107,9 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 	}
 	if ranged := g.rangeCall(expr); ranged != nil {
 		return g.inferType(ranged)
+	}
+	if value := g.awaited(expr); value != nil {
+		return g.inferType(value)
 	}
 	defer g.receiverFrame(expr)()
 	defer g.inRegion(expr)()

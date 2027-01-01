@@ -9,18 +9,7 @@ import (
 const awaitFunctionClass = "java/util/function/Function"
 
 func (g *gen) awaitCallbackType(spec awaitArmSpec) (valType, error) {
-	var params []valType
-	if spec.kind == 2 {
-		carrier, err := g.inferType(spec.carrier)
-		if err != nil {
-			return valType{}, err
-		}
-		if carrier.kind != kindChannel || carrier.elem == nil {
-			return valType{}, g.fail(spec.carrier, "await_receive requires a channel")
-		}
-		params = []valType{outcomeType(kindOption, *carrier.elem)}
-	}
-	return g.awaitCallbackWithParams(spec.callback, params)
+	return g.awaitCallbackWithParams(spec.callback, nil)
 }
 
 func (g *gen) awaitCallbackWithParams(callback ast.Expression, params []valType) (valType, error) {

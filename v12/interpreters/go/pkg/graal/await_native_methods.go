@@ -3,8 +3,7 @@ package graal
 import "able/interpreter-go/pkg/ast"
 
 func nativeAwaitMethod(obj valType, name string) bool {
-	return (obj.kind == kindChannel && (name == "await_receive" || name == "await_send")) ||
-		(obj.kind == kindMutex && name == "await_lock")
+	return obj.kind == kindMutex && name == "await_lock"
 }
 
 func (g *gen) nativeAwaitMethodType(obj valType, name string, at ast.Node) (valType, bool, error) {
@@ -27,8 +26,8 @@ func (g *gen) nativeAwaitMethodType(obj valType, name string, at ast.Node) (valT
 	return result, true, err
 }
 
-// Channel/Mutex are kernel carriers. Their await constructors use the same
-// nominal Awaitable interface as source-defined arms and preserve receiver order.
+// A Mutex is a kernel carrier. Its await constructor uses the same nominal
+// Awaitable interface as source-defined arms and preserve receiver order.
 func (g *gen) emitNativeAwaitMethod(obj valType, name string, args []ast.Expression, at ast.Node) (valType, error) {
 	receiver := g.storeAwaitObject(obj.class)
 	call, ok := at.(*ast.FunctionCall)
@@ -47,19 +46,8 @@ func (g *gen) emitNativeAwaitMethod(obj valType, name string, args []ast.Express
 	if err != nil {
 		return valType{}, err
 	}
-	if spec.kind == 3 {
-		got, err := g.emitExpected(args[0], *obj.elem)
-		if err != nil {
-			return valType{}, err
-		}
-		if err := g.coerce(got, *obj.elem, args[0]); err != nil {
-			return valType{}, err
-		}
-		g.box(*obj.elem)
-	} else {
-		g.a.aconstNull()
-		g.a.checkcast("java/lang/Object")
-	}
+	g.a.aconstNull()
+	g.a.checkcast("java/lang/Object")
 	payload := g.storeAwaitObject("java/lang/Object")
 	if err := g.emitAwaitCallback(spec); err != nil {
 		return valType{}, err

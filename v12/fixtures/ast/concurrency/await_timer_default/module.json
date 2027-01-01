@@ -46,38 +46,45 @@
                 "name": "first"
               },
               "right": {
-                "type": "AwaitExpression",
-                "expression": {
-                  "type": "ArrayLiteral",
-                  "elements": [
-                    {
-                      "type": "FunctionCall",
-                      "callee": {
-                        "type": "MemberAccessExpression",
-                        "object": {
-                          "type": "Identifier",
-                          "name": "Await"
-                        },
-                        "member": {
-                          "type": "Identifier",
-                          "name": "default"
-                        }
-                      },
-                      "arguments": [
-                        {
-                          "type": "LambdaExpression",
-                          "params": null,
-                          "body": {
-                            "type": "StringLiteral",
-                            "value": "fallback"
+                "arguments": [
+                  {
+                    "type": "ArrayLiteral",
+                    "elements": [
+                      {
+                        "type": "FunctionCall",
+                        "callee": {
+                          "type": "MemberAccessExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "Await"
                           },
-                          "isVerboseSyntax": false
-                        }
-                      ],
-                      "isTrailingLambda": false
-                    }
-                  ]
-                }
+                          "member": {
+                            "type": "Identifier",
+                            "name": "default"
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "LambdaExpression",
+                            "params": null,
+                            "body": {
+                              "type": "StringLiteral",
+                              "value": "fallback"
+                            },
+                            "isVerboseSyntax": false
+                          }
+                        ],
+                        "isTrailingLambda": false
+                      }
+                    ]
+                  }
+                ],
+                "callee": {
+                  "name": "await",
+                  "type": "Identifier"
+                },
+                "isTrailingLambda": false,
+                "type": "FunctionCall"
               }
             },
             {
@@ -88,54 +95,61 @@
                 "name": "second"
               },
               "right": {
-                "type": "AwaitExpression",
-                "expression": {
-                  "type": "ArrayLiteral",
-                  "elements": [
-                    {
-                      "type": "FunctionCall",
-                      "callee": {
-                        "type": "MemberAccessExpression",
-                        "object": {
-                          "type": "Identifier",
-                          "name": "Await"
+                "arguments": [
+                  {
+                    "type": "ArrayLiteral",
+                    "elements": [
+                      {
+                        "type": "FunctionCall",
+                        "callee": {
+                          "type": "MemberAccessExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "Await"
+                          },
+                          "member": {
+                            "type": "Identifier",
+                            "name": "sleep"
+                          }
                         },
-                        "member": {
-                          "type": "Identifier",
-                          "name": "sleep"
-                        }
-                      },
-                      "arguments": [
-                        {
-                          "type": "FunctionCall",
-                          "callee": {
-                            "type": "MemberAccessExpression",
-                            "object": {
-                              "type": "IntegerLiteral",
-                              "value": 0
+                        "arguments": [
+                          {
+                            "type": "FunctionCall",
+                            "callee": {
+                              "type": "MemberAccessExpression",
+                              "object": {
+                                "type": "IntegerLiteral",
+                                "value": 0
+                              },
+                              "member": {
+                                "type": "Identifier",
+                                "name": "seconds"
+                              }
                             },
-                            "member": {
-                              "type": "Identifier",
-                              "name": "seconds"
-                            }
+                            "arguments": [],
+                            "isTrailingLambda": false
                           },
-                          "arguments": [],
-                          "isTrailingLambda": false
-                        },
-                        {
-                          "type": "LambdaExpression",
-                          "params": null,
-                          "body": {
-                            "type": "StringLiteral",
-                            "value": "timer"
-                          },
-                          "isVerboseSyntax": false
-                        }
-                      ],
-                      "isTrailingLambda": false
-                    }
-                  ]
-                }
+                          {
+                            "type": "LambdaExpression",
+                            "params": null,
+                            "body": {
+                              "type": "StringLiteral",
+                              "value": "timer"
+                            },
+                            "isVerboseSyntax": false
+                          }
+                        ],
+                        "isTrailingLambda": false
+                      }
+                    ]
+                  }
+                ],
+                "callee": {
+                  "name": "await",
+                  "type": "Identifier"
+                },
+                "isTrailingLambda": false,
+                "type": "FunctionCall"
               }
             },
             {
@@ -146,42 +160,49 @@
                 "name": "third"
               },
               "right": {
-                "type": "AwaitExpression",
-                "expression": {
-                  "type": "ArrayLiteral",
-                  "elements": [
-                    {
-                      "type": "FunctionCall",
-                      "callee": {
-                        "type": "MemberAccessExpression",
-                        "object": {
-                          "type": "Identifier",
-                          "name": "Await"
-                        },
-                        "member": {
-                          "type": "Identifier",
-                          "name": "sleep_ms"
-                        }
-                      },
-                      "arguments": [
-                        {
-                          "type": "IntegerLiteral",
-                          "value": 0
-                        },
-                        {
-                          "type": "LambdaExpression",
-                          "params": null,
-                          "body": {
-                            "type": "StringLiteral",
-                            "value": "timer"
+                "arguments": [
+                  {
+                    "type": "ArrayLiteral",
+                    "elements": [
+                      {
+                        "type": "FunctionCall",
+                        "callee": {
+                          "type": "MemberAccessExpression",
+                          "object": {
+                            "type": "Identifier",
+                            "name": "Await"
                           },
-                          "isVerboseSyntax": false
-                        }
-                      ],
-                      "isTrailingLambda": false
-                    }
-                  ]
-                }
+                          "member": {
+                            "type": "Identifier",
+                            "name": "sleep_ms"
+                          }
+                        },
+                        "arguments": [
+                          {
+                            "type": "IntegerLiteral",
+                            "value": 0
+                          },
+                          {
+                            "type": "LambdaExpression",
+                            "params": null,
+                            "body": {
+                              "type": "StringLiteral",
+                              "value": "timer"
+                            },
+                            "isVerboseSyntax": false
+                          }
+                        ],
+                        "isTrailingLambda": false
+                      }
+                    ]
+                  }
+                ],
+                "callee": {
+                  "name": "await",
+                  "type": "Identifier"
+                },
+                "isTrailingLambda": false,
+                "type": "FunctionCall"
               }
             },
             {

@@ -817,14 +817,6 @@ methods Channel T {
     __able_channel_try_receive(self.handle)
   }
 
-  fn await_receive<R>(self: Self, callback: fn(?T) -> R) -> (Awaitable R) {
-    __able_channel_await_try_recv(self.handle, callback)
-  }
-
-  fn await_send<R>(self: Self, value: T, callback: fn() -> R) -> (Awaitable R) {
-    __able_channel_await_try_send(self.handle, value, callback)
-  }
-
   fn close(self: Self) -> void {
     __able_channel_close(self.handle)
   }

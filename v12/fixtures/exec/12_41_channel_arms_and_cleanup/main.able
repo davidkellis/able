@@ -3,11 +3,11 @@ import able.concurrency.{Channel, Await, Awaitable}
 fn main() {
   a: Channel i32 = Channel.new(1)
   b: Channel String = Channel.new(1)
-  print(await [a.try_recv { n => `got ${n}` }, b.try_send("x") { => "sent" }])
-  print(b.receive())
+  b.send("x")
+  print(await([a, b]))
   a.send(4)
-  print(await [a.try_recv { n => `got ${n}` }, Await.default { => "idle" }])
-  print(await [a.try_recv { n => `got ${n}` }, Await.default { => "idle" }])
+  print(await([a, Await.default { => "idle" }]))
+  print(await([a, Await.default { => "idle" }]))
 
   started: Channel bool = Channel.new(1)
   never: Channel i32 = Channel.new(0)

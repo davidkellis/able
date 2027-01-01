@@ -56,68 +56,75 @@
                 "name": "result"
               },
               "right": {
-                "type": "AwaitExpression",
-                "expression": {
-                  "type": "ArrayLiteral",
-                  "elements": [
-                    {
-                      "type": "FunctionCall",
-                      "callee": {
-                        "type": "Identifier",
-                        "name": "__able_channel_await_try_recv"
-                      },
-                      "arguments": [
-                        {
+                "arguments": [
+                  {
+                    "type": "ArrayLiteral",
+                    "elements": [
+                      {
+                        "type": "FunctionCall",
+                        "callee": {
                           "type": "Identifier",
-                          "name": "ch"
+                          "name": "__able_channel_await_try_recv"
                         },
-                        {
-                          "type": "LambdaExpression",
-                          "params": [
-                            {
-                              "type": "FunctionParameter",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "v"
-                              }
-                            }
-                          ],
-                          "body": {
-                            "type": "BlockExpression",
-                            "body": [
+                        "arguments": [
+                          {
+                            "type": "Identifier",
+                            "name": "ch"
+                          },
+                          {
+                            "type": "LambdaExpression",
+                            "params": [
                               {
-                                "type": "AssignmentExpression",
-                                "operator": "=",
-                                "left": {
+                                "type": "FunctionParameter",
+                                "name": {
                                   "type": "Identifier",
-                                  "name": "hits"
-                                },
-                                "right": {
-                                  "type": "BinaryExpression",
-                                  "operator": "+",
+                                  "name": "v"
+                                }
+                              }
+                            ],
+                            "body": {
+                              "type": "BlockExpression",
+                              "body": [
+                                {
+                                  "type": "AssignmentExpression",
+                                  "operator": "=",
                                   "left": {
                                     "type": "Identifier",
                                     "name": "hits"
                                   },
                                   "right": {
-                                    "type": "IntegerLiteral",
-                                    "value": 1
+                                    "type": "BinaryExpression",
+                                    "operator": "+",
+                                    "left": {
+                                      "type": "Identifier",
+                                      "name": "hits"
+                                    },
+                                    "right": {
+                                      "type": "IntegerLiteral",
+                                      "value": 1
+                                    }
                                   }
+                                },
+                                {
+                                  "type": "Identifier",
+                                  "name": "v"
                                 }
-                              },
-                              {
-                                "type": "Identifier",
-                                "name": "v"
-                              }
-                            ]
-                          },
-                          "isVerboseSyntax": false
-                        }
-                      ],
-                      "isTrailingLambda": false
-                    }
-                  ]
-                }
+                              ]
+                            },
+                            "isVerboseSyntax": false
+                          }
+                        ],
+                        "isTrailingLambda": false
+                      }
+                    ]
+                  }
+                ],
+                "callee": {
+                  "name": "await",
+                  "type": "Identifier"
+                },
+                "isTrailingLambda": false,
+                "type": "FunctionCall"
               }
             },
             {

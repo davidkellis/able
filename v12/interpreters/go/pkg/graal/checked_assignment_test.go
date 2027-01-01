@@ -66,10 +66,10 @@ func TestCheckedFieldAssignmentResults(t *testing.T) {
  fn worker()->i32{13_i32}
  fn bad()->i64{raise failure}
  fn run()->void{
- print(address().value=spawn worker())
- do{(address().value=spawn bad()) or{err=>print("bad or")}}rescue{case fault:Fault=>{fault.code=19_i64;print(fault.message())}}
+ print(address().value=(spawn worker()).value()!!)
+ do{(address().value=(spawn bad()).value()!!) or{err=>print("bad or")}}rescue{case fault:Fault=>{fault.code=19_i64;print(fault.message())}}
  print(failure.code);print(box.value)
- }`, "address\n13\naddress\nfault\n19\n13\n"},
+ }`, "address\n13\nfault\n19\n13\n"},
 		{"values", `struct Fault{code:i64}
  impl Error for Fault{fn message(self:Self)->String{"fault"};fn cause(self:Self)->?Error{nil}}
  struct Box{value:!void,flag:bool,optional:?i64}

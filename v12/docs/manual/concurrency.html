@@ -28,9 +28,9 @@
         <h1>10. Concurrency &amp; Async</h1>
         <p>
           Able mirrors Go-style semantics with <code>spawn</code> futures,
-          channel/mutex primitives, and an <code>await</code> expression that
-          multiplexes <code>Awaitable</code>s (channels, timers, futures, sockets,
-          custom callbacks).
+          channel/mutex primitives, and an <code>await</code> function that waits for
+          the first of several things (tasks, channels, timers and your own
+          <code>Awaitable</code>s).
         </p>
         <h2 id="spawn">10.1 <code>spawn</code> (futures)</h2>
         <pre><code class="language-able">page := spawn fetch_data(url)
@@ -62,17 +62,18 @@ print(total + 1)                   ## error: `total.value()` waits for the task'
           <code>value()</code> turns it into its result, the same one every time.
           Using a task where its result is needed is a compile-time error.
         </p>
-        <h2 id="await">10.3 <code>await</code> &amp; <code>Awaitable</code></h2>
+        <h2 id="await">10.3 <code>await</code></h2>
         <p>
-          <code>await [arms...]</code> probes all arms, commits to a ready one,
-          and invokes its callback. Arms expose <code>is_ready</code>/<code>register</code>/<code>commit</code>; runtimes must choose fairly when multiple arms are ready and wake on cancellation.
+          <code>await</code> takes a task, a channel, a timer or a list of them and
+          gives what <code>value()</code> of a task or <code>receive()</code> of a
+          channel would give. Of a list it takes the first value that is ready.
+          When several are ready the choice is fair.
         </p>
-        <pre><code class="language-able">result = await [
-  ch.try_recv { msg =&gt; handle_msg(msg) },
-  ch2.try_send(packet) { true },
-  Await.sleep(2.seconds) { "timeout" },
-  Await.default { "idle" }
-]</code></pre>
+        <pre><code class="language-able">await([orders, phone, Await.sleep(2.seconds()) { =&gt; "late" }]) match {
+  case text: String =&gt; print(text),
+  case number: i64 =&gt; print(number),
+  case nil =&gt; print("closed")
+}</code></pre>
         <h2 id="channels">10.4 Channels &amp; Mutexes</h2>
         <pre><code class="language-able">ch: Channel String = Channel.new(0)
 
@@ -84,7 +85,7 @@ producer = spawn do {
 for value in ch { print(`hello ${value}`) }</code></pre>
         <ul>
           <li>Channels block on send/receive, support <code>try_send</code>/<code>try_receive</code>, and return <code>nil</code> when closed and drained.</li>
-          <li>Await arms <code>try_recv</code>/<code>try_send</code> integrate with <code>await</code>.</li>
+          <li><code>await</code> takes channels as they are: <code>await([orders, phone])</code>.</li>
           <li>Mutexes are non-reentrant; lock/unlock explicitly or wrap helpers to guarantee unlock. Errors include <code>MutexUnlocked</code> (and reserved <code>MutexPoisoned</code>), plus channel-specific errors (<code>ChannelClosed</code>, <code>ChannelNil</code>, <code>ChannelSendOnClosed</code>, <code>ChannelTimeout</code>).</li>
         </ul>
         <footer class="manual-footer">

@@ -20,7 +20,6 @@ func fixedClasses(main *fnSig) map[string]func() ([]byte, error) {
 		raisedClass:        emitRaisedClass,
 		outcomeClass:       emitOutcomeClass,
 		errorClass:         emitErrorInterface,
-		awaitClass:         emitAwaitClass,
 		armClass:           emitArmClass,
 		stringClass:        emitStringClass,
 		limitsClass:        emitLimitsClass,

@@ -34,7 +34,7 @@ impl Awaitable String for Arm {
   }
 }
 fn attempt(state:State)->String {
-  await [Arm {state:state,index:0_i32},Arm {state:state,index:1_i32}]
+  await([Arm {state:state,index:0_i32},Arm {state:state,index:1_i32}])
 }
 fn check(phase:String)->void {
   state:=State {phase:phase,registered:0_i32,cancelled:0_i32,committed:0_i32,active:false}

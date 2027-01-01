@@ -15,8 +15,8 @@ fn await_pair(seed: i32) -> i64 {
   left = spawn { checksum(seed) }
   right = spawn { checksum(seed + 1) }
   joined = spawn {
-    left_value = await [left]
-    right_value = await [right]
+    left_value = await([left])
+    right_value = await([right])
     (left_value as i64) + (right_value as i64)
   }
   future_flush()

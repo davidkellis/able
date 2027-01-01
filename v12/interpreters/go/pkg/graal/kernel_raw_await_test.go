@@ -9,21 +9,21 @@ fn main() {
  __able_channel_send(a,"A");__able_channel_send(b,"B")
  task:=spawn {
   trace:=""
-  trace=trace+await [__able_channel_await_try_recv(a,fn(v){v}),__able_channel_await_try_recv(b,fn(v){v})]
-  trace=trace+await [__able_channel_await_try_recv(a,fn(v){v}),__able_channel_await_try_recv(b,fn(v){v})]
+  trace=trace+await([__able_channel_await_try_recv(a,fn(v){v}),__able_channel_await_try_recv(b,fn(v){v})])
+  trace=trace+await([__able_channel_await_try_recv(a,fn(v){v}),__able_channel_await_try_recv(b,fn(v){v})])
   trace
  }
  print(task.value())
  __able_channel_send(a,7_i8)
- print(await [__able_channel_await_try_recv(a,fn(value:?i16)->i16 {value match {case n:i16=>n+1_i16,case _=>0_i16}})])
+ print(await([__able_channel_await_try_recv(a,fn(value:?i16)->i16 {value match {case n:i16=>n+1_i16,case _=>0_i16}})]))
  __able_channel_close(a)
- print(await [__able_channel_await_try_recv(a,fn(value){value==nil})])
+ print(await([__able_channel_await_try_recv(a,fn(value){value==nil})]))
  rendezvous:=__able_channel_new(0)
- sender:=spawn {await [__able_channel_await_try_send(rendezvous,42_i32,fn()->String {"sent"})]}
- receiver:=spawn {await [__able_channel_await_try_recv(rendezvous,fn(value){value})]}
+ sender:=spawn {await([__able_channel_await_try_send(rendezvous,42_i32,fn()->String {"sent"})])}
+ receiver:=spawn {await([__able_channel_await_try_recv(rendezvous,fn(value){value})])}
  print(sender.value());print(receiver.value())
  m:=__able_mutex_new();__able_mutex_lock(m)
- waiter:=spawn {await [__able_mutex_await_lock(m,fn()->String {"locked"})]}
+ waiter:=spawn {await([__able_mutex_await_lock(m,fn()->String {"locked"})])}
  release:=spawn {__able_mutex_unlock(m)}
  release.value()!;print(waiter.value());__able_mutex_unlock(m)
 }`
@@ -40,7 +40,7 @@ fn main() {
  sent:=spawn {__able_channel_send(0,3)}
  received:=spawn {__able_channel_receive(0)}
  hits:=0
- awaited:=spawn {await [__able_channel_await_try_recv(0,fn(value){hits+=1;value})]}
+ awaited:=spawn {await([__able_channel_await_try_recv(0,fn(value){hits+=1;value})])}
  future_flush()
  sent.cancel();received.cancel();awaited.cancel();future_flush()
  print(label(sent.status()));print(label(received.status()));print(label(awaited.status()));print(hits)

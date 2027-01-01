@@ -4,7 +4,7 @@ import "able/interpreter-go/pkg/ast"
 
 // Canonical Channel/Mutex methods can also be imported as receiver-first
 // functions. They share the same kernel carriers and lowering as member calls.
-var syncKernelNames = []string{"send", "receive", "receive_into", "try_send", "try_receive", "await_receive", "await_send", "close", "is_closed", "lock", "unlock", "await_lock"}
+var syncKernelNames = []string{"send", "receive", "receive_into", "try_send", "try_receive", "close", "is_closed", "lock", "unlock", "await_lock"}
 
 func (g *gen) syncKernelCall(call *ast.FunctionCall, qualified bool) (*ast.FunctionCall, valType, bool, error) {
 	id, ok := call.Callee.(*ast.Identifier)
@@ -30,10 +30,8 @@ func (g *gen) syncKernelCall(call *ast.FunctionCall, qualified bool) (*ast.Funct
 	}
 	arity := 1
 	switch name {
-	case "send", "try_send", "receive_into", "await_receive", "await_lock":
+	case "send", "try_send", "receive_into", "await_lock":
 		arity = 2
-	case "await_send":
-		arity = 3
 	}
 	if len(call.Arguments) != arity || len(call.TypeArguments) != 0 {
 		return nil, valType{}, true, g.fail(call, "%s expects %d arguments and no type arguments", name, arity)

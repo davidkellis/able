@@ -4,6 +4,15 @@ import java.util.concurrent.FutureTask;
 
 public final class AwaitNativeSupport {
     private AwaitNativeSupport() {}
+
+    /** Whether an open operand of `await` is a task; else it must be a channel. */
+    public static boolean isTask(FieldValue operand) {
+        if (operand.isTask()) return true;
+        if (operand.value instanceof Chan) return false;
+        throw new KernelFailure("FutureError",
+            "await takes a task, a channel, another Awaitable value or a list of these (got " + operand.text() + ")");
+    }
+
     public static Runnable register(int kind, Object owner, Object carrier, Object payload, Runnable waker) {
         if ((kind == 2 || kind == 3) && carrier == null) return () -> {};
         return switch (kind) {

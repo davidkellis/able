@@ -31,7 +31,6 @@ type Checker struct {
 	functionGenericStack   []functionGenericContext
 	rescueDepth            int
 	breakTargets           []*breakTarget
-	asyncDepth             int
 	implementations        []ImplementationSpec
 	hiddenImplementations  []ImplementationSpec // loaded, but not visible in this module
 	hiddenMethodSets       []MethodSetSpec      // the same for method sets
@@ -275,7 +274,6 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.functionGenericStack = nil
 	c.rescueDepth = 0
 	c.breakTargets = nil
-	c.asyncDepth = 0
 	c.implementations = nil
 	c.methodSets = nil
 	c.obligations = nil

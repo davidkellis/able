@@ -1,0 +1,24 @@
+package exec_12_31_await_diag
+
+import able.concurrency.{Channel}
+
+fn main() -> void {
+  task := spawn { 1 }
+  await([])
+  await(5)
+  await([1])
+  await([task, 1])
+  ## One value or a list: which of the two must be known.
+  either: Future i32 | Array (Future i32) := task
+  await(either)
+  maybe: ?Future i32 := task
+  await(maybe)
+  ## What a task gives can be an error, what a channel gives can be nil.
+  number: i32 := await(task)
+  orders: Channel String := Channel.new(1)
+  text: String := await([orders, orders])
+  print(`${number} ${text}`)
+  orders.await_receive({ value => value })
+  orders.try_send("x") { => "sent" }
+  5.await()
+}

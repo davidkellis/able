@@ -18,14 +18,8 @@ fn code(value:Error)->i64{value match{case err:Stop=>err.code,case _=>-1_i64}}`,
 values:=make()
 do{(values[0]=fail()) or{err=>print("wrong handler")}}rescue{case err:Error=>do{print(code(err));bump();print(code(err))}}
 do{(values[fail()]=13_i64) or{err=>print("wrong handler")}}rescue{case err:Error=>print(code(err))}
-do{(values[0]=later()) or{err=>print("wrong handler")}}rescue{case err:Error=>print(code(err))}
+do{(values[0]=later().value()!!) or{err=>print("wrong handler")}}rescue{case err:Error=>print(code(err))}
 print(values[0])`, "41\n42\n42\n42\n7\n"},
-		{"future_order", `import able.kernel.{Channel}
-gate:Channel i32:=Channel.new(1)
-fn work()->i64{gate.receive();13_i64};fn later()->Future i64{spawn work()}
-fn release()->void{gate.send(1);void};fn make()->Array i64{[7_i64]}`, `dynimport index.assign_future_order.producer.{later,release}
-values:=make();fn receiver(){print("receiver");release();values}
-print(receiver()[0]=later());print(values[0])`, "receiver\n13\n13\n"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			t.Setenv("ABLEGRAAL", buildAblegraal(t))

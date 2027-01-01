@@ -11,23 +11,23 @@ func TestKernelAwaitWrapperCallbackContext(t *testing.T) {
 	for _, tc := range []struct{ name, source, want string }{
 		{"string", `import able.kernel.{__able_channel_await_try_recv}
 fn receive_arm(h:i64,cb){__able_channel_await_try_recv(h,cb)}
-fn main(){h:=__able_channel_new(1);__able_channel_send(h,"word");task:=spawn {text:="prefix ";text=text+await [receive_arm(h,fn(v){v})];text};print(task.value());__able_channel_close(h)}`, "prefix word\n"},
+fn main(){h:=__able_channel_new(1);__able_channel_send(h,"word");task:=spawn {text:="prefix ";text=text+await([receive_arm(h,fn(v){v})]);text};print(task.value());__able_channel_close(h)}`, "prefix word\n"},
 		{"alias", `import able.kernel.{__able_channel_await_try_recv::ready}
 fn receive_arm(h:i64,cb){ready(h,cb)}
-fn main(){h:=__able_channel_new(1);__able_channel_send(h,7_i64);task:=spawn {await [receive_arm(h,fn(v){v match {case n:i64=>n+1_i64,case _=>-1_i64}})]};print(task.value());__able_channel_close(h)}`, "8\n"},
+fn main(){h:=__able_channel_new(1);__able_channel_send(h,7_i64);task:=spawn {await([receive_arm(h,fn(v){v match {case n:i64=>n+1_i64,case _=>-1_i64}})])};print(task.value());__able_channel_close(h)}`, "8\n"},
 		{"nominal", `import able.kernel.{__able_channel_await_try_recv}
 struct Box {value:i64}
 fn receive_arm(h:i64,cb){__able_channel_await_try_recv(h,cb)}
-fn main(){h:=__able_channel_new(1);original:=Box{value:11_i64};__able_channel_send(h,original);task:=spawn {box:=await [receive_arm(h,fn(v){v match {case b:Box=>b,case _=>Box{value:-1_i64}}})];box.value=13_i64};print(task.value());print(original.value);__able_channel_close(h)}`, "13\n13\n"},
+fn main(){h:=__able_channel_new(1);original:=Box{value:11_i64};__able_channel_send(h,original);task:=spawn {box:=await([receive_arm(h,fn(v){v match {case b:Box=>b,case _=>Box{value:-1_i64}}})]);box.value=13_i64};print(task.value());print(original.value);__able_channel_close(h)}`, "13\n13\n"},
 		{"closed", `import able.kernel.{__able_channel_await_try_recv}
 fn receive_arm(h:i64,cb){__able_channel_await_try_recv(h,cb)}
-fn main(){h:=__able_channel_new(1);__able_channel_close(h);task:=spawn {await [receive_arm(h,fn(v){v==nil})]};print(task.value())}`, "true\n"},
+fn main(){h:=__able_channel_new(1);__able_channel_close(h);task:=spawn {await([receive_arm(h,fn(v){v==nil})])};print(task.value())}`, "true\n"},
 		{"typed", `import able.kernel.{__able_channel_await_try_recv}
 fn receive_arm(h:i64,cb){__able_channel_await_try_recv(h,cb)}
-fn main(){h:=__able_channel_new(1);__able_channel_send(h,"typed");task:=spawn {await [receive_arm(h,fn(v:String)->String{v})]};print(task.value());__able_channel_close(h)}`, "typed\n"},
+fn main(){h:=__able_channel_new(1);__able_channel_send(h,"typed");task:=spawn {await([receive_arm(h,fn(v:String)->String{v})])};print(task.value());__able_channel_close(h)}`, "typed\n"},
 		{"typed_result", `import able.kernel.{__able_channel_await_try_recv}
 fn receive_arm(h:i64,cb){__able_channel_await_try_recv(h,cb)}
-fn main(){h:=__able_channel_new(1);__able_channel_send(h,"inferred");task:=spawn {await [receive_arm(h,fn(v:String){v})]};print(task.value());__able_channel_close(h)}`, "inferred\n"},
+fn main(){h:=__able_channel_new(1);__able_channel_send(h,"inferred");task:=spawn {await([receive_arm(h,fn(v:String){v})])};print(task.value());__able_channel_close(h)}`, "inferred\n"},
 	} {
 		for _, dynamic := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/dynamic=%t", tc.name, dynamic), func(t *testing.T) {
@@ -84,7 +84,7 @@ fn receive_arm(h:i64,cb){ready(h,cb)}`,
 		"main.able": `import collisions.helpers.{receive_arm}
 fn ready(h:i64,cb:fn(i64)->i64)->i64{cb(99_i64)}
 fn main(){h:=__able_channel_new(1);__able_channel_send(h,22_i64)
-task:=spawn {await [receive_arm(h,fn(v){v match {case n:i64=>n+1_i64,case _=>-1_i64}})]}
+task:=spawn {await([receive_arm(h,fn(v){v match {case n:i64=>n+1_i64,case _=>-1_i64}})])}
 print(task.value());__able_channel_close(h)}`,
 	})
 	runImplementationEntry(t, entry, "23\n")

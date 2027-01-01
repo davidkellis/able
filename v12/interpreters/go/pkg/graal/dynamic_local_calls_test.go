@@ -189,7 +189,7 @@ func TestDynamicLocalCallsNarrowOpenPrimitivePatterns(t *testing.T) {
  if [n:i64]:=[value] {print(n)} else {print("wrong")}
  value=text()
  if [n:i64]:=[value] {print("wrong")} else {print("miss")}
- value=later()
+ value=later().value()!!
  if [n:i64]:=[value] {print(n)} else {print("wrong")}`)
 	if got := runJar(t, graalJava(t), compileJar(t, "local_primitive_pattern.able", source)); got != "7\nmiss\n9\n" {
 		t.Fatalf("open primitive pattern: %q", got)

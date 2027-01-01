@@ -1,5 +1,6 @@
 package main
 
+import able.collections.array
 import able.concurrency.{Await, Channel}
 import able.kernel.{Awaitable, AwaitWaker, AwaitRegistration}
 
@@ -13,17 +14,71 @@ impl Awaitable R for Ready R {
   fn commit(self: Self) -> R { (self.run)() }
 }
 
-fn show(value: String | i32) -> String {
-  value match { case s: String => s, case n: i32 => `${n}` }
+fn show(value: String | ?i32) -> String {
+  value match { case s: String => s, case n: i32 => `${n}`, case nil => "closed" }
+}
+
+struct Lost { what: String }
+impl Error for Lost {
+  fn message(self: Self) -> String { `lost ${self.what}` }
+  fn cause(self: Self) -> ?Error { nil }
+}
+fn lose() -> i32 { raise Lost { what: "it" } }
+
+## What each operand gives: value() of a task, receive() of a channel.
+fn singles() -> void {
+  orders: Channel String := Channel.new(1)
+  orders.send("tea")
+  print(await(orders) or { "none" })
+  orders.close()
+  print(orders.await() or { "none" })
+  print(await(spawn { 5 })!!)
+  await(spawn { lose() }) match { case e: Error => print(e.message()), case n: i32 => print(n) }
+  print(await(Ready { run: { => 42 } }))
+  ## A channel goes before a list, though it is iterable: the next task, not
+  ## the result of one.
+  work: Channel (Future i32) := Channel.new(1)
+  work.send(spawn { 6 })
+  await(work) match { case task: Future i32 => print(await(task)!!), case nil => print("closed") }
+}
+
+fn lists() -> void {
+  orders: Channel String := Channel.new(1)
+  calls: Channel i32 := Channel.new(1)
+  print(show(await([orders, calls, Await.default({ => "idle" })])))
+  calls.send(7)
+  print(show(await([orders, calls])))
+  ## Only the winner's value is taken.
+  orders.send("first")
+  calls.send(8)
+  a := show(await([orders, calls]))
+  b := show(await([orders, calls]))
+  print([a, b].sorted().join(" "))
+  calls.close()
+  print(show(await([orders, calls])))
+  await([spawn { lose() }, orders]) match {
+    case e: Error => print(e.message()),
+    case text: String => print(text),
+    case _ => print("other")
+  }
+  print(await([spawn { 5 }, Await.sleep_ms(60000_i64, { => 0 })])!!)
+  same_type := [calls, calls]
+  print(await(same_type) == nil)
+  tasks := [spawn { 3 }, spawn { 3 }]
+  print(tasks.await()!!)
+  for result in tasks.map(await) { print(result!!) }
+  waiting: Array (Awaitable i32) := [Ready { run: { => 9 } }]
+  print(await(waiting))
+  print(await(waiting.lazy()))
+}
+
+fn own_name() -> void {
+  await := { text: String => `own ${text}` }
+  print(await("await"))
 }
 
 fn main() -> void {
-  channel: Channel i32 = Channel.new(1)
-  print(show(await [channel.await_receive({ v: ?i32 => "received" }), Await.default({ => 7 })]))
-  channel.send(1)
-  print(show(await [channel.await_receive({ v: ?i32 => "received" }), Await.default({ => 7 })]))
-  task := spawn do { 5 }
-  print(await [task, Await.sleep_ms(60000_i64, { => 0 })])
-  arm := Ready { run: { => 42 } }
-  print(await [arm])
+  singles()
+  lists()
+  own_name()
 }

@@ -66,7 +66,7 @@ public final class AwaitProtocol {
     // any protocol calls. Source mutations cannot reach this selection snapshot.
     public static Object chooseCollected(Arm[] arms) throws Throwable {
         if (arms.length == 0)
-            throw new KernelFailure("FutureError", "await requires at least one arm");
+            throw new KernelFailure("FutureError", "nothing to wait for: the list is empty");
         boolean[] defaults = new boolean[arms.length];
         int fallback = -1;
         for (int i = 0; i < arms.length; i++) {

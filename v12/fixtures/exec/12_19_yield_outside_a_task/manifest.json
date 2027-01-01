@@ -1,0 +1,11 @@
+{
+  "description": "future_yield() outside a task does nothing, future_cancelled() there is false",
+  "expect": {
+    "stdout": [
+      "main false",
+      "task false",
+      "false"
+    ],
+    "exit": 0
+  }
+}

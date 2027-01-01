@@ -50,4 +50,6 @@ func TestNativeReadOutcomeSharedAssignmentFixture(t *testing.T) {
 	runImplementationEntry(t, "../../../../fixtures/exec/11_02_native_index_assignment_results/main.able", "8\nindex 99 out of bounds for length 1\nrhs\nreceiver\nkey\n11\nrhs\nreceiver\nkey\nindex 99 out of bounds for length 1\n11\n")
 }
 
-func TestNativeReadOutcomeAssignmentHandlerGroupingSharedFixture(t *testing.T) {runImplementationEntry(t,"../../../../fixtures/exec/05_03_assignment_handler_grouping/main.able","41\nnil\n42\n8\n12\nindex 9 out of bounds for length 1\n8\n13\nindex 9 out of bounds for length 1\n8\n")}
+func TestNativeReadOutcomeAssignmentHandlerGroupingSharedFixture(t *testing.T) {
+	runImplementationEntry(t, "../../../../fixtures/exec/05_03_assignment_handler_grouping/main.able", "41\nnil\n42\n8\n12\nindex 9 out of bounds for length 1\n8\n13\nindex 9 out of bounds for length 1\n8\n")
+}

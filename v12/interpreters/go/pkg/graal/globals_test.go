@@ -47,7 +47,7 @@ value:i64 := 3
 result := start()
 task := spawn read()
 fn read()->i64 { value + 1 }
-fn start()->i64 { task := spawn read(); task }
+fn start()->i64 { task := spawn read(); task.value()!! }
 fn main() { print(result); print(task.value()); print(task.value()) }
 `, "4\n4\n4\n"},
 		{"patterns", `

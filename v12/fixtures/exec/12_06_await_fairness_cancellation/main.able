@@ -39,15 +39,15 @@ fn main() -> void {
 
   runner := spawn {
     trace := ""
-    trace = trace + await [await_recv(ch1, { v => v }), await_recv(ch2, { v => v })]
-    trace = trace + await [await_recv(ch1, { v => v }), await_recv(ch2, { v => v })]
-    trace = trace + await [await_recv(ch1, { v => v }), await_recv(ch2, { v => v })]
-    trace = trace + await [await_recv(ch1, { v => v }), await_recv(ch2, { v => v })]
+    trace = trace + await([await_recv(ch1, { v => v }), await_recv(ch2, { v => v })])
+    trace = trace + await([await_recv(ch1, { v => v }), await_recv(ch2, { v => v })])
+    trace = trace + await([await_recv(ch1, { v => v }), await_recv(ch2, { v => v })])
+    trace = trace + await([await_recv(ch1, { v => v }), await_recv(ch2, { v => v })])
     trace
   }
 
   default_runner := spawn {
-    await [Await.default({ => "idle" })]
+    await([Await.default({ => "idle" })])
   }
 
   future_flush()
@@ -60,7 +60,7 @@ fn main() -> void {
   hits := 0
   block_ch := make_channel(0)
   blocker := spawn {
-    await [await_recv(block_ch, { v => do { hits = hits + 1; v } })]
+    await([await_recv(block_ch, { v => do { hits = hits + 1; v } })])
   }
 
   future_flush()

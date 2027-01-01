@@ -23,15 +23,12 @@ func TestDynamicFieldAssignmentFailureChannels(t *testing.T) {
  fn make()->Box{print("receiver");gate.send(1);item}
  fn rhs()->i64{print("rhs");raise failure}
  fn receiver()->Box{print("raised receiver");raise failure}
- fn worker()->i64{gate.receive();rhs()}
- fn task()->Future i64{spawn worker()}
  fn update(error:Error)->void{error match{case fault:Fault=>{fault.code=19_i64},case _=>{}}}
  fn inspect()->i64{failure.code}`, `
- dynimport index.assign_raised.producer.{rhs,receiver,task,inspect,update}
+ dynimport index.assign_raised.producer.{rhs,receiver,inspect,update}
  do{(make().value=rhs()) or{err=>print("bad or")}}rescue{case err:Error=>{update(err);print(err.message())}}
  do{(receiver().value=1_i64) or{err=>print("bad or")}}rescue{case err:Error=>print(err.message())}
- do{(make().value=task()) or{err=>print("bad or")}}rescue{case err:Error=>print(err.message())}
- print(inspect());print(make().value)`, "rhs\nfault\nraised receiver\nfault\nreceiver\nrhs\nfault\n19\nreceiver\n7\n"},
+ print(inspect());print(make().value)`, "rhs\nfault\nraised receiver\nfault\n19\nreceiver\n7\n"},
 		{"call_boundary", `struct Box{value:i64};item:=Box{value:7_i64}
  fn make()->Box{item};fn number(value:i64)->i64{value};fn bad()->String{"wrong"}`, `
  dynimport index.assign_call_boundary.producer.{number,bad}

@@ -1,5 +1,5 @@
 {
-  "description": "stdlib concurrency utilities: atomics, WaitGroup, Semaphore, RwLock, Once/Lazy, Barrier, join_all, value_timeout and parallel_map agree across runtimes",
+  "description": "stdlib concurrency utilities: atomics, WaitGroup, Semaphore, RwLock, Once/Lazy, Barrier, await_all, value_timeout and parallel_map agree across runtimes",
   "expect": {
     "stdout": [
       "atomic 100 true false",

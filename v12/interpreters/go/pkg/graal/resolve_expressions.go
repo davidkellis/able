@@ -11,6 +11,10 @@ func (r *bindingResolver) expression(expression *ast.Expression) error {
 	}
 	switch n := (*expression).(type) {
 	case *ast.Identifier:
+		if n.Name == awaitName && r.builtinAwait() {
+			*expression = awaitFunctionValue(n)
+			return nil
+		}
 		*expression = resolvedID(n, r.lookup(n.Name))
 	case *ast.ImplicitMemberExpression:
 		member, err := r.implicitMember(n)
@@ -37,6 +41,19 @@ func (r *bindingResolver) expression(expression *ast.Expression) error {
 	case *ast.TypeCastExpression:
 		return r.expression(&n.Expression)
 	case *ast.FunctionCall:
+		if awaited := r.awaitCall(n); awaited != nil {
+			if err := r.expression(&awaited.Expression); err != nil {
+				return err
+			}
+			member, method := n.Callee.(*ast.MemberAccessExpression)
+			if !method {
+				*expression = awaited
+				return nil
+			}
+			member.Object = awaited.Expression
+			awaitMemberCalls[n] = awaited
+			return nil
+		}
 		for i, reference := range n.Using {
 			if local := r.lookup(reference.Name); local != "" {
 				n.Using[i] = resolvedID(reference, local)

@@ -59,7 +59,7 @@ func TestReservedKeywordsCannotNameFunctions(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer p.Close()
-	for _, keyword := range []string{"fn", "struct", "union", "interface", "impl", "methods", "type", "package", "import", "dynimport", "extern", "prelude", "private", "Self", "do", "return", "if", "elsif", "else", "or", "while", "loop", "for", "in", "match", "case", "as", "breakpoint", "break", "continue", "raise", "rescue", "ensure", "rethrow", "spawn", "await", "nil", "void", "true", "false", "where"} {
+	for _, keyword := range []string{"fn", "struct", "union", "interface", "impl", "methods", "type", "package", "import", "dynimport", "extern", "prelude", "private", "Self", "do", "return", "if", "elsif", "else", "or", "while", "loop", "for", "in", "match", "case", "as", "breakpoint", "break", "continue", "raise", "rescue", "ensure", "rethrow", "spawn", "nil", "void", "true", "false", "where"} {
 		if _, err := p.ParseModule([]byte("fn " + keyword + "(n:i64)->i64 {n}")); err == nil {
 			t.Errorf("reserved keyword %q accepted as a function name", keyword)
 		}

@@ -93,6 +93,7 @@ func registerBuiltins(env *Environment) {
 	env.Define("AwaitWaker", StructType{StructName: "AwaitWaker"})
 	env.Define("AwaitRegistration", StructType{StructName: "AwaitRegistration"})
 	env.Define("Awaitable", awaitableIface)
+	env.Define(awaitName, awaitFunction(awaitableIface))
 	env.Define("__able_await_default", FunctionType{
 		Params: []Type{callbackType},
 		Return: awaitableUnknown,

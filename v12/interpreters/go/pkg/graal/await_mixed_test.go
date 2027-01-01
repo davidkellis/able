@@ -15,12 +15,12 @@ impl Awaitable String for Ready {
 fn main() {
  gate:Channel String:=Channel.new(1)
  gate.send("payload")
- task:=spawn {await [gate.await_receive(fn(value:?String)->String {value match {case text:String=>text,case _=>"closed"}}),Await.default(fn()->String {"idle"})]}
+ task:=spawn {await([gate,Await.default(fn()->String {"idle"})]) or {"closed"}}
  print(task.value())
- next:=spawn {await [gate.await_receive(fn(value:?String)->String {"unexpected"}),Await.default(fn()->String {"idle"})]}
+ next:=spawn {await([gate,Await.default(fn()->String {"idle"})]) or {"closed"}}
  print(next.value())
  handle:=spawn {"future"}
- mixed:=spawn {await [handle,Ready {value:"source"}]}
+ mixed:=spawn {await([handle,Ready {value:"source"}])}
  print(mixed.value() match {case "future"=>true,case "source"=>true,case _=>false})
 }`})
 	runImplementationEntry(t, entry, "payload\nidle\ntrue\n")
@@ -30,13 +30,13 @@ func TestAwaitFutureArraysAndResultJoins(t *testing.T) {
 	source := `fn main() {
  a:=spawn {1_i32};b:=spawn {2_i32}
  values:Array (Future i32):=[a,b]
- task:=spawn {await values}
+ task:=spawn {await(values)}
  print(task.value() match {case 1_i32=>true,case 2_i32=>true,case _=>false})
  gate:Channel String:=Channel.new(1)
  gate.send("present")
- first:=spawn {await [gate.await_receive(fn(value:?String)->String {"present"}),Await.default(fn()->nil {nil})]}
+ first:=spawn {await([gate,Await.default(fn()->nil {nil})])}
  print(first.value() match {case text:String=>text,case _=>"absent"})
- second:=spawn {await [gate.await_receive(fn(value:?String)->String {"unexpected"}),Await.default(fn()->nil {nil})]}
+ second:=spawn {await([gate,Await.default(fn()->nil {nil})])}
  print(second.value() match {case text:String=>text,case _=>"absent"})
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "await_join.able", source)); got != "true\npresent\nabsent\n" {
@@ -47,8 +47,8 @@ func TestAwaitFutureArraysAndResultJoins(t *testing.T) {
 func TestAwaitUnbufferedNativeArmsRendezvous(t *testing.T) {
 	source := `fn main() {
  gate:Channel i32:=Channel.new(0)
- receiver:=spawn {await [gate.await_receive(fn(value:?i32)->String {value match {case 42_i32=>"received",case _=>"wrong"}})]}
- sender:=spawn {await [gate.await_send(42_i32,fn()->String {"sent"})]}
+ receiver:=spawn {await([gate]) match {case 42_i32=>"received",case _=>"wrong"}}
+ sender:=spawn {gate.send(42_i32);"sent"}
  print(sender.value());print(receiver.value())
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "await_rendezvous.able", source)); got != "sent\nreceived\n" {
@@ -57,26 +57,26 @@ func TestAwaitUnbufferedNativeArmsRendezvous(t *testing.T) {
 }
 
 func TestAwaitFirstClassNativeArmsUseCanonicalProtocol(t *testing.T) {
-	entry := writeReexportPackage(t, map[string]string{"main.able": `import able.kernel.{Awaitable,AwaitWaker,AwaitRegistration}
+	entry := writeReexportPackage(t, map[string]string{"main.able": `import able.kernel.{Awaitable,AwaitWaker,AwaitRegistration,__able_channel_await_try_recv,__able_channel_await_try_send}
 fn main() {
- gate:Channel i32:=Channel.new(0)
- receive:Awaitable String:=gate.await_receive(fn(value:?i32)->String {value match {case 42_i32=>"received",case _=>"wrong"}})
- send:Awaitable String:=gate.await_send(42_i32,fn()->String {"sent"})
+ gate:=__able_channel_new(0)
+ receive:Awaitable String:=__able_channel_await_try_recv(gate,fn(value:?i32)->String {value match {case 42_i32=>"received",case _=>"wrong"}})
+ send:Awaitable String:=__able_channel_await_try_send(gate,42_i32,fn()->String {"sent"})
  receivers:Array (Awaitable String):=[receive]
  senders:Array (Awaitable String):=[send]
- receiver:=spawn {await receivers}
- sender:=spawn {await senders}
+ receiver:=spawn {await(receivers)}
+ sender:=spawn {await(senders)}
  print(sender.value());print(receiver.value())
  mutex:=Mutex.new()
  lock:Awaitable String:=mutex.await_lock(fn()->String {"locked"})
- locker:=spawn {await [lock]}
+ locker:=spawn {await([lock])}
  print(locker.value());mutex.unlock()
 }`})
 	runImplementationEntry(t, entry, "sent\nreceived\nlocked\n")
 }
 
 func TestAwaitSourceWrapperCanWrapNativeWaker(t *testing.T) {
-	entry := writeReexportPackage(t, map[string]string{"main.able": `import able.kernel.{Awaitable,AwaitWaker,AwaitRegistration}
+	entry := writeReexportPackage(t, map[string]string{"main.able": `import able.kernel.{Awaitable,AwaitWaker,AwaitRegistration,__able_channel_await_try_recv,__able_channel_await_try_send}
 struct State {wakes:i32,cancelled:i32}
 struct Wrapped {arm:Awaitable String,state:State}
 impl Awaitable String for Wrapped {
@@ -88,13 +88,13 @@ impl Awaitable String for Wrapped {
  fn commit(self:Self)->String {self.arm.commit()}
 }
 fn main() {
- channel:Channel i32:=Channel.new(0)
+ channel:=__able_channel_new(0)
  state:=State {wakes:0_i32,cancelled:0_i32}
- receive:=channel.await_receive(fn(value:?i32)->String {value match {case 7_i32=>"wrapped",case _=>"wrong"}})
+ receive:=__able_channel_await_try_recv(channel,fn(value:?i32)->String {value match {case 7_i32=>"wrapped",case _=>"wrong"}})
  wrapped:=Wrapped {arm:receive,state:state}
- receiver:=spawn {await [wrapped]}
+ receiver:=spawn {await([wrapped])}
  future_flush()
- sender:=spawn {await [channel.await_send(7_i32,fn()->String {"sent"})]}
+ sender:=spawn {await([__able_channel_await_try_send(channel,7_i32,fn()->String {"sent"})])}
  print(sender.value());print(receiver.value());print(state.cancelled)
 }`})
 	runImplementationEntry(t, entry, "sent\nwrapped\n1\n")

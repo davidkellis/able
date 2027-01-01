@@ -5,7 +5,7 @@ import able.concurrency.{Await}
 fn main() -> void {
   result := "pending"
   handle := spawn {
-    result = await [Await.default({ => "idle" })]
+    result = await([Await.default({ => "idle" })])
     result
   }
   future_flush()

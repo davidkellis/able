@@ -1,10 +1,10 @@
 ch := __able_channel_new(0);
 hits := 0;
 runner := spawn {
-  result = await [__able_channel_await_try_send(ch, "payload", { => {
+  result = await([__able_channel_await_try_send(ch, "payload", { => {
     hits = hits + 1;
     "sent";
-  }})];
+  }})]);
   result;
 };
 future_flush();

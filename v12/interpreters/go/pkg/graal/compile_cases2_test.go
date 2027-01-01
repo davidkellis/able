@@ -232,11 +232,11 @@ fn seven() -> i64 { 7 }
 fn twenty() -> i64 { 20 }
 
 fn sleep_brief() -> i64 {
-  await [Await.sleep_ms(twenty(), fn() -> i64 { seven() })]
+  await([Await.sleep_ms(twenty(), fn() -> i64 { seven() })])
 }
 
 fn sleep_same() -> i64 {
-  await [Await.sleep(twenty(), fn() -> i64 { seven() })]
+  await([Await.sleep(twenty(), fn() -> i64 { seven() })])
 }
 
 fn main() {

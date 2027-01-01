@@ -2,6 +2,9 @@ package graal
 
 import "able/interpreter-go/pkg/ast"
 
+// receiveArm is the kind of an await arm that receives from a channel.
+const receiveArm = 2
+
 // awaitableOutput is R when typ is the kernel's `Awaitable R`.
 func awaitableOutput(typ valType) (valType, bool) {
 	if typ.kind != kindInterface || kernelHashScope == nil {
@@ -19,7 +22,7 @@ func futureIsAwaitable(got, want valType) bool {
 		return false
 	}
 	output, awaitable := awaitableOutput(want)
-	return awaitable && valueType(got.futureResult()).same(valueType(output))
+	return awaitable && futureValueType(got.futureResult()).same(output)
 }
 
 // emitFutureAwaitable wraps the handle on the stack as an await arm.
@@ -37,7 +40,10 @@ func (g *gen) emitFutureAwaitable(got, want valType, at ast.Node) error {
 		return err
 	}
 	handle := g.storeAwaitObject(got.class)
-	g.emitNativeAwaitFromSlot(handle, got)
+	g.emitNativeAwaitFromSlot(0, handle, got)
+	if err := g.emitAwaitResultAdapter(got, output, at); err != nil {
+		return err
+	}
 	arm := g.storeAwaitObject(awaitProtocolArmClass)
 	g.a.newObject(class)
 	g.a.dup()

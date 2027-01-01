@@ -24,7 +24,7 @@ func TestAwaitProtocolRuntime(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	output, err := exec.CommandContext(ctx, java, "-cp", jar+string(os.PathListSeparator)+dir, "AwaitProtocolCheck").CombinedOutput()
-	if err != nil || string(output) != "await protocol checks passed\n" {
+	if err != nil || string(output) != "await(protocol) checks passed\n" {
 		t.Fatalf("protocol: %v\n%s", err, output)
 	}
 }
@@ -114,7 +114,7 @@ public final class AwaitProtocolCheck {
     Arm failing=new Arm(false,false,0) {public Runnable register(Runnable waker) {throw original;}};
     try {choose(earlier,failing);throw new AssertionError("registration failure disappeared");}
     catch (RuntimeException error) {check(error==original && earlier.cancellations.get()==1,"cleanup hid original failure");}
-    System.out.println("await protocol checks passed");
+    System.out.println("await(protocol) checks passed");
   }
 }
 `

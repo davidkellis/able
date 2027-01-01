@@ -20,7 +20,6 @@
   "concurrency/fairness_future_round_robin": [],
   "concurrency/future_cancel_value": [],
   "concurrency/future_cancelled_helper": [],
-  "concurrency/future_cancelled_outside_error": [],
   "concurrency/future_cancel_nested": [],
   "concurrency/future_error_cause": [],
   "concurrency/future_executor_diagnostics": [],

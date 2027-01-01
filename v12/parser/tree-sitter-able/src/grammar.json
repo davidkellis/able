@@ -4479,23 +4479,6 @@
         ]
       }
     },
-    "await_expression": {
-      "type": "PREC_RIGHT",
-      "value": 16,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "await"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "postfix_expression"
-          }
-        ]
-      }
-    },
     "breakpoint_expression": {
       "type": "SEQ",
       "members": [
@@ -5947,10 +5930,6 @@
     "unary_expression": {
       "type": "CHOICE",
       "members": [
-        {
-          "type": "SYMBOL",
-          "name": "await_expression"
-        },
         {
           "type": "SYMBOL",
           "name": "spawn_expression"
@@ -10900,10 +10879,6 @@
       {
         "type": "STRING",
         "value": "spawn"
-      },
-      {
-        "type": "STRING",
-        "value": "await"
       },
       {
         "type": "STRING",

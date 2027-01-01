@@ -66,7 +66,7 @@ func TestAwaitPreservesFuturePayloadTypes(t *testing.T) {
   a:=spawn {"ready"}
   b:=spawn {true}
   c:=spawn {2.5_f64}
-  print(await [a]); print(await [b]); print(await [c])
+  print(await([a])); print(await([b])); print(await([c]))
 }`
 	if got := runJar(t, graalJava(t), compileJar(t, "await_types.able", source)); got != "ready\ntrue\n2.5\n" {
 		t.Fatalf("await payloads: %q", got)

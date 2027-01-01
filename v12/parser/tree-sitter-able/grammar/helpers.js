@@ -74,7 +74,6 @@ const KEYWORDS = [
   "ensure",
   "rethrow",
   "spawn",
-  "await",
   "as",
   "nil",
   "void",
@@ -87,7 +86,7 @@ const KEYWORDS = [
 // Keywords the spec reserves (§2). KEYWORDS adds contextual words. `fn` is left
 // out because function types read it as a type name: `fn(i32) -> i32`.
 const RESERVED_WORDS = KEYWORDS.filter(word => ![
-  "fn", "loop", "continue", "await", "where", "Iterator",
+  "fn", "loop", "continue", "where", "Iterator",
 ].includes(word));
 
 const ASSIGN_OPERATORS = [

@@ -21,7 +21,7 @@ func TestExplicitGenericParameterChoosesValueView(t *testing.T) {
 	source := `fn identity<T>(value:T)->T {value}
 fn main() {
   task:=spawn {7_i64}
-  print(identity<i64>(task))
+  print(identity<i64>(task.value()!!))
   alias:=identity<Future i64>(task)
   print(alias)
   print(alias.value())
