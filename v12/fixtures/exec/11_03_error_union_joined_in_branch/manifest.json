@@ -1,0 +1,19 @@
+{
+  "description": "A union that implements an interface as a whole still does so when a branch joins it with another type",
+  "expect": {
+    "stdout": [
+      "U",
+      "ok",
+      "U",
+      "U",
+      "ok",
+      "U",
+      "U",
+      "ok",
+      "AB",
+      "i32",
+      "nil"
+    ],
+    "exit": 0
+  }
+}
