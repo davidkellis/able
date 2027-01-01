@@ -1,0 +1,142 @@
+package clr
+
+// A table is an array of arrays, and a loop over one of its rows takes the row
+// out of it in every round: board.get(i)!!.get(j)!!. When the rule of views.go
+// says that it is the same row each time, and that its size and storage stay,
+// the loop can keep it like an array from outside.
+//
+// But the loop may never come to the row, or find that the table has none. So
+// the row is looked up before the loop without asking anything of it: where
+// there is none, the view is empty. The loop tests the index of the table
+// before it uses the row, as it is written, and ends there as the JVM's does.
+
+// row is where a view's array is before its loop.
+type row struct {
+	table, index *Value
+	tableSlot    int
+	indexSlot    int // -1 for a constant
+	constant     int64
+}
+
+// rowOf is how to find an array before a loop that takes it out of another one
+// inside; nil if that cannot be.
+func (b *Body) rowOf(l *Loop, v *Value) *row {
+	if v.Insn < 0 {
+		return nil
+	}
+	in := &b.Method.Code[v.Insn]
+	switch {
+	case in.Ref.Class == netArray && in.Ref.Name == "item":
+	case in.Op == opInvokeVirtual && arrayClass(in.Ref.Class) && (in.Ref.Name == "read_slot" || in.Ref.Name == "get"):
+	default:
+		return nil
+	}
+	takes := b.Values.Takes[v.Insn]
+	r := &row{table: Real(takes[0]), index: Real(takes[1]), indexSlot: -1}
+	if !arrayClass(classOf(r.table.Desc)) || !b.Values.outsideOf(l, r.table) {
+		return nil
+	}
+	if r.tableSlot = b.Values.place(l.Header, r.table); r.tableSlot < 0 {
+		return nil
+	}
+	if i := r.index; i.Insn >= 0 && b.Method.Code[i.Insn].Op == 0x85 { // given 64 bits in the loop
+		r.index = Real(b.Values.Takes[i.Insn][0])
+	}
+	if i := r.index; i.Insn >= 0 {
+		switch c := &b.Method.Code[i.Insn]; {
+		case c.Op >= 0x02 && c.Op <= 0x08:
+			r.constant = int64(c.Op) - 3
+			return r
+		case c.Op == 0x09 || c.Op == 0x0a:
+			r.constant = int64(c.Op) - 9
+			return r
+		case c.Op == 0x10 || c.Op == 0x11:
+			r.constant = int64(c.N)
+			return r
+		}
+	}
+	if r.indexSlot = b.Values.place(l.Header, r.index); r.indexSlot < 0 || !b.Values.outsideOf(l, r.index) {
+		return nil
+	}
+	return r
+}
+
+// slots are the variables that a view needs before its loop.
+func (w *view) slots() []int {
+	if w.row == nil {
+		return []int{w.slot}
+	}
+	if w.row.indexSlot < 0 {
+		return []int{w.row.tableSlot}
+	}
+	return []int{w.row.tableSlot, w.row.indexSlot}
+}
+
+// unread finds rows that only views use: the loop need not load them.
+func (pl *plan) unread(b *Body) {
+	rows := map[*Value]bool{}
+	for _, w := range pl.views {
+		if w.row != nil && b.Method.Code[w.array.Insn].Ref.Class == netArray {
+			rows[w.array] = true
+		}
+	}
+	if len(rows) == 0 {
+		return
+	}
+	for k, takes := range b.Values.Takes {
+		switch op := b.Method.Code[k].Op; {
+		case op >= opIload && op <= opAload, op == opCheckcast:
+			continue
+		}
+		for i, v := range takes {
+			if w := pl.at[k]; i > 0 || w == nil || w.array != Real(v) || w.row == nil {
+				delete(rows, Real(v))
+			}
+		}
+	}
+	for _, c := range b.Values.joins {
+		if Real(c) == c {
+			for _, v := range c.In {
+				delete(rows, Real(v))
+			}
+		}
+	}
+	pl.idle = map[int]bool{}
+	for v := range rows {
+		pl.idle[v.Insn] = true
+	}
+}
+
+// enterRow makes the view of a row before its loop.
+func (e *emitter) enterRow(w *view) {
+	r := w.row
+	table, typ := e.l.table.class(classOf(r.table.Desc)), e.l.table.class(w.class)
+	none, done := e.label(), e.label()
+	index := item{typ: "i4", n: r.constant}
+	if r.indexSlot >= 0 {
+		index = item{typ: e.slots[r.indexSlot], form: inSlot, n: int64(r.indexSlot)}
+	}
+	e.push(item{typ: e.slots[r.tableSlot], form: inSlot, n: int64(r.tableSlot)}, table)
+	e.putLocal("ldloca", "count", "i4")
+	e.callRuntime(table, "view", true, []string{table, "&i4"})
+	e.putLocal("stloc", viewKey(w, "table"), "&"+element(table))
+	e.push(index, "")
+	e.putLocal("ldloc", "count", "i4")
+	if index.typ == "i8" {
+		e.put("conv.u8", "")
+	}
+	e.put("bge.un", none)
+	e.putLocal("ldloc", viewKey(w, "table"), "&"+element(table))
+	e.push(index, "")
+	e.put("conv.u", "")
+	e.put("sizeof", element(table))
+	e.put("mul", "")
+	e.put("add", "")
+	e.put("ldobj", element(table))
+	e.put("br", done)
+	e.put(":", none)
+	e.put("ldnull", "")
+	e.put(":", done)
+	e.putLocal("stloc", viewKey(w, "array"), typ)
+	e.look(w) // empty for null
+}

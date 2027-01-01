@@ -10,6 +10,7 @@ type view struct {
 	array *Value
 	class string // of the array
 	slot  int    // where the array is when the loop is entered
+	row   *row   // where to find it then, if it is in a table (rows.go)
 	wide  bool   // an i64 index is compared with its size
 	fixed bool   // the loop never looks at the array again
 }
@@ -21,6 +22,7 @@ type plan struct {
 	entry map[int][]*view  // by header
 	probe map[int]int      // by instruction: the test that looks at an array for it (probe.go)
 	again map[int][]string // instructions behind which arrays of these classes are looked at again
+	idle  map[int]bool     // rows that need not be loaded: only views use them
 	// By facts.go:
 	inside map[int]bool // uses whose index is known to be inside
 	known  map[int]bool // branches with one way only: whether they are taken
@@ -44,13 +46,18 @@ func (p *Program) arrays(b *Body) *plan {
 	}
 	views := map[key]*view{}
 	slots := map[key]int{}
+	rows := map[key]*row{}
 	usable := func(l *Loop, v *Value) int {
 		k := key{l, v}
 		slot, ok := slots[k]
 		if !ok {
 			slot = -1
-			if b.Values.outsideOf(l, v) && checks[l].why(v) == "" {
-				slot = b.Values.place(l.Header, v)
+			if checks[l].why(v) == "" {
+				if b.Values.outsideOf(l, v) {
+					slot = b.Values.place(l.Header, v)
+				} else if r := b.rowOf(l, v); r != nil {
+					slot, rows[k] = r.tableSlot, r
+				}
 			}
 			slots[k] = slot
 		}
@@ -78,7 +85,7 @@ func (p *Program) arrays(b *Body) *plan {
 		vk := key{best, v}
 		w := views[vk]
 		if w == nil {
-			w = &view{id: len(pl.views), loop: best, array: v, class: class, slot: slots[vk]}
+			w = &view{id: len(pl.views), loop: best, array: v, class: class, slot: slots[vk], row: rows[vk]}
 			views[vk] = w
 			pl.views = append(pl.views, w)
 			pl.entry[best.Header] = append(pl.entry[best.Header], w)
@@ -89,6 +96,7 @@ func (p *Program) arrays(b *Body) *plan {
 		return pl
 	}
 	pl.share(p, b)
+	pl.unread(b)
 	for k := range b.Method.Code {
 		if block := f.Blocks[f.Of[k]]; block.order < 0 || pl.at[k] != nil {
 			continue // a use of a view looks again itself
@@ -180,7 +188,9 @@ func (b *Body) live(pl *plan) []map[int]bool {
 				b.liveBefore(now, k, in)
 			}
 			for _, w := range pl.entry[i] {
-				now[w.slot] = true
+				for _, slot := range w.slots() {
+					now[slot] = true
+				}
 			}
 			if len(now) != len(in[i]) {
 				in[i], changed = now, true

@@ -144,7 +144,7 @@ method C:x static show void r8
 // them, and main ends.
 func TestProgramsOnNet(t *testing.T) {
 	tools := toolchain(t)
-	for _, name := range []string{"arrays", "numbers", "views", "chars", "unions", "ranges", "products", "bigints", "paths", "trick", "endless", "thousand", "errors/caused", "errors/divides",
+	for _, name := range []string{"arrays", "numbers", "views", "chars", "unions", "ranges", "rows", "products", "bigints", "paths", "trick", "endless", "thousand", "errors/caused", "errors/divides",
 		"errors/index", "errors/passes", "errors/returned", "errors/status", "errors/tasks"} {
 		t.Run(name, func(t *testing.T) {
 			source := testdata(t, name+".able")

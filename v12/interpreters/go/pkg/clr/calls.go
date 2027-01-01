@@ -466,6 +466,10 @@ func (e *emitter) arrayOperation(k int, in *Insn, args []item) {
 		e.compare(index, size, kind, true, 0)
 		e.stack[len(e.stack)-1].outside = true // true if the index is not less
 	case "item":
+		if e.plan.idle[k] {
+			e.have(item{typ: stackType(elem), null: true})
+			return
+		}
 		read()
 		e.made(stackType(elem))
 	case "put":

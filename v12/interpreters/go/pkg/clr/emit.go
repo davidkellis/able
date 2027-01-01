@@ -334,6 +334,10 @@ func (e *emitter) edge(to int) {
 
 // enter makes a view before its loop.
 func (e *emitter) enter(w *view) {
+	if w.row != nil {
+		e.enterRow(w)
+		return
+	}
 	typ := e.l.table.class(w.class)
 	e.push(item{typ: e.slots[w.slot], form: inSlot, n: int64(w.slot)}, typ)
 	e.putLocal("stloc", viewKey(w, "array"), typ)
