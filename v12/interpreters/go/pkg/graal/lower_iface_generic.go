@@ -297,19 +297,14 @@ func assignableType(got, want valType, structs map[string]*structLayout) bool {
 		if got.kind == kindResult {
 			failure = errorType()
 		}
-		return assignableType(*got.elem, want, structs) && assignableType(failure, want, structs)
+		return assignableType(*got.elem, want, structs) && assignableType(failure, want, structs) || unionViewOf(got, want, structs)
 	}
 	if got.kind == kindUnion && !got.same(want) {
 		for _, layout := range allUnions {
 			if layout.className == got.class {
 				for _, variant := range layout.variants {
 					if !assignableType(variant, want, structs) {
-						// The union may have an implementation of its own.
-						view := want
-						if (want.kind == kindOption || want.kind == kindResult) && want.elem != nil {
-							view = *want.elem
-						}
-						return view.kind == kindInterface && typeImplementsClass(got, view.class, structs)
+						return unionViewOf(got, want, structs)
 					}
 				}
 				return true
@@ -332,6 +327,15 @@ func assignableType(got, want valType, structs map[string]*structLayout) bool {
 		return unionVariantTag(want, got, structs) >= 0
 	}
 	return want.kind == kindInterface && typeImplementsClass(got, want.class, structs)
+}
+
+// unionViewOf reports a union that converts to the interface in want through
+// an implementation of its own (spec 10.2.5).
+func unionViewOf(union, want valType, structs map[string]*structLayout) bool {
+	if (want.kind == kindOption || want.kind == kindResult) && want.elem != nil {
+		want = *want.elem
+	}
+	return want.kind == kindInterface && typeImplementsClass(union, want.class, structs)
 }
 
 // outcomeMemberAssignable checks the success member of `!T` or `?T`. Only an
