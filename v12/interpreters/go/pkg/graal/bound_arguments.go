@@ -101,10 +101,21 @@ func (g *gen) bindThroughBound(tmpl *fnSig, args []ast.Expression, constraint *a
 func (g *gen) literalsFit(tmpl *fnSig, args []ast.Expression, bound, found map[string]valType) bool {
 	decided := false
 	for i, arg := range args {
-		if i >= len(tmpl.fn.Params) || !openCollection(arg) && !untypedNumber(arg) {
+		if i >= len(tmpl.fn.Params) {
 			continue
 		}
-		name, _ := typeNameOf(paramTypeExpr(tmpl.fn.Params[i]))
+		param := paramTypeExpr(tmpl.fn.Params[i])
+		if lambda, ok := arg.(*ast.LambdaExpression); ok && lambda.ReturnType == nil {
+			if function, callable := param.(*ast.FunctionTypeExpression); callable { // `{ => [3] }`
+				if result := resultExpression(lambda.Body); result != nil && openCollection(result) {
+					arg, param = result, function.ReturnType
+				}
+			}
+		}
+		if !openCollection(arg) && !untypedNumber(arg) {
+			continue
+		}
+		name, _ := typeNameOf(param)
 		want, ok := found[name]
 		if _, known := bound[name]; !ok || known {
 			continue

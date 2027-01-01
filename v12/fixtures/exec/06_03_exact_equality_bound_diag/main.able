@@ -1,0 +1,14 @@
+## `==` converts an operand; a bound does not. f64 implements `PartialEq f64`
+## only, so no f32 stands beside it in a generic function (spec 6.3.3, 7.1.4).
+import able.collections.array
+
+fn eqs<T, U>(x: T, y: U) -> bool where T: PartialEq U { x == y }
+fn has<T, U>(items: Array T, wanted: U) -> bool where T: PartialEq U { items.any { item => item == wanted } }
+
+fn main() -> void {
+  print(1.5 == 1.5_f32)
+  print(eqs(1_i64, 1))
+  print(eqs(1.5, 1.5_f32))
+  print(eqs(1_i64, 1_i32))
+  print(has([1.5], 1.5_f32))
+}

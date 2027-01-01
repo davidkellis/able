@@ -1,0 +1,10 @@
+{
+  "description": "A float or integer that == would convert does not satisfy a PartialEq bound.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_03_exact_equality_bound_diag/main.able:11:9 typechecker: fn eqs constraint on T is not satisfied: f64 does not implement PartialEq f32: impl PartialEq f64 for f64: interface arguments do not match expected PartialEq f32",
+      "typechecker: v12/fixtures/exec/06_03_exact_equality_bound_diag/main.able:12:9 typechecker: fn eqs constraint on T is not satisfied: i64 does not implement PartialEq i32",
+      "typechecker: v12/fixtures/exec/06_03_exact_equality_bound_diag/main.able:13:9 typechecker: fn has constraint on T is not satisfied: f64 does not implement PartialEq f32: impl PartialEq f64 for f64: interface arguments do not match expected PartialEq f32"
+    ]
+  }
+}

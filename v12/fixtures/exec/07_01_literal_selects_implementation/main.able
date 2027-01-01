@@ -16,10 +16,16 @@ impl Codec i64 for Numbers { fn encode(self: Self, v: i64) -> String { `i64 ${v}
 fn put<C, V>(codec: C, v: V) -> String where C: Codec V { codec.encode(v) }
 fn write<V, C: Codec V>(v: V, codec: C) -> String { codec.encode(v) }
 
+fn made<C: Codec V, V>(make: () -> V, codec: C) -> String { codec.encode(make()) }
+
 fn main() {
   print(put(Text {}, [1, 2]))
   print(put(Text {}, "x"))
   print(write([5000000000], Text {}))
   print(put(Numbers {}, 300))
   print(write(3_u8, Numbers {}))
+  ## What a lambda returns selects too.
+  print(made({ => [3] }, Text {}))
+  print(made({ => do { [4, 5] } }, Text {}))
+  print(made({ => "y" }, Text {}))
 }

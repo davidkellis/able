@@ -319,7 +319,8 @@ func implementsIntrinsicInterface(subject Type, interfaceName string, args []Typ
 		if rhs == nil || isUnknownType(rhs) || isTypeParameter(rhs) {
 			return true
 		}
-		return typeAssignable(rhs, subject)
+		// An argument of an interface is exact: f64 is no `PartialEq f32`.
+		return typeAssignable(rhs, subject) && (isPendingIntegerLiteral(rhs) || !otherNumericType(rhs, subject))
 	}
 	switch interfaceName {
 	case "Awaitable":
