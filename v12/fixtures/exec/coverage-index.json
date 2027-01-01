@@ -1504,5 +1504,10 @@
   {"id": "exec/13_04_dynimport_reexports", "status": "seeded", "spec_sections": ["13.4"], "focus": "dynimport finds the names that a package re-exports and refuses private ones"},
   {"id": "exec/13_04_export_conflict_diag", "status": "seeded", "spec_sections": ["13.4"], "focus": "A name exported with two definitions is refused at the second export"},
   {"id": "exec/13_04_loaded_array_as_interface", "status": "seeded", "spec_sections": ["13.4"], "focus": "loaded code takes an array as an interface and matches it as an array type"},
-  {"id": "exec/14_01_02_second_implementation_for_a_primitive_diag", "status": "seeded", "spec_sections": ["14.1.2"], "focus": "A second unnamed implementation for a primitive is refused"}
+  {"id": "exec/14_01_02_second_implementation_for_a_primitive_diag", "status": "seeded", "spec_sections": ["14.1.2"], "focus": "A second unnamed implementation for a primitive is refused"},
+  {"id": "exec/05_02_05_array_pattern_of_open_values", "status": "seeded", "spec_sections": ["5.2.5"], "focus": "An array pattern on an interface value, an Error, a type parameter or a value of loaded code is tested when the code runs"},
+  {"id": "exec/06_03_messages_give_the_remedy_diag", "status": "seeded", "spec_sections": ["6.3"], "focus": "Messages about common mistakes say what to write instead: a text with values in it, an error to handle first, the sorted copy, the library's name of a method"},
+  {"id": "exec/06_09_line_continues_in_brackets", "status": "seeded", "spec_sections": ["6.9"], "focus": "Lines that continue an expression: else, elsif, or, match, operators and members, inside brackets and below comments; .~x starts a value."},
+  {"id": "exec/07_03_lambda_context_in_generic_code", "status": "seeded", "spec_sections": ["7.3"], "focus": "A lambda in a struct literal takes the type of its field inside generic code, and nil fixes the T of !T"},
+  {"id": "exec/07_06_placeholder_for_apply_bound", "status": "seeded", "spec_sections": ["7.6"], "focus": "A parameter with the bound Apply expects a function, so a placeholder in its argument makes that argument a function"}
 ]
