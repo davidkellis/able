@@ -148,6 +148,9 @@ func (c *Checker) checkBinaryOperator(expr *ast.BinaryExpression, leftType, righ
 		if taskDiags := c.taskOperands(expr, leftType, rightType); len(taskDiags) != 0 {
 			return taskDiags, UnknownType{}
 		}
+		if note := placeholderCallNote(expr.Left) + placeholderCallNote(expr.Right); note != "" && len(diags) != 0 {
+			diags[0].Message += note
+		}
 	}
 	return diags, result
 }

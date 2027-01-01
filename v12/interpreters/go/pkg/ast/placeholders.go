@@ -40,6 +40,18 @@ func PlaceholderCallableArguments(expr Expression) []Expression {
 // a call whose placeholders are only in its callee leaves the callee as the
 // lambda (`(@ > 2)(x)`) unless the callee is a member chain on `@`.
 func PlaceholderLambdaArity(expr Expression) (int, bool, error) {
+	return placeholderLambdaArity(expr, placeholderAnalyzer{})
+}
+
+// PlaceholderFunctionArity is PlaceholderLambdaArity for an expression whose
+// position expects a function: that makes it the smallest one that does, so the
+// placeholders of nested calls are its parameters too
+// (`ps.map(@.name()!!)` is `{ x => x.name()!! }`).
+func PlaceholderFunctionArity(expr Expression) (int, bool, error) {
+	return placeholderLambdaArity(expr, placeholderAnalyzer{nested: true})
+}
+
+func placeholderLambdaArity(expr Expression, analyzer placeholderAnalyzer) (int, bool, error) {
 	if expr == nil {
 		return 0, false, nil
 	}
@@ -51,11 +63,10 @@ func PlaceholderLambdaArity(expr Expression) (int, bool, error) {
 			return 0, false, nil
 		}
 	case *FunctionCall:
-		if placeholderCalleeOnly(n) {
+		if placeholderCalleeOnly(n) && !(analyzer.nested && MemberChain(n.Callee)) {
 			return 0, false, nil
 		}
 	}
-	analyzer := placeholderAnalyzer{}
 	if err := analyzer.visitExpression(expr, true); err != nil {
 		return 0, false, err
 	}
@@ -95,6 +106,16 @@ func placeholderCalleeOnly(call *FunctionCall) bool {
 		}
 	}
 	return true
+}
+
+// MemberChain reports a callee that reads something of a value: that value
+// expects no function, unlike the callee of `(@ + 1)(x)`.
+func MemberChain(callee Expression) bool {
+	switch callee.(type) {
+	case *MemberAccessExpression, *IndexExpression:
+		return true
+	}
+	return false
 }
 
 // ContainsPlaceholder reports a placeholder anywhere in expr outside explicit
@@ -219,6 +240,7 @@ func statementContainsPlaceholder(stmt Statement) bool {
 }
 
 type placeholderAnalyzer struct {
+	nested         bool // nested calls have no boundary of their own
 	highest        int
 	hasPlaceholder bool
 	found          []*PlaceholderExpression
@@ -257,7 +279,7 @@ func (p *placeholderAnalyzer) visitExpression(expr Expression, root bool) error 
 	case *UnwrapExpression:
 		return p.visitExpression(e.Expression, false)
 	case *FunctionCall:
-		if !root {
+		if !root && !p.nested || p.nested && placeholderCalleeOnly(e) && !MemberChain(e.Callee) {
 			return nil
 		}
 		if err := p.visitExpression(e.Callee, false); err != nil {

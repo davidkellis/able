@@ -1,0 +1,20 @@
+package exec_10_02_05_named_union_is_its_own_type
+
+## Spec 10.2.5: a named union and the same members written out are two types,
+## each with an implementation of its own.
+
+interface Tag for Self { fn tag(self: Self) -> String }
+
+union N = i32 | String
+impl Tag for N { fn tag(self: Self) -> String { "named" } }
+impl Tag for i32 | String { fn tag(self: Self) -> String { "written out" } }
+
+fn show(t: Tag) -> String { t.tag() }
+fn show_all<T: Tag>(ts: Array T) -> String { ts[0]!!.tag() }
+
+fn main() -> void {
+  n: N := 3
+  w: i32 | String := 3
+  print(`${n.tag()}, ${show(n)}, ${show_all([n])}`)
+  print(`${w.tag()}, ${show(w)}, ${show_all([w])}`)
+}

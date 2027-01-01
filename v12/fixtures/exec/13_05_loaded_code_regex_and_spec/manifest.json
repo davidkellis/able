@@ -1,0 +1,4 @@
+{
+  "description": "able.text.regex and able.spec compile as packages of loaded code",
+  "expect": { "stdout": ["cxt", "[a, b, c]", "passed", "expected values to be equal"] }
+}

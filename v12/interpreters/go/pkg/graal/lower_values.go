@@ -415,9 +415,9 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 		}
 		return plan.family.typ, nil
 	case *ast.PropagationExpression:
-		return g.outcomeOperandSuccessType(n.Expression)
+		return g.outcomeOperandSuccessType(n, n.Expression)
 	case *ast.UnwrapExpression:
-		return g.outcomeOperandSuccessType(n.Expression)
+		return g.outcomeOperandSuccessType(n, n.Expression)
 	case *ast.OrElseExpression:
 		return g.orValueType(n)
 	case *ast.RescueExpression:

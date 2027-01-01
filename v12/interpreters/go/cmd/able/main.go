@@ -142,6 +142,9 @@ func run(args []string) int {
 	case "cache":
 		return runCache(remaining[1:])
 	default:
+		if unknownCommand(remaining[0]) {
+			return 1
+		}
 		return runEntry(remaining, execMode)
 	}
 }

@@ -1,0 +1,12 @@
+package exec_07_06_placeholder_interpolation_argument
+
+## The smallest enclosing expression that expects a function is the placeholder
+## lambda (spec 7.6.3). In run(`<${f(@)}>`) that is the argument of run: the
+## interpolation becomes `{ x => `<${f(x)}>` }`.
+
+fn f(x: i32) -> String { `f(${x})` }
+fn run(h: i32 -> String) -> String { h(3) }
+
+fn main() {
+  print(run(`<${f(@)}>`))
+}

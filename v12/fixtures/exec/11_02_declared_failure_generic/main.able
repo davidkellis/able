@@ -1,0 +1,125 @@
+package main
+
+## In generic code the declaration says what `!`, `!!`, `or` and `match` take for
+## a failure: a nil that T brings is a value of `!T`.
+
+import able.core.errors.{UnwrapError}
+
+struct Bad {}
+impl Error for Bad { fn message(self: Self) -> String { "bad" } }
+
+fn none() -> !(?i64) { nil }
+fn some() -> !(?i64) { 7 }
+fn fail() -> !(?i64) { Bad {} }
+
+fn show(x: !(?i64)) -> String {
+  x match {
+    case nil => "nil",
+    case n: i64 => `${n}`,
+    case e: Error => e.message()
+  }
+}
+
+fn pass<T>(f: () -> !T) -> !T {
+  v := f()!
+  print("got a value")
+  v
+}
+
+## The result has no place for a nil, and needs none.
+fn describe<T>(f: () -> !T) -> !String {
+  v := f()!
+  `value ${v match { case nil => "nil", case _ => "there" }}`
+}
+
+fn inferred<T>(f: () -> !T) { [f()!] }
+
+fn force<T>(f: () -> !T) -> T { f()!! }
+fn orelse<T>(x: !T, other: T) -> T { x or { other } }
+fn reason<T>(x: !T) -> String {
+  x or { e => return e.message() }
+  "fine"
+}
+fn look<T>(x: !T) -> String {
+  x match {
+    case e: Error => e.message(),
+    case _: T => "value"
+  }
+}
+
+## The other way round: an error that T brings is a value of `?T`.
+fn first<T>(x: ?T, other: T) -> T { x or { other } }
+fn present<T>(x: ?T) -> ?bool {
+  x!
+  true
+}
+
+## Only T: either one is a failure.
+fn bare<T>(x: T, other: T) -> T { x or { other } }
+
+struct Source T { make: () -> !T }
+methods Source T {
+  fn collect(self: Self, n: i32) -> !(Array T) {
+    found: Array T := []
+    for _ in 1..n { found.push((self.make)()!) }
+    found
+  }
+  fn lazily(self: Self) -> (() -> !(Array T)) { { => [(self.make)()!] } }
+}
+
+union Answer T = Error | T
+fn answered<T>(x: Answer T) -> !(Array T) { [x!] }
+
+fn main() {
+  print(show(pass(none)))
+  print(show(pass(some)))
+  print(show(pass(fail)))
+
+  print(describe(none)!!)
+  print(describe(some)!!)
+  print(describe(fail) or { e => e.message() })
+  print(inferred(none)!!.len())
+
+  print(force(none))
+  print(force(some))
+  print(force(fail) rescue { case e: Error => e.message() })
+
+  five: ?i64 := 5
+  print(orelse<?i64>(none(), five))
+  print(orelse<?i64>(fail(), five))
+  print(reason<?i64>(none()))
+  print(reason<?i64>(fail()))
+  print(look<?i64>(none()))
+  print(look<?i64>(fail()))
+
+  bad: !i64 := Bad {}
+  print(first<!i64>(bad, 1) match { case n: i64 => `${n}`, case e: Error => e.message() })
+  print(first<!i64>(nil, 1) match { case n: i64 => `${n}`, case e: Error => e.message() })
+  print(present<!i64>(bad))
+  print(present<!i64>(nil))
+  print(bare<?i64>(nil, five))
+
+  source := Source { make: none }
+  print(source.collect(3)!!.len())
+  print(source.lazily()()!!.len())
+  print(Source { make: fail }.collect(3) match { case e: Error => e.message(), case xs: Array (?i64) => `${xs.len()}` })
+  print(answered<?i64>(nil)!!.len())
+
+  ## Code compiled at run time follows the same rule.
+  loaded := dyn.def_package("loaded.maybe")!!
+  loaded.def(`
+fn after<T>(f: () -> !T) -> !String {
+  v := f()!
+  \`value \${v match { case nil => "nil", case _ => "there" }}\`
+}
+fn force<T>(f: () -> !T) -> T { f()!! }
+fn orelse<T>(x: !T, other: T) -> T { x or { other } }
+fn none() -> !(?i64) { nil }
+fn summary() -> String {
+  five: ?i64 := 5
+  \`\${after(none)} \${force(none)} \${orelse<?i64>(none(), five)}\`
+}
+`)!!
+  dynimport loaded.maybe.{summary}
+  print(summary())
+}

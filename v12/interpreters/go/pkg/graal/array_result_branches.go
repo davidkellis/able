@@ -62,7 +62,7 @@ func (g *gen) emitDiscardedCall(call *ast.FunctionCall) (bool, error) {
 		g.a.gotoLabel(done)
 		return nil
 	}
-	prefix, err := g.dispatchProduced(sink, typ, drop, drop)
+	prefix, err := g.dispatchProduced(sink, typ, everyFailure, drop, drop)
 	g.a.setStack(prefix)
 	g.a.label(done)
 	return true, err

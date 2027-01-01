@@ -11,11 +11,7 @@ import (
 // returns the function type with the body's result. The check is speculative:
 // the lowering rewrites the lambda itself, so nothing is recorded on the nodes.
 func (c *Checker) checkPlaceholderBody(env *Environment, expr ast.Expression, want FunctionType) ([]Diagnostic, FunctionType) {
-	switch expr.(type) {
-	case *ast.OrElseExpression, *ast.IfExpression, *ast.MatchExpression, *ast.RescueExpression,
-		*ast.EnsureExpression, *ast.BlockExpression, *ast.LoopExpression:
-		// A branch in the position of a function may be the lambda instead
-		// (`maybe or { @ + 1 }`), which the lowering decides.
+	if branchMayBeLambda(expr) {
 		return nil, want
 	}
 	for _, param := range want.Params {
@@ -28,20 +24,25 @@ func (c *Checker) checkPlaceholderBody(env *Environment, expr ast.Expression, wa
 	for placeholder, typ := range c.placeholderTypes {
 		owned[placeholder] = typ
 	}
-	for _, placeholder := range ast.VisiblePlaceholders(expr) {
+	spec := c.speculativeChecker()
+	spec.placeholderTypes = owned
+	saved := saveCallAnnotations(expr)
+	defer saved.restore()
+	outside := false
+	spec.boundNestedPlaceholders(env, expr, func(placeholder *ast.PlaceholderExpression) {
 		index := 1
 		if placeholder.Index != nil {
 			index = *placeholder.Index
 		}
 		if index < 1 || index > len(want.Params) {
-			return nil, want
+			outside = true
+			return
 		}
 		owned[placeholder] = want.Params[index-1]
+	})
+	if outside {
+		return nil, want
 	}
-	spec := c.speculativeChecker()
-	spec.placeholderTypes = owned
-	saved := saveCallAnnotations(expr)
-	defer saved.restore()
 
 	params := make([]*ast.FunctionParameter, len(want.Params))
 	for i := range params {
@@ -81,10 +82,31 @@ func (c *Checker) placeholderOwned(expr ast.Expression) bool {
 	if len(c.placeholderTypes) == 0 {
 		return false
 	}
-	for _, placeholder := range ast.VisiblePlaceholders(expr) {
-		if _, ok := c.placeholderTypes[placeholder]; ok {
-			return true
+	owned := false
+	ast.Walk(expr, func(node ast.Node) bool {
+		placeholder, ok := node.(*ast.PlaceholderExpression)
+		if ok {
+			_, ok = c.placeholderTypes[placeholder]
 		}
+		owned = owned || ok
+		return !owned
+	})
+	return owned
+}
+
+// branchMayBeLambda reports a form whose inspected value has no placeholder: a
+// branch in the position of a function may be the lambda instead
+// (`maybe or { @ + 1 }`), which the lowering decides.
+func branchMayBeLambda(expr ast.Expression) bool {
+	switch n := expr.(type) {
+	case *ast.OrElseExpression:
+		return !ast.ContainsPlaceholder(n.Expression)
+	case *ast.MatchExpression:
+		return !ast.ContainsPlaceholder(n.Subject)
+	case *ast.RescueExpression:
+		return !ast.ContainsPlaceholder(n.MonitoredExpression)
+	case *ast.IfExpression, *ast.EnsureExpression, *ast.BlockExpression, *ast.LoopExpression:
+		return true
 	}
 	return false
 }

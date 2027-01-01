@@ -1,0 +1,4 @@
+{
+  "description": "A named union and the same members written out each use their own implementation",
+  "expect": { "stdout": ["named, named, named", "written out, written out, written out"] }
+}

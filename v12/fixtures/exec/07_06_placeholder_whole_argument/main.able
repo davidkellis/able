@@ -1,0 +1,59 @@
+import able.collections.array
+import able.text.string
+
+## Where a function is expected, the whole expression is the lambda, with the
+## calls on `@` inside it (spec 7.6.3).
+
+struct Item { n: i32 }
+methods Item {
+  fn twice(self: Self) -> i32 { self.n * 2 }
+  fn checked(self: Self) -> !i32 { self.n }
+  fn parts(self: Self) -> Array i32 { [self.n, 7] }
+  fn apply_to(self: Self, f: i32 -> i32) -> i32 { f(self.n) }
+}
+
+fn inc(x: i32) -> i32 { x + 1 }
+fn half(x: i32) -> ?i32 { if x % 2 == 0 { x // 2 } else { nil } }
+fn compose(f: i32 -> i32, g: i32 -> i32) -> (i32 -> i32) { { x => g(f(x)) } }
+
+struct Step { run: i32 -> i32 }
+fn plus_three() -> Step { Step { run: inc(@) + 2 } }
+
+fn annotated(x: i32, more: i32) -> i32 {
+  f: i32 -> i32 := inc(@) + more
+  f(x)
+}
+
+fn main() {
+  items := [Item { n: 1 }, Item { n: 2 }]
+  xs := [1, 2, 3]
+  more := 10
+
+  print(items.map(@.twice()))
+  print(items.map(@.twice() + more))
+  print(items.map(@.checked()!!))
+  print(items.map(-@.checked()!!))
+  print(items.map(@.twice() as i64))
+  print(items.map(`n ${@.twice()}`))
+  print(items.map([@.twice()]))
+  print(items.filter(@.twice() > 2 && @.n > 1).len())
+  print(xs.map(inc(inc(@)) * 2))
+  print(xs.map(half(@) or { -1 }))
+  print(xs.fold(0, inc(@1) + inc(@2)))
+
+  ## An argument that expects a function is a lambda of its own.
+  print(items.map(@.parts().filter(@ > 1).len()))
+  print(items.map(@.apply_to(@ * 5) + 1))
+  print(compose(inc(@) + 1, inc(@) * 2)(4))
+
+  print((plus_three().run)(2))
+  print(annotated(4, 2))
+
+  ## `match` on `@`, without a type for the result.
+  words := [1, 2].map(@ match { case 1 => "one", case _ => "many" })
+  print(words)
+  print(xs.map(half(@) match { case nil => "odd", case n: i32 => `${n}` }))
+
+  tasks := [spawn do { 1 }, spawn do { 2 }]
+  print(tasks.map(@.value()!!))
+}

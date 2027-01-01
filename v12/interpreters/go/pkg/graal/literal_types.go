@@ -46,8 +46,11 @@ func (g *gen) checkedNameType(id *ast.Identifier) (valType, bool) {
 	if id.Span().Start.Line == 0 {
 		return valType{}, false
 	}
-	if checkedLaterUse.literals == nil && checkedLaterUse.loadLiterals != nil {
-		load := checkedLaterUse.loadLiterals
+	load := checkedLaterUse.loadLiterals
+	if load == nil {
+		load = checkedLaterUse.loadBound // source compiled at run time
+	}
+	if checkedLaterUse.literals == nil && load != nil {
 		checkedLaterUse.literals = map[boundReceiverKey]ast.TypeExpression{}
 		if result, err := load(); err == nil {
 			checkedLaterUse.literals = checkedTypeTable(result.Literals)

@@ -929,7 +929,7 @@ func (a *assembler) finish(access uint16, name, desc string) (methodInfo, error)
 			writeU2(&body, uint16(index))
 		}
 	}
-	lines := a.lineNumbers()
+	lines, sites := a.lineNumbers()
 	attributes := 0
 	if frames != nil {
 		attributes++
@@ -963,7 +963,7 @@ func (a *assembler) finish(access uint16, name, desc string) (methodInfo, error)
 	writeU2(&attr, uint16(a.pool.utf8Index("Code")))
 	writeU4(&attr, uint32(len(code)))
 	attr.Write(code)
-	return methodInfo{access: access, name: name, desc: desc, attribute: attr.Bytes(), wide: wide}, nil
+	return methodInfo{access: access, name: name, desc: desc, attribute: attr.Bytes(), wide: wide, sites: sites}, nil
 }
 
 type fieldInfo struct {
@@ -979,6 +979,8 @@ type methodInfo struct {
 	attribute []byte
 	// wide maps attribute offsets of truncated constant indices (pools past
 	// 0xffff entries) to the full index.
-	wide     map[int]int
+	wide map[int]int
+	// sites has the source site of each line entry when a site exceeds 0xffff.
+	sites    []int
 	abstract bool
 }

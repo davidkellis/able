@@ -87,7 +87,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 				diags = append(diags, Diagnostic{Message: redeclaredMessage(s.Left), Node: s.Left})
 			}
 			intent = &patternIntent{declarationNames: newNames, reportMismatch: true}
-			diags = append(diags, c.bindPattern(env, s.Left, UnknownType{}, true, intent)...)
+			diags = append(diags, c.bindWholePattern(env, s.Left, UnknownType{}, true, intent)...)
 			env.exposeShadowed(newNames)
 		}
 		expectedType := Type(UnknownType{})
@@ -194,7 +194,10 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			})
 		}
 		if s.Operator == ast.AssignmentDeclare {
-			diags = append(diags, c.bindPattern(env, s.Left, typ, true, intent)...)
+			if overloads, open := typ.(FunctionOverloadType); open && len(overloads.Overloads) > 1 {
+				diags = append(diags, overloadedValue(s))
+			}
+			diags = append(diags, c.bindWholePattern(env, s.Left, typ, true, intent)...)
 			if name, open := c.openDeclaration(env, s, typ, openBefore); open && c.declaresPackageVariable(s) {
 				if hasErrors(rhsDiags) {
 					return diags
@@ -232,7 +235,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			if reassignsExistingIdentifier {
 				boundType = resultType
 			}
-			diags = append(diags, c.bindPattern(env, s.Left, boundType, false, assignIntent)...)
+			diags = append(diags, c.bindWholePattern(env, s.Left, boundType, false, assignIntent)...)
 			if ident, ok := s.Left.(*ast.Identifier); ok && ident != nil {
 				if !reassignsExistingIdentifier && untypedNumericExpression(s.Right) && !c.declaresPackageVariable(s) {
 					env.markLiteralInit(ident, s.Right)

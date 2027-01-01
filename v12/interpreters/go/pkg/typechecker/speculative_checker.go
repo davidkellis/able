@@ -17,6 +17,7 @@ func (c *Checker) speculativeChecker() *Checker {
 	s.laterUseTypes = maps.Clone(c.laterUseTypes)
 	s.boundReceivers = maps.Clone(c.boundReceivers)
 	s.literalTypes = maps.Clone(c.literalTypes)
+	s.failures = maps.Clone(c.failures)
 	s.droppedAssignments = maps.Clone(c.droppedAssignments)
 	s.methodSelections = maps.Clone(c.methodSelections)
 	s.callableSelections = maps.Clone(c.callableSelections)

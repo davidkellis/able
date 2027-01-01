@@ -1,6 +1,9 @@
 package typechecker
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 const maxConstraintProofDepth = 128
 
@@ -81,6 +84,12 @@ func (c *Checker) typeImplementsInterface(subject Type, iface InterfaceType, arg
 	if !ok && !isAmbiguousImplementationDetail(detail) {
 		if hint := c.hiddenImplementationHint(subject, iface, args); hint != "" {
 			detail = hint
+		} else {
+			note := c.otherUnionInterfaceNote(subject, iface.InterfaceName)
+			if detail == "" {
+				note = strings.TrimPrefix(note, "; ")
+			}
+			detail += note
 		}
 	}
 	return ok, detail

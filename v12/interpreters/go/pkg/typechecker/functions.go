@@ -100,7 +100,7 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 			paramType = c.resolveTypeReference(param.ParamType)
 		}
 		if target, ok := param.Name.(ast.AssignmentTarget); ok {
-			diags = append(diags, c.bindPattern(bodyEnv, target, paramType, true, nil)...)
+			diags = append(diags, c.bindWholePattern(bodyEnv, target, paramType, true, nil)...)
 			if name, ok := target.(*ast.Identifier); ok {
 				bodyEnv.declareBindingType(name.Name, paramType)
 			}
@@ -371,7 +371,7 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 		}
 		paramTypes[idx] = paramType
 		if target, ok := param.Name.(ast.AssignmentTarget); ok {
-			diags = append(diags, c.bindPattern(lambdaEnv, target, paramType, true, nil)...)
+			diags = append(diags, c.bindWholePattern(lambdaEnv, target, paramType, true, nil)...)
 			if name, ok := target.(*ast.Identifier); ok {
 				lambdaEnv.declareBindingType(name.Name, paramType)
 			}
@@ -472,6 +472,9 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 		Return:     bodyType,
 		TypeParams: typeParams,
 		Where:      whereSpecs,
+	}
+	if len(typeParams) != 0 {
+		fnType.Obligations = obligationsFromSpecs("lambda", typeParams, whereSpecs, expr)
 	}
 	c.infer.set(expr, fnType)
 	return diags, fnType

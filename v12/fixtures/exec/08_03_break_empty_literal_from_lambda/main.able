@@ -1,0 +1,70 @@
+import able.collections.array
+import able.collections.hash_map
+
+## `break 'label []` in a nested function takes the type of the breakpoint's
+## other results or of its context (spec 6.8, 8.3.3).
+
+fn above(xs: Array i32, limit: i32) -> Array i32 {
+  breakpoint 'out {
+    xs.each { x => if x > limit { break 'out [] } }
+    [1]
+  }
+}
+
+fn counts(xs: Array i32) -> HashMap String i64 {
+  breakpoint 'out {
+    xs.each { x => if x > 2 { break 'out #{} } }
+    #{ "n": 1 }
+  }
+}
+
+fn nested(xs: Array (Array i32)) -> Array String {
+  breakpoint 'out {
+    xs.each { ys =>
+      ys.each { y => if y == 0 { break 'out if ys.is_empty() { ["empty"] } else { [] } } }
+    }
+    ["all"]
+  }
+}
+
+fn lists() -> Iterator (Array i32) {
+  Iterator { gen =>
+    [1, 2].each { n => gen.yield(if n == 1 { [] } else { [n] }) }
+    gen.yield([])
+  }
+}
+
+fn first(xs: Array i32) -> HashMap String i64 {
+  loop { break if xs.is_empty() { #{ "none": 0 } } else { HashMap.new() } }
+}
+
+fn main() {
+  print(above([1, 2, 3], 2))
+  print(above([1, 2], 2))
+
+  found := breakpoint 'out {
+    [1, 2].each { x => if x == 2 { break 'out [] } }
+    ["none"]
+  }
+  print(found.len())
+
+  tail := breakpoint 'out {
+    [1, 2].each { x => if x == 2 { break 'out [7_u8] } }
+    []
+  }
+  print(tail)
+
+  typed: Array u8 := breakpoint 'out {
+    [1, 2].each { x => if x == 2 { break 'out [] } else { break 'out [9] } }
+    []
+  }
+  print(typed)
+
+  print(counts([1, 2, 3]).is_empty())
+  print(counts([1, 2])["n"])
+  print(nested([[1], [0]]))
+  print(nested([[1]]))
+  print(first([]))
+  print(first([1]))
+  for list in lists() { print(list) }
+}

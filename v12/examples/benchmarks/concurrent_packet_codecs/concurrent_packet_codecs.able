@@ -271,8 +271,8 @@ fn make_validator(scale: i64, salt: i64) -> (i64, i64, i64) -> i64 {
 }
 
 fn push_word(bytes: Array u8, value: i64) -> void {
-  bytes.push((value // 256_i64) as u8)!
-  bytes.push((value % 256_i64) as u8)!
+  bytes.push((value // 256_i64) as u8)
+  bytes.push((value % 256_i64) as u8)
 }
 
 fn initial_delta_value(lane: i64) -> i64 {
@@ -319,7 +319,7 @@ fn build_run_stream(lane: i64, field_count: i32) -> Array u8 {
         + 701_i64,
       VALUE_MODULUS
     )
-    bytes.push(actual_count as u8)!
+    bytes.push(actual_count as u8)
     push_word(bytes, value)
     produced = produced + actual_count
     run_index = run_index + 1

@@ -6,19 +6,19 @@ import "able/interpreter-go/pkg/ast"
 // raised exception — the failure itself when it is an Error, UnwrapError when
 // it is nil. Unlike `!`, it never returns from the enclosing function.
 func (g *gen) emitUnwrap(expr *ast.UnwrapExpression) (valType, error) {
-	inner, sink, err := g.emitOutcomeOperand(expr.Expression, true)
+	inner, rule, sink, err := g.emitOutcomeOperand(expr, expr.Expression, true)
 	if err != nil {
 		return valType{}, err
 	}
 	if inner.kind == kindNever {
 		return inner, nil
 	}
-	result, err := g.outcomeSuccessType(inner)
+	result, err := g.successTypeUnder(rule, inner)
 	if err != nil {
 		return valType{}, err
 	}
 	done := g.fresh("unwrapped_success")
-	prefix, err := g.dispatchLeaving(sink, inner, func(value valType) error {
+	prefix, err := g.dispatchLeaving(sink, inner, rule, func(value valType) error {
 		if err := g.coerce(value, result, expr); err != nil {
 			return err
 		}
@@ -41,7 +41,7 @@ func (g *gen) emitUnwrap(expr *ast.UnwrapExpression) (valType, error) {
 }
 
 // outcomeOperandSuccessType is the static type of `x!` or `x!!`.
-func (g *gen) outcomeOperandSuccessType(operand ast.Expression) (valType, error) {
+func (g *gen) outcomeOperandSuccessType(site ast.Node, operand ast.Expression) (valType, error) {
 	if g.directDynamicResult(operand) {
 		return dynamicValueType(), nil
 	}
@@ -52,5 +52,5 @@ func (g *gen) outcomeOperandSuccessType(operand ast.Expression) (valType, error)
 	if err != nil {
 		return valType{}, err
 	}
-	return g.outcomeSuccessType(inner)
+	return g.successTypeUnder(g.failureRule(site, inner), inner)
 }

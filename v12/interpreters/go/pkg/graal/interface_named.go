@@ -13,6 +13,15 @@ type namedImplementation struct {
 	definition   *ast.ImplementationDefinition
 	dictionaries map[string]*ifaceLayout
 	template     *interfaceImplTemplate
+	i32Ranges    *interfaceImplTemplate // of its copy for i32 ranges, if the target is `Range T`
+}
+
+func (impl *namedImplementation) setTemplate(template *interfaceImplTemplate) {
+	if template.definition.I32Range {
+		impl.i32Ranges = template
+	} else {
+		impl.template = template
+	}
 }
 
 func noteNamedImplementation(filename string, module *ast.Module, impl *ast.ImplementationDefinition) error {
@@ -20,6 +29,9 @@ func noteNamedImplementation(filename string, module *ast.Module, impl *ast.Impl
 		return nil
 	}
 	name := impl.ImplName.Name
+	if impl.I32Range && activeGlobals.namedImpls[name] != nil {
+		return nil // one name for both
+	}
 	if namedImplementationNameTaken(activeGlobals, module, name, impl) {
 		return fmt.Errorf("%s:%d: named implementation %s conflicts with an existing name", filename, lineOf(impl), name)
 	}
@@ -52,7 +64,7 @@ func namedImplementationNameTaken(globals *globalScope, module *ast.Module, name
 		case *ast.TypeAliasDefinition:
 			id = def.ID
 		case *ast.ImplementationDefinition:
-			if def != own {
+			if def != own && !def.I32Range {
 				id = def.ImplName
 			}
 		}

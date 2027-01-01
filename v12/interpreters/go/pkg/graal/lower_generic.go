@@ -764,6 +764,9 @@ func bindTypeExpr(t ast.TypeExpression, got valType, bound map[string]valType, i
 				bound[name] = mergeTypeEvidence(canonicalPrev, canonicalGot)
 				return nil
 			}
+			if got.kind == kindFieldValue {
+				return nil // converted when the call happens
+			}
 			if !prev.same(got) && !typeImplementsClass(got, prev.class, structs) {
 				return fmt.Errorf("type parameter %s has conflicting types", name)
 			}

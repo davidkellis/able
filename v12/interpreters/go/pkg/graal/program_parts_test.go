@@ -113,3 +113,26 @@ func TestProgramPartsDiagnostics(t *testing.T) {
 		t.Fatalf("diagnostics %q, want %q", got, want)
 	}
 }
+
+// A program with more source sites than a class can number: each part numbers
+// its own, and a position past the 65535th is still right.
+func TestProgramPartsManySourceSites(t *testing.T) {
+	const functions, numbers = 1200, 60
+	var src strings.Builder
+	for f := 0; f < functions; f++ {
+		fmt.Fprintf(&src, "fn f%d(n: i32) -> Array i32 { [%sn + 1] }\n", f, strings.Repeat("1, ", numbers))
+	}
+	src.WriteString("fn main() {\n  count := 0\n")
+	for f := 0; f < functions; f++ {
+		fmt.Fprintf(&src, "  count = count + f%d(1).len()\n", f)
+	}
+	src.WriteString("  print(count)\n  print(f1199(2147483647))\n}\n")
+	jar := compileJar(t, "sites.able", src.String())
+	if classes := jarClassNames(t, jar); len(classes) < 2 {
+		t.Fatalf("expected parts, got %v", classes)
+	}
+	want := "runtime: sites.able:1200:214 integer overflow\nnote: sites.able:2404:9 called from here\n"
+	if got := jarFailure(t, jar); got != want {
+		t.Fatalf("output %q, want %q", got, want)
+	}
+}

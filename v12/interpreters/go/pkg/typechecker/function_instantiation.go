@@ -218,6 +218,12 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 			if isNilType(actual) {
 				return nil
 			}
+			if success, ok := resultSuccessType(normalizeSpecialType(expandAliasForUnion(actual))); ok {
+				if optional, ok := success.(NullableType); ok {
+					// `?U` against `!(?i64)`, which is `?(!i64)` as well.
+					actual = resultTypeOf(c.global, optional.Inner)
+				}
+			}
 			return c.inferTypeArguments(exp.Inner, actual, subst, node, index)
 		}
 	case AppliedType:

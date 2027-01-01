@@ -1,0 +1,4 @@
+{
+  "description": "Bounds of method type parameters name the block's parameters",
+  "expect": { "stdout": ["n3", "n3", "n3"] }
+}

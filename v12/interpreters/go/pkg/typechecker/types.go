@@ -33,6 +33,7 @@ type IntegerType struct {
 	Suffix   string
 	Literal  *big.Int
 	Explicit bool
+	open     *openNumber // open_lambda_numbers.go
 }
 
 func (i IntegerType) Name() string {
@@ -41,6 +42,7 @@ func (i IntegerType) Name() string {
 
 type FloatType struct {
 	Suffix string
+	open   *openNumber
 }
 
 func (f FloatType) Name() string {

@@ -1,0 +1,12 @@
+{
+  "description": "An implementation for the members written out is not for a named union with them, nor the other way round",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_05_named_union_is_its_own_type_diag/main.able:19:9 typechecker: cannot access member 'tag' on type N; `impl Tag for i32 | String` is not for N: write `impl Tag for N`",
+      "typechecker: v12/fixtures/exec/10_02_05_named_union_is_its_own_type_diag/main.able:20:14 typechecker: argument 1 has type N, expected Tag; `impl Tag for i32 | String` is not for N: write `impl Tag for N`",
+      "typechecker: v12/fixtures/exec/10_02_05_named_union_is_its_own_type_diag/main.able:23:9 typechecker: cannot access member 'tag' on type i32 | bool; `impl Tag for M` is not for i32 | bool: write `impl Tag for i32 | bool`",
+      "typechecker: v12/fixtures/exec/10_02_05_named_union_is_its_own_type_diag/main.able:24:14 typechecker: argument 1 has type i32 | bool, expected Tag; `impl Tag for M` is not for i32 | bool: write `impl Tag for i32 | bool`",
+      "typechecker: v12/fixtures/exec/10_02_05_named_union_is_its_own_type_diag/main.able:21:9 typechecker: fn show_all constraint on T is not satisfied: N does not implement Tag: `impl Tag for i32 | String` is not for N: write `impl Tag for N`"
+    ]
+  }
+}

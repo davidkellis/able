@@ -193,8 +193,9 @@ type gen struct {
 	boundedAdditions       map[ast.Node]boundedAddition
 	hint                   valType
 	hinted                 bool
-	openResultHint         bool // The hinted function type gives only parameter types.
-	openPlaceholder        bool // nested placeholder lambdas stay generic
+	openResultHint         bool           // The hinted function type gives only parameter types.
+	functionPosition       ast.Expression // its position expects a function of unknown type
+	openPlaceholder        bool           // nested placeholder lambdas stay generic
 	followingStmts         []ast.Statement
 	returnedBindings       map[string]valType
 	localVersions          *localVersionState
@@ -204,6 +205,7 @@ type gen struct {
 	mapLiterals            map[*ast.MapLiteral]*mapLiteralPlan
 	receiverContexts       map[*ast.MemberAccessExpression]valType
 	receiverFrames         []*memberReceiverFrame // member_receiver_reuse.go
+	operandFrames          []*operandFrame        // operand_reuse.go
 	matchContexts          map[*ast.MatchClause]valType
 	hashTraversals         map[ast.Expression]hashTraversal
 	hashHandleScratch      *binding
@@ -227,6 +229,7 @@ type gen struct {
 	openMemberCalls    map[ast.Expression]*openMemberCallPlan
 	calledMember       *ast.MemberAccessExpression // the open member whose value is called next
 	wantedTypes        map[ast.Expression]valType  // see inWantedType
+	wantedChanges      int
 	wantedNoted        map[wantedContext]bool
 	breakContexts      map[*ast.BreakStatement]valType // see noteBreakContext
 	memberFallbacks    map[ast.Expression]bool
