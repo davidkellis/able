@@ -7176,8 +7176,8 @@ interface Awaitable Output for SelfType {
     -   `struct RegexCompileFailure { message: String }`
 -   `struct Span { start: i64, end: i64 }` — byte offsets into the haystack (`start` inclusive, `end` exclusive). Offsets are measured in UTF-8 bytes and never exceed `String.len_bytes()`.
 -   `struct Match { matched: String, span: Span, groups: Array Group, named_groups: Map String Group }`
+    -   `found["year"]` and `found[1]` (`!String`) are the text of a group by its name and by its number, counted as in a replacement text: 1 is the first, 0 the whole match. A group that the pattern does not have, or that did not participate, is a `MissingGroupError`. `found.group(...)` takes the same and is `nil` then.
 -   `struct Group { name: ?String, value: ?String, span: ?Span }` — `span=nil` when the group did not participate in the match.
--   `union Replacement = ReplacementLiteral | ReplacementFunction`, of `struct ReplacementLiteral { value: String }` and `struct ReplacementFunction { callback: Match -> String }`; `Literal` and `Function` are short names (aliases) for the two: `Literal { value: "$1" }`
 -   `struct RegexIter` implements `(Iterator Match)` and yields successive matches against a haystack.
 -   `struct RegexSet` stores multiple compiled patterns and exposes aggregate matching APIs.
 -   `struct RegexSetMatch { pattern_index: i64, span: Span }` identifies one pattern accepted at an iterator-selected span.
@@ -7202,7 +7202,8 @@ All structs are shareable across threads/procs; compiled programs are immutable 
 | `Regex.is_match` | `fn is_match(self: Regex, haystack: String) -> bool` | Returns true if at least one match exists. |
 | `Regex.match` | `fn match(self: Regex, haystack: String) -> ?Match` | Returns the first match (if any). |
 | `Regex.find_all` | `fn find_all(self: Regex, haystack: String) -> RegexIter` | Returns an iterator over non-overlapping matches. The iterator captures a reference to the haystack to keep spans valid. |
-| `Regex.replace` | `fn replace(self: Regex, haystack: String, replacement: Replacement) -> !String` | Applies either a literal replacement (`$1`/`\k<name>` substitutions follow the RE2 rules) or a synchronous callback. The callback receives one fully populated `Match` per non-overlapping match, in search order. |
+| `Regex.replace` | `fn replace(self: Regex, haystack: String, replacement: String) -> !String` | Puts `replacement` in the place of every match, after substituting `$1` and `\k<name>` in it by the RE2 rules. |
+| `Regex.replace` | `fn replace(self: Regex, haystack: String, replacement: Match -> String) -> String` | Puts what the function returns in the place of every match. It is called synchronously with one fully populated `Match` per non-overlapping match, in search order. |
 | `Regex.split` | `fn split(self: Regex, haystack: String, limit: ?i64 = nil) -> Array String` | Splits on non-overlapping matches, preserving empty edge segments. `limit` is the maximum number of delimiter matches to consume; `nil` is unlimited. |
 | `Regex.scan` | `fn scan(self: Regex, haystack: String) -> RegexScanner` | Produces a stateful scanner when chunked processing is required. |
 | `Regex.from_builder` | `fn from_builder(builder: RegexBuilder, options: RegexOptions) -> !Regex` | Compiles the already-validated builder expression with the same options and NFA semantics as textual compilation. |

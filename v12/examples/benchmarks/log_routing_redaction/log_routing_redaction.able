@@ -4,7 +4,7 @@ import able.core.interfaces.{Error}
 import able.fs
 import able.kernel.{Array}
 import able.os
-import able.text.regex.{Regex, RegexSet, ReplacementLiteral}
+import able.text.regex.{Regex, RegexSet}
 import able.text.string
 
 fn routing_patterns() -> Array String {
@@ -25,7 +25,7 @@ fn compile_regex(pattern: String) -> Regex {
 }
 
 fn replace_all(regex: Regex, text: String, replacement: String) -> String {
-  regex.replace(text, ReplacementLiteral { value: replacement }) match {
+  regex.replace(text, replacement) match {
     case value: String => value,
     case err: Error => { raise err }
   }

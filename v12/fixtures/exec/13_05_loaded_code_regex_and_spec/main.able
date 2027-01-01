@@ -9,7 +9,7 @@ fn main() -> void {
 import able.text.regex.*
 
 fn censored(text: String) -> String {
-  Regex.compile("a+")!!.replace(text, ReplacementLiteral { value: "x" })!!
+  Regex.compile("a+")!!.replace(text, "x")!!
 }
 fn words(text: String) -> Array String { Regex.compile(",")!!.split(text) }
 `) or { e => print(e.message()) }
