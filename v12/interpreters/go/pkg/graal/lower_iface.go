@@ -295,7 +295,9 @@ func collectUserImpls(filename string, module *ast.Module, structs map[string]*s
 		}
 		iface := ifaceNamed(impl.InterfaceName.Name, ifaces, structs)
 		if iface != nil && iface.className == errorClass {
-			continue
+			if iface = namedErrorInterface(); impl.ImplName == nil || iface == nil {
+				continue
+			}
 		}
 		if iface == nil && aliasTemplates[impl.InterfaceName.Name] == nil {
 			return nil, fmt.Errorf("%s:%d: %s", filename, lineOf(impl), unknownInterface(impl.InterfaceName.Name, module, structs, ifaces))

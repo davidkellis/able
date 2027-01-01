@@ -21,7 +21,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - **10.1.2 and 7.1.5** disagree on free type names in an interface's signatures.
   Now: they are generic parameters of the method.
 - **10.2.6** derives for a struct without fields, which 4.5.1 makes a singleton.
-- **13.6** describes installing the stdlib on first use, 13.6.3 an error.
 
 - **`builder` in 7.6.3** is written without `=>`.
 - **`ok: payload` in 8.3.5** as a rename conflicts with 5.2 (`payload::ok`).
@@ -79,26 +78,26 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - 14.2.2 writes `Result Regex RegexError`, but `Result` takes one parameter (4.6).
 - `RegexError.UnsupportedFeature` (14.2.1): are union-qualified variant names meant?
 - `a..b` over a user type with a `Range` implementation: 14 suggests it, 8.2.5
-  allows integers only. Now: integers only.
+  allows integers and characters only. Now: as 8.2.5.
+- A named implementation of `Error` (10.3.5): may a clause carry it into an `Error` value
+  (`text(f) using Quiet`)? Now: a compile-time error, since an `Error` value answers with
+  the unnamed implementation of its type. `Quiet.message(f)` and `f.message() using Quiet`
+  work.
 - 13.3 does not define `targets:`, `path:`, `git:` and `tag:` in `package.yml`.
-- 17.2 does not say how test filters match, nor the exit code of an empty selection.
+- 17.2 does not say how test filters match.
 - `e as Cat` where a raised struct has a `Cat` field named `value` (6.3.5 E2).
   Now: accepted, then fails when it runs.
 - `1__0`: 6.1.1 allows it, 6.9 ("between digits") does not. Now: rejected.
 - Does an operator widen its right operand to the implementation's type
   (`money * n` with `Mul i64` and an `i32`)? Now: no.
-- 17.2 lists test exit codes 0, 1 and 2; a selection that matches no test exits
-  with 3.
 - Do names from two wildcard imports conflict with each other or with local
   definitions? Now: no diagnostic.
-- May a manifest name be dotted (`bench.x`)? Now: yes.
 - Two visible unnamed implementations (13.5): reported where used, or always?
 - A bound inside a blanket named implementation under an outer `using`
   (10.3.5). Now: the unnamed implementation.
 - May a function body use a package-level binding declared further down the file,
   as it may call a later function? Now: rejected as undefined.
 - Import cycles: rejected, not mentioned.
-- `5..4` counts down (8.2.5), not mentioned.
 - May a bound fix a type parameter (`C: Src V` fixing `V`, 7.1.4)? Now: no, the
   message asks for the type argument.
 - May the outer expected type bind an inner call's parameter before its argument is
@@ -119,8 +118,7 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - 6.3.2: "the compiler may keep the unsigned width" for `u128` with `i32`: keep or
   drop the sentence? Now: a compile-time error, as a negative value would be wrong.
 - The texts `<Channel>`, `<Mutex>`, `<Package>` and `<interface Iterator>` of
-  values without `Display` (6.12.0), and `Name { ... }` for a value reached
-  again inside its own text (added 2026-12-29 without review).
+  values without `Display` (6.12.0; added 2026-12-29 without review).
 - A type and a union it belongs to both implement an interface (10.2.5). Now: the
   type's own implementation wins.
 - Does a member of a named union have the union's methods and implementations

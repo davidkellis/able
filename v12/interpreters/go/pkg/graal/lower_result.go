@@ -142,6 +142,9 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 	}
 	defer g.inRegion(at)()
 	got = g.regionEvidence(got, want)
+	if err := g.carriedNamedError(got, want, at); err != nil {
+		return err
+	}
 	if got.same(want) {
 		if narrowsOpaqueTypeEvidence(got, want) {
 			return g.fail(at, "cannot select a concrete implementation for a joined captured proof")

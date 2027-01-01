@@ -9,6 +9,13 @@ interface Error for T {
   fn cause(self: Self) -> ?Error { nil }
 }
 
+## The methods of Error for its named implementations: an Error value itself has
+## only the unnamed implementation of its type.
+private interface NamedError for T {
+  fn message(self: Self) -> String;
+  fn cause(self: Self) -> ?Error { nil }
+}
+
 ## Raised by integer division or remainder by zero.
 struct DivisionByZeroError {}
 

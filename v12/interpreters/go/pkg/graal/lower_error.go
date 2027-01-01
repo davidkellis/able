@@ -231,6 +231,12 @@ func (g *gen) emitRaise(expr ast.Expression) error {
 		g.emitStringRaise()
 		return nil
 	}
+	leave := g.inRegion(expr)
+	evidence := g.regionEvidence(typ, errorType())
+	leave()
+	if err := g.carriedNamedError(evidence, errorType(), expr); err != nil {
+		return err
+	}
 	if !g.implementsError(typ) {
 		// A union of errors or a view holds one; that value is raised.
 		if typ.kind != kindUnion && typ.kind != kindInterface || !g.assignable(typ, errorType()) {

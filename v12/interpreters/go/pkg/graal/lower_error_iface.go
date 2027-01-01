@@ -56,8 +56,8 @@ func collectErrorImpls(filename string, module *ast.Module, structs map[string]*
 	var impls, parts []*ast.ImplementationDefinition
 	for _, stmt := range module.Body {
 		impl, ok := stmt.(*ast.ImplementationDefinition)
-		if !ok || impl.InterfaceName == nil {
-			continue
+		if !ok || impl.InterfaceName == nil || impl.ImplName != nil {
+			continue // a named implementation is selected with `using` or its name
 		}
 		iface := ifaceNamed(impl.InterfaceName.Name, ifaces, structs)
 		if iface != nil && iface.className == errorClass {

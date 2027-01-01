@@ -4,26 +4,29 @@
 ## counts down as well. Range holds i32 bounds, IntegerRange those of every
 ## other integer type and of `char`; the functions below are shared by both.
 
-## What ranges ask of their elements.
+## What ranges ask of their elements; the defaults are those of the integers.
 private interface RangeElement for T {
   ## The place in the order of the type's values. Places of neighbours differ by 1.
-  fn range_place(self: Self) -> i128
-  fn range_moved(self: Self, places: i128) -> Self
+  fn range_place(self: Self) -> i128 { self as i128 }
+  fn range_moved(self: Self, places: i128) -> Self { (self as i128).wrapping_add(places) as Self }
   fn range_after(self: Self) -> Self
   fn range_before(self: Self) -> Self
   ## The element in source text, `receiver` before a dot.
-  fn range_source(self: Self, receiver: bool) -> String
-}
-
-impl RangeElement for T where T: Numeric + Ord {
-  fn range_place(self: Self) -> i128 { self as i128 }
-  fn range_moved(self: Self, places: i128) -> Self { (self as i128).wrapping_add(places) as T }
-  fn range_after(self: Self) -> Self { self + T.one() }
-  fn range_before(self: Self) -> Self { self - T.one() }
   fn range_source(self: Self, receiver: bool) -> String {
-    if receiver && self < T.zero() { `(${self})` } else { `${self}` }
+    if receiver && self.range_place() < 0 { `(${self})` } else { `${self}` }
   }
 }
+
+impl RangeElement for i8 { fn range_after(self: Self) -> Self { self + 1 } fn range_before(self: Self) -> Self { self - 1 } }
+impl RangeElement for i16 { fn range_after(self: Self) -> Self { self + 1 } fn range_before(self: Self) -> Self { self - 1 } }
+impl RangeElement for i32 { fn range_after(self: Self) -> Self { self + 1 } fn range_before(self: Self) -> Self { self - 1 } }
+impl RangeElement for i64 { fn range_after(self: Self) -> Self { self + 1 } fn range_before(self: Self) -> Self { self - 1 } }
+impl RangeElement for i128 { fn range_after(self: Self) -> Self { self + 1 } fn range_before(self: Self) -> Self { self - 1 } }
+impl RangeElement for u8 { fn range_after(self: Self) -> Self { self + 1 } fn range_before(self: Self) -> Self { self - 1 } }
+impl RangeElement for u16 { fn range_after(self: Self) -> Self { self + 1 } fn range_before(self: Self) -> Self { self - 1 } }
+impl RangeElement for u32 { fn range_after(self: Self) -> Self { self + 1 } fn range_before(self: Self) -> Self { self - 1 } }
+impl RangeElement for u64 { fn range_after(self: Self) -> Self { self + 1 } fn range_before(self: Self) -> Self { self - 1 } }
+impl RangeElement for u128 { fn range_after(self: Self) -> Self { self + 1 } fn range_before(self: Self) -> Self { self - 1 } }
 
 ## Characters are in the order of their code points. 0xD800 to 0xDFFF are
 ## surrogates, which are no characters, so U+D7FF and U+E000 are neighbours.

@@ -1,0 +1,17 @@
+{
+  "description": "named implementations of Error",
+  "expect": {
+    "stdout": [
+      "fault 1",
+      "something failed",
+      "something failed",
+      "fault 1",
+      "true",
+      "something failed",
+      "fault 1, something failed",
+      "something failed",
+      "odd"
+    ],
+    "exit": 0
+  }
+}

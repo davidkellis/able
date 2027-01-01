@@ -1,0 +1,26 @@
+## A named implementation of Error stands beside the unnamed one. It is called
+## by its name or where `using` selects it; Error values keep the unnamed one.
+struct Fault { n: i32 }
+impl Error for Fault { fn message(self: Self) -> String { `fault ${self.n}` } }
+Quiet = impl Error for Fault { fn message(self: Self) -> String { "something failed" } }
+struct Odd { n: i32 }
+OnlyNamed = impl Error for Odd { fn message(self: Self) -> String { "odd" } }
+
+fn text(e: Error) -> String { e.message() }
+fn failing() -> !i32 { Fault { n: 2 } }
+
+fn main() -> void {
+  f := Fault { n: 1 }
+  print(f.message())
+  print(Quiet.message(f))
+  print(f.message() using Quiet)
+  print(text(f))
+  print(Quiet.cause(f) == nil)
+  do {
+    using Quiet
+    print(f.message())
+  }
+  do { raise(f) } rescue { case e: Fault => print(`${e.message()}, ${Quiet.message(e)}`) }
+  failing() match { case e: Fault => print(Quiet.message(e)), case n => print(n) }
+  print(OnlyNamed.message(Odd { n: 1 }))
+}
