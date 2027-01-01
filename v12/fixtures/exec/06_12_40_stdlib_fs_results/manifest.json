@@ -21,7 +21,7 @@
       "link a.txt true alpha",
       "perms true",
       "size 10 end 10",
-      "close-again Closed",
+      "close-again ok",
       "content 01xy456789",
       "done ok false"
     ],
