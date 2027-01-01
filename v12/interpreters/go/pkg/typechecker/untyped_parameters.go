@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 
 	"able/interpreter-go/pkg/ast"
@@ -177,11 +178,12 @@ func mentionsType(root ast.Node, name string) bool {
 }
 
 // typingUses lists the names with a use that can say what a function takes: a
-// call, an argument, a value for a written type. The text of a name, a member
-// and another name for it say nothing.
+// call, an argument, a value for a written type, or such a use of another name
+// for it. The text of a name and a member say nothing.
 func (c *Checker) typingUses(module *ast.Module) map[string]bool {
 	idle := map[ast.Node]bool{}
 	uses := map[string]bool{}
+	aliases := map[string][]string{} // the names that `name := value` takes from value
 	ast.Walk(module, func(node ast.Node) bool {
 		switch n := node.(type) {
 		case *ast.StringInterpolation:
@@ -192,8 +194,10 @@ func (c *Checker) typingUses(module *ast.Module) map[string]bool {
 			idle[n.Object], idle[n.Member] = true, true
 		case *ast.AssignmentExpression:
 			idle[n.Left] = true
-			if _, named := n.Left.(*ast.Identifier); named {
-				idle[n.Right] = true
+			name, named := n.Left.(*ast.Identifier)
+			if value, alias := n.Right.(*ast.Identifier); named && alias {
+				idle[value] = true
+				aliases[name.Name] = append(aliases[name.Name], value.Name)
 			}
 		case *ast.FunctionCall:
 			if (openValueFlow{c: c}).builtin(n.Callee) {
@@ -208,6 +212,18 @@ func (c *Checker) typingUses(module *ast.Module) map[string]bool {
 		}
 		return true
 	})
+	var follow func(string)
+	follow = func(name string) {
+		values := aliases[name]
+		delete(aliases, name)
+		for _, value := range values {
+			uses[value] = true
+			follow(value)
+		}
+	}
+	for name := range maps.Clone(uses) {
+		follow(name)
+	}
 	return uses
 }
 

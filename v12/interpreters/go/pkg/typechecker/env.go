@@ -81,16 +81,14 @@ func (e *Environment) ForEach(fn func(string, Type)) {
 	}
 }
 
-// exposeShadowed removes the bindings of names that an outer scope has too: the
-// value of `name := f(name)` still reads the outer one.
-func (e *Environment) exposeShadowed(names map[string]struct{}) {
+// hideDeclared removes the local bindings of names while their value is checked:
+// the value of `name := f(name)` reads the name of an outer scope, or none.
+func (e *Environment) hideDeclared(names map[string]struct{}) {
+	if e.parent == nil {
+		return // package variables see one another
+	}
 	for name := range names {
-		if e.parent == nil {
-			return
-		}
-		if _, outer := e.parent.Lookup(name); outer {
-			delete(e.symbols, name)
-		}
+		delete(e.symbols, name)
 	}
 }
 

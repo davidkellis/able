@@ -95,6 +95,27 @@ func (c *Checker) openNilArgument(call *ast.FunctionCall) bool {
 	return false
 }
 
+// partialForExpected gives a partial application the types that a written
+// function type says: U of `first: String -> i32 := choose(7)` for
+// `fn choose<T, U>(first: T, second: U) -> T`.
+func (c *Checker) partialForExpected(partial FunctionType, expected Type, own map[string]bool) FunctionType {
+	want, ok := expected.(FunctionType)
+	if !ok || len(want.Params) != len(partial.Params) || !typeMentionsParameters(partial, own) {
+		return partial
+	}
+	found := map[string]Type{}
+	for i, param := range partial.Params {
+		_ = c.inferTypeArguments(param, want.Params[i], found, nil, -1)
+	}
+	_ = c.inferTypeArguments(partial.Return, want.Return, found, nil, -1)
+	for name := range found {
+		if !own[name] || c.typeParamInScope(name) {
+			delete(found, name)
+		}
+	}
+	return substituteFunctionType(partial, found)
+}
+
 // openPartial reports a call with fewer arguments than parameters that leaves
 // a type parameter of the function open, as in `copy()` for `fn copy<T>(v: T)`:
 // a function value has one type.

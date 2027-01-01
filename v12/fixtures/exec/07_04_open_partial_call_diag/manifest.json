@@ -2,10 +2,10 @@
   "description": "Partial calls that leave a type open, and print without a value",
   "expect": {
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/07_04_open_partial_call_diag/main.able:7:9 typechecker: cannot infer type argument T of this call to copy; write it explicitly, as in copy<Type>(...)",
-      "typechecker: v12/fixtures/exec/07_04_open_partial_call_diag/main.able:10:9 typechecker: cannot infer type argument T of this call to count; write it explicitly, as in count<Type>(...)",
-      "typechecker: v12/fixtures/exec/07_04_open_partial_call_diag/main.able:14:3 typechecker: print takes one argument; write `print(\"\")` for an empty line",
-      "typechecker: v12/fixtures/exec/07_04_open_partial_call_diag/main.able:15:9 typechecker: literal 5000000000 does not fit in i32"
+      "typechecker: v12/fixtures/exec/07_04_open_partial_call_diag/main.able:8:9 typechecker: cannot infer type argument T of this call to copy; write it explicitly, as in copy<Type>(...)",
+      "typechecker: v12/fixtures/exec/07_04_open_partial_call_diag/main.able:13:9 typechecker: cannot infer type argument T of this call to count; write it explicitly, as in count<Type>(...)",
+      "typechecker: v12/fixtures/exec/07_04_open_partial_call_diag/main.able:17:3 typechecker: print takes one argument; write `print(\"\")` for an empty line",
+      "typechecker: v12/fixtures/exec/07_04_open_partial_call_diag/main.able:18:9 typechecker: literal 5000000000 does not fit in i32"
     ]
   }
 }

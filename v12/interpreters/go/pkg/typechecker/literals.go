@@ -792,7 +792,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 				}
 			}
 			remaining := expectedParams[argCount:]
-			resultType = FunctionType{Params: remaining, Return: instantiated.Return}
+			resultType = c.partialForExpected(FunctionType{Params: remaining, Return: instantiated.Return}, expectedReturn, ownParams)
 			c.infer.set(e, resultType)
 			return diags, resultType
 		}
