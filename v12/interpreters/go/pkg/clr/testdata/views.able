@@ -1,0 +1,43 @@
+package clr_views
+
+## Loops after each other over one array.
+
+fn apart(xs: Array i32) -> i64 {
+  total: i64 := 0
+  i := 0
+  while i < xs.len() { total = total + xs.get(i)!!; i += 1 }
+  i = 0
+  while i < xs.len() { total = total - xs.get(i)!!; i += 1 }
+  total
+}
+
+fn grown_between(xs: Array i32) -> i64 {
+  total: i64 := 0
+  i := 0
+  while i < xs.len() { total = total + xs.get(i)!!; i += 1 }
+  xs.push(1)
+  i = 0
+  while i < xs.len() { total = total - xs.get(i)!!; i += 1 }
+  total
+}
+
+fn grow(xs: Array i32) -> void {
+  i := 0
+  while i < 100 { xs.push(i); i += 1 }
+}
+
+fn called_between(xs: Array i32) -> i64 {
+  total: i64 := 0
+  i := 0
+  while i < xs.len() { total = total + xs.get(i)!!; i += 1 }
+  grow(xs)
+  i = 0
+  while i < xs.len() { total = total - xs.get(i)!!; i += 1 }
+  total
+}
+
+fn main() {
+  print(apart([1, 2]))
+  print(grown_between([1, 2]))
+  print(called_between([1, 2]))
+}

@@ -71,6 +71,8 @@ func nativeTools() (string, error) {
 
 func checkNativeOptions(config buildConfig) error {
 	switch {
+	case config.Target == "clr" && (config.Native || config.BundleRuntime):
+		return errors.New("--native and --bundle-runtime are for the JVM target")
 	case !config.Native && config.Small:
 		return errors.New("--small needs --native")
 	case !config.Native && config.Quick:

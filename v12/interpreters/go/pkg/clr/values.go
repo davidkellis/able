@@ -1,6 +1,9 @@
 package clr
 
-import "fmt"
+import (
+	"fmt"
+	"sort"
+)
 
 // Value is what a local variable or a place on the stack holds: a parameter,
 // the result of an instruction, or a choice among values where control joins.
@@ -12,6 +15,7 @@ type Value struct {
 	Desc  string
 	In    []*Value // of a choice, what it chooses from
 	Wide  bool
+	same  *Value // of a choice, the one value it can be, or itself
 }
 
 func (v *Value) choice() bool { return v.Param < 0 && v.Insn < 0 }
@@ -23,7 +27,10 @@ type Values struct {
 	Takes  [][]*Value
 	Makes  []*Value
 	Params []*Value
+	Depth  []int          // how much is on the stack before each instruction
+	wides  map[int][]bool // before a dup: which values on the stack are wide
 	in     []*frame
+	start  *frame
 	joins  map[[2]int]*Value
 }
 
@@ -71,7 +78,7 @@ func descOf(class string) string {
 
 func NewValues(f *Flow) (*Values, error) {
 	m := f.Method
-	v := &Values{Flow: f, Takes: make([][]*Value, len(m.Code)), Makes: make([]*Value, len(m.Code)), in: make([]*frame, len(f.Blocks)), joins: map[[2]int]*Value{}}
+	v := &Values{Flow: f, Takes: make([][]*Value, len(m.Code)), Makes: make([]*Value, len(m.Code)), Depth: make([]int, len(m.Code)), in: make([]*frame, len(f.Blocks)), joins: map[[2]int]*Value{}, wides: map[int][]bool{}}
 	entry := &frame{locals: make([]*Value, m.MaxLocals+1)}
 	args, _ := params(m.Desc)
 	if !m.Static() {
@@ -87,7 +94,7 @@ func NewValues(f *Flow) (*Values, error) {
 			slot++
 		}
 	}
-	v.in[0] = entry
+	v.in[0], v.start = entry, entry.clone()
 	work, queued := []int{0}, make([]bool, len(f.Blocks))
 	for len(work) > 0 {
 		i := work[0]
@@ -103,6 +110,7 @@ func NewValues(f *Flow) (*Values, error) {
 			enter(h, &frame{s.locals, []*Value{v.caught(h)}})
 		}
 		for k := b.Start; k < b.End; k++ {
+			v.Depth[k] = len(s.stack)
 			if err := v.step(s, k); err != nil {
 				return nil, fmt.Errorf("%s at %d: %w", m.Key(), m.Code[k].PC, err)
 			}
@@ -122,7 +130,90 @@ func NewValues(f *Flow) (*Values, error) {
 			}
 		}
 	}
-	return v, nil
+	return v, v.settle()
+}
+
+// settle finds what the choices choose from and which choose nothing. On the
+// way to the result above, a block may have met values that a loop replaced by
+// a choice of its own later on.
+func (v *Values) settle() error {
+	outs := make([]*frame, len(v.in))
+	for i, b := range v.Flow.Blocks {
+		if v.in[i] == nil {
+			continue
+		}
+		outs[i] = v.in[i].clone()
+		for k := b.Start; k < b.End; k++ {
+			if err := v.step(outs[i], k); err != nil {
+				return fmt.Errorf("%s at %d: %w", v.Flow.Method.Key(), v.Flow.Method.Code[k].PC, err)
+			}
+		}
+	}
+	handler := map[int]bool{} // entered from the middle of blocks: as found above
+	for _, b := range v.Flow.Blocks {
+		for _, h := range b.Catches {
+			handler[h] = true
+		}
+	}
+	var choices []*Value
+	for _, c := range v.joins {
+		choices = append(choices, c)
+	}
+	sort.Slice(choices, func(i, j int) bool {
+		a, b := choices[i], choices[j]
+		return a.Block < b.Block || a.Block == b.Block && a.Slot < b.Slot
+	})
+	for _, c := range choices {
+		if handler[c.Block] {
+			continue
+		}
+		c.In = nil
+		if c.Block == 0 { // the method is entered here too
+			if e := v.start; c.Slot >= 0 && e.locals[c.Slot] != nil {
+				c.add(e.locals[c.Slot])
+			}
+		}
+		for _, p := range v.Flow.Blocks[c.Block].Preds {
+			if outs[p] == nil {
+				continue
+			}
+			from, at := outs[p].locals, c.Slot
+			if at < 0 {
+				from, at = outs[p].stack, -1-c.Slot
+			}
+			if at < len(from) && from[at] != nil {
+				c.add(from[at])
+			}
+		}
+	}
+	for changed := true; changed; {
+		changed = false
+		for _, c := range choices {
+			if c.same == c {
+				continue
+			}
+			var only *Value
+			for _, in := range c.In {
+				if in.choice() {
+					if in = in.same; in == nil {
+						continue // not known yet
+					}
+				}
+				if only != nil && only != in {
+					only = c
+					break
+				}
+				only = in
+			}
+			if c.Slot == -1000 {
+				only = c // what a handler catches
+			}
+			if only != c.same && only != nil {
+				c.same, changed = only, true
+			}
+		}
+	}
+	return nil
 }
 
 func (v *Values) caught(block int) *Value {
@@ -274,7 +365,7 @@ func (v *Values) step(s *frame, k int) error {
 			pop()
 		}
 	case op >= 0x59 && op <= 0x5e:
-		v.dup(s, op)
+		v.dup(s, op, k)
 	case op == 0x5f:
 		n := len(s.stack)
 		s.stack[n-1], s.stack[n-2] = s.stack[n-2], s.stack[n-1]
@@ -351,7 +442,12 @@ func (v *Values) step(s *frame, k int) error {
 	return nil
 }
 
-func (v *Values) dup(s *frame, op byte) {
+func (v *Values) dup(s *frame, op byte, k int) {
+	wides := make([]bool, len(s.stack))
+	for i, x := range s.stack {
+		wides[i] = x.Wide
+	}
+	v.wides[k] = wides
 	n := len(s.stack)
 	top := s.stack[n-1]
 	pair := func(at int) int { // how many values two slots ending at are

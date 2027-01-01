@@ -37,25 +37,17 @@ const (
 // places where it makes an array longer or shorter.
 func (p *Program) LoopUses(b *Body, l *Loop) (uses []Use, resizes int) {
 	f := b.Flow
-	var effects []*CallEffect
-	var at []int
-	for i := range l.Blocks {
-		for k := f.Blocks[i].Start; k < f.Blocks[i].End; k++ {
-			p.effectOf(b, k, func(e *CallEffect) {
-				if len(e.Values) > 0 || len(e.Resizes) > 0 || len(e.Stores) > 0 || len(e.Writes) > 0 || e.Syncs != "" || e.Unknown != "" {
-					effects, at = append(effects, e), append(at, k)
-				}
-				if f.Blocks[i].Loop == l {
-					for v := range e.Values {
-						if arrayClass(classOf(v.Desc)) && b.Method.Code[k].Ref.Name != "<init>" {
-							resizes++
-						}
-					}
-				}
-			})
+	c := p.check(b, l)
+	for i, e := range c.effects {
+		if f.Blocks[f.Of[c.at[i]]].Loop != l {
+			continue
+		}
+		for v := range e.Values {
+			if arrayClass(classOf(v.Desc)) && b.Method.Code[c.at[i]].Ref.Name != "<init>" {
+				resizes++
+			}
 		}
 	}
-	c := &loopCheck{p: p, b: b, l: l, effects: effects, at: at}
 	for i := range f.Blocks {
 		if !l.Blocks[i] || f.Blocks[i].Loop != l {
 			continue
@@ -68,6 +60,24 @@ func (p *Program) LoopUses(b *Body, l *Loop) (uses []Use, resizes int) {
 		}
 	}
 	return uses, resizes
+}
+
+// check collects what a loop does.
+func (p *Program) check(b *Body, l *Loop) *loopCheck {
+	c := &loopCheck{p: p, b: b, l: l}
+	for i := range b.Flow.Blocks {
+		if !l.Blocks[i] {
+			continue
+		}
+		for k := b.Flow.Blocks[i].Start; k < b.Flow.Blocks[i].End; k++ {
+			p.effectOf(b, k, func(e *CallEffect) {
+				if len(e.Values) > 0 || len(e.Resizes) > 0 || len(e.Stores) > 0 || len(e.Writes) > 0 || e.Syncs != "" || e.Unknown != "" {
+					c.effects, c.at = append(c.effects, e), append(c.at, k)
+				}
+			})
+		}
+	}
+	return c
 }
 
 type loopCheck struct {
@@ -94,12 +104,15 @@ func (c *loopCheck) why(v *Value) string {
 			if other == v {
 				return WhyGrows + ": " + why
 			}
-			if classOf(other.Desc) == class && c.mayBe(other, v) {
+			if oc := classOf(other.Desc); (oc == class || !arrayClass(oc)) && c.mayBe(other, v) {
 				return WhyAlias + ": " + why
 			}
 		}
-		if why := e.Resizes[class]; why != "" && !c.private(v, c.at[i]) {
-			return WhyCall + ": " + why
+		for changed, why := range e.Resizes {
+			// An array that the callee knew only as an object may be any.
+			if (changed == class || !arrayClass(changed)) && !c.private(v, c.at[i]) {
+				return WhyCall + ": " + why
+			}
 		}
 	}
 	return ""

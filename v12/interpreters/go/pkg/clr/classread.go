@@ -21,6 +21,7 @@ type Class struct {
 	Methods     []*Method
 	Source      string // the Java file it was written in; "" for Able's code
 	bootstraps  []bootstrap
+	program     *Program
 }
 
 type bootstrap struct {

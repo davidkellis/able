@@ -12,6 +12,7 @@ type Program struct {
 	byName   map[string][]*Method // instance methods by name and type
 	targets  map[Ref][]*Method    // what calls through classes and interfaces may run
 	subtypes map[string][]string
+	foreign  func(class string) bool // classes that the .NET runtime has
 }
 
 // Body is a method with its flow, its values and what it does to others.
@@ -28,6 +29,7 @@ type Effect struct {
 	Resizes map[string]string // classes of arrays whose size or storage it may change
 	Grows   map[int]string    // the same, of a parameter
 	Stores  map[string]string // classes of arrays whose elements it may replace
+	Beyond  map[string]string // classes of arrays that a write behind the end may have grown
 	Writes  map[string]string // fields, as Class.name
 	Keeps   map[int]bool      // parameters it may store somewhere or return
 	Touches map[int]bool      // array parameters whose elements it uses, outside loops
@@ -37,7 +39,11 @@ type Effect struct {
 	Small   bool              // without loops, and short
 }
 
-const arrayPrefix = "able/prog/Array_"
+const (
+	arrayPrefix = "able/prog/Array_"
+	netPackage  = "able/net/" // neutral operations (pkg/graal/neutral_results.go)
+	netArray    = netPackage + "Array"
+)
 
 func arrayClass(name string) bool { return strings.HasPrefix(name, arrayPrefix) }
 
@@ -74,7 +80,7 @@ func NewProgram(classes []*Class) (*Program, error) {
 		}
 		for _, m := range c.Methods {
 			if !m.Static() {
-				p.byName[m.Name+m.Desc] = append(p.byName[m.Name+m.Desc], m)
+				p.byName[m.Name+arguments(m.Desc)] = append(p.byName[m.Name+arguments(m.Desc)], m)
 			}
 			if len(m.Code) == 0 {
 				continue
@@ -85,12 +91,17 @@ func NewProgram(classes []*Class) (*Program, error) {
 				return nil, err
 			}
 			p.Bodies[m] = &Body{Method: m, Flow: f, Values: v, Effect: Effect{Resizes: map[string]string{}, Grows: map[int]string{}, Stores: map[string]string{},
-				Writes: map[string]string{}, Keeps: map[int]bool{}, Touches: map[int]bool{}, Small: len(m.Code) <= 120 && len(f.Loops) == 0, Fresh: true}}
+				Beyond: map[string]string{}, Writes: map[string]string{}, Keeps: map[int]bool{}, Touches: map[int]bool{}, Small: len(m.Code) <= 120 && len(f.Loops) == 0, Fresh: true}}
 		}
 	}
 	p.solve()
 	return p, nil
 }
+
+// arguments is a descriptor without its result. Calls are matched without it:
+// lowered for .NET, a call of pop returns an able.net.Option, while the class
+// in the jar is the JVM's and returns an Outcome.
+func arguments(desc string) string { return desc[:strings.IndexByte(desc, ')')+1] }
 
 // Find looks a method up in a class and those above it.
 func (p *Program) Find(ref Ref) *Method {
@@ -100,7 +111,7 @@ func (p *Program) Find(ref Ref) *Method {
 			return nil
 		}
 		for _, m := range c.Methods {
-			if m.Name == ref.Name && m.Desc == ref.Desc {
+			if m.Name == ref.Name && arguments(m.Desc) == arguments(ref.Desc) {
 				return m
 			}
 		}
@@ -141,11 +152,11 @@ func (p *Program) Targets(b *Body, in *Insn) (targets []*Method, known bool) {
 			return p.callbacks(in)
 		}
 		if found, ok := p.targets[in.Ref]; ok {
-			return found, true
+			return found, len(found) > 0
 		}
 		seen := map[string]bool{}
 		p.below(in.Ref.Class, seen)
-		for _, m := range p.byName[in.Ref.Name+in.Ref.Desc] {
+		for _, m := range p.byName[in.Ref.Name+arguments(in.Ref.Desc)] {
 			if seen[m.Class.Name] && len(m.Code) > 0 {
 				targets = append(targets, m)
 			}
@@ -154,7 +165,7 @@ func (p *Program) Targets(b *Body, in *Insn) (targets []*Method, known bool) {
 			targets = append(targets, m)
 		}
 		p.targets[in.Ref] = targets
-		return targets, true
+		return targets, len(targets) > 0 // a call that finds nothing is not one that does nothing
 	case opInvokeDynamic:
 		switch {
 		case in.Boot.Class == "java/lang/invoke/StringConcatFactory", in.Boot.Class == "java/lang/runtime/ObjectMethods", in.Boot.Class == "java/lang/invoke/LambdaMetafactory":
@@ -179,7 +190,7 @@ func (p *Program) callbacks(in *Insn) ([]*Method, bool) {
 			in.Ref.Class != "java/lang/Runnable" && in.Ref.Class != "java/util/concurrent/Callable" && in.Ref.Class != "java/util/Comparator" && in.Ref.Class != "java/lang/Comparable" {
 			return nil, true
 		}
-		for _, m := range p.byName[in.Ref.Name+in.Ref.Desc] {
+		for _, m := range p.byName[in.Ref.Name+arguments(in.Ref.Desc)] {
 			if len(m.Code) > 0 && m.Class.Name != "able/prog/Entry" { // it starts the program
 				targets = append(targets, m)
 			}
@@ -194,21 +205,8 @@ func (p *Program) callbacks(in *Insn) ([]*Method, bool) {
 
 // Real follows choices that have only one thing to choose from.
 func Real(v *Value) *Value {
-	for depth := 0; v != nil && v.choice() && v.Slot != -1000 && depth < 8; depth++ {
-		var only *Value
-		for _, in := range v.In {
-			if in == v {
-				continue
-			}
-			if only != nil && only != in {
-				return v
-			}
-			only = in
-		}
-		if only == nil {
-			return v
-		}
-		v = only
+	if v != nil && v.choice() && v.same != nil {
+		return v.same
 	}
 	return v
 }
@@ -255,7 +253,7 @@ func (p *Program) effectOf(b *Body, k int, each func(e *CallEffect)) {
 	}
 	takes := b.Values.Takes[k]
 	e := &CallEffect{Values: map[*Value]string{}}
-	e.Resizes, e.Stores, e.Writes = map[string]string{}, map[string]string{}, map[string]string{}
+	e.Resizes, e.Stores, e.Writes, e.Beyond = map[string]string{}, map[string]string{}, map[string]string{}, map[string]string{}
 	where := b.Method.Name
 	switch in.Op {
 	case opPutfield:
@@ -281,6 +279,9 @@ func (p *Program) effectOf(b *Body, k int, each func(e *CallEffect)) {
 		if outside(in.Ref) {
 			break
 		}
+		if in.Ref.Class == netArray && in.Ref.Name == "put" {
+			e.Stores[classOf(takes[0].Desc)] = where
+		}
 		if syncMethod(in.Ref) {
 			e.Syncs = short(in.Ref.Class) + "." + in.Ref.Name
 		}
@@ -289,11 +290,15 @@ func (p *Program) effectOf(b *Body, k int, each func(e *CallEffect)) {
 			e.Unknown = short(in.Ref.Class) + "." + in.Ref.Name
 			e.Kept = append(e.Kept, takes...)
 		}
+		if name := in.Ref.Name; strings.HasPrefix(in.Ref.Class, netPackage) && (name == "success" || name == "failure" || name == "put") {
+			e.Kept = append(e.Kept, takes...)
+		}
 		if in.Op == opInvokeDynamic || len(targets) == 0 && !strings.HasPrefix(in.Ref.Class, "able/") && in.Ref.Name != "arraycopy" {
 			e.Kept = append(e.Kept, takes...)
 		}
 		for _, t := range targets {
 			if t.Name == "$write_beyond" {
+				e.Beyond[t.Class.Name] = where
 				continue // Rare: whoever holds a view looks again behind it.
 			}
 			tb := p.Bodies[t]
@@ -311,6 +316,9 @@ func (p *Program) effectOf(b *Body, k int, each func(e *CallEffect)) {
 			}
 			for c, why := range te.Stores {
 				e.Stores[c] = via(t, why)
+			}
+			for c, why := range te.Beyond {
+				e.Beyond[c] = via(t, why)
 			}
 			for f, why := range te.Writes {
 				e.Writes[f] = via(t, why)
@@ -423,6 +431,9 @@ func (p *Program) update(b *Body) bool {
 			for c, why := range c.Stores {
 				note(e.Stores, c, why)
 			}
+			for c, why := range c.Beyond {
+				note(e.Beyond, c, why)
+			}
 			for f, why := range c.Writes {
 				note(e.Writes, f, why)
 			}
@@ -476,6 +487,9 @@ func (p *Program) Access(b *Body, k int) *Value {
 			return takes[0]
 		}
 	case opInvokeStatic, opInvokeVirtual, opInvokeSpecial:
+		if in.Ref.Class == netArray {
+			return takes[0]
+		}
 		targets, known := p.Targets(b, in)
 		if !known || len(targets) != 1 {
 			return nil

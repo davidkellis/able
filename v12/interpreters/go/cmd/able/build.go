@@ -20,7 +20,7 @@ type buildConfig struct {
 	Native        bool   // one executable file, made with native-image
 	Small         bool   // optimize it for size
 	Quick         bool   // build it fast
-	Target        string // "jvm" (default): the Graal compiler
+	Target        string // "jvm" (default): the Graal compiler; "clr": .NET, a trial
 }
 
 func runBuild(args []string) int {
@@ -38,7 +38,7 @@ func runBuild(args []string) int {
 		return 1
 	}
 	switch config.Target {
-	case "", "jvm":
+	case "", "jvm", "clr":
 	case "go":
 		fmt.Fprintln(os.Stderr, "able build: the Go target is archived (v12/archive/go-compiler); use --target jvm")
 		return 1
@@ -66,6 +66,9 @@ func runBuild(args []string) int {
 		build := runJVMBuild
 		if config.Native {
 			build = runNativeBuild
+		}
+		if config.Target == "clr" {
+			build = runNetBuild
 		}
 		if code := build(config, program); code != 0 {
 			return code
@@ -199,6 +202,9 @@ func defaultBuildOutputDir(program executable, config buildConfig) string {
 	if config.Native {
 		kind = "native"
 	}
+	if config.Target == "clr" {
+		kind = "clr"
+	}
 	subdir := filepath.Join("target", kind)
 	if config.WithTests {
 		subdir = filepath.Join("target", "test", kind)
@@ -227,7 +233,8 @@ func printBuildUsage() {
 	fmt.Fprintln(os.Stderr, "      --quick       with --native: build faster, for a slower executable")
 	fmt.Fprintln(os.Stderr, "  -o, --out <dir>   output directory (default: ./target/jvm[/<target>], or ./target/native)")
 	fmt.Fprintln(os.Stderr, "      --bin <path>  launcher path (default: <out>/<name>); the jar is <path>.jar")
-	fmt.Fprintln(os.Stderr, "      --target jvm  the only target (default)")
+	fmt.Fprintln(os.Stderr, "      --target jvm  the JVM (default). clr is a trial of .NET for a few programs: it needs the")
+	fmt.Fprintln(os.Stderr, "                    .NET 11 SDK, and refuses a program that uses what it cannot do yet")
 	fmt.Fprintln(os.Stderr, "      --with-tests  include test modules in the build")
 	fmt.Fprintln(os.Stderr, "      --bundle-runtime  put a private Java runtime in <out>/runtime (otherwise the")
 	fmt.Fprintln(os.Stderr, "                    launcher uses the shared one in $ABLE_HOME/runtime)")

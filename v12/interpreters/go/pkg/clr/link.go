@@ -1,0 +1,465 @@
+package clr
+
+import (
+	"archive/zip"
+	"bytes"
+	"fmt"
+	"io"
+	"sort"
+	"strings"
+)
+
+// linker makes the text of a program for the writer: what main reaches, class
+// by class.
+type linker struct {
+	program   *Program
+	table     *Table
+	manifest  *Manifest
+	globals   map[string]Field // package variables by package and name
+	reached   map[*Method]bool
+	made      map[string]bool // classes with objects
+	virtual   map[string]bool // names and types called through an object
+	mentioned map[string]bool
+	classes   []string // mentioned, in order, for work that is still to do
+	work      []*Method
+}
+
+// typesEntry is the table of types in the jar (pkg/graal/net_target.go).
+const typesEntry = "META-INF/able-net-types"
+
+// Translate makes the writer's input from a program that was lowered for .NET.
+// It refuses what the .NET target cannot do yet.
+func Translate(jar []byte, manifest *Manifest) ([]byte, error) {
+	classes, text, err := readJar(jar)
+	if err != nil {
+		return nil, err
+	}
+	table, err := ReadTable(text)
+	if err != nil {
+		return nil, err
+	}
+	program, err := NewProgram(classes)
+	if err != nil {
+		return nil, err
+	}
+	l := &linker{program: program, table: table, manifest: manifest, globals: map[string]Field{}, reached: map[*Method]bool{},
+		made: map[string]bool{}, virtual: map[string]bool{}, mentioned: map[string]bool{}}
+	program.foreign = func(class string) bool { return !l.emitted(class) }
+	return l.link()
+}
+
+func readJar(jar []byte) (classes []*Class, table string, err error) {
+	z, err := zip.NewReader(bytes.NewReader(jar), int64(len(jar)))
+	if err != nil {
+		return nil, "", err
+	}
+	for _, f := range z.File {
+		isClass := strings.HasSuffix(f.Name, ".class")
+		if !isClass && f.Name != typesEntry {
+			continue
+		}
+		r, err := f.Open()
+		if err != nil {
+			return nil, "", err
+		}
+		data, err := io.ReadAll(r)
+		r.Close()
+		if err != nil {
+			return nil, "", err
+		}
+		if !isClass {
+			table = string(data)
+			continue
+		}
+		c, err := ReadClass(data)
+		if err != nil {
+			return nil, "", fmt.Errorf("%s: %w", f.Name, err)
+		}
+		classes = append(classes, c)
+	}
+	if table == "" {
+		return nil, "", fmt.Errorf("the program was not lowered for .NET")
+	}
+	return classes, table, nil
+}
+
+// emitted reports a class of the program itself: not one of the JVM's runtime,
+// and not one that the .NET runtime has.
+func (l *linker) emitted(class string) bool {
+	c := l.program.Classes[class]
+	return c != nil && c.Source == "" && !l.manifest.Has(l.table.class(class))
+}
+
+func (l *linker) link() ([]byte, error) {
+	main := l.program.Classes[programClass]
+	if main == nil {
+		return nil, fmt.Errorf("the program has no main")
+	}
+	if table := l.program.Classes["able/prog/ExitStatusTable"]; table != nil {
+		for _, m := range table.Methods {
+			for i := range m.Code {
+				if m.Code[i].Op == opInstanceof {
+					return nil, fmt.Errorf("the .NET target cannot end a program with an ExitStatus yet")
+				}
+			}
+		}
+	}
+	for _, name := range []string{"$initialize", "able_main"} {
+		found := false
+		for _, m := range main.Methods {
+			if m.Name == name {
+				if m.Desc != "()V" {
+					return nil, fmt.Errorf("the .NET target cannot end a program with the result of main yet")
+				}
+				l.globalsOf(m)
+				l.reach(m)
+				found = true
+			}
+		}
+		if !found {
+			return nil, fmt.Errorf("the program has no %s", name)
+		}
+	}
+	if err := l.settle(); err != nil {
+		return nil, err
+	}
+	state := map[*Method]int{}
+	var methods []*Method
+	for m := range l.reached {
+		methods = append(methods, m)
+	}
+	sort.Slice(methods, func(i, j int) bool { return methods[i].Key() < methods[j].Key() })
+	for _, m := range methods {
+		if err := l.program.inline(m, state); err != nil {
+			return nil, err
+		}
+	}
+	code := map[string][]*emitter{}
+	var refused []string
+	for _, m := range methods {
+		e, err := l.translate(m)
+		if err != nil {
+			refused = append(refused, err.Error())
+			continue
+		}
+		code[m.Class.Name] = append(code[m.Class.Name], e)
+	}
+	if len(refused) > 0 {
+		return nil, &Unsupported{refused}
+	}
+	return l.write(code)
+}
+
+// Unsupported says what a program needs that the .NET target does not have.
+type Unsupported struct{ What []string }
+
+func (u *Unsupported) Error() string {
+	shown, more := u.What, ""
+	if len(shown) > 5 {
+		shown, more = shown[:5], fmt.Sprintf("\n  and %d more", len(u.What)-5)
+	}
+	return "the .NET target cannot build this program yet:\n  " + strings.Join(shown, "\n  ") + more
+}
+
+func (l *linker) translate(m *Method) (*emitter, error) {
+	b := l.program.Bodies[m]
+	if b == nil {
+		return nil, fmt.Errorf("%s has no code", m.Key())
+	}
+	r, err := newRegions(b.Flow)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", m.Key(), err)
+	}
+	pl := l.program.arrays(b)
+	pl.learn(b)
+	e := &emitter{l: l, m: m, b: b, plan: pl, live: b.live(pl), regions: r}
+	return e, e.emit()
+}
+
+// globalsOf reads the package variables that an initializer names.
+func (l *linker) globalsOf(m *Method) {
+	b := l.program.Bodies[m]
+	for k := range m.Code {
+		if in := &m.Code[k]; in.Ref.Class != programName+"NativeModules" || in.Ref.Name != "initialize" {
+			continue
+		}
+		takes := b.Values.Takes[k]
+		module, _ := l.text(m, takes[1])
+		fields, _ := l.text(m, takes[3])
+		for _, row := range strings.Split(fields, "\n") {
+			if words := strings.Split(row, "\t"); len(words) >= 2 {
+				for _, f := range l.program.Classes[programClass].Fields {
+					if f.Name == words[1] {
+						l.globals[module+" "+words[0]] = f
+					}
+				}
+			}
+		}
+	}
+}
+
+func (l *linker) text(m *Method, v *Value) (string, bool) {
+	if v == nil || v.Insn < 0 {
+		return "", false
+	}
+	s, ok := m.Code[v.Insn].Const.(string)
+	return s, ok
+}
+
+func (l *linker) reach(m *Method) {
+	if m != nil && !l.reached[m] && len(m.Code) > 0 {
+		l.reached[m] = true
+		l.work = append(l.work, m)
+	}
+}
+
+// settle follows calls until nothing new is reached.
+func (l *linker) settle() error {
+	for len(l.work) > 0 {
+		m := l.work[len(l.work)-1]
+		l.work = l.work[:len(l.work)-1]
+		b := l.program.Bodies[m]
+		for k := range m.Code {
+			if b.Flow.Blocks[b.Flow.Of[k]].order < 0 {
+				continue
+			}
+			in := &m.Code[k]
+			switch in.Op {
+			case opNew:
+				if l.emitted(in.Ref.Class) && !l.made[in.Ref.Class] {
+					l.made[in.Ref.Class] = true
+					l.make(in.Ref.Class)
+				}
+			case opGetstatic, opPutstatic:
+				l.start(in.Ref.Class)
+			case opInvokeStatic, opInvokeSpecial:
+				if in.Ref.Class == programName+"NativeModules" && in.Ref.Name == "initialize" {
+					if name, ok := l.text(m, b.Values.Takes[k][2]); ok {
+						l.reach(l.program.Find(Ref{programClass, name, "()V"}))
+					}
+				}
+				if l.emitted(in.Ref.Class) {
+					l.start(in.Ref.Class)
+					l.reach(l.program.Find(in.Ref))
+				}
+			case opInvokeVirtual, opInvokeInterface:
+				if l.emitted(in.Ref.Class) {
+					l.through(in.Ref.Name + in.Ref.Desc)
+				}
+			case opInvokeDynamic:
+				if in.Boot.Class == programName+"NativeModules" {
+					l.reach(l.program.Find(Ref{programClass, "$uninitialized", "(Ljava/lang/String;)V"}))
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// start reaches what runs when a class is first used.
+func (l *linker) start(class string) {
+	if l.emitted(class) {
+		l.reach(l.program.own(class, "<clinit>", "()V"))
+	}
+}
+
+func (p *Program) own(class, name, desc string) *Method {
+	for _, m := range p.Classes[class].Methods {
+		if m.Name == name && m.Desc == desc {
+			return m
+		}
+	}
+	return nil
+}
+
+// make reaches what can be called of a class that now has objects.
+func (l *linker) make(class string) {
+	l.start(class)
+	for key := range l.virtual {
+		l.implement(class, key)
+	}
+	for _, face := range l.faces(class) {
+		for _, name := range l.manifest.Methods("C:" + face) {
+			for c := class; l.program.Classes[c] != nil; c = l.program.Classes[c].Super {
+				for _, m := range l.program.Classes[c].Methods {
+					if m.Name == name && !m.Static() {
+						l.reach(m)
+					}
+				}
+			}
+		}
+	}
+}
+
+// faces are the interfaces of a class that the .NET runtime has.
+func (l *linker) faces(class string) []string {
+	var faces []string
+	for _, i := range l.program.Classes[class].Interfaces {
+		if l.manifest.Has("C:" + i) {
+			faces = append(faces, i)
+		}
+	}
+	return faces
+}
+
+func (l *linker) through(key string) {
+	if !l.virtual[key] {
+		l.virtual[key] = true
+		for class := range l.made {
+			l.implement(class, key)
+		}
+	}
+}
+
+func (l *linker) implement(class, key string) {
+	i := strings.IndexByte(key, '(')
+	if m := l.program.Find(Ref{class, key[:i], key[i:]}); m != nil && !m.Static() && l.emitted(m.Class.Name) {
+		l.reach(m)
+	}
+}
+
+func classesOf(typ string) (classes []string) {
+	for _, word := range strings.FieldsFunc(typ, func(r rune) bool { return strings.ContainsRune("()[]& ", r) }) {
+		if class, ok := strings.CutPrefix(word, "C:"); ok {
+			classes = append(classes, class)
+		}
+	}
+	return classes
+}
+
+// mention notes the classes of a type, so that they are declared.
+func (l *linker) mention(typ string) {
+	for _, class := range classesOf(typ) {
+		if !l.mentioned[class] && l.emitted(class) {
+			l.mentioned[class] = true
+			l.classes = append(l.classes, class)
+		}
+	}
+}
+
+func (l *linker) write(code map[string][]*emitter) ([]byte, error) {
+	for _, class := range sortedKeys(code) {
+		l.mention("C:" + class)
+	}
+	var body bytes.Buffer
+	for i := 0; i < len(l.classes); i++ { // it grows
+		if err := l.class(&body, l.classes[i], code[l.classes[i]]); err != nil {
+			return nil, err
+		}
+	}
+	var out bytes.Buffer
+	fmt.Fprintln(&out, "able-clr 1")
+	out.Write(body.Bytes())
+	fmt.Fprintln(&out, "end")
+	return out.Bytes(), nil
+}
+
+func (l *linker) class(out *bytes.Buffer, name string, code []*emitter) error {
+	c := l.program.Classes[name]
+	face := c.Access&0x0200 != 0
+	kind := "class"
+	switch {
+	case face:
+		kind = "interface"
+	case name != programClass && !l.made[name]:
+		kind = "abstract" // only its type is used
+	}
+	super := "obj"
+	if c.Super != "java/lang/Object" {
+		if !l.emitted(c.Super) {
+			return &Unsupported{[]string{"a class above " + name}}
+		}
+		super = "C:" + c.Super
+		l.mention(super)
+	}
+	fmt.Fprintf(out, "%s %s %s", kind, name, super)
+	for _, i := range c.Interfaces {
+		if l.emitted(i) || l.manifest.Has("C:"+i) {
+			l.mention("C:" + i)
+			fmt.Fprintf(out, " C:%s", i)
+		}
+	}
+	fmt.Fprintln(out)
+	for _, f := range c.Fields {
+		where := "instance"
+		if f.Access&0x0008 != 0 {
+			where = "static"
+		}
+		t := l.table.field(name, f.Name, f.Desc)
+		if !l.declared(t) {
+			if name == programClass {
+				continue // a variable that nothing uses: its type was not kept
+			}
+			t = "obj"
+		}
+		l.mention(t)
+		fmt.Fprintf(out, "field %s %s %s\n", f.Name, where, t)
+	}
+	done := map[string]bool{}
+	for _, e := range code {
+		done[e.m.Name+e.m.Desc] = true
+		l.method(out, e)
+	}
+	if face || kind == "abstract" {
+		for _, m := range c.Methods {
+			if key := m.Name + m.Desc; !done[key] && l.virtual[key] && !m.Static() {
+				params, result := l.table.signature(name, m.Name, m.Desc)
+				for _, p := range append([]string{result}, params...) {
+					l.mention(p)
+				}
+				fmt.Fprintf(out, "method %s abstract %s\nend\n", m.Name, strings.Join(append([]string{result}, params...), " "))
+			}
+		}
+	}
+	fmt.Fprintln(out, "end")
+	return nil
+}
+
+// declared reports a type whose classes the result has.
+func (l *linker) declared(typ string) bool {
+	for _, class := range classesOf(typ) {
+		if !l.emitted(class) && !l.manifest.Has("C:"+class) && !strings.HasPrefix(class, "java/lang/") {
+			return false
+		}
+	}
+	return true
+}
+
+func (l *linker) method(out *bytes.Buffer, e *emitter) {
+	m := e.m
+	params, result := l.table.signature(m.Class.Name, m.Name, m.Desc)
+	kind := "instance"
+	switch {
+	case m.Static():
+		kind = "static"
+	case m.Name[0] != '<' && (l.virtual[m.Name+m.Desc] || l.ofRuntime(m)):
+		kind = "virtual"
+	}
+	for _, p := range append([]string{result}, params...) {
+		l.mention(p)
+	}
+	fmt.Fprintf(out, "method %s %s %s\n", m.Name, kind, strings.Join(append([]string{result}, params...), " "))
+	for _, t := range e.locals {
+		fmt.Fprintf(out, "local %s\n", t)
+	}
+	for _, o := range e.code {
+		if o.arg == "" {
+			fmt.Fprintln(out, o.name)
+		} else {
+			fmt.Fprintln(out, o.name, o.arg)
+		}
+	}
+	fmt.Fprintln(out, "end")
+}
+
+// ofRuntime reports a method that an interface of the runtime asks for.
+func (l *linker) ofRuntime(m *Method) bool {
+	for _, face := range l.faces(m.Class.Name) {
+		for _, name := range l.manifest.Methods("C:" + face) {
+			if name == m.Name {
+				return true
+			}
+		}
+	}
+	return false
+}
