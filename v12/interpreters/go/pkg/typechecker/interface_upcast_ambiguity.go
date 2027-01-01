@@ -73,6 +73,11 @@ func (c *Checker) ambiguityNote(actual, expected Type) string {
 	if note := c.hiddenAssignmentNote(actual, expected); note != "" {
 		return note
 	}
+	if iface, _, ok := interfaceFromType(expected); ok {
+		if note := c.otherUnionInterfaceNote(actual, iface.InterfaceName); note != "" {
+			return note
+		}
+	}
 	return c.unmetImplementationNote(actual, expected)
 }
 

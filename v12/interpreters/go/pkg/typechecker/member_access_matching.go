@@ -46,6 +46,18 @@ func matchMethodTarget(object Type, target Type, params []GenericParamSpec) (map
 			return nil, 0, true
 		}
 	}
+	if ranges, ok := target.(RangeType); ok { // of a named `impl I for Range T`
+		ranged, ok := normalizeSpecialType(object).(RangeType)
+		if !ok {
+			return nil, 0, false
+		}
+		subst := make(map[string]Type)
+		ok, score := matchTypeArgument(ranged.Element, ranges.Element, subst)
+		if !ok {
+			return nil, 0, false
+		}
+		return finalizeMatchResult(subst, params, score)
+	}
 	if _, ok := target.(TypeParameterType); ok {
 		subst := make(map[string]Type)
 		ok, score := matchTypeArgument(object, target, subst)

@@ -1,0 +1,21 @@
+package exec_07_02_local_lambda_first_called_in_a_lambda
+
+## Spec 7.2.2: a local lambda takes its parameter types from its first use. That
+## use may stand inside another lambda, whose own parameter types come from an
+## imported method.
+
+import able.collections.array
+
+struct Record { kind: i64 }
+
+fn score(record: Record, factor: i64) -> i64 { record.kind * factor }
+
+fn main() -> void {
+  factor := 2_i64
+  scorer := { record, by => score(record, by) }
+  print([Record { kind: 4 }].map({ record => scorer(record, factor) }))
+  adder := { record, n => record.kind + n }
+  print([Record { kind: 4 }].map({ record => adder(record, factor) }))
+  later := { record => score(record, 5) }
+  print((spawn { later(Record { kind: 9 }) }).value()!!)
+}

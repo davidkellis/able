@@ -49,6 +49,9 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		if e.Value != nil {
 			literal = new(big.Int).Set(e.Value)
 		}
+		if !explicit && literal.BitLen() > 31 {
+			c.wideLiterals = true
+		}
 		typ := IntegerType{Suffix: suffix, Literal: literal, Explicit: explicit}
 		c.infer.set(e, typ)
 		return c.suffixedLiteralFitDiagnostics(e), typ
@@ -165,6 +168,9 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		}
 		if typ, ok := env.Lookup(e.Name); ok {
 			typ = nilCheckedType(e, typ)
+			if number, ok := typ.(IntegerType); ok && number.Literal != nil && number.open == nil {
+				typ = IntegerType{Suffix: number.Suffix} // the binding's type is fixed (spec 5.1.3)
+			}
 			c.infer.set(e, typ)
 			c.notePackageUse(env, e)
 			return append(c.typeNameValueDiagnostics(env, e, typ), c.earlyPackageVariable(env, e)...), typ
@@ -336,7 +342,8 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 			}
 		}
 	}
-	if _, callable := expected.(FunctionType); callable {
+	if _, callable := expected.(FunctionType); callable && ast.ContainsPlaceholder(expr) {
+		c.expectsFunction(expr)
 		// A placeholder lambda (`@ + x` returned as `i32 -> i32`) takes the
 		// expected function type of its arity (spec 7.6.3).
 		if _, lambda := c.placeholderLambdaPlan(env, expr); lambda {
@@ -402,7 +409,8 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 	if match, ok := expr.(*ast.MatchExpression); ok && match != nil && !ast.HasVisiblePlaceholder(match.Subject) {
 		return c.checkMatchExpressionWithExpectedType(env, match, expected)
 	}
-	if _, callable := callableContext(expected); callable {
+	if _, callable := callableContext(expected); callable && ast.ContainsPlaceholder(expr) {
+		c.expectsFunction(expr)
 		// A placeholder lambda (`@ + x` returned as `i32 -> i32`) takes the
 		// expected function type of its arity (spec 7.6.3).
 		if _, lambda := c.placeholderLambdaPlan(env, expr); lambda {

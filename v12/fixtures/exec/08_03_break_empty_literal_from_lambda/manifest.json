@@ -1,0 +1,4 @@
+{
+  "description": "Empty literals and open calls as break values, also from nested functions",
+  "expect": { "stdout": ["[]", "[1]", "0", "[7]", "[9]", "true", "1", "[]", "[all]", "#{none: 0}", "#{}", "[]", "[2]", "[]"] }
+}

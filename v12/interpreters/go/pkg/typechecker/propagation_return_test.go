@@ -15,7 +15,7 @@ func TestCompletionPropagationReturnContracts(t *testing.T) {
 		{"all_failures", `fn read()->!(?i32){nil};fn pass()->nil|Error|i32{read()!}`, ""},
 		{"false", `fn flag()->?bool{x:?bool:=false;x!}`, ""},
 		{"no_failure", `fn flag()->bool{false!}`, "'!' requires an Option or Result value, got bool"},
-		{"void_completion", `fn show()->void{print("x")!}`, ""},
+		{"void_completion", `fn show()->void{print("x")!}`, "requires an Option or Result value, got void"},
 		{"void_function", `fn done()->!void{void};fn wrong()->void{done()!}`, "must accept propagated"},
 		{"void_main", `fn done()->!void{void};fn main()->void{done()!}`, "must accept propagated"},
 		{"alias_void", `type Unit=void;fn done()->!void{void};fn wrong()->Unit{done()!}`, "must accept propagated"},

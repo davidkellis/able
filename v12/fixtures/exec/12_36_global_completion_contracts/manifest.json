@@ -1,5 +1,5 @@
 {
-  "description": "Global print/yield/flush completion values preserve void, postfix continuation and skipped or handlers",
+  "description": "Global print/yield/flush completion values preserve void, skipped or handlers",
   "executor": "serial",
   "expect": {
     "stdout": [

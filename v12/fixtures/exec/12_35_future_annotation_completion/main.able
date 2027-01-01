@@ -2,7 +2,7 @@ import able.kernel.{Channel}
 type Job = Future i64
 fn keep(task:Job)->Job {task}
 fn cancel_and_continue(task:Job)->void {
- task.cancel()!
+ task.cancel()
  print("after")
 }
 fn main()->void {

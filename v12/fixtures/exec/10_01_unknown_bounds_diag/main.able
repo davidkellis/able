@@ -1,0 +1,23 @@
+package exec_10_01_unknown_bounds_diag
+
+## Every bound names an interface, in definitions that nothing uses too. The
+## bounds of a struct hold for written type arguments, those of a generic lambda
+## at its calls.
+
+interface Show for Self { fn show(self: Self) -> String }
+impl Show for bool { fn show(self: Self) -> String { "bool" } }
+
+struct Tagged T: Shown { v: T }
+struct Plain T { v: T }
+methods Plain T where T: Missing { fn a(self: Self) -> void {} }
+interface Tools for Self { fn use<T: Absent>(self: Self, value: T) -> T }
+
+struct Marked T: Show {}
+
+fn main() -> void {
+  fine := Marked bool {}
+  marked := Marked String {}
+  same := fn<T: Show>(x: T) -> T { x }
+  same(true)
+  same(7)
+}

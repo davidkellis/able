@@ -1,0 +1,23 @@
+package exec_06_01_literal_default_range_diag
+
+## Spec 6.1.1: a whole number without a suffix that nothing gives a type is an
+## i32; one that does not fit its type is an error, also where i32 would widen.
+
+struct Box T { v: T }
+methods Box T { fn put(self: Self, v: T, at: i64) -> void { self.v = v } }
+
+fn narrow(x: u8 | u16) -> void {}
+fn either() -> u8 | u16 { 1 }
+
+fn main() -> void {
+  a := 3000000000
+  b := [1, 3000000000]
+  c := 1 + 3000000000
+  d := -2147483649
+  box := Box { v: 1_i64 }
+  box.put(9223372036854775808, 9223372036854775808)
+  narrow(3)            ## an u8 or an u16?
+  fine := 3000000000   ## the later use makes it an i64
+  fine = 1_i64
+  low := -2147483648
+}

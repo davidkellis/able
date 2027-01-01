@@ -4,7 +4,7 @@ fn show() -> void {
   hits := 0_i32
   print("or")
   print(hits)
-  print("bang")!
+  print("bang")
   print("after print")
 }
 fn drain() -> void {
@@ -12,7 +12,7 @@ fn drain() -> void {
   hits := 0_i32
   future_flush()
   print(hits)
-  future_flush()!
+  future_flush()
   print("after flush")
 }
 fn main() -> void {
@@ -23,7 +23,7 @@ fn main() -> void {
   hits := 0_i32
   future_yield()
   print(hits)
-  future_yield()!
+  future_yield()
   print("after yield")
   }
   task.value() or { err => raise err }

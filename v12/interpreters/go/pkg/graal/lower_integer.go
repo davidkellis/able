@@ -275,7 +275,7 @@ func (g *gen) emitExpectedRaw(expr ast.Expression, want valType) (valType, error
 		// The expected type alone decides the literal's width (spec 6.1.2).
 		g.hint, g.hinted = want, true
 	}
-	if _, literal := expr.(*ast.ArrayLiteral); literal {
+	if _, literal := expr.(*ast.ArrayLiteral); literal && !(want.kind == kindFunc && containsPlaceholder(expr)) {
 		// `xs.zip(["a"])` given `Iterable B`: the literal's elements take the
 		// iterable's element type. What an enclosing call or array is expected
 		// to give does not apply: an array that may be of several types is

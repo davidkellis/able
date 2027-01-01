@@ -269,3 +269,21 @@ fn read()->void {view:=make();print(view.value());saved:=view.value;print(saved(
 		t.Fatalf("consumer reselected a captured interface: %q", got)
 	}
 }
+
+// A definition with a body that fails is compiled twice. The second time the
+// imported union was unknown, and naming it in the message never ended.
+func TestDynamicImportedUnionSurvivesSecondAttempt(t *testing.T) {
+	t.Setenv("ABLEGRAAL", buildAblegraal(t))
+	source := `fn main() -> void {
+  a := dyn.def_package("imports.union.owner") or { e => raise e }
+  a.def("union N = i32 | String\nfn make() -> N { 3 }\nfn keep(n: N) -> String { n match { case i: i32 => ` + "`i${i}`" + `, case s: String => s } }") or { e => raise e }
+  b := dyn.def_package("imports.union.user") or { e => raise e }
+  b.def("dynimport imports.union.owner.{N, make, keep}\nfn bad() -> String { n: N := make(); n.nothing() }") or { e => print(e.message()) }
+  b.def("dynimport imports.union.owner.{N, make, keep}\nfn run() -> String { n: N := make(); keep(n) }") or { e => raise e }
+  dynimport imports.union.user.{run}
+  print(run())
+}`
+	if got := runJar(t, graalJava(t), compileJar(t, "imported_union.able", source)); got != "line 2: method nothing is not lowered yet\ni3\n" {
+		t.Fatal(got)
+	}
+}

@@ -306,6 +306,9 @@ func (c *closedBuild) jar(r *reachAnalysis) ([]byte, string, error) {
 	if netTarget {
 		files[NetTypes] = netTypeTable()
 	}
+	if files[sourceSitesPath] != nil {
+		files[sourceSitesPath] = sourceMetadata() // names the parts of this split
+	}
 	if nativeImage {
 		if !r.reaches(futuresClass, "enablePolling") && files[nativeTasksClass+".class"] != nil {
 			body, err := noTasksClass()
@@ -317,9 +320,6 @@ func (c *closedBuild) jar(r *reachAnalysis) ([]byte, string, error) {
 		if err := c.addNativeMetadata(r, files); err != nil {
 			return nil, "", err
 		}
-	}
-	if len(sourceSites) > 65535 {
-		return nil, "", fmt.Errorf("%s: program exceeds JVM source site limit", c.file)
 	}
 	if deadCodeDebug() {
 		fmt.Fprintf(os.Stderr, "ablegraal: closed program: %d of %d classes, %d of %d methods of Program, %d library functions not lowered\n",

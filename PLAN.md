@@ -43,7 +43,7 @@ A missing feature or measurement counts as a failure to complete the goal.
 **Conformance.** Three passes over the spec (2026-12-22 to 2026-12-30) compared
 the JVM with it section by section and in combinations of features. Their
 defects are fixed; everyday programs written since then still turn up one or two
-a day, mostly in type inference. The sweep has about 1280 fixtures. Programs are type-checked strictly by default, and so is every
+a day, mostly in type inference. The sweep has about 1400 fixtures, and every example and benchmark program is built by a test. Programs are type-checked strictly by default, and so is every
 fixture. Where the spec is silent or contradicts itself: `spec/TODO_v12.md`.
 
 **Performance.** `v12/benchmarks/run.py --warm N` measures what gate 2 asks for.
@@ -68,7 +68,8 @@ version 18: `tests/sql/server`), TLS and HTTPS, WebSocket, web applications
 (typed parameters, layers, forms with files, cookies, static files, streams and
 events, compression), passwords, ciphers and signatures, property tests and
 snapshots, XML, signals, watching files. Each area has a
-page in `docs/` of `able-stdlib` whose examples were run.
+page in `docs/` of `able-stdlib` whose examples were run. `able test tests` runs the
+whole library in one process, in a quarter of an hour (asusrog, 12 cores).
 
 ## Work, in order
 

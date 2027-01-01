@@ -133,7 +133,7 @@ func (c *Checker) argumentFits(open map[string]bool) func(actual, expected Type)
 
 // resultReturn is normalizeResultReturn for a declaration's own result type.
 func (c *Checker) resultReturn(actual, expected Type) (Type, bool) {
-	if c.rejectsParameterValue(actual, expected, nil) {
+	if c.rejectsParameterValue(actual, expected, nil) || ambiguousLiteralUnion(actual, expected) {
 		return actual, false
 	}
 	return normalizeResultReturn(actual, expected)

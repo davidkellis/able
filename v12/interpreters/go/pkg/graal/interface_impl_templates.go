@@ -105,7 +105,7 @@ func noteInterfaceImpl(filename string, impl *ast.ImplementationDefinition, ifac
 	}
 	implementationGeneration++
 	if impl.ImplName != nil {
-		activeGlobals.namedImpls[impl.ImplName.Name].template = template
+		activeGlobals.namedImpls[impl.ImplName.Name].setTemplate(template)
 	}
 	return nil
 }
@@ -216,7 +216,15 @@ func applyInterfaceImpls(value valType, structs map[string]*structLayout, reques
 }
 
 func ensureNamedImplementation(impl *namedImplementation, value valType, structs map[string]*structLayout) error {
-	template := impl.template
+	if impl.i32Ranges != nil {
+		if err := impl.i32Ranges.ensureNamed(value, structs); err != nil {
+			return err
+		}
+	}
+	return impl.template.ensureNamed(value, structs)
+}
+
+func (template *interfaceImplTemplate) ensureNamed(value valType, structs map[string]*structLayout) error {
 	if template == nil || len(template.definition.GenericParams) == 0 || value.kind == kindVoid || value.kind == kindNever {
 		return nil
 	}

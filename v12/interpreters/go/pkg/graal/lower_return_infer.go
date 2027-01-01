@@ -107,7 +107,7 @@ func (g *gen) bodyReturn(block *ast.BlockExpression) (valType, error) {
 		if propagate, ok := node.(*ast.PropagationExpression); ok && failures {
 			var failed []valType
 			leave := g.enterReturnVersions(propagate)
-			failed, inferErr = g.propagatedFailureTypes(propagate.Expression)
+			failed, inferErr = g.propagatedFailureTypes(propagate)
 			leave()
 			if task {
 				failed = slices.DeleteFunc(failed, func(typ valType) bool { return typ.kind != kindNil })
@@ -211,7 +211,8 @@ func (g *gen) unreachableTailType(block *ast.BlockExpression) valType {
 // the Error members of a result or union. An open dynamic operand may fail with
 // anything: the result of runtime-defined code is then open too, and elsewhere
 // the failure is checked when it happens.
-func (g *gen) propagatedFailureTypes(operand ast.Expression) ([]valType, error) {
+func (g *gen) propagatedFailureTypes(expr *ast.PropagationExpression) ([]valType, error) {
+	operand := expr.Expression
 	if g.directDynamicResult(operand) {
 		if g.inDynamicRealm() {
 			return []valType{fieldValueType()}, nil
@@ -248,5 +249,6 @@ func (g *gen) propagatedFailureTypes(operand ast.Expression) ([]valType, error) 
 		}
 	}
 	visit(inner)
-	return failed, nil
+	rule := g.failureRule(expr, inner)
+	return slices.DeleteFunc(failed, func(typ valType) bool { return !rule.fails(typ) }), nil
 }

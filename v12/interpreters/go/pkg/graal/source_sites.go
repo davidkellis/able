@@ -11,6 +11,8 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
+const sourceSitesPath = "META-INF/able-source-sites"
+
 type sourcePosition struct{ pc, site int }
 
 var sourceSites []string
@@ -82,7 +84,10 @@ func (a *assembler) setSource(site int) {
 	}
 }
 
-func (a *assembler) lineNumbers() []byte {
+// lineNumbers is the LineNumberTable: the source site of each position as its
+// line. Sites past the largest line, 65535, are returned for splitProgramClass
+// to number for each class.
+func (a *assembler) lineNumbers() (table []byte, far []int) {
 	var body bytes.Buffer
 	var positions []sourcePosition
 	for _, position := range a.sourcePositions {
@@ -91,22 +96,43 @@ func (a *assembler) lineNumbers() []byte {
 		}
 	}
 	if len(positions) == 0 {
-		return nil
+		return nil, nil
 	}
 	writeU2(&body, uint16(len(positions)))
 	for _, position := range positions {
 		writeU2(&body, uint16(position.pc))
+		if position.site > 0xffff {
+			far = make([]int, len(positions))
+			writeU2(&body, 0) // no site
+			continue
+		}
 		writeU2(&body, uint16(position.site))
 	}
-	return body.Bytes()
+	for i := range far {
+		far[i] = positions[i].site
+	}
+	return body.Bytes(), far
 }
+
+// partSites are the sites that the lines of Program and its parts stand for,
+// in a program with more sites than one class can number.
+var partSites map[string][]int
 
 func sourceMetadata() []byte {
 	var result strings.Builder
 	result.WriteString("ABLE-SOURCE-SITES-1\n")
-	for _, location := range sourceSites {
+	write := func(location string) {
 		result.WriteString(base64.StdEncoding.EncodeToString([]byte(location)))
 		result.WriteByte('\n')
+	}
+	for _, location := range sourceSites {
+		write(location)
+	}
+	for _, class := range sortedKeys(partSites) {
+		result.WriteString("#" + javaClassName(class) + "\n")
+		for _, site := range partSites[class] {
+			write(sourceSites[site-1])
+		}
 	}
 	return []byte(result.String())
 }

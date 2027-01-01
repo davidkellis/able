@@ -51,7 +51,7 @@ func kernelKeyDictionary(key valType, want *ifaceLayout, structs map[string]*str
 	keyComponentHomes(key, structs, homes)
 	scope := &pkgScope{}
 	for _, name := range sortedKeys(homes) {
-		scope.imports = append(scope.imports, homes[name])
+		scope.imports = append(scope.imports, homes[name]) // a new scope: nothing reaches it yet
 	}
 	previous := activeGlobals
 	activeGlobals = &globalScope{home: scope}

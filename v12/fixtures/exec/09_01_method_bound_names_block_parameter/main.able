@@ -1,0 +1,21 @@
+## The bound of a method's type parameter names the parameter of its block.
+
+interface Codec V for C { fn encode(self: Self, value: V) -> String }
+struct Numbers {}
+impl Codec i64 for Numbers { fn encode(self: Self, value: i64) -> String { `n${value}` } }
+
+struct Box T { value: T }
+methods Box T {
+  fn inline<C: Codec T>(self: Self, codec: C) -> String { codec.encode(self.value) }
+  fn clause<C>(self: Self, codec: C) -> String where C: Codec T { codec.encode(self.value) }
+}
+
+interface Sink T for S { fn drain<C: Codec T>(self: Self, codec: C) -> String }
+impl Sink T for Box T { fn drain<C: Codec T>(self: Self, codec: C) -> String { codec.encode(self.value) } }
+
+fn main() {
+  box := Box { value: 3_i64 }
+  print(box.inline(Numbers {}))
+  print(box.clause(Numbers {}))
+  print(box.drain(Numbers {}))
+}

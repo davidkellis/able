@@ -51,9 +51,8 @@ func structLiteralShapeDiagnostics(info StructType, expr *ast.StructLiteral) []D
 	return []Diagnostic{{Message: "typechecker: " + message, Node: expr}}
 }
 
-// literalBoundDiagnostics checks the type arguments a literal's fields gave a
-// struct against the struct's constraints; written ones are checked where
-// they are written.
+// literalBoundDiagnostics checks the type arguments of a struct literal, from
+// its fields or written, against the struct's constraints.
 func (c *Checker) literalBoundDiagnostics(info StructType, args []Type, expr *ast.StructLiteral) []Diagnostic {
 	constrained := structParamConstraints(info)
 	var obligations []ConstraintObligation

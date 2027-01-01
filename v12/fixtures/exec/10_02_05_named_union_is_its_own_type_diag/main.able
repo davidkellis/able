@@ -1,0 +1,25 @@
+package exec_10_02_05_named_union_is_its_own_type_diag
+
+## Spec 10.2.5: an implementation for `i32 | String` does not serve a named union
+## with these members, nor the other way round. The message says what to write.
+
+interface Tag for Self { fn tag(self: Self) -> String }
+
+union N = i32 | String
+impl Tag for i32 | String { fn tag(self: Self) -> String { "written out" } }
+
+union M = i32 | bool
+impl Tag for M { fn tag(self: Self) -> String { "named" } }
+
+fn show(t: Tag) -> String { t.tag() }
+fn show_all<T: Tag>(t: T) -> String { t.tag() }
+
+fn main() -> void {
+  n: N := 3
+  print(n.tag())
+  print(show(n))
+  print(show_all(n))
+  w: i32 | bool := 3
+  print(w.tag())
+  print(show(w))
+}

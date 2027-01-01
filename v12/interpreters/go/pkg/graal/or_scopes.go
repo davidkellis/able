@@ -119,11 +119,13 @@ func (g *gen) scanOrElse(expr *ast.OrElseExpression) error {
 		return err
 	}
 	nilFailure, errorFailure := g.outcomeFailures(inner)
+	rule := g.failureRule(expr, inner)
+	nilFailure, errorFailure = nilFailure && rule.onNil, errorFailure && rule.onError
 	plan := orPlan{fails: nilFailure || errorFailure}
 	if g.inDynamicRealm() && g.fn.subst == nil && g.certainSuccess(declared) && g.certainSuccess(g.uncontextedType(expr.Expression, declared)) {
 		return g.fail(expr, "%s%s", typechecker.UselessOrMessage(expr.Expression, declared.String()), taskHint(declared)) // the checker's rule
 	}
-	success, err := g.outcomeSuccessType(inner)
+	success, err := g.successTypeUnder(rule, inner)
 	if err != nil {
 		return err
 	}

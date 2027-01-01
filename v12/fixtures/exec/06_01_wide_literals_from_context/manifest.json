@@ -1,0 +1,4 @@
+{
+  "description": "Whole numbers beyond i32 take the type of their surroundings",
+  "expect": { "stdout": ["a", "3000000000", "3000000000", "3000000000", "3000000000", "3000000000", "false", "3000000000", "6000000000"] }
+}

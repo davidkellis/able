@@ -1,0 +1,14 @@
+package exec_05_02_repeated_pattern_names_diag
+
+## A pattern binds each name once and matches each field once.
+
+struct Pair { left: i32, right: i32 }
+struct Empty {}
+
+fn main() -> void {
+  pair := Pair { left: 1, right: 2 }
+  pair match { case Pair { left::same, right::same } => print(same) }
+  pair match { case Pair { left, left } => print(left) }
+  [x, x] := [1, 2] as Array i32 else { return }
+  [_, _] := [1, 2] as Array i32 else { return }
+}

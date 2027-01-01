@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"maps"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -360,7 +361,9 @@ func (c *declarationCollector) instantiateUnionType(union UnionType, args []Type
 	return instantiateUnionTypeArgs(union, args)
 }
 
-func (c *declarationCollector) convertGenericParams(params []*ast.GenericParameter) ([]GenericParamSpec, map[string]Type) {
+// convertGenericParams returns params and the scope that they make. Their bounds
+// may also name what is in enclosing, the parameters of a methods block.
+func (c *declarationCollector) convertGenericParams(params []*ast.GenericParameter, enclosing ...map[string]Type) ([]GenericParamSpec, map[string]Type) {
 	if len(params) == 0 {
 		return nil, map[string]Type{}
 	}
@@ -372,6 +375,11 @@ func (c *declarationCollector) convertGenericParams(params []*ast.GenericParamet
 		if param != nil && param.Name != nil {
 			typeScope[param.Name.Name] = TypeParameterType{ParameterName: param.Name.Name}
 		}
+	}
+	boundScope := typeScope
+	for _, outer := range enclosing {
+		boundScope = copyTypeScope(outer)
+		maps.Copy(boundScope, typeScope)
 	}
 	for _, param := range params {
 		if param == nil || param.Name == nil {
@@ -388,7 +396,7 @@ func (c *declarationCollector) convertGenericParams(params []*ast.GenericParamet
 			if constraint.InterfaceType == nil {
 				continue
 			}
-			constraints = append(constraints, c.resolveConstraint(constraint.InterfaceType, typeScope))
+			constraints = append(constraints, c.resolveConstraint(constraint.InterfaceType, boundScope))
 			constraintNodes = append(constraintNodes, constraint.InterfaceType)
 		}
 		specs = append(specs, GenericParamSpec{
@@ -599,7 +607,7 @@ func (c *declarationCollector) convertFunctionSignature(sig *ast.FunctionSignatu
 	outer := c.parameterOwner
 	c.parameterOwner = functionParameterOwner(sig.Name)
 	defer func() { c.parameterOwner = outer }()
-	typeParams, localScope := c.convertGenericParams(sig.GenericParams)
+	typeParams, localScope := c.convertGenericParams(sig.GenericParams, scope)
 	for name, typ := range localScope {
 		scope[name] = typ
 	}

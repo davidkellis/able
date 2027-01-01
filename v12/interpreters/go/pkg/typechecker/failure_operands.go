@@ -52,10 +52,9 @@ func (c *Checker) alwaysError(t Type, active map[string]bool) bool {
 
 // checkFailureOperand reports an operand of `!` or `!!` that can be
 // neither nil nor an Error (§11.2.2, 11.2.3). Interface values and type
-// parameters may hold one, so they are allowed, as is the completion of a
-// `void` operation, which is an ordinary success.
+// parameters may hold one, so they are allowed.
 func (c *Checker) checkFailureOperand(node ast.Node, operator string, operand Type) []Diagnostic {
-	if isVoidType(expandAliasForUnion(operand)) || c.mayFail(operand, map[string]bool{}) {
+	if c.mayFail(operand, map[string]bool{}) {
 		return nil
 	}
 	if id := operandVariable(node); id != nil && id.NilCheck == ast.NilExcluded {
@@ -107,10 +106,31 @@ func UselessOrMessage(operand ast.Expression, typ string) string {
 
 // orFailureType is the type of `e` in `or { e => ... }`: what the operand can
 // fail with (spec 11.2.4). A value of a type parameter may be either, unless the
-// declared type has an error beside it: `e` is an Error for `!T`. Nothing is
+// declared type has nil or an error beside it: `e` is an Error for `!T`. Nothing is
 // known of the failure of a value from run-time code.
 func (c *Checker) orFailureType(expr *ast.OrElseExpression, operand Type) Type {
-	var hasNil, hasError, open, parameter bool
+	hasNil, hasError, parameter, open := c.declaredFailures(operand)
+	if open {
+		return UnknownType{}
+	}
+	failure := c.lookupErrorType()
+	switch {
+	case hasNil && hasError || parameter && !hasNil && !hasError:
+		failure = NullableType{Inner: failure}
+	case hasNil:
+		failure = PrimitiveType{Kind: PrimitiveNil}
+	}
+	if parameter && c.literalTypes != nil {
+		// The compiler sees the type arguments and has to go by the declaration.
+		c.literalTypes[expr.ErrorBinding] = LiteralType{File: c.nodeOrigins[expr.ErrorBinding], Type: failure}
+	}
+	return failure
+}
+
+// declaredFailures says what an operand of `!`, `!!` or `or` can fail with by
+// its declaration, and whether it has a type parameter, whose argument may bring
+// more.
+func (c *Checker) declaredFailures(operand Type) (hasNil, hasError, parameter, open bool) {
 	active := map[string]bool{}
 	var visit func(Type)
 	visit = func(t Type) {
@@ -133,21 +153,23 @@ func (c *Checker) orFailureType(expr *ast.OrElseExpression, operand Type) Type {
 		}
 	}
 	visit(operand)
-	if open {
-		return UnknownType{}
+	return
+}
+
+// DeclaredFailure is what an operator in generic code takes for a failure.
+type DeclaredFailure struct {
+	File       string
+	Nil, Error bool
+}
+
+// noteDeclaredFailures tells the compiler, which sees the type arguments, what
+// the declaration of the operand of site says: in `f()!` with `f: () -> !T` a
+// nil that T brings is a success (spec 11.2.2).
+func (c *Checker) noteDeclaredFailures(site ast.Node, operand Type) {
+	hasNil, hasError, parameter, open := c.declaredFailures(operand)
+	if c.failures != nil && parameter && !open && hasNil != hasError {
+		c.failures[site] = DeclaredFailure{File: c.nodeOrigins[site], Nil: hasNil, Error: hasError}
 	}
-	failure := c.lookupErrorType()
-	switch {
-	case hasNil && (hasError || parameter) || parameter && !hasError:
-		failure = NullableType{Inner: failure}
-	case hasNil:
-		failure = PrimitiveType{Kind: PrimitiveNil}
-	}
-	if parameter && c.literalTypes != nil {
-		// The compiler sees the type arguments and has to go by the declaration.
-		c.literalTypes[expr.ErrorBinding] = LiteralType{File: c.nodeOrigins[expr.ErrorBinding], Type: failure}
-	}
-	return failure
 }
 
 func (c *Checker) mayFail(t Type, active map[string]bool) bool {

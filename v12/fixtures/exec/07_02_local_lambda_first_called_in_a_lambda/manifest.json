@@ -1,0 +1,4 @@
+{
+  "description": "A local lambda whose first call stands in a lambda passed to an imported method",
+  "expect": { "stdout": ["[8]", "[6]", "45"] }
+}

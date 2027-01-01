@@ -38,6 +38,9 @@ func taskNote(node ast.Node, typ Type) string {
 	if advice := taskAdvice(node, typ); advice != "" {
 		return ": " + advice
 	}
+	if expr, ok := node.(ast.Expression); ok {
+		return placeholderCallNote(expr)
+	}
 	return ""
 }
 

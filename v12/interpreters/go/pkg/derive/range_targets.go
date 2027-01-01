@@ -44,9 +44,6 @@ func expandRangeTargets(module *ast.Module, lookup Lookup, packages map[string]*
 			continue
 		}
 		parameter := name != "" && (declaresParameter(stmt, name) || !knownTypeName(name, lookup))
-		if parameter && namedImplementation(stmt) {
-			continue // Two declarations cannot share its name.
-		}
 		if parameter {
 			if special := specialForI32(module, stmt, name, bounds, origins); special != nil {
 				body = append(body, special)
@@ -71,11 +68,6 @@ func integerRangeImport() *ast.ImportStatement {
 func respan[T ast.Node](node T, like ast.Node) T {
 	ast.SetSpan(node, like.Span())
 	return node
-}
-
-func namedImplementation(stmt ast.Statement) bool {
-	impl, ok := stmt.(*ast.ImplementationDefinition)
-	return ok && impl.ImplName != nil
 }
 
 func declarationTarget(stmt ast.Statement) *ast.TypeExpression {
@@ -169,7 +161,7 @@ func specialForI32(module *ast.Module, stmt ast.Statement, parameter string, bou
 			return nil
 		}
 		copied.GenericParams, copied.WhereClause = withoutParameter(copied.GenericParams, copied.WhereClause, parameter)
-		if declaresForI32(module, func(own ast.Statement) bool {
+		if copied.ImplName == nil && declaresForI32(module, func(own ast.Statement) bool {
 			impl, ok := own.(*ast.ImplementationDefinition)
 			return ok && impl.ImplName == nil && impl.InterfaceName != nil && impl.InterfaceName.Name == copied.InterfaceName.Name
 		}) {

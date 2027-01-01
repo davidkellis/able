@@ -1,0 +1,33 @@
+## A named implementation for `Range T` serves the ranges of every element type
+## (spec 8.2.5, 10.3.5).
+
+interface Label for T { fn label(self: Self) -> String }
+impl Label for Range T { fn label(self: Self) -> String { `plain ${self}` } }
+Fancy = impl Label for Range T { fn label(self: Self) -> String { `fancy ${self}` } }
+
+interface Total for T { fn total(self: Self) -> i64 }
+Sum = impl Total for Range T where T: Numeric {
+  fn total(self: Self) -> i64 { self.fold(0_i64, { sum, x => sum + x as i64 }) }
+}
+
+fn announce<T: Label>(value: T) -> String { value.label() }
+fn carried(value: Label) -> String { value.label() }
+
+fn main() {
+  print(Fancy.label(1..3))
+  print(Fancy.label(1_u8..3))
+  print(Fancy.label('a'..'c'))
+  print(announce(1..3))
+  print(announce(1..3) using Fancy)
+  print(announce('a'..'c') using Fancy)
+  print(carried(1_i64..3) using Fancy)
+  do {
+    using Fancy, Sum
+    print((1..3).label())
+    print((1_i128..3).label())
+    print(announce(1..4))
+    print((1..4).total())
+    print((1_i64..4).total())
+  }
+  print((1..3).label())
+}

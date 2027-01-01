@@ -1,0 +1,10 @@
+{
+  "description": "A name bound twice, a field matched twice",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_02_repeated_pattern_names_diag/main.able:10:47 typechecker: name same is bound twice in one pattern",
+      "typechecker: v12/fixtures/exec/05_02_repeated_pattern_names_diag/main.able:11:34 typechecker: field left is matched twice",
+      "typechecker: v12/fixtures/exec/05_02_repeated_pattern_names_diag/main.able:12:7 typechecker: name x is bound twice in one pattern"
+    ]
+  }
+}

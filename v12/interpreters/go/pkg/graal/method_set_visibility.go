@@ -205,16 +205,36 @@ func packageExposesNominal(scope *pkgScope, name string) bool {
 
 // packageReaches reports a package among scope's imports, directly or not.
 func packageReaches(scope, want *pkgScope) bool {
-	seen := map[*pkgScope]bool{}
-	var walk func(*pkgScope) bool
-	walk = func(current *pkgScope) bool {
-		if current == nil || seen[current] {
-			return false
-		}
-		seen[current] = true
-		return current == want || slices.ContainsFunc(current.imports, walk)
+	if scope == nil {
+		return false
 	}
-	return walk(scope)
+	reached := packageReach[scope]
+	if reached == nil {
+		reached = map[*pkgScope]bool{}
+		var walk func(*pkgScope)
+		walk = func(current *pkgScope) {
+			if current != nil && !reached[current] {
+				reached[current] = true
+				for _, imported := range current.imports {
+					walk(imported)
+				}
+			}
+		}
+		walk(scope)
+		if packageReach == nil {
+			packageReach = map[*pkgScope]map[*pkgScope]bool{}
+		}
+		packageReach[scope] = reached
+	}
+	return want != nil && reached[want]
+}
+
+// packageReach has the answers of packageReaches until an import is added.
+var packageReach map[*pkgScope]map[*pkgScope]bool
+
+func (s *pkgScope) addImport(imported *pkgScope) {
+	s.imports = append(s.imports, imported)
+	packageReach = nil
 }
 
 func packageDependsOn(scope *pkgScope, full string) bool {

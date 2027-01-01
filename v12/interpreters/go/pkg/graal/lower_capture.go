@@ -106,7 +106,7 @@ func (g *gen) finishLocals() {
 				g.markCaptured(name)
 			}
 		}
-		for _, name := range placeholderFrees(g.fn.fn.Body, g.rootsPlaceholder) {
+		for _, name := range placeholderFrees(g.fn.fn.Body, g.rootsPlaceholder, g.expectsFunction) {
 			g.markCaptured(name)
 		}
 		for _, name := range spawnFrees(g.fn.fn.Body) {

@@ -166,6 +166,9 @@ func (c *Checker) hiddenMethodHint(object Type, name string) string {
 func (c *Checker) hiddenMemberNote(object Type, name string) string {
 	packages := c.hiddenMethodSetPackages(object, name)
 	if len(packages) == 0 {
+		if note := c.otherUnionMemberNote(object, name); note != "" {
+			return note
+		}
 		if note := c.functionForNote(object, name); note != "" {
 			return note
 		}

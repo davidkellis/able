@@ -50,6 +50,7 @@ func (c *Checker) inferLocalLambdaInvocation(
 			return nil, nil, false
 		}
 	}
+	c.openLambdaNumbers(binding, arguments, argumentTypes)
 	provisional := FunctionType{
 		Params: argumentTypes,
 		Return: expectedReturn,
@@ -67,7 +68,7 @@ func (c *Checker) inferLocalLambdaInvocation(
 	}
 	if binding.signature == nil {
 		signature := inferredFunction
-		binding.signature = &signature
+		c.decideLocalLambda(binding, &signature)
 		binding.constraintNode = identifier
 		binding.declarationEnv.Assign(identifier.Name, signature)
 		return lambdaDiags, signature, true
@@ -127,8 +128,28 @@ func (c *Checker) constrainLocalLambdaBinding(
 		return lambdaDiags, inferred
 	}
 	signature := inferredFunction
-	binding.signature = &signature
+	c.decideLocalLambda(binding, &signature)
 	binding.constraintNode = node
 	binding.declarationEnv.Assign(name, signature)
 	return lambdaDiags, signature
+}
+
+// decideLocalLambda fixes the types of a local lambda. Those of its parameters
+// are kept for the compiler, which sees the module without its imports and may
+// not find the use that decided: `{ x => f(x, n) }` passed to an imported map.
+func (c *Checker) decideLocalLambda(binding *localLambdaBinding, signature *FunctionType) {
+	binding.signature = signature
+	if c.literalTypes == nil || len(signature.Params) != len(binding.expression.Params) {
+		return
+	}
+	for i, param := range binding.expression.Params {
+		if param == nil || param.ParamType != nil {
+			continue
+		}
+		if name, ok := param.Name.(*ast.Identifier); ok {
+			if _, decided := c.literalTypes[name]; !decided {
+				c.literalTypes[name] = LiteralType{File: c.nodeOrigins[name], Type: signature.Params[i]}
+			}
+		}
+	}
 }

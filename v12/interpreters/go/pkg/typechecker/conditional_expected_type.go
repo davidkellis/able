@@ -120,7 +120,7 @@ func (c *Checker) typeAssignableInExpectedContext(actual, expected Type) bool {
 // convertsInExpectedContext is typeAssignableInExpectedContext where a type
 // parameter in expected may be one that a call still has to infer.
 func (c *Checker) convertsInExpectedContext(actual, expected Type) bool {
-	return c.typeAssignableAsWhole(actual, expected) || c.unionMembersAssignable(actual, expected)
+	return !ambiguousLiteralUnion(actual, expected) && (c.typeAssignableAsWhole(actual, expected) || c.unionMembersAssignable(actual, expected))
 }
 
 // unionMembersAssignable reports whether each member of actual converts into

@@ -1,0 +1,40 @@
+import able.collections.array
+
+## A number literal passed to a lambda in a binding takes the type that the
+## lambda's body needs (spec 7.2.2).
+
+struct Count { n: u64 }
+fn next(x: u64) -> u64 { x + 1 }
+fn half(x: f64) -> f64 { x / 2.0 }
+fn narrow(x: f32) -> f32 { x }
+
+fn main() {
+  a := { s => next(s) }
+  print(a(3))
+  print(a(4_u64))
+  print(a(1 + 2))
+
+  b := { s => half(s) }
+  print(b(3))
+
+  c := { s, t => next(s) + t }
+  print(c(3, 4))
+
+  d := { s => Count { n: s }.n }
+  print(d(5))
+
+  e := { s =>
+    xs := [1_u64]
+    xs.push(s)
+    xs
+  }
+  print(e(3))
+
+  f := { s => narrow(s) }
+  print(f(1.5))
+
+  ## Nothing in the body asks for another type than i32.
+  g := { s => s + 1 }
+  n: i32 := g(3)
+  print(n)
+}

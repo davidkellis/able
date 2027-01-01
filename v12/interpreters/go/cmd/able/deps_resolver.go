@@ -385,10 +385,17 @@ func (d *dependencyInstaller) resolveStdlibDependency(spec *driver.DependencySpe
 	// Download from default source via git.
 	resolved, err := d.resolveGitDependency("able", &driver.DependencySpec{Git: defaultStdlibGitURL, Version: constraint})
 	if err != nil {
-		return nil, fmt.Errorf("no stdlib is installed and fetching it failed: %w", err)
+		return nil, stdlibNotFound(constraint, versions, err)
 	}
 	d.logs = append(d.logs, fmt.Sprintf("fetched stdlib %s from git (%s)", resolved.pkg.Version, defaultStdlibGitURL))
 	return resolved, nil
+}
+
+func stdlibNotFound(constraint string, installed []string, fetching error) error {
+	if len(installed) == 0 {
+		return fmt.Errorf("no stdlib is installed, and fetching version %s failed: %w", constraint, fetching)
+	}
+	return fmt.Errorf("stdlib %s, which the project asks for, is not installed (installed: %s), and fetching it failed: %w", constraint, strings.Join(installed, ", "), fetching)
 }
 
 // lockStdlibSource describes the stdlib whose sources are in src.

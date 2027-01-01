@@ -1,0 +1,19 @@
+package exec_07_01_undetermined_values_diag
+
+## Nothing says which type `T` is, or which of two functions a variable holds.
+
+fn size<T>() -> i32 { 3 }
+fn pick<T, U>(u: U) -> U { u }
+fn over(a: i32) -> i32 { a }
+fn over(a: String) -> i32 { 1 }
+
+fn open_arguments() -> void {
+  print(size<i32>())
+  print(size())
+  print(pick(3))
+}
+
+fn main() -> void {
+  f := over
+  g: (String -> i32) := over
+}

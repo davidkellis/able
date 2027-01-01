@@ -37,13 +37,24 @@ func (c *Checker) noteOpenCall(call *ast.FunctionCall, result Type) {
 	}
 }
 
-// openNilArgument reports a call of `fn take<T>(x: ?T)` that passes nil alone:
-// nothing binds T, whether or not the result mentions it.
+// openNilArgument reports a call of `fn take<T>(x: ?T)` that passes nil alone,
+// or of a function whose types do not mention T: nothing binds T, whether or
+// not the result mentions it.
 func (c *Checker) openNilArgument(call *ast.FunctionCall) bool {
 	callee, _ := c.infer.get(call.Callee)
 	fn, ok := callee.(FunctionType)
 	if !ok || len(fn.TypeParams) == 0 || len(call.Arguments) != len(fn.Params) {
 		return false
+	}
+	if _, name := call.Callee.(*ast.Identifier); name && fn.Definition != nil {
+		for i, param := range fn.Definition.GenericParams {
+			if param == nil || param.Name == nil || i < len(call.TypeArguments) && !isWildcard(call.TypeArguments[i]) {
+				continue
+			}
+			if name := map[string]bool{param.Name.Name: true}; !typeMentionsParameters(fn, name) && c.ownParameterOpen(call, TypeParameterType{ParameterName: param.Name.Name}) {
+				return true // `fn size<T>() -> i64`: no argument or result ever says what T is
+			}
+		}
 	}
 	bound := map[string]Type{}
 	null := false
@@ -55,10 +66,7 @@ func (c *Checker) openNilArgument(call *ast.FunctionCall) bool {
 		null = null || isNilType(typ)
 		_ = c.inferTypeArguments(fn.Params[i], typ, bound, arg, i)
 	}
-	if !null || len(call.TypeArguments) != 0 && !slices.ContainsFunc(call.TypeArguments, func(arg ast.TypeExpression) bool {
-		_, wildcard := arg.(*ast.WildcardTypeExpression)
-		return wildcard
-	}) {
+	if !null || len(call.TypeArguments) != 0 && !slices.ContainsFunc(call.TypeArguments, isWildcard) {
 		return false
 	}
 	for _, param := range sourceCallTypeParameters(fn) {
@@ -69,6 +77,11 @@ func (c *Checker) openNilArgument(call *ast.FunctionCall) bool {
 		}
 	}
 	return false
+}
+
+func isWildcard(arg ast.TypeExpression) bool {
+	_, wildcard := arg.(*ast.WildcardTypeExpression)
+	return wildcard
 }
 
 // ownParameterOpen excludes a call that leaves only a parameter of its
@@ -179,7 +192,7 @@ func (c *Checker) openArgumentNames(call *ast.FunctionCall) string {
 	if fn, ok := callee.(FunctionType); ok {
 		for _, param := range sourceCallTypeParameters(fn) {
 			name := map[string]bool{param.Name: true}
-			if typeMentionsParameters(fn.Return, name) || slices.ContainsFunc(fn.Params, func(typ Type) bool { return typeMentionsParameters(typ, name) }) && len(sourceCallTypeParameters(fn)) == 1 {
+			if typeMentionsParameters(fn.Return, name) || slices.ContainsFunc(fn.Params, func(typ Type) bool { return typeMentionsParameters(typ, name) }) && len(sourceCallTypeParameters(fn)) == 1 || !typeMentionsParameters(fn, name) {
 				return "type argument " + strings.TrimSuffix(param.Name, ownParameterMark)
 			}
 		}

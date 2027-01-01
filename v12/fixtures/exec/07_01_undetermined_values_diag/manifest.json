@@ -1,0 +1,10 @@
+{
+  "description": "Calls and values that leave their type open",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_01_undetermined_values_diag/main.able:12:9 typechecker: cannot infer type argument T of this call to size; write it explicitly, as in size<Type>(...)",
+      "typechecker: v12/fixtures/exec/07_01_undetermined_values_diag/main.able:13:9 typechecker: cannot infer type argument T of this call to pick; write it explicitly, as in pick<Type>(...)",
+      "typechecker: v12/fixtures/exec/07_01_undetermined_values_diag/main.able:17:8 typechecker: several functions are called over; say which one with a type, as in `f: (i32 -> String) := over`"
+    ]
+  }
+}

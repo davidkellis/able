@@ -155,7 +155,7 @@ func (c *closedBuild) fromJava(name string) bool {
 // metadata serves code loaded at run time.
 func (c *closedBuild) entry(name string) (body []byte, reason string, found bool) {
 	switch name {
-	case "META-INF/able-source-sites":
+	case sourceSitesPath:
 		return sourceMetadata(), "", true
 	case nominalViewsPath:
 		return nominalViewMetadata(), "", true

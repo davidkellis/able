@@ -96,6 +96,9 @@ func readJar(jar []byte) (classes []*Class, table, sites string, err error) {
 	if table == "" {
 		return nil, "", "", fmt.Errorf("the program was not lowered for .NET")
 	}
+	if strings.Contains(sites, "\n#") { // each part of the program numbers its own places
+		return nil, "", "", fmt.Errorf("the .NET target cannot name the places of errors in a program of this size yet")
+	}
 	return classes, table, sites, nil
 }
 

@@ -180,6 +180,8 @@ func (g *gen) scanBreak(stmt *ast.BreakStatement) error {
 	if stmt.Label != nil {
 		if _, ok := g.findBreakpoint(stmt.Label.Name); !ok && stmt.Target == nil {
 			return g.fail(stmt, "unknown break label")
+		} else if !ok {
+			g.noteNonlocalBreakContext(stmt)
 		}
 	}
 	defer g.inBreakContext(stmt)()
@@ -417,12 +419,16 @@ func (g *gen) breakpointType(expr *ast.BreakpointExpression) (valType, error) {
 		return valType{}, err
 	}
 	if expr.Target != nil {
-		nested, err := g.nonlocalBreakTypes(expr.Body, expr.Target.Name)
-		if err != nil {
+		direct := len(values.open)
+		if err := g.nonlocalBreakTypes(expr.Body, expr.Target.Name, &values); err != nil {
 			return valType{}, err
 		}
-		for _, typ := range nested {
-			values.add(typ, nil)
+		for _, open := range values.open[direct:] {
+			if g.hinted {
+				if err := g.adoptSiblingType(open, siblingTypes{g.hint}); err != nil {
+					return valType{}, err
+				}
+			}
 		}
 	}
 	if tail := resultExpression(expr.Body); g.openEmptyLiteral(tail) {
