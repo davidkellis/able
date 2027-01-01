@@ -104,12 +104,10 @@ public final class Dyn {
 		return packages.get(name);
 	}
 
-	/** Whether the package has a function, variable, type or implementation of this name. */
-	static boolean declares(String pkg, String name) {
-		Symbol symbol = symbols.get(pkg + "." + name);
-		if (symbol != null && symbol.defined()) return true;
+	/** The functions, variables, types and implementations of a package; null when they are not known. */
+	static List<DynDeclarations.Name> names(String pkg) {
 		ImportContext context = imports.get(pkg);
-		return context == null || context.snapshot == null || context.snapshot.declares(name);
+		return context == null || context.snapshot == null ? null : context.snapshot.names();
 	}
 
 	// Null means success. The compiler turns failures into ordinary Able Errors,
@@ -424,8 +422,6 @@ public final class Dyn {
 			MutableCallSite.syncAll(retargetSites());
 		}
 
-		synchronized boolean defined() { return target != null || template != null || reader != null; }
-
 		Symbol(String name) {
 			this.name = name;
 		}
@@ -550,6 +546,8 @@ public final class Dyn {
 		private MethodHandle resolveReference(Site site) {
 			try {
 				DynSource.load(site.caller(), name.substring(0, name.lastIndexOf('.')));
+				Symbol exported = exported(site.caller());
+				if (exported != null) return exported.link(site.type(), site.mode(), site.caller()).dynamicInvoker();
 			} catch (IllegalStateException absent) {}
 			synchronized (this) {
 				MutableCallSite call = sites.get(site);
@@ -566,6 +564,19 @@ public final class Dyn {
 			Symbol callee = symbols.computeIfAbsent(name + MEMBER + member, Symbol::new);
 			var capture = callee.link(MethodType.methodType(DynSpawns.Target.class), "capture", caller).dynamicInvoker();
 			return DynReferences.reference(callee, capture, caller);
+		}
+
+		/** The symbol of the package that declares a name this one only exports; null when it is no such name. */
+		private Symbol exported(Class<?> caller) {
+			int dot = name.lastIndexOf('.');
+			String local = name.substring(dot + 1);
+			boolean literal = local.startsWith(CONSTRUCTOR);
+			int start = literal ? CONSTRUCTOR.length() : 0, end = local.indexOf(literal ? "$" : MEMBER, start);
+			if (end < 0) end = local.length();
+			String origin = DynImports.origin(name.substring(0, dot), local.substring(start, end), caller);
+			if (origin == null) return null;
+			dot = origin.lastIndexOf('.') + 1;
+			return symbols.computeIfAbsent(origin.substring(0, dot) + local.substring(0, start) + origin.substring(dot) + local.substring(end), Symbol::new);
 		}
 
 		private FieldValue method(Class<?> caller) {
@@ -655,6 +666,18 @@ public final class Dyn {
 					DynSource.load(site.caller(), name.substring(0, name.lastIndexOf('.')));
 				} catch (IllegalStateException exc) {
 					throw new IllegalStateException("dynimport " + name + " is not defined: " + exc.getMessage(), exc);
+				}
+				Symbol exported = exported(site.caller());
+				if (exported != null) {
+					var request = site.request() == null ? null
+						: new DynGenerics.Request(DynGenerics.renamed(site.request().body(), exported.name.substring(exported.name.lastIndexOf('.') + 1)), site.request().open());
+					MethodHandle forward = exported.link(site.type(), site.mode(), site.caller(), request).dynamicInvoker();
+					synchronized (this) {
+						if (target != null || template != null || reader != null) continue;
+						MutableCallSite call = sites.get(site);
+						if (call != null) call.setTarget(forward);
+					}
+					return forward;
 				}
 				String local = name.substring(name.lastIndexOf('.') + 1), owner = name.substring(0, name.lastIndexOf('.'));
 				if (local.startsWith(CONSTRUCTOR)) {

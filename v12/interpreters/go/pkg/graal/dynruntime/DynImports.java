@@ -5,6 +5,9 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.invoke.MutableCallSite;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /** `dynimport` statements that a running block executes (spec 13.4). */
 public final class DynImports {
@@ -31,8 +34,35 @@ public final class DynImports {
         if (Dyn.findPackage(pkg) == null)
             throw new IllegalStateException("dynimport " + pkg + ": no package has this name");
         for (int i = 1; i < names.length; i++)
-            if (!Dyn.declares(pkg, names[i])) throw new IllegalStateException("dynimport " + pkg + "." + names[i] + " is not defined");
+            find(pkg, names[i], caller, new HashSet<>(), true);
         site.setTarget(MethodHandles.empty(site.type()));
         MutableCallSite.syncAll(new MutableCallSite[] {site});
+    }
+
+    /** `package.name` of a name that pkg only exports; null for its own names and those nobody has. */
+    static String origin(String pkg, String name, Class<?> caller) {
+        String found = find(pkg, name, caller, new HashSet<>(), false);
+        return found == null || found.equals(pkg + "." + name) ? null : found;
+    }
+
+    private static String find(String pkg, String name, Class<?> caller, Set<String> visited, boolean required) {
+        List<DynDeclarations.Name> names = Dyn.names(pkg);
+        if (names == null) return pkg + "." + name; // the use will tell
+        boolean isPrivate = false;
+        for (var own : names) {
+            if (!own.name().equals(name) || !own.pkg().isEmpty()) continue;
+            if (!own.isPrivate()) return pkg + "." + name;
+            isPrivate = true;
+        }
+        if (visited.add(pkg)) for (var export : names) {
+            boolean whole = export.name().equals("*");
+            if (export.pkg().isEmpty() || !whole && !export.name().equals(name)) continue;
+            DynSource.load(caller, export.pkg());
+            if (Dyn.findPackage(export.pkg()) == null) continue;
+            String found = find(export.pkg(), whole ? name : export.original(), caller, visited, false);
+            if (found != null) return found;
+        }
+        if (required) throw new IllegalStateException("dynimport " + pkg + "." + name + (isPrivate ? " is private to its package" : " is not defined"));
+        return null;
     }
 }

@@ -1,0 +1,37 @@
+{
+  "description": "dynimport finds the names that a package re-exports and refuses private ones",
+  "expect": {
+    "stdout": [
+      "11",
+      "1",
+      "1",
+      "int",
+      "text",
+      "g",
+      "4",
+      "5",
+      "Pt { x: 1 }",
+      "Pt { x: 4 }",
+      "8",
+      "1",
+      "5",
+      "7",
+      "1",
+      "text",
+      "Pt { x: 9 }",
+      "<function>",
+      "1",
+      "dynimport reexports.lib.nope is not defined",
+      "dynimport reexports.top.hidden is not defined",
+      "dynimport reexports.root.a.hidden is private to its package",
+      "1",
+      "Kept { x: 2 }",
+      "dynimport later.hidden is private to its package",
+      "dynimport later.limit is private to its package",
+      "dynimport later.Secret is private to its package",
+      "dynimport later.twofold is private to its package",
+      "5"
+    ],
+    "exit": 0
+  }
+}
