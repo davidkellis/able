@@ -1,9 +1,8 @@
 # Able on .NET (CLR)
 
-Status: **to be built after the JVM version** (maintainer, 2026-12-31; on hold
-before). Checked for viability, not built. Work starts on a branch of its own, in
-parallel, once the JVM version has the language decisions of 2026-12-31 merged and
-all checks green. Until then the JVM is the only target. This document holds what was found and how to build
+Status: **stage 1, the trial, since 2026-12-31**, on the branch `dotnet`, in parallel
+with the JVM work (maintainer, 2026-12-31). Checked for viability; no Able program has run
+on .NET yet. This document holds what was found and how to build
 the .NET target. Measurements and their conditions:
 `v12/clr/ceiling/RESULTS.md`; the C# programs behind them are beside it.
 
