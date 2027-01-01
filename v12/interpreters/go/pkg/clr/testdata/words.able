@@ -1,0 +1,64 @@
+package clr_words
+
+import able.numbers.bigint_native.{BigIntRef}
+
+## Sums and differences where carries start and stop at every word, in numbers
+## of 1 to 14 words, and every distance of a shift. The words are 0, 1, all ones,
+## or one less, picked by a simple random number.
+fn number(words: i64, seed: i64) -> BigIntRef {
+  n := BigIntRef.new(1_i64)
+  part := BigIntRef.new(0_i64)
+  one := BigIntRef.new(1_i64)
+  state := seed
+  i := 0_i64
+  while i < words {
+    state = (state * 48271_i64) % 2147483647_i64
+    n.lsh(n, 64)
+    kind := (state // 1000_i64) % 5_i64
+    if kind == 0_i64 { part.set_i64(0_i64) }
+    if kind == 1_i64 { part.set_i64(1_i64) }
+    if kind > 1_i64 {
+      part.set_i64(1_i64)
+      part.lsh(part, 64)
+      part.sub(part, one)
+      if kind == 2_i64 { part.sub(part, one) }
+    }
+    n.add(n, part)
+    i = i + 1_i64
+  }
+  n
+}
+
+fn main() -> void {
+  digest := BigIntRef.new(0_i64)
+  out := BigIntRef.new(0_i64)
+  back := BigIntRef.new(0_i64)
+  limit := BigIntRef.new(1_i64)
+  limit.lsh(limit, 2000)
+  wrong := 0
+  seed := 1_i64
+  while seed < 3000_i64 {
+    a := number(seed % 14_i64, seed * 7919_i64)
+    b := number((seed // 14_i64) % 14_i64, seed * 104729_i64)
+    out.add(a, b)
+    back.sub(out, b)
+    if back.compare(a) != 0 { wrong = wrong + 1 }
+    back.sub(back, a)
+    if back.compare_i64(0_i64) != 0 { wrong = wrong + 1 }
+    digest.mul_i64(digest, 31_i64)
+    digest.add(digest, out)
+    out.sub(a, b)
+    digest.add(digest, out)
+    back.add(out, b)
+    if back.compare(a) != 0 { wrong = wrong + 1 }
+    a.lsh(a, (seed % 200_i64) as i32)
+    digest.sub(digest, a)
+    if digest.compare(limit) > 0 { digest.div(digest, b) }
+    if seed % 300_i64 == 0_i64 { print(digest.to_string()) }
+    a.dispose()
+    b.dispose()
+    seed = seed + 1_i64
+  }
+  print(wrong)
+  print(digest.to_string())
+}

@@ -219,7 +219,7 @@ namespace able.host {
           }
           reserve(count + 1);
           int i = b.length;
-          long carry = plus(a.words.AsSpan(0, count), b.words.AsSpan(0, i), words.AsSpan(0, count));
+          long carry = Words.plus(a.words.AsSpan(0, count), b.words.AsSpan(0, i), words.AsSpan(0, count));
           for (; i < count && carry != 0; i++) {
             long sum = a.words[i] + 1;
             words[i] = sum;
@@ -234,7 +234,7 @@ namespace able.host {
           int count = a.length;
           reserve(count);
           int i = b.length;
-          long borrow = minus(a.words.AsSpan(0, count), b.words.AsSpan(0, i), words.AsSpan(0, count));
+          long borrow = Words.minus(a.words.AsSpan(0, count), b.words.AsSpan(0, i), words.AsSpan(0, count));
           for (; i < count && borrow != 0; i++) {
             long x = a.words[i];
             words[i] = x - 1;
@@ -242,41 +242,6 @@ namespace able.host {
           }
           if (this != a && i < count) Array.Copy(a.words, i, words, i, count - i);
           finish(newSign, count);
-        }
-
-        // The loops over words are functions of their own: inside a longer one RyuJIT
-        // keeps the carry on the stack, and each word waits for it there.
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        static long times(ReadOnlySpan<long> xs, ulong by, Span<long> to) {
-          ulong carry = 0;
-          for (int i = 0; i < xs.Length && i < to.Length; i++) {
-            ulong high = Math.BigMul((ulong)xs[i], by, out ulong low), sum = low + carry;
-            to[i] = (long)sum;
-            carry = high + (sum < low ? 1UL : 0);
-          }
-          return (long)carry;
-        }
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        static long plus(ReadOnlySpan<long> xs, ReadOnlySpan<long> ys, Span<long> to) {
-          long carry = 0;
-          for (int i = 0; i < ys.Length && i < xs.Length && i < to.Length; i++) {
-            long x = xs[i], y = ys[i];
-            long sum = x + y + carry;
-            to[i] = sum;
-            carry = ((x & y) | ((x | y) & ~sum)) >>> 63;
-          }
-          return carry;
-        }
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        static long minus(ReadOnlySpan<long> xs, ReadOnlySpan<long> ys, Span<long> to) {
-          long borrow = 0;
-          for (int i = 0; i < ys.Length && i < xs.Length && i < to.Length; i++) {
-            long x = xs[i], y = ys[i];
-            long diff = x - y - borrow;
-            to[i] = diff;
-            borrow = ((~x & y) | ((~x | y) & diff)) >>> 63;
-          }
-          return borrow;
         }
 
         internal void multiplyWord(Magnitude a, int newSign, long factor) {
@@ -296,7 +261,7 @@ namespace able.host {
             return;
           }
           reserve(count + 1);
-          words[count] = times(a.words.AsSpan(0, count), (ulong)factor, words.AsSpan(0, count));
+          words[count] = Words.times(a.words.AsSpan(0, count), (ulong)factor, words.AsSpan(0, count));
           finish(newSign, count + 1);
         }
 
@@ -312,15 +277,7 @@ namespace able.host {
           if (shift == 0) {
             Array.Copy(a.words, 0, words, offset, a.length);
           } else {
-            long high = 0;
-            var from = a.words.AsSpan(0, a.length);
-            var to = words.AsSpan(offset + 1, from.Length);
-            for (int i = from.Length - 1; (uint)i < (uint)from.Length && (uint)i < (uint)to.Length; i--) {
-              long word = from[i];
-              to[i] = high | (word >>> (64 - shift));
-              high = word << shift;
-            }
-            words[offset] = high;
+            words[offset] = Words.up(a.words.AsSpan(0, a.length), shift, words.AsSpan(offset + 1, a.length));
             count++;
           }
           Array.Clear(words, 0, offset);
