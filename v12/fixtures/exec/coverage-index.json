@@ -1534,5 +1534,6 @@
   {"id": "exec/10_02_derive_union_rule", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "each member, each empty member, with field, given names"},
   {"id": "exec/10_02_derive_json_union", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "JSON of unions and decode errors"},
   {"id": "exec/10_02_derive_union_errors", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "errors at the derive and the rule"},
-  {"id": "exec/10_02_derive_union_rule_diag", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "one report at the rule"}
+  {"id": "exec/10_02_derive_union_rule_diag", "status": "seeded", "spec_sections": ["10.2.7"], "focus": "one report at the rule"},
+  {"id": "exec/10_02_impl_for_every_type_runtime_package", "status": "seeded", "spec_sections": ["10.2.3", "6.10"], "focus": "an implementation for every type beside packages made at run time"}
 ]
