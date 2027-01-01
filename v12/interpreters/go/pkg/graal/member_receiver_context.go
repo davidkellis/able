@@ -211,6 +211,7 @@ func (g *gen) typeComparedLiteral(operand ast.Expression, other valType) {
 		g.comparedLiterals = map[ast.Expression]valType{}
 	}
 	g.comparedLiterals[operand] = context
+	g.typeChanges++
 }
 
 // typeComparedLiterals does so for either operand of a comparison.

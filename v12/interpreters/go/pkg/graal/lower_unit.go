@@ -26,6 +26,7 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 		defer g.source(expr)()
 		return g.emitEvaluationFailure(expr, message)
 	}
+	defer g.operandFrame(expr)()
 	defer g.inWantedType(expr)()
 	if receiver := g.nilSafeReceiver(expr); receiver != nil {
 		return g.emitTransferExpr(receiver)
@@ -101,6 +102,10 @@ func (g *gen) inferTypeOnce(expr ast.Expression) (valType, error) {
 		return valType{kind: kindNever}, nil
 	}
 	defer g.inWantedType(expr)()
+	// The frames hold for the plans below too: each of them asks for the
+	// receiver, and a second request doubles the work at every link of a chain.
+	defer g.operandFrame(expr)()
+	defer g.receiverFrame(expr)()
 	if receiver := g.nilSafeReceiver(expr); receiver != nil {
 		return g.inferType(receiver)
 	}
@@ -119,8 +124,6 @@ func (g *gen) inferTypeOnce(expr ast.Expression) (valType, error) {
 	if value := g.applied(expr); value != nil {
 		return g.inferType(value)
 	}
-	defer g.operandFrame(expr)()
-	defer g.receiverFrame(expr)()
 	defer g.inRegion(expr)()
 	var typ valType
 	var err error

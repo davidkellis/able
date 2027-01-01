@@ -80,6 +80,7 @@ type Checker struct {
 	structBoundsChecked        map[ast.TypeExpression]bool
 	structBoundFailures        map[string]bool
 	pendingLocals              []pendingLocal
+	indexTrials                map[indexTrial]Type // trialIndex, of the current statement
 	openCallTrials             map[openCallTrial]bool
 	openCallScopes             map[ast.Expression]*Environment    // see noteOpenExpression
 	openLiteralLocals          map[*ast.Identifier]ast.Expression // arguments, see openCollectionArgument

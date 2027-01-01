@@ -13,7 +13,10 @@ func callableABIValue(value valType) valType {
 	switch value.kind {
 	case kindFunc:
 		shape := callableABIShape(functionShape(value))
-		normalized := funcType(shape.params, shape.ret)
+		shape.ret = valueType(shape.ret)
+		// The shape is in its ABI form: making it again would double the work at
+		// every level of a function that returns functions.
+		normalized := registeredCallable(callableWithABI(shape.params, shape.ret, shape))
 		normalized.dictionaries, normalized.constructor = value.dictionaries, value.constructor
 		return normalized
 	case kindOption, kindResult, kindFuture:

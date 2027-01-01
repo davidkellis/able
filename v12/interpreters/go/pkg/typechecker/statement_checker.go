@@ -7,6 +7,7 @@ import (
 )
 
 func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnostic {
+	clear(c.indexTrials)
 	if diags := c.localDeclaration(env, stmt); diags != nil {
 		return diags
 	}

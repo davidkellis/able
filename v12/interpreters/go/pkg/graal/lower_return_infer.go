@@ -60,7 +60,7 @@ func (g *gen) inferenceContext(fn *fnSig) *gen {
 		callbackInputs: g.callbackInputs,
 		spawns:         g.spawns, structs: g.structs, ifaces: g.ifaces, generics: g.generics,
 		specs: g.specs, subst: fn.subst, aliases: aliasesOf(fn), arrays: g.arrays,
-		returnInference: g.returnInference}
+		returnInference: g.returnInference, lambdaBodies: g.lambdaBodies}
 	if fn.home != nil {
 		c.fns, c.structs, c.ifaces = fn.home.fnByName, fn.home.structs, fn.home.ifaces
 		c.generics, c.specs = fn.home.generics, fn.home.specs
