@@ -18,6 +18,31 @@ func (g *gen) foreignReceiver(value valType, name string) bool {
 	return true
 }
 
+// declaredMember reports a member that this program itself declares for the
+// type of a foreign receiver, such as an implementation in the package that
+// the dynimport is in. The ordinary lookup serves it.
+func (g *gen) declaredMember(value valType, member *ast.MemberAccessExpression, call *ast.FunctionCall) bool {
+	access := *member
+	if g.memberFallbacks == nil {
+		g.memberFallbacks = map[ast.Expression]bool{}
+	}
+	g.memberFallbacks[&access] = true
+	defer delete(g.memberFallbacks, &access)
+	if call == nil {
+		partial, err := g.partialValue(&access)
+		return err == nil && partial != nil
+	}
+	derived := *call
+	derived.Callee = &access
+	g.memberFallbacks[&derived] = true
+	defer delete(g.memberFallbacks, &derived)
+	if partial, err := g.partialValue(&derived); err != nil || partial != nil {
+		return err == nil
+	}
+	_, matched, err := g.memberCallable(value, member.Member.(*ast.Identifier).Name, call.Arguments, call.TypeArguments, &access)
+	return err == nil && matched
+}
+
 func (g *gen) foreignStruct(value valType) bool {
 	if value.kind != kindStruct {
 		return false

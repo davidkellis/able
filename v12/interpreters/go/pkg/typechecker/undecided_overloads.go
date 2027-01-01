@@ -72,6 +72,13 @@ func (c *Checker) undecidedOverloads(module *ast.Module, earlier []Diagnostic) [
 		case *ast.FunctionDefinition:
 			ast.Walk(n.Body, visit)
 			return false
+		case *ast.ReplaceStatement:
+			// The replacement selects the function that it replaces, and the
+			// type of that one selects a replacement that is a name.
+			if _, lambda := n.Replacement.(*ast.LambdaExpression); lambda {
+				ast.Walk(n.Replacement, visit)
+			}
+			return false
 		case *ast.ImportStatement, *ast.DynImportStatement:
 			return false
 		}
