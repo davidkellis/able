@@ -1,0 +1,9 @@
+interface Label for L { fn label(self: Self) -> String }
+
+fn tag<T>(xs: Array T) -> String where Array T: Label { xs.label() }
+fn twice<T>(xs: Array T) -> String where Array T: Label { tag(xs) + tag(xs) }
+
+struct Holder T { items: Array T }
+methods Holder T {
+  fn tag(self: Self) -> String where Array T: Label { self.items.label() }
+}

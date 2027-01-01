@@ -1,0 +1,12 @@
+{
+  "description": "each call proves where Array T: Label in its own package",
+  "expect": {
+    "stdout": [
+      "main",
+      "mainmain",
+      "main",
+      "other"
+    ],
+    "exit": 0
+  }
+}

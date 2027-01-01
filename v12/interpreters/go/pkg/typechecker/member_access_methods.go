@@ -12,6 +12,13 @@ func (c *Checker) lookupMethod(object Type, name string, allowMethodSets bool, a
 	}
 	bestFn, bestScore, found, detail := c.lookupMethodInMethodSets(object, name, allowMethodSets, allowTypeQualified)
 	methodSetSelection := c.lastMethodSelection
+	c.boundMethodReceiver = nil
+	if !found {
+		if method, ok := c.appliedBoundMethod(object, name, allowTypeQualified); ok {
+			c.lastMethodSelection, c.boundMethodReceiver = MethodSelection{}, object
+			return method, true, ""
+		}
+	}
 	c.lastMethodSelection = MethodSelection{}
 	implFn, implScore, implFound, implDetail := c.lookupMethodInImplementations(object, name, true)
 	implementationSelection := c.lastMethodSelection

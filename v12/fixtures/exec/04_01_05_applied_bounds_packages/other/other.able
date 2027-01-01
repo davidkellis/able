@@ -1,0 +1,6 @@
+import applied_bounds.labels.{Label, tag}
+
+## The same type has another implementation here: each call takes its own.
+private impl Label for Array i32 { fn label(self: Array i32) -> String { "other" } }
+
+fn other_tag() -> String { tag([1]) }

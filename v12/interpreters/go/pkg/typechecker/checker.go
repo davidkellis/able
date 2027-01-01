@@ -109,6 +109,7 @@ type Checker struct {
 	ambiguousImports  map[string][]string
 	// importBinder resolves block-scoped imports; set by ProgramChecker.
 	importBinder         func(env *Environment, imp *ast.ImportStatement) ([]ImplementationSpec, []MethodSetSpec, []Diagnostic)
+	boundMethodReceiver  Type // lookupMethod took the method from a where clause for this type
 	constraintProofs     map[string]*constraintProof
 	constraintProofStack []string
 	callUsing            *callUsingContext

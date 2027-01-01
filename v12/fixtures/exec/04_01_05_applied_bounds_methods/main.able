@@ -1,0 +1,23 @@
+struct Box T { value: T }
+interface Label for L { fn label(self: Self) -> String }
+impl Label for Box i32 { fn label(self: Box i32) -> String { `int ${self.value}` } }
+struct Kit T { value: T }
+methods Kit T {
+  fn tag(self: Self) -> String where Box T: Label { Box { value: self.value }.label() }
+  fn plain(self: Self) -> T { self.value }
+}
+methods Box T where Array T: Display {
+  fn many(self: Self) -> String { [self.value, self.value].to_string() }
+}
+interface Maker for M {
+  fn make<T>(self: Self, x: T) -> String where Box T: Label
+  fn again<T>(self: Self, x: T) -> String where Box T: Label { self.make(x) + Box { value: x }.label() }
+}
+impl Maker for i32 { fn make<T>(self: i32, x: T) -> String where Box T: Label { Box { value: x }.label() } }
+fn main() {
+  print(Kit { value: 3 }.tag())
+  print(Kit { value: "x" }.plain())
+  print(Box { value: 5 }.many())
+  print(7.make(3))
+  print(7.again(3))
+}

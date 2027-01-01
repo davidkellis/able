@@ -1,0 +1,31 @@
+struct Point { x: i32 }
+struct Box T { value: T }
+interface Label for L { fn label(self: Self) -> String }
+interface Other for L { fn label(self: Self) -> String }
+impl Label for Array Point { fn label(self: Array Point) -> String { `points ${self.len()}` } }
+impl Other for Array Point { fn label(self: Array Point) -> String { `other ${self.len()}` } }
+loud = impl Label for Array Point { fn label(self: Array Point) -> String { "LOUD" } }
+fn tag<T>(xs: Array T) -> String where Array T: Label { xs.label() }
+fn twice<T>(xs: Array T) -> String where Array T: Label { tag(xs) + tag(xs.clone_shallow()) }
+fn show<T>(xs: Array T) -> String where Array T: Display { `<${xs}>` }
+fn eq<T>(a: Box T, b: Box T) -> bool where Box T: PartialEq (Box T) { a == b }
+impl PartialEq (Box i32) for Box i32 { fn eq(self: Box i32, other: Box i32) -> bool { self.value == other.value } }
+fn sum_all<T>(c: Box T) -> i32 where Box T: Iterable i32 { s := 0; for x in c { s = s + x }; s }
+fn in_closure<T>(xs: Array T) -> String where Array T: Label { f := { => xs.label() }; f() }
+fn both<T>(x: T) -> String where T: Display, Array T: Display { `${x} ${[x, x]}` }
+impl Iterable i32 for Box i32 { fn iterator(self: Box i32) -> Iterator i32 { (0..self.value).iterator() } }
+fn opt<T>(x: ?T) -> String where ?T: Label { x.label() }
+impl Label for ?i32 { fn label(self: ?i32) -> String { self match { case nil => "none", case n: i32 => `some ${n}` } } }
+fn main() {
+  p := [Point { x: 1 }]
+  print(tag(p))
+  print(tag(p) using loud)
+  print(twice(p))
+  print(twice(p) using loud)
+  print(show([1, 2]))
+  print(eq(Box { value: 1 }, Box { value: 1 }))
+  print(sum_all(Box { value: 3 }))
+  print(in_closure(p))
+  print(both("a"))
+  print(opt<i32>(4))
+}

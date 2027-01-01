@@ -1,0 +1,11 @@
+{
+  "description": "where Array T: Label in code loaded at run time",
+  "expect": {
+    "stdout": [
+      "ints",
+      "ints",
+      "p:1:1 Array T: Array String does not implement Label"
+    ],
+    "exit": 0
+  }
+}

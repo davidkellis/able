@@ -200,7 +200,7 @@ func methodTargetSignature(m *methodTarget, value valType, bound map[string]valT
 	if err != nil {
 		return nil, err
 	}
-	sig := &fnSig{name: id, jvm: id, params: parameters, ret: ret, desc: methodDesc(parameters, ret), fn: m.fn, self: value, subst: own, inferReturn: m.fn.ReturnType == nil, kernelDelegate: m.kernelNative}
+	sig := &fnSig{name: id, jvm: id, params: parameters, ret: ret, desc: methodDesc(parameters, ret), fn: m.fn, self: value, subst: own, inferReturn: m.fn.ReturnType == nil, kernelDelegate: m.kernelNative, whereEvidence: appliedWhereEvidence(bound)}
 	if m.site != nil {
 		sig.home = m.site.home
 	}

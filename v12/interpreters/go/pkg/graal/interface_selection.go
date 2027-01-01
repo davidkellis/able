@@ -7,6 +7,7 @@ import (
 
 func selectTypeInterfaceImplementation(value valType, want *ifaceLayout, structs map[string]*structLayout) (*ifaceLayout, error) {
 	defer seekImplementation(value, want.className)()
+	value = withBodyEvidence(value)
 	if err := ensureInterfaceImpls(value, structs); err != nil {
 		return nil, err
 	}
@@ -51,6 +52,7 @@ func dictionaryAllows(value valType, iface *ifaceLayout, requested ...*ifaceLayo
 	if iface == nil {
 		return true
 	}
+	value = withBodyEvidence(value)
 	for _, dictionary := range value.dictionaries {
 		if dictionary == iface {
 			return true

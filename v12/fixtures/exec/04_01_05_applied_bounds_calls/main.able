@@ -1,0 +1,27 @@
+struct Point { x: i32 }
+interface Label for L { fn label(self: Self) -> String }
+impl Label for Array Point { fn label(self: Array Point) -> String { `points ${self.len()}` } }
+impl Label for Array i32 { fn label(self: Array i32) -> String { `ints ${self.len()}` } }
+fn tag<T>(xs: Array T) -> String where Array T: Label { xs.label() }
+fn two<T>(xs: Array T) -> String where Array T: Label { "array" }
+fn two(x: String) -> String { "text" }
+fn deep<T>(xs: Array T, n: i32) -> String where Array T: Label { if n == 0 { xs.label() } else { deep(xs, n - 1) } }
+fn untyped(xs) { tag(xs) }
+fn as_value<T>(xs: Array T) -> Label where Array T: Label { xs }
+fn wrap<T>(xs: Array T) -> String where Array (Array T): Display { [xs].to_string() }
+fn spawned<T>(xs: Array T) -> String where Array T: Label { (spawn { xs.label() }).value()!! }
+fn first<T>(xs: Array T, rest: Array T) -> bool where Array T: PartialEq (Array T) { xs == rest }
+fn main() {
+  p := [Point { x: 1 }]
+  print(p |> tag)
+  f: (Array Point) -> String := tag
+  print(f(p))
+  print([[1], [2, 3]].map(tag))
+  print(two(p) + two("a"))
+  print(deep(p, 3))
+  print(untyped([1]))
+  print(as_value(p).label())
+  print(wrap([1]))
+  print(spawned(p))
+  print(first([1], [1]))
+}

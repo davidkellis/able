@@ -12,19 +12,23 @@ func bindMethodScopeRequirements(parameters []*ast.GenericParameter, where []*as
 		return nil, err
 	}
 	previous := activeGlobals
-	activeGlobals = caller
 	defer func() { activeGlobals = previous }()
 	bound = copyEnv(bound)
 	var selections []callUsingSelection
 	if len(using) != 0 {
 		selections = using[0]
 	}
+	activeGlobals = caller
 	for name, classes := range constraints {
 		typ, err := bindCallUsing(bound[name], classes, structs, ifaces, selections)
 		if err != nil {
 			return nil, err
 		}
 		bound[name] = typ
+	}
+	activeGlobals = previous
+	if err := proveAppliedWhere(where, bound, structs, ifaces, caller, bodyEvidence, selections); err != nil {
+		return nil, err
 	}
 	return bound, nil
 }
@@ -50,6 +54,7 @@ func methodScopeConstraints(parameters []*ast.GenericParameter, where []*ast.Whe
 			constraints[name] = append(constraints[name], class)
 		}
 	}
+	where, _ = splitWhere(where, names)
 	if err := addWhereConstraints(where, names, constraints, structs, ifaces, bound); err != nil {
 		return nil, err
 	}

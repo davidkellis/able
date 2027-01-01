@@ -1,0 +1,7 @@
+fn main() {
+  p := dyn.def_package("p")!!
+  p.def("interface Label for L { fn label(self: Self) -> String }\nimpl Label for Array i32 { fn label(self: Array i32) -> String { \"ints\" } }\nfn tag<T>(xs: Array T) -> String where Array T: Label { xs.label() }\nfn hit() { tag([1]) }")!!
+  print(p.eval("hit()"))
+  print(p.eval("tag([1, 2])"))
+  print(p.eval("tag([\"a\"])"))
+}
