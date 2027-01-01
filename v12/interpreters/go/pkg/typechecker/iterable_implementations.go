@@ -95,7 +95,7 @@ func (c *Checker) differingElementsNote(t Type) string {
 	return "; its members have different elements: " + strings.Join(elements, ", ") + " (use `match`, or annotate one type for all)"
 }
 
-// stringWithoutIteration reports a String where no implementation of Iterable
+// stringWithoutOneIteration reports a String where no implementation of Iterable
 // for it is in scope: its implementations come from able.text.string.
 func (c *Checker) stringWithoutOneIteration(t Type) bool {
 	text, ok := t.(PrimitiveType)
