@@ -69,7 +69,7 @@ version 18: `tests/sql/server`), TLS and HTTPS, WebSocket, web applications
 events, compression), passwords, ciphers and signatures, property tests and
 snapshots, XML, signals, watching files. Each area has a
 page in `docs/` of `able-stdlib` whose examples were run. `able test tests` runs the
-whole library in one process, in ten minutes.
+whole library in one process, in a quarter of an hour (asusrog, 12 cores).
 
 ## Work, in order
 
