@@ -1,0 +1,55 @@
+package clr_bigints
+
+import able.numbers.bigint_native.{BigIntRef}
+
+## Words that are full, carries and borrows through many of them, and results
+## that overwrite an operand.
+fn main() -> void {
+  a := BigIntRef.new(1_i64)
+  b := BigIntRef.new(1_i64)
+  t := BigIntRef.new(0_i64)
+  one := BigIntRef.new(1_i64)
+  a.lsh(a, 320)
+  a.sub(a, one)
+  print(a.to_string())
+  t.add(a, one)
+  print(t.to_string())
+  t.sub(t, a)
+  print(t.to_string())
+  a.mul_i64(a, 9_223_372_036_854_775_807_i64)
+  print(a.to_string())
+  a.mul_i64(a, -3_i64)
+  print(a.to_string())
+  b.lsh(a, 1)
+  print(b.to_string())
+  b.lsh(b, 63)
+  print(b.to_string())
+  b.lsh(b, 64)
+  print(b.to_string())
+  b.add(b, b)
+  print(b.to_string())
+  b.sub(a, b)
+  print(b.to_string())
+  b.sub(b, b)
+  print(b.to_string())
+
+  ## a sequence that touches every length from 1 to about 40 words
+  x := BigIntRef.new(7_i64)
+  y := BigIntRef.new(-5_i64)
+  i := 1_i64
+  loop {
+    if i > 120_i64 { break }
+    x.mul_i64(x, 6_148_914_691_236_517_205_i64 - i)
+    y.lsh(y, 19)
+    y.add(y, x)
+    x.sub(x, y)
+    i = i + 7_i64
+  }
+  print(x.to_string())
+  print(y.to_string())
+  print(x.compare(y))
+  t.lsh(y, 5)
+  t.sub(t, x)
+  t.div(t, y)
+  print(t.to_string())
+}

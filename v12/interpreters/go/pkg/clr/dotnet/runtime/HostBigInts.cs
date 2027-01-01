@@ -9,7 +9,6 @@ namespace able.host {
     static class BigIntNative {
       static readonly object Lock = new();
       static long abs(long value) => value < 0 ? unchecked(-value) : value;
-      static long high(long a, long b) => (long)Math.BigMul((ulong)a, (ulong)b, out _);
 
       static Magnitude[] values = new Magnitude[16];
       static int next = 1;
@@ -220,10 +219,11 @@ namespace able.host {
           reserve(count + 1);
           long carry = 0;
           int i = 0;
-          for (; i < b.length; i++) {
-            long x = a.words[i], y = b.words[i];
+          Span<long> xs = a.words.AsSpan(0, count), ys = b.words.AsSpan(0, b.length), to = words.AsSpan(0, count);
+          for (; i < ys.Length && i < xs.Length && i < to.Length; i++) {
+            long x = xs[i], y = ys[i];
             long sum = x + y + carry;
-            words[i] = sum;
+            to[i] = sum;
             carry = ((x & y) | ((x | y) & ~sum)) >>> 63;
           }
           for (; i < count && carry != 0; i++) {
@@ -241,10 +241,11 @@ namespace able.host {
           reserve(count);
           long borrow = 0;
           int i = 0;
-          for (; i < b.length; i++) {
-            long x = a.words[i], y = b.words[i];
+          Span<long> xs = a.words.AsSpan(0, count), ys = b.words.AsSpan(0, b.length), to = words.AsSpan(0, count);
+          for (; i < ys.Length && i < xs.Length && i < to.Length; i++) {
+            long x = xs[i], y = ys[i];
             long diff = x - y - borrow;
-            words[i] = diff;
+            to[i] = diff;
             borrow = ((~x & y) | ((~x | y) & diff)) >>> 63;
           }
           for (; i < count && borrow != 0; i++) {
@@ -273,15 +274,14 @@ namespace able.host {
             return;
           }
           reserve(count + 1);
-          long carry = 0;
-          for (int i = 0; i < count; i++) {
-            long word = a.words[i];
-            long low = word * factor;
-            long sum = low + carry;
-            words[i] = sum;
-            carry = high(word, factor) + (Ops.compareUnsigned(sum, low) < 0 ? 1 : 0);
+          ulong carry = 0, by = (ulong)factor;
+          Span<long> xs = a.words.AsSpan(0, count), to = words.AsSpan(0, count);
+          for (int i = 0; i < xs.Length && i < to.Length; i++) {
+            ulong high = Math.BigMul((ulong)xs[i], by, out ulong low), sum = low + carry;
+            to[i] = (long)sum;
+            carry = high + (sum < low ? 1UL : 0);
           }
-          words[count] = carry;
+          words[count] = (long)carry;
           finish(newSign, count + 1);
         }
 
@@ -298,9 +298,11 @@ namespace able.host {
             Array.Copy(a.words, 0, words, offset, a.length);
           } else {
             long high = 0;
-            for (int i = a.length - 1; i >= 0; i--) {
-              long word = a.words[i];
-              words[i + offset + 1] = high | (word >>> (64 - shift));
+            var from = a.words.AsSpan(0, a.length);
+            var to = words.AsSpan(offset + 1, from.Length);
+            for (int i = from.Length - 1; (uint)i < (uint)from.Length && (uint)i < (uint)to.Length; i--) {
+              long word = from[i];
+              to[i] = high | (word >>> (64 - shift));
               high = word << shift;
             }
             words[offset] = high;
@@ -348,13 +350,13 @@ namespace able.host {
         // Test a < b * factor by tracking the final borrow without storing the product.
         internal bool lessThanProduct(Magnitude b, long factor) {
           long carry = 0, borrow = 0;
-          for (int i = 0; i < b.length; i++) {
-            long word = b.words[i];
-            long low = word * factor;
-            long product = low + carry;
-            carry = high(word, factor)
-                + (Ops.compareUnsigned(product, low) < 0 ? 1 : 0);
-            long x = words[i];
+          var ys = b.words.AsSpan(0, b.length);
+          var xs = words.AsSpan(0, b.length);
+          for (int i = 0; i < ys.Length && i < xs.Length; i++) {
+            long high = (long)Math.BigMul((ulong)ys[i], (ulong)factor, out ulong low);
+            long product = (long)low + carry;
+            carry = high + ((ulong)product < low ? 1 : 0);
+            long x = xs[i];
             long diff = x - product - borrow;
             borrow = ((~x & product) | ((~x | product) & diff)) >>> 63;
           }
