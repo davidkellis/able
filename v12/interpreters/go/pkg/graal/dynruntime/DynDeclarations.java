@@ -27,6 +27,8 @@ public final class DynDeclarations {
     record Snapshot(String source, Set<String> functions, Set<String> callables, Map<String, String> variables,
             Map<String, List<String>> globalClasses, String interfaceDemands, String typeImports, List<Name> names) {
         Set<String> globals() { return globalClasses.keySet(); }
+        /** What the package has, without the names that the last unit replaced. */
+        List<String> declares() { return source.lines().filter(line -> !line.startsWith("F\t")).toList(); }
     }
     private static final Pattern typeClass = Pattern.compile("\"class\":\"(able/prog/[^\"]+)\"");
 

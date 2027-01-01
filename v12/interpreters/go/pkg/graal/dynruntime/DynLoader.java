@@ -61,7 +61,7 @@ final class DynLoader {
 		"able.prog.ChannelAwait", "able.prog.ChannelBuffer", "able.prog.Console", "able.prog.Diagnostics", "able.prog.Dyn",
 		"able.prog.CallCaches", "able.prog.DynCompiler", "able.prog.DynMembers", "able.prog.DynSpace", "able.prog.DynFormatting", "able.prog.DynGenericProfiles", "able.prog.DynGenerics",
 		"able.prog.DynLoader", "able.prog.DynPackage", "able.prog.DynReferences", "able.prog.DynRouting", "able.prog.DynScalars",
-		"able.prog.DynSemanticTypes", "able.prog.DynSource", "able.prog.DynSpawns", "able.prog.FileHandle", "able.prog.FileSystem",
+		"able.prog.DynSemanticTypes", "able.prog.DynSource", "able.prog.DynSpawns", "able.prog.Evaluations", "able.prog.FileHandle", "able.prog.FileSystem",
 		"able.prog.FileText", "able.prog.Futures", "able.prog.GeneratorRuntime", "able.prog.HashStorage", "able.prog.KernelFailure",
 		"able.prog.Mutex", "able.prog.NativeOS", "able.prog.NativeProcess", "able.prog.ProcessIO", "able.prog.ProcessState",
 		"able.prog.RawSync", "able.prog.ScopedCalls", "able.prog.ScopedGlobals", "able.prog.Specializations", "able.prog.StringStorage", "able.prog.Terminal",

@@ -3,6 +3,8 @@ package graal
 import (
 	"archive/zip"
 	"bytes"
+	"encoding/binary"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -58,23 +60,52 @@ func withDynamicImports(body []byte, module *ast.Module) ([]byte, error) {
 	return withJarMetadata(body, dynamicImportsPath, metadata)
 }
 
+// withJarMetadata adds an entry to a finished jar. The entries before it stay
+// as they are; only the directory at the end is written again.
 func withJarMetadata(body []byte, path string, metadata []byte) ([]byte, error) {
-	archive, err := zip.NewReader(bytes.NewReader(body), int64(len(body)))
+	old, err := readJarDirectory(body)
 	if err != nil {
 		return nil, err
 	}
-	var buffer bytes.Buffer
-	writer := zip.NewWriter(&buffer)
-	for _, file := range archive.File {
-		if err := writer.Copy(file); err != nil {
-			return nil, err
-		}
-	}
+	var entry bytes.Buffer
+	writer := zip.NewWriter(&entry)
+	writer.SetOffset(int64(old.start)) // the new entry takes the directory's place
 	if err := writeJarEntry(writer, path, metadata); err != nil {
 		return nil, err
 	}
 	if err := writer.Close(); err != nil {
 		return nil, err
 	}
-	return buffer.Bytes(), nil
+	single := entry.Bytes()
+	end := single[len(single)-jarEndSize:]
+	size := int(binary.LittleEndian.Uint32(end[12:]))
+	split := len(single) - jarEndSize - size // the entry, then its directory record
+	result := make([]byte, 0, len(body)+len(single))
+	result = append(result, body[:old.start]...)
+	result = append(result, single[:split]...)
+	start := len(result)
+	result = append(result, body[old.start:old.start+old.size]...)
+	result = append(result, single[split:split+size]...)
+	end = binary.LittleEndian.AppendUint32(append([]byte(nil), end[:8]...), 0)
+	binary.LittleEndian.PutUint16(end[8:], uint16(old.entries+1))
+	binary.LittleEndian.PutUint16(end[10:], uint16(old.entries+1))
+	end = binary.LittleEndian.AppendUint32(end, uint32(old.size+size))
+	end = binary.LittleEndian.AppendUint32(end, uint32(start))
+	return append(append(result, end...), 0, 0), nil
+}
+
+const jarEndSize = 22 // the record at the end of a zip archive without a comment
+
+type jarDirectory struct{ start, size, entries int }
+
+func readJarDirectory(body []byte) (jarDirectory, error) {
+	if len(body) < jarEndSize || string(body[len(body)-jarEndSize:][:4]) != "PK\x05\x06" {
+		return jarDirectory{}, errors.New("a jar without an end record")
+	}
+	end := body[len(body)-jarEndSize:]
+	directory := jarDirectory{int(binary.LittleEndian.Uint32(end[16:])), int(binary.LittleEndian.Uint32(end[12:])), int(binary.LittleEndian.Uint16(end[10:]))}
+	if directory.start+directory.size != len(body)-jarEndSize || directory.entries >= 0xffff-1 {
+		return jarDirectory{}, errors.New("a jar with an unexpected directory")
+	}
+	return directory, nil
 }

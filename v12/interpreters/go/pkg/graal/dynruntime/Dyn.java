@@ -69,7 +69,7 @@ public final class Dyn {
 	}
 
 	static void noteImplementationImport(String owner, String imported, Class<?> caller) {
-		if (DynSpace.of(caller, owner).imports.computeIfAbsent(owner, key -> new ImportContext()).implementationImports.add(imported)) changedInterfaceProofs();
+		if (DynSpace.of(caller, owner).imports.computeIfAbsent(owner, key -> new ImportContext()).implementationImports.add(imported)) { changedInterfaceProofs(); Evaluations.changed(); }
 	}
 
 	private static volatile SwitchPoint interfaceProofs = new SwitchPoint();
@@ -124,6 +124,7 @@ public final class Dyn {
 		}
 		changedInterfaceProofs();
 		CallCaches.ended();
+		Evaluations.changed();
 	}
 	private static void detach(DynPackage pkg) {
 		ImportContext context = DynSpace.live.imports.get(pkg.name);
@@ -252,8 +253,10 @@ public final class Dyn {
                 Class<?> program = register(home, jar, next, owners, sourceOwner, constructor);
 				if (constructor == null && pkg.removed()) { detach(home); throw removed(pkg); }
 				space = home.space;
-				context.declarations.addAll(retained);
+				boolean imported = context.declarations.addAll(retained);
 				commitGlobals(space, context, next, program);
+				if (evaluate) Evaluations.compiled(program, context.snapshot, next, imported);
+				else Evaluations.changed();
 				if (constructor != null && !constructor.isEmpty()) return program;
 				context.snapshot = next;
 				context.typeOwners = selectedTypes.owners();
@@ -278,6 +281,8 @@ public final class Dyn {
 	// ABI and never publishes its synthetic entry as a package-level symbol.
 	public static Object tryEval(DynPackage pkg, String source, Class<?> caller) {
 		try {
+			MethodHandle known = Evaluations.find(pkg, source, caller);
+			if (known != null) return ((FieldValue) known.invokeExact()).asOutcome();
 			Class<?> program = compileDefinition(pkg, source, caller, true);
 			for (Method method : ProgramParts.declaredMethods(program)) {
 				if (!method.getName().equals("$eval")) continue;
@@ -286,6 +291,7 @@ public final class Dyn {
 				MethodHandle target = MethodHandles.publicLookup().unreflect(method);
 				DynResults.Encoded encoded = DynResults.encode(target, declaration, program, "$eval");
 				if (encoded == null) throw new IllegalStateException("dynamic eval result has unsupported shape");
+				Evaluations.keep(pkg, source, caller, program, encoded.target());
 				return ((FieldValue) encoded.target().invokeExact()).asOutcome();
 			}
 			throw new IllegalStateException("dynamic eval artifact lacks its entry");
@@ -799,6 +805,7 @@ public final class Dyn {
 			context.snapshot = snapshot;
 			if (snapshot != null) DynSpace.live.owners.put(pkg, new DynDeclarationImports.Owner(snapshot, program));
 			packages.put(pkg, home);
+			Evaluations.changed();
 		}
 	}
 
@@ -915,6 +922,7 @@ public final class Dyn {
 	private static void endVersions(DynSpace space, String pkg, ImportContext context, Class<?> program) {
 		var used = new HashSet<ClassLoader>();
 		used.add(program.getClassLoader());
+		Evaluations.addLoaders(used);
 		for (Class<?> owner : ((DynLocals.Context) program.getClassLoader()).declarationOwners()) used.add(owner.getClassLoader());
 		for (Class<?> owner : context.owners()) used.add(owner.getClassLoader());
 		for (String name : context.published) {

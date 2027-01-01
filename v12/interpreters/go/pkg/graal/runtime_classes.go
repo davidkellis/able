@@ -60,6 +60,7 @@ var (
 		"DynamicComparisons.java",
 		"DynamicIntegerBounds.java",
 		"ErrorMembers.java",
+		"Evaluations.java",
 		"FieldText.java",
 		"FieldValue.java",
 		"FileHandle.java",

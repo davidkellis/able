@@ -1,0 +1,44 @@
+import able.std
+
+## The runtime compiles an expression that a program evaluates again and again
+## only once. Every change of a loaded package still shows.
+fn show(value) -> void { value match { case e: Error => print(`error: ${e.message()}`), case v => print(v) } }
+
+fn main() -> !void {
+  game := dyn.def_package("game")!
+  game.def("import able.std\nscore := 1\nfn bonus(x: i32) -> i32 { x * 2 }\nfn hit() -> i32 { score = score + 1\n bonus(score) }")!
+  eval := { code: String => game.eval(code) }
+  for i in 1..3 { show(eval("hit()")); show(eval("score")); show(eval("bonus(3) + 1")) }
+
+  print("-- another function")
+  game.def("fn bonus(x: i32) -> i32 { x * 100 }")!
+  for i in 1..2 { show(eval("hit()")); show(eval("bonus(3) + 1")) }
+
+  print("-- assignments and declarations")
+  for i in 1..3 { show(eval("score = score + 5")); show(eval("score = score + 1\nscore")) }
+  for i in 1..2 { show(eval("x := 1")) }
+
+  print("-- errors")
+  for i in 1..2 { show(eval("raise \"no\"")); show(eval("missing(1)")) }
+  game.def("fn missing(x: i32) -> String { `found ${x}` }")!
+  show(eval("missing(1)"))
+
+  print("-- another package")
+  names := dyn.def_package("names")!
+  names.def("fn name() { \"first\" }")!
+  game.def("dynimport names.{name}")!
+  for i in 1..2 { show(eval("name()")) }
+  names.def("fn name() { \"second\" }")!
+  for i in 1..2 { show(eval("name()")) }
+  names.remove()
+  for i in 1..2 { show(eval("name()")) }
+
+  print("-- tasks")
+  tasks := (1..8).map({ i => spawn { eval("bonus(7)") } }).to_array()
+  for t in tasks { show(t.value()) }
+
+  print("-- removed")
+  game.remove()
+  show(eval("bonus(7)"))
+  void
+}

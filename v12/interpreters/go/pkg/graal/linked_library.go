@@ -216,17 +216,23 @@ func packageInitializer(fn *fnSig) bool {
 		fn.home.types.globals != nil && fn.fn == fn.home.types.globals.init
 }
 
-var declaredClassName = regexp.MustCompile(`able_prog_[SIU]_(p[0-9a-f]+)?`)
-
 // libraryNames reports whether every declared type in a JVM name belongs to a
-// library package: `S_p<hex of the package>_Name`.
+// library package: `able_prog_S_p<hex of the package>_Name`, also with I or U.
 func libraryNames(name string) bool {
-	for _, match := range declaredClassName.FindAllStringSubmatch(name, -1) {
-		if !strings.HasPrefix(match[1], "p61626c652e") { // "able."
+	const prefix = "able_prog_"
+	for {
+		start := strings.Index(name, prefix)
+		if start < 0 {
+			return true
+		}
+		name = name[start+len(prefix):]
+		if len(name) < 2 || !strings.Contains("SIU", name[:1]) || name[1] != '_' {
+			continue
+		}
+		if !strings.HasPrefix(name[2:], "p61626c652e") { // "able."
 			return false
 		}
 	}
-	return true
 }
 
 func libraryType(typ valType, seen map[string]bool) bool {
