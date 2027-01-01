@@ -1,0 +1,23 @@
+## A union's own implementation makes `case v: Interface` match every value of
+## the union, before those of its members (spec 8.1.2, 10.2.5, 10.2.8).
+interface Named for T { fn name(self: Self) -> String }
+struct Cat { age: i32 }
+struct Dog { age: i32 }
+union Pet = Cat | Dog
+impl Named for Cat { fn name(self: Self) -> String { "cat" } }
+impl Named for Pet {
+  fn name(self: Self) -> String { self match { case c: Cat => `pet cat ${c.age}`, case d: Dog => `pet dog ${d.age}` } }
+}
+
+fn of_pet(p: Pet) -> String { p match { case n: Named => n.name() } }
+fn of_option(p: ?Pet) -> String { p match { case nil => "nil", case n: Named => n.name() } }
+fn of_any<T>(p: T) -> String { p match { case n: Named => n.name(), case _ => "none" } }
+fn of_more(p: Pet | i32) -> String { p match { case n: Named => n.name(), case d: Dog => "only a dog", case i: i32 => `${i}` } }
+
+fn main() {
+  pet: Pet := Cat { age: 2 }
+  print(of_pet(pet)); print(of_pet(Dog { age: 3 }))
+  print(of_option(pet)); print(of_option(nil))
+  print(of_any(pet)); print(of_any(Cat { age: 1 })); print(of_any(Dog { age: 1 }))
+  print(of_more(Cat { age: 1 })); print(of_more(Dog { age: 1 })); print(of_more(4))
+}
