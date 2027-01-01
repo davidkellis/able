@@ -134,9 +134,10 @@ func (c *Checker) evaluateObligation(ob ConstraintObligation) []Diagnostic {
 		}}
 	}
 	if ok, detail := c.obligationSatisfied(ob, res); !ok {
-		if name, callee, open := openBoundParameter(ob, res.args); open {
+		name, callee, open := openBoundParameter(ob, res.args)
+		if note, implements := c.openBoundNote(ob, res); open && implements {
 			return []Diagnostic{{
-				Message: fmt.Sprintf("typechecker: cannot infer type argument %s of this call to %s; write it explicitly, as in %s<...>(...)", name, callee, callee),
+				Message: fmt.Sprintf("typechecker: cannot infer type argument %s of this call to %s%s; write it explicitly, as in %s%s(...)", name, callee, note, callee, explicitArguments(ob)),
 				Node:    ob.Node,
 			}}
 		}

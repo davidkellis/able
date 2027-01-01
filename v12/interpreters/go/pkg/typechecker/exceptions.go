@@ -109,13 +109,13 @@ func (c *Checker) checkRaiseStatement(env *Environment, stmt *ast.RaiseStatement
 	return diags
 }
 
-func (c *Checker) checkRescueExpression(env *Environment, expr *ast.RescueExpression) ([]Diagnostic, Type) {
+func (c *Checker) checkRescueExpression(env *Environment, expr *ast.RescueExpression, expected Type) ([]Diagnostic, Type) {
 	if expr == nil {
 		return nil, UnknownType{}
 	}
 
 	var diags []Diagnostic
-	monitoredDiags, monitoredType := c.checkExpression(env, expr.MonitoredExpression)
+	monitoredDiags, monitoredType := c.checkExpressionWithExpectedType(env, expr.MonitoredExpression, expected)
 	diags = append(diags, monitoredDiags...)
 
 	branches, types := []ast.Expression{expr.MonitoredExpression}, []Type{monitoredType}
@@ -137,13 +137,13 @@ func (c *Checker) checkRescueExpression(env *Environment, expr *ast.RescueExpres
 			guardDiags, guardType := c.checkExpression(clauseEnv, clause.Guard)
 			diags = append(append(diags, guardDiags...), c.checkCondition("guard", clause.Guard, guardType)...)
 		}
-		bodyDiags, bodyType := c.checkExpression(clauseEnv, clause.Body)
+		bodyDiags, bodyType := c.checkExpressionWithExpectedType(clauseEnv, clause.Body, expected)
 		diags = append(diags, bodyDiags...)
 		branches, types = append(branches, clause.Body), append(types, bodyType)
 		c.popRescueContext()
 	}
 
-	types, adoptDiags := c.adoptBranchSiblings(branches, types, nil)
+	types, adoptDiags := c.adoptBranchSiblings(branches, types, expected)
 	diags = append(diags, adoptDiags...)
 	resultType := types[0]
 	for _, typ := range types[1:] {
@@ -165,7 +165,7 @@ func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpres
 	var diags []Diagnostic
 	exprDiags, exprType := c.checkOutcomeOperand(env, expr.Expression, expected)
 	diags = append(diags, exprDiags...)
-	diags = append(diags, c.checkFailureOperand(expr, "'or'", exprType)...)
+	diags = append(diags, c.checkOrOperand(expr, exprType)...)
 
 	successType := stripOptionOrResultType(c, exprType)
 	alwaysNil := exprType != nil && isNilType(normalizeSpecialType(expandAliasForUnion(exprType)))
@@ -177,8 +177,8 @@ func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpres
 	handlerReturns := false
 	if expr.Handler != nil {
 		handlerEnv := env.Extend()
-		if expr.ErrorBinding != nil && !alwaysNil { // nil binds no error
-			handlerEnv.Define(expr.ErrorBinding.Name, c.lookupErrorType())
+		if expr.ErrorBinding != nil {
+			handlerEnv.Define(expr.ErrorBinding.Name, c.orFailureType(expr, exprType))
 		}
 		handlerDiags, inferredHandlerType := c.checkExpressionWithExpectedType(handlerEnv, expr.Handler, expected)
 		diags = append(diags, handlerDiags...)
@@ -206,17 +206,18 @@ func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpres
 	return diags, resultType
 }
 
-func (c *Checker) checkEnsureExpression(env *Environment, expr *ast.EnsureExpression) ([]Diagnostic, Type) {
+func (c *Checker) checkEnsureExpression(env *Environment, expr *ast.EnsureExpression, expected Type) ([]Diagnostic, Type) {
 	if expr == nil {
 		return nil, UnknownType{}
 	}
 	var diags []Diagnostic
-	tryDiags, tryType := c.checkExpression(env, expr.TryExpression)
+	tryDiags, tryType := c.checkExpressionWithExpectedType(env, expr.TryExpression, expected)
 	diags = append(diags, tryDiags...)
 
 	if expr.EnsureBlock != nil {
 		blockDiags, _ := c.checkExpression(env, expr.EnsureBlock)
 		diags = append(diags, blockDiags...)
+		diags = append(diags, c.unusedError(expr.EnsureBlock)...)
 	}
 
 	if tryType == nil {

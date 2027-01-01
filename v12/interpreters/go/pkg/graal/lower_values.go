@@ -112,16 +112,19 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 	if err != nil {
 		return err
 	}
+	if handled, err := g.emitNilComparison(expr, leftType, rightType); handled {
+		return err // no implementation decides it (spec 14.1.5)
+	}
 	leftType = g.designatedValue(expr, leftType)
 	if expr.Operator == "==" || expr.Operator == "!=" {
 		if hasSelectedNamedProtocol(leftType, "Eq") || hasSelectedNamedProtocol(leftType, "PartialEq") {
-			if found, err := g.emitInterfaceEquality(expr, leftType); found || err != nil {
+			if found, err := g.emitInterfaceEquality(expr, leftType, rightType); found || err != nil {
 				return err
 			}
 			return g.fail(expr, "selected equality implementation cannot compare these operands")
 		}
 	} else if hasSelectedNamedProtocol(leftType, "Ord") || hasSelectedNamedProtocol(leftType, "PartialOrd") {
-		if found, err := g.emitInterfaceOrdering(expr, leftType); found || err != nil {
+		if found, err := g.emitInterfaceOrdering(expr, leftType, rightType); found || err != nil {
 			return err
 		}
 		return g.fail(expr, "selected ordering implementation cannot compare these operands")
@@ -138,9 +141,6 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 		return err
 	}
 	if handled, err := g.emitUnitComparison(expr, leftType, rightType); handled {
-		return err
-	}
-	if handled, err := g.emitNilComparison(expr, leftType, rightType); handled {
 		return err
 	}
 	if leftType.kind == kindHostHandle && leftType.same(rightType) {
@@ -186,10 +186,10 @@ func (g *gen) emitComparison(expr *ast.BinaryExpression) error {
 	if found, err := g.emitArrayElementEquality(expr, leftType, rightType); found || err != nil {
 		return err
 	}
-	if found, err := g.emitInterfaceEquality(expr, leftType); found || err != nil {
+	if found, err := g.emitInterfaceEquality(expr, leftType, rightType); found || err != nil {
 		return err
 	}
-	if found, err := g.emitInterfaceOrdering(expr, leftType); found || err != nil {
+	if found, err := g.emitInterfaceOrdering(expr, leftType, rightType); found || err != nil {
 		return err
 	}
 	if handled, err := g.emitOutcomeEquality(expr, leftType, rightType); handled {
@@ -652,7 +652,7 @@ func (g *gen) inferRawType(expr ast.Expression) (_ valType, err error) {
 				}
 				return method.ret, nil
 			}
-			return valType{}, g.fail(n, "unknown function %s", id.Name)
+			return valType{}, g.fail(n, "%s", unknownName("unknown function "+id.Name, id.Name))
 		}
 		return g.functionReturn(sig)
 	case *ast.SpawnExpression:

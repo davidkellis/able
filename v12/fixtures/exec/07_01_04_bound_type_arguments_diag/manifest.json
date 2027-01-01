@@ -1,0 +1,10 @@
+{
+  "description": "Type parameters that only the bounds of a function mention (bound_type_arguments_diag)",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_01_04_bound_type_arguments_diag/main.able:8:3 typechecker: cannot infer type argument V of this call to take: Two implements Source String and Source i64; write it explicitly, as in take<Two, ...>(...)",
+      "typechecker: v12/fixtures/exec/07_01_04_bound_type_arguments_diag/main.able:9:9 typechecker: cannot infer type argument V of this call to take: Two implements Source String and Source i64; write it explicitly, as in take<Two, ...>(...)",
+      "typechecker: v12/fixtures/exec/07_01_04_bound_type_arguments_diag/main.able:10:9 typechecker: fn take constraint on C is not satisfied: None does not implement Source V"
+    ]
+  }
+}

@@ -3,8 +3,6 @@ package graal
 import (
 	"fmt"
 	"slices"
-
-	"able/interpreter-go/pkg/ast"
 )
 
 func selectTypeInterfaceImplementation(value valType, want *ifaceLayout, structs map[string]*structLayout) (*ifaceLayout, error) {
@@ -66,23 +64,7 @@ func dictionaryAllows(value valType, iface *ifaceLayout, requested ...*ifaceLayo
 	if followsMembers(iface) && (iface.implementation.withdrawn || !implementationTarget(iface).same(value)) {
 		return false // Its members have their own.
 	}
-	if namedUnionTarget(iface) && !implementationTarget(iface).same(value) && value.kind != kindUnion {
-		return false // `impl Show for Shape` is no implementation of its members.
-	}
 	return implementationVisible(iface) && implementationEvidenceAllows(value, iface, requested...)
-}
-
-// namedUnionTarget reports an implementation for a union by its name. One for
-// `A | B` as such also serves a value of A.
-func namedUnionTarget(iface *ifaceLayout) bool {
-	if iface.implementation == nil || iface.implementation.definition == nil || implementationTarget(iface).kind != kindUnion {
-		return false
-	}
-	switch iface.implementation.definition.TargetType.(type) {
-	case *ast.SimpleTypeExpression, *ast.GenericTypeExpression:
-		return true
-	}
-	return false
 }
 
 func interfaceProvides(iface *ifaceLayout, class string) bool {
@@ -126,7 +108,9 @@ func selectInterfaceImplementation(layouts []*structLayout, want *ifaceLayout, v
 			exact = append(exact, candidate)
 		}
 	}
-	if len(exact) != 0 {
+	if total := totalEqualities(value, want, candidates); len(total) != 0 {
+		candidates = total
+	} else if len(exact) != 0 {
 		candidates = exact
 	}
 	candidates = withoutDelegates(layouts, candidates, want)
@@ -154,6 +138,22 @@ func selectInterfaceImplementation(layouts []*structLayout, want *ifaceLayout, v
 		return nil, fmt.Errorf("missing implementation of %s", want.name)
 	}
 	return selected, nil
+}
+
+// totalEqualities are the implementations of Eq among candidates for
+// PartialEq: a PartialEq beside them covers the other cases (spec 14.1.5). One
+// that `using` selected stays.
+func totalEqualities(value valType, want *ifaceLayout, candidates []*ifaceLayout) []*ifaceLayout {
+	if want.name != "PartialEq" || slices.ContainsFunc(candidates, func(iface *ifaceLayout) bool { return slices.Contains(value.dictionaries, iface) }) {
+		return nil
+	}
+	var total []*ifaceLayout
+	for _, candidate := range candidates {
+		if candidate.name == "Eq" {
+			total = append(total, candidate)
+		}
+	}
+	return total
 }
 
 // withoutDelegates leaves out a dictionary that has all its methods of want

@@ -182,6 +182,7 @@ func (g *gen) scanBreak(stmt *ast.BreakStatement) error {
 			return g.fail(stmt, "unknown break label")
 		}
 	}
+	defer g.inBreakContext(stmt)()
 	if err := g.scanExpr(stmt.Value); err != nil {
 		return err
 	}
@@ -229,7 +230,9 @@ func (g *gen) finishBreak(stmt *ast.BreakStatement, valued bool, result binding,
 			g.a.checkcast("java/lang/Object")
 		} else {
 			var err error
+			leave := g.inBreakContext(stmt)
 			typ, err = g.emitExpr(stmt.Value)
+			leave()
 			if err != nil {
 				return err
 			}
@@ -286,6 +289,7 @@ func (g *gen) scanLoop(loop *ast.LoopExpression, asValue bool) error {
 		return nil
 	}
 	g.loops[loop] = loopInfo{}
+	g.noteBreakContext(loop.Body, "")
 	if err := g.scanStmts(loop.Body.Body); err != nil {
 		return err
 	}
@@ -384,6 +388,7 @@ func (g *gen) scanBreakpoint(expr *ast.BreakpointExpression, asValue bool) error
 		return nil
 	}
 	g.bps[expr] = bpInfo{name: expr.Label.Name, prefix: g.breakPrefixSlot(expr)}
+	g.noteBreakContext(expr.Body, expr.Label.Name)
 	result := g.declareBreakTarget(expr)
 	g.bpStack = append(g.bpStack, bpTarget{name: expr.Label.Name})
 	err := g.scanStmts(expr.Body.Body)

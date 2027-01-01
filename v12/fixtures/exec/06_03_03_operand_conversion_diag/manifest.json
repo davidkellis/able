@@ -1,0 +1,11 @@
+{
+  "description": "Two implementations that fit an operand equally well",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_03_03_operand_conversion_diag/main.able:13:3 typechecker: '*' has no implementation for Money and u16; those for i32 and u32 fit equally well, so convert the operand to one of them",
+      "typechecker: v12/fixtures/exec/06_03_03_operand_conversion_diag/main.able:14:3 typechecker: '==' requires PartialEq: Money does not implement PartialEq (use same(a, b) to compare identity); those for i32 and u32 fit equally well, so convert the operand to one of them",
+      "typechecker: v12/fixtures/exec/06_03_03_operand_conversion_diag/main.able:15:3 typechecker: '<' has no implementation for Money and u16; those for i32 and u32 fit equally well, so convert the operand to one of them",
+      "typechecker: v12/fixtures/exec/06_03_03_operand_conversion_diag/main.able:16:3 typechecker: '*' has no implementation for Money and i64"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+fn a(xs: Array i32) -> i32 { xs match { case [] => 0, case [_, _, ...] => 1 } }
+fn b(xs: Array i32) -> i32 { xs match { case [] => 0, case [1, ...] => 1 } }
+fn c(xs: Array i32) -> i32 { xs match { case [] => 0, case [_] => 1 } }
+fn d(xs: Array i32) -> i32 { xs match { case [] => 0, case [_, ...] if xs.len() > 3 => 1 } }
+fn e(xs: Array i32) -> i32 { xs match { case [] => 0, case [_, ...] => 1, case [_] => 2 } }
+fn f(xs: Array (?i32)) -> i32 { xs match { case [] => 0, case [_: i32, ...] => 1 } }
+fn main() -> void { a([]) }

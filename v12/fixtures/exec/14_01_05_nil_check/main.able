@@ -1,0 +1,36 @@
+struct Box { value: ?i32 }
+derive PartialEq for Box
+union Shape = i32 | String
+
+## Another right-hand type leaves the nil check alone.
+struct Anything {}
+impl<T> PartialEq T for Anything { fn eq(self: Self, other: T) -> bool { print("eq"); true } }
+
+fn missing<T>(v: T) -> bool { v == nil }
+fn failing(n: i32) -> !i32 { n }
+fn save() -> void { print("saved") }
+
+fn main() -> void {
+  n := 3
+  print(`${n == nil} ${n != nil} ${nil == n} ${nil != n}`)
+  print(Box { value: nil } == nil)
+  print(Anything {} == nil)
+  s: Shape := "a"
+  print(s == nil)
+  print(failing(1) == nil)
+  print(save() == nil)
+  print([1] != nil)
+  o: ?i32 := nil
+  print(`${o == nil} ${nil != o}`)
+  print(`${missing(o)} ${missing(3)}`)
+
+  p := dyn.def_package("lab")!!
+  p.def("struct Jar {}\nimpl<T> PartialEq T for Jar { fn eq(self: Self, other: T) -> bool { print(\"eq\"); true } }")!!
+  p.def("fn check(v) { [v == nil, v != nil, nil == v, nil != v] }\nfn all() { [check(Jar {}), check(nil), check(3)] }")!!
+  print(p.def("struct Pot {}\nimpl PartialEq nil for Pot { fn eq(self: Self, other: nil) -> bool { true } }") match {
+    case e: Error => e.message(), case _ => "accepted"
+  })
+  dynimport lab.{all, check}
+  print(all())
+  print(check(Anything {}))
+}

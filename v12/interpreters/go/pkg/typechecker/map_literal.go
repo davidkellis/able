@@ -49,16 +49,19 @@ func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, exp
 	} else if k, v, ok := mapLiteralArguments(expected); ok {
 		key, value, contextual = k, v, true
 	}
+	// A context with open arguments (`m := #{}`, then `m = #{ "a": 1 }`) leaves
+	// them to the entries.
+	openKey, openValue := !contextual || c.typeUndetermined(key), !contextual || c.typeUndetermined(value)
 	checkComponent := func(expr ast.Expression, want Type, label string) Type {
 		var actual Type
 		var issues []Diagnostic
-		if contextual {
+		if contextual && !c.typeUndetermined(want) {
 			issues, actual = c.checkExpressionWithExpectedType(env, expr, want)
 		} else {
 			issues, actual = c.checkExpression(env, expr)
 		}
 		diags = append(diags, issues...)
-		if contextual && !c.typeAssignableInExpectedContext(actual, want) {
+		if contextual && !c.typeUndetermined(want) && !c.typeAssignableInExpectedContext(actual, want) {
 			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: map %s expects %s, got %s%s", label, typeName(want), typeName(actual), c.ambiguityNote(actual, want)), Node: expr})
 		}
 		return actual
@@ -88,6 +91,7 @@ func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, exp
 			if contextual && (!typeAssignable(k, key) || !typeAssignable(v, value)) {
 				diags = append(diags, Diagnostic{Message: "typechecker: map spread does not match its key/value context", Node: entry.Expression})
 			}
+			keyExpr, valueExpr = typedSibling, typedSibling
 		default:
 			diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: unsupported map literal element %T", element), Node: literal})
 			continue
@@ -96,12 +100,21 @@ func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, exp
 		valueExprs, valueTypes = append(valueExprs, valueExpr), append(valueTypes, v)
 		elementNodes = append(elementNodes, element)
 	}
-	if !contextual {
+	if openKey {
+		key = UnknownType{}
 		// Untyped literal keys/values adopt their typed siblings' type first
 		// (spec 6.1.1), then the components merge.
 		var issues []Diagnostic
 		keyTypes, issues = c.adoptUntypedSiblings(keyExprs, keyTypes)
 		diags = append(diags, issues...)
+		for idx, typ := range keyTypes {
+			key, issues = mergeMapComponentType(key, typ, "map key", elementNodes[idx])
+			diags = append(diags, issues...)
+		}
+	}
+	if openValue {
+		value = UnknownType{}
+		var issues []Diagnostic
 		valueTypes, issues = c.adoptUntypedSiblings(valueExprs, valueTypes)
 		diags = append(diags, issues...)
 		valueTypes = c.adoptEmptyLiteralSiblings(valueExprs, valueTypes)
@@ -114,14 +127,11 @@ func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, exp
 			}
 		}
 		for _, idx := range order {
-			element := elementNodes[idx]
-			key, issues = mergeMapComponentType(key, keyTypes[idx], "map key", element)
-			diags = append(diags, issues...)
-			value, issues = mergeMapComponentType(value, valueTypes[idx], "map value", element)
+			value, issues = mergeMapComponentType(value, valueTypes[idx], "map value", elementNodes[idx])
 			diags = append(diags, issues...)
 		}
 	}
-	result := StructInstanceType{StructName: "HashMap", TypeArgs: []Type{key, value}}
+	result := c.hashMapType(key, value)
 	if !isUnknownType(key) && !isTypeParameter(key) && !implementationTargetUsesTypeParams(key) {
 		for _, name := range []string{"Hash", "Eq"} {
 			iface := InterfaceType{InterfaceName: name}
@@ -135,11 +145,6 @@ func (c *Checker) checkMapLiteral(env *Environment, literal *ast.MapLiteral, exp
 			if ok, _ := c.typeImplementsInterface(key, iface, nil); !ok {
 				diags = append(diags, Diagnostic{Message: fmt.Sprintf("typechecker: map literal key must implement %s%s", name, c.hiddenNote(key, nil, name)), Node: literal})
 			}
-		}
-	}
-	if declaration, ok := c.global.Lookup("HashMap"); ok {
-		if instance, ok := literalStructInstance(declaration, result.TypeArgs); ok {
-			result = instance
 		}
 	}
 	c.infer.set(literal, result)

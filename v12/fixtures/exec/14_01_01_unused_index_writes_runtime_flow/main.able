@@ -1,0 +1,31 @@
+import able.collections.array
+struct Bad { n: i32 }
+impl Error for Bad { fn message(self: Self) -> String { `bad ${self.n}` }; fn cause(self: Self) -> ?Error { nil } }
+fn main() -> void {
+  p := dyn.def_package("lab")!!
+  p.def([
+   "struct Bad { n: i32 }", "impl Error for Bad { fn message(self: Self) -> String { `bad ${self.n}` }; fn cause(self: Self) -> ?Error { nil } }",
+   "fn add(xs, i) -> !void { xs[i] += 1 }",
+   "fn add_typed(xs: Array i64, i: i64) -> !void { xs[i] += 1 }",
+   "fn stored(xs, i) { xs[i] = Bad { n: 3 }; 5 }",
+   "fn stored_err(xs, i, e) { xs[i] = e; 5 }",
+   "fn nested(xs, ys) { xs[0] = (ys[9] = 1); 5 }",
+   "fn nested_add(xs, ys) { xs[0] = (ys[9] += 1); 5 }",
+   "fn deep(ys) { x := (ys[9] += 1); x }",
+   "fn keep(xs, i) -> !void { xs[i] = Bad { n: 4 } }",
+   "fn branch(xs, i, b) -> !void { if b { xs[i] = 1 } else { xs[i] += 1 } }",
+   "fn maybe(xs, i) -> ?void { xs[i] = 1 }",
+   "fn lam(xs) { f := { i => xs[i] = 1; 6 }; f(9) }",
+  ].join("\n"))!!
+  dynimport lab.{add, add_typed, stored, stored_err, nested, nested_add, deep, keep, branch, maybe, lam}
+  xs := [1_i64, 2]; errs: Array Error := [Bad { n: 1 }]
+  results: Array (!i64) := [1]
+  print(add(xs, 9)); print(add(xs, 1)); print(add_typed(xs, 9)); print(add_typed(xs, 0))
+  print(stored(errs, 0)); print(stored_err(errs, 0, Bad { n: 9 })); print(errs[0])
+  do { stored(errs, 7) } rescue { case e => print(`raised ${e.message()}`) }
+  do { print(nested(results, xs)) } rescue { case e => print(`raised ${e.message()}`) }
+  do { print(nested_add(results, xs)) } rescue { case e => print(`raised ${e.message()}`) }
+  print(results[0]); print(deep(xs)); print(keep(errs, 0)); print(keep(errs, 9)); print(branch(xs, 9, true)); print(branch(xs, 9, false)); print(branch(xs, 0, false))
+  do { print(maybe(xs, 9)) } rescue { case e => print(`raised ${e.message()}`) }
+  do { print(lam(xs)) } rescue { case e => print(`raised ${e.message()}`) }
+}

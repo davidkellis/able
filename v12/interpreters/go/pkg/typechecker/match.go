@@ -23,7 +23,7 @@ func (c *Checker) checkMatchExpressionWithExpectedType(env *Environment, expr *a
 	branchTypes := make([]Type, 0, len(expr.Clauses))
 	branches := make([]ast.Expression, 0, len(expr.Clauses))
 	remaining, knownAlternatives := c.patternCoverageComponents(subjectType)
-	var bools boolLiteralCoverage
+	var joint jointCoverage
 	reach := c.newClauseReachability(subjectType)
 	clauseProblems := false
 	for _, clause := range expr.Clauses {
@@ -70,10 +70,9 @@ func (c *Checker) checkMatchExpressionWithExpectedType(env *Environment, expr *a
 		branchTypes = append(branchTypes, bodyType)
 		branches = append(branches, clause.Body)
 		if knownAlternatives && clause.Guard == nil {
-			bools.note(clause.Pattern)
 			uncovered := make([]Type, 0, len(remaining))
 			for _, alternative := range remaining {
-				if !c.clauseCovers(env, &bools, clause.Pattern, alternative) {
+				if !c.clauseCovers(env, &joint, clause.Pattern, alternative) {
 					uncovered = append(uncovered, alternative)
 				}
 			}

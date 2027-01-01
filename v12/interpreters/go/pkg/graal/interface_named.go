@@ -158,7 +158,7 @@ func (g *gen) namedImplementationDictionary(impl *namedImplementation, args []as
 	}
 	var selected *ifaceLayout
 	for _, dictionary := range impl.dictionaries {
-		if evidence.kind != kindVoid && (!unionTargetContains(implementationTarget(dictionary), evidence) || !implementationEvidenceAllows(evidence, dictionary)) {
+		if evidence.kind != kindVoid && (!unionTargetServes(implementationTarget(dictionary), evidence) || !implementationEvidenceAllows(evidence, dictionary)) {
 			continue
 		}
 		if selected != nil {

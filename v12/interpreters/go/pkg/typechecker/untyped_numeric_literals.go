@@ -119,6 +119,13 @@ func untypedLiteralFit(expr ast.Expression, target Type) (ast.Node, string) {
 	return nil, ""
 }
 
+// LiteralFitsInteger reports whether the whole numbers in a literal-only
+// expression fit the integer type of that name.
+func LiteralFitsInteger(expr ast.Expression, name string) bool {
+	_, misfit := untypedLiteralFit(expr, IntegerType{Suffix: name})
+	return misfit == ""
+}
+
 func integerLiteralFit(node ast.Node, value *big.Int, target Type) (ast.Node, string) {
 	integer, ok := target.(IntegerType)
 	if !ok || value == nil {
@@ -282,10 +289,13 @@ func (c *Checker) adoptUntypedExpected(expr ast.Expression, expected Type) (Type
 // elements: adoptTypedSiblings, or when no sibling has a number type of its
 // own, adoptFloatLiteralSiblings.
 func (c *Checker) adoptUntypedSiblings(exprs []ast.Expression, types []Type) ([]Type, []Diagnostic) {
+	types = c.adoptOpenCallSiblings(exprs, types)
+	types, diags := c.adoptCollectionSiblings(exprs, types)
 	if adopted, ok := c.adoptFloatLiteralSiblings(exprs, types); ok {
-		return adopted, nil
+		return adopted, diags
 	}
-	return c.adoptTypedSiblings(exprs, types)
+	types, more := c.adoptTypedSiblings(exprs, types)
+	return types, append(diags, more...)
 }
 
 // adoptTypedSiblings is the rule for literals beside typed values: when every typed sibling has the same

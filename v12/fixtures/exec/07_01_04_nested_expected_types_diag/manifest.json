@@ -1,0 +1,11 @@
+{
+  "description": "literals in nested calls, receivers and siblings take the type needed around them",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_01_04_nested_expected_types_diag/main.able:9:3 typechecker: a value of type Box i32 can never have type Box u8 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_01_04_nested_expected_types_diag/main.able:10:3 typechecker: a value of type Array i32 can never have type Array u8 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_01_04_nested_expected_types_diag/main.able:12:3 typechecker: a value of type Box i32 can never have type Box u8 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_01_04_nested_expected_types_diag/main.able:14:3 typechecker: a value of type Box i32 can never have type Box u8 (spec 5.2.8)"
+    ]
+  }
+}

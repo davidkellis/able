@@ -1,0 +1,41 @@
+## A type has one equality; containers may have Eq and PartialEq (spec 14.1.5).
+import able.std
+import able.math.{approx_eq}
+
+struct Bag T { v: T }
+impl PartialEq (Bag T) for Bag T where T: PartialEq T { fn eq(self: Self, o: Bag T) -> bool { print("partial"); self.v == o.v } }
+impl Eq for Bag T where T: Eq { fn eq(self: Self, o: Self) -> bool { print("eq"); self.v == o.v } }
+
+struct Cell T { v: T }
+impl<T: PartialEq T> PartialEq (Cell T) for Cell T { fn eq(self: Self, o: Self) -> bool { self.v == o.v } }
+impl Eq for Cell i32 { fn eq(self: Self, o: Self) -> bool { print("cell of i32"); self.v == o.v } }
+
+struct Point { x: i32 }
+derive Eq for Point
+impl PartialEq String for Point { fn eq(self: Self, o: String) -> bool { self.x.to_string() == o } }
+Near = impl PartialEq Point for Point { fn eq(self: Self, o: Point) -> bool { (self.x - o.x).abs() < 2 } }
+
+struct Once { x: i32 }
+derive PartialEq, Eq for Once
+
+fn equal<T: PartialEq T>(a: T, b: T) -> bool { a.eq(b) }
+fn equal_op<T: PartialEq T>(a: T, b: T) -> bool { a == b }
+
+fn main() -> void {
+  a := Bag { v: 1 }
+  b := Bag { v: 1 }
+  view: PartialEq (Bag i32) := a
+  print([a == b, a.eq(b), equal(a, b), equal_op(a, b), PartialEq.eq(a, b), view.eq(b), [a] == [b]])
+  x := Bag { v: 1.5 }
+  print([x == x, x.eq(x), equal(x, x)])
+  print(Cell { v: 1 } == Cell { v: 1 })
+  print(Cell { v: 1_i64 } == Cell { v: 1 })
+  one := Point { x: 1 }
+  two := Point { x: 2 }
+  print([one == two, one == "1", Near.eq(one, two), (equal(one, two) using Near)])
+  print(Once { x: 1 } == Once { x: 1 })
+  print(["a", "b"].zip(["a", "c"]).map { pair => pair.first == pair.second })
+  nan := 0.0 / 0.0
+  print([1.0, nan] == [1.0, nan])
+  print(approx_eq(0.1 + 0.2, 0.3, 1e-9))
+}

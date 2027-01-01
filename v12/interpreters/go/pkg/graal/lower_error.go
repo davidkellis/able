@@ -152,11 +152,15 @@ func (g *gen) wrapRaised() {
 }
 
 func (g *gen) raiseEmpty(name string) {
+	g.newEmptyError(name)
+	g.wrapRaised()
+}
+
+func (g *gen) newEmptyError(name string) {
 	layout := g.languageErrorLayout(name)
 	g.a.newObject(layout.className)
 	g.a.dup()
 	g.a.invoke(0xb7, layout.className, "<init>", "()V", true)
-	g.wrapRaised()
 }
 
 // raiseOverflow raises OverflowError with its declared `operation` field
@@ -239,7 +243,8 @@ func (g *gen) emitRaise(expr ast.Expression) error {
 	}
 	if !g.implementsError(typ) {
 		// A union of errors or a view holds one; that value is raised.
-		if typ.kind != kindUnion && typ.kind != kindInterface || !g.assignable(typ, errorType()) {
+		// What an open value holds shows at run time.
+		if typ.kind != kindFieldValue && (typ.kind != kindUnion && typ.kind != kindInterface || !g.assignable(typ, errorType())) {
 			return g.fail(expr, "raise requires an Error")
 		}
 		if err := g.coerce(typ, errorType(), expr); err != nil {

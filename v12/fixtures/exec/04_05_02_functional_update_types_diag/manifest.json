@@ -1,0 +1,8 @@
+{
+  "description": "a spread and an override of another type argument",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/04_05_02_functional_update_types_diag/main.able:5:26 typechecker: struct field 'x' expects f64, got i32"
+    ]
+  }
+}

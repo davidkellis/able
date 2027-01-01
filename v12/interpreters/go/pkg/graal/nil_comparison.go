@@ -13,8 +13,6 @@ func (g *gen) emitNilComparison(expr *ast.BinaryExpression, left, right valType)
 	if left.kind == kindNil {
 		value = right
 	}
-	// A value that is never nil is the instance of a type parameter here: the
-	// checker rejects the comparison elsewhere.
 	if value.kind == kindVoid || value.kind == kindNever {
 		return false, nil
 	}

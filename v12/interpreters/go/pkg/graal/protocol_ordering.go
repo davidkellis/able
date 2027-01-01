@@ -2,13 +2,14 @@ package graal
 
 import "able/interpreter-go/pkg/ast"
 
-func (g *gen) emitInterfaceOrdering(expr *ast.BinaryExpression, value valType) (bool, error) {
+func (g *gen) emitInterfaceOrdering(expr *ast.BinaryExpression, value, other valType) (bool, error) {
 	if expr.Operator != "<" && expr.Operator != ">" && expr.Operator != "<=" && expr.Operator != ">=" {
 		return false, nil
 	}
 	totalSelected := hasSelectedNamedProtocol(value, "Ord")
 	partialSelected := !totalSelected && hasSelectedNamedProtocol(value, "PartialOrd")
-	if (value.numeric() || value.kind == kindString) && !totalSelected && !partialSelected {
+	builtin := primitiveOperand(value) && !totalSelected && !partialSelected
+	if builtin && value.kind != kindBool && primitiveOperand(other) {
 		return false, nil
 	}
 	args := []ast.Expression{expr.Right}
@@ -20,7 +21,7 @@ func (g *gen) emitInterfaceOrdering(expr *ast.BinaryExpression, value valType) (
 	if err == nil && candidate == nil {
 		candidate, err = g.protocolMethod(value, "PartialOrd", "partial_cmp", args, expr)
 	}
-	if err != nil || candidate == nil {
+	if err != nil || candidate == nil || builtin && !primitiveLeftCandidate(candidate, other) && !value.same(other) {
 		return err != nil, err
 	}
 	less, greater, err := g.orderingTags(candidate.ret, expr)

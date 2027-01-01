@@ -1,0 +1,12 @@
+{
+  "description": "== and .eq through interfaces whose bases include Eq",
+  "expect": {
+    "stdout": [
+      "true true",
+      "true false",
+      "true false",
+      "true false"
+    ],
+    "exit": 0
+  }
+}

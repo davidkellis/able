@@ -307,7 +307,7 @@ func (g *gen) namedFunctionValue(id *ast.Identifier) (*fnSig, error) {
 func (g *gen) functionValueBinding(callee ast.Expression, id *ast.Identifier, concrete, template *fnSig) (*fnSig, error) {
 	group := functionGroup(concrete, template)
 	if len(group) == 0 {
-		return nil, g.fail(id, "unknown name %s", id.Name)
+		return nil, g.fail(id, "%s", unknownName("unknown name "+id.Name, id.Name))
 	}
 	call := &ast.FunctionCall{Callee: callee}
 	if scope, _ := g.methodsBesideFunctions(concrete, template, call); scope == nil && len(group) == 1 && !group[0].generic {

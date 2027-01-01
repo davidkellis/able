@@ -7,8 +7,8 @@ import (
 
 func producerUFCSProgram(producer, consumer, tail string) string {
 	return `fn main()->void {
- p:=dyn.def_package("ufcs.private.owner") or{e=>raise e};p.def(` + strconv.Quote(producer) + `) or{e=>raise e}
- q:=dyn.def_package("ufcs.private.consumer") or{e=>raise e};q.def(` + strconv.Quote(consumer) + `) or{e=>raise e}
+ p:=dyn.def_package("ufcs.private.owner")!!;p.def(` + strconv.Quote(producer) + `)!!
+ q:=dyn.def_package("ufcs.private.consumer")!!;q.def(` + strconv.Quote(consumer) + `)!!
  dynimport ufcs.private.consumer.{read};` + tail + `}`
 }
 
@@ -28,7 +28,7 @@ fn helper(a:i64,b:i64)->i64 {999_i64}
 impl Actions for Item {}
 fn read()->void {
  item:=make();saved:=item.bound();prefix:=item.partial();print(item.direct());print(item.shadow())
- p:=dyn.package("ufcs.private.owner") or{e=>raise e};p.def("private fn helper(a:i64,b:i64)->i64 {a*b}") or{e=>raise e}
+ p:=dyn.package("ufcs.private.owner")!!;p.def("private fn helper(a:i64,b:i64)->i64 {a*b}")!!
  print(saved(3_i64));print(prefix(3_i64));print(item.direct());fresh:=item.bound();print(fresh(3_i64))
 }`
 	source := producerUFCSProgram(producer, consumer, "read()")
@@ -42,8 +42,8 @@ func TestImportedProducerUFCSArgumentsSelectTargetInOrder(t *testing.T) {
 	producer := `private fn helper(a:i64,b:i64)->i64 {a+b}
 private fn receiver()->i64 {print("receiver");7_i64}
 private fn change()->i64 {
- print("argument");p:=dyn.package("ufcs.private.owner") or{e=>raise e}
- p.def("private fn helper(a:i64,b:i64)->i64 {a*b}") or{e=>raise e};3_i64
+ print("argument");p:=dyn.package("ufcs.private.owner")!!
+ p.def("private fn helper(a:i64,b:i64)->i64 {a*b}")!!;3_i64
 }
 interface Actions {fn direct(self:Self)->i64 {receiver().helper(change())}}
 struct Item {n:i64};fn make()->Item {Item{n:0_i64}}`
@@ -58,7 +58,7 @@ func TestImportedProducerUFCSIndependentTask(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	producer := `import able.kernel.{Channel}
 gate:Channel i64:=Channel.new(0)
-private fn wait(value:i64)->i64 {gate.receive() or{e=>raise e};value}
+private fn wait(value:i64)->i64 {gate.receive()!!;value}
 interface Actions {fn task(self:Self)->Future i64 {spawn (7_i64).wait()}}
 struct Item {n:i64};fn make()->Item {Item{n:0_i64}}
 fn release()->void {gate.send(3_i64);void}`

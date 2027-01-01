@@ -101,7 +101,7 @@ func (g *gen) emitStagedProtocolIndexWrite(target *ast.IndexExpression, rhs ast.
 		}
 		g.a.label(done)
 	} else {
-		g.discard(result)
+		g.finishWrite()
 	}
 	return nil
 }

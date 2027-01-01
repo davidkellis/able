@@ -229,6 +229,9 @@ func (g *gen) emitOpenMemberCall(plan *openMemberCallPlan) (valType, error) {
 		value, err = g.emitBoundDynamicMember(plan)
 	} else if !plan.hasFallback {
 		g.load(plan.receiver.slot, fieldValueType())
+		if plan.call != nil {
+			g.calledMember = plan.member
+		}
 		value, err = g.emitOpenFieldRead(plan.member, fieldValueType())
 		if err == nil && plan.call != nil {
 			value, err = g.emitOpenCallableArguments(plan.call)

@@ -122,6 +122,12 @@ func (c *Checker) closedUnderOperator(op string, typ Type) bool {
 // trialType is the type of expr without its context. The check leaves nothing
 // behind: the form is checked as usual once the local's type is known.
 func (c *Checker) trialType(env *Environment, expr ast.Expression) Type {
+	return c.trialTypeExpecting(env, expr, nil)
+}
+
+// trialTypeExpecting is the type of expr where want is expected, or nil when
+// the check fails.
+func (c *Checker) trialTypeExpecting(env *Environment, expr ast.Expression, want Type) Type {
 	spec := c.speculativeChecker()
 	saved := saveCallAnnotations(expr)
 	defer saved.restore()
@@ -136,7 +142,7 @@ func (c *Checker) trialType(env *Environment, expr ast.Expression) Type {
 			}
 		}
 	}()
-	diags, typ := spec.checkExpression(env, expr)
+	diags, typ := spec.checkExpressionWithExpectedType(env, expr, want)
 	if len(diags) != 0 {
 		return nil
 	}

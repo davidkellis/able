@@ -137,8 +137,29 @@ func (g *gen) operandContext(expr *ast.BinaryExpression) func() {
 		return func() {}
 	}
 	previous, hinted := g.hint, g.hinted
-	g.hinted = false
+	g.hint, g.hinted = g.divModOperandContext(expr)
 	return func() { g.hint, g.hinted = previous, hinted }
+}
+
+// divModOperandContext is the T that an expected `DivMod T` gives the literals
+// of a `/%`.
+func (g *gen) divModOperandContext(expr *ast.BinaryExpression) (valType, bool) {
+	if !typechecker.UntypedDivMod(expr) {
+		return valType{}, false
+	}
+	var class string
+	var operand valType
+	for _, want := range patternAlternatives(g.hint) {
+		layout := g.layoutByClass(want.class)
+		if want.kind != kindStruct || layout == nil || layout.template == nil || layout.template != primitiveDivModTemplate {
+			continue
+		}
+		if class != "" && class != want.class {
+			return valType{}, false
+		}
+		class, operand = want.class, layout.subst["T"]
+	}
+	return operand, class != "" && operand.integer()
 }
 
 // resultExpression is the expression that produces a branch's value: the

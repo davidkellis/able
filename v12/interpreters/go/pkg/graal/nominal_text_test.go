@@ -20,7 +20,7 @@ fn main()->void {
 }`
 	leaf := "Node { value: 7, next: nil, children: [] }"
 	root := "Node { value: 9, next: " + leaf + ", children: [" + leaf + "] }"
-	want := root + "\nBox { value: [" + root + "] }\nEmpty { }\nPair { 13, hi }\nprefix Box { value: " + leaf + " } suffix\n"
+	want := root + "\nBox { value: [" + root + "] }\nEmpty\nPair { 13, hi }\nprefix Box { value: " + leaf + " } suffix\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "nominal_recursive.able", source)); got != want {
 		t.Fatalf("nominal formatting: got %q, want %q", got, want)
 	}
@@ -106,6 +106,6 @@ func TestNominalFormattingSharedStrict(t *testing.T) {
 	}
 	leaf := "Node { value: 7, next: nil, children: [] }"
 	root := "Node { value: 9, next: " + leaf + ", children: [" + leaf + "] }"
-	want := "Record { z: 7, a: false }\n" + leaf + "\n" + root + "\nBox { value: [" + root + "] }\nPair { 13, hi }\nEmpty { }\nprefix Box { value: " + leaf + " } suffix\n"
+	want := "Record { z: 7, a: false }\n" + leaf + "\n" + root + "\nBox { value: [" + root + "] }\nPair { 13, hi }\nEmpty\nprefix Box { value: " + leaf + " } suffix\n"
 	runSingleCarrierJar(t, "shared_nominal_text", jar, want)
 }

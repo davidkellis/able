@@ -42,6 +42,7 @@ func (g *gen) emitOpenCallable(call *ast.FunctionCall) (valType, error) {
 	}
 	// Keep the callee snapshot on the JVM stack. Checks/observation follow all
 	// argument effects; no body-only temporary locals leak across loop joins.
+	g.calledMember, _ = call.Callee.(*ast.MemberAccessExpression)
 	value, err := g.emitExpectedRaw(call.Callee, fieldValueType())
 	if err != nil {
 		return valType{}, err

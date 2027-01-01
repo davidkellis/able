@@ -26,12 +26,13 @@ func TestMatchBoundSiblingsSupplyEmptyFactoryContexts(t *testing.T) {
 	}
 }
 
-func TestMatchSiblingContextKeepsResolvedNumericCalls(t *testing.T) {
+// A literal inside a nested call is as open as one alone (spec 7.1.4).
+func TestMatchSiblingContextReachesNestedLiterals(t *testing.T) {
 	source := `struct Source {value:f64}
 fn identity<T>(value:T)->T {value}
-fn main(){source:=Source {value:1.5};value:=false match {case true=>source.value,case _=>identity(1)};value match {case _:i32=>print("i32"),case _=>print("wrong")}}`
-	if got := runJar(t, graalJava(t), compileJar(t, "resolved_match_call.able", source)); got != "i32\n" {
-		t.Fatalf("resolved numeric match was retargeted: %q", got)
+fn main(){source:=Source {value:1.5};value:=false match {case true=>source.value,case _=>identity(1)};value match {case _:i32=>print("i32"),case _=>print("f64")}}`
+	if got := runJar(t, graalJava(t), compileJar(t, "resolved_match_call.able", source)); got != "f64\n" {
+		t.Fatalf("nested literal kept its own type: %q", got)
 	}
 }
 

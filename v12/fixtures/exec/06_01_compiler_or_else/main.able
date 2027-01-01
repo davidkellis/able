@@ -21,7 +21,7 @@ fn fallible(ok: bool)->!String {
 }
 
 fn main() -> void {
-  present := maybe_id(true) or{err=>raise err}
+  present := maybe_id(true)!!
   missing := maybe_id(false) or { -1 }
   handled := fallible(false) or { err => err.message() }
   nil_bound := maybe_text(false) or { "nil" }

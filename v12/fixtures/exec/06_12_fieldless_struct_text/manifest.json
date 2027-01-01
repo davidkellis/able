@@ -1,0 +1,25 @@
+{
+  "description": "A struct without fields prints as its name everywhere",
+  "expect": {
+    "stdout": [
+      "Keep",
+      "Drop",
+      "[Keep, Keep]",
+      "H { k: Keep, d: Drop }",
+      "Keep",
+      "Keep",
+      "Drop",
+      "#{a: Keep}",
+      "Keep",
+      "G",
+      "W { v: Keep }",
+      "[Keep, Drop, 3]",
+      "division by zero",
+      "${1}",
+      "[Kk, Kd]",
+      "Kk Kd Kw { k: Kk }",
+      "Kk"
+    ],
+    "exit": 0
+  }
+}

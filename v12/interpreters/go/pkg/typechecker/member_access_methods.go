@@ -319,9 +319,16 @@ func (c *Checker) buildImplementationMethodCandidate(spec *ImplementationSpec, o
 		}
 		c.bindImplementationParamsFromSelf(substitution, selfType, object)
 	}
+	// `Array.unit(5)` leaves the arguments of its type to the call (spec 10.3.2).
+	var open []GenericParamSpec
+	static := c.interfaceStaticMethod(iface, name)
 	for _, param := range spec.TypeParams {
 		if param.Name == "" {
 			continue
+		}
+		if static && c.leftToCall(substitution[param.Name]) {
+			open = append(open, param)
+			substitution[param.Name] = TypeParameterType{ParameterName: param.Name}
 		}
 		if _, ok := substitution[param.Name]; !ok {
 			substitution[param.Name] = UnknownType{}
@@ -348,6 +355,7 @@ func (c *Checker) buildImplementationMethodCandidate(spec *ImplementationSpec, o
 		bindInterfaceParams(interfaceScope, iface, actualArgs)
 		method = substituteFunctionScope(method, interfaceScope)
 	}
+	method.TypeParams = append(open, method.TypeParams...)
 	if len(substitutedObligations) > 0 {
 		method.Obligations = append(method.Obligations, substitutedObligations...)
 	}
@@ -361,6 +369,14 @@ func (c *Checker) buildImplementationMethodCandidate(spec *ImplementationSpec, o
 		substitution: substitution,
 		actualArgs:   actualArgs,
 	}, score, true, ""
+}
+
+// leftToCall reports the argument of a type that only names its constructor.
+func (c *Checker) leftToCall(argument Type) bool {
+	if parameter, ok := argument.(TypeParameterType); ok {
+		return !c.typeParamInScope(parameter.ParameterName)
+	}
+	return argument == nil || isUnknownType(argument)
 }
 
 type implementationMethodCandidate struct {

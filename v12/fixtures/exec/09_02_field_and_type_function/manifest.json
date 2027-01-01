@@ -1,0 +1,17 @@
+{
+  "description": "a field and a type-qualified function may share a name",
+  "expect": {
+    "stdout": [
+      "3",
+      "42",
+      "4",
+      "42",
+      "5",
+      "a",
+      "7",
+      "[1, 2]",
+      "3"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "description": "an empty literal takes its type from a later assignment or from a cast",
+  "expect": {
+    "stdout": [
+      "[1, 2] 1 [a] 1 [1.5] 2",
+      "[1] [1, 2] #{} [[], [1]] 44",
+      "[1, 2] #{a: 1} [1] [1, 2]"
+    ],
+    "exit": 0
+  }
+}

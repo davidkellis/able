@@ -1,0 +1,13 @@
+{
+  "description": "a call of message or cause on a run-time value finds the method of an error",
+  "expect": {
+    "stdout": [
+      "late",
+      "refused: late",
+      "refused: late",
+      "division by zero",
+      "nil"
+    ],
+    "exit": 0
+  }
+}

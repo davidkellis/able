@@ -108,6 +108,9 @@ var primitiveOperatorMethods = map[string]string{"//": "div_mod", "/%": "div_mod
 
 // hiddenOperatorNote is hiddenNote for the interface behind an operator.
 func (c *Checker) hiddenOperatorNote(operator string, left, right Type) string {
+	if note := c.tiedOperandNote(operator, left, right); note != "" {
+		return note
+	}
 	switch operator {
 	case "<", "<=", ">", ">=":
 		if note := c.hiddenNote(left, []Type{right}, "PartialOrd"); note != "" {

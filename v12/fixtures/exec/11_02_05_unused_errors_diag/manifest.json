@@ -1,0 +1,21 @@
+{
+  "description": "a statement that drops a possible error is refused",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/11_02_05_unused_errors_diag/main.able:19:33 typechecker: this value of type !void may be an error, and nothing uses it: handle it with `or { e => ... }`, return it with `!`, raise it with `!!`, or ignore it with `or {}` (spec 11.2.5)",
+      "typechecker: v12/fixtures/exec/11_02_05_unused_errors_diag/main.able:35:24 typechecker: this value of type !void may be an error, and nothing uses it: handle it with `or { e => ... }`, return it with `!`, raise it with `!!`, or ignore it with `or {}` (spec 11.2.5)",
+      "typechecker: v12/fixtures/exec/11_02_05_unused_errors_diag/main.able:36:17 typechecker: this value of type !void may be an error, and nothing uses it: handle it with `or { e => ... }`, return it with `!`, raise it with `!!`, or ignore it with `or {}` (spec 11.2.5)",
+      "typechecker: v12/fixtures/exec/11_02_05_unused_errors_diag/main.able:37:27 typechecker: this value of type !void may be an error, and nothing uses it: handle it with `or { e => ... }`, return it with `!`, raise it with `!!`, or ignore it with `or {}` (spec 11.2.5)",
+      "typechecker: v12/fixtures/exec/11_02_05_unused_errors_diag/main.able:38:19 typechecker: this value of type !void may be an error, and nothing uses it: handle it with `or { e => ... }`, return it with `!`, raise it with `!!`, or ignore it with `or {}` (spec 11.2.5)",
+      "typechecker: v12/fixtures/exec/11_02_05_unused_errors_diag/main.able:26:3 typechecker: this value of type !void may be an error, and nothing uses it: handle it with `or { e => ... }`, return it with `!`, raise it with `!!`, or ignore it with `or {}` (spec 11.2.5)",
+      "typechecker: v12/fixtures/exec/11_02_05_unused_errors_diag/main.able:27:3 typechecker: this value of type i64 | Full may be an error, and nothing uses it: handle it with `or { e => ... }`, return it with `!`, raise it with `!!`, or ignore it with `or {}` (spec 11.2.5)",
+      "typechecker: v12/fixtures/exec/11_02_05_unused_errors_diag/main.able:28:3 typechecker: this value of type !i32 may be an error, and nothing uses it: handle it with `or { e => ... }`, return it with `!`, raise it with `!!`, or ignore it with `or {}` (spec 11.2.5)",
+      "typechecker: v12/fixtures/exec/11_02_05_unused_errors_diag/main.able:29:3 typechecker: this value of type !i64 may be an error, and nothing uses it: handle it with `or { e => ... }`, return it with `!`, raise it with `!!`, or ignore it with `or {}` (spec 11.2.5)",
+      "typechecker: v12/fixtures/exec/11_02_05_unused_errors_diag/main.able:30:21 typechecker: this value of type !void may be an error, and nothing uses it: handle it with `or { e => ... }`, return it with `!`, raise it with `!!`, or ignore it with `or {}` (spec 11.2.5)",
+      "typechecker: v12/fixtures/exec/11_02_05_unused_errors_diag/main.able:32:15 typechecker: this value of type !void may be an error, and nothing uses it: handle it with `or { e => ... }`, return it with `!`, raise it with `!!`, or ignore it with `or {}` (spec 11.2.5)",
+      "typechecker: v12/fixtures/exec/11_02_05_unused_errors_diag/main.able:37:8 typechecker: this value of type !void may be an error, and nothing uses it: handle it with `or { e => ... }`, return it with `!`, raise it with `!!`, or ignore it with `or {}` (spec 11.2.5)",
+      "typechecker: v12/fixtures/exec/11_02_05_unused_errors_diag/main.able:40:3 typechecker: the task may have failed, and nothing uses its value: `value()!!` raises its failure, `value() or {}` only waits for the end (spec 11.2.5)",
+      "typechecker: v12/fixtures/exec/11_02_05_unused_errors_diag/main.able:41:3 typechecker: this value of type !void may be an error, and nothing uses it: handle it with `or { e => ... }`, return it with `!`, raise it with `!!`, or ignore it with `or {}` (spec 11.2.5)"
+    ]
+  }
+}

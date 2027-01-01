@@ -1,0 +1,37 @@
+import able.core.interfaces.*
+## Promises that `add` commutes.
+interface Commutative {}
+interface Tagged T {}
+interface CommRing for T : Eq + Add T T + Commutative { fn zero() -> Self }
+interface Nice for T : Commutative {}
+struct A { n: i64 }
+derive Eq for A
+impl Add A A for A { fn add(self: Self, o: A) -> A { A { n: self.n + o.n } } }
+impl Commutative for A {}
+impl CommRing for A { fn zero() -> A { A { n: 0 } } }
+struct Box T { v: T }
+impl Commutative for Box T where T: Commutative {}
+impl Commutative for i32 {}
+impl Tagged String for A {}
+struct S {}
+impl Nice for S {}
+Other = impl Commutative for String {}
+fn swap<T: Add T T + Commutative>(a: T, b: T) -> T { b + a }
+fn need<T: Commutative>(a: T) -> String { "commutes" }
+fn need2<T>(a: T) -> String where T: Tagged String { "tagged" }
+fn ring<T: CommRing>(a: T) -> bool { need(a); a + T.zero() == a }
+fn show(c: Commutative) -> String { "value" }
+fn main() -> void {
+  print(swap(A { n: 1 }, A { n: 2 }))
+  print([need(A { n: 1 }), need(3), need(Box { v: 3 }), need(S {}), need2(A { n: 1 })])
+  print(ring(A { n: 1 }))
+  print(show(A { n: 1 }))
+  c: Commutative := A { n: 4 }
+  print(c match { case a: A => a.n, case _ => -1 })
+  print(need("a") using Other)
+  p := dyn.def_package("lab")!!
+  p.def(["interface Safe {}", "struct K {}", "struct L {}", "impl Safe for K {}", "fn f<T: Safe>(x: T) { \"safe\" }", "fn g() { f(K {}) }", "fn h(x) { f(x) }", "fn j() { h(K {}) }"].join("\n"))!!
+  dynimport lab.{g, j}
+  print(g()); print(j())
+  print(p.def("fn i() { h(L {}) }") match { case e: Error => e.message(), case _ => "accepted" })
+}

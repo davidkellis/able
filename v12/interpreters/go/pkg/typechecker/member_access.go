@@ -123,7 +123,8 @@ func (c *Checker) checkMemberOf(env *Environment, expr *ast.MemberAccessExpressi
 			fieldType Type
 			hasField  bool
 		)
-		if ty.Fields != nil {
+		// A type has no fields, only its values have (spec 9.2).
+		if !c.isTypeNamespaceReceiver(env, expr) {
 			if candidate, ok := ty.Fields[memberName]; ok {
 				fieldType = candidate
 				hasField = true

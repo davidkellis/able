@@ -1,0 +1,83 @@
+## Literals inside nested calls, before a dot and beside typed values take the
+## type that is needed there (spec 7.1.4).
+import able.collections.array
+
+struct Box T { v: T }
+struct Pair A B { a: A, b: B }
+fn box<T>(v: T) -> Box T { Box { v: v } }
+fn same<T>(x: T) -> T { x }
+fn first<T>(x: T) -> ?T { x }
+fn pair<A, B>(a: A, b: B) -> Pair A B { Pair { a: a, b: b } }
+fn wrap<T>(v: T) -> Array T { [v] }
+fn pick<T>(a: T, b: T) -> T { a }
+methods Box T {
+  fn itself(self: Self) -> Box T { self }
+  fn get(self: Self) -> T { self.v }
+  fn put(self: Self, other: Box T) -> Box T { other }
+}
+fn kind<T>(b: T) -> String {
+  b match {
+    case _: u8 => "u8", case _: i32 => "i32", case _: i64 => "i64",
+    case _: Box u8 => "Box u8", case _: Box i32 => "Box i32", case _: Box f32 => "Box f32",
+    case _: Array u8 => "Array u8", case _: Array i32 => "Array i32", case _: Array f32 => "Array f32",
+    case _ => "other"
+  }
+}
+
+fn nested() -> void {
+  a: Box u8 := same(same(box(1)))
+  print(kind(a))
+  b: ?(Box u8) := same(box(1))
+  print(kind(b!!))
+  c: Pair (Box u8) (Array f32) := pair(same(box(1)), same(wrap(2)))
+  print(kind(c.a))
+  print(kind(c.b))
+  d: Box u8 := first(box(1)) or { box(2) }
+  print(kind(d))
+  e: Array (Array u8) := ["a", "b"].map { x => wrap(1) }
+  print(kind(e[0]!!))
+  f: Box u8 := same(Box { v: 1 })
+  print(kind(f))
+  print(kind(same(box(1)) as Box u8))
+  g: Box u8 := loop { break same(box(1)) }
+  print(kind(g))
+}
+
+fn beside() -> void {
+  n: u8 := 7
+  print(kind(pick(wrap(1), wrap(n))))
+  print(kind(pick(wrap(1), pick(wrap(2), wrap(n)))))
+  print(kind([box(1), box(n)][0]!!))
+  print(kind(if n > 5 { wrap(1) } else { wrap(n) }))
+  print(kind(n + same(1)))
+}
+
+fn receivers() -> void {
+  a: Box u8 := box(1).itself().itself()
+  print(kind(a))
+  b: u8 := box(1).itself().get()
+  print(kind(b))
+  c: u8 := box(1).v
+  print(kind(c))
+  d: Array u8 := [1, 2].map { x => x + 1 }.filter { x => x > 2 }
+  print(kind(d))
+  e: Array f32 := [1, 2].filter { x => x > 1 }
+  print(kind(e))
+  f: Box f32 := 1 |> box |> same
+  print(kind(f))
+}
+
+fn own_types() -> void {
+  print(kind(same(box(1))))
+  print(kind(box(1).itself()))
+  a: Box i32 | String := same(box(1))
+  print(a)
+}
+
+fn main() -> void {
+  nested()
+  beside()
+  receivers()
+  own_types()
+  print(kind(box(1).put(box(7_u8))))
+}

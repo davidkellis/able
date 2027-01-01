@@ -1,0 +1,10 @@
+{
+  "description": "an implementation for ?T serves every spelling; a named union has its own",
+  "expect": {
+    "stdout": [
+      "[a value, nothing, a value, a value]",
+      "[my own union, my own union, a value]"
+    ],
+    "exit": 0
+  }
+}

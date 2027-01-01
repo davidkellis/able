@@ -1,0 +1,21 @@
+{
+  "description": "`== nil` for every type, static and run-time; no implementation decides it",
+  "expect": {
+    "stdout": [
+      "false true false true",
+      "false",
+      "false",
+      "false",
+      "false",
+      "saved",
+      "false",
+      "true",
+      "true false",
+      "true false",
+      "line 2: impl PartialEq nil for Pot is not allowed: `== nil` is true exactly for nil, and no type decides it; write a method such as `is_empty()`",
+      "[[false, true, false, true], [true, false, true, false], [false, true, false, true]]",
+      "[false, true, false, true]"
+    ],
+    "exit": 0
+  }
+}

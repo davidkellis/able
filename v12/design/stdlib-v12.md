@@ -65,7 +65,7 @@ canonical source, executable coverage, and `PLAN.md` instead.
 | 11.3 Errors | `DivisionByZeroError`, `OverflowError`, `ShiftOutOfRangeError`, `IndexError`, `FutureError` (plus message contracts). | Core error structs live in `able.core.errors`; runtimes raise them as described. |
 | 12.2 Future | `Future T` interface (`status`, `value`, `cancel`) and `FutureStatus` union. | `able.concurrent.future` defines the interface/structs and extern hooks per spec semantics. |
 | 12.3 Future | `value()` waits for the memoised result; a task is an ordinary value. | The kernel `Future` interface. |
-| 12.5 Synchronisation | `Channel T` API (`new`, `send`, `receive`, `try_*`, `close`, `is_closed`) and `Mutex` with `lock`/`unlock`/`with_lock`. Errors: `ClosedChannelError`, `SendOnClosedChannelError`, `NilChannelError`. | `able.concurrent.channel` and `.mutex` provide these types, forwarding to native helpers with the exact spec names/behaviour. |
+| 12.5 Synchronisation | `Channel T` API (`new`, `send`, `receive`, `try_*`, `close`, `is_closed`) and `Mutex` with `lock`/`unlock`/`with_lock`. Errors: `ChannelClosed`, `ChannelSendOnClosed`, `ChannelNil`. | `able.concurrent.channel` and `.mutex` provide these types, forwarding to native helpers with the exact spec names/behaviour. |
 | 13 Imports | Package layout dictates module paths (hyphen → underscore). | Standard library directory structure and manifest must respect the loader rules. |
 | 14 Core interfaces | `Iterator`, `Iterable`, `Range`, operator traits (`Add`, `Sub`, etc.), comparison (`PartialEq`, `Eq`, `PartialOrd`, `Ord`), `Display`, `Clone`, `Default`, `Hash`, `Apply`, `Index`, `IndexMut`. | `able.core.interfaces` exports these definitions verbatim, including default method bodies where the spec provides them (e.g., `Iterable.iterator`). See https://itsfoxstudio.substack.com/p/comparison-traits-understanding-equality for reference. |
 | 16 Tooling | Canonical type mapping, error mapping. | Stdlib docs track these correspondences so host runtimes stay in sync. |
@@ -107,7 +107,7 @@ Everything else in this document is layered on top of that baseline and must nev
   returns a fresh exact-capacity shallow copy; it is never a borrowed view.
 - `Map K V` exists as an interface; `HashMap K V` is the first concrete implementation. Minimal surface: `new`, `get`, `set`, `remove`, `contains`, `size`, `is_empty`, obeying `Hash` + `Eq`.
 - `Range` helpers at least cover integer stepping for inclusive/exclusive operators; future work generalises via numeric interfaces.
-- Spec-mandated error types (`DivisionByZeroError`, `OverflowError`, `ShiftOutOfRangeError`, `IndexError`) and channel errors (`ClosedChannelError`, `SendOnClosedChannelError`, `NilChannelError`) must be present.
+- Spec-mandated error types (`DivisionByZeroError`, `OverflowError`, `ShiftOutOfRangeError`, `IndexError`) and channel errors (`ChannelClosed`, `ChannelSendOnClosed`, `ChannelNil`) must be present.
 - All user-defined errors conform to the `Error` interface; no parallel hierarchy is introduced.
 
 ### 4.3 Concurrency Surface
@@ -538,7 +538,6 @@ Implementation strategy:
 ### 9.1 Near-Term Tasks
 
 - Wire spec-accurate default methods into `Iterable` in both interpreters.
-- Replace placeholder channel errors (`ChannelClosed`, etc.) in code with spec names (`ClosedChannelError`, `SendOnClosedChannelError`, `NilChannelError`).
 - Implement the Array-backed `HashMap` outlined above and add fixtures for parity testing.
 - Document Big-O guarantees for `Array`, `HashMap`, and upcoming structures once implementations land.
 - Finalise host bridge APIs for strings and arrays, ensuring behaviour parity between Go and TypeScript.

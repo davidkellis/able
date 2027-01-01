@@ -1,0 +1,11 @@
+{
+  "description": "implementations of ?T and of a named union with nil do not serve each other",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_05_optional_type_implementation_diag/main.able:12:9 typechecker: cannot access member 'tag' on type Maybe i32",
+      "typechecker: v12/fixtures/exec/10_02_05_optional_type_implementation_diag/main.able:13:9 typechecker: cannot access member 'tag' on type N",
+      "typechecker: v12/fixtures/exec/10_02_05_optional_type_implementation_diag/main.able:15:9 typechecker: cannot access member 'name' on type ?i32",
+      "typechecker: v12/fixtures/exec/10_02_05_optional_type_implementation_diag/main.able:14:9 typechecker: fn tagged constraint on T is not satisfied: Maybe i32 does not implement Tag"
+    ]
+  }
+}

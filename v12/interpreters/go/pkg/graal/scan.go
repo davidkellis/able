@@ -109,6 +109,11 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 			g.channelElem = &elem
 			g.channelNews[mem] = elem
 		}
+		if context, ok := g.openLiteralContext(id, n.Right); ok {
+			previous, hinted := g.hint, g.hinted
+			g.hint, g.hinted = context, true
+			defer func() { g.hint, g.hinted = previous, hinted }()
+		}
 		typ, err := g.inferStoredValue(n.Right)
 		g.channelElem = nil
 		if context, ok := g.returnedBindings[id.Name]; err != nil && ok {
@@ -149,6 +154,14 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 		}
 		if err != nil {
 			if context, found := g.factoryFieldContext(id.Name, n.Right, g.followingStmts); found {
+				previous, hinted := g.hint, g.hinted
+				g.hint, g.hinted = context, true
+				defer func() { g.hint, g.hinted = previous, hinted }()
+				typ, err = g.inferType(n.Right)
+			}
+		}
+		if err != nil {
+			if context, found := g.assignedValueContext(id.Name, g.followingStmts); found {
 				previous, hinted := g.hint, g.hinted
 				g.hint, g.hinted = context, true
 				defer func() { g.hint, g.hinted = previous, hinted }()
@@ -252,6 +265,7 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 	if _, failed := g.evaluationFailureOf(expr); failed {
 		return g.scanEvaluationFailure(expr)
 	}
+	defer g.inWantedType(expr)()
 	defer g.inRegion(expr)()
 	if receiver := g.nilSafeReceiver(expr); receiver != nil {
 		return g.scanExpr(receiver)
@@ -350,6 +364,10 @@ func (g *gen) scanExpr(expr ast.Expression) (err error) {
 	case *ast.TypeCastExpression:
 		if planned := g.planNarrowingCast(n); planned != nil {
 			return g.scanExpr(planned)
+		}
+		if context, ok := g.castOperandContext(n); ok {
+			defer func(hint valType, hinted bool) { g.hint, g.hinted = hint, hinted }(g.hint, g.hinted)
+			g.hint, g.hinted = context, true
 		}
 		return g.scanExpr(n.Expression)
 	case *ast.FunctionCall:

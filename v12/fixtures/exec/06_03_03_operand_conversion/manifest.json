@@ -1,0 +1,23 @@
+{
+  "description": "The right operand of a user-written operator converts like an argument",
+  "expect": {
+    "stdout": [
+      "750",
+      "500",
+      "exact",
+      "exact",
+      "257",
+      "i64",
+      "i128",
+      "3",
+      "true false false true",
+      "shape",
+      "500 750",
+      "750",
+      "6",
+      "6",
+      "true"
+    ],
+    "exit": 0
+  }
+}

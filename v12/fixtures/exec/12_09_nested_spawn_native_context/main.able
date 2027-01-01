@@ -9,7 +9,7 @@ fn main() -> void {
     inner := spawn {
       __able_channel_send(channel, 42)
     }
-    inner.value()
+    inner.value()!!
     __able_channel_receive(channel)
   }
   future_flush()

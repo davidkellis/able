@@ -3,7 +3,7 @@
   "expect": {
     "stdout": [
       "inherent",
-      "Dog { }",
+      "Dog",
       "cat 1",
       "maybe",
       "<cat 1>",

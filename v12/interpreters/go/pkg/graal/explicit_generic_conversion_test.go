@@ -9,7 +9,7 @@ impl Error for Problem{fn message(self:Self)->String{` + "`${self.code}`" + `};f
 fn main(){n:i64:=identity<i64>(13_i32);print(n)
 print(identity<?String>("present")or{"wrong"})
 problem:=Problem{code:13_i64};returned:=identity<!nil>(problem);problem.code=17_i64
-print(returned or{e=>e.message()})}`
+print(returned or{e=>e match{case failure:Error=>failure.message(),case nil=>"nil"}})}`
 	runScopedSource(t, source, "13\npresent\n17\n", false)
 }
 

@@ -1,0 +1,11 @@
+{
+  "description": "Bodies of such methods are checked against the interface's result type",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_01_interface_result_types_diag/main.able:3:38 typechecker: function 'area' body returns String, expected f64",
+      "typechecker: v12/fixtures/exec/10_02_01_interface_result_types_diag/main.able:3:87 typechecker: return expects String, got i32",
+      "typechecker: v12/fixtures/exec/10_02_01_interface_result_types_diag/main.able:3:125 typechecker: function 'go' body returns i32, expected !void; end the body with `void` or a bare `return` to drop the value",
+      "typechecker: v12/fixtures/exec/10_02_01_interface_result_types_diag/main.able:4:21 typechecker: '+' has no implementation for f64 and String"
+    ]
+  }
+}

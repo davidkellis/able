@@ -118,7 +118,6 @@ func resetCompileState() {
 	inlineSourceOrigins = map[ast.Node][]ast.Node{}
 	designationRegionOf = map[ast.Node]*designationScope{}
 	resetImportRegions()
-	nilHandlerScopes = map[*ast.OrElseExpression]nilHandlerScope{}
 	resolvedTypes = map[string]valType{}
 	compileUnions = map[string]*unionLayout{}
 	unionTemplates = map[string]*unionTemplate{}

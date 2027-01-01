@@ -1,0 +1,31 @@
+{
+  "description": "literals in nested calls, receivers and siblings take the type needed around them",
+  "expect": {
+    "stdout": [
+      "Box u8",
+      "Box u8",
+      "Box u8",
+      "Array f32",
+      "Box u8",
+      "Array u8",
+      "Box u8",
+      "Box u8",
+      "Box u8",
+      "Array u8",
+      "Array u8",
+      "Box u8",
+      "Array u8",
+      "u8",
+      "Box u8",
+      "u8",
+      "u8",
+      "Array u8",
+      "Array f32",
+      "Box f32",
+      "Box i32",
+      "Box i32",
+      "Box { v: 1 }"
+    ],
+    "exit": 0
+  }
+}

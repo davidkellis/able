@@ -12,7 +12,7 @@ fn ret(h: H) -> String {
     apply(5) { n =>
       print(`${n}`)
       void
-    }
+    }!!
     "r"
   }
 }
@@ -20,7 +20,7 @@ fn main() -> void {
   h := H {}
   a: String := do {
     h.apply { n => print(`${n}`)
-      void }
+      void }!!
     "returned"
   }
   print(a)
@@ -28,7 +28,7 @@ fn main() -> void {
     apply(1) { n =>
       print(`${n}`)
       void
-    }
+    }!!
     "z"
   } else { "y" }
   print(b)
@@ -39,9 +39,9 @@ fn main() -> void {
         apply(2) { m =>
           print(`${m}`)
           void
-        }
+        }!!
         7
-      }
+      }!!
       "inner"
     }
     print(x)
@@ -51,14 +51,14 @@ fn main() -> void {
   d := 3 match {
     case n: i32 => {
       apply(n) { k => print(`${k}`)
-        void }
+        void }!!
       "m"
     }
   }
   print(d)
   e := apply(4) { n =>
     apply(n) { k => print(`${k}`)
-      void }
+      void }!!
     9
   }
   print(e!!)

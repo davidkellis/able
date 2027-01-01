@@ -1,0 +1,24 @@
+import able.std
+struct Keep {}
+struct Drop
+union Act = Keep | Drop | i32
+struct H { k: Keep, d: Drop }
+struct G T {}
+struct W T { v: T }
+
+
+fn show<T: Display>(t: T) -> String { t.to_string() }
+fn main() -> void {
+  print(Keep {}); print(Drop); print([Keep {}, Keep {}]); print(H { k: Keep {}, d: Drop }); print(`${Keep {}}`)
+  a: Act := Keep {}
+  b: Act := Drop
+  print(a); print(b); print(#{ "a": Keep {} }); x: ?Keep := Keep {}; print(x); print(G i32 {}); print(W { v: Keep {} })
+  xs: Array Act := [Keep {}, Drop, 3]
+  print(xs)
+  print(DivisionByZeroError {})
+  print("${1}")
+  p := dyn.def_package("lab")!!
+  p.def("struct Kk {}\nstruct Kd\nstruct Kw { k: Kk }\nfn f() { [Kk {}, Kd] }\nfn g() { `${Kk {}} ${Kd} ${Kw { k: Kk {} }}` }\nfn h() { Kk {} }")!!
+  dynimport lab.{f, g, h}
+  print(f()); print(g()); print(h())
+}

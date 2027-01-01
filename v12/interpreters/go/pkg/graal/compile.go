@@ -224,10 +224,15 @@ type gen struct {
 	safeMemberCalls    map[ast.Expression]*safeMemberCallPlan
 	wrappedFieldCalls  map[*ast.FunctionCall]*wrappedFieldCallPlan
 	openMemberCalls    map[ast.Expression]*openMemberCallPlan
+	calledMember       *ast.MemberAccessExpression // the open member whose value is called next
+	wantedTypes        map[ast.Expression]valType  // see inWantedType
+	wantedNoted        map[wantedContext]bool
+	breakContexts      map[*ast.BreakStatement]valType // see noteBreakContext
 	memberFallbacks    map[ast.Expression]bool
 	openArgumentSearch bool // see openArguments
 	liveMatchClauses   map[*ast.MatchExpression][]*ast.MatchClause
 	comparedLiterals   map[ast.Expression]valType // see typeComparedLiteral
+	mapLocals          int                        // map literals planned so far
 	adoptedLiterals    map[ast.Expression]valType // unsuffixed literals with the type of their siblings
 	pipes              map[*ast.BinaryExpression]*pipePlan
 	generators         map[*ast.IteratorLiteral]*generatorPlan
@@ -517,6 +522,9 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		return true, err
 	}
 	if expr, ok := stmt.(ast.Expression); ok {
+		if err := g.checkUnusedError(expr); err != nil {
+			return false, err
+		}
 		if native, err := g.nativeArrayInterfaceCall(expr); native != nil || err != nil {
 			if err != nil {
 				return false, err
@@ -526,6 +534,9 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 		if done, err := g.emitPlannedCallStatement(expr); done || err != nil {
 			return false, err
 		}
+	}
+	if g.indexFailures[stmt] {
+		return true, g.emitRaise(stmt.(ast.Expression))
 	}
 	switch n := stmt.(type) {
 	case *ast.PropagationExpression, *ast.UnwrapExpression:
@@ -946,7 +957,7 @@ func (g *gen) prepareCall(call *ast.FunctionCall) (*fnSig, error) {
 			}
 			return method, g.emitCallArguments(method, call)
 		}
-		return nil, g.fail(call, "unknown function %s", id.Name)
+		return nil, g.fail(call, "%s", unknownName("unknown function "+id.Name, id.Name))
 	}
 	if err := g.emitCallArguments(sig, normalized); err != nil {
 		return nil, err

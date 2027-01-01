@@ -40,7 +40,7 @@ func TestNativeReadOutcomesPreserveNestedPayloadsAndOperandErrors(t *testing.T) 
 
 func TestNativeReadOutcomeWritesReturnRHSAndSetterErrors(t *testing.T) {
 	source := `fn write(values:Array i64,key:i64,n:i64)->!i64 {values[key]=n}
- fn main(){values:Array i64:=[7];print(write(values,0,9));print(write(values,9,12) or {error=>error.message()});values[99]=12_i64;print(values[0] or {-1_i64})}`
+ fn main(){values:Array i64:=[7];print(write(values,0,9));print(write(values,9,12) or {error=>error.message()});(values[99]=12_i64) or {};print(values[0] or {-1_i64})}`
 	want := "9\nindex 9 out of bounds for length 1\n9\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "native_write_outcomes.able", source)); got != want {
 		t.Fatalf("native write outcomes: %q, want %q", got, want)

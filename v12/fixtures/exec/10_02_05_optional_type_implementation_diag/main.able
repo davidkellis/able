@@ -1,0 +1,16 @@
+interface Tag for T { fn tag(self: Self) -> String }
+interface Name for T { fn name(self: Self) -> String }
+union Maybe T = nil | T
+union N = nil | i32
+impl<T> Tag for ?T { fn tag(self: Self) -> String { "optional" } }
+impl<T> Name for Maybe T { fn name(self: Self) -> String { "maybe" } }
+fn tagged<T: Tag>(t: T) -> String { t.tag() }
+fn main() -> void {
+  m: Maybe i32 := 1
+  n: N := 1
+  o: ?i32 := 1
+  print(m.tag())
+  print(n.tag())
+  print(tagged(m))
+  print(o.name())
+}

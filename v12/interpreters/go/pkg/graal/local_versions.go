@@ -24,7 +24,7 @@ func (g *gen) initLocalVersions(fn *ast.FunctionDefinition) {
 	for _, name := range placeholderFrees(fn.Body, mayRootPlaceholder) {
 		blocked[name] = true
 	}
-	g.walkFactSyntax(fn.Body, func(node ast.Node) bool {
+	g.walkFlowSyntax(fn.Body, func(node ast.Node) bool {
 		switch n := node.(type) {
 		case *ast.LambdaExpression, *ast.FunctionDefinition, *ast.IteratorLiteral, *ast.SpawnExpression:
 			ast.Walk(node, func(child ast.Node) bool {
@@ -101,6 +101,13 @@ func (g *gen) scanLocalVersionWrite(expr *ast.AssignmentExpression) error {
 					g.hint, g.hinted = saved, hinted
 				}
 			}
+		}
+	}
+	if plain && expr.Operator == ast.AssignmentAssign {
+		if target, bound := g.bindings[id.Name]; bound && g.literalTakes(expr.Right, target.typ) {
+			saved, hinted := g.hint, g.hinted
+			defer func() { g.hint, g.hinted = saved, hinted }()
+			g.hint, g.hinted = target.typ, true
 		}
 	}
 	if !plain || state == nil || !state.eligible[id.Name] || expr.Operator != ast.AssignmentAssign {

@@ -797,6 +797,7 @@ func emitThrowMessage(a *assembler, className, message string) {
 func (g *gen) matchValueType(expr *ast.MatchExpression) (valType, error) {
 	armTypes := make([]valType, 0, len(expr.Clauses))
 	armResults := make([]ast.Expression, 0, len(expr.Clauses))
+	overlays := make([]map[string]binding, 0, len(expr.Clauses))
 	var siblings siblingTypes
 	var open []*ast.MatchClause
 	clauses := g.liveClauses(expr)
@@ -834,9 +835,13 @@ func (g *gen) matchValueType(expr *ast.MatchExpression) (valType, error) {
 		siblings.add(typ)
 		armTypes = append(armTypes, typ)
 		armResults = append(armResults, resultExpression(clause.Body))
+		overlays = append(overlays, overlay)
 	}
 	if len(armTypes) == 0 {
 		return valType{}, g.fail(expr, "match must produce a value")
+	}
+	if !g.hinted {
+		g.adoptCollectionSiblings(armResults, armTypes, overlays)
 	}
 	g.adoptFloatSiblings(armResults, armTypes)
 	if shared, ok := siblingLiteralType(armResults, armTypes); ok {

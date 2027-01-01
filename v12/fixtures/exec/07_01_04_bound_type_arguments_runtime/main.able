@@ -1,0 +1,15 @@
+fn main() -> void {
+  p := dyn.def_package("lab")!!
+  p.def([
+    "interface Source V for T { fn next_value(self: Self) -> V }", "struct Ones {}", "struct Two {}",
+    "impl Source i32 for Ones { fn next_value(self: Self) -> i32 { 1 } }",
+    "impl Source i64 for Two { fn next_value(self: Self) -> i64 { 2 } }",
+    "impl Source String for Two { fn next_value(self: Self) -> String { \"two\" } }",
+    "fn take<C, V>(c: C) -> V where C: Source V { c.next_value() }",
+    "fn go() { take(Ones {}) + 1 }",
+    "fn pick() -> String { take(Two {}) }",
+  ].join("\n"))!!
+  dynimport lab.{go, pick}
+  print(go()); print(pick())
+  print(p.def("fn bad() { print(take(Two {})) }\nfn go2() { bad() }") match { case e: Error => e.message(), case _ => "accepted" })
+}

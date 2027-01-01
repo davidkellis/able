@@ -47,6 +47,8 @@ public final class FieldValue {
     private final ValueView view;
     private final boolean outcome;
     private final Class<?> typeOwner;
+    // The Error of an indexed write that failed; a stored Error is none.
+    private final boolean failedWrite;
 
     NominalFields transportOwner() { return owner; }
     Class<?> typeOwner() { return typeOwner; }
@@ -67,6 +69,11 @@ public final class FieldValue {
 
     private FieldValue(Object value, String identity, int kind, boolean unsigned,
                       boolean truth, NominalFields owner, Object formatter, ValueView view, boolean outcome, Class<?> typeOwner) {
+        this(value, identity, kind, unsigned, truth, owner, formatter, view, outcome, typeOwner, false);
+    }
+
+    private FieldValue(Object value, String identity, int kind, boolean unsigned, boolean truth, NominalFields owner,
+                      Object formatter, ValueView view, boolean outcome, Class<?> typeOwner, boolean failedWrite) {
         this.value = value;
         this.identity = identity;
         this.kind = kind;
@@ -77,6 +84,7 @@ public final class FieldValue {
         this.view = view;
         this.outcome = outcome;
         this.typeOwner = typeOwner;
+        this.failedWrite = failedWrite;
     }
 
     public FieldValue withValueView(ValueView view) {
@@ -108,8 +116,13 @@ public final class FieldValue {
         return named == NO_VIEW ? this : withValueView(named);
     }
 
+    public boolean writeFailed() { return failedWrite; }
+    public FieldValue asFailedWrite() {
+        return new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, outcome, typeOwner, true);
+    }
+
     public FieldValue asOutcome() {
-        return outcome ? this : new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, true, typeOwner);
+        return outcome && !failedWrite ? this : new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, true, typeOwner);
     }
 
     public FieldValue outcomeValue() {
@@ -189,6 +202,16 @@ public final class FieldValue {
         if (kind == 2) return (Float)value == Float.parseFloat(literal);
         if (kind == 3) return (Double)value == Double.parseDouble(literal);
         return integerEquals(literal);
+    }
+
+    /** What the call `value.message()` or `value.cause()` calls: a field of that name
+     *  that is not callable does not hide the method of an error. */
+    public FieldValue errorMethod(String name, boolean safe, String messageType, String causeType,
+            String errorType, String nilType, String stringType) {
+        FieldValue called = OpenCalls.calledField(this,name);
+        if (called == null && value instanceof Error)
+            called = ErrorMembers.method(this,name,messageType,causeType,errorType,nilType,stringType);
+        return called == null ? field(name,safe) : safe ? called.asOutcome() : called;
     }
 
     public FieldValue field(String name, boolean safe) {

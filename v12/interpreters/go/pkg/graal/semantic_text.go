@@ -94,6 +94,10 @@ func (g *gen) emitSemanticNominalText(typ valType, value int) error {
 		return err
 	}
 	fields := layout.fields
+	if len(fields) == 0 { // `Keep` (spec 6.12.0)
+		g.a.ldcString(lexicalSourceName(layout.name))
+		return nil
+	}
 	builder := g.allocSlot(nilType())
 	emitTextBuilder(g.a, lexicalSourceName(layout.name)+" {")
 	g.a.astore(builder.slot, "java/lang/StringBuilder")

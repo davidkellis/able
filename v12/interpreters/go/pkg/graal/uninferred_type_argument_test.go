@@ -14,7 +14,7 @@ func TestUninferredTypeArgumentDiagnostic(t *testing.T) {
 		{"method", "struct Bx T { v: T }\nmethods Bx A { fn #conv<B>() -> Array B { [] } }", "Bx { v: 1 }.conv()", "B", "conv"},
 		{"owner", "struct Bx T { v: T }\nmethods Bx T { fn tag(n: i32) -> i32 { n } }", "Bx.tag(1)", "T", "tag"},
 		{"interface", "interface Mk T for S { fn conv<B>(self: Self, x: T) -> Array B }\nimpl Mk i32 for String { fn conv<B>(self: String, x: i32) -> Array B { [] } }", `"a".conv(1)`, "B", "conv"},
-		{"bound", "interface Src V for T { fn src(self: Self) -> V }\nstruct S {}\nimpl Src i32 for S { fn src(self: Self) -> i32 { 4 } }\nfn pull<V, C>(c: C) -> V where C: Src V { c.src() }", "pull(S {})", "V", "pull"},
+		{"bound", "interface Src V for T { fn src(self: Self) -> V }\nstruct S {}\nimpl Src i32 for S { fn src(self: Self) -> i32 { 4 } }\nimpl Src String for S { fn src(self: Self) -> String { \"s\" } }\nfn pull<V, C>(c: C) -> V where C: Src V { c.src() }", "pull(S {})", "V", "pull"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := compileSource("open.able", []byte(tc.declarations+"\nfn main() { print("+tc.call+") }"))

@@ -383,7 +383,7 @@ func (g *gen) emitOrElse(expr *ast.OrElseExpression) (valType, error) {
 	if sink != nil {
 		joinLocals = sink.locals
 	}
-	done, handler, nilHandler := g.fresh("or_done"), g.fresh("or_error"), g.fresh("or_nil")
+	done, handler := g.fresh("or_done"), g.fresh("or_error")
 	prefix, err := g.dispatchProduced(sink, inner, func(value valType) error {
 		if err := g.coerce(value, result, expr); err != nil {
 			return err
@@ -391,29 +391,29 @@ func (g *gen) emitOrElse(expr *ast.OrElseExpression) (valType, error) {
 		g.a.gotoLabel(done)
 		return nil
 	}, func(failed valType) error {
-		if failed.kind == kindNil && expr.ErrorBinding != nil {
+		if expr.ErrorBinding == nil {
 			g.discard(failed)
-			if err := g.initializeNilBinding(expr, plan); err != nil {
-				return err
-			}
-			g.a.gotoLabel(nilHandler)
 		} else {
-			if expr.ErrorBinding == nil {
-				g.discard(failed)
-			} else {
-				bound := g.orBound[expr]
-				g.freshHandlerCell(bound)
-				g.store(bound.slot, errorType())
+			bound := g.orBound[expr]
+			if failed.kind == kindNil && bound.typ.same(errorType()) {
+				g.discard(failed) // `!T` where T brings the nil
+				g.newEmptyError("UnwrapError")
+			} else if !bound.typ.same(errorType()) {
+				if err := g.coerce(failed, bound.typ, expr); err != nil {
+					return err
+				}
 			}
-			g.a.gotoLabel(handler)
+			g.freshHandlerCell(bound)
+			g.store(bound.slot, bound.typ)
 		}
+		g.a.gotoLabel(handler)
 		return nil
 	})
 	if err != nil {
 		return valType{}, err
 	}
 	saved := g.overlay
-	if plan.errorFailure || expr.ErrorBinding == nil && plan.nilFailure {
+	if plan.fails {
 		g.a.setStack(prefix)
 		g.a.locals = append([]vinfo(nil), joinLocals...)
 		g.a.label(handler)
@@ -425,14 +425,6 @@ func (g *gen) emitOrElse(expr *ast.OrElseExpression) (valType, error) {
 			return valType{}, err
 		}
 		g.overlay = saved
-	}
-	if plan.nilFailure && expr.ErrorBinding != nil {
-		g.a.setStack(prefix)
-		g.a.locals = append([]vinfo(nil), joinLocals...)
-		g.a.label(nilHandler)
-		if err := g.emitOrHandler(nilHandlerScopes[expr].body, plan, done); err != nil {
-			return valType{}, err
-		}
 	}
 	if result.kind != kindNever {
 		g.a.setStack(append(prefix, result.vinfo()))
@@ -469,28 +461,4 @@ func (g *gen) freshHandlerCell(bound binding) {
 		g.pushCell(bound.typ)
 		g.a.astore(cell, cellClass(bound.typ))
 	}
-}
-
-func (g *gen) initializeNilBinding(expr *ast.OrElseExpression, plan orPlan) error {
-	if nilHandlerScopes[expr].local == "" {
-		return nil
-	}
-	bound := plan.nilBinding
-	g.freshHandlerCell(bound)
-	if plan.nilMissing != "" {
-		cell, _ := g.cellSlot(bound.slot)
-		g.a.aload(cell)
-		g.a.ldcString("Undefined variable '" + sourceVariableName(plan.nilMissing) + "'")
-		g.a.putfield(cellRefClass, "undefined", "Ljava/lang/String;")
-		return nil
-	}
-	typ, err := g.emitExpected(plan.nilInitializer, bound.typ)
-	if err != nil {
-		return err
-	}
-	if err := g.coerce(typ, bound.typ, expr); err != nil {
-		return err
-	}
-	g.store(bound.slot, bound.typ)
-	return nil
 }

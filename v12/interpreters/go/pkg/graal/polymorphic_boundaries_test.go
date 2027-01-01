@@ -29,7 +29,7 @@ func TestPolymorphicValueOptionalTailAndConstraints(t *testing.T) {
 
 func TestPolymorphicValueSpawnBodyFailureAndHandle(t *testing.T) {
 	runDynamicMethodTests(t, []dynamicMethodTest{
-		{"polymorphic_raised", "", `struct Holder F{call:F};fn make(){Holder{call:fn<T>(value:T)->T{raise "body"}}}`, "make", `task:=spawn box.call<i64>(7);print("submitted");print(task.value()or{e=>e.message().contains("body")})`, "submitted\ntrue\n"},
+		{"polymorphic_raised", "", `struct Holder F{call:F};fn make(){Holder{call:fn<T>(value:T)->T{raise "body"}}}`, "make", `task:=spawn box.call<i64>(7);print("submitted");print(task.value()or{e=>text:String:=e.message();text.contains("body")})`, "submitted\ntrue\n"},
 		{"polymorphic_handle", `import able.kernel.{Channel}`, `struct Holder F{call:F};fn identity<T>(value:T)->T{value};fn make(){Holder{call:identity}}`, "make", `gate:Channel i32:=Channel.new(1);task:Future i64:=spawn do{gate.receive();23_i64};copy:Future i64:=box.call<Future i64>(task);print("stored");gate.send(1);print(copy.value())`, "stored\n23\n"},
 	})
 }

@@ -1,6 +1,9 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
+)
 
 func (g *gen) castType(expr *ast.TypeCastExpression) (valType, error) {
 	if expr == nil || expr.TargetType == nil {
@@ -11,6 +14,28 @@ func (g *gen) castType(expr *ast.TypeCastExpression) (valType, error) {
 		return target, err
 	}
 	return outcomeType(kindOption, valueType(target)), nil // `as?`
+}
+
+// castOperandContext is the expected type of the operand: the target types an
+// array or map literal that is open.
+func (g *gen) castOperandContext(expr *ast.TypeCastExpression) (valType, bool) {
+	if typechecker.CastTypesLiteral(expr.Expression) {
+		target, err := g.typeOf(expr.TargetType)
+		return target, err == nil
+	}
+	if !typechecker.OpenCallExpression(expr.Expression) {
+		return valType{}, false
+	}
+	target, err := g.typeOf(expr.TargetType)
+	if err != nil || target.numeric() {
+		return valType{}, false
+	}
+	own, err := g.inferType(expr.Expression)
+	if err != nil || own.kind == kindFieldValue || g.assignable(own, target) {
+		return valType{}, false
+	}
+	typed, err := g.inferReceiverExpected(expr.Expression, target)
+	return target, err == nil && typed.same(target)
 }
 
 func (g *gen) emitCast(expr *ast.TypeCastExpression) (valType, error) {
@@ -33,9 +58,9 @@ func (g *gen) emitCast(expr *ast.TypeCastExpression) (valType, error) {
 		got, err = g.emitExpectedRaw(expr.Expression, fieldValueType())
 	} else {
 		// The cast's operand has no expected type (spec §6.1.1): the cast
-		// target and any enclosing context do not type its literals.
+		// target and any enclosing context do not type its numbers.
 		previous, hinted := g.hint, g.hinted
-		g.hinted = false
+		g.hint, g.hinted = g.castOperandContext(expr)
 		got, err = g.emitExpr(expr.Expression)
 		g.hint, g.hinted = previous, hinted
 	}

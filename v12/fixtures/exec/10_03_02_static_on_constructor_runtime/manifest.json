@@ -1,0 +1,14 @@
+{
+  "description": "static interface functions on a generic type without arguments in run-time code",
+  "expect": {
+    "stdout": [
+      "[5]",
+      "i64 7",
+      "i32 7",
+      "[5]",
+      "i64 7",
+      "s"
+    ],
+    "exit": 0
+  }
+}

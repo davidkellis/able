@@ -76,3 +76,19 @@ func OwnNames(module *Module) map[string]bool {
 	}
 	return names
 }
+
+// SelectedNames are the names that a selective import binds.
+func SelectedNames(imp *ImportStatement) []string {
+	var names []string
+	for _, selector := range imp.Selectors {
+		if selector == nil || selector.Name == nil {
+			continue
+		}
+		if selector.Alias != nil && selector.Alias.Name != "" {
+			names = append(names, selector.Alias.Name)
+		} else {
+			names = append(names, selector.Name.Name)
+		}
+	}
+	return names
+}

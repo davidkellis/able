@@ -137,6 +137,7 @@ func declareInterfaces(filename string, module *ast.Module, prefix string, seeds
 		if _, exists := ifaces[def.ID.Name]; exists {
 			return nil, fmt.Errorf("%s:%d: duplicate interface %s", filename, lineOf(def), def.ID.Name)
 		}
+		addMarkerMethod(def)
 		var typeParams []string
 		for _, param := range def.GenericParams {
 			if param == nil || param.Name == nil || param.Name.Name == "" {
@@ -194,9 +195,6 @@ func defineInterfaceMethods(filename string, module *ast.Module, ifaces map[stri
 		inferSignatureGenerics(def.Signatures, append([]string{layout.selfName}, layout.typeParams...), structs, ifaces)
 		if err := addWhereConstraints(layout.where, layout.typeParams, map[string][]string{}, structs, ifaces, nil); err != nil {
 			return placeError(filename, def, err)
-		}
-		if len(def.Signatures) == 0 && len(def.BaseInterfaces) == 0 {
-			return fmt.Errorf("%s:%d: interface %s needs a method", filename, lineOf(def), def.ID.Name)
 		}
 		if err := checkInterfaceMethodNames(filename, def.Signatures); err != nil {
 			return err
@@ -288,6 +286,9 @@ func resolveIfaceMethod(filename string, sig *ast.FunctionSignature, structs map
 
 func collectUserImpls(filename string, module *ast.Module, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) ([]*fnSig, error) {
 	var concrete []*ast.ImplementationDefinition
+	if err := rejectNilEqualities(filename, module, structs, ifaces); err != nil {
+		return nil, err
+	}
 	for index, stmt := range module.Body {
 		impl, ok := stmt.(*ast.ImplementationDefinition)
 		if !ok || impl.InterfaceName == nil {
@@ -415,9 +416,6 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 	} else if len(impl.InterfaceArgs) > 0 {
 		return nil, nil, fmt.Errorf("%s:%d: %s does not take type arguments", filename, lineOf(impl), iface.name)
 	}
-	if len(iface.methods) == 0 && len(iface.genericMethods) == 0 && len(iface.selfBases) == 0 && !ifaceExtends(iface.className, errorClass) {
-		return nil, nil, fmt.Errorf("%s:%d: unknown interface %s", filename, lineOf(impl), impl.InterfaceName.Name)
-	}
 	target, err := resolveTypeEnv(impl.TargetType, structs, ifaces, subst)
 	if err != nil {
 		return nil, nil, err
@@ -510,6 +508,9 @@ func collectConcreteImpl(filename string, impl *ast.ImplementationDefinition, if
 		def := defs[method.name]
 		if def == nil {
 			if delegated, ok := inherited.methods[method.name]; ok {
+				if method.staticOnly { // The base's signature names Self: `eq` of `Eq`.
+					delegated.method.params, delegated.method.ret = method.params, method.ret
+				}
 				layout.methodImpls = append(layout.methodImpls, delegated)
 				continue
 			}

@@ -12,7 +12,7 @@ fn sum(values: Array i32) -> i32 {
 fn main() -> void {
   numbers := [1, 2, 3]
   numbers.push(4)
-  numbers.set(0, 10)
+  numbers[0] = 10
 
   for n in numbers { print(`Element: ${n}`) }
   print(`Sum: ${sum(numbers)}`)

@@ -167,8 +167,8 @@ func (c *Checker) patternIrrefutable(env *Environment, pattern ast.Pattern, subj
 		return c.arrayPatternIrrefutable(env, array, subject, value)
 	}
 	components, known := c.patternCoverageComponents(subject)
-	if !known {
-		return true
+	if !known || len(components) > 1 && c.typedPatternWidens(env, pattern, subject, value) {
+		return true // the union as a whole, `view: Area := shape`
 	}
 	for _, component := range components {
 		if !c.patternIrrefutableForType(env, pattern, component) && !c.typedPatternWidens(env, pattern, component, value) {

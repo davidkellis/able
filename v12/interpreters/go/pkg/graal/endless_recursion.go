@@ -12,7 +12,7 @@ import (
 // calls by name, calls through `self` and forwarders of a parameter.
 func rejectEndlessRecursion(file string, module *ast.Module) error {
 	names := &moduleCallees{functions: map[string][]*ast.FunctionDefinition{}, methods: map[*ast.FunctionDefinition]map[string][]*ast.FunctionDefinition{},
-		sites: map[*ast.FunctionCall]*ast.FunctionDefinition{}}
+		sites: map[*ast.FunctionCall]*ast.FunctionDefinition{}, selected: map[*ast.FunctionDefinition]bool{}}
 	types := moduleTypeNames(module)
 	for _, stmt := range module.Body {
 		switch def := stmt.(type) {
@@ -25,6 +25,15 @@ func rejectEndlessRecursion(file string, module *ast.Module) error {
 		case *ast.ImplementationDefinition:
 			if types[targetBaseName(def.TargetType)] {
 				names.block(def.Definitions, false) // no other package can have nearer methods
+				if len(def.InterfaceArgs) != 0 {
+					for _, fn := range def.Definitions {
+						names.selected[fn] = true
+					}
+				}
+			} else {
+				for _, fn := range def.Definitions {
+					names.methods[fn] = map[string][]*ast.FunctionDefinition{} // no function of the package
+				}
 			}
 		}
 	}
@@ -43,6 +52,9 @@ type moduleCallees struct {
 	functions map[string][]*ast.FunctionDefinition
 	methods   map[*ast.FunctionDefinition]map[string][]*ast.FunctionDefinition // of the same block
 	sites     map[*ast.FunctionCall]*ast.FunctionDefinition
+	// selected are methods of an interface with arguments: another argument
+	// type can call another implementation (`PartialOrd Feet for f64`).
+	selected map[*ast.FunctionDefinition]bool
 }
 
 func (m *moduleCallees) block(definitions []*ast.FunctionDefinition, inherent bool) {
@@ -140,7 +152,7 @@ func (m *moduleCallees) resolve(fn *ast.FunctionDefinition) {
 			case first == nil || first.Name != receiver.Name:
 			case m.methods[fn] != nil && receiver.Name == "self":
 				own, named := m.methods[fn][name.Name], m.functions[name.Name]
-				if len(own) == 1 && (len(named) == 0 || len(named) == 1 && named[0] == own[0]) {
+				if len(own) == 1 && (!m.selected[own[0]] || passesOwnParameters(fn, call)) && (len(named) == 0 || len(named) == 1 && named[0] == own[0]) {
 					def = own[0]
 				}
 			case m.methods[fn] == nil:
@@ -155,6 +167,21 @@ func (m *moduleCallees) resolve(fn *ast.FunctionDefinition) {
 		}
 		return true
 	})
+}
+
+// passesOwnParameters reports a call with fn's own parameters after self.
+func passesOwnParameters(fn *ast.FunctionDefinition, call *ast.FunctionCall) bool {
+	if len(fn.Params) != len(call.Arguments)+1 {
+		return false
+	}
+	for i, argument := range call.Arguments {
+		name, ok := argument.(*ast.Identifier)
+		own, named := fn.Params[i+1].Name.(*ast.Identifier)
+		if !ok || !named || name.Name != own.Name {
+			return false
+		}
+	}
+	return true
 }
 
 // concreteParameter reports a first parameter of a type that names none of the

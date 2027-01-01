@@ -1,0 +1,29 @@
+struct Bad { n: i32 }
+impl Error for Bad { fn message(self: Self) -> String { `bad ${self.n}` }; fn cause(self: Self) -> ?Error { nil } }
+fn try(name: String, f: () -> void) -> void { do { f(); print(`${name}: ok`) } rescue { case e => print(`${name}: raised ${e.message()}`) } }
+fn own(xs: Array i64, i: i64) -> IndexError | void { xs[i] = 7 }
+fn other(xs: Array i64, i: i64) -> Bad | void { xs[i] = 7 }
+fn arms(xs: Array i64, i: i64) -> !void { i match { case 1 => xs[i] = 1, case 9 => xs[i] = 9, case _ => do { print("inner"); xs[i] = 8 } } }
+fn clean(xs: Array i64, i: i64) -> !void { do { xs[i] = 1 } ensure { print("cleanup") } }
+fn retry(xs: Array i64, i: i64) -> !void { do { raise Bad { n: 1 } } rescue { case _ => xs[i] = 1 } }
+fn keep(xs: Array Error, i: i64) -> !void { xs[i] = Bad { n: 3 } }
+fn early(xs: Array i64, i: i64) -> !void { if i > 1 { xs[i] = 5 } else { xs[i] = 6 } }
+fn lazily(xs: Array i64) -> (Iterator i64) { Iterator i64 { gen => gen.yield(1); xs[9] = 1; gen.yield(2) } }
+fn say(r: !void) -> void { r match { case e: Error => print(`returned ${e.message()}`), case _ => print("done") } }
+fn main() -> void {
+  xs := [1_i64, 2]
+  errs: Array Error := [Bad { n: 1 }]
+  try("stored error", { => errs[0] = Bad { n: 2 } })
+  print(errs[0])
+  try("far error", { => errs[4] = Bad { n: 2 } })
+  try("own", { => own(xs, 8)!!; print("no") })
+  try("other", { => other(xs, 8)!!; print("no") })
+  say(arms(xs, 1)); say(arms(xs, 9)); say(arms(xs, 5)); say(clean(xs, 7)); say(clean(xs, 0)); say(retry(xs, 5)); say(keep(errs, 0)); say(keep(errs, 9)); say(early(xs, 9)); say(early(xs, 1))
+  try("iterator", { => for x in lazily(xs) { print(x) } })
+  try("nested", { => xs[0] = do { xs[7] = 1; 5 } })
+  try("value in", { => ys: Array (!i64) := [1]; ys[0] = (xs[7] = 1); print("kept") })
+  save: () -> !void := { => xs[6] = 1 }
+  say(save())
+  s := "abc"
+  try("mapped", { => xs.each { x => xs[x + 40] = x } })
+}

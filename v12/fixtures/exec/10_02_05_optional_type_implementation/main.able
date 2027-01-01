@@ -1,0 +1,16 @@
+## `impl ... for ?T` serves every optional type in each spelling (spec 10.2.5).
+interface Tag for T { fn tag(self: Self) -> String }
+impl<T> Tag for ?T { fn tag(self: Self) -> String { self match { case nil => "nothing", case _ => "a value" } } }
+union Maybe T = nil | T
+impl<T> Tag for Maybe T { fn tag(self: Self) -> String { "my own union" } }
+fn tagged<T: Tag>(t: T) -> String { t.tag() }
+
+fn main() -> void {
+  a: ?i32 := 3
+  b: nil | String := nil
+  c: Option i32 := 4
+  d: i32 | String | nil := "x"
+  print([a.tag(), b.tag(), c.tag(), d.tag()])
+  m: Maybe i32 := 1
+  print([m.tag(), tagged(m), tagged(a)])
+}

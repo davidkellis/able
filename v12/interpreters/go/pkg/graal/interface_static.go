@@ -6,14 +6,37 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
+// staticInterfaceImpl is the static method of an interface that typeName's
+// implementation supplies. The expected type completes a qualifier without
+// arguments where the call's arguments convert to it, and they do otherwise.
 func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, typeArgs []ast.TypeExpression, at ast.Node) (*fnSig, bool, error) {
+	if _, err := g.typeOf(ast.Ty(typeName)); err == nil {
+		return g.staticImplementation(typeName, nil, name, args, typeArgs, at)
+	}
+	if self, ok := g.hintedStaticOwner(typeName); ok {
+		sig, found, err := g.staticImplementation(typeName, &self, name, args, typeArgs, at)
+		if !found || err != nil || g.callableArgumentsMatch(sig.params, args) {
+			return sig, found, err
+		}
+		if given, ok := g.argumentStaticOwner(typeName, name, args); ok {
+			return g.staticImplementation(typeName, &given, name, args, typeArgs, at)
+		}
+		return sig, found, err
+	}
+	if self, ok := g.argumentStaticOwner(typeName, name, args); ok {
+		return g.staticImplementation(typeName, &self, name, args, typeArgs, at)
+	}
+	return g.staticImplementation(typeName, nil, name, args, typeArgs, at)
+}
+
+func (g *gen) staticImplementation(typeName string, owner *valType, name string, args []ast.Expression, typeArgs []ast.TypeExpression, at ast.Node) (*fnSig, bool, error) {
 	var layout *structLayout
 	typ, typeErr := g.typeOf(ast.Ty(typeName))
-	if typeErr == nil {
+	if owner != nil {
+		typ, typeErr, layout = *owner, nil, implementationLayout(*owner, g.structs)
+	} else if typeErr == nil {
 		typ = g.designatedValue(at, typ)
 		layout = implementationLayout(typ, g.structs)
-	} else if self, ok := g.hintedStaticOwner(typeName); ok {
-		typ, typeErr, layout = self, nil, implementationLayout(self, g.structs)
 	} else {
 		layout = g.namedStruct(typeName)
 	}

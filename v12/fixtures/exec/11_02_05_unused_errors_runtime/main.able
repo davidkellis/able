@@ -1,0 +1,24 @@
+## The same rule for a program that is defined while the program runs.
+fn try_define(name: String, code: String) -> void {
+  p := dyn.def_package(`unused.${name}`)!!
+  p.def(code) match {
+    case e: Error => print(`${name}: ${e.message()}`),
+    case _ => do { p.def("print(run())")!! } rescue { case e: Error => print(`${name}: ${e.message()}`) }
+  }
+}
+
+fn main() -> void {
+  save := "import able.collections.array.*\nstruct Full {}\nimpl Error for Full { fn message(self: Self) -> String { \"full\" }; fn cause(self: Self) -> ?Error { nil } }\nfn save(n: i64) -> !void { if n > 1 { return Full {} } }\nfn count(n: i64) -> i64 | Full { if n > 1 { Full {} } else { n } }\n"
+  try_define("statement", save + "fn run() -> String { save(2); \"ran\" }")
+  try_define("union", save + "fn run() -> String { count(2); \"ran\" }")
+  try_define("read", save + "fn run() -> String { xs := [1]; xs[4]; \"ran\" }")
+  try_define("last", save + "fn last() -> void { save(2) }\nfn run() -> String { last(); \"ran\" }")
+  try_define("branch", save + "fn run() -> String { if true { save(2) }; \"ran\" }")
+  try_define("clause", save + "fn run() -> String { 1 match { case 1 => save(2), case _ => {} }; \"ran\" }")
+  try_define("loop", save + "fn run() -> String { for n in 1..2 { save(n) }; \"ran\" }")
+  try_define("ensure", save + "fn run() -> String { do { save(2) } ensure { print(\"end\") }; \"ran\" }")
+  try_define("lambda", save + "fn each(f: i64 -> void) -> void { f(2) }\nfn run() -> String { each { n => save(n) }; \"ran\" }")
+  try_define("task", save + "fn run() -> String { t := spawn { save(2)! }; t.value(); \"ran\" }")
+  try_define("handled", save + "fn run() -> String { save(2) or { e => print(e.message()) }; save(2) or {}; do { save(2)!! } rescue { case e: Error => print(e.message()) }; save(1)!!; \"ran\" }")
+  try_define("allowed", save + "fn run() -> String { xs := [1]; xs[0] = 5; t := spawn { save(2)! }; t.value() or { e => print(e.message()) }; spawn { save(2)! }; \"ran\" }")
+}

@@ -4,13 +4,13 @@ impl Error for Problem {fn message(self:Self)->String {self.message};fn cause(se
 fn choose(value:?(!i32))->()->String {
  error:="outer"
  callback:()->String:=fn()->String {"initial"}
- value or {error=>callback=fn()->String {error match {case text:String=>text,case problem:Error=>problem.message()}};0}
+ value or {error=>callback=fn()->String {error match {case nil=>"nothing",case problem:Error=>problem.message()}};0}
  error="changed"
+ print(error)
  callback
 }
-fn deferred()->()->String {absent:?(()->String):=nil;absent or {error=>fn()->String {error.message()}}}
-fn fallback()->String {"function"}
-fn global_fallback()->String {nil or {fallback=>fallback()}}
+fn deferred()->()->String {absent:?(()->String):=nil;absent or {error=>fn()->String {`deferred ${error}`}}}
+fn shadowed()->String {error:="outer";absent:?String:=nil;absent or {error=>if error==nil {"nil"} else {"wrong"}}}
 fn handler_jumps() {
  error:="outer"
  for n in [1,2,3] {
@@ -21,7 +21,7 @@ fn handler_jumps() {
 }
 fn main(){
  print(choose(nil)());print(choose(Problem {message:"error"})());print(choose(3)())
- callback:=deferred();print("created");print(global_fallback())
+ callback:=deferred();print("created");print(callback());print(shadowed())
  callbacks:Array (()->String):=[]
  for n in [1,2,3] {
   candidate:!i32:=Problem {message:`${n}`}

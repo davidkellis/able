@@ -17,7 +17,7 @@ func TestScopedGenericSpawnBodyFailureBelongsToFuture(t *testing.T) {
 	source := `methods Array T{fn inspect(self:Self)->i64{raise "body failure";0_i64}}
 ` + scopedArrayProducer + `
  task:=spawn a.inspect()
- print(task.value()or{e=>e.message().contains("body failure")})
+ print(task.value()or{e=>text:String:=e.message();text.contains("body failure")})
 }`
 	runScopedSource(t, source, "true\n", false)
 }

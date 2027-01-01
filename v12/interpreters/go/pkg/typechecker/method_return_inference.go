@@ -32,11 +32,48 @@ func (c *Checker) methodReturnInferenceCandidates(module *ast.Module) []*ast.Fun
 			if _, _, ok := c.methodSignature(def, stmt); !ok {
 				continue
 			}
+			if impl, ok := stmt.(*ast.ImplementationDefinition); ok {
+				if ret := c.interfaceMethodReturn(impl, def); ret != nil {
+					c.publishMethodReturn(def, impl, ret)
+					continue
+				}
+			}
 			c.methodOwners[def] = stmt
 			out = append(out, def)
 		}
 	}
 	return out
+}
+
+// interfaceMethodReturn is the result type that the interface declares for def,
+// a method of impl that leaves its own out (spec 10.2.1).
+func (c *Checker) interfaceMethodReturn(impl *ast.ImplementationDefinition, def *ast.FunctionDefinition) Type {
+	for _, spec := range c.implementations {
+		if spec.Definition != impl {
+			continue
+		}
+		iface, ok := c.implementedInterface(spec)
+		if !ok {
+			return nil
+		}
+		declared, ok := iface.Methods[def.ID.Name]
+		if !ok {
+			return nil
+		}
+		expected := substituteFunctionScope(declared, buildImplementationSubstitution(c, spec, iface))
+		own := spec.Methods[def.ID.Name].TypeParams
+		renamed := map[string]Type{}
+		for i, param := range expected.TypeParams {
+			if len(own) == len(expected.TypeParams) && own[i].Name != param.Name {
+				renamed[param.Name] = TypeParameterType{ParameterName: own[i].Name}
+			}
+		}
+		if ret := substituteType(expected.Return, renamed); ret != nil && !isUnknownType(ret) {
+			return ret
+		}
+		return nil
+	}
+	return nil
 }
 
 // methodSignature finds def's collected signature in the method set or impl

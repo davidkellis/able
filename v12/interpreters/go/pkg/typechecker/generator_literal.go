@@ -111,6 +111,9 @@ func (c *Checker) checkIteratorLiteral(env *Environment, lit *ast.IteratorLitera
 			continue
 		}
 		diags = append(diags, c.checkStatement(bodyEnv, stmt)...)
+		if value, ok := stmt.(ast.Expression); ok {
+			diags = append(diags, c.unusedError(value)...)
+		}
 	}
 	elementType := expected
 	if elementType == nil || isUnknownType(elementType) {

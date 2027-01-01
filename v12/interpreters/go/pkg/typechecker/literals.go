@@ -102,50 +102,7 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 	case *ast.MapLiteral:
 		return c.checkMapLiteral(env, e, nil)
 	case *ast.BlockExpression:
-		blockEnv := env.Extend()
-		c.pushBlockImportFrame()
-		defer c.popBlockImportFrame()
-		c.defineLocalFunctions(blockEnv, e)
-		var (
-			diags      []Diagnostic
-			resultType Type = UnknownType{}
-		)
-		if len(e.Body) == 0 {
-			// An empty block, including `void` itself, evaluates to void (spec 4).
-			resultType = StructType{StructName: "void"}
-		}
-		locals := localReturnInferenceFor(e.Body)
-	loop:
-		for idx, stmt := range e.Body {
-			diags = append(diags, c.inferLocalReturnsAt(blockEnv, locals, stmt)...)
-			switch s := stmt.(type) {
-			case *ast.ReturnStatement:
-				diags = append(diags, c.checkStatement(blockEnv, s)...)
-				break loop
-			case *ast.AssignmentExpression:
-				assignDiags := c.checkAssignmentValue(blockEnv, s)
-				diags = append(diags, assignDiags...)
-				if idx == len(e.Body)-1 {
-					if inferred, ok := c.infer.get(s); ok {
-						resultType = inferred
-					}
-				}
-			case ast.Expression:
-				exprDiags, exprType := c.checkExpression(blockEnv, s)
-				diags = append(diags, exprDiags...)
-				if idx == len(e.Body)-1 {
-					resultType = exprType
-				}
-			default:
-				stmtDiags, value := c.checkBlockStatement(blockEnv, s, idx == len(e.Body)-1, nil)
-				diags = append(diags, stmtDiags...)
-				if value != nil {
-					resultType = value
-				}
-			}
-		}
-		c.infer.set(e, resultType)
-		return diags, resultType
+		return c.checkBlockExpressionWithExpectedType(env, e, nil)
 	case *ast.IfExpression:
 		return c.checkIfExpressionWithExpectedType(env, e, nil)
 	case *ast.UnaryExpression:
@@ -185,11 +142,11 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 	case *ast.RangeExpression:
 		return c.checkRangeExpression(env, e)
 	case *ast.RescueExpression:
-		return c.checkRescueExpression(env, e)
+		return c.checkRescueExpression(env, e, nil)
 	case *ast.OrElseExpression:
 		return c.checkOrElseExpression(env, e, nil)
 	case *ast.EnsureExpression:
-		return c.checkEnsureExpression(env, e)
+		return c.checkEnsureExpression(env, e, nil)
 	case *ast.BreakpointExpression:
 		return c.checkBreakpointExpression(env, e, nil)
 	case *ast.StringInterpolation:
@@ -238,9 +195,20 @@ func (c *Checker) checkTypeCastExpression(env *Environment, expr *ast.TypeCastEx
 		return c.checkOptionalCast(env, expr)
 	}
 	var diags []Diagnostic
-	valueDiags, valueType := c.checkExpression(env, expr.Expression)
-	diags = append(diags, valueDiags...)
 	targetType := c.resolveTypeReference(expr.TargetType)
+	var expected Type
+	if CastTypesLiteral(expr.Expression) {
+		expected = targetType
+	}
+	valueDiags, valueType := c.checkExpressionWithExpectedType(env, expr.Expression, expected)
+	if _, number := primitiveNumericTarget(targetType); !number && !typeAssignable(valueType, targetType) {
+		// `box(1) as Box u8` types the literal, as `[1] as Array u8` does.
+		c.noteOpenExpression(env, expr.Expression)
+		if adopted, ok := c.adoptCallContext(expr.Expression, valueType, targetType); ok {
+			valueDiags, valueType = nil, adopted
+		}
+	}
+	diags = append(diags, valueDiags...)
 	c.infer.set(expr, targetType)
 	if isUnknownType(valueType) || isUnknownType(targetType) {
 		return diags, targetType
@@ -405,10 +373,27 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 		return c.checkIfExpressionWithExpectedType(env, conditional, expected)
 	}
 	switch target := expr.(type) {
+	case *ast.BinaryExpression:
+		if target.Operator == "|>" || target.Operator == "|>>" {
+			return c.checkPipe(env, target, expected)
+		}
+	case *ast.MemberAccessExpression:
+		diags, typ := c.checkExpression(env, target)
+		if c.retypeReceiver(env, target, nil, diags, typ, expected) {
+			diags, typ = c.checkExpression(env, target)
+			delete(c.receiverChecks, target.Object)
+		}
+		if callable, ok := c.overloadContext(typ, expected); !ok || !completeMonomorphicFunctionType(callable) {
+			return diags, typ
+		}
 	case *ast.BreakpointExpression:
 		return c.checkBreakpointExpression(env, target, expected)
 	case *ast.LoopExpression:
 		return c.checkLoopExpression(env, target, expected)
+	case *ast.RescueExpression:
+		return c.checkRescueExpression(env, target, expected)
+	case *ast.EnsureExpression:
+		return c.checkEnsureExpression(env, target, expected)
 	case *ast.PropagationExpression, *ast.UnwrapExpression, *ast.OrElseExpression:
 		if _, lambda := c.placeholderLambdaPlan(env, expr); !lambda {
 			return c.checkOutcomeWithExpectedType(env, expr, expected)
@@ -486,6 +471,12 @@ loop:
 			}
 		}
 	}
+	diags = append(diags, c.unusedErrors(e.Body)...)
+	if last := len(e.Body) - 1; last >= 0 {
+		if value, ok := e.Body[last].(ast.Expression); ok {
+			c.noteOpenExpression(blockEnv, value)
+		}
+	}
 	if c.designatedBlockValue(resultType, expected) {
 		resultType = expected
 	}
@@ -505,6 +496,14 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		if result, unknown := c.resultOfUnknownArguments(e, resultType); unknown {
 			resultType = result
 			c.infer.set(e, resultType)
+		}
+		if member, ok := e.Callee.(*ast.MemberAccessExpression); ok {
+			if c.retypeReceiver(env, member, e, diags, resultType, writtenExpectation) {
+				safeCall = false // done by the second check
+				defer c.retypingOnce(member)()
+				diags, resultType = c.checkFunctionCallExpressionWithExpectedReturn(env, e, writtenExpectation)
+				return
+			}
 		}
 		c.noteOpenCall(e, resultType)
 		c.explainEarlierUse(env, e, diags)
@@ -605,26 +604,28 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		if fn, ok := calleeType.(FunctionType); ok && i < len(fn.Params) && fn.Params[i] != nil && !c.typeUndetermined(fn.Params[i]) {
 			c.narrowLocalFromExpected(env, arg, fn.Params[i])
 		}
-		expected := c.callArgumentExpectedType(calleeType, e, i, argTypes, arg)
+		c.noteOpenLiteralArgument(env, arg)
+		c.noteOpenExpression(env, arg)
+		expected := c.callArgumentExpectedType(calleeType, e, i, argTypes, arg, expectedReturn)
 		if _, open := expected.(TypeParameterType); open {
 			// The callee's own parameter, or the caller's of the same name;
 			// the instantiated signature decides below.
 			expected = nil
 		}
 		if expected == nil && overloadedFunctionArgument(env, arg) {
-			if want, ok := c.argumentExpectedType(calleeType, e, i, argTypes).(FunctionType); ok {
+			if want, ok := c.argumentExpectedType(calleeType, e, i, argTypes, expectedReturn).(FunctionType); ok {
 				expected = want
 			}
 		}
 		if _, overloaded := calleeType.(FunctionOverloadType); overloaded && expected == nil && isLambda(arg) {
-			expected = c.argumentExpectedType(calleeType, e, i, argTypes)
+			expected = c.argumentExpectedType(calleeType, e, i, argTypes, expectedReturn)
 		}
 		if expected != nil {
 			argDiags, argType = c.checkExpressionWithExpectedType(env, arg, expected)
 		} else if want := argumentParameter(calleeType, i); e.PlaceholderCallableArgument(i) && c.literalBoundsPlaceholders(arg, want) {
 			argDiags, argType = c.checkExpressionWithExpectedType(env, arg, want)
 		} else if e.PlaceholderCallableArgument(i) {
-			argDiags, argType = c.checkPlaceholderArgument(env, arg, c.argumentExpectedType(calleeType, e, i, argTypes))
+			argDiags, argType = c.checkPlaceholderArgument(env, arg, c.argumentExpectedType(calleeType, e, i, argTypes, expectedReturn))
 		} else {
 			argDiags, argType = c.checkExpression(env, arg)
 			argType = c.upcastArrayLiteral(arg, argType, argumentParameter(calleeType, i))
@@ -715,7 +716,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		}
 		diags = append(diags, instDiags...)
 		c.recordCallableSelection(e, instantiated.Definition)
-		c.narrowLocalsFromArguments(env, argsForCheck, instantiated.Params)
+		c.narrowLocalsFromArguments(env, argsForCheck, argTypesForCheck, instantiated.Params)
 		if member, ok := e.Callee.(*ast.MemberAccessExpression); ok {
 			if c.narrowLocalFromMethodCall(env, member, argsForCheck, argTypesForCheck, expectedReturn) {
 				e.TypeArguments = explicitTypeArgs

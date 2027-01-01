@@ -88,32 +88,36 @@ func (c *Checker) checkUnaryExpression(env *Environment, expr *ast.UnaryExpressi
 	return diags, resultType
 }
 
+func (c *Checker) checkPipe(env *Environment, expr *ast.BinaryExpression, expected Type) ([]Diagnostic, Type) {
+	_, whole := c.placeholderLambdaPlan(env, expr.Right)
+	if call, ok := expr.Right.(*ast.FunctionCall); ok && !whole {
+		whole = c.completeCallOfCallable(env, call)
+	}
+	pipeCall := buildPipeCall(expr, whole)
+	if pipeCall == nil {
+		return []Diagnostic{{Message: "typechecker: invalid pipe expression", Node: expr}}, UnknownType{}
+	}
+	c.pipeCalls[expr] = pipeCall
+	pipeDiags, pipeType := c.checkFunctionCallExpressionWithExpectedReturn(env, pipeCall, expected)
+	if len(pipeCall.Using) != 0 {
+		source := expr.Right.(*ast.FunctionCall)
+		c.recordCallableSelection(source, c.callableSelections[pipeCall])
+		c.infer.set(source, pipeType)
+		if len(source.TypeArguments) == 0 {
+			source.TypeArguments = pipeCall.TypeArguments
+		}
+	}
+	c.infer.set(expr, pipeType)
+	return pipeDiags, pipeType
+}
+
 func (c *Checker) checkBinaryExpression(env *Environment, expr *ast.BinaryExpression) ([]Diagnostic, Type) {
 	if expr == nil {
 		return nil, UnknownType{}
 	}
 
 	if expr.Operator == "|>" || expr.Operator == "|>>" {
-		_, whole := c.placeholderLambdaPlan(env, expr.Right)
-		if call, ok := expr.Right.(*ast.FunctionCall); ok && !whole {
-			whole = c.completeCallOfCallable(env, call)
-		}
-		pipeCall := buildPipeCall(expr, whole)
-		if pipeCall == nil {
-			return []Diagnostic{{Message: "typechecker: invalid pipe expression", Node: expr}}, UnknownType{}
-		}
-		c.pipeCalls[expr] = pipeCall
-		pipeDiags, pipeType := c.checkFunctionCallExpression(env, pipeCall)
-		if len(pipeCall.Using) != 0 {
-			source := expr.Right.(*ast.FunctionCall)
-			c.recordCallableSelection(source, c.callableSelections[pipeCall])
-			c.infer.set(source, pipeType)
-			if len(source.TypeArguments) == 0 {
-				source.TypeArguments = pipeCall.TypeArguments
-			}
-		}
-		c.infer.set(expr, pipeType)
-		return pipeDiags, pipeType
+		return c.checkPipe(env, expr, nil)
 	}
 
 	leftDiags, leftType := c.checkExpression(env, expr.Left)
@@ -423,7 +427,8 @@ func (c *Checker) resolveBinaryOperatorInterface(leftType, rightType Type, iface
 	iface := InterfaceType{InterfaceName: ifaceName}
 	args := []Type{rightType, UnknownType{}}
 	if ok, _ := c.typeImplementsInterface(leftType, iface, args); !ok {
-		return UnknownType{}, false
+		converted, _, ok := c.convertedOperand(leftType, rightType, ifaceName, methodName)
+		return converted.Return, ok
 	}
 	fnType, ok := c.protocolMethod(leftType, ifaceName, methodName, []Type{rightType})
 	if !ok {
@@ -482,9 +487,13 @@ func (c *Checker) supportsComparisonInterface(leftType, rightType Type) bool {
 		return true
 	}
 	if ok, _ := c.typeImplementsInterface(leftType, InterfaceType{InterfaceName: "Ord"}, nil); ok {
-		return typeAssignable(leftType, rightType) && typeAssignable(rightType, leftType)
+		if typeAssignable(leftType, rightType) && typeAssignable(rightType, leftType) {
+			return true
+		}
 	}
-	return false
+	_, _, partial := c.convertedOperand(leftType, rightType, "PartialOrd", "partial_cmp")
+	_, _, total := c.convertedOperand(leftType, rightType, "Ord", "cmp")
+	return partial || total
 }
 
 func binaryDiagnosticNode(expr *ast.BinaryExpression) ast.Node {

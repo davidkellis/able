@@ -15,7 +15,7 @@ fn main()->void {
  queue:=pipe(2)
  producer:=spawn {queue.send(1_i32);queue.send(2_i32);queue.close()}
  consumer:=spawn {print(queue.receive());print(queue.receive());print(queue.receive()==nil)}
- producer.value();consumer.value()
+ producer.value()!!;consumer.value()!!
  print(__able_channel_is_closed(queue.handle))
 
  data:=__able_channel_new(2)

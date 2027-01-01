@@ -47,7 +47,7 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 	// Concrete arguments constrain the call before its result context. Untyped
 	// literals, empty aggregates and lambdas receive the remaining context later.
 	for i, arg := range call.Arguments {
-		if untypedNumber(arg) || contextualCallArgument(arg) {
+		if untypedNumber(arg) || contextualCallArgument(arg) || typechecker.OpenCallExpression(arg) {
 			continue
 		}
 		typ, err := g.inferGenericArgument(tmpl, arg, i, bound, fixed)
@@ -61,47 +61,37 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 		}
 		types[i], done[i] = typ, true
 	}
-	if g.hinted && tmpl.fn.ReturnType != nil {
-		candidate := copyEnv(bound)
-		previous := currentTypes()
-		structs, ifaces := g.structs, g.ifaces
-		if tmpl.home != nil {
-			tmpl.home.types.activate()
-			structs, ifaces = tmpl.home.structs, tmpl.home.ifaces
+	for _, i := range openCallArguments(call.Arguments) {
+		if g.awaitsFloatLiteral(tmpl, call.Arguments, i, bound, params) {
+			continue
 		}
-		err := bindTypeExpr(tmpl.fn.ReturnType, g.liftedHint(tmpl, bound), candidate, params, structs, ifaces, nil)
+		typ, err := g.inferOpenCallArgument(tmpl, call.Arguments[i], i, bound, fixed, params)
 		if err != nil {
-			candidate = copyEnv(bound)
-			if g.bindThroughExpectedInterface(tmpl, g.hint, candidate, params, structs, ifaces) {
-				err = nil
+			continue
+		}
+		if i < len(tmpl.fn.Params) {
+			if err := bind(i, typ); err != nil {
+				return nil, nil, err
 			}
 		}
-		if err != nil && comparisonOutcome(g.hint) {
-			// A union expectation binds through the one member the result
-			// type can match (`HashMap.new()` expecting `HashMap K V | String`).
-			var matched map[string]valType
-			for _, member := range patternAlternatives(g.hint) {
-				attempt := copyEnv(bound)
-				if member.kind != kindNil && bindTypeExpr(tmpl.fn.ReturnType, member, attempt, params, structs, ifaces, nil) == nil {
-					if matched != nil {
-						matched = nil
-						break
-					}
-					matched = attempt
-				}
-			}
-			if matched != nil {
-				candidate, err = matched, nil
-			}
-		}
-		previous.activate()
-		if err == nil {
-			bound = candidate
-		}
+		types[i], done[i] = typ, true
+	}
+	g.bindThroughBounds(tmpl, bound, params)
+	if g.hinted && tmpl.fn.ReturnType != nil {
+		bound = g.bindExpectedReturn(tmpl, bound, params)
 	}
 	// A generic closure waits for the arguments that fix its parameter types,
 	// wherever they stand (`apply(identity, 4)`).
 	order := literalsLast(call.Arguments)
+	slices.SortStableFunc(order, func(a, b int) int {
+		return boolOrder(typechecker.OpenCallExpression(call.Arguments[a]), typechecker.OpenCallExpression(call.Arguments[b]))
+	})
+	if len(tmpl.openBounds(bound, params)) != 0 {
+		// A bound on another argument may decide the type of a plain literal.
+		slices.SortStableFunc(order, func(a, b int) int {
+			return boolOrder(untypedNumber(call.Arguments[a]), untypedNumber(call.Arguments[b]))
+		})
+	}
 	for waiting := true; waiting; {
 		var pending error
 		progress := false
@@ -123,6 +113,7 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 				if err := bind(i, typ); err != nil {
 					return nil, nil, err
 				}
+				g.bindThroughBounds(tmpl, bound, params)
 			}
 			types[i], done[i], progress = typ, true, true
 		}
@@ -189,6 +180,16 @@ func literalsLast(args []ast.Expression) []int {
 	return order
 }
 
+func boolOrder(a, b bool) int {
+	switch {
+	case a == b:
+		return 0
+	case b:
+		return -1
+	}
+	return 1
+}
+
 func hasTypedElement(literal *ast.ArrayLiteral) bool {
 	return slices.ContainsFunc(literal.Elements, func(element ast.Expression) bool {
 		if inner, ok := element.(*ast.ArrayLiteral); ok {
@@ -206,6 +207,8 @@ func contextualCallArgument(expr ast.Expression) bool {
 		return true
 	case *ast.ArrayLiteral:
 		return true
+	case *ast.MapLiteral:
+		return openCollection(value)
 	}
 	return literalRange(expr)
 }
@@ -304,7 +307,7 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 	}
 	// So does an array literal, which is inferred after the result context
 	// (`wrap([1, 2])` where `Holder ?(Array i32)` is expected binds T first).
-	if _, literal := arg.(*ast.ArrayLiteral); (literal || literalRange(arg)) && err == nil && wantErr == nil && !typ.same(want) && want.kind != kindInterface && g.assignable(typ, want) {
+	if _, literal := arg.(*ast.ArrayLiteral); (literal || openCollection(arg) || literalRange(arg)) && err == nil && wantErr == nil && !typ.same(want) && want.kind != kindInterface && g.assignable(typ, want) {
 		typ = want
 	}
 	// Explicit/ambient bindings fix a parameter before local inference begins.

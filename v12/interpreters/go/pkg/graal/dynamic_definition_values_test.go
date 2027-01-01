@@ -80,7 +80,7 @@ fn main()->void{
  pending:Future i64:=spawn do{gate.receive();7_i64}
  items:Array(Future i64):=[pending]
  print(set(items,0,pending)==void);print("stored");gate.send(1)
- copy:Future i64:=items.get(0)or{e=>raise e}
+ copy:Future i64:=items.get(0)!!
  print(copy.value()or{e=>raise e})
 }`
 	runImplementationEntry(t, sourcePackageEntry(t, source, map[string]string{}), "true\nstored\n7\n")

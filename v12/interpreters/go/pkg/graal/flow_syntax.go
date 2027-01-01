@@ -2,8 +2,7 @@ package graal
 
 import "able/interpreter-go/pkg/ast"
 
-// Conditional error scopes have separate, resolved handler trees. Flow
-// analyses must visit the trees that emission uses and skip impossible edges.
+// walkFlowSyntax skips the `or` handlers that never run.
 func (g *gen) walkFlowSyntax(node ast.Node, visit func(ast.Node) bool) {
 	ast.Walk(node, func(child ast.Node) bool {
 		if !visit(child) {
@@ -12,11 +11,8 @@ func (g *gen) walkFlowSyntax(node ast.Node, visit func(ast.Node) bool) {
 		if expr, ok := child.(*ast.OrElseExpression); ok {
 			if plan, ready := g.orPlans[expr]; ready {
 				g.walkFlowSyntax(expr.Expression, visit)
-				if plan.errorFailure || expr.ErrorBinding == nil && plan.nilFailure {
+				if plan.fails {
 					g.walkFlowSyntax(expr.Handler, visit)
-				}
-				if plan.nilFailure && expr.ErrorBinding != nil {
-					g.walkFlowSyntax(nilHandlerScopes[expr].body, visit)
 				}
 				return false
 			}

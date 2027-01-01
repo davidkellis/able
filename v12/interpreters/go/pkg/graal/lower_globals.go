@@ -28,16 +28,20 @@ type globalScope struct {
 	methodNames   map[string][]*methodTarget
 	qualified     bool // Holds the methods that a `Type.name` value names.
 	byName        map[string]*globalField
-	byID          map[string]*globalField
-	reassigned    map[*globalField]bool
-	assignedNames map[string]map[*ast.AssignmentExpression]bool // see declaredOnce
-	groups        map[*ast.AssignmentExpression][]*globalField
-	inferring     map[*ast.AssignmentExpression]bool
-	init          *ast.FunctionDefinition
-	home          *pkgScope
-	dynamic       bool
-	evalBindings  []string
-	selected      map[string]bool // see selects
+	// hiddenByWildcards are the names that wildcard imports do not bind here,
+	// ambiguous those that several bring, with the packages (spec 13.4).
+	hiddenByWildcards map[string]bool
+	ambiguous         map[string][]string
+	byID              map[string]*globalField
+	reassigned        map[*globalField]bool
+	assignedNames     map[string]map[*ast.AssignmentExpression]bool // see declaredOnce
+	groups            map[*ast.AssignmentExpression][]*globalField
+	inferring         map[*ast.AssignmentExpression]bool
+	init              *ast.FunctionDefinition
+	home              *pkgScope
+	dynamic           bool
+	evalBindings      []string
+	selected          map[string]bool // see selects
 }
 
 var activeGlobals *globalScope
@@ -93,7 +97,8 @@ func prepareModuleGlobals(file string, module *ast.Module, units map[string]*pkg
 	}
 	// Dependencies have already been collected in loader order. Importing a
 	// value shares its identity and storage; it never copies the initializer.
-	own := ast.OwnNames(module)
+	hidden, ambiguous := wildcardImports(module, units)
+	scope.hiddenByWildcards, scope.ambiguous = hidden, ambiguous
 	for _, imp := range module.Imports {
 		target := publicPackageScope(units[joinPath(imp.PackagePath)])
 		if target == nil || target.types.globals == nil {
@@ -129,18 +134,21 @@ func prepareModuleGlobals(file string, module *ast.Module, units map[string]*pkg
 		}
 		if imp.IsWildcard {
 			for name, canonical := range target.types.globals.bridgeNames {
+				if hidden[name] {
+					continue
+				}
 				if scope.bridgeNames == nil {
 					scope.bridgeNames = map[string]string{}
 				}
 				scope.bridgeNames[name] = canonical
 			}
 			for name := range target.types.globals.methodNames {
-				if !own[name] {
+				if !hidden[name] {
 					importMethodBindings(scope, target.types.globals, name, name)
 				}
 			}
 			for name := range target.types.globals.byName {
-				if !target.private[name] && !own[name] {
+				if !target.private[name] && !hidden[name] {
 					if err := add(name, name); err != nil {
 						return err
 					}

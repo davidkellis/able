@@ -1,0 +1,14 @@
+interface Zero A for M _ { fn zero() -> M A }
+struct Slot T { held: ?T }
+impl Zero A for Slot { fn zero() -> Slot A { Slot { held: nil } } }
+
+interface Wrap A for M _ { fn unit(value: A) -> M A }
+impl Wrap A for Slot { fn unit(value: A) -> Slot A { Slot { held: value } } }
+
+fn main() -> void {
+  ## Nothing says which `Slot`.
+  slot := Slot.zero()
+  print(slot.held == nil)
+  ## The argument says `Slot String`.
+  number: Slot i32 := Slot.unit("a")
+}

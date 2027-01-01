@@ -1,0 +1,22 @@
+{
+  "description": "Two wildcard imports may bring one name; own names and selective imports come first",
+  "expect": {
+    "stdout": [
+      "only red",
+      "blue",
+      "a blue tint",
+      "an id 3 2",
+      "glow 1",
+      "blue mix",
+      "4",
+      "red",
+      "1",
+      "blue",
+      "5 only red",
+      "line 3: 'paint' comes from the wildcard imports of wild.blue and wild.red; import the one you mean by name (`import wild.red.{paint}`), or import the package and write `red.paint`",
+      "only red",
+      "only red blue"
+    ],
+    "exit": 0
+  }
+}

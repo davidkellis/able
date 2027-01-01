@@ -1,0 +1,11 @@
+import able.core.interfaces.*
+interface Commutative {}
+struct A {}
+struct Box T { v: T }
+impl Commutative for Box T where T: Commutative {}
+fn need<T: Commutative>(a: T) -> String { "commutes" }
+fn main() -> void {
+  need(A {})
+  need(Box { v: "a" })
+  c: Commutative := A {}
+}

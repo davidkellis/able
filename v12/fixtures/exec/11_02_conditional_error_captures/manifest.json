@@ -1,12 +1,16 @@
 {
-  "description": "Conditional error-name lookup, live outer fallback, deferred undefined captures, and distinct handler activations",
+  "description": "The error name of `or` is bound for nil too, shadows an outer name, and is captured per activation",
   "expect": {
     "stdout": [
       "changed",
+      "nothing",
+      "changed",
       "error",
+      "changed",
       "initial",
       "created",
-      "function",
+      "deferred nil",
+      "nil",
       "1",
       "2",
       "3",

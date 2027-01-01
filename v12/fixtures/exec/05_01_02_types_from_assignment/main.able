@@ -1,0 +1,41 @@
+import able.collections.hash_map
+
+fn main() -> void {
+  a := []
+  a = [1]
+  a.push(2)
+  b := #{}
+  b = #{ "a": 1 }
+  b.set("b", 5_i64)
+  b0: i64 := b["a"]!!
+  c := []
+  if b0 == 1 { c = ["a"] }
+  d := []
+  d = [1]
+  d.push(5_i64)
+  d0: i64 := d[0]!!
+  e := Array.new()
+  e = [1.5]
+  f := [1]
+  f = [2_i64]
+  f0: i64 := f[0]!!
+  print(`${a} ${b0} ${c} ${d0} ${e} ${f0}`)
+
+  g := [] as Array i32
+  g.push(1)
+  h: Array i64 := [1, 2] as Array i64
+  i := #{} as HashMap String i32
+  j: Array (Array i32) := [[], [1]] as Array (Array i32)
+  print(`${g} ${h} ${i} ${j} ${300 as u8}`)
+
+  p := dyn.def_package("lab")!!
+  p.def([
+    "import able.collections.hash_map",
+    "fn a() { x := []; x = [1]; x.push(2); x }",
+    "fn b() { m := #{}; m = #{ \"a\": 1 }; m }",
+    "fn c() { x := [] as Array i32; x.push(1); x }",
+    "fn d() { [1, 2] as Array i64 }",
+  ].join("\n"))!!
+  dynimport lab.{a::a1, b::b1, c::c1, d::d1}
+  print(`${a1()} ${b1()} ${c1()} ${d1()}`)
+}

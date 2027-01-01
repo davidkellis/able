@@ -10,8 +10,7 @@ fn show(v: Array i32 | Array String | nil) -> String {
     case [] => "empty",
     case [x] => `one ${x}`,
     case [a, b] => `${a} then ${b}`,
-    case [a, ...rest] => `${a} and ${rest match { case r: Array i32 => r.len(), case r: Array String => r.len() * 100 }}`,
-    case [...] => "never"
+    case [a, ...rest] => `${a} and ${rest match { case r: Array i32 => r.len(), case r: Array String => r.len() * 100 }}`
   }
 }
 fn first(v: !(Array i64 | Array Point | Array (Array i64))) -> i64 {

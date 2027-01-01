@@ -80,7 +80,10 @@ type Checker struct {
 	structBoundsChecked        map[ast.TypeExpression]bool
 	structBoundFailures        map[string]bool
 	pendingLocals              []pendingLocal
-	openValues                 []ast.Expression // open_values.go
+	openCallTrials             map[openCallTrial]bool
+	openCallScopes             map[ast.Expression]*Environment    // see noteOpenExpression
+	openLiteralLocals          map[*ast.Identifier]ast.Expression // arguments, see openCollectionArgument
+	openValues                 []ast.Expression                   // open_values.go
 	// laterUseTypes maps a pending declaration's name to the type a later
 	// use determined for it (spec §5.1.2), for compilers lowering the source.
 	laterUseTypes  InferenceMap
@@ -95,6 +98,10 @@ type Checker struct {
 	// blockImports records method sets and impls added by imports inside the
 	// block currently being checked, so they can be removed when it ends.
 	blockImports []blockImportFrame
+	// Wildcard imports in blocks: whether two packages bring different things
+	// under one name, and the names where they do.
+	wildcardsDisagree func(name, left, right string) bool
+	ambiguousImports  map[string][]string
 	// importBinder resolves block-scoped imports; set by ProgramChecker.
 	importBinder         func(env *Environment, imp *ast.ImportStatement) ([]ImplementationSpec, []MethodSetSpec, []Diagnostic)
 	constraintProofs     map[string]*constraintProof
@@ -106,6 +113,7 @@ type Checker struct {
 	openUsing map[ast.Expression][]Diagnostic
 	// placeholderTypes has the placeholders of the lambda bodies under check.
 	placeholderTypes map[*ast.PlaceholderExpression]Type
+	retyping         map[*ast.MemberAccessExpression]bool // see retypeReceiver
 	receiverChecks   map[ast.Expression]receiverCheck
 	// designations holds the `using` designations in effect (§10.3.5).
 	designations       *designationSet
@@ -259,6 +267,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.laterUseTypes = make(InferenceMap)
 	c.boundReceivers = make(BoundReceiverMap)
 	c.literalTypes = make(LiteralTypeMap)
+	c.openCallTrials = map[openCallTrial]bool{}
 	c.droppedAssignments = make(map[*ast.AssignmentExpression]string)
 	c.methodSelections = make(MethodSelectionMap)
 	c.callableSelections = make(CallableSelectionMap)
@@ -326,6 +335,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	implementations = append(implementations, activeBuiltins...)
 	c.preludeImplCount = len(implementations)
 	c.implementations = append(implementations, c.implementations...)
+	diagnostics = append(diagnostics, c.secondEqualityDiagnostics()...)
 	if len(c.preludeMethodSets) > 0 {
 		base := make([]MethodSetSpec, len(c.preludeMethodSets))
 		copy(base, c.preludeMethodSets)
@@ -354,6 +364,9 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 			c.designations = c.topLevelDesignationsFor(fileDesignations, stmt)
 			c.packageVariables.begin(stmt)
 			found[i] = c.checkStatement(env, stmt)
+			if value, ok := stmt.(ast.Expression); ok {
+				found[i] = append(found[i], c.unusedError(value)...)
+			}
 			if len(found[i]) == 0 && !declarations {
 				found[i] = c.openValueDiagnostics(0, stmt, StructType{StructName: "void"})
 			}
@@ -380,6 +393,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	diagnostics = append(diagnostics, c.reservedErrorImpls()...)
 	diagnostics = append(diagnostics, c.unusedTextMethods()...)
 	diagnostics = append(diagnostics, c.unusedOpenUsing(module)...)
+	diagnostics = append(diagnostics, c.nilEqualityDiagnostics(module)...)
 
 	if len(c.pendingDiagnostics) > 0 {
 		diagnostics = append(diagnostics, c.pendingDiagnostics...)

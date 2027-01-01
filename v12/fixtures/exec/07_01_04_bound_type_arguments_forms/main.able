@@ -1,0 +1,26 @@
+import able.core.interfaces.{Index}
+import able.collections.array
+import able.collections.hash_map.{HashMap}
+interface Source V for T { fn next_value(self: Self) -> V }
+interface Maker V for T { fn make() -> V }
+type Src V = Source V
+struct Ones {}
+impl Source i32 for Ones { fn next_value(self: Self) -> i32 { 1 } }
+impl Maker i32 for Ones { fn make() -> i32 { 7 } }
+struct M { n: i32 }
+impl Add i32 String for M { fn add(self: Self, b: i32) -> String { `${self.n + b}` } }
+impl Add M i64 for M { fn add(self: Self, b: M) -> i64 { (self.n + b.n) as i64 } }
+fn through_alias<C, V>(c: C) -> V where C: Src V { c.next_value() }
+fn plus<A, B, C>(a: A, b: B) -> C where A: Add B C { a + b }
+fn at<C, K, V>(c: C, k: K) -> !V where C: Index K V { c[k] }
+fn key_first<C, K, V>(k: K, c: C) -> !V where C: Index K V { c[k] }
+fn first<C, V>(c: C) -> !V where C: Index i64 V { c[0] }
+fn map_first<C, V, R>(c: C, f: V -> R) -> R where C: Source V { f(c.next_value()) }
+fn build<C, V>(c: C) -> V where C: Maker V { C.make() }
+fn main() -> void {
+  print(through_alias(Ones {}))
+  print(plus(1_i64, 2_i64)); print(plus(M { n: 1 }, 2)); print(plus(M { n: 1 }, M { n: 5 }))
+  print(first(["a"])); print(at([1.5], 0)); print(at(#{ "x": true }, "x")); print(key_first(0, [2.5]))
+  print(map_first(Ones {}, { v => v + 1 })); print(map_first(Ones {}, { v => `<${v}>` })); print(map_first(Ones {}, `n = ${@}`))
+  print(build(Ones {}))
+}

@@ -28,7 +28,7 @@ func bindImplementationTarget(expr ast.TypeExpression, value valType, bound map[
 	if err != nil {
 		return err
 	}
-	if !unionTargetContains(target, value) {
+	if !unionTargetServes(target, value) {
 		return implementationTargetMismatch{value}
 	}
 	return nil
@@ -44,8 +44,20 @@ func withoutNil(union valType) (valType, bool) {
 	return internInlineUnionOrMember(rest), true
 }
 
-// Union implementations retain their declared receiver carrier. Membership
-// supplies conformance evidence; it does not rewrite Self to one alternative.
+// unionTargetServes reports whether an implementation for target is one for
+// value's type: a union's does not serve its members (spec 10.2.5). `!T` is
+// `Error | T`.
+func unionTargetServes(target, value valType) bool {
+	if target.same(value) {
+		return true
+	}
+	if target.kind != kindUnion || value.kind != kindResult {
+		return false
+	}
+	members := patternAlternatives(value)
+	return len(members) == len(unionValueLayout(target).variants) && unionHasMembers(target, members)
+}
+
 func unionTargetContains(target, value valType) bool {
 	if target.same(value) {
 		return true
@@ -95,16 +107,11 @@ func implementationLayoutsWithCarrier(value valType, direct *structLayout) []*st
 	if direct != nil {
 		layouts = append(layouts, direct)
 	}
-	var members []valType
 	for _, layout := range unionImplLayouts {
 		if layout == direct || len(layout.methodImpls)+len(layout.genericImpls) == 0 {
 			continue
 		}
-		target := *layout.primitiveType
-		if target.kind == kindUnion && members == nil {
-			members = patternAlternatives(value)
-		}
-		if target.same(value) || target.kind == kindUnion && unionHasMembers(target, members) {
+		if unionTargetServes(*layout.primitiveType, value) {
 			layouts = append(layouts, layout)
 		}
 	}
@@ -138,9 +145,6 @@ func implementationMoreSpecific(a, b *ifaceLayout) bool {
 	if follows := followsMembers(a); follows != followsMembers(b) {
 		return !follows
 	}
-	if derived := derivedUnionImplementation(a); derived != derivedUnionImplementation(b) {
-		return !derived
-	}
 	if a != nil && b != nil && a.implementation != nil && b.implementation != nil &&
 		a.implementation.pattern != nil && b.implementation.pattern != nil {
 		x, y := a.implementation, b.implementation
@@ -167,14 +171,6 @@ func unionLikeTarget(iface *ifaceLayout) bool {
 		return true
 	}
 	return false
-}
-
-// derivedUnionImplementation reports a derived implementation for a union. It
-// does what the held member's own does (spec 10.2.6), and calls it: for a
-// member value it yields to that one.
-func derivedUnionImplementation(iface *ifaceLayout) bool {
-	return iface != nil && iface.implementation != nil && iface.implementation.definition != nil && iface.implementation.definition.Derived &&
-		implementationTarget(iface).kind == kindUnion
 }
 
 func methodReceiverType(value valType, method boundMethod) valType {

@@ -19,7 +19,7 @@ func (g *gen) initSharedLocals(fn *ast.FunctionDefinition) {
 		writes: map[string][]sharedStorageWrite{}, declarations: map[string]*ast.AssignmentExpression{},
 		parameters: map[string]*ast.FunctionParameter{}, annotations: map[string]ast.TypeExpression{},
 	}
-	g.walkFactSyntax(fn.Body, func(node ast.Node) bool {
+	g.walkFlowSyntax(fn.Body, func(node ast.Node) bool {
 		switch n := node.(type) {
 		case *ast.AssignmentExpression:
 			if n.Operator == ast.AssignmentDeclare {
@@ -34,7 +34,7 @@ func (g *gen) initSharedLocals(fn *ast.FunctionDefinition) {
 	})
 	var collect func(ast.Node)
 	collect = func(root ast.Node) {
-		g.walkFactSyntax(root, func(node ast.Node) bool {
+		g.walkFlowSyntax(root, func(node ast.Node) bool {
 			if block, ok := node.(*ast.BlockExpression); ok {
 				for _, stmt := range block.Body {
 					collect(stmt)

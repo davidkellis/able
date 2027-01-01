@@ -31,7 +31,7 @@ func TestDynamicGlobalsRetainUnionGenerations(t *testing.T) {
  p:=dyn.def_package("uniongraph.nested")!
  p.def("struct Box T {value:T};union Choice = Box i64 | String;box:=Box {value:23_i64};item:Choice:=box;items:=[item];task:=spawn {item}")!
  p.def("struct Box T {changed:T};union Choice = bool | String")!
- p.def("fn read()->void {a:=items[0] or {err=>raise err};b:=task.value() or {err=>raise err};print(item match {case {value::n}=>n,case _=>-1_i64});print(a match {case {value::n}=>n,case _=>-1_i64});print(b match {case {value::n}=>n,case _=>-1_i64})};fn update()->i64 {box.value=29_i64}")!
+ p.def("fn read()->void {a:=items[0]!!;b:=task.value()!!;print(item match {case {value::n}=>n,case _=>-1_i64});print(a match {case {value::n}=>n,case _=>-1_i64});print(b match {case {value::n}=>n,case _=>-1_i64})};fn update()->i64 {box.value=29_i64}")!
  dynimport uniongraph.nested.{read,update}
  read();print(update());read()
 `, "23\n23\n23\n29\n29\n29\n29\n"},
@@ -47,7 +47,7 @@ func TestDynamicGlobalsRetainUnionGenerations(t *testing.T) {
  p:=dyn.def_package("uniongraph.outcomes")!
  p.def("union Choice = i64 | String;maybe:?Choice:=41_i64;result:!Choice:=43_i64;callback:=fn()->Choice {47_i64}")!
  p.def("union Choice = bool | String")!
- p.def("fn read()->void {a:=maybe or {err=>raise err};b:=result or {err=>raise err};c:=callback();print(a match {case n:i64=>n,case _=>-1_i64});print(b match {case n:i64=>n,case _=>-1_i64});print(c match {case n:i64=>n,case _=>-1_i64})}")!
+ p.def("fn read()->void {a:=maybe!!;b:=result!!;c:=callback();print(a match {case n:i64=>n,case _=>-1_i64});print(b match {case n:i64=>n,case _=>-1_i64});print(c match {case n:i64=>n,case _=>-1_i64})}")!
  dynimport uniongraph.outcomes.{read}
  read()
 `, "41\n43\n47\n"},

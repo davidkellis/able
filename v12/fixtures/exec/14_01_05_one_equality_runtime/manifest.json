@@ -1,0 +1,17 @@
+{
+  "description": "a type has one equality; containers use Eq where it holds and PartialEq elsewhere",
+  "expect": {
+    "stdout": [
+      "eq",
+      "eq",
+      "eq",
+      "eq",
+      "[true, true, true, true]",
+      "partial",
+      "partial",
+      "[true, true]",
+      "[true, false, false, true]"
+    ],
+    "exit": 0
+  }
+}

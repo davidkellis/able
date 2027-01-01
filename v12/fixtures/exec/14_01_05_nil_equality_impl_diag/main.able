@@ -1,0 +1,12 @@
+type Nothing = nil
+type Absent = PartialEq nil
+struct Box { value: ?i32 }
+struct Bag {}
+struct Cup {}
+impl PartialEq nil for Box { fn eq(self: Self, other: nil) -> bool { self.value == nil } }
+impl PartialEq Nothing for Bag { fn eq(self: Self, other: nil) -> bool { true } }
+Empty = impl PartialEq nil for Cup { fn eq(self: Self, other: nil) -> bool { true } }
+interface Optional for T : PartialEq nil { fn get(self: Self) -> i32 }
+fn a<T: PartialEq nil>(v: T) -> bool { v == nil }
+fn b<T>(v: T) -> bool where T: Absent { v == nil }
+fn main() -> void { 3 match { case nil => print("nil"), case _ => print("other") } }

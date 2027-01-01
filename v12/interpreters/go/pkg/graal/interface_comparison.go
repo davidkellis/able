@@ -2,12 +2,30 @@ package graal
 
 import "able/interpreter-go/pkg/ast"
 
-func (g *gen) emitInterfaceEquality(expr *ast.BinaryExpression, value valType) (bool, error) {
+// primitiveOperand reports a type whose values the built-in comparisons take.
+func primitiveOperand(typ valType) bool {
+	return typ.kind == kindBool || typ.kind == kindString || typ.numeric()
+}
+
+// primitiveLeftCandidate reports whether an implementation for a primitive type
+// (`impl PartialEq Meters for f64`) decides its comparison with other. Beside a
+// union or an open value, whose members are compared one by one, only one for
+// exactly that type does.
+func primitiveLeftCandidate(candidate *callableCandidate, other valType) bool {
+	switch other.kind {
+	case kindStruct, kindArray:
+		return true
+	}
+	return len(candidate.params) == 2 && candidate.params[1].same(other)
+}
+
+func (g *gen) emitInterfaceEquality(expr *ast.BinaryExpression, value, other valType) (bool, error) {
 	if expr.Operator != "==" && expr.Operator != "!=" {
 		return false, nil
 	}
 	partialSelected := hasSelectedNamedProtocol(value, "PartialEq") && !hasSelectedNamedProtocol(value, "Eq")
-	if (value.kind == kindBool || value.kind == kindString || value.numeric()) && !partialSelected && !hasSelectedNamedProtocol(value, "Eq") {
+	builtin := primitiveOperand(value) && !partialSelected && !hasSelectedNamedProtocol(value, "Eq")
+	if builtin && primitiveOperand(other) {
 		return false, nil
 	}
 	args := []ast.Expression{expr.Right}
@@ -20,7 +38,7 @@ func (g *gen) emitInterfaceEquality(expr *ast.BinaryExpression, value valType) (
 	if err == nil && candidate == nil {
 		candidate, err = g.protocolMethod(value, "PartialEq", "eq", args, expr)
 	}
-	if err != nil || candidate == nil {
+	if err != nil || candidate == nil || builtin && !primitiveLeftCandidate(candidate, other) {
 		return err != nil, err
 	}
 	if candidate.ret.kind != kindBool {

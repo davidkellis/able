@@ -22,6 +22,10 @@ type Environment struct {
 	// declaring, in the outermost environment, lists packages not imported here
 	// that declare a public name, for messages.
 	declaring func(name string) []string
+	// wildcards are the packages whose wildcard imports in this block bound a
+	// name; ambiguousImports are names that several bring, so none binds them.
+	wildcards        map[string]string
+	ambiguousImports map[string][]string
 }
 
 type localLambdaBinding struct {

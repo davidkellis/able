@@ -22,7 +22,7 @@ type Pipe = ?(Queue String)
 fn main(){channel:Pipe:=Queue.new(1);actual:=channel or{raise "nil"};actual.send("ok");print(actual.receive() or{raise "empty"})}`, "ok\n"},
 		{"union", `import able.kernel.{Channel}
 union Pipe = nil | Error | Channel i32
-fn main(){channel:Pipe:=Channel.new(1);actual:=channel or{err=>raise err};actual.send(11);print(actual.receive() or{raise "empty"})}`, "11\n"},
+fn main(){channel:Pipe:=Channel.new(1);actual:=channel!!;actual.send(11);print(actual.receive() or{raise "empty"})}`, "11\n"},
 		{"nested", `import able.kernel.{Channel}
 fn main(){channel:!?(Channel i32):=Channel.new(1);actual:=channel or{raise "failure"};actual.send(13);print(actual.receive() or{raise "empty"})}`, "13\n"},
 		{"return", `import able.kernel.{Channel}

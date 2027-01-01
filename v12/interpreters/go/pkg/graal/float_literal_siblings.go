@@ -15,6 +15,8 @@ func (g *gen) adoptFloatSiblings(siblings []ast.Expression, types []valType) {
 	if g.hinted || len(siblings) != len(types) {
 		return
 	}
+	g.adoptOpenCallSiblings(siblings, types)
+	g.adoptCollectionSiblings(siblings, types, nil)
 	numbers, depth, ok := typechecker.FloatLiteralSiblings(siblings, func(i int) bool {
 		return !slices.ContainsFunc(patternAlternatives(types[i]), func(typ valType) bool {
 			return typ.numeric() || typ.kind == kindArray || typ.kind == kindDyn || typ.kind == kindFieldValue

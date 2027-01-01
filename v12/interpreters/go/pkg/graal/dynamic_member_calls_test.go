@@ -106,7 +106,7 @@ func TestDynamicOpenCallableFieldsPreserveFutureArguments(t *testing.T) {
  gate:Channel i32:=Channel.new(0)
  struct Holder {handle:(Future i64,i64)->i64}
  fn make()->Holder {Holder{
-   handle:fn(task:Future i64,n:i64)->i64 {print("call");gate.send(1);(task.value() or {err=>raise err})+n}}}
+   handle:fn(task:Future i64,n:i64)->i64 {print("call");gate.send(1);(task.value()!!)+n}}}
  fn first()->Future i64 {spawn{gate.receive();5_i64}}`, `
  dynimport index.member_future.producer.{first}
  holder:=make();task:=first();print(holder.handle(task,2_i64))`)
@@ -125,9 +125,9 @@ func TestDynamicOpenSafeCallableFieldsPreserveFutureResults(t *testing.T) {
  fn make()->Holder {Holder{
    callback:fn()->Future i64{spawn{gate.receive();7_i64}},
    finish:fn(task:?Future i64)->i64 {
-     handle:Future i64:=task or {err=>raise err}
+     handle:Future i64:=task!!
      print(handle.status() match {case Pending=>"pending",case _=>"wrong"})
-     gate.send(1);handle.value() or {err=>raise err}}}}`, `
+     gate.send(1);handle.value()!!}}}`, `
  holder:=make();result:=holder?.callback();print(holder.finish(result))`)
 	want := "pending\n7\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "open_safe_member_future.able", source)); got != want {
@@ -143,8 +143,8 @@ func TestDynamicOpenCallableFieldsKeepCapturedTargets(t *testing.T) {
  fn callback<T>(holder:T,n:i64)->i64 {print("wrong UFCS");99_i64}
  holder:=make();saved:=holder.callback;prefix:=holder.callback()
  print(holder.callback(3_i64));print(saved(4_i64));print(prefix(5_i64))
- p:=dyn.package("index.member_replace.producer") or {err=>raise err}
- p.def("struct Other {callback:i64->String};fn make()->Other {Other{callback:fn(n:i64)->String{\"new\"}}}") or {err=>raise err}
+ p:=dyn.package("index.member_replace.producer")!!
+ p.def("struct Other {callback:i64->String};fn make()->Other {Other{callback:fn(n:i64)->String{\"new\"}}}")!!
  print(make().callback(3_i64));print(holder.callback(6_i64));print(saved(7_i64));print(prefix(8_i64))`)
 	want := "10\n11\n12\nnew\n13\n14\n15\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "open_member_replacement.able", source)); got != want {

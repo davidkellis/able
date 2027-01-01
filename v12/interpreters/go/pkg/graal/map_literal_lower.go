@@ -85,7 +85,8 @@ func (g *gen) scanMapLiteral(literal *ast.MapLiteral) error {
 	if g.mapLiterals == nil {
 		g.mapLiterals = map[*ast.MapLiteral]*mapLiteralPlan{}
 	}
-	name := fmt.Sprintf("$map$local$%d", len(g.mapLiterals))
+	name := fmt.Sprintf("$map$local$%d", g.mapLocals)
+	g.mapLocals++
 	statements := []ast.Statement{ast.Assign(ast.ID(name), ast.Call(helpers[0].name, ast.Int(int64(len(literal.Elements)))))}
 	for _, element := range literal.Elements {
 		switch entry := element.(type) {

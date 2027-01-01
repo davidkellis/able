@@ -79,9 +79,6 @@ func noteBlanketImpl(filename string, impl *ast.ImplementationDefinition, iface 
 			return fmt.Errorf("this impl is not lowered yet")
 		}
 	}
-	if len(iface.methods) == 0 && len(iface.sigs) == 0 && len(iface.genericMethods) == 0 {
-		return fmt.Errorf("unknown interface %s", iface.name)
-	}
 	ifaceArgs, err := blanketIfaceArgs(iface, impl, known)
 	if err != nil {
 		return err

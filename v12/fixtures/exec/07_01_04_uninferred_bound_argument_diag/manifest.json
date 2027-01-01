@@ -1,8 +1,8 @@
 {
-  "description": "a type parameter that only a bound mentions is named as not inferred",
+  "description": "a bound that the argument's type does not implement here is named, not the type parameter that it would fix",
   "expect": {
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/07_01_04_uninferred_bound_argument_diag/main.able:8:9 typechecker: cannot infer type argument V of this call to first; write it explicitly, as in first<...>(...)"
+      "typechecker: v12/fixtures/exec/07_01_04_uninferred_bound_argument_diag/main.able:8:9 typechecker: fn first constraint on C is not satisfied: Array i32 does not implement Index i32 V"
     ]
   }
 }

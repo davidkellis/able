@@ -375,12 +375,6 @@ func walkNode(node ast.Node, bound map[string]bool, found map[string]bool, enter
 			if bound != nil && n.ErrorBinding != nil {
 				bound[n.ErrorBinding.Name] = true
 			}
-			if info, ok := nilHandlerScopes[n]; ok {
-				if bound != nil && info.local != "" {
-					bound[info.local] = true
-				}
-				walkNode(info.body, bound, found, enterLambda, lambdas)
-			}
 		}
 		return true
 	})

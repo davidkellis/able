@@ -88,7 +88,7 @@ func TestAliasMethodsPropagateAcrossPackages(t *testing.T) {
 	consumerModule := ast.Mod(
 		[]ast.Statement{
 			ast.Assign(ast.ID("arr"), ast.Arr(ast.Str("a"), ast.Str("b"))),
-			ast.CallExpr(ast.Member(ast.ID("arr"), ast.ID("head"))),
+			ast.OrElse(ast.CallExpr(ast.Member(ast.ID("arr"), ast.ID("head"))), nil),
 			ast.CallExpr(ast.Member(ast.ID("arr"), ast.ID("to_string"))),
 		},
 		[]*ast.ImportStatement{ast.Imp([]interface{}{"pkg"}, false, nil, nil)},

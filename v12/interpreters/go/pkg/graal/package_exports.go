@@ -2,6 +2,7 @@ package graal
 
 import (
 	"fmt"
+	"maps"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -130,41 +131,51 @@ func importedNames(scope *pkgScope, units map[string]*pkgScope) map[string]bool 
 			}
 		}
 		if source := publicPackageScope(units[joinPath(imp.PackagePath)]); imp.IsWildcard && source != nil {
-			for name := range source.structs {
-				names[name] = true
-			}
-			for name := range source.ifaces {
-				names[name] = true
-			}
-			for name := range source.types.structTemplates {
-				names[name] = true
-			}
-			for name := range source.types.unions {
-				names[name] = true
-			}
-			for name := range source.types.unionTemplates {
-				names[name] = true
-			}
-			for name := range source.types.aliases {
-				names[name] = true
-			}
-			for name := range source.types.aliasTemplates {
-				names[name] = true
-			}
-			for name := range source.fnByName {
-				names[name] = true
-			}
-			for name := range source.generics {
-				names[name] = true
-			}
-			if values := source.types.globals; values != nil {
-				for name := range values.byName {
-					names[name] = true
-				}
-				for name := range values.methodNames {
-					names[name] = true
-				}
-			}
+			maps.Copy(names, publicNames(source))
+		}
+	}
+	return names
+}
+
+// publicNames are the names in the public scope of a package.
+func publicNames(source *pkgScope) map[string]bool {
+	names := map[string]bool{}
+	for name := range source.structs {
+		names[name] = true
+	}
+	for name := range source.ifaces {
+		names[name] = true
+	}
+	for name := range source.types.structTemplates {
+		names[name] = true
+	}
+	for name := range source.types.unions {
+		names[name] = true
+	}
+	for name := range source.types.unionTemplates {
+		names[name] = true
+	}
+	for name := range source.types.aliases {
+		names[name] = true
+	}
+	for name := range source.types.aliasTemplates {
+		names[name] = true
+	}
+	for name := range source.fnByName {
+		names[name] = true
+	}
+	for name := range source.generics {
+		names[name] = true
+	}
+	if values := source.types.globals; values != nil {
+		for name := range values.byName {
+			names[name] = true
+		}
+		for name := range values.methodNames {
+			names[name] = true
+		}
+		for name := range values.namedImpls {
+			names[name] = true
 		}
 	}
 	return names

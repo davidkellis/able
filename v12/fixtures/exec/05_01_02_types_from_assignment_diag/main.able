@@ -1,0 +1,7 @@
+fn main() -> void {
+  a := []
+  a = [1]
+  a = ["a"]
+  b := [1] as Array String
+  c := [300] as Array u8
+}

@@ -1,0 +1,32 @@
+## An implementation for a union is for the union, not for its members (spec 10.2.5).
+import able.collections.array
+
+interface Noise for T { fn noise(self: Self) -> String }
+struct Cat {}
+struct Dog {}
+struct Box T { value: T }
+union Pet = Cat | Dog
+impl Noise for Pet { fn noise(self: Self) -> String { self match { case _: Cat => "pet cat", case _: Dog => "pet dog" } } }
+impl Noise for i32 | String { fn noise(self: Self) -> String { "number or text" } }
+impl<T> Noise for Box T { fn noise(self: Self) -> String { "box" } }
+impl Noise for (Box i32) | bool { fn noise(self: Self) -> String { "either" } }
+Loud = impl Noise for Pet { fn noise(self: Self) -> String { "PET" } }
+
+fn hear(n: Noise) -> String { n.noise() }
+fn hear_any<T: Noise>(n: T) -> String { n.noise() }
+fn adopt() -> Noise { pet: Pet := Cat {}; pet }
+
+fn main() -> void {
+  pet: Pet := Dog {}
+  noisy: Noise := pet
+  maybe: ?Noise := pet
+  print([pet.noise(), noisy.noise(), hear(pet), hear_any(pet), adopt().noise(), (pet.noise() using Loud)])
+  print(maybe match { case nil => "nil", case n: Noise => n.noise() })
+  written: String | i32 := 1
+  print([written.noise(), hear(written), hear_any(written)])
+  box := Box { value: 1 }
+  either: (Box i32) | bool := box
+  print([box.noise(), either.noise(), hear(either)])
+  many: Array Noise := [pet, written, either, box]
+  print(many.map { n => n.noise() })
+}

@@ -13,7 +13,7 @@ func TestRuntimeCompositeFormattingValues(t *testing.T) {
 	for _, expression := range cases {
 		body += `print(p.eval(` + strconv.Quote(expression) + `));`
 	}
-	runScopedSource(t, `fn main()->void{`+body+`}`, "[]\n[1, -2, 3]\n[[1], [2, 3]]\n[nil, 7]\n[true, false]\n[a, 😀]\n[255, 128]\n[340282366920938463463374607431768211455]\nNode { z: 7, next: Node { z: 9, next: nil } }\nPair { 11, second }\nMarker { }\n<function>\n[<function>]\n[void, void]\n", true)
+	runScopedSource(t, `fn main()->void{`+body+`}`, "[]\n[1, -2, 3]\n[[1], [2, 3]]\n[nil, 7]\n[true, false]\n[a, 😀]\n[255, 128]\n[340282366920938463463374607431768211455]\nNode { z: 7, next: Node { z: 9, next: nil } }\nPair { 11, second }\nMarker\n<function>\n[<function>]\n[void, void]\n", true)
 }
 
 func TestRuntimeCompositeFormattingDefersEffectsAndFailures(t *testing.T) {

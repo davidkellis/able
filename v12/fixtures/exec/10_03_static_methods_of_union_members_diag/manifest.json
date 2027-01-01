@@ -1,8 +1,9 @@
 {
-  "description": "a member of a union does not meet a bound through the union's static methods",
+  "description": "a member of a union does not meet a bound through the implementation of the union",
   "expect": {
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/10_03_static_methods_of_union_members_diag/main.able:6:35 typechecker: fn make_it constraint on T is not satisfied: B does not implement Make: the static method 'make' of the implementation for A | B belongs to that union"
+      "typechecker: v12/fixtures/exec/10_03_static_methods_of_union_members_diag/main.able:6:27 typechecker: struct 'B' has no member 'name'",
+      "typechecker: v12/fixtures/exec/10_03_static_methods_of_union_members_diag/main.able:6:35 typechecker: fn make_it constraint on T is not satisfied: B does not implement Make: the implementation for A | B does not serve its members"
     ]
   }
 }

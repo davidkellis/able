@@ -50,6 +50,34 @@ func (c *Checker) popBlockImportFrame() {
 	}
 }
 
+// bindsBlockName reports whether an import in a block binds name there. As at
+// package level, wildcards come last, and a name that two of them bring with
+// different meanings is bound by neither (spec 13.4).
+func (c *Checker) bindsBlockName(env *Environment, imp *ast.ImportStatement, name string) bool {
+	if !imp.IsWildcard {
+		delete(env.wildcards, name)
+		return true
+	}
+	pkg := joinImportPath(imp.PackagePath)
+	other, taken := env.wildcards[name]
+	switch {
+	case !taken && env.HasInCurrentScope(name):
+		return false
+	case taken && other != pkg && c.wildcardsDisagree != nil && c.wildcardsDisagree(name, other, pkg):
+		delete(env.symbols, name)
+		if c.ambiguousImports == nil {
+			c.ambiguousImports = map[string][]string{}
+		}
+		c.ambiguousImports[name] = []string{other, pkg}
+		return false
+	}
+	if env.wildcards == nil {
+		env.wildcards = map[string]string{}
+	}
+	env.wildcards[name] = pkg
+	return true
+}
+
 // checkBlockImport binds a function- or block-scoped import (§13.4). Its
 // names go into the block's environment; its package's method sets and impls
 // are visible until the block ends.
@@ -66,6 +94,9 @@ func (c *Checker) checkBlockImport(env *Environment, imp *ast.ImportStatement) [
 	bound := NewEnvironment(nil)
 	impls, methods, diags := c.importBinder(bound, imp)
 	bound.ForEach(func(name string, typ Type) {
+		if !c.bindsBlockName(env, imp, name) {
+			return
+		}
 		env.Define(name, typ)
 		if bound.isTypeNamespace(name) {
 			env.typeNamespaces[name] = true

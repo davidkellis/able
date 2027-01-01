@@ -1,0 +1,16 @@
+struct Bad {}
+impl Error for Bad { fn message(self: Self) -> String { "bad number" } }
+fn find(n: i32) -> nil | Error | i32 { Bad {} }
+fn opt(n: i32) -> ?i32 { nil }
+fn save() -> void { print("saved") }
+fn size() -> i32 { 3 }
+fn f<T>(g: () -> T) -> T { g() }
+fn main() -> void {
+  print(find(-1) or { e => print(e.message()); 5 })
+  print(opt(0) or { e => print(e.message()); 5 })
+  save() or { print("could not save") }
+  size() or { 3 }
+  x := 4
+  x or { 5 }
+  f({ => save() }) or { print("x") }
+}

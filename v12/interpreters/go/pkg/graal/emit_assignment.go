@@ -19,7 +19,6 @@ func (g *gen) emitAssign(expr *ast.AssignmentExpression) error {
 		if expr.Operator != ast.AssignmentAssign {
 			return g.fail(expr, "discard assignment cannot declare")
 		}
-		// `_ = task` waits for the task and raises its failure (§12.3.3).
 		typ, err := g.emitExpr(expr.Right)
 		if err != nil {
 			return err
@@ -60,7 +59,7 @@ func (g *gen) emitAssign(expr *ast.AssignmentExpression) error {
 	}
 	b, ok := g.assignmentBinding(expr, id.Name)
 	if !ok {
-		return g.fail(expr, "unknown name %s", id.Name)
+		return g.fail(expr, "%s", unknownName("unknown name "+id.Name, id.Name))
 	}
 	_, err := g.emitBindingAssignment(expr, b, false)
 	return err

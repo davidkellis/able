@@ -48,7 +48,7 @@ fn main() -> void {
       0_i64
     }
     total = total + (receiver.value()!! as i64)
-    sender.value()
+    sender.value()!!
 
     idle := spawn {
       await([left, right, Await.default({ => -1_i64 })]) or { 0_i64 }

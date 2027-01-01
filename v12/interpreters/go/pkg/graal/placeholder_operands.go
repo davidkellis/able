@@ -87,10 +87,6 @@ func mapPlaceholderOperands(expr ast.Expression, operand, branch func(ast.Expres
 	case *ast.OrElseExpression:
 		copied := *n
 		copied.Expression, copied.Handler = operand(n.Expression), block(n.Handler)
-		if scope, ok := nilHandlerScopes[n]; ok {
-			scope.body = block(scope.body)
-			nilHandlerScopes[&copied] = scope
-		}
 		out = &copied
 	case *ast.PropagationExpression:
 		copied := *n

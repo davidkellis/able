@@ -36,7 +36,7 @@ func (c *Checker) widenToExpectedReturn(fn FunctionType, call *ast.FunctionCall,
 		if !c.inferThroughExpectedInterface(fn.Return, expected, trial) {
 			return nil, false
 		}
-	} else if diags := c.inferTypeArguments(fn.Return, expected, trial, nil, -1); len(diags) > 0 {
+	} else if diags := c.inferTypeArguments(fn.Return, matchingMember(fn.Return, expected), trial, nil, -1); len(diags) > 0 {
 		return nil, false
 	}
 	// Arguments fill only what the expected type left unbound. A conflicting

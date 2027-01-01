@@ -40,7 +40,7 @@ func (c *Checker) checkAssignmentValue(env *Environment, expr *ast.AssignmentExp
 
 // dropsAssignedValue reports that no value the assignment stores fits a member
 // of the expected union. The error of a failed index write is no such value: it
-// is dropped as after an assignment in the middle of a body.
+// is the result where the union can hold it and is raised otherwise.
 func (c *Checker) dropsAssignedValue(expr *ast.AssignmentExpression, value, expected Type) bool {
 	if containsUnknownType(value) || !typeHasTypeParameter(value) && c.typeAssignableInExpectedContext(value, expected) {
 		return false

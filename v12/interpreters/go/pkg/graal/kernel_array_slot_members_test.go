@@ -42,7 +42,7 @@ func TestKernelArraySlotDynamicFailures(t *testing.T) {
 func TestKernelArraySlotFutureElements(t *testing.T) {
 	runDynamicArrayTests(t, []dynamicArrayTest{
 		{"future", "", `fn make()->Array(Future i64){[]}`, `h:=spawn do{7_i64};write:=a.write_slot;write(0,h);read:=a.read_slot;saved:Future i64:=read(0);print(saved.value()or{e=>raise e});print(saved.status()match{case Resolved=>true,case _=>false})`, "7\ntrue\n"},
-		{"spawn", "", "", `task:=spawn a.write_slot(do{print("index");-1},do{print("value");9_i64});print(task.value()or{e=>e.message().contains("non-negative")});print(a.read_slot(0))`, "index\nvalue\ntrue\n7\n"},
+		{"spawn", "", "", `task:=spawn a.write_slot(do{print("index");-1},do{print("value");9_i64});print(task.value()or{e=>text:String:=e.message();text.contains("non-negative")});print(a.read_slot(0))`, "index\nvalue\ntrue\n7\n"},
 	})
 }
 

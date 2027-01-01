@@ -1,0 +1,15 @@
+{
+  "description": "unsuffixed numbers inside array and map literals take the type their surroundings need",
+  "expect": {
+    "stdout": [
+      "[i64, i64, i64, i64, i64]",
+      "[i64, f64, i64, i64, i64, i64]",
+      "[i64, f64, i64]",
+      "[i64, i64, i64, f32, i64]",
+      "[i64, i64, i64, u8]",
+      "[i32, i32]",
+      "[i64, i64, i64, i64, i64, f64, i64]"
+    ],
+    "exit": 0
+  }
+}

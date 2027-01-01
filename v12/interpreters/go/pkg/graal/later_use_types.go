@@ -1,6 +1,7 @@
 package graal
 
 import (
+	"slices"
 	"sync"
 
 	"able/interpreter-go/pkg/ast"
@@ -116,6 +117,54 @@ func laterUseTable(result typechecker.CheckResult) map[laterUseKey]ast.TypeExpre
 		delete(table, key)
 	}
 	return table
+}
+
+// openLiteralContext is the type that the first deciding use of id gives the
+// collection literal of unsuffixed numbers that declares it (spec 5.1.2).
+func (g *gen) openLiteralContext(id *ast.Identifier, literal ast.Expression) (valType, bool) {
+	if g.hinted || !openCollection(literal) {
+		return valType{}, false
+	}
+	context, found := g.laterUseContext(id)
+	if !found {
+		if context, found = g.arrayWriteContext(id.Name, literal, g.followingStmts); !found {
+			return valType{}, false
+		}
+	}
+	return context, g.literalTakes(literal, context)
+}
+
+// literalTakes reports whether an array or map literal without a type of its
+// own can have the type want.
+func (g *gen) literalTakes(literal ast.Expression, want valType) bool {
+	if !typechecker.CastTypesLiteral(literal) {
+		return false
+	}
+	typ, err := g.inferReceiverExpected(literal, want)
+	return err == nil && typ.same(want) && g.openLiteralFits(literal, want)
+}
+
+// openLiteralFits reports whether the numbers of an open literal can have the
+// types that want gives them.
+func (g *gen) openLiteralFits(literal ast.Expression, want valType) bool {
+	switch n := literal.(type) {
+	case *ast.ArrayLiteral:
+		return want.elem == nil || !slices.ContainsFunc(n.Elements, func(item ast.Expression) bool { return !g.openLiteralFits(item, *want.elem) })
+	case *ast.MapLiteral:
+		keys, values, _ := typechecker.MapLiteralParts(n)
+		args, ok := g.mapValueArgs(want)
+		for i := range keys {
+			if ok && !(g.openLiteralFits(keys[i], args[0]) && g.openLiteralFits(values[i], args[1])) {
+				return false
+			}
+		}
+		return true
+	}
+	want = valueType(want)
+	if !typechecker.UntypedNumericExpression(literal) || !want.numeric() {
+		return true
+	}
+	return literalAdopts(want, literal) && (!want.integer() || typechecker.LiteralFitsInteger(literal, want.integerName()))
 }
 
 // laterUseContext is the checker's later-use type for the declaration of id,

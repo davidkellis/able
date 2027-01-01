@@ -41,15 +41,15 @@ extern java fn written()->i32 {return ChannelsTest.output.bytes.toByteArray()[0]
 fn main()->void {
  h:=input();other:=input();out:=output()
  print(h==other)
- first:=read(h,2) or {err=>raise err};print(first.len())
- data:=read(h,2) or {err=>raise err};print(data[0]);print(data[1])
+ first:=read(h,2)!!;print(first.len())
+ data:=read(h,2)!!;print(data[0]);print(data[1])
  print(read(h,2)==nil)
- print(write(out,data) or {err=>raise err});print(written());print(data[0])
+ print(write(out,data)!!);print(written());print(data[0])
  print(read(out,1) match {case _:Error=>true,case _=>false})
  print(write(h,data) match {case _:Error=>true,case _=>false})
- close(h) or {err=>raise err}
+ close(h)!!
  print(read(other,1) match {case _:Error=>true,case _=>false})
- close(out) or {err=>raise err}
+ close(out)!!
  print(write(out,data) match {case _:Error=>true,case _=>false})
 }`
 	want := "true\n0\n255\n0\ntrue\n1\n255\n255\ntrue\ntrue\ntrue\ntrue\n"

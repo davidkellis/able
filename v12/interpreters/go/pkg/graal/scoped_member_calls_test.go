@@ -44,7 +44,7 @@ func TestScopedGenericArrayHelpers(t *testing.T) {
  print(a.first()or{0_i64});print(a.last()or{0_i64})
  print(a.get(0)or{0_i64});print(a.get(99)==nil)
  print(a.set(0,13_i64)==void);print(a.get(0)or{0_i64})
- print(a.set(99,1_i64)or{e=>e.message().contains("99")})
+ print(a.set(99,1_i64)or{e=>text:String:=e.message();text.contains("99")})
 }`
 	runScopedSource(t, source, "7\n8\n7\ntrue\ntrue\n13\ntrue\n", false)
 }

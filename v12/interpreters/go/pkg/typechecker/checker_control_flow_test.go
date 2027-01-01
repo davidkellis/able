@@ -245,7 +245,7 @@ func TestOrElseBindsErrorInHandler(t *testing.T) {
 		nil,
 		false,
 	)
-	assign := ast.AssignOp(ast.AssignmentDeclare, ast.TypedP(ast.ID("value"), ast.Nullable(ast.Ty("String"))), ast.Str("ok"))
+	assign := ast.AssignOp(ast.AssignmentDeclare, ast.TypedP(ast.ID("value"), ast.Result(ast.Ty("String"))), ast.Str("ok"))
 	orElse := ast.OrElseBlock(
 		ast.ID("value"),
 		ast.Block(ast.Member(ast.ID("err"), "message")),

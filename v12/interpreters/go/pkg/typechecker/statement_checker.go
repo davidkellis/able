@@ -138,7 +138,7 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			if current, ok := env.bindingTypeOf(ident.Name); ok {
 				expectedType = current
 			}
-			adoptedLiteral = c.adoptLiteralInit(env, ident.Name, typ)
+			adoptedLiteral = c.adoptLiteralInit(env, ident.Name, typ) || c.narrowLocalFromAssignment(env, ident, s.Right, typ)
 		}
 		if !adoptedLiteral {
 			diags = append(diags, c.bindingTypeDiagnostics(s, typ, expectedType, reassignsExistingIdentifier)...)
@@ -204,6 +204,8 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			noted := c.notePendingLocal(env, s, typ, openBefore)
 			if noted {
 				c.pendingLocals[len(c.pendingLocals)-1].reported = hasErrors(rhsDiags)
+			} else if !c.declaresPackageVariable(s) {
+				c.noteOpenLiteralLocal(env, s, typ)
 			}
 			using, usingDiags := c.takeDeferredUsing(noted)
 			diags = append(diags, usingDiags...)

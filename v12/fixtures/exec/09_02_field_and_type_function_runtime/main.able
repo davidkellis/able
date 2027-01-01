@@ -1,0 +1,6 @@
+fn main() -> void {
+  lab := dyn.def_package("lab")!!
+  lab.def("struct Box { size: i32 }\nmethods Box { fn size() -> i32 { 42 } }\nfn all() -> void {\n  b := Box { size: 1 }\n  print(b.size)\n  print(Box.size())\n  size := Box.size\n  print(size())\n}")!!
+  dynimport lab.{all}
+  all()
+}

@@ -1,0 +1,13 @@
+{
+  "description": "an implementation for a union serves the union, not its members",
+  "expect": {
+    "stdout": [
+      "[pet dog, pet dog, pet dog, pet dog, pet cat, PET]",
+      "pet dog",
+      "[number or text, number or text, number or text]",
+      "[box, either, either]",
+      "[pet dog, number or text, either, box]"
+    ],
+    "exit": 0
+  }
+}

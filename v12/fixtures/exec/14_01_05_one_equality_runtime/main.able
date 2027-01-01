@@ -1,0 +1,7 @@
+fn main() -> void {
+  lab := dyn.def_package("lab")!!
+  lab.def("import able.core.interfaces.*\nstruct Bag T { v: T }\nimpl PartialEq (Bag T) for Bag T where T: PartialEq T { fn eq(self: Self, o: Bag T) -> bool { print(\"partial\"); self.v == o.v } }\nimpl Eq for Bag T where T: Eq { fn eq(self: Self, o: Self) -> bool { print(\"eq\"); self.v == o.v } }\nfn equal<T: PartialEq T>(a: T, b: T) -> bool { a.eq(b) }")!!
+  lab.def("fn all() -> void {\n  a := Bag { v: 1 }\n  b := Bag { v: 1 }\n  print([a == b, a.eq(b), equal(a, b), PartialEq.eq(a, b)])\n  x := Bag { v: 1.5 }\n  print([x == x, equal(x, x)])\n  print([\"a\" == \"a\", 'a'.eq('b'), 1.ne(1), equal(true, true)])\n}")!!
+  dynimport lab.{all}
+  all()
+}

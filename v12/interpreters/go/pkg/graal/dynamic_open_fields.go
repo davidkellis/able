@@ -62,10 +62,26 @@ func (g *gen) emitOpenFieldRead(expr *ast.MemberAccessExpression, receiver valTy
 		return valType{}, err
 	}
 	g.captureNativeMemberReceiver(expr)
+	called := g.calledMember == expr && errorMethodName(name)
 	return g.emitKernelOperation(func() (valType, error) {
 		g.a.ldcString(name)
 		g.a.iconst(boolInt(expr.Safe))
+		if called {
+			g.a.invoke(0xb6, fieldValueClass, "errorMethod", methodDesc(append([]valType{stringType(), boolType()}, g.pushErrorMemberTypes()...), fieldValueType()), true)
+			return dynamicValueType(), nil
+		}
 		g.a.invoke(0xb6, fieldValueClass, "field", "(Ljava/lang/String;Z)"+fieldValueType().descriptor(), true)
 		return dynamicValueType(), nil
 	})
+}
+
+// pushErrorMemberTypes pushes the names of the types that ErrorMembers gives
+// the methods of an error and their results.
+func (g *gen) pushErrorMemberTypes() []valType {
+	params := make([]valType, 0, 5)
+	for _, typ := range []valType{callableShapeType(nil, stringType()), callableShapeType(nil, errorCauseType()), errorType(), nilType(), stringType()} {
+		g.a.ldcString(typeIdentity(typ))
+		params = append(params, stringType())
+	}
+	return params
 }

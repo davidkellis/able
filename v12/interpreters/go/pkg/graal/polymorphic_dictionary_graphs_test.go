@@ -23,7 +23,7 @@ func TestCapturedDictionaryMethodSelf(t *testing.T) {
 }
 
 func TestCapturedDictionaryUnionTarget(t *testing.T) {
-	runScopedSource(t, "fn main()->void{p:=dyn.def_package(\"dictionary.graph.union_target\")or{e=>raise e};p.def(\"interface Valued{fn value(self:Self)->i64};struct Item{n:i64};private impl Valued for Item | i64{fn value(self:Self)->i64{self match{case item:Item=>item.n,case n:i64=>n}}};struct Box F{call:F,item:Item};fn factory<T:Valued>(seed:T){Box{item:seed,call:fn<U>(unused:U)->i64{seed.value()}}};fn make(){factory(Item{n:7_i64})}\")or{e=>raise e};dynimport dictionary.graph.union_target.{make};box:=make();print(box.call(7_i64));box.item.n=11_i64;print(box.call(\"other\"));print(box.item.n)}\n", "7\n11\n11\n", true)
+	runScopedSource(t, "fn main()->void{p:=dyn.def_package(\"dictionary.graph.union_target\")or{e=>raise e};p.def(\"interface Valued{fn value(self:Self)->i64};struct Item{n:i64};private impl Valued for Item | i64{fn value(self:Self)->i64{self match{case item:Item=>item.n,case n:i64=>n}}};struct Box F{call:F};fn factory<T:Valued>(seed:T){Box{call:fn<U>(unused:U)->i64{seed.value()}}};item:=Item{n:7_i64};fn change()->void{item.n=11_i64};fn make(){either:Item | i64:=item;factory(either)}\")or{e=>raise e};dynimport dictionary.graph.union_target.{make,change};box:=make();print(box.call(7_i64));change();print(box.call(\"other\"))}\n", "7\n11\n", true)
 }
 
 func TestCapturedDictionaryErrorResult(t *testing.T) {

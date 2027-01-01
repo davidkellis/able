@@ -110,6 +110,7 @@ methods Hidden {
   fn make() -> Self { Thing { value: "static" } }
   private fn secret(self: Self) -> String { self.value }
 }
+fn main() {}
 extern java fn host() -> String { return "host"; }
 `))
 	if err != nil {
@@ -123,7 +124,11 @@ extern java fn host() -> String { return "host"; }
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := hoistBlockImports(module, map[string]*ast.Module{"block_imports.lib": library}); err != nil {
+	scope, err := compilePackage("block_imports.lib", library, "", map[string]*pkgScope{}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := hoistBlockImports(module, map[string]*pkgScope{"block_imports.lib": scope}); err != nil {
 		t.Fatal(err)
 	}
 	if len(module.Imports) != 1 || module.Imports[0].IsWildcard {
@@ -136,7 +141,7 @@ extern java fn host() -> String { return "host"; }
 			t.Fatalf("selector has no fresh alias: %v", selector)
 		}
 	}
-	if got, want := strings.Join(selected, ","), "label,Thing,Choice,Readable,Alias,read,short,host"; got != want {
+	if got, want := strings.Join(selected, ","), "Alias,Choice,Readable,Thing,host,label,read,short"; got != want {
 		t.Fatalf("wildcard selectors: %s, want %s", got, want)
 	}
 }

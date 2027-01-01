@@ -90,15 +90,16 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 				argNode = node
 			}
 		}
-		if untypedFloatArgument(call, i) {
+		if c.waitingArgument(call, i) {
 			continue // Like an integer literal, it waits for what fixes its type.
 		}
 		actual := c.fixedCallArgument(fnType.Params[i], argTypes[i], fixed, fnType.TypeParams)
 		diags = append(diags, c.inferTypeArguments(fnType.Params[i], actual, subst, argNode, i)...)
 	}
 
-	c.inferQualifiedInterfaceArguments(fnType, subst)
+	c.inferBoundArguments(fnType, subst, false)
 	diags = append(diags, c.inferFromExpectedReturn(fnType, call, argTypes[:paramLen], subst, expectedReturn)...)
+	c.inferBoundArguments(fnType, subst, true) // of a subject that waited, `[7, 8]`
 	if widened, ok := c.widenToExpectedReturn(fnType, call, argTypes, fixed, subst, expectedReturn); ok {
 		subst = widened
 	}
@@ -137,8 +138,16 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 				open = append(open, param.Name)
 			}
 		}
+		var arguments []string
+		for _, param := range sourceParams {
+			if bound := subst[param.Name]; bound != nil && len(open) != 0 {
+				arguments = append(arguments, formatType(bound))
+			} else {
+				arguments = append(arguments, "...")
+			}
+		}
 		for i := range inst.Obligations {
-			inst.Obligations[i].open = open
+			inst.Obligations[i].open, inst.Obligations[i].arguments = open, arguments
 			inst.Obligations[i].undetermined = obligationUndetermined(fnType.Obligations[i], fnType.TypeParams, subst)
 			node := ast.Node(call)
 			if argNode, ok := argNodes[inst.Obligations[i].TypeParam]; ok {

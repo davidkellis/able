@@ -1,0 +1,16 @@
+## As 07_01_04_nested_expected_types, in code defined at run time.
+import able.collections.array
+
+fn main() -> void {
+  lab := dyn.def_package("lab") or { e => raise e }
+  lab.def("import able.collections.array\nstruct Box T { v: T }\nstruct Pair A B { a: A, b: B }\nfn box<T>(v: T) -> Box T { Box { v: v } }\nfn same<T>(x: T) -> T { x }\nfn first<T>(x: T) -> ?T { x }\nfn pair<A, B>(a: A, b: B) -> Pair A B { Pair { a: a, b: b } }\nfn wrap<T>(v: T) -> Array T { [v] }\nfn pick<T>(a: T, b: T) -> T { a }\nmethods Box T {\n  fn itself(self: Self) -> Box T { self }\n  fn get(self: Self) -> T { self.v }\n  fn put(self: Self, other: Box T) -> Box T { other }\n}\nfn kind<T>(b: T) -> String {\n  b match {\n    case _: u8 => \"u8\", case _: i32 => \"i32\", case _: i64 => \"i64\",\n    case _: Box u8 => \"Box u8\", case _: Box i32 => \"Box i32\", case _: Box f32 => \"Box f32\",\n    case _: Array u8 => \"Array u8\", case _: Array i32 => \"Array i32\", case _: Array f32 => \"Array f32\",\n    case _ => \"other\"\n  }\n}\n") or { e => raise e }
+  lab.def("fn nested() -> void {\n  a: Box u8 := same(same(box(1)))\n  print(kind(a))\n  b: ?(Box u8) := same(box(1))\n  print(kind(b!!))\n  c: Pair (Box u8) (Array f32) := pair(same(box(1)), same(wrap(2)))\n  print(kind(c.a))\n  print(kind(c.b))\n  d: Box u8 := first(box(1)) or { box(2) }\n  print(kind(d))\n  e: Array (Array u8) := [\"a\", \"b\"].map { x => wrap(1) }\n  print(kind(e[0]!!))\n  f: Box u8 := same(Box { v: 1 })\n  print(kind(f))\n  print(kind(same(box(1)) as Box u8))\n  g: Box u8 := loop { break same(box(1)) }\n  print(kind(g))\n}\n") or { e => raise e }
+  lab.def("fn beside() -> void {\n  n: u8 := 7\n  print(kind(pick(wrap(1), wrap(n))))\n  print(kind(pick(wrap(1), pick(wrap(2), wrap(n)))))\n  print(kind([box(1), box(n)][0]!!))\n  print(kind(if n > 5 { wrap(1) } else { wrap(n) }))\n  print(kind(n + same(1)))\n}\n") or { e => raise e }
+  lab.def("fn receivers() -> void {\n  a: Box u8 := box(1).itself().itself()\n  print(kind(a))\n  b: u8 := box(1).itself().get()\n  print(kind(b))\n  c: u8 := box(1).v\n  print(kind(c))\n  d: Array u8 := [1, 2].map { x => x + 1 }.filter { x => x > 2 }\n  print(kind(d))\n  e: Array f32 := [1, 2].filter { x => x > 1 }\n  print(kind(e))\n  f: Box f32 := 1 |> box |> same\n  print(kind(f))\n}\n") or { e => raise e }
+  lab.def("fn own_types() -> void {\n  print(kind(same(box(1))))\n  print(kind(box(1).itself()))\n  a: Box i32 | String := same(box(1))\n  print(a)\n}\n") or { e => raise e }
+  dynimport lab.{nested, beside, receivers, own_types}
+  nested()
+  beside()
+  receivers()
+  own_types()
+}

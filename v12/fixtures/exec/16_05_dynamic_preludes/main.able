@@ -1,0 +1,7 @@
+fn main() -> void {
+  p := dyn.def_package("lab")!!
+  print(p.def("prelude java { }\nfn f() -> i32 { 1 }") match { case e: Error => e.message(), case _ => "accepted" })
+  print(p.def("prelude crystal { }") match { case e: Error => e.message(), case _ => "accepted" })
+  print(p.def("extern java fn f() -> i32 { return 1; }") match { case e: Error => e.message(), case _ => "accepted" })
+  print(dyn.eval("prelude java { }\n1") match { case e: Error => e.message(), case _ => "accepted" })
+}

@@ -1,0 +1,89 @@
+import able.collections.hash_map
+
+fn same<T>(a: T, b: T) -> T { a }
+fn put<T>(xs: Array T, x: T) -> void { xs.push(x) }
+fn sum(xs: Array i64) -> i64 { xs.fold(0_i64) { a, x => a + x } }
+fn load(fail: bool) -> !(Array i64) { xs: Array i64 := [9]; [xs[if fail { 9 } else { 0 }]!] }
+
+fn kind(value: i32 | i64 | u8 | f32 | f64) -> String {
+  value match {
+    case _: u8 => "u8", case _: i32 => "i32", case _: i64 => "i64", case _: f32 => "f32", case _: f64 => "f64"
+  }
+}
+
+fn siblings(yes: bool, n: i64) -> void {
+  ## Branches, results and entries are siblings; so is what is inside them.
+  a := if yes { [1] } else { [2_i64] }
+  b := 5 match { case 5 => [[1]], case x => [[n]] }
+  c := #{ "a": [1], "b": [2_i64] }
+  d := #{ "a": #{ 1: 1 }, "b": #{ 2: n } }
+  e := [[[1]], [[2_i64]]]
+  f := [[n, 1], [1, 0]]
+  g := [[1], [2.5]]
+  h := load(true) or { [1] }
+  i := load(true)!! rescue { case _ => [1] }
+  j := loop { if yes { break [1] }; break [n] }
+  k := 5 match { case 6 => #{ 6: n }, case x => #{ x: 1 } }
+  print([kind(a[0]!!), kind(b[0]!![0]!!), kind(c["a"]!![0]!!), kind(d["a"]!![1]!!), kind(e[0]!![0]!![0]!!)])
+  print([kind(f[1]!![0]!!), kind(g[0]!![0]!!), kind(h[0]!!), kind(i[0]!!), kind(j[0]!!), kind(k[5]!!)])
+}
+
+fn arguments() -> void {
+  a := same([1], [2_i64])
+  b := same([[1.5]], [[2]])
+  c := same(#{ "a": 1 }, #{ "b": 2_i64 })
+  print([kind(a[0]!!), kind(b[0]!![0]!!), kind(c["a"]!!)])
+}
+
+fn later() -> void {
+  a := [1, 2]
+  a.push(5_i64)
+  b := [1, 2]
+  put(b, 3_i64)
+  c := [1, 2]
+  total := sum(c)
+  d := [1.5, 2]
+  single: f32 := 0.5_f32
+  d.push(single)
+  e := [[1], [2]]
+  e.push([total])
+  f := #{ "a": 1 }
+  f.set("b", 5_i64)
+  g := [1, 2]
+  same(g, [3_i64])
+  h := [1, 2]
+  h[0] = 7_i64
+  i := [1, 2]
+  small: u8 := 3
+  i.push(small)
+  print([kind(a[0]!!), kind(b[0]!!), kind(c[0]!!), kind(d[1]!!), kind(e[0]!![0]!!)])
+  print([kind(f["a"]!!), kind(g[0]!!), kind(h[1]!!), kind(i[0]!!)])
+
+  ## No later use decides, or a number does not fit: the default stays.
+  j := [1, 2]
+  k := [300]
+  k.push(small)
+  print([kind(j[0]!!), kind(k[0]!!)])
+}
+
+fn main() -> void {
+  siblings(true, 3)
+  arguments()
+  later()
+
+  p := dyn.def_package("lab")!!
+  p.def([
+    "import able.collections.hash_map",
+    "fn kind(v) { v match { case _: i32 => \"i32\", case _: i64 => \"i64\", case _: f64 => \"f64\", case _ => \"other\" } }",
+    "fn same<T>(a: T, b: T) -> T { a }",
+    "fn a(yes: bool) { x := if yes { [1] } else { [2_i64] }; kind(x[0]!) }",
+    "fn b() { x := 5 match { case 5 => [[1]], case _ => [[2_i64]] }; kind(x[0]![0]!) }",
+    "fn c() { m := #{ \"a\": [1], \"b\": [2_i64] }; kind(m[\"a\"]![0]!) }",
+    "fn d() { kind(same([1], [2_i64])[0]!) }",
+    "fn e() { n: i64 := 7; kind([[n, 1], [1, 0]][1]![0]!) }",
+    "fn f() { kind([[1], [2.5]][0]![0]!) }",
+    "fn g() { xs := [1, 2]; xs.push(5_i64); kind(xs[0]!) }",
+  ].join("\n"))!!
+  dynimport lab.{a, b, c, d, e, f, g}
+  print([a(true), b(), c(), d(), e(), f(), g()])
+}

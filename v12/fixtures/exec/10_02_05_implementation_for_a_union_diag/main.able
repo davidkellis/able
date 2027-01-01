@@ -1,0 +1,20 @@
+interface Noise for T { fn noise(self: Self) -> String }
+struct Cat {}
+struct Dog {}
+struct Cow {}
+union Pet = Cat | Dog
+union Beast = Cat | Dog | Cow
+impl Noise for Beast { fn noise(self: Self) -> String { "beast" } }
+impl Noise for i32 | String { fn noise(self: Self) -> String { "number or text" } }
+
+fn hear_any<T: Noise>(n: T) -> String { n.noise() }
+
+fn main() -> void {
+  print((Dog {}).noise())
+  print(1.noise())
+  print(hear_any(Dog {}))
+  print(hear_any("text"))
+  noisy: Noise := Dog {}
+  pet: Pet := Dog {}
+  print(pet.noise())
+}

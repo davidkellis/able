@@ -16,12 +16,13 @@ impl Tag for Alpha | Beta {
 }
 fn inspect(value:Tag)->String {value match {case _:Alpha=>"A",case _:Beta=>"B",case _=>"bad"}}
 fn main() {
- first:Tag:=Alpha {};second:Tag:=Beta {}
+ alpha:Alpha | Beta:=Alpha {};beta:Alpha | Beta:=Beta {}
+ first:Tag:=alpha;second:Tag:=beta
  print(first.tag());print(second.tag());print(inspect(first));print(inspect(second))
  changed:=first.flip();print(changed.tag());print(inspect(changed))
- print(first.again().tag());print(Alpha {}.flip().tag());print(Alpha {}.again().tag())
- bound:=Alpha {}.flip;print(bound().tag())
- print(first.echo("captured"));print(Alpha {}.echo(17))
+ print(first.again().tag());print(alpha.flip().tag());print(alpha.again().tag())
+ bound:=alpha.flip;print(bound().tag())
+ print(first.echo("captured"));print(alpha.echo(17))
  check_specificity();check_generic()
  print(private_a().copy().name());print(private_b().copy().name())
 }
@@ -34,13 +35,15 @@ impl Rank for RankAlpha | RankBeta | RankGamma {fn tag(self:Self)->String {"wide
 impl Rank for RankAlpha | RankBeta {fn tag(self:Self)->String {"subset"}}
 impl Rank for RankAlpha {fn tag(self:Self)->String {"exact"}}
 fn check_specificity() {
- a:Rank:=RankAlpha {};b:Rank:=RankBeta {};c:Rank:=RankGamma {}
+ two:RankAlpha | RankBeta:=RankAlpha {};three:RankAlpha | RankBeta | RankGamma:=RankAlpha {}
+ a:Rank:=RankAlpha {};b:Rank:=two;c:Rank:=three
  print(a.tag());print(b.tag());print(c.tag())
- print(RankAlpha {}.tag());print(RankBeta {}.tag());print(RankGamma {}.tag())
+ print(RankAlpha {}.tag());print(two.tag());print(three.tag())
 }
 
 interface Get T {fn get(self:Self)->T}
 struct Box T {value:T}
 struct Other T {value:T}
 impl Get T for (Box T) | (Other T) {fn get(self:Self)->T {self match {case Box {value}=>value,case Other {value}=>value}}}
-fn check_generic() {first:Get i32:=Box i32 {value:7};second:Get i32:=Other i32 {value:9};print(first.get());print(second.get());print(Other String {value:"generic"}.get())}
+fn check_generic() {box:(Box i32) | (Other i32):=Box i32 {value:7};other:(Box i32) | (Other i32):=Other i32 {value:9}
+ first:Get i32:=box;second:Get i32:=other;print(first.get());print(second.get());text:(Box String) | (Other String):=Other String {value:"generic"};print(text.get())}

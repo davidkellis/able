@@ -1,0 +1,16 @@
+import able.core.interfaces.*
+struct A { n: i32 }
+derive Eq for A
+impl PartialEq A for A { fn eq(self: Self, o: A) -> bool { true } }
+struct B { n: i32 }
+impl PartialEq B for B { fn eq(self: Self, o: B) -> bool { true } }
+derive Eq for B
+struct C T { v: T }
+impl<T> Eq for C T { fn eq(self: Self, o: Self) -> bool { true } }
+impl<U: PartialEq U> PartialEq (C U) for C U { fn eq(self: Self, o: Self) -> bool { true } }
+struct D T { v: T }
+impl<T: Eq> Eq for D T { fn eq(self: Self, o: Self) -> bool { true } }
+impl PartialEq (D i32) for D i32 { fn eq(self: Self, o: Self) -> bool { true } }
+impl PartialEq (D f64) for D f64 { fn eq(self: Self, o: Self) -> bool { true } }
+impl PartialEq String for String { fn eq(self: Self, o: Self) -> bool { true } }
+fn main() -> void { print(A { n: 1 } == A { n: 1 }) }

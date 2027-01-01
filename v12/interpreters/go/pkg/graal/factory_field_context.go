@@ -15,7 +15,7 @@ func (g *gen) factoryFieldContext(name string, initializer ast.Expression, follo
 	var direct []valType
 	var constraints []factoryFieldConstraint
 	for _, statement := range following {
-		g.walkFactSyntax(statement, func(node ast.Node) bool {
+		g.walkFlowSyntax(statement, func(node ast.Node) bool {
 			switch value := node.(type) {
 			case *ast.FunctionDefinition, *ast.LambdaExpression, *ast.IteratorLiteral, *ast.SpawnExpression:
 				return false

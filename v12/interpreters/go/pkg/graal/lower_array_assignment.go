@@ -115,6 +115,10 @@ func (g *gen) emitIndexAssignmentStore(target *ast.IndexExpression, value ast.Ex
 	}
 	stored := g.indexStoredRHS[target]
 	g.load(stored.slot, stored.typ)
+	if !wantValue {
+		g.a.invoke(0xb6, obj.class, "set", "(J"+obj.elem.descriptor()+")V", true)
+		return nil
+	}
 	g.a.invoke(0xb6, obj.class, "set_result", "(J"+obj.elem.descriptor()+")L"+outcomeClass+";", true)
-	return g.finishNativeIndexWrite(rhs, target, wantValue)
+	return g.finishNativeIndexWrite(rhs, target)
 }

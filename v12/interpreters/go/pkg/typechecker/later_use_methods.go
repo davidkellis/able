@@ -15,8 +15,9 @@ type receiverSignature struct {
 }
 
 // narrowLocalFromMethodCall narrows a pending receiver from a call's arguments
-// and expected result. again reports that a callback was checked before its
-// parameter types were known, so the call must be checked once more.
+// and expected result. again reports that the call must be checked once more:
+// a callback was checked before its parameter types were known, or the receiver
+// had another type, from unsuffixed numbers alone.
 func (c *Checker) narrowLocalFromMethodCall(env *Environment, member *ast.MemberAccessExpression, args []ast.Expression, argTypes []Type, expectedReturn Type) (again bool) {
 	if member == nil {
 		return false
@@ -25,7 +26,7 @@ func (c *Checker) narrowLocalFromMethodCall(env *Environment, member *ast.Member
 	if !ok || ident == nil {
 		return false
 	}
-	pending, _ := c.pendingLocalRecord(env, ident.Name)
+	pending, before := c.pendingLocalRecord(env, ident.Name)
 	if pending == nil {
 		return false
 	}
@@ -48,8 +49,12 @@ func (c *Checker) narrowLocalFromMethodCall(env *Environment, member *ast.Member
 			return false
 		}
 	}
-	if !c.narrowLocal(pending, ident, substituteType(signature.target, subst), weak) {
+	narrowed := substituteType(signature.target, subst)
+	if !c.narrowLocal(pending, ident, narrowed, weak) {
 		return false
+	}
+	if !c.typeUndetermined(before) && !sameBindingType(before, narrowed) {
+		return true
 	}
 	for i, typ := range argTypes {
 		if fn, ok := typ.(FunctionType); ok && isLambda(args[i]) && typeMentionsUnknown(fn) {

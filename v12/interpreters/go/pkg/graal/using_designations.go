@@ -106,7 +106,7 @@ func (g *gen) designatedValueIn(scope *designationScope, value valType, depth in
 			continue
 		}
 		for _, dictionary := range sortedNamedDictionaries(impl) {
-			if !unionTargetContains(implementationTarget(dictionary), evidence) || !implementationEvidenceAllows(evidence, dictionary) {
+			if !unionTargetServes(implementationTarget(dictionary), evidence) || !implementationEvidenceAllows(evidence, dictionary) {
 				continue
 			}
 			if attached[dictionary.className] || carriesFamily(original, impl) ||

@@ -10,9 +10,9 @@ func TestDynamicNativeArgumentsPreserveNullableFuture(t *testing.T) {
  struct Holder {task:Future i64}
  fn make()->Holder {Holder{task:spawn{gate.receive();7_i64}}}
  fn finish(task:?Future i64)->i64 {
-   handle:Future i64:=task or {err=>raise err}
+   handle:Future i64:=task!!
    print(handle.status() match {case Pending=>"pending",case _=>"wrong"})
-   gate.send(1);handle.value() or {err=>raise err}}`, `
+   gate.send(1);handle.value()!!}`, `
  dynimport index.argument_future.producer.{finish}
  holder:=make();result:=holder?.task;print(finish(result))`)
 	if got := runJar(t, graalJava(t), compileJar(t, "native_argument_future.able", source)); got != "pending\n7\n" {
@@ -27,7 +27,7 @@ func TestDynamicNativeArgumentsObserveFuturesForRequiredOutcomes(t *testing.T) {
  fn result()->i64 {7_i64}
  fn make()->Holder {Holder{task:spawn result()}}
  fn optional(value:?i64)->i64 {value or {0_i64}}
- fn result_value(value:!i64)->i64 {value or {err=>raise err}}`, `
+ fn result_value(value:!i64)->i64 {value!!}`, `
  dynimport index.argument_future_outcome.producer.{optional,result_value}
  holder:=make();print(optional(holder.task.value()!!));print(result_value(holder.task.value()))`)
 	if got := runJar(t, graalJava(t), compileJar(t, "native_argument_future_outcome.able", source)); got != "7\n7\n" {
@@ -44,9 +44,9 @@ func TestDynamicNativeArgumentsRetainInnerFutureHandles(t *testing.T) {
  fn inner()->Future i64 {spawn{gate.receive();7_i64}}
  fn make()->Holder {Holder{task:spawn inner()}}
  fn finish(task:?Future i64)->i64 {
-   handle:Future i64:=task or {err=>raise err}
+   handle:Future i64:=task!!
    print(handle.status() match {case Pending=>"pending",case _=>"wrong"})
-   gate.send(1);handle.value() or {err=>raise err}}`, `
+   gate.send(1);handle.value()!!}`, `
  dynimport index.argument_nested_future.producer.{finish}
  holder:=make();print(finish(holder.task.value()!!))`)
 	if got := runJar(t, graalJava(t), compileJar(t, "native_argument_nested_future.able", source)); got != "pending\n7\n" {
@@ -61,7 +61,7 @@ func TestDynamicNativeArgumentsPreserveNominalArrayAndCallableAliases(t *testing
  struct Holder {box:Box,items:Array i64,callback:i64->i64}
  fn make()->Holder {Holder{box:Box{value:9_i64},items:[5_i64],callback:fn(n:i64)->i64{n+3_i64}}}
  fn update(box:Box,items:Array i64,callback:i64->i64)->i64 {
-   box.value+=1_i64;items[0]+=2_i64;callback(box.value+(items[0] or {err=>raise err}))}`, `
+   box.value+=1_i64;items[0]+=2_i64;callback(box.value+(items[0]!!))}`, `
  dynimport index.argument_aliases.producer.{update}
  holder:=make();print(update(holder.box,holder.items,holder.callback))
  print(holder.box.value);print(holder.items[0])`)
@@ -125,7 +125,7 @@ func TestDynamicNativeArgumentsAcceptStaticArrayAndCallback(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
 	source := `fn main() {
  p:=dyn.def_package("argument.static_values")!
- p.def("fn update(values:Array i64,callback:i64->i64)->i64 {values[0]+=1_i64;callback(values[0] or {err=>raise err})}")!
+ p.def("fn update(values:Array i64,callback:i64->i64)->i64 {values[0]+=1_i64;callback(values[0]!!)}")!
  dynimport argument.static_values.{update}
  values: Array i64:=[3_i64]
  callback:=fn(n:i64)->i64 {n+4_i64}
@@ -141,7 +141,7 @@ func TestDynamicNativeArgumentsPreserveStaticFutureHandle(t *testing.T) {
 	source := `import able.kernel.{Channel}
 fn main() {
  p:=dyn.def_package("argument.static_future")!
- p.def("fn finish(task:?Future i64,release:()->void)->i64 {handle:Future i64:=task or {err=>raise err};print(handle.status() match {case Pending=>\"pending\",case _=>\"wrong\"});release();handle.value() or {err=>raise err}}")!
+ p.def("fn finish(task:?Future i64,release:()->void)->i64 {handle:Future i64:=task!!;print(handle.status() match {case Pending=>\"pending\",case _=>\"wrong\"});release();handle.value()!!}")!
  dynimport argument.static_future.{finish}
  gate:Channel i32:=Channel.new(0)
  task:Future i64:=spawn{gate.receive();7_i64}
@@ -245,10 +245,10 @@ func TestDynamicNativeArgumentsRelinkOnReplacement(t *testing.T) {
  fn consume(value:?i64)->i64 {(value or {0_i64})+1_i64}`, `
  dynimport index.argument_replace.producer.{consume}
  holder:=make();print(consume(holder.value))
- p:=dyn.package("index.argument_replace.producer") or {err=>raise err}
- p.def("fn consume(value:String)->i64 {99_i64}") or {err=>raise err}
+ p:=dyn.package("index.argument_replace.producer")!!
+ p.def("fn consume(value:String)->i64 {99_i64}")!!
  do {print(consume(holder.value))} rescue {case _:Error=>print("replacement rejected")}
- p.def("fn consume(value:?i64)->i64 {(value or {0_i64})+2_i64}") or {err=>raise err}
+ p.def("fn consume(value:?i64)->i64 {(value or {0_i64})+2_i64}")!!
  print(consume(holder.value))`)
 	if got := runJar(t, graalJava(t), compileJar(t, "native_argument_replace.able", source)); got != "8\nreplacement rejected\n9\n" {
 		t.Fatalf("argument decoder replacement: %q", got)

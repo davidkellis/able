@@ -1,0 +1,15 @@
+{
+  "description": "statements may not drop a possible error",
+  "expect": {
+    "stdout": [
+      "handled full",
+      "raised full",
+      "returned full",
+      "task full",
+      "[2, 2]",
+      "stopped: full",
+      "full"
+    ],
+    "exit": 0
+  }
+}

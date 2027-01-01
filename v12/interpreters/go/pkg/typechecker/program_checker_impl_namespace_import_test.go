@@ -44,7 +44,7 @@ func TestProgramCheckerAllowsNamedImplementationImportRename(t *testing.T) {
 	}
 }
 
-func TestProgramCheckerRejectsWildcardNamedImplementationImportBindingCollision(t *testing.T) {
+func TestProgramCheckerAllowsUnusedWildcardNamedImplementationOfOneName(t *testing.T) {
 	first := namedImplementationExportModule("first", "Fancy", false)
 	second := namedImplementationExportModule("second", "Fancy", false)
 	app := annotatedModule("app", ast.Mod(nil, []*ast.ImportStatement{
@@ -56,11 +56,8 @@ func TestProgramCheckerRejectsWildcardNamedImplementationImportBindingCollision(
 	if err != nil {
 		t.Fatalf("Check returned error: %v", err)
 	}
-	if len(result.Diagnostics) != 1 {
-		t.Fatalf("expected one wildcard collision diagnostic, got %v", result.Diagnostics)
-	}
-	if got, want := result.Diagnostics[0].Diagnostic.Message, "typechecker: named implementation binding 'Fancy' conflicts with an existing import; use a selector alias"; got != want {
-		t.Fatalf("unexpected diagnostic %q, want %q", got, want)
+	if len(result.Diagnostics) != 0 {
+		t.Fatalf("two wildcard imports may bring one name (spec 13.4), got %v", result.Diagnostics)
 	}
 }
 

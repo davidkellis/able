@@ -1,0 +1,21 @@
+struct Box T { v: T }
+fn r() -> !DivMod i64 { 9 /% 4 }
+fn pick2(b: bool) -> DivMod i16 { if b { 9 /% 4 } else { -7 /% -2 } }
+fn main() -> void {
+  print(r()!!.quotient)
+  print(pick2(false).quotient)
+  b: Box (DivMod u8) := Box { v: 9 /% 4 }
+  print(b.v.remainder)
+  big: () -> DivMod u64 := { => 18_446_744_073_709_551_615 /% 2 }
+  print(big().quotient)
+  xs: Array (DivMod i64) := [9 /% 4]
+  print(xs[0]!!.quotient)
+  o: ?DivMod i64 := (4 + 5) /% 4
+  print(o!!.quotient)
+  n: i64 := 100_000_000_000
+  print((n /% 7).quotient)
+  p := dyn.def_package("lab")!!
+  p.def("fn f() -> i64 { d: DivMod i64 := 9_000_000_000 /% 4; d.quotient }\nfn g() -> DivMod u8 { 255 /% 2 }")!!
+  dynimport lab.{f, g}
+  print(f()); print(g())
+}

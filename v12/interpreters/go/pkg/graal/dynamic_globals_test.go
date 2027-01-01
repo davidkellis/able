@@ -98,7 +98,7 @@ func TestDynamicGlobalScalarAndCompositeTypes(t *testing.T) {
 	source := `fn main() {
   p:=dyn.def_package("globals.types")!
   p.def("flag:=false;text:=\"old\";fraction:=1.25_f32;wide:=18446744073709551615_u64;letter:char:='λ';items:=[7_i64,11_i64];maybe:?i64:=nil;result:!i64:=17_i64;task:Future i64:=spawn {19_i64};union Choice=i64|String;choice:Choice:=\"union\"")!
-  p.def("fn show()->void {print(flag);print(text);print(fraction);print(wide);print(letter);print(items[0] or {err=>raise err});print(maybe==nil);print(result or {err=>raise err});print(task.value() or {err=>raise err});choice match {case s:String=>print(s),case _=>print(\"wrong\")}}")!
+  p.def("fn show()->void {print(flag);print(text);print(fraction);print(wide);print(letter);print(items[0]!!);print(maybe==nil);print(result!!);print(task.value()!!);choice match {case s:String=>print(s),case _=>print(\"wrong\")}}")!
   dynimport globals.types.{show}
   show()
   p.def("flag=true;text=\"new\";fraction=2.5_f32;items[0]=23_i64;maybe=29_i64")!
@@ -135,7 +135,7 @@ func TestDynamicGlobalUpdatesSynchronizeThroughFutures(t *testing.T) {
   p.def("fn write(n:i64)->i64 {value=n}")!
   dynimport globals.tasks.{read,write}
   task:=spawn {write(23_i64)}
-  print(task.value() or {err=>raise err});print(read())
+  print(task.value()!!);print(read())
   p.def("fn add(n:i64)->i64 {value+=n;value}")!
   dynimport globals.tasks.{add}
   next:=spawn {add(11_i64)}

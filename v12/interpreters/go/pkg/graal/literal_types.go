@@ -34,7 +34,16 @@ func (g *gen) checkedLiteralType(name string) (valType, bool) {
 		return valType{}, false
 	}
 	id, ok := declaration.Left.(*ast.Identifier)
-	if !ok || id.Span().Start.Line == 0 {
+	if !ok {
+		return valType{}, false
+	}
+	return g.checkedNameType(id)
+}
+
+// checkedNameType is the checker's type for the name that id declares, where it
+// noted one.
+func (g *gen) checkedNameType(id *ast.Identifier) (valType, bool) {
+	if id.Span().Start.Line == 0 {
 		return valType{}, false
 	}
 	if checkedLaterUse.literals == nil && checkedLaterUse.loadLiterals != nil {

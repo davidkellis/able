@@ -1,0 +1,56 @@
+import able.std
+struct Bad { n: i32 }
+impl Error for Bad { fn message(self: Self) -> String { `bad ${self.n}` } }
+struct Worse {}
+impl Error for Worse { fn message(self: Self) -> String { "worse" } }
+fn find(n: i32) -> nil | Error | i32 {
+  if n > 0 { return n }
+  if n == 0 { return nil }
+  Bad { n: n }
+}
+fn only(n: i32) -> !i32 { if n > 0 { n } else { Bad { n: n } } }
+fn opt(n: i32) -> ?i32 { if n > 0 { n } else { nil } }
+fn two(n: i32) -> Bad | Worse | i32 { if n > 0 { n } elsif n == 0 { Worse {} } else { Bad { n: n } } }
+fn nope() -> !void { Bad { n: 9 } }
+fn describe(e: ?Error) -> String { e match { case nil => "nil", case x: Error => x.message() } }
+fn generic<T>(f: () -> T, d: T) -> T { f() or { d } }
+fn plain<T>(f: () -> !T, d: T) -> T { f() or { e => print(e.message()); d } }
+fn bare<T>(f: () -> T, d: T) -> T { f() or { e => print(describe(e)); d } }
+fn maybe<T>(f: () -> ?T, d: T) -> T { f() or { e => print(describe(e)); d } }
+fn generics() -> void {
+  print(plain({ => only(1) }, 4)); print(plain({ => only(-1) }, 4))
+  print(plain<?i32>({ => find(0) }, 4)); print(plain<?i32>({ => find(-1) }, 4))
+  print(bare({ => 3 }, 4)); print(bare<?i32>({ => opt(0) }, 4)); print(bare<!i32>({ => only(0) }, 4)); print(bare<nil | Error | i32>({ => find(0) }, 4))
+  print(maybe({ => opt(0) }, 4))
+}
+fn main() -> void {
+  generics()
+  for n in [1, 0, -1] {
+    print(find(n) or { e => print(describe(e)); 5 })
+    print(find(n) or { e => e match { case nil => 6, case b: Bad => b.n, case _ => 7 } })
+    print(opt(n) or { e => print(e == nil); 8 })
+    print(only(n) or { e => print(e.message()); 9 })
+    print(two(n) or { e => print(e.message()); 10 })
+    print(find(n) or { e => f := { => describe(e) }; print(f()); 11 })
+    print(find(n) or { e => t := spawn describe(e); print(t.value()); 12 })
+  }
+  nope() or { e => print(e.message()) }
+  print(generic({ => 3 }, 4))
+  p := dyn.def_package("lab")!!
+  p.def([
+   "struct Bad { n: i32 }", "impl Error for Bad { fn message(self: Self) -> String { \"dyn bad\" } }",
+   "fn find(n: i32) -> nil | Error | i32 { if n > 0 { return n }; if n == 0 { return nil }; Bad { n: n } }",
+   "fn open(n) { if n > 0 { return n }; if n == 0 { return nil }; Bad { n: n } }",
+   "fn a(n: i32) { find(n) or { e => e match { case nil => \"nil!\", case b: Bad => b.message(), case _ => \"other\" } } }",
+   "fn b(n) { open(n) or { e => e match { case nil => \"nil!\", case b: Bad => b.message(), case _ => \"other\" } } }",
+   "fn c(n) { open(n) or { e => e.message() } }",
+   "fn d(x) { x or { e => \"failed\" } }"
+  ].join("\n"))!!
+  dynimport lab.{a, b, c, d, open}
+  for n in [1, 0, -1] { print(`${a(n)} ${b(n)} ${d(n)}`) }
+  print(d(nil)); print(c(-1))
+  print(open(-1) or { e => e match { case nil => "nil", case x: Error => x.message() } })
+  print(open(0) or { e => e == nil })
+  print(open(-1) or { e => describe(e) })
+  print(do { c(0) } rescue { case e: Error => e.message() })
+}

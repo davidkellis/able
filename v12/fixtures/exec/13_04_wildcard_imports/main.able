@@ -1,0 +1,40 @@
+## Two wildcard imports may bring the same names; what is imported by name, or
+## declared here, comes first.
+import able.std
+import wild.red.*
+import wild.all.*                       ## the same definitions along another path
+import wild.blue.*
+import wild.blue.{paint, Tint, Id, Glow}
+
+limit := 3
+impl Glow for i32 { fn glow(self: Self) -> String { `glow ${self}` } }
+
+fn in_blocks(paint: i32) -> void {
+  print(paint)
+  if true {
+    import wild.red.*
+    print(paint())
+    print(limit)
+    import wild.blue.{paint}
+    print(paint())
+  }
+  if true {
+    limit := 5
+    import wild.all.*
+    print(`${limit} ${only_red()}`)
+  }
+}
+
+fn main() -> void {
+  print(only_red())
+  print(paint())
+  print(Tint { b: "a blue tint" }.b)
+  id: Id := "an id"
+  print(`${id} ${limit} ${secret_of()}`)
+  print(1.glow())
+  print(Tone { t: 1 } |> mix)
+  in_blocks(4)
+  print(dyn.eval("import wild.red.*\nimport wild.blue.*\npaint()") match { case e: Error => e.message(), case v => v })
+  print(dyn.eval("import wild.red.*\nimport wild.blue.*\nonly_red()"))
+  print(dyn.eval("import wild.red.*\nimport wild.blue.{paint}\n`${only_red()} ${paint()}`"))
+}

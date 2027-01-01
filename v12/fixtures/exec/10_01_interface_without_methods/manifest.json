@@ -1,0 +1,17 @@
+{
+  "description": "An interface without methods as bound, base and type",
+  "expect": {
+    "stdout": [
+      "A { n: 3 }",
+      "[commutes, commutes, commutes, commutes, tagged]",
+      "true",
+      "value",
+      "4",
+      "commutes",
+      "safe",
+      "safe",
+      "T: L does not implement Safe"
+    ],
+    "exit": 0
+  }
+}

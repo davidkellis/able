@@ -120,7 +120,7 @@ func TestDynamicLocalOutcomeResultsInsideRescue(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			body, _ := json.Marshal(`struct Fault{};impl Error for Fault{fn message(self:Self)->String{"fault"};fn cause(self:Self)->?Error{nil}}
  fn f()->` + tc.ret + `{` + tc.value + `};fn bad()->` + tc.ret + `{raise Fault{}}
- fn run()->void{do{f()} rescue{case _=>print("bad")};do{bad()} rescue{case err:Error=>print(err.message())};print("ok")}`)
+ fn run()->void{do{f() or{}} rescue{case _=>print("bad")};do{bad() or{}} rescue{case err:Error=>print(err.message())};print("ok")}`)
 			source := fmt.Sprintf(`fn main(){p:=dyn.def_package("local.rescue.%s")!;p.def(%s)!;dynimport local.rescue.%s.{run};run()}`, tc.name, body, tc.name)
 			if got := runJar(t, graalJava(t), compileJar(t, "local_rescue.able", source)); got != "fault\nok\n" {
 				t.Fatalf("rescued local outcome: %q", got)

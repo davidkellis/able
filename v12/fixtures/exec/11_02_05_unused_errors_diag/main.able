@@ -1,0 +1,42 @@
+import able.collections.array.*
+
+struct Full {}
+impl Error for Full {
+  fn message(self: Self) -> String { "full" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn save(n: i64) -> !void { if n > 1 { return Full {} } }
+fn count(n: i64) -> i64 | Full { if n > 1 { Full {} } else { n } }
+fn each(xs: Array i64, visit: i64 -> void) -> void { for x in xs { visit(x) } }
+
+struct Store { items: Array i64 }
+methods Store {
+  fn #put(n: i64) -> !void { #items.set(0, n) }
+}
+
+## The last expression of a `-> void` body is not used either.
+fn last(store: Store) -> void { store.put(1) }
+
+## An omitted result type is `!void` here, so the caller has to look at it.
+fn first(xs: Array i64, n: i64) { xs[0] = n }
+
+fn main() -> void {
+  xs := [1, 2]
+  save(1)
+  count(1)
+  xs[0]
+  first(xs, 3)
+  if xs.len() > 1 { save(2) } else { print("short") }
+  xs.len() match {
+    case 2 => save(2),
+    case _ => print("other")
+  }
+  while xs.len() < 2 { save(2) }
+  for x in xs { save(x) }
+  do { save(2) } ensure { save(1) }
+  each(xs) { x => save(x) }
+  task := spawn { save(2)! }
+  task.value()
+  save(3)
+}

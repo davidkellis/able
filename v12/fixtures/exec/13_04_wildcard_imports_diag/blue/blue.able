@@ -1,0 +1,11 @@
+fn paint() -> String { "blue" }
+struct Tint { b: String }
+struct Tone { t: i32 }
+interface Glow for T { fn glow(self: Self) -> String }
+type Id = String
+limit := 2
+union Shade = Tint | nil
+private secret := 2
+methods Tone { fn mix(self: Self) -> String { "blue mix" } }
+Loud = impl Glow for i32 { fn glow(self: Self) -> String { "loud blue" } }
+fn secret_of() -> i32 { secret }

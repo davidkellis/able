@@ -109,8 +109,8 @@ fn main() -> void {
   print(thing.label())
   print(solo.label())
 
-  value_i32 := 3
-  value_f64 := 3.5
+  value_i32: i32 | f32 := 3
+  value_f64: i32 | f32 | f64 := 3.5
   print(value_i32.label())
   print(value_f64.label())
 
