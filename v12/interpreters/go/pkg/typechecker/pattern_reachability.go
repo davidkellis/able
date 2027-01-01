@@ -135,8 +135,9 @@ func (c *Checker) coveredUnion(env *Environment, pattern ast.Pattern, subject Ty
 	}
 	members, _ := c.patternCoverageComponents(union)
 	for _, member := range members {
-		if iface, _, ok := interfaceFromType(member); ok && iface.InterfaceName == "Error" {
-			return nil // `!T` has nothing of its own: its success is no Error
+		switch normalizeSpecialType(unwrapPatternCoverageAlias(member)).(type) {
+		case nil, UnknownType, TypeParameterType:
+			return nil // `Source | T`: what T is, and implements, shows at the use
 		}
 	}
 	return members

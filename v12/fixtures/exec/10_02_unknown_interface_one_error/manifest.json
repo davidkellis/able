@@ -2,7 +2,7 @@
   "description": "an interface that is not imported gives one error, none about its type arguments",
   "expect": {
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/10_02_unknown_interface_one_error/main.able:4:1 typechecker: impl references unknown interface 'Apply'",
+      "typechecker: v12/fixtures/exec/10_02_unknown_interface_one_error/main.able:4:1 typechecker: impl references unknown interface 'Apply'; write `import able.core.interfaces.{Apply}`",
       "typechecker: v12/fixtures/exec/10_02_unknown_interface_one_error/main.able:6:1 typechecker: impl references unknown interface 'Missing'"
     ]
   }

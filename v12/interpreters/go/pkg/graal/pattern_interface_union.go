@@ -79,3 +79,15 @@ func (g *gen) emitStaticInterfacePattern(p *ast.TypedPattern, subject, target va
 	}
 	return err
 }
+
+// unionImplementsWhole reports a union with an implementation of its own. One
+// made from those of its members is no reason to take the value whole: it is
+// itself written as a match over the members.
+func (g *gen) unionImplementsWhole(union, iface valType) bool {
+	layout := allIfaces[iface.class]
+	if layout == nil || !typeImplementsClass(union, iface.class, g.structs) {
+		return false
+	}
+	selected, err := selectTypeInterfaceImplementation(union, layout, g.structs)
+	return err == nil && !followsMembers(selected)
+}

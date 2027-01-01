@@ -617,7 +617,7 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 		if typ.same(errorType()) && valueError(expect, g.structs) {
 			return g.emitErrorPattern(p, expect, next, load)
 		}
-		if expect.kind == kindUnion && typ.kind == kindInterface && typ.class != errorClass && typeImplementsClass(expect, typ.class, g.structs) {
+		if expect.kind == kindUnion && typ.kind == kindInterface && typ.class != errorClass && g.unionImplementsWhole(expect, typ) {
 			return g.emitStaticInterfacePattern(p, expect, typ, next, load)
 		}
 		if expect.kind == kindUnion {
