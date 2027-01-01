@@ -195,11 +195,13 @@ public final class Diagnostics {
     }
 
     // Able's Error compiles to able.prog.Error or able.prog.I_<package>_Error.
+    // The full name is not written out: the jar of a program holds every class
+    // that its code names so, here the support for run-time code with it.
     private static boolean isError(Class<?> type) {
         for (Class<?> current = type; current != null; current = current.getSuperclass()) {
             for (Class<?> face : current.getInterfaces()) {
-                String name = face.getName();
-                if (name.equals("able.prog.Error") || name.endsWith("_Error") || isError(face)) return true;
+                String name = face.getSimpleName();
+                if (face.getPackageName().equals("able.prog") && (name.equals("Error") || name.endsWith("_Error")) || isError(face)) return true;
             }
         }
         return false;
