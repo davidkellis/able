@@ -2457,7 +2457,10 @@ type MutexHandle = i64
   - `nil`: `nil`
   - Arrays: `[el1, el2, el3]` with recursive formatting of elements
   - Structs: if the struct implements `Display` (has `to_string() -> string`), call it; otherwise `Name { field1: val1, field2: val2 }` with the fields in the order of their declaration
-  - A struct or array reached again while its own default text is being built (`n.next = n`) is written as `Name { ... }` or `[...]` there
+  - A struct or array inside its own default text is written as a number there, `#1`, and its text begins with that number: after `n.next = n`, `print(n)` gives
+    `Node #1 { name: a, next: #1 }`, and an array that holds itself `#1 [1, #1]`. Only such values have a number, in the order in which they are first printed within one
+    text. A value that merely occurs twice is written out twice. The same holds wherever default text is made: interpolation, `to_string` of an array, and code compiled at run time. A `to_string` of one's own
+    is not default text: a cycle through it alone does not end
   - Errors: the error message string
   - Functions/interfaces: `<function>`, `<interface Name>`, etc.
 - `same(a: T, b: T) -> bool` — identity: whether both operands are the same object (§14.1.5).

@@ -1,11 +1,13 @@
-## A value that contains itself has a finite default text: the place where it
-## comes up again holds `Name { ... }` or `[...]`. A value that merely occurs
-## twice is written out twice.
+## A value inside its own default text is written as a number, `#1`. The numbers
+## count through one text, in the order in which the values are first printed. A
+## value that merely occurs twice is written out twice.
 import able.collections.linked_list.{LinkedList}
 
 struct Node { v: i32, next: ?Node }
 struct Tree { children: Array Tree }
 struct Pair { a: Node, b: Node }
+struct Person { name: String, friends: Array Person }
+union Json = String | i32 | Array Json
 
 ## A cycle through a type with its own Display.
 struct Owner { pet: ?Pet }
@@ -46,6 +48,23 @@ fn main() -> void {
   tree.children.push(Tree { children: [] })
   print(tree)
   print(tree.children)
+
+  ## Two circles through one value, two separate circles, and none.
+  ann := Person { name: "Ann", friends: [] }
+  bob := Person { name: "Bob", friends: [ann] }
+  cleo := Person { name: "Cleo", friends: [] }
+  ann.friends.push(bob)
+  bob.friends.push(bob)
+  cleo.friends.push(cleo)
+  print(ann)
+  print([cleo, Person { name: "Dan", friends: [] }, bob, cleo])
+  print(`${cleo} and ${bob}`)
+
+  json: Array Json := ["x", 1]
+  json.push(json)
+  json.push(["y"])
+  print(json)
+  print(json.to_string())
 
   owner := Owner { pet: nil }
   owner.pet = Pet { owner: owner }

@@ -19,8 +19,8 @@
       "25c in all",
       "[Plain { x: 1 }]",
       "Route { name: r, stops: [(1, 2), (3, 4)] }",
-      "Node { name: a, next: [Node { ... }] }",
-      "[Node { name: a, next: [...] }]",
+      "Node #1 { name: a, next: [#1] }",
+      "#1 [Node { name: a, next: #1 }]",
       "[1, 2]",
       "[[a], [b, c]]"
     ],

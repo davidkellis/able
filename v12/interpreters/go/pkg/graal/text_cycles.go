@@ -1,38 +1,45 @@
 package graal
 
+import "unicode/utf16"
+
 const textCyclesClass = "able/prog/TextCycles"
 
 // emitGuardedText emits the default text of a struct or array held in a local.
-// A value reached again while its own text is being built has the text `again`,
-// so a value that contains itself has a finite text (spec 6.12.0). Types whose
-// values cannot contain themselves need no check.
-func (g *gen) emitGuardedText(typ valType, value int, again string, body func() error) error {
-	if !g.mayContainItself(typ) {
+// A value inside its own text is written as its number there, so a value that
+// contains itself has a finite text (spec 6.12.0). Types whose values hold no
+// value that could contain itself need no check.
+func (g *gen) emitGuardedText(typ valType, value int, body func() error) error {
+	if !g.mayHoldCircle(typ) {
 		return body()
 	}
 	locals := append([]vinfo(nil), g.a.locals...)
-	first, start, handler, done := g.fresh("text_first"), g.fresh("text_start"), g.fresh("text_failed"), g.fresh("text_done")
-	call := func(name, result string) {
-		g.load(value, typ)
-		g.a.invoke(0xb8, textCyclesClass, name, "(Ljava/lang/Object;)"+result, false)
-	}
-	call("enter", "Z")
-	g.a.ifBranch(0x9a, first)
-	g.a.ldcString(again)
+	first, start, end, handler, done := g.fresh("text_first"), g.fresh("text_start"), g.fresh("text_end"), g.fresh("text_failed"), g.fresh("text_done")
+	g.load(value, typ)
+	g.a.invoke(0xb8, textCyclesClass, "enter", "(Ljava/lang/Object;)Ljava/lang/String;", false)
+	g.a.dup()
+	g.a.ifNull(first)
 	g.a.areturn()
-	g.a.setStack(nil)
+	g.a.setStack([]vinfo{stringType().vinfo()})
 	g.a.label(first)
+	g.a.popCat1()
 	g.a.label(start)
 	if err := body(); err != nil {
 		return err
 	}
+	g.a.label(end)
 	g.a.locals = append([]vinfo(nil), locals...)
-	call("leave", "V")
-	g.a.gotoLabel(done)
+	g.load(value, typ)
+	g.a.iconst(g.numberPosition(typ))
+	g.a.invoke(0xb8, textCyclesClass, "leave", "(Ljava/lang/String;Ljava/lang/Object;I)Ljava/lang/String;", false)
+	g.a.dup()
+	g.a.ifNonNull(done)
+	g.a.popCat1()
+	g.a.gotoLabel(start)
 	g.a.setStack([]vinfo{{kind: vtObject, class: "java/lang/Throwable"}})
 	g.a.label(handler)
-	g.a.catchRange(start, handler, handler, "java/lang/Throwable")
-	call("leave", "V")
+	g.a.catchRange(start, end, handler, "java/lang/Throwable")
+	g.load(value, typ)
+	g.a.invoke(0xb8, textCyclesClass, "fail", "(Ljava/lang/Object;)V", false)
 	g.a.athrow()
 	g.a.setStack([]vinfo{stringType().vinfo()})
 	g.a.label(done)
@@ -64,56 +71,51 @@ func (g *gen) emitForeignText(typ valType, value int, standard func() error) err
 	return nil
 }
 
-// repeatedText stands for a value inside its own text.
-func (g *gen) repeatedText(typ valType) string {
-	if typ.kind == kindArray {
-		return "[...]"
+// numberPosition is where the number of a value stands in its text:
+// `Node #1 { next: #1 }` and `#1 [#1]`.
+func (g *gen) numberPosition(typ valType) int {
+	if layout := g.layoutByClass(typ.class); typ.kind == kindStruct && layout != nil {
+		return len(utf16.Encode([]rune(lexicalSourceName(layout.name)))) + 1
 	}
-	if layout := g.layoutByClass(typ.class); layout != nil {
-		return lexicalSourceName(layout.name) + " { ... }"
-	}
-	return "..."
+	return 0
 }
 
-// mayContainItself reports a struct or array type whose values can be reached
-// from themselves through fields and elements. An interface or open value can
-// hold any value.
-func (g *gen) mayContainItself(root valType) bool {
-	seen := map[string]bool{}
-	var reaches func(valType) bool
-	inside := func(typ valType) bool {
-		if typ.kind == kindArray {
-			return typ.elem != nil && reaches(*typ.elem)
-		}
-		layout := g.layoutByClass(typ.class)
-		if layout == nil {
-			return false
-		}
-		for _, field := range layout.fields {
-			if reaches(field.typ) {
-				return true
-			}
-		}
-		return false
-	}
-	reaches = func(typ valType) bool {
+// mayHoldCircle reports a struct or array type from which a value can be
+// reached that contains itself: a type that fields and elements lead back to,
+// or an interface or open value, which can hold any value. The numbers count
+// through the whole text, so it begins with the outermost such value.
+func (g *gen) mayHoldCircle(root valType) bool {
+	open, done := map[string]bool{}, map[string]bool{}
+	var circular func(valType) bool
+	circular = func(typ valType) bool {
 		for _, one := range patternAlternatives(typ) {
 			switch one.kind {
 			case kindInterface, kindFieldValue:
 				return true
 			case kindStruct, kindArray:
-				if one.kind == root.kind && one.class == root.class {
+				key := typeIdentity(one)
+				if open[key] {
 					return true
 				}
-				if key := typeIdentity(one); !seen[key] {
-					seen[key] = true
-					if inside(one) {
+				if done[key] {
+					continue
+				}
+				open[key], done[key] = true, true
+				if one.kind == kindArray {
+					if one.elem != nil && circular(*one.elem) {
 						return true
 					}
+				} else if layout := g.layoutByClass(one.class); layout != nil {
+					for _, field := range layout.fields {
+						if circular(field.typ) {
+							return true
+						}
+					}
 				}
+				delete(open, key)
 			}
 		}
 		return false
 	}
-	return inside(root)
+	return circular(root)
 }
