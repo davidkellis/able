@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
 )
 
 type callableCandidate struct {
@@ -188,7 +189,11 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 	if len(site) != 0 {
 		g.staticSite = site[0]
 	}
-	prepared, err := g.prepareGenericMember(value, name, args, explicit)
+	var bounds *typechecker.BoundReceiver
+	if bounded {
+		bounds = &receiver
+	}
+	prepared, err := g.prepareGenericMember(value, name, args, explicit, bounds)
 	g.staticSite = previous
 	if err != nil {
 		failure = err

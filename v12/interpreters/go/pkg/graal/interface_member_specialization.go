@@ -1,13 +1,27 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
+)
 
 // Early discovery cannot infer every contextual literal. Demand the selected
 // generic signature again once the typed member pool has concrete arguments.
-func (g *gen) prepareGenericMember(value valType, name string, args []ast.Expression, explicit []ast.TypeExpression) (map[string]bool, error) {
+// Of a value typed by a type parameter, only what its bounds declare counts.
+func (g *gen) prepareGenericMember(value valType, name string, args []ast.Expression, explicit []ast.TypeExpression, bounds *typechecker.BoundReceiver) (map[string]bool, error) {
 	templates, err := genericMethodsNamed(value, name, g.structs, g.ifaces)
 	if err != nil {
 		return nil, err
+	}
+	if bounds != nil && len(templates) != 0 {
+		templates = slices.DeleteFunc(slices.Clone(templates), func(template ifaceMethod) bool {
+			return !slices.Contains(bounds.Interfaces, boundMethodOwner(boundMethod{iface: template.owner, method: template}))
+		})
+		if len(templates) == 0 {
+			return map[string]bool{}, nil
+		}
 	}
 	return g.prepareGenericMethods(templates, value, args, explicit)
 }

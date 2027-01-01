@@ -2,6 +2,7 @@ package graal
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -724,6 +725,11 @@ func (w *specState) materializeMethod(tmpl ifaceMethod, bound map[string]valType
 			context.methodErrors[key] = err
 			delete(context.methodSpecs, key)
 			delete(slots.slotSpecs, key)
+			// No receiver may be asked for a slot that could not be made.
+			slots.specialized = slices.DeleteFunc(slices.Clone(slots.specialized), func(spec specializedMethod) bool {
+				return spec.concrete.specialization == key
+			})
+			withdrawSpecialization(context, key)
 		}
 	}()
 	subst := map[string]valType{}

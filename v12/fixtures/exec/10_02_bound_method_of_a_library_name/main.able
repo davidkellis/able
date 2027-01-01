@@ -1,0 +1,67 @@
+package main
+
+import able.collections.array
+import able.text.string
+
+## In a generic body only the methods of the bound count, also when the type
+## has another method of that name: String and Array have a `join` of Iterable
+## (spec 10.3.5).
+interface Monoid for Self {
+  fn empty() -> Self
+  fn join(self, other: Self) -> Self
+}
+impl Monoid for String {
+  fn empty() { "" }
+  fn join(self, other) { self + other }
+}
+impl Monoid for Array T {
+  fn empty() { [] }
+  fn join(self, other) { self.concat(other) }
+}
+
+struct Writer W T { value: T, log: W }
+methods Writer W T {
+  fn then<B>(self, next: T -> Writer W B) -> Writer W B where W: Monoid {
+    after := next(self.value)
+    Writer { value: after.value, log: self.log.join(after.log) }
+  }
+}
+
+fn all<W: Monoid>(parts: Array W) -> W {
+  sum := W.empty()
+  for part in parts { sum = sum.join(part) }
+  sum
+}
+
+struct Count { n: i32 }
+impl Iterable i32 for Count { fn iterator(self) { [self.n].iterator() } }
+impl Monoid for Count {
+  fn empty() { Count { n: 0 } }
+  fn join(self, other) { Count { n: self.n + other.n } }
+}
+
+fn main() {
+  print(all(["a", "b", "c"]))
+  print(all([[1], [2, 3]]))
+  print(all([Count { n: 2 }, Count { n: 3 }]).n)
+  text := Writer { value: 1, log: "a" }.then { x => Writer { value: x + 1, log: "b" } }
+  print(`${text.value} ${text.log}`)
+  list := Writer { value: 1, log: ["start"] }.then { x => Writer { value: x + 1, log: ["next"] } }
+  print(`${list.value} ${list.log}`)
+  ## The library's own are still there.
+  print([1, 2].join("-"))
+  for n in Count { n: 7 } { print(n) }
+
+  pkg := dyn.def_package("loaded")!!
+  pkg.def(`import able.collections.array
+import able.text.string
+interface Monoid for Self { fn join(self, other: Self) -> Self }
+impl Monoid for String { fn join(self, other) { self + other } }
+impl Monoid for Array T { fn join(self, other) { self.concat(other) } }
+fn both<W: Monoid>(a: W, b: W) -> W { a.join(b) }
+fn run() -> void { print(both("x", "y")); print(both([1], [2])); print([1, 2].join("+")) }
+run()`) match {
+    case error: Error => print(error.message()),
+    case _ => void
+  }
+}
