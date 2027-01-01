@@ -25,6 +25,7 @@ type dynamicGenericRequest struct {
 	LateNames   []string                        `json:"late_names,omitempty"`
 	MoreLate    []string                        `json:"more_late,omitempty"` // one more: the function, its source name, its type
 	MemberValue bool                            `json:"member_value,omitempty"`
+	View        bool                            `json:"view,omitempty"` // the argument as the interface Result (open_array_interface.go)
 	Args        []dynamicGlobalType             `json:"args"`
 	Literals    []string                        `json:"literals,omitempty"`
 	Types       []dynamicGlobalType             `json:"types,omitempty"`
@@ -253,7 +254,17 @@ func applyDynamicGenericRequest(filename string, functions []*fnSig) ([]*fnSig, 
 	}
 	call := ast.NewFunctionCall(ast.ID(request.Name), arguments, explicit, false)
 	var expression ast.Expression = call
-	if (request.Scope != "" || member) && request.Polymorphic == nil {
+	if request.View {
+		target, err := request.Result.restore(scope)
+		if err != nil {
+			return nil, err
+		}
+		annotation, ok := typeExprOf(target)
+		if !ok {
+			return nil, fmt.Errorf("the interface of a requested view is unavailable")
+		}
+		expression = openViewEntry(arguments[0], annotation)
+	} else if (request.Scope != "" || member) && request.Polymorphic == nil {
 		if len(arguments) == 0 {
 			return nil, fmt.Errorf("scoped member request has no receiver")
 		}
@@ -272,7 +283,7 @@ func applyDynamicGenericRequest(filename string, functions []*fnSig) ([]*fnSig, 
 	// Concrete overload selection never consults the caller's return context.
 	// Return its actual result, then let the ordinary boundary check run after
 	// the body. Generic families still need their existing inference context.
-	if request.Result != nil && (genericMember || scope.generics[request.Name] != nil || dynamicGenericMethodExport(scope, request.Name)) {
+	if request.Result != nil && !request.View && (genericMember || scope.generics[request.Name] != nil || dynamicGenericMethodExport(scope, request.Name)) {
 		var err error
 		result, err = request.Result.restore(scope)
 		if err != nil {

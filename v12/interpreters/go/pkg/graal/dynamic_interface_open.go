@@ -166,6 +166,13 @@ func (g *gen) openInterfaceMissClass(class string, target valType, missing []val
 		// already accepted by the captured-value check before this cold path.
 		a.gotoLabel(known)
 	} else {
+		request, err := g.openArrayViewRequest(target)
+		if err != nil {
+			return nil, err
+		}
+		if request != "" {
+			context.emitOpenArrayView(target, request)
+		}
 		a.aload(0)
 		a.invoke(0xb8, g.foreignInterfaceBridge(target), "adapt", methodDesc([]valType{fieldValueType()}, outcomeType(kindOption, target)), false)
 		a.areturn()
