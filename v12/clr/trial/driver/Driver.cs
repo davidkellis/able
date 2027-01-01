@@ -11,11 +11,13 @@ static class Driver {
         AssemblyLoadContext.Default.Resolving += (context, name) => context.LoadFromAssemblyPath(Path.Combine(dir, name.Name + ".dll"));
         var main = AssemblyLoadContext.Default.LoadFromAssemblyPath(file).EntryPoint;
         string[] rest = args[2..];
-        using var mark = new FileStream("/proc/self/fd/9", FileMode.Open, FileAccess.Write, FileShare.ReadWrite, 0);
-        mark.WriteByte(1);
+        // Without cycw, descriptor 9 is any file that is open, a library of .NET even.
+        bool counted = Environment.GetEnvironmentVariable("CYCW_MARKS") == "9" && File.ResolveLinkTarget("/proc/self/fd/9", false)?.Name.StartsWith("pipe:") == true;
+        using var mark = counted ? new FileStream("/proc/self/fd/9", FileMode.Open, FileAccess.Write, FileShare.ReadWrite, 0) : null;
+        mark?.WriteByte(1);
         for (int i = int.Parse(args[1]); i > 0; i--) {
             if (main.Invoke(null, [rest]) is int code && code != 0) return code;
-            mark.WriteByte(1);
+            mark?.WriteByte(1);
         }
         return 0;
     }

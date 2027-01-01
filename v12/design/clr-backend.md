@@ -179,6 +179,8 @@ measuring as in stage 2, whose causes above 1.5 are the starting point:
 Medians of 5 processes, 9 for channel_rollup, pidigits, future_pipeline and sudoku. Other work kept the machine busy
 meanwhile: word_frequency, channel_rollup and future_pipeline varied by 10 to 20 % between processes when warm,
 matrixmultiply by 37 to 54 %, and the last three programs with tasks or long numbers by 12 to 37 % as whole processes.
+A driver marks runs on descriptor 9 for the counter `cycw` and only if `cycw` says so: started by hand, one had
+written its marks over a library of the SDK that was open under that number.
 
 What was done, each proved first with plain C# or by changing that one thing:
 

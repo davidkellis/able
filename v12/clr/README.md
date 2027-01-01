@@ -30,3 +30,6 @@ Build and run one program (name and variant, runs, arguments):
 measuring machine: Go programs, jars and inputs come from
 `v12/benchmarks/run.py --work DIR --check-only`, `cycw` from `cc -O2 -o cycw cycw.c`,
 and `MarkDriver.java` runs a jar several times in one process.
+
+The drivers mark the end of each run on descriptor 9, which `cycw` opens and announces in
+`CYCW_MARKS`; without it they write nothing, because 9 is then any file the runtime has open.

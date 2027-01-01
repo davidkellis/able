@@ -1,4 +1,4 @@
-// cycw CMD...: run CMD with fd 9 = a pipe; print user cycles, instructions, branch misses and wall time
+// cycw CMD...: run CMD with fd 9 = a pipe and CYCW_MARKS=9, without which no driver writes there; print user cycles, instructions, branch misses and wall time
 // between the bytes CMD writes there (or for the whole run when it writes none).
 #define _GNU_SOURCE
 #include <linux/perf_event.h>
@@ -24,7 +24,7 @@ static void snap(double *o) {
 int main(int argc, char **argv) {
   int go[2], mark[2]; if (argc < 2 || pipe(go) || pipe(mark)) return 1;
   pid_t p = fork();
-  if (p == 0) { char c; close(go[1]); dup2(mark[1], 9); if (read(go[0], &c, 1) != 1) _exit(1); execvp(argv[1], argv + 1); _exit(127); }
+  if (p == 0) { char c; close(go[1]); dup2(mark[1], 9); setenv("CYCW_MARKS", "9", 1); if (read(go[0], &c, 1) != 1) _exit(1); execvp(argv[1], argv + 1); _exit(127); }
   close(mark[1]);
   unsigned long long cfg[3] = {PERF_COUNT_HW_CPU_CYCLES, PERF_COUNT_HW_INSTRUCTIONS, PERF_COUNT_HW_BRANCH_MISSES};
   for (int i = 0; i < 3; i++) fd[i] = oc(p, cfg[i]);

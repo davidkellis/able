@@ -57,7 +57,8 @@ static class Host {
         thread(() => {
             try {
                 FileStream mark = null;
-                if (runs > 1) { mark = new FileStream("/proc/self/fd/9", FileMode.Open, FileAccess.Write, FileShare.ReadWrite, 0); mark.WriteByte(1); }
+                // Without cycw, descriptor 9 is any file that is open, a library of .NET even.
+                if (runs > 1 && Environment.GetEnvironmentVariable("CYCW_MARKS") == "9" && File.ResolveLinkTarget("/proc/self/fd/9", false)?.Name.StartsWith("pipe:") == true) { mark = new FileStream("/proc/self/fd/9", FileMode.Open, FileAccess.Write, FileShare.ReadWrite, 0); mark.WriteByte(1); }
                 for (int i = 0; i < runs; i++) { body(rest); Out.flush(); mark?.WriteByte(1); }
             } catch (Exception e) { failed = e; }
         }).Join();
