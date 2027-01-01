@@ -304,7 +304,12 @@ func assignableType(got, want valType, structs map[string]*structLayout) bool {
 			if layout.className == got.class {
 				for _, variant := range layout.variants {
 					if !assignableType(variant, want, structs) {
-						return false
+						// The union may have an implementation of its own.
+						view := want
+						if (want.kind == kindOption || want.kind == kindResult) && want.elem != nil {
+							view = *want.elem
+						}
+						return view.kind == kindInterface && typeImplementsClass(got, view.class, structs)
 					}
 				}
 				return true

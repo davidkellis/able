@@ -11,6 +11,7 @@
       "array of 2",
       "U array of 2",
       "W",
+      "any",
       "other or bool"
     ],
     "exit": 0

@@ -37,4 +37,6 @@ fn main() -> void {
   print(wide.name())
   print(w.kind())
   print(true.kind())
+  either: Other | bool := true
+  print(either.kind())
 }

@@ -179,7 +179,7 @@ func selectCallUsing(value valType, classes []string, structs map[string]*struct
 				return valType{}, false, err
 			}
 			for _, dictionary := range selection.impl.dictionaries {
-				if !interfaceProvides(dictionary, class) || !unionTargetContains(implementationTarget(dictionary), evidence) ||
+				if !interfaceProvides(dictionary, class) || !unionTargetServes(implementationTarget(dictionary), evidence) ||
 					!implementationEvidenceAllows(evidence, dictionary, iface) {
 					continue
 				}

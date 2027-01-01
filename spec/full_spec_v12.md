@@ -4323,17 +4323,24 @@ When multiple `impl` blocks could apply to a given type and interface, Able uses
 **Applicability set**
 - Consider only the *implicit* impls for `(Interface, TargetType)` that unify with the receiver type (including generic substitutions): the unnamed impls in scope (§13.5), and named impls designated by a `using` declaration in scope (which hide the unnamed impls they overlap, §10.3.5).
 - Named impls are otherwise chosen only by explicit qualification (§10.3.3) or a `using` clause (§10.3.5).
+- An implementation for a union, whether the union has a name or is written `A | B`, is one for values whose static type is that union (the order of the members does not matter). It serves neither a value whose type is one of the members nor a smaller union: a `Dog` may belong to several unions, each with an implementation of its own. Give the value the union's type, or implement the interface for the member. The other direction is §10.2.8.
+  ```able
+  union Pet = Cat | Dog
+  impl Noise for Pet { fn noise(self: Self) -> String { "some pet" } }
+  pet: Pet := Dog {}
+  pet.noise()                ## "some pet"
+  noisy: Noise := pet        ## the implementation of Pet
+  (Dog {}).noise()           ## error: Dog has no method noise
+  ```
 
 **Specificity ordering (strongest → weakest)**
 1. **Concrete target beats generic target**
    `impl Show for Array i32` > `impl<T> Show for Array T`.
 2. **Constraint superset beats subset**
    `impl<T: A+B> Show for T` > `impl<T: A> Show for T`.
-3. **Union subset beats union superset**
-   `impl Show for i32 | f32` > `impl Show for i32 | f32 | f64`.
-4. **More-instantiated generics beat less-instantiated**
+3. **More-instantiated generics beat less-instantiated**
    `impl<T> Show for Pair T i32` > `impl<U V> Show for Pair U V` when the call site has `Pair i32 i32`.
-5. If still tied, the call is ambiguous; no impl is chosen.
+4. If still tied, the call is ambiguous; no impl is chosen.
 
 **Ambiguity handling**
 - If multiple impls remain with no single most-specific winner, emit an ambiguity diagnostic listing candidates and suggest explicit disambiguation (e.g., hiding an import or calling a named impl).
@@ -4360,11 +4367,13 @@ impl<T: Eq>      Show for T { fn show(self: Self) -> String { "eq only" } }
 x: MyEqHash = ...
 x.show() ## picks Eq+Hash impl as more specific
 
-## Union subset vs superset
-impl Show for i32 | f32 { fn show(self: Self) -> String { "narrow" } }
-impl Show for i32 | f32 | f64 { fn show(self: Self) -> String { "wide" } }
-v: i32 | f32 = 1
-v.show() ## uses narrow impl
+## A type and a union with that type each have their own
+impl<T> Show for Box T { fn show(self: Self) -> String { "box" } }
+impl Show for Box i32 | i32 { fn show(self: Self) -> String { "either" } }
+b := Box { value: 1 }
+b.show() ## "box"
+v: Box i32 | i32 = b
+v.show() ## "either"
 
 ## Ambiguous (no winner)
 impl<T: A> Show for T { ... }
@@ -4838,7 +4847,7 @@ fn describe(shape: Shape, shapes: Array Shape) -> String {
 
 **Absence and errors.** `?T`, `!T` and other unions with a `nil` or `Error` member get nothing from this rule: handle `nil` and the error first. (`?T` has `Clone` and `Default` from implementations of its own, §14.1.7; `nil | A | B` is `?(A | B)` there.)
 
-The implementations of the members are those in scope where the union's is needed. The rule gives a union what its members have, not a member what the union has.
+The implementations of the members are those in scope where the union's is needed. The rule gives a union what its members have, not a member what the union has (§10.2.5).
 
 ### 10.3. Usage
 

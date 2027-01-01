@@ -346,7 +346,7 @@ func unresolvedForeignProofs(carrier string, layout *structLayout, origin string
 		}
 		covered := false
 		for _, iface := range template.materializations {
-			covered = covered || unionTargetContains(implementationTarget(iface), actual)
+			covered = covered || unionTargetServes(implementationTarget(iface), actual)
 		}
 		if covered || len(template.definition.GenericParams) == 0 && len(template.materializations) != 0 {
 			continue

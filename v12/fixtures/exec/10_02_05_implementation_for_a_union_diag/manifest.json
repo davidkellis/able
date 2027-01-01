@@ -1,0 +1,13 @@
+{
+  "description": "an implementation for a union serves the union, not its members",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_05_implementation_for_a_union_diag/main.able:13:9 typechecker: struct 'Dog' has no member 'noise'",
+      "typechecker: v12/fixtures/exec/10_02_05_implementation_for_a_union_diag/main.able:14:9 typechecker: cannot access member 'noise' on type i32",
+      "typechecker: v12/fixtures/exec/10_02_05_implementation_for_a_union_diag/main.able:17:3 typechecker: Dog does not implement Noise here: the implementation for Beast does not serve its members",
+      "typechecker: v12/fixtures/exec/10_02_05_implementation_for_a_union_diag/main.able:19:9 typechecker: cannot access member 'noise' on type Pet",
+      "typechecker: v12/fixtures/exec/10_02_05_implementation_for_a_union_diag/main.able:15:9 typechecker: fn hear_any constraint on T is not satisfied: Dog does not implement Noise: the implementation for Beast does not serve its members",
+      "typechecker: v12/fixtures/exec/10_02_05_implementation_for_a_union_diag/main.able:16:9 typechecker: fn hear_any constraint on T is not satisfied: String does not implement Noise: the implementation for i32 | String does not serve its members"
+    ]
+  }
+}

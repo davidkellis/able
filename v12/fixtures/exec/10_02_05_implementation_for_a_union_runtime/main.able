@@ -1,0 +1,8 @@
+fn main() -> void {
+  lab := dyn.def_package("lab")!!
+  lab.def("interface Noise for T { fn noise(self: Self) -> String }\nstruct Cat {}\nstruct Dog {}\nunion Pet = Cat | Dog\nimpl Noise for Pet { fn noise(self: Self) -> String { \"pet\" } }\nimpl Noise for i32 | String { fn noise(self: Self) -> String { \"number or text\" } }\nfn adopt() -> Noise { pet: Pet := Cat {}; pet }")!!
+  lab.def("fn all() -> void {\n  pet: Pet := Dog {}\n  noisy: Noise := pet\n  written: String | i32 := 1\n  print([pet.noise(), noisy.noise(), adopt().noise(), written.noise()])\n}")!!
+  dynimport lab.{all}
+  all()
+  print(lab.def("fn member() -> String { (Dog {}).noise() }") match { case e: Error => e.message(), case _ => "accepted" })
+}

@@ -89,7 +89,7 @@ func (g *gen) usingDictionary(impl *namedImplementation, value valType) (*ifaceL
 		return nil, err
 	}
 	for _, dictionary := range impl.dictionaries {
-		if unionTargetContains(implementationTarget(dictionary), evidence) && implementationEvidenceAllows(evidence, dictionary) {
+		if unionTargetServes(implementationTarget(dictionary), evidence) && implementationEvidenceAllows(evidence, dictionary) {
 			return dictionary, nil
 		}
 	}

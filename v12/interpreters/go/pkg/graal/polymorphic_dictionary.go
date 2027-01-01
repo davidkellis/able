@@ -141,7 +141,7 @@ func restorePolymorphicType(wire dynamicGlobalType, path string, record *polymor
 		if err != nil {
 			return valType{}, err
 		}
-		if !unionTargetContains(implementationTarget(selected), value) {
+		if !unionTargetServes(implementationTarget(selected), value) {
 			return valType{}, fmt.Errorf("retained implementation proof does not cover its captured value")
 		}
 		for _, existing := range value.dictionaries {

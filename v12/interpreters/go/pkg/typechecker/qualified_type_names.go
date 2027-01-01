@@ -88,6 +88,8 @@ func (c *Checker) missingImplementationMessage(pattern ast.Pattern, value Type) 
 		advice = hint
 	} else if _, detail := c.typeImplementsInterface(value, iface, args); detail != "" {
 		advice = detail
+	} else if detail := c.onlyUnionImplements(value, iface); detail != "" {
+		advice = detail
 	}
 	return fmt.Sprintf("typechecker: %s does not implement %s here: %s", typeName(value), typeName(annotation), advice)
 }

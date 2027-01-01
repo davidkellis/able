@@ -28,8 +28,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 
 ## Silent or ambiguous
 
-- `impl<T> N for W T` beside `impl N for CU` with `union CU = W i32 | i32`: which one
-  does a `W i32` use (10.2.5)? Now: the union's, which can call itself for ever.
 - Unions that contain themselves: `union Json = i32 | Array Json` works, `union T1 =
   T1 | i32` is rejected. The spec has no sentence on it.
 
@@ -105,10 +103,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 - The texts `<Channel>`, `<Mutex>`, `<Package>` and `<interface Iterator>` of
   values without `Display` (6.12.0), and `Name { ... }` for a value reached
   again inside its own text (added 2026-12-29 without review).
-- A type and a union it belongs to both implement an interface (10.2.5). Now: the
-  type's own implementation wins.
-- Does a member of a named union have the union's methods and implementations
-  (`impl N for U`, then `"text".name()`)? Now: no.
 - `!`, `!!` and `or` pass the expected type on to their operand
   (`port: u16 := parse(8080)!`); 7.1.4 does not say so. Now: they do.
 - `using ByLast` around a call with `using Desc`, where `Desc` itself needs an

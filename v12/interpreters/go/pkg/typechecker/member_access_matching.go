@@ -391,27 +391,19 @@ func matchFunctionArgument(actual Type, pattern FunctionType, subst map[string]T
 	return ok, score + s
 }
 
+// matchUnionLiteralTarget matches the union itself: what is defined for a union
+// does not serve its members (spec 10.2.5).
 func matchUnionLiteralTarget(object Type, target UnionLiteralType, params []GenericParamSpec) (map[string]Type, int, bool) {
-	if objUnion, ok := resultAsUnion(object).(UnionLiteralType); ok {
-		subst := make(map[string]Type)
-		ok, score := matchUnionMembers(objUnion.Members, target.Members, subst)
-		if !ok {
-			return nil, 0, false
-		}
-		return finalizeMatchResult(subst, params, score)
+	union, ok := resultAsUnion(object).(UnionLiteralType)
+	if !ok {
+		return nil, 0, false
 	}
-	for _, member := range target.Members {
-		if member == nil {
-			continue
-		}
-		subst := make(map[string]Type)
-		ok, s := matchTypeArgument(object, member, subst)
-		if !ok {
-			continue
-		}
-		return finalizeMatchResult(subst, params, s)
+	subst := make(map[string]Type)
+	matched, score := matchUnionMembers(union.Members, target.Members, subst)
+	if !matched {
+		return nil, 0, false
 	}
-	return nil, 0, false
+	return finalizeMatchResult(subst, params, score)
 }
 
 func finalizeMatchResult(subst map[string]Type, params []GenericParamSpec, score int) (map[string]Type, int, bool) {

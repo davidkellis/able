@@ -72,6 +72,9 @@ func (template *interfaceImplTemplate) staticMethod(name string) *methodTarget {
 // inheritedStatic is the interface's default of a static method, with the
 // implementation's arguments for the interface's parameters.
 func (template *interfaceImplTemplate) inheritedStatic(name string) *ast.FunctionDefinition {
+	if template.iface == nil {
+		return nil
+	}
 	arguments, parameters := map[string]ast.TypeExpression{}, map[string]bool{}
 	for i, parameter := range template.iface.typeParams {
 		parameters[parameter] = true

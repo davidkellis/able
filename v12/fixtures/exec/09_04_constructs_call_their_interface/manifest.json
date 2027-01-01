@@ -6,7 +6,7 @@
       "cat 1",
       "cat 1 [cat 1, cat 2]",
       "true true false",
-      "true false Equal { }",
+      "true false Equal",
       "cat 3",
       "cat 1000",
       "cat 1",

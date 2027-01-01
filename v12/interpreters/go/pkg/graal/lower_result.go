@@ -195,6 +195,14 @@ func (g *gen) coerce(got, want valType, at ast.Node) error {
 		return nil
 	}
 	if got.kind == kindUnion {
+		if (want.kind == kindOption || want.kind == kindResult) && want.elem != nil && want.elem.kind == kindInterface && typeImplementsClass(got, want.elem.class, g.structs) {
+			// The union's own implementation, as for `view: Area := shape`.
+			if err := g.coerce(got, *want.elem, at); err != nil {
+				return err
+			}
+			g.packSuccess(*want.elem)
+			return nil
+		}
 		return g.mapUnion(got, want, at)
 	}
 	if want.kind == kindUnion {

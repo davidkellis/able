@@ -475,17 +475,6 @@ func pickInterfaceSpecificityPair(contenders []implementationMatch, preferred, f
 }
 
 func compareImplementationMatches(a, b implementationMatch) int {
-	// A derived implementation for a union does what the held member's own does
-	// (spec 10.2.6): for a member value it yields to that one.
-	if left, right := derivedForUnion(a.spec), derivedForUnion(b.spec); left != right {
-		if left {
-			return -1
-		}
-		return 1
-	}
-	if own := ownTypeImplementation(a.spec, b.spec); own != 0 {
-		return own
-	}
 	if a.isConcrete && !b.isConcrete {
 		return 1
 	}
@@ -536,26 +525,6 @@ func compareImplementationMatches(a, b implementationMatch) int {
 		return cmp
 	}
 	return 0
-}
-
-// ownTypeImplementation prefers an implementation for a type itself, generic or
-// not, to one for a union the type belongs to, as method calls do (spec 9.4).
-// A bare `impl<T> I for T` is for no type in particular.
-func ownTypeImplementation(a, b ImplementationSpec) int {
-	left, right := len(a.UnionVariants) != 0, len(b.UnionVariants) != 0
-	switch {
-	case left == right:
-		return 0
-	case right && a.Target != nil && !isTypeParameter(a.Target):
-		return 1
-	case left && b.Target != nil && !isTypeParameter(b.Target):
-		return -1
-	}
-	return 0
-}
-
-func derivedForUnion(spec ImplementationSpec) bool {
-	return spec.Definition != nil && spec.Definition.Derived && len(spec.UnionVariants) != 0
 }
 
 func compareInterfaceSpecificity(a, b string) int {

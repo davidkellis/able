@@ -19,8 +19,10 @@ impl Tag for Alpha | Beta {
 }
 
 fn main() -> void {
-  first: Tag = Alpha {}
-  second: Tag = Beta {}
+  alpha: Alpha | Beta = Alpha {}
+  beta: Alpha | Beta = Beta {}
+  first: Tag = alpha
+  second: Tag = beta
   print(first.tag())
   print(second.tag())
 }

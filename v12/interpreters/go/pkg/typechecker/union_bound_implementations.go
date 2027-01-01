@@ -1,6 +1,9 @@
 package typechecker
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // typeProvesBound reports whether a type's own implementation meets a bound or
 // a derived field's requirement. A union upcasts to an interface when each
@@ -11,10 +14,10 @@ func (c *Checker) typeProvesBound(subject Type, iface InterfaceType, args []Type
 	switch normalizeSpecialType(expandAliasForUnion(subject)).(type) {
 	case NullableType, UnionLiteralType:
 	default:
-		if detail := c.onlyWholeUnionImplements(subject, iface, args); detail != "" {
-			return false, detail
-		}
 		ok, detail := c.typeImplementsInterface(subject, iface, args)
+		if !ok && detail == "" {
+			detail = c.onlyUnionImplements(subject, iface)
+		}
 		if ok || isAmbiguousImplementationDetail(detail) || c.followedMembers(subject) == nil {
 			return ok, detail
 		}
@@ -61,27 +64,17 @@ func (c *Checker) constituentsProveBound(subject Type, iface InterfaceType, args
 	return len(iface.Bases) != 0, ""
 }
 
-// onlyWholeUnionImplements explains why an implementation for a union with
-// subject as a member does not meet a bound: `T.make()` of the bounded T has
-// no value that could convert, and gives the union instead of a T.
-func (c *Checker) onlyWholeUnionImplements(subject Type, iface InterfaceType, args []Type) string {
-	static := ""
-	for name, method := range iface.Methods {
-		if (len(method.Params) == 0 || !typeContainsSelf(method.Params[0])) && (static == "" || name < static) {
-			static = name
+// onlyUnionImplements names an implementation for a union with subject as a
+// member: it does not serve that member (spec 10.2.5).
+func (c *Checker) onlyUnionImplements(subject Type, iface InterfaceType) string {
+	for i := range c.implementations {
+		spec := &c.implementations[i]
+		if spec.InterfaceName != iface.InterfaceName || !c.implicitImplementationVisible(spec, subject) {
+			continue
+		}
+		if slices.ContainsFunc(equalityUnionMembers(spec.Target), func(member Type) bool { return sameType(member, subject) }) {
+			return fmt.Sprintf("the implementation for %s does not serve its members", formatType(spec.Target))
 		}
 	}
-	if static == "" || len(c.implementations) == 0 {
-		return ""
-	}
-	matches, _ := c.collectImplementationMatches(subject, iface, args)
-	for _, match := range matches {
-		if len(match.spec.UnionVariants) == 0 {
-			return ""
-		}
-	}
-	if len(matches) == 0 {
-		return ""
-	}
-	return fmt.Sprintf("the static method '%s' of the implementation for %s belongs to that union", static, formatType(matches[0].spec.Target))
+	return ""
 }
