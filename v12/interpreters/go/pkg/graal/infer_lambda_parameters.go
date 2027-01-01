@@ -46,6 +46,16 @@ func inferLambdaParameters(file string, module *ast.Module) error {
 	}
 	facts := checker.Inference()
 	for _, lambda := range pending {
+		// The whole program was checked with its imports, this module was not.
+		for _, param := range lambda.Params {
+			if param != nil && param.ParamType == nil {
+				if id, ok := param.Name.(*ast.Identifier); ok {
+					if typ, ok := checkedLaterUse.literals[boundReceiverKeyOf(id, sourceOrigins[id])]; ok {
+						param.ParamType = typ
+					}
+				}
+			}
+		}
 		shape, ok := facts[lambda].(typechecker.FunctionType)
 		if !ok || len(shape.Params) != len(lambda.Params) {
 			continue

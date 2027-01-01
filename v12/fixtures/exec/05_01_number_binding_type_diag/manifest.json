@@ -1,0 +1,11 @@
+{
+  "description": "A binding keeps the type of its declaration, also one declared from a number literal",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_01_number_binding_type_diag/main.able:8:14 typechecker: argument 1 has type i32, expected u64",
+      "typechecker: v12/fixtures/exec/05_01_number_binding_type_diag/main.able:9:14 typechecker: argument 1 has type i32, expected f64",
+      "typechecker: v12/fixtures/exec/05_01_number_binding_type_diag/main.able:10:20 typechecker: struct field 'n' expects u64, got i32",
+      "typechecker: v12/fixtures/exec/05_01_number_binding_type_diag/main.able:11:20 typechecker: argument 1 has type i32, expected u64"
+    ]
+  }
+}

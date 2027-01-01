@@ -2981,6 +2981,11 @@ canonicalization; incompatible complete signatures are a compile-time callable
 signature mismatch rather than permission to erase the binding to a dynamic
 callable carrier. A use that is explicitly dynamic does not supply a static
 signature, and an explicitly generic lambda retains its declared polymorphism.
+A number literal without a suffix says nothing about the parameter that it is
+passed to, so the first use of the parameter in the body that needs a certain
+number type decides: with `fn next(x: u64) -> u64`, `f := { s => next(s) }; f(3)`
+makes `f` a `u64 -> u64`. If there is none, the parameter has the default type of
+the literal (§6.1.1).
 
 #### 7.2.3. Closures
 

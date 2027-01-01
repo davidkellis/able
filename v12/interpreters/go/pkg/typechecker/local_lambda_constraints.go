@@ -50,6 +50,7 @@ func (c *Checker) inferLocalLambdaInvocation(
 			return nil, nil, false
 		}
 	}
+	c.openLambdaNumbers(binding, arguments, argumentTypes)
 	provisional := FunctionType{
 		Params: argumentTypes,
 		Return: expectedReturn,

@@ -25,7 +25,7 @@ func (c *declarationCollector) functionTypeFromDefinitionWithOptions(
 	outer := c.parameterOwner
 	c.parameterOwner = functionParameterOwner(def.ID)
 	defer func() { c.parameterOwner = outer }()
-	typeParams, localScope := c.convertGenericParams(def.GenericParams)
+	typeParams, localScope := c.convertGenericParams(def.GenericParams, scope)
 	for name, typ := range localScope {
 		scope[name] = typ
 	}

@@ -165,6 +165,9 @@ func (c *Checker) checkExpression(env *Environment, expr ast.Expression) ([]Diag
 		}
 		if typ, ok := env.Lookup(e.Name); ok {
 			typ = nilCheckedType(e, typ)
+			if number, ok := typ.(IntegerType); ok && number.Literal != nil && number.open == nil {
+				typ = IntegerType{Suffix: number.Suffix} // the binding's type is fixed (spec 5.1.3)
+			}
 			c.infer.set(e, typ)
 			c.notePackageUse(env, e)
 			return append(c.typeNameValueDiagnostics(env, e, typ), c.earlyPackageVariable(env, e)...), typ

@@ -255,15 +255,22 @@ func literalAssignableTo(from, to Type) bool {
 	}
 	from = normalizeSpecialType(from)
 	to = normalizeSpecialType(to)
+	if source, ok := from.(FloatType); ok && source.open != nil {
+		if _, ok := to.(FloatType); ok {
+			source.open.need(source, to)
+			return true
+		}
+	}
 	source, ok := from.(IntegerType)
 	if !ok || source.Literal == nil {
 		return false
 	}
 	if target, ok := to.(FloatType); ok {
-		if source.Explicit {
+		if source.Explicit || target.Suffix != "f32" && target.Suffix != "f64" {
 			return false
 		}
-		return target.Suffix == "f32" || target.Suffix == "f64"
+		source.open.need(source, to)
+		return true
 	}
 	target, ok := to.(IntegerType)
 	if !ok {
@@ -276,8 +283,11 @@ func literalAssignableTo(from, to Type) bool {
 	if !ok {
 		return source.Suffix == target.Suffix
 	}
-	value := new(big.Int).Set(source.Literal)
-	return value.Cmp(bounds.min) >= 0 && value.Cmp(bounds.max) <= 0
+	if source.Literal.Cmp(bounds.min) < 0 || source.Literal.Cmp(bounds.max) > 0 {
+		return false
+	}
+	source.open.need(source, to)
+	return true
 }
 
 func integerRangeWithin(sourceSuffix, targetSuffix string) bool {

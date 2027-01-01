@@ -1,0 +1,13 @@
+fn next(x: u64) -> u64 { x + 1 }
+fn half(x: f64) -> f64 { x / 2.0 }
+struct Count { n: u64 }
+
+## The type of a binding is fixed where it is declared: 3 is an i32.
+fn main() {
+  n := 3
+  print(next(n))
+  print(half(n))
+  print(Count { n: n }.n)
+  k := { s => next(s) }
+  print(k(n))
+}
