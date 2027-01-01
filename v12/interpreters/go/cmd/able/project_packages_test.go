@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -62,34 +63,72 @@ func TestCheckProjectAndDirectories(t *testing.T) {
 	assertTextContainsAll(t, stderr, `"nothing" is not a target, package, file or directory`)
 }
 
-// A directory that holds nothing but projects says so, and a command on it
-// resolves none of their dependencies.
-func TestNestedProjectsAreLeftAlone(t *testing.T) {
+// A directory of no project stands for the projects below it, each on its own;
+// in a project, another one in a directory of it is left alone.
+func TestProjectsBelowADirectory(t *testing.T) {
 	useMinimalStdlibEnv(t)
 	dir := t.TempDir()
 	for name, text := range map[string]string{
-		"app/package.yml":    "name: app\ndependencies:\n  helper:\n    path: ../helper\n",
-		"app/main.able":      "import helper.{help}\nfn main() -> i32 { help() }\n",
-		"app/some.test.able": "x := 1\n",
-		"helper/package.yml": "name: helper\n",
-		"helper/help.able":   "fn help() -> i32 { 5 }\n",
+		"app/package.yml":       "name: app\ndependencies:\n  helper:\n    path: ../helper\n",
+		"app/main.able":         "import helper.{help}\nfn main() -> i32 { help() }\n",
+		"app/inner/package.yml": "name: inner\n",
+		"app/inner/main.able":   "fn broken() -> i32 { missing_one }\n",
+		"helper/package.yml":    "name: helper\n",
+		"helper/help.able":      "fn help() -> i32 { 5 }\n",
 	} {
 		writeFile(t, filepath.Join(dir, name), text)
 	}
 	enterWorkingDir(t, dir)
-	lock := filepath.Join(dir, "app", "package.lock")
-	_, _, stderr := runCLIExpectFailure(t, "check", ".")
-	assertTextContainsAll(t, stderr, "no Able source files in", "app, helper are projects of their own, name one instead")
-	_, _, stderr = runCLIExpectFailure(t, "test")
-	assertTextContainsAll(t, stderr, "no test files found", "; app, helper are projects of their own, name one instead")
-	writeFile(t, filepath.Join(dir, "main.able"), "fn main() -> i32 { 1 }\n")
-	runCLIExpectSuccess(t, "check", ".")
-	if _, err := os.Stat(lock); err == nil {
-		t.Error("wrote the lockfile of a nested project")
+	stdout, _ := runCLIExpectSuccessAllowingStderr(t, "check", ".")
+	if stdout != "app (app): typecheck: ok\nhelper (helper): typecheck: ok\n" {
+		t.Errorf("check: %q", stdout)
 	}
-	runCLIExpectSuccessAllowingStderr(t, "check", "app")
-	if _, err := os.Stat(lock); err != nil {
-		t.Errorf("named project: %v", err)
+	if _, err := os.Stat(filepath.Join(dir, "app", "package.lock")); err != nil {
+		t.Errorf("dependencies of a project below: %v", err)
+	}
+	_, _, stderr := runCLIExpectFailure(t, "test")
+	assertTextContainsAll(t, stderr, "no test files found")
+
+	// One project fails, the files of no project are fine.
+	writeFile(t, filepath.Join(dir, "helper", "help.able"), "fn help() -> i32 { 5 }\nfn broken() -> i32 { missing_two }\n")
+	writeFile(t, filepath.Join(dir, "loose", "main.able"), "fn main() -> i32 { 1 }\n")
+	_, stdout, stderr = runCLIExpectFailure(t, "check", dir)
+	assertTextContainsAll(t, stderr, "missing_two", "helper (helper): typecheck failed")
+	if strings.Contains(stdout, "typecheck: ok") || strings.Contains(stderr, "missing_one") {
+		t.Errorf("check: %q %q", stdout, stderr)
+	}
+	runCLIExpectSuccess(t, "check", "loose")
+}
+
+func TestTestRunsByProject(t *testing.T) {
+	dir := t.TempDir()
+	for name, text := range map[string]string{
+		"app/package.yml":            "name: app\n",
+		"app/a.test.able":            "x := 1\n",
+		"app/inner/package.yml":      "name: inner\n",
+		"app/inner/b.test.able":      "x := 1\n",
+		"empty/package.yml":          "name: empty\n",
+		"loose/c.test.able":          "x := 1\n",
+		"deep/er/helper/package.yml": "name: helper\n",
+		"deep/er/helper/d.test.able": "x := 1\n",
+	} {
+		writeFile(t, filepath.Join(dir, name), text)
+	}
+	enterWorkingDir(t, dir)
+	at := func(name string) string { return filepath.Join(dir, filepath.FromSlash(name)) }
+	for _, test := range []struct {
+		targets []string
+		want    []testRun
+	}{
+		{[]string{dir}, []testRun{{"", []string{at("loose/c.test.able")}}, {"app (app)", []string{at("app")}}, {"helper (deep/er/helper)", []string{at("deep/er/helper")}}}},
+		{[]string{at("app")}, nil},
+		{[]string{at("loose")}, nil},
+		{[]string{at("app"), at("deep")}, []testRun{{"", []string{at("app")}}, {"helper (deep/er/helper)", []string{at("deep/er/helper")}}}},
+	} {
+		runs, err := testRuns(test.targets)
+		if err != nil || !reflect.DeepEqual(runs, test.want) {
+			t.Errorf("%v: %v %v", test.targets, runs, err)
+		}
 	}
 }
 
