@@ -1,0 +1,11 @@
+{
+  "description": "A call without an argument gives the missing one no type.",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_06_untyped_partial_call_diag/main.able:5:13 typechecker: parameter x needs a type: nothing here says what it takes, write `{ x: Type => ... }`",
+      "typechecker: v12/fixtures/exec/07_06_untyped_partial_call_diag/main.able:11:14 typechecker: parameter x needs a type: nothing here says what it takes, write `{ x: Type => ... }`",
+      "typechecker: v12/fixtures/exec/07_06_untyped_partial_call_diag/main.able:19:12 typechecker: an argument of more is missing, and nothing says what type it has; pass it, or give the function a type, as in `more: (i32 -> i32) := ...`",
+      "typechecker: v12/fixtures/exec/07_06_untyped_partial_call_diag/main.able:21:9 typechecker: an argument of more is missing, and nothing says what type it has; pass it, or give the function a type, as in `more: (i32 -> i32) := ...`"
+    ]
+  }
+}

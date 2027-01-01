@@ -1,0 +1,4 @@
+{
+  "description": "A call of the function that a placeholder in the callee makes may be partial.",
+  "expect": { "stdout": ["5", "3", "8", "5"] }
+}

@@ -1461,5 +1461,7 @@
   {"id": "exec/09_04_number_method_receivers_diag", "status": "seeded", "spec_sections": ["9.4"], "focus": "Methods belong to the receiver's own number type"},
   {"id": "exec/06_03_exact_equality_bound_diag", "status": "seeded", "spec_sections": ["6.3.3"], "focus": "Equality bound takes its argument exactly"},
   {"id": "exec/10_03_using_block_partial_methods", "status": "seeded", "spec_sections": ["10.3.5"], "focus": "Designated method as value, partial and placeholder"},
-  {"id": "exec/14_01_equality_of_applications_diag", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "Equality of different applications"}
+  {"id": "exec/14_01_equality_of_applications_diag", "status": "seeded", "spec_sections": ["14.1.5"], "focus": "Equality of different applications"},
+  {"id": "exec/07_06_untyped_partial_call_diag", "status": "seeded", "spec_sections": ["7.4.1"], "focus": "Partial call with an untyped missing argument"},
+  {"id": "exec/07_06_partial_call_of_placeholder_function", "status": "seeded", "spec_sections": ["7.4.1"], "focus": "Partial call of a placeholder function"}
 ]
