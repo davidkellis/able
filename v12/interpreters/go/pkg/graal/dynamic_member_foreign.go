@@ -7,6 +7,10 @@ import "able/interpreter-go/pkg/ast"
 // program. Its methods are in the package that declares it, so a member that
 // is not a field is looked up there when the code runs.
 func (g *gen) foreignReceiver(value valType, name string) bool {
+	if value.kind == kindUnion {
+		scope := g.unionScope(value)
+		return scope != nil && scope.producerServes(allUnions[value.class].name, name)
+	}
 	if !g.foreignStruct(value) {
 		return false
 	}

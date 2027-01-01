@@ -49,6 +49,8 @@ public final class FieldValue {
     private final Class<?> typeOwner;
     // The Error of an indexed write that failed; a stored Error is none.
     private final boolean failedWrite;
+    /** The union of a loaded package that the value is one of, as `pkg.Name` (see DeclaredUnions), or null. */
+    final String declared;
 
     NominalFields transportOwner() { return owner; }
     Class<?> typeOwner() { return typeOwner; }
@@ -69,11 +71,11 @@ public final class FieldValue {
 
     private FieldValue(Object value, String identity, int kind, boolean unsigned,
                       boolean truth, NominalFields owner, Object formatter, ValueView view, boolean outcome, Class<?> typeOwner) {
-        this(value, identity, kind, unsigned, truth, owner, formatter, view, outcome, typeOwner, false);
+        this(value, identity, kind, unsigned, truth, owner, formatter, view, outcome, typeOwner, false, null);
     }
 
     private FieldValue(Object value, String identity, int kind, boolean unsigned, boolean truth, NominalFields owner,
-                      Object formatter, ValueView view, boolean outcome, Class<?> typeOwner, boolean failedWrite) {
+                      Object formatter, ValueView view, boolean outcome, Class<?> typeOwner, boolean failedWrite, String declared) {
         this.value = value;
         this.identity = identity;
         this.kind = kind;
@@ -85,10 +87,15 @@ public final class FieldValue {
         this.outcome = outcome;
         this.typeOwner = typeOwner;
         this.failedWrite = failedWrite;
+        this.declared = declared;
     }
 
     public FieldValue withValueView(ValueView view) {
-        return new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, outcome, typeOwner);
+        return new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, outcome, typeOwner, false, declared);
+    }
+
+    FieldValue declaredAs(String union) {
+        return new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, outcome, typeOwner, failedWrite, union);
     }
 
     // A nominal class names its field views by key instead of linking them: a
@@ -118,15 +125,15 @@ public final class FieldValue {
 
     public boolean writeFailed() { return failedWrite; }
     public FieldValue asFailedWrite() {
-        return new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, outcome, typeOwner, true);
+        return new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, outcome, typeOwner, true, declared);
     }
 
     public FieldValue asOutcome() {
-        return outcome && !failedWrite ? this : new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, true, typeOwner);
+        return outcome && !failedWrite ? this : new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, true, typeOwner, false, declared);
     }
 
     public FieldValue outcomeValue() {
-        return outcome ? new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, false, typeOwner) : this;
+        return outcome ? new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, false, typeOwner, failedWrite, declared) : this;
     }
 
     ValueView operations() { return view; }
@@ -231,12 +238,14 @@ public final class FieldValue {
             // Native kernel capabilities are fallback members, not stored fields.
             // Keeping them out of storedField preserves the visible UFCS pool.
             FieldValue member = receiver.view == null ? null : receiver.view.fallbackMember(receiver, name);
+            if (member == null) member = DeclaredUnions.method(receiver, name, DynReferences.KERNEL);
             if (member != null) return safe ? member.asOutcome() : member;
             throw new KernelFailure("FieldError", mismatch(isTask() ? "a task has no member '" + name + "'" : "field access requires a struct", this, null));
         }
         FieldValue result = fields.$field(name);
         if (result == null) result = DynReferences.declaredMethod(receiver, name);
         if (result == null) result = DynReferences.implementationMethod(receiver, name, DynReferences.KERNEL);
+        if (result == null) result = DeclaredUnions.method(receiver, name, DynReferences.KERNEL);
         if (result == null) throw Dyn.missingField(receiver.value, name);
         return safe ? result.asOutcome() : result;
     }

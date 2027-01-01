@@ -1467,5 +1467,6 @@
   {"id": "exec/07_02_function_value_types_diag", "status": "seeded", "spec_sections": ["5.1.3"], "focus": "Function values keep their type"},
   {"id": "exec/10_03_ambiguous_interface_value_method_diag", "status": "seeded", "spec_sections": ["10.3.3"], "focus": "Ambiguous method of an interface value"},
   {"id": "exec/10_02_method_bounds_beyond_interface_diag", "status": "seeded", "spec_sections": ["10.2"], "focus": "Bounds of implementation methods"},
-  {"id": "exec/10_02_generic_function_bounds_diag", "status": "seeded", "spec_sections": ["10.2.5"], "focus": "Generic functions as subjects of bounds"}
+  {"id": "exec/10_02_generic_function_bounds_diag", "status": "seeded", "spec_sections": ["10.2.5"], "focus": "Generic functions as subjects of bounds"},
+  {"id": "exec/13_05_dynamic_union_between_packages", "status": "seeded", "spec_sections": ["13.5"], "focus": "Unions between loaded packages"}
 ]
