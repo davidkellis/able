@@ -4,7 +4,7 @@ import able.kernel.{Array}
 import able.collections.array
 import able.math
 
-fn offset_momentum(vx: Array f64, vy: Array f64, vz: Array f64, mass: Array f64, solar_mass: f64) {
+fn offset_momentum(vx: Array f64, vy: Array f64, vz: Array f64, mass: Array f64, solar_mass: f64) -> void {
   px := 0.0
   py := 0.0
   pz := 0.0
@@ -17,9 +17,9 @@ fn offset_momentum(vx: Array f64, vy: Array f64, vz: Array f64, mass: Array f64,
     pz = pz + vz.get(i)!! * mass.get(i)!!
     i = i + 1
   }
-  vx.set(0, (0.0 - px) / solar_mass)
-  vy.set(0, (0.0 - py) / solar_mass)
-  vz.set(0, (0.0 - pz) / solar_mass)
+  vx[0] = (0.0 - px) / solar_mass
+  vy[0] = (0.0 - py) / solar_mass
+  vz[0] = (0.0 - pz) / solar_mass
 }
 
 fn energy(x: Array f64, y: Array f64, z: Array f64, vx: Array f64, vy: Array f64, vz: Array f64, mass: Array f64) -> f64 {
@@ -67,22 +67,22 @@ fn advance(x: Array f64, y: Array f64, z: Array f64, vx: Array f64, vy: Array f6
       ivx = ivx - dx * mj * mag
       ivy = ivy - dy * mj * mag
       ivz = ivz - dz * mj * mag
-      vx.set(j, vx.get(j)!! + dx * mi * mag)
-      vy.set(j, vy.get(j)!! + dy * mi * mag)
-      vz.set(j, vz.get(j)!! + dz * mi * mag)
+      vx[j] = vx.get(j)!! + dx * mi * mag
+      vy[j] = vy.get(j)!! + dy * mi * mag
+      vz[j] = vz.get(j)!! + dz * mi * mag
       j = j + 1
     }
-    vx.set(i, ivx)
-    vy.set(i, ivy)
-    vz.set(i, ivz)
+    vx[i] = ivx
+    vy[i] = ivy
+    vz[i] = ivz
     i = i + 1
   }
   i = 0
   loop {
     if i >= n { break }
-    x.set(i, x.get(i)!! + dt * vx.get(i)!!)
-    y.set(i, y.get(i)!! + dt * vy.get(i)!!)
-    z.set(i, z.get(i)!! + dt * vz.get(i)!!)
+    x[i] = x.get(i)!! + dt * vx.get(i)!!
+    y[i] = y.get(i)!! + dt * vy.get(i)!!
+    z[i] = z.get(i)!! + dt * vz.get(i)!!
     i = i + 1
   }
 }
