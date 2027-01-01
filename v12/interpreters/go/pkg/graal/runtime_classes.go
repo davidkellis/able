@@ -99,6 +99,7 @@ var (
 		"OpenCalls.java",
 		"OpenIterator.java",
 		"OpenSpawn.java",
+		"PartLinks.java",
 		"PolyArguments.java",
 		"PolyCalls.java",
 		"PolyClosure.java",

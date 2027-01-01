@@ -360,7 +360,7 @@ func linkImports(scope *pkgScope, units map[string]*pkgScope) error {
 			scope.blockImports = append(scope.blockImports, target) // names only
 		}
 		if !slices.Contains(scope.imports, target) {
-			scope.imports = append(scope.imports, target)
+			scope.addImport(target)
 		}
 		alias := imp.PackagePath[len(imp.PackagePath)-1].Name
 		if imp.Alias != nil {
@@ -589,10 +589,7 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		}
 		classes[class+".class"] = body
 	}
-	if len(sourceSites) > 65535 {
-		return nil, fmt.Errorf("%s: program exceeds JVM source site limit", filename)
-	}
-	classes["META-INF/able-source-sites"] = sourceMetadata()
+	classes[sourceSitesPath] = sourceMetadata()
 	for _, site := range spawns {
 		body, err := context.emitSpawnClass(site)
 		if err != nil {

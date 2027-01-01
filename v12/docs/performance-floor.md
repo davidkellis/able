@@ -18,13 +18,24 @@ hardware for one task, median of warmed-up runs, 2026-12-30.
 
 | quicksort of 15 million numbers | Go | plain Java | Able |
 |---|---|---|---|
-| reading the numbers (parse) | 0.60 | 0.51 | 0.60 |
+| reading the numbers (parse), 2027-01-01 | 0.60 | 0.53 | 0.56 |
 | sorting | 3.11 | 3.42 (1.10x) | 3.44 (1.10x) |
 
 (billions of cycles)
 
 Only the sorting has this floor, and there Able has reached it. Reading the numbers
-has none: plain Java is faster than Go, and Able still has to catch up with it.
+has none: plain Java and Able are faster than Go. What Able needs more than plain Java was
+measured in plain Java, one difference at a time:
+
+| reading the numbers in plain Java | cycles |
+|---|---|
+| `int` counter, no overflow tests | 0.53 |
+| with overflow tests | 0.53 |
+| and with a 64-bit counter and length, as Able's arrays have | 0.56 |
+| Able | 0.56 |
+
+So the 64-bit length is the whole difference. An overflow test on 32 bits (`Math.addExact(int, int)`) in
+place of the range comparison of 64-bit values, which plain Java prefers, costs Able 5% here.
 
 The inner loops of quicksort are `while a[i] < pivot { i += 1 }`: a few
 instructions, run billions of times. Nobody knows beforehand when they end. For

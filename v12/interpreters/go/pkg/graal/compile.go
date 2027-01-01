@@ -205,6 +205,7 @@ type gen struct {
 	mapLiterals            map[*ast.MapLiteral]*mapLiteralPlan
 	receiverContexts       map[*ast.MemberAccessExpression]valType
 	receiverFrames         []*memberReceiverFrame // member_receiver_reuse.go
+	operandFrames          []*operandFrame        // operand_reuse.go
 	matchContexts          map[*ast.MatchClause]valType
 	hashTraversals         map[ast.Expression]hashTraversal
 	hashHandleScratch      *binding

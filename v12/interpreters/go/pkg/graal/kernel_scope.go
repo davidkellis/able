@@ -77,7 +77,7 @@ func linkKernelScope(scope *pkgScope, units map[string]*pkgScope) error {
 	// The kernel's implementations (the primitive ones) are visible wherever
 	// its interfaces are, as with an import.
 	if !slices.Contains(scope.imports, kernel) {
-		scope.imports = append(scope.imports, kernel)
+		scope.addImport(kernel)
 	}
 	declared := declaredNames(scope.ast.Body)
 	for _, name := range kernelScopeNames(units[kernelPackage].ast) {

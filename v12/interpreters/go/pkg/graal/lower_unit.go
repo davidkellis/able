@@ -96,7 +96,7 @@ func (g *gen) emitTransferExpr(expr ast.Expression) (valType, error) {
 	return g.callerEvidence(typ), err
 }
 
-func (g *gen) inferType(expr ast.Expression) (valType, error) {
+func (g *gen) inferTypeOnce(expr ast.Expression) (valType, error) {
 	if _, failed := g.evaluationFailureOf(expr); failed {
 		return valType{kind: kindNever}, nil
 	}
@@ -119,6 +119,7 @@ func (g *gen) inferType(expr ast.Expression) (valType, error) {
 	if value := g.applied(expr); value != nil {
 		return g.inferType(value)
 	}
+	defer g.operandFrame(expr)()
 	defer g.receiverFrame(expr)()
 	defer g.inRegion(expr)()
 	var typ valType

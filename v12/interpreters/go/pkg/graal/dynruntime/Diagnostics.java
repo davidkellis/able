@@ -23,7 +23,8 @@ public final class Diagnostics {
                      var reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
                     if (!"ABLE-SOURCE-SITES-1".equals(reader.readLine())) return new String[0];
                     for (String line; (line = reader.readLine()) != null;) {
-                        positions.add(new String(Base64.getDecoder().decode(line), StandardCharsets.UTF_8));
+                        // "#CLASS" begins the sites of a class that numbers its own.
+                        positions.add(line.startsWith("#") ? line : new String(Base64.getDecoder().decode(line), StandardCharsets.UTF_8));
                     }
                 }
             } catch (Exception unavailable) {
@@ -61,6 +62,7 @@ public final class Diagnostics {
             String[] positions = sources.get(loaderName(frame.getClassLoaderName()));
             int site = frame.getLineNumber();
             if (positions == null || site <= 0 || site >= positions.length) continue;
+            site += Math.max(0, java.util.Arrays.asList(positions).indexOf("#" + frame.getClassName()));
             for (String position : positions[site].split("\n")) {
                 System.err.println((first ? "runtime: " : "note: ") + position +
                                    (first ? " " + message : " called from here"));

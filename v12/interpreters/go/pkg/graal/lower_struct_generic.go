@@ -112,7 +112,7 @@ func resetCompileState() {
 	structMethodTemplates = nil
 	allUnions = map[string]*unionLayout{}
 	allStructs = map[string]*structLayout{}
-	sourceSites, siteNodes = nil, nil
+	sourceSites, siteNodes, partSites = nil, nil, nil
 	sourceSiteIDs = map[string]int{}
 	sourceOrigins = map[ast.Node]string{}
 	inlineSourceOrigins = map[ast.Node][]ast.Node{}

@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"os"
+	"slices"
 	"strconv"
 )
 
@@ -18,11 +19,14 @@ import (
 // the JIT sees the same direct static calls. Each class gets a constant pool
 // rebuilt from the original one with only the entries its own methods use.
 // A program that fits one class is emitted exactly as before.
+//
+// Lines stand for source sites. Past 65535 sites each part numbers its own.
 
 const (
 	programPartPrefix = programClass + "$Part"
 	classPoolLimit    = 0xffff
 	classMethodLimit  = 0xffff
+	classLineLimit    = 0xffff
 	// Class-level constants a part adds besides its methods' references:
 	// its own and its superclass name, attribute names, slack.
 	programPartOverhead = 64
@@ -49,7 +53,7 @@ func forcedPartMethods() int {
 func programClassImages(program *classImage) (map[string][]byte, error) {
 	program.reserveConstants()
 	forced := forcedPartMethods()
-	if forced == 0 && program.pool.count() <= classPoolLimit && len(program.methods) <= classMethodLimit {
+	if forced == 0 && program.pool.count() <= classPoolLimit && len(sourceSites) <= classLineLimit && len(program.methods) <= classMethodLimit {
 		return map[string][]byte{program.name + ".class": program.bytes()}, nil
 	}
 	parts, err := splitProgramClass(program, classPoolLimit, forced)
@@ -98,6 +102,19 @@ type programPart struct {
 	methods []methodInfo
 	have    map[int]bool
 	size    int
+	lines   map[int]int // the line of a source site, when parts number their own
+}
+
+// addSites numbers the sites of a method.
+func (p *programPart) addSites(sites []int) {
+	for _, site := range sites {
+		if site != 0 && p.lines[site] == 0 {
+			if p.lines == nil {
+				p.lines = map[int]int{}
+			}
+			p.lines[site] = len(p.lines) + 1
+		}
+	}
 }
 
 // splitProgramClass keeps in Program the methods whose behavior depends on
@@ -117,19 +134,27 @@ func splitProgramClass(program *classImage, limit, forced int) ([]*classImage, e
 		method methodInfo
 		refs   []int
 	}
-	var pinned, movable []planned
+	// Bound methods run only in Program. Linking methods have call sites that are
+	// linked for Program: those that don't fit there are linked through
+	// PartLinks.
+	var bound, linking, movable []planned
 	for _, method := range program.methods {
 		refs, direct, err := src.methodReferences(method)
 		if err != nil {
 			return nil, fmt.Errorf("method %s: %w", method.name, err)
 		}
 		entry := planned{method: method, refs: refs}
-		if src.classBound(method, direct) || anchored[method.name+method.desc] {
-			pinned = append(pinned, entry)
-		} else {
+		switch {
+		case src.classBound(method, direct) || anchored[method.name+method.desc]:
+			bound = append(bound, entry)
+		case src.linksForProgram(direct):
+			linking = append(linking, entry)
+		default:
 			movable = append(movable, entry)
 		}
 	}
+	ownLines := len(sourceSites) > classLineLimit
+	partSites = nil
 	newPart := func() *programPart { return &programPart{have: map[int]bool{}} }
 	add := func(part *programPart, entry planned) {
 		for _, ref := range entry.refs {
@@ -139,6 +164,9 @@ func splitProgramClass(program *classImage, limit, forced int) ([]*classImage, e
 			}
 		}
 		part.size += 2 // the method's name and descriptor
+		if ownLines {
+			part.addSites(src.methodSites(entry.method))
+		}
 		part.methods = append(part.methods, entry.method)
 	}
 	cost := func(part *programPart, entry planned) int {
@@ -152,12 +180,23 @@ func splitProgramClass(program *classImage, limit, forced int) ([]*classImage, e
 	}
 	head := newPart()
 	head.size = 2 * len(program.fields)
-	for _, entry := range pinned {
+	for _, entry := range bound {
 		add(head, entry)
+	}
+	full := func(part *programPart, entry planned) bool {
+		return part.size+cost(part, entry) > budget || ownLines && len(part.lines)+len(src.methodSites(entry.method)) > classLineLimit
+	}
+	if len(head.lines) > classLineLimit {
+		return nil, fmt.Errorf("its class-bound methods alone have %d source sites", len(head.lines))
 	}
 	if head.size > budget || len(head.methods) > classMethodLimit {
 		return nil, fmt.Errorf("its class-bound methods alone need %d constants", head.size)
 	}
+	for forced == 0 && len(linking) != 0 && !full(head, linking[0]) && len(head.methods) < classMethodLimit {
+		add(head, linking[0])
+		linking = linking[1:]
+	}
+	movable = append(linking, movable...)
 	parts := []*programPart{head}
 	current := head
 	methodCap := classMethodLimit
@@ -167,7 +206,7 @@ func splitProgramClass(program *classImage, limit, forced int) ([]*classImage, e
 		parts = append(parts, current)
 	}
 	for _, entry := range movable {
-		if current.size+cost(current, entry) > budget || len(current.methods) >= methodCap {
+		if full(current, entry) || len(current.methods) >= methodCap {
 			current = newPart()
 			parts = append(parts, current)
 			if cost(current, entry) > budget {
@@ -191,15 +230,32 @@ func splitProgramClass(program *classImage, limit, forced int) ([]*classImage, e
 			image.fields = program.fields
 		}
 		imp := newPoolImporter(src, image.pool)
+		imp.part = i > 0
 		for _, method := range part.methods {
 			attr, err := remapCodeAttribute(method.attribute, method.wide, src.text, imp.index)
 			if err != nil {
 				return nil, fmt.Errorf("method %s: %w", method.name, err)
 			}
-			method.attribute, method.wide = attr, nil
+			if ownLines {
+				table := src.lineTable(method)
+				for i, site := range src.methodSites(method) {
+					binary.BigEndian.PutUint16(attr[table+4*i+2:], uint16(part.lines[site]))
+				}
+			}
+			method.attribute, method.wide, method.sites = attr, nil, nil
 			// Parts call each other's methods: none may stay private.
 			method.access &^= 0x0002
 			image.methods = append(image.methods, method)
+		}
+		if ownLines {
+			sites := make([]int, len(part.lines))
+			for site, line := range part.lines {
+				sites[line-1] = site
+			}
+			if partSites == nil {
+				partSites = map[string][]int{}
+			}
+			partSites[name] = sites
 		}
 		images[i] = image
 	}
@@ -337,6 +393,41 @@ func (s *sourcePool) methodReferences(method methodInfo) ([]int, []int, error) {
 	return refs, direct, err
 }
 
+// lineTable is the offset of the first line entry in a method's attribute, 0
+// without a table.
+func (s *sourcePool) lineTable(method methodInfo) int {
+	attr := method.attribute
+	at := 14 + int(binary.BigEndian.Uint32(attr[10:]))
+	at += 4 + 8*int(binary.BigEndian.Uint16(attr[at:])) // handlers, attribute count
+	for at < len(attr) {
+		name, wide := method.wide[at]
+		if !wide {
+			name = int(binary.BigEndian.Uint16(attr[at:]))
+		}
+		if s.text(name) == "LineNumberTable" {
+			return at + 8
+		}
+		at += 6 + int(binary.BigEndian.Uint32(attr[at+2:]))
+	}
+	return 0
+}
+
+// methodSites lists the source site of each line entry of a method.
+func (s *sourcePool) methodSites(method methodInfo) []int {
+	if method.sites != nil {
+		return method.sites
+	}
+	table := s.lineTable(method)
+	if table == 0 {
+		return nil
+	}
+	sites := make([]int, binary.BigEndian.Uint16(method.attribute[table-2:]))
+	for i := range sites {
+		sites[i] = int(binary.BigEndian.Uint16(method.attribute[table+4*i+2:]))
+	}
+	return sites
+}
+
 // memberRef names the class, member name and descriptor of a field, method
 // or interface method reference.
 func (s *sourcePool) memberRef(index int) (class, name, desc string) {
@@ -345,9 +436,8 @@ func (s *sourcePool) memberRef(index int) (class, name, desc string) {
 }
 
 // classBound reports methods that must stay declared by Program itself:
-// instance, synchronized and entry methods, and methods whose call sites or
-// lookups see their caller class (dynamic call sites other than string
-// concatenation key runtime state by the calling class).
+// instance, synchronized and entry methods, and methods that look up their
+// own class.
 func (s *sourcePool) classBound(method methodInfo, direct []int) bool {
 	if method.access&0x0008 == 0 || method.access&0x0520 != 0 {
 		return true
@@ -358,12 +448,8 @@ func (s *sourcePool) classBound(method methodInfo, direct []int) bool {
 	}
 	for _, index := range direct {
 		switch s.tags[index] {
-		case 17, 18:
-			handle := s.boots[s.bootstrapIndex(index)].handle
-			class, name, _ := s.memberRef(s.ref(handle, 0))
-			if class != "java/lang/invoke/StringConcatFactory" || name != "makeConcatWithConstants" {
-				return true
-			}
+		case 17:
+			return true
 		case 10:
 			if class, name, _ := s.memberRef(index); class == "java/lang/invoke/MethodHandles" && name == "lookup" {
 				return true
@@ -371,6 +457,19 @@ func (s *sourcePool) classBound(method methodInfo, direct []int) bool {
 		}
 	}
 	return false
+}
+
+// linksForProgram reports methods with a dynamic call site whose linker uses
+// its caller class, to find the state of the program.
+func (s *sourcePool) linksForProgram(direct []int) bool {
+	return slices.ContainsFunc(direct, func(index int) bool {
+		return s.tags[index] == 18 && s.usesCaller(s.boots[s.bootstrapIndex(index)])
+	})
+}
+
+func (s *sourcePool) usesCaller(boot bootstrapMethod) bool {
+	class, name, _ := s.memberRef(s.ref(boot.handle, 0))
+	return class != "java/lang/invoke/StringConcatFactory" && (class != futuresClass || name != "bootstrapPoll")
 }
 
 // handleTargets lists the methods of class that method handle constants name
@@ -397,6 +496,7 @@ type poolImporter struct {
 	mapped map[int]int
 	raw    map[string]int
 	boots  map[int]int
+	part   bool // dst belongs to a part: its call sites are linked for Program
 }
 
 func newPoolImporter(src *sourcePool, dst *constPool) *poolImporter {
@@ -477,6 +577,11 @@ func (im *poolImporter) bootstrap(index int) (int, error) {
 		return 0, err
 	}
 	copied := bootstrapMethod{handle: handle}
+	if im.part && im.src.usesCaller(boot) {
+		ref := im.dst.methodRef("able/prog/PartLinks", "link", "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;")
+		linker := [3]byte{6, byte(ref >> 8), byte(ref)} // REF_invokeStatic
+		copied = bootstrapMethod{handle: im.add(15, linker[:], []int{ref}), args: []int{handle}}
+	}
 	for _, arg := range boot.args {
 		mapped, err := im.index(arg)
 		if err != nil {

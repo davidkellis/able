@@ -547,6 +547,10 @@ func placeholderArity(expr ast.Expression) (int, error) {
 	return max, nil
 }
 
+// placeholderFree has the operators that containsPlaceholder denied: a long sum
+// is asked about once for each of its terms.
+var placeholderFree map[*ast.BinaryExpression]bool
+
 func containsPlaceholder(expr ast.Expression) bool {
 	found := false
 	var walk func(ast.Expression)
@@ -565,11 +569,17 @@ func containsPlaceholder(expr ast.Expression) bool {
 				walk(arg)
 			}
 		case *ast.BinaryExpression:
-			if isPipe(n.Operator) {
+			if isPipe(n.Operator) || placeholderFree[n] {
 				return
 			}
 			walk(n.Left)
 			walk(n.Right)
+			if !found {
+				if placeholderFree == nil {
+					placeholderFree = map[*ast.BinaryExpression]bool{}
+				}
+				placeholderFree[n] = true
+			}
 		case *ast.UnaryExpression:
 			walk(n.Operand)
 		case *ast.TypeCastExpression:
