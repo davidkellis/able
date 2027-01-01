@@ -1,0 +1,5 @@
+## A name that two packages export with different definitions is an error at
+## the second `export`, whether a program uses it or not (spec 13.4).
+import export_conflict.c
+
+fn main() {}

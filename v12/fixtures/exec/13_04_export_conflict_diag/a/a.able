@@ -1,0 +1,10 @@
+struct Shape {}
+struct Left {}
+
+limit := 1
+
+methods Left {
+  fn size(self: Self) -> i32 { 1 }
+}
+
+fn paint() -> String { "a" }

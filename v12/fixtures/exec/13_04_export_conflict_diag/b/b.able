@@ -1,0 +1,11 @@
+struct Shape {}
+struct Right {}
+
+limit := 2
+
+methods Right {
+  fn size(self: Self) -> i32 { 2 }
+}
+
+fn paint() -> String { "b" }
+fn local() -> i32 { 1 }
