@@ -1,6 +1,8 @@
 package able.prog;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -91,4 +93,40 @@ public final class DynDeclarations {
             return new Snapshot(source, Set.copyOf(functions), Set.copyOf(callables), Map.copyOf(variables), Map.copyOf(globalClasses), demands, typeImports, List.copyOf(names));
         }
     }
+
+	static List<String> readImports(Path jar) throws IOException {
+		try (ZipFile archive = new ZipFile(jar.toFile())) {
+			var entry = archive.getEntry("META-INF/able-jvm-imports");
+			if (entry == null) return List.of();
+			try (var reader = new BufferedReader(new InputStreamReader(archive.getInputStream(entry), StandardCharsets.UTF_8))) {
+				if (!"ABLE-JVM-IMPORTS-1".equals(reader.readLine())) throw new IOException("invalid Able import metadata");
+				List<String> declarations = new ArrayList<>();
+				String declaration;
+				while ((declaration = reader.readLine()) != null) {
+					if (!declaration.isEmpty()) declarations.add(declaration);
+				}
+				return declarations;
+			}
+		}
+	}
+
+	static HashMap<String, String> readABI(Path jar) throws IOException {
+		try (ZipFile archive = new ZipFile(jar.toFile())) {
+			var entry = archive.getEntry("META-INF/able-jvm-abi");
+			if (entry == null) throw new IOException("dynamic artifact lacks Able ABI metadata");
+			String metadata;
+			try (var input = archive.getInputStream(entry)) {
+				metadata = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+			}
+			if (!metadata.startsWith("ABLE-JVM-ABI-1\n")) throw new IOException("invalid Able ABI metadata");
+			HashMap<String, String> ambiguous = new HashMap<>();
+			for (String line : metadata.substring("ABLE-JVM-ABI-1\n".length()).split("\n")) {
+				if (line.isEmpty()) continue;
+				String[] fields = line.split("\t", 2);
+				if (fields.length != 2) throw new IOException("invalid Able ABI shape");
+				ambiguous.put(fields[0], fields[1]);
+			}
+			return ambiguous;
+		}
+	}
 }

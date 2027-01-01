@@ -146,8 +146,16 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		}
 	}
 	defer activateDeadCode(sourcePlan, order)()
-	return finishProgram(program.Entry.Package, fns, nil, structs, structOrder, ifaces)
+	body, err = finishProgram(program.Entry.Package, fns, nil, structs, structOrder, ifaces)
+	if err != nil || closedJar || runtimeSourceFlag(dynamicSource) {
+		return body, err
+	}
+	return withJarMetadata(body, compiledPackagesPath, []byte(strings.Join(sortedKeys(units), "\n")))
 }
+
+// compiledPackagesPath lists the packages of a program. They cannot be taken
+// out of it at run time (spec 6.10).
+const compiledPackagesPath = "META-INF/able-jvm-packages"
 
 // compilePackage lowers the declarations of a package. dynamic says that its
 // source was supplied at run time and not checked.

@@ -62,7 +62,7 @@ public final class ScopedCalls {
     private static DynGenerics.Target compile(MethodHandles.Lookup owner, String request, String arguments, List<Class<?>> owners) throws Exception {
         Class<?> helper = helper(owner,null,request,arguments,owners);
         String entry = "$dynamic_generic_entry";
-        String declaration = Dyn.readABI(Path.of(helper.getProtectionDomain().getCodeSource().getLocation().toURI())).get(entry);
+        String declaration = DynDeclarations.readABI(Path.of(helper.getProtectionDomain().getCodeSource().getLocation().toURI())).get(entry);
         if (declaration == null) throw new IOException("scoped helper lacks its native export");
         for (var method : ProgramParts.declaredMethods(helper))
             if (method.getName().equals(entry))

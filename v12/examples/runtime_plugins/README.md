@@ -24,6 +24,9 @@ Good to know:
   `plugins.dragon` and `plugins.miner`.
 - **Reloading:** call `load_plugin` again and use the new object. The old one
   keeps working as before.
+- **Removing:** `dyn.package("plugins.dragon")!.remove()` takes a plugin out of
+  the program. Plugins in use go on working; their memory is released once
+  nothing uses them.
 - **Errors:** `def` returns an error for a file that does not compile. An
   error raised inside a plugin can be caught with `rescue`.
 - **Trust:** a plugin can do everything that the engine can, such as reading

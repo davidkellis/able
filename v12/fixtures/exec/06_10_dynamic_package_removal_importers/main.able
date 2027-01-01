@@ -1,0 +1,70 @@
+package exec_06_10_dynamic_package_removal_importers
+
+## Other loaded packages look an imported name up where they use it, so they
+## see that its package was removed (spec 6.10). A running task goes on.
+fn show(name: String, value) -> void {
+  value match { case e: Error => print(`${name}: error: ${e.message()}`), case v => print(`${name}: ${v}`) }
+}
+
+fn main() -> void {
+  shapes := dyn.def_package("shapes")!!
+  shapes.def {
+    struct Point { x: i32 }
+    struct Box T { v: T }
+    limit := 3
+    methods Point { fn #moved(n: i32) -> Point { Point { x: #x + n } } }
+    methods Box T { fn #get() -> T { #v } }
+    fn make(n: i32) -> Point { Point { x: n } }
+    fn size(p: Point) -> i32 { p.x }
+    fn same<T>(x: T) -> T { x }
+    fn helper(n: i32) -> i32 { n + 1 }
+    fn slow(started: Channel i32, go: Channel i32) -> i32 { started.send(1); go.receive(); helper(same(limit)) }
+  }!!
+  user := dyn.def_package("user")!!
+  user.def {
+    dynimport shapes.{make, size, same}
+    fn use(n: i32) -> i32 { size(make(n).moved(1)) }
+    fn generic() { same(5) }
+    fn reference() { make }
+    fn spawned() { t := spawn make(3); t.value() match { case e: Error => e.message(), case p => p.x } }
+  }!!
+  show("use", user.eval("use(1)"))
+  show("generic", user.eval("generic()"))
+  show("spawned", user.eval("spawned()"))
+  reference := user.eval("reference()")!!
+  point := shapes.eval("make(8)")!!
+  box := shapes.eval("Box { v: 4 }")!!
+
+  started: Channel i32 := Channel.new(1)
+  go: Channel i32 := Channel.new(1)
+  dynimport shapes.{slow}
+  task := spawn do { slow(started, go) }
+  started.receive()
+  shapes.remove()
+  go.send(1)
+  show("task", task.value())
+  show("use", user.eval("use(1)"))
+  show("generic", user.eval("generic()"))
+  show("spawned", user.eval("spawned()"))
+  show("reference", reference(7).x)
+  show("point", point.moved(2).x)
+  show("box", box.get())
+
+  again := dyn.def_package("shapes")!!
+  again.def {
+    struct Point { x: i32 }
+    methods Point { fn #moved(n: i32) -> Point { Point { x: #x - n } } }
+    fn make(n: i32) -> Point { Point { x: n * 10 } }
+    fn size(p: Point) -> i32 { p.x }
+    fn same<T>(x: T) -> T { x }
+  }!!
+  show("use", user.eval("use(1)"))
+  show("generic", user.eval("generic()"))
+  show("reference", reference(7).x)
+  show("point", point.moved(2).x)
+
+  ## A definition whose own code removes the package fails.
+  self := dyn.def_package("self")!!
+  show("self", self.def("x := dyn.package(\"self\")!!.remove()\nfn y() -> i32 { 1 }"))
+  show("self", dyn.package("self"))
+}

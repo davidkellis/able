@@ -129,12 +129,13 @@ public final class DynGlobals {
         else slot.reads.setTarget(MethodHandles.constant(boolean.class,value));
         MutableCallSite.syncAll(new MutableCallSite[]{slot.reads});
     }
-    private static final Map<String, Slot> slots = new ConcurrentHashMap<>();
+    static final Map<String, Slot> slots = new ConcurrentHashMap<>();
     private static final ThreadLocal<Transaction> transactions = new ThreadLocal<>();
 
     public static Slot slot(String key, String contract, String carrier, String name, Class<?> representation) {
-        Slot value = slots.get(key);
         Transaction transaction = transactions.get();
+        Map<String, Slot> slots = transaction == null ? DynGlobals.slots : transaction.slots;
+        Slot value = slots.get(key);
         if (value == null && transaction != null) value = transaction.pending.get(key);
         if (value == null) {
             value = switch (carrier) {
@@ -158,11 +159,12 @@ public final class DynGlobals {
         return value;
     }
 
-    public static Transaction begin() { return new Transaction(); }
+    static Transaction begin(DynSpace space) { return new Transaction(space.slots); }
     public static final class Transaction implements AutoCloseable {
         private final Transaction previous = transactions.get();
         private final Map<String, Slot> pending = new HashMap<>();
-        private Transaction() { transactions.set(this); }
+        private final Map<String, Slot> slots;
+        private Transaction(Map<String, Slot> slots) { this.slots = slots; transactions.set(this); }
         public void commit() {
             synchronized (slots) {
                 for (var entry : pending.entrySet()) {
@@ -175,7 +177,7 @@ public final class DynGlobals {
         }
         public void close() { transactions.set(previous); }
     }
-    public static void release(Set<String> previous, Set<String> current) {
+    static void release(Map<String, Slot> slots, Set<String> previous, Set<String> current) {
         for (String key : previous) if (!current.contains(key)) slots.remove(key);
     }
 }

@@ -21,12 +21,12 @@ import java.util.zip.ZipFile;
 final class DynLoader {
 	private DynLoader() {}
 
-	static Class<?> load(Path jar, String pkg, List<Class<?>> owners, Class<?> sourceOwner) throws Exception {
-		return load(jar,pkg,owners,null,sourceOwner,null,null);
+	static Class<?> load(Path jar, DynPackage home, List<Class<?>> owners, Class<?> sourceOwner) throws Exception {
+		return load(jar,home.name,home,owners,null,sourceOwner,null,null);
 	}
 	/** Loads a specialization of a function of program. */
 	static Class<?> loadHelper(Path jar, String pkg, List<Class<?>> owners, Class<?> program) throws Exception {
-		return load(jar,pkg,owners,null,program,null,program);
+		return load(jar,pkg,DynSpace.home(program),owners,null,program,null,program);
 	}
 	static Class<?> loadScoped(Path jar, List<Class<?>> owners, MethodHandles.Lookup owner, byte[] expectedSource, Class<?> classes) throws Exception {
 		try (var archive = new ZipFile(jar.toFile())) {
@@ -35,13 +35,13 @@ final class DynLoader {
 				throw new IOException("scoped helper does not retain its owner's source");
 		}
 		String pkg = owner.lookupClass().getClassLoader() instanceof DynLocals.Context context ? context.ablePackage() : "";
-		return load(jar,pkg,owners,owner,owner.lookupClass(),classes,owner.lookupClass());
+		return load(jar,pkg,DynSpace.home(owner.lookupClass()),owners,owner,owner.lookupClass(),classes,owner.lookupClass());
 	}
-	private static Class<?> load(Path jar, String pkg, List<Class<?>> owners, MethodHandles.Lookup nativeOwner, Class<?> sourceOwner, Class<?> classes, Class<?> base) throws Exception {
+	private static Class<?> load(Path jar, String pkg, DynPackage home, List<Class<?>> owners, MethodHandles.Lookup nativeOwner, Class<?> sourceOwner, Class<?> classes, Class<?> base) throws Exception {
 		URL url = jar.toUri().toURL();
 		Class<?> program;
 		try { program = LinkedLibraries.load(jar, libraries ->
-			new ChildFirst(url, Dyn.class.getClassLoader(), pkg, owners, libraries, classes, base).loadClass("able.prog.Program")); }
+			new ChildFirst(url, Dyn.class.getClassLoader(), pkg, home, owners, libraries, classes, base).loadClass("able.prog.Program")); }
 		catch (Throwable failure) { DynArtifacts.remove(jar.getParent()); throw failure; }
 		DynArtifacts.retain(program, jar);
 		if (nativeOwner != null) ScopedGlobals.bind(program,nativeOwner);
@@ -59,12 +59,12 @@ final class DynLoader {
 	private static final Set<String> runtime = Set.of(
 		"able.prog.AwaitBuiltins", "able.prog.AwaitNativeSupport", "able.prog.AwaitProtocol", "able.prog.Chan",
 		"able.prog.ChannelAwait", "able.prog.ChannelBuffer", "able.prog.Console", "able.prog.Diagnostics", "able.prog.Dyn",
-		"able.prog.DynCompiler", "able.prog.DynFormatting", "able.prog.DynGenericProfiles", "able.prog.DynGenerics",
+		"able.prog.CallCaches", "able.prog.DynCompiler", "able.prog.DynMembers", "able.prog.DynSpace", "able.prog.DynFormatting", "able.prog.DynGenericProfiles", "able.prog.DynGenerics",
 		"able.prog.DynLoader", "able.prog.DynPackage", "able.prog.DynReferences", "able.prog.DynRouting", "able.prog.DynScalars",
 		"able.prog.DynSemanticTypes", "able.prog.DynSource", "able.prog.DynSpawns", "able.prog.FileHandle", "able.prog.FileSystem",
 		"able.prog.FileText", "able.prog.Futures", "able.prog.GeneratorRuntime", "able.prog.HashStorage", "able.prog.KernelFailure",
 		"able.prog.Mutex", "able.prog.NativeOS", "able.prog.NativeProcess", "able.prog.ProcessIO", "able.prog.ProcessState",
-		"able.prog.RawSync", "able.prog.ScopedCalls", "able.prog.ScopedGlobals", "able.prog.StringStorage", "able.prog.Terminal",
+		"able.prog.RawSync", "able.prog.ScopedCalls", "able.prog.ScopedGlobals", "able.prog.Specializations", "able.prog.StringStorage", "able.prog.Terminal",
 		"able.prog.UnicodeFold", "able.prog.UnicodeFoldData", "able.prog.WideDivision", "able.prog.WideInteger");
 	private static boolean runtimeClass(String name) {
 		int nested = name.indexOf('$');
@@ -81,6 +81,7 @@ final class DynLoader {
 		private final Map<String, Class<?>> sharedArrays;
 		private final NominalClasses nominals;
 		private final String pkg;
+		private final DynPackage home;
         private final List<Class<?>> declarationOwners;
         private volatile boolean published, ended;
 		private final Class<?> base; // the program whose function this one specializes
@@ -89,7 +90,7 @@ final class DynLoader {
 		private final List<NominalClasses> globalNominals = new ArrayList<>(), linkedNominals = new ArrayList<>();
 		private final Map<String, Class<?>> globalClasses = new HashMap<>();
 
-		ChildFirst(URL url, ClassLoader parent, String pkg, List<Class<?>> owners, List<Class<?>> libraries, Class<?> generated, Class<?> base) throws IOException {
+		ChildFirst(URL url, ClassLoader parent, String pkg, DynPackage home, List<Class<?>> owners, List<Class<?>> libraries, Class<?> generated, Class<?> base) throws IOException {
 			super("able-dynamic-" + loaderIDs.incrementAndGet(), parent);
 			source = url;
 			domain = new ProtectionDomain(new CodeSource(url, (java.security.cert.Certificate[]) null), null, this, null);
@@ -98,6 +99,7 @@ final class DynLoader {
 			sharedArrays = runtime.arrays();
 			nominals = new NominalClasses(url, Dyn.class, parent, shared, sharedArrays);
 			this.pkg = pkg;
+			this.home = home;
 			this.generated = generated;
 			this.generatedNames = generated == null ? Set.of() : generatedNames(generated);
 			this.base = base;
@@ -146,6 +148,7 @@ final class DynLoader {
         public boolean published() { return published; }
         public void markPublished() { published = true; }
         public List<Class<?>> declarationOwners() { return declarationOwners; }
+		public DynPackage home() { return home; }
 		public void end() { ended = true; }
 		public boolean ended() {
 			if (ended || base != null && base.getClassLoader() instanceof DynLocals.Context program && program.ended()) return true;

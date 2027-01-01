@@ -56,6 +56,7 @@ public final class ForeignInterfaces {
     // A package's changed struct is another class. The values of the old one
     // need the proofs that the package gave it for as long as they live, and no
     // longer: the class keeps the program, the package's list only refers to both.
+    // For the class of another package the list keeps the program.
     private static final Pattern declared = Pattern.compile("(?:able\\.prog\\.|able_prog_)[SIU]_(?!p61626c652e)"); // not of a package able.*
     private static final ClassValue<ConcurrentHashMap<String, Class<?>>> proving = new ClassValue<>() {
         protected ConcurrentHashMap<String, Class<?>> computeValue(Class<?> type) { return new ConcurrentHashMap<>(); }
@@ -328,12 +329,12 @@ public final class ForeignInterfaces {
     private static Set<String> visiblePackages(String scope, String own, Class<?> caller) {
         Set<String> visible = new HashSet<>();
         for (String imported : scope.split("\n", -1)) visible.add(owner(imported, caller));
-        visible.addAll(Dyn.implementationImports(own));
+        visible.addAll(Dyn.implementationImports(own, caller));
         return visible;
     }
 
     public static void importPackage(String scope, String imported, Class<?> caller) {
-        Dyn.noteImplementationImport(owner(scope, caller), imported);
+        Dyn.noteImplementationImport(owner(scope, caller), imported, caller);
     }
 
     public static CallSite bootstrapImport(MethodHandles.Lookup caller, String name, MethodType type,
@@ -350,8 +351,9 @@ public final class ForeignInterfaces {
             String symbol = row[unresolved ? 7 : 10];
             String key = row[0] + "\n" + home + "\n" + row[1] + "\n" + symbol + "\n" + row[5];
             Class<?> carrier = declared.matcher(row[1]).find() ? carrier(row[1], source) : null;
+            if (carrier != null && (DynSpace.home(carrier) == null || DynSpace.home(carrier) != DynSpace.home(source))) carrier = null;
             if (carrier != null) proving.get(carrier).put(pkg + "\n" + key, source);
-            Dyn.publishInterfaceProof(pkg, key, new ProofHint(row[1], origin, row[2], home,
+            Dyn.publishInterfaceProof(source, pkg, key, new ProofHint(row[1], origin, row[2], home,
                 Access.valueOf(row[4]), row[5], unresolved ? "" : row[7], unresolved,
                 unresolved ? "" : row[6], unresolved ? Set.of() : Set.of(row[8].split(",")), symbol,
                 carrier == null ? null : new WeakReference<>(carrier), carrier == null ? source : new WeakReference<>(source)));
@@ -431,7 +433,7 @@ public final class ForeignInterfaces {
         List<Choice> choices = new ArrayList<>();
         Set<String> existing = new HashSet<>();
         for (Proof proof : candidates) { existing.add(proof.identity()); choices.add(new Choice(proof, null)); }
-        for (ProofHint hint : Dyn.interfaceProofHints()) {
+        for (ProofHint hint : Dyn.interfaceProofHints(inventory.type)) {
             if (!hint.name().isEmpty() || !hint.origin().equals(inventory.origin)) continue;
             if (hint.unresolved()) {
                 if (!hint.target().equals("*") && !hint.target().equals(family)) continue;
@@ -461,7 +463,7 @@ public final class ForeignInterfaces {
                 knownSlots.add(owner(row[3], caller) + "\n" + row[10]);
             }
         }
-        for (ProofHint hint : Dyn.interfaceProofHints()) {
+        for (ProofHint hint : Dyn.interfaceProofHints(actual)) {
             if (!hint.name().isEmpty() || !hint.origin().equals(inventory.origin)) continue;
             if (hint.unresolved() ? !hint.target().equals("*") && !hint.target().equals(family) : !hint.target().equals(identity) || known.contains(hint.identity())) continue;
             if (knownSlots.contains(hint.owner() + "\n" + hint.symbol())) return true;

@@ -1,0 +1,24 @@
+{
+  "description": "Other loaded packages and tasks after the removal of a package",
+  "expect": {
+    "stdout": [
+      "use: 2",
+      "generic: 5",
+      "spawned: 3",
+      "task: 4",
+      "use: error: dynimport shapes.make is not defined",
+      "generic: error: dynimport shapes.same is not defined",
+      "spawned: error: dynimport shapes.make is not defined",
+      "reference: 7",
+      "point: 10",
+      "box: 4",
+      "use: 9",
+      "generic: 5",
+      "reference: 7",
+      "point: 10",
+      "self: error: the package self was removed",
+      "self: error: dyn.package: package 'self' not found"
+    ],
+    "exit": 0
+  }
+}

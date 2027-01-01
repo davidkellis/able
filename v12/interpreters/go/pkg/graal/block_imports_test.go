@@ -91,6 +91,7 @@ func TestBlockImportsWildcardBindsNamesForTheRestOfItsBlock(t *testing.T) {
 }
 
 func TestBlockImportsWildcardSelectsReferencedPublicDeclarations(t *testing.T) {
+	resetCompileState()
 	p, err := parser.NewModuleParser()
 	if err != nil {
 		t.Fatal(err)

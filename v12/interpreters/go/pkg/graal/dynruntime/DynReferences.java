@@ -87,12 +87,12 @@ public final class DynReferences {
     static final String KERNEL="\nable.kernel\n";
     /** A method of the value's own package's implementation for an interface of a package in contracts, or null. */
     static FieldValue implementationMethod(FieldValue receiver, String name, String contracts) {
-        FieldValue source=Dyn.implementationMethod(receiver.value,name,contracts);
+        FieldValue source=DynMembers.implementationMethod(receiver.value,name,contracts);
         return source==null ? null : bound(new Bound(source,receiver,OPEN_RECEIVER));
     }
     /** The method that the package declaring a nominal value's type gives it, or null. */
     static FieldValue declaredMethod(FieldValue receiver, String name) {
-        FieldValue source=Dyn.declaredMethod(receiver.value,name);
+        FieldValue source=DynMembers.declaredMethod(receiver.value,name);
         return source==null ? null : bound(new Bound(source,receiver,OPEN_RECEIVER));
     }
     /**
@@ -101,7 +101,7 @@ public final class DynReferences {
      */
     public static FieldValue foreignMethod(FieldValue receiver, String name, String known, String contracts, Class<?> caller) {
         FieldValue method=nominalMethod(receiver,name,known,contracts,caller);
-        if (method!=null || receiver.declared==null || receiver.declared.startsWith(NominalClasses.packageOf(caller)+".")) return method;
+        if (method!=null || receiver.declared==null || receiver.declared.pkg().equals(NominalClasses.packageOf(caller))) return method;
         method=DeclaredUnions.method(receiver,name,contracts);
         return method==null ? null : bound(new Bound(method,receiver,OPEN_RECEIVER));
     }

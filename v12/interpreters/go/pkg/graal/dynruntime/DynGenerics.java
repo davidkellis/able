@@ -138,13 +138,13 @@ public final class DynGenerics {
 
         private Target compile(String request, String arguments, Class<?> caller, List<Class<?>> argumentOwners) throws Exception {
             Path jar = Dyn.compileSpecialization(snapshot, request, arguments, source);
-            try (var transaction = DynGlobals.begin()) {
+            try (var transaction = DynGlobals.begin(DynSpace.of(source))) {
                 var carriers = new ArrayList<>(owners);
                 carriers.add(caller);
                 carriers.addAll(argumentOwners);
                 Class<?> owner = DynLoader.loadHelper(jar, pkg, carriers, source);
                 String entry = "$dynamic_generic_entry";
-                String declaration = Dyn.readABI(jar).get(entry);
+                String declaration = DynDeclarations.readABI(jar).get(entry);
                 if (declaration == null) throw new IllegalStateException("specialization lacks native export " + name);
                 for (var method : ProgramParts.declaredMethods(owner)) {
                     if (!method.getName().equals(entry)) continue;

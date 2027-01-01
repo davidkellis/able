@@ -156,11 +156,59 @@ fn up() -> Up { Up { to: ${k} } }`)!
     expect("first object", first.work(1), 1)
     void
   })!
+  ## 25 packages, each with another name.
+  before := collect(0, 0)
+  start := heap()
+  last: ?Piece := nil
+  for k in 1..25 {
+    p := dyn.def_package(`gone${k}`)!
+    last = piece_of(p, k)!
+    expect("removed", last!!.work(1), 1 + k)
+    p.remove()
+  }
+  after := collect(before, 100)
+  grown := heap() - start
+  if after - before < 100 || grown > 1500 { print(`removed: ${after - before} classes unloaded, ${grown} KB more`) } else { print("removed: collected") }
+  expect("object of a removed package", last!!.work(2), 27)
+  beside_tasks()!
   void
 }
 
-fn kept(k: i32) -> !Piece {
-  p := dyn.def_package("keep")!
+dynimport busy.{answer}
+
+## A call finds the package as it was before its removal or as after it.
+fn beside_tasks() -> !void {
+  stop := false
+  tasks: Array (Future i32) := []
+  for _ in 1..3 {
+    tasks.push(spawn do {
+      answers := 0
+      while !stop {
+        do { answer(4) match { case n: i32 => { if n != 8 { print(`answer ${n}`) }; answers = answers + 1 }, case _ => print("answer") } } rescue {
+          case e: Error => if e.message() != "dynimport busy.answer is not defined" { print(e.message()) }
+        }
+      }
+      answers
+    })
+  }
+  total := 0
+  for k in 1..10 {
+    p := dyn.def_package("busy")!
+    late := spawn do { p.def("fn answer(n: i32) -> i32 { half(n) * 4 }\nfn half(n: i32) -> i32 { n // 2 }") }
+    if k % 2 == 0 { late.value() match { case e: Error => print(e.message()), case _ => {} } }
+    if k % 2 == 0 { pause(30) }
+    p.remove()
+    late.value() match { case e: Error => if e.message() != "the package busy was removed" { print(e.message()) }, case _ => {} }
+    dyn.package("busy") match { case _: Error => {}, case _ => print("still there") }
+  }
+  stop = true
+  for task in tasks { total = total + task.value()! }
+  if total > 0 { print("beside tasks: collected") } else { print("no answers") }
+  void
+}
+extern java fn pause(ms: i64) -> void { try { Thread.sleep(ms); } catch (InterruptedException e) {} }
+
+fn piece_of(p: dyn.Package, k: i32) -> !Piece {
   p.def(`import loaded_memory.api.{Piece}
 struct Thing { v: i32 }
 fn plus(a: i32, b: i32) -> i32 { a + b }
@@ -168,3 +216,5 @@ impl Piece for Thing { fn work(self: Self, n: i32) -> i32 { plus(n, self.v) } }
 fn create() -> Thing { Thing { v: ${k} } }`)!
   dyn.as_interface(p.eval("create()")!, Piece)!!
 }
+
+fn kept(k: i32) -> !Piece { piece_of(dyn.def_package("keep")!, k) }

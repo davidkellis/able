@@ -1,0 +1,76 @@
+## `remove()` takes a package that was made at run time out of the program
+## (spec 6.10, "Removing a Package").
+import removal.api.{Piece}
+
+fn show(name: String, value) -> void {
+  value match { case e: Error => print(`${name}: error: ${e.message()}`), case v => print(`${name}: ${v}`) }
+}
+fn attempt(name: String, f: () -> void) -> void {
+  do { f() } rescue { case e: Error => print(`${name}: raised: ${e.message()}`) }
+}
+
+fn main() -> void {
+  space := dyn.def_package("plugins.dragon")!!
+  space.def {
+    import removal.api.{Piece}
+    struct Num { v: i32 }
+    union Kind = Num | String
+    total := 5
+    methods Num { fn #twice() -> i32 { help(#v) } }
+    methods Kind { fn size(self: Self) -> i32 { self match { case n: Num => n.v, case _: String => 99 } } }
+    impl Display for Num { fn to_string(self: Self) -> String { `num ${self.v}` } }
+    impl Piece for Num { fn work(self: Self, n: i32) -> i32 { total = total + n; help(total) } }
+    fn help(n: i32) -> i32 { n * 2 }
+    fn f(n: i32) -> i32 { help(n) + total }
+    fn same<T>(x: T) -> T { x }
+    fn make(n: i32) -> Num { Num { v: n } }
+    fn kind(s: String) -> Kind { s }
+    fn counter() -> (() -> i32) { { => total = total + 1; total } }
+  }!!
+  space.def("package tools\nfn t() -> i32 { 7 }")!!
+  dynimport plugins.dragon.{f, same}
+  show("call", f(1))
+  show("generic call", same("x"))
+
+  object := space.eval("make(4)")!!
+  piece := dyn.as_interface(object, Piece)!!
+  next := space.eval("counter()")!! as (() -> i32)
+  kind := space.eval("kind(\"q\")")!!
+  held := f
+  show("next", next())
+
+  print("-- removed")
+  space.remove()
+  space.remove() ## does nothing
+  show("package", dyn.package("plugins.dragon"))
+  show("below", dyn.package("plugins.dragon.tools"))
+  attempt("call", { => show("call", f(1)) })
+  attempt("generic call", { => show("generic call", same(2)) })
+  show("def", space.def("fn h() -> i32 { 1 }"))
+  show("eval", space.eval("1"))
+
+  print("-- what is in use goes on")
+  show("held function", held(1))
+  show("next", next())
+  show("method", object.twice())
+  show("text", `${object}`)
+  show("interface", piece.work(10))
+  show("interface again", dyn.as_interface(object, Piece)!!.work(10))
+  show("union method", kind.size())
+
+  print("-- a new package of the name")
+  other := dyn.def_package("plugins.dragon")!!
+  show("old variable", other.eval("total"))
+  other.def("fn f(n: i32) -> i32 { n + 100 }")!!
+  show("call", f(1))
+  attempt("generic call", { => show("generic call", same(2)) })
+  show("old package", space.def("fn h() -> i32 { 1 }"))
+  show("held function", held(1))
+  show("method", object.twice())
+
+  print("-- part of the program")
+  own := dyn.def_package("removal.api")!!
+  own.def("fn extra() -> i32 { 3 }")!!
+  attempt("own", { => own.remove() })
+  show("extra", own.eval("extra()"))
+}

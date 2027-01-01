@@ -221,6 +221,7 @@ public final class NominalClasses {
      * type only stands for its archive; else when the program has the class too.
      */
     boolean uses(Class<?> type) {
+        if (ProgramParts.programClass(type.getName())) return true;
         Candidate theirs = artifact(type).contents().candidates.get(type.getName());
         if (theirs == null) return true;
         Candidate mine = local.contents().candidates.get(type.getName());

@@ -46,7 +46,7 @@ var (
 		"DynImports.java",
 		"DynLoader.java",
 		"DynLocals.java",
-		"DynPackage.java",
+		"DynPackage.java", "DynSpace.java", "DynMembers.java",
 		"DynParseFailure.java",
 		"DynReferences.java",
 		"DynResults.java",

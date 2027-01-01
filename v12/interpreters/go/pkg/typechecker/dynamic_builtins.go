@@ -20,8 +20,9 @@ func dynamicPackageType() Type {
 	text := PrimitiveType{Kind: PrimitiveString}
 	completion := UnionLiteralType{Members: []Type{InterfaceType{InterfaceName: "Error"}, StructType{StructName: "void"}}}
 	return StructType{StructName: dynamicPackageName, Fields: map[string]Type{
-		"def":  FunctionType{Params: []Type{text}, Return: completion},
-		"eval": FunctionType{Params: []Type{text}, Return: dynamicValueResult()},
+		"def":    FunctionType{Params: []Type{text}, Return: completion},
+		"eval":   FunctionType{Params: []Type{text}, Return: dynamicValueResult()},
+		"remove": FunctionType{Return: StructType{StructName: "void"}},
 	}}
 }
 

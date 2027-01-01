@@ -46,6 +46,32 @@ on up to ten minutes, as long as they meet ended versions.
 call. Compiling takes time, so an entry of an ended version is not dropped but
 held weakly: it lasts as long as the compiled function is linked somewhere.
 
+## Removed packages
+
+`remove()` takes a package out of the program while its objects, functions and
+tasks go on (spec 6.10, "Removing a Package"). So a name can stand for two
+things: for what the package's own code was linked to, and for what other code
+finds now.
+
+`DynSpace` holds what the names of packages stand for. All packages are found in
+`DynSpace.live`. A removed one gets a space of its own (`DynSpace.detach`): its
+symbols, variables, declarations and implementations move there. Only its
+`DynPackage` refers to that space, and only the loaders of its programs refer to
+the `DynPackage`. So the space goes with the last class.
+
+- Whoever looks a name up says for which class: `DynSpace.of(type, pkg)`.
+- The package's own calls keep their symbols. The calls of other packages move
+  to a new symbol of the name (`Symbol.leave` and `adopt`), which raises the
+  usual error, or is defined when a new package gets the name.
+- A function value that other code holds keeps the old symbol. Its site has the
+  mode `held`, not `capture`, which looks the name up for each `spawn`.
+- `remove` and `def` take the lock of the package (`ImportContext`). A `def` that
+  waited for it then sees that the package was removed.
+
+The types that other loaded packages name were resolved when those were
+defined. `Point { x: 1 }` in another loaded package still makes an object after
+the package of `Point` was removed, and keeps that package's class in memory.
+
 ## Two traps
 
 - A `ClassValue` that is a field of an object leaks when its value leads back to

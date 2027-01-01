@@ -167,6 +167,9 @@ func (g *gen) dynMethodType(name string, at ast.Node) (valType, error) {
 	if name == "eval" {
 		return outcomeType(kindResult, dynamicValueType()), nil
 	}
+	if name == "remove" {
+		return valType{kind: kindVoid}, nil
+	}
 	if name != "def" {
 		return valType{}, g.fail(at, "dyn package method %s is not lowered yet", name)
 	}
@@ -207,6 +210,15 @@ func (g *gen) emitDynStatic(mem *ast.MemberAccessExpression, name string, args [
 func (g *gen) emitDynMethod(name string, args []ast.Expression, at ast.Node) (valType, error) {
 	if name == "eval" {
 		return g.emitDynEvaluation(args, at)
+	}
+	if name == "remove" {
+		if len(args) != 0 {
+			return valType{}, g.fail(at, "remove takes no arguments")
+		}
+		return g.emitKernelOperation(func() (valType, error) {
+			g.a.invoke(0xb8, dynClass, "remove", "(L"+dynPackageClass+";)V", false)
+			return valType{kind: kindVoid}, nil
+		})
 	}
 	if name != "def" {
 		return valType{}, g.fail(at, "dyn package method %s is not lowered yet", name)

@@ -23,6 +23,16 @@ public final class DynSource {
     private record Load(Thread owner, CompletableFuture<Void> done) {}
     private DynSource() {}
 
+    /** Whether the program was compiled with this package. */
+    static boolean compiled(String pkg) { return compiled.contains(pkg); }
+    private static final java.util.Set<String> compiled = packages();
+    private static java.util.Set<String> packages() {
+        try (var input = DynSource.class.getResourceAsStream("/META-INF/able-jvm-packages")) {
+            return input == null ? java.util.Set.of()
+                : java.util.Set.of(new String(input.readAllBytes(), StandardCharsets.UTF_8).split("\n"));
+        } catch (java.io.IOException failure) { throw new ExceptionInInitializerError(failure); }
+    }
+
     public static String context(Class<?> caller) {
         Context context = sourceContext(caller);
         return context == null ? null : context.entry();

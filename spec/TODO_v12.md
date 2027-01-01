@@ -65,4 +65,3 @@ Adopted on 2027-01-01. The text is complete; the JVM compiler follows.
   (10.1.5). Now: refused ("interface Derived changes method what").
 - `map`, `filter`, `filter_map` and `flat_map` on every `Iterable` (14.1.2).
 - Importing a package that package.yml does not list is an error (13.3). Now: accepted.
-- `remove()` for packages made at run time, and the release of replaced versions (6.10).

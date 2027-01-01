@@ -20,7 +20,7 @@ func TestReplacedVersionsAreCollected(t *testing.T) {
 			t.Errorf("%s", line)
 		}
 	}
-	if want := 13; len(lines) != want {
+	if want := 15; len(lines) != want {
 		t.Errorf("%d cases, want %d:\n%s", len(lines), want, got)
 	}
 }

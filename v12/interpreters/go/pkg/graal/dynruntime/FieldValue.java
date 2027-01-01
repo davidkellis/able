@@ -51,7 +51,7 @@ public final class FieldValue {
     // The Error of an indexed write that failed; a stored Error is none.
     private final boolean failedWrite;
     /** The union of a loaded package that the value is one of, as `pkg.Name` (see DeclaredUnions), or null. */
-    final String declared;
+    final DeclaredUnions.Union declared;
 
     NominalFields transportOwner() { return owner; }
     Class<?> typeOwner() { return typeOwner; }
@@ -76,7 +76,7 @@ public final class FieldValue {
     }
 
     private FieldValue(Object value, String identity, int kind, boolean unsigned, boolean truth, NominalFields owner,
-                      Object formatter, ValueView view, boolean outcome, Class<?> typeOwner, boolean failedWrite, String declared) {
+                      Object formatter, ValueView view, boolean outcome, Class<?> typeOwner, boolean failedWrite, DeclaredUnions.Union declared) {
         this.value = value;
         this.identity = identity;
         this.kind = kind;
@@ -95,7 +95,7 @@ public final class FieldValue {
         return new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, outcome, typeOwner, false, declared);
     }
 
-    FieldValue declaredAs(String union) {
+    FieldValue declaredAs(DeclaredUnions.Union union) {
         return new FieldValue(value, identity, kind, unsigned, truth, owner, formatter, view, outcome, typeOwner, failedWrite, union);
     }
 
@@ -267,7 +267,7 @@ public final class FieldValue {
         if (result == null) result = DynReferences.declaredMethod(receiver, name);
         if (result == null) result = DynReferences.implementationMethod(receiver, name, DynReferences.KERNEL);
         if (result == null) result = DeclaredUnions.method(receiver, name, DynReferences.KERNEL);
-        if (result == null) throw Dyn.missingField(receiver.value, name);
+        if (result == null) throw DynMembers.missingField(receiver.value, name);
         return safe ? result.asOutcome() : result;
     }
 
