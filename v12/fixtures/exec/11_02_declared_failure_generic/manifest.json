@@ -1,0 +1,4 @@
+{
+  "description": "!, !!, or and match in generic code go by the declared type, not by the type arguments",
+  "expect": { "stdout": ["got a value", "nil", "got a value", "7", "bad", "value nil", "value there", "bad", "1", "nil", "7", "bad", "nil", "5", "fine", "bad", "value", "bad", "bad", "1", "true", "nil", "5", "3", "1", "bad", "1", "value nil nil nil"] }
+}

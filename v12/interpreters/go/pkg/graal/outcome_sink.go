@@ -195,10 +195,10 @@ func (g *gen) enterLeaf(sink *outcomeSink, leaf sinkLeaf) {
 
 // dispatchProduced runs success or failure for each alternative of an operand
 // lowered by offerOutcome. It returns the stack below the operand's value.
-func (g *gen) dispatchProduced(sink *outcomeSink, typ valType, success, failure func(valType) error) ([]vinfo, error) {
+func (g *gen) dispatchProduced(sink *outcomeSink, typ valType, rule failureRule, success, failure func(valType) error) ([]vinfo, error) {
 	if sink == nil {
 		prefix := append([]vinfo(nil), g.a.stack[:len(g.a.stack)-1]...)
-		return prefix, g.dispatchOutcome(typ, success, failure)
+		return prefix, g.dispatchAlternatives(typ, rule, g.unionCanFail, success, failure)
 	}
 	prefix := append([]vinfo(nil), sink.prefix...)
 	for _, leaf := range sink.leaves {
@@ -255,11 +255,11 @@ func (g *gen) emitBlockValue(block *ast.BlockExpression) (valType, error) {
 }
 
 // dispatchLeaving is dispatchProduced where failure leaves the function.
-func (g *gen) dispatchLeaving(sink *outcomeSink, typ valType, success, failure func(valType) error) ([]vinfo, error) {
+func (g *gen) dispatchLeaving(sink *outcomeSink, typ valType, rule failureRule, success, failure func(valType) error) ([]vinfo, error) {
 	outer := g.failureLeaves
 	defer func() { g.failureLeaves = outer }()
 	g.failureLeaves = true
-	return g.dispatchProduced(sink, typ, success, func(failed valType) error {
+	return g.dispatchProduced(sink, typ, rule, success, func(failed valType) error {
 		g.failureLeaves = false // it can run code of `ensure`
 		defer func() { g.failureLeaves = true }()
 		return failure(failed)

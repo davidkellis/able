@@ -9,6 +9,13 @@ import (
 // Shorthand outcomes and user unions share the same nil/Error failure rules.
 // Recurse through both shorthand orders so one ! unwraps ?(!T) and !(?T).
 func (g *gen) outcomeSuccessType(typ valType) (valType, error) {
+	return g.successTypeUnder(everyFailure, typ)
+}
+
+func (g *gen) successTypeUnder(rule failureRule, typ valType) (valType, error) {
+	if !rule.every() {
+		return g.withoutDeclaredFailure(rule, typ)
+	}
 	var successes []valType
 	var visit func(valType)
 	visit = func(value valType) {
@@ -88,17 +95,20 @@ func (g *gen) unionCanFail(typ valType) bool {
 // dispatchOutcome runs success or failure for the alternative a value holds. A
 // union that cannot fail is one alternative (see outcomeSuccessType).
 func (g *gen) dispatchOutcome(typ valType, success, failure func(valType) error) error {
-	return g.dispatchAlternatives(typ, g.unionCanFail, success, failure)
+	return g.dispatchAlternatives(typ, everyFailure, g.unionCanFail, success, failure)
 }
 
 // dispatchLeaves is dispatchOutcome with every union taken apart.
 func (g *gen) dispatchLeaves(typ valType, success, failure func(valType) error) error {
-	return g.dispatchAlternatives(typ, func(valType) bool { return true }, success, failure)
+	return g.dispatchAlternatives(typ, everyFailure, func(valType) bool { return true }, success, failure)
 }
 
 // Each leaf callback must transfer control (return, throw, or jump). The stack
 // prefix is preserved independently for every alternative, including wide values.
-func (g *gen) dispatchAlternatives(typ valType, split func(valType) bool, success, failure func(valType) error) error {
+func (g *gen) dispatchAlternatives(typ valType, rule failureRule, split func(valType) bool, success, failure func(valType) error) error {
+	if !rule.every() && !g.failsUnder(rule, typ) {
+		return success(typ)
+	}
 	prefix := append([]vinfo(nil), g.a.stack[:len(g.a.stack)-1]...)
 	switch typ.kind {
 	case kindFieldValue:
@@ -125,7 +135,7 @@ func (g *gen) dispatchAlternatives(typ valType, split func(valType) bool, succes
 			g.a.setStack(append(append([]vinfo(nil), prefix...), typ.vinfo()))
 			g.a.label(label)
 			variant := g.loadUnionPayload(typ, tag)
-			if err := g.dispatchAlternatives(variant, split, success, failure); err != nil {
+			if err := g.dispatchAlternatives(variant, rule, split, success, failure); err != nil {
 				return err
 			}
 		}
@@ -146,24 +156,28 @@ func (g *gen) dispatchAlternatives(typ valType, split func(valType) bool, succes
 		} else {
 			g.a.ifBranch(0x9a, ok)
 		}
-		failed := nilType()
+		failed, fails := nilType(), rule.onNil
 		if typ.kind == kindResult {
 			g.a.getfield(outcomeClass, "error", "Ljava/lang/Object;")
-			failed = errorType()
+			failed, fails = errorType(), rule.onError
 			g.unbox(failed)
 		} else {
 			g.a.popCat1()
 			g.a.aconstNull()
 			g.a.checkcast("java/lang/Object")
 		}
-		if err := failure(failed); err != nil {
+		handle := failure
+		if !fails {
+			handle = success
+		}
+		if err := handle(failed); err != nil {
 			return err
 		}
 		g.a.setStack(append(prefix, typ.vinfo()))
 		g.a.label(ok)
 		g.a.getfield(outcomeClass, "value", "Ljava/lang/Object;")
 		g.unbox(*typ.elem)
-		return g.dispatchAlternatives(*typ.elem, split, success, failure)
+		return g.dispatchAlternatives(*typ.elem, rule, split, success, failure)
 	default:
 		if extendsError(typ) {
 			g.emitErrorOfView()
@@ -179,11 +193,11 @@ func (g *gen) dispatchAlternatives(typ valType, split func(valType) bool, succes
 // emitOutcomeOperand emits the operand of `!` or `!!` as an outcome whose
 // success and failure variants can be dispatched. unwrap raises the bounds
 // Error of an array read, which `!` returns.
-func (g *gen) emitOutcomeOperand(operand ast.Expression, unwrap bool) (valType, *outcomeSink, error) {
-	sink, inner, err := g.offerOutcome(operand, g.inferType, func() (valType, error) {
+func (g *gen) emitOutcomeOperand(site ast.Node, operand ast.Expression, unwrap bool) (valType, failureRule, *outcomeSink, error) {
+	sink, inner, err := g.offerOutcome(operand, g.everyFailureOperand(site), func() (valType, error) {
 		return g.emitOutcomeValue(operand, unwrap)
 	})
-	return inner, sink, err
+	return inner, g.failureRule(site, inner), sink, err
 }
 
 func (g *gen) emitOutcomeValue(operand ast.Expression, unwrap bool) (valType, error) {
@@ -208,14 +222,14 @@ func (g *gen) emitPropagate(expr *ast.PropagationExpression) (valType, error) {
 	if g.inModuleInitializer() && g.fn.name != dynamicEvaluationEntry && !g.inDynamicRealm() {
 		return valType{}, g.fail(expr, "`!` at package level has no enclosing function to receive the failure; handle it with or, else or match")
 	}
-	inner, sink, err := g.emitOutcomeOperand(expr.Expression, false)
+	inner, rule, sink, err := g.emitOutcomeOperand(expr, expr.Expression, false)
 	if err != nil {
 		return valType{}, err
 	}
 	if inner.kind == kindNever {
 		return inner, nil
 	}
-	result, err := g.outcomeSuccessType(inner)
+	result, err := g.successTypeUnder(rule, inner)
 	if err != nil {
 		return valType{}, err
 	}
@@ -225,7 +239,7 @@ func (g *gen) emitPropagate(expr *ast.PropagationExpression) (valType, error) {
 		}
 	}
 	done := g.fresh("propagated_success")
-	prefix, err := g.dispatchLeaving(sink, inner, func(value valType) error {
+	prefix, err := g.dispatchLeaving(sink, inner, rule, func(value valType) error {
 		if err := g.coerce(value, result, expr); err != nil {
 			return err
 		}
@@ -368,7 +382,7 @@ func (g *gen) emitOrElse(expr *ast.OrElseExpression) (valType, error) {
 		inner, _, err = g.emitDynScalarCall(call, "value")
 	} else {
 		leave := g.expectSuccess(expr.Expression)
-		sink, inner, err = g.offerOutcome(expr.Expression, g.inferType, func() (valType, error) {
+		sink, inner, err = g.offerOutcome(expr.Expression, g.everyFailureOperand(expr), func() (valType, error) {
 			return g.emitTransferExpr(expr.Expression)
 		})
 		leave()
@@ -384,7 +398,7 @@ func (g *gen) emitOrElse(expr *ast.OrElseExpression) (valType, error) {
 		joinLocals = sink.locals
 	}
 	done, handler := g.fresh("or_done"), g.fresh("or_error")
-	prefix, err := g.dispatchProduced(sink, inner, func(value valType) error {
+	prefix, err := g.dispatchProduced(sink, inner, g.failureRule(expr, inner), func(value valType) error {
 		if err := g.coerce(value, result, expr); err != nil {
 			return err
 		}
@@ -395,10 +409,7 @@ func (g *gen) emitOrElse(expr *ast.OrElseExpression) (valType, error) {
 			g.discard(failed)
 		} else {
 			bound := g.orBound[expr]
-			if failed.kind == kindNil && bound.typ.same(errorType()) {
-				g.discard(failed) // `!T` where T brings the nil
-				g.newEmptyError("UnwrapError")
-			} else if !bound.typ.same(errorType()) {
+			if !bound.typ.same(errorType()) {
 				if err := g.coerce(failed, bound.typ, expr); err != nil {
 					return err
 				}

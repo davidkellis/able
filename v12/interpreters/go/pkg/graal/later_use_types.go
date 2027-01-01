@@ -44,7 +44,10 @@ var checkedLaterUse struct {
 	// dropped has the assignments whose value the checker drops
 	// (completing_assignments.go); it loads with literals.
 	dropped map[boundReceiverKey]bool
-	path    string // of the program that loadBound checks
+	// failures has what `!`, `!!` and `or` take for a failure in generic code
+	// (declared_failures.go); it loads with bound.
+	failures map[boundReceiverKey]failureRule
+	path     string // of the program that loadBound checks
 }
 
 func laterUseKeyOf(id *ast.Identifier) laterUseKey {
@@ -61,6 +64,7 @@ func useCheckedLaterUse(result typechecker.CheckResult) func() {
 	checkedLaterUse.literals, checkedLaterUse.loadLiterals = checkedTypeTable(result.Literals), nil
 	checkedLaterUse.returns = checkedTypeTable(result.Returns)
 	checkedLaterUse.dropped = droppedAssignmentTable(result)
+	checkedLaterUse.failures = declaredFailureTable(result)
 	return func() { checkedLaterUse = previous }
 }
 

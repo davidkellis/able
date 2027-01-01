@@ -44,6 +44,9 @@ func bindNestedType(expr ast.TypeExpression, got valType, bound map[string]valTy
 		if got.kind == kindOption && got.elem != nil {
 			return true, bind(t.InnerType, *got.elem)
 		}
+		if got.kind == kindResult && got.elem != nil && got.elem.kind == kindOption {
+			got = outcomeType(kindResult, *got.elem.elem) // `!(?U)` is `?(!U)`
+		}
 		return true, bind(t.InnerType, got)
 	case *ast.FunctionTypeExpression:
 		if got.kind == kindFunc {

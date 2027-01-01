@@ -5255,6 +5255,19 @@ ExpressionReturningOptionOrResult!
     `Error` propagate; all other values, including `void` and ordinary
     `false`, are yielded successfully. Aliases, explicit unions, `?`, and `!`
     obey the same rule. `!nil` has no special success interpretation for nil.
+-   **Generic code.** The declared type of the operand decides which values are
+    failures, not the type arguments of a call. For `x: !T` only an `Error` is a
+    failure: when `T` is `?i64`, a `nil` is a value of `T`, and `x!` yields it.
+    For `x: ?T` only `nil` is one: when `T` is `!i64`, `x!` yields an `Error`. A
+    value of type `T` alone may fail either way. `!!`, `or` and `match` follow
+    the same rule.
+    ```able
+    fn each<T>(make: () -> !T, n: i64) -> !(Array T) {
+      found: Array T := []
+      for _ in 1..n { found.push(make()!) }   ## with T = ?i64, a nil is an element
+      found
+    }
+    ```
 -   Static checking must verify that the enclosing return type accepts every
     possible propagated failure. The discard-to-void coercion cannot turn a
     propagated `Error` into success, including in a `!void` return.
@@ -5420,7 +5433,7 @@ ExpressionReturningOptionOrResult or { err => BlockExpression } ## Capture error
           return
         }
         ```
-        In generic code the declared type decides, not the type arguments of a call: for `x: !T`, `err` is an `Error`, and if `T` itself brings a `nil`, `err` is an `UnwrapError` (§11.2.3). A value of type `T` alone may fail either way, so there `err` is a `?Error`. A value that run-time code gave (§6.10) has no type for the checker, and neither has its `err`: `err.message()` works when it is an error, and raises when it is `nil`.
+        In generic code the declared type decides, not the type arguments of a call (§11.2.2): for `x: !T`, `err` is an `Error`, for `x: ?T` it is `nil`. A value of type `T` alone may fail either way, so there `err` is a `?Error`. A value that run-time code gave (§6.10) has no type for the checker, and neither has its `err`: `err.message()` works when it is an error, and raises when it is `nil`.
     *   The entire `Expression or { ... }` expression evaluates to the result of the `BlockExpression`.
 -   **Type Compatibility:** The type of the "successful" variant (`T`) and the type returned by the `BlockExpression` must be compatible. The overall expression has this common compatible type. If the two types are distinct and no expected type is provided by the surrounding context, the overall type is inferred as their union.
 

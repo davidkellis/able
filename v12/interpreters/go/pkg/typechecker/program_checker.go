@@ -54,6 +54,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 	var replacements []Replacement
 	literals := make(map[string]LiteralTypeMap)
 	returns := make(map[string]LiteralTypeMap)
+	failures := map[string]map[ast.Node]DeclaredFailure{}
 	dropped := map[string]map[*ast.AssignmentExpression]string{}
 	methodSelections := make(map[string]MethodSelectionMap)
 	callableSelections := make(map[string]CallableSelectionMap)
@@ -105,6 +106,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		replacements = append(replacements, checker.replacements...)
 		literals[mod.Package] = checker.LiteralTypes()
 		returns[mod.Package] = checker.InferredReturns()
+		failures[mod.Package] = checker.failures
 		dropped[mod.Package] = checker.droppedAssignments
 		if mod.Package != "" {
 			inferred[mod.Package] = checker.Inference()
@@ -157,6 +159,7 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		Replacements:       replacements,
 		Literals:           literals,
 		Returns:            returns,
+		Failures:           failures,
 		DroppedAssignments: dropped,
 		Methods:            methodSelections,
 		Calls:              callableSelections,

@@ -188,6 +188,9 @@ type CheckResult struct {
 	Literals     map[string]LiteralTypeMap
 	// Returns holds, per package, what InferredReturns gives.
 	Returns map[string]LiteralTypeMap
+	// Failures maps each package to what `!`, `!!` and `or` in generic code take
+	// for a failure.
+	Failures map[string]map[ast.Node]DeclaredFailure
 	// DroppedAssignments maps each package to the assignments in generic code
 	// that end a callable and whose value is dropped (spec 4.1.7), with their files.
 	DroppedAssignments map[string]map[*ast.AssignmentExpression]string

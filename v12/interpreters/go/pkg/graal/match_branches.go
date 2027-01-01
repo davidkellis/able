@@ -210,7 +210,7 @@ func (g *gen) enterFlow(flow *matchFlow, operand ast.Expression, typ valType) (b
 		}
 		return g.fail(operand, "match on a result that has no alternative %s", typ.String())
 	}
-	stack, err := g.dispatchProduced(sink, got, enter, enter)
+	stack, err := g.dispatchProduced(sink, got, everyFailure, enter, enter)
 	g.a.setStack(stack)
 	return true, err
 }

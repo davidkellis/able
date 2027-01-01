@@ -8,6 +8,7 @@ func (c *Checker) checkPropagationExpression(env *Environment, expr *ast.Propaga
 	diags = append(diags, bodyDiags...)
 	diags = append(diags, c.checkFailureOperand(expr, "'!'", bodyType)...)
 	diags = append(diags, c.checkPropagationReturn(expr, bodyType)...)
+	c.noteDeclaredFailures(expr, bodyType)
 	success := stripOptionOrResultType(c, bodyType)
 	if _, task := taskType(bodyType); task {
 		success = UnknownType{} // reported: nothing waited for its result
@@ -22,6 +23,7 @@ func (c *Checker) checkPropagationExpression(env *Environment, expr *ast.Propaga
 func (c *Checker) checkUnwrapExpression(env *Environment, expr *ast.UnwrapExpression, expected Type) ([]Diagnostic, Type) {
 	diags, operand := c.checkOutcomeOperand(env, expr.Expression, expected)
 	diags = append(diags, c.checkFailureOperand(expr, "'!!'", operand)...)
+	c.noteDeclaredFailures(expr, operand)
 	success := stripOptionOrResultType(c, operand)
 	if _, task := taskType(operand); task {
 		success = UnknownType{}
@@ -166,6 +168,7 @@ func (c *Checker) checkOrElseExpression(env *Environment, expr *ast.OrElseExpres
 	exprDiags, exprType := c.checkOutcomeOperand(env, expr.Expression, expected)
 	diags = append(diags, exprDiags...)
 	diags = append(diags, c.checkOrOperand(expr, exprType)...)
+	c.noteDeclaredFailures(expr, exprType)
 
 	successType := stripOptionOrResultType(c, exprType)
 	alwaysNil := exprType != nil && isNilType(normalizeSpecialType(expandAliasForUnion(exprType)))
