@@ -26,7 +26,7 @@ fn main() -> void {
   print(cat.noise())                                 ## inherent
   print(cat.noise() using Loud)                      ## MEOW
   g := both(cat, @) using Loud
-  print(g(cat))                                      ## MEOWmeow
+  print(g(cat))                                      ## MEOWMEOW
   print(cat.announce() using Loud)                   ## <MEOW>
   note(cat) using Loud
   cat.speak() using Loud

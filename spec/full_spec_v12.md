@@ -4949,7 +4949,7 @@ sort(numbers) using Desc                   ## largest first
 -   **No self-use:** A named implementation never satisfies an obligation from its own `where` clause; that obligation is resolved as if the implementation were not listed. So `Desc` above compares with the implicit `Ord`.
 -   **Base interfaces:** An implementation of `Eq` also satisfies `PartialEq Self`, and one of `Ord` also `PartialOrd Self` (§10.2.2).
 -   **Not the callee's own code:** Concrete code inside the callee is unaffected. If `sort` itself compares two `Point`s, it uses the implementations of its own scope; generic code sees the selection only through its type parameters.
--   **Partial application** (§7.5) fixes the selection in the resulting callable. A call of a callable value has no bounds, so `using` on it is an error (no listed implementation is used).
+-   **Partial application** (§7.5) fixes the selection in the resulting callable, also for what the later arguments carry: `cat |> announce(@) using Loud` and `cats.map(announce(@) using Loud)` use `Loud`. If nothing gives the type of `@` and no other part of the call uses a listed implementation, that implementation counts as not used; a lambda whose parameter has a type says it. A call of a callable value has no bounds, so `using` on it is an error (no listed implementation is used).
 -   **`Hash` and `Eq` go together:** If a call's obligations include both `T: Hash` and `T: Eq` and `using` replaces only one of them, it is a compile-time error, because equal values must hash equally (§14.1.5).
 
 **Per scope.**
