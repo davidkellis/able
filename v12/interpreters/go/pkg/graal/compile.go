@@ -540,6 +540,15 @@ func (g *gen) emitStmt(stmt ast.Statement) (terminated bool, err error) {
 			}
 			return g.emitStmt(native)
 		}
+		if _, call := expr.(*ast.FunctionCall); call && containsPlaceholder(expr) {
+			// `add(@, 2)` alone makes a function that nothing uses.
+			if typ, made, err := g.emitPlaceholder(expr); made || err != nil {
+				if err == nil {
+					g.discard(typ)
+				}
+				return false, err
+			}
+		}
 		if done, err := g.emitPlannedCallStatement(expr); done || err != nil {
 			return false, err
 		}

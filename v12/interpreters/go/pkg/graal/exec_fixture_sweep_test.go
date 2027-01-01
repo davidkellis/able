@@ -117,6 +117,7 @@ type graalFixtureManifest struct {
 		Output               []string `json:"output"`
 		Exit                 *int     `json:"exit"`
 		TypecheckDiagnostics []string `json:"typecheckDiagnostics"`
+		Warnings             []string `json:"warnings"` // of a program that compiles
 	} `json:"expect"`
 }
 
@@ -160,6 +161,9 @@ func runGraalExecFixture(t *testing.T, compiler, java, dir string) {
 	}
 	if compileErr != nil {
 		t.Fatalf("compile: %v\n%s", compileErr, firstLines(string(compileOutput), 5))
+	}
+	if got, want := fixtureWarnings(string(compileOutput), filepath.Base(dir)), fixtureDiagnostics(manifest.Expect.Warnings, filepath.Base(dir)); !slices.Equal(got, want) {
+		t.Fatalf("warnings mismatch:\nwant %s\ngot  %s", strings.Join(want, "\n     "), strings.Join(got, "\n     "))
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
@@ -224,13 +228,13 @@ func fixtureDiagnostics(lines []string, fixture string) []string {
 		if strings.HasPrefix(line, "source checking failed with ") {
 			continue
 		}
-		if prefix, rest, ok := strings.Cut(line, " "); ok && (prefix == "typechecker:" || prefix == "note:") {
+		if prefix, rest, ok := strings.Cut(line, " "); ok && (prefix == "typechecker:" || prefix == "note:" || prefix == "warning:") {
 			if _, inside, found := strings.Cut(rest, fixture+"/"); found && !strings.Contains(strings.TrimSuffix(rest, inside), ": ") {
 				rest = inside
 			}
 			line = fixtureDiagnosticPackage.ReplaceAllString(rest, "$1$2")
-			if prefix == "note:" {
-				line = "note: " + line
+			if prefix != "typechecker:" {
+				line = prefix + " " + line
 			}
 		}
 		out = append(out, line)
@@ -276,4 +280,16 @@ func firstLines(text string, n int) string {
 		lines = append(lines[:n], "...")
 	}
 	return strings.Join(lines, "\n")
+}
+
+// fixtureWarnings gives the checker's warnings in the output of a compile, each
+// as often as it was printed.
+func fixtureWarnings(output, fixture string) []string {
+	var warnings []string
+	for _, line := range fixtureOutputLines(output) {
+		if strings.HasPrefix(line, "warning: ") {
+			warnings = append(warnings, line)
+		}
+	}
+	return fixtureDiagnostics(warnings, fixture)
 }

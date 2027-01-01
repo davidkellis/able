@@ -38,6 +38,7 @@ func (c *Checker) unusedError(value ast.Node) []Diagnostic {
 			return
 		}
 		typ, known := c.infer.get(expr)
+		c.noteUnusedFunction(expr, typ)
 		if known && c.holdsError(typ, map[string]bool{}) {
 			diags = append(diags, Diagnostic{Message: "typechecker: " + UnusedErrorMessage(formatType(typ), c.awaitedTask(expr)), Node: expr})
 		}

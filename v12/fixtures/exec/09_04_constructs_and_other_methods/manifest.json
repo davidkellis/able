@@ -15,6 +15,9 @@
       "CAT",
       "CAT"
     ],
-    "exit": 0
+    "exit": 0,
+    "warnings": [
+      "warning: v12/fixtures/exec/09_04_constructs_and_other_methods/main.able:14:15 print and ${...} use Display, not this method; write `impl Display for Dog`"
+    ]
   }
 }

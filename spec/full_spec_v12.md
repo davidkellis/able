@@ -3395,6 +3395,27 @@ result_pa = add_five(20)  ## result_pa is 25
 
 Note: Expression placeholders use `@`/`@n` only. The underscore `_` is not an expression placeholder; it is reserved for wildcard patterns (§5.2.2) and unbound type parameters in type expressions (§4.4).
 
+#### 7.5.4. Functions That Nothing Uses
+
+A call that leaves out arguments makes a function and runs nothing. Where its value is then dropped, an argument was most likely forgotten. This is no error, since the program has a meaning, but the compiler gives a warning:
+
+```able
+fn save(name: String, text: String) -> void { ... }
+
+fn main() -> void {
+  save("out.txt")      ## warning: save("out.txt") makes a function that still needs `text`, and nothing uses it
+  save                 ## warning: save is a function, and nothing uses it: `save(...)` calls it
+  { x: i32 => x + 1 }  ## warning: this is a function, and nothing uses it: a block that runs here is `do { ... }`
+  _ = save("out.txt")  ## no warning
+}
+```
+
+-   The value is dropped in the places where an unused error is refused (§11.2.5): in a statement before the last one of a body, in the last expression of a function that returns `void`, and in the body of a loop or an `ensure` block. The branches of an `if` or `match` in such a place count too.
+-   The warning is for a partial call, a placeholder expression, a function literal, and the name of a function or method. It is not for a complete call whose result is a function, nor for a variable that holds one.
+-   An assignment uses the value, also one to `_`.
+
+A warning is written to stderr as `warning: path:line:column message`, once for each place, by `able check`, `able run`, `able build` and `able test`. It changes neither the exit status nor the program.
+
 ### 7.6. Shorthand Notations
 
 #### 7.6.1. Implicit First Argument Access (`#member`)

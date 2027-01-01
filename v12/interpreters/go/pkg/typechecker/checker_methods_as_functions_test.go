@@ -93,8 +93,8 @@ func TestMethodFunctionRequiresReceiverArgument(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 0 {
-		t.Fatalf("expected partial application without diagnostics, got %v", diags)
+	if len(diags) != 1 || diags[0].Severity != SeverityWarning {
+		t.Fatalf("expected partial application with one warning that nothing uses it, got %v", diags)
 	}
 }
 

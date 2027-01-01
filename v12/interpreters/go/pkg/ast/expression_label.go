@@ -64,7 +64,7 @@ func expressionText(expr Expression) string {
 	case *LambdaExpression:
 		return "{ ... }"
 	case *PlaceholderExpression:
-		if e.Index != nil {
+		if e.Index != nil && *e.Index != 1 {
 			return fmt.Sprintf("@%d", *e.Index)
 		}
 		return "@"

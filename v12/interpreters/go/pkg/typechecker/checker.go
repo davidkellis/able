@@ -145,6 +145,7 @@ type Checker struct {
 	bodyResults      map[*ast.FunctionDefinition]Type
 	untyped          *untypedFunctions // untyped_calls.go
 	fileDesignations map[string]*designationSet
+	unusedFunctions  map[ast.Expression]string // unused_functions.go
 	entryModule      bool
 	bodySelf         *bodySelfTypes // interface_default_bodies.go
 }
@@ -317,6 +318,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.returnTypes = nil
 	c.methodOwners = nil
 	c.bodyResults = nil
+	c.unusedFunctions = map[ast.Expression]string{}
 	c.nearNames, c.hiddenMethods = namesNearby(module), nil
 	c.pipeCalls = map[ast.Node]*ast.FunctionCall{}
 	declDiags := c.collectDeclarations(module)
@@ -422,6 +424,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	diagnostics = append(diagnostics, c.emptyIterators(diagnostics)...)
 	diagnostics = append(diagnostics, methodParameterTypes(module)...)
 	diagnostics = append(diagnostics, c.untypedParameters(module, diagnostics)...)
+	diagnostics = append(diagnostics, c.unusedFunctionWarnings(diagnostics)...)
 	c.explainLambdaMembers(module, diagnostics)
 	return c.withoutRepeatedRangeDiagnostics(module, diagnostics), nil
 }

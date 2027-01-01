@@ -28,7 +28,10 @@ type SourceHint struct {
 // DescribeModuleDiagnostic formats a module diagnostic for human-readable output.
 func DescribeModuleDiagnostic(diag ModuleDiagnostic) string {
 	message := diag.Diagnostic.Message
-	if diag.Package != "" {
+	warning := diag.Diagnostic.Severity == SeverityWarning
+	if warning {
+		message = strings.TrimPrefix(message, "typechecker: ")
+	} else if diag.Package != "" {
 		message = fmt.Sprintf("%s: %s", diag.Package, message)
 	}
 	location := formatSourceHint(diag.Source)
@@ -36,8 +39,8 @@ func DescribeModuleDiagnostic(diag ModuleDiagnostic) string {
 		location = fmt.Sprintf("e.g., %s", diag.Files[0])
 	}
 	prefix := "typechecker: "
-	if diag.Diagnostic.Severity == SeverityWarning {
-		prefix = "warning: typechecker: "
+	if warning {
+		prefix = "warning: " // `warning: main.able:4:3 ...`: nothing failed
 	}
 	text := prefix + message
 	if location != "" {

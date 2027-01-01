@@ -13,6 +13,9 @@
       "11",
       "12"
     ],
-    "exit": 0
+    "exit": 0,
+    "warnings": [
+      "warning: v12/fixtures/exec/07_05_partial_callable_capture/main.able:8:2 add(1) makes a function that still needs `b`, and nothing uses it"
+    ]
   }
 }
