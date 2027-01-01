@@ -119,7 +119,8 @@ func (g *gen) emitUnionView(context *gen, target valType, adapt string) {
 // implementations and methods only the declaring package has.
 func (g *gen) declareUnion(typ valType) {
 	layout := allUnions[typ.class]
-	if typ.kind != kindUnion || layout == nil || layout.template != "" || layout.declaration != nil {
+	if typ.kind != kindUnion || layout == nil || layout.template != "" || layout.declaration != nil ||
+		g.nominalClass != "" { // a struct's class stays the same when the union is redefined
 		return
 	}
 	pkg := dynamicPackage
