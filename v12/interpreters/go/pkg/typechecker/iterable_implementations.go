@@ -8,7 +8,7 @@ import (
 // Syntax uses visible nominal protocol evidence, including the substitutions
 // and constraints used for ordinary implementation selection.
 func (c *Checker) checkedIterableElement(t Type) (Type, bool, string) {
-	if element, ok := iterableElementType(t); ok && !c.stringWithoutIteration(t) {
+	if element, ok := iterableElementType(t); ok && !isStringType(t) {
 		return element, true, ""
 	}
 	if element, ok := c.boundedIterationElement(t); ok {
@@ -30,6 +30,9 @@ func (c *Checker) checkedIterableElement(t Type) (Type, bool, string) {
 		}
 		if ok, detail := c.selectMostSpecificImplementationMatch(matches, iface, t); !ok {
 			if !iterationElementsAgree(matches) {
+				if isStringType(t) {
+					return UnknownType{}, false, ""
+				}
 				return UnknownType{}, false, detail
 			}
 		}
@@ -94,12 +97,10 @@ func (c *Checker) differingElementsNote(t Type) string {
 	return "; its members have different elements: " + strings.Join(elements, ", ") + " (use `match`, or annotate one type for all)"
 }
 
-// stringWithoutIteration reports a String where no implementation of Iterable
-// for it is in scope: its implementations come from able.text.string.
-func (c *Checker) stringWithoutIteration(t Type) bool {
-	text, ok := t.(PrimitiveType)
-	return ok && text.Kind == PrimitiveString && len(c.iterationImplementationMatches(t, "Iterable")) == 0
-}
+// stringPartsNote says how to go through a String (spec 6.12.1): able.text.string
+// implements Iterable for it with bytes, characters and graphemes, so a loop
+// over the String itself has no one element type.
+const stringPartsNote = "; say which parts of it: `.chars()`, `.bytes()` or `.graphemes()` of able.text.string"
 
 // Select through the declared protocol application, keeping the original
 // implementation's constraints and specificity. A derived interface's first

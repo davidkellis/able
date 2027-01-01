@@ -403,6 +403,10 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	}
 	diagnostics = append(diagnostics, c.defaultLiteralMisfits(module, diagnostics)...)
 	diagnostics = append(diagnostics, c.unknownBounds(module, diagnostics)...)
+	diagnostics = append(diagnostics, c.undecidedOverloads(module, diagnostics)...)
+	diagnostics = append(diagnostics, c.emptyIterators(diagnostics)...)
+	diagnostics = append(diagnostics, methodParameterTypes(module)...)
+	diagnostics = append(diagnostics, c.untypedParameters(module, diagnostics)...)
 	c.explainLambdaMembers(module, diagnostics)
 	return c.withoutRepeatedRangeDiagnostics(module, diagnostics), nil
 }

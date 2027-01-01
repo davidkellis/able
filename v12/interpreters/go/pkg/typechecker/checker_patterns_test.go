@@ -306,7 +306,7 @@ func TestTypedMapPatternAdoptsNestedLiterals(t *testing.T) {
 		ast.TypedP(
 			ast.ID("headers"),
 			ast.Gen(
-				ast.Ty("Map"),
+				ast.Ty("HashMap"),
 				ast.Ty("String"),
 				ast.Gen(ast.Ty("Array"), ast.Ty("u8")),
 			),
@@ -331,7 +331,7 @@ func TestTypedMapPatternReportsNestedLiteralOverflow(t *testing.T) {
 		ast.TypedP(
 			ast.ID("headers"),
 			ast.Gen(
-				ast.Ty("Map"),
+				ast.Ty("HashMap"),
 				ast.Ty("String"),
 				ast.Gen(ast.Ty("Array"), ast.Ty("u8")),
 			),

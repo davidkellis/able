@@ -2,6 +2,7 @@ package typechecker
 
 import (
 	"fmt"
+	"slices"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -60,6 +61,55 @@ func (c *Checker) checkPlaceholderBody(env *Environment, expr ast.Expression, wa
 		want.Return = got.Return
 	}
 	return diags, want
+}
+
+// placeholderLambdaCall checks the body of a placeholder lambda that is called
+// where it stands (`"a" |> (@ + 1)`) or by its name (`f := (@ + 1)`) with the
+// types of the arguments. Each call has its own types, as for a generic function.
+func (c *Checker) placeholderLambdaCall(env *Environment, call *ast.FunctionCall, args []Type, result Type) ([]Diagnostic, Type, bool) {
+	body, scope := call.Callee, env
+	if name, ok := body.(*ast.Identifier); ok {
+		body, scope = env.lookupPlaceholderLambda(name.Name)
+	}
+	if body == nil || len(call.Using) != 0 || placeholderElement(body) {
+		return nil, nil, false
+	}
+	fn, ok := c.infer[body].(FunctionType)
+	if !ok || len(fn.Params) != len(args) || !undecidedPlaceholders(fn) || !c.isPlaceholderLambda(scope, body) {
+		return nil, nil, false
+	}
+	if result == nil {
+		result = UnknownType{}
+	}
+	for _, arg := range args {
+		if !c.closedType(arg) {
+			return nil, nil, false
+		}
+	}
+	diags, typed := c.checkPlaceholderBody(scope, body, FunctionType{Params: args, Return: result})
+	if !c.closedType(typed.Return) {
+		return diags, UnknownType{}, true
+	}
+	return diags, typed.Return, true
+}
+
+// placeholderElement reports a placeholder in a literal inside expr, as in
+// `Steps { all: [@ + 1] }.all[0]!!`: the element is the lambda, not expr.
+func placeholderElement(expr ast.Expression) bool {
+	found := false
+	ast.Walk(expr, func(node ast.Node) bool {
+		switch node.(type) {
+		case *ast.StructLiteral, *ast.ArrayLiteral, *ast.MapLiteral:
+			found = found || ast.ContainsPlaceholder(node.(ast.Expression))
+			return false
+		}
+		return !found
+	})
+	return found
+}
+
+func undecidedPlaceholders(fn FunctionType) bool {
+	return isUnknownType(fn.Return) && !slices.ContainsFunc(fn.Params, func(param Type) bool { return !isUnknownType(param) })
 }
 
 // closedType reports a type without unknown parts and without parameters of

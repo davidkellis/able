@@ -61,6 +61,16 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 		}
 		types[i], done[i] = typ, true
 	}
+	for i, arg := range call.Arguments {
+		if lambda, ok := arg.(*ast.LambdaExpression); !ok || !hasUntypedParameters(lambda.Params) {
+			written := copyEnv(bound) // the complete type is compared below
+			if g.bindAnnotatedInputs(tmpl, arg, i, written) == nil {
+				bound = written
+			}
+		} else if err := g.bindAnnotatedInputs(tmpl, arg, i, bound); err != nil {
+			return nil, nil, err
+		}
+	}
 	for _, i := range openCallArguments(call.Arguments) {
 		if g.awaitsFloatLiteral(tmpl, call.Arguments, i, bound, params) {
 			continue
@@ -266,6 +276,9 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 		if parameters, found := g.kernelCallbackParameterContext(tmpl, index); found {
 			return g.awaitCallbackWithParams(arg, parameters)
 		}
+		if g.awaitsApplyInput(tmpl, index, bound) {
+			return valType{}, &pendingTypeArgument{name: "the parameter types of this function value"}
+		}
 	}
 	if wantErr != nil {
 		if inputs, found := g.formalCallbackInputs(tmpl, index, bound); found {
@@ -341,11 +354,10 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 }
 
 // bindAnnotatedInputs binds the type parameters that the written parameter types
-// of a lambda determine where its other parameters wait for the callee:
-// `xs.fold([], { acc: Array i32, x => ... })`.
+// of a lambda determine: `xs.fold([], { acc: Array i32, x => ... })`.
 func (g *gen) bindAnnotatedInputs(tmpl *fnSig, arg ast.Expression, index int, bound map[string]valType) error {
 	lambda, ok := arg.(*ast.LambdaExpression)
-	if !ok || index >= len(tmpl.fn.Params) || !hasUntypedParameters(lambda.Params) {
+	if !ok || index >= len(tmpl.fn.Params) {
 		return nil
 	}
 	formal, ok := paramTypeExpr(tmpl.fn.Params[index]).(*ast.FunctionTypeExpression)

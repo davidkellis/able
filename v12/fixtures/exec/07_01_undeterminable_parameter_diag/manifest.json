@@ -1,0 +1,12 @@
+{
+  "description": "A type parameter that nothing decides is refused, also in type-qualified and method calls",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_01_undeterminable_parameter_diag/main.able:17:9 typechecker: cannot infer type argument T of this call to Box.tag; write it explicitly, as in Box.tag<Type>(...)",
+      "typechecker: v12/fixtures/exec/07_01_undeterminable_parameter_diag/main.able:18:9 typechecker: cannot infer type argument U of this call to box.size; write it explicitly, as in box.size<Type>(...)",
+      "typechecker: v12/fixtures/exec/07_01_undeterminable_parameter_diag/main.able:19:9 typechecker: cannot infer type argument U of this call to count; write it explicitly, as in count<Type>(...)",
+      "typechecker: v12/fixtures/exec/07_01_undeterminable_parameter_diag/main.able:20:9 typechecker: nothing says which Box this is; give the type a name first, as in `type Mine = Box ...`, and call the method on that",
+      "typechecker: v12/fixtures/exec/07_01_undeterminable_parameter_diag/main.able:21:8 typechecker: nothing says what the type parameter T of Box.tag is; write a function that calls it, as in `{ => Box.tag<Type>() }`"
+    ]
+  }
+}

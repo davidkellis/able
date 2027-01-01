@@ -20,7 +20,7 @@
       "typechecker: v12/fixtures/exec/12_02_task_is_a_value_diag/main.able:25:3 typechecker: a task has no member 'sum': `point.value()` waits for the task's result, a !Point",
       "typechecker: v12/fixtures/exec/12_02_task_is_a_value_diag/main.able:26:3 typechecker: a task has no member 'x': `point.value()` waits for the task's result, a !Point",
       "typechecker: v12/fixtures/exec/12_02_task_is_a_value_diag/main.able:27:3 typechecker: cannot index into type Future (Array i32): `list.value()` waits for the task's result, a !(Array i32)",
-      "typechecker: v12/fixtures/exec/12_02_task_is_a_value_diag/main.able:28:12 typechecker: for-loop iterable must be array, range, String, or iterator, got Future (Array i32): `list.value()` waits for the task's result, a !(Array i32)",
+      "typechecker: v12/fixtures/exec/12_02_task_is_a_value_diag/main.able:28:12 typechecker: for-loop iterable must be array, range, or iterator, got Future (Array i32): `list.value()` waits for the task's result, a !(Array i32)",
       "typechecker: v12/fixtures/exec/12_02_task_is_a_value_diag/main.able:29:21 typechecker: pattern can never match a value of type Future i32: `task.value()` waits for the task's result, a !i32"
     ]
   }

@@ -1,0 +1,13 @@
+## An iterator that yields nothing has an element type only where one is
+## expected or written.
+fn none() -> Iterator i32 { Iterator { g => } }
+
+fn main() {
+  a := Iterator { g => g.stop() }
+  b := Iterator { g => print("x") }
+  c: Iterator i32 := Iterator { g => g.stop() }
+  d := Iterator i32 { g => g.stop() }
+  for x in none() { print(x) }
+  for x in c { print(x) }
+  for x in d { print(x) }
+}

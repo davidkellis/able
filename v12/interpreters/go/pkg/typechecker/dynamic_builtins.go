@@ -9,7 +9,7 @@ func registerDynamicBuiltins(env *Environment) {
 	env.Define("dyn", PackageType{Package: "dyn", Symbols: map[string]Type{
 		"def_package":  FunctionType{Params: []Type{text}, Return: lookup},
 		"package":      FunctionType{Params: []Type{text}, Return: lookup},
-		"eval":         FunctionType{Params: []Type{text}, Return: UnknownType{}},
+		"eval":         FunctionType{Params: []Type{text}, Return: dynamicValueResult()},
 		"as_interface": UnknownType{},
 	}})
 }
@@ -21,6 +21,11 @@ func dynamicPackageType() Type {
 	completion := UnionLiteralType{Members: []Type{InterfaceType{InterfaceName: "Error"}, StructType{StructName: "void"}}}
 	return StructType{StructName: dynamicPackageName, Fields: map[string]Type{
 		"def":  FunctionType{Params: []Type{text}, Return: completion},
-		"eval": FunctionType{Params: []Type{text}, Return: UnknownType{}},
+		"eval": FunctionType{Params: []Type{text}, Return: dynamicValueResult()},
 	}}
+}
+
+// dynamicValueResult is `!Value`.
+func dynamicValueResult() Type {
+	return UnionLiteralType{Members: []Type{InterfaceType{InterfaceName: "Error"}, UnknownType{}}}
 }

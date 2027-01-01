@@ -1,0 +1,8 @@
+{
+  "description": "A loop over a String says which parts it means",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/08_02_for_string_diag/main.able:5:12 typechecker: for-loop iterable must be array, range, or iterator, got String; say which parts of it: `.chars()`, `.bytes()` or `.graphemes()` of able.text.string"
+    ]
+  }
+}

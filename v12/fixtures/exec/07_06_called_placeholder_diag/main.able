@@ -1,0 +1,9 @@
+## The body of a placeholder function holds for the arguments it is called with.
+fn main() {
+  print("a" |> (@ + 1))
+  print((@ + @2)("a", 1))
+  inc := (@ + 1)
+  print(inc(1))
+  print(inc("a"))
+  print(3 |> (@ + 1))
+}

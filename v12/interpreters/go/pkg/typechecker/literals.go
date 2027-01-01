@@ -310,6 +310,10 @@ func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Exp
 			return misfit, target
 		}
 	}
+	if misfit := ambiguousLiteral(expr, expected); misfit != nil {
+		c.infer.set(expr, expected)
+		return []Diagnostic{*misfit}, expected
+	}
 	c.narrowLocalFromExpected(env, expr, expected)
 	if index, ok := expr.(*ast.IndexExpression); ok && index != nil {
 		c.narrowLocalFromIndexRead(env, index, expected)
@@ -644,6 +648,10 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		diags = append(diags, argDiags...)
 		argTypes[i] = c.calledArgument(argType, argumentParameter(calleeType, i))
 	}
+	if bodyDiags, result, ok := c.placeholderLambdaCall(env, e, argTypes, expectedReturn); ok {
+		c.infer.set(e, result)
+		return append(diags, bodyDiags...), result
+	}
 	argsForCheck := e.Arguments
 	argTypesForCheck := argTypes
 
@@ -695,11 +703,14 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 		openLambdaResults(argsForCheck, argTypesForCheck)
 		instantiated, instDiags := c.instantiateFunctionCall(fnType, e, argTypesForCheck, expectedReturn)
 		ownParams := functionTypeParameterNames(fnType)
-		lambdaDiags, retyped := c.checkCallableArguments(env, argsForCheck, argTypesForCheck, c.callbackParameters(instantiated), ownParams)
+		lambdaDiags, retyped := c.checkCallableArguments(env, argsForCheck, argTypesForCheck, c.callbackParameters(c.boundCallbacks(fnType, instantiated, e)), ownParams)
 		// A callback typed from its parameter (`{ x => x * 2 }` for `T -> U`)
 		// now has a result type: infer the call's remaining type arguments
 		// from it (§7.1.4), as long as each round settles another one.
 		remaining := mentionedParameterCount(instantiated, ownParams)
+		if remaining == 0 && boundCallback(fnType, e) {
+			remaining = 1
+		}
 		for retyped && remaining > 0 {
 			e.TypeArguments = explicitTypeArgs
 			instantiated, instDiags = c.instantiateFunctionCall(fnType, e, argTypesForCheck, expectedReturn)
@@ -708,7 +719,7 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			if next == 0 || next >= remaining {
 				open, next = nil, 0
 			}
-			lambdaDiags, _ = c.checkCallableArguments(env, argsForCheck, argTypesForCheck, c.callbackParameters(instantiated), open)
+			lambdaDiags, _ = c.checkCallableArguments(env, argsForCheck, argTypesForCheck, c.callbackParameters(c.boundCallbacks(fnType, instantiated, e)), open)
 			remaining = next
 		}
 		if retyped && len(instDiags) > 0 {
@@ -768,6 +779,11 @@ func (c *Checker) checkFunctionCallExpressionWithExpectedReturn(env *Environment
 			return diags, instantiated.Return
 		}
 		if argCount < minArgs {
+			if (openValueFlow{c: c}).builtin(e.Callee) {
+				diags = append(diags, Diagnostic{Message: "typechecker: print takes one argument; write `print(\"\")` for an empty line", Node: e})
+				c.infer.set(e, UnknownType{})
+				return diags, UnknownType{}
+			}
 			compareCount := argCount
 			for i := 0; i < compareCount; i++ {
 				expected := expectedParams[i]

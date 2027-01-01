@@ -195,9 +195,6 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			})
 		}
 		if s.Operator == ast.AssignmentDeclare {
-			if overloads, open := typ.(FunctionOverloadType); open && len(overloads.Overloads) > 1 {
-				diags = append(diags, overloadedValue(s))
-			}
 			diags = append(diags, c.bindWholePattern(env, s.Left, typ, true, intent)...)
 			if name, open := c.openDeclaration(env, s, typ, openBefore); open && c.declaresPackageVariable(s) {
 				if hasErrors(rhsDiags) {
@@ -221,6 +218,9 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			}
 			ident, identifierBinding := s.Left.(*ast.Identifier)
 			lambda, lambdaBinding := s.Right.(*ast.LambdaExpression)
+			if identifierBinding && ident != nil && c.isPlaceholderLambda(env, s.Right) {
+				env.definePlaceholderLambda(ident.Name, s.Right)
+			}
 			if identifierBinding && lambdaBinding && ident != nil && ident.Name != "" &&
 				lambda != nil {
 				if fnType, ok := typ.(FunctionType); ok && !completeMonomorphicFunctionType(fnType) {

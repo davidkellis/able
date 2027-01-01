@@ -1,0 +1,11 @@
+{
+  "description": "A parameter of a function literal that nothing gives a type needs one",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_01_untyped_lambda_parameter_diag/main.able:8:8 typechecker: parameter x needs a type: nothing here says what it takes, write `{ x: Type => ... }`",
+      "typechecker: v12/fixtures/exec/07_01_untyped_lambda_parameter_diag/main.able:9:10 typechecker: parameter y needs a type: nothing here says what it takes, write `{ y: Type => ... }`",
+      "typechecker: v12/fixtures/exec/07_01_untyped_lambda_parameter_diag/main.able:10:21 typechecker: parameter z needs a type: nothing here says what it takes, write `{ z: Type => ... }`",
+      "typechecker: v12/fixtures/exec/07_01_untyped_lambda_parameter_diag/main.able:11:15 typechecker: parameter u needs a type: nothing here says what it takes, write `{ u: Type => ... }`"
+    ]
+  }
+}
