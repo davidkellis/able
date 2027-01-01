@@ -566,8 +566,9 @@ public final class Dyn {
 		private synchronized boolean offered(String contracts, String type) {
 			return template != null && template.contracts.stream().anyMatch(contract -> {
 				int colon = contract.lastIndexOf(':');
-				String target = contract.substring(colon + 1);
-				return contracts.contains("\n" + contract.substring(0, colon) + "\n")
+				String target = contract.substring(colon + 1), owner = contract.substring(0, colon);
+				if (owner.equals("$own")) owner = name.substring(0, name.indexOf("." + IMPLEMENTATION));
+				return contracts.contains("\n" + owner + "\n")
 					&& (target.equals("*") || type.equals(target) || type.startsWith(target + "_"));
 			});
 		}

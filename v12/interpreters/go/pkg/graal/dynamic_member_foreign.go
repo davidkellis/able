@@ -23,7 +23,12 @@ func (g *gen) foreignStruct(value valType) bool {
 		return false
 	}
 	layout := g.layoutByClass(value.class)
-	return layout != nil && layout.retained
+	return layout != nil && (layout.retained || layout.restored())
+}
+
+// restored reports a type that a dynimport brings: only its declaration is here.
+func (layout *structLayout) restored() bool {
+	return layout.owner != nil && layout.owner.home != nil && layout.owner.home.producer != ""
 }
 
 // openOperand reports an operand whose operators are found when the code
