@@ -316,7 +316,7 @@ func viewKey(w *view, part string) string { return "w" + strconv.Itoa(w.id) + pa
 func (e *emitter) look(w *view) {
 	typ := e.l.table.class(w.class)
 	e.putLocal("ldloc", viewKey(w, "array"), typ)
-	// Not the address of the size itself: RyuJIT keeps such a variable in memory.
+	// Not the address of the size itself: RyuJIT may keep such a variable in memory.
 	e.putLocal("ldloca", "count", "i4")
 	look := "view"
 	if Real(w.array).Param >= 0 {
@@ -570,37 +570,4 @@ func (e *emitter) storeSlot(slot int, it item) {
 	for _, h := range block.Catches {
 		e.enterHandler(h, slot)
 	}
-}
-
-// tidy removes temporaries that are used right where they are made, and jumps
-// to the next instruction.
-func (e *emitter) tidy() {
-	uses := make([]int, len(e.locals))
-	stores := make([]int, len(e.locals))
-	for _, o := range e.code {
-		if o.local >= 0 {
-			if o.name == "stloc" {
-				stores[o.local]++
-			} else {
-				uses[o.local]++
-			}
-		}
-	}
-	var code []op
-	for i := 0; i < len(e.code); i++ {
-		o := e.code[i]
-		if o.name == "stloc" && uses[o.local] == 0 {
-			code = append(code, op{"pop", "", -1})
-			continue
-		}
-		if o.name == "stloc" && uses[o.local] == 1 && stores[o.local] == 1 && i+1 < len(e.code) && e.code[i+1].name == "ldloc" && e.code[i+1].local == o.local {
-			i++
-			continue
-		}
-		if o.name == "br" && i+1 < len(e.code) && e.code[i+1].name == ":" && e.code[i+1].arg == o.arg {
-			continue
-		}
-		code = append(code, o)
-	}
-	e.code = code
 }

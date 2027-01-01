@@ -1,8 +1,8 @@
 # Able on .NET (CLR)
 
 Status: **stage 1, the trial, since 2026-12-31**, on the branch `dotnet`, in parallel
-with the JVM work (maintainer, 2026-12-31). Checked for viability; no Able program has run
-on .NET yet. This document holds what was found and how to build
+with the JVM work (maintainer, 2026-12-31). Stage 1 is measured
+("The trial" below); stage 2 is not decided. This document holds what was found and how to build
 the .NET target. Measurements and their conditions:
 `v12/clr/ceiling/RESULTS.md`; the C# programs behind them are beside it.
 
@@ -36,6 +36,40 @@ Geometric mean 0.98; 1.16 without the two task programs.
 How far to trust this: the C# had one evening of tuning, Able on the JVM months;
 on the other hand the C# may be cleaner than a compiler's output, and the two rules
 were applied by hand. One machine (Linux, x64), .NET 11.0.1, GraalVM CE 25.
+
+## The trial (stage 1, January 2027)
+
+`able build --target clr` (`pkg/clr`) compiles four loop programs of the suite from Able. Cycles when
+warm against the JVM version of the same commit, median of 7 processes, spread up to 2.4%
+(`v12/clr/trial/bench.py`; by the clock the spread was 6-16%, too much to tell small differences):
+
+| | Able, .NET / JVM | C# by hand / JVM |
+|---|---|---|
+| nbody | 1.11 | 1.08 |
+| quicksort | 0.93 | 0.94 |
+| fib | 0.85 | 0.86 |
+| matrixmultiply | 1.02 | 1.00 |
+
+Whole processes, start and warm-up included: 1.01, 0.69, 0.80 and 0.73 in this order (C#: 0.87, 0.70, 0.82,
+0.73; spread up to 6%).
+
+So a compiler reaches what the C# reached. What it took:
+
+- **Both loop rules,** and: no second test of an index that was tested, one look at an array for
+  loops after each other, `xs.get(i)!!` and short functions expanded before CIL is written.
+- **The remaining distance in nbody is the tests in its inner loop.** Without any test the code
+  took 0.97 (1.24 with them, at that time). Graal moves tests before the loop; RyuJIT does not. We would have to: a copy of
+  the loop without tests, entered when the first and the last index are inside.
+- **The form of the CIL counts.** RyuJIT expands a function in place by the length of its CIL.
+  Values kept in variables that the stack could hold made fib 1.5 times slower.
+- **The back end reads the lowered jar** (`ablegraal -net`), in which results and array items stay
+  operations (`able/net/...`), not the assembler's calls as they are made. The analysis needs whole methods
+  and callees, and the lowering stays one piece. Cost: names and types of the JVM have to be
+  undone with a table in the jar, and effects of the runtime are read from the Java classes.
+- **Integers:** what is known to fit is an `int32`, the rest `int64`. nbody did not need i32 indexes.
+- Of 1,659 programs (fixtures, examples, suite; some twice), 264 that are compiled do the same as on the JVM,
+  and 1,168 are refused with the reason. Known differences: no source positions in error messages; an
+  endless tail recursion does not end in a stack overflow; a stack overflow prints .NET's text.
 
 ## When to look at it again
 
@@ -125,9 +159,9 @@ compiler, not tied to an array type or a program.
    scheduler needs an answer for that case.
 
 **The first rule applies to most real loops** (`cmd/arrayloops`, counted at able 1935dabc):
-of the suite's 18 loops that use array items and take at least 5% of their program's time, 12
-qualify for all their arrays, 3 for some, 3 not. Over library, examples and benchmarks,
-tests left out, 62% of 741 such loops qualify fully and 70% at least in part. The commonest reasons against:
+of the suite's 18 loops that use array items and take at least 5% of their program's time, 13
+qualify for all their arrays, 1 for some, 4 not. Over library, examples and benchmarks,
+tests left out, 61% of 741 such loops qualify fully and 66% at least in part. The commonest reasons against:
 another array in each round (rows of a table), and a call or a push that may change the
 size of this array or of one that may be the same.
 
@@ -185,5 +219,5 @@ the array when nothing between them can change it.
 
 - CIL for all control flow the lowering emits. It looks expressible: 8,284
   jumps out of protected ranges become `leave`, and no handlers overlap.
-- Any Able program compiled to .NET. Every number here is C# written by hand.
+- Tasks, and most of the library: the trial refuses them. Numbers outside "The trial" are C# written by hand.
 - Ordinary allocation-heavy programs. binarytrees is an extreme case.
