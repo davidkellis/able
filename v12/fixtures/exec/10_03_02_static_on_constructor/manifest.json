@@ -1,0 +1,25 @@
+{
+  "description": "a static interface function on a generic type without arguments finds them",
+  "expect": {
+    "stdout": [
+      "[5]",
+      "[a]",
+      "i64 7",
+      "i32 7",
+      "1",
+      "true",
+      "x",
+      "[5, 255]",
+      "i64 7",
+      "3",
+      "200",
+      "true",
+      "2",
+      "2",
+      "2",
+      "4",
+      "9"
+    ],
+    "exit": 0
+  }
+}

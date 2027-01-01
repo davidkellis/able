@@ -1,0 +1,25 @@
+## The type of a static interface function called on a bare constructor, in
+## code that is defined while the program runs.
+fn main() -> void {
+  p := dyn.def_package("static.owners")!!
+  p.def("interface Wrap A for M _ { fn unit(value: A) -> M A }
+impl Wrap A for Array { fn unit(value: A) -> Array A { [value] } }
+struct Box T { value: T }
+impl Wrap E for Box { fn unit(value: E) -> Box E { Box { value } } }
+fn width(b: Box i64) -> String { `i64 ${b.value}` }
+fn width(b: Box i32) -> String { `i32 ${b.value}` }
+fn lift<T>(x: T) -> Box T { Box.unit(x) }
+fn run() -> void {
+  print(Array.unit(5))
+  print(width(Box.unit(7_i64)))
+  plain := Box.unit(7)
+  print(width(plain))
+  bytes: Array u8 := Array.unit(5)
+  print(bytes)
+  wide: Box i64 := Box.unit(7)
+  print(width(wide))
+  print(lift(\"s\").value)
+}")!!
+  dynimport static.owners.{run}
+  run()
+}

@@ -404,7 +404,6 @@ func (c *Checker) adoptReceiver(env *Environment, member *ast.MemberAccessExpres
 	return true
 }
 
-
 // numberTypesIn lists the number types among the type arguments of typ.
 func numberTypesIn(typ Type, found []Type) []Type {
 	if typ == nil {

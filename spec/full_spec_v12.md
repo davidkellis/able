@@ -4801,15 +4801,23 @@ for item in displayables {
 
 #### 10.3.2. Static Method Calls
 
-Static methods defined within an interface (those not taking `self`) are called on a fully bound type expression.
+Static methods defined within an interface (those not taking `self`) are called on a type.
 
-*   **Rule:** Always call statics using `TypeExpr.static_method(args...)`, where `TypeExpr` is a fully bound type (e.g., `i32`, `(Array f64)`, `Point`, or a type variable `T` in a context where `T: Interface`).
+*   **Rule:** Always call statics using `TypeExpr.static_method(args...)`, where `TypeExpr` is a type (e.g., `i32`, `(Array f64)`, `Point`, or a type variable `T` in a context where `T: Interface`), or a generic type without its arguments, which the call then supplies.
     *Example:*
     ```able
     zero_int = i32.zero()                 ## Calls impl Zeroable for i32
     empty_f64_arr = (Array f64).zero()    ## Calls impl Zeroable for Array f64
 
     fn make_zero<T: Zeroable>() -> T { T.zero() }  ## Generic static call via bound type variable
+    ```
+*   **Generic type without arguments:** `Array.unit(5)` finds the arguments of `Array` as a call of a generic function finds its type arguments (§7.1.4): from the call's arguments and from the expected type. Where neither says enough, write the type: `(Array i32).empty()`.
+    ```able
+    interface Wrap A for M _ { fn unit(value: A) -> M A }
+    impl Wrap A for Array { fn unit(value: A) -> Array A { [value] } }
+
+    numbers := Array.unit(5)              ## Array i32, from the argument
+    bytes: Array u8 := Array.unit(5)      ## Array u8, from the expected type
     ```
 *   **Disambiguation using Named Impls:** If multiple `impl` blocks could provide the static method (e.g., `Sum` and `Product` implementing `Monoid`), use the implementation name:
     ```able

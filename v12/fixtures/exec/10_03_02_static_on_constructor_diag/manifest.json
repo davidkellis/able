@@ -1,0 +1,9 @@
+{
+  "description": "a static interface function on a generic type without arguments that nothing decides",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_03_02_static_on_constructor_diag/main.able:13:3 typechecker: a value of type Slot String can never have type Slot i32 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/10_03_02_static_on_constructor_diag/main.able:10:3 typechecker: cannot infer the type of slot from its later uses; annotate it (slot: Type := ...)"
+    ]
+  }
+}

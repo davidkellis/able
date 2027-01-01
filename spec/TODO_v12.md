@@ -30,8 +30,6 @@ older list is `v12/archive/plans/spec-TODO_v12-2026-12-22.md`.
 
 - `impl<T> N for W T` beside `impl N for CU` with `union CU = W i32 | i32`: which one
   does a `W i32` use (10.2.5)? Now: the union's, which can call itself for ever.
-- `Wr.unit(7)` for a static method of an interface on `Wr _` (10.3.2): may it infer the
-  parameter of `Wr`? Now: rejected.
 - Unions that contain themselves: `union Json = i32 | Array Json` works, `union T1 =
   T1 | i32` is rejected. The spec has no sentence on it.
 

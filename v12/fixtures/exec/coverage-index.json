@@ -1343,5 +1343,8 @@
   {"id": "exec/06_10_dynamic_error_message_field", "status": "seeded", "spec_sections": ["6.10", "9.4"], "focus": "a call of message or cause on a run-time value finds the method of an error"},
   {"id": "exec/11_02_05_unused_errors", "status": "seeded", "spec_sections": ["11.2.5"], "focus": "statements may not drop a possible error"},
   {"id": "exec/11_02_05_unused_errors_diag", "status": "seeded", "spec_sections": ["11.2.5"], "focus": "a statement that drops a possible error is refused"},
-  {"id": "exec/11_02_05_unused_errors_runtime", "status": "seeded", "spec_sections": ["11.2.5"], "focus": "run-time code may not drop a possible error"}
+  {"id": "exec/11_02_05_unused_errors_runtime", "status": "seeded", "spec_sections": ["11.2.5"], "focus": "run-time code may not drop a possible error"},
+  {"id": "exec/10_03_02_static_on_constructor", "status": "seeded", "spec_sections": ["10.3.2", " 7.1.4"], "focus": "a static interface function on a generic type without arguments finds them"},
+  {"id": "exec/10_03_02_static_on_constructor_diag", "status": "seeded", "spec_sections": ["10.3.2", " 7.1.4"], "focus": "a static interface function on a generic type without arguments that nothing decides"},
+  {"id": "exec/10_03_02_static_on_constructor_runtime", "status": "seeded", "spec_sections": ["10.3.2", " 7.1.4"], "focus": "static interface functions on a generic type without arguments in run-time code"}
 ]

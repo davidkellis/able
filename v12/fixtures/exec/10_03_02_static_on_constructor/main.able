@@ -1,0 +1,64 @@
+import able.text.string
+import able.collections.array
+
+interface Wrap A for M _ {
+  fn unit(value: A) -> M A
+  fn twice(value: A) -> Array (M A) { [M.unit(value), M.unit(value)] }
+}
+impl Wrap A for Array { fn unit(value: A) -> Array A { [value] } }
+
+struct Box T { value: T }
+impl Wrap E for Box { fn unit(value: E) -> Box E { Box { value } } }
+
+interface Join A B for M _ _ { fn join(a: A, b: B) -> M A B }
+struct Pair A B { first: A, second: B }
+impl Join A B for Pair { fn join(a: A, b: B) -> Pair A B { Pair { first: a, second: b } } }
+
+interface Zero A for M _ { fn zero() -> M A }
+struct Slot T { held: ?T }
+impl Zero A for Slot { fn zero() -> Slot A { Slot { held: nil } } }
+
+interface Parse for T { fn parse(text: String) -> Self }
+impl Parse for Box i32 { fn parse(text: String) -> Box i32 { Box { value: text.len_bytes() as i32 } } }
+
+fn width(b: Box i64) -> String { `i64 ${b.value}` }
+fn width(b: Box i32) -> String { `i32 ${b.value}` }
+fn lift<T>(x: T) -> Box T { Box.unit(x) }
+fn small() -> Box u8 { Box.unit(200) }
+
+fn main() -> void {
+  ## The argument fixes the type.
+  print(Array.unit(5))
+  print(Array.unit("a"))
+  print(width(Box.unit(7_i64)))
+  plain := Box.unit(7)
+  print(width(plain))
+  text := Box.unit("t")
+  print(text.value.len_bytes())
+  print(lift(true).value)
+  print(Pair.join(1, "x").second)
+
+  ## The expected type decides where only a literal, or nothing, does.
+  bytes: Array u8 := Array.unit(5)
+  bytes.push(255)
+  print(bytes)
+  wide: Box i64 := Box.unit(7)
+  print(width(wide))
+  maybe: ?(Box u8) := Box.unit(3)
+  print(maybe!!.value)
+  print(small().value)
+  slot: Slot String := Slot.zero()
+  print(slot.held == nil)
+  pair: Pair u8 i64 := Pair.join(1, 2)
+  print(pair.second)
+  boxes: Array (Box u8) := [Box.unit(1), Box.unit(2)]
+  print(boxes.len())
+
+  ## A default method, and an implementation for one type only.
+  print(Box.twice(4_u8).len())
+  print(Box.parse("four").value)
+
+  ## As a value.
+  make: i32 -> Box i32 := Box.unit
+  print(make(9).value)
+}
