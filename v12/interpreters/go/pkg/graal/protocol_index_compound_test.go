@@ -4,7 +4,7 @@ import "testing"
 
 func TestIndexCompoundSharedFixture(t *testing.T) {
 	runImplementationEntry(t, "../../../../fixtures/exec/05_03_index_compound_results/main.able",
-		"rhs\nreceiver\nkey\nget\nadd\nset\n100\n10\n11\nrhs\nreceiver\nkey\nget\n200\n17\n18\n7\nrhs\nreceiver\nkey\nget\n200\n18\n19\n7\nrhs\nreceiver\nkey\nget\nadd\nset\n300\n-2\n7\n")
+		"receiver\nkey\nget\nrhs\nadd\nset\n100\n4\n5\nreceiver\nkey\nget\n200\n17\n18\n5\nreceiver\nkey\nget\n200\n18\n19\n5\nreceiver\nkey\nget\nrhs\nadd\nset\n300\n-2\n7\n")
 }
 
 func TestIndexCompoundContextualKeysAndGenericSpecializations(t *testing.T) {

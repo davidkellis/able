@@ -21,7 +21,7 @@ func TestRegionLocalVersions(t *testing.T) {
 		{"nested", `if true {for item in 0...2 {n:=item as i32;do {n+=7_i64};print(n);print(width(n))}}`, "7\n64\n8\n64\n"},
 		{"return", `fn choose(flag:bool){if flag {n:=0;n+=7_i64;return n};1};print(width(choose(true)));print(width(choose(false)))`, "64\n32\n"},
 		{"shadow", `n:=0;for item in 0...2 {n:=item as i32;n+=7_i64;print(width(n))};print(width(n))`, "64\n64\n32\n"},
-		{"rhs_rebind", `v:=if true {n:=0;r:=(n+=do {n=7_i64;2_i64});print(r);n} else {0_i64};print(v)`, "9\n9\n"},
+		{"rhs_rebind", `v:=if true {n:=0;r:=(n+=do {n=7_i64;2_i64});print(r);n} else {0_i64};print(v)`, "2\n2\n"},
 		{"nominal", `if true {n:=Box {value:3};alias:=n;n="after";print(alias.value);print(n)}`, "3\nafter\n"},
 		{"match", `v:=true match {case true=>do {n:=0;n+=7_i64;n},case false=>9_i64};print(v);print(width(v))`, "7\n64\n"},
 		{"nested_if", `for item in 0...2 {if item==1 {n:=0;n+=7_i64;print(n);print(width(n))}}`, "7\n64\n"},
@@ -56,5 +56,5 @@ func TestRegionLocalVersions(t *testing.T) {
 
 func TestRegionLocalVersionsSharedFixture(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
-	runImplementationEntry(t, "../../../../fixtures/exec/05_03_region_local_versions/main.able", "7\n64\n7\n64\n7\n64\n7\n64\n64\n64\n64\n32\n9\n9\n7\n64\n7\n64\n32\n7\n64\n32\n64\n32\n64\n64\n32\n32\n64\n7\n32\n7\n64\n7\n32\n10\n12\n21\n27\n9\n9\nleft\nright\n10\n7\n64\n7\n64\n7\n64\n7\n64\n64\n64\n7\n64\n8\n64\n9\n64\n7\n9\n7\n64\n8\n64\n9\n64\n7\n8\n9\n7\n64\n8\n64\n64\n32\n64\n64\n32\n9\n9\n3\nafter\n7\n64\n7\n64\n32\n7\n64\n32\n64\n32\n64\n64\n32\n32\n64\n7\n32\n7\n64\n7\n32\n10\n12\n21\n27\n9\n9\nleft\nright\n10\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/05_03_region_local_versions/main.able", "7\n64\n7\n64\n7\n64\n7\n64\n64\n64\n64\n32\n2\n2\n7\n64\n7\n64\n32\n7\n64\n32\n64\n32\n64\n64\n32\n32\n64\n7\n32\n7\n64\n7\n32\n10\n12\n21\n27\n9\n9\nleft\nright\n10\n7\n64\n7\n64\n7\n64\n7\n64\n64\n64\n7\n64\n8\n64\n9\n64\n7\n9\n7\n64\n8\n64\n9\n64\n7\n8\n9\n7\n64\n8\n64\n64\n32\n64\n64\n32\n2\n2\n3\nafter\n7\n64\n7\n64\n32\n7\n64\n32\n64\n32\n64\n64\n32\n32\n64\n7\n32\n7\n64\n7\n32\n10\n12\n21\n27\n9\n9\nleft\nright\n10\n")
 }

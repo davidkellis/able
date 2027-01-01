@@ -28,7 +28,7 @@ fn main() {
   flag:=true
   if flag = false { print("bad") } else {print(flag)}
 }`
-	want := "7\n7\n8\n8\n9\n9\n12\n3\n1\n0\n24\n24\n23\n33\n1\n33\n33\n9\nfalse\n"
+	want := "7\n7\n12\n12\n9\n9\n12\n0\n1\n3\n24\n24\n23\n33\n1\n33\n33\n9\nfalse\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "assignment_value.able", source)); got != want {
 		t.Fatalf("assignment output %q, want %q", got, want)
 	}

@@ -11,8 +11,9 @@ It does not complete general mutable storage or the full v12 implementation.
 ## Sequence planning
 
 The resolver already expands compound updates into a block of ordered lexical
-temporaries. It evaluates the RHS before the target address/read, evaluates
-addresses once, and uses the ordinary assignment path for the result. The old
+temporaries: the parts of the target, its old value, the RHS, the result
+(`compound_order.go`, spec 5.3.1). Where nothing can tell the difference, the
+RHS stays first. The result uses the ordinary assignment path. The old
 local planner admitted only assignments directly in a function's root body.
 It therefore excluded the final write of every expanded compound update.
 

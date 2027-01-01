@@ -52,7 +52,7 @@ func resetCompileState() {
 	genericPlaceholders = map[ast.Expression]*ast.LambdaExpression{}
 	methodValues = map[*methodTarget]*genericLambdaPlan{}
 	namedGenericValues = map[string]*genericLambdaPlan{}
-	indexCompoundReads = map[*ast.BlockExpression]int{}
+	indexCompoundReads, compoundOperandAt = map[*ast.BlockExpression]bool{}, map[*ast.BlockExpression]int{}
 	compoundOperands = map[*ast.AssignmentExpression]*ast.AssignmentExpression{}
 	javaExternDefinitions = map[*ast.FunctionDefinition]*javaExtern{}
 	discardedResultMethods = map[string]*fnSig{}

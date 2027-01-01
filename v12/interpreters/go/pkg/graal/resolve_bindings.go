@@ -20,7 +20,9 @@ type bindingResolver struct {
 	dynamicNames     map[string]bool // Resolved names a dynimport binds.
 	breakpoints      []lexicalBreakpoint
 	functionDepth    int
-	assigned         map[string]bool // resolved names bound more than once
+	assigned         map[string]bool      // resolved names bound more than once
+	root             *ast.BlockExpression // the function being resolved, with
+	closureWrites    map[string]bool      // the names its closures assign
 	locals           []*ast.LambdaExpression
 }
 
@@ -62,7 +64,10 @@ func resolveModuleBindings(file string, module *ast.Module) error {
 	}
 	if activeGlobals != nil {
 		if activeGlobals.init != nil {
-			if err := r.statements(activeGlobals.init.Body.Body); err != nil {
+			leave := r.enterRoot(activeGlobals.init.Body)
+			err := r.statements(activeGlobals.init.Body.Body)
+			leave()
+			if err != nil {
 				return err
 			}
 		}
@@ -157,6 +162,7 @@ func (r *bindingResolver) function(params []*ast.FunctionParameter, body *ast.Bl
 	r.push()
 	defer r.pop()
 	defer r.enterFunction()()
+	defer r.enterRoot(body)()
 	receiver := r.receiver
 	defer func() { r.receiver = receiver }()
 	for _, param := range params {

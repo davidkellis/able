@@ -1,0 +1,13 @@
+{
+  "description": "Code compiled at run time has the same order of x OP= e.",
+  "expect": {
+    "stdout": [
+      "[6, 2] receiver key operand ",
+      "failed key ",
+      "6",
+      "6",
+      "[0, 1, 2]"
+    ],
+    "exit": 0
+  }
+}

@@ -1325,7 +1325,7 @@ No pattern is impossible against an interface component, a type parameter, or a 
 
 ### 5.3. Semantics of Assignment/Declaration
 
-1.  **Evaluation Order**: The `Expression` (right-hand side) is evaluated first to produce a value. Any side effects of the RHS occur before any binding or reassignment effects on the LHS.
+1.  **Evaluation Order**: The `Expression` (right-hand side) is evaluated first to produce a value. Any side effects of the RHS occur before any binding or reassignment effects on the LHS. A compound assignment (`x += e`) has an order of its own, that of `x = x + e` (§5.3.1).
 2.  **Matching & Binding/Assignment**: The resulting value is then matched against the `Pattern` or `LHS` (left-hand side).
     *   **`:=`**: Resulting value matched against `Pattern` (LHS). Declares new bindings in the current scope for names not already bound in the current scope and reassigns names that already exist in the current scope. At least one new name must be introduced; otherwise, it is a compile-time error.
     *   **`=`**: Resulting value matched against `LHS` pattern/location specifier.
@@ -1357,7 +1357,20 @@ Plain `=` is the mechanism for mutating existing bindings, fields, and indexed l
     ```
     Shadowing rules follow the normal lexical model: if an outer scope defines `name` but the current scope does not, `name = value` mutates the outer binding. To deliberately shadow, use `name := value`.
 *   **Snapshot matching:** When the left-hand side is a destructuring pattern, the runtime evaluates the RHS once, attempts to match the resulting value against the pattern using the *current* bindings, and only commits the reassignment if the entire pattern succeeds; otherwise nothing changes and the failure is handled as in §5.3.
-*   **Evaluation order:** RHS side effects happen first. Once the RHS produces a value, destructuring proceeds left-to-right. Individual identifiers update in textual order. Field/index targets (`point.x`, `arr[i]`) evaluate their receiver/index expressions exactly once and then mutate the resolved storage location. Implementations must not re-evaluate the receiver or index when lowering compound assignments (e.g., `arr[i] += 1`).
+*   **Evaluation order:** RHS side effects happen first. Once the RHS produces a value, destructuring proceeds left-to-right. Individual identifiers update in textual order. Field/index targets (`point.x`, `arr[i]`) evaluate their receiver/index expressions exactly once and then mutate the resolved storage location.
+*   **Evaluation order of `x OP= e`:** the order of `x = x OP e`, with the parts of the target evaluated once:
+    1.  the parts of the target, from left to right: the receiver of `b.n`, the receiver and then the index of `xs[i]`; a name has none;
+    2.  the old value is read;
+    3.  `e` is evaluated;
+    4.  the operator is applied, and its result is stored.
+
+    This holds for names, captured variables, package variables, fields, indexed locations, operators of one's own types, and code compiled at run time. If a step fails, the later ones do not happen: a failed read of `xs[i]` leaves `e` out (§14.1.1).
+    ```able
+    x := 1
+    f := { => x = 10; 5 }
+    x += f()            ## 6, as x = x + f(): the old value is read before f runs
+    xs[i()] += g()      ## i, then the read, then g, then the write
+    ```
 *   **Mutability checks:** Attempting `=` against an immutable binding, a missing identifier, or a non-assignable location is a compile-time error. Interpreters running without the static checker should surface a runtime error instead of silently ignoring the assignment.
 *   **Destructuring updates:**
     ```able
@@ -1751,7 +1764,7 @@ Operators are evaluated in a specific order determined by precedence (higher bin
 
 Compound assignment semantics:
 *   Supported forms: `+=`, `-=`, `*=`, `/=`, `%=`, `.&=`, `.|=`, `.^=`, `.<<=`, `.>>=`. The exponent form `^=` is not supported.
-*   Desugaring: `a OP= b` is defined as `a = a OP b`, where `OP` is the corresponding binary operator.
+*   Desugaring: `a OP= b` is defined as `a = a OP b`, where `OP` is the corresponding binary operator; the steps and their order are in §5.3.1.
 *   Single evaluation (C1): `a` is evaluated exactly once. The compiler lowers to an assignment to the same storage location without re-evaluating addressable subexpressions on the LHS.
     -   Example: `arr[i()] += f()` evaluates `i()` once, not twice.
 *   Types: Assignment follows the same rules as plain `=` of the desugared form; the target of `a` must be assignable from the result type of `a OP b`.
@@ -6600,7 +6613,7 @@ interface IndexMut Key Value for Self {
 
 -   `receiver[key]` desugars to `receiver.Index.get(key)` and returns `!Value`.
 -   `receiver[key] = value` requires both `Index` + `IndexMut` and uses `receiver.IndexMut.set(key, value)` to perform the write. The method still returns `!void`; the assignment expression returns the RHS value passed to the setter on success, or the setter's `Error` on failure. Its result is therefore `!Value`. A direct call to `set` continues to return `!void`. Any conversion required for `Value` is completed before evaluating the receiver or key. In dynamic code, where `Value` is known only from the receiver, the conversion happens after the receiver and before the key. The RHS, receiver, and key are each evaluated once, in that order (§5.3.1); the assignment does not call `get` to read the value back.
--   For `receiver[key] OP= value`, evaluate the RHS, receiver, and key once, in that order, then call `Index.get`. If the getter returns an `Error`, return that same Error without applying the operator or calling `set`. Otherwise compute the new value with the corresponding operator and call `IndexMut.set` once. Return the computed value on setter success, or the setter's Error on failure. Operator exceptions retain their ordinary raising behavior.
+-   For `receiver[key] OP= value`, evaluate the receiver and the key once, in that order, then call `Index.get` (§5.3.1). If the getter returns an `Error`, return that same Error without evaluating `value`, applying the operator or calling `set`. Otherwise evaluate `value`, compute the new value with the corresponding operator and call `IndexMut.set` once. Return the computed value on setter success, or the setter's Error on failure. Operator exceptions retain their ordinary raising behavior.
 -   An indexed assignment, plain or compound, whose value is not used raises the error of the setter, or of the getter for `OP=`. A failed write is a mistake in the program far more often than an expected outcome, and a dropped error would hide it. It is raised as by `raise`: `rescue` catches it, and in a task it fails that task. The value is not used when the assignment is a statement in the middle of a body, in a loop body, or at the end of a body that returns `void`; §4.1.7 says what happens at the end of a `-> !void` function. To handle the error as a value, use the assignment as one: `(xs[i] = v) or { e => ... }`, `(xs[i] = v)!`.
     ```able
     fn fill(xs: Array i64) -> void { xs[0] = 7 }     ## fill([]) raises IndexError

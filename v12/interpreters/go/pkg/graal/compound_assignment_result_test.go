@@ -4,7 +4,7 @@ import "testing"
 
 func TestCompoundAssignmentStorageFixture(t *testing.T) {
 	t.Setenv("ABLEGRAAL", buildAblegraal(t))
-	runImplementationEntry(t, "../../../../fixtures/exec/05_03_compound_storage_results/main.able", "mismatch\n7\n8\ni64\n20\nrhs\nreceiver\nfield\n7\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/05_03_compound_storage_results/main.able", "mismatch\n7\n8\ni64\n20\nreceiver\nrhs\nfield\n7\n")
 }
 
 func TestCompoundAssignmentReturnsStorageResult(t *testing.T) {
@@ -27,7 +27,7 @@ fn rhs()->i64{print("rhs");1_i64}
 fn run()->void{
  do{address().value+=rhs()} rescue{case _:MatchError=>print("mismatch")}
  print(box.value);print(box.value+=1_u8)
-}`, "rhs\naddress\nmismatch\n7\n8\n"},
+}`, "address\nrhs\nmismatch\n7\n8\n"},
 		{"nominal", `interface Add Rhs Result{fn add(self:Self,rhs:Rhs)->Result}
 struct Box{value:i64}
 impl Add i32 i32 for Box{fn add(self:Self,rhs:i32)->i32{rhs}}

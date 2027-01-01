@@ -33,7 +33,7 @@ func TestDynamicOpenFieldWrites(t *testing.T) {
  dynimport index.field_order.producer.{rhs}
  print(make().value=rhs());print(make().value+=rhs());print(make().value)
  do{make().value=do{print("failed rhs");raise "stop"}}rescue{case _:Error=>print("caught")}
- print(make().value)`, "rhs\nreceiver\n3\nrhs\nreceiver\n6\nreceiver\n6\nfailed rhs\ncaught\nreceiver\n6\n"},
+ print(make().value)`, "rhs\nreceiver\n3\nreceiver\nrhs\n6\nreceiver\n6\nfailed rhs\ncaught\nreceiver\n6\n"},
 		{"positional_generic", `struct Pair {i64,String}
  struct Box T{value:T}
  pair:=Pair{1_i64,"first"};number:=Box{value:3_i64};text:=Box{value:"old"}

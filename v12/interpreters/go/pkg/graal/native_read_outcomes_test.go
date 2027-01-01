@@ -18,7 +18,7 @@ func TestNativeReadOutcomeCompoundStopsAtGetterError(t *testing.T) {
 	source := `fn rhs()->i64 {print("rhs");3_i64}
  fn update(values:Array i64,key:i64) {values[key]+=rhs()}
  fn main(){values:Array i64:=[7];print(update(values,0_i64) or {-1_i64});print(values[0] or {-1_i64});print(update(values,99_i64) or {error=>error.message()});print(values[0] or {-1_i64})}`
-	want := "rhs\n10\n10\nrhs\nindex 99 out of bounds for length 1\n10\n"
+	want := "rhs\n10\n10\nindex 99 out of bounds for length 1\n10\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "native_compound_getter_outcome.able", source)); got != want {
 		t.Fatalf("native compound getter: %q, want %q", got, want)
 	}
@@ -47,9 +47,9 @@ func TestNativeReadOutcomeWritesReturnRHSAndSetterErrors(t *testing.T) {
 	}
 }
 func TestNativeReadOutcomeSharedAssignmentFixture(t *testing.T) {
-	runImplementationEntry(t, "../../../../fixtures/exec/11_02_native_index_assignment_results/main.able", "8\nindex 99 out of bounds for length 1\nrhs\nreceiver\nkey\n11\nrhs\nreceiver\nkey\nindex 99 out of bounds for length 1\n11\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/11_02_native_index_assignment_results/main.able", "8\nindex 99 out of bounds for length 1\nreceiver\nkey\nrhs\n11\nreceiver\nkey\nindex 99 out of bounds for length 1\n11\n")
 }
 
 func TestNativeReadOutcomeAssignmentHandlerGroupingSharedFixture(t *testing.T) {
-	runImplementationEntry(t, "../../../../fixtures/exec/05_03_assignment_handler_grouping/main.able", "41\nnil\n42\n8\n12\nindex 9 out of bounds for length 1\n8\n13\nindex 9 out of bounds for length 1\n8\n")
+	runImplementationEntry(t, "../../../../fixtures/exec/05_03_assignment_handler_grouping/main.able", "41\nnil\n42\n8\n12\nindex 9 out of bounds for length 1\n8\nindex 9 out of bounds for length 1\n8\n")
 }
