@@ -1,0 +1,13 @@
+package a
+fn one() -> i32 { 1 }
+fn two(n: i32) -> String { "int" }
+fn two(n: String) -> String { "text" }
+fn gen<T>(x: T) -> T { x }
+count := 4
+fn raise_count() -> void { count = count + 1 }
+struct Pt { x: i32 }
+methods Pt { fn make(n: i32) -> Pt { Pt { x: n } } fn twice(self: Self) -> i32 { self.x * 2 } }
+union Side = Left | Right
+struct Left
+struct Right
+private fn hidden() -> i32 { 2 }

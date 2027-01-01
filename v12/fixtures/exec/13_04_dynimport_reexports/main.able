@@ -1,0 +1,37 @@
+## `dynimport` gives the names that a package exports from another one as it
+## gives its own, and refuses a private name at the import (spec 13.4).
+fn refused(load: () -> void) -> void { load() rescue { case e: Error => print(e.message()) } }
+
+fn main() {
+  dynimport reexports.lib.{own, uno, one, two, gen, count, Pt, raise_count}
+  print(own()); print(uno()); print(one()); print(two(1)); print(two("a")); print(gen("g")); print(count)
+  raise_count(); print(count)
+  print(Pt { x: 1 }); print(Pt.make(4)); print(Pt.make(4).twice())
+  dynimport reexports.lib
+  print(lib.one()); print(lib.count); print(lib.gen(7))
+  dynimport reexports.top.{one::first, two::both, Pt::Point, Left}
+  print(first()); print(both("b")); print(Point { x: 9 }); print(Left)
+  f := first
+  print(f())
+  refused { => dynimport reexports.lib.{nope} }
+  refused { => dynimport reexports.top.{hidden} }
+  refused { => dynimport reexports.root.a.{hidden} }
+  p := dyn.def_package("later")!!
+  p.def("struct Kept { x: i32 }
+private fn hidden() -> i32 { 1 }
+private limit := 3
+private struct Secret { x: i32 }
+fn twofold(n: i32) -> i32 { n }")!!
+  p.def("import reexports.root.a
+export * from reexports.root.a
+private fn twofold(n: String) -> String { n }")!!
+  dynimport later.{one::third, Kept}
+  print(third()); print(Kept { x: 2 })
+  refused { => dynimport later.{hidden} }
+  refused { => dynimport later.{limit} }
+  refused { => dynimport later.{Secret} }
+  refused { => dynimport later.{twofold} }
+  p.def("fn hidden() -> i32 { 5 }")!!
+  dynimport later.{hidden}
+  print(hidden())
+}

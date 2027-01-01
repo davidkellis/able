@@ -26,6 +26,7 @@ type dynamicDeclarationState struct {
 	templates    []dynamicDeclaration
 	functions    []string
 	callables    []string
+	names        []dynamicName
 	globals      map[string]dynamicGlobal
 	nominals     map[string]dynamicNominalLayout
 	prefixes     map[string]string
@@ -202,13 +203,7 @@ func collectDynamicDeclarations(file string, source []byte, module *ast.Module, 
 		}
 		nodes = append(nodes, node)
 	}
-	for _, export := range module.Exports {
-		if export.IsWildcard {
-			state.functions = append(state.functions, "*") // see DynDeclarations.declares
-		} else if export.Name != nil {
-			state.functions = append(state.functions, export.Name.Name)
-		}
-	}
+	state.names = dynamicImportNames(module)
 	for _, node := range nodes {
 		if derive.IsGeneratedDeclaration(node) {
 			continue
@@ -242,12 +237,6 @@ func collectDynamicDeclarations(file string, source []byte, module *ast.Module, 
 			state.functions = append(state.functions, declaration.ID.Name)
 		case *ast.InterfaceDefinition:
 			state.functions = append(state.functions, declaration.ID.Name)
-		case *ast.TypeAliasDefinition:
-			state.functions = append(state.functions, declaration.ID.Name)
-		case *ast.ImplementationDefinition:
-			if declaration.ImplName != nil {
-				state.functions = append(state.functions, declaration.ImplName.Name)
-			}
 		case *ast.MethodsDefinition:
 			// Private receiver replacements retire earlier public symbols.
 			// Static names are type-qualified and do not replace free functions.
@@ -326,6 +315,7 @@ func encodeDynamicDeclarations(state dynamicDeclarationState) []byte {
 	for _, name := range state.callables {
 		fmt.Fprintf(&out, "C\t%s\n", encode([]byte(name)))
 	}
+	encodeDynamicNames(&out, state.names)
 	for _, record := range state.declarations {
 		fmt.Fprintf(&out, "D\t%s\t%s\t%s\n", encode([]byte(record.key)), encode([]byte(record.origin)), encode([]byte(record.source)))
 	}
@@ -368,6 +358,14 @@ func decodeDynamicDeclarations(body []byte) (dynamicDeclarationState, error) {
 			if err := decodeDynamicNominal(parts, &state); err != nil {
 				return state, err
 			}
+			continue
+		}
+		if len(parts) == 5 && parts[0] == "X" {
+			name, err := decodeDynamicName(parts)
+			if err != nil {
+				return state, err
+			}
+			state.names = append(state.names, name)
 			continue
 		}
 		if len(parts) == 5 && parts[0] == "G" {
@@ -481,6 +479,7 @@ func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) 
 		}
 	}
 	sort.Strings(incoming.callables)
+	incoming.names = mergeDynamicNames(prior.names, incoming.names)
 	kept := prior.declarations[:0]
 	for _, record := range prior.declarations {
 		if !replaced[record.key] {

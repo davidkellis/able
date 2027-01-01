@@ -1,0 +1,4 @@
+import reexports.root.a.{one::uno}
+export * from reexports.root.a
+export uno
+fn own() -> i32 { uno() + 10 }
