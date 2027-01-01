@@ -7,6 +7,7 @@ struct Box T { v: T }
 methods Box T { fn put(self: Self, v: T, at: i64) -> void { self.v = v } }
 
 fn narrow(x: u8 | u16) -> void {}
+fn either() -> u8 | u16 { 1 }
 
 fn main() -> void {
   a := 3000000000
