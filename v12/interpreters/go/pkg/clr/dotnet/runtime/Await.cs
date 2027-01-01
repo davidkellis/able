@@ -165,7 +165,7 @@ namespace able.prog {
     sealed class Callback(Action action) : Runnable { public void run() => action(); internal static readonly Callback None = new(() => { }); }
 
     /** The arms of the kernel; their callbacks run in the task that awaits. */
-    [Effect("keeps 0 keeps 1")]
+    [Effect("keeps 0 keeps 1 waits")]
     public static class AwaitBuiltins {
         public static AwaitProtocol.Arm defaultArm(Function callback) => new Default(callback);
         public static AwaitProtocol.Arm sleep(long milliseconds, Function callback) => new Sleep(System.Math.Max(0, milliseconds), callback);
@@ -189,6 +189,44 @@ namespace able.prog {
                 return new Callback(timer.Dispose);
             }
             public Task<object> commit() => callback.apply(null);
+        }
+    }
+
+    /** A ?T of which only its receiver knows what T is. */
+    sealed class Opened(bool ok, object value) : Outcome {
+        public readonly bool ok = ok;
+        public object content => value;
+    }
+
+    /** An arm on a Future (0), a channel (2 receives, 3 sends) or a mutex (4). */
+    [Effect("keeps 0 keeps 1 keeps 2 keeps 3 calls waits")]
+    public sealed class Arm(int kind, object carrier, object payload, Function callback) : AwaitProtocol.Arm {
+        public readonly object carrier = carrier; // the program reads the Future of an arm
+        public bool isDefault() => false;
+        public bool isReady() => kind switch {
+            0 => ((java.util.concurrent.FutureTask)carrier)?.isDone() ?? false,
+            2 => ((Chan)carrier)?.awaitRecvReady(this) ?? false,
+            3 => ((Chan)carrier)?.awaitSendReady(this) ?? false,
+            _ => ((Mutex)carrier).awaitLockReady(),
+        };
+        public Runnable register(Runnable waker) => kind switch {
+            0 => new Callback(((java.util.concurrent.FutureTask)carrier).listen(waker.run)),
+            2 => ((Chan)carrier)?.registerAwait(this, false, null, waker) ?? Callback.None,
+            3 => ((Chan)carrier)?.registerAwait(this, true, payload, waker) ?? Callback.None,
+            _ => ((Mutex)carrier).register(waker),
+        };
+        public async Task<object> commit() {
+            switch (kind) {
+                case 0: return await Futures.value((java.util.concurrent.FutureTask)carrier);
+                case 2:
+                    object received = ((Chan)carrier).commitAwaitReceive(this);
+                    if (Futures.awaitRetry(received)) return received;
+                    var value = new Opened(received != null, (received as Chan.Received)?.value);
+                    return callback == null ? value : await callback.apply(value);
+                case 3: if (!((Chan)carrier).commitAwaitSend(this, payload)) return Futures.AWAIT_RETRY; break;
+                default: if (!((Mutex)carrier).tryLock()) return Futures.AWAIT_RETRY; break;
+            }
+            return await callback.apply(null);
         }
     }
 

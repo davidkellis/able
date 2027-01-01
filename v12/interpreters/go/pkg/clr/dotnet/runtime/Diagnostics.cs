@@ -5,7 +5,7 @@ using System.Threading;
 using able.net;
 
 namespace java.lang {
-    [Effect("calls")]
+    [Effect("calls waits")]
     public interface Runnable { void run(); }
 }
 

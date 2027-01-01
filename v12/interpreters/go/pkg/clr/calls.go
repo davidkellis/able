@@ -278,6 +278,14 @@ func (e *emitter) operation(in *Insn, args []item) bool {
 			e.have(item{typ: "null", null: true})
 			return true
 		}
+	case "java/lang/System":
+		if name == "arraycopy" && strings.HasPrefix(args[0].typ, "[]") && args[0].typ == args[2].typ {
+			for i, a := range args {
+				e.push(a, []string{"", "i4", "", "i4", "i4"}[i])
+			}
+			e.callRuntime("arr("+element(args[0].typ)+")", "copy", true, []string{args[0].typ, "i4", args[2].typ, "i4", "i4"})
+			return true
+		}
 	case "java/lang/Long":
 		switch name {
 		case "compareUnsigned":

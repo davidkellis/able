@@ -517,7 +517,7 @@ func (e *emitter) convert(from, to string) {
 	case from == "i8" && to == "i4":
 		e.put("conv.i4", "")
 	case number(from) || number(to):
-		e.refuse("a %s where a %s is needed", from, to)
+		e.refuse("a %s where a %s is needed (instruction %d)", from, to, e.m.Code[e.at].PC)
 	case from == "str":
 		if to != "obj" {
 			e.refuse("a String where a %s is needed", to)
@@ -533,6 +533,10 @@ func (e *emitter) convert(from, to string) {
 		e.put("box", from)
 	case structType(to):
 		e.l.mention(to)
+		if strings.HasPrefix(to, "opt(") {
+			e.callRuntime(to, "of", true, []string{"obj"})
+			break
+		}
 		e.put("unbox.any", to)
 	}
 }

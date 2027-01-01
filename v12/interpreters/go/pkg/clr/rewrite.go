@@ -175,6 +175,7 @@ type known struct {
 	n     int
 	desc  string // of what a local, success or failure holds
 	class string // of a result
+	boxed bool   // a number that the code takes as an object
 }
 
 // thread follows known values from where they are made through the branches that
@@ -223,6 +224,9 @@ func (m *Method) thread() bool {
 				before = append(before, insn(0x01, 0))
 			case "local":
 				before = append(before, load(s.desc, s.n))
+				if s.boxed {
+					before = append(before, call(opInvokeStatic, wrappers[s.desc], "valueOf", "("+s.desc+")L"+wrappers[s.desc]+";"))
+				}
 			case "nil":
 				before = append(before, call(opInvokeStatic, s.class, "nil", "()"+descOf(s.class)))
 			default:
@@ -232,6 +236,9 @@ func (m *Method) thread() bool {
 		return append(before, jump(opGoto, to)), true
 	})
 }
+
+// wrappers are the classes of numbers in objects.
+var wrappers = map[string]string{"J": "java/lang/Long", "Z": "java/lang/Boolean", "D": "java/lang/Double", "F": "java/lang/Float"}
 
 func (m *Method) follow(at int, k known) (stack []known, to int, decided bool) {
 	now := []known{k}
@@ -261,7 +268,7 @@ func (m *Method) follow(at int, k known) (stack []known, to int, decided bool) {
 			now = append(now, top)
 		case in.Op == 0x57:
 			now = now[:len(now)-1]
-		case in.Op == 0x58 && wide(top.desc) && top.kind == "local":
+		case in.Op == 0x58 && wide(top.desc) && top.kind == "local" && !top.boxed:
 			now = now[:len(now)-1]
 		case in.Op == 0x99 && top.kind == "int":
 			branch(top.n == 0)
@@ -282,7 +289,8 @@ func (m *Method) follow(at int, k known) (stack []known, to int, decided bool) {
 			case in.Ref.Name == "ok":
 				now[len(now)-1] = known{kind: "int", n: 0}
 			case in.Ref.Name == "value" && success, in.Ref.Name == "error" && top.kind == "failure":
-				now[len(now)-1] = known{kind: "local", desc: top.desc}
+				_, number := wrappers[top.desc]
+				now[len(now)-1] = known{kind: "local", desc: top.desc, boxed: number && in.Ref.Desc[0] == 'L'}
 			default:
 				return now, at, decided
 			}

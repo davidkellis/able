@@ -50,6 +50,7 @@ func Translate(jar []byte, manifest *Manifest) ([]byte, error) {
 	}
 	l := &linker{table: table, manifest: manifest, globals: map[string]Field{}, reached: map[*Method]bool{},
 		made: map[string]bool{}, virtual: map[string]bool{}, mentioned: map[string]bool{}, places: map[int]int{}}
+	manifest.rename(classes)
 	program, err := NewProgram(classes, readSites(sites), l.hostEffect)
 	if err != nil {
 		return nil, err
@@ -433,7 +434,9 @@ func (l *linker) class(out *bytes.Buffer, name string, code []*emitter) error {
 					l.mention(p)
 				}
 				types := strings.Join(append([]string{result}, params...), " ")
-				fmt.Fprintf(out, "method %s abstract %s\nend\n", m.Name, types)
+				if l.pauses.plain[key] {
+					fmt.Fprintf(out, "method %s abstract %s\nend\n", m.Name, types)
+				}
 				if face && l.pauses.lifted[m] || !face && l.pauses.keys[key] {
 					fmt.Fprintf(out, "method %s abstract-pausing %s\nend\n", pausedName(m.Name), types)
 				}

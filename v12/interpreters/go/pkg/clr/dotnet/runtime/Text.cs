@@ -117,6 +117,12 @@ namespace able.prog {
             if (value >= 0xd800 && value <= 0xdfff) throw new KernelFailure(Str.of("StringEncodingError"), Str.of("invalid Unicode codepoint " + value));
             return value;
         }
+        /** The next character that differs only in case, round to the first again. */
+        public static long next(long value) {
+            int i = Array.BinarySearch(UnicodeFoldData.Mappings, value << 21);
+            if (i < 0) i = ~i;
+            return i < UnicodeFoldData.Mappings.Length && UnicodeFoldData.Mappings[i] >> 21 == value ? UnicodeFoldData.Mappings[i] & 0x1fffff : value;
+        }
         /** The String of valid UTF-8 bytes. */
         public static Str decode(byte[] bytes, int size) {
             int bad = System.Text.Unicode.Utf8.IsValid(bytes.AsSpan(0, size)) ? -1 : 0;

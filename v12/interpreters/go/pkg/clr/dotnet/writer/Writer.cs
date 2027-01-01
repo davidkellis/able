@@ -53,6 +53,8 @@ static class Names {
     public static string kindOf(Type t) => t == typeof(Array<>) ? "arr" : t == typeof(Result<>) ? "res" : t == typeof(Option<>) ? "opt" : null;
     /** A field whose name a method has too ends in "_" here. */
     public static string field(string name) => name.TrimEnd('_');
+    /** The same of a method whose name a field has; "dollar_x" is the JVM's "$x" (names.go). */
+    public static string method(string name) => name.TrimEnd('_');
 }
 
 static class Manifest {
@@ -63,7 +65,7 @@ static class Manifest {
             string name = t.IsGenericTypeDefinition && Names.kindOf(t) is string kind ? kind + "(T)" : Names.of(t);
             if (name == null || name == "str") continue;
             output.WriteLine($"type {name} {(t.IsInterface ? "interface" : t.IsAbstract && t.IsSealed ? "static" : "class")}");
-            foreach (var m in t.GetMethods(Own)) member(output, name, m, m.Name, m.ReturnType);
+            foreach (var m in t.GetMethods(Own)) member(output, name, m, Names.method(m.Name), m.ReturnType);
             foreach (var c in t.GetConstructors(Own)) member(output, name, c, "<init>", typeof(void));
             foreach (var f in t.GetFields(Own))
                 if (Names.of(f.FieldType) is string type) output.WriteLine($"field {name} {place(f.IsStatic)} {Names.field(f.Name)} {type}");
@@ -207,7 +209,7 @@ sealed class Assembly {
         var of = generic ? t.GetGenericTypeDefinition() : t;
         const BindingFlags all = BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static;
         string element = generic ? w[1][4..^1] : "";
-        IEnumerable<MethodBase> candidates = w[2] == "<init>" ? of.GetConstructors(all) : of.GetMethods(all).Where(m => m.Name == w[2]);
+        IEnumerable<MethodBase> candidates = w[2] == "<init>" ? of.GetConstructors(all) : of.GetMethods(all).Where(m => Names.method(m.Name) == w[2]);
         foreach (MethodBase m in candidates) {
             if (m.IsStatic != (w[3] == "static")) continue;
             if (!m.GetParameters().Select(p => named(p.ParameterType, element)).SequenceEqual(w[5..])) continue;

@@ -16,6 +16,16 @@ namespace able.net {
         Option(T v) { value = v; ok = true; }
         [MethodImpl(MethodImplOptions.AggressiveInlining)] public static Option<T> success(T v) => new(v);
         public static Option<T> nil() => default;
+        /** Out of an object, which an await makes without knowing T. */
+        public static Option<T> of(object o) => o is able.prog.Opened p ? p.ok ? success(Unboxed.to<T>(p.content)) : default : (Option<T>)o;
+    }
+    static class Unboxed {
+        /** An integer is an i64 in an object. */
+        internal static T to<T>(object o) => o switch {
+            T same => same,
+            null => default,
+            _ => (T)Convert.ChangeType(o, typeof(T)),
+        };
     }
     /** A !T. */
     [Effect("keeps 0")]
@@ -25,6 +35,7 @@ namespace able.net {
         Result(T v) { value = v; error = null; ok = true; }
         Result(able.prog.Error e) { value = default; error = e; ok = false; }
         [MethodImpl(MethodImplOptions.AggressiveInlining)] public static Result<T> success(T v) => new(v);
+        public static Result<T> nil() => default;
         [MethodImpl(MethodImplOptions.AggressiveInlining)] public static Result<T> failure(able.prog.Error e) => new(e);
     }
 
@@ -122,6 +133,22 @@ namespace able.net {
             return Option<T>.success(last);
         }
         public long capacity() => data.Length;
+        /** What the JVM calls System.arraycopy. */
+        public static void copy(T[] from, int at, T[] to, int there, int count) => Array.Copy(from, at, to, there, count);
+        public int size_() => len();
+        public Option<T> first() { var d = data; return inside(d, size, 0) ? Option<T>.success(d[0]) : default; }
+        public Option<T> last() { var d = data; int n = size - 1; return inside(d, d.Length, n) ? Option<T>.success(d[n]) : default; }
+        [Effect("resizes 0")] public void reserve(long asked) {
+            if (asked < 0) throw new able.prog.Raised(new able.prog.MessageError { message_ = Str.of("array capacity must be a non-negative integer") });
+            int room = able.prog.Limits.arrayCapacity(asked);
+            if (room > data.Length) Array.Resize(ref data, room);
+        }
+        public Array<T> clone_shallow() {
+            var d = data;
+            var copy = new Array<T>(d.Length) { size = Math.Min(size, d.Length) };
+            d.AsSpan(0, copy.size).CopyTo(copy.data);
+            return copy;
+        }
         [Effect("resizes 0")] public void clear() => size = 0;
         public bool is_empty() => size == 0;
     }
@@ -180,11 +207,21 @@ namespace able.prog {
             return (int)length;
         }
         /** Able's answer to a text that could not be made; it has to fit in the heap here. */
+        public static Str concat(Str a, Str b) {
+            long length = (long)a.length + b.length;
+            if (length > most) textLength(length);
+            return Ops.concat(a, b);
+        }
+        public static java.lang.StringBuilder append(java.lang.StringBuilder text, Str part) {
+            textLength((long)text.length() + part.length);
+            return text.append(part);
+        }
         public static Exception textFailure(OutOfMemoryException failure, long _) => throw failure;
     }
     [Effect("none")]
     public static class Sizes {
         public static long more(long length, Str part) => length + part.length;
+        public static long more(long length, bool part) => length + (part ? 4 : 5);
         public static long more(long length, long part) => length + part.ToString().Length;
     }
 }

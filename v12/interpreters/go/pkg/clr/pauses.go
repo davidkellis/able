@@ -22,11 +22,12 @@ type pauses struct {
 	methods map[*Method]bool
 	lifted  map[*Method]bool // plain ones, and ones without code, that are called in the pausing form
 	keys    map[string]bool  // names and types of those
+	plain   map[string]bool  // names and types that are called through an object in the plain form
 }
 
 // findPauses says which of the methods that the program reaches can pause.
 func (l *linker) findPauses(methods []*Method) {
-	ps := &pauses{methods: map[*Method]bool{}, lifted: map[*Method]bool{}, keys: map[string]bool{}}
+	ps := &pauses{methods: map[*Method]bool{}, lifted: map[*Method]bool{}, keys: map[string]bool{}, plain: map[string]bool{}}
 	l.pauses = ps
 	for changed := true; changed; {
 		changed = false
@@ -47,7 +48,13 @@ func (l *linker) findPauses(methods []*Method) {
 		b := l.program.Bodies[m]
 		for k := range m.Code {
 			in := &m.Code[k]
-			if in.Op != opInvokeVirtual && in.Op != opInvokeInterface || !l.emitted(in.Ref.Class) || b.Flow.Blocks[b.Flow.Of[k]].order < 0 || !l.callPauses(b, in) {
+			if in.Op != opInvokeVirtual && in.Op != opInvokeInterface || !l.emitted(in.Ref.Class) || b.Flow.Blocks[b.Flow.Of[k]].order < 0 {
+				continue
+			}
+			if !l.callPauses(b, in) {
+				if t := l.program.Find(in.Ref); t != nil {
+					ps.plain[t.Name+t.Desc] = true
+				}
 				continue
 			}
 			targets, _ := l.program.Targets(b, in)
@@ -210,6 +217,11 @@ func (l *linker) adapters(out *strings.Builder, m *Method, params []string, resu
 			out.WriteString(take + " " + result + "\n")
 		}
 		out.WriteString("ret\nend\n")
+	}
+	if pausing && !m.Static() && l.pauses.plain[m.Name+m.Desc] {
+		if _, ok := l.asked(m); !ok {
+			form(m.Name, "", pausedName(m.Name), "wait", true)
+		}
 	}
 	if l.pauses.lifted[m] && !pausing && len(m.Code) > 0 {
 		form(pausedName(m.Name), "-pausing", m.Name, "", false)

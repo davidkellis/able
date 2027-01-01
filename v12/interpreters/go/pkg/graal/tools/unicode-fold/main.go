@@ -14,6 +14,7 @@ import (
 // Generate data separately from the JVM lookup and its exhaustive oracle.
 func main() {
 	output := flag.String("output", "", "Java data source destination")
+	csharp := flag.String("csharp", "", "C# data source destination")
 	oracle := flag.String("oracle", "", "reference pairs destination")
 	flag.Parse()
 	var java, pairs bytes.Buffer
@@ -42,6 +43,12 @@ func main() {
 	java.WriteString("    };\n}\n")
 	if *output != "" {
 		if err := os.WriteFile(*output, java.Bytes(), 0644); err != nil {
+			panic(err)
+		}
+	}
+	if *csharp != "" {
+		text := bytes.Replace(java.Bytes(), []byte("package able.prog;\n\nfinal class UnicodeFoldData {\n    static final long[] MAPPINGS = {"), []byte("namespace able.prog;\n\nstatic class UnicodeFoldData {\n    internal static readonly long[] Mappings = {"), 1)
+		if err := os.WriteFile(*csharp, text, 0644); err != nil {
 			panic(err)
 		}
 	}

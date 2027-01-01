@@ -29,6 +29,8 @@ namespace java.lang {
     [Effect("none")]
     public sealed class StringBuilder {
         readonly TextBuffer text = new();
+        public StringBuilder() { }
+        public StringBuilder(Str start) { append(start); }
         public StringBuilder append(Str s) { text.add(s.data == null ? "null"u8 : s.bytes); return this; }
         public StringBuilder append(long n) { text.add(Ops.text(n).bytes); return this; }
         public StringBuilder append(bool b) { text.add(b ? "true"u8 : "false"u8); return this; }
@@ -87,6 +89,18 @@ namespace java.lang {
         public static long rotateRight(long n, int by) => (long)BitOperations.RotateRight((ulong)n, by);
         public static long reverseBytes(long n) => System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(n);
         public static int signum(long n) => System.Math.Sign(n);
+    }
+    [Effect("none")]
+    public static class Integer {
+        public static int compare(int a, int b) => Ops.compare(a, b);
+        public static int highestOneBit(int n) => n == 0 ? 0 : (int)(1u << 31 >> BitOperations.LeadingZeroCount((uint)n));
+        public static int bitCount(int n) => BitOperations.PopCount((uint)n);
+        public static int numberOfLeadingZeros(int n) => BitOperations.LeadingZeroCount((uint)n);
+        public static int numberOfTrailingZeros(int n) => BitOperations.TrailingZeroCount(n);
+    }
+    [Effect("none")]
+    public static class Character {
+        public static Str toString(int codepoint) { Span<byte> to = stackalloc byte[4]; return new Str(to[..new System.Text.Rune(codepoint).EncodeToUtf8(to)].ToArray()); }
     }
     [Effect("none")]
     public static class Boolean { public static Str toString(bool b) => Ops.text(b); }
