@@ -2247,7 +2247,7 @@ Special-form block sugar:
     dynimport foo.{bar}
     ```
 -   Late binding: names introduced by `dynimport` are resolved at use time. If `foo.bar` is redefined later via `p.def`, subsequent calls to `bar()` see the new definition.
--   Failure modes: A `dynimport` inside a function or block needs its package and names when it runs, and raises an `Error` there if one is missing, whether or not the name is used later. A `dynimport` at package level runs before the program can define a package, so its names are looked up where they are used, and the use raises the `Error`. Calling a name that is not callable raises an `Error` at the call.
+-   Failure modes: A `dynimport` inside a function or block needs its package and names when it runs, and raises an `Error` there if one is missing or private, whether or not the name is used later. A `dynimport` at package level runs before the program can define a package, so its names are looked up where they are used, and the use raises the `Error`. Calling a name that is not callable raises an `Error` at the call.
 
 #### Interop Surfaces
 
@@ -5233,6 +5233,7 @@ Policy:
     user: ?User = find_user(id) ## find_user returns nil or User
     ```
 -   **`Result T` (`!Type`)**: Represents the result of an operation that can succeed with a value of type `T` or fail with an error. Defined implicitly as the union `Error | T`. This follows the `FailureVariant | SuccessVariant` convention. The `!` shorthand is purely syntactic and does not depend on the variant order in user-declared unions.
+    A value whose type implements `Error` is always the failure, also where `Type` is that type: with `impl Error for String`, a `String` returned as `!String` is an error, and such a function has no way to return a text as its success.
     ```able
     ## Required core interface. Runtimes seed this contract during bootstrap;
     ## able.core.interfaces provides its canonical standard-library definition.
@@ -5580,7 +5581,7 @@ value = risky_operation() rescue { case _ => default_value } ## Provide default 
 
 Errors must implement the `Error` interface. `cause` names the error that led to this one; an implementation that does not write it has none (`nil`).
 
-`void` and `nil` may not implement `Error`: `impl Error for void` and `impl Error for nil` are compile errors. `void` means successful completion in `!void` (§11.2.2) and `nil` means absence in `?T`; an implementation would give the same value both meanings. An Error without a payload is a named empty struct, such as `struct Cancelled {}`.
+`void` and `nil` may not implement `Error`: `impl Error for void` and `impl Error for nil` are compile errors. `void` means successful completion in `!void` (§11.2.2) and `nil` means absence in `?T`; an implementation would give the same value both meanings. An Error without a payload is a named empty struct, such as `struct Cancelled {}`. For the same reason `Error` cannot be implemented for every type (`impl<T: Named> Error for T`), for an interface (`impl Error for Named`) or for a union with `nil` (`impl Error for ?i32`): each would reach `nil`, `void` or an open set of types.
 
 ```able
 interface Error {
@@ -6396,6 +6397,8 @@ Typing and dynamic imports:
   - Called dynamically (raising an Error at runtime if shape/arity is incompatible), or
   - Adapted to interface types explicitly via `dyn.as_interface(value, Interface)` to cross into statically typed APIs.
 - Using `dynimport`ed values directly in static type positions (e.g., as a parameter with a specific static type) is not permitted unless adapted as above.
+- A `dynimport` in a function or block needs its names when it runs and raises an `Error` there if one is missing or private (§6.10). One at package level runs before the program can define a package, also when the package is on disk: its names are looked up where they are used, and the use raises the `Error`.
+- The names that a package exports from another one (§13.4, `export`) are imported like its own.
 
 ### 13.6. Standard Library Packaging (`able.*`)
 

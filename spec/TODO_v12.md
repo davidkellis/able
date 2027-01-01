@@ -37,9 +37,6 @@ decided yet. "Now" is what the JVM implementation does.
 - A program whose only task waits for ever (`ch.receive()` and nobody holds the
   sender) hangs without a word. Should the runtime end it with an error, as Go
   does ("all tasks wait")? Now: it hangs.
-- `dynimport` at package level (13.4, 6.10): its names are looked up where they
-  are used, because the package is often defined by `main`. Should it fail at
-  start-up instead when it names a package on disk? Now: at the use.
 - A misspelled singleton as the last clause is a variable and matches
   everything, without a word:
 
@@ -56,7 +53,3 @@ decided yet. "Now" is what the JVM implementation does.
   starts with a small letter". `:=` and `=` are left alone, since package
   constants such as `RATE := 3` are usual, and so are names inside struct
   patterns. Not built.
-- `impl Error for` every type (`impl<T: Named> Error for T`), for an interface
-  (`impl Error for Named`) or for a union with `nil` (`?i32`): 11.3 excludes only
-  `void` and `nil`. Now: all three are refused, since each would reach `nil` or
-  `void` or an open set of types.
