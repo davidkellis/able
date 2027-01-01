@@ -344,7 +344,9 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 		}
 	}
 	if err == nil && index < len(tmpl.fn.Params) && g.hasApply(typ) {
-		if inputs, found := g.formalCallbackInputs(tmpl, index, bound); found {
+		// Passed as an F with the bound `F: Apply A R` it stays what it is.
+		_, bounded := tmpl.applyInput(index, g.ifaces)
+		if inputs, found := g.formalCallbackInputs(tmpl, index, bound); found && !bounded {
 			if called := g.calledAsFunction(typ, funcType(inputs, unitType())); called != nil {
 				return funcType(inputs, valueType(called.ret)), nil
 			}
@@ -357,7 +359,7 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 // of a lambda determine: `xs.fold([], { acc: Array i32, x => ... })`.
 func (g *gen) bindAnnotatedInputs(tmpl *fnSig, arg ast.Expression, index int, bound map[string]valType) error {
 	lambda, ok := arg.(*ast.LambdaExpression)
-	if !ok || index >= len(tmpl.fn.Params) {
+	if !ok || len(lambda.GenericParams) != 0 || index >= len(tmpl.fn.Params) {
 		return nil
 	}
 	formal, ok := paramTypeExpr(tmpl.fn.Params[index]).(*ast.FunctionTypeExpression)
