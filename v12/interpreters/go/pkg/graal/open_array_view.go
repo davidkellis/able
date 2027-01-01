@@ -47,6 +47,8 @@ var openArrayMethods = []openArrayMethod{
 	{"$set_length", []openArrayValue{openLong}, openVoid},
 }
 
+var openArraySnapshot = openArrayMethod{name: "$snapshot", ret: openSelf}
+
 // descriptor of v with elem and self standing for the element and the array.
 func (v openArrayValue) descriptor(elem valType, self string) string {
 	switch v {
@@ -78,6 +80,11 @@ func (m openArrayMethod) descriptor(elem valType, self string) string {
 func (m openArrayMethod) forwardDescriptor(openClass string) string {
 	desc := m.descriptor(fieldValueType(), openClass)
 	return "(Ljava/lang/Object;" + desc[1:]
+}
+
+// viewDescriptor is the one that ArrayView declares.
+func (m openArrayMethod) viewDescriptor() string {
+	return m.descriptor(fieldValueType(), "java/lang/Object")
 }
 
 func (v openArrayValue) vinfo(elem valType, self string) vinfo {
@@ -112,14 +119,24 @@ func (m openArrayMethod) noteParams(a *assembler, first int, elem valType, self 
 func (m openArrayMethod) loadParams(a *assembler, first int) {
 	slot := first
 	for _, param := range m.params {
-		if param == openLong {
-			a.lload(slot)
-			slot += 2
-			continue
-		}
-		a.aload(slot)
-		slot++
+		param.load(a, slot)
+		slot += param.slots()
 	}
+}
+
+func (v openArrayValue) load(a *assembler, slot int) {
+	if v == openLong {
+		a.lload(slot)
+		return
+	}
+	a.aload(slot)
+}
+
+func (v openArrayValue) slots() int {
+	if v == openLong {
+		return 2
+	}
+	return 1
 }
 
 func (v openArrayValue) emitReturn(a *assembler) {
@@ -147,8 +164,7 @@ func openArrayWrapped(name string) (openArrayMethod, bool) {
 
 // wrapOpenArrayMethods gives Array_FieldValue its view and $snapshot. When
 // the program makes views, each forwarded method keeps its body under
-// `$own$name` and becomes a wrapper that forwards to OpenArrays when the
-// array is a view.
+// `$own$name` and becomes a wrapper that asks the view when the array has one.
 func wrapOpenArrayMethods(pool *constPool, className string, methods []methodInfo, forwarding bool) ([]methodInfo, error) {
 	var result []methodInfo
 	for _, method := range methods {
@@ -165,11 +181,27 @@ func wrapOpenArrayMethods(pool *constPool, className string, methods []methodInf
 		}
 		result = append(result, own, wrapper)
 	}
-	snapshot, err := emitOpenArraySnapshotMethod(pool, className)
+	snapshot, err := emitOpenArraySnapshotMethod(pool, className, forwarding)
 	if err != nil {
 		return nil, err
 	}
 	return append(result, snapshot), nil
+}
+
+// emitOpenArrayForward returns what the view answers; without a view control
+// goes on at the label own.
+func emitOpenArrayForward(a *assembler, className string, method openArrayMethod) {
+	a.aload(0)
+	a.getfield(className, "view", "L"+arrayViewClass+";")
+	a.ifNull("own")
+	a.aload(0)
+	a.getfield(className, "view", "L"+arrayViewClass+";")
+	method.loadParams(a, 1)
+	a.invoke(0xb6, arrayViewClass, method.name, method.viewDescriptor(), true)
+	if method.ret == openSelf {
+		a.checkcast(className)
+	}
+	method.ret.emitReturn(a)
 }
 
 func emitOpenArrayWrapper(pool *constPool, className string, forward openArrayMethod, own methodInfo) (methodInfo, error) {
@@ -177,14 +209,7 @@ func emitOpenArrayWrapper(pool *constPool, className string, forward openArrayMe
 	open := fieldValueType()
 	a.noteLocal(0, vinfo{kind: vtObject, class: className})
 	forward.noteParams(a, 1, open, className)
-	a.aload(0)
-	a.getfield(className, "view", "Ljava/lang/Object;")
-	a.ifNull("own")
-	a.aload(0)
-	a.getfield(className, "view", "Ljava/lang/Object;")
-	forward.loadParams(a, 1)
-	a.invoke(0xb8, openArraysClass, forward.name, forward.forwardDescriptor(className), false)
-	forward.ret.emitReturn(a)
+	emitOpenArrayForward(a, className, forward)
 	a.label("own")
 	a.aload(0)
 	forward.loadParams(a, 1)
@@ -195,16 +220,12 @@ func emitOpenArrayWrapper(pool *constPool, className string, forward openArrayMe
 
 // emitOpenArraySnapshotMethod writes $snapshot(): itself, or for a view a
 // copy of its concrete array's elements.
-func emitOpenArraySnapshotMethod(pool *constPool, className string) (methodInfo, error) {
+func emitOpenArraySnapshotMethod(pool *constPool, className string, forwarding bool) (methodInfo, error) {
 	a := newAssembler(pool)
 	a.noteLocal(0, vinfo{kind: vtObject, class: className})
-	a.aload(0)
-	a.getfield(className, "view", "Ljava/lang/Object;")
-	a.ifNull("own")
-	a.aload(0)
-	a.getfield(className, "view", "Ljava/lang/Object;")
-	a.invoke(0xb8, openArraysClass, "snapshot", "(Ljava/lang/Object;)L"+className+";", false)
-	a.areturn()
+	if forwarding {
+		emitOpenArrayForward(a, className, openArraySnapshot)
+	}
 	a.label("own")
 	a.aload(0)
 	a.areturn()

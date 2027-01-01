@@ -93,7 +93,7 @@ func (g *gen) emitDynamicComparison(expr *ast.BinaryExpression) (bool, error) {
 		if err != nil {
 			return true, err
 		}
-		if !g.openOperand(left) && !g.openOperand(right) {
+		if !g.openOperand(left) && !g.openOperand(right) && !g.openElements(left) && !g.openElements(right) {
 			return false, nil
 		}
 	}

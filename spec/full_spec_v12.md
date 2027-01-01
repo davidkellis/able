@@ -2175,6 +2175,7 @@ Code loaded at run time otherwise follows the rules of a file:
 
 -   A second `:=` for a name in one scope is an error (§5.1), also in a later `def` of the same package: `count = 5` gives the variable another value, `count := 5` fails. Functions, types and implementations are replaced by a later `def`.
 -   It sees methods and implementations of a package only through an `import` of its own (§13.4); the imports of the program that loads it do not count. Each package remembers its imports from one `def` to the next.
+-   An empty array whose element type nothing says (§6.8), such as the one in `first([])` or `items := []`, is not an error: its elements can be anything.
 
 #### Static vs Dynamic Realms
 

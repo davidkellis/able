@@ -313,8 +313,9 @@ func (g *gen) inferGenericArgument(tmpl *fnSig, arg ast.Expression, index int, b
 		}
 	}
 	if wantErr != nil && index < len(tmpl.fn.Params) {
-		if literal, ok := arg.(*ast.ArrayLiteral); ok && len(literal.Elements) == 0 {
-			return valType{}, &pendingTypeArgument{name: "the element type of an empty array literal"} // the other arguments may fix it
+		if literal, ok := arg.(*ast.ArrayLiteral); ok && len(literal.Elements) == 0 && !g.opensEmptyArray(literal) {
+			// The other arguments may fix it.
+			return valType{}, g.untypedArray(literal, &pendingTypeArgument{name: "the element type of an empty array literal"})
 		}
 		if typ, ok := g.upcastArrayArgument(tmpl, arg, index, bound); ok {
 			return typ, nil

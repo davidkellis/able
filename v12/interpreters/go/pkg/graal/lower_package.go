@@ -459,7 +459,7 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	structMethodSeen = map[string]unionMethodSpec{}
 	lambdaInfos = nil
 	lambdaClasses = nil
-	openArraysNeeded = false
+	openArraysNeeded, openArraysShared = false, false
 	resetLargeStrings()
 	lambdaSerial = 0
 	splitSerial = 0
@@ -536,6 +536,7 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	if jar, closed, err := closedProgram(build, fns); closed || err != nil {
 		return jar, err
 	}
+	openArraysShared = true
 	lowered = activeDeadCode.lowered(fns)
 	emitRoutes := func() error {
 		if err := specializeCaptureRoutes(context, build.lowerQueued); err != nil {

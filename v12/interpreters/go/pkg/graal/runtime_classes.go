@@ -16,6 +16,7 @@ var (
 	runtimeJavaSources = []string{
 		"ArrayAccess.java",
 		"ArrayEquality.java",
+		"ArrayView.java",
 		"AssignmentMismatch.java",
 		"AwaitBuiltins.java",
 		"AwaitNativeSupport.java",

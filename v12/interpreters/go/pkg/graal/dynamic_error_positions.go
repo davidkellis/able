@@ -17,6 +17,7 @@ type dynamicUnit struct {
 	File    string     `json:"file"`
 	Package string     `json:"package"`
 	Parts   []unitPart `json:"parts"`
+	Private []string   `json:"private,omitempty"` // names that only the package can use
 
 	header string // the package that the text itself names
 }

@@ -1514,6 +1514,7 @@
   {"id": "exec/06_01_01_literal_beside_other_operands", "status": "seeded", "spec_sections": ["6.1.1"], "focus": "a literal beside a value with several operator implementations takes the one for numbers"},
   {"id": "exec/06_10_dynamic_package_removal","status": "seeded","spec_sections": ["6.10"],"focus": "remove() of a package made at run time: name free, objects and functions in use go on, own packages stay"},
   {"id": "exec/06_10_dynamic_package_removal_importers","status": "seeded","spec_sections": ["6.10"],"focus": "importers, running tasks and function values after remove(), and a new package of the name"},
+  {"id": "exec/06_10_empty_arrays_in_loaded_code","status": "seeded","spec_sections": ["6.10","6.8"],"focus": "empty arrays and functions for any type in loaded code"},
   {"id": "exec/06_10_package_variables_of_loaded_code","status": "seeded","spec_sections": ["6.10","5.1.4"],"focus": "first values from type-qualified calls and array methods, with and without their imports"},
   {"id": "exec/06_10_positions_of_loaded_code","status": "seeded","spec_sections": ["6.10"],"focus": "compile, syntax and runtime errors of loaded code name its package, line and column"}
 ]

@@ -97,12 +97,17 @@ func (g *gen) evaluationFailureOf(expr ast.Node) (string, bool) {
 // withEvaluationFailures compiles a runtime-defined unit until every operation
 // that cannot apply is noted.
 func withEvaluationFailures(compile func() ([]byte, error)) ([]byte, error) {
-	previous := evaluationFailures
-	evaluationFailures = map[string]string{}
-	defer func() { evaluationFailures = previous }()
+	previous, previousArrays := evaluationFailures, openEmptyArrays
+	evaluationFailures, openEmptyArrays = map[string]string{}, map[string]bool{}
+	defer func() { evaluationFailures, openEmptyArrays = previous, previousArrays }()
 	for {
 		body, err := compile()
 		if errors.Is(err, errEvaluationFailuresNoted) {
+			continue
+		}
+		var untyped *untypedArray
+		if errors.As(err, &untyped) && !openEmptyArrays[untyped.key] {
+			openEmptyArrays[untyped.key] = true
 			continue
 		}
 		var failure *evaluationFailure
@@ -133,6 +138,12 @@ func (notes *evaluationFailureNotes) pass(err error) error {
 	if err == nil || evaluationFailures == nil || compilingWithoutKernel {
 		return err
 	}
+	var untyped *untypedArray
+	if errors.As(err, &untyped) && openEmptyArrays != nil && !openEmptyArrays[untyped.key] {
+		openEmptyArrays[untyped.key] = true
+		notes.any = true
+		return nil
+	}
 	var failure *evaluationFailure
 	if errors.As(err, &failure) && failure.key != "" && evaluationFailures[failure.key] == "" {
 		evaluationFailures[failure.key] = failure.message
@@ -157,7 +168,7 @@ func (notes *evaluationFailureNotes) finish() error {
 // implementations fails without them, so only the second failure is noted.
 func kernelEvaluationFailure(alone, loaded error) error {
 	var failure *evaluationFailure
-	if errors.As(loaded, &failure) || errors.Is(loaded, errEvaluationFailuresNoted) {
+	if errors.As(loaded, &failure) || errors.As(loaded, new(*untypedArray)) || errors.Is(loaded, errEvaluationFailuresNoted) {
 		return loaded
 	}
 	if errors.As(alone, &failure) {

@@ -592,6 +592,11 @@ func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) 
 	defer func() { dynamicDeclarationContext = previous }()
 	previousUnit := compilingUnit
 	compilingUnit = &dynamicUnit{File: unitPath, Package: incoming.name, Parts: unit.parts}
+	for _, name := range incoming.names {
+		if name.private {
+			compilingUnit.Private = append(compilingUnit.Private, name.name)
+		}
+	}
 	if module.Package != nil {
 		compilingUnit.header = joinPath(module.Package.NamePath)
 	}
