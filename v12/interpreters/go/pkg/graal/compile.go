@@ -164,8 +164,9 @@ type gen struct {
 	wholePatterns          map[*ast.StructPatternField]*ast.TypedPattern
 	singletonPatterns      map[*ast.Identifier]*ast.TypedPattern
 	typedConversions       map[*ast.TypedPattern]binding
-	openErrorPattern       bool                                     // matching an Error that an open value holds, see errorsView
-	matchedPatterns        map[*ast.StructPattern][]*ast.Identifier // names of patterns tested as a clause (pattern_matched_assignment.go)
+	openErrorPattern       bool // matching an Error that an open value holds, see errorsView
+	openArrayPatterns      map[*ast.ArrayPattern]*openArrayPattern
+	matchedPatterns        map[ast.Pattern][]*ast.Identifier // names of patterns tested as a clause (pattern_matched_assignment.go)
 	typedStorePatterns     map[*ast.TypedPattern]*ast.TypedPattern
 	typedWholes            map[*ast.TypedPattern]*typedDestructuring
 	patternSubjects        map[*ast.AssignmentExpression]binding

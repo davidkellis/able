@@ -1248,6 +1248,7 @@ Destructures instances of the built-in `Array` type.
     [existing_head, element_1] = [element_1, existing_head] ## Swap
     ```
 *   **Semantics**: Matches elements by position. A pattern without a rest matches only arrays of exactly that length; one with a rest matches arrays at least that long. Because an `Array` type does not fix its length, an array pattern is refutable unless it is `[...]` or `[...rest]`, or the value is an array literal whose element count the pattern accepts. The clauses of a `match` can cover all lengths together, as `case []` and `case [first, ...rest]` do (§8.1.2). Rest patterns must be identifiers or `_`; other forms raise `"unsupported rest pattern type"`.
+*   **Values of an open type**: Whether an interface value, such as the `Error` of a `!T`, a value of a type parameter, or a value from code loaded at run time (§6.10) is an array shows when the code runs. An array pattern tests it then: another value does not match, and the elements that it binds have no static type. Write `case xs: Array i32` where their type matters.
 *   **Mutability:** Array elements themselves are mutable (via index assignment `arr[idx] = val`). This uses the `IndexMut` protocol defined in §14.
 
 #### 5.2.6. Nested Patterns

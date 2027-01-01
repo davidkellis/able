@@ -38,6 +38,7 @@ public final class FieldValue {
         default long count(FieldValue receiver) { return -1; }
         default long[] rangeBounds(FieldValue receiver) { return null; }
         default FieldValue element(FieldValue receiver, long index) { return null; }
+        default FieldValue tail(FieldValue receiver, long from) { return null; }
         default boolean iterates() { return false; }
         default FieldValue iterator(FieldValue receiver) { return null; }
         default FieldValue next(FieldValue receiver) { return null; }
@@ -169,7 +170,27 @@ public final class FieldValue {
 
     /** The number of elements of an Array, or -1. */
     long arrayLength() { return view == null ? -1 : view.count(this); }
-    FieldValue arrayElement(long index) { return view.element(this, index); }
+    /** The array that an interface value holds, or null for anything else. */
+    public static FieldValue ofView(Object view) {
+        try {
+            while (view instanceof InterfaceView held && !(view instanceof java.util.concurrent.Callable<?>)) {
+                Object carrier = held.$carrier();
+                if (carrier == view) return null;
+                view = carrier;
+            }
+            return view instanceof InterfaceView && ((java.util.concurrent.Callable<?>)view).call() instanceof FieldValue array ? array : null;
+        } catch (Exception impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
+    /** Tests for a pattern: an Array of this length, or of at least it. */
+    public static boolean matchesArray(FieldValue value, int length, boolean more) {
+        long count = value == null ? -1 : value.arrayLength();
+        return more ? count >= length : count == length;
+    }
+    public FieldValue arrayTail(int from) { return view.tail(this, from); }
+    public FieldValue arrayElement(long index) { return view.element(this, index); }
 
     public String text() {
         if (value instanceof java.util.concurrent.FutureTask<?>) return "[future]";

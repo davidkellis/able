@@ -185,6 +185,9 @@ func (g *gen) declarePattern(pat ast.Pattern, typ valType, seen map[string]bool)
 		}
 		return g.declareFields(fields, seen)
 	case *ast.ArrayPattern:
+		if g.matchedByClause(p, typ) {
+			return g.declareMatched(p, typ, seen)
+		}
 		if plan, err := g.planArrayMembers(p, typ); plan != nil || err != nil {
 			if err != nil {
 				return 0, err
@@ -442,6 +445,9 @@ func (g *gen) stagePattern(pat ast.Pattern, src binding, miss string) error {
 		}
 		return g.stageStruct(p, src, miss)
 	case *ast.ArrayPattern:
+		if _, matched := g.matchedPatterns[p]; matched {
+			return g.emitPattern(p, src, miss)
+		}
 		if plan := g.arrayMembers[p]; plan != nil {
 			return g.stageArrayMembers(p, plan, src, miss)
 		}
@@ -529,6 +535,9 @@ func (g *gen) commitPattern(pat ast.Pattern, src binding) error {
 		}
 		return g.commitStruct(p, g.narrowedSubject(p, src))
 	case *ast.ArrayPattern:
+		if names, matched := g.matchedPatterns[p]; matched {
+			return g.commitMatched(names)
+		}
 		if plan := g.arrayMembers[p]; plan != nil {
 			return g.commitArrayMembers(p, plan)
 		}

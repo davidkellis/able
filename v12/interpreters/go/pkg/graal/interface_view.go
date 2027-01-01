@@ -393,6 +393,14 @@ func emitInterfaceViewClass(name string, view interfaceView) ([]byte, error) {
 		methods = append(methods, get)
 	}
 	implemented = append(append(implemented, view.iface.concreteBases...), slotClasses(slots)...)
+	if view.value.kind == kindArray && readsArrayViews() {
+		implemented = append(implemented, "java/util/concurrent/Callable") // see FieldValue.ofView
+		array, err := emitArrayOfView(pool, name, view.value)
+		if err != nil {
+			return nil, err
+		}
+		methods = append(methods, array)
+	}
 	if view.iface.className == namedErrorClass() {
 		implemented = append(implemented, errorClass) // its methods are those of Error
 		payload, err := emitViewedErrorPayload(pool, name, view.value)

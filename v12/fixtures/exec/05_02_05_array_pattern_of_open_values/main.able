@@ -1,0 +1,77 @@
+package exec_05_02_05_array_pattern_of_open_values
+
+## An array pattern on a value that only the run shows to be an array: an
+## interface value, an Error, a type parameter, or a value from code loaded at
+## run time (spec 5.2.5, 6.10). Any other value does not match.
+
+dynimport open.values.{numbers, word, parts}
+
+interface Shown for Self { fn shown(self: Self) -> String }
+struct Pair { xs: Array String }
+impl Shown for Array T { fn shown(self: Self) -> String { "an array" } }
+impl Shown for Pair { fn shown(self: Self) -> String { "a pair" } }
+impl Error for Array T {
+  fn message(self: Self) -> String { "several" }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn kind(x: T) -> String {
+  x match {
+    case [] => "empty",
+    case [a, b] => `two: ${a} ${b}`,
+    case [first, ...rest] => `${first} and ${rest}`,
+    case _ => "no array"
+  }
+}
+
+fn show(value: Shown) -> String {
+  value match {
+    case [[a], _] => `nested ${a}`,
+    case ["a", b] => `a, then ${b}`,
+    case [n: i32, _] => `number ${n}`,
+    case { xs [x, ...r] } => `pair of ${x} and ${r}`,
+    case _ => value.shown()
+  }
+}
+
+fn counted(n: i32) -> !i32 { if n > 1 { n } else { [n, 7] } }
+
+fn outcome(value: !i32) -> String {
+  value match {
+    case [a, b] => `failed with ${a} and ${b}`,
+    case n: i32 => `number ${n}`,
+    case e: Error => e.message()
+  }
+}
+
+fn main() {
+  print(kind([1, 2]))
+  print(kind(["a", "b", "c"]))
+  print(kind(4))
+  none: Array i32 := []
+  print(kind(none))
+
+  print(show([1, 2]))
+  print(show(["a", "b"]))
+  print(show([[7], [8]]))
+  print(show(Pair { xs: ["u", "v"] }))
+  print(show([true]))
+
+  print(outcome(counted(3)))
+  print(outcome(counted(0)))
+
+  p := dyn.def_package("open.values")!!
+  p.def("interface Named for Self { fn name(self: Self) -> String }
+impl Named for Array T { fn name(self: Self) -> String { \"array\" } }
+fn numbers() { [1, 2, 3] }
+fn word() { \"x\" }
+fn named(x: Named) -> String { x match { case [a, b] => `${a}-${b}`, case _ => x.name() } }
+fn parts() { [named([4, 5]), named([6])] }")!!
+  print(numbers() match { case [a, b] => a + b, case [_, b, c] => b + c, case _ => 0 })
+  [head, ...tail] := numbers()
+  print(`${head} ${tail} ${tail[1]}`)
+  if [_, _] := numbers() { print("wrong") } else { print("three") }
+  print(parts())
+  [_] := word() else { print("no array"); return }
+  print("wrong")
+}
