@@ -4,7 +4,8 @@ import "able/interpreter-go/pkg/ast"
 
 // A range is a value of one of the kernel's range structs, whose methods and
 // implementations (`Iterable`, with every default: fold, sum, lazy, ...) apply
-// to it. Range holds i32 bounds; IntegerRange T those of the other types.
+// to it. Range holds i32 bounds; IntegerRange T those of the other integer types
+// and of char.
 func kernelRangeLayout(elem valType) *structLayout {
 	if kernelHashScope == nil {
 		return nil
@@ -23,7 +24,7 @@ func kernelRangeLayout(elem valType) *structLayout {
 	return layout
 }
 
-// rangeOf is the type of a range of elem, an integer type.
+// rangeOf is the type of a range of elem, an integer type or char.
 func rangeOf(elem valType) (valType, bool) {
 	layout := kernelRangeLayout(elem)
 	if layout == nil {
@@ -42,7 +43,7 @@ func rangeElement(typ valType) (elem valType, ok bool) {
 	}
 	elem = integerType(32, false)
 	for _, argument := range layout.subst {
-		if elem = argument; elem.kind != kindLong || elem.character || elem.integerName() == "i32" {
+		if elem = argument; elem.kind != kindLong || elem.integerName() == "i32" {
 			return valType{}, false
 		}
 	}

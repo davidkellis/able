@@ -199,7 +199,7 @@ Type arguments are space-delimited: `Array String`, `Map String (Array i32)`. Ge
 
 - Primitives: `i8/i16/i32/i64/i128`, unsigned variants, `f32/f64`, `bool`, `char`, `String`, `nil`, `void`.
 - Arrays: typed, mutable, iterable; see stdlib helpers (§11).
-- Ranges: `Range` values from `a..b` (inclusive) or `a...b` (exclusive), usable in `for`.
+- Ranges: `Range` values from `a..b` (inclusive) or `a...b` (exclusive), usable in `for`; also of characters, `'a'..'z'`.
 - Maps: constructed via stdlib; indexing uses `Index`/`IndexMut`.
 - Generator literal: `Iterator { gen => ... gen.yield(v) ... }` exposes an `Iterator T`.
 

@@ -650,7 +650,7 @@ func TestRangeExpressionRequiresNumericBounds(t *testing.T) {
 	}
 	found := false
 	for _, d := range diags {
-		if strings.Contains(d.Message, "range start must be numeric") {
+		if strings.Contains(d.Message, "range start must be an integer or a char") {
 			found = true
 			break
 		}
@@ -669,7 +669,7 @@ func TestRangeExpressionRejectsNonIntegerBounds(t *testing.T) {
 	}
 	found := false
 	for _, d := range diags {
-		if strings.Contains(d.Message, "range end must be numeric") {
+		if strings.Contains(d.Message, "range end must be an integer or a char") {
 			found = true
 			break
 		}

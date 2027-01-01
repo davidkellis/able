@@ -1,0 +1,112 @@
+## Ranges of `char` have everything ranges of integers have: both directions,
+## steps, the constant-time methods, `methods` and `impl` for `Range T`, code
+## compiled at run time. They count characters, which leave out the surrogates.
+import able.collections.ranges
+import able.text.string
+
+fn down(r: Range char) -> String { text := ""
+  for c in r { text = text + `${c}` }
+  text }
+methods Range T { fn ends(self: Self) -> String where T: Display { `${self.start}-${self.end}` } }
+interface Named for T { fn named(self: Self) -> String }
+impl Named for Range T { fn named(self: Self) -> String { `the range ${self}` } }
+methods Range char { fn text(self: Self) -> String { s := ""
+  for c in self { s = s + `${c}` }
+  s } }
+fn count<T>(xs: Iterable T) -> i32 { n := 0
+  for _ in xs { n = n + 1 }
+  n }
+## Loops that cross the surrogates, touch them, and stop at the last character.
+fn seq(lo: char, hi: char) { s := ""
+  for c in lo..hi { s = s + `${c.code()} ` }
+  for c in lo...hi { s = s + `${c.code()};` }
+  for c in hi.down_to(lo) { if c.code() == 0xE000 { continue }
+    s = s + `${c.code()}!` }
+  print(s) }
+fn edges() -> void {
+  seq('\u{D7FE}', '\u{E001}')
+  seq('\u{D7FF}', '\u{E000}')
+  seq('\u{D7FF}', '\u{D7FF}')
+  seq('\u{E000}', '\u{E000}')
+  seq('\u{E000}', '\u{D7FF}')
+  seq('\u{D7FD}', '\u{D7FF}')
+  seq('\u{10FFFE}', '\u{10FFFF}')
+  seq('\u{0}', '\u{1}')
+}
+
+fn main() -> void {
+  for c in 'a'..'e' { print(c) }
+  print('a'..'c')
+  print(down('a'...'e'))
+  print(down('e'.down_to('a')))
+  print(down('a'.up_to('i').step_by(3)))
+  print(down('z'..'a') == "")
+  r := 'a'..'z'
+  print(r.len())
+  print(r.contains('m'))
+  print(r.contains('M'))
+  print(('a'..'i').step_by(3).contains('e'))
+  print(r.start)
+  print(r.step)
+  for c in '\u{D7FE}'..'\u{E001}' { print(c.code()) }
+  for c in '\u{E001}'.down_to('\u{D7FE}') { print(c.code()) }
+  top := '\u{10FFFF}'
+  for c in '\u{10FFFE}'..top { print(c.code()) }
+  print(('\u{0}'..top).len())
+  print(('a'..'e').to_array())
+  print(('a'..'e').map({ c => c.code() - 96 }))
+  print(('a'..'e').filter({ c => c != 'c' }))
+  print('\n'..'\'')
+  print('e'.down_to('a').step_by(2))
+  for c in ('\u{D7FE}'..'\u{E001}').step_by(3) { print(c.code()) }
+  print(('a'..'c') == ('a'..'c'))
+  it := ('x'..'z').iterator()
+  print(it.next())
+  print(('a'..'e').lazy().map({ c => c }).take(2).to_array())
+  lo := 'a'
+  hi := 'c'
+  for c in lo..hi { print(c) }
+  for c in hi.down_to(lo) { print(c) }
+  generic()
+  runtime()
+  edges()
+}
+
+fn generic() -> void {
+  print(('a'..'c').ends())
+  print((1..3).ends())
+  print((1_i64..3).ends())
+  print(('a'..'c').named())
+  print((1..3).named())
+  print(('a'..'f').text())
+  print(count('a'..'z'))
+  m := #{ 'a'..'c': "abc" }
+  print(m)
+}
+
+fn runtime() -> void {
+  p := dyn.def_package("chrun")!!
+  p.def("
+fn each(r) { for x in r { print(x) }
+  nil }
+fn own() { s := \"\"
+  for c in 'a'..'e' { s = s + `${c}` }
+  for c in 'c'.down_to('a') { s = s + `${c}` }
+  a := 'x'
+  b := 'z'
+  for c in a..b { s = s + `${c}` }
+  s }
+fn make(a, b) { a..b }
+fn typed(r: Range char) -> i64 { r.len() }
+fn bad(a) { 'a'..a }
+")!!
+  dynimport chrun.{each, own, make, typed, bad}
+  each('\u{D7FF}'...'\u{E001}')
+  each(('a'..'i').step_by(4))
+  each(1..2)
+  print(own())
+  print(make('a', 'd'))
+  print(typed('a'..'d'))
+  do { bad(3)
+  nil } rescue { case e: Error => print(e.message()) }
+}

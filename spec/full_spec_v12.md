@@ -3595,7 +3595,7 @@ for n in numbers {
 
 #### 8.2.5. Range Expressions
 
-Provide a concise way to create iterable sequences of integers.
+Provide a concise way to create iterable sequences of integers and characters.
 
 ##### Syntax
 
@@ -3607,6 +3607,7 @@ StartExpr.down_to(EndExpr)   ## Counts down from StartExpr to EndExpr, both incl
 ```
 
 -   **`StartExpr`, `EndExpr`**: Integer expressions. An unsuffixed literal operand adopts the other operand's type (§6.1.1). Two different integer types are promoted as the operands of `+` are (§6.3.2), and the elements have the promoted type: with `lo: i32`, `lo...xs.len()` counts in `i64`. Two types without a promoted type (`i128` and `u128`) are a compile-time error.
+    -   Or both are `char`: `'a'..'z'`. Nothing converts between characters and numbers, so `'a'..3` is a compile-time error.
 -   **`..` / `...`**: Operators creating range values.
 
 ##### Semantics
@@ -3614,8 +3615,9 @@ StartExpr.down_to(EndExpr)   ## Counts down from StartExpr to EndExpr, both incl
 -   A range expression creates a range value. It implements `Iterable T` for its element type `T` (§14.1.2) and is written `Range T` in types; `Range` alone is `Range i32`. The bounds are evaluated once, from left to right.
 -   **`..` and `...` count up.** A range whose end is below its start is empty, as is `a...a`; `a..a` has one element. So `0..xs.len() - 1` visits nothing when `xs` is empty.
 -   **`a.down_to(b)` counts down**, and is empty when `b` is above `a`. There is no other way to write a range that counts down.
--   `up_to` and `down_to` are, like the wrapping and checked operations (§6.3.2), reserved intrinsic methods of the primitive integer types; no import is needed, and user method sets and implementations cannot replace them. Other types may define methods with these names. The argument is a bound like any other: a literal receiver or argument adopts the other's type, and two integer types are promoted. A negative receiver needs parentheses: `(-1).down_to(-5)`.
+-   `up_to` and `down_to` are, like the wrapping and checked operations (§6.3.2), reserved intrinsic methods of `char` and the primitive integer types; no import is needed, and user method sets and implementations cannot replace them. Other types may define methods with these names. The argument is a bound like any other: a literal receiver or argument adopts the other's type, and two integer types are promoted. A negative receiver needs parentheses: `(-1).down_to(-5)`.
 -   A range may start or end at the smallest or largest value of its element type; no iteration computes a value outside the range.
+-   Ranges of `char` go by code point. The surrogates (0xD800 to 0xDFFF) are no characters and do not count: the character after `'\u{D7FF}'` is `'\u{E000}'`, and steps and `len` count characters.
 
 ```able
 for i in 1..3 { print(i) }              ## 1 2 3
@@ -3627,6 +3629,9 @@ for i in 0.down_to(-2) { print(i) }     ## 0 -1 -2
 for i in 254_u8..255 { print(i) }       ## 254 255
 n := 4_i64
 n.down_to(0).to_array()                 ## [4, 3, 2, 1, 0], an Array i64
+for c in 'a'..'c' { print(c) }          ## a b c
+'c'.down_to('a').to_array()             ## [c, b, a], an Array char
+('a'..'i').step_by(3).to_array()        ## [a, d, g]
 ```
 
 ##### Range values
@@ -3655,7 +3660,7 @@ Ranges implement `Eq` and `Hash`: two are equal when `start`, `end`, `inclusive`
 print(5.down_to(2))                     ## 5.down_to(2)
 ```
 
-**Methods and implementations.** `methods Range T { ... }` and `impl Interface for Range T { ... }`, with `T` a type parameter, serve the ranges of every integer type, `i32` included. Bounds restrict them as for other types: `methods Range T where T: ToJson` serves ranges whose integers implement `ToJson`. `methods Range` and `impl Interface for Range` serve `Range i32` only, `Range i64` only ranges of `i64`. A declaration for `Range` or `Range i32` in the same package takes precedence over one for `Range T`. A named implementation (§10.3) cannot be written for `Range T`; write it for the ranges of one type.
+**Methods and implementations.** `methods Range T { ... }` and `impl Interface for Range T { ... }`, with `T` a type parameter, serve the ranges of `char` and of every integer type, `i32` included. Bounds restrict them as for other types: `methods Range T where T: ToJson` serves ranges whose elements implement `ToJson`; `where T: Numeric` leaves the ranges of `char` out. `methods Range` and `impl Interface for Range` serve `Range i32` only, `Range i64` only ranges of `i64`. A declaration for `Range` or `Range i32` in the same package takes precedence over one for `Range T`. A named implementation (§10.3) cannot be written for `Range T`; write it for the ranges of one type.
 
 ```able
 methods Range T where T: Numeric {

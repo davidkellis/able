@@ -19,18 +19,22 @@ func (c *Checker) checkRangeExpression(env *Environment, expr *ast.RangeExpressi
 	endDiags, endType := c.checkExpression(env, expr.End)
 	diags = append(diags, endDiags...)
 
+	if isCharType(startType) || isCharType(endType) {
+		return append(diags, c.checkCharRange(expr, startType, endType)...), c.charRange(expr)
+	}
+
 	isStartInteger := isIntegerType(startType)
 	isEndInteger := isIntegerType(endType)
 
 	if startType != nil && !isUnknownType(startType) && !isStartInteger {
 		diags = append(diags, Diagnostic{
-			Message: "typechecker: range start must be numeric",
+			Message: "typechecker: range start must be an integer or a char, got " + typeName(startType),
 			Node:    expr.Start,
 		})
 	}
 	if endType != nil && !isUnknownType(endType) && !isEndInteger {
 		diags = append(diags, Diagnostic{
-			Message: "typechecker: range end must be numeric",
+			Message: "typechecker: range end must be an integer or a char, got " + typeName(endType),
 			Node:    expr.End,
 		})
 	}
@@ -93,15 +97,42 @@ func (c *Checker) checkRangeExpression(env *Environment, expr *ast.RangeExpressi
 	return diags, rangeType
 }
 
-// checkRangeCall checks `a.up_to(b)` and `a.down_to(b)` with an integer `a` as
-// the range they denote; handled is false for every other call.
+func isCharType(t Type) bool {
+	primitive, ok := normalizeSpecialType(t).(PrimitiveType)
+	return ok && primitive.Kind == PrimitiveChar
+}
+
+// checkCharRange checks the bounds of a range with a `char` bound: nothing
+// converts between characters and numbers, so the other is one too.
+func (c *Checker) checkCharRange(expr *ast.RangeExpression, start, end Type) []Diagnostic {
+	for _, bound := range []struct {
+		node ast.Expression
+		typ  Type
+	}{{expr.Start, start}, {expr.End, end}} {
+		if bound.typ != nil && !isUnknownType(bound.typ) && !isCharType(bound.typ) {
+			return []Diagnostic{{Message: fmt.Sprintf("typechecker: both ends of a range of characters must be char, got %s", typeName(bound.typ)), Node: bound.node}}
+		}
+	}
+	return nil
+}
+
+func (c *Checker) charRange(expr *ast.RangeExpression) Type {
+	char := PrimitiveType{Kind: PrimitiveChar}
+	typ := RangeType{Element: char, Bounds: []Type{char, char}}
+	c.recordRangeProtocolImplementation(expr, char, char, char)
+	c.infer.set(expr, typ)
+	return typ
+}
+
+// checkRangeCall checks `a.up_to(b)` and `a.down_to(b)` with an
+// integer or a char `a` as the range they denote; handled is false for every other call.
 func (c *Checker) checkRangeCall(env *Environment, call *ast.FunctionCall) (diags []Diagnostic, typ Type, handled bool) {
 	member := ast.RangeCallMember(call)
 	if member == nil || member.Safe {
 		return nil, nil, false
 	}
 	c.keepReceiverCheck(env, member.Object)
-	if receiver := c.receiverChecks[member.Object].typ; isUnknownType(receiver) || !isIntegerType(receiver) {
+	if receiver := c.receiverChecks[member.Object].typ; isUnknownType(receiver) || !isIntegerType(receiver) && !isCharType(receiver) {
 		return nil, nil, false
 	}
 	delete(c.receiverChecks, member.Object)
@@ -132,10 +163,13 @@ func kernelRangeField(t RangeType, name string) (Type, bool) {
 }
 
 // rangeStructName is the kernel struct a range value is: Range holds i32
-// bounds, IntegerRange those of every other integer type. A type parameter
+// bounds, IntegerRange those of every other integer type and of char. A type parameter
 // stands for all of them: IntegerRange has the general signatures.
 func rangeStructName(typ RangeType) string {
 	if _, ok := normalizeSpecialType(typ.Element).(TypeParameterType); ok {
+		return "IntegerRange"
+	}
+	if isCharType(typ.Element) {
 		return "IntegerRange"
 	}
 	if suffix, ok := integerSuffixForType(normalizeSpecialType(typ.Element)); ok && suffix != "i32" {

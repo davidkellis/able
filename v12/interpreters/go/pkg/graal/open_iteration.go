@@ -196,6 +196,9 @@ func (g *gen) semanticIterationViews(pool *constPool, class string, typ valType,
 				a.invoke(0xb6, typ.class, "get", "(J)"+elem.descriptor(), true)
 			} else {
 				a.lload(2)
+				if elem.character {
+					a.invoke(0xb8, "able/prog/Numerics", "charAt", "(J)J", false)
+				}
 			}
 			if err := context.emitSemanticValue(elem); err != nil {
 				return err
@@ -225,8 +228,11 @@ func (g *gen) semanticIterationViews(pool *constPool, class string, typ valType,
 				if err := context.getRangeField(typ, field); err != nil {
 					return err
 				}
-				if field == "inclusive" {
+				switch {
+				case field == "inclusive":
 					a.i2l()
+				case elem.character && field != "step":
+					a.invoke(0xb8, "able/prog/Numerics", "charPlace", "(J)J", false)
 				}
 				a.xastore(0x50, vinfo{kind: vtLong})
 			}

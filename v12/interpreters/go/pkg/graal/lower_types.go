@@ -404,7 +404,7 @@ func resolveTypeEnv(t ast.TypeExpression, structs map[string]*structLayout, ifac
 		if ok && base.Name != nil && base.Name.Name == "Range" && len(generic.Arguments) == 1 {
 			// The checker's built-in `Range T`, the type of `a..b` over T.
 			elem, err := resolveTypeEnv(generic.Arguments[0], structs, ifaces, subst)
-			if err == nil && elem.integer() {
+			if err == nil && (elem.integer() || elem.character) {
 				if typ, ok := rangeOf(elem); ok {
 					return typ, nil
 				}

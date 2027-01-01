@@ -18,6 +18,7 @@ type rangeParts struct {
 	start binding
 	end   binding
 	elem  valType
+	last  binding // of a range of characters: its end, when end is that of a part
 }
 
 // rangeStep is the step a range expression starts with.
@@ -29,7 +30,7 @@ func rangeStep(expr *ast.RangeExpression) int64 {
 }
 
 // rangeCall is the range that a call `a.up_to(b)` or `a.down_to(b)` of an
-// integer denotes, or nil.
+// integer or a char denotes, or nil.
 func (g *gen) rangeCall(expr ast.Expression) *ast.RangeExpression {
 	call, ok := expr.(*ast.FunctionCall)
 	if !ok || ast.RangeCallMember(call) == nil {
@@ -43,7 +44,7 @@ func (g *gen) rangeCall(expr ast.Expression) *ast.RangeExpression {
 		return nil
 	}
 	receiver, err := g.inferType(ranged.Start)
-	if err != nil || !receiver.integer() || receiver.character {
+	if err != nil || !receiver.integer() && !receiver.character {
 		return nil
 	}
 	if g.rangeCalls != nil {
@@ -70,8 +71,12 @@ func (g *gen) noteRange(expr *ast.RangeExpression) error {
 	if err != nil {
 		return err
 	}
+	if start.character && end.character {
+		g.rangeParts[expr] = rangeParts{start: g.allocSlot(longType()), end: g.allocSlot(longType()), elem: charType(), last: g.allocSlot(longType())}
+		return nil
+	}
 	if !start.integer() || !end.integer() {
-		return g.fail(expr, "range endpoints must be integers")
+		return g.fail(expr, "both ends of a range must be integers, or both chars")
 	}
 	// A literal bound adopts the type of the other one (spec 6.1.1).
 	switch startLiteral, endLiteral := literalRangeBounds(expr); {
@@ -243,6 +248,9 @@ func (g *gen) emitRangeExpressionFor(state forState, body *ast.BlockExpression) 
 	if err := g.emitRangeBounds(state.ranged, parts); err != nil {
 		return err
 	}
+	if parts.elem.character && !belowSurrogates(state.ranged) {
+		return g.emitCharRangeFor(state, body)
+	}
 	head, cont, end := g.fresh("rhead"), g.fresh("rcont"), g.fresh("rend")
 	past, reached := byte(0x9d), byte(0x9c) // ifgt, ifge
 	if state.ranged.Descending {
@@ -288,6 +296,10 @@ func (g *gen) emitRangeFor(state forState, body *ast.BlockExpression) error {
 		}
 		g.store(field.into.slot, field.into.typ)
 	}
+	if state.places = elem.character; state.places {
+		g.toCharPlace(state.current)
+		g.toCharPlace(state.limit)
+	}
 	arguments := func() {
 		g.load(state.current.slot, longType())
 		g.load(state.limit.slot, longType())
@@ -320,6 +332,84 @@ func (g *gen) emitRangeFor(state forState, body *ast.BlockExpression) error {
 	return nil
 }
 
+// emitCharRangeFor is emitRangeExpressionFor for characters. Surrogates are
+// none (spec 8.2.5): a range across them runs as two loops over code points, so
+// that the elements cost what numbers cost.
+func (g *gen) emitCharRangeFor(state forState, body *ast.BlockExpression) error {
+	parts := g.rangeParts[state.ranged]
+	descending := boolInt(state.ranged.Descending)
+	head, cont, part, end := g.fresh("rhead"), g.fresh("rcont"), g.fresh("rpart"), g.fresh("rend")
+	past, reached := byte(0x9d), byte(0x9c) // ifgt, ifge
+	if state.ranged.Descending {
+		past, reached = 0x9b, 0x9e // iflt, ifle
+	}
+	if !state.ranged.Inclusive {
+		past = reached
+	}
+	g.compareRange(state, parts.elem)
+	g.a.ifBranch(past, end)
+	g.load(state.limit.slot, longType())
+	if !state.ranged.Inclusive {
+		g.a.invoke(0xb8, "able/prog/Numerics", "charBefore", "(J)J", false)
+	}
+	g.store(parts.last.slot, longType())
+	g.load(state.current.slot, longType())
+	g.load(parts.last.slot, longType())
+	g.a.iconst(descending)
+	g.a.invoke(0xb8, "able/prog/Numerics", "charPartEnd", "(JJZ)J", false)
+	g.store(state.limit.slot, longType())
+	g.a.label(head)
+	if err := g.emitRangeForBody(state, parts.elem, body, cont, end); err != nil {
+		return err
+	}
+	g.compareRange(state, parts.elem)
+	g.a.ifBranch(reached, part)
+	g.load(state.current.slot, longType())
+	g.a.lconst(rangeStep(state.ranged))
+	g.a.ladd()
+	g.store(state.current.slot, longType())
+	g.a.gotoLabel(head)
+	g.a.setStack(state.prefix)
+	g.a.label(part)
+	g.load(state.limit.slot, longType())
+	g.load(parts.last.slot, longType())
+	g.a.lcmp()
+	g.a.ifBranch(0x99, end)
+	g.a.lconst(charPartStart(state.ranged.Descending))
+	g.store(state.current.slot, longType())
+	g.load(parts.last.slot, longType())
+	g.store(state.limit.slot, longType())
+	g.a.gotoLabel(head)
+	g.a.setStack(state.prefix)
+	g.a.label(end)
+	return nil
+}
+
+// charPartStart is the first character behind the surrogates.
+func charPartStart(descending bool) int64 {
+	if descending {
+		return 0xD7FF
+	}
+	return 0xE000
+}
+
+// A loop over a range value counts the places of characters among all
+// characters, which leave out the surrogates.
+func (g *gen) toCharPlace(slot binding) {
+	g.load(slot.slot, longType())
+	g.a.invoke(0xb8, "able/prog/Numerics", "charPlace", "(J)J", false)
+	g.store(slot.slot, longType())
+}
+
+func belowSurrogates(expr *ast.RangeExpression) bool {
+	for _, bound := range []ast.Expression{expr.Start, expr.End} {
+		if literal, ok := bound.(*ast.CharLiteral); !ok || len(literal.Value) == 0 || []rune(literal.Value)[0] >= 0xD800 {
+			return false
+		}
+	}
+	return true
+}
+
 // getRangeField reads a field of the range on the stack, integers as longs.
 func (g *gen) getRangeField(typ valType, name string) error {
 	field, err := g.memberField(g.layoutByClass(typ.class), ast.ID(name))
@@ -331,6 +421,9 @@ func (g *gen) getRangeField(typ valType, name string) error {
 
 func (g *gen) emitRangeForBody(state forState, elem valType, body *ast.BlockExpression, cont, end string) error {
 	g.load(state.current.slot, longType())
+	if state.places {
+		g.a.invoke(0xb8, "able/prog/Numerics", "charAt", "(J)J", false)
+	}
 	g.storeForElement(state, elem)
 	g.beginForLoop(state, cont, end)
 	_, err := g.emitForBody(state, body)

@@ -15,6 +15,7 @@ type forState struct {
 	step     binding
 	incl     binding
 	ranged   *ast.RangeExpression
+	places   bool // current and limit are places of characters (toCharPlace)
 	elem     binding
 	named    bool
 	name     string

@@ -1,11 +1,64 @@
-## Ranges of integers (spec 8.2.5): `a..b`, `a...b`, `a.up_to(b)`,
+## Ranges of integers and characters (spec 8.2.5): `a..b`, `a...b`, `a.up_to(b)`,
 ## `a.down_to(b)` and `range.step_by(n)`. One representation serves all of
 ## them: the bounds and a signed step, so whatever takes a range takes one that
 ## counts down as well. Range holds i32 bounds, IntegerRange those of every
-## other integer type; the functions below are shared by both.
+## other integer type and of `char`; the functions below are shared by both.
 
-## A range of any integer type but i32 (`0_i64..n`), which Range holds. Range
-## expressions create it; it has no public name.
+## What ranges ask of their elements.
+private interface RangeElement for T {
+  ## The place in the order of the type's values. Places of neighbours differ by 1.
+  fn range_place(self: Self) -> i128
+  fn range_moved(self: Self, places: i128) -> Self
+  fn range_after(self: Self) -> Self
+  fn range_before(self: Self) -> Self
+  ## The element in source text, `receiver` before a dot.
+  fn range_source(self: Self, receiver: bool) -> String
+}
+
+impl RangeElement for T where T: Numeric + Ord {
+  fn range_place(self: Self) -> i128 { self as i128 }
+  fn range_moved(self: Self, places: i128) -> Self { (self as i128).wrapping_add(places) as T }
+  fn range_after(self: Self) -> Self { self + T.one() }
+  fn range_before(self: Self) -> Self { self - T.one() }
+  fn range_source(self: Self, receiver: bool) -> String {
+    if receiver && self < T.zero() { `(${self})` } else { `${self}` }
+  }
+}
+
+## Characters are in the order of their code points. 0xD800 to 0xDFFF are
+## surrogates, which are no characters, so U+D7FF and U+E000 are neighbours.
+impl RangeElement for char {
+  fn range_place(self: Self) -> i128 {
+    point := __able_char_to_codepoint(self)
+    (if point < 0xD800 { point } else { point - 0x800 }) as i128
+  }
+  fn range_moved(self: Self, places: i128) -> Self {
+    place := self.range_place() + places
+    __able_char_from_codepoint((if place < 0xD800 { place } else { place + 0x800 }) as i32)
+  }
+  fn range_after(self: Self) -> Self { self.range_moved(1) }
+  fn range_before(self: Self) -> Self { self.range_moved(-1) }
+  fn range_source(self: Self, receiver: bool) -> String {
+    point := __able_char_to_codepoint(self)
+    self match {
+      case '\n' => "'\\n'",
+      case '\r' => "'\\r'",
+      case '\t' => "'\\t'",
+      case '\'' => "'\\''",
+      case '\\' => "'\\\\'",
+      case _ => if point < 32 || point == 127 { `'\\u{${range_hex(point)}}'` } else { `'${self}'` }
+    }
+  }
+}
+
+private fn range_hex(value: i32) -> String {
+  digit := value % 16
+  last := __able_char_from_codepoint(if digit < 10 { 48 + digit } else { 87 + digit })
+  if value < 16 { `${last}` } else { `${range_hex(value // 16)}${last}` }
+}
+
+## A range of `char` or of any integer type but i32 (`0_i64..n`), which Range
+## holds. Range expressions create it; it has no public name.
 private struct IntegerRange T {
   start: T,
   end: T,
@@ -15,8 +68,8 @@ private struct IntegerRange T {
 
 ## How far `high` is above `low`. Exact for every integer type: the difference
 ## of two values of a type has at most the bits of the type.
-private fn range_distance<T>(low: T, high: T) -> u128 {
-  (high as i128).wrapping_sub(low as i128) as u128
+private fn range_distance<T>(low: T, high: T) -> u128 where T: RangeElement {
+  high.range_place().wrapping_sub(low.range_place()) as u128
 }
 
 private fn range_is_empty<T>(start: T, end: T, inclusive: bool, step: i64) -> bool where T: Ord {
@@ -26,7 +79,7 @@ private fn range_is_empty<T>(start: T, end: T, inclusive: bool, step: i64) -> bo
 }
 
 ## The distance from the first element of a range with elements to its last.
-private fn range_reach<T>(start: T, end: T, inclusive: bool, step: i64) -> u128 {
+private fn range_reach<T>(start: T, end: T, inclusive: bool, step: i64) -> u128 where T: RangeElement {
   distance := if step > 0 { range_distance(start, end) } else { range_distance(end, start) }
   if !inclusive { distance = distance - 1 }
   if step == 1 || step == -1 { return distance }
@@ -36,20 +89,20 @@ private fn range_reach<T>(start: T, end: T, inclusive: bool, step: i64) -> u128 
 private fn range_stride(step: i64) -> u128 { (if step < 0 { -(step as i128) } else { step as i128 }) as u128 }
 
 ## The last element of a range that has elements.
-private fn range_last<T>(start: T, end: T, inclusive: bool, step: i64) -> T {
+private fn range_last<T>(start: T, end: T, inclusive: bool, step: i64) -> T where T: RangeElement {
   if inclusive && (step == 1 || step == -1) { return end }
   reach := range_reach(start, end, inclusive, step) as i128
-  if step > 0 { (start as i128).wrapping_add(reach) as T } else { (start as i128).wrapping_sub(reach) as T }
+  start.range_moved(if step > 0 { reach } else { 0_i128.wrapping_sub(reach) })
 }
 
-private fn range_len<T>(start: T, end: T, inclusive: bool, step: i64) -> i64 where T: Ord {
+private fn range_len<T>(start: T, end: T, inclusive: bool, step: i64) -> i64 where T: RangeElement + Ord {
   if range_is_empty(start, end, inclusive, step) { return 0 }
   steps := range_reach(start, end, inclusive, step) // range_stride(step)
   if steps >= 9223372036854775807 { raise OverflowError { operation: "integer overflow" } }
   (steps as i64) + 1
 }
 
-private fn range_contains<T>(start: T, end: T, inclusive: bool, step: i64, value: T) -> bool where T: Ord {
+private fn range_contains<T>(start: T, end: T, inclusive: bool, step: i64, value: T) -> bool where T: RangeElement + Ord {
   if step > 0 {
     if value < start || end < value || (!inclusive && !(value < end)) { return false }
     step == 1 || range_distance(start, value) % range_stride(step) == 0
@@ -66,13 +119,12 @@ private fn range_step(step: i64, factor: i64) -> i64 {
 
 ## A range as source text: `1..5`, `1...5`, `5.down_to(1)`,
 ## `(0..10).step_by(5)`.
-private fn range_text<T>(start: T, end: T, inclusive: bool, step: i64) -> String where T: Numeric + Ord {
-  first := if start < T.zero() && step < 0 { `(${start})` } else { `${start}` }
+private fn range_text<T>(start: T, end: T, inclusive: bool, step: i64) -> String where T: RangeElement {
   if step < 0 {
-    down := `${first}.down_to(${end})`
+    down := `${start.range_source(true)}.down_to(${end.range_source(false)})`
     return if step == -1 { down } else { `${down}.step_by(${range_stride(step)})` }
   }
-  up := `${first}${if inclusive { ".." } else { "..." }}${end}`
+  up := `${start.range_source(false)}${if inclusive { ".." } else { "..." }}${end.range_source(false)}`
   if step == 1 { up } else { `(${up}).step_by(${step})` }
 }
 
@@ -110,14 +162,14 @@ methods IntegerRange T {
   fn is_inclusive(self: Self) -> bool { self.inclusive }
 
   ## The number of elements. O(1). Raises if it exceeds i64.
-  fn len(self: Self) -> i64 where T: Ord { range_len(self.start, self.end, self.inclusive, self.step) }
+  fn len(self: Self) -> i64 where T: RangeElement + Ord { range_len(self.start, self.end, self.inclusive, self.step) }
 
   fn is_empty(self: Self) -> bool where T: Ord {
     range_is_empty(self.start, self.end, self.inclusive, self.step)
   }
 
   ## Whether `value` is one of the elements. O(1).
-  fn contains(self: Self, value: T) -> bool where T: Ord {
+  fn contains(self: Self, value: T) -> bool where T: RangeElement + Ord {
     range_contains(self.start, self.end, self.inclusive, self.step, value)
   }
 
@@ -163,7 +215,7 @@ impl Display for Range {
   fn to_string(self: Self) -> String { range_text(self.start, self.end, self.inclusive, self.step) }
 }
 
-impl Display for IntegerRange T where T: Numeric + Ord {
+impl Display for IntegerRange T where T: RangeElement {
   fn to_string(self: Self) -> String { range_text(self.start, self.end, self.inclusive, self.step) }
 }
 
@@ -229,7 +281,7 @@ methods I32RangeIterator {
   }
 }
 
-impl Iterable T for IntegerRange T where T: Numeric + Ord + Eq {
+impl Iterable T for IntegerRange T where T: RangeElement + Ord + Eq {
   fn iterator(self: Self) -> (Iterator T) {
     done := self.is_empty()
     last := if done { self.end } else { range_last(self.start, self.end, self.inclusive, self.step) }
@@ -239,13 +291,13 @@ impl Iterable T for IntegerRange T where T: Numeric + Ord + Eq {
 
 private struct IntegerRangeIterator T { current: T, last: T, step: i64, done: bool }
 
-private fn range_next<T>(value: T, step: i64) -> T where T: Numeric {
-  if step == 1 { return value + T.one() }
-  if step == -1 { return value - T.one() }
-  (value as i128).wrapping_add(step as i128) as T
+private fn range_next<T>(value: T, step: i64) -> T where T: RangeElement {
+  if step == 1 { return value.range_after() }
+  if step == -1 { return value.range_before() }
+  value.range_moved(step as i128)
 }
 
-impl Iterator T for IntegerRangeIterator T where T: Numeric + Ord + Eq {
+impl Iterator T for IntegerRangeIterator T where T: RangeElement + Ord + Eq {
   fn next(self: Self) -> T | IteratorEnd {
     if self.done { return IteratorEnd {} }
     current := self.current
@@ -262,11 +314,10 @@ impl Iterator T for IntegerRangeIterator T where T: Numeric + Ord + Eq {
     if self.step != 1 { return self.each_stepped(visit) }
     current := self.current
     last := self.last
-    one := T.one()
     do {
       while current < last {
         value := current
-        current = value + one
+        current = value.range_after()
         visit(value)
       }
       self.done = true
@@ -278,7 +329,7 @@ impl Iterator T for IntegerRangeIterator T where T: Numeric + Ord + Eq {
 }
 
 methods IntegerRangeIterator T {
-  private fn each_stepped(self: Self, visit: T -> void) -> void where T: Numeric + Ord + Eq {
+  private fn each_stepped(self: Self, visit: T -> void) -> void where T: RangeElement + Ord + Eq {
     current := self.current
     last := self.last
     step := self.step

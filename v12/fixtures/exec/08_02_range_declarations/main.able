@@ -1,7 +1,7 @@
 import able.collections.array.{Array}
 
 ## Spec 8.2.5: `methods Range T` and `impl I for Range T` serve the ranges of
-## every integer type.
+## `char` and of every integer type.
 
 methods Range T where T: Numeric + Ord {
   fn middle(self: Self) -> ?T { if self.is_empty() { nil } else { self.start + T.one() } }
@@ -39,7 +39,7 @@ interface Wide for T { fn wide(self: Self) -> bool }
 impl Wide for i64 { fn wide(self: Self) -> bool { true } }
 methods Range T where T: Wide { fn starts_wide(self: Self) -> bool { self.start.wide() } }
 
-fn describe<T>(r: Range T) -> String { `${r.middle()} ${r.tag()} ${r.len()}` }
+fn describe<T>(r: Range T) -> String where T: Numeric + Ord { `${r.middle()} ${r.tag()} ${r.len()}` }
 fn below<T>(r: Range T, top: T) -> i64 where T: Ord + Numeric { r.count { n => n < top } }
 fn sizes(values: Array Sized) -> String { values.map({ x => x.size_text() }).join(", ") }
 fn total<S: Source i64>(source: S) -> i64 { source.all().sum() }

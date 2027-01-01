@@ -159,6 +159,19 @@ public final class Numerics {
     }
 
     /** Whether the range from start to end, step apart, has no element. */
+    /** The place of a character among all characters: surrogates are none. */
+    public static long charPlace(long point) { return point < 0xD800 ? point : point - 0x800; }
+
+    public static long charAt(long place) { return place < 0xD800 ? place : place + 0x800; }
+
+    public static long charBefore(long point) { return point == 0xE000 ? 0xD7FF : point - 1; }
+
+    /** The end of the part of a range of characters that lies on start's side of the surrogates. */
+    public static long charPartEnd(long start, long end, boolean descending) {
+        if (start < 0xD800 == end < 0xD800) return end;
+        return descending ? 0xE000 : 0xD7FF;
+    }
+
     public static boolean rangeEmpty(long start, long end, boolean inclusive, long step, boolean unsigned) {
         int order = unsigned ? Long.compareUnsigned(start, end) : Long.compare(start, end);
         if (step < 0) order = -order;

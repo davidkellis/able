@@ -1,0 +1,17 @@
+{
+  "description": "ranges whose ends are not both integers or both characters",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/08_02_char_ranges_diag/main.able:3:13 typechecker: both ends of a range of characters must be char, got i32",
+      "typechecker: v12/fixtures/exec/08_02_char_ranges_diag/main.able:4:8 typechecker: both ends of a range of characters must be char, got i32",
+      "typechecker: v12/fixtures/exec/08_02_char_ranges_diag/main.able:5:20 typechecker: both ends of a range of characters must be char, got i32",
+      "typechecker: v12/fixtures/exec/08_02_char_ranges_diag/main.able:6:8 typechecker: range start must be an integer or a char, got String",
+      "typechecker: v12/fixtures/exec/08_02_char_ranges_diag/main.able:6:13 typechecker: range end must be an integer or a char, got String",
+      "typechecker: v12/fixtures/exec/08_02_char_ranges_diag/main.able:8:3 typechecker: a value of type Range char can never have type Range i32 (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/08_02_char_ranges_diag/main.able:9:8 typechecker: range start must be an integer or a char, got f64",
+      "typechecker: v12/fixtures/exec/08_02_char_ranges_diag/main.able:9:13 typechecker: range end must be an integer or a char, got f64",
+      "typechecker: v12/fixtures/exec/08_02_char_ranges_diag/main.able:10:25 typechecker: argument 1 has type char, expected i32",
+      "typechecker: v12/fixtures/exec/08_02_char_ranges_diag/main.able:7:20 typechecker: fn sum constraint on T is not satisfied: char does not implement Numeric"
+    ]
+  }
+}

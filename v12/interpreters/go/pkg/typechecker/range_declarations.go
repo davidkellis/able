@@ -62,7 +62,7 @@ func (c *Checker) withoutRepeatedRangeDiagnostics(module *ast.Module, diagnostic
 }
 
 // withoutRangeElementBounds drops, for a method of a `Range T` where T is a
-// type parameter, the bounds on T that every integer type meets: T is one.
+// type parameter, the bounds on T that char and every integer type meet: T is one.
 func (c *Checker) withoutRangeElementBounds(object Type, method FunctionType) FunctionType {
 	ranged, ok := normalizeSpecialType(object).(RangeType)
 	if !ok || len(method.Obligations) == 0 {
@@ -74,7 +74,7 @@ func (c *Checker) withoutRangeElementBounds(object Type, method FunctionType) Fu
 	}
 	var kept []ConstraintObligation
 	for _, obligation := range method.Obligations {
-		if subject, ok := obligation.Subject.(TypeParameterType); ok && subject.ParameterName == element.ParameterName && c.integersMeet(obligation.Constraint) {
+		if subject, ok := obligation.Subject.(TypeParameterType); ok && subject.ParameterName == element.ParameterName && c.rangeElementsMeet(obligation.Constraint) {
 			continue
 		}
 		kept = append(kept, obligation)
@@ -83,9 +83,12 @@ func (c *Checker) withoutRangeElementBounds(object Type, method FunctionType) Fu
 	return method
 }
 
-func (c *Checker) integersMeet(constraint Type) bool {
+func (c *Checker) rangeElementsMeet(constraint Type) bool {
 	resolved := c.resolveConstraintInterfaceType(constraint)
 	if resolved.err != "" {
+		return false
+	}
+	if ok, _ := c.typeProvesBound(PrimitiveType{Kind: PrimitiveChar}, resolved.iface, resolved.args); !ok {
 		return false
 	}
 	for _, name := range []string{"i8", "i16", "i32", "i64", "i128", "u8", "u16", "u32", "u64", "u128"} {

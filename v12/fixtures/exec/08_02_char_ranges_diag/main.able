@@ -1,0 +1,11 @@
+## Both ends of a range are integers, or both are characters.
+fn main() {
+  a := 'a'..3
+  b := 3..'a'
+  d := 'a'.down_to(3)
+  e := "a".."c"
+  print(('a'..'c').sum())
+  r: Range i32 := 'a'..'c'
+  f := 1.5..2.5
+  print((1..5).contains('a'))
+}
