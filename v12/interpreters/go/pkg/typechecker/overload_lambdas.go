@@ -24,12 +24,12 @@ func (c *Checker) overloadForLambdas(env *Environment, call *ast.FunctionCall, o
 	if !slices.ContainsFunc(args, isLambda) {
 		return FunctionType{}, false
 	}
-	settled := slices.Clone(argTypes)
+	settled, open := slices.Clone(argTypes), false
 	for i, arg := range args {
 		if isLambda(arg) {
 			settled[i] = UnknownType{}
 		} else if containsUnknownType(settled[i]) {
-			return FunctionType{}, false
+			open = true
 		}
 	}
 	var candidates []overloadCandidate
@@ -56,8 +56,8 @@ func (c *Checker) overloadForLambdas(env *Environment, call *ast.FunctionCall, o
 	if len(candidates) > 1 {
 		candidates = c.lambdaBodyCandidates(env, args, settled, candidates)
 	}
-	if len(candidates) == 0 {
-		return FunctionType{}, false
+	if len(candidates) == 0 || open && len(candidates) > 1 {
+		return FunctionType{}, false // an argument of an open type may decide
 	}
 	best, ambiguous := c.selectBestOverload(defaultLiteralCandidates(candidates, args, argTypes))
 	return best.fn, !ambiguous

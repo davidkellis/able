@@ -299,7 +299,6 @@ func (c *Checker) checkModuleOnce(module *ast.Module) ([]Diagnostic, error) {
 	c.lastMethodSelection = MethodSelection{}
 	c.constraintProofs = make(map[string]*constraintProof)
 	c.constraintProofStack = nil
-	c.inferredTypeLabels = make(map[ast.TypeExpression]Type)
 	c.returnTypeStack = nil
 	c.propagatedFailureStack = nil
 	c.taskBodyDepth = 0

@@ -1,0 +1,10 @@
+{
+  "description": "type arguments inferred by a first check of a module do not count as written in the next",
+  "expect": {
+    "stdout": [
+      "[2, 4] [1]",
+      "1"
+    ],
+    "exit": 0
+  }
+}

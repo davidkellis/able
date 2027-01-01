@@ -1,0 +1,20 @@
+package main
+
+import able.collections.array
+import able.concurrency.{Channel}
+
+struct Held T { value: T }
+struct Wanted T { value: T }
+methods Held T { fn is(self, wanted: Wanted T) { `${self.value} ${wanted.value}` } }
+fn held<T>(value: T) -> Held T { Held { value } }
+fn wanted<T>(value: T) -> Wanted T { Wanted { value } }
+
+## The type of `go` is known only after a first look at the whole body. What was
+## inferred for other calls then does not count as written.
+fn main() {
+  go := Channel.new(1)
+  reader := spawn { go.receive() }
+  print(held([2, 1].sorted().map { n => n * 2 }).is(wanted([1])))
+  go.send(1)
+  print(reader.value())
+}

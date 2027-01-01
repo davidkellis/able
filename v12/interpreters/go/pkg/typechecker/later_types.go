@@ -326,6 +326,9 @@ func functionContext(node ast.Node, types string) string { return fmt.Sprintf("%
 // CheckModule performs typechecking on a module AST and returns diagnostics.
 func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.later = newLaterTypes()
+	// Kept from one check to the next, which then tells the type arguments that
+	// the last one inferred from the written ones.
+	c.inferredTypeLabels = make(map[ast.TypeExpression]Type)
 	instances := map[untypedCall]bool{}
 	if c.untyped != nil {
 		for call := range c.untyped.instances {
