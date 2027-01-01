@@ -1,0 +1,9 @@
+{
+  "description": "yield takes one value and stop none",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/06_07_driver_arguments_diag/main.able:3:30 typechecker: gen.yield takes one value, got 2",
+      "typechecker: v12/fixtures/exec/06_07_driver_arguments_diag/main.able:4:32 typechecker: g.stop takes no argument, got 1"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Partial calls that leave a type open, and print without a value",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_04_open_partial_call_diag/main.able:11:3 typechecker: print takes one argument; write `print(\"\")` for an empty line",
+      "typechecker: v12/fixtures/exec/07_04_open_partial_call_diag/main.able:12:9 typechecker: literal 5000000000 does not fit in i32"
+    ]
+  }
+}
