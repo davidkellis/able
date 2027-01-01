@@ -90,10 +90,7 @@ func (g *gen) emitStagedProtocolIndexWrite(target *ast.IndexExpression, rhs ast.
 	if wantValue {
 		// Preserve the setter's Error; success carries the staged RHS, without
 		// re-evaluating the address or calling get to read the location back.
-		done := g.fresh("index_assignment_result")
-		g.a.dup()
-		g.a.getfield(outcomeClass, "ok", "Z")
-		g.a.ifBranch(0x99, done)
+		done := g.keepFailure("index_assignment_result", outcomeType(kindResult, slot.typ))
 		g.discard(result)
 		g.load(slot.slot, slot.typ)
 		if err := g.coerce(slot.typ, outcomeType(kindResult, slot.typ), rhs); err != nil {

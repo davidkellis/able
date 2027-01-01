@@ -6,7 +6,7 @@ using able.net;
 
 namespace able.prog {
     /** A value of an interface type, and one of a union. */
-    [Effect("keeps 0")]
+    [Effect("calls")] // only a name
     public interface InterfaceView { object dollar_payload(); object dollar_carrier(); Str dollar_typeIdentity(); }
     [Effect("keeps 0")]
     public interface UnionView { object dollar_held(); }
@@ -38,9 +38,23 @@ namespace able.prog {
         }
     }
 
+    /** What compares by its items when it is the item of an array. */
+    interface Comparable { bool same(object other); }
+
     /** Equality of arrays of numbers, Strings and such arrays. */
     [Effect("none")]
     public static class ArrayEquality {
+        /** Of arrays of arrays. */
+        public static bool equalNested(object[] a, int an, object[] b, int bn) {
+            if (an != bn) return false;
+            for (int i = 0; i < an; i++) if (a[i] is not Comparable x ? a[i] != b[i] : b[i] == null || !x.same(b[i])) return false;
+            return true;
+        }
+        internal static bool items<T>(T[] a, int an, T[] b, int bn) {
+            if (typeof(T) == typeof(double)) return equal((double[])(object)a, an, (double[])(object)b, bn);
+            if (typeof(T) == typeof(float)) return equal((float[])(object)a, an, (float[])(object)b, bn);
+            return a is object[] x ? equalNested(x, an, (object[])(object)b, bn) : same(a, an, b, bn);
+        }
         static bool same<T>(T[] a, int an, T[] b, int bn) => an == bn && (a == b || a.AsSpan(0, an).SequenceEqual(b.AsSpan(0, bn)));
         public static bool equal(long[] a, int an, long[] b, int bn) => same(a, an, b, bn);
         public static bool equal(ulong[] a, int an, ulong[] b, int bn) => same(a, an, b, bn);
@@ -63,6 +77,17 @@ namespace able.prog {
             for (int i = 0; i < an; i++) if (a[i] != b[i]) return false;
             return true;
         }
+    }
+
+    /** The truth of a value in an object: false, nil and what holds them are not true. */
+    [Effect("none")]
+    public static class Truth {
+        public static bool of(object value) => value switch {
+            null => false,
+            bool b => b,
+            Outcome o => o.failed ? o.content != null : of(o.content),
+            _ => true,
+        };
     }
 
     [Effect("none")]

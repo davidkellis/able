@@ -13,6 +13,11 @@ namespace able.prog {
         static Str[] args = [];
         internal static void install(string[] given) => args = Array.ConvertAll(given, Str.of);
         public static Str[] arguments() => (Str[])args.Clone();
+        public static void exit(int code) {
+            if (code < 0) throw new KernelFailure(Str.of("RuntimeError"), Str.of("exit code must be non-negative"));
+            Console.flush();
+            Environment.Exit(code);
+        }
     }
 
     /**

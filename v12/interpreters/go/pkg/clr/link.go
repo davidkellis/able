@@ -121,6 +121,7 @@ func (l *linker) link() ([]byte, error) {
 		return nil, fmt.Errorf("the program has no start")
 	}
 	l.globalsOf(initialize)
+	l.inherited()
 	// The writer's Main makes an Entry and runs it.
 	l.reach(l.program.own(entryClass, "<init>", "()V"))
 	l.made[entryClass] = true
@@ -272,6 +273,24 @@ func (l *linker) settle() error {
 	return nil
 }
 
+// inherited makes calls of what a class of the program has from a class of the
+// runtime calls of that one.
+func (l *linker) inherited() {
+	for _, c := range l.program.Classes {
+		for _, m := range c.Methods {
+			for k := range m.Code {
+				in := &m.Code[k]
+				if in.Op < opInvokeVirtual || in.Op > opInvokeInterface || !l.emitted(in.Ref.Class) {
+					continue
+				}
+				if t := l.program.Find(in.Ref); t != nil && t.Class.Name != in.Ref.Class && l.manifest.Has("C:"+t.Class.Name) {
+					in.Ref.Class = t.Class.Name
+				}
+			}
+		}
+	}
+}
+
 // start reaches what runs when a class is first used.
 func (l *linker) start(class string) {
 	if l.emitted(class) {
@@ -299,7 +318,7 @@ func (l *linker) make(class string) {
 	}
 	for _, face := range l.faces(class) {
 		for _, name := range l.manifest.Methods("C:" + face) {
-			for c := class; l.program.Classes[c] != nil; c = l.program.Classes[c].Super {
+			for c := class; l.emitted(c); c = l.program.Classes[c].Super {
 				for _, m := range l.program.Classes[c].Methods {
 					if m.Name == name && !m.Static() {
 						l.reach(m)

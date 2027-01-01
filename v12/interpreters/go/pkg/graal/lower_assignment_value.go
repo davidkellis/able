@@ -166,10 +166,7 @@ func (g *gen) emitCompletingWrite(expr *ast.AssignmentExpression) error {
 	} else if err := g.emitIndexAssignValue(expr.Left.(*ast.IndexExpression), expr.Right, true); err != nil {
 		return err
 	}
-	done := g.fresh("completing_write_done")
-	g.a.dup()
-	g.a.getfield(outcomeClass, "ok", "Z")
-	g.a.ifBranch(0x99, done)
+	done := g.keepFailure("completing_write_done", outcomeType(kindResult, unitType()))
 	g.a.popCat1()
 	g.emitUnit()
 	g.makeSuccess(outcomeType(kindResult, unitType()))

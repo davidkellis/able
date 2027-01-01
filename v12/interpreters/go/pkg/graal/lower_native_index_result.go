@@ -107,13 +107,11 @@ func (g *gen) indexCompoundShape(index *ast.IndexExpression) (valType, valType, 
 // The setter's success marker is internal. A single-location assignment yields
 // its staged RHS after success, or the setter's original Error after failure.
 func (g *gen) finishNativeIndexWrite(rhs binding, at ast.Node) error {
-	done := g.fresh("native_index_assignment_result")
-	g.a.dup()
-	g.a.getfield(outcomeClass, "ok", "Z")
-	g.a.ifBranch(0x99, done)
+	typ := outcomeType(kindResult, rhs.typ)
+	done := g.keepFailure("native_index_assignment_result", typ)
 	g.a.popCat1()
 	g.load(rhs.slot, rhs.typ)
-	if err := g.coerce(rhs.typ, outcomeType(kindResult, rhs.typ), at); err != nil {
+	if err := g.coerce(rhs.typ, typ, at); err != nil {
 		return err
 	}
 	g.a.label(done)

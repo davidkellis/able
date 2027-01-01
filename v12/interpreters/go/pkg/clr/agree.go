@@ -97,7 +97,7 @@ func (e *emitter) agree(k int, m Member) {
 				if stores := c.Stores[class] != ""; stores != says.Touches[i] && !number(stackType(element(e.l.table.class(class)))) { // of numbers the analysis says nothing
 					differ = append(differ, fmt.Sprintf("stores %d: %v", i, stores))
 				}
-				if keeps := slices.Contains(c.Kept, v); !keeps && says.Keeps[i] {
+				if keeps := slices.Contains(c.Kept, v); !keeps && says.Keeps[i] && !strings.HasPrefix(in.Ref.Class, netPackage) { // the analysis knows that able.net's results are their values
 					differ = append(differ, fmt.Sprintf("keeps %d: %v", i, keeps))
 				}
 			}

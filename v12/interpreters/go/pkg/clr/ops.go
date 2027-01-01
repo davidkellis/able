@@ -515,6 +515,15 @@ func (e *emitter) field(in *Insn) {
 	typ := e.l.table.class(class)
 	if !static {
 		object = e.pop()
+		if object.null && in.Op == opGetfield && (class == outcome || strings.HasPrefix(class, netPackage)) {
+			// Of a nil that was made here: it holds nothing.
+			if name == "ok" {
+				e.integer(0)
+			} else {
+				e.have(item{typ: "null", null: true})
+			}
+			return
+		}
 		if structType(object.typ) && (class == outcome || typ == object.typ) {
 			typ = object.typ
 		}

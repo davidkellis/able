@@ -162,8 +162,8 @@ func (e *emitter) runtimeCall(typ, helpers, name string, static bool, args []ite
 		e.lack(result, "the .NET runtime does not have %s.%s%s yet", plainName(helpers), name, desc)
 		return
 	}
-	if want, have := stackType(e.l.table.desc(result)), stackType(m.Result); number(want) != number(have) || (want == "void") != (have == "void") ||
-		want != have && (structType(want) || structType(have)) || floats(want) != floats(have) {
+	if want, have := stackType(e.l.table.desc(result)), stackType(m.Result); want != "C:"+outcome && (number(want) != number(have) || (want == "void") != (have == "void") ||
+		want != have && (structType(want) || structType(have)) || floats(want) != floats(have)) {
 		e.lack(result, "the .NET runtime's %s.%s returns %s, not %s", plainName(typ), name, have, want)
 		return
 	}

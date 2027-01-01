@@ -6,12 +6,13 @@ using able.net;
 
 namespace able.net {
     /** A ?T or a !T as an object. */
-    public interface Outcome { object content { get; } }
+    public interface Outcome { object content { get; } bool failed { get; } }
 
     /** A ?T. Its default value is nil. */
     [Effect("keeps 0")]
     public readonly struct Option<T> : Outcome {
         object Outcome.content => ok ? value : null;
+        bool Outcome.failed => !ok;
         public readonly T value; public readonly bool ok;
         Option(T v) { value = v; ok = true; }
         [MethodImpl(MethodImplOptions.AggressiveInlining)] public static Option<T> success(T v) => new(v);
@@ -31,6 +32,7 @@ namespace able.net {
     [Effect("keeps 0")]
     public readonly struct Result<T> : Outcome {
         object Outcome.content => ok ? value : error;
+        bool Outcome.failed => !ok;
         public readonly T value; public readonly able.prog.Error error; public readonly bool ok;
         Result(T v) { value = v; error = null; ok = true; }
         Result(able.prog.Error e) { value = default; error = e; ok = false; }
@@ -44,7 +46,8 @@ namespace able.net {
      * (a data race, spec 12.1.1): whatever it sees, an access stays inside data.
      */
     [Effect("none")]
-    public sealed class Array<T> {
+    public sealed class Array<T> : able.prog.Comparable {
+        bool able.prog.Comparable.same(object other) => other is Array<T> o && able.prog.ArrayEquality.items(data, size, o.data, o.size);
         public T[] data; public int size;
         public Array(int size) { data = new T[size]; this.size = size; }
         [Effect("keeps 1")] public Array(T[] items) { data = items; size = items.Length; }

@@ -196,6 +196,7 @@ namespace able.prog {
     sealed class Opened(bool ok, object value) : Outcome {
         public readonly bool ok = ok;
         public object content => value;
+        public bool failed => !ok;
     }
 
     /** An arm on a Future (0), a channel (2 receives, 3 sends) or a mutex (4). */

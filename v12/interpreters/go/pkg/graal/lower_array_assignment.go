@@ -119,6 +119,6 @@ func (g *gen) emitIndexAssignmentStore(target *ast.IndexExpression, value ast.Ex
 		g.a.invoke(0xb6, obj.class, "set", "(J"+obj.elem.descriptor()+")V", true)
 		return nil
 	}
-	g.a.invoke(0xb6, obj.class, "set_result", "(J"+obj.elem.descriptor()+")L"+outcomeClass+";", true)
+	g.a.invoke(0xb6, obj.class, "set_result", "(J"+obj.elem.descriptor()+")"+outcomeType(kindResult, unitType()).descriptor(), true)
 	return g.finishNativeIndexWrite(rhs, target)
 }

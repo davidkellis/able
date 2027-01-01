@@ -82,7 +82,7 @@ func (g *gen) semanticIndexWrite(pool *constPool, typ valType, setter *callableC
 			return methodInfo{}, err
 		}
 	} else {
-		a.invoke(0xb6, typ.class, "set_result", "(J"+valueType.descriptor()+")L"+outcomeClass+";", true)
+		a.invoke(0xb6, typ.class, "set_result", "(J"+valueType.descriptor()+")"+outcomeType(kindResult, unitType()).descriptor(), true)
 	}
 	// A failure is marked, as a statement raises it and a stored Error is none.
 	outcome := append([]vinfo(nil), a.stack...)

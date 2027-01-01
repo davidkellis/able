@@ -106,6 +106,29 @@ func (g *gen) makeFailure(typ valType) {
 	g.packFailure()
 }
 
+// keepFailure jumps with a failed result to the label it returns, and goes on
+// with a successful one. There the failure is one of typ: on the JVM it is that
+// whatever the type of its success.
+func (g *gen) keepFailure(name string, typ valType) string {
+	kept := g.fresh(name)
+	g.a.dup()
+	g.a.getfield(outcomeClass, "ok", "Z")
+	if !netTarget {
+		g.a.ifBranch(0x99, kept)
+		return kept
+	}
+	success := g.fresh(name + "_success")
+	g.a.ifBranch(0x9a, success)
+	outcome := append([]vinfo(nil), g.a.stack...)
+	g.a.getfield(outcomeClass, "error", "Ljava/lang/Object;")
+	g.unbox(errorType())
+	g.makeFailure(typ)
+	g.a.gotoLabel(kept)
+	g.a.setStack(outcome)
+	g.a.label(success)
+	return kept
+}
+
 // makeNil leaves the nil of a ?T.
 func (g *gen) makeNil(typ valType) {
 	if netTarget {

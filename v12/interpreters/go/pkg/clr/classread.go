@@ -8,6 +8,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -299,6 +300,14 @@ func (r *classReader) code(m *Method) error {
 		m.Code = append(m.Code, in)
 	}
 	index[size] = len(m.Code)
+	// A loop that begins the method gets a block before it: its head would have
+	// the values of the parameters, whatever the rounds give them.
+	if slices.ContainsFunc(m.Code, func(in Insn) bool { return in.Target == 0 || slices.Contains(in.Targets, 0) }) {
+		m.Code = slices.Insert(m.Code, 0, jump(opGoto, 0))
+		for pc := range index {
+			index[pc]++
+		}
+	}
 	for i := range m.Code {
 		in := &m.Code[i]
 		if in.Target >= 0 {
