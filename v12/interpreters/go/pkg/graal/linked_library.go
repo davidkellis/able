@@ -453,6 +453,8 @@ func (p *deadCodePlan) checkLinkedClasses(classes map[string][]byte) error {
 				return false
 			case name == programClass || strings.HasPrefix(name, programClass+"$"):
 				return false // the callers are checked below
+			case own[name] == "" && classes[name+".class"] == nil && p.linkedImage(name) != "":
+				return false // the jar leaves it to the program that has it
 			case own[name] == "" || library.nominals[name] != own[name]:
 				return true
 			}
