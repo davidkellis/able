@@ -9,6 +9,8 @@ namespace able.prog {
     /** How long a task looks for what it waits for before it pauses (Spinning.java). */
     sealed class Spinning {
         const int Least = 32, Most = 512;
+        /** What a task may always take, also if others wait for a thread. */
+        internal const int Free = 32;
         int now = 64, waits;
         internal int budget => !Scheduler.parallel ? 0 : (++waits & 31) == 0 ? Most : now;
         internal void succeeded() { if (now < Most) now <<= 1; }
@@ -192,7 +194,11 @@ namespace able.prog {
             var spinning = sending ? sendSpinning : receiveSpinning;
             int budget = Math.Max(spinning.budget, look);
             for (int spent = look; spent <= budget; spent += look) {
-                if (Spinning.crowded(spent)) return false;
+                if (Spinning.crowded(spent)) {
+                    // Going to sleep and being woken takes longer than most values take to come.
+                    Thread.SpinWait(Math.Min(look, Spinning.Free));
+                    return sending ? writable : readable;
+                }
                 Thread.SpinWait(look);
                 if (sending ? writable : readable) { spinning.succeeded(); return true; }
             }
