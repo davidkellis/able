@@ -16,6 +16,7 @@ func (e *emitter) tidy() {
 		e.parameters()
 		e.drop()
 		e.keepOnStack()
+		e.blank()
 	}
 	e.rotate()
 }
