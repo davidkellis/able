@@ -40,6 +40,7 @@ type unitBuild struct {
 	classes []string                  // of kept, not read so far
 	methods []string                  // of called, not read so far
 	seen    int                       // methods of Program in names
+	tests   bool                      // the class that is read only compares a value with types
 }
 
 // leavesOutLibrary says that the jar of this compilation leaves the library to
@@ -220,6 +221,9 @@ func (u *unitBuild) readProgram() {
 
 func (u *unitBuild) class(name string) {
 	if name = componentClass(name); strings.HasPrefix(name, runtimePackage) && !u.kept[name] && name != programClass && !u.outside(name) {
+		if u.tests && activeDeadCode.linkedImage(name) != "" {
+			return // no such value has a class of this jar
+		}
 		u.kept[name] = true
 		u.classes = append(u.classes, name)
 	}
@@ -317,11 +321,13 @@ func (u *unitBuild) follow() error {
 		if err != nil {
 			return err
 		}
+		u.tests = strings.HasPrefix(name, interfaceMissClass)
 		for index, tag := range class.pool.tags {
 			if tag != 0 {
 				u.constant(class.pool, index)
 			}
 		}
+		u.tests = false
 	}
 }
 

@@ -1,0 +1,70 @@
+import able.std
+
+## Loaded code that implements the program's interfaces, as plugins do (spec
+## 6.10): its own structs, generic ones and values of the program, called from
+## evaluations, before and after one of its functions is defined again.
+interface Rule for T { fn apply(self: Self, n: i64) -> i64 }
+interface Named for T { fn name(self: Self) -> String }
+interface Kid for T : Named { fn kid(self: Self) -> String { `kid ${self.name()}` } }
+interface Anything for T { fn any(self: Self) -> String { "anything" } }
+interface Shown for T = Display + Hash
+
+struct Base { add: i64 }
+impl Rule for Base { fn apply(self, n) { n + self.add } }
+impl Named for i64 { fn name(self) { `number ${self}` } }
+impl Kid for i64 {}
+impl Anything for T {}
+
+fn show(p: dyn.Package, code: String) -> void {
+  p.eval(code) match {
+    case e: Error => print(`${code} -> error: ${e.message()}`),
+    case v => print(`${code} -> ${v}`)
+  }
+}
+
+fn main() -> void {
+  p := dyn.def_package("rules")!!
+  p.def([
+    "import able.std",
+    "import plugins.{Rule, Base, Named, Kid, Anything, Shown}",
+    "struct Twice { inner: Rule }",
+    "impl Rule for Twice { fn apply(self, n) { self.inner.apply(n) * 2 } }",
+    "fn make(k: i64) { Twice { inner: Base { add: k } } }",
+    "struct Own { n: i64 }",
+    "methods Own { fn more(self: Self, k: i64) -> i64 { self.n + k } }",
+    "impl Named for Own { fn name(self) { `own ${self.n}` } }",
+    "impl Kid for Own {}",
+    "struct Key { n: i64 }",
+    "impl Display for Key { fn to_string(self) { \"key\" } }",
+    "impl Hash for Key { fn hash(self: Self, hasher: Hasher) { hasher.write_i64(self.n) } }",
+    "struct Cell T { value: T }",
+    "methods Cell T { fn get(self: Self) -> T { self.value } }",
+    "fn cell(v: T) -> Cell T { Cell { value: v } }",
+    "fn total(b: Base, n: i64) -> i64 { b.apply(n) }",
+    "fn rule(r: Rule, n: i64) -> i64 { r.apply(n) }",
+    "struct Holder { kid: Kid, any: Anything, shown: Shown }",
+    "fn hold(x) { Holder { kid: x, any: x, shown: x } }",
+    "values := [\"text\", 5, 7_i64, 'c', Own { n: 1 }, Key { n: 1 }, [1], make(1)]",
+    "fn what(i: i32) { values[i] match { case k: Kid => k.kid(), case r: Rule => r.apply(1), case s: Shown => s.to_string(), case a: Anything => a.any() } }"
+  ].join("\n"))!!
+  calls := [
+    "make(3).apply(10)", "make(3)", "Own { n: 1 }.more(2)", "cell(1).get()", "cell(\"c\").value",
+    "total(Base { add: 1 }, 4)", "rule(make(2), 4)", "rule(Base { add: 2 }, 4)", "Twice { inner: make(1) }.apply(1)",
+    "r: Rule := make(1)\nr.apply(2)", "rule(values[7], 3)", "rule(values[0], 3)", "total(values[7], 3)"
+  ]
+  for code in calls { show(p, code) }
+  for i in 0..7 { show(p, `what(${i})`); show(p, `hold(values[${i}]).kid.kid()`) }
+
+  dynimport rules.{make, total}
+  made := make(4)
+  r: Rule := dyn.as_interface(made, Rule)
+  print(r.apply(1))
+  print(total(Base { add: 5 }, 1))
+
+  ## The values from before go on, and the new code sees them.
+  p.def("fn make(k: i64) { Twice { inner: Twice { inner: Base { add: k } } } }")!!
+  for code in calls { show(p, code) }
+  print(r.apply(1))
+  again: Rule := dyn.as_interface(make(4), Rule)
+  print(again.apply(1))
+}

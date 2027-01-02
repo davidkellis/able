@@ -275,8 +275,11 @@ func (k *keptLibrary) restore() {
 	k.state.restoreRoots()
 }
 
-// releaseUnit drops what the last unit has added to the kept libraries.
+// releaseUnit drops what the last unit has added to what is kept.
 func releaseUnit() {
+	for _, kept := range keptChecks {
+		kept.restore()
+	}
 	for _, kept := range keptLibraries {
 		if kept.used {
 			kept.state.restore()

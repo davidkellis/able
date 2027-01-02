@@ -19,7 +19,8 @@ import (
 // after another (kept_library.go).
 //
 // The image knows objects by their Go types. It cannot look into functions,
-// channels and untyped addresses; takeImage refuses roots that reach one.
+// channels and untyped addresses; takeImage refuses roots that reach one. A
+// function type that says that it has no state (statelessFunction) is passed.
 type stateImage struct {
 	groups []*imageGroup
 	roots  []imageRoot
@@ -50,6 +51,10 @@ type imageMap struct {
 // where a syntax node was written does not change. They have most of the
 // entries of all maps, and only their number is compared.
 var addOnlyMap = reflect.TypeFor[map[ast.Node]string]()
+
+// statelessFunction is a function type whose values read only what the same
+// roots reach, or what never changes.
+var statelessFunction = reflect.TypeFor[interface{ StatelessFunction() }]()
 
 // takeImage reads the objects that the pointers in roots lead to.
 func takeImage(roots ...any) (*stateImage, error) {
@@ -238,7 +243,11 @@ func (r *imageReader) references(layout *imageLayout, typ reflect.Type, offset u
 		layout.references = append(layout.references, imageReference{offset: offset, kind: typ.Kind(), typ: typ, elem: r.layout(typ.Elem()), where: where})
 	case reflect.Map:
 		layout.references = append(layout.references, imageReference{offset: offset, kind: typ.Kind(), typ: typ, key: r.layout(typ.Key()), elem: r.layout(typ.Elem()), where: where})
-	case reflect.Interface, reflect.Func, reflect.Chan, reflect.UnsafePointer:
+	case reflect.Func:
+		if !typ.Implements(statelessFunction) {
+			layout.references = append(layout.references, imageReference{offset: offset, kind: typ.Kind(), typ: typ, where: where})
+		}
+	case reflect.Interface, reflect.Chan, reflect.UnsafePointer:
 		layout.references = append(layout.references, imageReference{offset: offset, kind: typ.Kind(), typ: typ, where: where})
 	case reflect.Array:
 		for i := range typ.Len() {
@@ -317,14 +326,26 @@ func (r *imageReader) open(field unsafe.Pointer, reference *imageReference) {
 		r.object(words[1], 1, layout.references[0].elem)
 	case reflect.Map, reflect.Func, reflect.Chan, reflect.UnsafePointer:
 		r.scan(unsafe.Pointer(&words[1]), layout)
-	case reflect.Struct, reflect.Array:
+	default: // a value, whose content is never changed in place
 		if len(layout.references) != 0 {
-			r.err = fmt.Errorf("%s holds a %s", reference.where, layout.typ)
+			r.boxed(field, words[1], reference, layout)
 		}
-	default:
-		if len(layout.references) != 0 {
-			r.scan(words[1], layout) // its content is never changed in place
-		}
+	}
+}
+
+// boxed reads what a value in an interface leads to.
+func (r *imageReader) boxed(field, at unsafe.Pointer, reference *imageReference, layout *imageLayout) {
+	if layout.typ.Size() == unsafe.Sizeof(at) {
+		// The word can be the value itself, as for a struct with one pointer.
+		content := reflect.New(layout.typ).Elem()
+		content.Set(reflect.NewAt(reference.typ, field).Elem().Elem())
+		r.scan(content.Addr().UnsafePointer(), layout)
+		return
+	}
+	key := imageObject{at, 1, layout}
+	if _, known := r.seen[key]; !known {
+		r.seen[key] = struct{}{}
+		r.pending = append(r.pending, imagePending{at, 1, layout})
 	}
 }
 

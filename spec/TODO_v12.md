@@ -60,3 +60,7 @@ needs a decision, only a repair.
   `fn wrap(x: M i32) where M: Monad { M.pure(1) }` says "cannot infer the type
   arguments of this call to M.pure", although the argument says them. With
   `-> M i32` it works.
+- Six cases of untyped functions and literals in code loaded at run time (6.10,
+  7.1.1, 7.2.2), such as `[1, 2].map(make()(1))` for a loaded
+  `fn make() { { x, y => x + y } }`. The list with examples is "Known defects in
+  loaded code" in `v12/design/graalvm-runtime-compile-cost.md`.

@@ -73,8 +73,43 @@ func TestStateImageRefusesWhatItCannotRead(t *testing.T) {
 	if _, err := takeImage(&channel); err == nil {
 		t.Error("a channel has an image")
 	}
-	boxed := any(imagePart{node: &imageNode{}})
+	boxed := any(struct{ signal chan int }{make(chan int)})
 	if _, err := takeImage(&boxed); err == nil {
-		t.Error("a struct with references in an interface value has an image")
+		t.Error("a struct with a channel in an interface value has an image")
+	}
+	question := struct{ ask statelessQuestion }{func() int { return 1 }}
+	if _, err := takeImage(&question); err != nil {
+		t.Errorf("a function without state: %v", err)
+	}
+}
+
+type statelessQuestion func() int
+
+func (statelessQuestion) StatelessFunction() {}
+
+// A struct in an interface value is never changed in place, but what it leads
+// to is. One with a single pointer is that pointer in the interface value.
+func TestStateImageReadsStructsInInterfaces(t *testing.T) {
+	node := func() *imageNode { return &imageNode{name: "node", byKey: map[string]*imageNode{}} }
+	single, several, array := node(), node(), node()
+	roots := []any{struct{ node *imageNode }{single}, imagePart{"a", several}, [2]*imageNode{array, several}}
+	image, err := takeImage(&roots)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		for _, changed := range []*imageNode{single, several, array} {
+			changed.name, changed.byKey["new"] = "changed", changed
+		}
+		roots[1] = nil
+		image.restore()
+		for i, restored := range []*imageNode{single, several, array} {
+			if restored.name != "node" || len(restored.byKey) != 0 {
+				t.Errorf("object %d: %+v", i, restored)
+			}
+		}
+		if roots[1] != (imagePart{"a", several}) {
+			t.Errorf("value: %v", roots[1])
+		}
 	}
 }

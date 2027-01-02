@@ -1,6 +1,7 @@
 package graal
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 
@@ -33,12 +34,13 @@ func (g *gen) adaptOpenInterface(target valType, at ast.Node) error {
 	}
 	seen := map[string]bool{}
 	var missing []valType
+	cannotImplement := g.cannotImplement(target.class)
 	for _, actual := range actuals {
 		if actual.kind == kindUnion || actual.kind == kindOption || actual.kind == kindResult || seen[typeKey(actual)] {
 			continue
 		}
 		seen[typeKey(actual)] = true
-		if !typeImplementsClass(actual, target.class, g.structs) {
+		if cannotImplement(actual) || !typeImplementsClass(actual, target.class, g.structs) {
 			missing = append(missing, actual)
 			continue
 		}
@@ -71,7 +73,7 @@ func (g *gen) adaptOpenInterface(target valType, at ast.Node) error {
 	}
 	// Keep the successful proof dispatch small enough for inlining. A separate
 	// cold method distinguishes known nonconformance from an unsupported ABI.
-	class := fmt.Sprintf("able/prog/InterfaceMiss_%d", len(lambdaClasses))
+	class := fmt.Sprintf("%s%d", interfaceMissClass, len(lambdaClasses))
 	body, err := g.openInterfaceMissClass(class, target, missing)
 	if err != nil {
 		return err
@@ -85,6 +87,56 @@ func (g *gen) adaptOpenInterface(target valType, at ast.Node) error {
 	return nil
 }
 
+// cannotImplement returns a test for types that no implementation can give the
+// interface: none that could supply it has such a target. The test applies
+// nothing, while asking typeImplementsClass applies all implementations of the
+// program that fit the type. false says only that it has to be asked.
+func (g *gen) cannotImplement(class string) func(value valType) bool {
+	iface := allIfaces[class]
+	if class == errorClass || iface == nil || iface.home == nil || iface.home.full == kernelPackage || iface.composite {
+		// The kernel's have rules of their own, and a type has a composite one
+		// through the implementations of its constituents.
+		return func(valType) bool { return false }
+	}
+	var suppliers []*interfaceImplTemplate
+	for _, template := range interfaceImplTemplates {
+		if template.home != nil && libraryPackage(template.home.full) && !libraryPackage(iface.home.full) {
+			continue // the library does not know it
+		}
+		supplies := map[string]bool{}
+		known := suppliedInterfaces(namedInterface(template), supplies)
+		if !known || supplies[iface.name] {
+			suppliers = append(suppliers, template)
+		}
+	}
+	return func(value valType) bool {
+		switch value.kind {
+		case kindUnion, kindOption, kindResult, kindFuture:
+			return false
+		case kindInterface:
+			if value.class == class || ifaceExtends(value.class, class) {
+				return false
+			}
+		}
+		if len(value.dictionaries) != 0 || slices.ContainsFunc(suppliers, func(template *interfaceImplTemplate) bool { return !template.staticallyRejects(value) }) {
+			return false
+		}
+		for _, layout := range implementationLayoutsWithCarrier(value, implementationCarrierLayout(value, g.structs)) {
+			for _, bound := range layout.methodImpls {
+				if interfaceProvides(bound.iface, class) {
+					return false
+				}
+			}
+			for _, impl := range layout.genericImpls {
+				if via := cmp.Or(impl.via, impl.method.owner); via == nil || interfaceProvides(via, class) {
+					return false
+				}
+			}
+		}
+		return true
+	}
+}
+
 func (g *gen) openInterfaceTypeTest(saved binding, actual valType) {
 	g.load(saved.slot, saved.typ)
 	if actual.kind == kindStruct || actual.kind == kindInterface {
@@ -96,6 +148,10 @@ func (g *gen) openInterfaceTypeTest(saved binding, actual valType) {
 		g.a.invoke(0xb6, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", true)
 	}
 }
+
+// interfaceMissClass begins the name of a class that says whether a value is of
+// a type without an implementation of an interface.
+const interfaceMissClass = "able/prog/InterfaceMiss_"
 
 func (g *gen) openInterfaceMissClass(class string, target valType, missing []valType) ([]byte, error) {
 	pool := newConstPool()

@@ -24,7 +24,7 @@ type Environment struct {
 	nilDeclarations map[string]openSource
 	// declaring, in the outermost environment, lists packages not imported here
 	// that declare a public name, for messages.
-	declaring func(name string) []string
+	declaring packagesDeclaring
 	// wildcards are the packages whose wildcard imports in this block bound a
 	// name; ambiguousImports are names that several bring, so none binds them.
 	wildcards        map[string]string
