@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Globalization;
 using System.Text;
 using able.net;
@@ -64,11 +65,13 @@ namespace able.host {
             var d = value.data;
             int i = value.start + position, c = d[i];
             if (c < 0x80) return c;
-            int second = d[i + 1] & 0x3f;
+            // The bytes that follow are there: no more tests of the index.
+            ref byte b = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(d), i);
+            int second = Unsafe.Add(ref b, 1) & 0x3f;
             if (c < 0xe0) return (c & 0x1f) << 6 | second;
-            int third = d[i + 2] & 0x3f;
+            int third = Unsafe.Add(ref b, 2) & 0x3f;
             if (c < 0xf0) return (c & 0x0f) << 12 | second << 6 | third;
-            return (c & 0x07) << 18 | second << 12 | third << 6 | d[i + 3] & 0x3f;
+            return (c & 0x07) << 18 | second << 12 | third << 6 | Unsafe.Add(ref b, 3) & 0x3f;
         }
         [Effect("none natural"), MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int string_cursor_width(int c) => c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
