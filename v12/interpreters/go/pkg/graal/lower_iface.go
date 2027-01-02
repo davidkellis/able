@@ -261,6 +261,7 @@ func resolveIfaceMethod(filename string, sig *ast.FunctionSignature, structs map
 	for _, clause := range sig.WhereClause {
 		method.staticOnly = method.staticOnly || clause != nil && containsInterfaceSelf(clause.TypeParam, iface)
 	}
+	method.staticOnly = method.staticOnly || slices.ContainsFunc(sig.GenericParams, func(param *ast.GenericParameter) bool { return param != nil && param.Places != 0 })
 	if method.staticOnly {
 		return method, nil
 	}

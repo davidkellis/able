@@ -1,0 +1,25 @@
+{
+  "description": "constructor parameters of methods in methods blocks and interfaces: traverse, default bodies, generic callers",
+  "expect": {
+    "stdout": [
+      "Some [1, 2]",
+      "Nothing",
+      "[[1, 2], [1, 20], [10, 2], [10, 20]]",
+      "2",
+      "2 4",
+      "2 5",
+      "3 4",
+      "3 5",
+      "[1, 2]",
+      "Some [1, 2]",
+      "Some 0",
+      "Some [3]",
+      "Some [4]",
+      "1",
+      "Some [4]",
+      "[[8]]",
+      "[[1], [1]]"
+    ],
+    "exit": 0
+  }
+}

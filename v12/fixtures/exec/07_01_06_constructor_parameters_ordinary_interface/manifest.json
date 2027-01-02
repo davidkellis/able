@@ -1,0 +1,17 @@
+{
+  "description": "an interface for ordinary types whose method has a constructor parameter",
+  "expect": {
+    "stdout": [
+      "[.1, .2]",
+      "--1",
+      "[.3]",
+      "[--3]",
+      "[.3, .3]",
+      "[.1, .2, .1, .2]",
+      "[.1]",
+      ".",
+      "[[1], [2]]"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,66 @@
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+interface Monad A for M _ : Functor A {
+  fn pure(value: A) -> M A
+  fn then<B>(self: M A, f: A -> M B) -> M B
+}
+struct Some T { value: T }
+struct Nothing
+union Maybe T = Some T | Nothing
+impl Functor A for Maybe {
+  fn fmap<B>(self: Maybe A, f: A -> B) -> Maybe B { self match { case Some { value } => Some { value: f(value) }, case Nothing => Nothing } }
+}
+impl Monad A for Maybe {
+  fn pure(value: A) -> Maybe A { Some { value } }
+  fn then<B>(self: Maybe A, f: A -> Maybe B) -> Maybe B { self match { case Some { value } => f(value), case Nothing => Nothing } }
+}
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+impl Monad A for Array {
+  fn pure(value: A) -> Array A { [value] }
+  fn then<B>(self: Array A, f: A -> Array B) -> Array B { self.flat_map(f) }
+}
+struct Pair T { left: T, right: T }
+methods Pair T {
+  fn visit<F _, B>(self: Self, f: T -> F B) -> F (Pair B) where F: Monad {
+    f(self.left).then { l => f(self.right).then { r => F.pure(Pair { left: l, right: r }) } }
+  }
+  fn visit2(self: Self, f: T -> F B) -> F (Pair B) where F: Monad { self.visit(f) }
+  fn of_all(x: F T) -> F (Pair T) where F: Functor { x.fmap { v => Pair { left: v, right: v } } }
+}
+interface Traversable A for T _ {
+  fn traverse<F _, B>(self: T A, f: A -> F B) -> F (T B) where F: Monad
+  fn sequence_all<F _: Monad, B>(self: T A, f: A -> F B) -> F (T B) { self.traverse(f) }
+  fn count_in<F: Monad>(self: T A, zero: F i32) -> F i32 { self.traverse({ _ => zero }).then { _ => zero } }
+}
+impl Traversable A for Array {
+  fn traverse<F _, B>(self: Array A, f: A -> F B) -> F (Array B) where F: Monad {
+    out: F (Array B) := F.pure([])
+    for x in self { out = out.then { done => f(x).then { y => F.pure(done.concat([y])) } } }
+    out
+  }
+}
+impl Traversable A for Pair {
+  fn traverse(self: Pair A, f: A -> F B) -> F (Pair B) where F: Monad { self.visit(f) }
+}
+fn half(n: i32) -> Maybe i32 { if n % 2 == 0 { Some { value: n // 2 } } else { Nothing } }
+fn show(m: Maybe T) -> String where T: Display { m match { case Some { value } => `Some ${value}`, case Nothing => "Nothing" } }
+fn all_half(x: T i32) -> Maybe (T i32) where T: Traversable { x.traverse(half) }
+fn run_all(x: T A, f: A -> F B) -> F (T B) where T: Traversable, F: Monad { x.traverse(f) }
+
+fn main() -> void {
+  print(show([2, 4].traverse(half)))
+  print(show([2, 3].traverse(half)))
+  print([1, 2].traverse { n => [n, n * 10] })
+  Pair { left: 2, right: 4 }.visit(half) match { case Some { value } => print(value.right), case Nothing => print("no") }
+  Pair { left: 2, right: 4 }.visit2({ n => [n, n + 1] }).each { p => print(`${p.left} ${p.right}`) }
+  print(Pair.of_all([1, 2]).map { p => p.left })
+  print(show([2, 4].sequence_all(half)))
+  zero: Maybe i32 := Some { value: 0 }
+  print(show([2, 4].count_in(zero)))
+  print(show(Traversable.traverse([6], half)))
+  print(show(all_half([8])))
+  all_half(Pair { left: 2, right: 4 }) match { case Some { value } => print(value.left), case Nothing => print("no") }
+  print(show(run_all([8], half)))
+  print(run_all([8], { n => [n] }))
+  print([1].traverse<Array, i32> { n => [n, n] })
+}

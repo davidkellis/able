@@ -1,0 +1,57 @@
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+interface Monad A for M _ : Functor A {
+  fn pure(value: A) -> M A
+  fn then<B>(self: M A, f: A -> M B) -> M B
+}
+struct Some T { value: T }
+struct Nothing
+union Maybe T = Some T | Nothing
+impl Functor A for Maybe {
+  fn fmap<B>(self: Maybe A, f: A -> B) -> Maybe B { self match { case Some { value } => Some { value: f(value) }, case Nothing => Nothing } }
+}
+impl Monad A for Maybe {
+  fn pure(value: A) -> Maybe A { Some { value } }
+  fn then<B>(self: Maybe A, f: A -> Maybe B) -> Maybe B { self match { case Some { value } => f(value), case Nothing => Nothing } }
+}
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+impl Monad A for Array {
+  fn pure(value: A) -> Array A { [value] }
+  fn then<B>(self: Array A, f: A -> Array B) -> Array B { self.flat_map(f) }
+}
+struct Pair T { left: T, right: T }
+methods Pair T {
+  fn visit<F _, B>(self: Self, f: T -> F B) -> F (Pair B) where F: Monad {
+    f(self.left).then { l => f(self.right).then { r => F.pure(Pair { left: l, right: r }) } }
+  }
+  fn visit2(self: Self, f: T -> F B) -> F (Pair B) where F: Monad { self.visit(f) }
+  fn of_all(x: F T) -> F (Pair T) where F: Functor { x.fmap { v => Pair { left: v, right: v } } }
+}
+interface Traversable A for T _ {
+  fn traverse<F _, B>(self: T A, f: A -> F B) -> F (T B) where F: Monad
+  fn sequence_all<F _: Monad, B>(self: T A, f: A -> F B) -> F (T B) { self.traverse(f) }
+  fn count_in<F: Monad>(self: T A, zero: F i32) -> F i32 { self.traverse({ _ => zero }).then { _ => zero } }
+}
+impl Traversable A for Array {
+  fn traverse<F _, B>(self: Array A, f: A -> F B) -> F (Array B) where F: Monad {
+    out: F (Array B) := F.pure([])
+    for x in self { out = out.then { done => f(x).then { y => F.pure(done.concat([y])) } } }
+    out
+  }
+}
+impl Traversable A for Pair {
+  fn traverse(self: Pair A, f: A -> F B) -> F (Pair B) where F: Monad { self.visit(f) }
+}
+fn use(x: Traversable i32) -> i32 { y := x.traverse { n => [n] }
+  3 }
+fn plain(x: T i32) -> i32 { x.traverse { n => [n] }
+  3 }
+interface Bad A for T _ { fn go<F _, B>(self: T A, f: A -> F B) -> F (T B) where F: Monad }
+impl Bad A for Array { fn go<F, B>(self: Array A, f: A -> F) -> F { f(self[0]!!) } }
+impl Bad A for Pair { fn go<F _, B>(self: Pair A, f: A -> F B) -> F (Pair B) { f(self.left).then { l => F.pure(Pair { left: l, right: l }) } } }
+struct Leaf { n: i32 }
+fn main() -> void {
+  [1].traverse { n => n }
+  [1].traverse { n => Leaf { n } }
+  [1].traverse { n => Pair { left: n, right: n } }
+}

@@ -22,6 +22,7 @@ type selfConstructor struct {
 	arity     int
 	named     []*interfaceImplTemplate // chosen by `using` (constructor_using.go)
 	bounds    []constructorBound       // of a constructor parameter
+	designate func(valType) valType    // by the `using` declarations of the call that is being bound
 	scope     *constructorScope        // of a constructor parameter whose caller sees other implementations
 }
 

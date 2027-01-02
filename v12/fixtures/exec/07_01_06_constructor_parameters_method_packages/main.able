@@ -1,0 +1,21 @@
+import able.std
+import pm.lib.{Functor, Monad, Traversable, Runner}
+struct Box T { value: T }
+private impl Functor A for Box { fn fmap<B>(self: Box A, f: A -> B) -> Box B { Box { value: f(self.value) } } }
+private impl Monad A for Box {
+  fn pure(value: A) -> Box A { Box { value } }
+  fn then<B>(self: Box A, f: A -> Box B) -> Box B { f(self.value) }
+}
+private impl Traversable A for Box {
+  fn traverse<F _, B>(self: Box A, f: A -> F B) -> F (Box B) where F: Monad { f(self.value).fmap { b => Box { value: b } } }
+}
+fn all(x: T i32, f: i32 -> F i32) -> F (T i32) where T: Traversable, F: Monad { x.traverse(f) }
+fn main() -> void {
+  print([1, 2].traverse({ n => Box { value: n + 1 } }).value)
+  print([1, 2].sequence_all({ n => Box { value: n + 1 } }).value)
+  print(Runner { add: 3 }.go(Box { value: 1 }).value)
+  b: Box i32 := Runner.wrap(4)
+  print(b.value)
+  print(all(Box { value: 5 }, { n => Box { value: n } }).value.value)
+  print(all([5], { n => Box { value: n } }).value)
+}

@@ -32,7 +32,13 @@ func (g *gen) designateMethodBinding(binding *methodCallBinding) {
 	}
 	for _, bound := range []map[string]valType{binding.owner, binding.bound} {
 		for name, value := range bound {
-			if name != "Self" {
+			if value.kind == kindConstructor {
+				constructor := *value.constructor
+				site := g.staticSite
+				constructor.designate = func(value valType) valType { return g.designatedValue(site, value) }
+				value.constructor = &constructor
+				bound[name] = value
+			} else if name != "Self" {
 				bound[name] = g.designatedValue(g.staticSite, value)
 			}
 		}
@@ -111,6 +117,13 @@ func (g *gen) specializeMethodTarget(m *methodTarget, binding *methodCallBinding
 		if !shadowed[name] {
 			bound[name] = typ
 		}
+	}
+	constructors := &constructorCall{
+		params: m.fn.GenericParams, signature: ast.SignatureTypes(m.fn.Params, m.fn.ReturnType), structs: structs, ifaces: ifaces,
+		caller: caller, site: m.site, evidence: bodyEvidence, selections: selections,
+	}
+	if err := constructors.scopeConstructors(bound); err != nil {
+		return nil, err
 	}
 	bound, err = bindMethodScopeRequirements(m.fn.GenericParams, m.fn.WhereClause, bound, structs, ifaces, caller, selections)
 	if err != nil {

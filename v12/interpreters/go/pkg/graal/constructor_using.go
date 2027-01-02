@@ -28,7 +28,12 @@ type constructorCall struct {
 // selectNamed finds the named implementations that the call chooses for the
 // constructor's bounds, and keeps of those it came with what the bounds use.
 func (call *constructorCall) selectNamed(name string, constructor *selfConstructor, bound map[string]valType) error {
-	if len(constructor.named) == 0 && len(call.selections) == 0 && call.designateType == nil || len(constructor.bounds) == 0 {
+	designate := call.designateType
+	if designate == nil {
+		designate = constructor.designate
+	}
+	constructor.designate = nil
+	if len(constructor.named) == 0 && len(call.selections) == 0 && designate == nil || len(constructor.bounds) == 0 {
 		return nil
 	}
 	open := call.appliedOpenPlaces(name, constructor.arity, bound)
@@ -39,16 +44,12 @@ func (call *constructorCall) selectNamed(name string, constructor *selfConstruct
 	previous := activeGlobals
 	activeGlobals = call.caller
 	defer func() { activeGlobals = previous }()
-	if call.designateType != nil {
-		value = call.designateType(value)
+	if designate != nil {
+		value = designate(value)
 	}
-	var classes []string
-	for _, bound := range constructor.bounds {
-		iface, err := instantiateInterface("", bound.iface, slices.Concat(bound.args, open), call.structs, call.ifaces)
-		if err != nil {
-			return err
-		}
-		classes = append(classes, iface.className)
+	classes, err := call.boundClasses(constructor, open)
+	if err != nil {
+		return err
 	}
 	if len(call.selections) != 0 {
 		// The bases are proved by what proves the bound itself.
@@ -66,6 +67,45 @@ func (call *constructorCall) selectNamed(name string, constructor *selfConstruct
 		}
 	}
 	return nil
+}
+
+// proveLoadedBounds reports a constructor without an implementation that a
+// bound asks for, in code loaded at run time: no checker has seen the call.
+func (call *constructorCall) proveLoadedBounds(name string, constructor *selfConstructor, bound map[string]valType) error {
+	if call.caller == nil || call.caller.home == nil || !call.caller.home.dynamicSource {
+		return nil
+	}
+	open := call.appliedOpenPlaces(name, constructor.arity, bound)
+	value, err := constructor.apply(open, call.structs, call.ifaces)
+	if err != nil {
+		return err
+	}
+	classes, err := call.boundClasses(constructor, open)
+	if err != nil {
+		return err
+	}
+	previous := activeGlobals
+	activeGlobals = call.caller
+	defer func() { activeGlobals = previous }()
+	for i, class := range classes {
+		if !typeImplementsClass(value, class, call.structs) {
+			return fmt.Errorf("%s: %s does not implement %s", name, value, constructor.bounds[i].iface.name)
+		}
+	}
+	return nil
+}
+
+// boundClasses are the interfaces of the bounds for one application.
+func (call *constructorCall) boundClasses(constructor *selfConstructor, open []valType) ([]string, error) {
+	var classes []string
+	for _, bound := range constructor.bounds {
+		iface, err := instantiateInterface("", bound.iface, slices.Concat(bound.args, open), call.structs, call.ifaces)
+		if err != nil {
+			return nil, err
+		}
+		classes = append(classes, iface.className)
+	}
+	return classes, nil
 }
 
 // appliedOpenPlaces are the types of an application of the parameter in the
