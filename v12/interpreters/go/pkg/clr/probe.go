@@ -3,9 +3,11 @@ package clr
 import "strconv"
 
 // An array that no loop keeps (plan.go) is looked at where it is used. The
-// test of an index and the use behind it look once, so that the use needs no
-// test of its own: between the two nothing can happen, and another task that
-// gives the array other storage does not change what was looked at.
+// test of an index and the use behind it look once: the test compares with the
+// size, the use with the length of the storage it took then. Between the two
+// nothing can happen, and another task that gives the array other storage does
+// not change what was looked at. Two comparisons that the processor guesses
+// cost less than finding the smaller of the two numbers first.
 
 // probes finds the uses of arrays that stand directly behind the test of their
 // index, with that test.
@@ -45,12 +47,13 @@ func (b *Body) onlyLoads(from, to int) bool {
 }
 
 // lookOnce takes the storage and the size of an array for the test at k and the use
-// behind it. It returns the size, as a number of a kind.
+// behind it. It returns the size, as a number of a kind. The storage may be
+// shorter if another task changes the array.
 func (e *emitter) lookOnce(k int, typ string, array item, kind string) item {
 	e.push(array, typ)
 	e.putLocal("ldloca", "count", "i4")
-	e.callRuntime(typ, "known", true, []string{typ, "&i4"})
-	e.putLocal("stloc", probeKey(k), "&"+element(typ))
+	e.callRuntime(typ, "storage", true, []string{typ, "&i4"})
+	e.putLocal("stloc", probeKey(k), "[]"+element(typ))
 	e.putLocal("ldloc", "count", "i4")
 	if kind == "i8" {
 		e.put("conv.u8", "")

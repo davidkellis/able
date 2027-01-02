@@ -64,7 +64,7 @@ namespace able.net {
     public sealed class Array<T> : able.prog.Comparable {
         bool able.prog.Comparable.same(object other) => other is Array<T> o && able.prog.ArrayEquality.items(data, size, o.data, o.size);
         public T[] data; public int size;
-        public Array(int size) { data = new T[size]; this.size = size; }
+        public Array(int size) { data = size == 0 ? [] : new T[size]; this.size = size; }
         [Effect("keeps 1")] public Array(T[] items) { data = items; size = items.Length; }
 
         /** The place of the first item, and how many a loop may use from there. */
@@ -81,6 +81,14 @@ namespace able.net {
             size = Math.Min(array.size, d.Length);
             return ref MemoryMarshal.GetArrayDataReference(d);
         }
+
+        /** What a test of an index looks at, and the access behind it (probe.go). */
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static T[] storage(Array<T> array, out int size) { size = array.size; return array.data; }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static ref T place(T[] d, int i) { if ((uint)i >= (uint)d.Length) gone(); return ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(d), (nint)(uint)i); }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static ref T place(T[] d, long i) { if ((ulong)i >= (ulong)(uint)d.Length) gone(); return ref item(d, i); }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         static bool inside(T[] d, int size, int i) => (uint)i < (uint)size && (uint)i < (uint)d.Length;
@@ -140,8 +148,10 @@ namespace able.net {
         [MethodImpl(MethodImplOptions.NoInlining)]
         void grow(T v) {
             int n = size;
-            Array.Resize(ref data, able.prog.Limits.arrayRoom((long)data.Length + 1, data.Length));
-            data[n] = v; size = n + 1;
+            var d = data;
+            var to = new T[able.prog.Limits.arrayRoom((long)d.Length + 1, d.Length)];
+            if (d.Length > 0) Array.Copy(d, to, d.Length);
+            to[n] = v; data = to; size = n + 1;
         }
         [Effect("resizes 0 stores 0")] public Option<T> pop() {
             var d = data; int n = size - 1;

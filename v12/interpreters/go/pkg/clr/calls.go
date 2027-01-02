@@ -433,6 +433,12 @@ func (e *emitter) arrayOperation(k int, in *Insn, args []item) {
 		w.wide = true
 	}
 	place := func() {
+		if w == nil {
+			e.putLocal("ldloc", data, "[]"+elem)
+			e.push(index, "")
+			e.callRuntime(typ, "place", true, []string{"[]" + elem, kind})
+			return
+		}
 		e.putLocal("ldloc", data, "&"+elem)
 		e.push(index, "")
 		e.put("conv.u", "")
