@@ -1,8 +1,6 @@
 package driver
 
 import (
-	"crypto/sha256"
-	"os"
 	"reflect"
 	"slices"
 )
@@ -61,8 +59,7 @@ func (m *Module) unchanged(loc *packageLocation) bool {
 		if at < 0 {
 			return false
 		}
-		source, err := os.ReadFile(path)
-		if err != nil || int64(len(source)) != m.read[at].Bytes || sha256.Sum256(source) != m.read[at].SHA256 {
+		if !hasContent(path, m.read[at]) {
 			return false
 		}
 	}

@@ -179,7 +179,7 @@ func isSourceFile(path string, includeTests bool) bool {
 
 // sourceFilePackage names the package of a file, reading its header.
 func sourceFilePackage(rootDir, rootPackage, path string, kind RootKind) (string, error) {
-	declared, err := scanPackageDeclaration(path)
+	declared, err := declaredPackage(path)
 	if err != nil {
 		return "", err
 	}

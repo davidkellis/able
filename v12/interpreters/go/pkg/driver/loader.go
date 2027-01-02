@@ -52,6 +52,9 @@ type Module struct {
 	// Library says the package comes from the installed library.
 	Library bool
 
+	// NoReplace says that the compiler has found no replace statement in it.
+	NoReplace bool
+
 	place    *packagePlace // where the loader found it
 	read     []SourceFileSnapshot
 	expanded bool // by ExpandDerivedImplementations
