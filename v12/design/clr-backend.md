@@ -1,8 +1,8 @@
 # Able on .NET (CLR)
 
 Status: **a trial since 2026-12-31**, on the branch `dotnet`, in parallel
-with the JVM work (maintainer, 2026-12-31). Stages 1 to 3 are measured ("The trial", "The
-suite" and "Speed" below): warm 1.15 times the JVM version's cycles, 1.27 times its time. This document holds what was found and how to build
+with the JVM work (maintainer, 2026-12-31). **Paused on 2027-01-01** after stage 4: warm 0.99 times the JVM
+version's cycles and 1.02 times its time ("Parity", with the state and how to go on). This document holds what was found and how to build
 the .NET target. Measurements and their conditions:
 `v12/clr/ceiling/RESULTS.md`; the C# programs behind them are beside it.
 
@@ -217,6 +217,120 @@ What remains above 1.3, and the floor as far as known:
   about eight runs it is faster than in the table. C# by hand is at 0.73.
 - **monte_carlo_pi, k_nucleotide:** not isolated. C# by hand for k_nucleotide is at 1.03.
 
+## Parity (stage 4, January 2027)
+
+Goal: no slower than the JVM version on average, warm, in cycles and by the clock. The JVM side is GraalVM CE 25.6.5.1;
+"before" is the end of stage 3, measured again beside it.
+
+| | warm, before | warm | spread, % | by the clock, before | by the clock | spread, % | whole process | by the clock |
+|---|---|---|---|---|---|---|---|---|
+| channel_rollup | 0.79 | 0.68 | 11 / 10 | 1.29 | 0.92 | 20 / 12 | 0.65 | 0.90 |
+| pidigits | 1.13 | 0.81 | 1 / 2 | 1.16 | 0.84 | 11 / 10 | 0.67 | 1.08 |
+| fib | 0.85 | 0.83 | 0 / 3 | 0.83 | 0.77 | 12 / 12 | 0.85 | 0.92 |
+| fasta_generation | 1.34 | 0.89 | 3 / 1 | 1.43 | 1.00 | 9 / 3 | 0.61 | 0.77 |
+| quicksort | 0.91 | 0.90 | 2 / 1 | 0.95 | 0.90 | 6 / 7 | 0.69 | 0.84 |
+| monte_carlo_pi | 1.32 | 0.94 | 0 / 1 | 1.33 | 0.93 | 2 / 8 | 0.86 | 0.98 |
+| future_pipeline | 1.74 | 0.96 | 6 / 8 | 1.75 | 1.08 | 5 / 5 | 1.23 | 1.23 |
+| reverse_complement | 1.14 | 0.97 | 3 / 1 | 1.18 | 1.01 | 5 / 6 | 0.56 | 0.77 |
+| mandelbrot | 0.99 | 0.99 | 1 / 0 | 1.01 | 1.00 | 2 / 2 | 0.91 | 1.03 |
+| k_nucleotide | 1.35 | 0.99 | 7 / 3 | 1.40 | 1.02 | 5 / 6 | 0.63 | 0.93 |
+| matrixmultiply | 1.01 | 0.99 | 0 / 0 | 1.07 | 0.98 | 8 / 5 | 0.74 | 0.82 |
+| distance_field | 1.00 | 1.00 | 0 / 0 | 0.99 | 0.97 | 3 / 3 | 0.86 | 0.93 |
+| nbody | 1.10 | 1.03 | 2 / 2 | 1.09 | 0.96 | 10 / 8 | 0.93 | 0.96 |
+| unicode_scalar_pipeline | 1.50 | 1.08 | 0 / 1 | 1.57 | 1.17 | 6 / 12 | 0.72 | 0.95 |
+| sudoku | 1.60 | 1.22 | 6 / 3 | 1.59 | 1.13 | 7 / 13 | 1.17 | 1.21 |
+| word_frequency | 1.31 | 1.23 | 20 / 3 | 1.31 | 1.14 | 17 / 5 | 0.55 | 0.90 |
+| binarytrees | 2.18 | 1.74 | 5 / 10 | 3.58 | 1.92 | 11 / 10 | 1.83 | 1.89 |
+| **geometric mean** | **1.21** | **0.99** | | **1.30** | **1.02** | | 0.81 | 0.98 |
+
+Measured on 2027-01-01, 22:15 to 22:54, with nothing else on the machine, all rows with the same code. Warm: medians of 7
+processes for fib, monte_carlo_pi, pidigits, unicode_scalar_pipeline, future_pipeline, channel_rollup and word_frequency, of 3
+for sudoku, of 5 for the others. Whole processes: 5, and 3 for binarytrees and sudoku; "before" their means were 0.95 and 1.18.
+The spread is (most - least) / median, of the JVM and of .NET. future_pipeline as a whole process varied by 50 % on .NET; an
+earlier measurement of the day gave 0.78. On a busy machine word_frequency is at 1.09, as the JVM then loses more.
+
+**Memory** at its most, three runs in a process: mostly a fifth to a third of the JVM's (pidigits 37 MB for 117,
+future_pipeline 38 for 262). More alike are quicksort (408 for 510), channel_rollup (1,676 for 2,482), binarytrees (898 for 1,198)
+and fasta_generation (227 for 233). **More than the JVM** take word_frequency (818 for 401) and reverse_complement (2,329 for 1,739).
+Sudoku was not measured.
+
+What was done, each measured by itself:
+
+- **Conditions, divisions, loops** (`flags.go`, `divide.go`, `rotate.go`, `twice.go`, `unroll.go`): a comparison is
+  used where it is made, remainders by a constant need no correction when the range is known, a loop tests at its end, and one
+  whose checks can all be made beforehand is written twice, without and with them.
+- **Ranges of numbers go through calls**, and package variables that never change are constants (`variables.go`).
+- **Channels:** a task that finds a channel empty gives its thread to one that waits; one that waits looks for a value
+  for a moment before it sleeps, unless others want the thread. Received numbers are not objects (`heard.go`).
+- **The collector:** the server collector with four heaps, not concurrent, in the program's `runtimeconfig.json`
+  (`toolchain.go`). It uses more memory than the workstation collector.
+- **Maps:** an entry has 24 bytes, the order of insertion stands beside it; the key stays in registers.
+- **Long numbers:** a multiplication does not wait for the carry of the word before (`mulx`, `Words.cs`).
+- **Loops that append** keep the storage and the size in variables (`fill.go`). Other arrays of the type, which
+  might be the same one, are looked at again only when the storage is replaced.
+- **Constructors** do not store zeros into new objects (`blank.go`).
+
+Tried and dropped, as nothing or too little came of it: huge pages; other spin lengths, single pauses; other settings of
+tiered compilation, `RetainVM`; the three other write barriers; generation 0 of other sizes (binarytrees and
+word_frequency no faster, sudoku slower with 1 MB); two heaps (binarytrees slower by the clock, half the memory); the
+collectors `libclrgc.so` and `libclrgcexp.so`; long numbers in blocks and with vectors.
+
+**Floors**, each from C# by hand with the same data and the same collector (sudoku against GraalVM CE 25.6.5.1, the
+others against the one before it):
+
+- **binarytrees:** C# by hand with the same 32 bytes for a node takes 1.44 times the JVM's cycles and 2.06 times its time. The
+  rest is the collector.
+- **sudoku:** C# with `List<List<int>>` takes 1.47 times the JVM's cycles, more than Able. With `int[][]`, which cannot
+  grow, 0.80: the size beside the storage costs the second look and test for each item. An `Array T` has to grow.
+- **nbody:** C# by hand is at 1.10. **word_frequency:** at 0.94, with more than 50 % between processes: the
+  table is larger than the cache that all cores share.
+- **unicode_scalar_pipeline:** one loop that decodes UTF-8. The JVM reads characters of 16 bits.
+
+**Cycles and time** differ mostly for these reasons: the processor runs at 3.3 to 4.5 GHz, depending on its neighbours;
+the kernel's time for fresh pages is not in the cycles (fasta_generation and reverse_complement: arrays of up to 254 MB);
+and while the collector works in binarytrees, the program waits for it.
+
+**Tests** of the last state of the code: `go test ./pkg/clr` passes, with the .NET SDK. Of 1,817 programs 1,111 do
+the same as on the JVM, 421 are refused and 279 do not pass the checker, on purpose. The rest: `06_08_string_size_limit`,
+base64 and binarytrees with their own large inputs run out of memory on either side in the sweep;
+`07_04_06_tail_calls_every_name` does on .NET alone; `07_04_06_tail_calls_split_methods` does not build within the limits;
+sudoku as an example hit the time limit once and passed in the sweep before. All 1,405 jars for the JVM
+are byte-identical to those of `e7b1483f`. Measured before the two last fixes, which change nothing there but a name in
+the table for .NET. The tests of `pkg/graal`, `cmd/able` and the library were started on this state; their results are not in yet.
+
+### State on 2027-01-01, when the work was paused
+
+**Commits.** Branch `dotnet` of this repository (the commit that holds this text; code: `f781d452`), with master
+`e7b1483f` merged. Branch `dotnet` of able-stdlib: `b829bc1`. That holds one commit of its own, `1e22049` "the host says
+what a String position counts". It is not on the library's main branch, and .NET needs it: without it `String.chars` is ten times
+slower there. **Open decision:** whether it goes to the main branch. The speed on the JVM stayed the same when it was measured in
+stage 3; that was with the GraalVM before 25.6.5.1.
+
+**Build and test.** `DOTNET_ROOT` has to name a .NET 11 SDK. `able build --target clr --bin OUT FILE.able`;
+`go test ./pkg/clr` (without `DOTNET_ROOT` the programs are skipped). Building from a checkout also needs `javac` and a C
+compiler.
+
+**Measure.** `v12/clr/trial/driver` runs a program several times in one process. The scripts of stage 4 are in
+`v12/clr/trial/tools`. They hold the paths of one machine (`/var/tmp/able-work/agents/net` on asusrog), so they are a
+record and a start, not tools for any place: `net.sh` copies the tree there and runs commands; `all17.sh` and `suite.py`
+build and compare the suite; `stepu.sh` is the check after each step; `pair.sh` compares two states with the JVM in turns, `final-end.sh`
+and `table.py` make the table above; `sweep.py` (`snapc.sh`) compares all programs; `zz.sh` translates one program
+locally for a look at the text for the writer. Change one thing at a time, in turns with the old state: the
+processor's speed and the shared cache vary more than most gains.
+
+**Not built.** 421 programs are refused with the reason: 359 load code at run time; the others use values of that
+machinery (`FieldValue`, `DynSemanticTypes`, `NominalFields`, about 30), the raw kernel channels (4), `able.term` and
+`able.process` (3), or `Math.pow`. `extern csharp` for users' own host functions has a name but no code. NativeAOT,
+Windows, macOS and ARM were not tried.
+
+**Known defects.** An endless recursion ends in .NET's own message. The test `endless` compares times and failed once
+on a machine with a load of 40. `binary_event_log` and `manifest_normalization` of the examples do not build.
+Large programs are refused where the JVM version is split.
+
+**Next**, if it goes on: (1) code loaded at run time, which is 85 % of
+what is refused; (2) `extern csharp`; (3) word_frequency: `set` after `get` computes the hash and looks the slot up again; (4) binarytrees only with a new collector
+of .NET: `ab.py` answers that in minutes.
+
 ## When to look at it again
 
 - Start-up, memory or small native programs become the main wish **and** a native
@@ -388,7 +502,8 @@ as deep as in `main`.
 - **Text:** shortest float digits are right but the format differs from Able's
   (`5E-324`). NFC needs the ICU library or our own tables.
 - **Collector:** measured with the workstation collector, concurrent collection off. For
-  binarytrees a 256 MB nursery (27.1 against 35.7) or the server collector (28.6) helps.
+  binarytrees a 256 MB nursery (27.1 against 35.7) or the server collector (28.6) helps. Since stage 4
+  programs use the server collector ("Parity").
 - **ReadyToRun** for the program itself does not pay: long loops stay in weaker code.
 
 ### Stages, each with a way out

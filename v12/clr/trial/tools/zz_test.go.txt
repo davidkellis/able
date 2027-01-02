@@ -1,0 +1,24 @@
+package clr
+
+import (
+	"fmt"
+	"os"
+	"testing"
+)
+
+func TestZZ(t *testing.T) {
+	if os.Getenv("ZZ") == "" {
+		t.Skip()
+	}
+	text, _ := os.ReadFile("/tmp/claude-1000/s/468052076464/scratchpad/manifest")
+	m, err := ReadManifest(string(text))
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := Translate(lower(t, os.Getenv("ZZ")), m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile("/tmp/claude-1000/s/468052076464/scratchpad/zz.cil", out, 0o644)
+	fmt.Println(len(out))
+}

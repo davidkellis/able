@@ -1,0 +1,2 @@
+# net.sh 'commands': sync the worktree and run them on asusrog with the .NET SDK
+/var/tmp/able-work/scripts/asus_agent.sh net /var/tmp/able-work/claude/complete/wt/net/able --stdlib /var/tmp/able-work/claude/complete/wt/net/able-stdlib -- "export DOTNET_ROOT=/var/tmp/able-work/dotnet DOTNET_CLI_TELEMETRY_OPTOUT=1 XDG_CACHE_HOME=/var/tmp/able-work/agents/net/cache; N=/var/tmp/able-work/agents/net; go build -o \$N/bin/able ./cmd/able || exit 1; cd \$N/tmp; $1"
