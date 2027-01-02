@@ -46,7 +46,7 @@ var dynamicDeclarationContext *struct {
 
 func dynamicNominalOrigin(file string, node ast.Node) string {
 	context := dynamicDeclarationContext
-	if context == nil || file != context.file && sourceOrigins[node] != context.file {
+	if context == nil || file != context.file && originOf(node) != context.file {
 		return ""
 	}
 	return context.origins[dynamicDeclarationKey(node)]

@@ -64,6 +64,7 @@ func Serve(in io.Reader, out io.Writer) int {
 		return 1
 	}
 	parser.KeepModules(keptModuleSource)
+	keepsLibraries = true
 	var busy atomic.Bool
 	requests := make(chan compileRequest)
 	ended := make(chan error, 1)
@@ -99,6 +100,7 @@ func Serve(in io.Reader, out io.Writer) int {
 			if _, err := out.Write(append(answer, output...)); err != nil {
 				return 1
 			}
+			releaseUnit()
 			forgetCompilation()
 			releaseCompilerMemory()
 		}

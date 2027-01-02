@@ -103,7 +103,14 @@ func dynamicCodeContext(state dynamicDeclarationState) ([]byte, error) {
 		ignored[dynamicDeclarationContext.file] = true
 	}
 	dependencies := map[string]string{}
+	origins := map[string]bool{}
+	for _, path := range libraryOriginFiles {
+		origins[path] = true
+	}
 	for _, path := range sourceOrigins {
+		origins[path] = true
+	}
+	for path := range origins {
 		if ignored[path] || path == "" {
 			continue
 		}

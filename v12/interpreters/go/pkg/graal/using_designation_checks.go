@@ -14,7 +14,7 @@ func checkDesignations(source string, aliases map[string]*pkgScope, structs map[
 		if len(region.names) == 0 {
 			continue
 		}
-		file := sourceOrigins[region.names[0]]
+		file := originOf(region.names[0])
 		if file == "" {
 			file = source
 		}

@@ -25,7 +25,7 @@ func polymorphicDeclarations(scope *pkgScope) []polymorphicDeclaration {
 			for _, fn := range methods.Definitions {
 				origin := polymorphicDeclarationOrigin(scope, root)
 				file := sourceFile(root, scope.full)
-				if context := dynamicDeclarationContext; context != nil && (file == context.file || sourceOrigins[root] == context.file) {
+				if context := dynamicDeclarationContext; context != nil && (file == context.file || originOf(root) == context.file) {
 					if retained := context.origins[key+":"+fn.ID.Name]; retained != "" {
 						origin = retained
 					}

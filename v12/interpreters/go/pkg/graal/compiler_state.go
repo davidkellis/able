@@ -57,7 +57,7 @@ func init() {
 		&splitSerial, &assignedLocals, &splitRounds, &roundJumps, &methodTargets, &methodTargetNames, &callableKeys, &visibleMethods, &methodValues, &namedGenericValues, &nominalViews, &breakResults,
 		&openArraysNeeded, &openArraysShared, &arrayViewsRead, &valueErrorImpls, &openTextPrepared, &allFunctionSpecs, &checkerSpoke, &checkedPackages, &recursiveBodies,
 		&sourceDirectory, &scopedProgram, &incomingScopedProgram, &scopedCallsNeeded, &semanticProjectionClasses,
-		&compoundOperands, &sourceSites, &partSites, &packageReach, &placeholderFree, &siteNodes, &sourceSiteIDs, &sourceOrigins, &inlineSourceOrigins, &specViews,
+		&compoundOperands, &sourceSites, &partSites, &packageReach, &placeholderFree, &siteNodes, &sourceSiteIDs, &sourceOrigins, &libraryOrigins, &libraryOriginFiles, &inlineSourceOrigins, &specViews,
 		&callingLambdas, &testAudit, &compilerIncludeTests, &definitionValues, &definitionKinds, &definitionTypes,
 		&allUnions, &allStructs, &bodyEvidence, &captureBoundCache, &captureCombos, &captureRoutes, &implCaptureFns,
 		&pendingImplRoutes, &designationRegionOf, &releaseRootOnce, &releaseRoot, &releaseRootError,

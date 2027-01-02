@@ -73,7 +73,7 @@ func dynamicGlobalModule(file string, module *ast.Module) bool {
 		return true
 	}
 	for _, node := range module.Body {
-		if compilingDynamicGlobals.files[filepath.Clean(sourceOrigins[node])] {
+		if compilingDynamicGlobals.files[filepath.Clean(originOf(node))] {
 			return true
 		}
 	}

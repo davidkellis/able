@@ -36,7 +36,7 @@ func noteDesignationRegions(module *ast.Module) []*designationScope {
 			body = append(body, statement)
 			continue
 		}
-		file := sourceOrigins[decl]
+		file := originOf(decl)
 		scope := byFile[file]
 		if scope == nil {
 			scope = &designationScope{}
@@ -47,7 +47,7 @@ func noteDesignationRegions(module *ast.Module) []*designationScope {
 	}
 	module.Body = body
 	for _, statement := range module.Body {
-		scopes = append(scopes, markDesignationRegion(statement, byFile[sourceOrigins[statement]])...)
+		scopes = append(scopes, markDesignationRegion(statement, byFile[originOf(statement)])...)
 	}
 	return scopes
 }

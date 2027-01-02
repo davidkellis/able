@@ -71,41 +71,39 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 	setLibraryHashes(program)
 	setPackageSources(program)
 	sourcePlan := planProgramDeadCode(program, dynamicSource...)
-	origins := 0
-	for _, mod := range program.Modules {
-		if mod != nil {
-			origins += len(mod.NodeOrigins)
-		}
-	}
-	if len(sourceOrigins) == 0 {
-		sourceOrigins = make(map[ast.Node]string, origins)
-	}
-	var order []*pkgScope
-	for _, mod := range driver.KernelFirst(program.Modules) {
-		if mod == nil || mod.AST == nil {
-			continue
-		}
-		for node, path := range mod.NodeOrigins {
-			sourceOrigins[node] = path
-		}
-		desugarSyntax(mod.AST)
-		if err := hoistBlockImports(mod.AST, units); err != nil {
-			return nil, fmt.Errorf("%s: %w", mod.Package, err)
-		}
-		prefix := ""
-		if mod.Package != program.Entry.Package {
-			prefix = packageNominalPrefix(mod.Package)
-			if context := compilingDynamicGlobals; context != nil && mod.Package == context.program {
+	modules := slices.DeleteFunc(slices.Clone(driver.KernelFirst(program.Modules)), func(mod *driver.Module) bool { return mod == nil || mod.AST == nil })
+	if context := compilingDynamicGlobals; context != nil && context.program != program.Entry.Package {
+		for _, mod := range modules {
+			if mod.Package == context.program {
 				noteNominalPrefixes(mod, "")
 			}
 		}
-		scope, err := compilePackage(mod.Package, mod.AST, prefix, units, runtimeSourceFlag(dynamicSource) && mod.Package == program.Entry.Package)
+	}
+	var order []*pkgScope
+	imported, ahead := importedModules(program)
+	if ahead && runtimeSourceFlag(dynamicSource) && len(incomingScopedProgram) == 0 {
+		lowered, err := lowerImportedPackages(imported)
 		if err != nil {
 			return nil, err
 		}
-		scope.dynamicSource = runtimeSourceFlag(dynamicSource) && mod.Package == program.Entry.Package
-		units[mod.Package] = scope
-		setReplacementHomes(scope)
+		units, order, libraryOriginFiles = lowered.units, lowered.order, lowered.origins
+		modules = modules[len(imported):]
+	} else if len(sourceOrigins) == 0 {
+		origins := 0
+		for _, mod := range modules {
+			origins += len(mod.NodeOrigins)
+		}
+		sourceOrigins = make(map[ast.Node]string, origins)
+	}
+	for _, mod := range modules {
+		prefix := ""
+		if mod.Package != program.Entry.Package {
+			prefix = packageNominalPrefix(mod.Package)
+		}
+		scope, err := lowerModule(mod, prefix, units, runtimeSourceFlag(dynamicSource) && mod.Package == program.Entry.Package)
+		if err != nil {
+			return nil, err
+		}
 		order = append(order, scope)
 	}
 	entry := units[program.Entry.Package]
@@ -151,6 +149,25 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		return body, err
 	}
 	return withJarMetadata(body, compiledPackagesPath, []byte(strings.Join(sortedKeys(units), "\n")))
+}
+
+// lowerModule lowers the declarations of a module that is not in units yet.
+func lowerModule(mod *driver.Module, prefix string, units map[string]*pkgScope, dynamic bool) (*pkgScope, error) {
+	for node, path := range mod.NodeOrigins {
+		sourceOrigins[node] = path
+	}
+	desugarSyntax(mod.AST)
+	if err := hoistBlockImports(mod.AST, units); err != nil {
+		return nil, fmt.Errorf("%s: %w", mod.Package, err)
+	}
+	scope, err := compilePackage(mod.Package, mod.AST, prefix, units, dynamic)
+	if err != nil {
+		return nil, err
+	}
+	scope.dynamicSource = dynamic
+	units[mod.Package] = scope
+	setReplacementHomes(scope)
+	return scope, nil
 }
 
 // compiledPackagesPath lists the packages of a program. They cannot be taken

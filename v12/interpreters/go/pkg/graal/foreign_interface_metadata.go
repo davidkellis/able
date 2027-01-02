@@ -17,7 +17,7 @@ func foreignNominalDeclaration(filename string, declaration ast.Node) string {
 	if origin := dynamicNominalOrigin(filename, declaration); origin != "" {
 		return origin
 	}
-	if origin := sourceOrigins[declaration]; origin != "" {
+	if origin := originOf(declaration); origin != "" {
 		return declarationPath(origin)
 	}
 	return declarationPath(filename)

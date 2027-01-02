@@ -17,10 +17,24 @@ type sourcePosition struct{ pc, site int }
 var sourceSites []string
 var sourceSiteIDs map[string]int
 var sourceOrigins map[ast.Node]string
+
+// libraryOrigins has the files of the nodes of packages that were lowered
+// before a unit of loaded code (kept_library.go); sourceOrigins then has those
+// of the unit alone. libraryOriginFiles lists its files.
+var libraryOrigins map[ast.Node]string
+var libraryOriginFiles []string
+
+func originOf(node ast.Node) string {
+	if path := sourceOrigins[node]; path != "" {
+		return path
+	}
+	return libraryOrigins[node]
+}
+
 var inlineSourceOrigins map[ast.Node][]ast.Node
 
 func sourceFile(node ast.Node, fallback string) string {
-	if path := sourceOrigins[node]; path != "" {
+	if path := originOf(node); path != "" {
 		fallback = path
 	}
 	written, known := writtenSourceFiles[fallback]

@@ -95,10 +95,10 @@ func (g *gen) emitTestFileEntry(stmts []ast.Statement, index int) {
 	if testAudit == nil || testAudit.enter == nil || g.fn.home == nil || g.fn.home.types.globals == nil || g.fn.fn != g.fn.home.types.globals.init {
 		return
 	}
-	file := testAudit.files[filepath.Clean(sourceOrigins[stmts[index]])]
+	file := testAudit.files[filepath.Clean(originOf(stmts[index]))]
 	previous := ""
 	if index > 0 {
-		previous = testAudit.files[filepath.Clean(sourceOrigins[stmts[index-1]])]
+		previous = testAudit.files[filepath.Clean(originOf(stmts[index-1]))]
 	}
 	if file == previous {
 		return
