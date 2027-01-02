@@ -22,7 +22,7 @@ func (c *Checker) constrainLocalLambdaArgument(
 		return nil, nil, false
 	}
 	binding, ok := env.lookupLocalLambda(identifier.Name)
-	if !ok || binding == nil {
+	if !ok || binding == nil || c.keepsLoadedTypes(binding.expression, c.context) {
 		return nil, nil, false
 	}
 	diags, constrained := c.constrainLocalLambdaBinding(identifier.Name, binding, expected, identifier)
@@ -40,7 +40,7 @@ func (c *Checker) inferLocalLambdaInvocation(
 		return nil, nil, false
 	}
 	binding, ok := env.lookupLocalLambda(identifier.Name)
-	if !ok || binding == nil || binding.expression == nil ||
+	if !ok || binding == nil || binding.expression == nil || c.keepsLoadedTypes(binding.expression, c.context) ||
 		len(arguments) != len(binding.expression.Params) ||
 		len(argumentTypes) != len(binding.expression.Params) {
 		return nil, nil, false

@@ -35,6 +35,11 @@ func inferLambdaParameters(file string, module *ast.Module) error {
 	checker.CheckWithoutImports(func(name string) bool {
 		return kernelLoadNames[name] || activeGlobals != nil && activeGlobals.home != nil && activeGlobals.home.names(name)
 	})
+	if plainEvaluation {
+		if entry := evaluationEntry(module); entry != nil {
+			checker.EvaluatesExpressions(module, typechecker.EvaluatedStatements(entry.Body.Body))
+		}
+	}
 	diags, err := checker.CheckModule(module)
 	if err != nil {
 		return fmt.Errorf("%s: callable inference: %w", file, err)

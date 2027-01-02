@@ -63,7 +63,7 @@ func newLaterTypes() *laterTypes {
 // noteLater notes that parameter index of source takes a value of type typ. arg
 // is the value, or nil.
 func (c *Checker) noteLater(source openSource, index int, typ Type, arg ast.Expression) {
-	if c.later == nil || c.tentative || c.untyped != nil && c.untyped.trial {
+	if c.later == nil || c.tentative || c.untyped != nil && c.untyped.trial || c.keepsLoadedTypes(source.node, source.context) {
 		return
 	}
 	if c.oneCallsBody && c.boundParams == nil && typeMentionsParameters(typ, map[string]bool{anyParameter: true}) {

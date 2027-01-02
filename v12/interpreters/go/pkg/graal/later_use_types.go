@@ -99,7 +99,9 @@ func checkLaterUseOnDemand(path string, searchPaths []driver.SearchPath, runtime
 		if err != nil {
 			return typechecker.CheckResult{}, err
 		}
-		result, err := typechecker.NewProgramChecker().Check(program)
+		checker := typechecker.NewProgramChecker()
+		checker.EvaluatesEntry = plainEvaluation
+		result, err := checker.Check(program)
 		if err == nil && runtimeSource {
 			keepLibraryFacts(program, result)
 		}

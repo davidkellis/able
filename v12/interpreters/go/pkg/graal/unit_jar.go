@@ -510,6 +510,11 @@ func (u *unitBuild) write(name string) ([]byte, error) {
 		sort.Strings(missing)
 		return nil, &linkedClassError{"no library function " + strings.Join(missing, ", ")}
 	}
+	if activeDeadCode.evaluates() {
+		if err := u.checkShapes(); err != nil {
+			return nil, err
+		}
+	}
 	if err := unusedFailure(u.programBuild.pool); err != nil {
 		return nil, err
 	}

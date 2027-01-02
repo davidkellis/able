@@ -151,13 +151,14 @@ type Checker struct {
 	unusedFunctions  map[ast.Expression]string // unused_functions.go
 	oneCallsBody     bool                      // untyped_calls.go: checks a body for one call\'s types
 	entryModule      bool
-	later            *laterTypes        // later_types.go
-	openBody         bool               // the body of a function with parameters whose types only calls give
-	openParamTypes   map[int]foundParam // later_use_places.go
-	context          string             // of the instance whose body is checked; empty outside one
-	siteContext      string             // the same for the call, while types of the instance were open
-	tentative        bool               // the check may assume types that do not hold
-	bodySelf         *bodySelfTypes     // interface_default_bodies.go
+	later            *laterTypes           // later_types.go
+	evaluated        *evaluatedExpressions // nil outside an evaluation
+	openBody         bool                  // the body of a function with parameters whose types only calls give
+	openParamTypes   map[int]foundParam    // later_use_places.go
+	context          string                // of the instance whose body is checked; empty outside one
+	siteContext      string                // the same for the call, while types of the instance were open
+	tentative        bool                  // the check may assume types that do not hold
+	bodySelf         *bodySelfTypes        // interface_default_bodies.go
 }
 
 // DiagnosticSeverity conveys the diagnostic level.
@@ -396,6 +397,7 @@ func (c *Checker) checkModuleOnce(module *ast.Module) ([]Diagnostic, error) {
 			}
 			c.designations = c.topLevelDesignationsFor(fileDesignations, stmt)
 			c.packageVariables.begin(stmt)
+			c.evaluated.beginTop(stmt)
 			found[i] = c.checkStatement(env, stmt)
 			if value, ok := stmt.(ast.Expression); ok {
 				found[i] = append(found[i], c.unusedError(value)...)

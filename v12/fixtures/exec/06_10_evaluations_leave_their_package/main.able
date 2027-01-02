@@ -75,4 +75,41 @@ fn main() -> void {
   p.remove()
   show(p, "total([])")
   show(q, "total(4)")
+
+  ## An expression decides no type in what its package has: what nothing said
+  ## when that was loaded still takes anything.
+  r := dyn.def_package("open")!!
+  r.def([
+    "import able.std",
+    "struct Box T { value: T }",
+    "fn make() { { x, y => x + y } }",
+    "fn boxed() { Box { value: { x => x } } }",
+    "fn pick(up) { if up { { x => x + 1 } } else { { x => x - 1 } } }",
+    "fn list() { [{ x => x * 2 }] }",
+    "fn empty() { [] }",
+    "fn start() { best := nil; best }",
+    "fn adder(a) { { b => a + b } }",
+    "fn wrap(a) { [a] }",
+    "double := { x => x * 2 }",
+    "functions := [{ x => x }]",
+    "items := []"
+  ].join("\n"))!!
+  for code in [
+    "make()(2, 4)", "make()(\"a\", \"b\")", "make()(1, 2) + 1",
+    "boxed().value(1)", "boxed().value(\"q\")",
+    "pick(true)(4)", "pick(false)(4.5)",
+    "list()[0](4)", "list()[0](0.5)",
+    "double(3)", "double(1.5)", "double(true)", "[double(3), double(1.5)]",
+    "functions[0](3) + 1", "functions[0](\"s\") + \"t\"",
+    "e := empty(); e.push(1); e[0]", "f := empty(); f.push(\"x\"); f",
+    "start()",
+    "items.push(1)", "items", "items.push(\"two\"); items",
+    "adder(3)(4)", "adder(\"a\")(\"b\")", "[1, 2].map(adder(3))",
+    "wrap(1)[0] + 1", "wrap(\"w\")"
+  ] { show(r, code) }
+
+  ## Where the piece that declares a function uses it, that use decides.
+  show(r, "fn same() { { x => x } }\nsame()(1)")
+  show(r, "same()(2)")
+  show(r, "same()(\"s\")")
 }

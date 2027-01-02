@@ -38,6 +38,7 @@ type linkedLibrary struct {
 	nominals  map[string]string // image digest by class
 	callers   map[string]bool   // classes that call only library functions of Program
 	whole     map[string]string // source hash of the packages that it has completely
+	own       map[string]string // shape of the functions of the loaded package
 	unit      bool              // loaded at run time
 	runtime   string            // its inventory of the runtime's classes
 }
@@ -152,7 +153,7 @@ func readLibraryTables(path string) (*linkedLibrary, error) {
 	if !ok {
 		return nil, nil
 	}
-	library := &linkedLibrary{packages: map[string]string{}, functions: map[string]bool{}, callers: map[string]bool{}, whole: map[string]string{}}
+	library := &linkedLibrary{packages: map[string]string{}, functions: map[string]bool{}, callers: map[string]bool{}, whole: map[string]string{}, own: map[string]string{}}
 	for _, line := range strings.Split(rows, "\n") {
 		row := strings.Split(line, "\t")
 		switch {
@@ -164,6 +165,8 @@ func readLibraryTables(path string) (*linkedLibrary, error) {
 			library.callers[row[1]] = true
 		case len(row) == 3 && row[0] == "W":
 			library.whole[row[1]] = row[2]
+		case len(row) == 3 && row[0] == "O":
+			library.own[row[1]] = row[2]
 		case line == "U":
 			library.unit = true
 		case line != "":
@@ -343,6 +346,11 @@ func linkedLibraryMetadata(classes map[string][]byte) error {
 	}
 	if activeDeadCode.unit {
 		rows = append(rows, "U")
+		for _, fn := range activeDeadCode.late.lowered {
+			if unitFunction(fn) {
+				rows = append(rows, "O\t"+fn.jvm+"\t"+callerShape(fn))
+			}
+		}
 	}
 	if !activeDeadCode.inLibraries && !narrowRequest() {
 		for name, hash := range libraryHashes {
@@ -353,6 +361,16 @@ func linkedLibraryMetadata(classes map[string][]byte) error {
 	classes[linkedLibraryPath] = []byte(linkedLibraryHeader + "\n" + compiler + "\n" + strings.Join(rows, "\n") + "\n")
 	return nil
 }
+
+// unitFunction reports a function of the loaded package itself, which has one
+// shape for all its callers.
+func unitFunction(fn *fnSig) bool {
+	return fn.home != nil && !libraryPackage(fn.home.full) && fn.fn != nil && fn.fn.ID != nil && !fn.generic && len(fn.subst) == 0 &&
+		!packageInitializer(fn) && compilingUnit.named(sourceFile(fn.fn, fn.home.full))
+}
+
+// callerShape is what a caller of a function must agree with it about.
+func callerShape(fn *fnSig) string { return fn.desc + dynamicFunctionABI(fn) }
 
 // libraryCallers lists the nominal classes that call Program, and only its
 // library functions: another program with the same class has the same ones.

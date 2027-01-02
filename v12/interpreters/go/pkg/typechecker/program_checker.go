@@ -21,6 +21,9 @@ type ProgramChecker struct {
 	// HostTarget is the language extern functions need a body in; empty
 	// leaves that rule and the host type mapping (spec 16.2, 16.6) unchecked.
 	HostTarget ast.HostTarget
+	// EvaluatesEntry says that the entry is an evaluation that declares nothing
+	// (evaluated_expressions.go).
+	EvaluatesEntry bool
 
 	exports map[string]*packageExports
 	// notLoaded holds packages that are checked only so that messages can name
@@ -87,6 +90,9 @@ func (pc *ProgramChecker) Check(program *driver.Program) (CheckResult, error) {
 		checker.genericLiterals = genericLiterals
 		checker.entryModule = mod == program.Entry && definesEntryMain(mod.AST)
 
+		if pc.EvaluatesEntry && mod == program.Entry {
+			checker.EvaluatesExpressions(mod.AST, EvaluatedStatements(mod.AST.Body))
+		}
 		moduleDiags, err := checker.CheckModule(mod.AST)
 		if err != nil {
 			return CheckResult{Diagnostics: diagnostics}, err

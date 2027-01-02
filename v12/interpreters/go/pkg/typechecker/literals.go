@@ -472,6 +472,7 @@ loop:
 		case ast.Expression:
 			var exprDiags []Diagnostic
 			var exprType Type
+			c.evaluated.begin(stmt)
 			if idx == len(e.Body)-1 {
 				exprDiags, exprType = c.checkExpressionWithExpectedType(blockEnv, s, expected)
 			} else {

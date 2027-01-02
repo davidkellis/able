@@ -66,6 +66,14 @@ package as it is. The runtime passes the package's program
 (`-evaluated-program`). The jar has the expression and what it reaches, and the
 runtime publishes nothing of it. Other evaluations are compiled as a `def` is.
 
+Its calls reach the loaded functions, so the expression decides no type in
+them: where nothing said what a literal's parameter is when the package was
+loaded, it stays open (`typechecker/evaluated_expressions.go`, spec 6.10).
+Each loaded package lists the shape of its functions, and an evaluation that
+comes to another shape for one that it calls is compiled as a `def` is. That
+happens after a piece that declares a function and uses it:
+`fn same() { { x => x } }; same()(1)`. There the use in the piece decided.
+
 ## What is left
 
 - The first `def` lowers the library (about 0.25 s of processor time) and takes
