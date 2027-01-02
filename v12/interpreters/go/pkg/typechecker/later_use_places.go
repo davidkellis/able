@@ -45,7 +45,7 @@ func (c *Checker) openPlaceOf(env *Environment, expr ast.Expression) *openPlace 
 		if place == nil {
 			return nil
 		}
-		holder, ok := place.current.(StructInstanceType)
+		holder, ok := c.asStructInstance(place.current).(StructInstanceType)
 		if !ok {
 			return nil
 		}
@@ -67,17 +67,23 @@ func (c *Checker) openPlaceOf(env *Environment, expr ast.Expression) *openPlace 
 			subst[param.Name] = known[i]
 		}
 		place.fields = append(place.fields, openField{holder: info, known: known, typ: declared})
-		place.current = substituteType(declared, subst)
-		if applied, ok := place.current.(AppliedType); ok {
-			if nested, ok := applied.Base.(StructType); ok {
-				if info, known := c.lookupStructType(nested.StructName); known && len(info.TypeParams) == len(applied.Arguments) {
-					place.current = structInstance(info, applied.Arguments)
-				}
-			}
-		}
+		place.current = c.asStructInstance(substituteType(declared, subst))
 		return place
 	}
 	return nil
+}
+
+// asStructInstance gives a struct applied to type arguments, as the result of
+// a call is written, the form of a value.
+func (c *Checker) asStructInstance(typ Type) Type {
+	if applied, ok := typ.(AppliedType); ok {
+		if nested, ok := applied.Base.(StructType); ok {
+			if info, known := c.lookupStructType(nested.StructName); known && len(info.TypeParams) == len(applied.Arguments) {
+				return structInstance(info, applied.Arguments)
+			}
+		}
+	}
+	return typ
 }
 
 func declaredField(info StructType, member ast.Node) Type {

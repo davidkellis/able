@@ -66,6 +66,9 @@ func (c *Checker) noteLater(source openSource, index int, typ Type, arg ast.Expr
 	if c.later == nil || c.tentative || c.untyped != nil && c.untyped.trial {
 		return
 	}
+	if c.oneCallsBody && c.boundParams == nil && typeMentionsParameters(typ, map[string]bool{anyParameter: true}) {
+		return // a type parameter of the function called, which means nothing at the call
+	}
 	weak := arg != nil && untypedNumericExpression(arg)
 	typ = settleInferredReturn(typ)
 	if typ == nil || isNilType(typ) || containsUnknownType(typ) || typeMentionsUnknown(typ) || c.typeUndetermined(typ) {

@@ -137,8 +137,9 @@ type Checker struct {
 	// body results a speculative check records, and whether the module is
 	// the program's entry package.
 	inferredReturns  map[*ast.FunctionDefinition]struct{}
-	returnTypes      LiteralTypeMap    // InferredReturns
-	packageVariables *packageVariables // package_variables.go
+	ownResults       map[*ast.FunctionDefinition]bool // completed by ownOpenArguments
+	returnTypes      LiteralTypeMap                   // InferredReturns
+	packageVariables *packageVariables                // package_variables.go
 	methodOwners     map[*ast.FunctionDefinition]ast.Statement
 	// implicitMembers holds the member access each `#name` stands for
 	// (implicit_members.go).
@@ -324,6 +325,7 @@ func (c *Checker) checkModuleOnce(module *ast.Module) ([]Diagnostic, error) {
 	c.duplicateFunctions = nil
 	c.functionDecls = nil
 	c.inferredReturns = nil
+	c.ownResults = nil
 	c.returnTypes = nil
 	c.methodOwners = nil
 	c.bodyResults = nil

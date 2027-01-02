@@ -243,6 +243,7 @@ fn add<T: Numeric>(a: T, b: T) -> T { a + b }
 - Early return: `return expr`.
 - Generic parameters may be explicit or inferred.
 - Parameters may go without types: `fn twice(x) { x + x }` is checked for the arguments of each call. `self` needs no type, and a method of an `impl` takes the types that it leaves out from the interface.
+- A method may leave its result type out as well, also where nothing in it says what a generic struct holds: with `methods Stack T { fn new() { Stack { items: [] } } }`, `new` gives a `Stack T`, and after `s := Stack.new()` the first `s.push(3)` makes `s` a `Stack i32`.
 
 - They may be named like the method that they call: in `fn map(xs, f) { xs.map(f) }` the array's own `map` is meant.
 - They can be given too few arguments: with `fn add(a, b) { a + b }`, `xs.map(add(2))` adds 2 to each element.

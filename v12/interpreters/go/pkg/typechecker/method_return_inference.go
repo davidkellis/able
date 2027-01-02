@@ -115,7 +115,9 @@ func (c *Checker) speculativeMethodResult(env *Environment, def *ast.FunctionDef
 	delete(c.bodyResults, def)
 	c.checkFunctionBodyWithSignature(nil, bodyEnv, def, sig)
 	if result, ok := c.bodyResults[def]; ok {
-		return result
+		own := c.ownOpenArguments(result, owner)
+		c.ownResults[def] = !sameInferredReturn(own, result)
+		return own
 	}
 	return UnknownType{}
 }

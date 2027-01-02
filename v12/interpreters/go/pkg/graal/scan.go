@@ -177,7 +177,11 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 			}
 		}
 		if err != nil {
-			if context, found := g.laterUseContext(id); found {
+			context, found := g.laterUseContext(id)
+			if !found {
+				context, found = g.loadedLaterUse(id)
+			}
+			if found {
 				if lambda, ok := n.Right.(*ast.LambdaExpression); ok && context.kind == kindFunc {
 					if err := g.noteExpectedLambda(lambda, context); err != nil {
 						return err

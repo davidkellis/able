@@ -18,7 +18,7 @@ func (c *Checker) checkMethodBodies(env *Environment, defs []*ast.FunctionDefini
 		if !ok {
 			continue
 		}
-		if _, inferred := c.inferredReturns[def]; inferred {
+		if _, inferred := c.inferredReturns[def]; inferred && !c.ownResults[def] {
 			// The body is checked as written; callers see the inferred type.
 			sig.Return = UnknownType{}
 		}

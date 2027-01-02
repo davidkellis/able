@@ -152,11 +152,16 @@ func (c *Checker) checkUntypedCall(env *Environment, call *ast.FunctionCall, def
 	}
 	sig.Params = slices.Clone(sig.Params)
 	c.narrowUntypedArguments(env, call, owner, def, sig, enter, given, offset)
-	if diags := c.typeCallbacks(env, call, owner, def, sig, enter, given, offset); hasErrors(diags) {
-		return diags, result
-	}
 	known, open := false, false
 	var with, key []string
+	bound := c.receiverBinding(owner, def, given[:offset])
+	if bound != nil {
+		sig, enter = bound.signature(sig), nil
+		key = append(key, typeName(bound.self))
+	}
+	if diags := c.typeCallbacks(env, call, owner, def, sig, enter, given, offset, bound); hasErrors(diags) {
+		return diags, result
+	}
 	shift := len(sig.Params) - len(def.Params) // the receiver of `fn #name`
 	for i, param := range def.Params {
 		if !untypedFunctionParameter(param) {
@@ -189,9 +194,9 @@ func (c *Checker) checkUntypedCall(env *Environment, call *ast.FunctionCall, def
 	if open && !slices.Contains(key, openCallbackKey) {
 		key = append(key, openCallbackKey) // the same for what is not known inside a type
 	}
-	check := c.untypedBodyCheck(owner, call, def, sig, enter, strings.Join(key, "; "))
+	check := c.untypedBodyCheck(owner, call, def, sig, enter, strings.Join(key, "; "), bound)
 	if check.failure != nil {
-		if open || owner.hasTypeParameters(def) {
+		if open || bound == nil && owner.hasTypeParameters(def) {
 			return nil, result // the body's types are not all known here; the build checks them
 		}
 		failure := *check.failure
@@ -208,7 +213,66 @@ func (c *Checker) checkUntypedCall(env *Environment, call *ast.FunctionCall, def
 	if def.ReturnType == nil && check.result != nil && (openFunctionType(check.result) || !containsUnknownType(check.result) && !c.mentionsOpenType(check.result)) {
 		return nil, check.result
 	}
+	if block := c.untyped.blocks[def]; block != nil && offset == 0 && def.ReturnType == nil && check.result != nil && !containsUnknownType(check.result) {
+		if names := owner.parametersOf(block); typeMentionsParameters(check.result, names) {
+			// Later uses say what the method leaves open of its own type.
+			open := map[string]Type{}
+			for name := range names {
+				open[name] = UnknownType{}
+			}
+			return nil, substituteType(check.result, open)
+		}
+	}
 	return nil, result
+}
+
+// parametersOf are the type parameters of a methods block.
+func (c *Checker) parametersOf(block *ast.MethodsDefinition) map[string]bool {
+	names := map[string]bool{}
+	for i := range c.methodSets {
+		if spec := &c.methodSets[i]; spec.Definition == block {
+			for _, param := range spec.TypeParams {
+				names[param.Name] = true
+			}
+		}
+	}
+	return names
+}
+
+// receiverBinding has the types that the method set's type parameters stand for
+// at a call, if its receiver says them all: `t.walk(f)` with `t: Tree i32`
+// checks the body of walk with T = i32.
+func (c *Checker) receiverBinding(owner *Checker, def *ast.FunctionDefinition, receiver []Type) *boundParameters {
+	block := c.untyped.blocks[def]
+	if len(receiver) == 0 || block == nil || len(def.GenericParams) != 0 {
+		return nil
+	}
+	for i := range owner.methodSets {
+		spec := &owner.methodSets[i]
+		if spec.Definition != block || len(spec.TypeParams) == 0 {
+			continue
+		}
+		bound := map[string]Type{}
+		if given := receiver[0]; given != nil {
+			c.inferTypeArguments(spec.Target, given, bound, nil, -1)
+		}
+		for _, param := range spec.TypeParams {
+			typ := settleInferredReturn(bound[param.Name])
+			if typ == nil || c.mentionsOpenType(typ) || containsUnknownType(typ) || typeMentionsUnknown(typ) {
+				return nil
+			}
+			bound[param.Name] = typ
+		}
+		return &boundParameters{types: bound, self: substituteType(spec.Target, bound)}
+	}
+	return nil
+}
+
+// signature is sig with these types for its type parameters.
+func (b *boundParameters) signature(sig FunctionType) FunctionType {
+	sig = substituteFunctionType(sig, b.types)
+	sig.TypeParams, sig.Where, sig.Obligations = nil, nil, nil
+	return sig
 }
 
 // hasTypeParameters reports written type parameters that def's body sees. They
@@ -251,7 +315,7 @@ func (c *Checker) untypedSignature(def *ast.FunctionDefinition) (FunctionType, f
 // untypedBodyCheck checks def's body against sig, once for each list of types.
 // A call of itself with the same types has the result found so far, until the
 // result no longer grows (spec 7.1.1).
-func (c *Checker) untypedBodyCheck(owner *Checker, call *ast.FunctionCall, def *ast.FunctionDefinition, sig FunctionType, enter func(), types string) *untypedCallCheck {
+func (c *Checker) untypedBodyCheck(owner *Checker, call *ast.FunctionCall, def *ast.FunctionDefinition, sig FunctionType, enter func(), types string, bound *boundParameters) *untypedCallCheck {
 	site := functionContext(call, c.context)
 	context := functionContext(def, types)
 	if strings.Contains(types, openCallbackKey) {
@@ -279,7 +343,7 @@ func (c *Checker) untypedBodyCheck(owner *Checker, call *ast.FunctionCall, def *
 	for range extraReturnInferencePasses {
 		unsettled := shared.unsettled
 		var result Type
-		diags, result, facts = c.untypedBodyPass(owner, def, sig, enter, context, site, nil)
+		diags, result, facts = c.untypedBodyPass(owner, def, sig, enter, context, site, bound)
 		next := settleInferredReturn(buildUnionType(check.result, result))
 		if isUnknownType(check.result) {
 			next = settleInferredReturn(result)
@@ -335,6 +399,27 @@ func (c *Checker) untypedOwnErrors(owner *Checker, def *ast.FunctionDefinition) 
 }
 
 func (c *Checker) untypedBodyPass(owner *Checker, def *ast.FunctionDefinition, sig FunctionType, enter func(), context, site string, bound *boundParameters) ([]Diagnostic, Type, *Checker) {
+	open := c.untyped.openParams
+	diags, result, facts := c.untypedBodyPassAs(owner, def, sig, enter, context, site, bound, UnknownType{})
+	if block := c.untyped.blocks[def]; block != nil && def.ReturnType == nil && !isUnknownType(result) {
+		target := facts.ownTarget(block)
+		if bound != nil {
+			target = bound.self
+		}
+		if enter != nil {
+			enter()
+			defer owner.popConstraintScope()
+		}
+		if own := owner.withOwnArguments(result, target); target != nil && !sameInferredReturn(own, result) {
+			c.untyped.openParams = open
+			return c.untypedBodyPassAs(owner, def, sig, enter, context, site, bound, own)
+		}
+	}
+	return diags, result, facts
+}
+
+// untypedBodyPassAs is one check with the result type own, if it is known.
+func (c *Checker) untypedBodyPassAs(owner *Checker, def *ast.FunctionDefinition, sig FunctionType, enter func(), context, site string, bound *boundParameters, own Type) ([]Diagnostic, Type, *Checker) {
 	saved := saveCallAnnotations(def)
 	defer saved.restore()
 	s := owner.speculativeChecker()
@@ -358,10 +443,13 @@ func (c *Checker) untypedBodyPass(owner *Checker, def *ast.FunctionDefinition, s
 	if owner != c {
 		s.addImplementationsOf(c)
 	}
-	sig.Return = UnknownType{}
+	sig.Return = own
 	if def.ReturnType != nil {
 		if declared, _, ok := owner.untypedSignature(def); ok {
 			sig.Return = declared.Return
+			if bound != nil {
+				sig.Return = substituteType(declared.Return, bound.types)
+			}
 		}
 	}
 	if enter != nil {
@@ -391,7 +479,7 @@ func (c *Checker) untypedBodyPass(owner *Checker, def *ast.FunctionDefinition, s
 	}
 	result := s.bodyResults[def]
 	if result == nil {
-		result = UnknownType{}
+		result = own
 	}
 	return diags, result, s
 }

@@ -1565,6 +1565,7 @@
   {"id": "exec/07_01_01_functions_named_like_methods", "status": "seeded", "spec_sections": ["7.1.1", "9.4"], "focus": "untyped functions named like the methods they call"},
   {"id": "exec/07_01_01_generic_callers_of_untyped_functions", "status": "seeded", "spec_sections": ["7.1.1"], "focus": "generic functions that call functions without parameter types"},
   {"id": "exec/07_01_01_generic_callers_of_untyped_functions_diag", "status": "seeded", "spec_sections": ["7.1.1"], "focus": "errors in untyped functions reached through generic ones"},
+  {"id": "exec/07_01_01_own_type_left_open", "status": "seeded", "spec_sections": ["5.1.2", "7.1.1"], "focus": "constructors without a result type, untyped methods on open receivers, callbacks of generic methods, recursion from T to ?T"},
   {"id": "exec/06_10_untyped_lambdas_in_loaded_code", "status": "seeded", "spec_sections": ["6.10", "7.2.2"], "focus": "function literals without types in loaded code"},
   {"id": "exec/08_02_02_typed_loop_names", "status": "seeded", "spec_sections": ["8.2.2", "5.1.1"], "focus": "typed loop names convert the elements"},
   {"id": "exec/08_02_02_typed_loop_names_diag", "status": "seeded", "spec_sections": ["8.2.2"], "focus": "loop types that the elements do not convert to"},

@@ -242,9 +242,8 @@ func (u *untypedFunctions) genericBodyFailure(g *genericCall, owner *Checker, op
 	waiting := u.genericCalls
 	u.genericCalls = nil
 	u.depth++
-	sig = substituteFunctionType(sig, g.bound)
-	sig.TypeParams, sig.Where, sig.Obligations = nil, nil, nil
 	bound := &boundParameters{types: g.bound}
+	sig = bound.signature(sig)
 	if target != nil {
 		bound.self = substituteType(target, g.bound)
 	}

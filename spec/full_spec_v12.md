@@ -1054,7 +1054,7 @@ Typed destructuring remains governed by §5.2.7; the addition here simply clarif
 
 #### 5.1.2. Types from Later Use
 
-When an unannotated `name := Expr` declares a single identifier and the type of `Expr` leaves type arguments undetermined (`Array.new()`, `HashMap.new()`, `[]`, `#{}`, or a generic call whose type parameters neither its arguments nor its context fix), the missing arguments come from later uses of `name` in the same block, including nested blocks that do not redeclare it. A use is a method call on `name`, an index form on it, passing `name` as an argument, assigning it to a typed binding, returning it, or a later assignment `name = value`, which gives it the type of the value. A use of a field of `name` counts as well, and decides the type arguments of its struct: after `s := Stack { items: [] }`, `s.items.push(3)` makes `s` a `Stack i32`. So does giving either to a function without parameter types (§7.1.1): the uses in its body count as if they stood at the call. `name[k]` and `name[k] = v` count as the calls of `Index.get` and `IndexMut.set` they stand for (§14.1.1), for every type that implements these; `name[k] op= v` counts as assigning a value of the type of `v`, if the operator gives such a value for two of them. All such uses must agree. If no use determines an argument, or two uses disagree, it is a compile-time error that asks for an annotation. A use inside a lambda or a `spawn` body counts only if no use outside of them decides. Evaluation order is unchanged.
+When an unannotated `name := Expr` declares a single identifier and the type of `Expr` leaves type arguments undetermined (`Array.new()`, `HashMap.new()`, `[]`, `#{}`, or a generic call whose type parameters neither its arguments nor its context fix), the missing arguments come from later uses of `name` in the same block, including nested blocks that do not redeclare it. A use is a method call on `name`, an index form on it, passing `name` as an argument, assigning it to a typed binding, returning it, or a later assignment `name = value`, which gives it the type of the value. A use of a field of `name` counts as well, and decides the type arguments of its struct: after `s := Stack { items: [] }`, `s.items.push(3)` makes `s` a `Stack i32`. So does giving either to a function without parameter types (§7.1.1): the uses in its body count as if they stood at the call, and so do those in a method without parameter types that is called on `name`. `name[k]` and `name[k] = v` count as the calls of `Index.get` and `IndexMut.set` they stand for (§14.1.1), for every type that implements these; `name[k] op= v` counts as assigning a value of the type of `v`, if the operator gives such a value for two of them. All such uses must agree. If no use determines an argument, or two uses disagree, it is a compile-time error that asks for an annotation. A use inside a lambda or a `spawn` body counts only if no use outside of them decides. Evaluation order is unchanged.
 
 The numbers of an array or map literal made only of unsuffixed literals are open in the same way (§6.1.1): `xs := [1, 2]` takes its number type from the first of these uses that decides one its literals fit, and is an `Array i32` if there is none. After that its type is fixed, and a use that disagrees is an error that names the earlier one.
 
@@ -2836,6 +2836,18 @@ fn Identifier[<GenericParamList>] ([ParameterList]) [-> ReturnType] [where <Cons
         fn odd(n: i32)  { if n == 0 { false } else { even(n - 1) } } ## inferred bool
         fn main() { print(even(10)) }
         ```
+-   **A method's own type.** Where a method of a `methods` block has no result type and gives a value of the block's own type, the type arguments that its body leaves open are the block's:
+
+        ```able
+        struct Stack T { items: Array T }
+        methods Stack T {
+          fn new() { Stack { items: [] } }        ## Stack T
+          fn push(self, x) { self.items.push(x) }
+        }
+        s := Stack.new()
+        s.push(3)                                 ## s is a Stack i32 (§5.1.2)
+        ```
+
 -   **Parameters without types.** A function, a method of a `methods` block and a function declared in a block may leave the types of parameters out. Such a function is checked and compiled for each kind of arguments that it is called with, as if their types were written:
 
         ```able
@@ -2853,7 +2865,7 @@ fn Identifier[<GenericParamList>] ([ParameterList]) [-> ReturnType] [where <Cons
     -   **Partial calls.** A call with too few arguments, or with `@`, gives a function (§7.5, §7.6.3). Its missing parameters have the types that its place expects, or else those of its first use (§7.2.2): with `fn add(a, b) { a + b }`, `[1, 2].map(add(2))` and `[1, 2].map(add(2, @))` are `[3, 4]`. The call is then checked as one with these types.
     -   **Errors.** What is wrong in the body for the types of a call is an error at that call. The message begins with the call, and a note names the place in the body and the types; if the body failed in a further call of this kind, a note names each of them. What is wrong whatever the arguments are, such as a name that does not exist, is an error in the body, also when nothing calls the function.
     -   **Tests of the type.** A clause, a condition or an `or` that the types of one call make needless is no error, since other calls may need it: `fn show(x) { x match { case n: i32 => "number", case s: String => s } }` takes both `show(1)` and `show("a")`. A clause that cannot match adds nothing to the result type of that call. The clauses together still have to cover the type (§8.1.2).
-    -   **Type parameters.** A function that also has written type parameters, as `fn pick<T>(value, fallback: T) -> T`, is checked at the calls for its result only; what is wrong in the body is found when the program is built.
+    -   **Type parameters.** A function that also has written type parameters, as `fn pick<T>(value, fallback: T) -> T`, is checked at the calls for its result only; what is wrong in the body is found when the program is built. The type parameters of a `methods` block do not count here: the receiver says them, so `t.walk(f)` with a `t: Tree i32` checks the body of `walk` with `T = i32`.
     -   **Generic callers.** In `fn g<T>(x: T) { twice(x) }` the calls of `g` say what the argument is. The body of `twice` is checked for each call of `g` with known types, also when that call is reached through further generic functions, and what is wrong is an error at the call that says the types: `g(true): twice(x): '+' has no implementation for bool and bool`.
     -   An exported function may leave types out as well: the other package's calls are checked in the same way, and a note points into the library's source. The types are part of what a reader learns from a signature, so the standard library writes them, and its style guide asks other libraries to.
     -   The methods of an `interface` write their types, `self` excepted: nothing calls them with one kind of argument. The methods of an `impl` take the types that they leave out from the interface (§10.2.1). `extern` functions write theirs (§16).
