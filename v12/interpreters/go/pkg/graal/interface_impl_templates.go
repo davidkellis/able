@@ -440,7 +440,7 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 		noteSelfConstraints(template, dictionary, target)
 	}
 	if contractKey == "" {
-		noteImplCaptureRoutes(template, previous, value, target, want, dictionary, fns)
+		noteImplCaptureRoutes(template, previous, value, target, structAppliedValues(bound), want, dictionary, fns)
 	}
 	blanketPending = append(blanketPending, fns...)
 	unscannedImplementations = true

@@ -1,0 +1,12 @@
+{
+  "description": "such bounds in code loaded at run time",
+  "expect": {
+    "stdout": [
+      "ints",
+      "ints",
+      "Array bool does not implement Label (Array T = Array bool)",
+      "Array T: Array bool does not implement Label"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "description": "values of a struct keep the implementation chosen for its bound on a type made with a parameter",
+  "expect": {
+    "stdout": [
+      "my points",
+      "my points",
+      "my points",
+      "LOUD",
+      "LOUD",
+      "lib ints",
+      "shelf of LOUD",
+      "shelf of LOUD",
+      "shelf of LOUD",
+      "shelf of lib ints",
+      "LOUD"
+    ],
+    "exit": 0
+  }
+}

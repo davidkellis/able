@@ -32,11 +32,3 @@ decided yet. "Now" is what the JVM implementation does.
 - A program whose only task waits for ever (`ch.receive()` and nobody holds the
   sender) hangs without a word. Should the runtime end it with an error, as Go
   does ("all tasks wait")? Now: it hangs.
-
-## In the specification, not built yet
-
-Adopted on 2027-01-01. The text is complete; the JVM compiler follows.
-
-- Functions for any container, `fn add_one(x: F i32) -> F i32 where F: Functor`
-  (7.1.6; also 4.1.4 to 4.1.7). Built after the work on type inference. The untyped
-  form, `fn add_one(x) { x.fmap { n => n + 1 } }`, works today.

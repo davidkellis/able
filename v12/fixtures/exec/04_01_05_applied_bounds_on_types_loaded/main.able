@@ -1,0 +1,16 @@
+import able.std
+fn main() -> void {
+  p := dyn.def_package("shelves")!!
+  p.def(`import able.std
+interface Label for T { fn label(self: Self) -> String }
+impl Label for Array i32 { fn label(self: Self) -> String { "ints" } }
+struct Shelf T where Array T: Label { items: Array T }
+methods Shelf T { fn show(self: Self) -> String { self.items.label() } }
+struct Free T { items: Array T }
+methods Free T where Array T: Label { fn show(self: Self) -> String { self.items.label() } }
+`)!!
+  print(p.eval("Shelf { items: [1] }.show()")!!)
+  print(p.eval("Free { items: [1] }.show()")!!)
+  p.eval("Shelf { items: [true] }.items.len()") match { case e: Error => print(e.message()), case v => print(v) }
+  p.eval("Free { items: [true] }.show()") match { case e: Error => print(e.message()), case v => print(v) }
+}

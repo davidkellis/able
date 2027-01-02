@@ -1,0 +1,21 @@
+import able.std
+import ps.lib.{Label, Shelf, outside, lab, through_interface}
+struct Point { x: i32 }
+impl Label for Array Point { fn label(self: Self) -> String { "my points" } }
+loud = impl Label for Array i32 { fn label(self: Self) -> String { "LOUD" } }
+fn main() -> void {
+  ps := [Point { x: 1 }]
+  print(Shelf.new(ps).show())
+  print(Shelf { items: ps }.show())
+  print(outside(Shelf { items: ps }))
+  l := Shelf.new([1]) using loud
+  print(l.show())
+  print(outside(l))
+  print(outside(Shelf { items: [1] }))
+  print(l.label())
+  print(lab(l))
+  print(through_interface(l))
+  print(lab(Shelf { items: [1] }))
+  more := Shelf { ...l, items: [1, 2] }
+  print(more.show())
+}

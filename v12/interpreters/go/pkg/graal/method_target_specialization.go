@@ -13,6 +13,9 @@ type methodCallBinding struct {
 	owner     map[string]valType
 	bound     map[string]valType
 	arguments []ast.Expression
+	// applied is what the receiver keeps for its struct's bounds on types made
+	// with its parameters (applied_capture.go).
+	applied []valType
 }
 
 func (g *gen) bindMethodTarget(m *methodTarget, value valType, bound map[string]valType, args []ast.Expression, explicit []ast.TypeExpression, methodSeeds ...map[string]valType) (*fnSig, error) {
@@ -109,7 +112,7 @@ func (g *gen) specializeMethodTarget(m *methodTarget, binding *methodCallBinding
 	if ownerBound, err = bindStructBounds(m, binding.receiver, ownerBound, caller, selections); err != nil {
 		return nil, err
 	}
-	if err := proveStructAppliedBounds(binding.receiver, ownerBound, caller, selections); err != nil {
+	if err := proveStructAppliedBounds(binding.receiver, ownerBound, binding.applied, caller, selections); err != nil {
 		return nil, err
 	}
 	shadowed := map[string]bool{}

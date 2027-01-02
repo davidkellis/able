@@ -85,7 +85,11 @@ func (template *interfaceImplTemplate) proveAppliedWhere(target valType, bound m
 	if len(where) != 0 && proveAppliedWhere(where, bound, structs, ifaces, activeGlobals, bodyEvidence, nil) != nil {
 		return false
 	}
-	return proveStructAppliedBounds(target, bound, activeGlobals, nil) == nil
+	var kept []valType
+	if keptApplied.template == template {
+		kept = keptApplied.values
+	}
+	return proveStructAppliedBounds(target, bound, kept, activeGlobals, nil) == nil
 }
 
 // appliedWhereKey distinguishes what was proved, in the name of an
@@ -104,13 +108,17 @@ func appliedWhereKey(bound map[string]valType) string {
 
 // proveStructAppliedBounds proves a struct's own bounds on types made with its
 // parameters for a method on it, whose body has them without writing them.
-func proveStructAppliedBounds(receiver valType, bound map[string]valType, caller *globalScope, selections []callUsingSelection) error {
+func proveStructAppliedBounds(receiver valType, bound map[string]valType, kept []valType, caller *globalScope, selections []callUsingSelection) error {
 	layout := layoutByClassName(nil, receiver.class)
 	if receiver.kind != kindStruct || layout == nil || layout.template == nil {
 		return nil
 	}
 	_, applied := splitWhere(layout.template.where, layout.template.typeParams)
 	if len(applied) == 0 {
+		return nil
+	}
+	if len(kept) == len(applied) {
+		bindStructAppliedValues(bound, kept)
 		return nil
 	}
 	own := map[string]valType{}
@@ -129,9 +137,11 @@ func proveStructAppliedBounds(receiver valType, bound map[string]valType, caller
 		}
 		return err
 	}
+	var proven []valType
 	for _, name := range appliedWhereNames(own) {
-		bound[appliedWherePrefix+strconv.Itoa(len(appliedWhereNames(bound)))] = own[name]
+		proven = append(proven, own[name])
 	}
+	bindStructAppliedValues(bound, proven)
 	return nil
 }
 
