@@ -76,7 +76,7 @@ func closedProgram(build *programBuild, fns []*fnSig) ([]byte, bool, error) {
 func (c *closedBuild) build(fns []*fnSig) (jar []byte, open string, err error) {
 	for _, fn := range fns {
 		if fn.extern != nil {
-			c.externs[fn.extern.owner+".$invoke_"+fn.jvm] = fn.extern
+			c.externs[fn.extern.owner+"."+hostInvokePrefix+fn.jvm] = fn.extern
 		}
 	}
 	if err := c.start(); err != nil {
@@ -185,6 +185,10 @@ func (c *closedBuild) update(r *reachAnalysis) {
 	r.retry()
 }
 
+// hostInvokePrefix begins the names of the methods through which compiled code
+// calls host functions.
+const hostInvokePrefix = "$invoke_"
+
 // compileHosts compiles the host functions that reached code calls.
 func (c *closedBuild) compileHosts(r *reachAnalysis) error {
 	var externs []*javaExtern
@@ -220,6 +224,14 @@ func (c *closedBuild) compileHosts(r *reachAnalysis) error {
 	for name := range hosts {
 		class := strings.TrimSuffix(name, ".class")
 		delete(c.bodies, class)
+		if old := r.classes[class]; old != nil {
+			// What was reached of it is reached again, in its new code.
+			for _, method := range old.methods {
+				if method.reached {
+					r.absent[class+"."+method.name+method.desc] = [3]string{class, method.name, method.desc}
+				}
+			}
+		}
 		delete(r.classes, class)
 	}
 	return nil

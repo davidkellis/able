@@ -94,6 +94,17 @@ fn main() -> void { print(applied(21)) }
 	}
 }
 
+// A host function can be called only by what another host function reaches,
+// when their class is compiled already.
+func TestClosedProgramLaterHostCode(t *testing.T) {
+	runClosedProgram(t, `
+extern java fn applied(value: i64) -> i64 { return new Object() { long run() { return Program.host_only(value); } }.run(); }
+extern java fn later(value: i64) -> i64 { return value + 1; }
+fn host_only(value: i64) -> i64 { later(value) * 2 }
+fn main() -> void { print(applied(20)) }
+`, "42\n")
+}
+
 func TestReachRejectsDamagedClass(t *testing.T) {
 	body, err := emitUnitClass()
 	if err != nil {
