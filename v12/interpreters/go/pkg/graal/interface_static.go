@@ -78,6 +78,7 @@ func (g *gen) staticImplementation(typeName string, owner *valType, name string,
 	var selected *fnSig
 	var result valType
 	var method ifaceMethod
+	var chosen, rival *ifaceLayout
 	named := slices.DeleteFunc(slices.Clone(layout.methodImpls), func(bound boundMethod) bool {
 		return !bound.method.static || !own(bound) || !dictionaryAllows(typ, bound.iface) || g.outsideParameterBounds(typ, bound.iface)
 	})
@@ -97,12 +98,22 @@ func (g *gen) staticImplementation(typeName string, owner *valType, name string,
 			if selected == bound.sig || selected.fn != nil && bound.sig.fn != nil && selected.fn.Body == bound.sig.fn.Body {
 				continue
 			}
-			return nil, true, g.fail(at, "static method %s is ambiguous", name)
+			// `impl Make for Array T` comes before `impl Make for T` (spec 10.2.5).
+			if sameMethodInterface(method.owner, bound.method.owner) && implementationMoreSpecific(chosen, bound.iface) {
+				continue
+			}
+			if !sameMethodInterface(method.owner, bound.method.owner) || !implementationMoreSpecific(bound.iface, chosen) {
+				rival = bound.iface
+				continue
+			}
 		}
-		selected, result, method = bound.sig, selfEvidenceResult(typ, bound), bound.method
+		selected, result, method, chosen = bound.sig, selfEvidenceResult(typ, bound), bound.method, bound.iface
 	}
 	if selected == nil {
 		return nil, false, nil
+	}
+	if rival != nil && !implementationMoreSpecific(chosen, rival) {
+		return nil, true, g.fail(at, "static method %s is ambiguous", name)
 	}
 	if carriesChosen(result) && !selected.inferReturn {
 		evident := *selected

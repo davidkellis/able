@@ -46,6 +46,7 @@ type returnInferenceHost struct {
 // calls.
 func (c *Checker) inferModuleReturns(env *Environment, module *ast.Module, fileDesignations map[string]*designationSet) []Diagnostic {
 	c.inferredReturns = map[*ast.FunctionDefinition]struct{}{}
+	c.ownResults = map[*ast.FunctionDefinition]bool{}
 	c.returnTypes = LiteralTypeMap{}
 	c.methodOwners = map[*ast.FunctionDefinition]ast.Statement{}
 	candidates := c.returnInferenceCandidates(module)

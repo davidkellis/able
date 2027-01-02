@@ -97,17 +97,17 @@ func (g *gen) evaluationFailureOf(expr ast.Node) (string, bool) {
 // withEvaluationFailures compiles a runtime-defined unit until every operation
 // that cannot apply is noted.
 func withEvaluationFailures(compile func() ([]byte, error)) ([]byte, error) {
-	previous, previousArrays := evaluationFailures, openEmptyArrays
-	evaluationFailures, openEmptyArrays = map[string]string{}, map[string]bool{}
-	defer func() { evaluationFailures, openEmptyArrays = previous, previousArrays }()
+	previous, previousArrays := evaluationFailures, openValues
+	evaluationFailures, openValues = map[string]string{}, map[string]bool{}
+	defer func() { evaluationFailures, openValues = previous, previousArrays }()
 	for {
 		body, err := compile()
 		if errors.Is(err, errEvaluationFailuresNoted) {
 			continue
 		}
-		var untyped *untypedArray
-		if errors.As(err, &untyped) && !openEmptyArrays[untyped.key] {
-			openEmptyArrays[untyped.key] = true
+		var untyped *untypedValue
+		if errors.As(err, &untyped) && !openValues[untyped.key] {
+			openValues[untyped.key] = true
 			continue
 		}
 		var failure *evaluationFailure
@@ -138,9 +138,9 @@ func (notes *evaluationFailureNotes) pass(err error) error {
 	if err == nil || evaluationFailures == nil || compilingWithoutKernel {
 		return err
 	}
-	var untyped *untypedArray
-	if errors.As(err, &untyped) && openEmptyArrays != nil && !openEmptyArrays[untyped.key] {
-		openEmptyArrays[untyped.key] = true
+	var untyped *untypedValue
+	if errors.As(err, &untyped) && openValues != nil && !openValues[untyped.key] {
+		openValues[untyped.key] = true
 		notes.any = true
 		return nil
 	}
@@ -168,7 +168,7 @@ func (notes *evaluationFailureNotes) finish() error {
 // implementations fails without them, so only the second failure is noted.
 func kernelEvaluationFailure(alone, loaded error) error {
 	var failure *evaluationFailure
-	if errors.As(loaded, &failure) || errors.As(loaded, new(*untypedArray)) || errors.Is(loaded, errEvaluationFailuresNoted) {
+	if errors.As(loaded, &failure) || errors.As(loaded, new(*untypedValue)) || errors.Is(loaded, errEvaluationFailuresNoted) {
 		return loaded
 	}
 	if errors.As(alone, &failure) {

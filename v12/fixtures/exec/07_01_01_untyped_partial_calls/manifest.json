@@ -1,0 +1,20 @@
+{
+  "description": "Partial calls of functions without parameter types take the missing types from their place or the first use.",
+  "expect": {
+    "stdout": [
+      "[3, 4]",
+      "[3, 4]",
+      "[x!, y!]",
+      "[2, 5, 6]",
+      "5",
+      "5",
+      "ab",
+      "7",
+      "7",
+      "[2, 3]",
+      "[ca, cb]",
+      "[2, 3]"
+    ],
+    "exit": 0
+  }
+}

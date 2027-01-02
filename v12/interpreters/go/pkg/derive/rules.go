@@ -108,6 +108,39 @@ func checkRules(module *ast.Module) (*ast.DeriveRuleDefinition, error) {
 	return nil, nil
 }
 
+// CheckRuleBounds checks that the rules of a package ask for interfaces. Of a
+// program that is checked before it runs, the checker says so; the compiler
+// asks here for code that is loaded while the program runs.
+func CheckRuleBounds(module *ast.Module, packages map[string]*ast.Module, origins map[ast.Node]string) error {
+	if len(moduleRules(module)) == 0 {
+		return nil
+	}
+	lookup := moduleScope(module, packageLookup{packages: packages}.importScope(module))
+	for _, rule := range moduleRules(module) {
+		name := rule.InterfaceName.Name
+		for index, bound := range slices.Concat(rule.FieldBounds, rule.SingleBounds) {
+			part := "fields"
+			if rule.IsUnion || index >= len(rule.FieldBounds) {
+				part = "members"
+			}
+			if base, _ := namedType(bound); !mayNameInterface(base, lookup) {
+				return located(origins, rule, fmt.Errorf("the derive rule of %s asks its %s for %s, which is not an interface", name, part, ast.TypeLabel(bound)))
+			}
+		}
+	}
+	return nil
+}
+
+// mayNameInterface reports a name that is an interface or that nothing here
+// declares: the checker knows more about such a name.
+func mayNameInterface(name string, lookup Lookup) bool {
+	if derivedInterface(name, lookup) != nil {
+		return true
+	}
+	declaration, _ := lookup(name)
+	return declaration == nil && !knownName(name)
+}
+
 // noRuleError explains why an interface cannot be derived.
 func noRuleError(name string, iface *ast.InterfaceDefinition, owner string) error {
 	const builtin = "PartialEq, Eq, Hash, Clone, Default, PartialOrd, Ord"
@@ -200,8 +233,12 @@ func (set *packageSet) applyRule(impl *ast.ImplementationDefinition, iface *ast.
 		}
 		fields, body.kind = types, decl.Kind
 		body.construct = structConstructor(impl.TargetType, decl, targetArgs, lookup, importedConstructor)
+		names, err := fieldNames(impl, decl)
+		if err != nil {
+			return fmt.Errorf("cannot derive %s for %s: %w", name, label, err)
+		}
 		for index, field := range decl.Fields {
-			described := ruleField{index: index, typ: fields[index]}
+			described := ruleField{index: index, typ: fields[index], called: names[index]}
 			if decl.Kind != ast.StructKindPositional && field.Name != nil {
 				described.name = field.Name.Name
 			}
@@ -249,6 +286,12 @@ func (set *packageSet) applyRule(impl *ast.ImplementationDefinition, iface *ast.
 	}
 	if body.err != nil {
 		return fmt.Errorf("cannot derive %s for %s: %w", name, label, body.err)
+	}
+	if !isUnion && len(impl.MemberNames) != 0 && !body.named {
+		return fmt.Errorf("cannot derive %s for %s: `derive rule %s` does not use the names of the fields, so they get no others", name, label, iface.ID.Name)
+	}
+	if !isUnion {
+		impl.MemberNames = nil // names of fields, which no later pass may read as types
 	}
 	impl.DerivedRule = iface.ID.Name
 	if owner != "" {

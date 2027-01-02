@@ -1,0 +1,10 @@
+{
+  "description": "Uses of a field that disagree with an earlier one, or that leave a type argument open",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_01_later_use_of_fields_diag/main.able:9:20 typechecker: argument 1 has type String, expected i32; `stack` is Stack i32 by an earlier use: annotate it if that is not meant (`stack: Type := ...`)",
+      "typechecker: v12/fixtures/exec/05_01_later_use_of_fields_diag/main.able:11:3 typechecker: cannot infer the type of unused from its later uses; annotate it (unused: Type := ...)",
+      "typechecker: v12/fixtures/exec/05_01_later_use_of_fields_diag/main.able:14:3 typechecker: cannot infer the type of two from its later uses; annotate it (two: Type := ...)"
+    ]
+  }
+}

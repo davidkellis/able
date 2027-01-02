@@ -57,7 +57,7 @@ func TestBindingTypesAreFixed(t *testing.T) {
 		"nil_into_i32":      {"fn f() -> void { n := 5; n = nil }", "cannot assign nil to 'n'"},
 		"lambda_assignment": {`fn f() -> void { fut := spawn { 7 }; set := fn() -> void { fut = "late" } }`, "cannot assign String to 'fut'"},
 		"destructured":      {`fn f() -> void { a := 1; b := 2; [a, b] = ["x", "y"] }`, "cannot assign String to 'a'"},
-		"nil_declaration":   {"fn f() -> void { found := nil }", "cannot infer the type of 'found' from nil"},
+		"nil_declaration":   {"fn f() -> void { found := nil }", "cannot infer the type of 'found': it starts as nil"},
 		"suffixed_compound": {"fn f() -> void { n := 1_i8; n += 2_i32 }", "cannot be assigned back to i8"},
 		"variable_compound": {"fn f(i: i32) -> void { n := i; n += 7_i64 }", "cannot be assigned back to i32"},
 	} {

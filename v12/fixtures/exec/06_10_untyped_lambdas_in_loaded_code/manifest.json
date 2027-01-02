@@ -1,0 +1,18 @@
+{
+  "description": "Function literals without types in code loaded at run time",
+  "expect": {
+    "stdout": [
+      "7",
+      "5",
+      "[3, 4]",
+      "[2, 3]",
+      "6",
+      "ab",
+      "6",
+      "3.0",
+      "Error: incompatible dynamic operands for *",
+      "xy"
+    ],
+    "exit": 0
+  }
+}

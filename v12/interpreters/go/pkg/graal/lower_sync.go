@@ -71,7 +71,7 @@ func checkSourceImports(module *ast.Module) error {
 	return fmt.Errorf("imports are outside this prototype")
 }
 
-func (g *gen) channelElemFor(binding string, rhs ast.Expression) (valType, *ast.MemberAccessExpression, bool, error) {
+func (g *gen) channelElemFor(id *ast.Identifier, rhs ast.Expression) (valType, *ast.MemberAccessExpression, bool, error) {
 	call, ok := rhs.(*ast.FunctionCall)
 	if !ok {
 		return valType{}, nil, false, nil
@@ -84,7 +84,13 @@ func (g *gen) channelElemFor(binding string, rhs ast.Expression) (valType, *ast.
 	if member == nil || g.syncConstructorKind(mem) != kindChannel || member.Name != "new" {
 		return valType{}, nil, false, nil
 	}
+	binding := id.Name
 	if context, found := g.returnedBindings[binding]; found {
+		if channel, found := contextualChannelType(context); found {
+			return *channel.elem, mem, true, nil
+		}
+	}
+	if context, found := g.laterUseContext(id); found { // the checker has seen all uses
 		if channel, found := contextualChannelType(context); found {
 			return *channel.elem, mem, true, nil
 		}

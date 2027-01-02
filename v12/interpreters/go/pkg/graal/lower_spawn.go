@@ -360,11 +360,8 @@ func (g *gen) emitSpawnCall(pool *constPool, site spawnSite) (methodInfo, error)
 		// A completed semantic result may itself carry a pending Future handle.
 		a.invoke(0xb6, fieldValueClass, "asOutcome", "()"+fieldValueType().descriptor(), true)
 	}
-	storage := futurePayloadABI(payload)
-	if err := context.convertBoundaryValue(payload, storage, nil); err != nil {
+	if err := context.returnTaskResult(payload); err != nil {
 		return methodInfo{}, err
 	}
-	context.box(storage)
-	a.areturn()
 	return a.finish(0x0001, "call", "()Ljava/lang/Object;")
 }

@@ -58,37 +58,60 @@ func (c *Checker) solveIndexSignature(params []GenericParamSpec, target Type, fn
 	return substituteType(target, subst), complete, weak
 }
 
-// pendingIndexed returns the pending local that an index form indexes.
-func (c *Checker) pendingIndexed(env *Environment, object ast.Expression) (*ast.Identifier, *pendingLocal) {
-	ident, ok := object.(*ast.Identifier)
-	if !ok || ident == nil {
-		return nil, nil
+// receiver is the type whose implementations an index form on the place uses.
+func (p *openPlace) receiver() Type {
+	if len(p.fields) == 0 {
+		return p.pending.declared
 	}
-	pending, _ := c.pendingLocalRecord(env, ident.Name)
-	return ident, pending
+	return p.current
+}
+
+// keepKnown is solved with the parts that only current has.
+func (c *Checker) keepKnown(solved, current Type) Type {
+	left, ok := solved.(AppliedType)
+	if !ok {
+		return solved
+	}
+	var known []Type
+	switch current := current.(type) {
+	case AppliedType:
+		known = current.Arguments
+	case StructInstanceType:
+		known = current.TypeArgs
+	}
+	if len(known) != len(left.Arguments) {
+		return solved
+	}
+	left.Arguments = append([]Type(nil), left.Arguments...)
+	for i, argument := range left.Arguments {
+		if c.typeUndetermined(argument) && known[i] != nil && !c.typeUndetermined(known[i]) {
+			left.Arguments[i] = known[i]
+		}
+	}
+	return left
 }
 
 // narrowLocalFromIndexRead determines a pending local from `name[index]` where
 // its value has the expected type (nil: no expectation).
 func (c *Checker) narrowLocalFromIndexRead(env *Environment, expr *ast.IndexExpression, expected Type) {
-	ident, pending := c.pendingIndexed(env, expr.Object)
-	if pending == nil {
+	place := c.openPlaceOf(env, expr.Object)
+	if place == nil {
 		return
 	}
 	indexType := c.trialIndex(env, expr.Index)
-	solved, complete, weak := c.solveIndexUse(pending.declared, indexUse{
+	solved, complete, weak := c.solveIndexUse(place.receiver(), indexUse{
 		iface: "Index", method: "get", args: []ast.Expression{expr.Index}, types: []Type{indexType}, result: expected,
 	})
-	if complete {
-		c.narrowLocal(pending, ident, solved, weak)
+	if complete || solved != nil && place.pending.weak == nil {
+		c.narrowPlace(place, c.keepKnown(solved, place.current), weak)
 	}
 }
 
 // narrowLocalFromIndexAssignment determines a pending local from
 // `name[index] = value` or a compound form of it.
 func (c *Checker) narrowLocalFromIndexAssignment(env *Environment, assignment *ast.AssignmentExpression, expr *ast.IndexExpression) {
-	ident, pending := c.pendingIndexed(env, expr.Object)
-	if pending == nil {
+	place := c.openPlaceOf(env, expr.Object)
+	if place == nil {
 		return
 	}
 	use := indexUse{
@@ -98,17 +121,24 @@ func (c *Checker) narrowLocalFromIndexAssignment(env *Environment, assignment *a
 	}
 	// The value may read the local (`m[k] = (m[k] or { 0 }) + 1`), whose key
 	// type is known by now.
-	current, _ := env.Lookup(ident.Name)
-	if partial, _, _ := c.solveIndexUse(pending.declared, use); partial != nil && pending.weak == nil {
-		pending.env.Assign(ident.Name, partial)
+	pending, name := place.pending, place.ident.Name
+	current, _ := env.Lookup(name)
+	if partial, _, _ := c.solveIndexUse(place.receiver(), use); partial != nil && pending.weak == nil {
+		if len(place.fields) == 0 {
+			pending.env.Assign(name, partial)
+		} else {
+			before := *pending
+			c.narrowPlace(place, partial, false)
+			*pending = before
+		}
 	}
 	use.types[1] = c.trialType(env, assignment.Right)
-	pending.env.Assign(ident.Name, current)
+	pending.env.Assign(name, current)
 	if op, compound := compoundBinaryOperator(assignment.Operator); compound && !c.closedUnderOperator(op, use.types[1]) {
 		return
 	}
-	if solved, complete, weak := c.solveIndexUse(pending.declared, use); complete {
-		c.narrowLocal(pending, ident, solved, weak)
+	if solved, complete, weak := c.solveIndexUse(place.receiver(), use); complete || solved != nil && pending.weak == nil {
+		c.narrowPlace(place, c.keepKnown(solved, place.current), weak)
 	}
 }
 

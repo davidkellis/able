@@ -59,6 +59,9 @@ func (c *Checker) refutableDeclarationDiagnostics(env *Environment, s *ast.Assig
 		if note == "" {
 			note = c.numberTestHint(pattern, value)
 		}
+		if note == "" {
+			note = c.sameSpellingNote(value, annotation)
+		}
 		return []Diagnostic{{
 			Message:  fmt.Sprintf("typechecker: a value of type %s can never have type %s (spec 5.2.8)%s", typeName(value), typeName(annotation), note),
 			Node:     s.Left,
@@ -331,7 +334,7 @@ func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Patte
 	if _, function := normalizeSpecialType(annotation).(FunctionType); function {
 		return nil, false
 	}
-	if typeName(value) == typeName(annotation) {
+	if sameSpelling(value, annotation) {
 		return nil, false // two encodings of one type (`Array String` from `Array.new()`)
 	}
 	components, known := c.patternCoverageComponents(value)
@@ -342,7 +345,7 @@ func (c *Checker) typedDeclarationImpossible(env *Environment, pattern ast.Patte
 		if openPatternComponent(component) || c.patternMayMatch(env, pattern, component) || c.typedPatternWidens(env, pattern, component, rhs) {
 			return nil, false
 		}
-		if typeName(component) == typeName(annotation) {
+		if sameSpelling(component, annotation) {
 			return nil, false
 		}
 	}

@@ -66,7 +66,7 @@ func noteCallbackUses(callee FunctionType, params, argTypes []Type) {
 
 // typeCallbacks gives the untyped function literals among call's arguments the
 // types that def's body calls them with, and puts their types into given.
-func (c *Checker) typeCallbacks(env *Environment, call *ast.FunctionCall, owner *Checker, def *ast.FunctionDefinition, sig FunctionType, enter func(), given []Type, offset int) []Diagnostic {
+func (c *Checker) typeCallbacks(env *Environment, call *ast.FunctionCall, owner *Checker, def *ast.FunctionDefinition, sig FunctionType, enter func(), given []Type, offset int, bound *boundParameters) []Diagnostic {
 	open := map[int]*ast.LambdaExpression{}
 	shift := len(sig.Params) - len(def.Params)
 	for i, param := range def.Params {
@@ -97,7 +97,7 @@ func (c *Checker) typeCallbacks(env *Environment, call *ast.FunctionCall, owner 
 			}
 			probe.Params[at] = typ
 		}
-		c.untypedBodyCheck(owner, def, probe, enter, openCallbackKey)
+		c.untypedBodyCheck(owner, call, def, probe, enter, openCallbackKey, bound)
 		progress := false
 		for at, lambda := range open {
 			use := probe.Params[at].(FunctionType).callback

@@ -1,5 +1,7 @@
 package graal
 
+import "slices"
+
 // Interface class identity and slots depend on physical types. Each use keeps
 // its own captured argument proofs, as do nominal fields and union alternatives.
 func erasedInterfaceArguments(args []valType) []valType {
@@ -151,6 +153,26 @@ func publishInterfaceSpecialization(template, concrete ifaceMethod) {
 					break
 				}
 			}
+		}
+	}
+}
+
+// withdrawSpecialization undoes publishInterfaceSpecialization.
+func withdrawSpecialization(context *ifaceLayout, key string) {
+	withdraw := func(iface *ifaceLayout) {
+		failed := func(method ifaceMethod) bool { return method.specialization == key }
+		if slices.ContainsFunc(iface.methods, failed) {
+			iface.methods = slices.DeleteFunc(slices.Clone(iface.methods), failed)
+		}
+	}
+	withdraw(context)
+	for _, iface := range allIfaces {
+		if iface == nil {
+			continue
+		}
+		withdraw(iface)
+		for _, specific := range iface.valueSpecs {
+			withdraw(specific)
 		}
 	}
 }

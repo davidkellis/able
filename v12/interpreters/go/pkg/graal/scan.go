@@ -103,7 +103,7 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 				return g.fail(n, "%s", redeclaredMessage([]string{id.Name}))
 			}
 		}
-		if elem, mem, ok, err := g.channelElemFor(id.Name, n.Right); err != nil {
+		if elem, mem, ok, err := g.channelElemFor(id, n.Right); err != nil {
 			return err
 		} else if ok {
 			g.channelElem = &elem
@@ -114,7 +114,15 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 			g.hint, g.hinted = context, true
 			defer func() { g.hint, g.hinted = previous, hinted }()
 		}
+		if context, ok := g.nilDeclarationType(id, n.Right); ok {
+			previous, hinted := g.hint, g.hinted
+			g.hint, g.hinted = context, true
+			defer func() { g.hint, g.hinted = previous, hinted }()
+		}
 		typ, err := g.inferStoredValue(n.Right)
+		if context, ok := g.nilDeclarationType(id, n.Right); ok {
+			typ = context
+		}
 		g.channelElem = nil
 		if context, ok := g.returnedBindings[id.Name]; err != nil && ok {
 			previous, hinted := g.hint, g.hinted
@@ -169,7 +177,11 @@ func (g *gen) scanStmt(stmt ast.Statement) (err error) {
 			}
 		}
 		if err != nil {
-			if context, found := g.laterUseContext(id); found {
+			context, found := g.laterUseContext(id)
+			if !found {
+				context, found = g.loadedLaterUse(id)
+			}
+			if found {
 				if lambda, ok := n.Right.(*ast.LambdaExpression); ok && context.kind == kindFunc {
 					if err := g.noteExpectedLambda(lambda, context); err != nil {
 						return err

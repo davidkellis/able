@@ -123,6 +123,7 @@ var foreignForms = []foreignForm{
 	form(`(?:^|[\s(])(~)\w`, "the operators on bits are `.&`, `.|`, `.^`, `.~`, `.<<` and `.>>`"),
 	form(`(\.\.<)`, "`a...b` is the range without b, `a..b` the one with it"),
 	form(`\{\s*((?:[A-Z]\w*\s*)?\{[^{}=]*\})\s*(?:,[^{}=]*)?=>`, "a lambda takes names, not patterns: `{ x => { a, b } := x; ... }`, or `{ x => x.a }`"),
+	form(`^\s*(?:private\s+)?fn\s+\w+[^{]*\{\s*(\w+(?:\s*,\s*\w+)*\s*=>)`, "these braces are the body of the function; a lambda that it returns has its own: `fn adder(n) { { x => x + n } }`"),
 	form(`(?:[=,(])\s*(\(\s*\w+(?:\s*,\s*\w+)*\s*\)\s*=>)`, lambdaAdvice),
 	form(`\(\s*(\w+\s*=>)`, lambdaAdvice),
 	form(`[({=]\s*(\|[\w, ]*\|)\s*\w`, lambdaAdvice),

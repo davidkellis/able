@@ -27,6 +27,8 @@ type laterUseKey struct {
 var checkedLaterUse struct {
 	table map[laterUseKey]ast.TypeExpression
 	load  func() (typechecker.CheckResult, error)
+	// loaded is the table for source compiled at run time (loadedLaterUse).
+	loaded map[laterUseKey]ast.TypeExpression
 	// program is the result of checking the program being compiled, when the
 	// source checker has already run on it.
 	program *typechecker.CheckResult
@@ -50,7 +52,9 @@ var checkedLaterUse struct {
 	// instances has the facts about functions with untyped parameters
 	// (untyped_instances.go); it loads with literals.
 	instances map[boundReceiverKey][]*untypedInstance
-	path      string // of the program that loadBound checks
+	// instanceNames has the instances with a fact about a name.
+	instanceNames map[boundReceiverKey][]*untypedInstance
+	path          string // of the program that loadBound checks
 	// library answers for the files of the library packages where the whole
 	// program is not checked yet (library_facts.go).
 	library *libraryFacts
@@ -195,13 +199,28 @@ func (g *gen) laterUseContext(id *ast.Identifier) (valType, bool) {
 			checkedLaterUse.table = laterUseTable(result)
 		}
 	}
-	expr, ok := checkedLaterUse.table[laterUseKeyOf(id)]
-	if !ok {
-		instance := g.untypedInstanceOf(g.fn)
-		if instance == nil || instance.laterUse[laterUseKeyOf(id)] == nil {
-			return valType{}, false
+	return g.laterUseType(checkedLaterUse.table, id)
+}
+
+// loadedLaterUse is laterUseContext for source compiled at run time, which the
+// checker sees only where the compiler finds no type itself.
+func (g *gen) loadedLaterUse(id *ast.Identifier) (valType, bool) {
+	if checkedLaterUse.table != nil || checkedLaterUse.loadBound == nil {
+		return valType{}, false
+	}
+	if checkedLaterUse.loaded == nil {
+		checkedLaterUse.loaded = map[laterUseKey]ast.TypeExpression{}
+		if result, err := checkedLaterUse.loadBound(); err == nil {
+			checkedLaterUse.loaded = laterUseTable(result)
 		}
-		expr = instance.laterUse[laterUseKeyOf(id)]
+	}
+	return g.laterUseType(checkedLaterUse.loaded, id)
+}
+
+func (g *gen) laterUseType(table map[laterUseKey]ast.TypeExpression, id *ast.Identifier) (valType, bool) {
+	expr, ok := table[laterUseKeyOf(id)]
+	if !ok {
+		return g.instanceType(id, func(instance *untypedInstance) map[laterUseKey]ast.TypeExpression { return instance.laterUse })
 	}
 	typ, err := g.resolveFactType(expr)
 	if err != nil {

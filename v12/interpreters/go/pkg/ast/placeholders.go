@@ -303,6 +303,9 @@ func (p *placeholderAnalyzer) visitExpression(expr Expression, root bool) error 
 		}
 		return nil
 	case *IndexExpression:
+		if e.PlaceholderCallableKey {
+			return p.visitExpression(e.Object, false)
+		}
 		return p.visitAll(false, e.Object, e.Index)
 	case *BlockExpression:
 		if e == nil {

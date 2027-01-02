@@ -138,6 +138,16 @@ func appendVisibleMethodSets(dst []MethodSetSpec, specs []MethodSetSpec, current
 	return dst
 }
 
+// ownIdentity reports a struct that is told apart from others of its name by
+// its package. The kernel's are also made by the language, without one.
+func ownIdentity(target Type) bool {
+	if applied, ok := target.(AppliedType); ok {
+		target = applied.Base
+	}
+	_, pkg, ok := structIdentity(target)
+	return ok && pkg != "" && pkg != kernelPackageName
+}
+
 // excludeShadowedMethodSets drops other packages' method sets whose target
 // has the name of a type the current module declares. Such a set cannot
 // extend the local type (that would need an import cycle); it targets a
@@ -148,7 +158,7 @@ func excludeShadowedMethodSets(specs []MethodSetSpec, currentPackage string, loc
 	}
 	out := specs[:0]
 	for _, spec := range specs {
-		if spec.Package != "" && spec.Package != currentPackage {
+		if spec.Package != "" && spec.Package != currentPackage && !ownIdentity(spec.Target) {
 			if _, shadowed := localTypes[nominalBaseName(spec.Target)]; shadowed {
 				continue
 			}
@@ -173,7 +183,7 @@ func excludeShadowedImplementations(specs []ImplementationSpec, currentPackage s
 	}
 	out := specs[:0]
 	for _, spec := range specs {
-		if spec.Package != "" && spec.Package != currentPackage {
+		if spec.Package != "" && spec.Package != currentPackage && !ownIdentity(spec.Target) {
 			if _, shadowed := localTypes[nominalBaseName(spec.Target)]; shadowed {
 				continue
 			}

@@ -22,14 +22,11 @@ func (c *Checker) narrowLocalFromMethodCall(env *Environment, member *ast.Member
 	if member == nil {
 		return false
 	}
-	ident, ok := member.Object.(*ast.Identifier)
-	if !ok || ident == nil {
+	place := c.openPlaceOf(env, member.Object)
+	if place == nil {
 		return false
 	}
-	pending, before := c.pendingLocalRecord(env, ident.Name)
-	if pending == nil {
-		return false
-	}
+	before := place.current
 	selection, ok := c.methodSelections[member]
 	if !ok {
 		return false
@@ -44,13 +41,19 @@ func (c *Checker) narrowLocalFromMethodCall(env *Environment, member *ast.Member
 	c.pushConstraintScope(signature.owner, nil)
 	defer c.popConstraintScope()
 	subst, weak := c.solveReceiverParameters(signature.params, signature.result, args, argTypes, expectedReturn)
+	found := 0
 	for _, param := range signature.owner {
 		if bound, ok := subst[param.Name]; !ok || bound == nil || typeMentionsUnknown(bound) {
-			return false
+			subst[param.Name] = UnknownType{}
+		} else {
+			found++
 		}
 	}
-	narrowed := substituteType(signature.target, subst)
-	if !c.narrowLocal(pending, ident, narrowed, weak) {
+	if found == 0 || found < len(signature.owner) && place.pending.weak != nil {
+		return false
+	}
+	narrowed := c.keepKnown(substituteType(signature.target, subst), before)
+	if !c.narrowPlace(place, narrowed, weak) {
 		return false
 	}
 	if !c.typeUndetermined(before) && !sameBindingType(before, narrowed) {

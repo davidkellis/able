@@ -142,7 +142,7 @@ func structPatternShapeMatches(pat *ast.StructPattern, info StructType) bool {
 }
 
 func mergeStructFields(left, right StructType) StructType {
-	merged := StructType{StructName: left.StructName, Fields: map[string]Type{}}
+	merged := StructType{StructName: left.StructName, Package: left.Package, Fields: map[string]Type{}}
 	for name, typ := range left.Fields {
 		if other, ok := right.Fields[name]; ok {
 			merged.Fields[name] = buildUnionType(typ, other)

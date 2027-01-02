@@ -1,0 +1,52 @@
+import able.std
+
+## `name := nil` declares a `?T`: T is the type of the first value that is
+## stored in the name later (spec 5.1.2).
+
+struct User { name: String }
+
+fn largest(xs) {
+  best := nil
+  for x in xs { if best == nil || x > best { best = x } }
+  best
+}
+
+fn last_where<T>(xs: Array T, wanted: T -> bool) -> ?T {
+  hit := nil
+  for x in xs { if wanted(x) { hit = x } }
+  hit
+}
+
+fn take(n: i64) -> i64 { n }
+
+fn main() {
+  best := nil
+  for x in [3, 5, 1] { if best == nil || x > best { best = x } }
+  print(best)
+  print(largest([3, 5, 1]))
+  print(largest(["a", "b"]))
+  print(last_where([1, 2, 3], { x => x < 3 }))
+
+  found := nil
+  for user in [User { name: "Ada" }, User { name: "Bob" }] {
+    if user.name == "Bob" { found = user }
+  }
+  if user := found { print(user.name) }
+
+  ## A number without a suffix leaves the choice to the other values.
+  size := nil
+  size = 3
+  size = take(5)
+  print(size)
+
+  ## Stored in a function, and what is optional already.
+  seen := nil
+  [1, 9].each({ x => if x > 3 { seen = x } })
+  print(seen)
+  word := nil
+  word = #{ 1: "one" }.get(2)
+  print(word)
+  copy := nil
+  copy = found
+  print(copy?.name)
+}

@@ -46,6 +46,10 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			if rhsType == nil {
 				rhsType = UnknownType{}
 			}
+			if place := c.openPlaceOf(env, target); place != nil && s.Operator == ast.AssignmentAssign {
+				c.narrowPlace(place, typeWithoutLiteralMetadata(rhsType), openCollection(s.Right))
+				memberType = place.current
+			}
 			if s.Operator == ast.AssignmentAssign {
 				overloadDiags, selected := c.assignedOverload(s.Right, rhsType, memberType)
 				diags = append(diags, overloadDiags...)
@@ -136,12 +140,20 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 		}
 		diags = append(diags, c.refutableDeclarationDiagnostics(env, s, typ)...)
 		adoptedLiteral := false
+		if ident, ok := s.Left.(*ast.Identifier); ok && !reassignsExistingIdentifier {
+			if declared := c.nilDeclaration(env, s, ident); declared != nil {
+				typ = declared
+				adoptedLiteral = true
+			}
+		} else if ok && s.Operator == ast.AssignmentAssign && !hasErrors(rhsDiags) {
+			c.noteStoredValue(env, ident.Name, s.Right, typ)
+		}
 		if ident, ok := s.Left.(*ast.Identifier); ok && reassignsExistingIdentifier && s.Operator == ast.AssignmentAssign {
 			// The value may have fixed a pending literal binding (`n = do { n = 7_i64; 2 }`).
 			if current, ok := env.bindingTypeOf(ident.Name); ok {
 				expectedType = current
 			}
-			adoptedLiteral = c.adoptLiteralInit(env, ident.Name, typ) || c.narrowLocalFromAssignment(env, ident, s.Right, typ)
+			adoptedLiteral = adoptedLiteral || c.adoptLiteralInit(env, ident.Name, typ) || c.narrowLocalFromAssignment(env, ident, s.Right, typ)
 		}
 		if !adoptedLiteral {
 			diags = append(diags, c.bindingTypeDiagnostics(s, typ, expectedType, reassignsExistingIdentifier)...)
@@ -213,7 +225,11 @@ func (c *Checker) checkStatement(env *Environment, stmt ast.Statement) []Diagnos
 			using, usingDiags := c.takeDeferredUsing(noted)
 			diags = append(diags, usingDiags...)
 			if using != nil {
-				c.pendingLocals[len(c.pendingLocals)-1].using = using
+				pending := &c.pendingLocals[len(c.pendingLocals)-1]
+				pending.using = using
+				if pending.resolved {
+					c.resolveDeferredUsing(pending, env.symbols[pending.name])
+				}
 			}
 			if ident, ok := s.Left.(*ast.Identifier); ok && ident != nil && untypedNumericExpression(s.Right) && !c.declaresPackageVariable(s) {
 				env.markLiteralInit(ident, s.Right)

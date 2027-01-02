@@ -1,6 +1,7 @@
 package typechecker
 
 import (
+	"fmt"
 	"slices"
 
 	"able/interpreter-go/pkg/ast"
@@ -91,6 +92,11 @@ func (c *Checker) checkNamedMember(env *Environment, expr *ast.MemberAccessExpre
 			return diags, useFunctions()
 		}
 		methods, functions = fittingMethods, fittingFunctions
+		if len(methods) == 1 && c.typeUndetermined(objectType) && !slices.ContainsFunc(functions, asksForType) {
+			// A later use decides what the value holds, and the method says it.
+			// Functions that take every value are less specific than that.
+			return diags, typ
+		}
 	}
 	if len(methods) == 1 && len(functions) == 1 && slices.EqualFunc(methods[0].Params, functions[0].Params, sameType) {
 		pair := []overloadCandidate{poolCandidate(methods[0]), poolCandidate(functions[0])}
@@ -105,6 +111,11 @@ func (c *Checker) checkNamedMember(env *Environment, expr *ast.MemberAccessExpre
 	}
 	delete(c.methodSelections, expr)
 	return diags, c.finalizeMemberAccessType(expr, wrapType, FunctionOverloadType{Overloads: append(slices.Clone(methods), functions...)})
+}
+
+// asksForType reports a function that does not take values of every type.
+func asksForType(fn FunctionType) bool {
+	return fn.pooled == nil || !fn.pooled.open() || len(fn.pooled.bounds) != 0 || slices.ContainsFunc(fn.Params, func(param Type) bool { return !isTypeParameter(param) })
 }
 
 func poolCandidate(fn FunctionType) overloadCandidate {
@@ -145,6 +156,7 @@ func (c *Checker) competingFunctions(env *Environment, expr *ast.MemberAccessExp
 		if len(fn.Params) == 0 || fn.Definition != nil && c.isInherentMethodDefinition(fn.Definition) {
 			continue // methods are found by the receiver
 		}
+		fn = withUntypedAsGeneric(fn)
 		if parameter.ParameterName != "" && !c.parameterReceiverFits(parameter, fn) {
 			continue
 		}
@@ -168,6 +180,24 @@ func (c *Checker) competingFunctions(env *Environment, expr *ast.MemberAccessExp
 		functions = append(functions, bound)
 	}
 	return functions
+}
+
+// withUntypedAsGeneric gives each parameter without a type a type parameter of
+// its own: such a function takes values of every type (spec 7.1.1), and is as
+// specific as the generic one that says so.
+func withUntypedAsGeneric(fn FunctionType) FunctionType {
+	if fn.Definition == nil || !slices.ContainsFunc(fn.Definition.Params, untypedFunctionParameter) || len(fn.Definition.Params) != len(fn.Params) {
+		return fn
+	}
+	fn.Params, fn.TypeParams = slices.Clone(fn.Params), slices.Clone(fn.TypeParams)
+	for i, param := range fn.Definition.Params {
+		if untypedFunctionParameter(param) && (fn.Params[i] == nil || isUnknownType(fn.Params[i])) {
+			name := fmt.Sprintf("$argument_%d", i)
+			fn.Params[i] = TypeParameterType{ParameterName: name}
+			fn.TypeParams = append(fn.TypeParams, GenericParamSpec{Name: name})
+		}
+	}
+	return fn
 }
 
 // pooledMethods are the methods that the member access found.

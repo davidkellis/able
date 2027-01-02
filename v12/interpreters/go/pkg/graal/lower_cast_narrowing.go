@@ -32,8 +32,16 @@ func (g *gen) planNarrowingCast(expr *ast.TypeCastExpression) ast.Expression {
 		return nil
 	}
 	var planned ast.Expression
+	misses := g.castMisses(got, target)
 	switch {
-	case g.narrowingCast(got, target) || expr.Optional && memberType(got) && !numberHeld(got, target):
+	case misses && !expr.Optional:
+		// No clause would give a value: the operand runs, and the cast fails.
+		other := ast.ID(fmt.Sprintf("$cast_%d_other", len(g.castMatches)))
+		message := ast.Str("cannot cast the value to the requested type")
+		g.castFailures[message] = castFailure{subject: other.Name, target: ast.TypeLabel(expr.TargetType)}
+		planned = ast.NewBlockExpression([]ast.Statement{
+			ast.NewAssignmentExpression(ast.AssignmentDeclare, other, expr.Expression), ast.NewRaiseStatement(message)})
+	case g.narrowingCast(got, target) || expr.Optional && memberType(got) && !numberHeld(got, target) || misses:
 		name := fmt.Sprintf("$cast_%d", len(g.castMatches))
 		var fallback ast.Pattern = ast.NewWildcardPattern()
 		var failure ast.Expression = ast.NewNilLiteral()
@@ -81,6 +89,18 @@ func (g *gen) narrowingCast(got, target valType) bool {
 		return false // an interface upcast or an already-compatible value
 	}
 	return !(g.implementsError(got) && target.kind == kindStruct) // error payload recovery
+}
+
+// castMisses reports a cast that no value of got can pass, in a body that is
+// compiled for several types: `x as? i32` in `fn f<T>(x: T)`, for a String.
+func (g *gen) castMisses(got, target valType) bool {
+	if len(g.subst) == 0 || got.kind == kindFieldValue || target.kind == kindInterface || g.assignable(got, target) || got.same(target) {
+		return false
+	}
+	if got.numeric() && target.numeric() && !got.character && !target.character {
+		return false
+	}
+	return !(g.implementsError(got) && target.kind == kindStruct)
 }
 
 // memberType reports a union, optional or result, of which a cast can take one

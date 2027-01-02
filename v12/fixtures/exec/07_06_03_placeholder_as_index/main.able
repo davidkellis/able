@@ -1,0 +1,42 @@
+package main
+
+import able.collections.array
+import able.core.interfaces.{Index, IndexMut}
+
+## An index that takes a function is a place that expects one (spec 7.6.3).
+struct Column T { values: Array T }
+
+impl Index (T -> bool) (Array T) for Column T {
+  fn get(self: Self, keep: T -> bool) -> !(Array T) { self.values.filter(keep) }
+}
+impl IndexMut (T -> bool) (Array T) for Column T {
+  fn set(self: Self, gone: T -> bool, values: Array T) -> !void {
+    self.values = self.values.filter { x => !gone(x) }.concat(values)
+  }
+}
+
+struct Scale { factor: i32 }
+impl Index (i32 -> i32) i32 for Scale {
+  fn get(self: Self, f: i32 -> i32) -> !i32 { f(self.factor) }
+}
+
+fn next(n: i32) -> i32 { n + 1 }
+
+fn main() {
+  numbers := Column { values: [1, 2, 3, 4] }
+  even := numbers[@ % 2 == 0]!!
+  print(even)
+  print(numbers[@ > 1]!!.sum())
+  numbers[@ > 2] = [9]
+  print(numbers.values)
+
+  scale := Scale { factor: 3 }
+  double: i32 := scale[@ * 2]!!
+  more: i32 := scale[@ * 2]!! + 1
+  result: !i32 := scale[@ - 1]
+  print(`${double} ${more} ${result!!} ${next(scale[@]!!)} ${scale[@ * @] or { 0 }}`)
+
+  ## An array takes a number: the whole is the function.
+  at := [10, 20, 30][@]!!
+  print(at(1))
+}

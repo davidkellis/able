@@ -254,6 +254,8 @@ func (g *gen) lambdaType(lambda *ast.LambdaExpression) (valType, error) {
 		lambda = contextual
 	} else if typed := g.instanceLambda(lambda); typed != nil {
 		lambda = typed
+	} else if g.opensValue(lambda) {
+		lambda = g.openLambda(lambda)
 	}
 	if lambda == nil {
 		return valType{}, g.fail(lambda, "this function is not lowered yet")
@@ -261,6 +263,9 @@ func (g *gen) lambdaType(lambda *ast.LambdaExpression) (valType, error) {
 	params := make([]valType, 0, len(lambda.Params))
 	for _, param := range lambda.Params {
 		_, typ, err := paramType(param, g.structs, g.fn.self, g.ifaces, g.subst)
+		if err != nil && param != nil && param.ParamType == nil {
+			err = g.untypedValue(written, err)
+		}
 		if err != nil {
 			return valType{}, err
 		}

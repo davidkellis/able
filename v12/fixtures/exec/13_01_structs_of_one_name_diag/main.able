@@ -1,0 +1,12 @@
+import app.map
+import app.score
+
+fn take(p: map.Point) { p.x }
+fn give() -> map.Point { score.make() }
+
+fn main() {
+  print(take(score.make()))
+  p: map.Point := score.make()
+  q := score.make() as map.Point
+  score.make() match { case p: map.Point => print(1), case _ => print(2) }
+}

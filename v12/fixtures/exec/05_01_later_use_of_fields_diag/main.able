@@ -1,0 +1,17 @@
+import able.std
+
+struct Stack T { items: Array T }
+struct Two A B { left: Array A, right: Array B }
+
+fn main() {
+  stack := Stack { items: [] }
+  stack.items.push(3)
+  stack.items.push("a")         ## it is a Stack i32 by now
+
+  unused := Stack { items: [] } ## nothing says what it holds
+  print(unused.items.len())
+
+  two := Two { left: [], right: [] }
+  two.left.push(1)              ## this says nothing of the other array
+  print(two.right.len())
+}

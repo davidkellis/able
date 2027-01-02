@@ -1,24 +1,31 @@
 package typechecker
 
 func structName(t Type) (string, bool) {
+	name, _, ok := structIdentity(t)
+	return name, ok
+}
+
+// structIdentity is the name of a struct and the package that declares it,
+// which is empty where only the name is known.
+func structIdentity(t Type) (name, pkg string, ok bool) {
 	switch s := t.(type) {
 	case StructType:
-		return s.StructName, true
+		return s.StructName, s.Package, true
 	case StructInstanceType:
-		return s.StructName, true
+		return s.StructName, s.Package, true
 	case ArrayType:
-		return "Array", true
+		return "Array", "", true
 	case AliasType:
-		return structName(s.Target)
+		return structIdentity(s.Target)
 	case AppliedType:
 		if base, ok := s.Base.(StructType); ok {
-			return base.StructName, true
+			return base.StructName, base.Package, true
 		}
 		if base, ok := s.Base.(AliasType); ok {
-			return structName(base.Target)
+			return structIdentity(base.Target)
 		}
 	}
-	return "", false
+	return "", "", false
 }
 
 func unionName(t Type) (string, bool) {

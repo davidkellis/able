@@ -368,6 +368,7 @@ func (c *Checker) checkStructLiteral(env *Environment, expr *ast.StructLiteral, 
 
 	instance := StructInstanceType{
 		StructName: structName,
+		Package:    structInfo.Package,
 		Fields:     fields,
 		Positional: positional,
 		TypeArgs:   typeArgs,
@@ -444,11 +445,11 @@ func expectedStructArguments(st StructType, expected Type) []Type {
 	case NullableType:
 		return expectedStructArguments(st, typ.Inner)
 	case StructInstanceType:
-		if typ.StructName == st.StructName {
+		if sameStruct(typ.StructName, typ.Package, st.StructName, st.Package) {
 			args = typ.TypeArgs
 		}
 	case AppliedType:
-		if base, ok := typ.Base.(StructType); ok && base.StructName == st.StructName {
+		if base, ok := typ.Base.(StructType); ok && sameStruct(base.StructName, base.Package, st.StructName, st.Package) {
 			args = typ.Arguments
 		}
 	}
@@ -481,7 +482,7 @@ func (c *Checker) widenStructLiteralToExpected(info StructType, expr *ast.Struct
 	if len(contextArgs) != len(info.TypeParams) || len(expectedType) == 0 || expectedType[0] == nil {
 		return nil, false
 	}
-	current := StructInstanceType{StructName: info.StructName, TypeArgs: inferred}
+	current := StructInstanceType{StructName: info.StructName, Package: info.Package, TypeArgs: inferred}
 	if c.typeAssignableInExpectedContext(current, expectedType[0]) {
 		return nil, false
 	}

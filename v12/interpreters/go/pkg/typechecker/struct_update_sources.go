@@ -61,7 +61,7 @@ func structUpdateSource(t Type) (StructInstanceType, []Type, bool) {
 	case StructInstanceType:
 		return typ, typ.TypeArgs, true
 	case StructType:
-		return StructInstanceType{StructName: typ.StructName, Fields: typ.Fields}, nil, true
+		return StructInstanceType{StructName: typ.StructName, Package: typ.Package, Fields: typ.Fields}, nil, true
 	}
 	base, args, ok := flattenAppliedType(t)
 	if !ok {
@@ -72,7 +72,7 @@ func structUpdateSource(t Type) (StructInstanceType, []Type, bool) {
 		return structUpdateSource(target)
 	}
 	st, ok := base.(StructType)
-	return StructInstanceType{StructName: st.StructName, Fields: st.Fields}, args, ok
+	return StructInstanceType{StructName: st.StructName, Package: st.Package, Fields: st.Fields}, args, ok
 }
 
 func anyContainsUnknown(types []Type) bool {

@@ -49,6 +49,9 @@ extern java fn test_cli_audit_lost(keys:String,files:String,pkg:String)->bool {
 ## Tells the registry which test file's top-level code runs next.
 fn test_cli_enter_file(path:String)->void {enter_test_file(path)}
 
+## A task that a test left alone failed after that test.
+extern java fn test_cli_failed_late()->bool {return able.prog.TaskFailures.failedLate();}
+
 extern java fn test_cli_warn(text:String)->void {System.err.println(text);}
 
 fn main()->void {
@@ -81,7 +84,7 @@ fn test_cli_run()->void {
    failure match {case nil=>void,case err:TestFailure=>{test_cli_framework_error(err.message);test_cli_complete(2)}}
    if __FORMAT__ == "tap" {print(`1..${reporter.index}`)}
    if reporter.framework_errors>0 {test_cli_complete(2)}
-   if reporter.failed>0 {test_cli_complete(1)}
+   if test_cli_failed_late() || reporter.failed>0 {test_cli_complete(1)}
    test_cli_complete(0)
   }
  }

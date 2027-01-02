@@ -352,6 +352,7 @@ func (c *codec) fields(node Node) {
 		c.int(&n.nodeImpl.span.End.Column)
 		codeNode(c, &n.Object)
 		codeNode(c, &n.Index)
+		c.bool(&n.PlaceholderCallableKey)
 	case *IntegerLiteral:
 		codeText(c, &n.nodeImpl.Type)
 		c.int(&n.nodeImpl.span.Start.Line)

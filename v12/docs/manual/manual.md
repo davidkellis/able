@@ -243,19 +243,24 @@ fn add<T: Numeric>(a: T, b: T) -> T { a + b }
 - Early return: `return expr`.
 - Generic parameters may be explicit or inferred.
 - Parameters may go without types: `fn twice(x) { x + x }` is checked for the arguments of each call. `self` needs no type, and a method of an `impl` takes the types that it leaves out from the interface.
+- A method may leave its result type out as well, also where nothing in it says what a generic struct holds: with `methods Stack T { fn new() { Stack { items: [] } } }`, `new` gives a `Stack T`, and after `s := Stack.new()` the first `s.push(3)` makes `s` a `Stack i32`.
+
+- They may be named like the method that they call: in `fn map(xs, f) { xs.map(f) }` the array's own `map` is meant.
+- They can be given too few arguments: with `fn add(a, b) { a + b }`, `xs.map(add(2))` adds 2 to each element.
 
 ### 5.2 Anonymous Functions & Lambdas
 
 - Verbose: `fn(x: i32) -> String { x.to_string() }`
 - Lambda shorthand: `{ x, y => x + y }`
 - Trailing lambda: `items.map { x => x * 2 }`
+- A lambda needs no types: its place gives them, or else its first use. `fn adder(a) { { b => a + b } }` makes `adder(3)(4)` a 7.
 - Closures capture lexical bindings by reference; mutation uses outer mutability rules.
 
 ### 5.3 Shorthand Notation
 
 - Implicit first param (`#member`): inside functions/methods, `#field` means `self.field`.
 - Implicit self parameter: `fn #increment(by: i32) { #value = #value + by }`, the same as `fn increment(self, by: i32)`
-- Placeholder lambdas: `numbers.map(@ * 2)`, `add_prefix = add("hi", @2)`
+- Placeholder lambdas: `numbers.map(@ * 2)`, `add_prefix = add("hi", @2)`. The function is the smallest part of the line that stands where a function is expected: an argument, or an index whose `Index` takes a function (`column[@ > 2]!!`).
 - A call with too few arguments makes a function of the rest: `save("out.txt")` still needs its text. Alone on a line it does nothing, and the compiler warns: ``warning: main.able:4:3 save("out.txt") makes a function that still needs `text`, and nothing uses it``. Warnings go to stderr and stop nothing.
 - Pipe forward: `value |> (@.trim().to_string()) |> (@ + "!")`
 
@@ -296,6 +301,7 @@ Non-exhaustive matches raise at runtime. Matching on interface types uses runtim
 
 - `while cond { ... }`
 - `for pattern in iterable { ... }` uses `Iterable`/`Iterator`.
+- `for n: i64 in numbers { ... }` converts each element, as `n: i64 := element` does.
 - `loop { ... }` is an expression; `break value` yields `value`.
 - `continue` skips to the next iteration.
 - Range loops: `for i in 0...len { ... }`
@@ -414,7 +420,7 @@ body := page.value() or { "fallback" }   ## waits
 
 `Future` has `status()`, `value() -> !T`, and `cancel()`. Helpers: `future_yield()`, `future_cancelled()` (false outside a task), `future_flush()`, `future_pending_tasks()` (diagnostic).
 
-A failed task keeps its error for whoever asks. When nobody asks, and nobody can any more, the failure is printed on stderr and the program goes on:
+A failed task keeps its error for whoever asks. When nobody asks, and nobody can any more, the failure is printed on stderr and the program goes on. An `Error` that the task's function returns counts as well, as in `spawn save()` with `fn save() -> !void`:
 
 ```
 Unhandled error in a task: disk full
@@ -422,7 +428,7 @@ Unhandled error in a task: disk full
   task started at main.able:9:3
 ```
 
-`on_task_failure { failure => ... }` of `able.concurrency` takes these failures instead, to log them for example.
+In `able test` such a failure makes the test fail that started the task. `on_task_failure { failure => ... }` of `able.concurrency` takes these failures instead, to log them for example.
 
 ### 9.2 A task is an ordinary value
 

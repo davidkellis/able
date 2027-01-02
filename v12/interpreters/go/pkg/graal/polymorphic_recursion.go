@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // Polymorphic recursion: a generic function that calls itself at a growing
 // instantiation (`wrap<T>(x: T)` calling `wrap([x])`, `depth<T>(n: Nested T)`
@@ -52,7 +56,8 @@ func (g *gen) eraseRecursiveBindings(fn *ast.FunctionDefinition, names []string,
 }
 
 // properlyContainsType reports whether part occurs inside whole, other than
-// as whole itself.
+// as whole itself or as one of its alternatives: `?Tree` after `Tree` does not
+// grow on, since alternatives do not nest.
 func properlyContainsType(whole, part valType) bool {
 	key := typeKey(part)
 	var walk func(valType, bool) bool
@@ -60,17 +65,12 @@ func properlyContainsType(whole, part valType) bool {
 		if !top && typeKey(typ) == key {
 			return true
 		}
-		if typ.elem != nil && walk(*typ.elem, false) {
+		if typ.elem != nil && walk(*typ.elem, top && (typ.kind == kindOption || typ.kind == kindResult)) {
 			return true
 		}
-		for _, group := range [][]valType{typ.arguments, typ.variants} {
-			for _, member := range group {
-				if walk(member, false) {
-					return true
-				}
-			}
-		}
-		return false
+		within := func(member valType) bool { return walk(member, false) }
+		alternative := func(member valType) bool { return walk(member, top) }
+		return slices.ContainsFunc(typ.arguments, within) || slices.ContainsFunc(typ.variants, alternative)
 	}
 	return walk(whole, true)
 }

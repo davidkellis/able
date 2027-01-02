@@ -225,6 +225,6 @@ public final class DynReferences {
         return body.substring(0,at+1)+value+(body.charAt(at+1)==']'?"":",")+body.substring(at+1);
     }
     private static FieldValue invoke(Callable<?> prepared) throws Exception {
-        return ((FieldValue)prepared.call()).outcomeValue();
+        return ((FieldValue)Futures.result(prepared.call())).outcomeValue();
     }
 }

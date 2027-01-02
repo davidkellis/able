@@ -42,7 +42,7 @@ fn main() -> void {
 
   ## Cancelled, and no failure.
   stopped := spawn { sleep(Duration.from_secs(10)); save("stopped") }; stopped.cancel()
-  ## An error that a task returns is its value.
+  ## An error that a task returns is a failure as well.
   spawn write("returned"); settle("returned")
 
   kept := spawn save("kept"); settle("end")

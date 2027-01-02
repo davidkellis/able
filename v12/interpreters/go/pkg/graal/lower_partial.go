@@ -3,6 +3,7 @@ package graal
 import (
 	"fmt"
 	"slices"
+	"strings"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -45,7 +46,9 @@ func (g *gen) partialValue(expr ast.Expression) (*partialPlan, error) {
 	switch n := expr.(type) {
 	case *ast.FunctionCall:
 		if !isPrint(n) {
+			restore := g.partialContext(n)
 			plan, err = g.partialCall(n)
+			restore()
 		}
 	case *ast.MemberAccessExpression:
 		plan, err = g.boundCallable(n)
@@ -57,6 +60,58 @@ func (g *gen) partialValue(expr ast.Expression) (*partialPlan, error) {
 		g.partials[expr] = plan
 	}
 	return plan, err
+}
+
+// partialContext makes the function type that the checker found for a partial
+// call of a function without parameter types (spec 7.1.1) the one expected of it.
+func (g *gen) partialContext(call *ast.FunctionCall) func() {
+	if _, known := g.callableHint(); known {
+		return func() {}
+	}
+	var name *ast.Identifier
+	switch callee := call.Callee.(type) {
+	case *ast.Identifier:
+		name = callee
+	case *ast.MemberAccessExpression:
+		name, _ = callee.Member.(*ast.Identifier)
+	}
+	if name == nil || !g.leavesOutUntyped(call, name.Name) {
+		return func() {}
+	}
+	typ, found := g.instanceType(name, func(instance *untypedInstance) map[laterUseKey]ast.TypeExpression { return instance.literals })
+	if !found {
+		typ, found = g.checkedNameType(name)
+	}
+	if !found || typ.kind != kindFunc {
+		return func() {}
+	}
+	hint, hinted := g.hint, g.hinted
+	g.hint, g.hinted = typ, true
+	return func() { g.hint, g.hinted = hint, hinted }
+}
+
+// leavesOutUntyped reports a call with fewer arguments than a function or
+// method of that name with parameters without types has.
+func (g *gen) leavesOutUntyped(call *ast.FunctionCall, name string) bool {
+	untyped := func(def *ast.FunctionDefinition, given int) bool {
+		return def != nil && given < len(def.Params) && slices.ContainsFunc(def.Params[given:], func(param *ast.FunctionParameter) bool {
+			typ, ok := paramTypeExpr(param).(*ast.SimpleTypeExpression)
+			return ok && typ.Name != nil && strings.HasPrefix(typ.Name.Name, "$argument_")
+		})
+	}
+	member, isMember := call.Callee.(*ast.MemberAccessExpression)
+	concrete, template := g.fns[name], g.generics[name]
+	if isMember {
+		if slices.ContainsFunc(methodTargetsNamed(name), func(method *methodTarget) bool { return untyped(method.fn, len(call.Arguments)+1) }) {
+			return true
+		}
+		owner, named := member.Object.(*ast.Identifier)
+		if !named || g.aliases[owner.Name] == nil {
+			return false
+		}
+		concrete, template = g.aliases[owner.Name].fnByName[name], g.aliases[owner.Name].generics[name]
+	}
+	return slices.ContainsFunc(functionGroup(concrete, template), func(sig *fnSig) bool { return untyped(sig.fn, len(call.Arguments)) })
 }
 
 // callsPlaceholderFunction reports a call of the function that a placeholder

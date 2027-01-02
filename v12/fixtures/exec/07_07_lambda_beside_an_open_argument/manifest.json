@@ -1,0 +1,10 @@
+{
+  "description": "a lambda decides between overloads beside an argument without a type yet",
+  "expect": {
+    "stdout": [
+      "5",
+      "0"
+    ],
+    "exit": 0
+  }
+}

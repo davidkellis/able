@@ -1,0 +1,28 @@
+package main
+
+## The bound of a derive rule in loaded code must be an interface too.
+fn load(name: String, bound: String) {
+  pkg := dyn.def_package(name)!!
+  pkg.def(`struct Plain {}
+interface Say for T { fn say(self: Self) -> String }
+impl Say for i32 { fn say(self: Self) -> String { "number" } }
+derive rule Say for struct T where each field: ${bound} {
+  fn say(self: Self) -> String { out := ""
+    each field in T { out = field.name }
+    out
+  }
+}
+struct Row { id: i32 }
+derive Say for Row
+fn run() -> void { print(Row { id: 1 }.say()) }
+run()`) match {
+    case error: Error => print(error.message()),
+    case _ => print("accepted")
+  }
+}
+
+fn main() {
+  load("one", "Plain")
+  load("two", "Array i32")
+  load("three", "Say")
+}

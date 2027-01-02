@@ -115,7 +115,11 @@ func (c *Checker) speculativeMethodResult(env *Environment, def *ast.FunctionDef
 	delete(c.bodyResults, def)
 	c.checkFunctionBodyWithSignature(nil, bodyEnv, def, sig)
 	if result, ok := c.bodyResults[def]; ok {
-		return result
+		c.pushConstraintScope(sig.TypeParams, nil) // its own parameters are not open
+		defer c.popConstraintScope()
+		own := c.ownOpenArguments(result, owner)
+		c.ownResults[def] = !sameInferredReturn(own, result)
+		return own
 	}
 	return UnknownType{}
 }

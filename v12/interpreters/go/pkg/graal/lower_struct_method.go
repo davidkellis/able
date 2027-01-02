@@ -32,6 +32,7 @@ func acceptMethod(filename string, block *ast.MethodsDefinition, fn *ast.Functio
 		}
 		names = append(names, param.Name.Name)
 	}
+	writeOwnResult(filename, block, fn)
 	return names, nil
 }
 

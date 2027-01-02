@@ -12,6 +12,7 @@ func TestForeignSyntaxIsExplained(t *testing.T) {
 	for source, want := range map[string]string{
 		"fn f() { x ?? 1 }":                                                     "a or { b }",
 		"fn f() {\n  y := 1\n  y ?? 2\n}":                                       "(line 4, column 5)",
+		"fn compose(f, g) { x => f(g(x)) }":                                     "these braces are the body of the function",
 		"fn f() { if a { 1 } else if b { 2 } else { 3 } }":                      "`elsif`",
 		"fn f() { let x = 1 }":                                                  "declared with",
 		"fn f(a: i64): i64 { a }":                                               "follows `->`",

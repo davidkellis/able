@@ -7,7 +7,6 @@
       "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:24:3 typechecker: non-exhaustive match: no clause covers every value of Point; add those cases or `case _ =>`, or use `match?` (spec 8.1.2)",
       "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:27:9 typechecker: ambiguous method 'unit' for Point: impl Other for Point (line 15), impl Unit for Point (line 14); only code with one of the bounds can choose: `fn unit_of<T>() where T: Unit { T.unit() }`",
       "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:29:18 typechecker: argument 1 has type String, expected Array T",
-      "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:25:3 typechecker: cannot infer the type of log from its later uses; annotate it (log: Type := ...); its use in a lambda or `spawn` does not count (spec 5.1.2)",
       "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:23:10 typechecker: unknown type 'HashSet'; write `std.HashSet`, or import it with `import able.std.{HashSet}`",
       "typechecker: v12/fixtures/exec/04_01_missing_name_messages_diag/main.able:24:50 typechecker: unknown type 'x'; declare or import it, or write `field::x` in a pattern to bind a field under another name"
     ]

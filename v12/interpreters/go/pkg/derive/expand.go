@@ -23,23 +23,25 @@ func Expand(module *ast.Module, outer Lookup, origins map[ast.Node]string) error
 	return expand(newPackageSet(module, nil), outer, kernel, origins, nil, map[string]bool{})
 }
 
+// located adds the place of a node to an error about it.
+func located(origins map[ast.Node]string, node ast.Node, err error) error {
+	if path := origins[node]; path != "" {
+		start := node.Span().Start
+		return fmt.Errorf("typechecker: %s:%d:%d %w", path, start.Line, start.Column, err)
+	}
+	return err
+}
+
 func expand(set *packageSet, outer, kernel Lookup, origins map[ast.Node]string, importedConstructor func(*ast.StructDefinition) string, kernelNames map[string]bool) error {
 	module := set.module
-	located := func(node ast.Node, err error) error {
-		if path := origins[node]; path != "" {
-			start := node.Span().Start
-			return fmt.Errorf("typechecker: %s:%d:%d %w", path, start.Line, start.Column, err)
-		}
-		return err
-	}
 	if rule, err := checkRules(module); err != nil {
-		return located(rule, err)
+		return located(origins, rule, err)
 	}
 	if place, err := set.tryRules(); err != nil {
 		if origins[place] == "" && len(moduleRules(module)) != 0 {
 			origins = map[ast.Node]string{place: origins[moduleRules(module)[0]]}
 		}
-		return located(place, err)
+		return located(origins, place, err)
 	}
 	if len(kernelNames) == 0 && !hasDerives(module) {
 		return nil
@@ -60,7 +62,7 @@ func expand(set *packageSet, outer, kernel Lookup, origins map[ast.Node]string, 
 		recipe := findRecipe(impl.InterfaceName.Name, lookup, kernel)
 		if iface := derivedInterface(impl.InterfaceName.Name, lookup); recipe == "" && iface != nil {
 			if err := set.applyRule(&expanded, iface, lookup, importedConstructor); err != nil {
-				return located(impl, err)
+				return located(origins, impl, err)
 			}
 			markGenerated(&expanded, origins[impl], origins, func(ast.Node) ast.Span {
 				// Facts of the checker are found by position: each node has its own.
@@ -74,7 +76,7 @@ func expand(set *packageSet, outer, kernel Lookup, origins map[ast.Node]string, 
 		}
 		skip, err := set.expandOne(&expanded, recipe, module.Body, lookup, importedConstructor)
 		if err != nil {
-			return located(impl, err)
+			return located(origins, impl, err)
 		}
 		if skip {
 			continue
@@ -211,7 +213,7 @@ func (set *packageSet) expandOne(impl *ast.ImplementationDefinition, recipe stri
 		return false, fmt.Errorf("derive %s takes no type arguments", name)
 	}
 	if impl.KindField != nil || len(impl.MemberNames) != 0 {
-		return false, fmt.Errorf("derive %s has no form with names or a field for the members of a union", name)
+		return false, fmt.Errorf("derive %s writes no names, so it takes neither names in braces nor `with field`", name)
 	}
 	target, targetArgs, err := resolveTarget(impl.TargetType, lookup, nil)
 	if err != nil {

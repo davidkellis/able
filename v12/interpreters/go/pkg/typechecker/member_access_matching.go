@@ -112,7 +112,7 @@ func matchMethodTarget(object Type, target Type, params []GenericParamSpec) (map
 	if !ok {
 		return nil, 0, false
 	}
-	if targetInfo.name == "" || objInfo.name == "" || targetInfo.name != objInfo.name || targetInfo.isUnion != objInfo.isUnion || targetInfo.isNullable != objInfo.isNullable {
+	if targetInfo.name == "" || objInfo.name == "" || !sameStruct(targetInfo.name, targetInfo.pkg, objInfo.name, objInfo.pkg) || targetInfo.isUnion != objInfo.isUnion || targetInfo.isNullable != objInfo.isNullable {
 		return nil, 0, false
 	}
 	subst := make(map[string]Type)
@@ -209,7 +209,7 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 		av, ok := actual.(AppliedType)
 		if instance, literal := actual.(StructInstanceType); literal {
 			// `Box i32 { ... }`, whose type arguments may still be open.
-			av, ok = AppliedType{Base: StructType{StructName: instance.StructName}, Arguments: instance.TypeArgs}, true
+			av, ok = AppliedType{Base: StructType{StructName: instance.StructName, Package: instance.Package}, Arguments: instance.TypeArgs}, true
 			if len(av.Arguments) == 0 {
 				av.Arguments = make([]Type, len(p.Arguments))
 			}
@@ -239,17 +239,9 @@ func matchTypeArgument(actual Type, pattern Type, subst map[string]Type) (bool, 
 		}
 		return matchNamedUnion(actual, p, subst)
 	case StructType:
-		name, ok := structName(actual)
-		if !ok || name != p.StructName {
-			return false, 0
-		}
-		return true, 0
+		return sameStructType(actual, p), 0
 	case StructInstanceType:
-		name, ok := structName(actual)
-		if !ok || name != p.StructName {
-			return false, 0
-		}
-		return true, 0
+		return sameStructType(actual, p), 0
 	case FunctionType:
 		return matchFunctionArgument(actual, p, subst)
 	case UnionLiteralType:
@@ -333,7 +325,7 @@ func matchBuiltinTypeArgument(actual, pattern Type, subst map[string]Type) (bool
 	have, ok := structInfoFromType(normalizeSpecialType(actual))
 	want, known := structInfoFromType(normalizeSpecialType(pattern))
 	if !ok || !known || have.isUnion || want.isUnion || have.isNullable || want.isNullable ||
-		have.name != want.name || len(have.args) != len(want.args) || len(want.args) == 0 {
+		!sameStruct(have.name, have.pkg, want.name, want.pkg) || len(have.args) != len(want.args) || len(want.args) == 0 {
 		return false, 0
 	}
 	score := 0
@@ -463,11 +455,9 @@ func nominalBasesCompatible(actual Type, pattern Type) bool {
 	}
 	switch pb := pattern.(type) {
 	case StructType:
-		name, ok := structName(actual)
-		return ok && name == pb.StructName
+		return sameStructType(actual, pb)
 	case StructInstanceType:
-		name, ok := structName(actual)
-		return ok && name == pb.StructName
+		return sameStructType(actual, pb)
 	case UnionType:
 		name, ok := unionName(actual)
 		return ok && name == pb.UnionName
@@ -483,6 +473,7 @@ func nominalBasesCompatible(actual Type, pattern Type) bool {
 
 type structInfo struct {
 	name       string
+	pkg        string // of a struct, where it is known
 	args       []Type
 	isUnion    bool
 	isNullable bool
@@ -491,19 +482,19 @@ type structInfo struct {
 func structInfoFromType(t Type) (structInfo, bool) {
 	switch v := t.(type) {
 	case StructType:
-		return structInfo{name: v.StructName}, v.StructName != ""
+		return structInfo{name: v.StructName, pkg: v.Package}, v.StructName != ""
 	case StructInstanceType:
-		return structInfo{name: v.StructName, args: v.TypeArgs}, v.StructName != ""
+		return structInfo{name: v.StructName, pkg: v.Package, args: v.TypeArgs}, v.StructName != ""
 	case UnionType:
 		return structInfo{name: v.UnionName, isUnion: true}, v.UnionName != ""
 	case NullableType:
 		return structInfo{name: nullableTypeLabel, args: []Type{v.Inner}, isNullable: true}, true
 	case AppliedType:
-		if baseName, ok := structName(v.Base); ok {
+		if baseName, pkg, ok := structIdentity(v.Base); ok {
 			if ranged, ok := normalizeSpecialType(v).(RangeType); ok {
 				return structInfo{name: rangeStructName(ranged), args: v.Arguments}, true
 			}
-			return structInfo{name: baseName, args: v.Arguments}, true
+			return structInfo{name: baseName, pkg: pkg, args: v.Arguments}, true
 		}
 		if unionName, ok := unionName(v.Base); ok {
 			return structInfo{name: unionName, args: v.Arguments, isUnion: true}, true
