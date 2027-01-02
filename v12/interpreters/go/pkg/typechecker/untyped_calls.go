@@ -410,6 +410,8 @@ func (c *Checker) untypedBodyPass(owner *Checker, def *ast.FunctionDefinition, s
 			enter()
 			defer owner.popConstraintScope()
 		}
+		owner.pushConstraintScope(sig.TypeParams, nil) // its own parameters are not open
+		defer owner.popConstraintScope()
 		if own := owner.withOwnArguments(result, target); target != nil && !sameInferredReturn(own, result) {
 			c.untyped.openParams = open
 			return c.untypedBodyPassAs(owner, def, sig, enter, context, site, bound, own)
