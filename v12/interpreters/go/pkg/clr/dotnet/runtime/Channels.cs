@@ -9,8 +9,12 @@ namespace able.prog {
     /** How long a task looks for what it waits for before it pauses (Spinning.java). */
     sealed class Spinning {
         const int Least = 32, Most = 512;
-        /** What a task may always take, also if others wait for a thread. */
-        internal const int Free = 32;
+        /**
+         * How often a task lets those that wait for a thread run before it
+         * goes to sleep: when it is back, what it waits for has mostly come.
+         * To sleep and to be woken takes the channel's gate four times.
+         */
+        internal const int Turns = 8;
         int now = 64, waits;
         internal int budget => !Scheduler.parallel ? 0 : (++waits & 31) == 0 ? Most : now;
         internal void succeeded() { if (now < Most) now <<= 1; }
@@ -163,6 +167,7 @@ namespace able.prog {
 
         internal async Task sendWaiting(Heard value) {
             for (int tries = 0; tries < 8 && settle(true); tries++) if (offer(value)) return;
+            for (int turn = 0; turn < Spinning.Turns && Scheduler.crowded; turn++) { await Fiber.yield(); if (offer(value)) return; }
             var self = new Waiter();
             try {
                 while (true) {
@@ -176,6 +181,7 @@ namespace able.prog {
         internal async Task<Heard> receiveWaiting() {
             Heard value;
             for (int tries = 0; tries < 8 && settle(false); tries++) if (poll(out value)) return value;
+            for (int turn = 0; turn < Spinning.Turns && Scheduler.crowded; turn++) { await Fiber.yield(); if (poll(out value)) return value; }
             var self = new Waiter();
             try {
                 while (true) {
@@ -194,11 +200,7 @@ namespace able.prog {
             var spinning = sending ? sendSpinning : receiveSpinning;
             int budget = Math.Max(spinning.budget, look);
             for (int spent = look; spent <= budget; spent += look) {
-                if (Spinning.crowded(spent)) {
-                    // Going to sleep and being woken takes longer than most values take to come.
-                    Thread.SpinWait(Math.Min(look, Spinning.Free));
-                    return sending ? writable : readable;
-                }
+                if (Spinning.crowded(spent)) return false;
                 Thread.SpinWait(look);
                 if (sending ? writable : readable) { spinning.succeeded(); return true; }
             }
