@@ -17,6 +17,7 @@ func (e *emitter) tidy() {
 		e.drop()
 		e.keepOnStack()
 	}
+	e.rotate()
 }
 
 // uses counts the stores of each variable and its other uses.

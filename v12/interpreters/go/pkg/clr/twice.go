@@ -21,7 +21,7 @@ import (
 const opTwice = 0xfd
 
 const (
-	twiceSize   = 250     // instructions of a loop that may be written twice
+	twiceSize   = 800     // instructions of a loop that may be written twice
 	onceSize    = 1000    // and of one whose rounds are written out
 	mostBound   = 1 << 20 // a constant size that is worth asking for
 	mostAsked   = 12      // questions in front of a loop
@@ -37,9 +37,11 @@ type room struct {
 }
 
 // rooms finds for a loop which sizes make tests in it superfluous, and with
-// use takes those out of the plan.
-func (pl *plan) rooms(b *Body, s *spans, l *Loop, use bool) (rooms []room) {
+// use takes those out of the plan. It counts them, eight times in each loop
+// further inside.
+func (pl *plan) rooms(b *Body, s *spans, l *Loop, use bool) (rooms []room, tests int) {
 	code := b.Method.Code
+	weight := func(i int) int { return 1 << (3 * min(b.Flow.Blocks[i].Loop.Depth, 6)) }
 	add := func(asked ...room) bool {
 		if len(rooms)+len(asked) > mostAsked {
 			return false
@@ -97,8 +99,11 @@ func (pl *plan) rooms(b *Body, s *spans, l *Loop, use bool) (rooms []room) {
 			}
 			switch code[k].Ref.Name {
 			case "read_slot", "write_slot", "get", "set":
-				if covered(w, b.Values.Takes[k][1], i) && use {
-					pl.inside[k] = true
+				if covered(w, b.Values.Takes[k][1], i) {
+					tests += weight(i)
+					if use {
+						pl.inside[k] = true
+					}
 				}
 			}
 		}
@@ -106,11 +111,14 @@ func (pl *plan) rooms(b *Body, s *spans, l *Loop, use bool) (rooms []room) {
 		if _, known := pl.known[k]; known {
 			continue
 		}
-		if w, index, inside, _ := pl.looksInside(b, k); w != nil && covered(w, index, i) && use {
-			pl.known[k] = inside == b.Flow.Of[code[k].Target]
+		if w, index, inside, _ := pl.looksInside(b, k); w != nil && covered(w, index, i) {
+			tests += weight(i)
+			if use {
+				pl.known[k] = inside == b.Flow.Of[code[k].Target]
+			}
 		}
 	}
-	return rooms
+	return rooms, tests
 }
 
 // starts finds the variable with the first value of an index that only grows in
@@ -132,14 +140,15 @@ func (b *Body) starts(s *spans, l *Loop, index *Value) int {
 	return index.Slot
 }
 
-// more takes an addition of a constant apart that raises an error when its
+// more takes an addition of a constant, or a subtraction, apart that raises an error when its
 // result does not fit.
 func (s *spans) more(v *Value) (x *Value, n int64) {
 	if v.Insn < 0 {
 		return nil, 0
 	}
 	in, takes := &s.b.Method.Code[v.Insn], s.b.Values.Takes[v.Insn]
-	if op, _, ok := exactOperation(in); !ok || op != "add" || len(takes) < 2 {
+	op, _, ok := exactOperation(in)
+	if !ok || op == "mul" || len(takes) < 2 {
 		return nil, 0
 	}
 	if len(takes) > 2 { // an unsigned sum may look like a number below 0
@@ -148,8 +157,15 @@ func (s *spans) more(v *Value) (x *Value, n int64) {
 		}
 	}
 	for i := range 2 {
-		if c, ok := s.known(takes[i]); ok && c.lo == c.hi && c.lo > -mostBound && c.lo < mostBound {
+		c, ok := s.known(takes[i])
+		if !ok || c.lo != c.hi || c.lo <= -mostBound || c.lo >= mostBound {
+			continue
+		}
+		switch {
+		case op == "add":
 			return s.base(takes[1-i]), c.lo
+		case i == 1:
+			return s.base(takes[0]), -c.lo
 		}
 	}
 	return nil, 0
@@ -191,10 +207,10 @@ func (b *Body) below(s *spans, l *Loop, index *Value, block int) room {
 	return room{slot: -1}
 }
 
-// askedOutside reports a loop in another that is written twice already.
-func (b *Body) askedOutside(l *Loop) bool {
-	for l = l.Parent; l != nil; l = l.Parent {
-		if at, _ := b.twice(l); at >= 0 {
+// askedFor reports a loop that is written twice already, or in or around one.
+func (b *Body) askedFor(l *Loop) bool {
+	for _, other := range b.Flow.Loops {
+		if at, _ := b.twice(other); at >= 0 && (l.Blocks[other.Header] || other.Blocks[l.Header]) {
 			return true
 		}
 	}
@@ -231,7 +247,7 @@ func (pl *plan) copyLoop(b *Body, s *spans) bool {
 	if len(m.Handlers) > 0 || len(pl.views) == 0 {
 		return false
 	}
-	have, size := 0, 0
+	have := 0
 	for _, l := range b.Flow.Loops {
 		if at, second := b.twice(l); at >= 0 && !second {
 			have++
@@ -240,15 +256,17 @@ func (pl *plan) copyLoop(b *Body, s *spans) bool {
 	if have >= enoughTwice*(1+len(m.Code)/1000) {
 		return false
 	}
-	for _, l := range slices.Backward(b.Flow.Loops) { // one around others that run once asks for them
-		if at, _ := b.twice(l); at >= 0 || b.askedOutside(l) || !b.Flow.innermost(l) || b.Flow.Blocks[l.Header].order < 0 || b.Values.Depth[b.Flow.Blocks[l.Header].Start] != 0 {
+	for _, l := range slices.Backward(b.Flow.Loops) { // the outer ones first
+		header := b.Flow.Blocks[l.Header]
+		if header.order < 0 || b.Values.Depth[header.Start] != 0 || b.askedFor(l) {
 			continue
 		}
-		size = 0
-		for i := range l.Blocks {
-			size += b.Flow.Blocks[i].End - b.Flow.Blocks[i].Start
+		size, _ := b.sizeOf(l, nil)
+		if size > twiceSize && !(l.Once && size <= onceSize) {
+			continue
 		}
-		if size > twiceSize && !(l.Once && size <= onceSize) || len(pl.rooms(b, s, l, false)) == 0 {
+		_, tests := pl.rooms(b, s, l, false)
+		if tests == 0 || !b.Flow.innermost(l) && tests < pl.testsWithin(b, s, l) {
 			continue
 		}
 		if m.repeat(b.Flow, l, opTwice, 1) != nil {
@@ -258,12 +276,23 @@ func (pl *plan) copyLoop(b *Body, s *spans) bool {
 	return false
 }
 
+// testsWithin counts the tests that the questions of the loops in a loop save.
+func (pl *plan) testsWithin(b *Body, s *spans, outer *Loop) (tests int) {
+	for _, l := range b.Flow.Loops {
+		if l != outer && outer.Blocks[l.Header] && b.Flow.innermost(l) && !l.Once {
+			_, n := pl.rooms(b, s, l, false)
+			tests += n
+		}
+	}
+	return tests
+}
+
 // useRooms takes the tests out of the first copies that the questions cover.
 func (pl *plan) useRooms(b *Body, s *spans) {
 	pl.asked = map[int][]room{}
 	for _, l := range b.Flow.Loops {
 		if at, second := b.twice(l); at >= 0 && !second {
-			pl.asked[at] = pl.rooms(b, s, l, true)
+			pl.asked[at], _ = pl.rooms(b, s, l, true)
 		}
 	}
 }

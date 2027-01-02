@@ -43,9 +43,10 @@ func (l *linker) unroll(m *Method) (bool, error) {
 		if header.order < 0 || loop.Once || !b.Flow.innermost(loop) || b.Values.Depth[header.Start] != 0 {
 			continue
 		}
-		size := l.sizeOf(b, loop)
+		// With calls of functions of the program, the rounds are not what takes the time.
+		size, calls := b.sizeOf(loop, func(in *Insn) bool { return !arrayClass(in.Ref.Class) && l.emitted(in.Ref.Class) })
 		rounds := b.rounds(s, loop)
-		if size == 0 || rounds == 0 || rounds*size > unrolledSize {
+		if calls > 0 || rounds == 0 || rounds*size > unrolledSize {
 			continue
 		}
 		test, header0 := header.End-1, header.Start
@@ -84,26 +85,24 @@ func (m *Method) decide(decided map[int]bool, pops func(k int) int) {
 	})
 }
 
-// sizeOf counts the instructions of a loop, or gives 0 if it calls functions
-// of the program: then the rounds are not what takes the time.
-func (l *linker) sizeOf(b *Body, loop *Loop) (size int) {
+// sizeOf counts the instructions of a loop that do something when nothing
+// fails, and the calls for which the question is true.
+func (b *Body) sizeOf(loop *Loop, which func(*Insn) bool) (size, calls int) {
 	for i := range loop.Blocks {
 		if b.fails(i) {
 			continue
 		}
 		for k := b.Flow.Blocks[i].Start; k < b.Flow.Blocks[i].End; k++ {
-			switch in := &b.Method.Code[k]; {
-			case in.Op >= opInvokeVirtual && in.Op <= opInvokeDynamic && in.Ref.Name != "<init>":
-				if c := l.program.Classes[in.Ref.Class]; c != nil && c.Source == "" && !arrayClass(in.Ref.Class) && l.emitted(in.Ref.Class) {
-					return 0
-				}
+			in := &b.Method.Code[k]
+			if in.Op != 0 && in.Op != opGoto {
 				size++
-			case in.Op != 0 && in.Op != opGoto:
-				size++
+			}
+			if which != nil && in.Op >= opInvokeVirtual && in.Op <= opInvokeDynamic && in.Ref.Name != "<init>" && which(in) {
+				calls++
 			}
 		}
 	}
-	return size
+	return size, calls
 }
 
 // rounds is how often the body of a loop runs, or 0 if that is not known: its

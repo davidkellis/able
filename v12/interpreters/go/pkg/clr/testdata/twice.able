@@ -84,6 +84,25 @@ fn part(xs: Array i32, from: i32, count: i32) -> i32 {
   total
 }
 
+## Two loops in each other, asked for in front of both.
+fn pairs(xs: Array i32, ys: Array i32) -> i32 {
+  n := xs.len()
+  total := 0
+  i := 0
+  while i < n - 1 {
+    a := xs.get(i)!!
+    j := i + 1
+    while j < n {
+      total = (total * 3 + a * ys.get(j)!! + xs.get(j)!!) % 100003
+      ys.set(j, ys.get(j)!! + i)!!
+      j += 1
+    }
+    ys.set(i, a)!!
+    i += 1
+  }
+  total
+}
+
 fn inclusive(xs: Array i32, from: i64, last: i64) -> i64 {
   total: i64 := 0
   i := from
@@ -132,6 +151,7 @@ fn main() -> void {
     told("steps", { => steps(xs, from, 9, 2).to_string() })
     told("inclusive", { => inclusive(xs, from as i64, 8_i64).to_string() })
   }
+  for n in [0, 1, 2, 9] { for m in [0, 1, 2, 9, 10] { told("pairs", { => pairs(numbers(n), numbers(m)).to_string() }) } }
   for count in [8, 9, -1] { told("part", { => part(xs, 3, count).to_string() }) }
   told("inclusive", { => inclusive(xs, 0_i64, 9_223_372_036_854_775_807_i64).to_string() })
   told("steps", { => steps(xs, 8, 20, -3).to_string() })
