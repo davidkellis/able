@@ -22,7 +22,8 @@ func TestQualifiedConstructorInterfaceContracts(t *testing.T) {
 		{"ordinary_owner", `interface Feed A{fn feed(self:Self,value:A)->A};struct Box;impl Feed i64 for Box{fn feed(self:Self,value:i64)->i64{value}};fn main(){print(Feed.feed(Box,601_i64))}`, true},
 		{"missing_impl", `interface Tag A for M _{fn tag(self:Self A)->String};struct Box T{value:T};fn main(){x:Box i64:=Box{value:601_i64};print(Tag.tag(x))}`, false},
 		{"extra_method_argument", `interface Tag A for M _{fn tag(self:Self A)->String};struct Box T{value:T};impl Tag A for Box{fn tag(self:Box A)->String{"box"}};fn main(){x:Box i64:=Box{value:601_i64};print(Tag.tag<i64>(x))}`, false},
-		{"ordinary_constructor", `fn apply<F,A>(value:F A)->F A{value};fn main(){}`, false},
+		{"ordinary_constructor", `fn apply<F,A>(value:F A)->F A{value};fn main(){}`, true},
+		{"struct_constructor", `struct Wrap F{value:F i64};fn main(){}`, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			p, err := parser.NewModuleParser()

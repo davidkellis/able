@@ -53,12 +53,7 @@ func (c *Checker) interfaceSelfConstructor(self Type, arity int) (Type, []Type, 
 	if !ok || arity == 0 || len(info.args) < arity {
 		return nil, nil, false
 	}
-	constructor := c.selfTypeConstructor(self)
-	prefix := len(info.args) - arity
-	if prefix > 0 {
-		constructor = AppliedType{Base: constructor, Arguments: append([]Type(nil), info.args[:prefix]...)}
-	}
-	return constructor, info.args[prefix:], true
+	return dividedConstructor(c.selfTypeConstructor(self), info.args, arity)
 }
 
 func (c *Checker) interfaceConstructorReceiver(iface InterfaceType, parameter Type) bool {

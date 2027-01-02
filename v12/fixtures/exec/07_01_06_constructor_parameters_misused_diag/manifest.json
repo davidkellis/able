@@ -1,0 +1,23 @@
+{
+  "description": "declarations and uses of constructor parameters that the spec rules out",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_misused_diag/main.able:10:25 typechecker: F is an ordinary type parameter here and cannot be applied to types; only functions and methods have parameters for constructors (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_misused_diag/main.able:9:13 typechecker: a struct cannot declare the parameter `F _`: only functions and methods have parameters for constructors (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_misused_diag/main.able:11:14 typechecker: a union cannot declare the parameter `F _`: only functions and methods have parameters for constructors (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_misused_diag/main.able:12:17 typechecker: an interface cannot declare the parameter `F _`: only functions and methods have parameters for constructors (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_misused_diag/main.able:13:10 typechecker: a `methods` block cannot declare the parameter `F _`: only functions and methods have parameters for constructors (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_misused_diag/main.able:16:18 typechecker: F stands for a constructor with 1 open place, which is no type of a value; apply it, like `F i32` (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_misused_diag/main.able:17:30 typechecker: F is applied in `F i32`, so it stands for a constructor and is no type of a value on its own here (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_misused_diag/main.able:18:34 typechecker: F stands for a constructor with 1 open place, which is no type of a value; apply it, like `F i32` (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_misused_diag/main.able:22:21 typechecker: F has 1 open place, and `F i32 i32` applies it to 2 (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_misused_diag/main.able:23:25 typechecker: F has 1 open place, and `F i32 i32` applies it to 2 (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_misused_diag/main.able:26:39 typechecker: F stands for a constructor, and Display is an interface for complete types; bound what F is applied to, like `where F i32: Display` (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_misused_diag/main.able:27:42 typechecker: leave out the last type argument of Functor in this bound: F stands for the constructor, and the body puts in the type (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_misused_diag/main.able:28:38 typechecker: Keyed needs 1 type argument before its open places here: `F: Keyed K` (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_misused_diag/main.able:29:41 typechecker: F has 1 open place, and Paired is an interface for constructors with 2 (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_misused_diag/main.able:30:37 typechecker: Functor is an interface for constructors with 1 open place, and F stands for a complete type here; apply F where it is the type of a value, like `F i32` (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_misused_diag/main.able:33:11 typechecker: a lambda cannot declare the parameter `F _`: only functions and methods have parameters for constructors (spec 7.1.6)"
+    ]
+  }
+}

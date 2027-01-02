@@ -1,6 +1,7 @@
 package typechecker
 
 import (
+	"slices"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -62,6 +63,7 @@ func (c *declarationCollector) ensureFunctionGenericInference(def *ast.FunctionD
 	}
 	occs := collectFunctionTypeOccurrences(def)
 	inferred := c.selectInferredGenericParameters(occs, def.GenericParams, scope)
+	c.showConstructorPlaces(slices.Concat(def.GenericParams, inferred), ast.SignatureTypes(def.Params, def.ReturnType), def.WhereClause)
 	if len(inferred) == 0 {
 		return
 	}
@@ -84,6 +86,7 @@ func (c *declarationCollector) ensureSignatureGenericInference(sig *ast.Function
 	}
 	occs := collectSignatureTypeOccurrences(sig)
 	inferred := c.selectInferredGenericParameters(occs, sig.GenericParams, scope)
+	c.showConstructorPlaces(slices.Concat(sig.GenericParams, inferred), ast.SignatureTypes(sig.Params, sig.ReturnType), sig.WhereClause)
 	if len(inferred) == 0 {
 		return
 	}

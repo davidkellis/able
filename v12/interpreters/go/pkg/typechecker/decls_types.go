@@ -404,6 +404,7 @@ func (c *declarationCollector) convertGenericParams(params []*ast.GenericParamet
 			Constraints:     constraints,
 			ConstraintNodes: constraintNodes,
 			IsInferred:      param.IsInferred,
+			Places:          param.Places,
 		})
 	}
 	return specs, typeScope
@@ -630,6 +631,7 @@ func (c *declarationCollector) convertFunctionSignature(sig *ast.FunctionSignatu
 		returnType = c.resolveTypeExpression(sig.ReturnType, scope)
 	}
 	where := c.convertWhereClause(sig.WhereClause, scope)
+	completeConstructorBounds(typeParams, where)
 	owner := "fn <signature>"
 	if sig.Name != nil {
 		owner = "fn " + sig.Name.Name

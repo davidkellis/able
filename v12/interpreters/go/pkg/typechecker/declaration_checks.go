@@ -31,7 +31,7 @@ func (c *Checker) declarationDiagnostics(module *ast.Module) []Diagnostic {
 		}
 		scope := map[string]Type{}
 		for _, param := range params {
-			if param != nil && param.Name != nil {
+			if param != nil && param.Name != nil && param.Places == 0 {
 				scope[param.Name.Name] = TypeParameterType{ParameterName: param.Name.Name}
 			}
 		}

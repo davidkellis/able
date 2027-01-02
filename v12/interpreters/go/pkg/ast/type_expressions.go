@@ -113,6 +113,9 @@ type GenericParameter struct {
 	Name        *Identifier            `json:"name"`
 	Constraints []*InterfaceConstraint `json:"constraints,omitempty"`
 	IsInferred  bool                   `json:"isInferred,omitempty"`
+	// Places counts the open places of a constructor parameter, one in `F _`
+	// (spec 7.1.6); 0 for a parameter that stands for a complete type.
+	Places int `json:"places,omitempty"`
 }
 
 func NewGenericParameter(name *Identifier, constraints []*InterfaceConstraint) *GenericParameter {

@@ -148,8 +148,10 @@ module.exports = {
     ">",
   ),
 
+  // `F _`: a parameter that stands for a type with open places (spec 7.1.6).
   type_parameter: $ => seq(
     $.identifier,
+    repeat($.wildcard_type),
     optional(seq(":", $.type_bound_list)),
     optional(seq(token.immediate("="), $.type_expression)),
   ),
@@ -158,6 +160,7 @@ module.exports = {
 
   generic_parameter: $ => seq(
     $.identifier,
+    repeat($.wildcard_type),
     optional(seq(":", $.type_bound_list)),
     optional(seq(token.immediate("="), $.type_expression)),
   ),

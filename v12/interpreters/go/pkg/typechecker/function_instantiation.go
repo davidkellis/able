@@ -54,7 +54,7 @@ func (c *Checker) instantiateFunctionCall(fnType FunctionType, call *ast.Functio
 				continue
 			}
 			argExpr := call.TypeArguments[i]
-			typ := c.resolveCallTypeArgument(argExpr)
+			typ := c.resolveCallTypeArgument(argExpr, param.Places)
 			if typ == nil {
 				typ = UnknownType{}
 			}
@@ -227,8 +227,12 @@ func (c *Checker) inferTypeArguments(expected Type, actual Type, subst map[strin
 			return c.inferTypeArguments(exp.Inner, actual, subst, node, index)
 		}
 	case AppliedType:
-		if base, ok := exp.Base.(TypeParameterType); ok && base.ParameterName == namespaceConstructorParameter {
-			if constructor, arguments, ok := c.interfaceSelfConstructor(actual, len(exp.Arguments)); ok {
+		if base, ok := exp.Base.(TypeParameterType); ok {
+			divide := c.divideConstructor
+			if base.ParameterName == namespaceConstructorParameter {
+				divide = c.interfaceSelfConstructor // also of ?T
+			}
+			if constructor, arguments, ok := divide(actual, len(exp.Arguments)); ok {
 				result := bindTypeParameter(base.ParameterName, constructor, subst, node, index)
 				for i, argument := range arguments {
 					result = append(result, c.inferTypeArguments(exp.Arguments[i], argument, subst, node, index)...)
@@ -466,11 +470,14 @@ func (c *Checker) writtenTypeArguments(args []ast.TypeExpression) []ast.TypeExpr
 	return args
 }
 
-func (c *Checker) resolveCallTypeArgument(expr ast.TypeExpression) Type {
+func (c *Checker) resolveCallTypeArgument(expr ast.TypeExpression, places int) Type {
 	if c != nil && expr != nil {
 		if typ, ok := c.inferredTypeLabels[expr]; ok {
 			return typ
 		}
+	}
+	if places != 0 {
+		return c.constructorArgument(expr, places)
 	}
 	return c.resolveTypeReference(expr)
 }

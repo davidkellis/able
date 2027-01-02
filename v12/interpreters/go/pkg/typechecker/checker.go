@@ -435,6 +435,7 @@ func (c *Checker) checkModuleOnce(module *ast.Module) ([]Diagnostic, error) {
 	}
 	diagnostics = append(diagnostics, c.defaultLiteralMisfits(module, diagnostics)...)
 	diagnostics = append(diagnostics, c.unknownBounds(module, diagnostics)...)
+	diagnostics = append(diagnostics, c.constructorMisuse(module)...)
 	diagnostics = append(diagnostics, c.undecidedOverloads(module, diagnostics)...)
 	diagnostics = append(diagnostics, c.emptyIterators(diagnostics)...)
 	diagnostics = append(diagnostics, methodParameterTypes(module)...)

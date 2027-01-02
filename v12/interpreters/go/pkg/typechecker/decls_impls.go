@@ -30,6 +30,7 @@ func (c *declarationCollector) functionTypeFromDefinitionWithOptions(
 		scope[name] = typ
 	}
 	if !typeOpts.allowTypeConstructors {
+		scope := outerParameters(scope, typeParams)
 		for _, param := range def.Params {
 			if param == nil {
 				continue
@@ -62,6 +63,7 @@ func (c *declarationCollector) functionTypeFromDefinitionWithOptions(
 	}
 
 	where := c.convertWhereClause(def.WhereClause, scope)
+	completeConstructorBounds(typeParams, where)
 	signature := make([]ast.TypeExpression, 0, len(def.Params)+1)
 	for _, param := range def.Params {
 		if param != nil {
@@ -84,7 +86,7 @@ func (c *declarationCollector) functionTypeFromDefinitionWithOptions(
 	return fnType
 }
 
-func appliedOrdinaryTypeParameter(expr ast.TypeExpression, scope map[string]Type) ast.Node {
+func appliedOrdinaryTypeParameter(expr ast.TypeExpression, scope map[string]Type) ast.TypeExpression {
 	switch t := expr.(type) {
 	case *ast.GenericTypeExpression:
 		if simple, ok := t.Base.(*ast.SimpleTypeExpression); ok && simple != nil && simple.Name != nil {
@@ -124,9 +126,9 @@ func appliedOrdinaryTypeParameter(expr ast.TypeExpression, scope map[string]Type
 	return nil
 }
 
-func unsupportedHigherKindedParameterDiagnostic(node ast.Node) Diagnostic {
+func unsupportedHigherKindedParameterDiagnostic(node ast.TypeExpression) Diagnostic {
 	return Diagnostic{
-		Message: "typechecker: ordinary generic parameters cannot be applied as type constructors; higher-kinded parameters are limited to interface self patterns such as 'for F _'",
+		Message: fmt.Sprintf("typechecker: %s is an ordinary type parameter here and cannot be applied to types; only functions and methods have parameters for constructors (spec 7.1.6)", formatTypeExpressionNode(node)),
 		Node:    node,
 	}
 }
@@ -653,6 +655,7 @@ func obligationsFromSpecs(owner string, params []GenericParamSpec, where []Where
 				Constraint: constraint,
 				Subject:    TypeParameterType{ParameterName: param.Name},
 				Node:       constraintNode,
+				places:     param.Places,
 			})
 		}
 	}
@@ -680,6 +683,7 @@ func obligationsFromSpecs(owner string, params []GenericParamSpec, where []Where
 				Constraint: constraint,
 				Subject:    subject,
 				Node:       constraintNode,
+				places:     clause.places,
 			})
 		}
 	}

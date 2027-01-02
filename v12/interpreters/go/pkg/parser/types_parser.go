@@ -435,9 +435,13 @@ func buildGenericParameter(node *sitter.Node, source []byte) (*ast.GenericParame
 		return nil, err
 	}
 
+	places := 0
+	for 1+places < int(node.NamedChildCount()) && nodeKind(node.NamedChild(uint(1+places))) == "wildcard_type" {
+		places++
+	}
 	var constraints []*ast.InterfaceConstraint
-	if node.NamedChildCount() > 1 {
-		boundsNode := node.NamedChild(1)
+	if int(node.NamedChildCount()) > 1+places {
+		boundsNode := node.NamedChild(uint(1 + places))
 		typeExprs, err := parseTypeBoundList(boundsNode, source)
 		if err != nil {
 			return nil, err
@@ -448,6 +452,7 @@ func buildGenericParameter(node *sitter.Node, source []byte) (*ast.GenericParame
 	}
 
 	param := ast.NewGenericParameter(name, constraints)
+	param.Places = places
 	annotateSpan(param, node)
 	return param, nil
 }

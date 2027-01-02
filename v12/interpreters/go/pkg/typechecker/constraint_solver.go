@@ -142,7 +142,7 @@ func (c *Checker) evaluateObligation(ob ConstraintObligation) []Diagnostic {
 			}}
 		}
 		subject := formatType(ob.Subject)
-		interfaceLabel := formatInterfaceApplication(res.iface, res.args)
+		interfaceLabel := formatInterfaceApplication(res.iface, writtenBoundArguments(res.args, ob.places))
 		reason := ""
 		if detail != "" {
 			reason = ": " + detail
@@ -211,6 +211,7 @@ func (c *Checker) obligationSatisfied(ob ConstraintObligation, res interfaceReso
 	if subject == nil || isUnknownType(subject) {
 		return true, ""
 	}
+	subject = openApplication(subject, ob.places)
 	if parameter, ok := subject.(TypeParameterType); ok && c.provingParameters > 0 {
 		return c.parameterImplements(parameter, res.iface, res.args), ""
 	}
