@@ -75,6 +75,11 @@ whole library in one process, in a quarter of an hour (asusrog, 12 cores).
 
 Everything finished is merged, tested and pushed. To go on, in this order:
 
+0. A program with more than 65,533 classes does not build: "a jar with an unexpected
+   directory". `able test tests` for the whole library is one; file by file it works. Such a jar has a
+   Zip64 directory, which `readJarDirectory` and `withJarMetadata` (`pkg/graal/dynamic_imports.go`)
+   neither read nor write. Cure: for those, copy the entries with `archive/zip`
+   (`Writer.Copy`), which writes Zip64 by itself.
 1. Approved by the maintainer, not built: an `impl` of an operator interface may leave out
    types that are the implementing one. `impl Add for Money` is `impl Add Money Money
    for Money`, and `impl Mul i32 for Money` is `impl Mul i32 Money for Money`. It has to go into the
