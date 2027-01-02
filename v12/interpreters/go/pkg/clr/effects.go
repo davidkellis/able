@@ -112,19 +112,28 @@ func NewProgram(classes []*Class, sites *siteTable, host func(Ref) (Effect, bool
 func arguments(desc string) string { return desc[:strings.IndexByte(desc, ')')+1] }
 
 // Find looks a method up in a class and those above it.
+// Methods of an interface may differ in the result alone; otherwise the one with
+// these arguments is meant, whatever it returns.
 func (p *Program) Find(ref Ref) *Method {
+	if m := p.find(ref, func(desc string) bool { return desc == ref.Desc }); m != nil {
+		return m
+	}
+	return p.find(ref, func(desc string) bool { return arguments(desc) == arguments(ref.Desc) })
+}
+
+func (p *Program) find(ref Ref, fits func(desc string) bool) *Method {
 	for name := ref.Class; name != ""; {
 		c := p.Classes[name]
 		if c == nil {
 			return nil
 		}
 		for _, m := range c.Methods {
-			if m.Name == ref.Name && arguments(m.Desc) == arguments(ref.Desc) {
+			if m.Name == ref.Name && fits(m.Desc) {
 				return m
 			}
 		}
 		for _, i := range c.Interfaces {
-			if m := p.Find(Ref{i, ref.Name, ref.Desc}); m != nil {
+			if m := p.find(Ref{i, ref.Name, ref.Desc}, fits); m != nil {
 				return m
 			}
 		}

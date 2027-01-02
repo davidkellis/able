@@ -37,7 +37,7 @@ func noteNetFunction(fn *fnSig, name string) {
 	if !netTarget {
 		return
 	}
-	words := []string{name, fn.desc, neutralName(fn.ret)}
+	words := []string{strings.ReplaceAll(name, " ", "_"), fn.desc, neutralName(fn.ret)}
 	for _, param := range fn.params {
 		words = append(words, neutralName(param))
 	}

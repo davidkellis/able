@@ -10,7 +10,7 @@ func (m *Manifest) rename(classes []*Class) {
 		if rest, ok := strings.CutPrefix(name, "$"); ok && m.dollars[rest] {
 			return dollar + rest
 		}
-		return name
+		return strings.ReplaceAll(name, " ", "_") // the texts of both sides have words
 	}
 	for _, c := range classes {
 		for _, method := range c.Methods {

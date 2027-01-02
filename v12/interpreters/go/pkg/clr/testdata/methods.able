@@ -1,0 +1,26 @@
+## Methods that differ only in their result, and names of functions with a
+## bound on an applied type, which hold a space.
+interface A for Self { fn what(self: Self) -> String { "a" } }
+interface B for Self { fn what(self: Self) -> i32 { 1 } }
+interface C for Self : A + B { fn what(self: Self) -> bool { true } }
+interface D for Self : C { fn what(self: Self) -> f64 { 1.5 } }
+struct P {}
+impl D for P {}
+fn a(x: A) -> String { x.what() }
+fn b(x: B) -> i32 { x.what() }
+fn c(x: C) -> bool { x.what() }
+
+struct Box T { value: T }
+interface Label for L { fn label(self: Self) -> String }
+impl Label for Box i32 { fn label(self: Box i32) -> String { `int ${self.value}` } }
+struct Kit T { value: T }
+methods Kit T {
+  fn tag(self: Self, more: i32) -> String where Box T: Label { Box { value: self.value }.label() + `${more}` }
+}
+
+fn main() -> void {
+  d: D := P {}
+  print(a(d)); print(b(d)); print(c(d)); print(d.what())
+  print(a(P {})); print(b(P {})); print(c(P {})); print(P {}.what())
+  print(Kit { value: 3 }.tag(4))
+}
