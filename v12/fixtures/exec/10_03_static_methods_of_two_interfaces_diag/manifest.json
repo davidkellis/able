@@ -1,0 +1,8 @@
+{
+  "description": "A static method that a type has from two interfaces is ambiguous, also where one implementation is more specific",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_03_static_methods_of_two_interfaces_diag/main.able:9:9 typechecker: static method build is ambiguous"
+    ]
+  }
+}

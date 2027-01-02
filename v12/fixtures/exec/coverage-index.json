@@ -1569,5 +1569,6 @@
   {"id": "exec/06_10_untyped_lambdas_in_loaded_code", "status": "seeded", "spec_sections": ["6.10", "7.2.2"], "focus": "function literals without types in loaded code"},
   {"id": "exec/08_02_02_typed_loop_names", "status": "seeded", "spec_sections": ["8.2.2", "5.1.1"], "focus": "typed loop names convert the elements"},
   {"id": "exec/08_02_02_typed_loop_names_diag", "status": "seeded", "spec_sections": ["8.2.2"], "focus": "loop types that the elements do not convert to"},
-  {"id": "exec/12_02_05_returned_errors_of_tasks", "status": "seeded", "spec_sections": ["12.2.5"], "focus": "an Error as the result of a task that nobody asks"}
+  {"id": "exec/12_02_05_returned_errors_of_tasks", "status": "seeded", "spec_sections": ["12.2.5"], "focus": "an Error as the result of a task that nobody asks"},
+  {"id": "exec/10_03_static_methods_of_two_interfaces_diag", "status": "seeded", "spec_sections": ["10.2.5", "10.3"], "focus": "a static method from two interfaces is ambiguous, also where one implementation is more specific"}
 ]

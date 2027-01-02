@@ -99,10 +99,13 @@ func (g *gen) staticImplementation(typeName string, owner *valType, name string,
 				continue
 			}
 			// `impl Make for Array T` comes before `impl Make for T` (spec 10.2.5).
-			if sameMethodInterface(method.owner, bound.method.owner) && implementationMoreSpecific(chosen, bound.iface) {
+			if !sameMethodInterface(method.owner, bound.method.owner) {
+				return nil, true, g.fail(at, "static method %s is ambiguous", name)
+			}
+			if implementationMoreSpecific(chosen, bound.iface) {
 				continue
 			}
-			if !sameMethodInterface(method.owner, bound.method.owner) || !implementationMoreSpecific(bound.iface, chosen) {
+			if !implementationMoreSpecific(bound.iface, chosen) {
 				rival = bound.iface
 				continue
 			}
