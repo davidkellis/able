@@ -106,6 +106,9 @@ func addWhereConstraints(where []*ast.WhereClauseConstraint, params []string, co
 		if clause == nil {
 			continue
 		}
+		if appliedWhereTarget(clause.TypeParam, params) {
+			continue // proved for the type itself, applied_where.go
+		}
 		name, ok := typeNameOf(clause.TypeParam)
 		if !ok || !known[name] {
 			return fmt.Errorf("where clause must name a type parameter")

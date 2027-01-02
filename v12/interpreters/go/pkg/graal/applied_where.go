@@ -78,6 +78,63 @@ func proveAppliedWhere(where []*ast.WhereClauseConstraint, bound map[string]valT
 	return nil
 }
 
+// proveAppliedWhere proves the bounds of an implementation, and those of the
+// struct it is for, on types made with their parameters.
+func (template *interfaceImplTemplate) proveAppliedWhere(target valType, bound map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) bool {
+	where := template.definition.WhereClause
+	if len(where) != 0 && proveAppliedWhere(where, bound, structs, ifaces, activeGlobals, bodyEvidence, nil) != nil {
+		return false
+	}
+	return proveStructAppliedBounds(target, bound, activeGlobals, nil) == nil
+}
+
+// appliedWhereKey distinguishes what was proved, in the name of an
+// implementation's functions.
+func appliedWhereKey(bound map[string]valType) string {
+	names := appliedWhereNames(bound)
+	if len(names) == 0 {
+		return ""
+	}
+	var proven []valType
+	for _, name := range names {
+		proven = append(proven, bound[name])
+	}
+	return ":where:" + dictionarySpecKey(valType{arguments: proven})
+}
+
+// proveStructAppliedBounds proves a struct's own bounds on types made with its
+// parameters for a method on it, whose body has them without writing them.
+func proveStructAppliedBounds(receiver valType, bound map[string]valType, caller *globalScope, selections []callUsingSelection) error {
+	layout := layoutByClassName(nil, receiver.class)
+	if receiver.kind != kindStruct || layout == nil || layout.template == nil {
+		return nil
+	}
+	_, applied := splitWhere(layout.template.where, layout.template.typeParams)
+	if len(applied) == 0 {
+		return nil
+	}
+	own := map[string]valType{}
+	for i, argument := range structArguments(receiver, layout) {
+		own[layout.template.typeParams[i]] = argument
+	}
+	declared := currentTypes()
+	defer declared.activate()
+	if home := layout.template.home; home != nil {
+		home.types.activate()
+	}
+	structs, ifaces := captureTemplateScope(layout.template)
+	if err := proveAppliedWhere(applied, own, structs, ifaces, caller, bodyEvidence, selections); err != nil {
+		if len(selections) == 0 {
+			return nil // No implementation is visible here; the body looks for one.
+		}
+		return err
+	}
+	for _, name := range appliedWhereNames(own) {
+		bound[appliedWherePrefix+strconv.Itoa(len(appliedWhereNames(bound)))] = own[name]
+	}
+	return nil
+}
+
 // appliedWhereNames lists the entries proveAppliedWhere added.
 func appliedWhereNames(bound map[string]valType) []string {
 	var names []string

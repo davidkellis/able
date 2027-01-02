@@ -1,0 +1,20 @@
+import able.std
+interface Label for T { fn label(self: Self) -> String }
+impl Label for Array i32 { fn label(self: Array i32) -> String { "ints" } }
+struct Box T where Array T: Label { items: Array T }
+struct Free T { items: Array T }
+methods Free T where Array T: Label { fn show(self: Self) -> String { self.items.label() } fn make(x: T) -> Free T { Free { items: [x] } } }
+impl Label for Free T where Array T: Label { fn label(self: Free T) -> String { `free ${self.items.label()}` } }
+fn lab(x: T) -> String where T: Label { x.label() }
+fn two(x: Box T) -> String where Array T: Label { x.items.label() }
+fn none(x: Box T) -> String { x.items.label() }
+fn bad(x: Free T) -> String { x.items.label() }
+fn main() -> void {
+  Box { items: ["a"] }
+  b: Box f64 := Box { items: [] }
+  Free { items: ["a"] }.show()
+  Free { items: ["a"] }.label()
+  lab(Free { items: ["a"] })
+  l: Label := Free { items: ["a"] }
+  Free.make("a")
+}

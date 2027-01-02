@@ -24,6 +24,7 @@ type structBoundUse struct {
 	// the alias arguments the target's parameters stand for.
 	written Type
 	inputs  map[string]ast.TypeExpression
+	applied bool // the bound is on written, a type made with the struct's parameters
 }
 
 // subject is the argument's type; resolve gives the types of written
@@ -39,6 +40,34 @@ func (use structBoundUse) subject(resolve func(ast.TypeExpression) Type) Type {
 		}
 	}
 	return substituteType(use.written, bound)
+}
+
+// requirements are the interfaces asked of the subject. Those of a bound on a
+// type made with the struct's parameters may name these too.
+func (use structBoundUse) requirements(resolve func(ast.TypeExpression) Type) []Type {
+	if !use.applied {
+		return use.constraints
+	}
+	bound := map[string]Type{}
+	for name, input := range use.inputs {
+		if bound[name] = resolve(input); bound[name] == nil {
+			bound[name] = UnknownType{}
+		}
+	}
+	return substituteTypes(use.constraints, bound)
+}
+
+// appliedStructBounds are a struct's bounds on types made with its parameters
+// (`struct Shelf T where Array T: Label`, spec 4.1.5).
+func appliedStructBounds(st StructType) []structBoundUse {
+	var uses []structBoundUse
+	for _, clause := range st.Where {
+		if _, plain := clause.Subject.(TypeParameterType); plain || clause.Subject == nil || len(clause.Constraints) == 0 || !typeHasTypeParameter(clause.Subject) {
+			continue
+		}
+		uses = append(uses, structBoundUse{owner: st.StructName, param: formatType(clause.Subject), constraints: clause.Constraints, written: clause.Subject, applied: true})
+	}
+	return uses
 }
 
 // aliasBoundUses lists the constrained struct arguments in an alias target
@@ -87,6 +116,16 @@ func constrainedArguments(t Type, visit func(use structBoundUse, argument Type))
 				if use, ok := constrained[st.TypeParams[i].Name]; ok {
 					visit(use, argument)
 				}
+			}
+		}
+		if bounds := appliedStructBounds(st); len(bounds) != 0 && len(applied.Arguments) == len(st.TypeParams) {
+			subst := map[string]Type{}
+			for i, param := range st.TypeParams {
+				subst[param.Name] = applied.Arguments[i]
+			}
+			for _, use := range bounds {
+				use.constraints = substituteTypes(use.constraints, subst)
+				visit(use, substituteType(use.written, subst))
 			}
 		}
 	})
@@ -176,6 +215,17 @@ func structBoundUses(env *Environment, expr ast.TypeExpression) []structBoundUse
 							uses = append(uses, use)
 						}
 					}
+					for _, use := range appliedStructBounds(st) {
+						use.inputs = map[string]ast.TypeExpression{}
+						for i, arg := range t.Arguments {
+							if i < len(st.TypeParams) {
+								use.inputs[st.TypeParams[i].Name] = arg
+							}
+						}
+						if use.arg = use.inputs[typeParameterNames(use.written)[0]]; use.arg != nil {
+							uses = append(uses, use)
+						}
+					}
 				}
 			}
 			walk(t.Base)
@@ -224,13 +274,18 @@ func (c *declarationCollector) impliedStructBounds(exprs []ast.TypeExpression, p
 				where = append(where, WhereConstraintSpec{TypeParam: name, Subject: TypeParameterType{ParameterName: name}, Constraints: use.constraints})
 				continue
 			}
-			subject := use.subject(func(arg ast.TypeExpression) Type {
+			resolve := func(arg ast.TypeExpression) Type {
 				return c.resolveTypeExpressionWithOptions(arg, scope, typeResolutionOptions{})
-			})
+			}
+			subject := use.subject(resolve)
+			if use.applied && subject != nil && typeMentionsParameters(subject, own) {
+				where = append(where, impliedAppliedBound(subject, use.requirements(resolve)))
+				continue
+			}
 			if subject == nil || typeMentionsUnknown(subject) || typeMentionsParameters(subject, inScope) {
 				continue
 			}
-			for _, constraint := range use.constraints {
+			for _, constraint := range use.requirements(resolve) {
 				concrete = append(concrete, ConstraintObligation{
 					Owner:      fmt.Sprintf("struct %s", use.owner),
 					TypeParam:  use.param,
@@ -244,6 +299,10 @@ func (c *declarationCollector) impliedStructBounds(exprs []ast.TypeExpression, p
 	return where, concrete
 }
 
+func impliedAppliedBound(subject Type, constraints []Type) WhereConstraintSpec {
+	return WhereConstraintSpec{TypeParam: constraintSubjectKey(subject), Subject: subject, Constraints: constraints}
+}
+
 // pushImplementationScope opens the bounds that hold inside an impl's methods:
 // its own and those of a constrained struct it targets (`impl Display for
 // SortedBag T`), which every such value satisfies.
@@ -254,7 +313,21 @@ func (c *Checker) pushImplementationScope(spec *ImplementationSpec) {
 		own[param.Name] = true
 	}
 	if spec.Definition != nil {
+		parameters := &declarationCollector{env: c.global, localTypeNames: c.localTypeNames}
+		scope := map[string]Type{}
+		for name := range own {
+			scope[name] = TypeParameterType{ParameterName: name}
+		}
+		resolve := func(arg ast.TypeExpression) Type {
+			return parameters.resolveTypeExpressionWithOptions(arg, scope, typeResolutionOptions{})
+		}
 		for _, use := range structBoundUses(c.global, spec.Definition.TargetType) {
+			if use.applied {
+				if subject := use.subject(resolve); subject != nil && typeHasTypeParameter(subject) {
+					where = append(where, impliedAppliedBound(subject, use.requirements(resolve)))
+				}
+				continue
+			}
 			if simple, ok := use.arg.(*ast.SimpleTypeExpression); ok && use.written == nil && simple.Name != nil && own[simple.Name.Name] {
 				where = append(where, WhereConstraintSpec{
 					TypeParam: simple.Name.Name, Subject: TypeParameterType{ParameterName: simple.Name.Name}, Constraints: use.constraints,
@@ -283,7 +356,7 @@ func (c *Checker) concreteStructBoundDiagnostics(expr ast.TypeExpression) []Diag
 		if subject == nil || typeMentionsUnknown(subject) || typeHasTypeParameter(subject) {
 			continue
 		}
-		for _, constraint := range use.constraints {
+		for _, constraint := range use.requirements(c.resolveTypeReference) {
 			obligations = append(obligations, ConstraintObligation{
 				Owner:      fmt.Sprintf("struct %s", use.owner),
 				TypeParam:  use.param,

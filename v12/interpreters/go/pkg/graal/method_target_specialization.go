@@ -109,6 +109,9 @@ func (g *gen) specializeMethodTarget(m *methodTarget, binding *methodCallBinding
 	if ownerBound, err = bindStructBounds(m, binding.receiver, ownerBound, caller, selections); err != nil {
 		return nil, err
 	}
+	if err := proveStructAppliedBounds(binding.receiver, ownerBound, caller, selections); err != nil {
+		return nil, err
+	}
 	shadowed := map[string]bool{}
 	for _, parameter := range m.fn.GenericParams {
 		shadowed[parameter.Name.Name] = true
