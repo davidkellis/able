@@ -62,7 +62,7 @@ func moduleRules(module *ast.Module) []*ast.DeriveRuleDefinition {
 
 // checkRules checks what can be said about the rules of a package without a
 // struct. The error belongs to the returned rule.
-func checkRules(module *ast.Module, lookup Lookup) (*ast.DeriveRuleDefinition, error) {
+func checkRules(module *ast.Module) (*ast.DeriveRuleDefinition, error) {
 	seen := map[string]bool{}
 	for _, rule := range moduleRules(module) {
 		name := rule.InterfaceName.Name
@@ -93,15 +93,6 @@ func checkRules(module *ast.Module, lookup Lookup) (*ast.DeriveRuleDefinition, e
 				return rule, fmt.Errorf("%s is not a method of %s", method.ID.Name, name)
 			}
 		}
-		for index, bound := range slices.Concat(rule.FieldBounds, rule.SingleBounds) {
-			part := "fields"
-			if rule.IsUnion || index >= len(rule.FieldBounds) {
-				part = "members"
-			}
-			if base, _ := namedType(bound); !mayNameInterface(base, lookup) {
-				return rule, fmt.Errorf("the derive rule of %s asks its %s for %s, which is not an interface", name, part, ast.TypeLabel(bound))
-			}
-		}
 		names := map[string]bool{rule.Parameter.Name: true}
 		if rule.KindField != nil {
 			names[rule.KindField.Name] = true
@@ -115,6 +106,29 @@ func checkRules(module *ast.Module, lookup Lookup) (*ast.DeriveRuleDefinition, e
 		}
 	}
 	return nil, nil
+}
+
+// CheckRuleBounds checks that the rules of a package ask for interfaces. Of a
+// program that is checked before it runs, the checker says so; the compiler
+// asks here for code that is loaded while the program runs.
+func CheckRuleBounds(module *ast.Module, packages map[string]*ast.Module, origins map[ast.Node]string) error {
+	if len(moduleRules(module)) == 0 {
+		return nil
+	}
+	lookup := moduleScope(module, packageLookup{packages: packages}.importScope(module))
+	for _, rule := range moduleRules(module) {
+		name := rule.InterfaceName.Name
+		for index, bound := range slices.Concat(rule.FieldBounds, rule.SingleBounds) {
+			part := "fields"
+			if rule.IsUnion || index >= len(rule.FieldBounds) {
+				part = "members"
+			}
+			if base, _ := namedType(bound); !mayNameInterface(base, lookup) {
+				return located(origins, rule, fmt.Errorf("the derive rule of %s asks its %s for %s, which is not an interface", name, part, ast.TypeLabel(bound)))
+			}
+		}
+	}
+	return nil
 }
 
 // mayNameInterface reports a name that is an interface or that nothing here

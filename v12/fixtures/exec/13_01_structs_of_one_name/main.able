@@ -1,3 +1,4 @@
+import able.random
 import app.map
 import app.score
 import app.map.{Point::Place}
@@ -21,10 +22,15 @@ fn opened(b: map.Box i32 | score.Box i32) {
   b match { case b: map.Box i32 => b.value, case b: score.Box i32 => b.inside }
 }
 
+## Beside a struct of the package itself, a library's keeps its methods.
+struct Random { name: String }
+
 fn main() {
   print(`${map.make().show()}, ${score.make().show()}`)
   print(`${map.make().say()}, ${say(score.make())}, ${map.box().say()}, ${say(score.box())}`)
   print(`${which(map.make())} ${which(score.make())} ${either(map.make())} ${either(score.make())}`)
   print(opened(map.box()) + opened(score.box()))
   print([map.make(), score.make()])
+  print(Random { name: "own" })
+  print(random.Random.seeded(1).next_i64() == random.Random.seeded(1).next_i64())
 }
