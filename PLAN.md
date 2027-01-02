@@ -97,6 +97,10 @@ Everything finished is merged, tested and pushed. To go on, in this order:
    `STDLIB_REF` in `v12/graal/build_release.py`) and build the release again.
 6. Measure the suite again on a quiet machine, with GraalVM 25.6.5.1.
 7. After that the list below, and a numerics library.
+8. Small: the JVM's `BufferedChannel.settle` looks whether others want the thread before it
+   pauses at all; the other order was faster on .NET. And two tests depend on their place:
+   `TestUnaskedFailureInLoadedCode` needs `ABLEGRAAL`, and `TestRunFileAutoDetectsCachedStdlib`
+   fails with an `able-stdlib` in a folder above.
 
 ## Work, in order
 
@@ -137,7 +141,8 @@ Everything finished is merged, tested and pushed. To go on, in this order:
 .NET as a second target, on the branch `dotnet`, is paused since 2027-01-01. Warm it
 takes 0.99 times the JVM version's cycles and 1.02 times its time; 72% of the valid programs do the
 same, and most of the others load code at run time. The state and how to go on are
-in `v12/design/clr-backend.md` on that branch. The JVM
+in `v12/design/clr-backend.md` on that branch. Open: whether able-stdlib's commit `1e22049`
+(on its own branch `dotnet`), which .NET needs for fast text, goes to the library's main branch. The JVM
 version stays the reference and has priority.
 
 ## Cleanup backlog
