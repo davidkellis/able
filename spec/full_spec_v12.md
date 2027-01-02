@@ -7080,7 +7080,7 @@ interface Enumerable A for C _ : Iterable A {
     | an `Enumerable`, such as `HashSet` | a collection of the same kind, at once |
     | an `Iterator` | another `Iterator`, which works as it is read |
 
-    A type's own method of that name in a `methods` block comes first, as always (§9.4).
+    A type's own method of that name in a `methods` block comes first, as always (§9.4). `String` has its own four, over its chars: `map` and `filter` give a `String`, `filter_map` and `flat_map` an `Array`. Over bytes or graphemes, write `text.bytes().filter_map(f)`.
     ```able
     Countdown { from: 3 }.map { n => n * 2 }   ## [6, 4, 2], with no more than `impl Iterable i32 for Countdown`
     ```

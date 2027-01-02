@@ -1,0 +1,14 @@
+{
+  "description": "filter_map and flat_map of a String go over its chars",
+  "expect": {
+    "stdout": [
+      "[1, b, 2]",
+      "[1, 2]",
+      "[1, b, 2]",
+      "[a, a, b, b]",
+      "[195, 169]",
+      "[a, b]"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "description": "union members that have an interface through different interfaces built on it",
+  "expect": {
+    "stdout": [
+      "5 5 10",
+      "6 6 12",
+      "100 200 300",
+      "q",
+      "q",
+      "200 2",
+      "200"
+    ],
+    "exit": 0
+  }
+}

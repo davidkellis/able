@@ -100,10 +100,15 @@ func (c *Checker) followedMethod(object Type, name string) (FunctionType, bool, 
 		return method, true, ""
 	}
 	var found []interfaceResolution
-	for _, candidate := range c.interfacesWithMethod(members[0], name) {
-		if !c.unionFollowsMembers(object, candidate.iface, candidate.args) {
-			continue
+	candidates := slices.DeleteFunc(c.interfacesWithMethod(members[0], name), func(candidate interfaceResolution) bool {
+		return !c.unionFollowsMembers(object, candidate.iface, candidate.args)
+	})
+	if len(candidates) == 0 {
+		for _, candidate := range c.interfacesWithMethod(members[0], name) {
+			candidates = append(candidates, c.followedBases(object, members[0], candidate, name, 0)...)
 		}
+	}
+	for _, candidate := range candidates {
 		if !slices.ContainsFunc(found, func(known interfaceResolution) bool {
 			return known.name == candidate.name && sameTypes(known.args, candidate.args)
 		}) {
@@ -124,6 +129,37 @@ func (c *Checker) followedMethod(object Type, name string) (FunctionType, bool, 
 	}
 	return FunctionType{}, false, fmt.Sprintf("the members of %s have '%s' from both %s and %s; call it as %s.%s(...)",
 		typeName(object), name, found[0].name, found[1].name, found[0].name, name)
+}
+
+// followedBases lists the nearest bases of an interface that have the method and
+// that all members of the union implement, each perhaps through another
+// interface built on it (§10.1.5).
+func (c *Checker) followedBases(object, member Type, derived interfaceResolution, name string, depth int) []interfaceResolution {
+	if depth > maxParameterProofDepth {
+		return nil
+	}
+	var found []interfaceResolution
+	subst := interfaceBaseSubstitution(derived.iface, derived.args, member)
+	for _, base := range derived.iface.Bases {
+		iface, args, ok := interfaceFromType(base)
+		if !ok {
+			continue
+		}
+		if decl, _, known := resolveInterfaceDecl(base, nil); known {
+			iface = decl
+		}
+		args = substituteTypes(args, subst)
+		if written := interfaceExplicitParamCountFromType(iface); len(args) > written {
+			args = args[:written]
+		}
+		candidate := interfaceResolution{iface: iface, args: args, name: iface.InterfaceName}
+		if _, has := iface.Methods[name]; has && c.unionFollowsMembers(object, iface, args) {
+			found = append(found, candidate)
+			continue
+		}
+		found = append(found, c.followedBases(object, member, candidate, name, depth+1)...)
+	}
+	return found
 }
 
 func sameTypes(a, b []Type) bool {

@@ -1,0 +1,32 @@
+import able.std
+interface Sized2 for T { fn sz(self: Self) -> i32 }
+interface Get E for T { fn get_it(self: Self, i: i32) -> E  fn twice(self: Self) -> E { self.get_it(2) } }
+interface Left2 E for T : Get E { fn l(self: Self) -> i32 }
+interface Right2 E for T : Get E { fn r(self: Self) -> i32 }
+interface Deep E for T : Right2 E { fn d(self: Self) -> i32 }
+interface Both E for T = Sized2 + Get E
+struct P T { v: T }
+struct Q T { v: T }
+struct R {}
+struct O {}
+impl Left2 T for P T { fn get_it(self: Self, i: i32) -> T { self.v } fn l(self: Self) -> i32 { 1 } }
+impl Deep T for Q T { fn get_it(self: Self, i: i32) -> T { self.v } fn r(self: Self) -> i32 { 2 } fn d(self: Self) -> i32 { 3 } }
+impl Both i32 for R { fn sz(self: Self) -> i32 { 9 } fn get_it(self: Self, i: i32) -> i32 { i * 100 } }
+impl Get i32 for O { fn get_it(self: Self, i: i32) -> i32 { i } }
+union U = P i32 | Q i32 | R
+union V T = P T | Q T
+union W = R | O
+fn g<T>(x: T) -> i32 where T: Get i32 { x.get_it(1) + x.twice() }
+fn h(v: V T) -> T { v.twice() }
+fn main() -> void {
+  us: Array U := [P { v: 5 }, Q { v: 6 }, R {}]
+  for u in us { print(`${u.get_it(1)} ${u.twice()} ${g(u)}`) }
+  a: V String := Q { v: "q" }
+  print(h(a))
+  print(a.get_it(0))
+  w: W := R {}
+  w2: W := O {}
+  print(`${w.twice()} ${w2.twice()}`)
+  i: Get i32 := w
+  print(i.twice())
+}

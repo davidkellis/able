@@ -1,0 +1,11 @@
+import able.std
+fn digit(c: char) -> ?String { if c.is_digit() { c.to_string() } else { nil } }
+fn total<T, C>(xs: C, f: T -> i64) -> i64 where C: Iterable T { n := 0_i64; for x in xs { n += f(x) }; n }
+fn main() -> void {
+  print("a1b2".filter_map({ c => if c == 'a' { nil } else { c.to_string() } }))
+  print("a1b2".filter_map(digit))
+  print("a1b2".filter_map({ c: char => if c == 'a' { nil } else { c } }))
+  print("ab".flat_map({ c => [c, c] }))
+  print("aéb".bytes().filter_map({ b => if b > 127_u8 { b } else { nil } }).to_array())
+  print("ab".graphemes().filter_map({ g => g.as_string() }).to_array())
+}
