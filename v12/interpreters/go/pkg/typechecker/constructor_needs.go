@@ -116,7 +116,10 @@ func eachConstructorApplication(typ Type, visit func(string, AppliedType)) {
 // constructorFailure is the first need of the function called that the types
 // of this call do not meet, reported at the call.
 func (u *untypedFunctions) constructorFailure(g *genericCall) *Diagnostic {
-	need, in := u.unmetNeed(g.caller, g.def, g.bound, map[string]bool{})
+	if !u.reachesNeeds(g.def, map[*ast.FunctionDefinition]bool{}) {
+		return nil // almost every call
+	}
+	need, in := u.unmetNeed(g.caller, g.def, g.bound, map[string]bool{}, map[*ast.FunctionDefinition]int{})
 	if need == nil {
 		return nil
 	}
@@ -144,12 +147,37 @@ func (c *Checker) constructorProvesBound(need constructorNeed) bool {
 	return proven
 }
 
-func (u *untypedFunctions) unmetNeed(c *Checker, def *ast.FunctionDefinition, bound map[string]Type, seen map[string]bool) (*constructorNeed, *ast.FunctionDefinition) {
+// reachesNeeds reports whether def or a generic function that it calls has needs.
+func (u *untypedFunctions) reachesNeeds(def *ast.FunctionDefinition, seen map[*ast.FunctionDefinition]bool) bool {
+	if len(u.constructorNeeds) == 0 || seen[def] {
+		return false
+	}
+	seen[def] = true
+	if len(u.constructorNeeds[def]) != 0 {
+		return true
+	}
+	if open := u.openCallers[def]; open != nil {
+		for _, called := range open.calls {
+			if u.reachesNeeds(called, seen) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// maxNeedInstances limits how often a function that calls itself with ever
+// larger types is followed.
+const maxNeedInstances = 8
+
+func (u *untypedFunctions) unmetNeed(c *Checker, def *ast.FunctionDefinition, bound map[string]Type, seen map[string]bool, instances map[*ast.FunctionDefinition]int) (*constructorNeed, *ast.FunctionDefinition) {
 	key := fmt.Sprintf("%p %s", def, formatBound(bound))
-	if seen[key] {
+	if seen[key] || instances[def] == maxNeedInstances {
 		return nil, nil
 	}
 	seen[key] = true
+	instances[def]++
+	defer func() { instances[def]-- }()
 	for _, need := range u.constructorNeeds[def] {
 		need.subject = substituteType(need.subject, bound)
 		need.args = substituteTypes(need.args, bound)
@@ -173,7 +201,7 @@ func (u *untypedFunctions) unmetNeed(c *Checker, def *ast.FunctionDefinition, bo
 		for name, typ := range open.bindings[call] {
 			inner[name] = substituteType(typ, bound)
 		}
-		if need, in := u.unmetNeed(c, open.calls[call], inner, seen); need != nil {
+		if need, in := u.unmetNeed(c, open.calls[call], inner, seen, instances); need != nil {
 			return need, in
 		}
 	}
