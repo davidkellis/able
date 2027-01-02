@@ -40,6 +40,8 @@ type untypedFunctions struct {
 	openCallers   map[*ast.FunctionDefinition]*dependentCalls
 	genericCalls  []*genericCall
 	genericChecks map[untypedCall]*Diagnostic
+	// constructorNeeds are those of bodies with constructor parameters.
+	constructorNeeds map[*ast.FunctionDefinition][]constructorNeed
 	// openParams are the parameters of the next body that take open values
 	// (later_use_places.go).
 	openParams map[int]Type
@@ -47,7 +49,7 @@ type untypedFunctions struct {
 
 func newUntypedFunctions() *untypedFunctions {
 	return &untypedFunctions{owners: map[*ast.FunctionDefinition]*Checker{}, calls: map[untypedCall]*untypedCallCheck{}, blocks: map[*ast.FunctionDefinition]*ast.MethodsDefinition{}, locals: map[*ast.FunctionDefinition]*Environment{}, instances: map[untypedCall]*UntypedInstance{}, placed: map[*ast.FunctionDefinition]map[ast.Node]bool{},
-		generics: map[*ast.FunctionDefinition]genericOwner{}, openCallers: map[*ast.FunctionDefinition]*dependentCalls{}, genericChecks: map[untypedCall]*Diagnostic{}}
+		generics: map[*ast.FunctionDefinition]genericOwner{}, openCallers: map[*ast.FunctionDefinition]*dependentCalls{}, genericChecks: map[untypedCall]*Diagnostic{}, constructorNeeds: map[*ast.FunctionDefinition][]constructorNeed{}}
 }
 
 type untypedCall struct {
@@ -177,7 +179,7 @@ func (c *Checker) checkUntypedCall(env *Environment, call *ast.FunctionCall, def
 		}
 		if typ == nil || isUnknownType(typ) || c.mentionsOpenType(typ) {
 			key = append(key, "_")
-			c.noteDependentCall(call, def)
+			c.noteDependentCall(call, def, nil)
 			continue
 		}
 		known = true

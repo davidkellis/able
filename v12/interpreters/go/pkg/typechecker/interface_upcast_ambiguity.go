@@ -64,6 +64,9 @@ func (c *Checker) ambiguityNote(actual, expected Type) string {
 	if detail := c.staticInterfaceUpcastAmbiguity(actual, expected); detail != "" {
 		return ": " + detail
 	}
+	if note := c.noOpenPlaceNote(actual, expected); note != "" {
+		return note
+	}
 	if note := c.sameSpellingNote(actual, expected); note != "" {
 		return note
 	}

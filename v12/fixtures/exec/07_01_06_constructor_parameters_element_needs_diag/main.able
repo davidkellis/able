@@ -1,0 +1,12 @@
+import able.std.*
+import able.core.iteration.{Enumerable}
+struct Point { x: i32 }
+fn points(x: C i32) -> C Point where C: Enumerable, C Point: Default + Extend Point { x.map { n => Point { x: n } } }
+fn through(x: G i32) -> i32 where G: Enumerable, G Point: Default + Extend Point { points(x)
+ 1 }
+fn main() -> void {
+  b := HashSet.from([1, 2])
+  points(b)
+  through(b)
+  through([1])
+}

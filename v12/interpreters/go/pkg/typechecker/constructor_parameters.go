@@ -100,7 +100,7 @@ func completeBounds(bounds []Type) []Type {
 // stands where a function has `F X`: a type made of a name and its arguments
 // (spec 7.1.6, "Finding F").
 func (c *Checker) divideConstructor(actual Type, places int) (Type, []Type, bool) {
-	actual = expandAliasForUnion(actual)
+	actual = wholeUnion(expandAliasForUnion(actual))
 	if applied, ok := actual.(AppliedType); ok {
 		base, args, _ := flattenAppliedType(applied)
 		switch base.(type) {
@@ -120,12 +120,51 @@ func (c *Checker) divideConstructor(actual Type, places int) (Type, []Type, bool
 	return c.interfaceSelfConstructor(actual, places)
 }
 
+// wholeUnion is the named union among the members of an unnamed one that holds
+// the others: branches giving a `Maybe i32` and a `Nothing` give a Maybe i32.
+func wholeUnion(typ Type) Type {
+	union, ok := typ.(UnionLiteralType)
+	if !ok {
+		return typ
+	}
+	for _, whole := range union.Members {
+		if _, named := expandAliasForUnion(whole).(UnionType); named && !slices.ContainsFunc(union.Members, func(member Type) bool { return !typeAssignable(member, whole) }) {
+			return whole
+		}
+	}
+	return typ
+}
+
 func dividedConstructor(base Type, args []Type, places int) (Type, []Type, bool) {
 	fixed, open, ok := DivideArguments(args, places)
 	if ok && len(fixed) != 0 {
 		base = AppliedType{Base: base, Arguments: fixed}
 	}
 	return base, open, ok
+}
+
+// noOpenPlaceNote says why `F i32` does not match a type (spec 7.1.6).
+func (c *Checker) noOpenPlaceNote(actual, expected Type) string {
+	applied, ok := expected.(AppliedType)
+	if !ok || actual == nil || isUnknownType(actual) {
+		return ""
+	}
+	parameter, ok := applied.Base.(TypeParameterType)
+	if _, open := actual.(TypeParameterType); !ok || open || parameter.ParameterName == "Self" {
+		return ""
+	}
+	if _, _, divides := c.divideConstructor(actual, len(applied.Arguments)); divides {
+		return ""
+	}
+	shorthand := false
+	switch expandAliasForUnion(actual).(type) {
+	case NullableType, UnionLiteralType, FunctionType:
+		shorthand = true
+	}
+	if _, result := resultSuccessType(actual); shorthand || result {
+		return fmt.Sprintf(": %s stands for a type with a name, such as Array (spec 7.1.6)", parameter.ParameterName)
+	}
+	return fmt.Sprintf(": %s has no open place for `%s` (spec 7.1.6)", typeName(actual), formatType(expected))
 }
 
 // openApplication applies a constructor to types not known, which is what an

@@ -308,7 +308,11 @@ func compareOverloadCandidates(a, b overloadCandidate) int {
 		return order(!aGeneric, !bGeneric)
 	}
 	receivers := compareReceivers(a.fn.pooled, b.fn.pooled)
-	if aGeneric && receivers == 0 {
+	if aGeneric && receivers == 0 && (appliesConstructorParameter(a.fn) || appliesConstructorParameter(b.fn)) {
+		if narrower, wider := patternsWithin(a.fn.Params, b.fn.Params), patternsWithin(b.fn.Params, a.fn.Params); narrower != wider {
+			return order(narrower, wider)
+		}
+	} else if aGeneric && receivers == 0 {
 		if a.specificity > b.specificity {
 			return 1
 		}

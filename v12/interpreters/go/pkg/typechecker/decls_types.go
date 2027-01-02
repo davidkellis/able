@@ -545,6 +545,10 @@ func (c *declarationCollector) collectInterfaceMethods(def *ast.InterfaceDefinit
 				}
 				substitution[param.Name] = arg
 			}
+			// The base's name for the constructor is this interface's own here.
+			if own, base := c.patternConstructor(def.SelfTypePattern), c.patternConstructor(iface.SelfTypePattern); own != "" && base != "" {
+				substitution[base] = TypeParameterType{ParameterName: own}
+			}
 			for name, method := range iface.Methods {
 				if _, exists := methods[name]; exists {
 					declared, by := inheritedFrom[name]
@@ -571,6 +575,16 @@ func (c *declarationCollector) collectInterfaceMethods(def *ast.InterfaceDefinit
 		defaults = nil
 	}
 	return methods, defaults
+}
+
+// patternConstructor is the name that `for F _` gives the constructor.
+func (c *declarationCollector) patternConstructor(pattern ast.TypeExpression) string {
+	if applied, ok := pattern.(*ast.GenericTypeExpression); ok {
+		if base, ok := applied.Base.(*ast.SimpleTypeExpression); ok && c.isPatternPlaceholderName(identifierName(base.Name), nil) {
+			return base.Name.Name
+		}
+	}
+	return ""
 }
 
 func interfaceBaseName(expr ast.TypeExpression) string {
