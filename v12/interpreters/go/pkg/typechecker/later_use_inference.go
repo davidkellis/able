@@ -23,14 +23,19 @@ type pendingLocal struct {
 	declared Type
 	resolved bool
 	reported bool // the value has errors of its own; its open type follows from them
-	// deferred is the checker's deferredDepth at the declaration: uses inside
-	// a lambda or spawn body nested in the declaring one do not count.
-	deferred   int
-	inDeferred bool // such a use was seen, to explain the report
+	// deferred is the checker's deferredDepth at the declaration: uses inside a
+	// lambda or spawn body nested in the declaring one count only if no other
+	// use decides, which the next check of the module knows (later_types.go).
+	deferred      int
+	inDeferred    bool // such a use was seen
+	countDeferred bool
 	// weak holds a type determined only by untyped numeric literals
 	// (`bytes.push(0xC0)`); a later use may still choose the numeric types.
-	weak  Type
-	using *deferredUsing // later_use_using.go
+	weak Type
+	// openNumbers says that such a literal gave a part of a type of which others
+	// were open.
+	openNumbers bool
+	using       *deferredUsing // later_use_using.go
 	// literal is the collection literal of unsuffixed numbers that declares the
 	// local. Its default type is weak from the start.
 	literal ast.Expression
@@ -62,7 +67,14 @@ func (c *Checker) notePendingLocal(env *Environment, decl *ast.AssignmentExpress
 	if !open {
 		return false
 	}
-	c.pendingLocals = append(c.pendingLocals, pendingLocal{name: ident.Name, env: env, node: ident, declared: typ, deferred: c.deferredDepth})
+	if known := c.decidedLocal(ident); known != nil && env.Assign(ident.Name, known) {
+		if c.laterUseTypes != nil {
+			c.laterUseTypes[ident] = known
+		}
+		c.pendingLocals = append(c.pendingLocals, pendingLocal{name: ident.Name, env: env, node: ident, declared: typ, deferred: c.deferredDepth, resolved: true})
+		return true
+	}
+	c.pendingLocals = append(c.pendingLocals, pendingLocal{name: ident.Name, env: env, node: ident, declared: typ, deferred: c.deferredDepth, countDeferred: c.countsDeferredUses(ident)})
 	return true
 }
 
@@ -221,10 +233,10 @@ func (c *Checker) pendingLocalRecord(env *Environment, name string) (*pendingLoc
 		if pending.name != name {
 			continue
 		}
-		if pending.deferred < c.deferredDepth {
+		if pending.deferred < c.deferredDepth && !pending.resolved {
 			pending.inDeferred = true
 		}
-		if pending.resolved || pending.deferred != c.deferredDepth || !sameBindingType(pending.declared, typ) && (pending.weak == nil || !sameBindingType(pending.weak, typ)) {
+		if pending.resolved || pending.deferred != c.deferredDepth && !(pending.countDeferred && pending.deferred < c.deferredDepth) || !sameBindingType(pending.declared, typ) && (pending.weak == nil || !sameBindingType(pending.weak, typ)) {
 			return nil, nil
 		}
 		if _, found := pending.env.symbols[name]; found {
@@ -243,9 +255,14 @@ func sameBindingType(a, b Type) bool {
 // weak narrowing (from untyped literals only) keeps the binding open to a
 // later use that differs only in numeric types.
 func (c *Checker) narrowLocal(pending *pendingLocal, ident *ast.Identifier, narrowed Type, weak bool) bool {
-	if narrowed == nil || c.typeUndetermined(narrowed) || c.openLambdaResult(narrowed) {
+	if narrowed != nil && c.typeUndetermined(narrowed) {
+		c.narrowLocalPartly(pending, ident.Name, narrowed, weak)
 		return false
 	}
+	if narrowed == nil || c.openLambdaResult(narrowed) {
+		return false
+	}
+	weak = weak || pending.openNumbers && pending.weak == nil
 	if pending.weak != nil && !sameBindingType(pending.weak, narrowed) && !sameNumericShape(pending.weak, narrowed) {
 		return false
 	}
@@ -291,15 +308,9 @@ func sameNumericShape(a, b Type) bool {
 // narrowLocalFromExpected handles a pending local used where a complete type
 // is expected: an argument, a typed binding's initializer or a returned value.
 func (c *Checker) narrowLocalFromExpected(env *Environment, expr ast.Expression, expected Type) {
-	ident, ok := expr.(*ast.Identifier)
-	if !ok || ident == nil {
-		return
+	if place := c.openPlaceOf(env, expr); place != nil {
+		c.narrowPlace(place, expected, false)
 	}
-	pending, _ := c.pendingLocalRecord(env, ident.Name)
-	if pending == nil {
-		return
-	}
-	c.narrowLocal(pending, ident, expected, false)
 }
 
 // narrowLocalFromAssignment determines a pending local from `name = value`. A
@@ -317,12 +328,11 @@ func (c *Checker) narrowLocalsFromArguments(env *Environment, args []ast.Express
 		return
 	}
 	for i, arg := range args {
-		ident, ok := arg.(*ast.Identifier)
-		if !ok || i >= len(params) || params[i] == nil {
+		if i >= len(params) || params[i] == nil {
 			continue
 		}
-		if pending, current := c.pendingLocalRecord(env, ident.Name); pending != nil && !isTypeParameter(params[i]) && (pending.literal != nil || invariantTypeEquivalent(current, params[i])) {
-			if c.narrowLocal(pending, ident, params[i], false) && pending.literal != nil {
+		if place := c.openPlaceOf(env, arg); place != nil && !isTypeParameter(params[i]) && (place.pending.literal != nil || invariantTypeEquivalent(place.current, params[i])) {
+			if c.narrowPlace(place, params[i], false) && place.pending.literal != nil {
 				types[i] = params[i]
 			}
 		}
@@ -346,15 +356,20 @@ func (c *Checker) undeterminedLocalDiagnostics(mark int) []Diagnostic {
 		if pending.weak != nil {
 			c.resolveDeferredUsing(pending, typ)
 		}
+		if ok && !pending.resolved && pending.literal == nil && c.laterUseTypes != nil && !sameBindingType(pending.declared, typ) && !c.typeUndetermined(typ) {
+			c.laterUseTypes[pending.node] = typ // a body checked again at its use decided
+		}
+		if ok && pending.inDeferred && pending.literal == nil && !c.typeUndetermined(typ) {
+			c.decideLocal(pending.node, typ)
+		}
 		if pending.resolved || pending.reported || pending.weak != nil || !ok || !sameBindingType(pending.declared, typ) {
 			continue
 		}
-		note := ""
-		if pending.inDeferred {
-			note = "; its use in a lambda or `spawn` does not count (spec 5.1.2)"
+		if pending.inDeferred && !pending.countDeferred {
+			c.countDeferredUses(pending.node)
 		}
 		diags = append(diags, Diagnostic{
-			Message: fmt.Sprintf("typechecker: cannot infer the type of %s from its later uses; annotate it (%s: Type := ...)%s", pending.name, pending.name, note),
+			Message: fmt.Sprintf("typechecker: cannot infer the type of %s from its later uses; annotate it (%s: Type := ...)", pending.name, pending.name),
 			Node:    pending.node,
 		})
 	}

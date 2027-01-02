@@ -1,0 +1,17 @@
+{
+  "description": "A name declared with nil has the optional type of the first value stored in it.",
+  "expect": {
+    "stdout": [
+      "5",
+      "5",
+      "b",
+      "2",
+      "Bob",
+      "5",
+      "9",
+      "nil",
+      "Bob"
+    ],
+    "exit": 0
+  }
+}

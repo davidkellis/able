@@ -57,6 +57,7 @@ func (g *gen) initScanState(fn *ast.FunctionDefinition) {
 	g.rescues = map[*ast.RescueExpression]rescueState{}
 	g.ensures = map[*ast.EnsureExpression]ensureState{}
 	g.forLoops = map[*ast.ForLoop]forState{}
+	g.convertedLoops, g.convertedFrom = nil, nil
 	g.castMatches = map[*ast.TypeCastExpression]ast.Expression{}
 	g.castFailures = map[*ast.StringLiteral]castFailure{}
 	g.forPatternMismatches = map[ast.Expression]ast.Pattern{}

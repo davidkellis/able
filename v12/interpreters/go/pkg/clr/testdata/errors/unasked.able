@@ -13,10 +13,17 @@ impl Error for Unsaved { fn message(self) -> String { "cannot save" } fn cause(s
 fn write(path: String) -> !void { if path != "" { return Full { path } } }
 fn save(path: String) -> void { write(path) or { e => raise Unsaved { why: e } } }
 
+fn count(path: String) -> !i32 { if path == "" { 1 } else { Full { path } } }
+fn same_of<T>(x: T) -> T { x }
+fn settle() -> void { sleep(Duration.from_millis(80)) }
+
 fn main() -> void {
-  spawn save("lost"); sleep(Duration.from_millis(80))
+  spawn write("returned"); settle()
+  spawn same_of(count("generic")); spawn count(""); settle()
+  read := spawn count("read"); also := read.value() or { -1 }
+  spawn save("lost"); settle()
   asked := spawn save("asked"); seen := asked.value() or { e => e.message() }
   stopped := spawn { sleep(Duration.from_secs(10)); save("stopped") }; stopped.cancel()
-  kept := spawn { 1 // (if seen == "" { 1 } else { 0 }) }; sleep(Duration.from_millis(80))
-  print("end")
+  kept := spawn { 1 // (if seen == "" { 1 } else { 0 }) }; settle()
+  print(`end ${also}`)
 }

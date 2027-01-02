@@ -1,0 +1,13 @@
+{
+  "description": "Generic functions, methods and callers of them pass type parameters to functions without parameter types",
+  "expect": {
+    "stdout": [
+      "6",
+      "abababab",
+      "[1, 2]",
+      "[a]",
+      "3.0"
+    ],
+    "exit": 0
+  }
+}

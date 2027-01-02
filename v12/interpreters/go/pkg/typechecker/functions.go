@@ -19,8 +19,17 @@ func isVoidType(t Type) bool {
 
 func (c *Checker) checkFunctionDefinition(env *Environment, def *ast.FunctionDefinition) []Diagnostic {
 	mark := len(c.pendingLocals)
+	defer c.enterOpenBody(def)()
 	diags := c.checkFunctionDefinitionBody(env, def)
 	return append(diags, c.undeterminedBodyLocals(def, mark)...)
+}
+
+// enterOpenBody notes, until the returned function runs, that the calls of def
+// give some of its parameters their types.
+func (c *Checker) enterOpenBody(def *ast.FunctionDefinition) func() {
+	before := c.openBody
+	c.openBody = before || def != nil && slices.ContainsFunc(def.Params, untypedFunctionParameter)
+	return func() { c.openBody = before }
 }
 
 func (c *Checker) checkFunctionDefinitionBody(env *Environment, def *ast.FunctionDefinition) []Diagnostic {
@@ -369,6 +378,12 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 		} else if expected != nil && idx < len(expected.Params) {
 			paramType = expected.Params[idx]
 		}
+		if param.ParamType == nil && (paramType == nil || isUnknownType(paramType)) {
+			if later := c.laterParameter(env, expr, idx); later != nil {
+				paramType = later
+				c.noteLambdaParameter(param, later)
+			}
+		}
 		paramTypes[idx] = paramType
 		if target, ok := param.Name.(ast.AssignmentTarget); ok {
 			diags = append(diags, c.bindWholePattern(lambdaEnv, target, paramType, true, nil)...)
@@ -475,6 +490,9 @@ func (c *Checker) checkLambdaBodyWithExpectedType(
 	}
 	if len(typeParams) != 0 {
 		fnType.Obligations = obligationsFromSpecs("lambda", typeParams, whereSpecs, expr)
+	}
+	if untypedParameter(expr, fnType) != nil {
+		fnType.open = c.openSourceOf(expr)
 	}
 	c.infer.set(expr, c.withoutForeignInputs(expr, fnType))
 	return diags, fnType

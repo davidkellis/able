@@ -1,0 +1,18 @@
+{
+  "description": "Later uses of a field of a local decide the type arguments of its struct.",
+  "expect": {
+    "stdout": [
+      "[3]",
+      "1",
+      "[1] [a]",
+      "[true]",
+      "[1.5] [c]",
+      "7",
+      "[w]",
+      "[a, b]",
+      "[7]",
+      "[1, 2]"
+    ],
+    "exit": 0
+  }
+}

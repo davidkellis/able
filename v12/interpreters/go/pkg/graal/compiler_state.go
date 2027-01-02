@@ -33,7 +33,7 @@ func init() {
 	compilerState = []any{
 		&importRegionOf, &blockImportRegions, &activeImportRegion, &classLimits, &storedJars, &largeStringValues,
 		&largeStringImages, &activeDeadCode, &deadCodeDisabled, &definitionFactories, &discardedResultMethods,
-		&dynamicDeclarationContext, &evaluationFailures, &openEmptyArrays, &compilingWithoutKernel, &incomingDynamicGeneric,
+		&dynamicDeclarationContext, &evaluationFailures, &openValues, &compilingWithoutKernel, &incomingDynamicGeneric,
 		&dynamicGenericRequests, &compilingDynamicGlobals, &dynamicSemanticTypes, &incomingDynamicTypeImports,
 		&foreignDefaultEntries, &slotCalls, &foreignInterfaceBridges, &generatorFamilies, &iteratorCloseBridges, &genericLambdas,
 		&genericLambdaClasses, &genericLambdaFamilies, &genericLambdaFamilyOrder, &genericPlaceholders,
@@ -55,7 +55,7 @@ func init() {
 		&typeAliases, &aliasTemplates, &aliasResolving, &aliasHomes, &compileUnions, &unionTemplates, &unionTargets,
 		&unionMethodTemplates, &unionMethodInfos, &unionMethodSeen, &mapLiteralHelpers, &mapLiteralInterface,
 		&splitSerial, &assignedLocals, &splitRounds, &roundJumps, &methodTargets, &methodTargetNames, &callableKeys, &visibleMethods, &methodValues, &namedGenericValues, &nominalViews, &breakResults,
-		&openArraysNeeded, &openArraysShared, &arrayViewsRead, &valueErrorImpls, &openTextPrepared, &allFunctionSpecs, &checkerSpoke, &checkedPackages, &recursiveBodies,
+		&openArraysNeeded, &openArraysShared, &arrayViewsRead, &valueErrorImpls, &openTextPrepared, &allFunctionSpecs, &unusedFailures, &checkerSpoke, &checkedPackages, &recursiveBodies,
 		&sourceDirectory, &scopedProgram, &incomingScopedProgram, &scopedCallsNeeded, &semanticProjectionClasses,
 		&compoundOperands, &sourceSites, &partSites, &packageReach, &placeholderFree, &siteNodes, &sourceSiteIDs, &sourceOrigins, &inlineSourceOrigins, &specViews,
 		&callingLambdas, &testAudit, &compilerIncludeTests, &definitionValues, &definitionKinds, &definitionTypes,

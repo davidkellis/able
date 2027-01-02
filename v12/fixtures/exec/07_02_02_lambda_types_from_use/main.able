@@ -1,0 +1,42 @@
+import able.std
+
+## Function literals without types (spec 7.2.2): the first use that gives the
+## types decides, also where the literal is returned, nested or stored.
+
+fn adder(a) { { b => a + b } }
+fn compose(f, g) { { x => g(f(x)) } }
+fn step(up) { if up { { x => x + 1 } } else { { x => x - 1 } } }
+fn add3(a) { { b => { c => a + b + c } } }
+fn join_with(mark: String) { { a, b => `${a}${mark}${b}` } }
+
+fn curried() {
+  plus := { a => { b => a * 10 + b } }
+  print(plus(1)(2))
+  print(adder(3)(4))
+  print(adder("a")("b"))
+  print(add3(1)(2)(3))
+}
+
+fn branches() {
+  print(step(true)(5))
+  down := step(false)
+  print(down(5))
+  double := false
+  f := if double { { x => x * 2 } } else { { x => x } }
+  print([1, 2].map(f))
+}
+
+fn passed_on() {
+  print(compose({ x => x + 1 }, { x => `<${x}>` })(1))
+  print(["a", "b"].fold("") { text, next => join_with("-")(text, next) })
+  print([1, 2, 3].map(adder(10)))
+  ## A number without a suffix has the type that the body needs.
+  half := { a => { b => a / b } }
+  print(half(1.5)(0.5))
+}
+
+fn main() {
+  curried()
+  branches()
+  passed_on()
+}

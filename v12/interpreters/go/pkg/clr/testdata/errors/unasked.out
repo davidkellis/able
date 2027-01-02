@@ -1,9 +1,13 @@
+Unhandled error in a task: no room for returned
+  task started at testdata/errors/unasked.able:21:3
+Unhandled error in a task: no room for generic
+  task started at testdata/errors/unasked.able:22:3
 Unhandled error in a task: cannot save
   at testdata/errors/unasked.able:14:55
   caused by: no room for lost
-  task started at testdata/errors/unasked.able:17:3
-end
+  task started at testdata/errors/unasked.able:24:3
+end -1
 Unhandled error in a task: division by zero
-  at testdata/errors/unasked.able:20:19
-  task started at testdata/errors/unasked.able:20:11
+  at testdata/errors/unasked.able:27:19
+  task started at testdata/errors/unasked.able:27:11
 status 0

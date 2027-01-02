@@ -40,6 +40,18 @@ func (g *gen) checkedLiteralType(name string) (valType, bool) {
 	return g.checkedNameType(id)
 }
 
+// nilDeclarationType is the type that the values stored later give a name
+// declared by `name := nil` (spec 5.1.2).
+func (g *gen) nilDeclarationType(id *ast.Identifier, value ast.Expression) (valType, bool) {
+	if _, literal := value.(*ast.NilLiteral); !literal || id == nil || id.Span().Start.Line == 0 {
+		return valType{}, false
+	}
+	if typ, found := g.instanceType(id, func(instance *untypedInstance) map[laterUseKey]ast.TypeExpression { return instance.literals }); found {
+		return typ, true
+	}
+	return g.checkedNameType(id)
+}
+
 // checkedNameType is the checker's type for the name that id declares, where it
 // noted one.
 func (g *gen) checkedNameType(id *ast.Identifier) (valType, bool) {
@@ -61,6 +73,9 @@ func (g *gen) checkedFactKey(id *ast.Identifier) boundReceiverKey {
 	file := sourceOrigins[id]
 	if file == "" && g.fn != nil && g.fn.fn != nil {
 		file = sourceOrigins[g.fn.fn] // return inference may run before the file is lowered
+	}
+	if file == "" && g.fn != nil && g.fn.fn != nil && g.fn.fn.ID != nil {
+		file = sourceOrigins[g.fn.fn.ID] // the definition is a copy with types for its parameters
 	}
 	if file == "" {
 		file = g.file

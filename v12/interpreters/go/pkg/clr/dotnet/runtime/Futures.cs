@@ -14,6 +14,7 @@ namespace java.util.concurrent {
     public sealed class FutureTask : Fiber {
         internal const int Running = 0, Success = 1, Cancelled = 2, Failed = 3;
         internal volatile int state;
+        bool returned; // the value is an Error
         object value;
         Exception error;
         readonly Callable body;
@@ -24,8 +25,7 @@ namespace java.util.concurrent {
         readonly Place site;
         internal TaskFailures.Scope scope;
         volatile bool asked, detached;
-        volatile TaskFailures.Failure unseen;
-        TaskFailures.Watch watch; // goes with the task
+        volatile TaskFailures.Watch unseen; // goes with the task
 
         internal FutureTask(Callable body, bool registered, Place site) {
             this.body = body;
@@ -61,7 +61,14 @@ namespace java.util.concurrent {
         /** The body of a task. A trace of its errors ends here (Trace.cs). */
         internal async Task run() {
             started = true;
-            try { finish(Success, await body.call(), null); }
+            try {
+                object result = await body.call();
+                if (result is able.prog.Futures.Returned error) {
+                    returned = true;
+                    finish(Success, error.value, null);
+                    if (state == Success) leave(error.raised);
+                } else finish(Success, result, null);
+            }
             catch (Exception failure) { finish(Failed, null, failure); if (state == Failed) leave(failure); }
             if (registered) able.prog.Futures.retire(this);
         }
@@ -69,16 +76,16 @@ namespace java.util.concurrent {
         void leave(Exception failure) {
             if (asked) return;
             var left = new TaskFailures.Failure(failure, site, scope);
-            unseen = left;
+            unseen = new(left);
             if (asked) left.settle();
             else if (detached) left.report();
-            else watch = TaskFailures.failed(left);
+            else TaskFailures.failed(left);
             if (asked) left.settle();
         }
         /** Somebody has seen that it failed. */
-        internal void ask() { asked = true; unseen?.settle(); }
+        internal void ask() { asked = true; unseen?.failure.settle(); }
         /** Nothing holds it, so a failure is reported at once. */
-        internal void detach() { detached = true; unseen?.report(); }
+        internal void detach() { detached = true; unseen?.failure.report(); }
 
         internal async Task settle() {
             if (done) return;
@@ -93,6 +100,7 @@ namespace java.util.concurrent {
         internal object result() {
             if (state == Cancelled) throw new able.prog.Futures.Failure("Future cancelled");
             if (state == Failed) { ask(); Trace.rethrow(error, 0); }
+            if (returned) ask();
             return value;
         }
         internal Exception failure { get { ask(); return error; } }
@@ -126,10 +134,14 @@ namespace able.prog {
         public static FutureTask start(Callable body, Place at) {
             var task = new FutureTask(body, true, at);
             pending[task] = true;
+            if (TaskFailures.testing) TaskFailures.started(task);
             task.begin(() => _ = task.run());
             return task;
         }
-        internal static void retire(FutureTask task) => pending.TryRemove(task, out _);
+        internal static void retire(FutureTask task) {
+            pending.TryRemove(task, out _);
+            if (TaskFailures.testing) TaskFailures.finished(task);
+        }
 
         /** Runs a body that is short before its handle is returned. */
         static FutureTask eager(Callable body, Place at) {
@@ -153,6 +165,12 @@ namespace able.prog {
             if (state == FutureTask.Failed) task.ask();
             return state;
         }
+        /** What a body hands over when its result is an Error: a failure, if nobody asks. */
+        [Effect("keeps 0 keeps 1")]
+        internal sealed class Returned(object value, Exception raised) { internal readonly object value = value; internal readonly Exception raised = raised; }
+        [Effect("keeps 0 keeps 1")] public static object returned(object value, Exception raised) => new Returned(value, raised);
+        [Effect("none")] public static object result(object handed) => handed is Returned error ? error.value : handed;
+
         /** For a task that nothing holds. */
         public static void detach(FutureTask task) => task.detach();
 

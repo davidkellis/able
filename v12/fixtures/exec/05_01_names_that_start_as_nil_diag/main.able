@@ -1,0 +1,16 @@
+import able.std
+
+fn main() {
+  mixed := nil
+  mixed = 3
+  mixed = "x"        ## it is a ?i32
+
+  never := nil       ## nothing says what it may hold
+  print(never)
+
+  both: i32 | String | nil := nil
+  both = 3
+  both = "x"
+  print(both)
+  print(mixed)
+}

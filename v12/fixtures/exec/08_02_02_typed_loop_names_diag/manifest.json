@@ -1,0 +1,10 @@
+{
+  "description": "A type in the head of a loop that the elements do not convert to",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/08_02_02_typed_loop_names_diag/main.able:4:7 typechecker: for-loop pattern expects type i32, got String",
+      "typechecker: v12/fixtures/exec/08_02_02_typed_loop_names_diag/main.able:6:7 typechecker: for-loop pattern expects type i32, got i64",
+      "typechecker: v12/fixtures/exec/08_02_02_typed_loop_names_diag/main.able:7:7 typechecker: literal 300 does not fit in u8"
+    ]
+  }
+}

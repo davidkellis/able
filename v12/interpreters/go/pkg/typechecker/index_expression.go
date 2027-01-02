@@ -26,6 +26,7 @@ func (c *Checker) checkIndexExpression(env *Environment, expr *ast.IndexExpressi
 	objDiags, objectType := c.checkExpression(env, expr.Object)
 	diags = append(diags, objDiags...)
 
+	c.markPlaceholderKeyOf(expr, objectType)
 	indexDiags, indexType := c.checkExpressionWithExpectedType(env, expr.Index, c.indexKeyContext(objectType))
 	diags = append(diags, indexDiags...)
 	c.recordProtocolImplementation(expr, objectType, "Index")
@@ -178,6 +179,7 @@ func (c *Checker) checkIndexTarget(
 	objDiags, objectType := c.checkExpression(env, expr.Object)
 	diags = append(diags, objDiags...)
 
+	c.markPlaceholderKeyOf(expr, objectType)
 	indexDiags, indexType := c.checkExpressionWithExpectedType(env, expr.Index, c.indexKeyContext(objectType))
 	diags = append(diags, indexDiags...)
 	c.recordProtocolImplementation(expr, objectType, "Index")

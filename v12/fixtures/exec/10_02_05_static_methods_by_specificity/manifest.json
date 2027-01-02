@@ -1,0 +1,12 @@
+{
+  "description": "the most specific implementation gives the static methods, also through an alias and field.Type",
+  "expect": {
+    "stdout": [
+      "a number, a text, anything",
+      "an array, a table",
+      "a number, a text, anything, an array, a table",
+      "id: a number; name: a text; tags: an array; done: anything; "
+    ],
+    "exit": 0
+  }
+}

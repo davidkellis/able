@@ -1,0 +1,23 @@
+{
+  "description": "An error that a generic function's type arguments cause in a function without parameter types is reported at the call",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_01_01_generic_callers_of_untyped_functions_diag/main.able:22:9 typechecker: twice(true): add(x, x): '+' has no implementation for bool and bool",
+      "note: v12/fixtures/exec/07_01_01_generic_callers_of_untyped_functions_diag/main.able:7:16 in add, with a: bool, b: bool",
+      "note: v12/fixtures/exec/07_01_01_generic_callers_of_untyped_functions_diag/main.able:16:34 in twice, with T = bool",
+      "typechecker: v12/fixtures/exec/07_01_01_generic_callers_of_untyped_functions_diag/main.able:23:9 typechecker: outer(false): twice(x): add(x, x): '+' has no implementation for bool and bool",
+      "note: v12/fixtures/exec/07_01_01_generic_callers_of_untyped_functions_diag/main.able:7:16 in add, with a: bool, b: bool",
+      "note: v12/fixtures/exec/07_01_01_generic_callers_of_untyped_functions_diag/main.able:16:34 in twice, with T = bool",
+      "note: v12/fixtures/exec/07_01_01_generic_callers_of_untyped_functions_diag/main.able:17:31 in outer, with T = bool",
+      "typechecker: v12/fixtures/exec/07_01_01_generic_callers_of_untyped_functions_diag/main.able:24:9 typechecker: nested(3): size(add(x, x)): cannot access member 'len' on type i32",
+      "note: v12/fixtures/exec/07_01_01_generic_callers_of_untyped_functions_diag/main.able:8:14 in size, with x: i32",
+      "note: v12/fixtures/exec/07_01_01_generic_callers_of_untyped_functions_diag/main.able:18:35 in nested, with T = i32",
+      "typechecker: v12/fixtures/exec/07_01_01_generic_callers_of_untyped_functions_diag/main.able:26:9 typechecker: Box { ... }.measured(): size(self.value): cannot access member 'len' on type i32",
+      "note: v12/fixtures/exec/07_01_01_generic_callers_of_untyped_functions_diag/main.able:8:14 in size, with x: i32",
+      "note: v12/fixtures/exec/07_01_01_generic_callers_of_untyped_functions_diag/main.able:11:56 in measured, with T = i32",
+      "typechecker: v12/fixtures/exec/07_01_01_generic_callers_of_untyped_functions_diag/main.able:27:9 typechecker: Box { ... }.measure(): size(self.value): cannot access member 'len' on type f64",
+      "note: v12/fixtures/exec/07_01_01_generic_callers_of_untyped_functions_diag/main.able:8:14 in size, with x: f64",
+      "note: v12/fixtures/exec/07_01_01_generic_callers_of_untyped_functions_diag/main.able:14:65 in measure, with T = f64"
+    ]
+  }
+}

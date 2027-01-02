@@ -279,7 +279,7 @@ struct Red
 derive Show for Circle
 derive Show for Path
 struct Dot { x: i64 }
-derive Show for Dot { Dot: \"dot\" }", "cannot derive Show for Dot: it is a struct, and only the members of a union get names or a field that tells them apart")
+derive Show for Dot with field \"type\" { x: \"dot\" }", "cannot derive Show for Dot: it is a struct, and only a union gets a field that tells its members apart")
   check("field taken", "interface Show for T { fn show(self: Self) -> String }
 impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
 impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
@@ -434,7 +434,7 @@ struct Dot { x: i64 }
 derive Show for Dot", "cannot derive Show for Dot: it is a struct, and `derive rule Show` is for unions; write `impl Show for Dot`")
   check("built in", "struct Red
 union U = Red | i64
-derive Hash for U { Red: \"red\" }", "derive Hash has no form with names or a field for the members of a union")
+derive Hash for U { Red: \"red\" }", "derive Hash writes no names, so it takes neither names in braces nor `with field`")
   check("two rules", "interface Show for T { fn show(self: Self) -> String }
 impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
 impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }

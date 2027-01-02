@@ -1,6 +1,10 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 func (g *gen) scanCallArguments(call *ast.FunctionCall) error {
 	params := g.callArgumentParameters(call)
@@ -41,6 +45,14 @@ func (g *gen) scanCallArgs(args []ast.Expression, params []valType) error {
 	return nil
 }
 
+// passesPlaceholder reports a call one of whose arguments is `@` alone.
+func passesPlaceholder(call *ast.FunctionCall) bool {
+	return slices.ContainsFunc(call.Arguments, func(arg ast.Expression) bool {
+		_, placeholder := arg.(*ast.PlaceholderExpression)
+		return placeholder
+	})
+}
+
 func (g *gen) callArgumentParameters(call *ast.FunctionCall) []valType {
 	defer g.atStaticSite(call)()
 	if parameters, known := g.kernelConstructorParameters(call); known {
@@ -57,6 +69,15 @@ func (g *gen) callArgumentParameters(call *ast.FunctionCall) []valType {
 			if view := g.callableSignatureType(bound.typ); view.kind == kindFunc {
 				return functionShape(view).params
 			}
+		}
+		if group := functionGroup(g.fns[id.Name], g.generics[id.Name]); len(group) == 1 && group[0].generic && passesPlaceholder(call) {
+			// The call is a function by itself: `@` has the type of its
+			// parameter, and no specialization for it exists yet.
+			params, err := g.partialFunctionParameters(group[0], call.Arguments, call.TypeArguments)
+			if err != nil {
+				return nil
+			}
+			return params
 		}
 		if sig, _, err := g.selectFunction(g.fns[id.Name], g.generics[id.Name], call); err == nil && sig != nil {
 			return sig.params

@@ -108,6 +108,14 @@ func (c *Checker) scoreCompatibility(params []Type, argTypes []Type, allowUnknow
 		if expected == nil || actual == nil || isUnknownType(expected) || isUnknownType(actual) {
 			continue
 		}
+		if openCallback(actual) || openFunctionType(actual) {
+			// Its types come from the function that is chosen (untyped_callbacks.go,
+			// later_types.go).
+			if want, ok := callableContext(expected); ok && len(want.Params) == len(actual.(FunctionType).Params) {
+				score++
+				continue
+			}
+		}
 		if !allowUnknown && containsUnknownType(actual) && !containsUnknownType(expected) {
 			return -1
 		}
@@ -589,7 +597,9 @@ func (c *Checker) checkOverloadedFunctionCall(
 		c.notePooledReceiver(call, best.fn.pooled)
 		diags, result := c.applyFunctionCallSignature(call, best.inst, args, argTypes, diags)
 		noteCallbackUses(best.fn, best.params, argTypes)
+		c.noteExpectedFunctions(argTypes, best.params)
 		if !hasErrors(diags) {
+			c.noteGenericCall(call, best.fn.Definition, best.params, result)
 			var bodyDiags []Diagnostic
 			bodyDiags, result = c.checkUntypedCall(env, call, best.fn.Definition, best.params, argTypes, result)
 			diags = append(diags, bodyDiags...)

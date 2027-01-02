@@ -48,6 +48,11 @@ func (g *gen) scanFor(loop *ast.ForLoop) error {
 	if loop == nil || loop.Body == nil || loop.Pattern == nil {
 		return g.fail(loop, "for is missing a body")
 	}
+	if converted := g.convertingLoop(loop); converted != loop {
+		err := g.scanFor(converted)
+		g.forLoops[loop] = g.forLoops[converted]
+		return err
+	}
 	g.noteBreakContext(loop.Body, "")
 	if walk, obj, ok := stringIterName(loop.Iterable); ok {
 		object, err := g.inferType(obj)
@@ -123,6 +128,9 @@ func forPatternName(pattern ast.Pattern) (string, bool, error) {
 }
 
 func (g *gen) emitFor(loop *ast.ForLoop) error {
+	if converted := g.convertedLoops[loop]; converted != nil {
+		loop = converted
+	}
 	state, ok := g.forLoops[loop]
 	if !ok {
 		return g.fail(loop, "for was not scanned")

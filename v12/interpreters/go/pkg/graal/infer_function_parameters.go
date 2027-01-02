@@ -21,7 +21,7 @@ func inferFunctionParameters(fn *ast.FunctionDefinition) *ast.FunctionDefinition
 			cloned.GenericParams = append([]*ast.GenericParameter(nil), fn.GenericParams...)
 			copyFn = &cloned
 		}
-		name := fmt.Sprintf("$argument_%d", i)
+		name := argumentTypeName(i)
 		cloned := *param
 		cloned.ParamType = ast.Ty(name)
 		copyFn.Params[i] = &cloned
@@ -32,6 +32,8 @@ func inferFunctionParameters(fn *ast.FunctionDefinition) *ast.FunctionDefinition
 	}
 	return fn
 }
+
+func argumentTypeName(index int) string { return fmt.Sprintf("$argument_%d", index) }
 
 // Synthesized argument types are inferred from values, never supplied in <>.
 func explicitTypeParameters(parameters []*ast.GenericParameter) []*ast.GenericParameter {

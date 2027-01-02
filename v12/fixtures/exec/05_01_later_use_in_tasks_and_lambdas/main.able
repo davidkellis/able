@@ -1,0 +1,48 @@
+import able.std
+import able.concurrency
+
+## Uses inside a function literal or a task decide what an empty container or a
+## channel holds if no other use does (spec 5.1.2).
+
+struct Box T { items: Array T }
+
+fn collect(xs) { out := []; xs.each({ x => out.push(x + 1) }); out }
+
+fn main() {
+  channel := Channel.new(2)
+  spawn { channel.send(1); channel.send(2); channel.close() }
+  sum := 0
+  for x in channel { sum += x }
+  print(sum)
+
+  results := Channel.new(3)
+  workers := [1, 2, 3].map({ n => spawn { results.send(`job ${n}`) } })
+  for worker in workers { worker.value()!! }
+  results.close()
+  names := []
+  for name in results { names.push(name) }
+  print(names.sorted())
+
+  out := []
+  [1, 2].each({ x => out.push(x) })
+  print(out)
+  seen := #{}
+  ["a", "b"].each({ x => seen[x] = true })
+  print(seen.len())
+  box := Box { items: [] }
+  [1.5].each({ x => box.items.push(x) })
+  print(box.items)
+  log := []
+  note := { text => log.push(text) }
+  note("first")
+  print(log)
+  print(collect([1, 2]))
+  print(collect([1.5]))
+
+  ## Another use comes first: this is an Array i64.
+  sizes := []
+  grow := { => sizes.push(3) }
+  grow()
+  sizes.push(4_i64)
+  print(sizes)
+}

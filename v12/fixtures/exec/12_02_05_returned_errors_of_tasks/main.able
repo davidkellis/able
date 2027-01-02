@@ -1,0 +1,43 @@
+import able.std
+import able.time.{sleep, Duration}
+
+## A task whose result is an Error has failed: when nobody asks for it, it is
+## reported like one whose body raised the error (spec 12.2.5).
+
+struct DiskFull { path: String }
+impl Error for DiskFull { fn message(self) -> String { `no room for ${self.path}` } fn cause(self) -> ?Error { nil } }
+union Saved = i32 | DiskFull
+
+fn write(path: String) -> !void { if path != "" { return DiskFull { path } } }
+fn count(path: String) -> !i32 { if path == "" { 1 } else { DiskFull { path } } }
+fn maybe(path: String) -> ?(!i32) { if path == "" { nil } else { DiskFull { path } } }
+fn plain(path: String) -> Saved { if path == "" { 1 } else { DiskFull { path } } }
+fn problem() -> DiskFull { DiskFull { path: "problem" } }
+fn same_of<T>(x: T) -> T { x }
+fn settle(step: String) -> void { sleep(Duration.from_millis(80)); print(step) }
+
+fn main() -> void {
+  spawn write("returned"); settle("returned")
+  spawn write(""); settle("nothing wrong")
+  spawn count("count"); settle("count")
+  spawn count(""); settle("nothing wrong")
+  spawn plain("plain"); settle("plain")
+  spawn problem(); settle("problem")
+  spawn { write("block") }; settle("block")
+  spawn same_of(count("generic")); settle("generic")
+  f := count
+  spawn f("value"); settle("function value")
+  spawn maybe("maybe"); settle("maybe")
+  spawn maybe(""); settle("nothing wrong")
+  p := dyn.def_package("loaded")!!
+  p.def("struct Bad { }\nimpl Error for Bad { fn message(self) -> String { \"bad\" } fn cause(self) -> ?Error { nil } }\nfn work(n: i32) -> !i32 { if n == 0 { Bad { } } else { n } }\nfn go() { spawn work(0); nil }")!!
+  dynimport loaded.{work, go}
+  spawn work(0); settle("loaded")
+  spawn work(1); settle("nothing wrong")
+  go(); settle("spawn in loaded")
+
+  task := spawn write("asked"); print(task.value() or { e => e.message() })
+  waited := spawn count("awaited"); print(await(waited) or { -1 })
+  print(waited.status() match { case Resolved => "resolved", case _ => "other" })
+  kept := spawn write("kept"); settle("end")
+}

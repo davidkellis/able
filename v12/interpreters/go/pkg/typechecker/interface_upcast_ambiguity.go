@@ -99,6 +99,9 @@ func (c *Checker) unmetImplementationNote(actual, expected Type) string {
 // declare a type with the name of a built-in one (§6.12.0).
 func (c *Checker) sameSpellingNote(actual, expected Type) string {
 	from, to := typeName(actual), typeName(expected)
+	if name, pkg, other := structOfTwoPackages(actual, expected); name != "" {
+		return fmt.Sprintf(": `%s` is the struct of %s in the first and that of %s in the second", name, pkg, other)
+	}
 	if from != to {
 		if shadow.SourceName(from) == shadow.SourceName(to) {
 			return " (a type this program declares and a built-in type have the same name)"
@@ -111,4 +114,27 @@ func (c *Checker) sameSpellingNote(actual, expected Type) string {
 		}
 	}
 	return ""
+}
+
+// structOfTwoPackages finds a name that stands for a struct of one package in
+// a and for one of another package in b.
+func structOfTwoPackages(a, b Type) (name, pkg, other string) {
+	packages := map[string]string{}
+	walkType(a, func(part Type) {
+		if name, pkg, ok := structIdentity(part); ok && pkg != "" {
+			packages[name] = pkg
+		}
+	})
+	walkType(b, func(part Type) {
+		if found, home, ok := structIdentity(part); ok && home != "" && name == "" && packages[found] != "" && packages[found] != home {
+			name, pkg, other = found, packages[found], home
+		}
+	})
+	return name, pkg, other
+}
+
+// sameSpelling reports types that are written alike and may be one type.
+func sameSpelling(a, b Type) bool {
+	name, _, _ := structOfTwoPackages(a, b)
+	return name == "" && typeName(a) == typeName(b)
 }

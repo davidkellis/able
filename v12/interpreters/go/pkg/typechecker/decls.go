@@ -8,6 +8,7 @@ import (
 
 // declarationCollector walks statements to populate the global environment.
 type declarationCollector struct {
+	packageName      string
 	env              *Environment
 	origins          map[ast.Node]string
 	declNodes        map[string]ast.Node
@@ -78,6 +79,7 @@ func (c *Checker) collectDeclarations(module *ast.Module) []Diagnostic {
 	}
 	collector := &declarationCollector{
 		methodFunctions:  map[string]Type{},
+		packageName:      c.packageName,
 		selectedNames:    c.nearNames,
 		importedName:     c.importedName,
 		env:              rootEnv,
@@ -186,7 +188,7 @@ func (c *declarationCollector) predeclareTypeNames(stmts []ast.Statement) {
 				continue
 			}
 			shape := c.structShapeOf(def)
-			c.env.Define(def.ID.Name, StructType{StructName: def.ID.Name, Fields: shape.fields, Positional: shape.positional})
+			c.env.Define(def.ID.Name, StructType{StructName: def.ID.Name, Package: c.packageName, Fields: shape.fields, Positional: shape.positional})
 		case *ast.UnionDefinition:
 			if def.ID == nil || def.ID.Name == "" || !c.predeclares(def.ID.Name) {
 				continue
@@ -270,6 +272,7 @@ func (c *declarationCollector) registerTypeDeclaration(stmt ast.Statement) {
 			fields, positional := c.collectStructFields(s, paramScope)
 			structType := StructType{
 				StructName: s.ID.Name,
+				Package:    c.packageName,
 				TypeParams: params,
 				Fields:     fields,
 				Positional: positional,

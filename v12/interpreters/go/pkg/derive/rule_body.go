@@ -11,6 +11,7 @@ import (
 // applied to.
 type ruleField struct {
 	name   string // empty for a positional field
+	called string // what the rule sees as the name of a field
 	index  int
 	typ    ast.TypeExpression
 	member bool           // of a union
@@ -35,6 +36,7 @@ type ruleBody struct {
 	kindField string                        // the field that says which member a value has
 	receiver  string                        // of the method being rewritten, or empty
 	at        ast.Node                      // the part of the rule being rewritten
+	named     bool                          // the rule uses the names of the fields
 	err       *ruleError
 }
 
@@ -566,6 +568,10 @@ func (b *ruleBody) fieldMember(binding, member string, field *ruleField, n *ast.
 		}
 		if field.name == "" {
 			b.fail("its fields have no names, and the rule uses %s.name", binding)
+		}
+		b.named = true
+		if field.called != "" {
+			return ast.Str(field.called)
 		}
 		return ast.Str(field.name)
 	case "value":

@@ -1,13 +1,24 @@
 package graal
 
-import "able/interpreter-go/pkg/ast"
+import (
+	"slices"
+
+	"able/interpreter-go/pkg/ast"
+)
 
 // Early discovery cannot infer every contextual literal. Demand the selected
 // generic signature again once the typed member pool has concrete arguments.
-func (g *gen) prepareGenericMember(value valType, name string, args []ast.Expression, explicit []ast.TypeExpression, owners []string) (map[string]bool, error) {
+// Of a value typed by a type parameter, only what its bounds (the owners) declare counts.
+func (g *gen) prepareGenericMember(value valType, name string, args []ast.Expression, explicit []ast.TypeExpression, owners []string, bounded bool) (map[string]bool, error) {
 	templates, err := g.seenTemplates(value, name, owners)
 	if err != nil {
 		return nil, err
+	}
+	if bounded && len(templates) != 0 {
+		templates = slices.DeleteFunc(slices.Clone(templates), func(template ifaceMethod) bool { return !declaredBy(template, owners) })
+		if len(templates) == 0 {
+			return map[string]bool{}, nil
+		}
 	}
 	return g.prepareGenericMethods(templates, value, args, explicit)
 }

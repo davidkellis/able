@@ -1,0 +1,68 @@
+package main
+
+import able.encoding.toml
+import able.encoding.toml.{FromToml, ToToml}
+import able.json
+import able.json.{FromJson, ToJson}
+import able.text.string
+
+## Other names for fields in a derive (spec 10.2.7).
+struct User { id: i64, name: String, email: ?String }
+derive ToJson, FromJson, ToToml, FromToml for User { id: "ID", email: "e-mail" }
+
+struct Paired A B { first: A, second: B }
+derive ToJson, FromJson for Paired A B { second: "2" }
+
+interface Names for T { fn names() -> Array String }
+derive rule Names for struct T {
+  fn names() -> Array String {
+    found: Array String := []
+    each field in T { found.push(field.name) }
+    found
+  }
+}
+derive Names for User { name: "called" }
+
+fn load(name: String, line: String) {
+  pkg := dyn.def_package(name)!!
+  pkg.def(`import able.json
+import able.json.{ToJson}
+interface Say for T { fn say(self: Self) -> String }
+impl Say for i64 { fn say(self: Self) -> String { "number" } }
+derive rule Say for struct T {
+  fn say(self: Self) -> String { out := ""
+    each field in T { out = field.value.say() }
+    out
+  }
+}
+struct Item { id: i64, size: i64 }
+struct Both { i64, i64 }
+struct Nothing {}
+${line}
+fn run() -> void { print(json.encode(Item { id: 1, size: 2 })!!) }
+run()`) match {
+    case error: Error => print(error.message()),
+    case _ => void
+  }
+}
+
+fn main() -> !void {
+  text := json.encode(User { id: 1, name: "Ada", email: "a@b.org" })!
+  print(text)
+  print(json.decode<User>(text)!)
+  print(json.decode<User>("{\"id\": 1}") match { case error: Error => error.message(), case _ => "ok" })
+  print(json.decode<User>("{\"ID\": 1, \"name\": 2}") match { case error: Error => error.message(), case _ => "ok" })
+  print(toml.encode(User { id: 1, name: "Ada", email: nil })!.trim_end())
+  print(json.encode(Paired { first: 1, second: [true] })!)
+  print(json.decode<Paired i32 String>("{\"first\": 1, \"2\": \"two\"}")!.second)
+  print(User.names())
+  load("one", "derive ToJson for Item { id: \"ID\" }")
+  load("two", "derive ToJson for Item { ids: \"ID\" }")
+  load("three", "derive ToJson for Item { id: \"size\" }")
+  load("four", "derive ToJson for Item { id: \"a\", id: \"b\" }")
+  load("five", "derive ToJson for Both { id: \"a\" }")
+  load("six", "derive ToJson for Nothing { id: \"a\" }")
+  load("seven", "derive Say for Item { id: \"a\" }")
+  load("eight", "derive Clone for Item { id: \"a\" }")
+  load("nine", "derive ToJson for Item with field \"type\"")
+}

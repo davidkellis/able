@@ -4,10 +4,11 @@ package typechecker
 
 import "able/interpreter-go/pkg/ast"
 
-// The checker tells nominal types apart by their names. Where a module imports
-// a type that another loaded package has a type of the same name beside (the
-// program's `Random` and the library's), the methods and implementations of the
-// imported one come first: the other's of the same name are left out.
+// The checker tells structs apart by their packages, and unions, the kernel's
+// types and those of the host by their names alone. Where a module imports one
+// of these that another loaded package has a type of the same name beside, the
+// methods and implementations of the imported one come first: the other's of the
+// same name are left out.
 
 // importedTypeHomes gives the package that declares each type the imports bring
 // by name; "" where they bring two of one name.
@@ -48,8 +49,8 @@ func (pc *ProgramChecker) withoutNamesakes(imports []*ast.ImportStatement, impls
 	}
 	// other reports that pkg declares a type called name that is not the one
 	// imported from home.
-	other := func(pkg, name, home string) bool {
-		if home == "" || pkg == "" || pkg == home || pc.exports[pkg] == nil {
+	other := func(target Type, pkg, name, home string) bool {
+		if ownIdentity(target) || home == "" || pkg == "" || pkg == home || pc.exports[pkg] == nil {
 			return false
 		}
 		_, declares := pc.exports[pkg].nominals[name]
@@ -72,7 +73,7 @@ func (pc *ProgramChecker) withoutNamesakes(imports []*ast.ImportStatement, impls
 				own[name][method] = true
 			}
 		}
-		contested = contested || other(spec.Package, name, home)
+		contested = contested || other(spec.Target, spec.Package, name, home)
 	}
 	for i := range impls {
 		name := nominalBaseName(impls[i].Target)
@@ -83,7 +84,7 @@ func (pc *ProgramChecker) withoutNamesakes(imports []*ast.ImportStatement, impls
 		if impls[i].Package == home && impls[i].ImplName == "" {
 			provided[[2]string{name, impls[i].InterfaceName}] = true
 		}
-		contested = contested || other(impls[i].Package, name, home)
+		contested = contested || other(impls[i].Target, impls[i].Package, name, home)
 	}
 	if !contested {
 		return impls, methods
@@ -91,7 +92,7 @@ func (pc *ProgramChecker) withoutNamesakes(imports []*ast.ImportStatement, impls
 	keptImpls := impls[:0]
 	for _, spec := range impls {
 		name := nominalBaseName(spec.Target)
-		if home, imported := homes[name]; imported && other(spec.Package, name, home) && provided[[2]string{name, spec.InterfaceName}] {
+		if home, imported := homes[name]; imported && other(spec.Target, spec.Package, name, home) && provided[[2]string{name, spec.InterfaceName}] {
 			continue
 		}
 		keptImpls = append(keptImpls, spec)
@@ -99,7 +100,7 @@ func (pc *ProgramChecker) withoutNamesakes(imports []*ast.ImportStatement, impls
 	keptMethods := methods[:0]
 	for _, spec := range methods {
 		name := nominalBaseName(spec.Target)
-		if home, imported := homes[name]; imported && other(spec.Package, name, home) {
+		if home, imported := homes[name]; imported && other(spec.Target, spec.Package, name, home) {
 			spec = methodSetWithout(spec, own[name])
 		}
 		keptMethods = append(keptMethods, spec)

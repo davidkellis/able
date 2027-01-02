@@ -63,8 +63,12 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		return nil, err
 	}
 	units := map[string]*pkgScope{}
+	packages := driver.PackageModules(program)
 	for _, mod := range program.Modules {
 		if mod != nil {
+			if err := derive.CheckRuleBounds(mod.AST, packages, mod.NodeOrigins); err != nil {
+				return nil, err
+			}
 			derive.DropRules(mod.AST)
 		}
 	}
@@ -734,6 +738,9 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	if err := sharedCallersMetadata(classes); err != nil {
+		return nil, err
+	}
+	if err := unusedFailure(pool); err != nil {
 		return nil, err
 	}
 	if err := activeDeadCode.check(pool); err != nil {

@@ -41,6 +41,8 @@
       "  at main.able:16:55",
       "  caused by: no room for nowhere",
       "  task started at main.able:30:7",
+      "Unhandled error in a task: no room for returned",
+      "  task started at main.able:46:3",
       "Unhandled error in a task: cannot save",
       "  at main.able:16:55",
       "  caused by: no room for kept",

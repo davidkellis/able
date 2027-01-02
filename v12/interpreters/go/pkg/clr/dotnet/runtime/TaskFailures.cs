@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using able.net;
 using able.prog;
+using java.util.concurrent;
 
 namespace able.net {
     /**
@@ -36,13 +38,15 @@ namespace able.net {
             internal void report() {
                 if (Interlocked.Exchange(ref settled, 1) != 0) return;
                 lock (open) open.Remove(number);
-                if (inbox?.add(this) != true) System.Console.Error.Write(text());
+                var test = scope?.test;
+                if ((test?.inbox ?? inbox)?.add(this) == true) return;
+                if (test?.take(tell(null)) != true) System.Console.Error.Write(text());
             }
             string told; // raising the error again adds to where it has been
-            internal string text() => told ??= tell();
-            string tell() {
+            internal string text() => told ??= tell(scope?.test.name);
+            string tell(string test) {
                 var text = new StringBuilder("Unhandled error in a task");
-                if (scope != null) text.Append(" of the test \"").Append(scope.test).Append('"');
+                if (test != null) text.Append(" of the test \"").Append(test).Append('"');
                 text.Append(": ").Append(message(error)).Append('\n');
                 bool first = true;
                 void causes() {
@@ -62,47 +66,98 @@ namespace able.net {
 
         /** Tells when its task has been collected. */
         internal sealed class Watch(Failure failure) {
+            internal readonly Failure failure = failure;
             ~Watch() { try { failure.report(); } catch (Exception) { } }
         }
 
         /** The task has failed, and somebody may still ask it. */
-        internal static Watch failed(Failure failure) {
-            lock (open) if (!ending) {
-                open.Add(failure.number, failure);
-                return new Watch(failure);
-            }
+        internal static void failed(Failure failure) {
+            lock (open) if (!ending) { open.Add(failure.number, failure); return; }
             failure.report();
-            return null;
         }
 
         /** Reports the rest when the program ends, by itself or with `exit`. */
         internal static void end() {
             lock (open) ending = true;
             able.prog.Console.flush();
-            reportAll(null);
+            reportAll(_ => true);
             inbox?.finish();
         }
-        static void reportAll(Scope scope) {
+        static void reportAll(Func<Failure, bool> which) {
             Failure[] rest;
-            lock (open) rest = open.Values.Where(f => scope == null || f.scope == scope).ToArray();
+            lock (open) rest = open.Values.Where(which).ToArray();
             foreach (var failure in rest) failure.report();
         }
 
         // ---- The tests of `able test`
 
-        /** A running test: the failures of the tasks that it starts belong to it. */
-        internal sealed class Scope(string test, Scope outer) : HostHandles.IoHandle {
-            internal readonly string test = test;
-            internal readonly Scope outer = outer;
+        /** How long a test waits for the tasks that it started, in all. */
+        const long Patience = 1000;
+        /** The running tasks that tests started. */
+        static readonly ConcurrentDictionary<FutureTask, Scope> running = new();
+        internal static volatile bool testing;
+
+        /** A running test: the failures of the tasks that it starts are its own. */
+        internal sealed class Test : HostHandles.IoHandle {
+            internal readonly string name;
+            readonly Scope outer, body, hooks; // the tasks of its body, and of what runs before and after it
+            internal volatile Inbox inbox;
+            readonly StringBuilder reports = new();
+            bool ended;
+            long patience = Patience;
+
+            internal Test(string name) {
+                testing = true;
+                this.name = name;
+                outer = scope;
+                body = new(this);
+                scope = hooks = new(this);
+            }
+            /** Takes the report of a failure while the test runs. */
+            internal bool take(string report) {
+                lock (reports) {
+                    if (ended) return false;
+                    reports.Append(report);
+                    return true;
+                }
+            }
+            async Task wait(Scope scope) {
+                long start = Environment.TickCount64;
+                await scope.wait(start + patience);
+                patience = Math.Max(0, patience - (Environment.TickCount64 - start));
+            }
+            internal void beginBody() => scope = body;
+            /** Waits for the tasks that the body started. */
+            internal Task endBody() { scope = hooks; return wait(body); }
+            /** What the tasks that nobody asked failed with; empty if none did. */
+            internal async Task<string> end() {
+                scope = outer;
+                await wait(body);
+                await wait(hooks);
+                reportAll(f => f.scope?.test == this);
+                inbox?.finish();
+                inbox?.end();
+                lock (reports) { ended = true; return reports.ToString(); }
+            }
         }
+        /** Where tasks of a test are started. */
+        internal sealed class Scope(Test test) {
+            internal readonly Test test = test;
+            internal volatile Fiber waiting;
+            bool busy => running.Any(r => r.Value == this);
+            internal async Task wait(long limit) {
+                var self = waiting = Fiber.current;
+                for (long left; busy && (left = limit - Environment.TickCount64) > 0 && !self.interrupted; )
+                    await Fiber.park(TimeSpan.FromMilliseconds(left));
+                waiting = null;
+            }
+        }
+        internal static void started(FutureTask task) { if (task.scope != null) running[task] = task.scope; }
+        internal static void finished(FutureTask task) { if (running.TryRemove(task, out var scope)) scope.waiting?.unpark(); }
+
         internal static Scope scope {
             get => Fiber.current.task is { } task ? task.scope : root;
             set { if (Fiber.current.task is { } task) task.scope = value; else root = value; }
-        }
-        internal static Scope beginTest(string name) => scope = new Scope(name, scope);
-        internal static void endTest(Scope test) {
-            scope = test.outer;
-            reportAll(test);
         }
 
         // ---- A handler of the program
@@ -134,6 +189,7 @@ namespace able.net {
             /** Waits for the next failure; false once another handler has taken over. */
             internal async Task<bool> next() {
                 var self = Fiber.current;
+                if (testing && self.task != null) finished(self.task); // no test waits for it
                 while (true) {
                     lock (this) {
                         worker = self;
@@ -156,11 +212,15 @@ namespace able.net {
         }
 
         static readonly object change = new();
-        /** Later failures go to this inbox, no longer to the one before. */
+        /**
+         * Later failures go to this inbox, no longer to the one before. One that a
+         * test sets is for the tasks of that test.
+         */
         internal static Inbox handle() {
             lock (change) {
-                var before = inbox;
-                var now = inbox = new Inbox();
+                var test = scope?.test;
+                Inbox before = test == null ? inbox : test.inbox, now = new();
+                if (test == null) inbox = now; else test.inbox = now;
                 before?.end();
                 return now;
             }
@@ -171,8 +231,11 @@ namespace able.net {
 namespace able.host {
     [Effect("none")]
     public static class able_spec {
-        public static HostHandles.IoHandle begin_task_scope(Str name) => TaskFailures.beginTest(name.ToString());
-        public static void end_task_scope(HostHandles.IoHandle scope) => TaskFailures.endTest((TaskFailures.Scope)scope);
+        static TaskFailures.Test of(HostHandles.IoHandle tasks) => (TaskFailures.Test)tasks;
+        public static HostHandles.IoHandle begin_tasks(Str name) => new TaskFailures.Test(name.ToString());
+        public static void begin_body(HostHandles.IoHandle tasks) => of(tasks).beginBody();
+        [Effect("calls waits")] public static Task end_body(HostHandles.IoHandle tasks) => of(tasks).endBody();
+        [Effect("calls waits")] public static async Task<Str> end_tasks(HostHandles.IoHandle tasks) => Str.of(await of(tasks).end());
     }
     public static partial class able_concurrency {
         public static void failure_taken() => Fiber.current.task?.ask();

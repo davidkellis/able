@@ -1,0 +1,28 @@
+import able.std
+
+## The body of a function without parameter types is checked for the types that
+## a generic function passes to it, at each call that says what the type
+## parameters are (spec 7.1.1).
+
+fn add(a, b) { a + b }
+fn size(x) { x.len() }
+
+struct Box T { value: T }
+methods Box T { fn measured(self: Self) -> String { `${size(self.value)}` } }
+
+interface Measured for Self { fn measure(self: Self) -> String }
+impl Measured for Box T { fn measure(self: Self) -> String { `${size(self.value)}` } }
+
+fn twice<T>(x: T) -> String { `${add(x, x)}` }
+fn outer<T>(x: T) -> String { twice(x) }
+fn nested<T>(x: T) -> String { `${size(add(x, x))}` }
+
+fn main() {
+  print(twice(3))
+  print(twice(true))
+  print(outer(false))
+  print(nested(3))
+  print(Box { value: [1] }.measured())
+  print(Box { value: 1 }.measured())
+  print(Box { value: 1.5 }.measure())
+}

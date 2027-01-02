@@ -30,7 +30,7 @@ func localNominalNames(module *ast.Module) map[string]struct{} {
 // IndexError` is not the kernel's), so the foreign implementation is for a
 // different type.
 func (c *Checker) shadowedForeignImplementation(spec ImplementationSpec) bool {
-	if len(c.localNominalNames) == 0 {
+	if len(c.localNominalNames) == 0 || ownIdentity(spec.Target) {
 		return false
 	}
 	name := implementationTargetNominalName(spec.Target)

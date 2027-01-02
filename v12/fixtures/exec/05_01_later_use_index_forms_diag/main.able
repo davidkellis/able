@@ -1,6 +1,7 @@
 import able.collections.hash_map.{HashMap}
 
-## Spec 5.1.2: index forms that disagree, say too little, or stand in a lambda.
+## Spec 5.1.2: index forms that disagree or say too little. One in a lambda
+## decides as well.
 fn main() -> void {
   counts := HashMap.new()
   counts["a"] = "one"

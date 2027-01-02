@@ -809,16 +809,16 @@ func signatureTypesMatch(a, b Type, params *signatureParameters) bool {
 	case StructType:
 		switch bv := b.(type) {
 		case StructType:
-			return av.StructName == bv.StructName
+			return sameStruct(av.StructName, av.Package, bv.StructName, bv.Package)
 		case StructInstanceType:
-			return av.StructName == bv.StructName
+			return sameStruct(av.StructName, av.Package, bv.StructName, bv.Package)
 		}
 	case StructInstanceType:
 		switch bv := b.(type) {
 		case StructType:
-			return av.StructName == bv.StructName
+			return sameStruct(av.StructName, av.Package, bv.StructName, bv.Package)
 		case StructInstanceType:
-			return av.StructName == bv.StructName
+			return sameStruct(av.StructName, av.Package, bv.StructName, bv.Package)
 		case AppliedType:
 			return signatureTypesMatch(av, bv.Base, params)
 		}

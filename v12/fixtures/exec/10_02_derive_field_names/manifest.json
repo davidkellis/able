@@ -1,0 +1,26 @@
+{
+  "description": "other names for the fields of a struct in a derive",
+  "expect": {
+    "stdout": [
+      "{\"ID\":1,\"name\":\"Ada\",\"e-mail\":\"a@b.org\"}",
+      "User { id: 1, name: Ada, email: a@b.org }",
+      "$.ID: missing",
+      "$.name: expected a string, got an integer",
+      "ID = 1",
+      "name = \"Ada\"",
+      "{\"first\":1,\"2\":[true]}",
+      "two",
+      "[id, called, email]",
+      "{\"ID\":1,\"size\":2}",
+      "two:14:1 cannot derive ToJson for Item: ids is not a field; those are id, size",
+      "three:14:1 cannot derive ToJson for Item: its fields id and size are both called \"size\"",
+      "four:14:1 cannot derive ToJson for Item: id is named twice",
+      "five:14:1 cannot derive ToJson for Both: its fields have no names",
+      "six:14:1 cannot derive ToJson for Nothing: id is not a field; it has none",
+      "seven:14:1 cannot derive Say for Item: `derive rule Say` does not use the names of the fields, so they get no others",
+      "eight:14:1 derive Clone writes no names, so it takes neither names in braces nor `with field`",
+      "nine:14:1 cannot derive ToJson for Item: it is a struct, and only a union gets a field that tells its members apart"
+    ],
+    "exit": 0
+  }
+}

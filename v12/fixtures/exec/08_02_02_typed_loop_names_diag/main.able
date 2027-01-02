@@ -1,0 +1,8 @@
+import able.std
+
+fn main() {
+  for n: i32 in ["a"] { print(n) }
+  wide: Array i64 := [1]
+  for n: i32 in wide { print(n) }
+  for n: u8 in [300] { print(n) }
+}

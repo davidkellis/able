@@ -1,0 +1,12 @@
+{
+  "description": "a derive rule in loaded code asks its fields for an interface",
+  "expect": {
+    "stdout": [
+      "one:4:1 the derive rule of Say asks its fields for Plain, which is not an interface",
+      "two:4:1 the derive rule of Say asks its fields for Array i32, which is not an interface",
+      "id",
+      "accepted"
+    ],
+    "exit": 0
+  }
+}

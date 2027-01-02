@@ -615,6 +615,10 @@ type IndexExpression struct {
 
 	Object Expression `json:"object"`
 	Index  Expression `json:"index"`
+
+	// PlaceholderCallableKey marks an index that expects a function, as
+	// FunctionCall.PlaceholderCallableArgs does for arguments: `table[@ * 2]`.
+	PlaceholderCallableKey bool `json:"-"`
 }
 
 func NewIndexExpression(object, index Expression) *IndexExpression {

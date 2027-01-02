@@ -264,8 +264,8 @@ func kindFieldName(impl *ast.ImplementationDefinition) string {
 // matchingRule finds the rule of an interface for the form of a derive.
 func matchingRule(impl *ast.ImplementationDefinition, rules []*ast.DeriveRuleDefinition, name string, union bool) (*ast.DeriveRuleDefinition, error) {
 	label := sourceLabel(impl.TargetType)
-	if !union && (impl.KindField != nil || len(impl.MemberNames) != 0) {
-		return nil, fmt.Errorf("cannot derive %s for %s: it is a struct, and only the members of a union get names or a field that tells them apart", name, label)
+	if !union && impl.KindField != nil {
+		return nil, fmt.Errorf("cannot derive %s for %s: it is a struct, and only a union gets a field that tells its members apart", name, label)
 	}
 	for _, rule := range rules {
 		if rule.IsUnion == union && (rule.KindField != nil) == (impl.KindField != nil) {

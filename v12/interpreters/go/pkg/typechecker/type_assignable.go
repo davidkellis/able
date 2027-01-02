@@ -98,10 +98,7 @@ func typeFits(from, to Type) bool {
 		source, ok := from.(FunctionType)
 		return ok && invariantTypeEquivalent(source, target)
 	case StructType:
-		if name, ok := structName(from); ok {
-			return name == target.StructName
-		}
-		return false
+		return sameStructType(from, target)
 	case StructInstanceType:
 		if source, ok := from.(StructInstanceType); ok {
 			return invariantTypeEquivalent(source, target)
@@ -112,7 +109,7 @@ func typeFits(from, to Type) bool {
 			}
 		}
 		if source, ok := from.(StructType); ok {
-			return source.StructName == target.StructName && len(target.TypeArgs) == 0
+			return sameStruct(source.StructName, source.Package, target.StructName, target.Package) && len(target.TypeArgs) == 0
 		}
 		return false
 	case ArrayType:
@@ -167,22 +164,18 @@ func typeFits(from, to Type) bool {
 			return appliedTypesAssignable(applied, target)
 		}
 		if inst, ok := from.(StructInstanceType); ok {
-			if name, ok := structName(target.Base); ok && inst.StructName == name {
+			if sameStructType(inst, target.Base) {
 				return invariantTypeArgumentsEquivalent(inst.TypeArgs, target.Arguments)
 			}
 		}
-		if name, ok := structName(from); ok {
-			if base, ok := target.Base.(StructType); ok && base.StructName == name {
-				return true
-			}
-		}
-		return false
+		base, ok := target.Base.(StructType)
+		return ok && sameStructType(from, base)
 	}
 
 	switch source := from.(type) {
 	case StructType:
-		if name, ok := structName(to); ok {
-			return source.StructName == name
+		if _, ok := structName(to); ok {
+			return sameStructType(source, to)
 		}
 	case StructInstanceType:
 		if target, ok := to.(StructInstanceType); ok {
@@ -197,9 +190,9 @@ func typeFits(from, to Type) bool {
 		if targetApplied, ok := to.(AppliedType); ok {
 			return appliedTypesAssignable(source, targetApplied)
 		}
-		if name, ok := structName(to); ok {
+		if _, ok := structName(to); ok {
 			if base, ok := source.Base.(StructType); ok {
-				return base.StructName == name
+				return sameStructType(base, to)
 			}
 		}
 	case MapType:

@@ -303,7 +303,7 @@ func receiverPattern(typ Type) (Type, map[string]Type) {
 		for i, argument := range value.TypeArgs {
 			arguments[i] = parameter(argument)
 		}
-		return AppliedType{Base: StructType{StructName: value.StructName}, Arguments: arguments}, original
+		return AppliedType{Base: StructType{StructName: value.StructName, Package: value.Package}, Arguments: arguments}, original
 	}
 	return nil, nil
 }

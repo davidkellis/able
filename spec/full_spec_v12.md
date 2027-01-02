@@ -1056,7 +1056,7 @@ Typed destructuring remains governed by §5.2.7; the addition here simply clarif
 
 #### 5.1.2. Types from Later Use
 
-When an unannotated `name := Expr` declares a single identifier and the type of `Expr` leaves type arguments undetermined (`Array.new()`, `HashMap.new()`, `[]`, `#{}`, or a generic call whose type parameters neither its arguments nor its context fix), the missing arguments come from later uses of `name` in the same block, including nested blocks that do not redeclare it. A use is a method call on `name`, an index form on it, passing `name` as an argument, assigning it to a typed binding, returning it, or a later assignment `name = value`, which gives it the type of the value. `name[k]` and `name[k] = v` count as the calls of `Index.get` and `IndexMut.set` they stand for (§14.1.1), for every type that implements these; `name[k] op= v` counts as assigning a value of the type of `v`, if the operator gives such a value for two of them. All such uses must agree. If no use determines an argument, or two uses disagree, it is a compile-time error that asks for an annotation. Uses inside lambdas or `spawn` bodies do not count. Evaluation order is unchanged.
+When an unannotated `name := Expr` declares a single identifier and the type of `Expr` leaves type arguments undetermined (`Array.new()`, `HashMap.new()`, `[]`, `#{}`, or a generic call whose type parameters neither its arguments nor its context fix), the missing arguments come from later uses of `name` in the same block, including nested blocks that do not redeclare it. A use is a method call on `name`, an index form on it, passing `name` as an argument, assigning it to a typed binding, returning it, or a later assignment `name = value`, which gives it the type of the value. A use of a field of `name` counts as well, and decides the type arguments of its struct: after `s := Stack { items: [] }`, `s.items.push(3)` makes `s` a `Stack i32`. So does giving either to a function without parameter types (§7.1.1): the uses in its body count as if they stood at the call, and so do those in a method without parameter types that is called on `name`. `name[k]` and `name[k] = v` count as the calls of `Index.get` and `IndexMut.set` they stand for (§14.1.1), for every type that implements these; `name[k] op= v` counts as assigning a value of the type of `v`, if the operator gives such a value for two of them. All such uses must agree. If no use determines an argument, or two uses disagree, it is a compile-time error that asks for an annotation. A use inside a lambda or a `spawn` body counts only if no use outside of them decides. Evaluation order is unchanged.
 
 The numbers of an array or map literal made only of unsuffixed literals are open in the same way (§6.1.1): `xs := [1, 2]` takes its number type from the first of these uses that decides one its literals fit, and is an `Array i32` if there is none. After that its type is fixed, and a use that disagrees is an error that names the earlier one.
 
@@ -1076,6 +1076,20 @@ ids.push(5_i64)                    ## ids: Array i64
 
 found := []
 if ready { found = ["a"] }         ## found: Array String
+
+jobs := Channel.new(4)             ## Channel i32: no use outside the task decides
+spawn { jobs.send(1) }
+```
+
+**Names that start as nil.** An unannotated `name := nil` declares a `?T`, where `T` is the type of the first value other than `nil` that is stored in `name` later, in the order of the source, also inside a lambda. (If that value is a `?T` itself, `name` has its type.) A number literal without a suffix decides only if no other stored value does (§6.1.1). If nothing is stored whose type is known, it is a compile-time error that asks for an annotation: `found: ?Item := nil`. As everywhere, later values must fit the type (§5.1.3).
+
+```able
+best := nil                        ## ?i32
+for x in [3, 5, 1] { if best == nil || x > best { best = x } }
+
+mixed := nil                       ## ?i32
+mixed = 3
+## mixed = "x"                     ## error; for both, write `mixed: i32 | String | nil := nil`
 ```
 
 #### 5.1.3. Binding Types
@@ -1108,7 +1122,7 @@ print(total)
 total += 5_000_000_000_i64
 ```
 
-An unannotated declaration from `nil` is a compile-time error, since it would declare a binding that can only hold `nil`: write `found: ?Item := nil`.
+An unannotated declaration from `nil` takes its type from what is stored in the name later (§5.1.2). A package variable cannot: write `found: ?Item := nil`.
 
 Dynamic code (§6.10) is not statically checked: an unannotated binding there accepts any value, and assigning a value that does not fit an annotated binding or a struct field raises an error.
 
@@ -1945,7 +1959,7 @@ s     := v as String                 ## narrowing: raises if v is an i32
 
 #### 6.3.5.1. Optional Cast (`as?`)
 
-`Expression as? Type` follows the same typing rules as `as`, but evaluates to `?Type`: the value when it has the target type, `nil` otherwise. `Type` may not contain `nil` (`v as? ?String` is an error: `nil` would be ambiguous). On a value of a union, an optional, a result or an interface it is a test and converts nothing (§5.2.7): for `v: i32 | i64`, `v as? i64` is `nil` when `v` is an `i32`. On a plain value it converts as `as` does, and gives `nil` where `as` raises. It composes with `or`, `!` and `!!`:
+`Expression as? Type` follows the same typing rules as `as`, but evaluates to `?Type`: the value when it has the target type, `nil` otherwise. `Type` may not contain `nil` (`v as? ?String` is an error: `nil` would be ambiguous). On a value of a union, an optional, a result or an interface it is a test and converts nothing (§5.2.7): for `v: i32 | i64`, `v as? i64` is `nil` when `v` is an `i32`. On a plain value it converts as `as` does, and gives `nil` where `as` raises. In a function that is used with several types the value has the type of each call: in `fn num(x) { x as? i32 }`, `num(3)` is `3` and `num("a")` is `nil`, although `"a" as? i32` is an error where the type stands in the source; `x as i32` raises there. It composes with `or`, `!` and `!!`:
 
 ```able
 name := v as? String or { "" }
@@ -2220,6 +2234,7 @@ Code loaded at run time otherwise follows the rules of a file:
 -   A second `:=` for a name in one scope is an error (§5.1), also in a later `def` of the same package: `count = 5` gives the variable another value, `count := 5` fails. Functions, types and implementations are replaced by a later `def`.
 -   It sees methods and implementations of a package only through an `import` of its own (§13.4); the imports of the program that loads it do not count. Each package remembers its imports from one `def` to the next.
 -   An empty array whose element type nothing says (§6.8), such as the one in `first([])` or `items := []`, is not an error: its elements can be anything.
+-   A parameter of a function literal whose type nothing in the loaded piece says (§7.2.2), as in `double := { x => x * 2 }`, is not an error either: it can be anything, and so can the result. `double(3)` and `double(1.5)` both work in a later piece, and `double(true)` fails when it runs.
 
 #### Static vs Dynamic Realms
 
@@ -2823,6 +2838,18 @@ fn Identifier[<GenericParamList>] ([ParameterList]) [-> ReturnType] [where <Cons
         fn odd(n: i32)  { if n == 0 { false } else { even(n - 1) } } ## inferred bool
         fn main() { print(even(10)) }
         ```
+-   **A method's own type.** Where a method of a `methods` block has no result type and gives a value of the block's own type, the type arguments that its body leaves open are the block's:
+
+        ```able
+        struct Stack T { items: Array T }
+        methods Stack T {
+          fn new() { Stack { items: [] } }        ## Stack T
+          fn push(self, x) { self.items.push(x) }
+        }
+        s := Stack.new()
+        s.push(3)                                 ## s is a Stack i32 (§5.1.2)
+        ```
+
 -   **Parameters without types.** A function, a method of a `methods` block and a function declared in a block may leave the types of parameters out. Such a function is checked and compiled for each kind of arguments that it is called with, as if their types were written:
 
         ```able
@@ -2837,10 +2864,11 @@ fn Identifier[<GenericParamList>] ([ParameterList]) [-> ReturnType] [where <Cons
 
     -   **Each call has its own types.** The types of one call say nothing about another one. A number literal without a suffix has its default type (§6.1.1). The result type, unless it is written, is that of the body with these types, so `twice(3)` is an `i32` and `twice("ab")` a `String`; recursive functions find it as described above.
     -   **Function literals.** A literal without types that is given to such a parameter takes the types that the body calls it with: in `find([1, 5], { x => x > 4 })`, `x` is an `i32`. This also holds when the body passes the function on, to a parameter with a type or to another function without types. If the body never says it, or calls the function with several types, the literal needs its types written.
+    -   **Partial calls.** A call with too few arguments, or with `@`, gives a function (§7.5, §7.6.3). Its missing parameters have the types that its place expects, or else those of its first use (§7.2.2): with `fn add(a, b) { a + b }`, `[1, 2].map(add(2))` and `[1, 2].map(add(2, @))` are `[3, 4]`. The call is then checked as one with these types.
     -   **Errors.** What is wrong in the body for the types of a call is an error at that call. The message begins with the call, and a note names the place in the body and the types; if the body failed in a further call of this kind, a note names each of them. What is wrong whatever the arguments are, such as a name that does not exist, is an error in the body, also when nothing calls the function.
     -   **Tests of the type.** A clause, a condition or an `or` that the types of one call make needless is no error, since other calls may need it: `fn show(x) { x match { case n: i32 => "number", case s: String => s } }` takes both `show(1)` and `show("a")`. A clause that cannot match adds nothing to the result type of that call. The clauses together still have to cover the type (§8.1.2).
-    -   **Type parameters.** A function that also has written type parameters, as `fn pick<T>(value, fallback: T) -> T`, is checked at the calls for its result only; what is wrong in the body is found when the program is built.
-    -   **Generic callers.** In `fn g<T>(x: T) { twice(x) }` the type of the argument is not known until `g` is called. The body of `twice` is then checked when the program is built, and an error is reported in the body.
+    -   **Type parameters.** A function that also has written type parameters, as `fn pick<T>(value, fallback: T) -> T`, is checked at the calls for its result only; what is wrong in the body is found when the program is built. The type parameters of a `methods` block do not count here: the receiver says them, so `t.walk(f)` with a `t: Tree i32` checks the body of `walk` with `T = i32`.
+    -   **Generic callers.** In `fn g<T>(x: T) { twice(x) }` the calls of `g` say what the argument is. The body of `twice` is checked for each call of `g` with known types, also when that call is reached through further generic functions, and what is wrong is an error at the call that says the types: `g(true): twice(x): '+' has no implementation for bool and bool`.
     -   An exported function may leave types out as well: the other package's calls are checked in the same way, and a note points into the library's source. The types are part of what a reader learns from a signature, so the standard library writes them, and its style guide asks other libraries to.
     -   The methods of an `interface` write their types, `self` excepted: nothing calls them with one kind of argument. The methods of an `impl` take the types that they leave out from the interface (§10.2.1). `extern` functions write theirs (§16).
 -   **`[where <ConstraintList>]`**: Optional clause placed after the return type (or parameter list if no return type) to specify constraints on `GenericParamList`.
@@ -3136,8 +3164,29 @@ A lambda without types takes them from where it stands: from an expected functio
 type, which may also be the only member with its number of parameters of a union, an
 option or a result (`String | (i32 -> i32)`); from the elements beside it in an array
 or map literal that have a function type of their own (`[{ x: i32 => x + 1 },
-{ x => x * 2 }]`); or from the calls that a function without parameter types makes of
-it (§7.1.1).
+{ x => x * 2 }]`), or from the function in the other branch of an `if` or `match`;
+or from the calls that a function without parameter types makes of it (§7.1.1).
+
+If none of these says what a parameter is, **the first use that does decides**: the
+first call of the function that the literal makes, or the first place that the
+function is given to, in the order of the source, also when the literal stands in
+another one or is the result of a function:
+
+```able
+fn adder(a) { { b => a + b } }
+adder(3)(4)                              ## 7: b is an i32
+fn step(up) { if up { { x => x + 1 } } else { { x => x - 1 } } }
+step(true)(5)                            ## 6
+
+plus := adder(1)
+plus(2)                                  ## b is an i32
+## plus("x")                             ## error: an i32 is expected
+```
+
+A literal in a function without parameter types has types of its own for each kind of
+arguments of that function: the `b` of `adder("x")` is another one. A number literal
+without a suffix decides only if no other use does, as described below. A literal that
+nothing ever calls needs its types written.
 
 An unannotated lambda stored in a local binding is monomorphic, whether the
 binding is introduced by `:=` or by the implicit-declaration behavior of `=`.
@@ -3522,7 +3571,7 @@ Placeholders in expression positions create anonymous functions.
     *   `@1 + @1` → `{ x => x + x }`
 *   Mixing is allowed; arity is the maximum placeholder index used:
     *   `f(@1, @2, @3)` → `{ x, y, z => f(x, y, z) }`
-*   Scope: The smallest enclosing expression that expects a function determines the lambda boundary: `items.map(@.price() * 2)` passes `{ x => x.price() * 2 }`, and in `items.map(@.tags.filter(@ > 2).len())` the inner `@ > 2` is a lambda of its own. A parameter `f: F` with the bound `F: Apply A R` (§14.1.3) expects a function like one of type `A -> R`: `twice(@ + 1, 3)`. Where no function is expected, the smallest call with a placeholder is the lambda (partial application, §7.5): `print(f(@))` prints a function. If a placeholder spans a whole block, the entire block becomes the lambda body. Parentheses may be used for clarity without changing scope.
+*   Scope: The smallest enclosing expression that expects a function determines the lambda boundary: `items.map(@.price() * 2)` passes `{ x => x.price() * 2 }`, and in `items.map(@.tags.filter(@ > 2).len())` the inner `@ > 2` is a lambda of its own. A parameter `f: F` with the bound `F: Apply A R` (§14.1.3) expects a function like one of type `A -> R`: `twice(@ + 1, 3)`. So does an index into a value whose `Index` implementation takes a function: `table[@ > 2]!!` reads with `{ x => x > 2 }`. Where no function is expected, the smallest call with a placeholder is the lambda (partial application, §7.5): `print(f(@))` prints a function. If a placeholder spans a whole block, the entire block becomes the lambda body. Parentheses may be used for clarity without changing scope.
 *   Nesting: Placeholders inside an explicit lambda (`{ ... }`), iterator body, or `spawn` are scoped to that construct; they do not implicitly convert the outer expression into a placeholder lambda.
 *   Errors:
     *   Using `@`/`@n` where a named identifier is required (outside expression placeholders) is a compile-time error.
@@ -3824,6 +3873,7 @@ for Pattern in IterableExpression {
 -   The body executes once per element yielded by the iterator, matching the element against `Pattern`.
 -   Evaluates to `void` when the iterator is exhausted. If a `break` supplies a value, the loop expression evaluates to that value (or `nil` if the break omits a value).
 -   Loop terminates when the iterator is exhausted or via a non-local jump (`break`).
+-   A name with a type converts each element as a declaration does (§5.1.1): `for n: i64 in xs { ... }` takes an `Array i32`, and in `for n: i64 in [1, 2]` the literals are `i64`. A type that the elements do not convert to is a compile-time error.
 -   `Pattern` must be irrefutable for the element type (§5.2). To handle only some elements, test them in the body: `for s in shapes { if Point { x, y } = s { ... } }` or `[a, b] := pair else { continue }`.
 
 ##### Example
@@ -4168,7 +4218,7 @@ Let `ReceiverType` be the static type of `ReceiverExpression`. The compiler reso
     *   For a union, the methods that all its members have (§10.2.8), when the union has none of its own with that name and no free function in the next item fits.
     *   Free/UFCS functions that are **actually in scope by name** (locally defined or imported via wildcard/selective/rename; package-alias-only imports do not contribute names) and whose first parameter matches.
     *   **Excluded:** type-qualified functions (`Type.Identifier`) because their first parameter is not `Self`; call them via type qualification instead.
-3.  **Most specific, then nearest:** Apply the overload/specificity rules (§7.7: arity, type specificity, constraints), with the receiver as the first argument. Generic implementation parameters take part before their call-site substitution, just as method-set parameters do. Return types take no part. A function for exactly the receiver's type beats one the receiver must be converted for (§7.7). Where the receiver's type is a type parameter, the methods of its bounds are more specific than functions generic in the receiver, so `fn area<T: Shape>(x: T) -> f64 { x.area() }` calls the method of `Shape`.
+3.  **Most specific, then nearest:** Apply the overload/specificity rules (§7.7: arity, type specificity, constraints), with the receiver as the first argument. Generic implementation parameters take part before their call-site substitution, just as method-set parameters do. Return types take no part. A function for exactly the receiver's type beats one the receiver must be converted for (§7.7). Where the receiver's type is a type parameter, the methods of its bounds are more specific than functions generic in the receiver, so `fn area<T: Shape>(x: T) -> f64 { x.area() }` calls the method of `Shape`. A method that the type argument has besides its bounds takes no part: with a program's own `interface Monoid` that has `join`, `fn both<W: Monoid>(a: W, b: W) { a.join(b) }` calls that one for a `String`, although a `String` also has the `join` of `Iterable`. Only `"a".join("b")`, where the type is known to be `String`, is ambiguous.
 
     If several candidates remain equally specific, the nearest is called:
     1.  functions whose name the package itself defines, those of its own `methods` blocks included, or imports by name (`import pkg.{name}`);
@@ -4608,6 +4658,7 @@ When multiple `impl` blocks could apply to a given type and interface, Able uses
 **Applicability set**
 - Consider only the *implicit* impls for `(Interface, TargetType)` that unify with the receiver type (including generic substitutions): the unnamed impls in scope (§13.5), and named impls designated by a `using` declaration in scope (which hide the unnamed impls they overlap, §10.3.5).
 - Named impls are otherwise chosen only by explicit qualification (§10.3.3) or a `using` clause (§10.3.5).
+- The same rules choose a static method: with `impl Make for T` and `impl Make for Array T`, `(Array String).make()`, a `T.make()` where `T` is `Array String`, and `field.Type.make()` in a derive rule are those of `Array T`.
 - An implementation for a union, whether the union has a name or is written `A | B`, is one for values whose static type is that union (the order of the members does not matter). It serves neither a value whose type is one of the members nor a smaller union: a `Dog` may belong to several unions, each with an implementation of its own. Give the value the union's type, or implement the interface for the member. The other direction is §10.2.8.
   ```able
   union Pet = Cat | Dog
@@ -4717,7 +4768,7 @@ The code is written at compile time. It costs what the written implementation co
 **Syntax.**
 
 ```able
-derive Interface [Args], Interface [Args], ... for Target [with field "name"] [where <ConstraintList>] [{ Member: "name", ... }]
+derive Interface [Args], Interface [Args], ... for Target [with field "name"] [where <ConstraintList>] [{ <field or member>: "name", ... }]
 private derive ...
 Name = derive Interface [Args] for Target [where <ConstraintList>]
 ```
@@ -4728,7 +4779,7 @@ Name = derive Interface [Args] for Target [where <ConstraintList>]
 -   The interfaces that can be derived are the seven below, and any interface whose package declares a derive rule. The seven take no `Args`. For the others, a compound argument stands in parentheses: `derive Encode (Array u8) for Point`.
 -   `Interface` and `Target` may be aliases (§4.7). In a `derive` and in an `impl` the interface may be named with its package: `import able.json` allows `derive json.ToJson for User`, `import able.json::j` allows `derive j.ToJson for User`, and `impl show.Show for User` names `Show` of package `show`.
 -   A `derive` stands where an `impl` may: at the top level of a package, before or after the type, also in dynamic code (§6.10). It cannot stand in a function body.
--   `with field "name"` and the names in braces are for a union and an interface whose derive rule has them (§10.2.7); the seven below have neither.
+-   The names in braces are other names for fields of a struct or members of a union, as `{ id: "ID" }`, and `with field "name"` is for a union. Both need an interface whose derive rule has them (§10.2.7); the seven below have neither.
 -   `Target` is a struct or a union, with its type arguments. Free type names of the short form in it are type parameters, as in an `impl` (§7.1.5).
 
 **What each interface needs and does.** The fields are taken in the order of their declaration; the fields of a positional struct by position. Every field type (or union member) must implement the interface, with the implementations in scope at the `derive`.
@@ -4993,7 +5044,7 @@ impl Show for User {
 
 -   `each field in T { ... }` is a statement of type `void`. Its block is written once for each field, as a block of its own: a name declared in it belongs to that copy. For a struct without fields nothing is written.
 -   `T { each field => expression }` makes the struct, each field with the expression written for it. Braces are used for a positional struct too. Nothing else may stand in the literal.
--   `field.name` is the name of the field, a `String` literal. The fields of a positional struct have no names: a rule that uses `field.name` cannot be derived for one.
+-   `field.name` is the name of the field, a `String` literal: the one that the derive gives it in braces, or else its own. With `derive ToJson, FromJson for User { id: "ID" }` the JSON of a `User` has the key `"ID"`, and the field is still `user.id`. A derive may name any of the fields, and no two may end up with one name. The fields of a positional struct have no names: a rule that uses `field.name` cannot be derived for one.
 -   `field.value` is `self.<field>`, or `self.<position>`. It can be read and assigned. It needs a method with `self`.
 -   `field.Type` is the declared type of the field, with the type arguments of the struct. It stands where a type may, and before a dot to call a static method: `field.Type.default()`.
 -   `field` alone, or with another member, is an error.
@@ -5152,6 +5203,9 @@ In dynamic code (§6.10) a package may use the derive rules of compiled packages
 | two members with the interface of `one member` | ``cannot derive ToJson for Id: members i32 and i64 would look the same, both a DataNumber: put i64 in a struct of its own, such as `struct Other { value: i64 }` `` |
 | a type parameter as a member | `cannot derive ToJson for Outcome T: member T can be any type, so nothing tells it from the other members: put it in a struct, or derive for a union with a type in its place, such as Outcome i64` |
 | two members with one name, and the rule uses `member.name` | `cannot derive ToJson for Boxes: its members Box i64 and Box String are both called "Box": put one of them in a struct of its own` |
+| a name for no field | `cannot derive ToJson for User: idd is not a field; those are id, name` |
+| two fields with one name | `cannot derive ToJson for User: its fields id and name are both called "name"` |
+| names, and the rule does not use `field.name` | ``cannot derive Show for User: `derive rule Show` does not use the names of the fields, so they get no others`` |
 | a name for no member | `cannot derive ToJson for Shape: Circel is not a member with a name; those are Circle, Path` |
 | a field for the member that a member has | ``cannot derive ToJson for Shape: member Path has a field "kind" itself: choose another name in `with field "kind"` `` |
 | the same with a member that is no struct | `cannot derive ToJson for Shape: member i64 has no fields, so it cannot have the field "type": put it in a struct of its own` |
@@ -6201,11 +6255,14 @@ Unhandled error in a task: disk full
 
 The message has the error's `message()`, a line `caused by: ...` for each cause, the place where the error was raised with the calls that led there, and the place of the `spawn`.
 
--   **Failed.** The task ended with an error that its body raised or propagated, so its `status()` is `Failed`. A cancelled task has not failed. Neither has a task whose value is an `Error` that its function returned.
--   **Asked.** Somebody has asked the task when `value()` gave its error, when `await` raised or returned it, or when `status()` was `Failed`. A task of a `with_tasks` group counts as asked, since the group passes its error on.
+-   **Failed.** The task ended with an error: one that its body raised or propagated, so that its `status()` is `Failed`, or an `Error` that is its result. With `fn save() -> !void`, `spawn save()` and `spawn { save()! }` are reported alike. The report of a returned error has no place where it was raised. A cancelled task has not failed.
+-   **Asked.** Somebody has asked the task when `value()` gave its error, when `await` raised or returned it, or when `status()` was `Failed`. The `status()` of a task that returned its error is `Resolved`, which does not tell of it. A task of a `with_tasks` group counts as asked, since the group passes its error on.
 -   **When.** At once when the task fails, if nothing holds it: for `spawn` as a statement, as the last expression of a function that returns `void`, and for `_ = spawn ...`. Otherwise when the last reference to the task is gone and the garbage collector has found that out, which may be much later, and at the latest when the program ends, also by `exit` or by an error of `main`. Each failure is reported once.
 -   **Own handler.** `on_task_failure { failure => ... }` of `able.concurrency` takes these failures instead of the message: `failure.error` is the error and `failure.report` the text above. The handler gets one failure after the other, in a task of its own, and a later call of `on_task_failure` takes its place. The program waits for it before it ends, for at most five seconds. If the handler fails, its error and the failure that it was given are printed.
--   **Tests.** In `able test` a failure belongs to the test that started the task, also by way of other tasks. It is reported when that test ends, and the first line names it: `Unhandled error in a task of the test "files saves": disk full`. The result of the test stays as it is.
+-   **Tests.** In `able test` a failure belongs to the test that started the task, also by way of other tasks, and makes that test fail; the message is the report.
+    -   When the body of a test ends, `able test` waits for the tasks that it started, for at most one second in all. Tasks that are done cost no time. Those of the `before_each` and `after_each` hooks are waited for after the `after_each` hooks, within the same second. A failure that nobody has asked for by then counts.
+    -   A task that still runs after that is left alone. If it fails later, the report on stderr names the test, `Unhandled error in a task of the test "files saves": disk full`, and the run as a whole fails (§17.2).
+    -   A test that expects the failure asks for it, `task.value()`, or sets `on_task_failure`, which then holds for the tasks of this test only.
 
 Code loaded at run time follows the same rules.
 
@@ -6496,6 +6553,7 @@ Packages form a tree of namespaces rooted at the name of the library, and the hi
     -   It is one plain name of letters, digits, `_` and `-` that does not start with a digit and is not a reserved word. A dot in it is an error: dots separate the parts of a package name, so a project is called `shop_tools` and not `shop.tools`. The keys under `dependencies` are such names too.
 *   **Unqualified Names**: All individual package name segments (directory names, names declared with `package`) must be valid identifiers.
 *   **Qualified Names**: Package paths are composed of segments delimited by periods (`.`), e.g., `root_package.sub_dir.module_name`.
+*   **Types of one name**: a type belongs to the package that declares it. `map.Point` and `score.Point` are two types, each with its own methods and implementations; `map.Point | score.Point` has both as members.
 *   **Directory Mapping**: Directory names containing source files are part of the package path. Hyphens (`-`) in directory names are treated as underscores (`_`) when used in the package path. Example: A directory `my-utils` becomes `my_utils` in the package path.
     -   Imports use the mapped identifier form. For a directory `my-utils`, write `import my_utils;` (not `import my-pkg;`).
 *   **Source directory**: when a directory `src` lies beside `package.yml`, package names start in it: `src/store/item.able` belongs to `inventory.store`, just as `store/item.able` does in a project without `src`. Only that directory is left out of names; a `src` further down (`tools/src`) is a segment like any other, and so is one without a `package.yml` beside it.
@@ -7913,6 +7971,8 @@ builds remain slim but tests can still share package scope.
 - Execution uses `able.test.harness.run_plan` with `RunOptions` populated from
   flags like `--shuffle`, `--repeat`, `--parallel`, and `--fail-fast`.
 - `--format` selects the reporter output format (doc/progress/tap/json).
+- A test fails when a task that it started fails and nobody asks for that
+  failure; `able test` waits for such tasks for up to one second (§12.2.5).
 - Exit codes: `0` success, `1` test failures, `2` discovery/runtime errors, `3` no
   test ran. A run without tests fails with a message that says why: there are no
   test files, they hold no tests, or the filters select none. With

@@ -1,0 +1,14 @@
+import able.std
+
+fn adder(a) { { b => a + b } }
+fn add(a, b) { a + b }
+
+fn main() {
+  plus := adder(1)
+  print(plus(2))
+  print(plus("x"))      ## the first use decided: b is an i32
+
+  print(adder(1)("x"))  ## an i32 and a String have no sum
+  print([1, 2].map(add("a")))
+  print(1 == 1)
+}

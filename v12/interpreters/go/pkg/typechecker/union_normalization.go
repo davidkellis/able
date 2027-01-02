@@ -42,7 +42,11 @@ func normalizeUnionMembers(members []unionMember, opts unionNormalizationOptions
 			addMember(unionMember{typ: v.Inner, node: entry.node})
 			return
 		}
-		for _, existing := range normalized {
+		for i, existing := range normalized {
+			if joined, ok := joinOpenFunctions(existing.typ, entry.typ); ok {
+				normalized[i].typ = joined
+				return
+			}
 			if unionMembersEquivalent(existing.typ, entry.typ) {
 				if opts.warnRedundant != nil && entry.node != nil {
 					opts.warnRedundant(entry.typ, entry.node)

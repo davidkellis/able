@@ -61,8 +61,14 @@ func (c *Checker) adoptFunctionSiblings(env *Environment, exprs []ast.Expression
 // a function literal.
 func (c *Checker) noteLambdaParameters(lambda *ast.LambdaExpression, types []Type) {
 	for i, param := range lambda.Params {
-		if name, ok := param.Name.(*ast.Identifier); ok && param.ParamType == nil && i < len(types) {
-			c.literalTypes[name] = LiteralType{File: c.nodeOrigins[name], Type: types[i]}
+		if param.ParamType == nil && i < len(types) {
+			c.noteLambdaParameter(param, types[i])
 		}
+	}
+}
+
+func (c *Checker) noteLambdaParameter(param *ast.FunctionParameter, typ Type) {
+	if name, ok := param.Name.(*ast.Identifier); ok {
+		c.literalTypes[name] = LiteralType{File: c.nodeOrigins[name], Type: typ}
 	}
 }

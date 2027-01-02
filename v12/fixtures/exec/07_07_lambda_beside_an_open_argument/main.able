@@ -1,0 +1,14 @@
+package main
+
+## A lambda decides between overloads also where another argument has no type
+## yet: `cb` is known once the overload is.
+fn choose(make: i64 -> bool, use: bool -> i64) -> i64 { use(make(1_i64)) }
+fn choose<R>(make: i64 -> R, use: R -> i64) -> i64 { use(make(1_i64)) }
+
+fn relay(cb) { choose({ n => n + 2 }, cb) }
+fn test(cb) { choose({ n => n > 2 }, cb) }
+
+fn main() {
+  print(relay({ n => n + 2_i64 }))
+  print(test({ yes => if yes { 1_i64 } else { 0_i64 } }))
+}

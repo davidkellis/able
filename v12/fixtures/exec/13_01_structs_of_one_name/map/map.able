@@ -1,0 +1,5 @@
+struct Point { x: i32 }
+struct Box T { value: T }
+methods Point { fn show(self) { `map ${self.x}` } }
+fn make() { Point { x: 1 } }
+fn box() { Box { value: 1 } }

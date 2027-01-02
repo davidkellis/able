@@ -1,0 +1,10 @@
+package static_methods_of_two_interfaces_diag
+
+interface Early for T { fn build() -> String }
+interface Late for T { fn build() -> String }
+impl Late for Array T { fn build() { "late" } }
+impl Early for T { fn build() { "early" } }
+
+fn main() -> void {
+  print((Array i32).build())
+}

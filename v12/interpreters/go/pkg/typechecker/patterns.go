@@ -199,6 +199,9 @@ func (c *Checker) resolveTypeReferenceWithOptions(expr ast.TypeExpression, skipA
 		if c.typeParamInScope(name) {
 			return TypeParameterType{ParameterName: name}
 		}
+		if typ := c.boundParams.typeOf(name); typ != nil {
+			return typ
+		}
 		if name == "Self" || name == "_" {
 			return UnknownType{}
 		}

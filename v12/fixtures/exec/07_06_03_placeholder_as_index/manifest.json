@@ -1,0 +1,13 @@
+{
+  "description": "a placeholder in an index that takes a function is that function",
+  "expect": {
+    "stdout": [
+      "[2, 4]",
+      "9",
+      "[1, 2, 9]",
+      "6 7 2 4 9",
+      "20"
+    ],
+    "exit": 0
+  }
+}

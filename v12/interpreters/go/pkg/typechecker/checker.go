@@ -31,6 +31,7 @@ type Checker struct {
 	openLambdas            int                                // lambda bodies checked before their parameter types are known
 	typeNameReceiver       ast.Expression                     // where a type's name is allowed
 	functionGenericStack   []*ast.FunctionDefinition
+	boundParams            *boundParameters // generic_callers.go
 	rescueDepth            int
 	breakTargets           []*breakTarget
 	implementations        []ImplementationSpec
@@ -137,8 +138,9 @@ type Checker struct {
 	// body results a speculative check records, and whether the module is
 	// the program's entry package.
 	inferredReturns  map[*ast.FunctionDefinition]struct{}
-	returnTypes      LiteralTypeMap    // InferredReturns
-	packageVariables *packageVariables // package_variables.go
+	ownResults       map[*ast.FunctionDefinition]bool // completed by ownOpenArguments
+	returnTypes      LiteralTypeMap                   // InferredReturns
+	packageVariables *packageVariables                // package_variables.go
 	methodOwners     map[*ast.FunctionDefinition]ast.Statement
 	// implicitMembers holds the member access each `#name` stands for
 	// (implicit_members.go).
@@ -149,7 +151,13 @@ type Checker struct {
 	unusedFunctions  map[ast.Expression]string // unused_functions.go
 	oneCallsBody     bool                      // untyped_calls.go: checks a body for one call\'s types
 	entryModule      bool
-	bodySelf         *bodySelfTypes // interface_default_bodies.go
+	later            *laterTypes        // later_types.go
+	openBody         bool               // the body of a function with parameters whose types only calls give
+	openParamTypes   map[int]foundParam // later_use_places.go
+	context          string             // of the instance whose body is checked; empty outside one
+	siteContext      string             // the same for the call, while types of the instance were open
+	tentative        bool               // the check may assume types that do not hold
+	bodySelf         *bodySelfTypes     // interface_default_bodies.go
 }
 
 // DiagnosticSeverity conveys the diagnostic level.
@@ -267,8 +275,7 @@ func (c *Checker) PatternCoverage() PatternCoverageMap {
 	return c.patternCoverage.Clone()
 }
 
-// CheckModule performs typechecking on a module AST and returns diagnostics.
-func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
+func (c *Checker) checkModuleOnce(module *ast.Module) ([]Diagnostic, error) {
 	if module == nil {
 		return nil, fmt.Errorf("typechecker: module is nil")
 	}
@@ -294,7 +301,6 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.lastMethodSelection = MethodSelection{}
 	c.constraintProofs = make(map[string]*constraintProof)
 	c.constraintProofStack = nil
-	c.inferredTypeLabels = make(map[ast.TypeExpression]Type)
 	c.returnTypeStack = nil
 	c.propagatedFailureStack = nil
 	c.taskBodyDepth = 0
@@ -320,6 +326,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.duplicateFunctions = nil
 	c.functionDecls = nil
 	c.inferredReturns = nil
+	c.ownResults = nil
 	c.returnTypes = nil
 	c.methodOwners = nil
 	c.bodyResults = nil
@@ -375,6 +382,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 		c.untyped = newUntypedFunctions()
 	}
 	c.noteUntypedFunctions(module)
+	c.noteGenericFunctions(module)
 	c.untyped.trial = true
 	diagnostics = append(diagnostics, c.inferModuleReturns(env, module, fileDesignations)...)
 	c.untyped.trial = false
@@ -413,6 +421,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	diagnostics = append(diagnostics, c.resolveGenericLiteralCalls()...)
 
 	diagnostics = append(diagnostics, c.validateInheritedMethods(module)...)
+	diagnostics = append(diagnostics, c.genericCallDiagnostics()...)
 	implDiags := c.validateImplementations()
 	diagnostics = append(diagnostics, implDiags...)
 	diagnostics = append(diagnostics, c.reservedPrimitiveOperatorImpls()...)

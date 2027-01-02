@@ -11,6 +11,13 @@ import (
 // determined (spec 5.1.2) and that does not fit here: the uses disagree, so the
 // declaration needs the type.
 func (c *Checker) earlierUseNote(env *Environment, expr ast.Expression) string {
+	for {
+		member, field := expr.(*ast.MemberAccessExpression)
+		if !field {
+			break
+		}
+		expr = member.Object // the uses of a field decide the type of its struct
+	}
 	ident, ok := expr.(*ast.Identifier)
 	if !ok || env == nil {
 		return ""

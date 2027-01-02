@@ -253,9 +253,7 @@ func (c *Checker) componentsMayOverlap(member, component Type) bool {
 	// common: a `Box u8` is never a `Box i32` (spec 4.1.7).
 	if left, ok := member.(AppliedType); ok {
 		if right, ok := component.(AppliedType); ok && len(left.Arguments) == len(right.Arguments) {
-			leftName, leftOK := structName(left.Base)
-			rightName, rightOK := structName(right.Base)
-			if leftOK && rightOK && leftName == rightName {
+			if sameStructType(left.Base, right.Base) {
 				return invariantTypeArgumentsEquivalentWithUnknown(left.Arguments, right.Arguments, true)
 			}
 		}

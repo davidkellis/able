@@ -1,0 +1,26 @@
+{
+  "description": "type arguments that a method leaves open in a value of its own type are the method set's",
+  "expect": {
+    "stdout": [
+      "[1, 2]",
+      "2",
+      "2",
+      "A",
+      "5.0",
+      "3.0",
+      "2",
+      "[x]",
+      "[7] [y] b",
+      "[true]",
+      "[3]",
+      "1",
+      "2",
+      "3",
+      "[q]",
+      "[4] [five]",
+      "3",
+      "2"
+    ],
+    "exit": 0
+  }
+}

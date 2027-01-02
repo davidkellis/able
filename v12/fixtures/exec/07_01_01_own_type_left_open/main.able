@@ -1,0 +1,140 @@
+package main
+
+import able.collections.array
+import able.text.string
+
+## A method without a result type may leave type arguments of its own type
+## open: they are those of its method set (spec 7.1.1).
+struct Stack T { items: Array T }
+methods Stack T {
+  fn new() { Stack { items: [] } }
+  fn push(self, x) { self.items.push(x) }
+  fn pop(self) { self.items.pop() }
+  fn each(self, f) { for x in self.items { f(x) } }
+}
+
+struct Node T { value: T, next: ?Node T }
+struct Chain T { head: ?Node T, size: i32 }
+methods Chain T {
+  fn new() { Chain { head: nil, size: 0 } }
+  fn add(self, value) {
+    self.head = Node { value, next: self.head }
+    self.size += 1
+  }
+  fn each(self, f) {
+    node := self.head
+    while node != nil { f(node.value); node = node.next }
+  }
+}
+
+## Other names than the struct's, several parameters, an absent value.
+struct Both A B { a: Array A, b: Array B, label: String }
+methods Both X Y {
+  fn named(label) { Both { a: [], b: [], label } }
+  fn maybe(wanted: bool) { if wanted { Both { a: [], b: [], label: "maybe" } } else { nil } }
+  fn put(self, x, y) { self.a.push(x); self.b.push(y) }
+  fn swapped(self) { Both { a: self.b, b: self.a, label: self.label } }
+  fn emptied(self) { Both { a: [], b: [], label: self.label } }
+}
+
+struct Tree T { left: ?Tree T, right: ?Tree T, value: ?T }
+methods Tree T {
+  fn empty() { Tree { left: nil, right: nil, value: nil } }
+  fn insert(self, x) {
+    held := self.value
+    if held == nil { self.value = x; return }
+    if x < held {
+      if self.left == nil { self.left = Tree.empty() }
+      self.left!!.insert(x)
+    } else {
+      if self.right == nil { self.right = Tree.empty() }
+      self.right!!.insert(x)
+    }
+  }
+  fn walk(self, f) {
+    if left := self.left { left.walk(f) }
+    if value := self.value { f(value) }
+    if right := self.right { right.walk(f) }
+  }
+}
+
+## With a written result type the later uses count as well.
+struct Bag T { items: Array T }
+methods Bag T {
+  fn new() -> Self { Bag { items: [] } }
+  fn add(self, x) { self.items.push(x) }
+}
+fn bag<T>() -> Bag T { Bag { items: [] } }
+
+## The argument of the recursive call is a `?Branch`.
+struct Branch { left: ?Branch, right: ?Branch }
+fn depth(tree) {
+  tree match {
+    case nil => 0,
+    case node => {
+      left := depth(node.left)
+      right := depth(node.right)
+      if left > right { left + 1 } else { right + 1 }
+    }
+  }
+}
+
+fn main() {
+  numbers := Stack.new()
+  numbers.push(1)
+  numbers.push(2)
+  words := Stack.new()
+  words.push("a")
+  print(numbers.items)
+  print(numbers.pop())
+  numbers.each { n => print(n + 1) }
+  words.each { w => print(w.to_upper()) }
+
+  chain := Chain.new()
+  chain.add(1.5)
+  chain.add(2.5)
+  chain.each { x => print(x * 2.0) }
+  print(chain.size)
+
+  both := Both.named("b")
+  both.put(1, "x")
+  print(both.swapped().a)
+  again := both.emptied()
+  again.put(7, "y")
+  print(`${again.a} ${again.b} ${again.label}`)
+  maybe := Both.maybe(true)!!
+  maybe.put('c', true)
+  print(maybe.b)
+  typed: Both i64 String := Both.named("typed")
+  typed.put(3, "z")
+  print(typed.a)
+
+  tree := Tree.empty()
+  for x in [3, 1, 2] { tree.insert(x) }
+  tree.walk { x => print(x) }
+
+  first := Bag.new()
+  first.add('q')
+  print(first.items)
+  second := bag()
+  second.add(4)
+  third := bag()
+  third.items.push("five")
+  print(`${second.items} ${third.items}`)
+
+  leaf := Branch { left: nil, right: nil }
+  print(depth(Branch { left: Branch { left: leaf, right: nil }, right: leaf }))
+
+  pkg := dyn.def_package("loaded")!!
+  pkg.def(`struct Stack T { items: Array T }
+methods Stack T {
+  fn new() { Stack { items: [] } }
+  fn push(self, x) { self.items.push(x) }
+  fn each(self, f) { for x in self.items { f(x) } }
+}
+fn run() -> void { s := Stack.new(); s.push(1); s.each { x => print(x + 1) } }
+run()`) match {
+    case error: Error => print(error.message()),
+    case _ => void
+  }
+}

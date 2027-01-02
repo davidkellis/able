@@ -41,19 +41,19 @@ func typesEquivalent(a, b Type, allowUnknown bool) bool {
 	case StructType:
 		switch expected := b.(type) {
 		case StructType:
-			return actual.StructName == expected.StructName
+			return sameStruct(actual.StructName, actual.Package, expected.StructName, expected.Package)
 		case StructInstanceType:
-			return actual.StructName == expected.StructName && len(expected.TypeArgs) == 0
+			return sameStruct(actual.StructName, actual.Package, expected.StructName, expected.Package) && len(expected.TypeArgs) == 0
 		default:
 			return false
 		}
 	case StructInstanceType:
 		switch expected := b.(type) {
 		case StructInstanceType:
-			return actual.StructName == expected.StructName &&
+			return sameStruct(actual.StructName, actual.Package, expected.StructName, expected.Package) &&
 				invariantTypeArgumentsEquivalentWithUnknown(actual.TypeArgs, expected.TypeArgs, allowUnknown)
 		case StructType:
-			return actual.StructName == expected.StructName && len(actual.TypeArgs) == 0
+			return sameStruct(actual.StructName, actual.Package, expected.StructName, expected.Package) && len(actual.TypeArgs) == 0
 		case AppliedType:
 			return appliedStructEquivalent(expected, actual, allowUnknown)
 		default:
@@ -270,7 +270,7 @@ func obligationsEquivalent(actual, expected []ConstraintObligation, substitution
 // same type when their names and type arguments agree.
 func appliedStructEquivalent(applied AppliedType, instance StructInstanceType, allowUnknown bool) bool {
 	base, ok := applied.Base.(StructType)
-	if !ok || base.StructName != instance.StructName {
+	if !ok || !sameStructType(base, instance) {
 		return false
 	}
 	if len(instance.TypeArgs) == 0 {

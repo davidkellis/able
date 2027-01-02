@@ -1,0 +1,17 @@
+{
+  "description": "Uses inside function literals and tasks decide the type of an empty container or channel if no other use does.",
+  "expect": {
+    "stdout": [
+      "3",
+      "[job 1, job 2, job 3]",
+      "[1, 2]",
+      "2",
+      "[1.5]",
+      "[first]",
+      "[2, 3]",
+      "[2.5]",
+      "[3, 4]"
+    ],
+    "exit": 0
+  }
+}

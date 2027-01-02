@@ -1,0 +1,19 @@
+{
+  "description": "Function literals without types that are nested, returned or in both branches of an if take their types from the first use.",
+  "expect": {
+    "stdout": [
+      "12",
+      "7",
+      "ab",
+      "6",
+      "6",
+      "4",
+      "[1, 2]",
+      "<2>",
+      "-a-b",
+      "[11, 12, 13]",
+      "3.0"
+    ],
+    "exit": 0
+  }
+}
