@@ -177,6 +177,11 @@ func iterationElementsAgree(matches []implementationMatch) bool {
 // parameter bounded by an iteration protocol (`C: Iterable i32`), or a bounded
 // constructor's application (`Self A` in a default of `for C _ : Iterable A`).
 func (c *Checker) boundedIterationElement(t Type) (Type, bool) {
+	for _, bound := range c.appliedBounds(t) {
+		if element, ok := interfaceIterableElement(bound, map[string]bool{}); ok {
+			return element, true
+		}
+	}
 	parameter, ok := t.(TypeParameterType)
 	if !ok {
 		applied, isApplied := t.(AppliedType)
@@ -185,11 +190,6 @@ func (c *Checker) boundedIterationElement(t Type) (Type, bool) {
 		}
 		if parameter, ok = applied.Base.(TypeParameterType); !ok {
 			return nil, false
-		}
-	}
-	for _, bound := range c.typeParamConstraints(constraintSubjectKey(t)) {
-		if element, ok := interfaceIterableElement(bound, map[string]bool{}); ok {
-			return element, true
 		}
 	}
 	for _, bound := range c.typeParamConstraints(parameter.ParameterName) {

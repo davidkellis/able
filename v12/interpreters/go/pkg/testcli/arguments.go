@@ -27,10 +27,11 @@ func ParseArguments(args []string) (Config, error) {
 	compiled := false
 	allowEmpty := false
 	var shuffleSeed *int64
-	var targets []string
+	var targets, options []string
 
 	for i := 0; i < len(args); i++ {
-		arg := args[i]
+		arg, start := args[i], i
+		target := false
 		switch arg {
 		case "--list":
 			listOnly = true
@@ -127,7 +128,10 @@ func ParseArguments(args []string) (Config, error) {
 			if strings.HasPrefix(arg, "-") {
 				return Config{}, fmt.Errorf("unknown able test flag '%s'", arg)
 			}
-			targets = append(targets, arg)
+			targets, target = append(targets, arg), true
+		}
+		if !target {
+			options = append(options, args[start:i+1]...)
 		}
 	}
 
@@ -135,6 +139,7 @@ func ParseArguments(args []string) (Config, error) {
 
 	return Config{
 		Targets:        targets,
+		Options:        options,
 		Filters:        filters,
 		Run:            run,
 		ReporterFormat: format,

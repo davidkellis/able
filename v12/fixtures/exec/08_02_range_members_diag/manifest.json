@@ -2,8 +2,7 @@
   "description": "members a range does not have are rejected by the checker",
   "expect": {
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/08_02_range_members_diag/main.able:8:9 typechecker: cannot access member 'map' on type Range i32; add `import able.collections.ranges` for the method",
-      "typechecker: v12/fixtures/exec/08_02_range_members_diag/main.able:11:9 typechecker: cannot access member 'bogus' on type Range i64"
+      "typechecker: v12/fixtures/exec/08_02_range_members_diag/main.able:9:9 typechecker: cannot access member 'bogus' on type Range i64"
     ]
   }
 }

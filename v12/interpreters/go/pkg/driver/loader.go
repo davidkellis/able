@@ -80,6 +80,7 @@ type packageLocation struct {
 	kind     RootKind
 	files    []string
 	names    *importNames
+	listed   *listedImports
 }
 
 type packageOrigin struct {
@@ -96,6 +97,7 @@ type rootInfo struct {
 	stdlibSource StdlibSourceClass
 	project      bool
 	names        *importNames
+	listed       *listedImports
 }
 
 // Loader wires Able source files into aggregated modules.
@@ -187,6 +189,9 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 		stdlibSource: entrySource,
 		names:        importNamesOf(rootDir, rootName, l.searchPaths),
 	}
+	if entryRoot.listed, err = listedImportsOf(entryRoot, rootDir); err != nil {
+		return nil, err
+	}
 	if ok, err := ensureNamespaceAllowed(entryRoot, false); err != nil {
 		return nil, err
 	} else if !ok {
@@ -254,6 +259,14 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 		}
 		mod.Library = loc.kind == RootStdlib
 		loaded[name] = mod
+		for _, file := range fileMods {
+			for _, missing := range file.unlisted {
+				if found, err := finder.find(missing.name); err == nil && found == nil && len(finder.similar(missing.name)) != 0 {
+					continue // misspelled: the message below names what was meant
+				}
+				return nil, missing.failure
+			}
+		}
 
 		for _, dep := range mod.Imports {
 			if dep == name {
@@ -366,6 +379,7 @@ type fileModule struct {
 	origins     map[ast.Node]string
 	imports     []string
 	dynImports  []string
+	unlisted    []unlistedImport
 }
 
 func (l *Loader) indexAdditionalRoots(finder *packageFinder, entryRoot rootInfo, includeTests bool) error {
@@ -384,6 +398,9 @@ func (l *Loader) indexAdditionalRoots(finder *packageFinder, entryRoot rootInfo,
 		}
 		if coveredRoot(used, info) {
 			continue
+		}
+		if info.listed, err = listedImportsOf(info, entryRoot.rootDir); err != nil {
+			return err
 		}
 		used[filepath.Clean(info.rootDir)] = info
 		if ok, err := ensureNamespaceAllowed(info, true); err != nil {
@@ -439,6 +456,7 @@ func registerPackages(pkgIndex map[string]*packageLocation, packages map[string]
 			kind:     root.kind,
 			files:    files,
 			names:    root.names,
+			listed:   root.listed,
 		}
 	}
 	return nil
@@ -571,9 +589,11 @@ func (l *Loader) parseFile(path string, loc *packageLocation) (*fileModule, erro
 	if err != nil {
 		return nil, err
 	}
-	if err := loc.names.resolve(moduleAST, path); err != nil {
+	unlisted, err := loc.listed.unlisted(moduleAST, path)
+	if err != nil {
 		return nil, err
 	}
+	loc.names.resolve(moduleAST)
 	pkgName := strings.Join(segments, ".")
 
 	moduleAST.Package = ast.NewPackageStatement(buildIdentifiers(segments), isPrivate)
@@ -643,6 +663,7 @@ func (l *Loader) parseFile(path string, loc *packageLocation) (*fileModule, erro
 		origins:    origins,
 		imports:    imports,
 		dynImports: dynImports,
+		unlisted:   unlisted,
 	}, nil
 }
 

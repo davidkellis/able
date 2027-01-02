@@ -1,7 +1,6 @@
 ## Ranges of `char` have everything ranges of integers have: both directions,
 ## steps, the constant-time methods, `methods` and `impl` for `Range T`, code
 ## compiled at run time. They count characters, which leave out the surrogates.
-import able.collections.ranges
 import able.text.string
 
 fn down(r: Range char) -> String { text := ""

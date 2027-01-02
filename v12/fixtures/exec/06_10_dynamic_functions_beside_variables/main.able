@@ -1,0 +1,26 @@
+fn main() -> void {
+  p := dyn.def_package("e")!!
+  p.def("k := 1
+fn bonus(x) { x * 2 }
+fn hit() { bonus(k) }")!!
+  dynimport e.{hit}
+  print(hit())
+  p.def("fn bonus(x) { x * 100 }")!!
+  print(hit())
+  q := dyn.def_package("e2")!!
+  q.def("fn bonus(x) { x * 2 }
+fn hit() { bonus(1) }")!!
+  dynimport e2.{hit::hit2}
+  print(hit2())
+  q.def("fn bonus(x) { x * 100 }")!!
+  print(hit2())
+  r := dyn.def_package("e3")!!
+  r.def("total := 0
+private fn add(a, b) { a + b }
+fn use() { total = add(total, 1); total }")!!
+  print(r.eval("add(1, 2)"))
+  print(r.eval("use()"))
+  s := dyn.def_package("e4")!!
+  s.def("private fn add(a, b) { a + b }")!!
+  print(s.eval("add(1, 2)"))
+}

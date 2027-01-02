@@ -52,29 +52,20 @@ func concreteInterfaceBases(iface *ifaceLayout, self valType, structs map[string
 		}
 		copyIface.concreteBases = append(copyIface.concreteBases, base.concreteBases...)
 		copyIface.concreteBaseLayouts = append(copyIface.concreteBaseLayouts, base.concreteBaseLayouts...)
-		for _, method := range base.methods {
-			if existing := ifaceMethodNamed(&copyIface, method.name); existing != nil {
-				a, err := concreteInterfaceMethod(*existing, self, structs, ifaces, nil)
-				if err != nil {
-					return nil, err
-				}
-				b, err := concreteInterfaceMethod(method, self, structs, ifaces, nil)
-				if err != nil {
-					return nil, err
-				}
-				if methodDesc(a.params, a.ret) != methodDesc(b.params, b.ret) {
-					return nil, fmt.Errorf("interface %s changes method %s", iface.name, method.name)
-				}
-				continue
+		same := func(own, inherited ifaceMethod) (bool, error) {
+			if own.generic || inherited.generic {
+				return sameSignature(own, inherited, structs, ifaces), nil
 			}
-			method.staticOnly = true
-			copyIface.methods = append(copyIface.methods, method)
+			a, err := concreteInterfaceMethod(own, self, structs, ifaces, nil)
+			if err != nil {
+				return false, err
+			}
+			b, err := concreteInterfaceMethod(inherited, self, structs, ifaces, nil)
+			return sameMethodTypes(a, b), err
 		}
-		for _, method := range base.genericMethods {
-			if genericMethodNamed(&copyIface, method.name) == nil {
-				method.staticOnly = true
-				copyIface.genericMethods = append(copyIface.genericMethods, method)
-			}
+		adopt := func(method ifaceMethod) ifaceMethod { method.staticOnly = true; return method }
+		if err := copyIface.inherit(base, same, adopt); err != nil {
+			return nil, err
 		}
 	}
 	return &copyIface, nil

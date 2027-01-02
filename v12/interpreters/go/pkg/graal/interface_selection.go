@@ -7,6 +7,7 @@ import (
 
 func selectTypeInterfaceImplementation(value valType, want *ifaceLayout, structs map[string]*structLayout) (*ifaceLayout, error) {
 	defer seekImplementation(value, want.className)()
+	value = withBodyEvidence(value)
 	if err := ensureInterfaceImpls(value, structs); err != nil {
 		return nil, err
 	}
@@ -51,6 +52,7 @@ func dictionaryAllows(value valType, iface *ifaceLayout, requested ...*ifaceLayo
 	if iface == nil {
 		return true
 	}
+	value = withBodyEvidence(value)
 	for _, dictionary := range value.dictionaries {
 		if dictionary == iface {
 			return true
@@ -167,8 +169,11 @@ func withoutDelegates(layouts []*structLayout, candidates []*ifaceLayout, want *
 		functions := map[string]*fnSig{}
 		for _, layout := range layouts {
 			for _, bound := range layout.methodImpls {
-				if bound.iface == iface && bound.sig != nil {
-					functions[bound.method.name] = bound.sig
+				if bound.iface != iface || bound.sig == nil {
+					continue
+				}
+				if name := bound.method.declaredName(); bound.method.replaced == "" && functions[name] == nil || bound.method.replaced != "" && bound.method.owner.className == want.className {
+					functions[name] = bound.sig
 				}
 			}
 		}

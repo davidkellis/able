@@ -1,0 +1,11 @@
+import applied_bounds.labels.{Holder, Label, tag, twice}
+import applied_bounds.other.{other_tag}
+
+private impl Label for Array i32 { fn label(self: Array i32) -> String { "main" } }
+
+fn main() {
+  print(tag([1]))
+  print(twice([1]))
+  print(Holder { items: [1] }.tag())
+  print(other_tag())
+}

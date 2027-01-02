@@ -1,0 +1,13 @@
+{
+  "description": "where Box T: Label on methods, method blocks and interface methods",
+  "expect": {
+    "stdout": [
+      "int 3",
+      "x",
+      "[5, 5]",
+      "int 3",
+      "int 3int 3"
+    ],
+    "exit": 0
+  }
+}

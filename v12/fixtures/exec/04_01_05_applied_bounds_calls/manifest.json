@@ -1,0 +1,18 @@
+{
+  "description": "functions with a bound on Array T as values, overloads, recursion and tasks",
+  "expect": {
+    "stdout": [
+      "points 1",
+      "points 1",
+      "[ints 1, ints 2]",
+      "arraytext",
+      "points 1",
+      "ints 1",
+      "points 1",
+      "[[1]]",
+      "points 1",
+      "true"
+    ],
+    "exit": 0
+  }
+}

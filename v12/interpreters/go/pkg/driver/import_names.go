@@ -1,10 +1,8 @@
 package driver
 
 import (
-	"fmt"
 	"maps"
 	"path/filepath"
-	"strings"
 
 	"able/interpreter-go/pkg/ast"
 )
@@ -12,8 +10,6 @@ import (
 // ImportedRoot is what the first part of an import means in one project.
 type ImportedRoot struct {
 	Name string // the name the packages of that root are loaded under
-	// TestsOnly marks a dev dependency: only test files may import it.
-	TestsOnly bool
 }
 
 // importNames turns the first part of an import, as the files of one root
@@ -22,12 +18,11 @@ type ImportedRoot struct {
 // package differently, and a package can have another name than in its own
 // files.
 type importNames struct {
-	rootDir string
-	roots   map[string]ImportedRoot
+	roots map[string]ImportedRoot
 }
 
 // newImportNames returns nil for a root whose imports mean what they say.
-func newImportNames(rootDir, ownName, loadedName string, imports map[string]ImportedRoot) *importNames {
+func newImportNames(ownName, loadedName string, imports map[string]ImportedRoot) *importNames {
 	if ownName == loadedName && len(imports) == 0 {
 		return nil
 	}
@@ -36,31 +31,20 @@ func newImportNames(rootDir, ownName, loadedName string, imports map[string]Impo
 		roots = map[string]ImportedRoot{}
 	}
 	roots[ownName] = ImportedRoot{Name: loadedName}
-	return &importNames{rootDir: rootDir, roots: roots}
+	return &importNames{roots: roots}
 }
 
 // resolve rewrites the import statements of a parsed file.
-func (n *importNames) resolve(module *ast.Module, file string) error {
+func (n *importNames) resolve(module *ast.Module) {
 	if n == nil {
-		return nil
+		return
 	}
-	var failure error
-	test := isTestSource(n.rootDir, file)
 	rename := func(node ast.Node, path []*ast.Identifier) (bound string) {
-		if len(path) == 0 || path[0] == nil || failure != nil {
+		if len(path) == 0 || path[0] == nil {
 			return ""
 		}
 		root, ok := n.roots[path[0].Name]
 		if !ok {
-			return ""
-		}
-		if root.TestsOnly && !test {
-			span := node.Span()
-			failure = &ParserDiagnosticError{Diagnostic: ParserDiagnostic{
-				Severity: SeverityError,
-				Message:  fmt.Sprintf("%s is listed under dev_dependencies, which only tests may import (files under tests and *.test.able); list it under dependencies in package.yml to use it here", path[0].Name),
-				Location: DiagnosticLocation{Path: file, Line: span.Start.Line, Column: span.Start.Column, EndLine: span.End.Line, EndColumn: span.End.Column},
-			}}
 			return ""
 		}
 		if root.Name == path[0].Name {
@@ -95,19 +79,8 @@ func (n *importNames) resolve(module *ast.Module, file string) error {
 				rename(stmt, stmt.PackagePath)
 			}
 		}
-		return failure == nil
-	})
-	return failure
-}
-
-// isTestSource reports a file that may use the dev dependencies of the
-// project in rootDir: a test module, or any file under its tests directory.
-func isTestSource(rootDir, file string) bool {
-	if isTestModulePath(file) {
 		return true
-	}
-	rel, err := filepath.Rel(rootDir, file)
-	return err == nil && strings.HasPrefix(filepath.ToSlash(rel), "tests/")
+	})
 }
 
 // resolveSearchRoot finds the root a search path names and the names of its
@@ -122,7 +95,7 @@ func resolveSearchRoot(path SearchPath) (rootInfo, error) {
 		name = path.Name
 	}
 	kind, source := determineSearchRootMetadata(path, dir, name)
-	return rootInfo{rootDir: dir, rootName: name, kind: kind, stdlibSource: source, project: path.Project && isPackageRoot(dir), names: newImportNames(dir, own, name, path.Imports)}, nil
+	return rootInfo{rootDir: dir, rootName: name, kind: kind, stdlibSource: source, project: path.Project && isPackageRoot(dir), names: newImportNames(own, name, path.Imports)}, nil
 }
 
 // importNamesOf returns what the imports of the project in dir mean, which its
@@ -130,7 +103,7 @@ func resolveSearchRoot(path SearchPath) (rootInfo, error) {
 func importNamesOf(dir, name string, searchPaths []SearchPath) *importNames {
 	for _, path := range searchPaths {
 		if path.Name == "" && len(path.Imports) != 0 && filepath.Clean(path.Path) == filepath.Clean(dir) {
-			return newImportNames(dir, name, name, path.Imports)
+			return newImportNames(name, name, path.Imports)
 		}
 	}
 	return nil

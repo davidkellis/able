@@ -516,6 +516,7 @@ func (c *declarationCollector) collectInterfaceMethods(def *ast.InterfaceDefinit
 		}
 	}
 	if len(def.BaseInterfaces) > 0 {
+		inheritedFrom := map[string]InterfaceType{}
 		for _, baseExpr := range def.BaseInterfaces {
 			if baseExpr == nil {
 				continue
@@ -545,8 +546,13 @@ func (c *declarationCollector) collectInterfaceMethods(def *ast.InterfaceDefinit
 			}
 			for name, method := range iface.Methods {
 				if _, exists := methods[name]; exists {
-					continue
+					declared, by := inheritedFrom[name]
+					if !by || !interfaceHasBase(methodDeclarer(iface, name), declared.InterfaceName, 0) {
+						continue
+					}
+					delete(defaults, name)
 				}
+				inheritedFrom[name] = methodDeclarer(iface, name)
 				if len(substitution) > 0 {
 					method = substituteFunctionScope(method, substitution)
 				}

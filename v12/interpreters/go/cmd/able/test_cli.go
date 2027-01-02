@@ -26,6 +26,19 @@ func runTest(args []string, execMode interpreterMode) int {
 		return 2
 	}
 
+	runs, err := testRuns(targets)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "able test: %v\n", err)
+		return 2
+	}
+	if len(runs) != 0 {
+		options := config.Options
+		if locked {
+			options = append([]string{"--locked"}, options...)
+		}
+		return runTestsByProject(runs, options, execMode)
+	}
+
 	testFiles, projects, err := testclipkg.CollectFiles(targets)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "able test: %v\n", err)

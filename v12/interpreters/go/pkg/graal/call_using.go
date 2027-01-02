@@ -72,7 +72,7 @@ func bindCallDictionaries(tmpl *fnSig, explicit []ast.TypeExpression, argTypes [
 	if err != nil {
 		return nil, err
 	}
-	callerGlobals := activeGlobals
+	callerGlobals, callerEvidence := activeGlobals, bodyEvidence
 	if tmpl.home != nil {
 		defer enterFunctionTypes(tmpl)()
 		structs, ifaces = tmpl.home.structs, tmpl.home.ifaces
@@ -95,6 +95,12 @@ func bindCallDictionaries(tmpl *fnSig, explicit []ast.TypeExpression, argTypes [
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}
 		bound[name] = got
+	}
+	if tmpl.home != nil {
+		tmpl.home.types.activate()
+	}
+	if err := proveAppliedWhere(tmpl.fn.WhereClause, bound, structs, ifaces, callerGlobals, callerEvidence, selections); err != nil {
+		return nil, err
 	}
 	return bound, nil
 }

@@ -1,0 +1,52 @@
+## rules of 10.1.5
+import able.std
+
+interface Base for Self {
+  fn what(self: Self) -> String { "base" }
+  fn size(self: Self) -> i32 { 1 }
+  fn told(self: Self) -> String { self.what() + "!" }
+}
+interface Derived for Self : Base {
+  fn what(self: Self) -> i32 { 42 }
+  fn twice(self: Self) -> i32 { self.what() * 2 }
+}
+struct P {}
+struct Q {}
+struct R { n: i32 }
+struct S {}
+impl Derived for P {}
+impl Base for Q {}
+impl Derived for R {
+  fn what(self: Self) -> i32 { self.n }
+  fn size(self: Self) -> i32 { 7 }
+}
+impl Base for S { fn what(self: Self) -> String { "S as base" } }
+impl Derived for S { fn what(self: Self) -> i32 { 9 } }
+
+fn through(x: T) -> String where T: Base { x.what() }
+fn size_of(x: T) -> i32 where T: Base { x.size() }
+fn told(x: T) -> String where T: Base { x.told() }
+fn view(x: Base) -> String { x.what() }
+fn down(x: T) -> i32 where T: Derived { x.what() }
+fn both(x: T) -> String where T: Derived { `${x.what()} ${through(x)} ${view(x)} ${x.twice()}` }
+fn many(xs: Array Base) -> Array String { xs.map { x => x.what() } }
+
+fn show(x: T) -> void where T: Derived {
+  print(`${x.what()} ${through(x)} ${told(x)} ${view(x)} ${down(x)} ${size_of(x)} ${x.twice()} ${x.told()}`)
+  print(both(x))
+}
+fn main() -> void {
+  show(P {}); show(R { n: 5 }); show(S {})
+  d: Derived := R { n: 6 }
+  show(d)
+  print(d.what() + 1); print(d.told()); print(d.size())
+  b: Base := d
+  print(b.what()); print(b.size()); print(b.told())
+  print(many([P {}, Q {}, R { n: 1 }, S {}, d]))
+  print(Base.what(P {})); print(Derived.what(P {})); print(Base.what(S {})); print(Derived.what(S {}))
+  print(Base.what(d)); print(Derived.what(d)); print(Base.told(d))
+  f := P {}.what
+  print(f())
+  ds: Array Derived := [P {}, S {}]
+  print(ds.map { x => x.what() }); print(ds.map { x => through(x) }); print(ds.map { x => view(x) })
+}

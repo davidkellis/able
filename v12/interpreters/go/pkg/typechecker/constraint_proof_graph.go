@@ -23,6 +23,9 @@ type constraintProof struct {
 }
 
 func (c *Checker) typeImplementsInterface(subject Type, iface InterfaceType, args []Type) (ok bool, detail string) {
+	if c.appliedBoundProves(subject, iface, args) {
+		return true, ""
+	}
 	label := canonicalConstraintProofKey(subject, iface, args)
 	key := label
 	if c.designations != nil {

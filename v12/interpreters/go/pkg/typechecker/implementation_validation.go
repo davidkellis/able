@@ -37,12 +37,20 @@ func (c *Checker) validateImplementations() []Diagnostic {
 
 		for name, ifaceMethod := range iface.Methods {
 			expected := substituteFunctionScope(ifaceMethod, subst)
+			if base, missing := c.baseWithoutMethod(spec, iface, subst, name, expected); missing {
+				diags = append(diags, Diagnostic{
+					Message: fmt.Sprintf("typechecker: %s: %s declares '%s' with another signature, which needs its own `impl %s for %s` (spec 10.1.5)",
+						label, base, name, base, describeImplTarget(c, spec)),
+					Node: spec.Definition,
+				})
+				continue
+			}
 			actual, ok := spec.Methods[name]
 			if !ok {
 				if iface.DefaultMethods != nil && iface.DefaultMethods[name] {
 					continue
 				}
-				if c.baseImplementationProvides(spec, iface, subst, name) {
+				if c.baseImplementationProvides(spec, withSameMethod(iface, subst, name, expected), subst, name) {
 					continue
 				}
 				diags = append(diags, Diagnostic{

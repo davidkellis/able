@@ -23,6 +23,7 @@ type RunOptions struct {
 
 type Config struct {
 	Targets        []string
+	Options        []string // the arguments without the targets
 	Filters        Filters
 	Run            RunOptions
 	ReporterFormat ReporterFormat

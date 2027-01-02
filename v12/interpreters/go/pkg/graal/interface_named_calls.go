@@ -40,9 +40,15 @@ func (g *gen) explicitImplementationFunction(expr ast.Expression, args []ast.Exp
 	if layout == nil {
 		return nil, true, g.fail(expr, "implementation has no receiver layout")
 	}
+	// `Base.what(x)` is the method of Base, also if x has a derived
+	// interface's implementation, which declares another one.
+	selected := name.Name
+	if selection.want != nil {
+		selected = methodSeenAs(dictionary, selection.want, name.Name)
+	}
 	specialization := ""
 	for _, method := range layout.genericImpls {
-		if method.via != dictionary || method.method.name != name.Name {
+		if method.via != dictionary || method.method.name != selected {
 			continue
 		}
 		parameterTypes, err := g.namedMethodArgumentTypes(method.method, args, explicit, target)
@@ -62,7 +68,7 @@ func (g *gen) explicitImplementationFunction(expr ast.Expression, args []ast.Exp
 		return nil, true, g.fail(expr, "method %s does not take type arguments", name.Name)
 	}
 	for _, method := range layout.methodImpls {
-		if method.iface != dictionary || method.method.name != name.Name || method.method.specialization != specialization {
+		if method.iface != dictionary || method.method.name != selected || method.method.specialization != specialization {
 			continue
 		}
 		return g.namedMethodAdapter(method, target), true, nil

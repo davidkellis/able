@@ -1,0 +1,28 @@
+{
+  "description": "methods declared again at several levels and below two bases",
+  "expect": {
+    "stdout": [
+      "1.5",
+      "a",
+      "1",
+      "true",
+      "a",
+      "1",
+      "true",
+      "1.5",
+      "a",
+      "1",
+      "true",
+      "a",
+      "1",
+      "true",
+      "true",
+      "a",
+      "1",
+      "true",
+      "a",
+      "true"
+    ],
+    "exit": 0
+  }
+}

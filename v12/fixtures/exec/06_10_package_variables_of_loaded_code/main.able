@@ -18,7 +18,7 @@ fn main() -> void {
   show("size", typed.eval("size()"))
   load("without", "data := Array.filled(5, 1)\nfn size() -> i64 { data.len() }")
   load("without_typed", "data: Array i32 := Array.filled(5, 1)")
-  load("method", "data := [1, 2].map { x => x }")
+  load("method", "data := [1, 2].concat([3])")
   load("unknown", "data := Missing.make(1)")
   load("arguments", "data := HashMap.new()")
   own := load("own", "struct P { x: i32 }\nfn f() { P.make(1).x }")

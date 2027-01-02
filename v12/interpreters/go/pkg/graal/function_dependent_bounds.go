@@ -37,10 +37,8 @@ func (tmpl *fnSig) collectFunctionWhereBounds(structs map[string]*structLayout, 
 	for _, name := range tmpl.typeParams {
 		known[name] = true
 	}
-	for _, clause := range tmpl.fn.WhereClause {
-		if clause == nil {
-			continue
-		}
+	plain, _ := splitWhere(tmpl.fn.WhereClause, tmpl.typeParams)
+	for _, clause := range plain {
 		name, ok := typeNameOf(clause.TypeParam)
 		if !ok || !known[name] {
 			return fmt.Errorf("where clause must name a type parameter")

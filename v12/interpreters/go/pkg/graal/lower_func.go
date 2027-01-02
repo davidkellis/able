@@ -300,7 +300,7 @@ func (g *gen) lambdaType(lambda *ast.LambdaExpression) (valType, error) {
 // enclosing frame's bindings as captures.
 func (g *gen) lambdaInferenceSig(lambda *ast.LambdaExpression, params []valType) *fnSig {
 	def := &ast.FunctionDefinition{ID: ast.NewIdentifier("lambda"), Body: lambdaBlock(lambda), Params: lambda.Params}
-	sig := &fnSig{name: "lambda", fn: def, params: params, self: g.fn.self, subst: g.subst, dynImports: g.capturedDynImports(), home: g.fn.home, defaultIface: g.fn.defaultIface}
+	sig := &fnSig{name: "lambda", fn: def, params: params, self: g.fn.self, subst: g.subst, dynImports: g.capturedDynImports(), home: g.fn.home, defaultIface: g.fn.defaultIface, defaultOwner: g.fn.defaultOwner}
 	sig.lexicalReturns = g.localReturnContext()
 	for _, name := range lambdaFree(lambda) {
 		if bound, ok := g.lookupBinding(name); ok {
@@ -366,10 +366,10 @@ func (g *gen) emitLambda(lambda *ast.LambdaExpression) (valType, error) {
 		undefinedCaptures: captureUndefined(caps),
 		dynImports:        g.capturedDynImports(),
 		home:              g.fn.home,
-		defaultIface:      g.fn.defaultIface,
-		lexicalReturns:    g.localReturnContext(),
-		localName:         localName,
-		nextRound:         splitRounds[lambda],
+		defaultIface:      g.fn.defaultIface, defaultOwner: g.fn.defaultOwner,
+		lexicalReturns: g.localReturnContext(),
+		localName:      localName,
+		nextRound:      splitRounds[lambda],
 	}
 	sig.desc = closureDesc(caps, sig.params, sig.ret)
 	info, err := emitFunction(g.file, g.a.pool, sig, g.fns, g.spawns, g.structs, g.arrays, g.ifaces, g.generics, g.specs)

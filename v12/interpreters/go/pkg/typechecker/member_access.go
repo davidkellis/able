@@ -105,6 +105,7 @@ type memberKey struct {
 // in scope if that has no method of the name.
 func (c *Checker) checkMemberOf(env *Environment, expr *ast.MemberAccessExpression, member memberKey, objectType, wrapType Type, preferMethods bool, diags []Diagnostic) ([]Diagnostic, Type) {
 	memberName, positionalIndex, positionalAccess := member.name, member.index, member.positional
+	c.boundMethodReceiver = nil
 	switch ty := objectType.(type) {
 	case StructType:
 		if positionalAccess {

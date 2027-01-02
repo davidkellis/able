@@ -8,7 +8,7 @@
       "size: 4",
       "without: error: Array has no method 'filled' here; import the package that defines it, such as `import able.std`: code loaded at run time needs its own imports",
       "without_typed: error: Array has no method 'filled' here; import the package that defines it, such as `import able.std`: code loaded at run time needs its own imports",
-      "method: error: Array has no method 'map' here; import the package that defines it, such as `import able.std`: code loaded at run time needs its own imports",
+      "method: error: Array has no method 'concat' here; import the package that defines it, such as `import able.std`: code loaded at run time needs its own imports",
       "unknown: error: Undefined variable 'Missing'",
       "arguments: error: arguments:1:1 cannot infer the type arguments of data; annotate the declaration (data: Type Args := ...)",
       "own: defined",

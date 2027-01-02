@@ -74,8 +74,11 @@ func (g *gen) boundReceiver(site []ast.Node, value valType) (typechecker.BoundRe
 // contestedMember reports a member of a specialized body's value that more
 // than one declaration could supply, so that checking on demand pays.
 func (g *gen) contestedMember(value valType, name, function string) bool {
-	if len(g.subst) == 0 || value.kind == kindInterface {
+	if len(g.subst) == 0 {
 		return false
+	}
+	if value.kind == kindInterface {
+		return g.severalInterfaceMethods(value, name)
 	}
 	sources := map[any]bool{}
 	if value.kind == kindStruct {
@@ -102,12 +105,12 @@ func (g *gen) contestedMember(value valType, name, function string) bool {
 	}
 	for _, layout := range implementationLayoutsFor(value, g.structs) {
 		for _, bound := range layout.methodImpls {
-			if bound.method.name == name {
+			if bound.method.declaredName() == name {
 				sources[boundMethodOwner(bound)] = true
 			}
 		}
 		for _, generic := range layout.genericImpls {
-			if generic.method.name == name && generic.method.owner != nil {
+			if generic.method.declaredName() == name && generic.method.owner != nil {
 				sources[shadow.SourceName(generic.method.owner.name)] = true
 			}
 		}

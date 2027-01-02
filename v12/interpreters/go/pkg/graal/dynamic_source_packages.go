@@ -168,6 +168,7 @@ func compileSourcePackageBody(name, contextEntry string) ([]byte, error) {
 	state.globals = saveDynamicGlobals()
 	state.nominals = saveDynamicNominals(state.globals)
 	state.prefixes = saveDynamicPrefixes(state)
+	state.keepFunctionsBesideUnsharedVariables(entry.AST)
 	body, err = withDynamicCodeContext(body, state)
 	if err != nil {
 		return nil, err

@@ -7,6 +7,10 @@ import (
 )
 
 func (c *Checker) finalizeMemberAccessType(expr *ast.MemberAccessExpression, objectType Type, memberType Type) Type {
+	if expr != nil && c.boundMethodReceiver != nil {
+		c.noteAppliedBound(expr, c.boundMethodReceiver)
+		c.boundMethodReceiver = nil
+	}
 	final := memberType
 	if expr != nil && expr.Safe && typeCanBeNil(objectType) {
 		final = safeAccessValueType(memberType)

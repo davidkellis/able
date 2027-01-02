@@ -10,11 +10,14 @@ import (
 var allIfaces map[string]*ifaceLayout
 
 func interfaceMethodJVM(method ifaceMethod) string {
+	if method.specialization == "" && method.slot != "" {
+		return method.slot
+	}
 	if method.specialization == "" {
-		return method.name
+		return method.declaredName()
 	}
 	digest := sha256.Sum256([]byte(method.specialization))
-	return method.name + "$" + hex.EncodeToString(digest[:16])
+	return method.declaredName() + "$" + hex.EncodeToString(digest[:16])
 }
 
 func interfaceLayoutForClass(ifaces map[string]*ifaceLayout, class string) *ifaceLayout {

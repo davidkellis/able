@@ -64,27 +64,9 @@ implementation. An error of `close` is returned, because the last bytes may be
 lost then. After a failure `discard` is called in place of `close`: most types
 do the same in both, but half an archive must not pass for a whole one.
 
-## Not built: `map` and `filter` for types of one's own
+## `map` and `filter` for types of one's own
 
-A type that implements `Iterable` has `fold`, `sum`, `sorted` and the rest, but
-not `map`, `filter`, `filter_map` and `flat_map`. These belong to `Enumerable`,
-which gives the same kind of collection back (a set from a set) and so can only
-be implemented by type constructors that start empty and can grow. A
-`Countdown` or a tree is none. Today one writes
-`countdown.lazy().map { ... }.to_array()`.
-
-The cleanest way is four default methods in `Iterable` that give an `Array`.
-`Iterator` (lazy) and `Enumerable` (same kind) derive from `Iterable` and declare
-the four again with another result. That needs a sentence in the specification,
-for §10.1.5 or §10.2.2, which says nothing about it today:
-
-> An interface may declare a method of a base interface again, with the same
-> parameters and another result type. The new declaration takes its place for
-> types that implement the interface and for values of its type.
-> `Base.method(value, ...)` still calls that of the base.
-
-The JVM compiler already behaves so. With the four methods added, the whole test
-suite of the library passed, sets still gave sets, and iterators stayed lazy.
-What changes for users: `map.map { entry => ... }` of a `HashMap` then works and
-gives an array; the special methods of ranges (`collections/ranges.able`) become
-unnecessary.
+`Iterable` has `map`, `filter`, `filter_map` and `flat_map` as default methods that
+give an `Array`, so a `Countdown`, a tree, a range or a `HashMap` has them with no
+more than its iteration. `Enumerable` (same kind of collection) and `Iterator`
+(lazy) declare the four again with another result (§10.1.5, §14.1.2).

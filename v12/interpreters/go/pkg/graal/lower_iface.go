@@ -11,6 +11,8 @@ import (
 
 type ifaceMethod struct {
 	name            string
+	replaced        string // see interface_redeclared.go
+	slot            string // the JVM name, if not the method's own
 	params          []valType
 	ret             valType
 	selfRet         bool
@@ -650,6 +652,12 @@ func implMethodSig(filename string, structs map[string]*structLayout, ifaces map
 		defaultIface: func() *ifaceLayout {
 			if method.sig != nil && fn.Body == method.sig.DefaultImpl {
 				return iface
+			}
+			return nil
+		}(),
+		defaultOwner: func() *ifaceLayout {
+			if method.sig != nil && fn.Body == method.sig.DefaultImpl {
+				return method.owner
 			}
 			return nil
 		}(),

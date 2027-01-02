@@ -153,6 +153,7 @@ func existingDirectory(path string) string {
 
 // checkGroup is one source tree with the packages to check in it.
 type checkGroup struct {
+	project  string // its label, for one below a directory outside of any
 	entry    string
 	packages []string
 }

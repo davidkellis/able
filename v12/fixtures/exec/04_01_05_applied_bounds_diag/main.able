@@ -1,0 +1,16 @@
+struct Box T { value: T }
+interface Label for L { fn label(self: Self) -> String }
+impl Label for Box i32 { fn label(self: Box i32) -> String { `int ${self.value}` } }
+fn tag<T>(x: Box T) -> String where Box T: Label { x.label() }
+fn lost<U>(x: Box U) -> String { tag(x) }
+fn other<U>(x: U) -> String where Box U: Label { Box { value: [x] }.label() }
+struct Kit T { value: T }
+methods Kit T { fn tag(self: Self) -> String where Box T: Label { Box { value: self.value }.label() } }
+interface Maker for M { fn make<T>(self: Self, x: T) -> String where Box T: Label }
+impl Maker for i32 { fn make<T>(self: i32, x: T) -> String where Box T: Label { Box { value: x }.label() } }
+fn fixed(x: i32) -> String where Box i32: Label { "a" }
+fn main() {
+  tag(Box { value: "s" })
+  Kit { value: "x" }.tag()
+  7.make("s")
+}

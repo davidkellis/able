@@ -33,7 +33,8 @@ type dynamicDeclarationState struct {
 	globals      map[string]dynamicGlobal
 	nominals     map[string]dynamicNominalLayout
 	prefixes     map[string]string
-	name         string // of the package
+	beside       map[string]bool // keys of the functions written beside package variables
+	name         string          // of the package
 }
 
 // Source origins belong to declarations, not the temporary merged compilation
@@ -206,12 +207,6 @@ type immediateFragment struct {
 func collectDynamicDeclarations(file string, source []byte, module *ast.Module, origins map[ast.Node]string) (dynamicDeclarationState, []immediateFragment, error) {
 	state := dynamicDeclarationState{}
 	var immediate []immediateFragment
-	stateful := false
-	for _, node := range module.Body {
-		if _, ok := node.(*ast.AssignmentExpression); ok {
-			stateful = true
-		}
-	}
 	var nodes []ast.Node
 	for _, declaration := range module.Imports {
 		nodes = append(nodes, declaration)
@@ -278,7 +273,7 @@ func collectDynamicDeclarations(file string, source []byte, module *ast.Module, 
 			if function.ID.Name != "main" {
 				state.callables = append(state.callables, function.ID.Name)
 			}
-			if stateful || function.ID.Name == "main" {
+			if function.ID.Name == "main" {
 				immediate = append(immediate, immediateFragment{fragment, placeOf(node)})
 				continue
 			}
@@ -299,6 +294,14 @@ func collectDynamicDeclarations(file string, source []byte, module *ast.Module, 
 			state.declarations = append(state.declarations, dynamicDeclaration{dynamicDeclarationKey(node), origin, fragment, []fragmentPlace{{0, placeOf(node)}}})
 		default:
 			immediate = append(immediate, immediateFragment{fragment, placeOf(node)})
+		}
+	}
+	for _, node := range module.Body {
+		if _, variable := node.(*ast.AssignmentExpression); variable {
+			state.beside = map[string]bool{}
+			for _, name := range state.callables {
+				state.beside["function:"+name] = true
+			}
 		}
 	}
 	return state, immediate, nil
@@ -340,6 +343,9 @@ func encodeDynamicDeclarations(state dynamicDeclarationState) []byte {
 	}
 	encodeDynamicNames(&out, state.names)
 	for _, record := range state.declarations {
+		if state.beside[record.key] {
+			fmt.Fprintf(&out, "V\t%s\n", encode([]byte(record.key)))
+		}
 		fmt.Fprintf(&out, "D\t%s\t%s\t%s\t%s\n", encode([]byte(record.key)), encode([]byte(record.origin)), encode([]byte(record.source)), encode([]byte(encodePlaces(record.places))))
 	}
 	for _, record := range state.templates {
@@ -410,7 +416,17 @@ func decodeDynamicDeclarations(body []byte) (dynamicDeclarationState, error) {
 			state.globals[values[0]] = dynamicGlobal{Origin: values[1], Key: values[2], Type: typ}
 			continue
 		}
-		if len(parts) == 2 && (parts[0] == "F" || parts[0] == "C" || parts[0] == "U") {
+		if len(parts) == 2 && (parts[0] == "F" || parts[0] == "C" || parts[0] == "U" || parts[0] == "V") {
+			if parts[0] == "V" {
+				value, err := base64.RawStdEncoding.DecodeString(parts[1])
+				if err != nil {
+					return state, fmt.Errorf("invalid dynamic function encoding: %w", err)
+				}
+				if state.beside == nil {
+					state.beside = map[string]bool{}
+				}
+				state.beside[string(value)] = true
+			}
 			if parts[0] == "U" {
 				value, err := base64.RawStdEncoding.DecodeString(parts[1])
 				if err != nil {
@@ -453,37 +469,49 @@ func decodeDynamicDeclarations(body []byte) (dynamicDeclarationState, error) {
 }
 
 func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) ([]byte, error) {
+	body, linked, err := compileDynamicUnit(path, anchor, priorPath, false, evaluate...)
+	if err != nil && linked {
+		body, _, err = compileDynamicUnit(path, anchor, priorPath, true, evaluate...)
+	}
+	return body, err
+}
+
+// compileDynamicUnit compiles loaded text together with the declarations that
+// its package has. Functions beside package variables may instead stay those
+// that were compiled before (link): when one of them does not fit the new text,
+// its calls are checked when they run. canLink reports that there are such.
+func compileDynamicUnit(path, anchor, priorPath string, link bool, evaluate ...bool) (_ []byte, canLink bool, _ error) {
 	defer compilingDynamicCode()()
 	prior := dynamicDeclarationState{}
 	if priorPath != "" {
 		body, err := os.ReadFile(priorPath)
 		if err != nil {
-			return nil, err
+			return nil, canLink, err
 		}
 		prior, err = decodeDynamicDeclarations(body)
 		if err != nil {
-			return nil, err
+			return nil, canLink, err
 		}
 	}
 	p, err := parser.NewModuleParser()
 	if err != nil {
-		return nil, err
+		return nil, canLink, err
 	}
 	defer p.Close()
 	source, err := readDynamicSource(path, prior, p)
 	if err != nil {
-		return nil, err
+		return nil, canLink, err
 	}
 	module, err := p.ParseModule(source)
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
+		return nil, canLink, fmt.Errorf("%s: %w", path, err)
 	}
 	if source, module, err = dynamicGenericValues(source, module, p); err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
+		return nil, canLink, fmt.Errorf("%s: %w", path, err)
 	}
 	incoming, immediate, err := collectDynamicDeclarations(path, source, module, nil)
 	if err != nil {
-		return nil, err
+		return nil, canLink, err
 	}
 	incoming.name = dynamicUnitPackage
 	if incoming.name == "" {
@@ -499,14 +527,14 @@ func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) 
 				left, _ := json.Marshal(previous)
 				right, _ := json.Marshal(layout)
 				if !bytes.Equal(left, right) {
-					return nil, fmt.Errorf("dynamic generic nominal generation collides for %s", layout.Name)
+					return nil, canLink, fmt.Errorf("dynamic generic nominal generation collides for %s", layout.Name)
 				}
 			}
 			prior.nominals[name] = layout
 		}
 	}
-	// A function owned by a newly initialized stateful unit is deliberately
-	// absent from the retained records, but still replaces its previous group.
+	// A function that is absent from the retained records (see
+	// keepFunctionsBesideUnsharedVariables) still replaces its previous group.
 	replaced := map[string]bool{}
 	for _, name := range incoming.functions {
 		replaced["function:"+name] = true
@@ -519,9 +547,17 @@ func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) 
 	sort.Strings(incoming.callables)
 	incoming.names = mergeDynamicNames(prior.names, incoming.names)
 	kept := prior.declarations[:0]
+	if incoming.beside == nil {
+		incoming.beside = map[string]bool{}
+	}
+	linked := map[string]bool{}
 	for _, record := range prior.declarations {
 		if !replaced[record.key] {
 			kept = append(kept, record)
+			if prior.beside[record.key] {
+				canLink = true
+				linked[record.key], incoming.beside[record.key] = true, true
+			}
 		}
 	}
 	prior.declarations = kept
@@ -531,18 +567,19 @@ func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) 
 	if module.Package != nil {
 		preamble, err := dynamicSourceSpan(source, module.Package)
 		if err != nil {
-			return nil, err
+			return nil, canLink, err
 		}
 		unit.add(preamble, fragmentPlace{0, placeOf(module.Package)})
 	}
 	origins := map[string]string{}
-	// Stateful functions remain immediate source, but their closure descriptors
-	// must use the same stable origin as their retained generic templates.
+	// Closure descriptors use the same stable origin in every unit.
 	for _, record := range incoming.templates {
 		origins[record.key] = record.origin
 	}
 	for _, record := range incoming.declarations {
-		unit.add(record.source, record.places...)
+		if !link || !linked[record.key] {
+			unit.add(record.source, record.places...)
+		}
 		origins[record.key] = record.origin
 	}
 	if readers := dynamicVariableReaders(module, prior.globals); readers != "" {
@@ -571,12 +608,12 @@ func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) 
 	}
 	directory, err := dynamicUnitDirectory(path, unit.String())
 	if err != nil {
-		return nil, err
+		return nil, canLink, err
 	}
 	defer os.RemoveAll(directory)
 	unitPath := filepath.Join(directory, "dyn.able")
 	if err := os.WriteFile(unitPath, []byte(unit.String()), 0600); err != nil {
-		return nil, err
+		return nil, canLink, err
 	}
 	previousGlobals := compilingDynamicGlobals
 	compilingDynamicGlobals = newDynamicGlobalContext([]string{unitPath}, module, prior.globals, path, nil)
@@ -610,20 +647,22 @@ func compileDynamicDefinition(path, anchor, priorPath string, evaluate ...bool) 
 	defer func() { dynamicEvaluationFile, dynamicEvaluationBindings = previousEval, previousBindings }()
 	body, err := compileFileUnit(unitPath, anchor, true)
 	if err != nil {
-		return nil, suppliedTextError(err, compilingUnit, unit.String())
+		return nil, canLink, suppliedTextError(err, compilingUnit, unit.String())
 	}
 	incoming.globals = saveDynamicGlobals()
 	incoming.nominals = saveDynamicNominals(incoming.globals)
 	incoming.prefixes = saveDynamicPrefixes(incoming)
+	incoming.keepFunctionsBesideUnsharedVariables(module)
 	body, err = withDynamicCodeContext(body, incoming)
 	if err != nil {
-		return nil, err
+		return nil, canLink, err
 	}
 	if imports := dynamicTypeImportsMetadata(); len(imports) != 0 {
 		body, err = withJarMetadata(body, dynamicTypeImportsPath, imports)
 		if err != nil {
-			return nil, err
+			return nil, canLink, err
 		}
 	}
-	return withJarMetadata(body, dynamicDeclarationsPath, encodeDynamicDeclarations(incoming))
+	body, err = withJarMetadata(body, dynamicDeclarationsPath, encodeDynamicDeclarations(incoming))
+	return body, canLink, err
 }

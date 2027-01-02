@@ -94,21 +94,6 @@ func (c *Checker) pushConstraintScope(params []GenericParamSpec, where []WhereCo
 	c.constraintStack = append(c.constraintStack, scope)
 }
 
-// constraintSubjectKey names a where clause's subject in a constraint scope:
-// a type parameter by its name, an applied constructor (`where C B: Default`)
-// by its text, which no parameter's name can equal.
-func constraintSubjectKey(subject Type) string {
-	switch typ := subject.(type) {
-	case TypeParameterType:
-		return typ.ParameterName
-	case AppliedType:
-		if _, ok := typ.Base.(TypeParameterType); ok {
-			return formatType(typ)
-		}
-	}
-	return ""
-}
-
 func (c *Checker) popConstraintScope() {
 	if len(c.constraintStack) == 0 {
 		return

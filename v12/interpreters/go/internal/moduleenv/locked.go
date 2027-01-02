@@ -81,12 +81,12 @@ func BuildExecutionSearchPaths(manifest *driver.Manifest, lock *driver.Lockfile)
 }
 
 // importedRoots lists the dependencies whose import means something else than
-// the package of that name, or that only tests may import.
+// the package of that name.
 func importedRoots(edges []driver.LockedDependency) map[string]driver.ImportedRoot {
 	roots := map[string]driver.ImportedRoot{}
 	for _, edge := range edges {
-		if edge.Key != edge.Name || edge.Dev {
-			roots[edge.Key] = driver.ImportedRoot{Name: edge.Name, TestsOnly: edge.Dev}
+		if edge.Key != edge.Name {
+			roots[edge.Key] = driver.ImportedRoot{Name: edge.Name}
 		}
 	}
 	if len(roots) == 0 {

@@ -76,7 +76,7 @@ func (g *gen) emitArrayChunk(expr *ast.ArrayLiteral, array valType, name string,
 		captureNames: []string{name},
 		captureTypes: []valType{array},
 		home:         g.fn.home,
-		defaultIface: g.fn.defaultIface,
+		defaultIface: g.fn.defaultIface, defaultOwner: g.fn.defaultOwner,
 	}
 	cell := cellClass(array)
 	sig.desc = "(L" + cell + ";)V"

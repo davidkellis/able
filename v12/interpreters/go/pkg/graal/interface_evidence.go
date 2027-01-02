@@ -121,7 +121,7 @@ func interfaceValueMethod(iface *ifaceLayout, method ifaceMethod) ifaceMethod {
 	for _, template := range iface.genericMethods {
 		if template.owner == method.owner && template.sig == method.sig {
 			if actual, ok := interfaceMethodContext(template).methodSpecs[method.specialization]; ok {
-				return actual
+				return actual.under(method)
 			}
 		}
 	}
@@ -138,8 +138,8 @@ func publishInterfaceSpecialization(template, concrete ifaceMethod) {
 			continue
 		}
 		seen[iface] = true
-		if iface != context && inheritedGeneric(iface, template) {
-			publishSpecialized(iface, slot)
+		if inherited, ok := inheritedGeneric(iface, template); ok && iface != context {
+			publishSpecialized(iface, slot.under(inherited))
 		}
 		for _, specific := range iface.valueSpecs {
 			if specific == context {
@@ -147,7 +147,7 @@ func publishInterfaceSpecialization(template, concrete ifaceMethod) {
 			}
 			for _, method := range specific.genericMethods {
 				if method.owner == template.owner && method.sig == template.sig && interfaceMethodContext(method) == context {
-					publishSpecialized(specific, concrete)
+					publishSpecialized(specific, concrete.under(method))
 					break
 				}
 			}

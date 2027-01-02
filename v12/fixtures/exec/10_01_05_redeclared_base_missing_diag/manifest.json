@@ -1,0 +1,8 @@
+{
+  "description": "the base's method is neither a default nor implemented separately",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_01_05_redeclared_base_missing_diag/main.able:4:1 typechecker: impl Derived for P: Base declares 'what' with another signature, which needs its own `impl Base for P` (spec 10.1.5)"
+    ]
+  }
+}

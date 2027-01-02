@@ -29,7 +29,7 @@ func (g *gen) spawnFunction(expr *ast.SpawnExpression) (*fnSig, error) {
 	if block, ok := expr.Expression.(*ast.BlockExpression); ok {
 		def := &ast.FunctionDefinition{ID: ast.ID(spawnBlockName), Body: block}
 		sig := &fnSig{name: spawnBlockName, fn: def, inferReturn: true, dynImports: g.capturedDynImports(),
-			home: g.fn.home, self: g.fn.self, subst: g.subst, defaultIface: g.fn.defaultIface}
+			home: g.fn.home, self: g.fn.self, subst: g.subst, defaultIface: g.fn.defaultIface, defaultOwner: g.fn.defaultOwner}
 		for _, name := range blockFree(block) {
 			if b, ok := g.lookupBinding(name); ok && b.slot >= 0 {
 				sig.captureNames = append(sig.captureNames, name)

@@ -11,6 +11,7 @@ type explicitImplementation struct {
 	target     valType
 	dynamic    bool
 	qualified  bool
+	want       *ifaceLayout // the interface that qualifies the call
 }
 
 func (g *gen) explicitImplementationSelection(expr ast.Expression, member ast.Expression, args []ast.Expression) (explicitImplementation, bool, error) {
@@ -52,7 +53,7 @@ func (g *gen) explicitImplementationSelection(expr ast.Expression, member ast.Ex
 	if err != nil {
 		return explicitImplementation{}, true, g.fail(expr, "%v", err)
 	}
-	return explicitImplementation{dictionary: dictionary, target: implementationTarget(dictionary), qualified: true}, true, nil
+	return explicitImplementation{dictionary: dictionary, target: implementationTarget(dictionary), qualified: true, want: want}, true, nil
 }
 
 func (g *gen) qualifiedInterfaceNamespace(expr ast.Expression) (*ifaceLayout, bool, error) {

@@ -19,6 +19,8 @@ func TestRunProgramTypecheckDetectsCrossPackageMismatch(t *testing.T) {
 	}
 	writeFile(t, filepath.Join(root, "package.yml"), `
 name: root_app
+dependencies:
+  dep: {path: ../dep}
 `)
 	writeFile(t, filepath.Join(root, "src", "main.able"), `
 import dep;
@@ -81,6 +83,8 @@ func TestRunProgramTypecheckSucceedsWithImports(t *testing.T) {
 	}
 	writeFile(t, filepath.Join(root, "package.yml"), `
 name: root_app
+dependencies:
+  dep: {path: ../dep}
 `)
 	writeFile(t, filepath.Join(root, "src", "main.able"), `
 import dep;

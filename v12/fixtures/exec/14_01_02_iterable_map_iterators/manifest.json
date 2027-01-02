@@ -1,0 +1,15 @@
+{
+  "description": "a type with its own Iterator and Iterable uses Iterator's map",
+  "expect": {
+    "stdout": [
+      "20",
+      "[10, 0]",
+      "[3, 2, 1]",
+      "[3, 2, 1]",
+      "[2, 1]",
+      "[7, 6, 5]",
+      "[a]"
+    ],
+    "exit": 0
+  }
+}

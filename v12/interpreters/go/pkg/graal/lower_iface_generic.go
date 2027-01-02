@@ -110,7 +110,7 @@ func applyInterfaceBases(filename string, spec *ifaceLayout, exprs []ast.TypeExp
 		}
 		spec.bases = append(spec.bases, base)
 		recordIfaceBase(spec.className, base.className)
-		if err := inheritMethods(filename, spec, base, expr); err != nil {
+		if err := inheritMethods(filename, spec, base, expr, structs, ifaces); err != nil {
 			return err
 		}
 	}
@@ -198,7 +198,7 @@ func methodsNamed(obj valType, name string, structs map[string]*structLayout, if
 				return mostSpecificImplementationMethods(inherited)
 			}
 		}
-		return mostSpecificImplementationMethods(separateBaseMethods(found))
+		return mostSpecificImplementationMethods(withoutReplaced(separateBaseMethods(found), func(bound boundMethod) ifaceMethod { return bound.method }))
 	}
 	if obj.kind != kindInterface {
 		return nil, nil
@@ -508,6 +508,7 @@ func genericMethodsNamed(obj valType, name string, structs map[string]*structLay
 				return followedGenericMethods(obj, name, structs), nil
 			}
 		}
+		candidates = withoutReplaced(candidates, func(bound boundMethod) ifaceMethod { return bound.method })
 		selected, err := mostSpecificImplementationMethods(candidates)
 		if err != nil {
 			return nil, err
@@ -795,7 +796,7 @@ func (w *specState) materializeMethod(tmpl ifaceMethod, bound map[string]valType
 				return ifaceMethod{}, err
 			}
 		}
-		stored = implementationMethodSignature(stored, sig)
+		stored = implementationMethodSignature(stored, sig).under(impl.method)
 		layout.methodImpls = append(layout.methodImpls, boundMethod{iface: via, method: stored, jvm: sig.jvm, sig: sig})
 	}
 	return concrete, nil
@@ -811,13 +812,13 @@ func publishSpecialized(iface *ifaceLayout, concrete ifaceMethod) {
 	iface.methods = append(iface.methods, concrete)
 }
 
-func inheritedGeneric(iface *ifaceLayout, tmpl ifaceMethod) bool {
+func inheritedGeneric(iface *ifaceLayout, tmpl ifaceMethod) (ifaceMethod, bool) {
 	for _, method := range iface.genericMethods {
-		if method.name == tmpl.name && method.owner == tmpl.owner && method.sig == tmpl.sig {
-			return true
+		if method.declaredName() == tmpl.declaredName() && method.owner == tmpl.owner && method.sig == tmpl.sig {
+			return method, true
 		}
 	}
-	return false
+	return ifaceMethod{}, false
 }
 
 func methodSpecKey(owner *ifaceLayout, method ifaceMethod, bound map[string]valType) string {
@@ -828,12 +829,12 @@ func methodSpecKey(owner *ifaceLayout, method ifaceMethod, bound map[string]valT
 	if concreteConstructorContext(method) {
 		base += "_for_" + typeKey(implementationTarget(method.context)) + "_" + implementationIdentity(method.context)
 	}
-	return specJVM(base+"_"+method.name, method.typeParams, bound, nil)
+	return specJVM(base+"_"+method.declaredName(), method.typeParams, bound, nil)
 }
 
 func implFor(layout *structLayout, tmpl ifaceMethod) (genericImpl, bool) {
 	for _, impl := range layout.genericImpls {
-		if impl.method.name == tmpl.name && impl.method.owner == tmpl.owner {
+		if impl.method.declaredName() == tmpl.declaredName() && impl.method.owner == tmpl.owner {
 			if concreteConstructorContext(tmpl) && impl.via != tmpl.context {
 				continue
 			}
@@ -879,11 +880,11 @@ func buildImplSpec(filename string, impl genericImpl, concrete ifaceMethod, boun
 	if via == nil {
 		via = impl.method.owner
 	}
-	sig, err := implMethodSig(filename, structs, ifaces, impl.layout, via, &definition, actual, subst, callSite)
+	sig, err := implMethodSig(filename, structs, ifaces, impl.layout, via, &definition, actual.under(impl.method), subst, callSite)
 	if err != nil {
 		return nil, err
 	}
-	sig.jvm += "_" + specJVM(concrete.name, impl.method.typeParams, bound, nil)
+	sig.jvm += "_" + specJVM(impl.method.name, impl.method.typeParams, bound, nil)
 	sig.name = sig.jvm
 	if sig.home == nil && source != nil && source.implementation != nil && source.implementation.site != nil {
 		sig.home = source.implementation.site.home
@@ -937,7 +938,7 @@ func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[s
 				specializations = append(append([]specializedMethod(nil), specializations...), constructed...)
 			}
 			for position, spec := range specializations {
-				if spec.tmpl.name != impl.method.name || spec.tmpl.owner != impl.method.owner {
+				if spec.tmpl.declaredName() != impl.method.declaredName() || spec.tmpl.owner != impl.method.owner {
 					continue
 				}
 				bridged := position < before.owner
@@ -976,7 +977,7 @@ func missingGenericImpls(filename string, specs map[string]*fnSig, structs map[s
 						return nil, err
 					}
 				}
-				stored = implementationMethodSignature(stored, sig)
+				stored = implementationMethodSignature(stored, sig).under(impl.method)
 				layout.methodImpls = append(layout.methodImpls, boundMethod{iface: via, method: stored, jvm: sig.jvm, sig: sig})
 			}
 			layout.genericImpls[index].bridged = now

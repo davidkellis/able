@@ -337,6 +337,8 @@ Type constraints restrict the types that can be used for a generic type paramete
 
 *   **Constructor parameters:** A parameter declared as `F _` (§7.1.6) is bounded by interfaces for constructors, and the bound leaves out the parameters that stand for the open places: `where F: Functor` for `interface Functor A for F _`. A bound may also be on an application of it: `where F i64: Display`.
 
+*   **Types made with a parameter:** In a function or method, the bound may be on a type that mentions a type parameter: `fn show_all<T>(xs: Array T) -> String where Array T: Display { xs.to_string() }`. Each call proves it for its own `T`, whichever implementation provides it: `Array T` may have one where `T` has none. In the body, a value of that very type has the methods of the bound; the bound says nothing about `T` alone.
+
 *   **Semantics:** The compiler enforces these constraints regardless of whether they are defined inline or in a `where` clause. If a type argument provided for a constrained parameter does not implement the required interface(s), a compile-time error occurs. Constraints allow the code within the generic scope to safely use the methods defined by the required interfaces on values of the constrained type parameter.
 
 #### 4.1.6. Subtyping and Inference (clarifications)
@@ -3963,7 +3965,7 @@ impl Describe for Range T { fn describe(self: Self) -> String { `the numbers ${s
 10.down_to(1).describe()                ## "the numbers 10.down_to(1)"
 ```
 
-The library adds `map`, `filter`, `filter_map` and `flat_map`, which give an `Array`, in `able.collections.ranges`.
+`map`, `filter`, `filter_map` and `flat_map` come from `Iterable` and give an `Array` (§14.1.2).
 
 ### 8.3. Non-Local Jumps (`breakpoint` / `break`)
 
@@ -4435,7 +4437,7 @@ interface NewInterfaceName [GenericParams] [for SelfTypePattern] = Interface1 [A
 -   The new declaration replaces the base's for every type that implements `Derived`: in method calls on such a type, on a value of the type `Derived`, and in generic code bounded by `Derived`.
 -   Seen as the base, by a value of the type `Base` or in code bounded by `Base` alone, the type still has the base's method with the base's signature. Where both signatures are the same, one body serves both (§10.2.2). Where they differ, the base's method is the one that the base's implementation gives: its default body, or the one of a separate `impl Base`. If there is neither, the `impl Derived` is a compile-time error that says so.
 -   Two bases that declare a method of one name with different signatures are an error at the derived interface, unless it declares the method itself.
--   A type that implements two interfaces with such a method by separate implementations, one of them the base of the other, uses the derived one's.
+-   A type that implements two interfaces with such a method by separate implementations, one of them the base of the other, uses the derived one's. An interface whose values implement another one (`impl Iterable T for Iterator T`) likewise uses its own method before the other's.
 
 `Enumerable` uses this: `map` on any `Iterable` gives an array, and on an `Enumerable` a collection of the same kind (§14.1.2).
 

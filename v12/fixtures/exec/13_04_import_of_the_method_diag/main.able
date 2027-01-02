@@ -5,5 +5,5 @@ import method_imports.words
 fn main() -> void {
   print(words.count("a b"))
   print("a b".split(" "))
-  print([1, 2].map { x => x + 1 })
+  print([1, 2].concat([3]))
 }
