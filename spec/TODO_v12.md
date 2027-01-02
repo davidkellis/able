@@ -40,3 +40,7 @@ Adopted on 2027-01-01. The text is complete; the JVM compiler follows.
 - Functions for any container, `fn add_one(x: F i32) -> F i32 where F: Functor`
   (7.1.6; also 4.1.4 to 4.1.7). Built after the work on type inference. The untyped
   form, `fn add_one(x) { x.fmap { n => n + 1 } }`, works today.
+- Six cases of untyped functions and literals in code loaded at run time (6.10,
+  7.1.1, 7.2.2), such as `[1, 2].map(make()(1))` for a loaded
+  `fn make() { { x, y => x + y } }`. The list with examples is "Known defects in
+  loaded code" in `v12/design/graalvm-runtime-compile-cost.md`.
