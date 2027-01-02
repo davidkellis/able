@@ -1,6 +1,9 @@
 package clr
 
-import "sort"
+import (
+	"slices"
+	"sort"
+)
 
 // Several loops after each other may use the same array. When nothing between
 // them can change it either, they share one view: the rule of views.go for the
@@ -43,24 +46,36 @@ func (pl *plan) share(p *Program, b *Body) {
 func (pl *plan) joins(p *Program, b *Body, group []*view) bool {
 	f := b.Flow
 	first := group[0].loop.Header
+	from, taken := []int{first}, first
+	if at, second := b.twice(group[0].loop); at >= 0 && !second {
+		// The view is taken before the branch to the two copies, for both (ask).
+		taken = f.Of[at]
+		from = f.Blocks[taken].Succs
+	}
 	for _, w := range group[1:] {
-		if !f.Dominates(first, w.loop.Header) {
+		if !f.Dominates(taken, w.loop.Header) {
 			return false
 		}
 	}
-	c := p.check(b, f.between(first, group))
+	c := p.check(b, f.between(first, from, group))
 	if !b.Values.outsideOf(c.l, group[0].array) || c.why(group[0].array) != "" {
 		return false
+	}
+	for _, p := range f.Blocks[first].Preds {
+		if c.l.Blocks[p] && !group[0].loop.Blocks[p] {
+			return false // a loop around them: the view would not be taken again
+		}
 	}
 	group[0].loop = c.l
 	return true
 }
 
-// between are the blocks on the ways from one to the loops of views, these
-// loops included. Nothing but the first is entered from elsewhere, as the first
-// dominates the loops.
-func (f *Flow) between(first int, group []*view) *Loop {
+// between are the blocks on the ways from some to the loops of views, these
+// loops included, as a loop that begins with the first. Nothing but those is
+// entered from elsewhere, as they or the branch to them dominate the loops.
+func (f *Flow) between(first int, from []int, group []*view) *Loop {
 	walk := func(from []int, next func(*Block) []int) map[int]bool {
+		from = slices.Clone(from)
 		seen := map[int]bool{}
 		for len(from) > 0 {
 			i := from[len(from)-1]
@@ -78,7 +93,7 @@ func (f *Flow) between(first int, group []*view) *Loop {
 			ends = append(ends, i)
 		}
 	}
-	after := walk([]int{first}, func(b *Block) []int { return b.Succs })
+	after := walk(from, func(b *Block) []int { return b.Succs })
 	before := walk(ends, func(b *Block) []int { return b.Preds })
 	l := &Loop{Header: first, Blocks: map[int]bool{}}
 	for i := range after {

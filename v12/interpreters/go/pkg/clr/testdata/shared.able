@@ -1,0 +1,119 @@
+package shared
+
+import able.collections.array
+
+## Loops after each other over the same arrays. A loop may be written twice, and
+## both copies and the loops behind them share one look at an array, if nothing
+## between them changes it.
+
+fn numbers(n: i32) -> Array f64 {
+  xs: Array f64 := Array.new()
+  i := 0
+  loop {
+    if i >= n { break }
+    xs.push((i as f64) + 0.5)
+    i = i + 1
+  }
+  xs
+}
+
+## Nothing changes the arrays: one look for all.
+fn steady(xs: Array f64, ys: Array f64, n: i32) -> f64 {
+  sum := 0.0
+  i := 0
+  loop {
+    if i >= n { break }
+    sum = sum + xs.get(i)!! * ys.get(i)!!
+    i = i + 1
+  }
+  i = 0
+  loop {
+    if i >= n { break }
+    ys.set(i, xs.get(i)!! + sum)!!
+    i = i + 1
+  }
+  i = 0
+  loop {
+    if i >= n { break }
+    sum = sum + ys.get(i)!!
+    i = i + 1
+  }
+  sum
+}
+
+## The array grows between the loops, in every round of the loop around them.
+fn growing(xs: Array f64, rounds: i32) -> f64 {
+  sum := 0.0
+  round := 0
+  loop {
+    if round >= rounds { break }
+    n := xs.len()
+    i := 0
+    loop {
+      if i >= n { break }
+      sum = sum + xs.get(i)!!
+      i = i + 1
+    }
+    xs.push(sum)
+    i = 0
+    loop {
+      if i >= n + 1 { break }
+      xs.set(i, xs.get(i)!! / 2.0)!!
+      i = i + 1
+    }
+    round = round + 1
+  }
+  sum
+}
+
+## The first loop leaves early, and a longer array takes the place of the other.
+fn replaced(first: Array f64, second: Array f64, n: i32) -> f64 {
+  xs := first
+  sum := 0.0
+  i := 0
+  loop {
+    if i >= n { break }
+    if xs.get(i)!! > 2.0 { break }
+    sum = sum + xs.get(i)!!
+    i = i + 1
+  }
+  if sum > 1.0 { xs = second }
+  i = 0
+  loop {
+    if i >= n { break }
+    sum = sum + xs.get(i)!!
+    i = i + 1
+  }
+  sum
+}
+
+fn safely(work: () -> f64) -> void {
+  result := do { `${work()}` } rescue { case e: Error => `error: ${e.message()}` }
+  print(result)
+}
+
+fn main() {
+  round := 0
+  loop {
+    if round >= 3 { break }
+    ## enough items, then too few for the first loop, then for a later one only
+    safely({ => steady(numbers(9), numbers(9), 9) })
+    safely({ => steady(numbers(4), numbers(9), 9) })
+    safely({ => steady(numbers(9), numbers(4), 9) })
+    safely({ => growing(numbers(5), 6) })
+    safely({ => growing(numbers(0), 3) })
+    safely({ => replaced(numbers(9), numbers(12), 9) })
+    safely({ => replaced(numbers(9), numbers(3), 9) })
+    safely({ => replaced(numbers(1), numbers(9), 9) })
+    round = round + 1
+  }
+  ## and often enough to be compiled for speed
+  total := 0.0
+  i := 0
+  loop {
+    if i >= 20000 { break }
+    total = total + steady(numbers(9), numbers(9), 9) + replaced(numbers(9), numbers(12), 9) + growing(numbers(3), 2)
+    i = i + 1
+  }
+  print(`${total}`)
+}
