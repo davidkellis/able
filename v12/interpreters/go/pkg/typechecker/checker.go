@@ -45,8 +45,8 @@ type Checker struct {
 	constraintStack        []map[string][]Type
 	allowDynamicLookups    bool
 	preludeEnv             *Environment
-	declaring              func(name string) []string  // package_hints.go
-	declaration            func(pkg, name string) Type // its type; both nil outside a program
+	declaring              packagesDeclaring // package_hints.go
+	declaration            declarationOf     // its type; both nil outside a program
 	preludeImpls           []ImplementationSpec
 	preludeMethodSets      []MethodSetSpec
 	preludeImplCount       int
@@ -65,7 +65,7 @@ type Checker struct {
 	callSelections         map[*ast.FunctionCall][]designation            // of its `using` clause
 	usingFunctions         map[*ast.MemberAccessExpression][]FunctionType // see proveCallItself
 	replacements           []Replacement                                  // see replace.go
-	kernelDefines          func(ast.Node) bool
+	kernelDefines          kernelDefinition
 	usingReceivers         map[*ast.MemberAccessExpression]Type   // see call_using_call.go
 	memberFunctionUsed     bool                                   // see checkNamedMember
 	hiddenMethods          map[*ast.MemberAccessExpression]string // see noteHiddenMethod
@@ -106,10 +106,10 @@ type Checker struct {
 	blockImports []blockImportFrame
 	// Wildcard imports in blocks: whether two packages bring different things
 	// under one name, and the names where they do.
-	wildcardsDisagree func(name, left, right string) bool
+	wildcardsDisagree wildcardConflict
 	ambiguousImports  map[string][]string
 	// importBinder resolves block-scoped imports; set by ProgramChecker.
-	importBinder         func(env *Environment, imp *ast.ImportStatement) ([]ImplementationSpec, []MethodSetSpec, []Diagnostic)
+	importBinder         blockImportBinder
 	boundMethodReceiver  Type // lookupMethod took the method from a where clause for this type
 	constraintProofs     map[string]*constraintProof
 	constraintProofStack []string

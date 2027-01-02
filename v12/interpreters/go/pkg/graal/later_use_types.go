@@ -84,7 +84,7 @@ func useCheckedLaterUse(result typechecker.CheckResult) func() {
 // declaration first needs a later-use fact, unless facts are already present.
 // Source compiled at run time uses only the facts about type parameters, and
 // those about number literals where the compiler cannot look ahead itself.
-func checkLaterUseOnDemand(path string, searchPaths []driver.SearchPath, runtimeSource bool) func() {
+func checkLaterUseOnDemand(path string, unit *ast.Module, searchPaths []driver.SearchPath, runtimeSource bool) func() {
 	previous := checkedLaterUse
 	if previous.table != nil || previous.load != nil || previous.bound != nil || previous.loadBound != nil {
 		return func() {}
@@ -95,14 +95,17 @@ func checkLaterUseOnDemand(path string, searchPaths []driver.SearchPath, runtime
 			return typechecker.CheckResult{}, err
 		}
 		defer loader.Close()
-		program, err := loadProgram(loader, path, compilerLoadOptions())
-		if err != nil {
-			return typechecker.CheckResult{}, err
+		load := func(kept []*driver.Module) (*driver.Program, error) {
+			options := compilerLoadOptions()
+			options.Kept = kept
+			return loadProgram(loader, path, options)
 		}
-		checker := typechecker.NewProgramChecker()
-		checker.EvaluatesEntry = plainEvaluation
-		result, err := checker.Check(program)
-		if err == nil && runtimeSource {
+		if !runtimeSource {
+			_, result, err := checkWhole(load)
+			return result, err
+		}
+		program, result, err := checkUnit(load, unit)
+		if err == nil {
 			keepLibraryFacts(program, result)
 		}
 		return result, err

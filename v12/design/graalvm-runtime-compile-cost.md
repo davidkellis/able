@@ -46,6 +46,17 @@ Every new global variable of the compiler must be in `compilerState`, or have a
 reason in `TestCompilerStateIsListed`. One that belongs to a unit must be in
 `unitInputs`.
 
+**The checked packages** (`kept_check.go`). The compiler asks the type checker
+where it finds no type itself, for example for a product of a method's result,
+so almost every package with an implementation asks. The answer needs the types
+of all imports. The server keeps the checker as it is after these, also with an
+image, and checks the unit alone from there (`typechecker.ImportedCheck`). Three
+are kept, about 50 MB for a program that uses one. The checker asks its program through functions. A function type that
+has no state says so (`StatelessFunction`); any other function makes the image
+fail, and then the whole program is checked each time, which
+`ABLE_GRAAL_REUSE_DEBUG=1` reports. The first question of a program still costs
+the check of its imports once.
+
 An evaluation can need several attempts, when a part of it is found to fail
 (`dynamic_evaluation_failures.go`). Each begins with the state after the
 library.
@@ -74,6 +85,14 @@ comes to another shape for one that it calls is compiled as a `def` is. That
 happens after a piece that declares a function and uses it:
 `fn same() { { x => x } }; same()(1)`. There the use in the piece decided.
 
+**What an interface of the program costs.** A value without a static type that
+becomes such an interface is compared with the types that are known. Asking
+whether a type implements the interface applies every implementation that fits.
+`cannotImplement` (`dynamic_interface_open.go`) first excludes the types that no
+implementation could give it: those of the library do not know an interface of
+the program. And a class that only compares with library types
+(`InterfaceMiss_`) does not bring them into the jar.
+
 ## What is left
 
 - The first `def` lowers the library (about 0.25 s of processor time) and takes
@@ -86,3 +105,17 @@ happens after a piece that declares a function and uses it:
 - The first use of a library type with new type arguments can compile many
   methods: up to a second for a map of arrays of unknown elements.
 - A package without a library import is compiled whole, in 20 to 40 ms.
+
+## Known defects in loaded code
+
+Each was seen with `p := dyn.def_package("d")!!`, `p.def("import able.std\n...")`
+and `p.eval(...)`. They concern untyped functions and literals, not the speed.
+
+| Loaded | Evaluated | What happens |
+| --- | --- | --- |
+| `fn twice(f) { { x => f(f(x)) } }` | ``twice({ n => `<${n}>` })(3)`` | "open value does not match String"; `<<3>>` is right |
+| the same | `[1, 2].map(twice({ n => n + 1 }))` | "argument does not match J"; `[3, 4]` is right |
+| `fn make() { { x, y => x + y } }` | `[1, 2].map(make()(1))` | "cannot infer type argument B of this call to map"; `[2, 3]` is right |
+| `fn list() { [{ x => x * 2 }] }` | `list().map { f => f(2) }.sum()` | "argument does not match Lable/prog/Fn1_FieldValue_FieldValue;", which also names an internal class; 4 is right |
+| `fn curry() { { a => { b => a + b } } }` | nothing | the `def` fails with "this function is not lowered yet" |
+| `fn part(a, b) { a + b }` and `half := part(1)` | nothing | the `def` fails with "function part expects 2 arguments" |

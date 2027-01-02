@@ -40,7 +40,7 @@ func useLibraryFacts(program *driver.Program) {
 
 func keepLibraryFacts(program *driver.Program, result typechecker.CheckResult) {
 	source := librarySources(program)
-	if source == "" {
+	if source == "" || source == keptLibraryFacts.source {
 		return
 	}
 	facts := &libraryFacts{files: map[string]bool{}}
