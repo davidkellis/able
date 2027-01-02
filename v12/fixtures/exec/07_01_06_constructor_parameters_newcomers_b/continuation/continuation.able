@@ -1,0 +1,16 @@
+## Continuations and a monad-generic loop
+import able.std
+interface Monad A for M _ { fn pure(value: A) -> M A  fn bind<B>(self: M A, f: A -> M B) -> M B }
+struct Cont R A { run: (A -> R) -> R }
+impl Monad A for Cont R {
+  fn pure(value: A) -> Cont R A { Cont { run: { k => k(value) } } }
+  fn bind<B>(self: Cont R A, f: A -> Cont R B) -> Cont R B { Cont { run: { k => (self.run)({ a => (f(a).run)(k) }) } } }
+}
+fn call_cc(f: (A -> Cont R B) -> Cont R A) -> Cont R A { Cont { run: { k => (f({ a => Cont { run: { _ => k(a) } } }).run)(k) } } }
+fn until(n: i32, step: i32 -> M i32) -> M i32 where M: Monad { if n >= 100 { M.pure(n) } else { step(n).bind { m => until(m, step) } } }
+impl Monad A for Array { fn pure(value: A) -> Array A { [value] }  fn bind<B>(self: Array A, f: A -> Array B) -> Array B { self.flat_map(f) } }
+fn run() -> void {
+  doubled: Cont String i32 := until(3) { n => Cont.pure(n * 2) }
+  print((doubled.run)({ n => `done ${n}` }))
+  print(until(40) { n => [n * 2, n + 70] })
+}

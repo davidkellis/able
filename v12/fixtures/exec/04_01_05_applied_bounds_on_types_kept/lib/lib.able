@@ -1,0 +1,15 @@
+import able.std
+interface Label for T { fn label(self: Self) -> String }
+impl Label for Array i32 { fn label(self: Self) -> String { "lib ints" } }
+struct Shelf T where Array T: Label { items: Array T }
+methods Shelf T {
+  fn show(self: Self) -> String { self.items.label() }
+  fn new(items: Array T) -> Shelf T { Shelf { items } }
+}
+struct Free T { items: Array T }
+methods Free T where Array T: Label { fn show(self: Self) -> String { self.items.label() } }
+impl Label for Free T where Array T: Label { fn label(self: Free T) -> String { `free ${self.items.label()}` } }
+fn outside(s: Shelf T) -> String { s.show() }
+fn lab(x: T) -> String where T: Label { x.label() }
+impl Label for Shelf T { fn label(self: Shelf T) -> String { `shelf of ${self.items.label()}` } }
+fn through_interface(x: Label) -> String { x.label() }

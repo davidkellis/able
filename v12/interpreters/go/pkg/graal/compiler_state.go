@@ -59,7 +59,7 @@ func init() {
 		&sourceDirectory, &scopedProgram, &incomingScopedProgram, &scopedCallsNeeded, &semanticProjectionClasses,
 		&compoundOperands, &sourceSites, &partSites, &packageReach, &placeholderFree, &siteNodes, &sourceSiteIDs, &sourceOrigins, &libraryOrigins, &libraryOriginFiles, &inlineSourceOrigins, &specViews,
 		&callingLambdas, &testAudit, &compilerIncludeTests, &definitionValues, &definitionKinds, &definitionTypes,
-		&allUnions, &allStructs, &bodyEvidence, &captureBoundCache, &captureCombos, &captureRoutes, &implCaptureFns,
+		&allUnions, &allStructs, &bodyEvidence, &appliedBoundCache, &keptApplied, &captureBoundCache, &captureCombos, &captureRoutes, &implCaptureFns,
 		&pendingImplRoutes, &designationRegionOf, &releaseRootOnce, &releaseRoot, &releaseRootError,
 		&releaseDeclarationPaths, &closedJar, &nativeImage, &expansionVerdicts, &smallBodies, &replacedIn, &replaceCalls, &replacementScopes,
 		&carrySources, &carried, &compilingUnit, &dynamicUnitPackage,

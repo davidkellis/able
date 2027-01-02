@@ -10,6 +10,16 @@ import (
 // implementation supplies. The expected type completes a qualifier without
 // arguments where the call's arguments convert to it, and they do otherwise.
 func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, typeArgs []ast.TypeExpression, at ast.Node) (*fnSig, bool, error) {
+	if owner := g.subst[typeName]; owner.kind == kindConstructor {
+		owners := g.constructorStaticOwner(owner.constructor, name, args)
+		for i := range owners {
+			sig, found, err := g.staticImplementation(typeName, &owners[i], name, args, typeArgs, at)
+			if i == len(owners)-1 || found && err == nil && g.callableArgumentsMatch(sig.params, args) {
+				return sig, found, err
+			}
+		}
+		return nil, false, nil
+	}
 	if _, err := g.typeOf(ast.Ty(typeName)); err == nil {
 		return g.staticImplementation(typeName, nil, name, args, typeArgs, at)
 	}
@@ -24,6 +34,9 @@ func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, 
 		return sig, found, err
 	}
 	if self, ok := g.argumentStaticOwner(typeName, name, args); ok {
+		return g.staticImplementation(typeName, &self, name, args, typeArgs, at)
+	}
+	if self, ok := g.checkedStaticOwner(at); ok {
 		return g.staticImplementation(typeName, &self, name, args, typeArgs, at)
 	}
 	return g.staticImplementation(typeName, nil, name, args, typeArgs, at)
@@ -188,6 +201,23 @@ func (g *gen) constructorStaticTarget(typeName string, typ valType, layout *stru
 // hintedStaticOwner completes a generic qualifier written without arguments
 // from the expected type: in `p: Pair i32 String := Pair.default()`, `Pair` is
 // `Pair i32 String`.
+// checkedStaticOwner is the type that the checker found for a static call with
+// only the name of a type, where the context here gives a part of it.
+func (g *gen) checkedStaticOwner(at ast.Node) (valType, bool) {
+	member, ok := at.(*ast.MemberAccessExpression)
+	if !ok {
+		return valType{}, false
+	}
+	owner, ok := member.Object.(*ast.Identifier)
+	if !ok || owner == nil {
+		return valType{}, false
+	}
+	if typ, ok := g.laterUseContext(owner); ok {
+		return typ, true
+	}
+	return g.loadedLaterUse(owner)
+}
+
 func (g *gen) hintedStaticOwner(owner string) (valType, bool) {
 	if !g.hinted {
 		return valType{}, false

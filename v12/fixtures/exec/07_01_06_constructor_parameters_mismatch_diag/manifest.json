@@ -1,0 +1,27 @@
+{
+  "description": "what matches no constructor parameter, bounds that a constructor lacks, and bodies that use more than the bounds say",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:12:46 typechecker: function 'wrong' body returns F String, expected F i32",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:13:32 typechecker: cannot access member 'fmap' on type F i32: no bound of F has it",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:14:47 typechecker: function 'wrong3' body returns Array i32, expected F i32",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:15:33 typechecker: fn add_one constraint on F is not satisfied: G does not implement Functor",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:18:59 typechecker: ambiguous method 'fmap' on type parameter F: Functor and Count declare it; write `Functor.fmap(x, ...)` or `Count.fmap(x, ...)` (spec 10.3.3)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:21:11 typechecker: argument 1 has type i32, expected F i32: i32 has no open place for `F i32` (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:22:3 typechecker: fn add_one constraint on F is not satisfied: Some does not implement Functor",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:24:11 typechecker: argument 1 has type ?i32, expected F i32: F stands for a type with a name, such as Array (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:25:11 typechecker: argument 1 has type Array String, expected Array i32",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:29:3 typechecker: fn look constraint on F is not satisfied: Array does not implement Keyed String",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:30:13 typechecker: type parameter F inferred as Array but argument 2 has type Box",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:30:13 typechecker: argument 2 has type Box i32, expected Array i32",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:34:16 typechecker: type parameter F inferred as Box but argument 1 has type Array",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:34:16 typechecker: argument 1 has type Array i32, expected Box i32",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:39:35 typechecker: Twice (Functor for Array) is not used by this call",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:40:3 typechecker: a value of type Array i32 can never have type String (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:27:3 typechecker: fn add_one constraint on F is not satisfied: HashMap String does not implement Functor",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:38:3 typechecker: fn add_one constraint on F is not satisfied: Range does not implement Functor",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:35:11 typechecker: HashMap has 2 open places, and the type parameter stands for a type with 1 open place (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_mismatch_diag/main.able:36:11 typechecker: i32 has 0 open places, and the type parameter stands for a type with 1 open place (spec 7.1.6)"
+    ]
+  }
+}

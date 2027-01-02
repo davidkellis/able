@@ -1,0 +1,30 @@
+## Foldable: size, to_array, sum for any container
+import able.std
+interface Foldable A for T _ { fn fold_right<B>(self: T A, start: B, f: (A, B) -> B) -> B }
+struct Leaf
+struct Node T { left: Tree T, value: T, right: Tree T }
+union Tree T = Leaf | Node T
+impl Foldable A for Tree {
+  fn fold_right<B>(self: Tree A, start: B, f: (A, B) -> B) -> B {
+    self match { case Leaf => start, case n: Node A => n.left.fold_right(f(n.value, n.right.fold_right(start, f)), f) }
+  }
+}
+impl Foldable A for Array { fn fold_right<B>(self: Array A, start: B, f: (A, B) -> B) -> B { acc := start; for i in (0...self.len()) { acc = f(self[self.len() - 1 - i]!!, acc) }; acc } }
+fn insert<T: Ord>(tree: Tree T, value: T) -> Tree T {
+  tree match {
+    case Leaf => Node { left: Leaf, value, right: Leaf },
+    case n: Node T => if value < n.value { Node { left: insert(n.left, value), value: n.value, right: n.right } } else { Node { left: n.left, value: n.value, right: insert(n.right, value) } }
+  }
+}
+fn size(t: T A) -> i64 where T: Foldable { t.fold_right(0_i64) { _, n => n + 1 } }
+fn elements(t: T A) -> Array A where T: Foldable { xs: Array A := t.fold_right([]) { x, xs => xs.push(x); xs }; xs.reverse(); xs }
+fn biggest(t: T A) -> ?A where T: Foldable, A: Ord { t.fold_right(nil) { x, best: ?A => best match { case nil => x, case b: A => if b > x { b } else { x } } } }
+fn run() -> void {
+  tree: Tree i32 := Leaf
+  for x in [5, 2, 8, 1] { tree = insert(tree, x) }
+  print(elements(tree))
+  print(size(tree))
+  print(size(["a", "b"]))
+  print(biggest(tree))
+  print(biggest(["a", "c", "b"]))
+}

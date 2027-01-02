@@ -228,6 +228,7 @@ func (c *Checker) checkFunctionBodyWithSignature(env, bodyEnv *Environment, def 
 		}
 	}
 
+	c.noteConstructorNeeds(def, fnType.TypeParams)
 	return diags
 }
 

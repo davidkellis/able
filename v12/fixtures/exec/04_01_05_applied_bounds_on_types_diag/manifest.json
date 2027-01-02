@@ -1,0 +1,15 @@
+{
+  "description": "an unmet bound on a type made with a parameter of a struct, a methods block or an implementation",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/04_01_05_applied_bounds_on_types_diag/main.able:11:31 typechecker: type 'Array T' has no member 'label'",
+      "typechecker: v12/fixtures/exec/04_01_05_applied_bounds_on_types_diag/main.able:13:3 typechecker: struct Box constraint on Array T is not satisfied: Array String does not implement Label",
+      "typechecker: v12/fixtures/exec/04_01_05_applied_bounds_on_types_diag/main.able:14:10 typechecker: struct Box constraint on Array T is not satisfied: Array f64 does not implement Label",
+      "typechecker: v12/fixtures/exec/04_01_05_applied_bounds_on_types_diag/main.able:14:17 typechecker: struct Box constraint on Array T is not satisfied: Array f64 does not implement Label",
+      "typechecker: v12/fixtures/exec/04_01_05_applied_bounds_on_types_diag/main.able:18:3 typechecker: Free String does not implement Label here: impl Label for Free String: Array String does not implement Label",
+      "typechecker: v12/fixtures/exec/04_01_05_applied_bounds_on_types_diag/main.able:15:25 typechecker: methods for Free T constraint on Array T is not satisfied: Array String does not implement Label",
+      "typechecker: v12/fixtures/exec/04_01_05_applied_bounds_on_types_diag/main.able:17:3 typechecker: fn lab constraint on T is not satisfied: Free String does not implement Label: impl Label for Free String: Array String does not implement Label",
+      "typechecker: v12/fixtures/exec/04_01_05_applied_bounds_on_types_diag/main.able:19:8 typechecker: methods for Free T constraint on Array T is not satisfied: Array String does not implement Label"
+    ]
+  }
+}

@@ -156,7 +156,7 @@ func (c *Checker) functionArgumentExpectedType(fn FunctionType, call *ast.Functi
 			if i >= len(sourceParams) || typeArg == nil || sourceParams[i].Name == "" {
 				continue
 			}
-			if resolved := c.resolveCallTypeArgument(typeArg); resolved != nil {
+			if resolved := c.resolveCallTypeArgument(typeArg, sourceParams[i].Places); resolved != nil {
 				subst[sourceParams[i].Name] = resolved
 			}
 		}

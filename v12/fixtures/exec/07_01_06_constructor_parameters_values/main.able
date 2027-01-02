@@ -1,0 +1,36 @@
+import able.std
+## the interface method, whatever else the constructor has
+interface Mapper A for F _ { fn map<B>(self: F A, f: A -> B) -> F B  fn len(self: F A) -> i64 }
+impl Mapper A for Array { fn map<B>(self: Array A, f: A -> B) -> Array B { [f(self[0]!!), f(self[0]!!)] } fn len(self: Array A) -> i64 { 77 } }
+fn dub(x: F i32) -> i64 where F: Mapper { print(x.len()); x.map { n => n + 1 }.len() }
+fn lab(x: F i32) -> String { x.describe() }
+fn describe(x: T) -> String { "free" }
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+fn add_one(x: F i32) -> F i32 where F: Functor { x.fmap { n => n + 1 } }
+fn twice(x: F (F i32)) -> F (F i32) where F: Functor { x.fmap { y => add_one(y) } }
+fn inner(x: F (Array i32)) -> F i64 where F: Functor { x.fmap { y => y.len() } }
+fn pairs(x: F A, f: A -> B) -> F (Pr A B) where F: Functor { x.fmap { a => Pr { a, b: f(a) } } }
+struct Pr A B { a: A, b: B }
+struct Holder T { items: Array T }
+fn hold(x: F A) -> Holder (F A) where F: Functor { Holder { items: [x] } }
+fn local(x: F A) -> i64 where F: Functor {
+  ys: Array (F A) := [x]
+  g := { z: F A => z.fmap { _ => 1 } }
+  h := g(x)
+  ys.len()
+}
+fn opt(x: ?(F i32)) -> ?(F i32) where F: Functor { x match { case nil => nil, case y => add_one(y) } }
+fn vararg(f: F i32 -> F String, x: F i32) -> F String { f(x) }
+fn main() -> void {
+  print(twice([[1], [2]]))
+  print(inner([[1], [2, 3]]))
+  print(pairs([1, 2], { n => `${n}` }).map { p => p.b })
+  print(hold(["a"]).items)
+  print(local(["a"]))
+  print(opt([1]))
+  print(vararg({ xs => xs.map { x => `${x}` } }, [1]))
+  print([1, 2] |> add_one |> add_one)
+  print(dub([1, 2, 3]))
+  print(lab([1]))
+}

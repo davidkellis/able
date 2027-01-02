@@ -90,11 +90,13 @@ type Checker struct {
 	openValues                 []ast.Expression                   // open_values.go
 	// laterUseTypes maps a pending declaration's name to the type a later
 	// use determined for it (spec §5.1.2), for compilers lowering the source.
-	laterUseTypes  InferenceMap
-	declaredCall   *ast.FunctionCall // later_use_using.go
-	callUsingLater *deferredUsing
-	importsMissing bool                   // open_call_parameters.go
-	importedName   func(name string) bool // with importsMissing
+	laterUseTypes InferenceMap
+	// openStaticOwners are the names that noteStaticOwner waits for.
+	openStaticOwners map[*ast.Identifier]bool
+	declaredCall     *ast.FunctionCall // later_use_using.go
+	callUsingLater   *deferredUsing
+	importsMissing   bool                   // open_call_parameters.go
+	importedName     func(name string) bool // with importsMissing
 	// boundReceivers says which bounds supply members of type parameters.
 	boundReceivers     BoundReceiverMap
 	literalTypes       LiteralTypeMap                       // binding_types.go
@@ -287,6 +289,7 @@ func (c *Checker) checkModuleOnce(module *ast.Module) ([]Diagnostic, error) {
 	// Reset inference map between runs.
 	c.infer = make(InferenceMap)
 	c.laterUseTypes = make(InferenceMap)
+	c.openStaticOwners = nil
 	c.boundReceivers = make(BoundReceiverMap)
 	c.literalTypes = make(LiteralTypeMap)
 	c.wideLiterals = false
@@ -437,6 +440,7 @@ func (c *Checker) checkModuleOnce(module *ast.Module) ([]Diagnostic, error) {
 	}
 	diagnostics = append(diagnostics, c.defaultLiteralMisfits(module, diagnostics)...)
 	diagnostics = append(diagnostics, c.unknownBounds(module, diagnostics)...)
+	diagnostics = append(diagnostics, c.constructorMisuse(module)...)
 	diagnostics = append(diagnostics, c.undecidedOverloads(module, diagnostics)...)
 	diagnostics = append(diagnostics, c.emptyIterators(diagnostics)...)
 	diagnostics = append(diagnostics, methodParameterTypes(module)...)

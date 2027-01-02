@@ -55,6 +55,7 @@ type GenericParamSpec struct {
 	Constraints     []Type
 	ConstraintNodes []ast.TypeExpression
 	IsInferred      bool
+	Places          int // open places of a constructor parameter, constructor_parameters.go
 }
 
 // WhereConstraintSpec records a where-clause constraint (e.g. `where T: Display`).
@@ -63,6 +64,7 @@ type WhereConstraintSpec struct {
 	Subject         Type
 	Constraints     []Type
 	ConstraintNodes []ast.TypeExpression
+	places          int // of a constructor parameter that is the subject
 }
 
 type StructType struct {
@@ -310,6 +312,8 @@ type ConstraintObligation struct {
 	open []string
 	// arguments are the call's type arguments, for a message: "..." where open.
 	arguments []string
+	// places marks a bound on a constructor parameter: Subject is a constructor.
+	places int
 	// undetermined marks an obligation of a call that does not fix the type
 	// parameter it is about.
 	undetermined bool

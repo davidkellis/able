@@ -69,31 +69,29 @@ func TestTypeConstructorAliasDeclarationRemainsValid(t *testing.T) {
 	}
 }
 
-func TestOrdinaryGenericParameterCannotBeAppliedAsConstructor(t *testing.T) {
-	def := ast.Fn(
-		"keep",
-		[]*ast.FunctionParameter{
-			ast.Param("value", ast.Gen(ast.Ty("F"), ast.Ty("T"))),
-		},
-		[]ast.Statement{ast.ID("value")},
-		ast.Gen(ast.Ty("F"), ast.Ty("T")),
-		[]*ast.GenericParameter{ast.GenericParam("F"), ast.GenericParam("T")},
-		nil,
-		false,
-		false,
-	)
-
-	checker := New()
-	diags, err := checker.CheckModule(ast.Mod([]ast.Statement{def}, nil, nil))
-	if err != nil {
-		t.Fatalf("CheckModule returned error: %v", err)
+func TestAppliedFunctionParameterIsAConstructorParameter(t *testing.T) {
+	keep := func(params ...*ast.GenericParameter) *ast.FunctionDefinition {
+		return ast.Fn("keep", []*ast.FunctionParameter{ast.Param("value", ast.Gen(ast.Ty("F"), ast.Ty("T")))},
+			[]ast.Statement{ast.ID("value")}, ast.Gen(ast.Ty("F"), ast.Ty("T")), params, nil, false, false)
 	}
-	for _, diag := range diags {
-		if strings.Contains(diag.Message, "ordinary generic parameters cannot be applied as type constructors") {
-			return
+	for _, def := range []*ast.FunctionDefinition{keep(ast.GenericParam("F"), ast.GenericParam("T")), keep()} {
+		diags, err := New().CheckModule(ast.Mod([]ast.Statement{def}, nil, nil))
+		if err != nil || len(diags) != 0 {
+			t.Fatalf("CheckModule: %v, %v", diags, err)
+		}
+		if f := def.GenericParams[0]; f.Name.Name != "F" || f.Places != 1 || def.GenericParams[1].Places != 0 {
+			t.Fatalf("want F with one open place and T with none, got %s", ast.FunctionLabel(def))
 		}
 	}
-	t.Fatalf("expected ordinary higher-kinded parameter diagnostic, got %v", diags)
+}
+
+func TestStructParameterCannotBeApplied(t *testing.T) {
+	field := ast.NewStructFieldDefinition(ast.Gen(ast.Ty("F"), ast.Ty("i32")), ast.ID("value"))
+	def := ast.StructDef("Wrap", []*ast.StructFieldDefinition{field}, ast.StructKindNamed, []*ast.GenericParameter{ast.GenericParam("F")}, nil, false)
+	diags, err := New().CheckModule(ast.Mod([]ast.Statement{def}, nil, nil))
+	if err != nil || len(diags) != 1 || !strings.Contains(diags[0].Message, "F is an ordinary type parameter here and cannot be applied") {
+		t.Fatalf("want one diagnostic for F, got %v, %v", diags, err)
+	}
 }
 
 func assertUnboundValueTypeDiagnostic(t *testing.T, diags []Diagnostic) {

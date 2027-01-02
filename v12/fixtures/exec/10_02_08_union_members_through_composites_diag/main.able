@@ -1,0 +1,21 @@
+import able.std
+interface Eqq E for T { fn eqq(self: Self) -> E }
+interface One E for T : Eqq E { fn one(self: Self) -> i32 }
+interface Two E for T : Eqq E { fn two(self: Self) -> i32 }
+interface Name for T { fn eqq(self: Self) -> String }
+interface Named for T = Name
+struct A {}
+struct B {}
+struct C {}
+union U = A | B
+union V = A | C
+impl One i32 for A { fn eqq(self: Self) -> i32 { 1 } fn one(self: Self) -> i32 { 1 } }
+impl Two String for B { fn eqq(self: Self) -> String { "b" } fn two(self: Self) -> i32 { 2 } }
+impl Two i32 for C { fn eqq(self: Self) -> i32 { 3 } fn two(self: Self) -> i32 { 2 } }
+fn main() -> void {
+  u: U := A {}
+  print(u.eqq())
+  v: V := C {}
+  print(v.one())
+  x: String := v.eqq()
+}

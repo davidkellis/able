@@ -1,0 +1,21 @@
+## Reader and a generic replicate / for_each
+import able.std
+interface Monad A for M _ { fn pure(value: A) -> M A  fn bind<B>(self: M A, f: A -> M B) -> M B }
+struct Reader R A { run: R -> A }
+impl Monad A for Reader R {
+  fn pure(value: A) -> Reader R A { Reader { run: { _ => value } } }
+  fn bind<B>(self: Reader R A, f: A -> Reader R B) -> Reader R B { Reader { run: { r => (f((self.run)(r)).run)(r) } } }
+}
+impl Monad A for Array { fn pure(value: A) -> Array A { [value] }  fn bind<B>(self: Array A, f: A -> Array B) -> Array B { self.flat_map(f) } }
+struct Config { name: String, depth: i32 }
+fn asks(f: R -> A) -> Reader R A { Reader { run: f } }
+fn replicate_m(n: i32, action: M A) -> M (Array A) where M: Monad {
+  if n == 0 { M.pure([]) } else { action.bind { x => replicate_m(n - 1, action).bind { xs => M.pure([x].concat(xs)) } } }
+}
+fn lift(f: A -> B) -> (M A -> M B) where M: Monad { { m => m.bind { a => M.pure(f(a)) } } }
+fn run() -> void {
+  banner := asks({ c: Config => c.name }).bind { n => asks({ c: Config => c.depth }).bind { d => Reader.pure(`${n}:${d}`) } }
+  print((banner.run)(Config { name: "x", depth: 3 }))
+  print((replicate_m(2, banner).run)(Config { name: "y", depth: 1 }))
+  print(replicate_m(2, [0, 1]))
+}

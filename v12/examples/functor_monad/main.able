@@ -4,4 +4,5 @@ fn main() -> void {
   list_examples()
   reader_writer_state_examples()
   io_examples()
+  generic_examples()
 }

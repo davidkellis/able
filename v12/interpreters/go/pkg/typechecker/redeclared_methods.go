@@ -42,10 +42,29 @@ type baseMethod struct {
 	args     []Type
 	method   FunctionType
 	required bool
+	// constructor stands for the base's own name of it (`M` in `for M _`).
+	constructor Type
+}
+
+// patternConstructorName is the name an interface gives the constructor it is
+// for: `F` in `interface Functor A for F _`.
+func patternConstructorName(iface InterfaceType) string {
+	pattern, ok := iface.SelfTypePattern.(*ast.GenericTypeExpression)
+	if !ok || interfaceConstructorArity(iface) == 0 {
+		return ""
+	}
+	if name, ok := pattern.Base.(*ast.SimpleTypeExpression); ok && name.Name != nil {
+		return name.Name.Name
+	}
+	return ""
 }
 
 func baseMethodsNamed(iface InterfaceType, subst map[string]Type, name string) []baseMethod {
 	var methods []baseMethod
+	constructor := subst[appliedSelfConstructorSubstitution]
+	if own := patternConstructorName(iface); constructor == nil && own != "" {
+		constructor = TypeParameterType{ParameterName: own}
+	}
 	for _, base := range iface.Bases {
 		base = substituteType(base, subst)
 		decl, args, ok := resolveInterfaceDecl(base, nil)
@@ -57,10 +76,13 @@ func baseMethodsNamed(iface InterfaceType, subst map[string]Type, name string) [
 			continue
 		}
 		inner := interfaceBaseSubstitution(decl, args, subst["Self"])
-		if constructor, ok := subst[appliedSelfConstructorSubstitution]; ok {
+		if constructor != nil {
 			inner[appliedSelfConstructorSubstitution] = constructor
+			if name := patternConstructorName(decl); name != "" {
+				inner[name] = constructor
+			}
 		}
-		methods = append(methods, baseMethod{base: base, iface: decl, args: args, method: substituteFunctionScope(method, inner), required: !decl.DefaultMethods[name]})
+		methods = append(methods, baseMethod{base: base, iface: decl, args: args, method: substituteFunctionScope(method, inner), required: !decl.DefaultMethods[name], constructor: constructor})
 	}
 	return methods
 }
@@ -88,6 +110,9 @@ func (c *Checker) baseWithoutMethod(spec ImplementationSpec, iface InterfaceType
 			return shadow.SourceName(base.iface.InterfaceName), true
 		}
 		inner := interfaceBaseSubstitution(base.iface, base.args, subst["Self"])
+		if base.constructor != nil {
+			inner[appliedSelfConstructorSubstitution] = base.constructor
+		}
 		if missing, found := c.baseWithoutMethod(spec, base.iface, inner, name, base.method); found {
 			return missing, true
 		}
@@ -162,9 +187,17 @@ func declaresAnew(iface InterfaceType, base, name string) bool {
 }
 
 func replacesBaseMethod(iface InterfaceType, method FunctionType, base, name string) bool {
-	for _, inherited := range baseMethodsNamed(iface, map[string]Type{"Self": TypeParameterType{ParameterName: "Self"}}, name) {
+	return replacesInheritedMethod(iface, method, base, name, nil)
+}
+
+func replacesInheritedMethod(iface InterfaceType, method FunctionType, base, name string, constructor Type) bool {
+	subst := map[string]Type{"Self": TypeParameterType{ParameterName: "Self"}}
+	if constructor != nil {
+		subst[appliedSelfConstructorSubstitution] = constructor
+	}
+	for _, inherited := range baseMethodsNamed(iface, subst, name) {
 		if inherited.iface.InterfaceName == base && !sameSignature(method, inherited.method) ||
-			replacesBaseMethod(inherited.iface, method, base, name) {
+			replacesInheritedMethod(inherited.iface, method, base, name, inherited.constructor) {
 			return true
 		}
 	}

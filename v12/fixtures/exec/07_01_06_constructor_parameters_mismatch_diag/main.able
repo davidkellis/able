@@ -1,0 +1,42 @@
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+interface Keyed K A for F _ { fn at_key(self: F A, key: K) -> ?A }
+struct Box T { value: T }
+struct Leaf
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+impl Functor A for Box { fn fmap<B>(self: Box A, f: A -> B) -> Box B { Box { value: f(self.value) } } }
+impl Keyed K V for HashMap K where K: Hash + Eq { fn at_key(self: HashMap K V, key: K) -> ?V { self.get(key) } }
+fn add_one(x: F i32) -> F i32 where F: Functor { x.fmap { n => n + 1 } }
+fn join<F _>(a: F i32, b: F i32) -> i32 { 3 }
+fn look(x: F i32) -> ?i32 where F: Keyed String { x.at_key("a") }
+fn wrong(x: F i32) -> F i32 where F: Functor { x.fmap { n => "a" } }
+fn wrong2(x: F i32) -> F i32 { x.fmap { n => n } }
+fn wrong3(x: F i32) -> F i32 where F: Functor { [1] }
+fn through(x: G i32) -> G i32 { add_one(x) }
+fn through2(x: G i32) -> G i32 where G: Functor { add_one(x) }
+interface Count A for F _ { fn fmap(self: F A) -> i64 }
+fn two_bounds(x: F i32) -> i64 where F: Functor + Count { x.fmap() }
+Twice = impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f).concat(self.map(f)) } }
+fn main() -> void {
+  add_one(5)
+  add_one(Some { v: 1 })
+  maybe: ?i32 := 3
+  add_one(maybe)
+  add_one(["a"])
+  m: HashMap String i32 := HashMap.new()
+  add_one(m)
+  look(m)
+  look([1])
+  join([1], Box { value: 1 })
+  join([1], [2])
+  join(m, m)
+  add_one<Array>([1])
+  add_one<Box>([1])
+  add_one<HashMap>([1])
+  add_one<i32>([1])
+  look<HashMap String>(m)
+  add_one(1..3)
+  add_one(Box { value: 1 }) using Twice
+  s: String := add_one([1])
+}
+struct Some T { v: T }

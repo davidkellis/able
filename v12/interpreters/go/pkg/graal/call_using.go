@@ -99,6 +99,13 @@ func bindCallDictionaries(tmpl *fnSig, explicit []ast.TypeExpression, argTypes [
 	if tmpl.home != nil {
 		tmpl.home.types.activate()
 	}
+	constructors := &constructorCall{
+		params: tmpl.fn.GenericParams, signature: ast.SignatureTypes(tmpl.fn.Params, tmpl.fn.ReturnType), structs: structs, ifaces: ifaces,
+		caller: callerGlobals, site: activeGlobals, evidence: callerEvidence, selections: selections, designateType: designate,
+	}
+	if err := constructors.scopeConstructors(bound); err != nil {
+		return nil, err
+	}
 	if err := proveAppliedWhere(tmpl.fn.WhereClause, bound, structs, ifaces, callerGlobals, callerEvidence, selections); err != nil {
 		return nil, err
 	}

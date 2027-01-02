@@ -1,0 +1,31 @@
+## Traverse with validation-like and option-like effects
+import able.std
+interface Applicative A for F _ {
+  fn pure(value: A) -> F A
+  fn map2<B, C>(self: F A, other: F B, f: (A, B) -> C) -> F C
+}
+struct None
+struct Some T { value: T }
+union Opt T = None | Some T
+impl Applicative A for Opt {
+  fn pure(value: A) -> Opt A { Some { value } }
+  fn map2<B, C>(self: Opt A, other: Opt B, f: (A, B) -> C) -> Opt C {
+    self match { case None => None, case a: Some A => other match { case None => None, case b: Some B => Some { value: f(a.value, b.value) } } }
+  }
+}
+impl Applicative A for Array {
+  fn pure(value: A) -> Array A { [value] }
+  fn map2<B, C>(self: Array A, other: Array B, f: (A, B) -> C) -> Array C { self.flat_map { a => other.map { b => f(a, b) } } }
+}
+fn traverse(xs: Array A, f: A -> F B) -> F (Array B) where F: Applicative {
+  xs.fold(F.pure([])) { acc, x => acc.map2(f(x)) { ys, y => ys.concat([y]) } }
+}
+fn sequence(xs: Array (F A)) -> F (Array A) where F: Applicative { traverse(xs) { x => x } }
+fn positive(n: i32) -> Opt i32 { if n > 0 { Some { value: n } } else { None } }
+fn show<T: Display>(o: Opt T) -> String { o match { case None => "none", case s: Some T => `some ${s.value}` } }
+fn run() -> void {
+  print(show(traverse([1, 2, 3], positive)))
+  print(show(traverse([1, -2, 3], positive)))
+  print(sequence([[1, 2], [3], [4, 5]]))
+  print(show(sequence([positive(4), positive(5)])))
+}

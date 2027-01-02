@@ -1,0 +1,14 @@
+{
+  "description": "methods with constructor parameters use the implementations that the caller's package sees",
+  "expect": {
+    "stdout": [
+      "[2, 3]",
+      "[2, 3]",
+      "4",
+      "4",
+      "5",
+      "[5]"
+    ],
+    "exit": 0
+  }
+}

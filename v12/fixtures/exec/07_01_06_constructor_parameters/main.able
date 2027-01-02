@@ -1,0 +1,55 @@
+import able.std
+interface Functor A for F _ {
+  fn fmap<B>(self: F A, f: A -> B) -> F B
+}
+struct Box T { value: T }
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+impl Functor A for Box   { fn fmap<B>(self: Box A, f: A -> B) -> Box B { Box { value: f(self.value) } } }
+
+fn add_one(x: F i32) -> F i32 where F: Functor { x.fmap { n => n + 1 } }
+fn add_two<F _: Functor>(x: F i32) -> F i32 { x.fmap { n => n + 2 } }
+fn add_three<F: Functor>(x: F i32) -> F i32 { x.fmap { n => n + 3 } }
+fn add_four<F _>(x: F i32) -> F i32 where F: Functor { x.fmap { n => n + 4 } }
+fn lengths(x: F String) -> F i64 where F: Functor { x.fmap { s => s.len_chars() } }
+
+interface Monad A for M _ : Functor A {
+  fn pure(value: A) -> M A
+  fn then<B>(self: M A, f: A -> M B) -> M B
+}
+impl Monad A for Array {
+  fn pure(value: A) -> Array A { [value] }
+  fn then<B>(self: Array A, f: A -> Array B) -> Array B { self.flat_map(f) }
+}
+fn sum_both(x: M i32, y: M i32) -> M i32 where M: Monad {
+  x.then { a => y.then { b => M.pure(a + b) } }
+}
+fn zero<M: Monad>(n: i32) -> M i32 { M.pure(n) }
+fn twice<M _: Monad, A>(x: M A) { x.then { a => x.then { b => M.pure([a, b]) } } }
+## the parameters before the open places belong to the bound
+interface Keyed K A for F _ { fn at_key(self: F A, key: K) -> ?A }
+impl Keyed K V for HashMap K where K: Hash + Eq { fn at_key(self: HashMap K V, key: K) -> ?V { self.get(key) } }
+fn look(x: F A, key: String) -> ?A where F: Keyed String { x.at_key(key) }
+## two open places
+interface Bifunctor A B for F _ _ { fn bimap<C, D>(self: F A B, f: A -> C, g: B -> D) -> F C D }
+struct Duo A B { a: A, b: B }
+impl Bifunctor A B for Duo { fn bimap<C, D>(self: Duo A B, f: A -> C, g: B -> D) -> Duo C D { Duo { a: f(self.a), b: g(self.b) } } }
+fn swap_sides(x: F i32 String) -> F String i64 where F: Bifunctor { x.bimap({ n => `${n}` }, { s => s.len_chars() }) }
+
+fn main() -> void {
+  print(add_one([1, 2, 3]))
+  print(add_two([1, 2, 3]))
+  print(add_three([1, 2, 3]))
+  print(add_four([1, 2, 3]))
+  print(add_one(Box { value: 5 }).value)
+  print(lengths(["a", "bcd"]))
+  print(sum_both([1, 2], [10, 20]))
+  z: Array i32 := zero(4)
+  print(z)
+  print(twice(["a", "b"]))
+  print(zero<Array>(7))
+  print(look(#{ "a": 1 }, "a"))
+  print(look(#{ "a": 1 }, "b") == nil)
+  d := swap_sides(Duo { a: 1, b: "two" })
+  print(d.a)
+  print(d.b)
+}

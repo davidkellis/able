@@ -17,10 +17,10 @@ func (c *Checker) unprovenParameterBounds(obligations []ConstraintObligation) []
 		if res.err != "" || interfaceExplicitParamCountFromType(res.iface) > 0 && len(res.args) == 0 {
 			continue
 		}
-		if c.parametersProve(ob.Subject, res.iface, res.args) {
+		if c.parametersProve(openApplication(ob.Subject, ob.places), res.iface, res.args) {
 			continue
 		}
-		detail := fmt.Sprintf("%s does not implement %s", formatType(ob.Subject), formatInterfaceApplication(res.iface, res.args))
+		detail := fmt.Sprintf("%s does not implement %s", formatType(ob.Subject), formatInterfaceApplication(res.iface, writtenBoundArguments(res.args, ob.places)))
 		diag := Diagnostic{
 			Message: fmt.Sprintf("typechecker: %s constraint on %s is not satisfied: %s", ob.Owner, ob.TypeParam, detail),
 			Node:    ob.Node,

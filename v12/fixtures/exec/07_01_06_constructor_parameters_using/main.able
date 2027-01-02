@@ -1,0 +1,23 @@
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+Twice = impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f).concat(self.map(f)) } }
+fn add_one(x: F i32) -> F i32 where F: Functor { x.fmap { n => n + 1 } }
+fn add_two(x: F i32) -> F i32 where F: Functor { add_one(x).fmap { n => n + 1 } }
+fn stays(x: F i32) -> F String where F: Functor { x.fmap({ n => n + 1 }).fmap { n => `<${n}>` } }
+fn show(x: F i32) -> String where F: Functor {
+  x.fmap { n => n }
+  do { using Twice
+    `${stays([1, 2])} ${[1, 2].fmap { n => n }} ${add_two([1])}`
+  }
+}
+fn main() -> void {
+  print(add_one([1, 2]))
+  print(add_one([1, 2]) using Twice)
+  print(add_two([1, 2]) using Twice)
+  print(stays([1,2]) using Twice)
+  print(show([1]))
+  y := add_one([1, 2]) using Twice
+  print(y.fmap { n => n })
+  print([1, 2].fmap { n => n + 1 })
+}

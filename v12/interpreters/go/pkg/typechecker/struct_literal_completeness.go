@@ -67,5 +67,22 @@ func (c *Checker) literalBoundDiagnostics(info StructType, args []Type, expr *as
 			})
 		}
 	}
+	if bounds := appliedStructBounds(info); len(bounds) != 0 && len(args) == len(info.TypeParams) {
+		subst := map[string]Type{}
+		for i, param := range info.TypeParams {
+			subst[param.Name] = argumentOrUnknown(args, i)
+		}
+		for _, use := range bounds {
+			subject := substituteType(use.written, subst)
+			if typeMentionsUnknown(subject) || typeHasTypeParameter(subject) {
+				continue
+			}
+			for _, constraint := range substituteTypes(use.constraints, subst) {
+				obligations = append(obligations, ConstraintObligation{
+					Owner: "struct " + use.owner, TypeParam: use.param, Constraint: constraint, Subject: subject, Node: expr,
+				})
+			}
+		}
+	}
 	return c.evaluateObligations(obligations)
 }

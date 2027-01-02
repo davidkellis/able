@@ -1,0 +1,32 @@
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+struct Box T { value: T }
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+impl Functor A for Box { fn fmap<B>(self: Box A, f: A -> B) -> Box B { Box { value: f(self.value) } } }
+Twice = impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f).concat(self.map(f)) } }
+## an interface for ordinary types
+interface Visitor for T {
+  fn name(self: Self) -> String
+  fn visit<F _>(self: Self, x: F i32) -> F String where F: Functor { x.fmap { n => `${self.name()}${n}` } }
+  fn both(self: Self, x: F A, y: F A) -> Array (F A) where F: Functor { [x, y] }
+}
+struct Dot {}
+struct Dash {}
+impl Visitor for Dot { fn name(self: Self) -> String { "." } }
+impl Visitor for Dash {
+  fn name(self: Self) -> String { "-" }
+  fn visit<F _>(self: Self, x: F i32) -> F String where F: Functor { x.fmap { n => `--${n}` } }
+}
+fn run(v: V, x: F i32) -> F String where V: Visitor, F: Functor { v.visit(x) }
+fn names(v: Visitor) -> String { v.name() }
+fn main() -> void {
+  print(Dot {}.visit([1, 2]))
+  print(Dash {}.visit(Box { value: 1 }).value)
+  print(run(Dot {}, [3]))
+  print(run(Dash {}, [3]))
+  print(run(Dot {}, [3]) using Twice)
+  print(Dot {}.visit([1, 2]) using Twice)
+  print(Visitor.visit(Dot {}, [1]))
+  print(names(Dot {}))
+  print(Dot {}.both([1], [2]))
+}

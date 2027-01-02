@@ -1,0 +1,20 @@
+## Generic algorithms with element bounds and several constructors
+import able.std
+interface Mapping A for F _ { fn each_value<B>(self: F A, f: A -> B) -> F B }
+interface Source A for F _ { fn items(self: F A) -> Array A }
+struct Grid T { width: i64, cells: Array T }
+impl Mapping A for Grid { fn each_value<B>(self: Grid A, f: A -> B) -> Grid B { Grid { width: self.width, cells: self.cells.map(f) } } }
+impl Source A for Grid { fn items(self: Grid A) -> Array A { self.cells } }
+impl Source A for Array { fn items(self: Array A) -> Array A { self } }
+fn scale(x: F T, by: T) -> F T where F: Mapping, T: Mul T T { x.each_value { v => v * by } }
+fn total(x: F T) -> T where F: Source, T: Numeric { x.items().sum() }
+fn normalize(x: F f64) -> F f64 where F: Mapping + Source { s := total(x); x.each_value { v => v / s } }
+fn convert(x: F A, into: Array A -> G A) -> G A where F: Source { into(x.items()) }
+fn run() -> void {
+  g := Grid { width: 2, cells: [1, 2, 3, 4] }
+  print(scale(g, 3).cells)
+  print(total(g))
+  print(total([1.5, 2.5]))
+  print(normalize(Grid { width: 1, cells: [1.0, 3.0] }).cells)
+  print(convert(g) { xs => Grid { width: 4, cells: xs } }.width)
+}

@@ -91,7 +91,7 @@ type reachAnalysis struct {
 	pending    []reachedMethod
 	inUse      []*reachClass
 	missing    map[string]string    // methods of Program that reached code names and Program lacks, with their types
-	absent     map[string][3]string // owner, name and type of methods of classes that load does not know
+	absent     map[string][3]string // owner, name and type of methods of classes that load does not know, and host functions not compiled yet
 	everything string               // why the program can reach everything
 	err        error
 	current    reachCause
@@ -347,7 +347,7 @@ func (r *reachAnalysis) member(owner, name, desc string) {
 			}
 		}
 	}
-	if class == nil && strings.HasPrefix(owner, runtimePackage) {
+	if (class == nil || strings.HasPrefix(name, hostInvokePrefix)) && strings.HasPrefix(owner, runtimePackage) {
 		r.absent[owner+"."+name] = [3]string{owner, name, desc}
 	}
 	if owner == programClass && r.missing[name] == "" {

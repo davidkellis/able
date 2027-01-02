@@ -29,6 +29,9 @@ func applyConstructor(base Type, args []Type) Type {
 	if union, ok := base.(UnionType); ok && len(args) == len(union.TypeParams) && len(args) != 0 {
 		return instantiateUnionTypeArgs(union, args)
 	}
+	if isUnknownType(base) {
+		return UnknownType{}
+	}
 	return AppliedType{Base: base, Arguments: args}
 }
 

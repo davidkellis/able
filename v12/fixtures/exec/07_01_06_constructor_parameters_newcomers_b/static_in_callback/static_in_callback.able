@@ -1,0 +1,10 @@
+import able.std
+interface Monad A for M _ { fn pure(value: A) -> M A  fn bind<B>(self: M A, f: A -> M B) -> M B }
+struct State S A { run: S -> A }
+impl Monad A for State S {
+  fn pure(value: A) -> State S A { State { run: { s => value } } }
+  fn bind<B>(self: State S A, f: A -> State S B) -> State S B { State { run: { s => (f((self.run)(s)).run)(s) } } }
+}
+fn k<T>(start: i32, f: i32 -> T) -> T { f(start) }
+fn put(s: S) -> State S void { State { run: { _ => void } } }
+fn run() -> void { r := k(1) { x => put(1).bind { _ => State.pure(x + 1) } }; print((r.run)(1)) }

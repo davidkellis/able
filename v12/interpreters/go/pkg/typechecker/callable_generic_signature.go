@@ -37,6 +37,7 @@ func (c *Checker) callableGenericSignature(parameters []*ast.GenericParameter, w
 				Constraints:     constraints,
 				ConstraintNodes: constraintNodes,
 				IsInferred:      param.IsInferred,
+				Places:          param.Places,
 			})
 		}
 		for _, clause := range where {
@@ -61,6 +62,7 @@ func (c *Checker) callableGenericSignature(parameters []*ast.GenericParameter, w
 				ConstraintNodes: constraintNodes,
 			})
 		}
+		completeConstructorBounds(typeParams, whereSpecs)
 		if len(tempParams) > 0 {
 			c.popConstraintScope()
 		}

@@ -6,9 +6,9 @@
       "typechecker: v12/fixtures/exec/04_05_type_declaration_errors_diag/main.able:9:1 typechecker: Type alias expansion does not terminate: 'Left' refers to itself",
       "typechecker: v12/fixtures/exec/04_05_type_declaration_errors_diag/main.able:10:1 typechecker: Type alias expansion does not terminate: 'Right' refers to itself",
       "typechecker: v12/fixtures/exec/04_05_type_declaration_errors_diag/main.able:4:32 typechecker: struct 'Twice' declares field 'x' more than once",
-      "typechecker: v12/fixtures/exec/04_05_type_declaration_errors_diag/main.able:5:23 typechecker: ordinary generic parameters cannot be applied as type constructors; higher-kinded parameters are limited to interface self patterns such as 'for F _'",
-      "typechecker: v12/fixtures/exec/04_05_type_declaration_errors_diag/main.able:6:18 typechecker: ordinary generic parameters cannot be applied as type constructors; higher-kinded parameters are limited to interface self patterns such as 'for F _'",
-      "typechecker: v12/fixtures/exec/04_05_type_declaration_errors_diag/main.able:7:22 typechecker: ordinary generic parameters cannot be applied as type constructors; higher-kinded parameters are limited to interface self patterns such as 'for F _'"
+      "typechecker: v12/fixtures/exec/04_05_type_declaration_errors_diag/main.able:5:23 typechecker: F is an ordinary type parameter here and cannot be applied to types; only functions and methods have parameters for constructors (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/04_05_type_declaration_errors_diag/main.able:6:18 typechecker: F is an ordinary type parameter here and cannot be applied to types; only functions and methods have parameters for constructors (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/04_05_type_declaration_errors_diag/main.able:7:22 typechecker: F is an ordinary type parameter here and cannot be applied to types; only functions and methods have parameters for constructors (spec 7.1.6)"
     ]
   }
 }

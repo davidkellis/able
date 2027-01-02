@@ -76,6 +76,7 @@ func substituteType(t Type, subst map[string]Type) Type {
 				Constraints:     constraints,
 				ConstraintNodes: param.ConstraintNodes,
 				IsInferred:      param.IsInferred,
+				Places:          param.Places,
 			}
 		}
 		where := substituteWhereSpecs(v.Where, subst)
@@ -157,6 +158,7 @@ func substituteWhereSpecs(specs []WhereConstraintSpec, subst map[string]Type) []
 			TypeParam:   spec.TypeParam,
 			Subject:     subject,
 			Constraints: constraints,
+			places:      spec.places,
 		})
 	}
 	return out
@@ -181,6 +183,7 @@ func substituteObligations(obligations []ConstraintObligation, subst map[string]
 			Subject:    subject,
 			Context:    ob.Context,
 			Node:       ob.Node,
+			places:     ob.places,
 		}
 	}
 	return out

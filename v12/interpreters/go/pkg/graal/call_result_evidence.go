@@ -14,11 +14,13 @@ func (g *gen) callerEvidence(value valType) valType {
 	for _, typ := range g.subst {
 		collectChosen(typ, held)
 	}
+	holdNamed(value, g.subst, held)
 	if g.fn != nil {
 		collectChosen(g.fn.self, held)
 		for _, typ := range g.fn.subst {
 			collectChosen(typ, held)
 		}
+		holdNamed(value, g.fn.subst, held)
 	}
 	return withoutForeignChosen(value, held)
 }

@@ -142,7 +142,15 @@ func buildImplementationSubstitution(c *Checker, spec ImplementationSpec, iface 
 		}
 		subst[param.Name] = replacement
 	}
-	applySelfPatternBindings(c, subst, spec, iface)
+	// Read apart: the target names the implementation's parameters, which the
+	// interface's can share their names with (`impl Functor B for Both A`).
+	constructors := map[string]Type{}
+	applySelfPatternBindings(c, constructors, spec, iface)
+	for name, constructor := range constructors {
+		if shouldOverrideSelfPatternPlaceholder(subst[name], name) {
+			subst[name] = constructor
+		}
+	}
 	return subst
 }
 
@@ -320,7 +328,8 @@ func compareImplementationMethodSignature(label string, spec ImplementationSpec,
 	if spec.MethodWhereClauseCounts != nil {
 		methodWhereCount = spec.MethodWhereClauseCounts[methodName]
 	}
-	if len(expected.Where) != methodWhereCount {
+	// `<F: Monad>`, `where F: Monad` and the short form say the same (spec 7.1.5).
+	if len(expected.Where) != methodWhereCount && countBounds(expectedParams, expected.Where) != countBounds(actualParams, actual.Where) {
 		diagNode := node
 		if spec.Definition != nil {
 			diagNode = spec.Definition
@@ -335,6 +344,17 @@ func compareImplementationMethodSignature(label string, spec ImplementationSpec,
 	}
 
 	return diags
+}
+
+func countBounds(params []GenericParamSpec, where []WhereConstraintSpec) int {
+	count := 0
+	for _, param := range params {
+		count += len(param.Constraints)
+	}
+	for _, clause := range where {
+		count += len(clause.Constraints)
+	}
+	return count
 }
 
 // declaresBound reports an interface method that gives its type parameter the

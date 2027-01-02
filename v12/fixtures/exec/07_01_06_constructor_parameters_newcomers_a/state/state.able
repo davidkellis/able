@@ -1,0 +1,23 @@
+## State with two parameters, fold_m, when_m
+import able.std
+interface Monad A for M _ { fn pure(value: A) -> M A  fn bind<B>(self: M A, f: A -> M B) -> M B }
+struct State S A { run: S -> (Pair A S) }
+struct Pair A B { first: A, second: B }
+impl Monad A for State S {
+  fn pure(value: A) -> State S A { State { run: { s => Pair { first: value, second: s } } } }
+  fn bind<B>(self: State S A, f: A -> State S B) -> State S B { State { run: { s => r := (self.run)(s); (f(r.first).run)(r.second) } } }
+}
+fn get<S>() -> State S S { State { run: { s => Pair { first: s, second: s } } } }
+fn put(s: S) -> State S void { State { run: { _ => Pair { first: void, second: s } } } }
+fn modify(f: S -> S) -> State S void { get<S>().bind { s => put(f(s)) } }
+fn fold_m(xs: Iterable A, start: B, f: (B, A) -> M B) -> M B where M: Monad {
+  acc := M.pure(start)
+  for x in xs { acc = acc.bind { b => f(b, x) } }
+  acc
+}
+fn when_m(test: bool, action: M void) -> M void where M: Monad { if test { action } else { M.pure(void) } }
+fn run() -> void {
+  counting := fold_m([1, 2, 3, 4], 0) { sum, x => when_m(x % 2 == 0, modify { n: i32 => n + 1 }).bind { _ => State.pure(sum + x) } }
+  r := (counting.run)(10)
+  print(`${r.first} ${r.second}`)
+}

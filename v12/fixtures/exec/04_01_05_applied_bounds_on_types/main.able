@@ -1,0 +1,30 @@
+import able.std
+interface Label for T { fn label(self: Self) -> String }
+impl Label for Array i32 { fn label(self: Array i32) -> String { "ints" } }
+impl Label for Array String { fn label(self: Array String) -> String { "words" } }
+struct Box T where Array T: Label { items: Array T }
+methods Box T where Array T: Label { fn show(self: Self) -> String { self.items.label() } }
+struct Free T { items: Array T }
+methods Free T where Array T: Label { fn show(self: Self) -> String { self.items.label() } fn make(x: T) -> Free T { Free { items: [x] } } }
+impl Label for Free T where Array T: Label { fn label(self: Free T) -> String { `free ${self.items.label()}` } }
+fn lab(x: T) -> String where T: Label { x.label() }
+fn main() -> void {
+  print(Box { items: [1] }.show())
+  print(Free { items: [1] }.show())
+  print(Free { items: ["a"] }.label())
+  print(lab(Free { items: ["a"] }))
+  print(Free.make(1).show())
+  more()
+}
+fn two(x: Box T) -> String { x.items.label() }
+impl Describe for Box T { fn describe(self: Box T) -> String { `box of ${self.items.label()}` } }
+interface Describe for T { fn describe(self: Self) -> String }
+struct Pairs K V where Array K: Label, Array V: Label { ks: Array K, vs: Array V }
+methods Pairs K V { fn both(self: Self) -> String { `${self.ks.label()} ${self.vs.label()}` } fn flip(self: Self) -> Pairs V K { Pairs { ks: self.vs, vs: self.ks } } }
+fn more() -> void {
+  print(two(Box { items: ["a"] }))
+  print(Box { items: [1] }.describe())
+  p := Pairs { ks: [1], vs: ["a"] }
+  print(p.both())
+  print(p.flip().both())
+}

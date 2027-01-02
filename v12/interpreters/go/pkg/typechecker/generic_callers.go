@@ -19,6 +19,8 @@ import (
 type dependentCalls struct {
 	def   *ast.FunctionDefinition
 	calls map[ast.Node]*ast.FunctionDefinition // by call, the function called
+	// bindings has what each call gives the type parameters of its function.
+	bindings map[ast.Node]map[string]Type
 }
 
 // genericCall is a call of a function with type parameters.
@@ -105,7 +107,7 @@ func (o genericOwner) signature(def *ast.FunctionDefinition) (sig FunctionType, 
 
 // noteDependentCall records a call whose argument types depend on a type parameter
 // of the function that it stands in.
-func (c *Checker) noteDependentCall(call *ast.FunctionCall, def *ast.FunctionDefinition) {
+func (c *Checker) noteDependentCall(call *ast.FunctionCall, def *ast.FunctionDefinition, bound map[string]Type) {
 	if c.tentative || c.untyped == nil || c.untyped.trial || len(c.functionGenericStack) == 0 {
 		return
 	}
@@ -115,10 +117,10 @@ func (c *Checker) noteDependentCall(call *ast.FunctionCall, def *ast.FunctionDef
 	}
 	open := c.untyped.openCallers[caller]
 	if open == nil {
-		open = &dependentCalls{def: caller, calls: map[ast.Node]*ast.FunctionDefinition{}}
+		open = &dependentCalls{def: caller, calls: map[ast.Node]*ast.FunctionDefinition{}, bindings: map[ast.Node]map[string]Type{}}
 		c.untyped.openCallers[caller] = open
 	}
-	open.calls[call] = def
+	open.calls[call], open.bindings[call] = def, bound
 }
 
 // noteGenericCall records a call of a function with type parameters. params
@@ -154,7 +156,7 @@ func (c *Checker) noteGenericCall(call *ast.FunctionCall, def *ast.FunctionDefin
 		case typ == nil:
 			return
 		case c.mentionsOpenType(typ):
-			c.noteDependentCall(call, def)
+			c.noteDependentCall(call, def, bound)
 			return
 		case containsUnknownType(typ) || typeMentionsUnknown(typ):
 			return
@@ -193,7 +195,11 @@ func (c *Checker) genericCallDiagnostics() []Diagnostic {
 		if reported[call.call] || c.nodeOrigins[call.call] == "" && call.caller != c {
 			continue
 		}
-		if failure := c.untyped.genericFailure(call); failure != nil {
+		failure := c.untyped.constructorFailure(call)
+		if failure == nil {
+			failure = c.untyped.genericFailure(call)
+		}
+		if failure != nil {
 			reported[call.call] = true
 			failure.Message = "typechecker: " + failure.cause
 			failure.cause = ""

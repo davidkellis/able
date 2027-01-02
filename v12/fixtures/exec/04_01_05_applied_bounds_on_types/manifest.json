@@ -1,0 +1,17 @@
+{
+  "description": "bounds on types made with a parameter, on structs, methods blocks and implementations",
+  "expect": {
+    "stdout": [
+      "ints",
+      "ints",
+      "free words",
+      "free words",
+      "ints",
+      "words",
+      "box of ints",
+      "ints words",
+      "words ints"
+    ],
+    "exit": 0
+  }
+}

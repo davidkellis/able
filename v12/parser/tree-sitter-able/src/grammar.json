@@ -895,6 +895,13 @@
           "name": "identifier"
         },
         {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "wildcard_type"
+          }
+        },
+        {
           "type": "CHOICE",
           "members": [
             {
@@ -954,6 +961,13 @@
         {
           "type": "SYMBOL",
           "name": "identifier"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "wildcard_type"
+          }
         },
         {
           "type": "CHOICE",

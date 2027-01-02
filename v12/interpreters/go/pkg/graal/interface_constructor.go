@@ -3,19 +3,27 @@ package graal
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/typechecker"
 )
 
-// Constructors exist only while substituting an explicit interface self pattern.
+// Constructors exist only while substituting an explicit interface self pattern
+// or a constructor parameter of a function (constructor_parameters.go).
 // Their applications use the ordinary nominal/kernel translation and proofs.
 type selfConstructor struct {
 	structure *structTemplate
 	union     *unionTemplate
+	iface     *ifaceLayout
 	kernel    kindTag
 	prefix    []valType
 	arity     int
+	named     []*interfaceImplTemplate // chosen by `using` (constructor_using.go)
+	bounds    []constructorBound       // of a constructor parameter
+	designate func(valType) valType    // by the `using` declarations of the call that is being bound
+	scope     *constructorScope        // of a constructor parameter whose caller sees other implementations
 }
 
 func constructorHole(expr ast.TypeExpression) bool {
@@ -90,34 +98,24 @@ func interfaceConstructor(iface *ifaceLayout) (string, int) {
 
 func bindSelfConstructor(iface *ifaceLayout, self valType) valType {
 	_, arity := interfaceConstructor(iface)
-	if arity == 0 || self.kind == kindInterface {
+	if arity == 0 {
 		return self
 	}
-	constructor := &selfConstructor{arity: arity}
-	var args []valType
-	switch self.kind {
-	case kindArray, kindChannel, kindFuture, kindOption, kindResult:
-		constructor.kernel = self.kind
-		if self.elem != nil {
-			args = []valType{*self.elem}
-		}
-	case kindStruct:
-		if layout := allStructs[self.class]; layout != nil && layout.template != nil {
-			constructor.structure = layout.template
-			args = nominalArguments(self, layout)
-		}
-	case kindUnion:
-		if layout := allUnions[self.class]; layout != nil && layout.declaration != nil {
-			constructor.union = layout.declaration
-			args = unionArguments(self, layout)
-		}
+	if own := allIfaces[self.class]; self.kind == kindInterface && (own == nil || interfaceTemplate(own) == interfaceTemplate(iface)) {
+		return self // an interface value of iface itself
 	}
-	if len(args) < arity {
-		return self
+	if constructor, _, ok := divideConstructor(self, arity); ok {
+		constructor.named = namedConstructorTemplates(self)
+		self.constructor = constructor
 	}
-	constructor.prefix = append([]valType(nil), args[:len(args)-arity]...)
-	self.constructor = constructor
 	return self
+}
+
+func interfaceTemplate(iface *ifaceLayout) *ifaceLayout {
+	if iface.template != nil {
+		return iface.template
+	}
+	return iface
 }
 
 func constructorBinding(name string, scopes ...map[string]valType) *selfConstructor {
@@ -142,14 +140,16 @@ func (constructor *selfConstructor) appliedArguments(value valType) []valType {
 		if layout := allUnions[value.class]; layout != nil && layout.declaration == constructor.union {
 			args = unionArguments(value, layout)
 		}
+	case constructor.iface != nil && value.kind == kindInterface:
+		if layout := allIfaces[value.class]; layout != nil && layout.template == constructor.iface {
+			args = interfaceArguments(value, layout)
+		}
 	case constructor.kernel != kindVoid && value.kind == constructor.kernel && value.elem != nil,
 		constructor.structure != nil && constructor.structure.kernelKind == value.kind && value.elem != nil:
 		args = []valType{*value.elem}
 	}
-	if len(args) < constructor.arity {
-		return nil
-	}
-	return args[len(args)-constructor.arity:]
+	_, open, _ := typechecker.DivideArguments(args, constructor.arity)
+	return open
 }
 
 func resolveSelfConstructor(expr *ast.GenericTypeExpression, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, subst map[string]valType) (result valType, handled bool, err error) {
@@ -166,7 +166,7 @@ func resolveSelfConstructor(expr *ast.GenericTypeExpression, structs map[string]
 	if len(expr.Arguments) != constructor.arity {
 		return valType{}, true, fmt.Errorf("constructor %s expects %d type arguments", name, constructor.arity)
 	}
-	args := append([]valType(nil), constructor.prefix...)
+	var args []valType
 	for _, arg := range expr.Arguments {
 		typ, err := resolveTypeEnv(arg, structs, ifaces, subst)
 		if err != nil {
@@ -174,28 +174,49 @@ func resolveSelfConstructor(expr *ast.GenericTypeExpression, structs map[string]
 		}
 		args = append(args, typ)
 	}
+	result, err = constructor.apply(args, structs, ifaces)
+	return result, true, err
+}
+
+// apply is the type with open in the open places.
+func (constructor *selfConstructor) apply(open []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) (valType, error) {
+	value, err := constructor.applied(slices.Concat(constructor.prefix, open), structs, ifaces)
+	if err != nil || len(constructor.named) == 0 {
+		return value, err
+	}
+	return constructor.withNamed(value, structs)
+}
+
+func (constructor *selfConstructor) applied(args []valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) (valType, error) {
 	if constructor.structure != nil {
 		if typ, ok := templateKernelType(constructor.structure, args); ok {
-			return typ, true, nil
+			return typ, nil
 		}
 		layout, err := instantiateStruct(constructor.structure, args, structs, ifaces)
 		if err != nil {
-			return valType{}, true, err
+			return valType{}, err
 		}
-		return valType{kind: kindStruct, class: layout.className, arguments: args}, true, nil
+		return valType{kind: kindStruct, class: layout.className, arguments: args}, nil
 	}
 	if constructor.union != nil {
 		typ, err := instantiateUnion(constructor.union, args, structs, ifaces)
-		return typ, true, err
+		return typ, err
+	}
+	if constructor.iface != nil {
+		layout, err := instantiateInterface("", constructor.iface, args, structs, ifaces)
+		if err != nil {
+			return valType{}, err
+		}
+		return valType{kind: kindInterface, class: layout.className, arguments: slices.Clone(layout.args)}, nil
 	}
 	if len(args) == 1 {
 		switch constructor.kernel {
 		case kindArray:
-			return arrayType(valueType(args[0])), true, nil
+			return arrayType(valueType(args[0])), nil
 		case kindChannel:
-			return channelType(valueType(args[0])), true, nil
+			return channelType(valueType(args[0])), nil
 		case kindFuture:
-			return futureType(args[0]), true, nil
+			return futureType(args[0]), nil
 		case kindOption, kindResult:
 			// `?A` and `!A` carry normalization rules of their own.
 			bound := map[string]valType{"$constructor_argument": args[0]}
@@ -205,10 +226,10 @@ func resolveSelfConstructor(expr *ast.GenericTypeExpression, structs map[string]
 				applied = ast.NewResultTypeExpression(argument)
 			}
 			typ, err := resolveTypeEnv(applied, structs, ifaces, bound)
-			return typ, true, err
+			return typ, err
 		}
 	}
-	return valType{}, true, fmt.Errorf("constructor %s has no concrete target", name)
+	return valType{}, fmt.Errorf("constructor %s has no concrete target", constructor.label())
 }
 
 // The implementation header supplies a constructor, while matching and ordinary
@@ -324,7 +345,14 @@ func checkConstructorWhere(method ifaceMethod, bound map[string]valType, structs
 			if err != nil {
 				return nil, nil, err
 			}
-			if _, err := bindConstraintDictionaries(value, []string{class}, structs, ifaces); err != nil {
+			// What the calling body received is no part of the interface's scope.
+			received := bodyEvidence
+			if len(callers) != 0 {
+				bodyEvidence = receivedEvidence{}
+			}
+			_, err = bindConstraintDictionaries(value, []string{class}, structs, ifaces)
+			bodyEvidence = received
+			if err != nil {
 				proven, ok := proveInScopes(value, class, structs, ifaces, callers)
 				if !ok {
 					if interfaceSelfType(clause.TypeParam, method.owner) {

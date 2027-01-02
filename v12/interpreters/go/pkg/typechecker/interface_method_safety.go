@@ -9,6 +9,11 @@ import (
 // interfaceMethodDynamicSafety classifies a raw interface method signature
 // before Self is substituted with an existential interface view.
 func interfaceMethodDynamicSafety(method FunctionType) (bool, string) {
+	for _, param := range method.TypeParams {
+		if param.Places != 0 {
+			return false, fmt.Sprintf("its parameter %s stands for a constructor, which has to be known when the call is compiled (spec 7.1.6)", param.Name)
+		}
+	}
 	if len(method.Params) == 0 || !interfaceSelfReceiver(method.Params[0]) {
 		return false, "static method has no dispatch receiver"
 	}

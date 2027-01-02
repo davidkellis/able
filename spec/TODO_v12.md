@@ -32,11 +32,27 @@ decided yet. "Now" is what the JVM implementation does.
 - A program whose only task waits for ever (`ch.receive()` and nobody holds the
   sender) hangs without a word. Should the runtime end it with an error, as Go
   does ("all tasks wait")? Now: it hangs.
+- A `union` declaration takes no `where`: `union May T where T: Hash = No | Yes T`
+  is a syntax error, while structs, `methods` and `impl` take one (4.1.5). Should
+  it? Now: a syntax error.
 
-## In the specification, not built yet
+# Known small defects
 
-Adopted on 2027-01-01. The text is complete; the JVM compiler follows.
+Where the JVM implementation does not do what one would expect. Nothing here
+needs a decision, only a repair.
 
-- Functions for any container, `fn add_one(x: F i32) -> F i32 where F: Functor`
-  (7.1.6; also 4.1.4 to 4.1.7). Built after the work on type inference. The untyped
-  form, `fn add_one(x) { x.fmap { n => n + 1 } }`, works today.
+- `self` with other arguments than the block's: in
+  `methods Pipe A B { fn twice(self: Pipe A A, x: A) -> A { ... } }` the call
+  `p.twice(1)` on a `Pipe i32 i32` is refused with "twice is a type-qualified
+  function".
+- A named function that returns an array, for a parameter that returns any
+  iterable: `fn h(xs: Array A, f: A -> Array A) -> Array A { xs.flat_map(f) }` is
+  refused with "(A) -> Array A, expected (A) -> Iterable A". `xs.flat_map { x =>
+  f(x) }` works.
+- A lambda inside an array literal decides no result type:
+  `fn p(start: X, steps: Array (X -> Y)) -> Y` called as
+  `p(1, [{ x => x + 1 }])` says "cannot infer type argument Y".
+- A call that fails both a bound and what the implementation asks of its elements
+  gives two errors for the one cause: with `fn both<F _, A: Hash>(x: F A, ...)`
+  and an `impl Functor A for HashSet where A: Hash + Eq`, `both(s, ...)` on a
+  `HashSet (i32 -> i32)` reports the missing `Hash` twice at the call.

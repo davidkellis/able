@@ -1,0 +1,27 @@
+## Free monad style interpreter, fixed point of a functor
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+struct Num { value: i32 }
+struct Add2 R { left: R, right: R }
+struct Mul2 R { left: R, right: R }
+union ExprF R = Num | Add2 R | Mul2 R
+struct Expr { layer: ExprF Expr }
+impl Functor A for ExprF {
+  fn fmap<B>(self: ExprF A, f: A -> B) -> ExprF B {
+    self match {
+      case n: Num => n,
+      case a: Add2 A => Add2 { left: f(a.left), right: f(a.right) },
+      case m: Mul2 A => Mul2 { left: f(m.left), right: f(m.right) }
+    }
+  }
+}
+fn cata(e: Expr, alg: ExprF R -> R) -> R { alg(e.layer.fmap { child => cata(child, alg) }) }
+fn num(n: i32) -> Expr { Expr { layer: Num { value: n } } }
+fn plus(a: Expr, b: Expr) -> Expr { Expr { layer: Add2 { left: a, right: b } } }
+fn times(a: Expr, b: Expr) -> Expr { Expr { layer: Mul2 { left: a, right: b } } }
+fn eval(e: ExprF i32) -> i32 { e match { case n: Num => n.value, case a: Add2 i32 => a.left + a.right, case m: Mul2 i32 => m.left * m.right } }
+fn show(e: ExprF String) -> String { e match { case n: Num => `${n.value}`, case a: Add2 String => `(${a.left} + ${a.right})`, case m: Mul2 String => `${m.left} * ${m.right}` } }
+fn run() -> void {
+  e := times(plus(num(1), num(2)), num(4))
+  print(`${cata(e, show)} = ${cata(e, eval)}`)
+}

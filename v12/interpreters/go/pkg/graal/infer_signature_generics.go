@@ -14,5 +14,6 @@ func inferSignatureGenerics(sigs []*ast.FunctionSignature, bound []string, struc
 		probe := &ast.FunctionDefinition{ID: sig.Name, Params: sig.Params, ReturnType: sig.ReturnType, GenericParams: sig.GenericParams}
 		inferFreeGenerics(probe, bound, structs, ifaces)
 		sig.GenericParams = probe.GenericParams
+		sig.WhereClause = settleConstructorParameters(sig.GenericParams, ast.SignatureTypes(sig.Params, sig.ReturnType), sig.WhereClause, ifaces)
 	}
 }

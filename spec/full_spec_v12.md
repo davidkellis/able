@@ -337,7 +337,7 @@ Type constraints restrict the types that can be used for a generic type paramete
 
 *   **Constructor parameters:** A parameter declared as `F _` (§7.1.6) is bounded by interfaces for constructors, and the bound leaves out the parameters that stand for the open places: `where F: Functor` for `interface Functor A for F _`. A bound may also be on an application of it: `where F i64: Display`.
 
-*   **Types made with a parameter:** In a function or method, the bound may be on a type that mentions a type parameter: `fn show_all<T>(xs: Array T) -> String where Array T: Display { xs.to_string() }`. Each call proves it for its own `T`, whichever implementation provides it: `Array T` may have one where `T` has none. In the body, a value of that very type has the methods of the bound; the bound says nothing about `T` alone.
+*   **Types made with a parameter:** In a function or method, the bound may be on a type that mentions a type parameter: `fn show_all<T>(xs: Array T) -> String where Array T: Display { xs.to_string() }`. Each call proves it for its own `T`, whichever implementation provides it: `Array T` may have one where `T` has none. In the body, a value of that very type has the methods of the bound; the bound says nothing about `T` alone. A struct, a `methods` block and an implementation take such a bound as well: `struct Shelf T where Array T: Display { items: Array T }` may be named only with arguments that meet it, and its methods may rely on it (§4.5.1).
 
 *   **Semantics:** The compiler enforces these constraints regardless of whether they are defined inline or in a `where` clause. If a type argument provided for a constrained parameter does not implement the required interface(s), a compile-time error occurs. Constraints allow the code within the generic scope to safely use the methods defined by the required interfaces on values of the constrained type parameter.
 
@@ -7080,7 +7080,7 @@ interface Enumerable A for C _ : Iterable A {
     | an `Enumerable`, such as `HashSet` | a collection of the same kind, at once |
     | an `Iterator` | another `Iterator`, which works as it is read |
 
-    A type's own method of that name in a `methods` block comes first, as always (§9.4).
+    A type's own method of that name in a `methods` block comes first, as always (§9.4). `String` has its own four, over its chars: `map` and `filter` give a `String`, `filter_map` and `flat_map` an `Array`. Over bytes or graphemes, write `text.bytes().filter_map(f)`.
     ```able
     Countdown { from: 3 }.map { n => n * 2 }   ## [6, 4, 2], with no more than `impl Iterable i32 for Countdown`
     ```

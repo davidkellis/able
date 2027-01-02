@@ -84,6 +84,25 @@ func (c *Checker) methodFromAppliedConstraint(receiver Type, bound Type, name st
 	return method, true
 }
 
+// writtenArguments counts the arguments in the key of an application (`C A`),
+// which has those of more than one word in parentheses.
+func writtenArguments(subject string) int {
+	count, depth := 0, 0
+	for _, char := range subject {
+		switch char {
+		case '(':
+			depth++
+		case ')':
+			depth--
+		case ' ':
+			if depth == 0 {
+				count++
+			}
+		}
+	}
+	return count
+}
+
 // constructorStaticMethod finds a static method called on a bare constructor
 // (`acc: C B := C.default()` where `C B: Default`). The expected type says
 // which application is meant, so with several bounded ones the arguments stay
@@ -93,6 +112,16 @@ func (c *Checker) constructorStaticMethod(parameter TypeParameterType, name stri
 	for _, bound := range c.typeParamConstraints(parameter.ParameterName) {
 		if iface, _, ok := resolveInterfaceDecl(bound, nil); ok {
 			arity = max(arity, interfaceConstructorArity(iface))
+		}
+	}
+	if arity == 0 {
+		// `C A: Default` alone: one application says how many places C has.
+		for _, scope := range c.constraintStack {
+			for subject := range scope {
+				if strings.HasPrefix(subject, parameter.ParameterName+" ") {
+					arity = max(arity, writtenArguments(subject))
+				}
+			}
 		}
 	}
 	if arity == 0 {

@@ -1,0 +1,34 @@
+## A parser monad
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+interface Monad A for M _ : Functor A { fn pure(value: A) -> M A  fn then<B>(self: M A, f: A -> M B) -> M B }
+struct Parsed T { value: T, rest: String }
+struct Parser T { run: String -> ?Parsed T }
+impl Functor A for Parser { fn fmap<B>(self: Parser A, f: A -> B) -> Parser B { self.then { a => Parser.pure(f(a)) } } }
+impl Monad A for Parser {
+  fn pure(value: A) -> Parser A { Parser { run: { s => Parsed { value, rest: s } } } }
+  fn then<B>(self: Parser A, f: A -> Parser B) -> Parser B {
+    Parser { run: { s => (self.run)(s) match { case nil => nil, case p: Parsed A => (f(p.value).run)(p.rest) } } }
+  }
+}
+fn char_if(test: char -> bool) -> Parser char {
+  Parser { run: { s => cs := s.chars().to_array(); cs.first() match { case nil => nil, case c: char => if test(c) { Parsed { value: c, rest: s.substring_chars(1) or { "" } } } else { nil } } } }
+}
+fn many<T>(p: Parser T) -> Parser (Array T) {
+  Parser { run: { s =>
+    found: Array T := []
+    rest := s
+    loop { (p.run)(rest) match { case nil => { break }, case q: Parsed T => { found.push(q.value); rest = q.rest } } }
+    Parsed { value: found, rest }
+  } }
+}
+fn and_then(a: M A, b: M B) -> M B where M: Monad { a.then { _ => b } }
+fn before(a: M A, b: M B) -> M A where M: Monad { a.then { x => b.fmap { _ => x } } }
+fn digits() -> Parser i32 { many(char_if { c => c.is_digit() }).fmap { cs => cs.fold(0) { n, c => n * 10 + ((c.to_digit(10_u32) or { 0_u32 }) as i32) } } }
+fn run() -> void {
+  open := char_if { c => c == '(' }
+  close := char_if { c => c == ')' }
+  p := before(and_then(open, digits()), close)
+  (p.run)("(123)x") match { case nil => print("none"), case r: Parsed i32 => print(`${r.value} ${r.rest}`) }
+  (p.run)("(12") match { case nil => print("none"), case r: Parsed i32 => print(`${r.value}`) }
+}

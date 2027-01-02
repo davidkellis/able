@@ -1,0 +1,19 @@
+{
+  "description": "such bounds are proved with the implementations that the caller's package sees",
+  "expect": {
+    "stdout": [
+      "my points",
+      "my points",
+      "shelf of my points",
+      "my points",
+      "free my points",
+      "free my points",
+      "shelf of my points",
+      "LOUD",
+      "lib ints",
+      "lib ints",
+      "my points"
+    ],
+    "exit": 0
+  }
+}

@@ -496,18 +496,33 @@ func (c *Checker) checkMemberOf(env *Environment, expr *ast.MemberAccessExpressi
 		})
 	case AppliedType:
 		if parameter, ok := ty.Base.(TypeParameterType); ok && !positionalAccess {
+			owners := c.boundMethodOwners(append(c.typeParamConstraints(constraintSubjectKey(ty)), c.typeParamConstraints(parameter.ParameterName)...), memberName)
+			if diag, ambiguous := c.ambiguousBoundMethod(expr, parameter.ParameterName, memberName, owners); ambiguous {
+				diags = append(diags, diag)
+				break
+			}
 			methodType, ok := c.lookupConstructorParameterMethod(parameter, ty, memberName, c.isTypeNamespaceReceiver(env, expr))
 			if !ok {
+				// An implementation for every type serves `F X` as well.
+				c.lastMethodSelection = MethodSelection{}
+				c.provingParameters++
+				blanket, _, found, _ := c.lookupMethodInImplementations(ty, memberName, true)
+				c.provingParameters--
+				if found {
+					c.noteBoundReceiver(expr, parameter.ParameterName, c.selectedMethodOwners(memberName))
+					return diags, c.finalizeMemberAccessType(expr, wrapType, blanket)
+				}
 				if ufcsType, free := c.lookupUfcsFreeFunction(env, objectType, expr.FreeFunctionName(memberName)); free {
+					c.noteBoundReceiver(expr, parameter.ParameterName, []string{})
 					return diags, c.finalizeMemberAccessType(expr, wrapType, ufcsType)
 				}
 				diags = append(diags, Diagnostic{
-					Message: fmt.Sprintf("typechecker: cannot access member '%s' on type %s%s", memberName, typeName(objectType), c.hiddenMemberNote(objectType, memberName)+nilMemberNote(expr, objectType)),
+					Message: fmt.Sprintf("typechecker: cannot access member '%s' on type %s: no bound of %s has it", memberName, typeName(objectType), parameter.ParameterName),
 					Node:    expr,
 				})
 				break
 			}
-			if owners := c.boundMethodOwners(append(c.typeParamConstraints(constraintSubjectKey(ty)), c.typeParamConstraints(parameter.ParameterName)...), memberName); len(owners) != 0 {
+			if len(owners) != 0 {
 				c.noteBoundReceiver(expr, parameter.ParameterName, interfaceNames(owners))
 			}
 			return diags, c.finalizeMemberAccessType(expr, wrapType, methodType)

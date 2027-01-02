@@ -1,0 +1,16 @@
+{
+  "description": "the implementation for a constructor is the one that the caller's package sees",
+  "expect": {
+    "stdout": [
+      "[2, 3]",
+      "2",
+      "3",
+      "3",
+      "[3]",
+      "3",
+      "x",
+      "10"
+    ],
+    "exit": 0
+  }
+}

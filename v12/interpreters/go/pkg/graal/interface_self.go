@@ -261,3 +261,10 @@ func checkPendingSelfConstraints() error {
 	}
 	return nil
 }
+
+// needsConcrete reports a method that an interface value cannot dispatch, since
+// its signature names the value's own type. One of an implementation for the
+// interface itself (`impl Functor A for Iterator`) is called directly.
+func (bound boundMethod) needsConcrete(receiver valType) bool {
+	return receiver.kind == kindInterface && bound.method.staticOnly && bound.sig == nil
+}

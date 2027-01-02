@@ -173,7 +173,7 @@ func emitJavaExternCall(pool *constPool, fn *fnSig) (methodInfo, error) {
 	if len(incomingScopedProgram) != 0 {
 		a.invokeDynamicIndex(pool.scopedNativeIndex(fn.jvm, fn.name, "call", fn.desc), fn.desc)
 	} else {
-		a.invoke(0xb8, fn.extern.owner, "$invoke_"+fn.jvm, fn.desc, false)
+		a.invoke(0xb8, fn.extern.owner, hostInvokePrefix+fn.jvm, fn.desc, false)
 	}
 	switch fn.ret.kind {
 	case kindVoid:

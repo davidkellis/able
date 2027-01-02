@@ -500,6 +500,9 @@ func decodeGenericParameter(node map[string]any) (*ast.GenericParameter, error) 
 	if inferred, ok := node["isInferred"].(bool); ok {
 		param.IsInferred = inferred
 	}
+	if places, ok := node["places"].(float64); ok {
+		param.Places = int(places)
+	}
 	return param, nil
 }
 

@@ -305,6 +305,7 @@ func isErrorLikeType(c *Checker, t Type) bool {
 func (c *Checker) checkExpressionWithExpectedType(env *Environment, expr ast.Expression, expected Type) ([]Diagnostic, Type) {
 	diags, typ := c.checkExpressionExpecting(env, expr, expected)
 	c.noteExpectedFunction(typ, expected)
+	c.noteStaticOwner(expr, typ, expected)
 	return diags, typ
 }
 

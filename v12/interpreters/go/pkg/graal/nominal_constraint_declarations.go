@@ -55,7 +55,7 @@ func validateNominalConstraintSyntax(names []string, parameters []*ast.GenericPa
 			continue
 		}
 		name, ok := typeNameOf(clause.TypeParam)
-		if !ok || !known[name] {
+		if (!ok || !known[name]) && !appliedWhereTarget(clause.TypeParam, names) {
 			return fmt.Errorf("where clause must name a type parameter")
 		}
 		for _, constraint := range clause.Constraints {

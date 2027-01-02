@@ -1,0 +1,17 @@
+## A Writer with a Monoid log and a generic pipeline of steps
+import able.std
+interface Monoid for T { fn empty() -> T  fn combine(self: Self, other: Self) -> Self }
+impl Monoid for Array T { fn empty() -> Array T { [] }  fn combine(self: Self, other: Self) -> Self { self.concat(other) } }
+interface Monad A for M _ { fn pure(value: A) -> M A  fn bind<B>(self: M A, f: A -> M B) -> M B }
+struct Writer W A { log: W, value: A }
+impl Monad A for Writer W where W: Monoid {
+  fn pure(value: A) -> Writer W A { Writer { log: W.empty(), value } }
+  fn bind<B>(self: Writer W A, f: A -> Writer W B) -> Writer W B { next := f(self.value); Writer { log: self.log.combine(next.log), value: next.value } }
+}
+fn pipeline(start: A, steps: Array (A -> M A)) -> M A where M: Monad { steps.fold(M.pure(start)) { m, step => m.bind(step) } }
+fn logged(name: String, f: i32 -> i32) -> (i32 -> Writer (Array String) i32) { { x => Writer { log: [`${name}(${x})`], value: f(x) } } }
+fn run() -> void {
+  w := pipeline(5, [logged("double") { x => x * 2 }, logged("inc") { x => x + 1 }])
+  print(w.value)
+  print(w.log)
+}

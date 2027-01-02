@@ -277,6 +277,11 @@ func (w *walker) children(node Node) bool {
 				w.node(n.Constraints[i0])
 			}
 		}
+		for i0 := range n.ConstructorBounds {
+			if n.ConstructorBounds[i0] != nil {
+				w.node(n.ConstructorBounds[i0])
+			}
+		}
 	case *GenericTypeExpression:
 		if n.Base != nil {
 			w.node(n.Base)

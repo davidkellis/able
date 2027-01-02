@@ -1,0 +1,9 @@
+{
+  "description": "functions with constructor parameters that call themselves with ever larger elements",
+  "expect": {
+    "stdout": [
+      "3"
+    ],
+    "exit": 0
+  }
+}

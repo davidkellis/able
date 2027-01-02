@@ -40,7 +40,7 @@ func enterFunctionTypes(fn *fnSig) func() {
 	if fn.home != nil {
 		fn.home.types.activate()
 	}
-	bodyEvidence = fn.whereEvidence
+	bodyEvidence = receivedEvidence{fn.whereEvidence, receivedConstructors(fn.subst)}
 	leaveRegion := outsideImportRegions()
 	return func() {
 		leaveRegion()
@@ -65,7 +65,12 @@ func enterParameterTypes(fn *fnSig, structs map[string]*structLayout, ifaces map
 
 // bodyEvidence holds the implementations the function being compiled received
 // for its where clauses from the implementing package's scope.
-var bodyEvidence []*ifaceLayout
+var bodyEvidence receivedEvidence
+
+type receivedEvidence struct {
+	implementations []*ifaceLayout
+	constructors    []*selfConstructor // constructor_parameters.go
+}
 
 func registerUnion(name string, layout *unionLayout) {
 	if compileUnions != nil { // a scope without unions of its own has none

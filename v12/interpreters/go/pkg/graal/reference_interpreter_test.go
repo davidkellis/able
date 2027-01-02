@@ -99,7 +99,6 @@ var knownInterpreterDivergences = map[string]string{
 	"ifacealias":         "interpreter: interface alias unknown in constraints",
 	"genericalias":       "interpreter: generic struct alias undefined at run time",
 	"aliaswhere":         "interpreter: generic struct alias undefined at run time",
-	"implinferred":       "checker: impl method where-clause count",
 	"unionstatic":        "checker: static member on a union type",
 	"arraybulk":          "checker requires import able.collections.array for push_all",
 	"arrayset":           "checker requires import able.collections.array for set",

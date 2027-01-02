@@ -1,0 +1,18 @@
+{
+  "description": "a method with a constructor parameter needs a compile-time receiver type and an implementation for the constructor",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_methods_diag/main.able:45:42 typechecker: interface method 'Traversable.traverse' is static-only on interface values: its parameter F stands for a constructor, which has to be known when the call is compiled (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_methods_diag/main.able:47:29 typechecker: cannot access member 'traverse' on type T i32: no bound of T has it",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_methods_diag/main.able:51:80 typechecker: cannot access member 'then' on type F B: no bound of F has it",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_methods_diag/main.able:51:105 typechecker: cannot access member 'pure' on type parameter F",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_methods_diag/main.able:54:23 typechecker: lambda body returns i32, expected F B: i32 has no open place for `F B` (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_methods_diag/main.able:55:23 typechecker: lambda body returns Leaf, expected F B: Leaf has no open place for `F B` (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_methods_diag/main.able:56:7 typechecker: impl Traversable for Array::traverse constraint on F is not satisfied: Pair does not implement Monad",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_methods_diag/main.able:50:24 typechecker: impl Bad for Array _ method 'go' parameter 2 expected (A) -> F B, got (A) -> F",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_methods_diag/main.able:50:24 typechecker: impl Bad for Array _ method 'go' return type expected F (Array B), got F",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_methods_diag/main.able:50:1 typechecker: impl Bad for Array _ method 'go' expects 1 where-clause constraint(s), got 0",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_methods_diag/main.able:51:1 typechecker: impl Bad for Pair method 'go' expects 1 where-clause constraint(s), got 0"
+    ]
+  }
+}

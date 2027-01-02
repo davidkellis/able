@@ -1,0 +1,37 @@
+## Validation that collects every error
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+interface Applicative A for F _ : Functor A {
+  fn pure(value: A) -> F A
+  fn map2<B, C>(self: F A, other: F B, f: (A, B) -> C) -> F C
+}
+struct Good T { value: T }
+struct Bad { errors: Array String }
+union Valid T = Good T | Bad
+impl Functor A for Valid {
+  fn fmap<B>(self: Valid A, f: A -> B) -> Valid B { self match { case g: Good A => Good { value: f(g.value) }, case b: Bad => b } }
+}
+impl Applicative A for Valid {
+  fn pure(value: A) -> Valid A { Good { value } }
+  fn map2<B, C>(self: Valid A, other: Valid B, f: (A, B) -> C) -> Valid C {
+    self match {
+      case a: Good A => other match { case b: Good B => Good { value: f(a.value, b.value) }, case b: Bad => b },
+      case a: Bad => other match { case _: Good B => a, case b: Bad => Bad { errors: a.errors.concat(b.errors) } }
+    }
+  }
+}
+struct User { name: String, age: i32, mail: String }
+fn check(ok: bool, value: T, message: String) -> Valid T { if ok { Good { value } } else { Bad { errors: [message] } } }
+fn map3(a: F A, b: F B, c: F C, f: (A, B, C) -> D) -> F D where F: Applicative {
+  a.map2(b) { x, y => { z: C => f(x, y, z) } }.map2(c) { g, z => g(z) }
+}
+fn user(name: String, age: i32, mail: String) -> Valid User {
+  map3(check(!name.is_empty(), name, "no name"), check(age >= 0, age, "bad age"), check(mail.contains("@"), mail, "bad mail")) { n, a, m =>
+    User { name: n, age: a, mail: m }
+  }
+}
+fn show(u: Valid User) -> String { u match { case g: Good User => `${g.value.name} ${g.value.age}`, case b: Bad => b.errors.join("; ") } }
+fn run() -> void {
+  print(show(user("Ann", 30, "a@b")))
+  print(show(user("", -1, "x")))
+}

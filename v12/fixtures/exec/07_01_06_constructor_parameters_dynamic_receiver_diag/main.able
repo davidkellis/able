@@ -1,0 +1,8 @@
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+interface Visitor for T {
+  fn name(self: Self) -> String
+  fn visit<F _>(self: Self, x: F i32) -> F String where F: Functor { x.fmap { n => `${self.name()}${n}` } }
+}
+fn run(v: Visitor) -> Array String { v.visit([1]) }
+fn main() -> void { }

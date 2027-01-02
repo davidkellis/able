@@ -6,7 +6,8 @@ The expected result stands beside each example.
 
 | File | Shows |
 |---|---|
-| `interfaces.able` | the three interfaces, and functions that work for every monad |
+| `interfaces.able` | the three interfaces |
+| `generic.able` | functions for every container: `sum_both`, `flatten`, `traverse`, `sequence` |
 | `maybe.able`, `either.able` | a value that may be missing, with or without a reason |
 | `lists.able` | `Array`, and `NonEmpty`, which always has a first element |
 | `reader_writer_state.able` | a value that needs a setting, keeps a log, or changes a state |
@@ -24,6 +25,8 @@ The expected result stands beside each example.
 | `fs <*> xs` | `xs.apply(fs)` |
 | `pure 7 :: Maybe Int` | `Maybe.pure(7)` |
 | `join xss` | `flatten(xss)` |
+| `f :: Functor f => f Int -> f Int` | `fn f(x: F i32) -> F i32 where F: Functor` |
+| `traverse f xs`, `sequence xs` | `xs.traverse(f)`, `sequence(xs)` |
 | `do { a <- x; b <- y; pure (a + b) }` | `x.then { a => y.fmap { b => a + b } }` |
 
 ## What is different

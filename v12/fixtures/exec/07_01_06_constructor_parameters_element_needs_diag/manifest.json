@@ -1,0 +1,15 @@
+{
+  "description": "an element type without what the implementation for the constructor needs is an error at the call that chose it",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_element_needs_diag/main.able:9:3 typechecker: fn points constraint on C Point is not satisfied: HashSet Point does not implement Default: impl Default for HashSet Point: Point does not implement Hash",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_element_needs_diag/main.able:9:3 typechecker: fn points constraint on C Point is not satisfied: HashSet Point does not implement Extend Point: impl Extend Point for HashSet Point: Point does not implement Hash",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_element_needs_diag/main.able:10:3 typechecker: fn through constraint on G Point is not satisfied: HashSet Point does not implement Default: impl Default for HashSet Point: Point does not implement Hash",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_element_needs_diag/main.able:10:3 typechecker: fn through constraint on G Point is not satisfied: HashSet Point does not implement Extend Point: impl Extend Point for HashSet Point: Point does not implement Hash",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_element_needs_diag/main.able:9:3 typechecker: points(b): HashSet Point does not implement Enumerable Point: impl Enumerable Point for HashSet: Point does not implement Hash",
+      "note: v12/fixtures/exec/07_01_06_constructor_parameters_element_needs_diag/main.able:4:87 needed here in points",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_element_needs_diag/main.able:10:3 typechecker: through(b): HashSet Point does not implement Enumerable Point: impl Enumerable Point for HashSet: Point does not implement Hash",
+      "note: v12/fixtures/exec/07_01_06_constructor_parameters_element_needs_diag/main.able:4:87 needed here in points"
+    ]
+  }
+}

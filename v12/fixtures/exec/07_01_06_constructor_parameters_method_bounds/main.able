@@ -1,0 +1,83 @@
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+interface Monad A for M _ : Functor A {
+  fn pure(value: A) -> M A
+  fn then<B>(self: M A, f: A -> M B) -> M B
+}
+struct Some T { value: T }
+struct Nothing
+union Maybe T = Some T | Nothing
+impl Functor A for Maybe {
+  fn fmap<B>(self: Maybe A, f: A -> B) -> Maybe B { self match { case Some { value } => Some { value: f(value) }, case Nothing => Nothing } }
+}
+impl Monad A for Maybe {
+  fn pure(value: A) -> Maybe A { Some { value } }
+  fn then<B>(self: Maybe A, f: A -> Maybe B) -> Maybe B { self match { case Some { value } => f(value), case Nothing => Nothing } }
+}
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+impl Monad A for Array {
+  fn pure(value: A) -> Array A { [value] }
+  fn then<B>(self: Array A, f: A -> Array B) -> Array B { self.flat_map(f) }
+}
+struct Pair T { left: T, right: T }
+methods Pair T {
+  fn visit<F _, B>(self: Self, f: T -> F B) -> F (Pair B) where F: Monad {
+    f(self.left).then { l => f(self.right).then { r => F.pure(Pair { left: l, right: r }) } }
+  }
+  fn visit2(self: Self, f: T -> F B) -> F (Pair B) where F: Monad { self.visit(f) }
+  fn of_all(x: F T) -> F (Pair T) where F: Functor { x.fmap { v => Pair { left: v, right: v } } }
+}
+interface Traversable A for T _ {
+  fn traverse<F _, B>(self: T A, f: A -> F B) -> F (T B) where F: Monad
+  fn sequence_all<F _: Monad, B>(self: T A, f: A -> F B) -> F (T B) { self.traverse(f) }
+  fn count_in<F: Monad>(self: T A, zero: F i32) -> F i32 { self.traverse({ _ => zero }).then { _ => zero } }
+}
+impl Traversable A for Array {
+  fn traverse<F _, B>(self: Array A, f: A -> F B) -> F (Array B) where F: Monad {
+    out: F (Array B) := F.pure([])
+    for x in self { out = out.then { done => f(x).then { y => F.pure(done.concat([y])) } } }
+    out
+  }
+}
+impl Traversable A for Pair {
+  fn traverse(self: Pair A, f: A -> F B) -> F (Pair B) where F: Monad { self.visit(f) }
+}
+Twice = impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f).concat(self.map(f)) } }
+struct Pipe A B { run: A -> B }
+methods Pipe A B {
+  fn through(self: Self, x: F A) -> F B where F: Functor { x.fmap { a => (self.run)(a) } }
+  fn twice(self: Self, x: F A, g: B -> A) -> F B where F: Functor { self.through(self.through(x).fmap(g)) }
+}
+interface Convert A for C _ {
+  fn from_any<F _>(x: F A) -> C A where F: Functor
+  fn into_f<F _>(self: C A, other: F A) -> F i64 where F: Functor { other.fmap { _ => 7 } }
+}
+impl Convert A for Array {
+  fn from_any<F _>(x: F A) -> Array A where F: Functor { out: Array A := []
+    x.fmap { a => { out.push(a)
+      a } }
+    out }
+}
+methods Array T {
+  fn zip_f(self: Self, f: T -> F B) -> Array (F B) { self.map(f) }
+}
+fn main() -> void {
+  p := Pipe { run: { n: i32 => n + 1 } }
+  print(p.through([1, 2]))
+  print(p.twice([1, 2], { n => n * 10 }))
+  print(p.through([1, 2]) using Twice)
+  print(p.twice([1], { n => n * 10 }) using Twice)
+  do { using Twice
+    print(p.twice([1], { n => n * 10 }))
+  }
+  m: Maybe i32 := Some { value: 1 }
+  print(Array.from_any(m))
+  print([1].into_f([4, 5]))
+  print([1, 2].zip_f { n => [n] })
+  print([1, 2].zip_f({ n => [n] }).len())
+  f := p.through(@)
+  q := { xs: Array i32 => p.through(xs) }
+  print(q([5]))
+  print([[1]].map { xs => p.through(xs) })
+  print([[1]].map(p.through(@)))
+}

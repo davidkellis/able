@@ -21,7 +21,7 @@ func completeGenericNullableArguments(fn *fnSig, call *ast.FunctionCall, structs
 			subst = callerSubst[0]
 		}
 		for index, argument := range call.TypeArguments {
-			typ, err := resolveTypeEnv(argument, structs, ifaces, subst)
+			typ, err := resolveTypeArgument(argument, structs, ifaces, subst)
 			if err != nil {
 				return args // The ordinary call path supplies the diagnostic.
 			}

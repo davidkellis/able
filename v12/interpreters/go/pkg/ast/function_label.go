@@ -23,6 +23,11 @@ func SignatureLabel(sig *FunctionSignature) string {
 	return signatureLabel(sig.Name, sig.GenericParams, sig.Params, sig.ReturnType)
 }
 
+// ParameterLabel renders a type parameter as `<...>` declares it: `T`, `F _`.
+func ParameterLabel(param *GenericParameter) string {
+	return param.Name.Name + strings.Repeat(" _", param.Places)
+}
+
 func selfParameter(param *FunctionParameter) bool {
 	if param == nil {
 		return false
@@ -40,7 +45,7 @@ func signatureLabel(name *Identifier, generics []*GenericParameter, params []*Fu
 		names := make([]string, 0, len(generics))
 		for _, generic := range generics {
 			if generic != nil && generic.Name != nil {
-				names = append(names, generic.Name.Name)
+				names = append(names, ParameterLabel(generic))
 			}
 		}
 		b.WriteString("<" + strings.Join(names, ", ") + ">")

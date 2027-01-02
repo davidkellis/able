@@ -106,6 +106,9 @@ func addWhereConstraints(where []*ast.WhereClauseConstraint, params []string, co
 		if clause == nil {
 			continue
 		}
+		if appliedWhereTarget(clause.TypeParam, params) {
+			continue // proved for the type itself, applied_where.go
+		}
 		name, ok := typeNameOf(clause.TypeParam)
 		if !ok || !known[name] {
 			return fmt.Errorf("where clause must name a type parameter")
@@ -696,7 +699,7 @@ func inferCallTypeBindings(tmpl *fnSig, explicit []ast.TypeExpression, argTypes 
 	bound := map[string]valType{}
 	if len(initial) > 0 {
 		for name, typ := range initial[0] {
-			if isParam[name] {
+			if isParam[name] && typ.kind != kindConstructor {
 				typ.constructor = nil
 			}
 			bound[name] = typ
@@ -708,11 +711,13 @@ func inferCallTypeBindings(tmpl *fnSig, explicit []ast.TypeExpression, argTypes 
 			return nil, fmt.Errorf("function %s expects %d type arguments", tmpl.name, len(names))
 		}
 		for i, arg := range explicit {
-			typ, err := resolveTypeEnv(arg, structs, ifaces, subst)
+			typ, err := resolveTypeArgument(arg, structs, ifaces, subst)
 			if err != nil {
 				return nil, err
 			}
-			typ.constructor = nil
+			if typ.kind != kindConstructor {
+				typ.constructor = nil
+			}
 			bound[names[i]] = typ
 		}
 	}
@@ -802,17 +807,17 @@ func bindTypeExpr(t ast.TypeExpression, got valType, bound map[string]valType, i
 		return err
 	}
 	if !(got.kind == kindUnit && expected.kind == kindVoid) && !assignableType(got, expected, structs) {
-		return argumentMismatch{expected}
+		return argumentMismatch{got, expected}
 	}
 	return nil
 }
 
 // Most mismatches are discarded probes (implementation templates, overloads),
 // so the message is formatted only when someone reads it.
-type argumentMismatch struct{ expected valType }
+type argumentMismatch struct{ got, expected valType }
 
 func (err argumentMismatch) Error() string {
-	return "argument does not match " + err.expected.descriptor()
+	return fmt.Sprintf("argument of type %s does not match %s", err.got, err.expected)
 }
 
 func specBase(tmpl *fnSig) string {
@@ -865,6 +870,9 @@ func typeKey(t valType) string {
 		return "void"
 	default:
 		name := classKey(t.class)
+		if t.kind == kindConstructor && t.constructor.scope != nil {
+			name += t.constructor.scope.choice
+		}
 		if t.kind == kindResult {
 			name += "_result" // `!T` shares its class with `?T`
 		}

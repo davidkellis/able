@@ -284,7 +284,7 @@ func (g *gen) methodTypeArgs(typeParams []string, constraints map[string][]strin
 	if len(typeArgs) == len(typeParams) {
 		extra := make(map[string]valType, len(typeParams))
 		for i, name := range typeParams {
-			typ, err := g.typeOf(typeArgs[i])
+			typ, err := g.typeArgument(typeArgs[i])
 			if err != nil {
 				return nil, err
 			}

@@ -8,6 +8,7 @@ func inferFreeGenerics(fn *ast.FunctionDefinition, bound []string, structs map[s
 	if fn == nil {
 		return
 	}
+	defer settleFunctionConstructors(fn, ifaces)
 	known := map[string]bool{}
 	for _, name := range bound {
 		known[name] = true

@@ -1,0 +1,28 @@
+## A zipper comonad and a generic extend
+import able.std
+interface Comonad A for W _ { fn extract(self: W A) -> A  fn extend_with<B>(self: W A, f: W A -> B) -> W B }
+struct Tape T { left: Array T, focus: T, right: Array T }
+fn move_left(t: Tape T) -> Tape T { Tape { left: t.left.slice(0, t.left.len() - 1)!!, focus: t.left.last()!!, right: [t.focus].concat(t.right) } }
+fn move_right(t: Tape T) -> Tape T { Tape { left: t.left.concat([t.focus]), focus: t.right.first()!!, right: t.right.slice(1, t.right.len())!! } }
+impl Comonad A for Tape {
+  fn extract(self: Tape A) -> A { self.focus }
+  fn extend_with<B>(self: Tape A, f: Tape A -> B) -> Tape B {
+    lefts: Array B := []
+    t := self
+    for _ in (0...self.left.len()) { t = move_left(t); lefts.push(f(t)) }
+    lefts.reverse()
+    rights: Array B := []
+    u := self
+    for _ in (0...self.right.len()) { u = move_right(u); rights.push(f(u)) }
+    Tape { left: lefts, focus: f(self), right: rights }
+  }
+}
+fn duplicate(w: W A) -> W (W A) where W: Comonad { w.extend_with { x => x } }
+fn twice(w: W A, f: W A -> A) -> W A where W: Comonad { w.extend_with(f).extend_with(f) }
+fn sum3(t: Tape i32) -> i32 { (t.left.last() or { 0 }) + t.focus + (t.right.first() or { 0 }) }
+fn run() -> void {
+  t := Tape { left: [1, 2], focus: 3, right: [4] }
+  s := twice(t, sum3)
+  print(`${s.left} ${s.focus} ${s.right}`)
+  print(duplicate(t).extract().extract())
+}

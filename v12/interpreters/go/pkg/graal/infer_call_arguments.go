@@ -23,7 +23,7 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 		if i >= len(names) {
 			break
 		}
-		typ, err := g.typeOf(arg)
+		typ, err := g.typeArgument(arg)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -55,7 +55,9 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 			continue
 		}
 		if i < len(tmpl.fn.Params) {
-			if err := bind(i, typ); err != nil {
+			if err := bind(i, typ); errors.As(err, new(*noOpenPlace)) {
+				continue
+			} else if err != nil {
 				return nil, nil, err
 			}
 		}
@@ -120,7 +122,10 @@ func (g *gen) specializationArgumentTypes(tmpl *fnSig, call *ast.FunctionCall, i
 				return nil, nil, err
 			}
 			if i < len(tmpl.fn.Params) {
-				if err := bind(i, typ); err != nil {
+				if err := bind(i, typ); errors.As(err, new(*noOpenPlace)) {
+					pending = err
+					continue
+				} else if err != nil {
 					return nil, nil, err
 				}
 				g.bindThroughBounds(tmpl, call.Arguments, bound, params)

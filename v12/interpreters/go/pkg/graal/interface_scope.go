@@ -80,7 +80,10 @@ func implementationVisible(iface *ifaceLayout) bool {
 	if structBoundCheck > 0 {
 		return true
 	}
-	if activeGlobals == impl.site || slices.Contains(bodyEvidence, iface) {
+	if visible, decided := constructorChoice(iface); decided {
+		return visible
+	}
+	if activeGlobals == impl.site || slices.Contains(bodyEvidence.implementations, iface) {
 		return true
 	}
 	if impl.private || activeGlobals == nil || activeGlobals.home == nil || impl.site == nil || impl.site.home == nil {

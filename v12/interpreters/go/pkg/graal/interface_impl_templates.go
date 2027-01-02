@@ -351,6 +351,9 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 		}
 		bound[name] = typ
 	}
+	if !template.proveAppliedWhere(target, bound, structs, ifaces) {
+		return false, nil
+	}
 	target, err = resolveTypeEnv(impl.TargetType, structs, ifaces, bound)
 	if err != nil {
 		return false, err
@@ -385,6 +388,7 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 		}
 		materializationContract += dictionarySpecKey(valType{arguments: arguments})
 	}
+	materializationContract += appliedWhereKey(bound)
 	key := receiverEvidence + materializationContract
 	// The same full evidence is the same dictionary, whatever the impl's
 	// bounds could be read as when it was first materialized.
@@ -422,6 +426,7 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 		return false, err
 	}
 	dictionary.implementation.family = template
+	dictionary.implementation.contextual = contractKey != ""
 	template.materializations[key] = dictionary
 	template.materializations[fullKey] = dictionary
 	template.selections[requestKey] = dictionary
@@ -429,12 +434,13 @@ func (template *interfaceImplTemplate) apply(value valType, receiverKey string, 
 		if fn.home == nil {
 			fn.home = template.home
 		}
+		fn.whereEvidence = append(fn.whereEvidence, appliedWhereEvidence(bound)...)
 	}
 	if len(impl.GenericParams) != 0 {
 		noteSelfConstraints(template, dictionary, target)
 	}
 	if contractKey == "" {
-		noteImplCaptureRoutes(template, previous, value, target, want, dictionary, fns)
+		noteImplCaptureRoutes(template, previous, value, target, structAppliedValues(bound), want, dictionary, fns)
 	}
 	blanketPending = append(blanketPending, fns...)
 	unscannedImplementations = true

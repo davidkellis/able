@@ -1,0 +1,6 @@
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+fn grow(x: F T, n: i32) -> i32 where F: Functor { if n == 0 { 0 } else { 1 + grow(x.fmap { a => [a] }, n - 1) } }
+fn grow2(x: F T, n: i32) -> i32 where F: Functor { if n == 0 { 0 } else { grow2(x.fmap { a => [a] }, n - 1) + grow2(x.fmap { a => #{ 1: a } }, n - 1) } }
+fn main() -> void { print(grow([1], 3)) }

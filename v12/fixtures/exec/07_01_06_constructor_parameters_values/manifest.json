@@ -1,0 +1,19 @@
+{
+  "description": "nested, optional and function-typed uses of F X; the bound's method wins over the constructor's own",
+  "expect": {
+    "stdout": [
+      "[[2], [3]]",
+      "[1, 2]",
+      "[1, 2]",
+      "[[a]]",
+      "1",
+      "[2]",
+      "[1]",
+      "[3, 4]",
+      "77",
+      "77",
+      "free"
+    ],
+    "exit": 0
+  }
+}

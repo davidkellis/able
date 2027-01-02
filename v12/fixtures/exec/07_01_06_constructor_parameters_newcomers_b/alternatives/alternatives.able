@@ -1,0 +1,34 @@
+## Alternative / MonadPlus: first success, guard, filter for any monad with zero
+import able.std
+interface Monad A for M _ { fn pure(value: A) -> M A  fn bind<B>(self: M A, f: A -> M B) -> M B }
+interface Plus A for M _ : Monad A { fn zero() -> M A  fn or_else(self: M A, other: M A) -> M A }
+struct No
+struct Yes T { value: T }
+union May T = No | Yes T
+impl Plus A for May {
+  fn pure(value: A) -> May A { Yes { value } }
+  fn bind<B>(self: May A, f: A -> May B) -> May B { self match { case No => No, case y: Yes A => f(y.value) } }
+  fn zero() -> May A { No }
+  fn or_else(self: May A, other: May A) -> May A { self match { case No => other, case y: Yes A => y } }
+}
+impl Plus A for Array {
+  fn pure(value: A) -> Array A { [value] }
+  fn bind<B>(self: Array A, f: A -> Array B) -> Array B { self.flat_map(f) }
+  fn zero() -> Array A { [] }
+  fn or_else(self: Array A, other: Array A) -> Array A { self.concat(other) }
+}
+fn keep(x: M A, test: A -> bool) -> M A where M: Plus { x.bind { a => if test(a) { M.pure(a) } else { M.zero() } } }
+fn first_of(choices: Array (M A)) -> M A where M: Plus { choices.fold(M.zero()) { a, b => a.or_else(b) } }
+fn triples(n: M i32) -> M String where M: Plus {
+  n.bind { a => n.bind { b => n.bind { c => if a < b && a * a + b * b == c * c { M.pure(`${a} ${b} ${c}`) } else { M.zero() } } } }
+}
+fn yes(value: T) -> May T { Yes { value } }
+fn show<T: Display>(m: May T) -> String { m match { case No => "no", case y: Yes T => `yes ${y.value}` } }
+fn run() -> void {
+  print(keep([1, 2, 3, 4]) { n => n % 2 == 0 })
+  print(show(keep(yes(3)) { n => n > 5 }))
+  nothing: May i32 := No
+  print(show(first_of([nothing, Yes { value: 2 }, Yes { value: 3 }])))
+  print(first_of([[1], [2, 3]]))
+  print(triples((1..13).to_array()))
+}

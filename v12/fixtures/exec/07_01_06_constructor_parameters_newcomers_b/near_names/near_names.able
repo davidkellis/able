@@ -1,0 +1,11 @@
+import able.std
+interface Apply A for F _ { fn map2<B, C>(self: F A, other: F B, f: (A, B) -> C) -> F C  fn size(self: F A) -> i32 }
+impl Apply A for Array {
+  fn map2<B, C>(self: Array A, other: Array B, f: (A, B) -> C) -> Array C { self.flat_map { a => other.map { b => f(a, b) } } }
+  fn size(self: Array A) -> i32 { 7 }
+}
+fn size(a: F A) -> String where F: Apply { `free ${a.size() + 1}` }
+fn size(a: F A, more: i32) -> String where F: Apply { `free ${a.size() + more}` }
+fn two(a: F A) -> String where F: Apply { a.size(5) }
+fn map2(a: F A, b: F B, f: (A, B) -> C) -> F C where F: Apply { a.map2(b, f) }
+fn run() -> void { print(map2([1], [2]) { a, b => a + b }); print(size([1])); print(two([1])); print([1].map2([5]) { a, b => a + b }) }

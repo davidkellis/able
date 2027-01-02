@@ -7,6 +7,7 @@ import (
 
 type callableShape struct {
 	wild             bool
+	applied          bool // of a constructor parameter, `F i32`: children are its open places
 	variable         string
 	constructor      string
 	children         []callableShape
@@ -139,6 +140,13 @@ func typeCallableShape(expr ast.TypeExpression, variables map[string]callableSha
 			}
 			return shape
 		}
+		if parameter, ok := variables[name]; ok && parameter.wild {
+			shape.applied = true
+			for _, arg := range applied.Arguments {
+				shape.children = append(shape.children, child(arg))
+			}
+			return shape
+		}
 		if alias := aliasTemplates[name]; alias != nil && len(alias.params) == len(applied.Arguments) {
 			bound := map[string]callableShape{}
 			for i, parameter := range alias.params {
@@ -203,6 +211,21 @@ func callableShapeContains(a, b callableShape, structs map[string]*structLayout)
 		return true
 	}
 	if a.wild {
+		return false
+	}
+	if b.applied {
+		open := len(a.children) - len(b.children)
+		if a.constructor == "" && !a.applied || open < 0 {
+			return false
+		}
+		for i := range b.children {
+			if !callableShapeContains(a.children[open+i], b.children[i], structs) {
+				return false
+			}
+		}
+		return true
+	}
+	if a.applied {
 		return false
 	}
 	if b.concrete != nil && b.concrete.kind == kindVoid {

@@ -1,0 +1,26 @@
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B  fn twice(self: F A, f: A -> A) -> F A { self.fmap(f).fmap(f) }  fn fill<B>(self: F A, b: B) -> F B { self.fmap { _ => b } } }
+interface Monad A for M _ : Functor A { fn pure(value: A) -> M A  fn bind<B>(self: M A, f: A -> M B) -> M B  fn then<B>(self: M A, next: M B) -> M B { self.bind { _ => next } } }
+interface Empty for T { fn empty() -> T  fn plus(self: Self, other: Self) -> Self }
+impl Empty for String { fn empty() -> String { "" } fn plus(self: Self, other: Self) -> Self { self + other } }
+struct Both A B { first: A, second: B }
+impl Functor B for Both A { fn fmap<C>(self: Both A B, f: B -> C) -> Both A C { Both { first: self.first, second: f(self.second) } } }
+impl Monad B for Both A where A: Empty {
+  fn pure(value: B) -> Both A B { Both { first: A.empty(), second: value } }
+  fn bind<C>(self: Both A B, f: B -> Both A C) -> Both A C { next := f(self.second); Both { first: self.first.plus(next.first), second: next.second } }
+}
+fn add_one(x: F i32) -> F i32 where F: Functor { x.fmap { n => n + 1 } }
+fn join(x: M (M A)) -> M A where M: Monad { x.bind { m => m } }
+fn show<A: Display, B: Display>(b: Both A B) -> String { `(${b.first}, ${b.second})` }
+fn run() -> void {
+  b := Both { first: 1, second: 2 }
+  print(show(b.fmap { x => x + 0.5 }))
+  print(show(b.twice { x => x * 3 }))
+  print(show(b.fill("s")))
+  print(show(add_one(b)))
+  w := Both { first: "a", second: true }
+  print(show(w.then(Both { first: "b", second: 7 })))
+  print(show(join(Both { first: "x", second: Both { first: "y", second: 1 } })))
+  p: Both String i32 := Both.pure(3)
+  print(show(p))
+}

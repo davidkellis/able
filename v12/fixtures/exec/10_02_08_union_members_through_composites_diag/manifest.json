@@ -1,0 +1,10 @@
+{
+  "description": "such members with different type arguments",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_through_composites_diag/main.able:17:9 typechecker: cannot access member 'eqq' on type U: its members do not have it from the same interface, or with one signature that uses Self only for the receiver and the result",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_through_composites_diag/main.able:19:9 typechecker: cannot access member 'one' on type V: its member C does not have it",
+      "typechecker: v12/fixtures/exec/10_02_08_union_members_through_composites_diag/main.able:20:3 typechecker: a value of type i32 can never have type String (spec 5.2.8)"
+    ]
+  }
+}

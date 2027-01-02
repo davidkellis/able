@@ -1,0 +1,8 @@
+{
+  "description": "a method with a constructor parameter cannot be called on an interface value",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_dynamic_receiver_diag/main.able:7:38 typechecker: interface method 'Visitor.visit' is static-only on interface values: its parameter F stands for a constructor, which has to be known when the call is compiled (spec 7.1.6)"
+    ]
+  }
+}
