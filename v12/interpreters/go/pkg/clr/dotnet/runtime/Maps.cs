@@ -101,8 +101,9 @@ namespace able.prog {
             public Entry next; public object value; public long word; public int kind, index = index; public bool removed;
             public object boxed() => kind == Ref ? value : boxWord(kind, word);
         }
-        struct Flat { public long hash, word, seq, tail; }
-        /** Marks a removed flat entry in its sequence word. */
+        /** All that looking up a key reads: each look may wait for the memory. */
+        struct Flat { public long hash, tail, word; }
+        /** Marks a removed flat entry in its sequence number. */
         const long Removed = long.MinValue;
 
         /**
@@ -121,6 +122,7 @@ namespace able.prog {
             int hint;
             bool entryMode;
             Flat[] flat = [];
+            long[] seqs = []; // as long as flat
             Str[] keys;
             object[] refs = [];
             int[] slots;
@@ -187,7 +189,7 @@ namespace able.prog {
                 if (table == null) {
                     for (int i = 0; i < size; i++) {
                         ref var e = ref f[i];
-                        if (e.hash == key.hash && e.tail == key.tail && e.seq >= 0 && same(i, key)) return i;
+                        if (e.hash == key.hash && e.tail == key.tail && seqs[i] >= 0 && same(i, key)) return i;
                     }
                     return -1;
                 }
@@ -226,7 +228,7 @@ namespace able.prog {
                 if (size == 0 && live == 0) {
                     entryMode = false;
                     only = key.only;
-                    if (flat.Length < hint) flat = new Flat[hint];
+                    if (flat.Length < hint) { flat = new Flat[hint]; seqs = new long[hint]; }
                     keys = only.code == Text ? new Str[flat.Length] : null;
                     if (hint > 8 && slots == null) newIndex(indexCapacity(hint));
                 } else if (!entryMode && key.only != only) toEntries();
@@ -247,7 +249,8 @@ namespace able.prog {
             int appendFlat(scoped in Key key) {
                 if (size == flat.Length) makeRoom();
                 int index = size++;
-                flat[index] = new Flat { hash = key.hash, seq = nextSeq++, tail = key.tail };
+                flat[index] = new Flat { hash = key.hash, tail = key.tail };
+                seqs[index] = nextSeq++;
                 if (mode == Ref) refs[index] = null;
                 if (keys != null) keys[index] = key.text;
                 live++; mods++;
@@ -282,7 +285,7 @@ namespace able.prog {
                 var made = new Entry[Math.Max(8, flat.Length)];
                 for (int i = 0; i < size; i++) {
                     var e = new Entry(only, null, 0, seqAt(i), i);
-                    if (flat[i].seq < 0) e.removed = true;
+                    if (seqs[i] < 0) e.removed = true;
                     else {
                         object key = keyAt(i);
                         e = new Entry(only, key, only.hash(key), seqAt(i), i);
@@ -292,7 +295,7 @@ namespace able.prog {
                     made[i] = e;
                 }
                 entries = made; entryMode = true;
-                refs = []; flat = []; keys = null; slots = null; only = null; mode = Unset; found = -1;
+                refs = []; flat = []; seqs = []; keys = null; slots = null; only = null; mode = Unset; found = -1;
                 heads = null; tails = null;
                 if (size > 8) newBuckets(bucketCapacity(live));
                 mods++;
@@ -302,6 +305,7 @@ namespace able.prog {
                 else {
                     int capacity = Math.Max(8, size + Math.Max(1, size / 2));
                     Array.Resize(ref flat, sized(capacity, 1));
+                    Array.Resize(ref seqs, capacity);
                     if (keys != null) Array.Resize(ref keys, capacity);
                     if (mode == Ref) Array.Resize(ref refs, capacity);
                 }
@@ -309,17 +313,19 @@ namespace able.prog {
             /** Moves the flat entries into arrays of a capacity, without the holes. */
             void compact(int capacity) {
                 var f = new Flat[capacity];
+                var q = new long[capacity];
                 var k = keys == null ? null : new Str[capacity];
                 object[] r = mode == Ref ? new object[capacity] : [];
                 int next = 0;
                 for (int i = 0; i < size; i++) {
-                    if (flat[i].seq < 0) continue;
+                    if (seqs[i] < 0) continue;
                     f[next] = flat[i];
+                    q[next] = seqs[i];
                     if (k != null) k[next] = keys[i];
                     if (mode == Ref) r[next] = refs[i];
                     next++;
                 }
-                flat = f; refs = r; keys = k; size = next; mods++;
+                flat = f; seqs = q; refs = r; keys = k; size = next; mods++;
                 if (slots != null) newIndex(indexCapacity(live));
             }
             void compactEntries(int capacity) {
@@ -336,7 +342,7 @@ namespace able.prog {
             void newIndex(int capacity) {
                 slots = new int[sized(capacity, 2)];
                 mask = capacity - 1;
-                for (int i = 0; i < size; i++) if (flat[i].seq >= 0) insertSlot(i);
+                for (int i = 0; i < size; i++) if (seqs[i] >= 0) insertSlot(i);
                 found = -1;
             }
             /** Doubles the index from its own slots, in their order: no entry is read. */
@@ -404,15 +410,15 @@ namespace able.prog {
             void toRefs() {
                 if (mode == Ref) return;
                 var r = new object[flat.Length];
-                if (mode != Unset) for (int i = 0; i < size; i++) if (flat[i].seq >= 0) r[i] = boxWord(mode, flat[i].word);
+                if (mode != Unset) for (int i = 0; i < size; i++) if (seqs[i] >= 0) r[i] = boxWord(mode, flat[i].word);
                 refs = r; mode = Ref;
             }
             internal object value(int i) => entryMode ? entries[i].boxed() : mode == Ref ? refs[i] : boxWord(mode, flat[i].word);
             internal bool holds(int kind) => !entryMode && mode == kind;
             internal long wordAt(int i) => flat[i].word;
-            internal bool hole(int i) => entryMode ? entries[i].removed : flat[i].seq < 0;
+            internal bool hole(int i) => entryMode ? entries[i].removed : seqs[i] < 0;
             internal object keyAt(int i) => entryMode ? entries[i].key : keys != null ? keys[i] : only.code == Bool ? flat[i].hash != 0 : flat[i].hash;
-            internal long seqAt(int i) => entryMode ? entries[i].seq : flat[i].seq & ~Removed;
+            internal long seqAt(int i) => entryMode ? entries[i].seq : seqs[i] & ~Removed;
             internal void removeAt(int i) {
                 if (entryMode) {
                     var e = entries[i];
@@ -420,7 +426,7 @@ namespace able.prog {
                     e.removed = true; e.key = null; e.value = null;
                 } else {
                     if (slots != null) deleteSlot(foundSlot(i));
-                    flat[i].seq |= Removed;
+                    seqs[i] |= Removed;
                     if (mode == Ref) refs[i] = null;
                     if (keys != null) keys[i] = default;
                 }
@@ -449,7 +455,7 @@ namespace able.prog {
             }
             internal void clear() {
                 hint = Math.Max(hint, Math.Max(flat.Length, entries.Length));
-                refs = []; flat = []; keys = null; entries = [];
+                refs = []; flat = []; seqs = []; keys = null; entries = [];
                 slots = null; heads = null; tails = null;
                 size = 0; live = 0; mods++; found = -1;
                 mode = Unset; only = null; entryMode = false;
@@ -467,6 +473,7 @@ namespace able.prog {
                 }
                 if (size > 0) {
                     to.flat = flat[..size];
+                    to.seqs = seqs[..size];
                     to.keys = keys?[..size];
                     if (mode == Ref) to.refs = refs[..size];
                 }
