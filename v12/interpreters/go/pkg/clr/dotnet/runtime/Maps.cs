@@ -60,11 +60,12 @@ namespace able.prog {
             public readonly Primitive only = only; public readonly long hash = hash, tail = tail; public readonly Str text = text;
         }
         static Key keyOf(Primitive only, long number) => new(only, number, 0, default);
-        static Key keyOf(Primitive only, Str text) {
+        static Key keyOf(Primitive only, Str text) { words(text, out long hash, out long tail); return new(only, hash, tail, text); }
+        static void words(Str text, out long hash, out long tail) {
             var bytes = text.bytes;
-            if (bytes.Length > 15) return new(only, (long)longHash(bytes), 0, text);
+            if (bytes.Length > 15) { hash = (long)longHash(bytes); tail = 0; return; }
             head(bytes, out ulong first, out ulong rest);
-            return new(only, (long)first, (long)(rest | (ulong)(bytes.Length + 1) << 56), text);
+            hash = (long)first; tail = (long)(rest | (ulong)(bytes.Length + 1) << 56);
         }
         /** The first eight bytes of at most 15, and the others. */
         static void head(ReadOnlySpan<byte> bytes, out ulong first, out ulong rest) {
@@ -128,6 +129,54 @@ namespace able.prog {
             Entry[] entries = [], heads, tails;
             internal Data(long handle, int capacity) { this.handle = handle; hint = capacity; }
 
+            /**
+             * The index of the entry of a number, or -1. The words of a key are
+             * variables here, which RyuJIT keeps in registers: it leaves a
+             * struct of more than four fields in memory.
+             */
+            internal int find(Primitive only, long number) {
+                int[] table = slots;
+                if (table == null || only != this.only) return findSlow(only, number);
+                var f = flat;
+                int code = slotCode(number, 0), m = (table.Length >> 1) - 1;
+                for (int slot = code & m; ; slot = (slot + 1) & m) {
+                    ref int pair = ref slotAt(table, slot);
+                    int at = Unsafe.Add(ref pair, 1);
+                    if (at == 0) { found = -1; return -1; }
+                    if (pair == code && f[at - 1].hash == number) { found = slot; return at - 1; }
+                }
+            }
+            /** The same for a String. */
+            internal int find(Primitive only, Str text) {
+                int[] table = slots;
+                if (table == null || only != this.only) return findSlow(only, text);
+                words(text, out long hash, out long tail);
+                var f = flat;
+                int code = slotCode(hash, tail), m = (table.Length >> 1) - 1;
+                for (int slot = code & m; ; slot = (slot + 1) & m) {
+                    ref int pair = ref slotAt(table, slot);
+                    int at = Unsafe.Add(ref pair, 1);
+                    if (at == 0) { found = -1; return -1; }
+                    if (pair != code) continue;
+                    ref var e = ref f[at - 1];
+                    if (e.hash == hash && e.tail == tail && (tail != 0 || keys[at - 1].Equals(text))) { found = slot; return at - 1; }
+                }
+            }
+            // The two ints of a slot, which is below half the table's length, a power of two.
+            static ref int slotAt(int[] table, int slot) => ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(table), 2 * (nint)(uint)slot);
+            [MethodImpl(MethodImplOptions.NoInlining)] int findSlow(Primitive only, long number) => find(keyOf(only, number));
+            [MethodImpl(MethodImplOptions.NoInlining)] int findSlow(Primitive only, Str text) => find(keyOf(only, text));
+            internal int write(Primitive only, long number) {
+                int i = find(only, number);
+                return i >= 0 ? i : add(only, number);
+            }
+            internal int write(Primitive only, Str text) {
+                int i = find(only, text);
+                return i >= 0 ? i : add(only, text);
+            }
+            [MethodImpl(MethodImplOptions.NoInlining)] int add(Primitive only, long number) => add(keyOf(only, number));
+            [MethodImpl(MethodImplOptions.NoInlining)] int add(Primitive only, Str text) => add(keyOf(only, text));
+
             /** The index of the entry of a flat key, or -1. */
             internal int find(scoped in Key key) {
                 if (entryMode) return findEntry(key.only, box(key), key.only.hash(box(key)));
@@ -171,7 +220,9 @@ namespace able.prog {
             }
             internal int write(scoped in Key key) {
                 int i = find(key);
-                if (i >= 0) return i;
+                return i >= 0 ? i : add(key);
+            }
+            int add(scoped in Key key) {
                 if (size == 0 && live == 0) {
                     entryMode = false;
                     only = key.only;
@@ -498,11 +549,11 @@ namespace able.prog {
             flat = p.code == Text ? keyOf(p, (Str)key) : keyOf(p, p.code == Bool ? (bool)key ? 1 : 0 : (long)key);
             return true;
         }
-        public static int locate(Data data, Ops ops, long key) => ops is Primitive p ? data.find(keyOf(p, key)) : data.findEntry(ops, key, ops.hash(key));
-        public static int locate(Data data, Ops ops, Str key) => ops is Primitive p ? data.find(keyOf(p, key)) : data.findEntry(ops, key, ops.hash(key));
+        public static int locate(Data data, Ops ops, long key) => ops is Primitive p ? data.find(p, key) : data.findEntry(ops, key, ops.hash(key));
+        public static int locate(Data data, Ops ops, Str key) => ops is Primitive p ? data.find(p, key) : data.findEntry(ops, key, ops.hash(key));
         public static int locate(Data data, Ops ops, object key) => flat(ops, key, out var f) ? data.find(f) : data.findEntry(ops, key, ops.hash(key));
-        static int write(Data data, Ops ops, long key) => ops is Primitive p ? data.write(keyOf(p, key)) : data.write(ops, key);
-        static int write(Data data, Ops ops, Str key) => ops is Primitive p ? data.write(keyOf(p, key)) : data.write(ops, key);
+        static int write(Data data, Ops ops, long key) => ops is Primitive p ? data.write(p, key) : data.write(ops, key);
+        static int write(Data data, Ops ops, Str key) => ops is Primitive p ? data.write(p, key) : data.write(ops, key);
         static int write(Data data, Ops ops, object key) => flat(ops, key, out var f) ? data.write(f) : data.write(ops, key);
 
         public static void set(long handle, Ops ops, object key, object value) => set(handle, null, ops, key, value);
