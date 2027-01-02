@@ -74,7 +74,7 @@ func (g *gen) genericStaticTarget(owner, name string, args []ast.Expression, exp
 			bound = seed
 			valid := true
 			for i, parameter := range sourceParameters {
-				typ, err := g.typeOf(explicit[ownerCount+i])
+				typ, err := g.typeArgument(explicit[ownerCount+i])
 				if err != nil {
 					failure, valid = err, false
 					break

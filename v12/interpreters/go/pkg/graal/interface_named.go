@@ -64,7 +64,8 @@ func namedImplementationNameTaken(globals *globalScope, module *ast.Module, name
 		case *ast.TypeAliasDefinition:
 			id = def.ID
 		case *ast.ImplementationDefinition:
-			if def != own && !def.I32Range {
+			// A constructor's implementation is registered in its completed form.
+			if (own == nil || def.ImplName != own.ImplName) && !def.I32Range {
 				id = def.ImplName
 			}
 		}

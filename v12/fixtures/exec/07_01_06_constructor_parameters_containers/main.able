@@ -1,0 +1,40 @@
+import able.std
+interface Functor A for F _ {
+  fn fmap<B>(self: F A, f: A -> B) -> F B
+  fn keep(self: F A) -> F A { self }
+}
+interface Count A for F _ { fn count_all(self: F A) -> i64  fn keep(self: F A) -> F A { self } }
+union Maybe T = T | Nothing
+struct Nothing {}
+struct Some T { value: T }
+union Opt T = Some T | Nothing
+impl Functor A for Opt { fn fmap<B>(self: Opt A, f: A -> B) -> Opt B { self match { case s: Some A => Some { value: f(s.value) }, case _: Nothing => Nothing {} } } }
+impl Functor A for Iterator { fn fmap<B>(self: Iterator A, f: A -> B) -> Iterator B { self.map(f) } }
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+impl Count A for Array { fn count_all(self: Array A) -> i64 { self.len() } }
+interface Twice for T { fn twice(self: Self) -> String }
+impl<T> Twice for T { fn twice(self: Self) -> String { "blanket" } }
+type Ages = HashMap String _
+impl Functor V for HashMap K where K: Hash + Eq { fn fmap<B>(self: HashMap K V, f: V -> B) -> HashMap K B { out: HashMap K B := HashMap.new()
+ self.each { e => out.set(e.key, f(e.value)) }
+ out } }
+fn add_one(x: F i32) -> F i32 where F: Functor { x.fmap { n => n + 1 } }
+fn t(x: F i32) -> String where F: Functor { x.twice() }
+fn size(x: F i32) -> i64 where F: Functor + Count { x.fmap { n => n }.count_all() }
+fn show(o: Opt i32) -> String { o match { case s: Some i32 => `some ${s.value}`, case _: Nothing => "nothing" } }
+fn main() -> void {
+  some: Opt i32 := Some { value: 3 }
+  print(show(add_one(some)))
+  n: Opt i32 := add_one(Nothing {})
+  print(show(n))
+  print(add_one([1, 2].iterator()).to_array())
+  print(t([1]))
+  print(size([1, 2]))
+  m := #{ "a": 1 }
+  print(add_one(m))
+  print(add_one<Ages>(m))
+  print(add_one<HashMap String _>(m))
+  print([[1], [2]].map { x => add_one(x) })
+  print([[1], [2]].map(add_one(@)))
+  print([1] |> add_one)
+}

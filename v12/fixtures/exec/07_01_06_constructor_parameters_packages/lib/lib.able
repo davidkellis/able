@@ -1,0 +1,15 @@
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+interface Monad A for M _ : Functor A {
+  fn pure(value: A) -> M A
+  fn then<B>(self: M A, f: A -> M B) -> M B
+}
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+fn add_one(x: F i32) -> F i32 where F: Functor { x.fmap { n => n + 1 } }
+fn add_two(x: G i32) -> G i32 where G: Functor { add_one(add_one(x)) }
+fn sum_both(x: M i32, y: M i32) -> M i32 where M: Monad { x.then { a => y.then { b => M.pure(a + b) } } }
+fn lift<M: Monad, A>(value: A) -> M A { M.pure(value) }
+fn twice(x: M i32) -> M i32 where M: Monad { lifted: M (M i32) := lift(x)
+ lifted.then { y =>
+ three: M i32 := lift(3)
+ three.then { n => y.fmap { v => v + n } } } }

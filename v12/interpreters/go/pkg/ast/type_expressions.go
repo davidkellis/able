@@ -116,6 +116,9 @@ type GenericParameter struct {
 	// Places counts the open places of a constructor parameter, one in `F _`
 	// (spec 7.1.6); 0 for a parameter that stands for a complete type.
 	Places int `json:"places,omitempty"`
+	// ConstructorBounds holds what a compiler takes out of the Constraints of a
+	// constructor parameter, to keep them apart from the bounds of types.
+	ConstructorBounds []*InterfaceConstraint `json:"-"`
 }
 
 func NewGenericParameter(name *Identifier, constraints []*InterfaceConstraint) *GenericParameter {

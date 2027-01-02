@@ -1,0 +1,22 @@
+{
+  "description": "overloads by constructor, bounds of an application, two and nested constructors",
+  "expect": {
+    "stdout": [
+      "array of i32",
+      "array",
+      "container",
+      "value",
+      "box",
+      "box",
+      "a",
+      "a",
+      "2",
+      "[2, 3]",
+      "10",
+      "4",
+      "4",
+      "[1!, 2!]"
+    ],
+    "exit": 0
+  }
+}

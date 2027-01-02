@@ -1,0 +1,17 @@
+import able.std.*
+import able.collections.linked_list.{LinkedList}
+import able.core.iteration.{Enumerable}
+fn key_lengths(x: C String) -> C i64 where C: Enumerable, C i64: Default + Extend i64 { x.map { s => s.len_chars() } }
+struct Point { x: i32 }
+fn points(x: C i32) -> C Point where C: Enumerable, C Point: Default + Extend Point { x.map { n => Point { x: n } } }
+fn through(x: G i32) -> i32 where G: Enumerable, G Point: Default + Extend Point { points(x)
+ 1 }
+fn total(x: C i32) -> i32 where C: Enumerable { x.sum() }
+fn main() -> void {
+  a := HashSet.from(["a", "bcd"])
+  print(key_lengths(a).contains(3))
+  print(key_lengths(["a", "bcd"]))
+  print(total([1, 2, 3]))
+  print(points([1]).size())
+  print(key_lengths(LinkedList.from(["a", "bcd"])).join(","))
+}

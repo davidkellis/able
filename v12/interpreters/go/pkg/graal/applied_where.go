@@ -51,7 +51,7 @@ func splitWhere(where []*ast.WhereClauseConstraint, names []string) (plain, appl
 // proveAppliedWhere adds what the applied clauses of where prove to bound.
 // Their names belong to the declaration, whose scope is active; the
 // implementations are those the caller sees.
-func proveAppliedWhere(where []*ast.WhereClauseConstraint, bound map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, caller *globalScope, evidence []*ifaceLayout, selections []callUsingSelection) error {
+func proveAppliedWhere(where []*ast.WhereClauseConstraint, bound map[string]valType, structs map[string]*structLayout, ifaces map[string]*ifaceLayout, caller *globalScope, evidence receivedEvidence, selections []callUsingSelection) error {
 	_, applied := splitWhere(where, slices.Collect(maps.Keys(bound)))
 	for _, clause := range applied {
 		value, err := resolveTypeEnv(clause.TypeParam, structs, ifaces, bound)
@@ -102,7 +102,7 @@ func appliedWhereEvidence(bound map[string]valType) []*ifaceLayout {
 // type: its own where clause decides before what its package sees.
 func withBodyEvidence(value valType) valType {
 	var received []*ifaceLayout
-	for _, iface := range bodyEvidence {
+	for _, iface := range bodyEvidence.implementations {
 		if iface.implementation != nil && implementationTarget(iface).same(value) && !slices.ContainsFunc(value.dictionaries, func(own *ifaceLayout) bool { return interfaceProvides(own, iface.className) }) {
 			received = append(received, iface)
 		}

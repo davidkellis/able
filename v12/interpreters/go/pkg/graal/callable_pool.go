@@ -250,7 +250,7 @@ func (g *gen) memberCandidate(value valType, name string, args []ast.Expression,
 		} else {
 			for _, method := range found {
 				actuals := completeCallArguments(method.method.params, args)
-				if method.method.staticOnly && value.kind == kindInterface || !g.callableArgumentsMatch(method.method.params, actuals) {
+				if method.needsConcrete(value) || !g.callableArgumentsMatch(method.method.params, actuals) {
 					continue
 				}
 				bound := method

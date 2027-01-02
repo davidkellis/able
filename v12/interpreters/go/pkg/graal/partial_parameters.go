@@ -26,7 +26,7 @@ func (g *gen) partialArgumentTypes(args []ast.Expression) ([]valType, error) {
 func (g *gen) partialExplicitTypes(explicit []ast.TypeExpression) ([]valType, error) {
 	types := make([]valType, len(explicit))
 	for i, expr := range explicit {
-		typ, err := g.typeOf(expr)
+		typ, err := g.typeArgument(expr)
 		if err != nil {
 			return nil, err
 		}

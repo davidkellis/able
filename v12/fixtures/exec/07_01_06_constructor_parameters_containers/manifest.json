@@ -1,0 +1,19 @@
+{
+  "description": "unions, interface types, maps and aliases as constructors; methods of blanket implementations; partial application",
+  "expect": {
+    "stdout": [
+      "some 4",
+      "nothing",
+      "[2, 3]",
+      "blanket",
+      "2",
+      "#{a: 2}",
+      "#{a: 2}",
+      "#{a: 2}",
+      "[[2], [3]]",
+      "[[2], [3]]",
+      "[2]"
+    ],
+    "exit": 0
+  }
+}

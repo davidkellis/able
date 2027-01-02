@@ -260,6 +260,7 @@ func (c *codec) fields(node Node) {
 		codeNodes(c, &n.Constraints)
 		c.bool(&n.IsInferred)
 		c.int(&n.Places)
+		codeNodes(c, &n.ConstructorBounds)
 	case *GenericTypeExpression:
 		codeText(c, &n.nodeImpl.Type)
 		c.int(&n.nodeImpl.span.Start.Line)

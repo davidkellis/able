@@ -98,7 +98,7 @@ func (p *callbackInputProbe) forwardedCandidateInputs(g *gen, target *fnSig, cal
 		return nil, false, false
 	}
 	for i, argument := range call.TypeArguments {
-		typ, err := g.typeOf(argument)
+		typ, err := g.typeArgument(argument)
 		if err != nil {
 			return nil, false, false
 		}

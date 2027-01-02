@@ -154,7 +154,7 @@ func (g *gen) partialMemberOf(mem *ast.MemberAccessExpression, value valType, ar
 		probe(followed.params[1:])
 	}
 	for _, method := range methods {
-		if !method.method.generic && (!method.method.staticOnly || value.kind != kindInterface) {
+		if !method.method.generic && !method.needsConcrete(value) {
 			probe(method.method.params)
 		}
 	}

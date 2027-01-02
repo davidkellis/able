@@ -1,0 +1,46 @@
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+interface Label for T { fn label(self: Self) -> String }
+struct Box T { value: T }
+struct Duo K V { key: K, value: V }
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+impl Functor A for Box { fn fmap<B>(self: Box A, f: A -> B) -> Box B { Box { value: f(self.value) } } }
+impl Functor V for Duo K { fn fmap<B>(self: Duo K V, f: V -> B) -> Duo K B { Duo { key: self.key, value: f(self.value) } } }
+methods Box T { fn fmap(self: Self, f: T -> T) -> String { "own" } }
+impl Label for Box T { fn label(self: Self) -> String { "box" } }
+
+fn kind(x: Array i32) -> String { "array of i32" }
+fn kind(x: Array A) -> String { "array" }
+fn kind(x: F A) -> String { "container" }
+fn kind(x: T) -> String { "value" }
+
+fn named(x: F i32) -> String where F: Functor, F i32: Label { x.label() }
+fn named_result(x: F i32) -> String where F: Functor, F bool: Label { x.fmap { n => n > 1 }.label() }
+fn swap_all(x: P A B) -> P A B { x }
+fn id_all<P _ _, A, B>(x: P A B) -> P A B { x }
+fn inner(x: F (G i32)) -> F (G i32) where F: Functor, G: Functor { x.fmap { y => y.fmap { n => n + 1 } } }
+fn typed(x: F i32) -> F i32 where F: Functor {
+  y: F i32 := x.fmap { n => n + 1 }
+  steps: Array (F i32) := [x, y]
+  add := { z: F i32 => z.fmap { n => n * 2 } }
+  add(steps[1]!!)
+}
+fn apply(x: F A, f: F A -> F B) -> F B { f(x) }
+
+fn main() -> void {
+  print(kind([1]))
+  print(kind(["a"]))
+  print(kind(Box { value: 1 }))
+  print(kind(5))
+  print(named(Box { value: 1 }))
+  print(named_result(Box { value: 2 }))
+  d := Duo { key: "a", value: 1 }
+  print(id_all(d).key)
+  print(swap_all<Duo, String, i32>(d).key)
+  print(inner([Box { value: 1 }])[0]!!.value)
+  print(inner(Duo { key: 1, value: [1, 2] }).value)
+  print(typed(Box { value: 4 }).value)
+  print(typed(d).value)
+  print(typed<Duo String>(d).value)
+  print(apply([1, 2], { xs => xs.map { n => `${n}!` } }))
+}

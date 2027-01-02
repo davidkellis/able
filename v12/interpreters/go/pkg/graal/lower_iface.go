@@ -50,7 +50,7 @@ type specializedMethod struct {
 	bound    map[string]valType
 	concrete ifaceMethod
 	scope    typeScope // of the call that required it
-	evidence []*ifaceLayout
+	evidence receivedEvidence
 }
 
 type ifaceLayout struct {
@@ -773,7 +773,7 @@ func (g *gen) methodTypeFor(obj valType, name string, args []ast.Expression, typ
 	}
 	if obj.kind == kindInterface {
 		for _, candidate := range found {
-			if candidate.method.staticOnly {
+			if candidate.needsConcrete(obj) {
 				return valType{}, true, g.fail(candidate.method.sig, "method %s requires a concrete receiver", name)
 			}
 		}
@@ -825,7 +825,7 @@ func (g *gen) emitIfaceMethod(obj valType, name string, args []ast.Expression, t
 	}
 	if obj.kind == kindInterface {
 		for _, candidate := range found {
-			if candidate.method.staticOnly {
+			if candidate.needsConcrete(obj) {
 				return valType{}, true, g.fail(at, "method %s requires a concrete receiver", name)
 			}
 		}

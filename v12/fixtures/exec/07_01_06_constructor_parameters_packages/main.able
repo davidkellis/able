@@ -1,0 +1,21 @@
+import able.std
+import pk.lib.{Functor, Monad, add_one, add_two, sum_both, lift, twice}
+struct Box T { value: T }
+## Only this package sees these.
+private impl Functor A for Box { fn fmap<B>(self: Box A, f: A -> B) -> Box B { Box { value: f(self.value) } } }
+private impl Monad A for Box {
+  fn pure(value: A) -> Box A { Box { value } }
+  fn then<B>(self: Box A, f: A -> Box B) -> Box B { f(self.value) }
+}
+fn local(x: F i32) -> F i32 where F: Functor { add_two(x) }
+fn main() -> void {
+  print(add_one([1, 2]))
+  print(add_one(Box { value: 1 }).value)
+  print(add_two(Box { value: 1 }).value)
+  print(local(Box { value: 1 }).value)
+  print(local([1]))
+  print(sum_both(Box { value: 1 }, Box { value: 2 }).value)
+  b: Box String := lift("x")
+  print(b.value)
+  print(twice(Box { value: 7 }).value)
+}

@@ -37,7 +37,7 @@ func (g *gen) protocolMethod(value valType, protocol, name string, args []ast.Ex
 		if !interfaceHasProtocol(method.iface, protocol, map[*ifaceLayout]bool{}) || !selectedProtocolAllows(value, protocol, method.iface) {
 			continue
 		}
-		if value.kind == kindInterface && method.method.staticOnly {
+		if method.needsConcrete(value) {
 			unsafe = true
 			continue
 		}

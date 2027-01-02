@@ -48,9 +48,10 @@ const (
 	kindNever // Internal type of a path that transfers control without a value.
 	kindWide
 	kindDefinition
-	kindPolyFunc   // Explicitly generic closure; calls demand typed specializations.
-	kindFieldValue // Semantic leaf crossing an open nominal-field boundary.
-	kindHostHandle // Spec 4.2.1 opaque host identity, never an Able nominal.
+	kindPolyFunc    // Explicitly generic closure; calls demand typed specializations.
+	kindFieldValue  // Semantic leaf crossing an open nominal-field boundary.
+	kindHostHandle  // Spec 4.2.1 opaque host identity, never an Able nominal.
+	kindConstructor // Binding of a constructor parameter, never the type of a value: constructor_parameters.go.
 )
 
 type valType struct {

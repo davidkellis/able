@@ -1,0 +1,75 @@
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+interface Monad A for M _ : Functor A {
+  fn pure(value: A) -> M A
+  fn then<B>(self: M A, f: A -> M B) -> M B
+}
+struct Some T { value: T }
+struct Nothing
+union Maybe T = Some T | Nothing
+impl Functor A for Maybe {
+  fn fmap<B>(self: Maybe A, f: A -> B) -> Maybe B { self match { case Some { value } => Some { value: f(value) }, case Nothing => Nothing } }
+}
+impl Monad A for Maybe {
+  fn pure(value: A) -> Maybe A { Some { value } }
+  fn then<B>(self: Maybe A, f: A -> Maybe B) -> Maybe B { self match { case Some { value } => f(value), case Nothing => Nothing } }
+}
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+impl Monad A for Array {
+  fn pure(value: A) -> Array A { [value] }
+  fn then<B>(self: Array A, f: A -> Array B) -> Array B { self.flat_map(f) }
+}
+impl Functor V for HashMap K where K: Hash + Eq {
+  fn fmap<B>(self: HashMap K V, f: V -> B) -> HashMap K B {
+    result: HashMap K B := HashMap.new()
+    self.each { e => result.set(e.key, f(e.value)) }
+    result
+  }
+}
+struct Pair A B { first: A, second: B }
+
+fn show(m: Maybe T) -> String where T: Display { m match { case Some { value } => `Some ${value}`, case Nothing => "Nothing" } }
+
+## recursion: the same F, other contents
+fn add_n(x: F i32, n: i32) -> F i32 where F: Functor { if n == 0 { x } else { add_n(x.fmap { v => v + 1 }, n - 1) } }
+## a generic function calling another with its own F
+fn twice_then(x: F i32) -> F String where F: Functor { add_n(add_n(x, 2), 3).fmap { v => `<${v}>` } }
+## captured values of F X
+fn zip_all(x: M A, y: M B) -> M (Pair A B) where M: Monad { x.then { a => y.then { b => M.pure(Pair { first: a, second: b }) } } }
+## results in structs
+fn both(x: F A, f: A -> B, g: A -> C) -> Pair (F B) (F C) where F: Functor { Pair { first: x.fmap(f), second: x.fmap(g) } }
+fn copies(x: F i32) -> Array (F i32) where F: Functor { [x, x.fmap { n => n * 10 }] }
+fn flatten(x: M (M A)) -> M A where M: Monad { x.then { inner => inner } }
+fn sequence(xs: Array (M A)) -> M (Array A) where M: Monad {
+  result: M (Array A) := M.pure([])
+  for x in xs { result = result.then { items => x.then { item => M.pure(items.concat([item])) } } }
+  result
+}
+fn traverse(xs: Array A, f: A -> M B) where M: Monad { sequence(xs.map(f)) }
+
+fn main() -> void {
+  two: Maybe i32 := Some { value: 2 }
+  none: Maybe i32 := Nothing
+  print(show(add_n(two, 3)))
+  print(show(add_n(none, 3)))
+  print(twice_then([1, 2]))
+  print(show(twice_then(two)))
+  p := zip_all([1, 2], ["a", "b"])
+  p.each { q => print(`${q.first}${q.second}`) }
+  b := both([1, 2, 3], { n => n * 2 }, { n => `n${n}` })
+  print(b.first)
+  print(b.second)
+  print(copies([1, 2]))
+  print(flatten([[1], [2, 3]]))
+  print(sequence([[1, 2], [3]]))
+  sequence([two, none]) match { case Some { value } => print(value), case Nothing => print("none") }
+  half := { n: i32 => if n % 2 == 0 { half: Maybe i32 := Some { value: n // 2 }
+   half } else { Nothing } }
+  traverse([2, 4, 6], half) match { case Some { value } => print(value), case Nothing => print("none") }
+  ages: HashMap String i32 := HashMap.new()
+  ages.set("ann", 30)
+  more := add_n(ages, 5)
+  print(more.get("ann"))
+  again := add_n<HashMap String>(ages, 1)
+  print(again.get("ann"))
+}

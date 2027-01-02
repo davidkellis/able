@@ -696,7 +696,7 @@ func inferCallTypeBindings(tmpl *fnSig, explicit []ast.TypeExpression, argTypes 
 	bound := map[string]valType{}
 	if len(initial) > 0 {
 		for name, typ := range initial[0] {
-			if isParam[name] {
+			if isParam[name] && typ.kind != kindConstructor {
 				typ.constructor = nil
 			}
 			bound[name] = typ
@@ -708,11 +708,13 @@ func inferCallTypeBindings(tmpl *fnSig, explicit []ast.TypeExpression, argTypes 
 			return nil, fmt.Errorf("function %s expects %d type arguments", tmpl.name, len(names))
 		}
 		for i, arg := range explicit {
-			typ, err := resolveTypeEnv(arg, structs, ifaces, subst)
+			typ, err := resolveTypeArgument(arg, structs, ifaces, subst)
 			if err != nil {
 				return nil, err
 			}
-			typ.constructor = nil
+			if typ.kind != kindConstructor {
+				typ.constructor = nil
+			}
 			bound[names[i]] = typ
 		}
 	}
@@ -865,6 +867,9 @@ func typeKey(t valType) string {
 		return "void"
 	default:
 		name := classKey(t.class)
+		if t.kind == kindConstructor && t.constructor.scope != nil {
+			name += t.constructor.scope.choice
+		}
 		if t.kind == kindResult {
 			name += "_result" // `!T` shares its class with `?T`
 		}

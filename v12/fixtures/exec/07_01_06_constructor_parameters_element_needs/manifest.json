@@ -1,0 +1,13 @@
+{
+  "description": "the needs that an implementation has of its elements are proved at the call",
+  "expect": {
+    "stdout": [
+      "true",
+      "[1, 3]",
+      "6",
+      "1",
+      "1,3"
+    ],
+    "exit": 0
+  }
+}

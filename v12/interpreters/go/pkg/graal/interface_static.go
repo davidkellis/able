@@ -10,6 +10,16 @@ import (
 // implementation supplies. The expected type completes a qualifier without
 // arguments where the call's arguments convert to it, and they do otherwise.
 func (g *gen) staticInterfaceImpl(typeName, name string, args []ast.Expression, typeArgs []ast.TypeExpression, at ast.Node) (*fnSig, bool, error) {
+	if owner := g.subst[typeName]; owner.kind == kindConstructor {
+		owners := g.constructorStaticOwner(owner.constructor, name, args)
+		for i := range owners {
+			sig, found, err := g.staticImplementation(typeName, &owners[i], name, args, typeArgs, at)
+			if i == len(owners)-1 || found && err == nil && g.callableArgumentsMatch(sig.params, args) {
+				return sig, found, err
+			}
+		}
+		return nil, false, nil
+	}
 	if _, err := g.typeOf(ast.Ty(typeName)); err == nil {
 		return g.staticImplementation(typeName, nil, name, args, typeArgs, at)
 	}

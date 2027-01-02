@@ -241,6 +241,7 @@ func (c *copier) fields(node Node) Node {
 		d := *n
 		d.Name = copyNode(c, d.Name)
 		d.Constraints = copyNodes(c, d.Constraints)
+		d.ConstructorBounds = copyNodes(c, d.ConstructorBounds)
 		return &d
 	case *GenericTypeExpression:
 		if n == nil {
