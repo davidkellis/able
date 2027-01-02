@@ -43,7 +43,7 @@ A missing feature or measurement counts as a failure to complete the goal.
 **Conformance.** Three passes over the spec (2026-12-22 to 2026-12-30) compared
 the JVM with it section by section and in combinations of features. Their
 defects are fixed; everyday programs written since then still turn up one or two
-a day, mostly in type inference. The sweep has about 1400 fixtures, and every example and benchmark program is built by a test. Programs are type-checked strictly by default, and so is every
+a day, mostly in type inference. The sweep has about 1600 fixtures, and every example and benchmark program is built by a test. Programs are type-checked strictly by default, and so is every
 fixture. Where the spec is silent or contradicts itself: `spec/TODO_v12.md`.
 
 **Performance.** `v12/benchmarks/run.py --warm N` measures what gate 2 asks for.
@@ -84,6 +84,12 @@ whole library in one process, in a quarter of an hour (asusrog, 12 cores).
    literals that take the type they need; one equality per type; no statement drops a
    possible error; only nil and false are falsy; a checked variable isn't nil; a task is
    an ordinary value; `await` is a function.
+   Of 2027-01-01, done: richer inference of parameters, results, lambdas and names that start
+   as nil (5.1.2, 7.1.1, 7.2.2), partial calls of untyped functions, `map` and `filter` on
+   every iterable, packages must be listed in `package.yml`, code loaded at run time
+   can be removed, tasks that fail unasked are reported and fail their test, and other names for fields in
+   a derive. In work: functions for any container (7.1.6) and fast evaluation of code
+   that imports `able.std`.
 3. The remaining spec questions in `spec/TODO_v12.md`, with the maintainer.
 4. Performance: small functions expanded at compile time, with results by branch
    (`v12/design/inline-small-functions.md`); keep the suite within 1.02 as
