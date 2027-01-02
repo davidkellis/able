@@ -71,6 +71,28 @@ snapshots, XML, signals, watching files. Each area has a
 page in `docs/` of `able-stdlib` whose examples were run. `able test tests` runs the
 whole library in one process, in a quarter of an hour (asusrog, 12 cores).
 
+## Paused on 2027-01-01
+
+Everything finished is merged, tested and pushed. To go on, in this order:
+
+1. Approved by the maintainer, not built: an `impl` of an operator interface may leave out
+   types that are the implementing one. `impl Add for Money` is `impl Add Money Money
+   for Money`, and `impl Mul i32 for Money` is `impl Mul i32 Money for Money`. It has to go into the
+   spec too (10.2 and 14).
+2. Inference: `groups := #{}` with `groups.get_or_default(k).push(w)` or
+   `groups.get_or_insert_with(k, { => [] }).push(w)` still needs a written type: the
+   open result of a call on an open name should count as a use of that name. Then `fn empty() { [] }`, and
+   the cases under "Known small defects" in `spec/TODO_v12.md`.
+3. `import able.std` should bring the iteration over a `Channel`. Interfaces and unions of
+   one name from two packages are told apart by name only. A failed task from `before_all`
+   or the top level of a test file is reported, but the run passes.
+4. `able` should warn on GraalVM CE 25.4 and 25.5, which compile some AES key schedules
+   wrongly (fixed in 25.6.5.1).
+5. Release the library as 0.2.0 (tag, `package.yml`, `DefaultStdlibVersion`,
+   `STDLIB_REF` in `v12/graal/build_release.py`) and build the release again.
+6. Measure the suite again on a quiet machine, with GraalVM 25.6.5.1.
+7. After that the list below, and a numerics library.
+
 ## Work, in order
 
 1. The defects that library work and everyday programs find. Write such
@@ -88,8 +110,8 @@ whole library in one process, in a quarter of an hour (asusrog, 12 cores).
    as nil (5.1.2, 7.1.1, 7.2.2), partial calls of untyped functions, `map` and `filter` on
    every iterable, packages must be listed in `package.yml`, code loaded at run time
    can be removed, tasks that fail unasked are reported and fail their test, and other names for fields in
-   a derive. In work: functions for any container (7.1.6) and fast evaluation of code
-   that imports `able.std`.
+   a derive, functions for any container (7.1.6), and fast evaluation of code that
+   imports `able.std` (33 ms in place of 348, `v12/design/graalvm-runtime-compile-cost.md`).
 3. The remaining spec questions in `spec/TODO_v12.md`, with the maintainer.
 4. Performance: small functions expanded at compile time, with results by branch
    (`v12/design/inline-small-functions.md`); keep the suite within 1.02 as
@@ -107,9 +129,10 @@ whole library in one process, in a quarter of an hour (asusrog, 12 cores).
    programs need at most 1.2 times the jar's cycles; sudoku needs 1.6, fib 1.3. Next: size, and a nightly run of
    `v12/graal/test_native.py`.
 
-.NET as a second target is in its trial since 2026-12-31, on the branch `dotnet`, in
-parallel (`v12/design/clr-backend.md`, stage 1: nbody and quicksort compiled from
-Able). Above 1.2 times the JVM it stops there until the maintainer decides. The JVM
+.NET as a second target, on the branch `dotnet`, is paused since 2027-01-01. Warm it
+takes 0.99 times the JVM version's cycles and 1.02 times its time; 72% of the valid programs do the
+same, and most of the others load code at run time. The state and how to go on are
+in `v12/design/clr-backend.md` on that branch. The JVM
 version stays the reference and has priority.
 
 ## Cleanup backlog
