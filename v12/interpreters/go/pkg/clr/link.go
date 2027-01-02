@@ -219,7 +219,7 @@ func (l *linker) translate(m *Method) (*emitter, error) {
 		return nil, fmt.Errorf("%s: %w", m.Key(), err)
 	}
 	pl, sp := l.look(b)
-	for pl.copyLoop(b, sp) {
+	for pl.straighten(b) || pl.copyLoop(b, sp) {
 		if err := l.program.renew(m); err != nil {
 			return nil, err
 		}

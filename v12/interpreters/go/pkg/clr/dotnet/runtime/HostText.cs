@@ -59,7 +59,7 @@ namespace able.host {
         // A position in a String counts bytes here. Every String holds valid UTF-8 from
         // the moment it is made, so the first byte tells how many follow.
         [Effect("none natural")] public static int string_cursor_end(Str value) => value.length;
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [Effect("none natural"), MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int string_cursor_at(Str value, int position) {
             var d = value.data;
             int i = value.start + position, c = d[i];
@@ -70,7 +70,7 @@ namespace able.host {
             if (c < 0xf0) return (c & 0x0f) << 12 | second << 6 | third;
             return (c & 0x07) << 18 | second << 12 | third << 6 | d[i + 3] & 0x3f;
         }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [Effect("none natural"), MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int string_cursor_width(int c) => c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
         public static long string_cursor_count(Str value, int position, int limit) => chars(value.bytes[position..limit]);
 

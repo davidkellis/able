@@ -1,0 +1,13 @@
+0: 0 0, 0, fine
+5: 5 5, 5, fine
+6: too much 6, too much at 6, fine
+97: 0 1, too much at 7, fine
+103: too much 5, too much at 3, fine
+-1: below, below, below
+9223372036854775807: too much 0, too much at 7, fine
+-9223372036854775808: below, below, below
+25:568254
+0:0
+0
+329
+status 0

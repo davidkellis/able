@@ -1,0 +1,81 @@
+package clr_guarded
+
+import able.text.string
+
+## Branches that go one way only, in functions that guard something: before a
+## guarded place, in it, in what handles its error, and around all of it.
+
+struct Refused { text: String }
+impl Error for Refused {
+  fn message(self: Self) -> String { self.text }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn risky(n: i64) -> i64 {
+  if n > 5 { raise Refused { text: "too much" } }
+  n
+}
+
+fn inside(n: i64) -> String {
+  if n < 0 { return "below" }
+  do {
+    left := n % 97
+    if left < 0 { return "never" }
+    `${left} ${risky(n % 8)}`
+  } rescue { case e: Error => `${e.message()} ${n % 7}` }
+}
+
+fn handled(n: i64) -> String {
+  if n < 0 { return "below" }
+  do { `${risky(n)}` } rescue {
+    case e: Error => {
+      if n < 0 { "never" } else { `${e.message()} at ${n % 10}` }
+    }
+  }
+}
+
+fn around(n: i64) -> String {
+  if n < 0 { return "below" }
+  if n < 0 {
+    return do { `${risky(n)}` } rescue { case e: Error => e.message() }
+  }
+  if n >= 0 { "fine" } else { do { `${risky(n)}` } rescue { case e: Error => e.message() } }
+}
+
+fn summed(text: String) -> String {
+  count: i64 := 0
+  sum: i64 := 0
+  for c in text.chars() {
+    code := __able_char_to_codepoint(c)
+    if code < 0 { return "never" }
+    sum = (sum + (code as i64) * (count % 97 + 1)) % 1_000_000_007
+    count = count + 1
+    sum = do { risky(sum % 9); sum } rescue { case _: Error => sum + 1 }
+  }
+  `${count}:${sum}`
+}
+
+fn after(n: i32) -> i32 {
+  total := 0
+  for i in 0...n {
+    if i < 0 { total = total - 1000 }
+    do {
+      if i >= 0 { total = total + i % 3 } else { total = -1 }
+      if i % 4 == 3 { raise Refused { text: "four" } }
+      total = total + 1
+    } rescue { case _: Error => { if i < 0 { total = 0 } else { total = total + 100 } } } ensure {
+      if i >= 0 { total = total + 10 }
+    }
+  }
+  total
+}
+
+fn main() -> void {
+  for n in [0_i64, 5, 6, 97, 103, -1, 9223372036854775807, -9223372036854775808] {
+    print(`${n}: ${inside(n)}, ${handled(n)}, ${around(n)}`)
+  }
+  print(summed("a\u{e9}\u{20ac}\u{1f600} and more of the same"))
+  print(summed(""))
+  print(after(0))
+  print(after(11))
+}

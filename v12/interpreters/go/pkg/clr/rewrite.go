@@ -336,3 +336,24 @@ func (p *Program) renew(m *Method) error {
 	p.Bodies[m].Flow, p.Bodies[m].Values = f, v
 	return nil
 }
+
+// straighten makes jumps of the branches that go one way only, where a method
+// has handlers. Elsewhere the blocks that nothing enters are left out when the
+// method is written; but a protected range is laid out before that, from all
+// its blocks.
+func (pl *plan) straighten(b *Body) bool {
+	m := b.Method
+	if len(m.Handlers) == 0 || len(pl.known) == 0 {
+		return false
+	}
+	return m.rewrite(func(i int) ([]Insn, bool) {
+		taken, ok := pl.known[i]
+		switch op := m.Code[i].Op; {
+		case !ok || op < 0x99 || op > 0x9e:
+			return nil, false
+		case taken:
+			return []Insn{{Op: 0x57, Target: -1}, jump(opGoto, m.Code[i].Target)}, true
+		}
+		return []Insn{{Op: 0x57, Target: -1}}, true
+	})
+}

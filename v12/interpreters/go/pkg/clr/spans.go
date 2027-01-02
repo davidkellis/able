@@ -668,9 +668,6 @@ func (s *spans) division(k int) (most int64, by span, short bool) {
 // decides finds branches that go one way only, and adds them to those the plan
 // knows.
 func (s *spans) decides(pl *plan) {
-	if len(s.b.Method.Handlers) > 0 {
-		return
-	}
 	code := s.b.Method.Code
 	for i, block := range s.b.Flow.Blocks {
 		k := block.End - 1

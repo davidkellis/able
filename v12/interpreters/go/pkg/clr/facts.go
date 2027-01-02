@@ -49,9 +49,6 @@ func (pl *plan) learn(b *Body) {
 			}
 		}
 	}
-	if len(b.Method.Handlers) > 0 {
-		return
-	}
 	for i, block := range b.Flow.Blocks {
 		k := block.End - 1
 		if block.order < 0 {
