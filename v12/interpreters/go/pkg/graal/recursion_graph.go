@@ -38,58 +38,36 @@ func noteRecursiveFunctions(fns []*fnSig, generics map[string]*fnSig) {
 		add(fn)
 	}
 	var bodies []*ast.BlockExpression
-	var calls []map[string]bool
+	var calls [][]string
 	index := map[*ast.BlockExpression]int{}
 	named := map[string][]int{}
-	visit := func(def *ast.FunctionDefinition) {
-		if def == nil || def.ID == nil || def.Body == nil {
-			return
+	note := func(functions []functionCalls) {
+		for _, function := range functions {
+			if _, done := index[function.body]; done {
+				continue
+			}
+			id := len(bodies)
+			index[function.body] = id
+			bodies = append(bodies, function.body)
+			named[function.name] = append(named[function.name], id)
+			calls = append(calls, function.calls)
 		}
-		if _, done := index[def.Body]; done {
-			return
-		}
-		id := len(bodies)
-		index[def.Body] = id
-		bodies = append(bodies, def.Body)
-		named[def.ID.Name] = append(named[def.ID.Name], id)
-		names := map[string]bool{}
-		calls = append(calls, names)
-		ast.Walk(def.Body, func(node ast.Node) bool {
-			call, ok := node.(*ast.FunctionCall)
-			if !ok || call == nil {
-				return true
-			}
-			switch callee := call.Callee.(type) {
-			case *ast.Identifier:
-				names[callee.Name] = true
-			case *ast.MemberAccessExpression:
-				if member, ok := callee.Member.(*ast.Identifier); ok && member != nil {
-					names[member.Name] = true
-				}
-			}
-			// A function passed as a callback may be called back.
-			for _, arg := range call.Arguments {
-				if id, ok := arg.(*ast.Identifier); ok && id != nil {
-					names[id.Name] = true
-				}
-			}
-			return true
-		})
 	}
 	for _, module := range modules {
-		ast.Walk(module, func(node ast.Node) bool {
-			if def, ok := node.(*ast.FunctionDefinition); ok {
-				visit(def)
-			}
-			return true
-		})
+		functions, known := libraryCallGraph[module]
+		if !known {
+			functions = callsOfFunctions(module)
+		}
+		note(functions)
 	}
 	for _, def := range loose {
-		visit(def)
+		if def.ID != nil && def.Body != nil {
+			note([]functionCalls{{def.ID.Name, def.Body, calledNames(def.Body)}})
+		}
 	}
 	edges := make([][]int, len(bodies))
 	for id, names := range calls {
-		for name := range names {
+		for _, name := range names {
 			edges[id] = append(edges[id], named[name]...)
 		}
 	}
@@ -98,6 +76,54 @@ func noteRecursiveFunctions(fns []*fnSig, generics map[string]*fnSig) {
 	for _, id := range cyclicNodes(edges) {
 		recursiveBodies[bodies[id]] = true
 	}
+}
+
+// functionCalls has the names that the body of a function calls.
+type functionCalls struct {
+	name  string
+	body  *ast.BlockExpression
+	calls []string
+}
+
+// libraryCallGraph has the functions of the modules that were lowered before
+// the unit (kept_library.go).
+var libraryCallGraph map[*ast.Module][]functionCalls
+
+func callsOfFunctions(module *ast.Module) []functionCalls {
+	var functions []functionCalls
+	ast.Walk(module, func(node ast.Node) bool {
+		if def, ok := node.(*ast.FunctionDefinition); ok && def != nil && def.ID != nil && def.Body != nil {
+			functions = append(functions, functionCalls{def.ID.Name, def.Body, calledNames(def.Body)})
+		}
+		return true
+	})
+	return functions
+}
+
+func calledNames(body *ast.BlockExpression) []string {
+	names := map[string]bool{}
+	ast.Walk(body, func(node ast.Node) bool {
+		call, ok := node.(*ast.FunctionCall)
+		if !ok || call == nil {
+			return true
+		}
+		switch callee := call.Callee.(type) {
+		case *ast.Identifier:
+			names[callee.Name] = true
+		case *ast.MemberAccessExpression:
+			if member, ok := callee.Member.(*ast.Identifier); ok && member != nil {
+				names[member.Name] = true
+			}
+		}
+		// A function passed as a callback may be called back.
+		for _, arg := range call.Arguments {
+			if id, ok := arg.(*ast.Identifier); ok && id != nil {
+				names[id.Name] = true
+			}
+		}
+		return true
+	})
+	return sortedKeys(names)
 }
 
 // cyclicNodes returns the nodes that lie on a cycle: members of a strongly

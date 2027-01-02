@@ -98,6 +98,11 @@ public final class DynDeclarations {
         }
     }
 
+	/** Whether the jar is an evaluation that declares nothing, and has only what its expression reaches. */
+	static boolean evaluates(Path jar) throws IOException {
+		try (ZipFile archive = new ZipFile(jar.toFile())) { return archive.getEntry("META-INF/able-jvm-evaluation") != null; }
+	}
+
 	static List<String> readImports(Path jar) throws IOException {
 		try (ZipFile archive = new ZipFile(jar.toFile())) {
 			var entry = archive.getEntry("META-INF/able-jvm-imports");

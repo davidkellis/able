@@ -1,0 +1,36 @@
+{
+  "description": "An evaluation that declares nothing leaves its package as it is, and what it makes works with the code loaded before and after it",
+  "expect": {
+    "stdout": [
+      "total([item(\"a\", 2), item(\"b\", 3)]) -> 5",
+      "item(\"c\", 4) -> c:4",
+      "need([]) -> error: dynamic eval error",
+      "[1, 2, 3].cost() -> 3",
+      "boxed(item(\"d\", 5)).value.cost() -> 5",
+      "[boxed(1), boxed(2)].map { b => b.value } -> [1, 2]",
+      "tick(); tick() -> 2",
+      "tick() -> 3",
+      "count -> 3",
+      "missing(1) -> error: shop:1:1 unknown function missing",
+      "item(\"e\", 1).nothing() -> error: missing field 'nothing'",
+      "f := spawn { total([item(\"f\", 7)]) }; f.value() -> 7",
+      "14",
+      "total([item(\"a\", 2)]) -> 100",
+      "105",
+      "h:6",
+      "h:5",
+      "cheaper(item(\"i\", 3)).cost() -> 2",
+      "later := 5; later + 1 -> 6",
+      "later * 2 -> 10",
+      "struct Late { n: i32 }; Late { n: 1 }.n -> 1",
+      "Late { n: 2 }.n -> 2",
+      "201 202 203 204 205 206",
+      "1 + 1 -> 2",
+      "total(3) -> 3",
+      "total([]) -> 0",
+      "total([]) -> error: the package shop was removed",
+      "total(4) -> 4"
+    ],
+    "exit": 0
+  }
+}

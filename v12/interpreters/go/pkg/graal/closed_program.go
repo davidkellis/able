@@ -33,7 +33,8 @@ type closedBuild struct {
 	hosts    map[string][]byte // compiled host classes
 	externs  map[string]*javaExtern
 	compiled map[*javaExtern]bool
-	refused  error // why the program is open, for a native executable
+	refused  error                  // why the program is open, for a native executable
+	exits    func() ([]byte, error) // makes the class that gives errors their exit status
 }
 
 // closedJar says that the jar of the last compilation is that of a closed
@@ -49,6 +50,10 @@ func closedProgram(build *programBuild, fns []*fnSig) ([]byte, bool, error) {
 	}
 	c := &closedBuild{programBuild: build, pool: &reachPool{},
 		externs: map[string]*javaExtern{}, compiled: map[*javaExtern]bool{}}
+	c.exits = func() ([]byte, error) {
+		makeExitStatusViews(c.structs)
+		return emitExitStatusTable(interfaceViews)
+	}
 	if !activeDeadCode.keepsEntries() && build.main != nil && deadCodeMode() != "open" {
 		build.closed = true
 		jar, reason, err := c.build(fns)
@@ -200,6 +205,18 @@ func (c *closedBuild) compileHosts(r *reachAnalysis) error {
 		return nil
 	}
 	sort.Slice(externs, func(i, j int) bool { return externs[i].sig.jvm < externs[j].sig.jvm })
+	if err := c.compileHostClasses(externs); err != nil {
+		return err
+	}
+	for name := range c.hosts {
+		class := strings.TrimSuffix(name, ".class")
+		delete(c.bodies, class)
+		delete(r.classes, class)
+	}
+	return nil
+}
+
+func (c *closedBuild) compileHostClasses(externs []*javaExtern) error {
 	files := slices.Clone(c.names())
 	for i := range files {
 		files[i] += ".class"
@@ -217,11 +234,6 @@ func (c *closedBuild) compileHosts(r *reachAnalysis) error {
 		return err
 	}
 	c.hosts, c.index = hosts, nil
-	for name := range hosts {
-		class := strings.TrimSuffix(name, ".class")
-		delete(c.bodies, class)
-		delete(r.classes, class)
-	}
 	return nil
 }
 

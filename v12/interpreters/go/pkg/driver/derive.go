@@ -13,18 +13,25 @@ func ExpandDerivedImplementations(program *Program) error {
 	// A derive names the kernel's interfaces, whatever the package calls its
 	// own types.
 	shadow.Mark(packages)
-	for _, module := range packages {
-		derive.ExpandConstructorTargets(module, packages)
-	}
-	for _, module := range packages {
-		derive.FillImplementationTypes(module, packages)
-	}
+	var modules []*Module
 	for _, module := range program.Modules {
-		if module != nil {
-			if err := derive.ExpandPackage(module.AST, packages, module.NodeOrigins); err != nil {
-				return err
-			}
+		if module != nil && !module.expanded {
+			modules = append(modules, module)
 		}
+	}
+	for _, module := range modules {
+		derive.ExpandConstructorTargets(module.AST, packages)
+	}
+	for _, module := range modules {
+		derive.FillImplementationTypes(module.AST, packages)
+	}
+	for _, module := range modules {
+		if err := derive.ExpandPackage(module.AST, packages, module.NodeOrigins); err != nil {
+			return err
+		}
+	}
+	for _, module := range modules {
+		module.expanded = true
 	}
 	return nil
 }

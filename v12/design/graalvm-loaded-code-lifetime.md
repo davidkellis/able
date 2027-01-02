@@ -1,8 +1,11 @@
 # The lifetime of code loaded at run time
 
-Every `def` and `eval` compiles the whole package again and loads the result
-with a class loader of its own (`dynruntime/DynLoader.java`). The result is a
-*version* of the package. An old version has to go when no object, function or
+Every `def`, and every `eval` that declares something, compiles the whole
+package again and loads the result with a class loader of its own
+(`dynruntime/DynLoader.java`). The result is a *version* of the package. An
+`eval` that declares nothing makes no version: it has a loader of its own that
+finds the package's classes in the newest one, and goes with its value
+(graalvm-runtime-compile-cost.md). An old version has to go when no object, function or
 task of it is in use (spec 6.10). The JVM unloads a class loader as a whole, and
 only when nothing refers to it, its classes, or their objects. So the rule for
 the runtime is:

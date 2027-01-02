@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -36,6 +37,9 @@ type linkedLibrary struct {
 	functions map[string]bool   // jvm name and descriptor
 	nominals  map[string]string // image digest by class
 	callers   map[string]bool   // classes that call only library functions of Program
+	whole     map[string]string // source hash of the packages that it has completely
+	unit      bool              // loaded at run time
+	runtime   string            // its inventory of the runtime's classes
 }
 
 var linkedLibraries []*linkedLibrary
@@ -48,10 +52,10 @@ var linkingDisabled bool
 // being compiled. A package of unknown source is absent.
 var libraryHashes map[string]string
 
-type linkedClassError struct{ name string }
+type linkedClassError struct{ reason string }
 
 func (e *linkedClassError) Error() string {
-	return "library class " + e.name + " differs from the one already loaded"
+	return e.reason
 }
 
 func setLibraryHashes(program *driver.Program) {
@@ -82,9 +86,43 @@ func readLinkedLibraries(paths []string) ([]*linkedLibrary, error) {
 	return libraries, nil
 }
 
+// linkedLibraryLimit bounds readLibraries. A program links to itself and to the
+// code that first brought a library package or class.
+const linkedLibraryLimit = 32
+
+type readLibrary struct {
+	path    string
+	info    os.FileInfo
+	library *linkedLibrary // never changed
+}
+
+// readLibraries are the jars that the process has read, the last used last.
+var readLibraries []readLibrary
+
 // readLinkedLibrary returns nil for a program of another compiler, whose
 // functions may be lowered differently.
 func readLinkedLibrary(path string) (*linkedLibrary, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil, err
+	}
+	at := slices.IndexFunc(readLibraries, func(known readLibrary) bool { return known.path == path })
+	if at >= 0 {
+		known := readLibraries[at]
+		readLibraries = slices.Delete(readLibraries, at, at+1)
+		if os.SameFile(known.info, info) && known.info.Size() == info.Size() && known.info.ModTime().Equal(info.ModTime()) {
+			readLibraries = append(readLibraries, known)
+			return known.library, nil
+		}
+	}
+	library, err := readLibraryTables(path)
+	if err == nil {
+		readLibraries = append(readLibraries[max(0, len(readLibraries)+1-linkedLibraryLimit):], readLibrary{path, info, library})
+	}
+	return library, err
+}
+
+func readLibraryTables(path string) (*linkedLibrary, error) {
 	archive, err := zip.OpenReader(path)
 	if err != nil {
 		return nil, err
@@ -114,7 +152,7 @@ func readLinkedLibrary(path string) (*linkedLibrary, error) {
 	if !ok {
 		return nil, nil
 	}
-	library := &linkedLibrary{packages: map[string]string{}, functions: map[string]bool{}, callers: map[string]bool{}}
+	library := &linkedLibrary{packages: map[string]string{}, functions: map[string]bool{}, callers: map[string]bool{}, whole: map[string]string{}}
 	for _, line := range strings.Split(rows, "\n") {
 		row := strings.Split(line, "\t")
 		switch {
@@ -124,6 +162,10 @@ func readLinkedLibrary(path string) (*linkedLibrary, error) {
 			library.functions[row[1]+row[2]] = true
 		case len(row) == 2 && row[0] == "C":
 			library.callers[row[1]] = true
+		case len(row) == 3 && row[0] == "W":
+			library.whole[row[1]] = row[2]
+		case line == "U":
+			library.unit = true
 		case line != "":
 			return nil, fmt.Errorf("invalid library metadata")
 		}
@@ -133,6 +175,9 @@ func readLinkedLibrary(path string) (*linkedLibrary, error) {
 		return nil, err
 	}
 	library.nominals = nominalImages([]byte(proofs))
+	if library.runtime, err = read(runtimeABIPath); err != nil {
+		return nil, err
+	}
 	return library, nil
 }
 
@@ -170,12 +215,12 @@ func activeLinkedLibraries() []*linkedLibrary {
 
 // links reports a function that a loaded program has lowered.
 func (p *deadCodePlan) links(fn *fnSig) bool {
-	if !p.keepsEntries() || len(p.libraries) == 0 || !libraryFunction(fn) {
+	if !p.keepsEntries() || fn.home == nil {
 		return false
 	}
 	for _, library := range p.libraries {
 		if library.packages[fn.home.full] != "" && library.functions[fn.jvm+fn.desc] {
-			return true
+			return libraryFunction(fn)
 		}
 	}
 	return false
@@ -296,6 +341,14 @@ func linkedLibraryMetadata(classes map[string][]byte) error {
 	for name := range packages {
 		rows = append(rows, "P\t"+name+"\t"+libraryHashes[name])
 	}
+	if activeDeadCode.unit {
+		rows = append(rows, "U")
+	}
+	if !activeDeadCode.inLibraries && !narrowRequest() {
+		for name, hash := range libraryHashes {
+			rows = append(rows, "W\t"+name+"\t"+hash)
+		}
+	}
 	sort.Strings(rows)
 	classes[linkedLibraryPath] = []byte(linkedLibraryHeader + "\n" + compiler + "\n" + strings.Join(rows, "\n") + "\n")
 	return nil
@@ -304,13 +357,20 @@ func linkedLibraryMetadata(classes map[string][]byte) error {
 // libraryCallers lists the nominal classes that call Program, and only its
 // library functions: another program with the same class has the same ones.
 func libraryCallers(classes map[string][]byte) ([]string, error) {
-	functions := map[string]bool{}
+	named := map[string]*fnSig{}
 	for _, list := range [][]*fnSig{activeDeadCode.late.lowered, activeDeadCode.late.functions} {
 		for _, fn := range list {
-			if libraryFunction(fn) {
-				functions[fn.jvm] = true
-			}
+			named[fn.jvm] = fn
 		}
+	}
+	known := map[string]bool{}
+	isLibrary := func(name string) bool {
+		answer, found := known[name]
+		if !found {
+			answer = named[name] != nil && libraryFunction(named[name])
+			known[name] = answer
+		}
+		return answer
 	}
 	var callers []string
 	for name := range nominalImages(classes[interfaceProofsPath]) {
@@ -324,7 +384,7 @@ func libraryCallers(classes map[string][]byte) ([]string, error) {
 		}
 		library := len(file.programCalls) != 0
 		for _, call := range file.programCalls {
-			library = library && functions[call]
+			library = library && isLibrary(call)
 		}
 		if library {
 			callers = append(callers, name)
@@ -388,7 +448,7 @@ func (p *deadCodePlan) checkLinkedClasses(classes map[string][]byte) error {
 		for name := range dependencies {
 			// A projection is code, not the class of a value.
 			if library.nominals[name] != "" && differs[name] && !foreign[name] && !strings.HasPrefix(name, "able/prog/SemanticProject_") {
-				return &linkedClassError{name: name}
+				return &linkedClassError{"library class " + name + " differs from the one already loaded"}
 			}
 		}
 	}

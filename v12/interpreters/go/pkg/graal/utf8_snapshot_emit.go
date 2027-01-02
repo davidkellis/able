@@ -28,7 +28,7 @@ func (g *gen) emitUTF8SnapshotDeclaration(expr *ast.AssignmentExpression) (bool,
 	defer delete(g.bindings, name)
 	call := *plan.call
 	call.Arguments = []ast.Expression{ast.ID(name)}
-	if origin, ok := sourceOrigins[plan.call]; ok {
+	if origin := originOf(plan.call); origin != "" {
 		sourceOrigins[&call] = origin
 		defer delete(sourceOrigins, &call)
 	}

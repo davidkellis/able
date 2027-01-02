@@ -49,6 +49,9 @@ final class Evaluations {
         synchronized (Evaluations.class) { plain.add(program); }
     }
 
+    /** An evaluation that declares nothing is compiled, and its package is not loaded again. */
+    static synchronized void compiled(Class<?> program) { plain.add(program); }
+
     static synchronized void keep(DynPackage pkg, String source, Class<?> caller, Class<?> program, MethodHandle run) {
         if (plain.remove(program)) kept.put(new Key(pkg, source, caller), new Kept(program, run));
     }

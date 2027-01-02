@@ -85,6 +85,7 @@ func compileFileBody(path string, source []byte, module *ast.Module, searchPaths
 	var body []byte
 	var err error
 	if module.Package == nil && len(module.Imports) == 0 && !bodyHasDerives(module.Body) && !referencesKernelScope(module) && (!compilerIncludeTests || runtimeSourceFlag(dynamicSource)) {
+		again := rememberCompilation()
 		compilingWithoutKernel = true
 		body, err = compileSource(path, source, dynamicSource...)
 		compilingWithoutKernel = false
@@ -93,8 +94,14 @@ func compileFileBody(path string, source []byte, module *ast.Module, searchPaths
 		// implementations) compiles through the loader instead. Its error
 		// is reported only when that also fails.
 		required := kernelRequired // read before the loader resets it
+		withKernel := func() ([]byte, error) {
+			failures, arrays := evaluationFailures, openValues
+			again()
+			evaluationFailures, openValues = failures, arrays
+			return compileLoaded(path, module, searchPaths, dynamicSource...)
+		}
 		if err != nil {
-			if loaded, loadedErr := compileLoaded(path, searchPaths, dynamicSource...); loadedErr == nil {
+			if loaded, loadedErr := withKernel(); loadedErr == nil {
 				body, err = loaded, nil
 			} else if runtimeSourceFlag(dynamicSource) {
 				err = kernelEvaluationFailure(err, loadedErr)
@@ -103,23 +110,33 @@ func compileFileBody(path string, source []byte, module *ast.Module, searchPaths
 			} else if required {
 				err = loadedErr
 			}
-		} else if kernelRequired {
-			body, err = compileLoaded(path, searchPaths, dynamicSource...)
+		} else if required {
+			body, err = withKernel()
 		}
 	} else {
-		body, err = compileLoaded(path, searchPaths, dynamicSource...)
+		body, err = compileLoaded(path, module, searchPaths, dynamicSource...)
 	}
 	return body, err
 }
 
-func compileLoaded(path string, searchPaths []driver.SearchPath, dynamicSource ...bool) ([]byte, error) {
+func compileLoaded(path string, module *ast.Module, searchPaths []driver.SearchPath, dynamicSource ...bool) ([]byte, error) {
 	resetCompileState()
 	loader, err := driver.NewLoader(searchPaths)
 	if err != nil {
 		return nil, err
 	}
 	defer loader.Close()
-	program, err := loadProgram(loader, path, compilerLoadOptions())
+	load := func(kept []*driver.Module) (*driver.Program, error) {
+		options := compilerLoadOptions()
+		options.Kept = kept
+		return loadProgram(loader, path, options)
+	}
+	var program *driver.Program
+	if runtimeSourceFlag(dynamicSource) {
+		program, err = loadUnit(load, module)
+	} else {
+		program, err = load(nil)
+	}
 	if err != nil {
 		return nil, err
 	}

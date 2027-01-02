@@ -54,7 +54,7 @@ func foreignGenericSlotRequest(slot ifaceMethod) []string {
 	return []string{"", ""}
 }
 
-func foreignGenericSlotMetadata() []byte {
+func foreignGenericSlotMetadata(unit *unitBuild) []byte {
 	// Merged definition generations also need their declaration-origin, prefix,
 	// and original callable contexts. Do not advertise a source-only capability.
 	if dynamicDeclarationContext != nil && (scopedProgram == nil || scopedProgram.Context == nil) {
@@ -62,7 +62,7 @@ func foreignGenericSlotMetadata() []byte {
 	}
 	var rows []string
 	for name, view := range interfaceViews {
-		if view.value.kind != kindStruct || implementationIdentity(view.iface) == "" {
+		if unit != nil && !unit.kept[name] || view.value.kind != kindStruct || implementationIdentity(view.iface) == "" {
 			continue
 		}
 		for _, impl := range view.layout.genericImpls {

@@ -8,7 +8,7 @@ import (
 
 func inheritSyntaxSource(source, target ast.Node) {
 	ast.SetSpan(target, source.Span())
-	if path := sourceOrigins[source]; path != "" {
+	if path := originOf(source); path != "" {
 		sourceOrigins[target] = path
 	}
 	inheritDesignationRegion(source, target)
@@ -62,7 +62,7 @@ func cloneSyntaxValue(value reflect.Value) reflect.Value {
 	}
 	if value.CanInterface() && copy.CanInterface() {
 		if original, ok := value.Interface().(ast.Node); ok && value.Type().Comparable() {
-			if path := sourceOrigins[original]; path != "" {
+			if path := originOf(original); path != "" {
 				sourceOrigins[copy.Interface().(ast.Node)] = path
 			}
 			if frames := inlineSourceOrigins[original]; len(frames) != 0 {

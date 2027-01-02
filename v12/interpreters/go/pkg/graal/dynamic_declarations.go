@@ -46,7 +46,7 @@ var dynamicDeclarationContext *struct {
 
 func dynamicNominalOrigin(file string, node ast.Node) string {
 	context := dynamicDeclarationContext
-	if context == nil || file != context.file && sourceOrigins[node] != context.file {
+	if context == nil || file != context.file && originOf(node) != context.file {
 		return ""
 	}
 	return context.origins[dynamicDeclarationKey(node)]
@@ -638,6 +638,8 @@ func compileDynamicUnit(path, anchor, priorPath string, link bool, evaluate ...b
 		compilingUnit.header = joinPath(module.Package.NamePath)
 	}
 	defer func() { compilingUnit = previousUnit }()
+	plainEvaluation = runtimeSourceFlag(evaluate) && incomingDynamicGeneric == nil && declaresNothing(module)
+	defer func() { plainEvaluation = false }()
 	previousEval := dynamicEvaluationFile
 	previousBindings := dynamicEvaluationBindings
 	if runtimeSourceFlag(evaluate) {

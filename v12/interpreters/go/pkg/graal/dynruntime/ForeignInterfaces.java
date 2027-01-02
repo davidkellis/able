@@ -343,6 +343,11 @@ public final class ForeignInterfaces {
         return new ConstantCallSite(MethodHandles.empty(type));
     }
 
+    /** An evaluation has proofs only for types that no program of its package has. */
+    static void publishEvaluation(String pkg, Class<?> source) {
+        if (!metadata(source).proofs.isEmpty()) publish(pkg, source);
+    }
+
     static void publish(String pkg, Class<?> source) {
         for (String[] row : metadata(source).proofs) {
             boolean unresolved = row[0].equals("U");

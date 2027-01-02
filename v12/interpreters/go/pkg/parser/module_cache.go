@@ -62,8 +62,13 @@ func (m *cachedModule) copy() *ast.Module {
 	return ast.Copy(m.module)
 }
 
+// moduleBaseSize is added to the length of a source. The tree of a short one is
+// many times as large, and a program can evaluate thousands of them.
+const moduleBaseSize = 4 << 10
+
 // keep stores module and returns a copy for the caller to use instead.
 func (c *moduleCache) keep(key [sha256.Size]byte, size int, module *ast.Module) *ast.Module {
+	size += moduleBaseSize
 	if size > c.limit {
 		return module
 	}

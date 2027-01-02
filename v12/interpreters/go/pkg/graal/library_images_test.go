@@ -42,7 +42,7 @@ import able.collections.linked_list.{LinkedList}
 		}
 		return output, jar
 	}
-	program, jar := compile("program", imports+`fn main() {
+	_, jar := compile("program", imports+`fn main() {
   dyn.def_package("dd")!!
   print([1, 2, 3].iterator().map(fn(x: i32) -> i64 { x as i64 }).to_array())
   print([1, 2].iterator().join("-"))
@@ -67,19 +67,27 @@ import able.collections.linked_list.{LinkedList}
 			t.Errorf("%s: only %d classes compared", name, shared)
 		}
 	}
+	// Code leaves out a library that the linked programs have completely
+	// (unit_jar.go). This program lacks packages, so the code has its own copy
+	// of what it imports, and links to the rest.
+	partial, _ := compile("partial", "import able.std.*\nfn main() { dyn.def_package(\"dd\")!! }\n")
 	const code = imports + `fn texts(it: Iterator i32) -> void {
   print(it.map(fn(x: i32) -> String { x.to_string() }).filter(fn(s: String) -> bool { s != "2" }).to_array())
 }
 fn queue(items: LinkedList u8) -> void { print(items.iterator().map(fn(x: u8) -> bool { x > 1 }).to_array()) }
 `
-	_, jar = compile("source", code, "-dynamic-source", "-linked-library", program)
+	_, jar = compile("source", code, "-dynamic-source", "-linked-library", partial)
 	compare("source", jar)
 	if !strings.Contains(jarEntry(t, jar, lateBodiesPath), "\tlinked\n") {
 		t.Error("the source links to nothing of the program")
 	}
 	for _, name := range []string{"able.json", "able.log", "able.collections.linked_list", "able.numbers.decimal", "able.core.iteration"} {
 		// Each has variables of its own; some then cannot link (able.json).
-		_, jar := compile("package", "fn main() {}\n", "-dynamic-package", name, "-linked-library", program)
+		flags := []string{"-dynamic-package", name}
+		if name != "able.core.iteration" { // partial has all of it
+			flags = append(flags, "-linked-library", partial)
+		}
+		_, jar := compile("package", "fn main() {}\n", flags...)
 		compare(name, jar)
 	}
 }

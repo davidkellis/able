@@ -17,7 +17,7 @@ func foreignNominalDeclaration(filename string, declaration ast.Node) string {
 	if origin := dynamicNominalOrigin(filename, declaration); origin != "" {
 		return origin
 	}
-	if origin := sourceOrigins[declaration]; origin != "" {
+	if origin := originOf(declaration); origin != "" {
 		return declarationPath(origin)
 	}
 	return declarationPath(filename)
@@ -187,19 +187,29 @@ func foreignCapturedInterfaces(iface *ifaceLayout) []*ifaceLayout {
 	return result
 }
 
-func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string]*structLayout) []byte {
+func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string]*structLayout, unit *unitBuild) []byte {
 	var rows []string
 	offered := map[*interfaceImplTemplate]string{}
 	for _, layout := range allImplementationLayouts(structs) {
 		if layout.primitiveType != nil {
 			continue
 		}
+		whole := unit == nil || unit.describes(layout)
+		if !whole && !activeDeadCode.implements {
+			continue
+		}
 		carrier := strings.ReplaceAll(layout.className, "/", ".")
 		origin := foreignCarrierOrigin(layout, map[string]bool{})
-		rows = append(rows, "N\t"+carrier+"\t"+origin)
-		rows = append(rows, unresolvedForeignProofs(carrier, layout, origin, offered)...)
+		if whole {
+			rows = append(rows, "N\t"+carrier+"\t"+origin)
+		}
+		rows = append(rows, unresolvedForeignProofs(carrier, layout, origin, offered, !whole)...)
 		seen := layoutImplementations(layout)
-		for _, iface := range distinctImplementations(seen) {
+		implementations := distinctImplementations(seen)
+		if !whole {
+			implementations = unit.described(layout)
+		}
+		for _, iface := range implementations {
 			impl := iface.implementation
 			viewName := ""
 			if impl.target.same(layoutSelfType(layout)) {
@@ -225,6 +235,9 @@ func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string
 		}
 	}
 	for name, view := range interfaceViews {
+		if unit != nil && !unit.kept[name] {
+			continue
+		}
 		class := strings.ReplaceAll(name, "/", ".")
 		for _, iface := range foreignCapturedInterfaces(view.iface) {
 			rows = append(rows, "V\t"+class+"\t"+foreignInterfaceIdentity(iface))
@@ -234,6 +247,9 @@ func foreignInterfaceProofMetadata(classes map[string][]byte, structs map[string
 		}
 	}
 	for name, bridge := range foreignInterfaceBridges {
+		if unit != nil && !unit.kept[name] {
+			continue
+		}
 		iface := allIfaces[bridge.target.class]
 		class := strings.ReplaceAll(name, "/", ".")
 		for _, captured := range foreignCapturedInterfaces(iface) {
@@ -319,7 +335,8 @@ func mentionsNamedEvidence(typ valType) bool {
 
 // Do not instantiate unrelated library bodies merely to serialize an inventory.
 // Unmaterialized generic evidence stays explicit: absence is not nonconformance.
-func unresolvedForeignProofs(carrier string, layout *structLayout, origin string, offered map[*interfaceImplTemplate]string) []string {
+// unitOnly leaves out the implementations of library packages.
+func unresolvedForeignProofs(carrier string, layout *structLayout, origin string, offered map[*interfaceImplTemplate]string, unitOnly bool) []string {
 	var rows []string
 	actual := layoutSelfType(layout)
 	// An instance is named after its arguments as well (`Box_i32`).
@@ -330,7 +347,7 @@ func unresolvedForeignProofs(carrier string, layout *structLayout, origin string
 	own = own[strings.LastIndex(own, ".")+1:]
 	key := implementationEligibilityKey(actual)
 	for _, template := range interfaceImplTemplates {
-		if template.target != nil || template.applied[key] {
+		if template.target != nil || template.applied[key] || unitOnly && (template.home == nil || libraryPackage(template.home.full)) {
 			continue
 		}
 		if _, nullable := template.definition.TargetType.(*ast.NullableTypeExpression); nullable || template.staticallyRejects(actual) {

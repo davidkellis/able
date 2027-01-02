@@ -51,6 +51,13 @@ type Module struct {
 	NodeOrigins map[ast.Node]string
 	// Library says the package comes from the installed library.
 	Library bool
+
+	// NoReplace says that the compiler has found no replace statement in it.
+	NoReplace bool
+
+	place    *packagePlace // where the loader found it
+	read     []SourceFileSnapshot
+	expanded bool // by ExpandDerivedImplementations
 }
 
 // Program contains the entry package and dependency-ordered modules.
@@ -72,6 +79,9 @@ type LoadOptions struct {
 	KernelProvided bool
 	// ResolveDynamicAtUse leaves dynimport packages to the runtime's loader.
 	ResolveDynamicAtUse bool
+	// Kept are modules of an earlier program. The load takes them instead of
+	// reading their packages again where nothing about those has changed.
+	Kept []*Module
 }
 
 type packageLocation struct {
@@ -213,6 +223,7 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 	dynamicFrom := 0 // packages of importing before this one were left through a dynimport
 	var ordered []*Module
 
+	kept := newKeptModules(options.Kept)
 	var parsed map[string]parsedFile
 	var loadPackage func(string) (*Module, error)
 	loadPackage = func(name string) (*Module, error) {
@@ -236,35 +247,40 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 			importing = importing[:len(importing)-1]
 		}()
 
-		fileMods := make([]*fileModule, 0, len(loc.files))
-		for _, path := range loc.files {
-			file, ready := parsed[path]
-			delete(parsed, path)
-			if !ready {
-				file.module, file.err = l.parseFile(path, loc)
+		mod := kept.find(name, loc)
+		if mod != nil {
+			loaded[name] = mod
+		} else {
+			fileMods := make([]*fileModule, 0, len(loc.files))
+			for _, path := range loc.files {
+				file, ready := parsed[path]
+				delete(parsed, path)
+				if !ready {
+					file.module, file.err = l.parseFile(path, loc)
+				}
+				fm, err := file.module, file.err
+				if err != nil {
+					return nil, err
+				}
+				if fm.packageName != name {
+					return nil, fmt.Errorf("loader: file %s resolves to package %s, expected %s", path, fm.packageName, name)
+				}
+				fileMods = append(fileMods, fm)
 			}
-			fm, err := file.module, file.err
+
+			mod, err = combinePackageWithObserver(name, fileMods, l.phaseObserver)
 			if err != nil {
 				return nil, err
 			}
-			if fm.packageName != name {
-				return nil, fmt.Errorf("loader: file %s resolves to package %s, expected %s", path, fm.packageName, name)
-			}
-			fileMods = append(fileMods, fm)
-		}
-
-		mod, err := combinePackageWithObserver(name, fileMods, l.phaseObserver)
-		if err != nil {
-			return nil, err
-		}
-		mod.Library = loc.kind == RootStdlib
-		loaded[name] = mod
-		for _, file := range fileMods {
-			for _, missing := range file.unlisted {
-				if found, err := finder.find(missing.name); err == nil && found == nil && len(finder.similar(missing.name)) != 0 {
-					continue // misspelled: the message below names what was meant
+			mod.Library, mod.place = loc.kind == RootStdlib, placeOf(loc)
+			loaded[name] = mod
+			for _, file := range fileMods {
+				for _, missing := range file.unlisted {
+					if found, err := finder.find(missing.name); err == nil && found == nil && len(finder.similar(missing.name)) != 0 {
+						continue // misspelled: the message below names what was meant
+					}
+					return nil, missing.failure
 				}
-				return nil, missing.failure
 			}
 		}
 
@@ -338,7 +354,7 @@ func (l *Loader) LoadWithOptions(entry string, options LoadOptions) (*Program, e
 		return isKernelOrigin(finder.origins[includeNames[i]]) && !isKernelOrigin(finder.origins[includeNames[j]])
 	})
 	if l.phaseObserver == nil {
-		parsed = parseAhead(includeNames, finder, !options.ResolveDynamicAtUse)
+		parsed = parseAhead(includeNames, finder, kept, !options.ResolveDynamicAtUse)
 	}
 	for _, name := range includeNames {
 		if _, err := loadPackage(name); err != nil {
@@ -886,6 +902,7 @@ func combinePackageWithObserver(packageName string, files []*fileModule, observe
 		AST:         module,
 		Files:       filePaths,
 		SourceFiles: sourceFiles,
+		read:        slices.Clone(sourceFiles),
 		Imports:     importNames,
 		DynImports:  dynImportNames,
 		NodeOrigins: origins,

@@ -100,7 +100,13 @@ func withEvaluationFailures(compile func() ([]byte, error)) ([]byte, error) {
 	previous, previousArrays := evaluationFailures, openValues
 	evaluationFailures, openValues = map[string]string{}, map[string]bool{}
 	defer func() { evaluationFailures, openValues = previous, previousArrays }()
-	for {
+	again := rememberCompilation()
+	for attempt := 0; ; attempt++ {
+		if attempt != 0 {
+			failures, arrays := evaluationFailures, openValues
+			again() // what the last attempt left must not change this one
+			evaluationFailures, openValues = failures, arrays
+		}
 		body, err := compile()
 		if errors.Is(err, errEvaluationFailuresNoted) {
 			continue

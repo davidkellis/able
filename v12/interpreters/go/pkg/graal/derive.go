@@ -20,7 +20,7 @@ func checkSourceDerives(path string, searchPaths []driver.SearchPath, program *d
 		return deriveFailure(*checkedLaterUse.program)
 	}
 	library := libraryDerives(program)
-	if library != "" && provenDerives[library] {
+	if library != "" && (provenDerives[library] || provenByLinkedPrograms(program)) {
 		return nil
 	}
 	if load := checkedLaterUse.loadBound; load != nil && checkedLaterUse.path == path {
@@ -60,6 +60,21 @@ func libraryDerives(program *driver.Program) string {
 		}
 	}
 	return librarySources(program)
+}
+
+// provenByLinkedPrograms reports that programs that are loaded already have
+// all library packages of this one. Their compilation has proved the derives.
+func provenByLinkedPrograms(program *driver.Program) bool {
+	if libraryHashes == nil {
+		setLibraryHashes(program)
+	}
+	var modules []deadCodeModule
+	for _, module := range program.Modules {
+		if module != nil {
+			modules = append(modules, deadCodeModule{full: module.Package})
+		}
+	}
+	return inLinkedPrograms(activeLinkedLibraries(), modules)
 }
 
 func noteProvenDerives(library string, failure error) error {

@@ -48,16 +48,16 @@ func init() {
 		&lexicalUFCSNames, &awaitMemberCalls, &ruleFunctionNames, &linkedLibraries, &linkingDisabled, &libraryHashes, &packageSources, &localFunctionNames,
 		&localFunctionGroups, &dynamicCode, &arrayChunkSerial, &primitiveDivModTemplate,
 		&errorBlankets, &errorBlanketsPending, &funcIfaces, &funcShapes, &lambdaInfos, &lambdaClasses, &lambdaSerial,
-		&activeGlobals, &globalFields, &globalInitializers, &dynamicEvaluationFile, &dynamicEvaluationBindings,
+		&activeGlobals, &globalFields, &globalInitializers, &dynamicEvaluationFile, &dynamicEvaluationBindings, &evaluatedProgram, &plainEvaluation,
 		&ifaceBases, &blanketImpls, &blanketPending, &resolvedTypes, &iterEndEmitClass, &graphemeEmitClass,
 		&structTemplates, &pendingStructs, &funcValueClasses, &structResolution, &erasureRestart,
 		&structFieldCollection, &structBoundCheck, &structMethodTemplates, &structMethodInfos, &structMethodSeen,
 		&typeAliases, &aliasTemplates, &aliasResolving, &aliasHomes, &compileUnions, &unionTemplates, &unionTargets,
 		&unionMethodTemplates, &unionMethodInfos, &unionMethodSeen, &mapLiteralHelpers, &mapLiteralInterface,
 		&splitSerial, &assignedLocals, &splitRounds, &roundJumps, &methodTargets, &methodTargetNames, &callableKeys, &visibleMethods, &methodValues, &namedGenericValues, &nominalViews, &breakResults,
-		&openArraysNeeded, &openArraysShared, &arrayViewsRead, &valueErrorImpls, &openTextPrepared, &allFunctionSpecs, &unusedFailures, &checkerSpoke, &checkedPackages, &recursiveBodies,
+		&openArraysNeeded, &openArraysShared, &arrayViewsRead, &valueErrorImpls, &openTextPrepared, &allFunctionSpecs, &unusedFailures, &checkerSpoke, &checkedPackages, &recursiveBodies, &libraryCallGraph,
 		&sourceDirectory, &scopedProgram, &incomingScopedProgram, &scopedCallsNeeded, &semanticProjectionClasses,
-		&compoundOperands, &sourceSites, &partSites, &packageReach, &placeholderFree, &siteNodes, &sourceSiteIDs, &sourceOrigins, &inlineSourceOrigins, &specViews,
+		&compoundOperands, &sourceSites, &partSites, &packageReach, &placeholderFree, &siteNodes, &sourceSiteIDs, &sourceOrigins, &libraryOrigins, &libraryOriginFiles, &inlineSourceOrigins, &specViews,
 		&callingLambdas, &testAudit, &compilerIncludeTests, &definitionValues, &definitionKinds, &definitionTypes,
 		&allUnions, &allStructs, &bodyEvidence, &captureBoundCache, &captureCombos, &captureRoutes, &implCaptureFns,
 		&pendingImplRoutes, &designationRegionOf, &releaseRootOnce, &releaseRoot, &releaseRootError,
@@ -97,15 +97,21 @@ func forgetCompilation() {
 // rememberCompilation returns a function that puts the compiler back in its
 // present state, for another attempt at the same program.
 func rememberCompilation() func() {
-	values := make([]reflect.Value, len(compilerState))
-	for i, variable := range compilerState {
+	variables := append(slices.Clone(compilerState), syntaxMemos()...)
+	values := make([]reflect.Value, len(variables))
+	for i, variable := range variables {
 		values[i] = copyOfState(reflect.ValueOf(variable).Elem())
 	}
 	return func() {
-		for i, variable := range compilerState {
+		for i, variable := range variables {
 			reflect.ValueOf(variable).Elem().Set(copyOfState(values[i]))
 		}
 	}
+}
+
+// syntaxMemos are kept by syntax node in variables of other types.
+func syntaxMemos() []any {
+	return []any{&declaredNominals.byModule, &typeQualifiedCalls.byCall, &typeQualifiedCalls.byMember}
 }
 
 func copyOfState(value reflect.Value) reflect.Value {

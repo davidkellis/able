@@ -214,7 +214,7 @@ func prepareModuleGlobals(file string, module *ast.Module, units map[string]*pkg
 	evaluating := file == dynamicEvaluationFile
 	if !evaluating && dynamicEvaluationFile != "" {
 		for _, stmt := range body {
-			evaluating = evaluating || sourceOrigins[stmt] == dynamicEvaluationFile
+			evaluating = evaluating || originOf(stmt) == dynamicEvaluationFile
 		}
 	}
 	if len(body) != 0 || evaluating {

@@ -121,6 +121,7 @@ func resetCompileState() {
 	packageReach, placeholderFree = nil, nil
 	sourceSiteIDs = map[string]int{}
 	sourceOrigins = map[ast.Node]string{}
+	libraryOrigins, libraryOriginFiles = nil, nil
 	inlineSourceOrigins = map[ast.Node][]ast.Node{}
 	designationRegionOf = map[ast.Node]*designationScope{}
 	resetImportRegions()

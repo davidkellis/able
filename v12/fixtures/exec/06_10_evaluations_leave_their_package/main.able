@@ -1,0 +1,78 @@
+import able.std
+
+## An evaluation that declares nothing leaves its package as it is, and has only
+## what its expression reaches (spec 6.10). What it makes works with the code
+## that is loaded before and after it.
+fn show(p: dyn.Package, code: String) -> void {
+  text := code.replace("\n", "; ")
+  p.eval(code) match {
+    case e: Error => print(`${text} -> error: ${e.message()}`),
+    case v => print(`${text} -> ${v}`)
+  }
+}
+
+fn main() -> void {
+  p := dyn.def_package("shop")!!
+  p.def([
+    "import able.std",
+    "struct Item { name: String, price: i32 }",
+    "impl Display for Item { fn to_string(self: Self) -> String { `${self.name}:${self.price}` } }",
+    "struct Box T { value: T }",
+    "struct Empty { what: String }",
+    "impl Error for Empty { fn message(self: Self) -> String { `${self.what} is empty` } fn cause(self: Self) -> ?Error { nil } }",
+    "interface Priced for T { fn cost(self: Self) -> i64 }",
+    "impl Priced for Item { fn cost(self: Self) -> i64 { self.price as i64 } }",
+    "impl Priced for Array T { fn cost(self: Self) -> i64 { self.len() } }",
+    "fn item(name: String, price: i32) -> Item { Item { name, price } }",
+    "fn boxed(value: T) -> Box T { Box T { value } }",
+    "fn total(items: Array Item) -> i64 { items.map { i => i.cost() }.sum() }",
+    "fn need(items: Array Item) -> !Item { if items.len() == 0 { raise Empty { what: \"shop\" } }; items[0]! }",
+    "count := 0",
+    "fn tick() -> i32 { count = count + 1; count }"
+  ].join("\n"))!!
+
+  show(p, "total([item(\"a\", 2), item(\"b\", 3)])")
+  show(p, "item(\"c\", 4)")
+  show(p, "need([])")
+  show(p, "[1, 2, 3].cost()")
+  show(p, "boxed(item(\"d\", 5)).value.cost()")
+  show(p, "[boxed(1), boxed(2)].map { b => b.value }")
+  show(p, "tick()\ntick()")
+  show(p, "tick()")
+  show(p, "count")
+  show(p, "missing(1)")
+  show(p, "item(\"e\", 1).nothing()")
+  show(p, "f := spawn { total([item(\"f\", 7)]) }\nf.value()")
+
+  ## A function and a value from an evaluation, after the package has changed.
+  add := p.eval("{ n: i32 => total([item(\"g\", n)]) + tick() }")!!
+  kept := p.eval("item(\"h\", 6)")!!
+  print(add(10))
+  p.def("fn total(items: Array Item) -> i64 { items.len() * 100 }")!!
+  show(p, "total([item(\"a\", 2)])")
+  print(add(10))
+  print(kept)
+  p.def("fn cheaper(i: Item) -> Item { Item { name: i.name, price: i.price - 1 } }")!!
+  dynimport shop.{cheaper}
+  print(cheaper(kept))
+  show(p, "cheaper(item(\"i\", 3)).cost()")
+
+  ## Evaluations that declare something are still definitions.
+  show(p, "later := 5\nlater + 1")
+  show(p, "later * 2")
+  show(p, "struct Late { n: i32 }\nLate { n: 1 }.n")
+  show(p, "Late { n: 2 }.n")
+
+  ## Evaluations at the same time.
+  work := (1..6).map { n => spawn { p.eval(`total([item("j", ${n}), item("k", ${n})]) + ${n}`)!! } }.to_array()
+  print(work.map { w => `${w.value()}` }.join(" "))
+
+  q := dyn.def_package("other")!!
+  show(q, "1 + 1")
+  q.def("fn total(n: i32) -> i32 { n }")!!
+  show(q, "total(3)")
+  show(p, "total([])")
+  p.remove()
+  show(p, "total([])")
+  show(q, "total(4)")
+}

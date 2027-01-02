@@ -50,7 +50,7 @@ func dynamicNominalPrefix(prefix, file string, node ast.Node) string {
 		if known, found := context.prefixes[foreignNominalDeclaration(file, node)+name]; found {
 			return known
 		}
-		if !context.files[filepath.Clean(file)] && !context.files[filepath.Clean(sourceOrigins[node])] {
+		if !context.files[filepath.Clean(file)] && !context.files[filepath.Clean(originOf(node))] {
 			return prefix
 		}
 		origin = foreignNominalDeclaration(file, node)

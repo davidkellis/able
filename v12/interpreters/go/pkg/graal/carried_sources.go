@@ -208,6 +208,9 @@ func loadProgram(loader *driver.Loader, entry string, options driver.LoadOptions
 		return program, err
 	}
 	for _, module := range program.Modules {
+		if slices.Contains(options.Kept, module) {
+			continue
+		}
 		for i := range module.Files {
 			module.Files[i] = carried.original(module.Files[i])
 		}

@@ -75,41 +75,39 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 	setLibraryHashes(program)
 	setPackageSources(program)
 	sourcePlan := planProgramDeadCode(program, dynamicSource...)
-	origins := 0
-	for _, mod := range program.Modules {
-		if mod != nil {
-			origins += len(mod.NodeOrigins)
-		}
-	}
-	if len(sourceOrigins) == 0 {
-		sourceOrigins = make(map[ast.Node]string, origins)
-	}
-	var order []*pkgScope
-	for _, mod := range driver.KernelFirst(program.Modules) {
-		if mod == nil || mod.AST == nil {
-			continue
-		}
-		for node, path := range mod.NodeOrigins {
-			sourceOrigins[node] = path
-		}
-		desugarSyntax(mod.AST)
-		if err := hoistBlockImports(mod.AST, units); err != nil {
-			return nil, fmt.Errorf("%s: %w", mod.Package, err)
-		}
-		prefix := ""
-		if mod.Package != program.Entry.Package {
-			prefix = packageNominalPrefix(mod.Package)
-			if context := compilingDynamicGlobals; context != nil && mod.Package == context.program {
+	modules := slices.DeleteFunc(slices.Clone(driver.KernelFirst(program.Modules)), func(mod *driver.Module) bool { return mod == nil || mod.AST == nil })
+	if context := compilingDynamicGlobals; context != nil && context.program != program.Entry.Package {
+		for _, mod := range modules {
+			if mod.Package == context.program {
 				noteNominalPrefixes(mod, "")
 			}
 		}
-		scope, err := compilePackage(mod.Package, mod.AST, prefix, units, runtimeSourceFlag(dynamicSource) && mod.Package == program.Entry.Package)
+	}
+	var order []*pkgScope
+	imported, ahead := importedModules(program)
+	if ahead && runtimeSourceFlag(dynamicSource) && len(incomingScopedProgram) == 0 {
+		lowered, err := lowerImportedPackages(imported)
 		if err != nil {
 			return nil, err
 		}
-		scope.dynamicSource = runtimeSourceFlag(dynamicSource) && mod.Package == program.Entry.Package
-		units[mod.Package] = scope
-		setReplacementHomes(scope)
+		units, order, libraryOriginFiles = lowered.units, lowered.order, lowered.origins
+		modules = modules[len(imported):]
+	} else if len(sourceOrigins) == 0 {
+		origins := 0
+		for _, mod := range modules {
+			origins += len(mod.NodeOrigins)
+		}
+		sourceOrigins = make(map[ast.Node]string, origins)
+	}
+	for _, mod := range modules {
+		prefix := ""
+		if mod.Package != program.Entry.Package {
+			prefix = packageNominalPrefix(mod.Package)
+		}
+		scope, err := lowerModule(mod, prefix, units, runtimeSourceFlag(dynamicSource) && mod.Package == program.Entry.Package)
+		if err != nil {
+			return nil, err
+		}
 		order = append(order, scope)
 	}
 	entry := units[program.Entry.Package]
@@ -155,6 +153,25 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		return body, err
 	}
 	return withJarMetadata(body, compiledPackagesPath, []byte(strings.Join(sortedKeys(units), "\n")))
+}
+
+// lowerModule lowers the declarations of a module that is not in units yet.
+func lowerModule(mod *driver.Module, prefix string, units map[string]*pkgScope, dynamic bool) (*pkgScope, error) {
+	for node, path := range mod.NodeOrigins {
+		sourceOrigins[node] = path
+	}
+	desugarSyntax(mod.AST)
+	if err := hoistBlockImports(mod.AST, units); err != nil {
+		return nil, fmt.Errorf("%s: %w", mod.Package, err)
+	}
+	scope, err := compilePackage(mod.Package, mod.AST, prefix, units, dynamic)
+	if err != nil {
+		return nil, err
+	}
+	scope.dynamicSource = dynamic
+	units[mod.Package] = scope
+	setReplacementHomes(scope)
+	return scope, nil
 }
 
 // compiledPackagesPath lists the packages of a program. They cannot be taken
@@ -563,11 +580,17 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	if err != nil {
 		return nil, err
 	}
+	var unit *unitBuild
+	if activeDeadCode.leavesOutLibrary() {
+		unit = newUnitBuild(build, lowered, map[string][]byte{dynamicResultsPath: resultMetadata, dynamicArgumentsPath: argumentMetadata})
+	}
 	if err := build.collect(); err != nil {
 		return nil, err
 	}
-	if err := emitGenericLambdaClasses(); err != nil {
-		return nil, err
+	if unit == nil {
+		if err := emitGenericLambdaClasses(); err != nil {
+			return nil, err
+		}
 	}
 	if err := emitRoutes(); err != nil {
 		return nil, err
@@ -577,6 +600,9 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	}
 	if err := build.start(); err != nil {
 		return nil, err
+	}
+	if unit != nil {
+		return unit.jar(filename)
 	}
 	if err := context.emitLateEntries(&build.methods); err != nil {
 		return nil, err
@@ -635,9 +661,9 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	for _, lambda := range lambdaClasses {
 		classes[lambda.name+".class"] = lambda.body
 	}
-	classes[interfaceProofsPath] = foreignInterfaceProofMetadata(classes, structs)
-	classes[foreignDefaultsPath] = foreignDefaultMetadata()
-	classes[foreignGenericSlotsPath] = foreignGenericSlotMetadata()
+	classes[interfaceProofsPath] = foreignInterfaceProofMetadata(classes, structs, nil)
+	classes[foreignDefaultsPath] = foreignDefaultMetadata(nil)
+	classes[foreignGenericSlotsPath] = foreignGenericSlotMetadata(nil)
 	classes[interfaceDemandsPath] = interfaceDemandMetadata()
 	for class, spec := range foreignInterfaceBridges {
 		body, err := emitForeignInterfaceBridge(class, spec)
@@ -713,6 +739,18 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	appendLargeStrings(classes)
+	if err := unusedFailure(pool); err != nil {
+		return nil, err
+	}
+	if err := activeDeadCode.check(pool); err != nil {
+		return nil, err
+	}
+	return classTables(classes, arrays, structs, nil)
+}
+
+// classTables adds what the runtime reads about the classes of a program, and
+// writes the jar. unit is nil for a program that has the library itself.
+func classTables(classes map[string][]byte, arrays map[string]valType, structs map[string]*structLayout, unit *unitBuild) ([]byte, error) {
 	appendForeignNominalMetadata(classes, arrays)
 	if err := scopedNominalMetadata(classes); err != nil {
 		return nil, err
@@ -720,7 +758,11 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	if err := lateBodiesMetadata(classes); err != nil {
 		return nil, err
 	}
-	classes[runtimeABIPath] = runtimeABIMetadata(classes, structs)
+	if unit != nil {
+		classes[runtimeABIPath] = unit.runtimeClasses()
+	} else {
+		classes[runtimeABIPath] = runtimeABIMetadata(classes, structs)
+	}
 	appendKernelArrayABI(classes, arrays)
 	classes[dynamicGenericRequestsPath] = dynamicGenericRequestMetadata(classes)
 	classes[dynamicSemanticTypesPath] = dynamicSemanticTypeMetadata(classes)
@@ -738,12 +780,6 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	if err := sharedCallersMetadata(classes); err != nil {
-		return nil, err
-	}
-	if err := unusedFailure(pool); err != nil {
-		return nil, err
-	}
-	if err := activeDeadCode.check(pool); err != nil {
 		return nil, err
 	}
 	return jarBytes(classes)
