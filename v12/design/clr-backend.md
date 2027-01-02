@@ -296,7 +296,9 @@ base64 and binarytrees with their own large inputs run out of memory on either s
 `07_04_06_tail_calls_every_name` does on .NET alone; `07_04_06_tail_calls_split_methods` does not build within the limits;
 sudoku as an example hit the time limit once and passed in the sweep before. All 1,405 jars for the JVM
 are byte-identical to those of `e7b1483f`. Measured before the two last fixes, which change nothing there but a name in
-the table for .NET. The tests of `pkg/graal`, `cmd/able` and the library were started on this state; their results are not in yet.
+the table for .NET. `pkg/graal`: all pass but `TestUnaskedFailureInLoadedCode`
+("ABLEGRAAL is not set"), `cmd/able`: all but `TestRunFileAutoDetectsCachedStdlib`, which finds an `able-stdlib` checkout in a
+folder above. Both fail alike on master `e7b1483f`, on the same machine. The library, file by file on the JVM: 1,370 ok, 1 skipped.
 
 ### State on 2027-01-01, when the work was paused
 
