@@ -22,6 +22,9 @@ func bindDynamicNominalImages(records map[string]dynamicNominalLayout, classes m
 			digest := sha256.Sum256(body)
 			record.Image = hex.EncodeToString(digest[:])
 			records[class] = record
+		} else if digest := activeDeadCode.linkedImage(class); digest != "" {
+			record.Image = digest
+			records[class] = record
 		}
 	}
 }

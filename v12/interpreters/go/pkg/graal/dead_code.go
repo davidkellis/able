@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 
@@ -82,8 +83,14 @@ type deadCodePlan struct {
 	whole     map[string]bool // packages whose bodies are all lowered
 	late      *lateBodies     // entries of pruned functions; nil without dynamic code
 	libraries []*linkedLibrary
-	open      openFieldUse
-	demand    demandPlan
+	unit      bool // loaded at run time
+	// inLibraries says that they have all library packages of the program, and
+	// implements that another package of it has implementations.
+	inLibraries, implements bool
+	evaluated               *linkedLibrary  // the program of the package, for an evaluation that declares nothing
+	wanted                  map[string]bool // functions that code of its jar calls and no program has
+	open                    openFieldUse
+	demand                  demandPlan
 }
 
 func (p *deadCodePlan) noteReference(pool *constPool, name string) {
@@ -122,6 +129,7 @@ func withDeadCodeFallback(compile func() ([]byte, error)) ([]byte, error) {
 	body, err := compile()
 	var differs *linkedClassError
 	if errors.As(err, &differs) {
+		noteReuse("not linking: %v", differs)
 		if deadCodeDebug() {
 			fmt.Fprintf(os.Stderr, "ablegraal: not linking: %v\n", differs)
 		}
@@ -271,6 +279,9 @@ func planDeadCode(modules []deadCodeModule, seed *deadCodePlan) *deadCodePlan {
 				delete(plan.gated, def.ID.Name) // a same-named kernel type stays live
 			}
 		}
+	}
+	if plan.useLibraries(modules, dynamic); plan.inLibraries {
+		modules = slices.DeleteFunc(slices.Clone(modules), func(module deadCodeModule) bool { return libraryPackage(module.full) })
 	}
 	decls := map[string][]deadCodeDecl{}
 	aliases := map[string][]ast.Node{}
@@ -440,7 +451,9 @@ func planDeadCode(modules []deadCodeModule, seed *deadCodePlan) *deadCodePlan {
 	}
 	if dynamic || mode == "late" || seed != nil && seed.late != nil {
 		plan.late = &lateBodies{}
-		plan.libraries = activeLinkedLibraries()
+		if plan.libraries == nil {
+			plan.libraries = activeLinkedLibraries()
+		}
 	}
 	return plan
 }
@@ -523,6 +536,15 @@ func (p *deadCodePlan) selects(fn *fnSig) bool {
 	}
 	if p.keepsEntries() && lateTarget(fn) {
 		return true
+	}
+	if p.leavesOutLibrary() {
+		if p.wanted[fn.jvm] {
+			return true
+		}
+		if fn.extern != nil || !packageInitializer(fn) {
+			p.late.add(fn) // until code of the jar calls it
+			return false
+		}
 	}
 	if p.links(fn) || p.keepsEntries() && fn.onDemand {
 		p.pruned[fn.jvm] = true

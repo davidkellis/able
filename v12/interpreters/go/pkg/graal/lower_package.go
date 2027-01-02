@@ -576,11 +576,17 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	if err != nil {
 		return nil, err
 	}
+	var unit *unitBuild
+	if activeDeadCode.leavesOutLibrary() {
+		unit = newUnitBuild(build, lowered, map[string][]byte{dynamicResultsPath: resultMetadata, dynamicArgumentsPath: argumentMetadata})
+	}
 	if err := build.collect(); err != nil {
 		return nil, err
 	}
-	if err := emitGenericLambdaClasses(); err != nil {
-		return nil, err
+	if unit == nil {
+		if err := emitGenericLambdaClasses(); err != nil {
+			return nil, err
+		}
 	}
 	if err := emitRoutes(); err != nil {
 		return nil, err
@@ -590,6 +596,9 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	}
 	if err := build.start(); err != nil {
 		return nil, err
+	}
+	if unit != nil {
+		return unit.jar(filename)
 	}
 	if err := context.emitLateEntries(&build.methods); err != nil {
 		return nil, err
@@ -648,9 +657,9 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	for _, lambda := range lambdaClasses {
 		classes[lambda.name+".class"] = lambda.body
 	}
-	classes[interfaceProofsPath] = foreignInterfaceProofMetadata(classes, structs)
-	classes[foreignDefaultsPath] = foreignDefaultMetadata()
-	classes[foreignGenericSlotsPath] = foreignGenericSlotMetadata()
+	classes[interfaceProofsPath] = foreignInterfaceProofMetadata(classes, structs, nil)
+	classes[foreignDefaultsPath] = foreignDefaultMetadata(nil)
+	classes[foreignGenericSlotsPath] = foreignGenericSlotMetadata(nil)
 	classes[interfaceDemandsPath] = interfaceDemandMetadata()
 	for class, spec := range foreignInterfaceBridges {
 		body, err := emitForeignInterfaceBridge(class, spec)
@@ -726,6 +735,15 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	appendLargeStrings(classes)
+	if err := activeDeadCode.check(pool); err != nil {
+		return nil, err
+	}
+	return classTables(classes, arrays, structs, nil)
+}
+
+// classTables adds what the runtime reads about the classes of a program, and
+// writes the jar. unit is nil for a program that has the library itself.
+func classTables(classes map[string][]byte, arrays map[string]valType, structs map[string]*structLayout, unit *unitBuild) ([]byte, error) {
 	appendForeignNominalMetadata(classes, arrays)
 	if err := scopedNominalMetadata(classes); err != nil {
 		return nil, err
@@ -733,7 +751,11 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	if err := lateBodiesMetadata(classes); err != nil {
 		return nil, err
 	}
-	classes[runtimeABIPath] = runtimeABIMetadata(classes, structs)
+	if unit != nil {
+		classes[runtimeABIPath] = unit.runtimeClasses()
+	} else {
+		classes[runtimeABIPath] = runtimeABIMetadata(classes, structs)
+	}
 	appendKernelArrayABI(classes, arrays)
 	classes[dynamicGenericRequestsPath] = dynamicGenericRequestMetadata(classes)
 	classes[dynamicSemanticTypesPath] = dynamicSemanticTypeMetadata(classes)
@@ -751,9 +773,6 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 		return nil, err
 	}
 	if err := sharedCallersMetadata(classes); err != nil {
-		return nil, err
-	}
-	if err := activeDeadCode.check(pool); err != nil {
 		return nil, err
 	}
 	return jarBytes(classes)

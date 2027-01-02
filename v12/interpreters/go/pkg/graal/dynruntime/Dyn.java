@@ -235,11 +235,17 @@ public final class Dyn {
 				String unit = retainedSource.isEmpty() ? source : source + "\n" + retainedSource;
 				var typeImports = DynDeclarationImports.capture(space.visibleOwners(), context.snapshot, context.typeOwners);
 				Path jar;
-				try { jar = DynCompiler.compile(destination, unit, caller, context.snapshot, evaluate, null, null, typeImports); }
+				Class<?> evaluated = evaluate && context.snapshot != null && space.owners.get(destination) instanceof DynDeclarationImports.Owner owner ? owner.program() : null;
+				try { jar = DynCompiler.compile(destination, unit, caller, context.snapshot, evaluate, evaluated, null, null, typeImports); }
 				catch (DynParseFailure failure) {
 					// Its position must not count the retained imports.
 					if (unit != source) DynRouting.parse(pkg.name, source);
 					throw failure;
+				}
+				if (evaluated != null && DynDeclarations.evaluates(jar)) {
+					var types = new ArrayList<>(context.owners());
+					types.addAll(typeImports.select(context.snapshot).classes());
+					return evaluation(home, jar, context, types, caller == null ? evaluated : caller, evaluated);
 				}
 				List<String> retained = DynDeclarations.readImports(jar);
 				DynDeclarations.Snapshot next = DynDeclarations.read(jar);
@@ -788,7 +794,7 @@ public final class Dyn {
 	}
 
 	static Path compileSpecialization(DynDeclarations.Snapshot snapshot, String request, String arguments, Class<?> caller) throws IOException, InterruptedException {
-		return DynCompiler.compile(null, "", caller, snapshot, false, request, arguments,
+		return DynCompiler.compile(null, "", caller, snapshot, false, null, request, arguments,
 			DynDeclarationImports.capture(DynSpace.of(caller).visibleOwners(), snapshot, Map.of()));
 	}
 
@@ -807,6 +813,28 @@ public final class Dyn {
 			packages.put(pkg, home);
 			Evaluations.changed();
 		}
+	}
+
+	/** Loads an evaluation that declares nothing: its package stays what it is. */
+	private static Class<?> evaluation(DynPackage home, Path jar, ImportContext context, List<Class<?>> types, Class<?> sourceOwner, Class<?> evaluated) throws Exception {
+		DynSpace space = home.space;
+		var owners = new LinkedHashSet<>(types);
+		owners.add(evaluated);
+		for (String name : context.published)
+			if (space.symbols.get(home.name + "." + name) instanceof Symbol symbol && symbol.owner() != null) owners.add(symbol.owner());
+		owners.addAll(DynLocals.owners(space, home.name));
+		Class<?> program;
+		try (var transaction = DynGlobals.begin(space)) {
+			program = DynLoader.loadEvaluation(jar, home, new ArrayList<>(owners), sourceOwner, evaluated);
+			transaction.commit();
+		}
+		var version = (DynLocals.Context) program.getClassLoader();
+		version.markPublished();
+		ForeignInterfaces.publishEvaluation(home.name, program);
+		context.versions.add(new java.lang.ref.WeakReference<>(version));
+		Evaluations.compiled(program);
+		endVersions(space, home.name, context, program);
+		return program;
 	}
 
 	private static void commitGlobals(DynSpace space, ImportContext context, DynDeclarations.Snapshot next, Class<?> program) {
@@ -930,6 +958,7 @@ public final class Dyn {
 			if (symbol != null && symbol.owner() instanceof Class<?> owner) used.add(owner.getClassLoader());
 		}
 		DynLocals.owners(space, pkg).forEach(owner -> used.add(owner.getClassLoader()));
+		if (space.owners.get(pkg) instanceof DynDeclarationImports.Owner owner) used.add(owner.program().getClassLoader());
 		boolean ended = false;
 		for (var versions = context.versions.iterator(); versions.hasNext();) {
 			DynLocals.Context version = versions.next().get();

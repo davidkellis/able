@@ -85,6 +85,7 @@ func compileFileBody(path string, source []byte, module *ast.Module, searchPaths
 	var body []byte
 	var err error
 	if module.Package == nil && len(module.Imports) == 0 && !bodyHasDerives(module.Body) && !referencesKernelScope(module) && (!compilerIncludeTests || runtimeSourceFlag(dynamicSource)) {
+		again := rememberCompilation()
 		compilingWithoutKernel = true
 		body, err = compileSource(path, source, dynamicSource...)
 		compilingWithoutKernel = false
@@ -93,8 +94,14 @@ func compileFileBody(path string, source []byte, module *ast.Module, searchPaths
 		// implementations) compiles through the loader instead. Its error
 		// is reported only when that also fails.
 		required := kernelRequired // read before the loader resets it
+		withKernel := func() ([]byte, error) {
+			failures, arrays := evaluationFailures, openEmptyArrays
+			again()
+			evaluationFailures, openEmptyArrays = failures, arrays
+			return compileLoaded(path, module, searchPaths, dynamicSource...)
+		}
 		if err != nil {
-			if loaded, loadedErr := compileLoaded(path, module, searchPaths, dynamicSource...); loadedErr == nil {
+			if loaded, loadedErr := withKernel(); loadedErr == nil {
 				body, err = loaded, nil
 			} else if runtimeSourceFlag(dynamicSource) {
 				err = kernelEvaluationFailure(err, loadedErr)
@@ -103,8 +110,8 @@ func compileFileBody(path string, source []byte, module *ast.Module, searchPaths
 			} else if required {
 				err = loadedErr
 			}
-		} else if kernelRequired {
-			body, err = compileLoaded(path, module, searchPaths, dynamicSource...)
+		} else if required {
+			body, err = withKernel()
 		}
 	} else {
 		body, err = compileLoaded(path, module, searchPaths, dynamicSource...)

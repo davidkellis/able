@@ -41,7 +41,7 @@ func fixedClasses(main *fnSig) map[string]func() ([]byte, error) {
 // for.
 func (c *closedBuild) indexSize() int {
 	size := len(*c.spawns) + len(allUnions) + len(funcIfaces) + len(lambdaClasses) + len(interfaceViews) +
-		len(foreignInterfaceBridges) + len(allIfaces) + len(c.arrays) + len(pendingStructs) + len(definitionValues) + len(largeStringImages)
+		len(foreignInterfaceBridges) + len(allIfaces) + len(c.arrays) + len(pendingStructs) + len(definitionValues) + len(largeStringImages) + len(slotCalls)
 	for _, family := range genericLambdaFamilyOrder {
 		size += 1 + len(family.members)
 	}
@@ -55,10 +55,7 @@ func (c *closedBuild) classIndex() (map[string]func() ([]byte, error), error) {
 		return nil, err
 	}
 	index := fixedClasses(c.main)
-	index[exitStatusTableClass] = func() ([]byte, error) {
-		makeExitStatusViews(c.structs)
-		return emitExitStatusTable(interfaceViews)
-	}
+	index[exitStatusTableClass] = c.exits
 	image := func(name string, body []byte) {
 		index[name] = func() ([]byte, error) { return body, nil }
 	}
@@ -114,6 +111,18 @@ func (c *closedBuild) classIndex() (map[string]func() ([]byte, error), error) {
 	for _, iface := range allIfaces {
 		if iface.className != "" && iface.className != errorClass {
 			index[iface.className] = func() ([]byte, error) { return emitIfaceClass(iface) }
+		}
+	}
+	if separateSlots() {
+		for _, iface := range allIfaces {
+			for _, method := range iface.methods {
+				if separateSlot(method) {
+					index[slotClass(method)] = func() ([]byte, error) { return emitSlotClass(method) }
+				}
+			}
+		}
+		for class, call := range slotCalls {
+			index[class] = func() ([]byte, error) { return emitSlotCallClass(class, call) }
 		}
 	}
 	for class, elem := range c.arrays {

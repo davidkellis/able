@@ -74,13 +74,26 @@ func replacementKeyOf(node ast.Node, file string) replacementKey {
 // prepareReplacements notes what the program's `replace` statements name and
 // ends each of them where its block ends. runtimeSource says that the entry
 // module is code loaded at run time; the others then are compiled already.
+// noteWithoutReplace marks the modules that prepareReplacements need not read.
+func noteWithoutReplace(modules []*driver.Module) {
+	for _, module := range modules {
+		found := false
+		ast.Walk(module.AST, func(node ast.Node) bool {
+			_, replaces := node.(*ast.ReplaceStatement)
+			found = found || replaces
+			return !found
+		})
+		module.NoReplace = !found
+	}
+}
+
 func prepareReplacements(program *driver.Program, runtimeSource bool) error {
 	replacedIn, replaceCalls, replacementScopes = nil, nil, nil
 	statements := map[*ast.ReplaceStatement]string{}
 	noted := map[*ast.ReplaceStatement]*replacement{}
 	var blocks []*[]ast.Statement
 	for _, mod := range program.Modules {
-		if mod == nil || mod.AST == nil {
+		if mod == nil || mod.AST == nil || runtimeSource && mod.NoReplace {
 			continue
 		}
 		ast.Walk(mod.AST, func(node ast.Node) bool {

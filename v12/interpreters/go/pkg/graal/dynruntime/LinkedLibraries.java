@@ -29,7 +29,7 @@ final class LinkedLibraries {
      * The programs, oldest first. Every program is compiled against all earlier
      * ones, so their library classes agree. A program is published, and seen by
      * the next one, before any of its code runs. One that has no library
-     * function or class of its own is left out: a program that keeps defining
+     * function, class or package of its own is left out: a program that keeps defining
      * code would otherwise retain and read all its definitions.
      */
     static final class Registry {
@@ -57,14 +57,16 @@ final class LinkedLibraries {
     }
 
     private static final Pattern libraryClass = Pattern.compile("C\t(able\\.prog\\.[SIU]_p61626c652e[^\t]*)\t");
-    // The library functions a program lowered and its library classes.
+    // The library functions a program lowered, its library classes, and the
+    // library packages it has completely.
     private static final ClassValue<Optional<Set<String>>> contents = new ClassValue<>() {
         protected Optional<Set<String>> computeValue(Class<?> program) {
             try (var archive = new ZipFile(jar(program).toFile())) {
                 if (archive.getEntry(path) == null) return Optional.empty();
                 var names = new HashSet<String>();
                 for (String line : lines(archive,path))
-                    if (line.startsWith("F\t")) names.add(line.substring(2,line.indexOf('\t',2)));
+                    if (line.startsWith("W\t")) names.add(line.substring(0,line.lastIndexOf('\t')));
+                    else if (line.startsWith("F\t")) names.add(line.substring(2,line.indexOf('\t',2)));
                 for (String line : lines(archive,"META-INF/able-jvm-interface-proofs")) {
                     var row = libraryClass.matcher(line);
                     if (row.lookingAt()) names.add(row.group(1));
@@ -83,6 +85,10 @@ final class LinkedLibraries {
         }
     }
 
+    static String location(Class<?> program) {
+        try { return jar(program).toString(); }
+        catch (java.net.URISyntaxException impossible) { throw new IllegalStateException(impossible); }
+    }
     private static Path jar(Class<?> program) throws java.net.URISyntaxException {
         return Path.of(program.getProtectionDomain().getCodeSource().getLocation().toURI());
     }

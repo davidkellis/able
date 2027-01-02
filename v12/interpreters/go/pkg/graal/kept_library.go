@@ -40,13 +40,15 @@ var keptLibraries []*keptLibrary
 
 type keptLibrary struct {
 	imports string // of the unit it was lowered for
+	program string // importedProgram
 	process processState
 	modules []keptModule
 	inputs  []reflect.Value // of stateVariables, before the packages were lowered
 
 	lowered *loweredPackages
 	state   *stateImage
-	used    bool // a unit may have changed the objects of state
+	calls   map[*ast.Module][]functionCalls // libraryCallGraph
+	used    bool                            // a unit may have changed the objects of state
 
 	// source has the modules before lowering, which the steps that look at the
 	// whole program read.
@@ -89,24 +91,37 @@ type loweredPackages struct {
 // package does not see them.
 func unitInputs() []any {
 	return []any{&dynamicDeclarationContext, &compilingDynamicGlobals, &incomingDynamicTypeImports, &incomingInterfaceDemands,
-		&incomingDynamicGeneric, &incomingScopedProgram, &dynamicEvaluationFile, &dynamicEvaluationBindings, &compilingUnit, &dynamicUnitPackage,
-		&linkedLibraries, &linkingDisabled, &scopedProgram, &libraryHashes, &packageSources}
+		&incomingDynamicGeneric, &incomingScopedProgram, &dynamicEvaluationFile, &dynamicEvaluationBindings, &evaluatedProgram, &plainEvaluation, &compilingUnit, &dynamicUnitPackage,
+		&linkedLibraries, &linkingDisabled, &scopedProgram, &libraryHashes, &packageSources, &evaluationFailures, &openEmptyArrays}
 }
 
 // stateVariables are those that an image of the state has: all except the
 // inputs of a unit. checkedLaterUse stays out as well. It has answers of the
 // checker, which for the files of an imported package do not depend on the unit
-// (library_facts.go).
+// (library_facts.go). libraryCallGraph is set with the image.
 func stateVariables() []any {
-	excluded := append(unitInputs(), &checkedLaterUse)
+	excluded := append(unitInputs(), &checkedLaterUse, &libraryCallGraph)
 	variables := slices.DeleteFunc(slices.Clone(compilerState), func(variable any) bool { return slices.Contains(excluded, variable) })
-	return append(variables, &declaredNominals.byModule, &typeQualifiedCalls.byCall, &typeQualifiedCalls.byMember, &implementationMemo, &receiverReuse)
+	return append(append(variables, syntaxMemos()...), &implementationMemo, &receiverReuse)
+}
+
+// importedProgram is the package of the running program when it is one of
+// modules. Its classes have the names that they have in that program.
+func importedProgram(modules []*driver.Module) string {
+	if context := compilingDynamicGlobals; context != nil {
+		for _, module := range modules {
+			if module.Package == context.program {
+				return context.program
+			}
+		}
+	}
+	return ""
 }
 
 // withoutUnitInputs hides what belongs to the unit, until the returned function
 // runs. modules are the packages that are lowered meanwhile.
 func withoutUnitInputs(modules []*driver.Module) func() {
-	inputs := unitInputs()
+	own, inputs := importedProgram(modules), unitInputs()
 	values := make([]reflect.Value, len(inputs))
 	for i, variable := range inputs {
 		value := reflect.ValueOf(variable).Elem()
@@ -114,7 +129,12 @@ func withoutUnitInputs(modules []*driver.Module) func() {
 		values[i].Set(value)
 		value.SetZero()
 	}
-	compilingDynamicGlobals = &dynamicGlobalContext{}
+	compilingDynamicGlobals = &dynamicGlobalContext{program: own}
+	for _, module := range modules {
+		if module.Package == own {
+			noteNominalPrefixes(module, "")
+		}
+	}
 	scopedProgram = &scopedProgramSource{Version: 1, Dynamic: true}
 	for _, module := range modules {
 		record := scopedModuleSource{Name: module.Package}
@@ -169,8 +189,9 @@ func lowerImportedPackages(modules []*driver.Module) (*loweredPackages, error) {
 		return lowerPackagesAlone(modules)
 	}
 	identity, process, variables := keptModulesOf(modules), currentProcessState(), stateVariables()
+	own := importedProgram(modules)
 	for i, kept := range keptLibraries {
-		if !kept.process.same(process) || !reflect.DeepEqual(kept.modules, identity) {
+		if kept.program != own || !kept.process.same(process) || !reflect.DeepEqual(kept.modules, identity) {
 			continue
 		}
 		if changed := kept.changedInput(variables); changed != "" {
@@ -178,16 +199,17 @@ func lowerImportedPackages(modules []*driver.Module) (*loweredPackages, error) {
 			break
 		}
 		kept.restore()
+		libraryCallGraph = kept.calls
 		kept.used = true
 		keptLibraries = slices.Insert(slices.Delete(keptLibraries, i, i+1), 0, kept)
 		return kept.lowered.copy(), nil
 	}
-	kept := &keptLibrary{modules: identity, process: process, inputs: valuesOf(variables)}
+	kept := &keptLibrary{program: own, modules: identity, process: process, inputs: valuesOf(variables)}
 	lowered, err := lowerPackagesAlone(modules)
 	if err != nil {
 		return nil, err
 	}
-	kept.lowered = lowered.copy()
+	kept.lowered, kept.calls = lowered.copy(), libraryCallGraph
 	if kept.state, err = takeImage(append(variables, &kept.lowered)...); err != nil {
 		noteReuse("the library is not kept: %v", err)
 		return lowered, nil
@@ -211,6 +233,10 @@ func lowerPackagesAlone(modules []*driver.Module) (*loweredPackages, error) {
 			return nil, err
 		}
 		lowered.order = append(lowered.order, scope)
+	}
+	libraryCallGraph = map[*ast.Module][]functionCalls{}
+	for _, scope := range lowered.order {
+		libraryCallGraph[scope.ast] = callsOfFunctions(scope.ast)
 	}
 	libraryOrigins, sourceOrigins = sourceOrigins, map[ast.Node]string{}
 	seen := map[string]bool{}
@@ -322,6 +348,7 @@ func loadUnit(load func(kept []*driver.Module) (*driver.Program, error), unit *a
 		if kept.process.same(process) && reflect.DeepEqual(kept.modules, identity) {
 			// These modules are used again, those that were lowered are not.
 			kept.imports, kept.source = imports, slices.Clone(program.Modules[:len(program.Modules)-1])
+			noteWithoutReplace(kept.source)
 			if kept.sourceImage, err = takeImage(&kept.source); err != nil {
 				noteReuse("the modules are not kept: %v", err)
 				kept.forgetSource()

@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"syscall"
+	"time"
 
 	"able/interpreter-go/pkg/parser"
 )
@@ -44,7 +45,9 @@ const notStarted = -1
 
 const (
 	keptModuleSource = 8 << 20   // bytes; the kernel and the library have 2.5 MB
-	restingHeap      = 256 << 20 // bytes; more is given back after a request
+	restingHeap      = 256 << 20 // bytes; more is given back when no request follows soon
+	largestHeap      = 768 << 20 // bytes; more is given back at once
+	restAfter        = time.Second
 	largestRequest   = 64 << 20
 )
 
@@ -83,8 +86,12 @@ func Serve(in io.Reader, out io.Writer) int {
 			requests <- request
 		}
 	}()
+	rest := time.NewTimer(restAfter)
+	rest.Stop()
 	for {
 		select {
+		case <-rest.C:
+			releaseCompilerMemory(restingHeap)
 		case err := <-ended:
 			if errors.Is(err, io.EOF) {
 				return 0
@@ -92,6 +99,7 @@ func Serve(in io.Reader, out io.Writer) int {
 			fmt.Fprintln(os.Stderr, "ablegraal: compile request:", err)
 			return 1
 		case request := <-requests:
+			rest.Stop()
 			status, output := request.run()
 			busy.Store(false)
 			answer := []byte(answerMark)
@@ -102,16 +110,17 @@ func Serve(in io.Reader, out io.Writer) int {
 			}
 			releaseUnit()
 			forgetCompilation()
-			releaseCompilerMemory()
+			releaseCompilerMemory(largestHeap)
+			rest.Reset(restAfter)
 		}
 	}
 }
 
 // releaseCompilerMemory bounds what the process holds between requests.
-func releaseCompilerMemory() {
+func releaseCompilerMemory(limit uint64) {
 	var memory runtime.MemStats
 	runtime.ReadMemStats(&memory)
-	if memory.HeapInuse+memory.HeapIdle-memory.HeapReleased > restingHeap {
+	if memory.HeapInuse+memory.HeapIdle-memory.HeapReleased > limit {
 		debug.FreeOSMemory()
 	}
 }

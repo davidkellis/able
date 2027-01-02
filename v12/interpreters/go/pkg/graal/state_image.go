@@ -3,6 +3,10 @@ package graal
 import (
 	"fmt"
 	"reflect"
+	"runtime"
+	"slices"
+	"sync"
+	"sync/atomic"
 	"unsafe"
 
 	"able/interpreter-go/pkg/ast"
@@ -67,14 +71,18 @@ func takeImage(roots ...any) (*stateImage, error) {
 	if r.err != nil {
 		return nil, r.err
 	}
+	var parts []func()
 	for _, group := range r.image.groups {
-		group.copies = reflect.MakeSlice(reflect.SliceOf(group.typ), group.values, group.values)
-		at := 0
-		for _, run := range group.runs {
-			reflect.Copy(group.copies.Slice(at, at+run.count), reflect.SliceAt(group.typ, run.at, run.count))
-			at += run.count
-		}
+		parts = append(parts, func() {
+			group.copies = reflect.MakeSlice(reflect.SliceOf(group.typ), group.values, group.values)
+			at := 0
+			for _, run := range group.runs {
+				reflect.Copy(group.copies.Slice(at, at+run.count), reflect.SliceAt(group.typ, run.at, run.count))
+				at += run.count
+			}
+		})
 	}
+	inParallel(parts)
 	return &r.image, nil
 }
 
@@ -88,26 +96,67 @@ func (image *stateImage) restoreRoots() {
 
 // restore gives the objects the content they had.
 func (image *stateImage) restore() {
+	var parts []func()
 	for _, group := range image.groups {
-		size := int(group.typ.Size())
-		copies := unsafe.Slice((*byte)(group.copies.UnsafePointer()), size*group.values)
-		at := 0
-		for _, run := range group.runs {
-			now := unsafe.String((*byte)(run.at), run.count*size)
-			if now != unsafe.String(&copies[at*size], run.count*size) {
-				reflect.Copy(reflect.SliceAt(group.typ, run.at, run.count), group.copies.Slice(at, at+run.count))
-			}
+		const part = 1 << 20 // bytes, about
+		size, at, first, from := int(group.typ.Size()), 0, 0, 0
+		for i, run := range group.runs {
 			at += run.count
+			if (at-from)*size < part && i != len(group.runs)-1 {
+				continue
+			}
+			runs, start := group.runs[first:i+1], from
+			parts = append(parts, func() { group.restore(runs, start) })
+			first, from = i+1, at
 		}
 	}
-	for _, kept := range image.maps {
-		if !kept.changed() {
-			continue
+	for maps := range slices.Chunk(image.maps, 256) {
+		parts = append(parts, func() {
+			for _, kept := range maps {
+				kept.restore()
+			}
+		})
+	}
+	inParallel(parts)
+}
+
+func inParallel(parts []func()) {
+	var next atomic.Int64
+	var workers sync.WaitGroup
+	for range min(runtime.GOMAXPROCS(0), 4) {
+		workers.Go(func() {
+			for {
+				at := int(next.Add(1)) - 1
+				if at >= len(parts) {
+					return
+				}
+				parts[at]()
+			}
+		})
+	}
+	workers.Wait()
+}
+
+// restore gives runs, whose copies begin at a place, their content.
+func (group *imageGroup) restore(runs []imageRun, at int) {
+	size := int(group.typ.Size())
+	copies := unsafe.Slice((*byte)(group.copies.UnsafePointer()), size*group.values)
+	for _, run := range runs {
+		now := unsafe.String((*byte)(run.at), run.count*size)
+		if now != unsafe.String(&copies[at*size], run.count*size) {
+			reflect.Copy(reflect.SliceAt(group.typ, run.at, run.count), group.copies.Slice(at, at+run.count))
 		}
-		kept.value.Clear()
-		for i := range kept.keys.Len() {
-			kept.value.SetMapIndex(kept.keys.Index(i), kept.values.Index(i))
-		}
+		at += run.count
+	}
+}
+
+func (m imageMap) restore() {
+	if !m.changed() {
+		return
+	}
+	m.value.Clear()
+	for i := range m.keys.Len() {
+		m.value.SetMapIndex(m.keys.Index(i), m.values.Index(i))
 	}
 }
 

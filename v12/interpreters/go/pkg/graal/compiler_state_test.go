@@ -25,6 +25,8 @@ var keptState = map[string]string{
 	"graal.provenDerives":                          "keyed by the source hash of the library packages",
 	"graal.keepsLibraries":                         "process setting",
 	"graal.keptLibraries":                          "keyed by the sources, the process state and all other variables; restored from an image",
+	"driver.stampedFiles":                          "keyed by file, size and time of change",
+	"graal.readLibraries":                          "keyed by file, size and time of change",
 	"graal.keptLibraryFacts":                       "keyed by the source hash of the library packages",
 	"parser.modules":                               "keyed by source hash; hands out copies",
 	"parser.moduleStore":                           "process setting; keyed by source hash",

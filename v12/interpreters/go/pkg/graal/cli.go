@@ -40,6 +40,7 @@ func Run(args []string) int {
 	dynamicRoute := fs.String("dynamic-route", "", "parse the destination of a runtime package definition")
 	dynamicPackage := fs.String("dynamic-package", "", "compile a source-backed dynamic package at runtime")
 	dynamicSource := fs.Bool("dynamic-source", false, "compile runtime-defined Able source (host externs forbidden)")
+	evaluated := fs.String("evaluated-program", "", "jar of the loaded package that -dynamic-eval is for")
 	dynamicEval := fs.Bool("dynamic-eval", false, "return the last runtime-defined module value")
 	fs.StringVar(&dynamicUnitPackage, "dynamic-name", "", "package that runtime-defined source belongs to")
 	dynamicState := fs.String("dynamic-state", "", "prior parsed dynamic declaration snapshot")
@@ -111,6 +112,10 @@ func Run(args []string) int {
 	previousLibraries := linkedLibraries
 	defer func() { linkedLibraries = previousLibraries }()
 	linkedLibraries, genericErr = readLinkedLibraries(libraryPaths)
+	evaluatedProgram = nil
+	if *evaluated != "" && genericErr == nil {
+		evaluatedProgram, genericErr = readLinkedLibrary(*evaluated)
+	}
 	if genericErr != nil {
 		fmt.Fprintln(os.Stderr, genericErr)
 		return 1

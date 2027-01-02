@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -56,6 +57,23 @@ fn main() {
 	requests := recordCompilations(t, compiler, java, jar, directory, environment)
 	if len(requests) < 8 {
 		t.Fatalf("%d requests recorded", len(requests))
+	}
+	// An expression leaves its package as it is (evaluation_unit.go).
+	evaluations := 0
+	for i, request := range requests {
+		if request.exit != "0" || !slices.Contains(request.arguments, "-evaluated-program") {
+			continue
+		}
+		if !bytes.Contains(request.written, []byte(evaluationPath)) { // a name in the archive
+			continue
+		}
+		evaluations++
+		if size, first := len(request.written), len(requests[0].written); size*4 > first {
+			t.Errorf("request %d: an evaluation has %d bytes, the package %d", i+1, size, first)
+		}
+	}
+	if evaluations != 3 {
+		t.Errorf("%d evaluations that declare nothing, want 3", evaluations)
 	}
 	server := startCompileServer(t, compiler)
 	replayCompilations(t, server, requests, directory, environment)

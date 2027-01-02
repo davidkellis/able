@@ -188,9 +188,12 @@ func foreignDefaultProof(method ifaceMethod) string {
 	return foreignIdentity([]string{string(body)})
 }
 
-func foreignDefaultMetadata() []byte {
+func foreignDefaultMetadata(unit *unitBuild) []byte {
 	var rows []string
 	for class, view := range interfaceViews {
+		if unit != nil && !unit.kept[class] {
+			continue
+		}
 		for _, impl := range view.layout.genericImpls {
 			if impl.via != view.iface || impl.method.sig == nil || impl.fn.Body != impl.method.sig.DefaultImpl {
 				continue

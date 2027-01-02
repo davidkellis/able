@@ -77,7 +77,8 @@ public final class DynCompiler {
         if (interrupted) Thread.currentThread().interrupt();
     }
 
-	static Path compile(String pkg, String source, Class<?> caller, DynDeclarations.Snapshot snapshot, boolean evaluate, String request, String genericArguments, DynDeclarationImports.Input typeImports) throws IOException, InterruptedException {
+	// evaluated is the program of the package that source is evaluated in, or null.
+	static Path compile(String pkg, String source, Class<?> caller, DynDeclarations.Snapshot snapshot, boolean evaluate, Class<?> evaluated, String request, String genericArguments, DynDeclarationImports.Input typeImports) throws IOException, InterruptedException {
 		String compiler = ProcessState.environment("ABLEGRAAL");
 		if (compiler == null || compiler.isEmpty()) {
 			throw new IllegalStateException(missing());
@@ -93,6 +94,7 @@ public final class DynCompiler {
 			if (pkg != null) args.addAll(List.of("-dynamic-name", pkg));
 			typeImports.arguments(args, dir);
 			if (evaluate) args.add("-dynamic-eval");
+			if (evaluated != null) args.addAll(List.of("-evaluated-program", LinkedLibraries.location(evaluated)));
 			if (request != null) {
 				Path demand = dir.resolve("generic-request.json");
 				Files.writeString(demand, request, StandardCharsets.UTF_8);

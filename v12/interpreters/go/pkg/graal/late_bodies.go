@@ -163,6 +163,9 @@ func lateBodiesMetadata(classes map[string][]byte) error {
 	}
 	var rows []string
 	for _, fn := range activeDeadCode.late.functions {
+		if !activeDeadCode.late.entries[fn.jvm] {
+			continue
+		}
 		owner := ""
 		if fn.self.kind == kindStruct {
 			if layout := allStructs[fn.self.class]; layout != nil {

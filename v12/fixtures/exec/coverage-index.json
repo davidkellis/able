@@ -1517,6 +1517,7 @@
   {"id": "exec/06_10_empty_arrays_in_loaded_code","status": "seeded","spec_sections": ["6.10","6.8"],"focus": "empty arrays and functions for any type in loaded code"},
   {"id": "exec/06_10_package_variables_of_loaded_code","status": "seeded","spec_sections": ["6.10","5.1.4"],"focus": "first values from type-qualified calls and array methods, with and without their imports"},
   {"id": "exec/06_10_positions_of_loaded_code","status": "seeded","spec_sections": ["6.10"],"focus": "compile, syntax and runtime errors of loaded code name its package, line and column"},
+  {"id": "exec/06_10_evaluations_leave_their_package","status": "seeded","spec_sections": ["6.10"],"focus": "evaluations beside definitions: values, functions and types from them before and after a redefinition, tasks, removed packages"},
   {"id": "exec/06_10_repeated_evaluations","status": "seeded","spec_sections": ["6.10"],"focus": "repeated evaluations of one expression"},
   {"id": "exec/06_12_count_without_predicate","status": "seeded","spec_sections": ["6.12.0"],"focus": "count without a predicate"},
   {"id": "exec/05_03_compound_assignment_order", "status": "seeded", "spec_sections": ["5.3.1", "6.3.2", "14.1.1"], "focus": "x op= e has the order of x = x op e: parts of the target, old value, e, operator, write; for names, captures, package variables, fields, indexes and own operators"},

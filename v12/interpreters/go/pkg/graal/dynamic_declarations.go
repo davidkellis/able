@@ -638,6 +638,8 @@ func compileDynamicUnit(path, anchor, priorPath string, link bool, evaluate ...b
 		compilingUnit.header = joinPath(module.Package.NamePath)
 	}
 	defer func() { compilingUnit = previousUnit }()
+	plainEvaluation = runtimeSourceFlag(evaluate) && incomingDynamicGeneric == nil && declaresNothing(module)
+	defer func() { plainEvaluation = false }()
 	previousEval := dynamicEvaluationFile
 	previousBindings := dynamicEvaluationBindings
 	if runtimeSourceFlag(evaluate) {
