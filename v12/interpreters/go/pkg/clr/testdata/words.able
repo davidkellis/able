@@ -61,4 +61,39 @@ fn main() -> void {
   }
   print(wrong)
   print(digest.to_string())
+  thirds()
+}
+
+## Products by 3 whose carry runs through words of their own sum of all ones:
+## behind a word of ones, each 5555... gives that.
+fn thirds() -> void {
+  ones := BigIntRef.new(1_i64)
+  one := BigIntRef.new(1_i64)
+  ones.lsh(ones, 64)
+  ones.sub(ones, one)
+  third := BigIntRef.new(0_i64)
+  third.div(ones, BigIntRef.new(3_i64))
+  sum := BigIntRef.new(0_i64)
+  product := BigIntRef.new(0_i64)
+  wrong := 0
+  i := 0_i64
+  while i < 6561_i64 {
+    n := BigIntRef.new(1_i64)
+    rest := i
+    k := 0
+    while k < 8 {
+      n.lsh(n, 64)
+      if rest % 3_i64 == 1_i64 { n.add(n, ones) }
+      if rest % 3_i64 == 2_i64 { n.add(n, third) }
+      rest = rest // 3_i64
+      k = k + 1
+    }
+    product.mul_i64(n, 3_i64)
+    sum.add(n, n)
+    sum.add(sum, n)
+    if product.compare(sum) != 0 { wrong = wrong + 1 }
+    n.dispose()
+    i = i + 1_i64
+  }
+  print(`${wrong} ${product.to_string()}`)
 }

@@ -2,6 +2,7 @@ using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.X86;
 
 namespace able.host {
     /**
@@ -13,24 +14,31 @@ namespace able.host {
         /** to = xs * by; returns what is above. */
         [MethodImpl(MethodImplOptions.NoInlining)]
         internal static long times(ReadOnlySpan<long> xs, ulong by, Span<long> to) {
-            int n = Math.Min(xs.Length, to.Length), i = 0;
+            nint n = Math.Min(xs.Length, to.Length), i = 0;
             ref long x = ref MemoryMarshal.GetReference(xs), t = ref MemoryMarshal.GetReference(to);
-            ulong carry = 0;
+            ulong above = 0, carry = 0;
             for (; i <= n - 4; i += 4) {
-                carry = word(ref x, ref t, i, by, carry);
-                carry = word(ref x, ref t, i + 1, by, carry);
-                carry = word(ref x, ref t, i + 2, by, carry);
-                carry = word(ref x, ref t, i + 3, by, carry);
+                word(ref x, ref t, i, by, ref above, ref carry);
+                word(ref x, ref t, i + 1, by, ref above, ref carry);
+                word(ref x, ref t, i + 2, by, ref above, ref carry);
+                word(ref x, ref t, i + 3, by, ref above, ref carry);
             }
-            for (; i < n; i++) carry = word(ref x, ref t, i, by, carry);
-            return (long)carry;
+            for (; i < n; i++) word(ref x, ref t, i, by, ref above, ref carry);
+            return (long)(above + carry);
         }
+        // The lower half of a product and the upper one before it are added first: whether that
+        // overflows does not depend on the carry, so no word waits for the one before. Only
+        // a sum of ones alone passes the carry on, and then it did not overflow itself.
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        static ulong word(ref long x, ref long t, int i, ulong by, ulong carry) {
-            ulong high = Math.BigMul((ulong)Unsafe.Add(ref x, i), by, out ulong low), sum = low + carry;
-            Unsafe.Add(ref t, i) = (long)sum;
-            return high + (sum < low ? 1UL : 0);
+        static void word(ref long x, ref long t, nint i, ulong by, ref ulong above, ref ulong carry) {
+            ulong v = (ulong)Unsafe.Add(ref x, i), low = v * by, sum = low + above;
+            Unsafe.Add(ref t, i) = (long)(sum + carry);
+            above = upper(by, v);
+            if (sum != ulong.MaxValue) carry = sum < low ? 1UL : 0;
         }
+        // Two multiplications, but without the fixed registers of the one that gives both halves.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        static ulong upper(ulong a, ulong b) => Bmi2.X64.IsSupported ? Bmi2.X64.MultiplyNoFlags(a, b) : Math.BigMul(a, b, out _);
 
         // Four words are added at once. A word that is above its first addend has a
         // carry for the next; one of only ones passes a carry on. As numbers of four
