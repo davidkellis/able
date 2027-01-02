@@ -56,3 +56,7 @@ needs a decision, only a repair.
   gives two errors for the one cause: with `fn both<F _, A: Hash>(x: F A, ...)`
   and an `impl Functor A for HashSet where A: Hash + Eq`, `both(s, ...)` on a
   `HashSet (i32 -> i32)` reports the missing `Hash` twice at the call.
+- `M.pure(x)` where the result type of the function is left out:
+  `fn wrap(x: M i32) where M: Monad { M.pure(1) }` says "cannot infer the type
+  arguments of this call to M.pure", although the argument says them. With
+  `-> M i32` it works.
