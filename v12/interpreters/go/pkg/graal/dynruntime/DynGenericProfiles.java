@@ -54,7 +54,8 @@ public final class DynGenericProfiles {
 
     private record Shape(String identity, Class<?> owner) {}
 
-    private static final class Site extends MutableCallSite {
+    private static final class Site extends MutableCallSite implements CallCaches.Cache {
+        final CallCaches.Met met = new CallCaches.Met();
         final Specializer template;
         final DynGenerics.Request request;
         final Class<?> caller;
@@ -70,8 +71,14 @@ public final class DynGenericProfiles {
             fallback = LINK.bindTo(this).asCollector(Object[].class, type.parameterCount()).asType(type);
             setTarget(fallback);
         }
+        public CallCaches.Met met() { return met; }
+        public synchronized void forget() {
+            depth = 0;
+            setTarget(fallback);
+            MutableCallSite.syncAll(new MutableCallSite[] {this});
+        }
 
-        synchronized void publish(List<Shape> shape, MethodHandle target) {
+        synchronized void publish(List<Shape> shape, Class<?> owner, MethodHandle target) {
             MethodHandle previous = getTarget();
             if (depth == 8) { previous = fallback; depth = 0; }
             MethodHandle guarded = target;
@@ -85,6 +92,9 @@ public final class DynGenericProfiles {
             setTarget(guarded);
             depth++;
             MutableCallSite.syncAll(new MutableCallSite[] {this});
+            var classes = new ArrayList<Object>(shape.stream().map(Shape::owner).toList());
+            classes.add(owner);
+            CallCaches.note(this, classes.toArray());
             // A containing callable site installs the same guarded native tree.
             // Its hot calls need no second mutable-site invoker.
             if (publish != null) publish.accept(guarded);
@@ -131,7 +141,7 @@ public final class DynGenericProfiles {
         }
         DynGenerics.Target compiled = specialize(site.template, site.request.body(), site.request.open(), arguments, site.caller);
         MethodHandle target = site.adapt.apply(compiled);
-        site.publish(shape, target);
+        site.publish(shape, compiled.owner(), target);
         MethodHandle invoke = target.asSpreader(Object[].class, arguments.length)
             .asType(MethodType.methodType(Object.class, Object[].class));
         return (Object) invoke.invokeExact(arguments);

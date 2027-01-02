@@ -90,6 +90,12 @@ func (g *gen) recursiveReturn(fn *fnSig) (valType, error) {
 		fn.ret = guess
 		return guess, nil
 	}
+	if !s.seeding {
+		if result, known := g.checkedRecursiveResult(fn); known {
+			s.guesses[fn], s.assumptions[fn], fn.ret = result, result, result
+			return result, nil
+		}
+	}
 	return valType{}, &pendingFunctionReturn{function: fn}
 }
 

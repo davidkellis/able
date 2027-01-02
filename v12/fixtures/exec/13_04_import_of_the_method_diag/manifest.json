@@ -3,7 +3,7 @@
   "expect": {
     "typecheckDiagnostics": [
       "typechecker: v12/fixtures/exec/13_04_import_of_the_method_diag/main.able:7:9 typechecker: String has no member 'split'; add `import able.text.string` for the method",
-      "typechecker: v12/fixtures/exec/13_04_import_of_the_method_diag/main.able:8:9 typechecker: Array i32 has no method 'map' here; add `import able.collections.array`"
+      "typechecker: v12/fixtures/exec/13_04_import_of_the_method_diag/main.able:8:9 typechecker: Array has no member 'concat'; add `import able.collections.array` for the method"
     ]
   }
 }

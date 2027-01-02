@@ -22,7 +22,8 @@ type packageSet struct {
 	module   *ast.Module
 	aliases  map[string]string // "package\x00name" to the local name
 	owners   map[ast.Statement]string
-	written  int // nodes that rules wrote
+	written  int  // nodes that rules wrote
+	probing  bool // the rules themselves are checked, for a member of unknown type
 }
 
 func newPackageSet(module *ast.Module, packages map[string]*ast.Module) *packageSet {

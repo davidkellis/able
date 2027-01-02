@@ -1,0 +1,26 @@
+{
+  "description": "a function that a statement makes or names and nothing uses is a warning (spec 7.5.4)",
+  "expect": {
+    "stdout": [
+      "given.txt: text",
+      "1",
+      "twice: t",
+      "twice: t",
+      "each: a"
+    ],
+    "exit": 0,
+    "warnings": [
+      "warning: v12/fixtures/exec/07_05_unused_functions/main.able:12:21 save(\"end.txt\") makes a function that still needs `text`, and nothing uses it",
+      "warning: v12/fixtures/exec/07_05_unused_functions/main.able:17:3 save(\"out.txt\") makes a function that still needs `text`, and nothing uses it",
+      "warning: v12/fixtures/exec/07_05_unused_functions/main.able:18:3 save() makes a function that still needs `name` and `text`, and nothing uses it",
+      "warning: v12/fixtures/exec/07_05_unused_functions/main.able:19:3 save is a function, and nothing uses it: `save(...)` calls it",
+      "warning: v12/fixtures/exec/07_05_unused_functions/main.able:20:3 this is a function, and nothing uses it: a block that runs here is `do { ... }`",
+      "warning: v12/fixtures/exec/07_05_unused_functions/main.able:21:3 add(@, 2) makes a function, and nothing uses it",
+      "warning: v12/fixtures/exec/07_05_unused_functions/main.able:23:3 log.note(\"info\") makes a function that still needs `text`, and nothing uses it",
+      "warning: v12/fixtures/exec/07_05_unused_functions/main.able:24:3 log.clear is a function, and nothing uses it: `log.clear()` calls it",
+      "warning: v12/fixtures/exec/07_05_unused_functions/main.able:25:29 save(\"b\") makes a function that still needs `text`, and nothing uses it",
+      "warning: v12/fixtures/exec/07_05_unused_functions/main.able:25:48 add is a function, and nothing uses it: `add(...)` calls it",
+      "warning: v12/fixtures/exec/07_05_unused_functions/main.able:26:20 save(\"loop\") makes a function that still needs `text`, and nothing uses it"
+    ]
+  }
+}

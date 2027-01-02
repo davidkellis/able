@@ -1,0 +1,8 @@
+{
+  "description": "two bases declare a method differently",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_01_05_redeclared_conflict_diag/main.able:3:1 typechecker: interface C1: A1 and B1 declare 'what' differently; declare it in C1 as well (spec 10.1.5)"
+    ]
+  }
+}

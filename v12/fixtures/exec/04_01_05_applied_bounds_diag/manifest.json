@@ -1,0 +1,12 @@
+{
+  "description": "a bound on an application that does not hold",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/04_01_05_applied_bounds_diag/main.able:5:34 typechecker: fn tag constraint on Box T is not satisfied: Box U does not implement Label",
+      "typechecker: v12/fixtures/exec/04_01_05_applied_bounds_diag/main.able:6:50 typechecker: struct 'Box' has no member 'label'",
+      "typechecker: v12/fixtures/exec/04_01_05_applied_bounds_diag/main.able:13:3 typechecker: fn tag constraint on Box T is not satisfied: Box String does not implement Label",
+      "typechecker: v12/fixtures/exec/04_01_05_applied_bounds_diag/main.able:14:22 typechecker: methods for Kit T::tag constraint on Box T is not satisfied: Box String does not implement Label",
+      "typechecker: v12/fixtures/exec/04_01_05_applied_bounds_diag/main.able:15:5 typechecker: impl Maker for i32::make constraint on Box T is not satisfied: Box String does not implement Label"
+    ]
+  }
+}

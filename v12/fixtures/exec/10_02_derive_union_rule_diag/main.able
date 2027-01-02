@@ -1,0 +1,21 @@
+package exec_10_02_derive_union_rule_diag
+
+interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `${self}` } }
+
+## A mistake in a rule is reported at the rule, and not again at the derives.
+derive rule Show for union T {
+  fn show(self: Self) -> String {
+    self match { case each empty member => member.name, case each member => member.value.shown() }
+  }
+}
+
+interface Mark for T { fn mark(self: Self) -> String }
+impl Mark for i64 { fn mark(self: Self) -> String { "" } }
+derive rule Mark for union T where each member: Mark, one member: i64 { fn mark(self: Self) -> String { "" } }
+
+struct Red
+union Value = Red | i64
+derive Show for Value
+
+fn main() -> void { value: Value := 4; print(value.show()) }

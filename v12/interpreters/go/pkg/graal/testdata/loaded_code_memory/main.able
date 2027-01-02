@@ -1,0 +1,220 @@
+import able.std
+import loaded_memory.api.{Piece, Box, apply}
+dynimport plug.{triple}
+
+## Collects until wanted more classes have been unloaded than before, or for 20 seconds at most.
+extern java fn collect(before: i64, wanted: i64) -> i64 {
+  var classes = java.lang.management.ManagementFactory.getClassLoadingMXBean();
+  for (int i = 0; i < 200; i++) {
+    System.gc();
+    if (i >= 5 && classes.getUnloadedClassCount() - before >= wanted) break;
+    try { Thread.sleep(i < 5 ? 20 : 100); } catch (InterruptedException e) {}
+  }
+  return classes.getUnloadedClassCount();
+}
+extern java fn heap() -> i64 {
+  Runtime r = Runtime.getRuntime();
+  return (r.totalMemory() - r.freeMemory()) / 1024;
+}
+
+fn number(value) -> i32 { value match { case n: i32 => n, case _ => -1 } }
+
+## Runs body for 12 rounds. The classes that the later ones replace are
+## unloaded, and the heap does not grow with them.
+fn rounds(name: String, body: i32 -> !void) -> !void {
+  for k in 1..4 { body(k)! }
+  before := collect(0, 0)
+  start := heap()
+  for k in 5..12 { body(k)! }
+  after := collect(before, 7)
+  grown := heap() - start
+  if after - before < 7 || grown > 700 { print(`${name}: ${after - before} classes unloaded, ${grown} KB more`) } else { print(`${name}: collected`) }
+  void
+}
+fn expect(name: String, got: i32, wanted: i32) -> void { if got != wanted { print(`${name}: got ${got}, wanted ${wanted}`) } }
+
+fn main() -> !void {
+  rounds("generic", fn(k) -> !void {
+    p := dyn.def_package("gen")!
+    p.def(`struct Pair { a: i32 }
+fn twice<T>(x: T, f: T -> T) -> T { f(f(x)) }
+fn first<T>(xs: Array T) -> T { xs[0] }
+fn add(n) { n + ${k} }`)!
+    expect("generic", number(p.eval("twice(1, { x => x + 1 }) + first([1, 2]) + add(1)")!), 5 + k)
+    void
+  })!
+  rounds("dynimport", fn(k) -> !void {
+    p := dyn.def_package("plug")!
+    p.def(`fn triple(n: i32) -> i32 { n * 3 + ${k} }`)!
+    triple(2) match { case n: i32 => expect("dynimport", n, 6 + k), case _ => print("dynimport type") }
+    void
+  })!
+  rounds("closure", fn(k) -> !void {
+    p := dyn.def_package("clo")!
+    p.def(`struct Num { v: i32 }
+fn adder(n: i32) -> (i32 -> i32) { m := Num { v: n }; fn(x: i32) -> i32 { x + m.v + ${k} } }`)!
+    f := p.eval("adder(10)")! as (i32 -> i32)
+    expect("closure", apply(f, 1), 11 + k)
+    void
+  })!
+  rounds("tasks", fn(k) -> !void {
+    p := dyn.def_package("tsk")!
+    p.def(`struct Job { v: i32 }
+fn work(n: i32) -> i32 { j := Job { v: n }; j.v + ${k} }
+fn start(n: i32) -> Future i32 { spawn work(n) }`)!
+    expect("tasks", number(p.eval("start(3).value()!")!), 3 + k)
+    t := spawn do { p.eval("work(5)")! }
+    t.value() match { case n: i32 => expect("tasks", n, 5 + k), case _ => print("task failed") }
+    void
+  })!
+  rounds("importing", fn(k) -> !void {
+    a := dyn.def_package("liba")!
+    a.def(`struct Point { x: i32 }
+methods Point { fn #moved(n: i32) -> Point { Point { x: #x + n } } }
+fn make() -> Point { Point { x: ${k} } }`)!
+    b := dyn.def_package("libb")!
+    b.def(`dynimport liba.{Point, make}
+fn use() -> i32 { make().moved(2).x }`)!
+    expect("importing", number(b.eval("use()")!), k + 2)
+    void
+  })!
+  rounds("imported only", fn(k) -> !void {
+    a := dyn.def_package("base")!
+    a.def(`struct Point { x: i32 }
+fn make() -> Point { Point { x: ${k} } }
+fn size(p: Point) -> i32 { p.x }`)!
+    if k == 1 { dyn.def_package("top")!.def("dynimport base.{make, size}\nfn use() -> i32 { size(make()) }")! }
+    expect("imported only", number(dyn.package("top")!.eval("use()")!), k)
+    void
+  })!
+  rounds("errors", fn(k) -> !void {
+    p := dyn.def_package("err")!
+    p.def(`struct Bad { n: i32 }
+impl Error for Bad { fn message(self: Self) -> String { \`bad \${self.n}\` } }
+fn fail() -> !i32 { Bad { n: ${k} } }
+fn crash() -> i32 { raise Bad { n: ${k} } }`)!
+    text := p.eval("fail()") match { case e: Error => e.message(), case _ => "none" }
+    if text != `bad ${k}` { print(text) }
+    other := (do { p.eval("crash()")!!; "none" }) rescue { case e: Error => e.message() }
+    if other != `bad ${k}` { print(other) }
+    p.def("fn broken( {") match { case _: Error => {}, case _ => print("accepted") }
+    void
+  })!
+  rounds("variables", fn(k) -> !void {
+    p := dyn.def_package("vars")!
+    if k == 1 { p.def("total := 0\nnames: Array String := []")! }
+    p.def(`fn bump() -> i32 { total = total + 1; names.push("n${k}"); total }`)!
+    expect("variables", number(p.eval("bump() * 100 + (names.len() as i32)")!), k * 101)
+    void
+  })!
+  rounds("values", fn(k) -> !void {
+    p := dyn.def_package("vals")!
+    p.def(`struct Shape { side: i32 }
+union Kind = Shape | String
+methods Shape { fn #area() -> i32 { #side * #side } }
+impl Display for Shape { fn to_string(self: Self) -> String { \`shape \${self.side}\` } }
+fn make() -> Shape { Shape { side: ${k} } }
+fn kind(k: Kind) -> i32 { k match { case s: Shape => s.side, case _: String => 0 } }`)!
+    shape := p.eval("make()")!
+    shape.side = shape.side + 1
+    if number(shape.area()) != (k + 1) * (k + 1) { print("area") }
+    if `${shape}` != `shape ${k + 1}` { print(`${shape}`) }
+    expect("values", number(p.eval("kind(make())")!), k)
+    void
+  })!
+  rounds("piece", fn(k) -> !void {
+    p := dyn.def_package("pie")!
+    p.def(`import loaded_memory.api.{Piece, Box, count}
+struct Thing { v: i32 }
+impl Piece for Thing { fn work(self: Self, n: i32) -> i32 { count(); b := Box { held: n }; b.held + self.v } }
+fn create() -> Thing { Thing { v: ${k} } }`)!
+    piece := dyn.as_interface(p.eval("create()")!, Piece)!!
+    list: Array Piece := [piece]
+    for x in list { expect("piece", x.work(1), 1 + k) }
+    void
+  })!
+  rounds("iteration", fn(k) -> !void {
+    p := dyn.def_package("iter")!
+    p.def(`struct Up { to: i32 }
+struct UpState { at: i32, to: i32 }
+impl Iterator i32 for UpState { fn next(self: Self) -> i32 | IteratorEnd { if self.at >= self.to { IteratorEnd } else { self.at = self.at + 1; self.at } } }
+impl Iterable i32 for Up { fn iterator(self: Self) -> (Iterator i32) { UpState { at: 0, to: self.to } } }
+fn up() -> Up { Up { to: ${k} } }`)!
+    sum := 0
+    for n in p.eval("up()")! { n match { case i: i32 => { sum = sum + i }, case _ => print("element") } }
+    expect("iteration", sum, k * (k + 1) // 2)
+    void
+  })!
+  rounds("evaluated variable", fn(k) -> !void {
+    expect("evaluated variable", number(dyn.eval(`x${k} := ${k}; x${k} + 1`)!), k + 1)
+    if k > 1 { expect("earlier variable", number(dyn.eval(`x${k - 1}`)!), k - 1) }
+    void
+  })!
+  first := kept(0)!
+  rounds("kept object", fn(k) -> !void {
+    expect("kept object", kept(k)!.work(1), 1 + k)
+    expect("first object", first.work(1), 1)
+    void
+  })!
+  ## 25 packages, each with another name.
+  before := collect(0, 0)
+  start := heap()
+  last: ?Piece := nil
+  for k in 1..25 {
+    p := dyn.def_package(`gone${k}`)!
+    last = piece_of(p, k)!
+    expect("removed", last!!.work(1), 1 + k)
+    p.remove()
+  }
+  after := collect(before, 100)
+  grown := heap() - start
+  if after - before < 100 || grown > 1500 { print(`removed: ${after - before} classes unloaded, ${grown} KB more`) } else { print("removed: collected") }
+  expect("object of a removed package", last!!.work(2), 27)
+  beside_tasks()!
+  void
+}
+
+dynimport busy.{answer}
+
+## A call finds the package as it was before its removal or as after it.
+fn beside_tasks() -> !void {
+  stop := false
+  tasks: Array (Future i32) := []
+  for _ in 1..3 {
+    tasks.push(spawn do {
+      answers := 0
+      while !stop {
+        do { answer(4) match { case n: i32 => { if n != 8 { print(`answer ${n}`) }; answers = answers + 1 }, case _ => print("answer") } } rescue {
+          case e: Error => if e.message() != "dynimport busy.answer is not defined" { print(e.message()) }
+        }
+      }
+      answers
+    })
+  }
+  total := 0
+  for k in 1..10 {
+    p := dyn.def_package("busy")!
+    late := spawn do { p.def("fn answer(n: i32) -> i32 { half(n) * 4 }\nfn half(n: i32) -> i32 { n // 2 }") }
+    if k % 2 == 0 { late.value() match { case e: Error => print(e.message()), case _ => {} } }
+    if k % 2 == 0 { pause(30) }
+    p.remove()
+    late.value() match { case e: Error => if e.message() != "the package busy was removed" { print(e.message()) }, case _ => {} }
+    dyn.package("busy") match { case _: Error => {}, case _ => print("still there") }
+  }
+  stop = true
+  for task in tasks { total = total + task.value()! }
+  if total > 0 { print("beside tasks: collected") } else { print("no answers") }
+  void
+}
+extern java fn pause(ms: i64) -> void { try { Thread.sleep(ms); } catch (InterruptedException e) {} }
+
+fn piece_of(p: dyn.Package, k: i32) -> !Piece {
+  p.def(`import loaded_memory.api.{Piece}
+struct Thing { v: i32 }
+fn plus(a: i32, b: i32) -> i32 { a + b }
+impl Piece for Thing { fn work(self: Self, n: i32) -> i32 { plus(n, self.v) } }
+fn create() -> Thing { Thing { v: ${k} } }`)!
+  dyn.as_interface(p.eval("create()")!, Piece)!!
+}
+
+fn kept(k: i32) -> !Piece { piece_of(dyn.def_package("keep")!, k) }

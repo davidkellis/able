@@ -38,7 +38,9 @@ fn choose(flag:bool)->i64 {
  left:Future i32:=spawn {4_i32}
  right:Future i64:=spawn fail()
  selected:=if flag {left} else {right}
- total(3_i64,selected match {case t:Future i32=>t.value()!! as i64,case t:Future i64=>t.value()!!})
+ result:=total(3_i64,selected match {case t:Future i32=>t.value()!! as i64,case t:Future i64=>t.value()!!})
+ right.value() or {0_i64} ## asked, so its failure is not reported
+ result
 }
 fn main(){
  print(choose(true))

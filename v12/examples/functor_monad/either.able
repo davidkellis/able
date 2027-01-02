@@ -1,0 +1,40 @@
+## A result, or the reason why there is none. Everyday Able code uses `!T`.
+import able.numbers.parse.{parse_i32}
+
+struct Left L { value: L }
+struct Right R { value: R }
+union Either L R = Left L | Right R
+
+impl Functor A for Either L {
+  fn fmap<B>(self: Either L A, f: A -> B) -> Either L B {
+    self match { case left: Left L => left, case right: Right A => Right { value: f(right.value) } }
+  }
+}
+impl Applicative A for Either L {
+  fn pure(value: A) -> Either L A { Right { value } }
+  fn apply<B>(self: Either L A, functions: Either L (A -> B)) -> Either L B { functions.then { f => self.fmap(f) } }
+}
+impl Monad A for Either L {
+  fn then<B>(self: Either L A, f: A -> Either L B) -> Either L B {
+    self match { case left: Left L => left, case right: Right A => f(right.value) }
+  }
+}
+impl Display for Either L R where L: Display, R: Display {
+  fn to_string(self) { self match { case left: Left L => `Left(${left.value})`, case right: Right R => `Right(${right.value})` } }
+}
+
+fn parse_age(text: String) -> Either String i32 {
+  parse_i32(text) match { case age: i32 => Right { value: age }, case _ => Left { value: "not a number" } }
+}
+fn validate_age(age: i32) -> Either String i32 {
+  if age < 18 { Left { value: "too young" } } else { Right { value: age } }
+}
+
+fn either_examples() -> void {
+  print("-- Either")
+  print(parse_age("25").fmap { age => age + 1 })           ## Right(26)
+  print(parse_age("25").then(validate_age))                ## Right(25)
+  print(parse_age("7").then(validate_age))                 ## Left(too young)
+  print(parse_age("old").then(validate_age))               ## Left(not a number)
+  print(sum_of(parse_age("3"), parse_age("4")))            ## Right(7)
+}

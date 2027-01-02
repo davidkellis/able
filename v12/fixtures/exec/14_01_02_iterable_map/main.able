@@ -1,0 +1,17 @@
+import able.std
+struct Tree { left: ?Tree, value: i32, right: ?Tree }
+impl Iterable i32 for Tree { fn each(self: Self, visit: i32 -> void) -> void { self.left?.each(visit); visit(self.value); self.right?.each(visit) } }
+methods Tree { fn filter(self: Self, keep: i32 -> bool) -> String { "own filter" } }
+struct Plain { }
+impl Iterable i32 for Plain { fn iterator(self: Self) -> (Iterator i32) { [1, 2].iterator() } fn map<U>(self: Self, f: i32 -> U) -> Array U { [f(100)] } }
+fn twice(x) { x + x }
+fn inc(x: i32) -> i32 { x + 1 }
+fn main() -> void {
+  t := Tree { left: Tree { left: nil, value: 1, right: nil }, value: 2, right: nil }
+  print(t.map(inc)); print(t.map(twice)); print(t.filter { n => n > 1 }); print(t.flat_map { n => 0..n })
+  print(Plain {}.map(inc)); print(Plain {}.filter { n => n > 1 })
+  print(t.map { n => `${n}` }.join("-"))
+  xs: Iterable i32 := t
+  print(xs.map(inc)); print(xs.filter { n => n > 1 })
+  print(Iterable.map(Plain {}, inc))
+}

@@ -176,7 +176,7 @@ namespace able.host {
 
     // What a task wrote before is there for those that read the cell.
     [Effect("waits")]
-    public static class able_concurrency {
+    public static partial class able_concurrency {
         /** A cell alone on its cache lines. */
         [StructLayout(LayoutKind.Explicit, Size = 192)] struct Lonely { [FieldOffset(64)] public long value; }
         sealed class Cell(long value) : HostHandles.IoHandle { internal Lonely at = new() { value = value }; }

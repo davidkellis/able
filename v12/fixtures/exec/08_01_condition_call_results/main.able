@@ -17,7 +17,7 @@ fn main() -> void {
     if b: bool = flag(n) { print(`flag ${b}`) } else { print("no flag") }
     if b: bool = tried(n) { print(`tried ${b}`) } else { print("no tried") }
     if e: Error = tried(n) { print(e.message()) } else { print("no error") }
-    if v: i64 = small(n) { print(v + 5000000000) } else { print("no small") }
+    if v: i32 = small(n) { print((v as i64) + 5000000000) } else { print("no small") }
     if v: ?i32 = small(n) { print("maybe") } else { print("not maybe") }
     x: i32 := 1
     if x: i32 = small(n) { print(x) } else { print(x) }

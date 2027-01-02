@@ -29,15 +29,25 @@ public final class ForeignInterfaceCalls {
         return value.dictionary() == dictionary;
     }
 
-    private static final class Site {
+    private static final class Site implements CallCaches.Cache {
         final MutableCallSite site;
         final int slot;
         final IdentityHashMap<Object, MethodHandle> linked = new IdentityHashMap<>();
+        final CallCaches.Met met = new CallCaches.Met();
+        final MethodHandle fallback;
         volatile int count;
         Site(MethodType type, int slot) {
             this.slot = slot;
             MethodHandle fetch = resolver.bindTo(this);
-            site = new MutableCallSite(MethodHandles.foldArguments(MethodHandles.exactInvoker(type), fetch));
+            fallback = MethodHandles.foldArguments(MethodHandles.exactInvoker(type), fetch);
+            site = new MutableCallSite(fallback);
+        }
+        public CallCaches.Met met() { return met; }
+        public synchronized void forget() {
+            linked.clear();
+            count = 0;
+            site.setTarget(fallback);
+            MutableCallSite.syncAll(new MutableCallSite[] {site});
         }
         MethodHandle resolve(ForeignInterfaces.View value) {
             MethodHandle target = value.invoker(slot);
@@ -51,6 +61,7 @@ public final class ForeignInterfaceCalls {
                 site.setTarget(MethodHandles.guardWithTest(test, target, site.getTarget()));
                 linked.put(dictionary, target);
                 count = linked.size();
+                CallCaches.note(this, value.receiver);
                 MutableCallSite.syncAll(new MutableCallSite[] {site});
                 return target;
             }

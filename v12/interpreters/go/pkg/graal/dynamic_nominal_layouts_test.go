@@ -163,7 +163,7 @@ func TestDynamicNominalPrefixesRetainOnlyCurrentDeclarations(t *testing.T) {
 	compilingDynamicGlobals = &dynamicGlobalContext{prefixes: map[string]string{
 		"source.able\x00Box": "", "replaced.able\x00Box": "retired", "source.able\x00Other": "other",
 	}}
-	state := dynamicDeclarationState{declarations: []dynamicDeclaration{{"type:Box", "source.able", "struct Box"}}}
+	state := dynamicDeclarationState{declarations: []dynamicDeclaration{{"type:Box", "source.able", "struct Box", nil}}}
 	state.prefixes = saveDynamicPrefixes(state)
 	if len(state.prefixes) != 1 {
 		t.Fatalf("retired/unused prefix retained: %v", state.prefixes)

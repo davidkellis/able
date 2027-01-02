@@ -2,21 +2,21 @@
   "description": "errors of implementations and derives in runtime packages",
   "expect": {
     "stdout": [
-      "a1: line 3: package 'able.json' has no interface 'Nope'",
-      "a2: line 3: package 'able.json' has no public interface 'Nope'",
-      "a3: line 2: impl references unknown interface 'Nope'",
-      "a4: line 2: Nope is not derivable (derivable: PartialEq, Eq, Hash, Clone, Default, PartialOrd, Ord); an interface of a package needs its import, such as `import able.json.{ToJson}`",
-      "a5: line 2: impl Display for P: wrong is not a method of Display",
-      "a6: line 2: impl Display for P method 'to_string' return type expected String, got i32",
-      "a7: line 2: unknown package 'jason' in jason.ToJson: import it first",
-      "a8: line 3: package 'able.json' has no public interface 'JsonValue'",
-      "a9: line 2: cannot derive Eq for Q: field 'f' of type (i32) -> i32 does not implement Eq",
-      "c1: line 4: impl I for P method 'm' parameter 2 expected i32, got String",
-      "c2: line 3: impl I for P method 'm' expects 2 parameter(s), got 1",
-      "c3: line 3: impl I for P missing method 'm'",
-      "c4: line 3: impl I for P T missing method 'm'",
-      "c5: line 2: impl Error for P method 'message' return type expected String, got i32",
-      "c6: line 2: impl Error for P needs message, and may have cause"
+      "a1: a1:3:1 package 'able.json' has no interface 'Nope'",
+      "a2: a2:3:1 package 'able.json' has no public interface 'Nope'",
+      "a3: a3:2:1 impl references unknown interface 'Nope'",
+      "a4: a4:2:1 Nope is not derivable (derivable: PartialEq, Eq, Hash, Clone, Default, PartialOrd, Ord); an interface of a package needs its import, such as `import able.json.{ToJson}`",
+      "a5: a5:2:22 impl Display for P: wrong is not a method of Display",
+      "a6: a6:2:22 impl Display for P method 'to_string' return type expected String, got i32",
+      "a7: a7:2:1 unknown package 'jason' in jason.ToJson: import it first",
+      "a8: a8:3:1 package 'able.json' has no public interface 'JsonValue'",
+      "a9: a9:2:1 cannot derive Eq for Q: field 'f' of type (i32) -> i32 does not implement Eq",
+      "c1: c1:4:33 impl I for P method 'm' parameter 2 expected i32, got String",
+      "c2: c2:3:16 impl I for P method 'm' expects 2 parameter(s), got 1",
+      "c3: c3:3:1 impl I for P missing method 'm'",
+      "c4: c4:3:1 impl I for P T missing method 'm'",
+      "c5: c5:2:20 impl Error for P method 'message' return type expected String, got i32",
+      "c6: c6:2:1 impl Error for P needs message, and may have cause"
     ],
     "exit": 0
   }

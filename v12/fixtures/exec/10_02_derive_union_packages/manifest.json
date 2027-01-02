@@ -1,0 +1,19 @@
+{
+  "description": "derive rules for unions whose members come from other packages, through aliases and unions; also in loaded code (spec 10.2.7)",
+  "expect": {
+    "stdout": [
+      "Circle<r=i1;>",
+      "'Nothing'",
+      "Held<value='a';>",
+      "'unit'",
+      "Square<side=i2;>",
+      "circle<r=i3;>",
+      "Disc<d=i4;>",
+      "round<r=i5;>",
+      "'Nothing'",
+      "i64i6",
+      "'red' Dot<x=i1;> String'm' "
+    ],
+    "exit": 0
+  }
+}

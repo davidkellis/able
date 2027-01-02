@@ -182,6 +182,11 @@ type InterfaceDefinition struct {
 }
 
 func NewInterfaceDefinition(id *Identifier, signatures []*FunctionSignature, generics []*GenericParameter, selfTypePattern TypeExpression, whereClause []*WhereClauseConstraint, baseInterfaces []TypeExpression, isPrivate bool) *InterfaceDefinition {
+	for _, signature := range signatures {
+		if signature != nil {
+			typeSelf(signature.Params)
+		}
+	}
 	return &InterfaceDefinition{nodeImpl: newNodeImpl(NodeInterfaceDefinition), ID: id, Signatures: signatures, GenericParams: generics, SelfTypePattern: selfTypePattern, WhereClause: whereClause, BaseInterfaces: baseInterfaces, IsPrivate: isPrivate}
 }
 
@@ -204,36 +209,63 @@ type ImplementationDefinition struct {
 	DerivedBounds []TypeExpression `json:"-"`
 	// DerivedRule says, for messages, which derive rule wrote the methods.
 	DerivedRule string `json:"-"`
+	// DerivedSingle are interfaces that at most one member of a union may have.
+	// Each has the name of a member without fields that counts as one, if any.
+	DerivedSingle []DerivedField `json:"-"`
+	// KindField and MemberNames say how a derive writes a union:
+	// `with field "type" { Circle: "circle" }`.
+	KindField   *StringLiteral `json:"kindField,omitempty"`
+	MemberNames []DerivedField `json:"memberNames,omitempty"`
 	// I32Range marks the copy of an `impl I for Range T` for i32 ranges. That of
 	// a named implementation has the name too.
 	I32Range bool `json:"-"`
 }
 
 // DeriveRuleDefinition is `derive rule Interface Args for struct Parameter
-// where each field: FieldBounds { Definitions }` (§10.2.7). It declares
-// nothing by itself: a derive of the interface instantiates it.
+// where each field: FieldBounds { Definitions }` (§10.2.7), or the same for a
+// union, with a name for the field that says which member a value has. It
+// declares nothing by itself: a derive of the interface instantiates it.
 type DeriveRuleDefinition struct {
 	nodeImpl
 	statementMarker
 
-	InterfaceName *Identifier           `json:"interfaceName"`
-	InterfaceArgs []TypeExpression      `json:"interfaceArgs,omitempty"`
-	Parameter     *Identifier           `json:"parameter"`
-	FieldBounds   []TypeExpression      `json:"fieldBounds,omitempty"`
-	Definitions   []*FunctionDefinition `json:"definitions"`
+	InterfaceName *Identifier      `json:"interfaceName"`
+	InterfaceArgs []TypeExpression `json:"interfaceArgs,omitempty"`
+	Parameter     *Identifier      `json:"parameter"`
+	IsUnion       bool             `json:"isUnion,omitempty"`
+	KindField     *Identifier      `json:"kindField,omitempty"`
+	FieldBounds   []TypeExpression `json:"fieldBounds,omitempty"`
+	// SingleBounds are the interfaces that at most one member may have:
+	// `where one member: Interface`.
+	SingleBounds []TypeExpression `json:"singleBounds,omitempty"`
+	// EmptyBounds are those that the members without fields count as:
+	// `empty member: Interface`.
+	EmptyBounds []TypeExpression      `json:"emptyBounds,omitempty"`
+	Definitions []*FunctionDefinition `json:"definitions"`
 }
 
 func NewDeriveRuleDefinition(interfaceName *Identifier, interfaceArgs []TypeExpression, parameter *Identifier, fieldBounds []TypeExpression, definitions []*FunctionDefinition) *DeriveRuleDefinition {
 	return &DeriveRuleDefinition{nodeImpl: newNodeImpl(NodeDeriveRuleDefinition), InterfaceName: interfaceName, InterfaceArgs: interfaceArgs, Parameter: parameter, FieldBounds: fieldBounds, Definitions: definitions}
 }
 
+// Form is the keyword of the types that the rule is for.
+func (r *DeriveRuleDefinition) Form() string {
+	if r.IsUnion {
+		return "union"
+	}
+	return "struct"
+}
+
 // EachStatement is `each field in T { ... }` in a derive rule: its body stands
-// once for each field of the struct.
+// once for each field of the struct. In a rule for unions it stands once for
+// each member that holds something, or with OfEmpty (`each empty member`) once
+// for each struct without fields.
 type EachStatement struct {
 	nodeImpl
 	statementMarker
 
 	Binding *Identifier      `json:"binding"`
+	OfEmpty bool             `json:"ofEmpty,omitempty"`
 	Target  *Identifier      `json:"target"`
 	Body    *BlockExpression `json:"body"`
 }
@@ -250,6 +282,7 @@ type DerivedField struct {
 }
 
 func NewImplementationDefinition(interfaceName *Identifier, targetType TypeExpression, definitions []*FunctionDefinition, implName *Identifier, generics []*GenericParameter, interfaceArgs []TypeExpression, whereClause []*WhereClauseConstraint, isPrivate bool) *ImplementationDefinition {
+	typeSelfOf(definitions)
 	return &ImplementationDefinition{nodeImpl: newNodeImpl(NodeImplementationDefinition), InterfaceName: interfaceName, TargetType: targetType, Definitions: definitions, ImplName: implName, GenericParams: generics, InterfaceArgs: interfaceArgs, WhereClause: whereClause, IsPrivate: isPrivate}
 }
 
@@ -266,6 +299,7 @@ type MethodsDefinition struct {
 }
 
 func NewMethodsDefinition(targetType TypeExpression, definitions []*FunctionDefinition, generics []*GenericParameter, whereClause []*WhereClauseConstraint) *MethodsDefinition {
+	typeSelfOf(definitions)
 	return &MethodsDefinition{nodeImpl: newNodeImpl(NodeMethodsDefinition), TargetType: targetType, Definitions: definitions, GenericParams: generics, WhereClause: whereClause}
 }
 
@@ -445,4 +479,25 @@ type ExternFunctionBody struct {
 
 func NewExternFunctionBody(target HostTarget, signature *FunctionDefinition, body string) *ExternFunctionBody {
 	return &ExternFunctionBody{nodeImpl: newNodeImpl(NodeExternFunctionBody), Target: target, Signature: signature, Body: body}
+}
+
+// typeSelfOf gives the first parameter `self` of methods, `fn get(self)`, the
+// type Self when it is written without one (spec 9.2).
+func typeSelfOf(definitions []*FunctionDefinition) {
+	for _, method := range definitions {
+		if method != nil && !method.IsMethodShorthand {
+			typeSelf(method.Params)
+		}
+	}
+}
+
+func typeSelf(params []*FunctionParameter) {
+	if len(params) == 0 || params[0] == nil || params[0].ParamType != nil {
+		return
+	}
+	if name, ok := params[0].Name.(*Identifier); ok && name != nil && name.Name == "self" {
+		typ := Ty("Self")
+		SetSpan(typ, name.Span())
+		params[0].ParamType = typ
+	}
 }

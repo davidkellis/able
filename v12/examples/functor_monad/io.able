@@ -1,0 +1,21 @@
+## Io: an action that is only described, and runs later. Able runs a call at
+## once, so everyday code needs no such type; `{ => ... }` delays one.
+struct Io T { run: () -> T }
+
+impl Functor A for Io { fn fmap<B>(self: Io A, f: A -> B) -> Io B { Io { run: { => f((self.run)()) } } } }
+impl Applicative A for Io {
+  fn pure(value: A) -> Io A { Io { run: { => value } } }
+  fn apply<B>(self: Io A, functions: Io (A -> B)) -> Io B { functions.then { f => self.fmap(f) } }
+}
+impl Monad A for Io {
+  fn then<B>(self: Io A, f: A -> Io B) -> Io B { Io { run: { => next := f((self.run)()); (next.run)() } } }
+}
+fn say(text: String) -> Io void { Io { run: { => print(text) } } }
+
+fn io_examples() -> void {
+  print("-- Io")
+  ## Haskell:  do { putStrLn "name?"; name <- pure "Ann"; putStrLn ("hi " <> name) }
+  greeting := say("name?").then { _ => Io.pure("Ann") }.then { name => say(`hi ${name}`) }
+  print("nothing has run yet")
+  (greeting.run)()
+}

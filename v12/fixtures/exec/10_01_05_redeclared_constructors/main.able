@@ -1,0 +1,16 @@
+## generic interfaces over types and type constructors
+interface Box T for Self { fn get(self: Self) -> T fn put<U>(self: Self, f: T -> U) -> Array U { [f(self.get())] } }
+interface Same T for F _ : Box T { fn put<U>(self: Self, f: T -> U) -> F U }
+struct One T { value: T }
+impl Same T for One { fn get(self: Self) -> T { self.value } fn put<U>(self: Self, f: T -> U) -> One U { One { value: f(self.value) } } }
+fn through(x: Box i32) -> Array i32 { x.put { n => n + 1 } }
+fn gen(x: C) -> Array String where C: Box i32 { x.put { n => `<${n}>` } }
+struct Lone { }
+impl Box i32 for Lone { fn get(self: Self) -> i32 { 5 } }
+fn main() -> void {
+  o := One { value: 3 }.put { n => n * 2 }
+  print(o.value)
+  print(through(One { value: 3 })); print(gen(One { value: 3 })); print(gen(Lone {})); print(through(Lone {}))
+  f := gen
+  print(f(One { value: 9 }))
+}

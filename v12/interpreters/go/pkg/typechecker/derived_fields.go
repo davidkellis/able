@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"able/interpreter-go/pkg/ast"
+	"able/interpreter-go/pkg/shadow"
 )
 
 func (c *Checker) checkDerivedFields(spec *ImplementationSpec) []Diagnostic {
@@ -24,10 +25,7 @@ func (c *Checker) checkDerivedFields(spec *ImplementationSpec) []Diagnostic {
 		if isUnknownType(typ) || c.derivedFieldImplements(typ, spec.Interface, args) {
 			continue
 		}
-		label := "member " + typeName(typ)
-		if field.Name != "" {
-			label = fmt.Sprintf("field '%s' of type %s", field.Name, typeName(typ))
-		}
+		label := derivedFieldLabel(field, typ)
 		name := def.InterfaceName.Name
 		diagnostics = append(diagnostics, Diagnostic{
 			Message: fmt.Sprintf("typechecker: cannot derive %s for %s: %s does not implement %s", name, ast.TypeLabel(def.TargetType), label, name),
@@ -37,7 +35,15 @@ func (c *Checker) checkDerivedFields(spec *ImplementationSpec) []Diagnostic {
 	return diagnostics
 }
 
-// checkRuleFields checks that every field has what a derive rule needs.
+func derivedFieldLabel(field ast.DerivedField, typ Type) string {
+	if field.Name == "" {
+		return "member " + typeName(typ)
+	}
+	return fmt.Sprintf("field '%s' of type %s", field.Name, typeName(typ))
+}
+
+// checkRuleFields checks that every field has what a derive rule needs, and
+// that the members of a union can be told apart.
 func (c *Checker) checkRuleFields(def *ast.ImplementationDefinition) []Diagnostic {
 	var diagnostics []Diagnostic
 	for _, bound := range def.DerivedBounds {
@@ -51,9 +57,32 @@ func (c *Checker) checkRuleFields(def *ast.ImplementationDefinition) []Diagnosti
 				continue
 			}
 			diagnostics = append(diagnostics, Diagnostic{
-				Message: fmt.Sprintf("typechecker: cannot derive %s for %s: field '%s' of type %s does not implement %s", def.InterfaceName.Name, ast.TypeLabel(def.TargetType), field.Name, typeName(typ), ast.TypeLabel(bound)),
+				Message: fmt.Sprintf("typechecker: cannot derive %s for %s: %s does not implement %s", def.InterfaceName.Name, ast.TypeLabel(def.TargetType), derivedFieldLabel(field, typ), ast.TypeLabel(bound)),
 				Node:    def,
 			})
+		}
+	}
+	for _, single := range def.DerivedSingle {
+		bound := single.Type
+		iface, args, ok := interfaceFromType(c.resolveTypeReference(bound))
+		if !ok {
+			return []Diagnostic{{Message: fmt.Sprintf("typechecker: the derive rule of %s asks its members for %s, which is not an interface", def.InterfaceName.Name, ast.TypeLabel(bound)), Node: def}}
+		}
+		first := single.Name
+		for _, field := range def.DerivedFields {
+			typ := c.resolveTypeReference(field.Type)
+			if isUnknownType(typ) || !c.derivedFieldImplements(typ, iface, args) {
+				continue
+			}
+			if first == "" {
+				first = typeName(typ)
+				continue
+			}
+			diagnostics = append(diagnostics, Diagnostic{
+				Message: fmt.Sprintf("typechecker: cannot derive %s for %s: members %s and %s would look the same, both a %s: put %s in a struct of its own, such as `struct Other { value: %s }`", def.InterfaceName.Name, ast.TypeLabel(def.TargetType), first, typeName(typ), shadow.SourceName(ast.TypeLabel(bound)), typeName(typ), typeName(typ)),
+				Node:    def,
+			})
+			break
 		}
 	}
 	return diagnostics

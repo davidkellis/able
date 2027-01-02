@@ -1,0 +1,39 @@
+package main
+import able.std
+
+## Code compiled at run time keeps the order of spec 5.3.1 as well.
+fn main() -> void {
+  p := dyn.def_package("steps")!!
+  done := p.def {
+    import able.std
+    log := ""
+    fn take() -> String { s := log; log = ""; s }
+    struct Box { n: i32 }
+    fn place(i: i32) -> i32 { log = log + "key "; i }
+    fn same_list(xs) { log = log + "receiver "; xs }
+    fn whole(xs, by) { same_list(xs)[place(0)] += by(); xs }
+    fn failing(xs, by) { (xs[place(7)] += by()) or { _ => "failed" } }
+    fn field(b, by) { b.n += by(); b.n }
+    fn local(x) {
+      f := { => x = 10; 5 }
+      x += f()
+      x
+    }
+    fn run() {
+      xs := [1, 2]
+      add := { => log = log + "operand "; xs[0] = 10; 5 }
+      print(`${whole(xs, add)} ${take()}`)
+      print(`${failing(xs, add)} ${take()}`)
+      b := Box { n: 1 }
+      print(field(b, { => b.n = 10; 5 }))
+      print(local(1))
+      i := 0
+      ys := [0, 0, 0]
+      while i < 3 { ys[i] += i; i += 1 }
+      print(ys)
+    }
+  }
+  done!!
+  dynimport steps.{run}
+  run()
+}

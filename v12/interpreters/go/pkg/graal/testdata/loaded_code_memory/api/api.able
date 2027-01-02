@@ -1,0 +1,7 @@
+interface Piece for T {
+  fn work(self: Self, n: i32) -> i32
+}
+struct Box { held: i32 }
+counter := 0
+fn count() -> void { counter = counter + 1 }
+fn apply(f: i32 -> i32, n: i32) -> i32 { f(n) }

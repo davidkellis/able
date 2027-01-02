@@ -1,0 +1,30 @@
+package main
+
+## Code compiled at run time has the rule of spec 5.2.1 for the names in
+## clauses too.
+import able.std
+
+fn main() -> void {
+  p := dyn.def_package("signs")!!
+  misspelled := p.def {
+    struct Red
+    struct Green
+    fn say(c) { c match { case Red => "stop", case Gren => "go" } }
+  }
+  print(misspelled or { e => e.message() })
+  variable := p.def {
+    struct Red
+    struct Green
+    First := Green
+    fn say(c) { c match { case Red => "stop", case First => "go", case x => x } }
+  }
+  print(variable or { e => e.message() })
+  p.def {
+    struct Red
+    struct Green
+    fn say(c) { c match { case Red => "stop", case Green => "go", case other => other } }
+    fn run() -> void { print(say(Green)); print(say(3)); Other := say(Red); print(Other) }
+  }!!
+  dynimport signs.{run}
+  run()
+}

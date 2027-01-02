@@ -1,0 +1,37 @@
+{
+  "description": "the errors of derives for unions and of their rules (spec 10.2.7)",
+  "expect": {
+    "stdout": [
+      "numbers",
+      "empty and text",
+      "no implementation",
+      "parameter",
+      "interface",
+      "same name",
+      "same given name",
+      "unknown name",
+      "name of a number",
+      "named twice",
+      "names for a struct",
+      "field taken",
+      "field in a number",
+      "field in a pair",
+      "not field",
+      "no form with field",
+      "only with field",
+      "only for unions",
+      "built in",
+      "two rules",
+      "no empty clause",
+      "value outside a match",
+      "member alone",
+      "literal",
+      "members of a struct",
+      "empty fields",
+      "bound of a member",
+      "struct with field",
+      "outside"
+    ],
+    "exit": 0
+  }
+}

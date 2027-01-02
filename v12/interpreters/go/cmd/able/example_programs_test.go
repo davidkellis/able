@@ -43,11 +43,17 @@ func TestExampleProgramsTypecheck(t *testing.T) {
 		t.Fatal(err)
 	}
 	var batches []*exampleBatch
-	for _, tree := range exampleProgramTrees {
-		groups, err := directoryPackages(filepath.Join(root, tree), false)
+	trees := make([]string, len(exampleProgramTrees))
+	for i, tree := range exampleProgramTrees {
+		trees[i] = filepath.Join(root, tree)
+	}
+	for i := 0; i < len(trees); i++ {
+		tree := trees[i]
+		groups, projects, err := directoryPackages(tree, false)
 		if err != nil {
 			t.Fatal(err)
 		}
+		trees = append(trees, projects...)
 		if len(groups) == 0 {
 			t.Fatalf("no programs in %s", tree)
 		}

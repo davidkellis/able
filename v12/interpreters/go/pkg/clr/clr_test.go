@@ -184,7 +184,7 @@ method C:x static show void r8
 func TestProgramsOnNet(t *testing.T) {
 	tools := toolchain(t)
 	for _, name := range []string{"arrays", "numbers", "views", "chars", "unions", "flags", "ranges", "guarded", "between", "exact", "channels", "twice", "shared", "fills", "unroll", "rows", "callbacks", "variables", "products", "bigints", "words", "paths", "trick", "endless", "thousand", "errors/caused", "errors/divides", "errors/exact", "errors/narrow",
-		"errors/index", "errors/passes", "errors/returned", "errors/status", "errors/tasks"} {
+		"errors/index", "errors/passes", "errors/returned", "errors/status", "errors/tasks", "errors/unasked"} {
 		t.Run(name, func(t *testing.T) {
 			source := testdata(t, name+".able")
 			text, err := Translate(lower(t, source), tools.Manifest)

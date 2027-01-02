@@ -189,11 +189,11 @@ func (c *Checker) functionArgumentExpectedType(fn FunctionType, call *ast.Functi
 }
 
 // typeMentionsParameters reports whether t still refers to one of the named
-// type parameters.
+// type parameters, or to any with anyParameter among the names.
 func typeMentionsParameters(t Type, names map[string]bool) bool {
 	switch v := t.(type) {
 	case TypeParameterType:
-		return names[v.ParameterName]
+		return names[v.ParameterName] || names[anyParameter]
 	case AppliedType:
 		if typeMentionsParameters(v.Base, names) {
 			return true
@@ -243,6 +243,8 @@ func typeMentionsParameters(t Type, names map[string]bool) bool {
 	}
 	return false
 }
+
+const anyParameter = "*"
 
 func typeMentionsUnknown(t Type) bool {
 	switch v := t.(type) {

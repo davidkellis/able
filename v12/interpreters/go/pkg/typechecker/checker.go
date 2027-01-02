@@ -109,6 +109,7 @@ type Checker struct {
 	ambiguousImports  map[string][]string
 	// importBinder resolves block-scoped imports; set by ProgramChecker.
 	importBinder         func(env *Environment, imp *ast.ImportStatement) ([]ImplementationSpec, []MethodSetSpec, []Diagnostic)
+	boundMethodReceiver  Type // lookupMethod took the method from a where clause for this type
 	constraintProofs     map[string]*constraintProof
 	constraintProofStack []string
 	callUsing            *callUsingContext
@@ -141,10 +142,14 @@ type Checker struct {
 	methodOwners     map[*ast.FunctionDefinition]ast.Statement
 	// implicitMembers holds the member access each `#name` stands for
 	// (implicit_members.go).
-	implicitMembers map[*ast.ImplicitMemberExpression]*ast.MemberAccessExpression
-	bodyResults     map[*ast.FunctionDefinition]Type
-	entryModule     bool
-	bodySelf        *bodySelfTypes // interface_default_bodies.go
+	implicitMembers  map[*ast.ImplicitMemberExpression]*ast.MemberAccessExpression
+	bodyResults      map[*ast.FunctionDefinition]Type
+	untyped          *untypedFunctions // untyped_calls.go
+	fileDesignations map[string]*designationSet
+	unusedFunctions  map[ast.Expression]string // unused_functions.go
+	oneCallsBody     bool                      // untyped_calls.go: checks a body for one call\'s types
+	entryModule      bool
+	bodySelf         *bodySelfTypes // interface_default_bodies.go
 }
 
 // DiagnosticSeverity conveys the diagnostic level.
@@ -169,6 +174,8 @@ const (
 type DiagnosticNote struct {
 	Message string
 	Node    ast.Node
+	// Path is the node's file when it may be in another package.
+	Path string
 }
 
 // Diagnostic represents a type-checking error or warning.
@@ -178,6 +185,11 @@ type Diagnostic struct {
 	Message  string
 	Node     ast.Node
 	Notes    []DiagnosticNote
+	// cause is the message without the call that it is reported at.
+	cause string
+	// thisType marks what holds for the value's type alone, such as a clause
+	// that no value of it reaches: no fault of a body that other types use too.
+	thisType bool
 }
 
 type exportRecord struct {
@@ -311,6 +323,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.returnTypes = nil
 	c.methodOwners = nil
 	c.bodyResults = nil
+	c.unusedFunctions = map[ast.Expression]string{}
 	c.nearNames, c.hiddenMethods = namesNearby(module), nil
 	c.pipeCalls = map[ast.Node]*ast.FunctionCall{}
 	declDiags := c.collectDeclarations(module)
@@ -357,7 +370,14 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	c.designations = nil
 	fileDesignations, designationDiags := c.topLevelDesignations(env, module)
 	diagnostics = append(diagnostics, designationDiags...)
+	c.fileDesignations = fileDesignations
+	if c.untyped == nil {
+		c.untyped = newUntypedFunctions()
+	}
+	c.noteUntypedFunctions(module)
+	c.untyped.trial = true
 	diagnostics = append(diagnostics, c.inferModuleReturns(env, module, fileDesignations)...)
+	c.untyped.trial = false
 	// What runs at start-up comes first: functions and methods see the
 	// package's variables wherever they stand (package_variables.go).
 	found := make([][]Diagnostic, len(module.Body))
@@ -392,6 +412,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	diagnostics = append(diagnostics, constraintDiags...)
 	diagnostics = append(diagnostics, c.resolveGenericLiteralCalls()...)
 
+	diagnostics = append(diagnostics, c.validateInheritedMethods(module)...)
 	implDiags := c.validateImplementations()
 	diagnostics = append(diagnostics, implDiags...)
 	diagnostics = append(diagnostics, c.reservedPrimitiveOperatorImpls()...)
@@ -409,6 +430,7 @@ func (c *Checker) CheckModule(module *ast.Module) ([]Diagnostic, error) {
 	diagnostics = append(diagnostics, c.emptyIterators(diagnostics)...)
 	diagnostics = append(diagnostics, methodParameterTypes(module)...)
 	diagnostics = append(diagnostics, c.untypedParameters(module, diagnostics)...)
+	diagnostics = append(diagnostics, c.unusedFunctionWarnings(diagnostics)...)
 	c.explainLambdaMembers(module, diagnostics)
 	return c.withoutRepeatedRangeDiagnostics(module, diagnostics), nil
 }

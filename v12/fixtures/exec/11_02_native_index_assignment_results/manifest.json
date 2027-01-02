@@ -5,11 +5,10 @@
     "stdout": [
       "8",
       "index 99 out of bounds for length 1",
-      "rhs",
       "receiver",
       "key",
-      "11",
       "rhs",
+      "11",
       "receiver",
       "key",
       "index 99 out of bounds for length 1",

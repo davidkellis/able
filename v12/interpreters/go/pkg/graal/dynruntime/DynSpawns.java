@@ -39,7 +39,8 @@ public final class DynSpawns {
         return new Site(type, caller, request, explicit);
     }
 
-    private static final class Site extends MutableCallSite {
+    private static final class Site extends MutableCallSite implements CallCaches.Cache {
+        final CallCaches.Met met = new CallCaches.Met();
         final Class<?> caller;
         final DynGenerics.Request request;
         final MethodHandle fallback;
@@ -52,7 +53,13 @@ public final class DynSpawns {
             fallback = LINK.bindTo(this).asCollector(FieldValue[].class, arity).asType(type);
             setTarget(fallback);
         }
-        synchronized void publish(Target selected, List<Shape> shapes, MethodHandle factory) {
+        public CallCaches.Met met() { return met; }
+        public synchronized void forget() {
+            depth = 0;
+            setTarget(fallback);
+            MutableCallSite.syncAll(new MutableCallSite[]{this});
+        }
+        synchronized void publish(Target selected, List<Shape> shapes, Class<?> owner, MethodHandle factory) {
             MethodHandle previous = depth == 8 ? fallback : getTarget();
             if (depth == 8) depth = 0;
             MethodHandle guarded = MethodHandles.dropArguments(factory, 0, Target.class);
@@ -66,6 +73,10 @@ public final class DynSpawns {
             setTarget(MethodHandles.guardWithTest(test, guarded, previous));
             depth++;
             MutableCallSite.syncAll(new MutableCallSite[]{this});
+            var classes = new ArrayList<Object>(shapes.stream().map(Shape::owner).toList());
+            classes.add(owner);
+            classes.add(selected.template() == null ? selected.owner() : selected.template().source);
+            CallCaches.note(this, classes.toArray());
         }
     }
 
@@ -99,7 +110,7 @@ public final class DynSpawns {
             }
             MethodHandle factory = body == null ? null : DynArguments.prepare(body.type(), declaration, owner, name, site.arity);
             if (factory == null) throw new KernelFailure("CallError", "dynimport " + selected.name() + " has no applicable spawn signature");
-            site.publish(captured, shapes, factory);
+            site.publish(captured, shapes, owner, factory);
             return (Callable<?>)factory.asSpreader(FieldValue[].class, site.arity).invokeExact(arguments);
         } catch (IllegalStateException failure) {
             throw new KernelFailure("CallError", failure.getMessage());

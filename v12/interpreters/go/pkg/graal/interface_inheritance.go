@@ -78,7 +78,7 @@ func inheritedImplementationMethods(value valType, child *ifaceLayout, definitio
 		}
 		layout := implementationCarrierLayout(value, structs)
 		for _, bound := range layout.methodImpls {
-			if bound.iface == dictionary && bound.method.name == method.name && bound.method.specialization == "" {
+			if bound.iface == dictionary && (bound.method.declares(method) || bound.method.name == method.name) && bound.method.specialization == "" {
 				bound.iface, bound.method = child, method
 				result.methods[method.name] = bound
 				break
@@ -98,11 +98,11 @@ func inheritedImplementationMethods(value valType, child *ifaceLayout, definitio
 		}
 		layout := implementationCarrierLayout(value, structs)
 		for _, generic := range layout.genericImpls {
-			if generic.via == dictionary && generic.method.name == method.name {
+			if generic.via == dictionary && (generic.method.declares(method) || generic.method.name == method.name) {
 				if generic.source == nil {
 					generic.source = dictionary
 				}
-				generic.via = child
+				generic.via, generic.method = child, generic.method.under(method)
 				result.generics[method.name] = generic
 				break
 			}
@@ -146,7 +146,7 @@ func baseMethodUnpublished(value valType, method ifaceMethod) bool {
 			continue
 		}
 		for _, definition := range template.definition.Definitions {
-			if definition != nil && definition.ID != nil && definition.ID.Name == method.name {
+			if definition != nil && definition.ID != nil && definition.ID.Name == method.declaredName() && method.replaced == "" {
 				return true
 			}
 		}

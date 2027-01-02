@@ -1,0 +1,25 @@
+{
+  "description": "redeclared methods of generic interfaces, with other parameters and of generic methods",
+  "expect": {
+    "stdout": [
+      "log 3 x",
+      "put 4",
+      "log 4 n",
+      "10",
+      "[2, 3]",
+      "[2, 3]",
+      "2",
+      "2",
+      "log 1 y",
+      "1",
+      "[2, 3]",
+      "[2, 3]",
+      "2",
+      "2",
+      "put 5",
+      "put 1",
+      "[6, 7]"
+    ],
+    "exit": 0
+  }
+}

@@ -63,7 +63,7 @@
       "abcdecbaxyz",
       "'a'..'d'",
       "4",
-      "both ends of a range must be integers, or both chars",
+      "chrun:13:13 both ends of a range must be integers, or both chars",
       "55294 55295 57344 57345 55294;55295;57344;57345!55295!55294!",
       "55295 57344 55295;55295!",
       "55295 55295!",

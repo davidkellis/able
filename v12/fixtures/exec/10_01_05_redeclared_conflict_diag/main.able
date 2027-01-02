@@ -1,0 +1,6 @@
+interface A1 for Self { fn what(self: Self) -> String { "a" } }
+interface B1 for Self { fn what(self: Self) -> i32 { 1 } }
+interface C1 for Self : A1 + B1 { fn more(self: Self) -> i32 { 1 } }
+struct P {}
+impl C1 for P {}
+fn main() -> void { print(P {}.more()) }

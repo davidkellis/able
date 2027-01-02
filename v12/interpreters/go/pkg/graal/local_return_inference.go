@@ -82,7 +82,7 @@ func (g *gen) localReturnFunction(name string) (*fnSig, bool, error) {
 		sourceOrigins[def] = sourceFile(lambda, owner.file)
 		sig := &fnSig{name: name, fn: def, params: params, self: owner.fn.self, subst: owner.subst,
 			inferReturn: true, dynImports: owner.capturedDynImports(), home: owner.fn.home,
-			defaultIface: owner.fn.defaultIface, lexicalReturns: scope}
+			defaultIface: owner.fn.defaultIface, defaultOwner: owner.fn.defaultOwner, lexicalReturns: scope}
 		sig.desc = methodDesc(params, sig.ret)
 		for _, free := range lambdaFree(lambda) {
 			if bound, found := owner.lookupBinding(free); found {

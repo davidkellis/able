@@ -13,7 +13,7 @@
       "1",
       "blue",
       "5 only red",
-      "line 3: 'paint' comes from the wildcard imports of wild.blue and wild.red; import the one you mean by name (`import wild.red.{paint}`), or import the package and write `red.paint`",
+      "dyn.eval:3:1 'paint' comes from the wildcard imports of wild.blue and wild.red; import the one you mean by name (`import wild.red.{paint}`), or import the package and write `red.paint`",
       "only red",
       "only red blue"
     ],

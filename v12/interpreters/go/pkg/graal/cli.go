@@ -1,6 +1,7 @@
 package graal
 
 import (
+	"cmp"
 	"errors"
 	"flag"
 	"fmt"
@@ -35,10 +36,13 @@ func Run(args []string) int {
 	native := fs.Bool("native", false, "write the jar for native-image; refuse a program that loads code at run time")
 	net := fs.Bool("net", false, "write the operations of a program for .NET (pkg/clr)")
 	contextEntry := fs.String("context-entry", "", "entry whose module resolution context is inherited")
+	fs.BoolVar(&carrySources, "carry-sources", false, "put the sources that code loaded at run time can import into the jar")
+	programSources := fs.String("program-sources", "", "directory with the sources that the running program carries")
 	dynamicRoute := fs.String("dynamic-route", "", "parse the destination of a runtime package definition")
 	dynamicPackage := fs.String("dynamic-package", "", "compile a source-backed dynamic package at runtime")
 	dynamicSource := fs.Bool("dynamic-source", false, "compile runtime-defined Able source (host externs forbidden)")
 	dynamicEval := fs.Bool("dynamic-eval", false, "return the last runtime-defined module value")
+	fs.StringVar(&dynamicUnitPackage, "dynamic-name", "", "package that runtime-defined source belongs to")
 	dynamicState := fs.String("dynamic-state", "", "prior parsed dynamic declaration snapshot")
 	dynamicTypeImports := fs.String("dynamic-type-imports", "", "owner snapshots for runtime imported type declarations")
 	dynamicDiagnostic := fs.String("dynamic-diagnostic", "", "structured dynamic parse failure output")
@@ -115,6 +119,13 @@ func Run(args []string) int {
 		fmt.Fprintln(os.Stderr, genericErr)
 		return 1
 	}
+	previousCarried := carried
+	defer func() { carried = previousCarried }()
+	carried, genericErr = readCarriedProgram(*programSources)
+	if genericErr != nil {
+		fmt.Fprintln(os.Stderr, genericErr)
+		return 1
+	}
 	path := fs.Arg(0)
 	previousTypeImports := incomingDynamicTypeImports
 	defer func() { incomingDynamicTypeImports = previousTypeImports }()
@@ -162,8 +173,11 @@ func Run(args []string) int {
 		jar, err = compileFileWithContext(path, anchor, *dynamicSource)
 	}
 	if err != nil {
+		if text := carried.hideStorage(err.Error()); text != err.Error() {
+			err = hiddenStorageError{err, text}
+		}
 		if *dynamicSource || *dynamicEval || *dynamicRoute != "" {
-			if diagnosticErr := writeDynamicParseDiagnostic(*dynamicDiagnostic, err); diagnosticErr != nil {
+			if diagnosticErr := writeDynamicParseDiagnostic(*dynamicDiagnostic, err, cmp.Or(dynamicUnitPackage, *dynamicRoute)); diagnosticErr != nil {
 				fmt.Fprintln(os.Stderr, diagnosticErr)
 			}
 		}

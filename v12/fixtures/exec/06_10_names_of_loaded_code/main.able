@@ -15,7 +15,7 @@ fn main() -> void {
   loaded := dyn.def_package("loaded")!!
   loaded.def("fn words() -> String { \"a b\".split(\" \").join(\"-\") }") or { e => print(e.message()) }
   loaded.eval("words()") match { case e: Error => print(e.message()), case text => print(text) }
-  loaded.def("fn more() -> Array i32 { [1].map { x => x + 1 } }") or { e => print(e.message()) }
+  loaded.def("fn more() -> Array i32 { [1].concat([2]) }") or { e => print(e.message()) }
   loaded.def("import able.std\nfn words() -> String { \"a b\".split(\" \").join(\"-\") }")!!
   print(loaded.eval("words()"))
 }

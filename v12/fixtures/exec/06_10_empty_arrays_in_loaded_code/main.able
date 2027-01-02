@@ -1,0 +1,51 @@
+import able.std
+
+## An empty array in loaded code whose element type nothing says holds anything
+## (spec 6.10).
+fn show(code: String, value) -> void {
+  text := code.replace("\n", "; ")
+  value match {
+    case e: Error => print(`${text} -> error: ${e.message()}`),
+    case v => print(`${text} -> ${v}`)
+  }
+}
+
+fn main() -> !void {
+  p := dyn.def_package("lists")!
+  p.def([
+    "import able.std",
+    "fn first(xs) { xs match { case [a, ...rest] => `${a} and ${rest.len()}`, case [] => \"empty\", case _ => \"no array\" } }",
+    "fn none(xs) { xs == [] }",
+    "fn nothing() { [] }"
+  ].join("\n"))!
+  for code in [
+    "first([1, 2, 3])", "first([])", "first(Array.new())", "first(5)",
+    "none([])", "none([1])", "[]", "[].len()",
+    "a := []\na.push(1)\na.push(\"b\")\na",
+    "b := []\nb.push(1)\nb[0] + 1",
+    "c := nothing()\nc.push('q')\nc",
+    "d := [[], [1]]\nd[0].push(4)\nd",
+    "e := Array.new()\ne.push(1.5)\ne == [1.5]",
+    "[[]] == [[]]",
+    "for x in [] { print(x) }\n3",
+    "g := #{ \"k\": [] }\ng[\"k\"]!!.push(3)\ng[\"k\"]!!",
+    "h: Array i32 := []\nh.push(\"no\")"
+  ] { show(code, p.eval(code)) }
+
+  ## A package variable keeps its elements when the package gets new code, and
+  ## a function for any type still finds it.
+  p.def("items := []\nfn add(x) { items.push(x)\n items.len() }")!
+  show("add(1)", p.eval("add(1)"))
+  p.def("fn twice(x) { add(x)\n add(x) }")!
+  show("twice(\"x\")", p.eval("twice(\"x\")"))
+  show("items", p.eval("items"))
+
+  ## The program gives its own arrays to the same functions.
+  dynimport lists.{first, add}
+  none: Array i32 := []
+  print(first(none))
+  print(first(["s", "t"]))
+  print(add([1, 2]))
+  show("items", p.eval("items"))
+  void
+}

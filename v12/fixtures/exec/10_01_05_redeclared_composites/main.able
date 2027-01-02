@@ -1,0 +1,29 @@
+interface Base for Self { fn what(self: Self) -> String { "base" } fn gen<U>(self: Self, x: U) -> Array U { [x] } }
+interface Derived for Self : Base { fn what(self: Self) -> i32 { 42 } fn gen<U>(self: Self, x: U) -> ?U { x } }
+interface Extra for Self { fn extra(self: Self) -> String { "extra" } }
+interface All = Base + Derived + Extra
+struct S {}
+impl Base for S { fn what(self: Self) -> String { "S" } }
+impl Derived for S { fn what(self: Self) -> i32 { 8 } }
+impl Extra for S {}
+struct P {}
+impl All for P {}
+fn base(x: T) -> String where T: Base { `${x.what()} ${x.gen(1)}` }
+fn all(x: T) -> String where T: All { `${x.what()} ${x.gen(1)} ${x.extra()} ${base(x)}` }
+fn all_value(x: All) -> String { `${x.what()} ${x.gen(1)} ${x.extra()} ${base(x)}` }
+fn base_value(x: Base) -> String { `${x.what()} ${x.gen("a")}` }
+fn main() -> void {
+  print(all(S {})); print(all(P {})); print(all_value(S {})); print(all_value(P {})); print(base_value(S {})); print(base_value(P {}))
+  p := dyn.def_package("extra")!!
+  p.def("import exec_10_01_05_redeclared_composites.{S, P, Base, Derived, base, all}
+fn loose(x) { `${x.what()} ${x.gen(1)}` }
+fn seen(x: T) -> String where T: Base { `${x.what()} ${x.gen(1)}` }
+struct D {}
+impl Base for D { fn what(self: Self) -> String { \"D\" } }
+impl Derived for D { fn what(self: Self) -> i32 { 4 } }
+fn own() { `${D {}.what()} ${loose(D {})} ${seen(D {})} ${base(D {})} ${D {}.gen(2)}` }
+fn typed() { s: S := S {}; n := s.what(); n + 1 }
+fn mixed() { `${seen(S {})} ${seen(P {})}` }")!!
+  dynimport extra.{loose, own, typed, mixed}
+  print(loose(S {})); print(loose(P {})); print(own()); print(typed()); print(mixed())
+}

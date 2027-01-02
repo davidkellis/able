@@ -36,7 +36,9 @@ public final class ForeignSlotCalls {
     }
     private static boolean matches(Class<?> type, Object receiver) { return original(receiver).getClass() == type; }
 
-    private static final class Site extends MutableCallSite {
+    private static final class Site extends MutableCallSite implements CallCaches.Cache {
+        final CallCaches.Met met = new CallCaches.Met();
+        final MethodHandle first;
         final String method, request, fallback;
         final Class<?> target, caller;
         final HashMap<Class<?>,MethodHandle> linked = new HashMap<>();
@@ -44,8 +46,16 @@ public final class ForeignSlotCalls {
         Site(MethodType type, String method, String request, String fallback, Class<?> target, Class<?> caller) {
             super(type);
             this.method = method; this.request = request; this.fallback = fallback; this.target = target; this.caller = caller;
-            chain = MethodHandles.foldArguments(MethodHandles.exactInvoker(type),resolver.bindTo(this));
+            first = MethodHandles.foldArguments(MethodHandles.exactInvoker(type),resolver.bindTo(this));
+            chain = first;
             setTarget(chain);
+        }
+        public CallCaches.Met met() { return met; }
+        public synchronized void forget() {
+            linked.clear();
+            chain = first;
+            setTarget(chain);
+            MutableCallSite.syncAll(new MutableCallSite[] {this});
         }
         MethodHandle resolve(Object receiver) {
             Class<?> type = original(receiver).getClass();
@@ -60,7 +70,9 @@ public final class ForeignSlotCalls {
                 throw new KernelFailure("CallError","'"+method+"' cannot be compiled for the types of this call on a value of another package: "+failure.getMessage());
             }
             synchronized (this) {
-                if (linked.putIfAbsent(type,found) == null && linked.size() <= 4) {
+                boolean added = linked.putIfAbsent(type,found) == null;
+                if (added) CallCaches.note(this,type);
+                if (added && linked.size() <= 4) {
                     chain = MethodHandles.guardWithTest(MethodHandles.insertArguments(matches,0,type),found,chain);
                     setTarget(chain);
                     MutableCallSite.syncAll(new MutableCallSite[] {this});

@@ -33,7 +33,7 @@ func (c *Checker) checkMethodBodies(env *Environment, defs []*ast.FunctionDefini
 		diags = append(diags, c.checkFunctionBodyWithSignature(nil, bodyEnv, def, sig)...)
 		c.popFunctionGenericContext()
 		c.receiverless = ""
-		diags = append(diags, c.undeterminedLocalDiagnostics(mark)...)
+		diags = append(diags, c.undeterminedBodyLocals(def, mark)...)
 	}
 	return diags
 }

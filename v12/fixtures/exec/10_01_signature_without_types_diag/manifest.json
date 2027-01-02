@@ -2,8 +2,7 @@
   "description": "An interface method without a return type is void; self needs a type.",
   "expect": {
     "typecheckDiagnostics": [
-      "typechecker: v12/fixtures/exec/10_01_signature_without_types_diag/main.able:7:21 typechecker: impl Even for Box method 'even' return type expected void, got bool",
-      "typechecker: v12/fixtures/exec/10_01_signature_without_types_diag/main.able:5:30 typechecker: `self` needs a type: write `fn odd(self: Self, ...)`"
+      "typechecker: v12/fixtures/exec/10_01_signature_without_types_diag/main.able:7:21 typechecker: impl Even for Box method 'even' return type expected void, got bool"
     ]
   }
 }

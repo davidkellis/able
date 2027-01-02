@@ -396,8 +396,22 @@ module.exports = {
     ), $._comma_sep),
     "for",
     field("target", $.type_expression),
+    // How a union is written: `with field "type" { Circle: "circle" }`.
+    optional(seq("with", field("option", $.identifier), field("kind_field", $.string_literal))),
     field("where_clause", optional($.where_clause)),
+    optional(field("names", $.derive_names)),
   ),
+
+  derive_names: $ => seq(
+    "{",
+    repeat($._statement_sep),
+    sep1($, $.derive_name, $._comma_sep),
+    optional($._comma_sep),
+    repeat($._statement_sep),
+    "}",
+  ),
+
+  derive_name: $ => seq(field("member", $.qualified_identifier), ":", field("name", $.string_literal)),
 
   // `rule` here and `each` below are ordinary identifiers that the AST
   // mapping checks, so that both words stay free for other uses (§10.2.7).
@@ -407,8 +421,9 @@ module.exports = {
     field("interface", $.qualified_identifier),
     field("interface_args", optional($.interface_argument_clause)),
     "for",
-    "struct",
+    field("kind", choice("struct", "union")),
     field("parameter", $.identifier),
+    optional(seq("with", field("option", $.identifier), field("kind_field", $.identifier))),
     field("where_clause", optional($.where_clause)),
     repeat($._statement_sep),
     "{",
@@ -419,6 +434,7 @@ module.exports = {
 
   each_statement: $ => seq(
     field("keyword", $.identifier),
+    optional(field("modifier", $.identifier)),
     field("binding", $.identifier),
     "in",
     field("target", $.identifier),

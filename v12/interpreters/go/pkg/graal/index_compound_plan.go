@@ -4,7 +4,7 @@ import "able/interpreter-go/pkg/ast"
 
 // The lexical resolver stages the address once. Type specialization decides
 // whether that read has the native array representation or an Index outcome.
-var indexCompoundReads map[*ast.BlockExpression]int
+var indexCompoundReads map[*ast.BlockExpression]bool
 
 type indexState struct {
 	indexRHS           map[*ast.IndexExpression]binding
@@ -33,7 +33,7 @@ func (g *gen) scanPlannedBlock(block *ast.BlockExpression) error {
 	if plan := g.openIndexCompound(block); plan != nil {
 		return g.scanOpenIndexCompound(plan)
 	}
-	planned, err := g.planIndexCompound(block)
+	planned, err := g.planIndexCompound(g.orderedCompound(block))
 	if err != nil {
 		return err
 	}
@@ -51,45 +51,61 @@ func (g *gen) emitPlannedBlock(block *ast.BlockExpression) (bool, error) {
 	return g.emitStmtList(g.plannedIndexBlock(block).Body)
 }
 
+// indexCompoundParts are the steps of `object[key] OP= operand`; the operand of
+// a literal stays in the operation and is nil.
+type indexCompoundParts struct {
+	object, key, read, operand, operation, write *ast.AssignmentExpression
+}
+
+func indexCompoundPartsOf(block *ast.BlockExpression) indexCompoundParts {
+	step := func(i int) *ast.AssignmentExpression { return block.Body[i].(*ast.AssignmentExpression) }
+	last := len(block.Body) - 1
+	parts := indexCompoundParts{object: step(0), key: step(1), read: step(2), operation: step(last - 1), write: step(last)}
+	if last == 5 {
+		parts.operand = step(3)
+	}
+	return parts
+}
+
 func (g *gen) planIndexCompound(block *ast.BlockExpression) (*ast.BlockExpression, error) {
 	if planned := g.indexCompoundPlans[block]; planned != nil {
 		return planned, nil
 	}
-	readIndex, indexed := indexCompoundReads[block]
-	if !indexed {
+	if !indexCompoundReads[block] {
 		return block, nil
 	}
-	object := block.Body[readIndex-2].(*ast.AssignmentExpression)
-	prefix := append([]ast.Statement(nil), block.Body[:readIndex-1]...)
-	key := block.Body[readIndex-1].(*ast.AssignmentExpression)
-	read := block.Body[readIndex].(*ast.AssignmentExpression)
-	if readIndex == 3 {
-		// The operator supplies callable context before staging its RHS. No
+	parts := indexCompoundPartsOf(block)
+	operand := parts.operand
+	if operand != nil {
+		// The operator supplies callable context before staging its operand. No
 		// receiver/key expression is evaluated by this declaration-time probe.
-		getterProbe := ast.NewIndexExpression(object.Right, key.Right)
+		getterProbe := ast.NewIndexExpression(parts.object.Right, parts.key.Right)
 		if _, payload, protocol, err := g.indexCompoundShape(getterProbe); err == nil && protocol {
-			rhs := prefix[0].(*ast.AssignmentExpression)
-			operation := *block.Body[readIndex+1].(*ast.AssignmentExpression).Right.(*ast.BinaryExpression)
+			operation := *parts.operation.Right.(*ast.BinaryExpression)
 			name := g.fresh("$index_operator_type")
 			saved := g.overlay
 			g.overlay = g.withOverlay(name, binding{typ: payload})
-			operation.Left, operation.Right = ast.ID(name), rhs.Right
+			operation.Left, operation.Right = ast.ID(name), operand.Right
 			candidate, _, _, err := g.protocolBinary(&operation)
 			g.overlay = saved
 			if err == nil && candidate != nil {
-				staged, err := g.typedIndexTemporary(rhs, candidate.params[1])
+				operand, err = g.typedIndexTemporary(operand, candidate.params[1])
 				if err != nil {
 					return nil, err
 				}
-				prefix[0] = staged
 			}
 		}
+	}
+	prefix := []ast.Statement{parts.object}
+	first := operand != nil && g.operandFirst(operand.Right, []ast.Expression{parts.object.Right, parts.key.Right}, true)
+	if first {
+		prefix = []ast.Statement{operand, parts.object}
 	}
 	if err := g.scanStmts(prefix); err != nil {
 		return nil, err
 	}
-	probe := *read.Right.(*ast.IndexExpression)
-	probe.Index = key.Right
+	probe := *parts.read.Right.(*ast.IndexExpression)
+	probe.Index = parts.key.Right
 	keyType, _, protocol, err := g.indexCompoundShape(&probe)
 	if err != nil {
 		return nil, err
@@ -97,11 +113,11 @@ func (g *gen) planIndexCompound(block *ast.BlockExpression) (*ast.BlockExpressio
 	if !protocol {
 		return block, nil
 	}
-	stagedKey, err := g.typedIndexTemporary(key, keyType)
+	stagedKey, err := g.typedIndexTemporary(parts.key, keyType)
 	if err != nil {
 		return nil, err
 	}
-	computed := *block.Body[readIndex+1].(*ast.AssignmentExpression)
+	computed := *parts.operation
 	operation := *computed.Right.(*ast.BinaryExpression)
 	current := ast.ID(g.fresh("$index_current"))
 	operation.Left = current
@@ -111,10 +127,15 @@ func (g *gen) planIndexCompound(block *ast.BlockExpression) (*ast.BlockExpressio
 	failed := ast.NewMatchClause(ast.NewTypedPattern(failure, errorType), failure, nil)
 	// The remaining binding is Value, after excluding the Error alternative.
 	// Returning the write retains setter errors and the computed success value.
-	written := ast.NewBlockExpression([]ast.Statement{&computed, block.Body[readIndex+2]})
+	// A failed read leaves the operand out as well, as `x[i]!! OP e` does.
+	steps := []ast.Statement{&computed, parts.write}
+	if operand != nil && !first {
+		steps = append([]ast.Statement{operand}, steps...)
+	}
+	written := ast.NewBlockExpression(steps)
 	success := ast.NewMatchClause(current, written, nil)
-	matched := ast.NewMatchExpression(read.Left.(ast.Expression), []*ast.MatchClause{failed, success})
-	body := append(prefix, stagedKey, read, matched)
+	matched := ast.NewMatchExpression(parts.read.Left.(ast.Expression), []*ast.MatchClause{failed, success})
+	body := append(prefix, stagedKey, parts.read, matched)
 	planned := ast.NewBlockExpression(body)
 	ast.SetSpan(planned, block.Span())
 	for _, node := range []ast.Node{stagedKey, &computed, &operation, failed, written, success, matched} {

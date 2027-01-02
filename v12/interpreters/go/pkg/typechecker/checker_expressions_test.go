@@ -63,8 +63,8 @@ func TestFunctionCallProducesPartialWhenArgumentsMissing(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(diags) != 0 {
-		t.Fatalf("expected no diagnostics, got %v", diags)
+	if len(diags) != 1 || diags[0].Severity != SeverityWarning || !strings.Contains(diags[0].Message, "add(1) makes a function that still needs `b`") {
+		t.Fatalf("expected one warning that nothing uses the function, got %v", diags)
 	}
 	typ, ok := checker.infer[call]
 	if !ok {

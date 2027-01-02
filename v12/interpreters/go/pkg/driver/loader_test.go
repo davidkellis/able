@@ -36,6 +36,8 @@ fn value() -> string {
 	writeFile(t, filepath.Join(appRoot, "package.yml"), `
 name: app
 version: 0.1.0
+dependencies:
+  dep: {path: ../dep}
 `)
 	mainPath := filepath.Join(appRoot, "src", "main.able")
 	writeFile(t, mainPath, `

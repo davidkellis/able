@@ -1,0 +1,23 @@
+package exec_06_10_positions_of_loaded_code
+
+## Messages about loaded code name its package, and the line and column in the
+## text that `def` or `eval` was given. So do uncaught errors, also in functions
+## of an earlier definition.
+fn show(name: String, value) -> void {
+  value match { case e: Error => print(`${name}: ${e.message()}`), case v => print(`${name}: ok ${v}`) }
+}
+
+fn main() -> void {
+  p := dyn.def_package("plugins.miner")!!
+  show("import", p.def("\nimport game.api.{Plugin}"))
+  show("syntax", p.def("fn a() { 1 }\nfn b( {"))
+  show("syntax eval", p.eval("1 +"))
+  show("name", p.def("fn a() { 1 }\nfn b() {\n  missing(1)\n}"))
+  show("type", p.def("fn a(x: Strng) { 1 }"))
+  show("other package", p.def("package tools\nfn t() { missing() }"))
+  p.def("\n\nstruct P { x: i32 }\nmethods P {\n  fn #two() -> i32 { 2 }\n  fn #per(n: i32) -> i32 {\n    #x // n\n  }\n}")!!
+  p.def("fn later(n: i32) -> i32 {\n  q := P { x: 8 }\n  q.per(n)\n}")!!
+  show("eval", p.eval("later(4)"))
+  dynimport plugins.miner.{later}
+  later(0)
+}

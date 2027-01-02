@@ -30,24 +30,26 @@ func TestCompositeOutcomePropagationAndHandlers(t *testing.T) {
 	}
 }
 
-func TestNumericPatternsWidenAndPreserveResiduals(t *testing.T) {
+// A typed pattern tests for the type itself (spec 5.2.7); what it does not take
+// is left for the next clause.
+func TestNumericPatternsTestAndPreserveResiduals(t *testing.T) {
 	source := `union Number = i32 | i64 | bool
-fn read(value:Number)->i64 {value match {case n:i64=>n,case flag=>if flag {1_i64} else {0_i64}}}
-fn float(value:?f32)->f64 {value match {case n:f64=>n,case nil=>0.0_f64}}
+fn read(value:Number)->i64 {value match {case n:i64=>n,case n:i32=>n as i64,case flag=>if flag {1_i64} else {0_i64}}}
+fn float(value:?f32)->f64 {value match {case n:f32=>n as f64,case nil=>0.0_f64}}
 fn main() {print(read(7_i32));print(read(8_i64));print(read(false));print(float(1.5_f32));print(float(nil))}`
 	if got := runJar(t, graalJava(t), compileJar(t, "numeric_pattern_widen.able", source)); got != "7\n8\n0\n1.5\n0.0\n" {
 		t.Fatalf("numeric patterns: %q", got)
 	}
 }
 
-func TestNumericPatternsRejectNarrowing(t *testing.T) {
+func TestNumericPatternsTakeTheirTypeOnly(t *testing.T) {
 	source := `fn main() {
  n:=7_i64;print(n match {case _:i32=>"narrow",case _:i64=>"i64"})
  f:=1.5_f64;print(f match {case _:f32=>"narrow",case _:f64=>"f64"})
- n32:=7_i32;print(n32 match {case _:u64=>"unsigned",case _:i64=>"signed"})
+ n32:=7_i32;print(n32 match {case _:u64=>"unsigned",case _:i64=>"wide",case _:i32=>"i32"})
  print(7_i32 as u64)
 }`
-	if got := runJar(t, graalJava(t), compileJar(t, "numeric_pattern_narrow.able", source)); got != "i64\nf64\nsigned\n7\n" {
+	if got := runJar(t, graalJava(t), compileJar(t, "numeric_pattern_narrow.able", source)); got != "i64\nf64\ni32\n7\n" {
 		t.Fatalf("numeric guards and explicit cast: %q", got)
 	}
 }

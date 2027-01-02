@@ -1,0 +1,22 @@
+package main
+import able.std
+import able.time.{sleep, Duration}
+
+## Failed tasks that nobody asks are reported on stderr (spec 12.2.5): at once
+## when nothing holds them, and the others at the latest when the program ends.
+
+struct Full { path: String }
+struct Unsaved { why: Error }
+impl Error for Full { fn message(self) -> String { `no room for ${self.path}` } fn cause(self) -> ?Error { nil } }
+impl Error for Unsaved { fn message(self) -> String { "cannot save" } fn cause(self) -> ?Error { self.why } }
+
+fn write(path: String) -> !void { if path != "" { return Full { path } } }
+fn save(path: String) -> void { write(path) or { e => raise Unsaved { why: e } } }
+
+fn main() -> void {
+  spawn save("lost"); sleep(Duration.from_millis(80))
+  asked := spawn save("asked"); seen := asked.value() or { e => e.message() }
+  stopped := spawn { sleep(Duration.from_secs(10)); save("stopped") }; stopped.cancel()
+  kept := spawn { 1 // (if seen == "" { 1 } else { 0 }) }; sleep(Duration.from_millis(80))
+  print("end")
+}

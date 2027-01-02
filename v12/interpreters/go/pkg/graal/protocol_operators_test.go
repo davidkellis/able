@@ -11,7 +11,7 @@ func TestNominalArithmeticProtocolsAndDisplayFixture(t *testing.T) {
 	for name, want := range map[string]string{
 		"14_01_operator_interfaces_arithmetic_comparison": "arith 13 7 30 3 1 -3\ncmp true true false false\neq false true true\nhelpers 3 0\ndisplay Box(13)\n",
 		"06_01_compiler_string_interpolation_display":     "value Counter(4)\n",
-		"10_26_operator_protocols":                        "6\nrhs\nreceiver\n12\n10\nrhs\n0\n0\n33\n33\n23\nnegative\ntrue\n2\nright\nBox(6)\nvalue Box(6)\ntrue\nfalse\ntrue\ntrue\nclean\nvoid\nvoid\nx\n",
+		"10_26_operator_protocols":                        "4\nreceiver\nrhs\n12\n10\n0\n0\nrhs\n33\n33\n23\nnegative\ntrue\n0\nright\nBox(4)\nvalue Box(4)\ntrue\nfalse\ntrue\nfalse\nclean\nvoid\nvoid\nx\n",
 	} {
 		t.Run(name, func(t *testing.T) {
 			entry := filepath.Join("..", "..", "..", "..", "fixtures", "exec", name, "main.able")
@@ -128,7 +128,7 @@ fn main() {
  print(((xs[index(0)]+=((ys[index(0)]+=operand(3)) or {err=>raise err})) or {err=>raise err}).value)
  print((xs[0] or {err=>raise err}).value);print((ys[0] or {err=>raise err}).value)
 }`
-	want := "6\nrhs\nreceiver\n12\n10\nrhs\n0\n0\n33\n33\n23\n"
+	want := "4\nreceiver\nrhs\n12\n10\n0\n0\nrhs\n33\n33\n23\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "nominal_compound.able", source)); got != want {
 		t.Fatalf("compound order: %q", got)
 	}

@@ -1,0 +1,32 @@
+{
+  "description": "An empty array in loaded code whose element type nothing says holds anything; package variables and functions for any type keep it",
+  "expect": {
+    "stdout": [
+      "first([1, 2, 3]) -> 1 and 2",
+      "first([]) -> empty",
+      "first(Array.new()) -> empty",
+      "first(5) -> no array",
+      "none([]) -> true",
+      "none([1]) -> false",
+      "[] -> []",
+      "[].len() -> 0",
+      "a := []; a.push(1); a.push(\"b\"); a -> [1, b]",
+      "b := []; b.push(1); b[0] + 1 -> 2",
+      "c := nothing(); c.push('q'); c -> [q]",
+      "d := [[], [1]]; d[0].push(4); d -> [[4], [1]]",
+      "e := Array.new(); e.push(1.5); e == [1.5] -> true",
+      "[[]] == [[]] -> true",
+      "for x in [] { print(x) }; 3 -> 3",
+      "g := #{ \"k\": [] }; g[\"k\"]!!.push(3); g[\"k\"]!! -> [3]",
+      "h: Array i32 := []; h.push(\"no\") -> error: open value does not match i32",
+      "add(1) -> 1",
+      "twice(\"x\") -> 3",
+      "items -> [1, x, x]",
+      "empty",
+      "s and 1",
+      "4",
+      "items -> [1, x, x, [1, 2]]"
+    ],
+    "exit": 0
+  }
+}

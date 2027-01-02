@@ -14,8 +14,15 @@ func (c *Checker) dropInheritedImplementationCopies(candidates []implementationM
 	for i, candidate := range candidates {
 		inherited := false
 		for j, other := range candidates {
-			if i == j || other.match.spec.InterfaceName == candidate.match.spec.InterfaceName ||
-				distinctParameters(candidate.method.Params, other.method.Params) {
+			if i == j || other.match.spec.InterfaceName == candidate.match.spec.InterfaceName {
+				continue
+			}
+			if declaresAnew(other.match.spec.Interface, candidate.match.spec.InterfaceName, name) || c.valuesImplement(other.match.spec, candidate.match.spec) {
+				inherited = true // the derived interface's method replaces it (§10.1.5)
+				break
+			}
+			if distinctParameters(candidate.method.Params, other.method.Params) ||
+				declaresAnew(candidate.match.spec.Interface, other.match.spec.InterfaceName, name) {
 				continue
 			}
 			// A base method the derived impl redefines serves the derived

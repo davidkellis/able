@@ -1,0 +1,24 @@
+{
+  "description": "redeclared methods with named implementations, own methods and inherited composites",
+  "expect": {
+    "stdout": [
+      "9",
+      "true",
+      "8",
+      "base",
+      "8",
+      "100",
+      "100",
+      "100 base",
+      "10 base",
+      "S as base+S as base",
+      "77",
+      "77",
+      "base",
+      "base",
+      "77",
+      "base"
+    ],
+    "exit": 0
+  }
+}

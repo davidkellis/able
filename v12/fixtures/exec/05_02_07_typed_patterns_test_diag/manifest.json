@@ -1,0 +1,14 @@
+{
+  "description": "A test for a number type the value cannot have is an error that says how to convert",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_02_07_typed_patterns_test_diag/main.able:6:29 typechecker: a value of type i32 can never have type i64 (spec 5.2.8); the test converts nothing: write `x: i32`, and convert with `x as i64`",
+      "typechecker: v12/fixtures/exec/05_02_07_typed_patterns_test_diag/main.able:7:26 typechecker: pattern can never match a value of type i32; the test converts nothing: write `x: i32`, and convert with `x as i64`",
+      "typechecker: v12/fixtures/exec/05_02_07_typed_patterns_test_diag/main.able:8:46 typechecker: pattern can never match a value of type u8 | i32; the test converts nothing: write `n: u8`, and convert with `n as i64`",
+      "typechecker: v12/fixtures/exec/05_02_07_typed_patterns_test_diag/main.able:9:33 typechecker: cannot cast i32 | String to i64",
+      "typechecker: v12/fixtures/exec/05_02_07_typed_patterns_test_diag/main.able:10:32 typechecker: non-exhaustive match: no clause covers every value of i32; add those cases or `case _ =>`, or use `match?` (spec 8.1.2)",
+      "typechecker: v12/fixtures/exec/05_02_07_typed_patterns_test_diag/main.able:11:41 typechecker: pattern can never match a value of type i32",
+      "typechecker: v12/fixtures/exec/05_02_07_typed_patterns_test_diag/main.able:12:87 typechecker: unreachable clause: earlier clauses already match these values"
+    ]
+  }
+}

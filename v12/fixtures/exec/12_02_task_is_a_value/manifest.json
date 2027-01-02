@@ -24,6 +24,9 @@
       "incompatible dynamic operands for +: `task.value()` waits for the result of a task",
       "dynamic result has incompatible shape: expected i32, got a task: `task.value()` waits for the result of a task"
     ],
-    "exit": 0
+    "exit": 0,
+    "warnings": [
+      "warning: v12/fixtures/exec/12_02_task_is_a_value/main.able:22:9 '== nil' is always false here: a value of type Future i32 is never nil"
+    ]
   }
 }

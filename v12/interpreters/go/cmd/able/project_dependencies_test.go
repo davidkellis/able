@@ -89,17 +89,55 @@ fn main() { print(` + "`${forms.area(2)} ${circle()} ${price()}`" + `) }
 	})
 	runCLIExpectSuccess(t, "deps", "install")
 	assertOutputContainsAll(t, runCLIExpectSuccess(t, "--exec-mode=treewalker", "run", "--locked"), "14 21 7")
-	// The package inside is a project itself when it is checked.
-	_, _, stderr := runCLIExpectFailure(t, "check", "--locked")
-	assertTextContainsAll(t, stderr, filepath.Join("lib", "shapes", "package.lock")+" does not fit package.yml: there was none")
-	stdout, stderr := runCLIExpectSuccessAllowingStderr(t, "check")
+	// The package inside is a project itself: it is checked when it is named.
+	lock := filepath.Join("lib", "shapes", "package.lock")
+	assertOutputContainsAll(t, runCLIExpectSuccess(t, "check", "--locked"), "typecheck: ok")
+	if _, err := os.Stat(lock); err == nil {
+		t.Errorf("wrote %s", lock)
+	}
+	_, _, stderr := runCLIExpectFailure(t, "check", "--locked", "lib/shapes")
+	assertTextContainsAll(t, stderr, lock+" does not fit package.yml: there was none")
+	stdout, stderr := runCLIExpectSuccessAllowingStderr(t, "check", "lib/shapes")
 	assertOutputContainsAll(t, stdout, "typecheck: ok")
-	assertTextContainsAll(t, stderr, "able: wrote "+filepath.Join("lib", "shapes", "package.lock"))
+	assertTextContainsAll(t, stderr, "able: wrote "+lock)
 
 	// By its own name it is not known.
 	writeFile(t, filepath.Join(root, "app", "main.able"), "import shapes.{area}\nfn main() { print(area(1)) }\n")
 	_, _, stderr = runCLIExpectFailure(t, "check")
-	assertTextContainsAll(t, stderr, "imports unknown package shapes")
+	assertTextContainsAll(t, stderr, "main.able:1:1 shapes is not listed in package.yml; add it under dependencies")
+}
+
+// What a file imports is listed in the package.yml of its own project, also
+// when another dependency brings the package (spec 13.3).
+func TestImportsAreListed(t *testing.T) {
+	root := dependencyProject(t, map[string]string{
+		"app/package.yml":       "name: app\ndependencies:\n  greetings:\n    path: ../greetings\n",
+		"app/main.able":         "import greetings.{hello}\nimport colors.{red}\n\nfn main() { print(red(hello())) }\n",
+		"greetings/package.yml": "name: greetings\ndependencies:\n  colors:\n    path: ../colors\n",
+		"greetings/hello.able":  "import colors.{red}\n\nfn hello() -> String { red(\"hello\") }\n",
+		"colors/package.yml":    "name: colors\n",
+		"colors/red.able":       "fn red(text: String) -> String { text + \"!\" }\n",
+	})
+	own := "main.able:2:1 colors is not listed in package.yml; add it under dependencies"
+	for _, command := range [][]string{{"check"}, {"run"}, {"build"}} {
+		_, _, stderr := runCLIExpectFailure(t, command...)
+		assertTextContainsAll(t, stderr, own)
+	}
+
+	app := func(name, text string) { writeFile(t, filepath.Join(root, "app", name), text) }
+	app("main.able", "import greetings.{hello}\n\nfn main() { print(hello()) }\n")
+	app("main.test.able", "import colors.{red}\n\nfn expected() -> String { red(\"hello\") }\n")
+	_, _, stderr := runCLIExpectFailure(t, "check", "--with-tests")
+	assertTextContainsAll(t, stderr, "main.test.able:1:1 colors is not listed in package.yml; add it under dev_dependencies")
+	stdout, _ := runCLIExpectSuccessAllowingStderr(t, "check")
+	assertOutputContainsAll(t, stdout, "typecheck: ok")
+
+	// The rule holds for the files of a dependency and its own package.yml,
+	// also where the program itself lists the package.
+	app("package.yml", "name: app\ndependencies:\n  greetings:\n    path: ../greetings\n  colors:\n    path: ../colors\n")
+	writeFile(t, filepath.Join(root, "greetings", "package.yml"), "name: greetings\n")
+	_, _, stderr = runCLIExpectFailure(t, "check")
+	assertTextContainsAll(t, stderr, "hello.able:1:1 colors is not listed in "+filepath.Join("..", "greetings", "package.yml")+"; add it under dependencies")
 }
 
 // dev_dependencies are for the tests of the project (spec 13.3).

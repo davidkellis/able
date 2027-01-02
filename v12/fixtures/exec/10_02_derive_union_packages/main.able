@@ -1,0 +1,47 @@
+
+import exec_10_02_derive_union_packages.show.{Show}
+import exec_10_02_derive_union_packages.shapes
+import exec_10_02_derive_union_packages.shapes.{Filled, Held, Shape}
+
+## A function with the name of one that the rule calls.
+struct Disc { d: i64 }
+fn quoted(text: String) -> String { "wrong" }
+
+union Mixed = Disc | shapes.Circle | shapes.Nothing | i64
+type Words = Filled String
+
+derive Show for shapes.Circle
+derive Show for shapes.Square
+derive Show for Disc
+derive Show for Held T
+derive Show for Shape
+derive Show for Filled T { shapes.Circle: "circle", shapes.Unit: "unit" }
+derive Show for Mixed { shapes.Circle: "round" }
+
+fn main() -> void {
+  shape: Shape := shapes.Circle { r: 1 }
+  print(shape.show())
+  shape = shapes.Nothing
+  print(shape.show())
+  words: Array Words := [Held { value: "a" }, shapes.Unit {}, shapes.Square { side: 2 }, shapes.Circle { r: 3 }]
+  for word in words { print(word.show()) }
+  mixed: Array Mixed := [Disc { d: 4 }, shapes.Circle { r: 5 }, shapes.Nothing, 6]
+  for value in mixed { print(value.show()) }
+
+  ## In code that is loaded at run time, with the rule of a compiled package.
+  p := dyn.def_package("derive_union_loaded")!!
+  p.def("import exec_10_02_derive_union_packages.show.{Show}
+struct Red
+struct Dot { x: i64 }
+union Mark = Red | Dot | String
+derive Show for Dot
+derive Show for Mark { Red: \"red\" }
+fn marks() -> String {
+  marks: Array Mark := [Red, Dot { x: 1 }, \"m\"]
+  out := \"\"
+  for mark in marks { out = `${out}${mark.show()} ` }
+  out
+}")!!
+  dynimport derive_union_loaded.{marks}
+  print(marks())
+}

@@ -143,7 +143,7 @@ namespace able.host {
         // The Strings of lines stay in the block they were read into.
         byte[] block;
         int offset, end;
-        bool eof;
+        bool eof, afterCarriage; // the block ended with the CR of a line: an LF that follows belongs to it
         Array<byte> invalid;
         readonly int size = Math.Max(1, size);
         void fill() {
@@ -153,11 +153,20 @@ namespace able.host {
             end = handle.read(block);
             if (end == 0) eof = true;
         }
-        public Maybe<Str> next(bool streaming) {
+        /** Has bytes, or the end. A line that ends with CR does not wait for an LF. */
+        void ready() {
+            while (offset == end && !eof) {
+                fill();
+                if (!afterCarriage || eof) continue;
+                afterCarriage = false;
+                if (block[offset] == 10) offset++;
+            }
+        }
+        public Maybe<Str> next() {
             invalid = null;
             byte[] begun = null;
             while (true) {
-                if (offset == end) fill();
+                ready();
                 int start = offset, length = block.AsSpan(start, end - start).IndexOfAny((byte)10, (byte)13);
                 bool ended = length >= 0;
                 if (!ended) length = end - start;
@@ -166,10 +175,10 @@ namespace able.host {
                 var line = begun == null ? new Str(block, start, length) : new Str(joined(begun, block.AsSpan(start, length)));
                 int by = ended ? block[offset++] : -1;
                 if (by == 13) {
-                    if (offset == end) fill();
-                    if (offset < end && block[offset] == 10) offset++;
+                    if (offset == end) afterCarriage = true;
+                    else if (block[offset] == 10) offset++;
                 }
-                if (line.length == 0 && eof && (streaming || !ended)) return Maybe<Str>.nil();
+                if (line.length == 0 && !ended) return Maybe<Str>.nil();
                 if (!System.Text.Unicode.Utf8.IsValid(line.bytes)) {
                     invalid = new Array<byte>(line.bytes.ToArray());
                     throw new HostFailure("Other", "Input length = 1");
@@ -187,7 +196,7 @@ namespace able.host {
         /** What line scanning has read ahead, then one fresh read. */
         internal Maybe<Array<byte>> take(int most) {
             if (most <= 0) return Maybe<Array<byte>>.success(new Array<byte>(0));
-            if (offset == end) fill();
+            ready();
             if (offset == end) return Maybe<Array<byte>>.nil();
             var got = block.AsSpan(offset, Math.Min(most, end - offset)).ToArray();
             offset += got.Length;
@@ -248,7 +257,7 @@ namespace able.host {
             return new Array<Str>([Str.of(split < 0 ? "Other" : text[..split]), Str.of(text[(split + 1)..]), Str.of(""), Str.of("")]);
         }
         public static Maybe<HostHandles.IoHandle> io_line_state(HostHandles.IoHandle handle, long size) => Maybe<HostHandles.IoHandle>.success(new LineReader(handle, clamp(size)));
-        public static Result<Maybe<Str>> io_java_line_next(HostHandles.IoHandle state) => attempt(_ => ((LineReader)state).next(true));
+        public static Result<Maybe<Str>> io_java_line_next(HostHandles.IoHandle state) => attempt(_ => ((LineReader)state).next());
         public static Maybe<Array<byte>> io_java_line_invalid(HostHandles.IoHandle state) => ((LineReader)state).invalidBytes();
         public static Result<Maybe<Array<byte>>> io_java_line_read(HostHandles.IoHandle state, long most) => attempt(_ => ((LineReader)state).take(clamp(most)));
         public static Maybe<HostHandles.IoHandle> io_write_state(long capacity) => Maybe<HostHandles.IoHandle>.success(new WriteBuffer(clamp(capacity)));
@@ -271,7 +280,7 @@ namespace able.host {
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 0, FileOptions.SequentialScan);
             var reader = new LineReader(new OpenFile(stream, true, false, false), 65536);
             var found = new Array<Str>(0);
-            while (found.size < most && reader.next(false) is { ok: true } line) found.push(line.value);
+            while (found.size < most && reader.next() is { ok: true } line) found.push(line.value);
             return found;
         }
         static int count(long n) => (int)Math.Clamp(n, 0, int.MaxValue);

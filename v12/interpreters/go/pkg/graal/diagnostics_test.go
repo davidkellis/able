@@ -42,7 +42,7 @@ func TestDynamicSourceDiagnostics(t *testing.T) {
 }`
 	got := jarFailure(t, compileJar(t, "dynamic_source.able", source))
 	lines := strings.Split(strings.TrimSpace(got), "\n")
-	if len(lines) != 2 || !strings.HasPrefix(lines[0], "runtime: ") || !strings.Contains(lines[0], "dyn.able:1:23 division by zero") || lines[1] != "note: dynamic_source.able:5:9 called from here" {
+	if len(lines) != 2 || lines[0] != "runtime: diagnostics.dynamic:1:23 division by zero" || lines[1] != "note: dynamic_source.able:5:9 called from here" {
 		t.Fatalf("dynamic source diagnostic: %q", got)
 	}
 }

@@ -20,9 +20,17 @@ namespace java.util.concurrent {
         List<Action> listeners; // guarded by this
         internal readonly bool registered;
         internal volatile bool started;
+        // For a failure that nobody asks for (TaskFailures.cs).
+        readonly Place site;
+        internal TaskFailures.Scope scope;
+        volatile bool asked, detached;
+        volatile TaskFailures.Failure unseen;
+        TaskFailures.Watch watch; // goes with the task
 
-        internal FutureTask(Callable body, bool registered) {
+        internal FutureTask(Callable body, bool registered, Place site) {
             this.body = body;
+            this.site = site;
+            scope = TaskFailures.scope;
             this.registered = registered;
             task = this;
         }
@@ -54,9 +62,23 @@ namespace java.util.concurrent {
         internal async Task run() {
             started = true;
             try { finish(Success, await body.call(), null); }
-            catch (Exception failure) { finish(Failed, null, failure); }
+            catch (Exception failure) { finish(Failed, null, failure); if (state == Failed) leave(failure); }
             if (registered) able.prog.Futures.retire(this);
         }
+
+        void leave(Exception failure) {
+            if (asked) return;
+            var left = new TaskFailures.Failure(failure, site, scope);
+            unseen = left;
+            if (asked) left.settle();
+            else if (detached) left.report();
+            else watch = TaskFailures.failed(left);
+            if (asked) left.settle();
+        }
+        /** Somebody has seen that it failed. */
+        internal void ask() { asked = true; unseen?.settle(); }
+        /** Nothing holds it, so a failure is reported at once. */
+        internal void detach() { detached = true; unseen?.report(); }
 
         internal async Task settle() {
             if (done) return;
@@ -70,10 +92,10 @@ namespace java.util.concurrent {
         /** The result of a task that is done. */
         internal object result() {
             if (state == Cancelled) throw new able.prog.Futures.Failure("Future cancelled");
-            if (state == Failed) Trace.rethrow(error, 0);
+            if (state == Failed) { ask(); Trace.rethrow(error, 0); }
             return value;
         }
-        internal Exception failure => error;
+        internal Exception failure { get { ask(); return error; } }
 
         public bool cancel(bool interrupt) {
             if (done) return false;
@@ -101,8 +123,8 @@ namespace able.prog {
 
         public static bool awaitRetry(object value) => value == AWAIT_RETRY;
 
-        public static FutureTask start(Callable body) {
-            var task = new FutureTask(body, true);
+        public static FutureTask start(Callable body, Place at) {
+            var task = new FutureTask(body, true, at);
             pending[task] = true;
             task.begin(() => _ = task.run());
             return task;
@@ -110,8 +132,8 @@ namespace able.prog {
         internal static void retire(FutureTask task) => pending.TryRemove(task, out _);
 
         /** Runs a body that is short before its handle is returned. */
-        static FutureTask eager(Callable body) {
-            var task = new FutureTask(body, false);
+        static FutureTask eager(Callable body, Place at) {
+            var task = new FutureTask(body, false, at);
             var fiber = Fiber.current;
             var outer = fiber.task;
             fiber.task = task;
@@ -120,13 +142,19 @@ namespace able.prog {
             fiber.task = outer;
             return task;
         }
-        public static FutureTask startInline(Callable body) => eager(body);
-        public static FutureTask startBounded(Callable body) => eager(body);
-        public static FutureTask startJoined(Callable body) => eager(body);
+        public static FutureTask startInline(Callable body, Place at) => eager(body, at);
+        public static FutureTask startBounded(Callable body, Place at) => eager(body, at);
+        public static FutureTask startJoined(Callable body, Place at) => eager(body, at);
 
         public static int cancelled() => Fiber.current.task is FutureTask t ? t.isCancelled() ? 1 : 0 : -1;
         public static bool isCancelled() => cancelled() > 0;
-        public static int status(FutureTask task) => task.state;
+        public static int status(FutureTask task) {
+            int state = task.state;
+            if (state == FutureTask.Failed) task.ask();
+            return state;
+        }
+        /** For a task that nothing holds. */
+        public static void detach(FutureTask task) => task.detach();
 
         /** Nothing: a loop that does not pause keeps its thread (Scheduler.cs). */
         [Effect("none")] public static void poll() { }

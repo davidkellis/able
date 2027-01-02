@@ -82,6 +82,9 @@ func (c *Checker) checkOptionalCast(env *Environment, expr *ast.TypeCastExpressi
 	plain := *expr
 	plain.Optional = false
 	diags, target := c.checkTypeCastExpression(env, &plain)
+	for i := range diags {
+		diags[i].thisType = diags[i].thisType || diags[i].Node == &plain // `as?` is nil then
+	}
 	if components, known := c.patternCoverageComponents(target); known {
 		for _, component := range components {
 			if isNilType(component) {

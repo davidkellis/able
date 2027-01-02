@@ -1,0 +1,5 @@
+interface Base for Self { fn what(self: Self) -> String fn size(self: Self) -> i32 { 1 } }
+interface Derived for Self : Base { fn what(self: Self) -> i32 { 42 } }
+struct P {}
+impl Derived for P {}
+fn main() -> void { print(P {}.what()) }

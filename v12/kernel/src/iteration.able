@@ -332,12 +332,15 @@ interface Iterable T for Self {
     ok
   }
 
-  ## The number of elements for which `predicate` is true.
-  fn count(self: Self, predicate: T -> bool) -> i64 {
+  ## The number of elements, or of those for which `predicate` is true.
+  fn count(self: Self, predicate: ?(T -> bool)) -> i64 {
     total: i64 := 0
-    self.each(fn(value: T) -> void {
-      if predicate(value) { total = total + 1 }
-    })
+    predicate match {
+      case nil => self.each(fn(_: T) -> void { total = total + 1 }),
+      case holds: (T -> bool) => self.each(fn(value: T) -> void {
+        if holds(value) { total = total + 1 }
+      })
+    }
     total
   }
 
@@ -521,6 +524,41 @@ interface Iterable T for Self {
       counts.raw_set(k, (counts.raw_get(k) or { 0_i64 }) + 1)
     }
     counts
+  }
+
+  ## `f` of each element, in a new array. O(n). A collection that has its own
+  ## `map`, such as a set, gives one of its kind, and an iterator a lazy one.
+  fn map<U>(self: Self, f: T -> U) -> Array U {
+    result: Array U := Array.new()
+    for value in self { result.push(f(value)) }
+    result
+  }
+
+  ## The elements for which `predicate` is true, in a new array. O(n).
+  fn filter(self: Self, predicate: T -> bool) -> Array T {
+    result: Array T := Array.new()
+    for value in self { if predicate(value) { result.push(value) } }
+    result
+  }
+
+  ## The results of `f` that are not nil, in a new array. O(n).
+  fn filter_map<U>(self: Self, f: T -> ?U) -> Array U {
+    result: Array U := Array.new()
+    for value in self {
+      f(value) match {
+        case nil => {},
+        case kept: U => result.push(kept)
+      }
+    }
+    result
+  }
+
+  ## The elements of each result of `f`, one after the other, in a new array.
+  ## O(n) in the number of elements.
+  fn flat_map<U>(self: Self, f: T -> Iterable U) -> Array U {
+    result: Array U := Array.new()
+    for value in self { for inner in f(value) { result.push(inner) } }
+    result
   }
 
   ## The elements in a new array in ascending order; equal elements keep

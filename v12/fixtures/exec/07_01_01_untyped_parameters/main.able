@@ -1,0 +1,48 @@
+package main
+import able.std
+
+## Functions whose parameters have no types (spec 7.1.1): each call gives them,
+## and an untyped function literal gets its types from the body's calls of it.
+
+struct Tree T { v: T, kids: Array (Tree T) }
+struct Acc { n: i32 }
+methods Acc { fn with(self, f) { f(self.n) } fn plus(self, o) { Acc { n: self.n + o.n } } }
+interface Scale for T { fn scale(self, by: i32) -> Self }
+impl Scale for Acc { fn scale(self, by) { Acc { n: self.n * by } } }
+
+fn size(t) { n := 1; for k in t.kids { n += size(k) }; n }
+fn find(xs, p) { for x in xs { if p(x) { return x } }; nil }
+fn flat(xss) { out := []; for xs in xss { for x in xs { out.push(x) } }; out }
+fn rev(xs) { out := []; i := xs.len() - 1; while i >= 0 { out.push(xs[i]!!); i -= 1 }; out }
+fn both(x, f, g) { g(f(x)) }
+fn outer(xs, p) { inner(xs, p) }
+fn inner(xs, p) { xs.map(p) }
+fn ordered(xs, key) { xs.sort_by(key); xs }
+fn total(xs, p) { xs.fold(0) { a, x => a + p(x) } }
+fn fact(n) { if n < 2 { 1 } else { n * fact(n - 1) } }
+fn even(n) { if n == 0 { true } else { odd(n - 1) } }
+fn odd(n) { if n == 0 { false } else { even(n - 1) } }
+fn apply(x, f) { f(x) }
+fn say(x) { print(`<${x}>`) }
+fn grow(s, by) { s.scale(by) }
+fn pick(b: bool) -> String | (i32 -> i32) { if b { "text" } else { { x => x * 2 } } }
+
+fn main() -> void {
+  print(size(Tree { v: "a", kids: [Tree { v: "b", kids: [] }] }))
+  print(find([1, 5], { x => x > 4 })); print(find(["a", "b"], { s => s == "c" }))
+  print(flat([[1], [2, 3]])); print(rev(["a", "b"]))
+  print(both("abc", { s => s.len_chars() }, { n => n > 2 }))
+  print(outer([1, 2], { x => x + 1 }))
+  print(ordered([3, 1, 2], { x => 0 - x })); print(total(["a", "bcd"], { s => s.len_chars() as i32 }))
+  print(fact(5)); wide: i64 := fact(20_i64); print(wide)
+  print(even(7))
+  apply(1, say); apply("s", say)
+  print(Acc { n: 3 }.with({ n => n + 4 })); print(Acc { n: 3 }.plus(Acc { n: 4 }).n); print(grow(Acc { n: 3 }, 2).n)
+  pick(false) match { case s: String => print(s), case f: (i32 -> i32) => print(f(3)) }
+  steps := [{ x: i32 => x + 1 }, { x => x * 2 }]
+  v := 2; for f in steps { v = f(v) }; print(v)
+  ops := #{"add": { a: i32, b: i32 => a + b }, "sub": { a, b => a - b }}
+  print(ops["sub"]!!(5, 2))
+  fn local(a, b) { a + b }
+  print(local(1, 2)); print(local("x", "y"))
+}

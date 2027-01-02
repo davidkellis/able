@@ -78,7 +78,9 @@ alongside it, for example `target/jvm/hello_world` and
 `target/jvm/hello_world.jar`. Build with `--bundle-runtime` to include a
 trimmed Java runtime next to the launcher. Programs that compile Able
 source at runtime also need the JDK and the `ablegraal` link to the CLI
-that the build creates next to the launcher.
+that the build creates next to the launcher. The JAR of such a program carries
+the Able sources of its project, its dependencies and the library, except tests:
+loaded code can import these packages wherever the program runs.
 
 ### Native executables
 
@@ -175,7 +177,11 @@ dependencies:
   becomes `target/jvm/hello_world.tools.count`.
 - `able check` checks the whole project. It also takes a package, a source
   file, or a directory, in which it checks every package. `--exports` adds a
-  summary of what each package exports.
+  summary of what each package exports. A project inside that directory (a
+  folder with its own `package.yml`) is left out, by `able test` too: name it
+  to check or test it. A directory that belongs to no project, such as a folder
+  of several, stands for the projects below it: `able check DIR` and
+  `able test DIR` take each on its own and say its name.
 - `able test` runs the tests of a file or directory. `--path` selects by test
   file or directory and `--name` by a part of the test's name;
   `able test --help` lists the options. The exit status is 0 when all tests

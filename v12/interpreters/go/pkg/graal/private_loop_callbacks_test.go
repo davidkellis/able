@@ -77,11 +77,12 @@ fn rhs()->String {
   change:=fn()->i64{sum=9223372036854775807_i64;1_i64}
   sum+=change();i+=1_i64
  }} rescue {case _:OverflowError=>do {return "${sum}:${i}:overflow"}}
- "wrong"
+ "${sum}:${i}"
 }
 fn main(){print(counter());print(accumulator());print(bound());print(rhs())}
 `, "\"", "`")
-	want := "1:9223372036854775807:overflow\n9223372036854775807:0:overflow\n1\n9223372036854775807:0:overflow\n"
+	// `sum+=change()` reads sum before the call that sets it.
+	want := "1:9223372036854775807:overflow\n9223372036854775807:0:overflow\n1\n1:1\n"
 	if got := runJar(t, graalJava(t), compileJar(t, "private_callback_captures.able", source)); got != want {
 		t.Fatalf("captured loop state: got %q, want %q", got, want)
 	}

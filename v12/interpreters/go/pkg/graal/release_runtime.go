@@ -112,5 +112,11 @@ func declarationPath(path string) string {
 	if path != "" && !filepath.IsAbs(path) {
 		path = filepath.Join(currentSourceDirectory(), path)
 	}
+	if carried != nil {
+		path = carried.original(path)
+		if identity := carried.Identities[path]; identity != "" {
+			return identity
+		}
+	}
 	return releaseDeclarationPath(path)
 }

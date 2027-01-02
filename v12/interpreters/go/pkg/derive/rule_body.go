@@ -7,11 +7,16 @@ import (
 	"able/interpreter-go/pkg/ast"
 )
 
-// ruleField is one field of the struct that a rule is applied to.
+// ruleField is one field of the struct, or member of the union, that a rule is
+// applied to.
 type ruleField struct {
-	name  string // empty for a positional field
-	index int
-	typ   ast.TypeExpression
+	name   string // empty for a positional field
+	index  int
+	typ    ast.TypeExpression
+	member bool           // of a union
+	empty  ast.Expression // the value of a member without fields
+	held   string         // names the value in a clause `case each member`
+	clash  string         // another member has the same name
 }
 
 // ruleBody rewrites a copy of a rule's methods for one struct: it repeats
@@ -27,6 +32,7 @@ type ruleBody struct {
 	kind      ast.StructKind
 	fields    []ruleField
 	arguments map[string]ast.TypeExpression // of the interface, by the rule's names
+	kindField string                        // the field that says which member a value has
 	receiver  string                        // of the method being rewritten, or empty
 	at        ast.Node                      // the part of the rule being rewritten
 	err       *ruleError
@@ -73,6 +79,17 @@ func (b *ruleBody) fail(format string, args ...any) {
 	if b.err == nil {
 		b.err = &ruleError{node: b.at, text: fmt.Sprintf(format, args...)}
 	}
+}
+
+func (b *ruleBody) bounds(written []ast.TypeExpression) []ast.TypeExpression {
+	var bounds []ast.TypeExpression
+	scope := (*ruleScope)(nil).inner()
+	for _, bound := range written {
+		bound = ast.Copy(bound)
+		b.visit(&bound, scope)
+		bounds = append(bounds, bound)
+	}
+	return bounds
 }
 
 func (b *ruleBody) method(method *ast.FunctionDefinition) *ast.FunctionDefinition {
@@ -364,6 +381,9 @@ func (b *ruleBody) node(node ast.Node, scope *ruleScope) ast.Node {
 		inner := scope.inner()
 		b.bindPattern(&n.Pattern, inner, true)
 		b.visit(&n.Body, inner)
+	case *ast.MatchExpression:
+		b.visit(&n.Subject, scope)
+		n.Clauses = b.clauses(n.Clauses, scope)
 	case *ast.MatchClause:
 		inner := scope.inner()
 		b.bindPattern(&n.Pattern, inner, true)
@@ -421,7 +441,15 @@ func (b *ruleBody) statements(body []ast.Statement, scope *ruleScope) []ast.Stat
 			b.fail("`each %s in %s`: a rule can go through the fields of %s only", each.Binding.Name, each.Target.Name, b.rule.Parameter.Name)
 			continue
 		}
+		if each.OfEmpty && !b.rule.IsUnion {
+			b.at = each
+			b.fail("`each empty %s` stands for the members of a union, and this rule is for structs", each.Binding.Name)
+			continue
+		}
 		for index := range b.fields {
+			if (b.fields[index].empty != nil) != each.OfEmpty {
+				continue
+			}
 			copied := ast.Copy(each.Body)
 			b.visit(&copied, scope.forField(each.Binding, &b.fields[index]))
 			out = append(out, copied)
@@ -446,9 +474,11 @@ func (b *ruleBody) identifier(id *ast.Identifier, scope *ruleScope) ast.Node {
 	local, field, bound := scope.lookup(id.Name)
 	switch {
 	case field != nil:
-		b.fail("'%s' stands for a field: use %s.name, %s.value or %s.Type", id.Name, id.Name, id.Name, id.Name)
+		b.fail("'%s' stands for a %s: use %s.name, %s.value or %s.Type", id.Name, field.what(), id.Name, id.Name, id.Name)
 	case bound:
 		id.Name = local
+	case b.rule.KindField != nil && id.Name == b.rule.KindField.Name:
+		return ast.Str(b.kindField)
 	case id.Name == b.rule.Parameter.Name:
 		return ast.NewTypeReceiver(ast.Copy(b.target))
 	case b.arguments[id.Name] != nil:
@@ -479,7 +509,7 @@ func (b *ruleBody) simpleType(typ *ast.SimpleTypeExpression, scope *ruleScope) a
 	}
 	switch {
 	case field != nil:
-		b.fail("'%s' stands for a field: its type is %s.Type", name, name)
+		b.fail("'%s' stands for a %s: its type is %s.Type", name, field.what(), name)
 	case bound:
 		typ.Name.Name = local
 	case name == b.rule.Parameter.Name:
@@ -499,7 +529,7 @@ func (b *ruleBody) member(n *ast.MemberAccessExpression, scope *ruleScope) ast.N
 		if _, field, _ := scope.lookup(object.Name); field != nil {
 			return b.fieldMember(object.Name, member.Name, field, n)
 		}
-		if _, _, bound := scope.lookup(object.Name); !bound {
+		if _, _, bound := scope.lookup(object.Name); !bound && (b.rule.KindField == nil || object.Name != b.rule.KindField.Name) {
 			// A qualified name: `json.parse`, or `Type.make`.
 			b.visit(&n.Object, scope)
 			return b.freeName(n, scope)
@@ -531,11 +561,23 @@ func (b *ruleBody) freeName(n *ast.MemberAccessExpression, scope *ruleScope) ast
 func (b *ruleBody) fieldMember(binding, member string, field *ruleField, n *ast.MemberAccessExpression) ast.Node {
 	switch member {
 	case "name":
+		if field.clash != "" {
+			b.fail("%s", field.clash)
+		}
 		if field.name == "" {
 			b.fail("its fields have no names, and the rule uses %s.name", binding)
 		}
 		return ast.Str(field.name)
 	case "value":
+		switch {
+		case field.empty != nil:
+			return ast.Copy(field.empty)
+		case field.held != "":
+			return ast.ID(field.held)
+		case field.member:
+			b.fail("%s.value is what a value of the union holds: write `self match { case each %s => ... }`", binding, binding)
+			return n
+		}
 		if b.receiver == "" {
 			b.fail("%s.value is the field of a value, and this method has no `self`", binding)
 		}
@@ -546,8 +588,15 @@ func (b *ruleBody) fieldMember(binding, member string, field *ruleField, n *ast.
 	case "Type":
 		return ast.NewTypeReceiver(ast.Copy(field.typ))
 	}
-	b.fail("a field has no '%s' in a derive rule: use %s.name, %s.value or %s.Type", member, binding, binding, binding)
+	b.fail("a %s has no '%s' in a derive rule: use %s.name, %s.value or %s.Type", field.what(), member, binding, binding, binding)
 	return n
+}
+
+func (f *ruleField) what() string {
+	if f.member {
+		return "member"
+	}
+	return "field"
 }
 
 func (b *ruleBody) structLiteral(n *ast.StructLiteral, scope *ruleScope) ast.Node {
@@ -560,6 +609,10 @@ func (b *ruleBody) structLiteral(n *ast.StructLiteral, scope *ruleScope) ast.Nod
 	b.visit(&n.TypeArguments, scope)
 	b.visit(&n.FunctionalUpdateSources, scope)
 	b.visit(&n.Fields, scope)
+	if isTarget && b.rule.IsUnion {
+		b.fail("%s is a union, which has no literal: a value of it is a value of a member", b.rule.Parameter.Name)
+		return n
+	}
 	if !isTarget {
 		if n.Each != nil {
 			b.fail("`each %s` gives the fields of %s only", n.Each.Binding.Name, b.rule.Parameter.Name)

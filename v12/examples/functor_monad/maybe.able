@@ -1,0 +1,39 @@
+## Perhaps a value. Everyday Able code uses `?T` for this.
+struct Nothing
+struct Just T { value: T }
+union Maybe T = Nothing | Just T
+
+fn just<T>(value: T) -> Maybe T { Just { value } }
+
+impl Functor A for Maybe {
+  fn fmap<B>(self: Maybe A, f: A -> B) -> Maybe B {
+    self match { case Nothing => Nothing, case just: Just A => Just { value: f(just.value) } }
+  }
+}
+impl Applicative A for Maybe {
+  fn pure(value: A) -> Maybe A { Just { value } }
+  fn apply<B>(self: Maybe A, functions: Maybe (A -> B)) -> Maybe B { functions.then { f => self.fmap(f) } }
+}
+impl Monad A for Maybe {
+  fn then<B>(self: Maybe A, f: A -> Maybe B) -> Maybe B {
+    self match { case Nothing => Nothing, case just: Just A => f(just.value) }
+  }
+}
+impl Display for Maybe T where T: Display {
+  fn to_string(self) { self match { case Nothing => "Nothing", case just: Just T => `Just(${just.value})` } }
+}
+
+fn half(n: i32) -> Maybe i32 { if n % 2 == 0 { just(n // 2) } else { Nothing } }
+
+fn maybe_examples() -> void {
+  print("-- Maybe")
+  nothing: Maybe i32 := Nothing
+  print(just(7).fmap { n => n + 1 })                       ## Just(8)
+  print(nothing.fmap { n => n + 1 })                       ## Nothing
+  print(flatten(just(just(3))))                            ## Just(3)
+  print(just(5).then(half))                                ## Nothing
+  print(just(4).then { x => just(x + 1).then { y => just(x * y) } })   ## Just(20)
+  print(just(4).apply(just({ n: i32 => n + 3 })))          ## Just(7)
+  print(sum_of(just(3), just(4)))                          ## Just(7)
+  print(sum_of(just(1), nothing))                          ## Nothing
+}

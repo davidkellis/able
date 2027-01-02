@@ -1,0 +1,31 @@
+## Functor, applicative and monad: three things that containers of any kind have
+## in common. `F _` stands for the container without its element type: Array,
+## Maybe, or `State i32`.
+import able.std
+
+interface Functor A for F _ {
+  ## Applies f to what is inside. (Haskell: fmap, <$>)
+  fn fmap<B>(self: F A, f: A -> B) -> F B
+}
+
+interface Applicative A for F _ : Functor A {
+  ## The simplest container with this value.
+  fn pure(value: A) -> F A
+  ## Applies functions that are in a container themselves. (Haskell: <*>, with
+  ## the functions on the left)
+  fn apply<B>(self: F A, functions: F (A -> B)) -> F B
+}
+
+interface Monad A for M _ : Applicative A {
+  ## Goes on with f, which gives a container again. (Haskell: >>=, "bind")
+  fn then<B>(self: M A, f: A -> M B) -> M B
+}
+
+## These work for every monad. Their parameters have no types, so each call is
+## checked with the types that it has.
+
+## Two layers become one.
+fn flatten(nested) { nested.then { inner => inner } }
+
+## Haskell:  do { a <- ma; b <- mb; pure (a + b) }
+fn sum_of(ma, mb) { ma.then { a => mb.fmap { b => a + b } } }

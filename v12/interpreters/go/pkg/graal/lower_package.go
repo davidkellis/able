@@ -146,8 +146,16 @@ func compileLoadedProgram(path string, program *driver.Program, dynamicSource ..
 		}
 	}
 	defer activateDeadCode(sourcePlan, order)()
-	return finishProgram(program.Entry.Package, fns, nil, structs, structOrder, ifaces)
+	body, err = finishProgram(program.Entry.Package, fns, nil, structs, structOrder, ifaces)
+	if err != nil || closedJar || runtimeSourceFlag(dynamicSource) {
+		return body, err
+	}
+	return withJarMetadata(body, compiledPackagesPath, []byte(strings.Join(sortedKeys(units), "\n")))
 }
+
+// compiledPackagesPath lists the packages of a program. They cannot be taken
+// out of it at run time (spec 6.10).
+const compiledPackagesPath = "META-INF/able-jvm-packages"
 
 // compilePackage lowers the declarations of a package. dynamic says that its
 // source was supplied at run time and not checked.
@@ -223,6 +231,7 @@ func compilePackage(full string, module *ast.Module, prefix string, units map[st
 	if err := rejectHostHandleCapabilityRedefinitions(scope, module); err != nil {
 		return nil, err
 	}
+	nameClauseTypes(module, structs, ifaces)
 	if dynamic {
 		if err := rejectUndeclaredTypeNames(full, module, structs, ifaces); err != nil {
 			return nil, err
@@ -451,7 +460,7 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	structMethodSeen = map[string]unionMethodSpec{}
 	lambdaInfos = nil
 	lambdaClasses = nil
-	openArraysNeeded = false
+	openArraysNeeded, openArraysShared = false, false
 	resetLargeStrings()
 	lambdaSerial = 0
 	splitSerial = 0
@@ -528,6 +537,7 @@ func finishProgram(filename string, fns []*fnSig, generics map[string]*fnSig, st
 	if jar, closed, err := closedProgram(build, fns); closed || err != nil {
 		return jar, err
 	}
+	openArraysShared = true
 	lowered = activeDeadCode.lowered(fns)
 	emitRoutes := func() error {
 		if err := specializeCaptureRoutes(context, build.lowerQueued); err != nil {

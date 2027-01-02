@@ -1,0 +1,2 @@
+struct Point { x: i32 }
+fn main() -> void { print(Point { x: 1 }.map { n => n }) }

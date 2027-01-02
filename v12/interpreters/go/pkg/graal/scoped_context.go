@@ -18,6 +18,7 @@ type scopedCompilerContext struct {
 	Retained     map[string]scopedTypeImport `json:"retained,omitempty"`
 	EvalFile     string                      `json:"eval_file,omitempty"`
 	EvalBindings []string                    `json:"eval_bindings,omitempty"`
+	Unit         *dynamicUnit                `json:"unit,omitempty"`
 }
 
 type scopedGlobalInputs struct {
@@ -43,7 +44,7 @@ func captureScopedCompilerContext() *scopedCompilerContext {
 	}
 	image := &scopedCompilerContext{Version: 1, File: declaration.file, Origins: declaration.origins,
 		Globals:  scopedGlobalInputs{globals.files, globals.origins, globals.prior, globals.nominals, globals.prefixes, globals.callables, globals.unavailable},
-		EvalFile: dynamicEvaluationFile, EvalBindings: dynamicEvaluationBindings}
+		EvalFile: dynamicEvaluationFile, EvalBindings: dynamicEvaluationBindings, Unit: compilingUnit}
 	if imports := incomingDynamicTypeImports; imports != nil {
 		save := func(records map[string]dynamicTypeImport) map[string]scopedTypeImport {
 			result := map[string]scopedTypeImport{}
@@ -76,7 +77,7 @@ func restoreScopedCompilerContext(image *scopedCompilerContext) (func(), error) 
 		return noop, fmt.Errorf("invalid retained compiler context")
 	}
 	previousGlobals, previousDeclarations, previousImports := compilingDynamicGlobals, dynamicDeclarationContext, incomingDynamicTypeImports
-	previousEval, previousBindings := dynamicEvaluationFile, dynamicEvaluationBindings
+	previousEval, previousBindings, previousUnit := dynamicEvaluationFile, dynamicEvaluationBindings, compilingUnit
 	globals := image.Globals
 	nominals := map[string]dynamicNominalLayout{}
 	for name, layout := range globals.Nominals {
@@ -111,8 +112,10 @@ func restoreScopedCompilerContext(image *scopedCompilerContext) (func(), error) 
 		incomingDynamicTypeImports = nil
 	}
 	dynamicEvaluationFile, dynamicEvaluationBindings = image.EvalFile, image.EvalBindings
+	compilingUnit = image.Unit
 	return func() {
 		compilingDynamicGlobals, dynamicDeclarationContext, incomingDynamicTypeImports = previousGlobals, previousDeclarations, previousImports
 		dynamicEvaluationFile, dynamicEvaluationBindings = previousEval, previousBindings
+		compilingUnit = previousUnit
 	}, nil
 }

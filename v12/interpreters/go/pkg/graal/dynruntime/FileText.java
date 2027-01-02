@@ -36,7 +36,7 @@ public final class FileText {
             String[] block = new String[16];
             int used = 0, total = 0;
             while (total < count) {
-                String line = reader.next(false);
+                String line = reader.next();
                 if (line == null) break;
                 if (used == block.length) {
                     full.add(block);
@@ -87,6 +87,8 @@ public final class FileText {
         private int carriage = -1;
         private int offset, end;
         private boolean eof, nonAscii;
+        /** The chunk ended with the CR of a line: an LF that follows belongs to it. */
+        private boolean afterCarriage;
         private byte[] invalid;
 
         public Reader(Object handle, int chunkSize) {
@@ -101,6 +103,19 @@ public final class FileText {
             do { count = ProcessIO.readBytes(handle, buffer); } while (count == 0);
             if (count < 0) eof = true;
             else end = count;
+        }
+        /**
+         * Has bytes to scan, or the end of the input. A line that ends with
+         * CR is complete without them, so it does not wait for an LF: that is
+         * left out here.
+         */
+        private void ready() throws IOException {
+            while (offset == end && !eof) {
+                fill();
+                if (!afterCarriage || eof) continue;
+                afterCarriage = false;
+                if (buffer[offset] == 10) offset++;
+            }
         }
         /** The first LF or CR at or after `from`, else `end`; notes non-ASCII bytes before it. */
         private int lineEnd(int from) {
@@ -142,12 +157,12 @@ public final class FileText {
             nonAscii |= (seen & HIGHS) != 0;
             return index;
         }
-        public String next(boolean streaming) throws IOException {
+        public String next() throws IOException {
             invalid = null;
             ByteArrayOutputStream fragments = null;
             nonAscii = false;
             while (true) {
-                if (offset == end) fill();
+                ready();
                 int start = offset;
                 offset = lineEnd(start);
                 int length = offset - start;
@@ -160,15 +175,10 @@ public final class FileText {
                         data = fragments.toByteArray(); base = 0; size = data.length;
                     }
                     if (terminator == 13) {
-                        if (offset == end) {
-                            if (data == buffer) { data = Arrays.copyOfRange(data, base, base + size); base = 0; }
-                            fill();
-                        }
-                        if (offset < end && buffer[offset] == 10) offset++;
+                        if (offset == end) afterCarriage = true;
+                        else if (buffer[offset] == 10) offset++;
                     }
-                    // CR lookahead at EOF suppresses empty streaming lines; eager
-                    // fs reads retain them.
-                    if (size == 0 && eof && (streaming || terminator < 0)) return null;
+                    if (size == 0 && terminator < 0) return null;
                     // ASCII needs only a byte copy; non-ASCII keeps strict UTF-8 decoding.
                     if (!nonAscii) return StringStorage.latin1String(data, base, size);
                     try { return decoder.reset().decode(ByteBuffer.wrap(data, base, size)).toString(); }
@@ -184,7 +194,7 @@ public final class FileText {
         /** Read-ahead left by line scanning first, then one fresh read; null at EOF. */
         public byte[] read(int maximum) throws IOException {
             if (maximum <= 0) return new byte[0];
-            if (offset == end) fill();
+            ready();
             if (offset == end) return null;
             int count = Math.min(maximum, end - offset);
             byte[] data = Arrays.copyOfRange(buffer, offset, offset + count);

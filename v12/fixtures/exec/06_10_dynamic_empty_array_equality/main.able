@@ -1,0 +1,11 @@
+import able.std
+fn main() -> void {
+  print(dyn.eval("#{ 1: [] } == #{ 1: [] }"))
+  print(dyn.eval("#{ 1: 2 } == #{ 1: 2 }"))
+  print(dyn.eval("[[]] == [[]]"))
+  print(dyn.eval("#{ 1: [] } == #{ 2: [] }"))
+  p := dyn.def_package("e")!!
+  print(p.def("import able.std\nfn f() { #{ 1: [] } == #{ 1: [] } }\nfn g() { a := #{ 1: [] }\n b := #{ 1: [] }\n a == b }"))
+  dynimport e.{f, g}
+  print(f()); print(g())
+}

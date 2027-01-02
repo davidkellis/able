@@ -15,11 +15,49 @@ import java.util.zip.ZipFile;
 
 /** Cold source acquisition; published call sites bypass this class entirely. */
 public final class DynSource {
-    private static final ConcurrentHashMap<Class<?>, Optional<Context>> contexts = new ConcurrentHashMap<>();
+    private static final ClassValue<Optional<Context>> contexts = new ClassValue<>() {
+        protected Optional<Context> computeValue(Class<?> caller) { return Optional.ofNullable(readContext(caller)); }
+    };
     private static final ConcurrentHashMap<String, Load> loads = new ConcurrentHashMap<>();
     private record Context(String entry, String pkg, boolean withTests) {}
     private record Load(Thread owner, CompletableFuture<Void> done) {}
     private DynSource() {}
+
+    /** Whether the program was compiled with this package. */
+    static boolean compiled(String pkg) { return compiled.contains(pkg); }
+    private static final java.util.Set<String> compiled = packages();
+    private static java.util.Set<String> packages() {
+        try (var input = DynSource.class.getResourceAsStream("/META-INF/able-jvm-packages")) {
+            return input == null ? java.util.Set.of()
+                : java.util.Set.of(new String(input.readAllBytes(), StandardCharsets.UTF_8).split("\n"));
+        } catch (java.io.IOException failure) { throw new ExceptionInInitializerError(failure); }
+    }
+
+    private static final String sources = "META-INF/able-jvm-sources/";
+    private static Path carriedSources;
+    /**
+     * The sources that a built program carries, in a directory for the
+     * compiler. Null for a program that is run from its sources.
+     */
+    static synchronized Path carried() throws java.io.IOException {
+        if (carriedSources != null && Files.isDirectory(carriedSources)) return carriedSources;
+        if (DynSource.class.getResource("/" + sources + "index.json") == null) return null;
+        Path jar;
+        try { jar = Path.of(DynSource.class.getProtectionDomain().getCodeSource().getLocation().toURI()); }
+        catch (java.net.URISyntaxException failure) { throw new java.io.IOException(failure); }
+        Path directory = DynArtifacts.directory("program-");
+        try (ZipFile archive = new ZipFile(jar.toFile())) {
+            for (var entries = archive.entries(); entries.hasMoreElements();) {
+                var entry = entries.nextElement();
+                if (!entry.getName().startsWith(sources) || entry.isDirectory()) continue;
+                Path file = directory.resolve(entry.getName().substring(sources.length())).normalize();
+                if (!file.startsWith(directory)) throw new java.io.IOException("invalid source path " + entry.getName());
+                Files.createDirectories(file.getParent());
+                try (var input = archive.getInputStream(entry)) { Files.copy(input, file); }
+            }
+        }
+        return carriedSources = directory;
+    }
 
     public static String context(Class<?> caller) {
         Context context = sourceContext(caller);
@@ -32,8 +70,7 @@ public final class DynSource {
     }
 
     private static Context sourceContext(Class<?> caller) {
-        return caller == null ? null : contexts.computeIfAbsent(caller,
-            key -> Optional.ofNullable(readContext(key))).orElse(null);
+        return caller == null ? null : contexts.get(caller).orElse(null);
     }
 
     static void arguments(List<String> command, Class<?> caller) {

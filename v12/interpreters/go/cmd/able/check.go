@@ -10,6 +10,7 @@ import (
 	"able/interpreter-go/internal/moduleenv"
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
+	"able/interpreter-go/pkg/testcli"
 	"able/interpreter-go/pkg/typechecker"
 )
 
@@ -31,21 +32,29 @@ func runCheck(args []string, _ interpreterMode) int {
 		fmt.Fprintf(os.Stderr, "able check: %v\n", err)
 		return 1
 	}
-	failed := false
+	failed, labelled := false, false
 	for _, group := range groups {
-		if err := readyProjects([]string{group.entry}, options.locked); err != nil {
+		err := readyProjects([]string{group.entry}, options.locked)
+		if err != nil {
 			fmt.Fprintf(os.Stderr, "able check: %v\n", err)
-			failed = true
-			continue
 		}
-		if !checkPackages(group, options) {
-			failed = true
+		ok := err == nil && checkPackages(group, options)
+		failed = failed || !ok
+		switch {
+		case group.project == "":
+		case ok:
+			fmt.Fprintf(os.Stdout, "%s: typecheck: ok\n", group.project)
+		default:
+			fmt.Fprintf(os.Stderr, "%s: typecheck failed\n", group.project)
 		}
+		labelled = labelled || group.project != ""
 	}
 	if failed {
 		return 1
 	}
-	fmt.Fprintln(os.Stdout, "typecheck: ok")
+	if !labelled {
+		fmt.Fprintln(os.Stdout, "typecheck: ok")
+	}
 	return 0
 }
 
@@ -109,9 +118,26 @@ func targetGroup(manifest *driver.Manifest, target *driver.TargetSpec) ([]checkG
 }
 
 func checkDirectory(dir string, withTests bool) ([]checkGroup, error) {
-	groups, err := directoryPackages(dir, withTests)
+	groups, nested, err := directoryPackages(dir, withTests)
+	if err == nil && len(nested) != 0 && outsideProjects(dir) {
+		for _, project := range nested {
+			label, err := projectLabel(project)
+			if err != nil {
+				return nil, err
+			}
+			own, _, err := directoryPackages(project, withTests)
+			if err != nil {
+				return nil, err
+			}
+			for _, group := range own {
+				group.project = label
+				groups = append(groups, group)
+			}
+		}
+		nested = nil
+	}
 	if err == nil && len(groups) == 0 {
-		return nil, fmt.Errorf("no Able source files in %s", dir)
+		return nil, fmt.Errorf("no Able source files in %s%s", dir, testcli.OtherProjects(nested))
 	}
 	return groups, err
 }

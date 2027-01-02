@@ -1,0 +1,7 @@
+fn main() -> void {
+  maybe_examples()
+  either_examples()
+  list_examples()
+  reader_writer_state_examples()
+  io_examples()
+}

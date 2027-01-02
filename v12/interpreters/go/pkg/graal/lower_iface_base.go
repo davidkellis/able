@@ -64,7 +64,7 @@ func linkInterfaceBases(filename string, module *ast.Module, ifaces map[string]*
 				return err
 			}
 			recordIfaceBase(layout.className, base.className)
-			if err := inheritMethods(filename, layout, base, at); err != nil {
+			if err := inheritMethods(filename, layout, base, at, structs, ifaces); err != nil {
 				return err
 			}
 		}
@@ -129,24 +129,12 @@ func recordIfaceBase(class, base string) {
 	ifaceBases[class] = append(ifaceBases[class], base)
 }
 
-func inheritMethods(filename string, layout, base *ifaceLayout, at ast.Node) error {
-	for _, method := range base.methods {
-		if existing := ifaceMethodNamed(layout, method.name); existing != nil {
-			if methodDesc(existing.params, existing.ret) != methodDesc(method.params, method.ret) {
-				return fmt.Errorf("%s:%d: interface %s changes method %s", filename, lineOf(at), layout.name, method.name)
-			}
-			continue
-		}
-		keepMethod(layout, method)
+func inheritMethods(filename string, layout, base *ifaceLayout, at ast.Node, structs map[string]*structLayout, ifaces map[string]*ifaceLayout) error {
+	same := func(own, inherited ifaceMethod) (bool, error) {
+		return sameSignature(own, inherited, structs, ifaces), nil
 	}
-	for _, method := range base.genericMethods {
-		if existing := genericMethodNamed(layout, method.name); existing != nil {
-			if len(existing.typeParams) != len(method.typeParams) {
-				return fmt.Errorf("%s:%d: interface %s changes method %s", filename, lineOf(at), layout.name, method.name)
-			}
-			continue
-		}
-		layout.genericMethods = append(layout.genericMethods, method)
+	if err := layout.inherit(base, same, func(method ifaceMethod) ifaceMethod { return method }); err != nil {
+		return fmt.Errorf("%s:%d: %w", filename, lineOf(at), err)
 	}
 	return nil
 }

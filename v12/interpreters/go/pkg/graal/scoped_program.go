@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
-	"os"
 
 	"able/interpreter-go/pkg/ast"
 	"able/interpreter-go/pkg/driver"
@@ -57,7 +56,7 @@ func captureScopedProgram(program *driver.Program, dynamicSource ...bool) error 
 		}
 		record := scopedModuleSource{Name: module.Package}
 		for _, file := range module.SourceFiles {
-			body, err := os.ReadFile(file.Path)
+			body, err := readSource(file.Path)
 			if err != nil {
 				return err
 			}

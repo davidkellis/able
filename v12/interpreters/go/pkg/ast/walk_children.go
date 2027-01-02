@@ -81,9 +81,22 @@ func (w *walker) children(node Node) bool {
 		if n.Parameter != nil {
 			w.node(n.Parameter)
 		}
+		if n.KindField != nil {
+			w.node(n.KindField)
+		}
 		for i0 := range n.FieldBounds {
 			if n.FieldBounds[i0] != nil {
 				w.node(n.FieldBounds[i0])
+			}
+		}
+		for i0 := range n.SingleBounds {
+			if n.SingleBounds[i0] != nil {
+				w.node(n.SingleBounds[i0])
+			}
+		}
+		for i0 := range n.EmptyBounds {
+			if n.EmptyBounds[i0] != nil {
+				w.node(n.EmptyBounds[i0])
 			}
 		}
 		for i0 := range n.Definitions {
@@ -332,6 +345,19 @@ func (w *walker) children(node Node) bool {
 				w.node(n.DerivedBounds[i0])
 			}
 		}
+		for i0 := range n.DerivedSingle {
+			if n.DerivedSingle[i0].Type != nil {
+				w.node(n.DerivedSingle[i0].Type)
+			}
+		}
+		if n.KindField != nil {
+			w.node(n.KindField)
+		}
+		for i0 := range n.MemberNames {
+			if n.MemberNames[i0].Type != nil {
+				w.node(n.MemberNames[i0].Type)
+			}
+		}
 	case *ImplicitMemberExpression:
 		if n.Member != nil {
 			w.node(n.Member)
@@ -472,6 +498,9 @@ func (w *walker) children(node Node) bool {
 		}
 		if n.Body != nil {
 			w.node(n.Body)
+		}
+		if n.Each != nil {
+			w.node(n.Each)
 		}
 	case *MatchExpression:
 		if n.Subject != nil {

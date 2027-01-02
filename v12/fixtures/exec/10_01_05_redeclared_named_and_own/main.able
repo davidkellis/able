@@ -1,0 +1,35 @@
+import able.std
+interface Base for Self { fn what(self: Self) -> String { "base" } }
+interface Derived for Self : Base { fn what(self: Self) -> i32 }
+struct S {}
+struct T1 {}
+struct M {}
+methods M { fn what(self: Self) -> bool { true } }
+impl Base for S { fn what(self: Self) -> String { "S as base" } }
+impl Derived for S { fn what(self: Self) -> i32 { 9 } }
+impl Derived for M { fn what(self: Self) -> i32 { 8 } }
+Loud = impl Derived for T1 { fn what(self: Self) -> i32 { 100 } }
+impl Derived for T1 { fn what(self: Self) -> i32 { 10 } }
+fn through(x: T) -> String where T: Base { x.what() }
+fn down(x: T) -> i32 where T: Derived { x.what() }
+fn chain(x: T) -> String where T: Derived { `${x.what()} ${through(x)}` }
+impl Base for Array T where T: Base { fn what(self: Self) -> String { self.map { x => x.what() }.join("+") } }
+interface E1 for Self : Base {}
+interface F1 for Self : E1 + Derived {}
+struct Q {}
+impl F1 for Q { fn what(self: Self) -> i32 { 77 } }
+fn main() -> void {
+  n: i32 := S {}.what(); print(n)
+  b: bool := M {}.what(); print(b)
+  m: i32 := down(M {}); print(m); print(through(M {}))
+  d: Derived := M {}
+  k: i32 := d.what(); print(k)
+  print(Loud.what(T1 {})); print(down(T1 {}) using Loud); print(chain(T1 {}) using Loud); print(chain(T1 {}))
+  print([S {}, S {}].what())
+  q: F1 := Q {}
+  j: i32 := q.what(); print(j); i: i32 := Q {}.what(); print(i); print(through(q)); print(through(Q {}))
+  f: F1 -> i32 := { v => v.what() }
+  print(f(q))
+  g: (Base -> String) := Base.what
+  print(g(q))
+}

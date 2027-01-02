@@ -12,10 +12,22 @@
       "true",
       "true false",
       "true false",
-      "line 2: impl PartialEq nil for Pot is not allowed: `== nil` is true exactly for nil, and no type decides it; write a method such as `is_empty()`",
+      "lab:2:1 impl PartialEq nil for Pot is not allowed: `== nil` is true exactly for nil, and no type decides it; write a method such as `is_empty()`",
       "[[false, true, false, true], [true, false, true, false], [false, true, false, true]]",
       "[false, true, false, true]"
     ],
-    "exit": 0
+    "exit": 0,
+    "warnings": [
+      "warning: v12/fixtures/exec/14_01_05_nil_check/main.able:15:12 '== nil' is always false here: a value of type i32 is never nil",
+      "warning: v12/fixtures/exec/14_01_05_nil_check/main.able:15:24 '!= nil' is always true here: a value of type i32 is never nil",
+      "warning: v12/fixtures/exec/14_01_05_nil_check/main.able:15:36 '== nil' is always false here: a value of type i32 is never nil",
+      "warning: v12/fixtures/exec/14_01_05_nil_check/main.able:15:48 '!= nil' is always true here: a value of type i32 is never nil",
+      "warning: v12/fixtures/exec/14_01_05_nil_check/main.able:16:9 '== nil' is always false here: a value of type Box is never nil",
+      "warning: v12/fixtures/exec/14_01_05_nil_check/main.able:17:9 '== nil' is always false here: a value of type Anything is never nil",
+      "warning: v12/fixtures/exec/14_01_05_nil_check/main.able:19:9 '== nil' is always false here: a value of type Shape is never nil",
+      "warning: v12/fixtures/exec/14_01_05_nil_check/main.able:20:9 '== nil' is always false here: a value of type !i32 is never nil; handle the error first: `failing(...)!` passes it on, `failing(...) or { ... }` gives a value in its place, `match` tells the cases apart",
+      "warning: v12/fixtures/exec/14_01_05_nil_check/main.able:21:9 '== nil' is always false here: a value of type void is never nil",
+      "warning: v12/fixtures/exec/14_01_05_nil_check/main.able:22:9 '!= nil' is always true here: a value of type Array i32 is never nil"
+    ]
   }
 }

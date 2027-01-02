@@ -1,0 +1,10 @@
+{
+  "description": "An implementation for every type T in a program that makes packages at run time; JSON of a union there",
+  "expect": {
+    "stdout": [
+      "any a bool any",
+      "{\"Circle\":{\"r\":8}}"
+    ],
+    "exit": 0
+  }
+}

@@ -1,0 +1,77 @@
+package main
+import able.std
+import able.core.interfaces.{Add, Index, IndexMut}
+
+## `x OP= e` runs in the order of `x = x OP e` (spec 5.3.1).
+
+log := ""
+total := 1
+fn note(s: String) -> void { log = `${log}${s} ` }
+fn take() -> String { s := log; log = ""; s }
+
+struct Box { n: i32, words: String }
+struct Money { cents: i32 }
+impl Add Money Money for Money {
+  fn add(self: Self, rhs: Money) -> Money { note("add"); Money { cents: self.cents + rhs.cents } }
+}
+struct Shelf { item: i32 }
+impl Index i32 i32 for Shelf {
+  fn get(self: Self, key: i32) -> !i32 {
+    note("get")
+    if key < 0 { return IndexError { index: key as i64, length: 1_i64 } }
+    self.item
+  }
+}
+impl IndexMut i32 i32 for Shelf {
+  fn set(self: Self, key: i32, value: i32) -> !void { note("set"); self.item = value }
+}
+
+fn bump() -> i32 { total = 10; 5 }
+fn chosen(b: Box) -> Box { note("receiver"); b }
+fn place(i: i32) -> i32 { note("key"); i }
+
+fn sum_of(xs: Array i32) -> i32 { sum := 0; for x in xs { sum += x }; sum }
+fn grow(x: i32, f: () -> i32) -> i32 { x += f(); x }
+
+fn main() -> void {
+  x := 1
+  f := { => x = 10; 5 }
+  x += f(); print(x)
+  x = 1
+  x -= f(); print(x)
+  x = 2
+  x *= do { x = 7; 3 }; print(x)
+  s := "a"
+  g := { => s = "z"; "b" }
+  s += g(); print(s)
+  total += bump(); print(total)
+
+  b := Box { n: 1, words: "x" }
+  h := { => note("operand"); b.n = 10; 5 }
+  chosen(b).n += h(); print(`${b.n} ${take()}`)
+  c := b
+  change := { => b = Box { n: 100, words: "new" }; 1 }
+  b.n += change(); print(`${b.n} ${c.n}`)
+
+  xs := [1, 2]
+  k := { => note("operand"); xs[0] = 10; 5 }
+  xs[place(0)] += k(); print(`${xs} ${take()}`)
+  ok := (xs[place(9)] += k()) or { e => print(e.message()); 0 }
+  print(`${xs} ${take()} ${ok}`)
+  i := 0
+  xs[i] += do { i = 1; 4 }; print(`${xs} ${i}`)
+  lots := [2_000_000_000]
+  (lots[5] += lots[0]!! + lots[0]!!) or { e => print(e.message()); 0 }
+
+  shelf := Shelf { item: 1 }
+  put := { => note("operand"); shelf.item = 10; 5 }
+  shelf[place(0)] += put(); print(`${shelf.item} ${take()}`)
+  (shelf[place(-1)] += put()) or { _ => 0 }; print(`${shelf.item} ${take()}`)
+  m := Money { cents: 1 }
+  pay := { => note("operand"); m = Money { cents: 50 }; Money { cents: 2 } }
+  m += pay(); print(`${m.cents} ${take()}`)
+  ages := #{ "Ann": 1 }
+  older := { => ages["Ann"] = 30; 1 }
+  ages["Ann"] += older(); print(ages["Ann"]!!)
+  print(`${sum_of([1, 2, 3])} ${grow(1, { => 4 })}`)
+}

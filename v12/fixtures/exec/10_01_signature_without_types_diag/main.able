@@ -1,5 +1,5 @@
-## An interface method without a return type returns void, and its `self` needs
-## a type as any parameter does (spec 10.1).
+## An interface method without a return type returns void; its `self` needs no
+## type (spec 9.2, 10.1).
 
 interface Even for T { fn even(self: Self) }
 interface Odd for T { fn odd(self) -> bool }

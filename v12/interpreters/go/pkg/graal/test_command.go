@@ -34,12 +34,12 @@ func RunTests(name, java string, env, args []string) int {
 	if err != nil {
 		return testCommandError(err)
 	}
-	files, err := testcli.CollectFiles(targets)
+	files, projects, err := testcli.CollectFiles(targets)
 	if err != nil {
 		return testCommandError(err)
 	}
 	if len(files) == 0 {
-		return reportNoTests(config)
+		return reportNoTests(config, projects...)
 	}
 	files, config.Filters, err = testcli.SelectFiles(files, config.Filters)
 	if err != nil {
@@ -112,14 +112,14 @@ func RunTests(name, java string, env, args []string) int {
 
 // reportNoTests answers a run without test files as the runner answers one
 // whose files hold no selected test.
-func reportNoTests(config testcli.Config) int {
+func reportNoTests(config testcli.Config, projects ...string) int {
 	switch {
 	case config.ListOnly && config.ReporterFormat == testcli.ReporterJSON:
 		fmt.Println("[]")
 	case !config.ListOnly && config.ReporterFormat == testcli.ReporterTap:
 		fmt.Println("TAP version 13\n1..0 # SKIP no tests to run")
 	}
-	message, status := config.NoTests(false)
+	message, status := config.NoTests(false, projects...)
 	fmt.Fprintln(os.Stderr, message)
 	return status
 }

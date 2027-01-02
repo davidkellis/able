@@ -1,0 +1,29 @@
+## other parameters, generic interfaces, generic methods
+import able.std
+interface Store K for Self {
+  fn put(self: Self, key: K) -> String { `put ${key}` } 
+  fn each_key(self: Self, f: K -> U) -> Array U
+}
+interface Log K for Self : Store K {
+  fn put(self: Self, key: K, note: String) -> String { `log ${key} ${note}` }
+  fn each_key(self: Self, f: K -> U) -> ?U { nil }
+}
+struct Keys T { items: Array T }
+impl Store T for Keys T where T: Display { fn each_key(self: Self, f: T -> U) -> Array U { self.items.map(f) } }
+impl Log T for Keys T where T: Display { fn each_key(self: Self, f: T -> U) -> ?U { self.items.first() match { case nil => nil, case x: T => f(x) } } }
+fn stored(s: S, key: K) -> String where S: Store K, K: Display { s.put(key) }
+fn logged(s: S, key: K) -> String where S: Log K, K: Display { s.put(key, "n") }
+fn mapped(s: Store i32) -> Array i32 { s.each_key { k => k + 1 } }
+fn mapped2(s: S) -> Array i32 where S: Store i32 { s.each_key { k => k + 1 } }
+fn first(s: Log i32) -> ?i32 { s.each_key { k => k + 1 } }
+fn first2(s: S) -> ?i32 where S: Log i32 { s.each_key { k => k + 1 } }
+fn main() -> void {
+  k := Keys { items: [1, 2] }
+  print(k.put(3, "x")); print(stored(k, 4)); print(logged(k, 4))
+  print(k.each_key { x => x * 10 })
+  print(mapped(k)); print(mapped2(k)); print(first(k)); print(first2(k))
+  l: Log i32 := k
+  print(l.put(1, "y")); print(l.each_key { x => x }); print(mapped(l)); print(mapped2(l)); print(first(l)); print(first2(l)); print(stored(l, 5))
+  s: Store i32 := l
+  print(s.put(1)); print(s.each_key { x => x + 5 })
+}

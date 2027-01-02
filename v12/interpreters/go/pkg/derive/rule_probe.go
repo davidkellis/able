@@ -9,7 +9,7 @@ import (
 
 // RuleProbe writes a package that derives with every rule of a module for a
 // struct with one field of an unknown type, which has only what the rule asks
-// of its fields. Checking it checks the rules where they stand: the code keeps
+// of its fields, or for a union of such a type and a struct without fields. Checking it checks the rules where they stand: the code keeps
 // their positions. owner is the module's package. The result is nil for a
 // module without rules.
 func RuleProbe(owner string, module *ast.Module, packages map[string]*ast.Module, origins map[ast.Node]string) (*ast.Module, map[ast.Node]string, ast.Node, error) {
@@ -20,6 +20,7 @@ func RuleProbe(owner string, module *ast.Module, packages map[string]*ast.Module
 	probe := ast.NewModule(nil, nil, nil)
 	probeOrigins := map[ast.Node]string{}
 	set := newPackageSet(probe, packages)
+	set.probing = true
 	set.owners = map[ast.Statement]string{}
 	for _, statement := range module.Body {
 		set.owners[statement] = owner
@@ -39,7 +40,15 @@ func RuleProbe(owner string, module *ast.Module, packages map[string]*ast.Module
 		}
 		name := fmt.Sprintf("%s%s%d", rule.Parameter.Name, ruleMark, index+1)
 		field := "Field" + ruleMark
-		decl := ast.NewStructDefinition(ast.ID(name), []*ast.StructFieldDefinition{ast.NewStructFieldDefinition(ast.Ty(field), ast.ID("value"))}, ast.StructKindNamed, []*ast.GenericParameter{ast.GenericParam(field)}, nil, false)
+		held := ast.NewStructFieldDefinition(ast.Ty(field), ast.ID("value"))
+		var decl ast.Statement = ast.NewStructDefinition(ast.ID(name), []*ast.StructFieldDefinition{held}, ast.StructKindNamed, []*ast.GenericParameter{ast.GenericParam(field)}, nil, false)
+		if rule.IsUnion {
+			empty := ast.NewStructDefinition(ast.ID("Empty"+name), nil, ast.StructKindSingleton, nil, nil, false)
+			ast.SetSpan(empty, rule.Span())
+			probeOrigins[empty] = origins[rule]
+			probe.Body = append(probe.Body, empty)
+			decl = ast.NewUnionDefinition(ast.ID(name), []ast.TypeExpression{ast.Ty(empty.ID.Name), ast.Ty(field)}, []*ast.GenericParameter{ast.GenericParam(field)}, nil, false)
+		}
 		ast.SetSpan(decl, rule.Span())
 		local, _ := set.localName(owner, module, iface.ID.Name)
 		impl := ast.NewImplementationDefinition(ast.ID(local), ast.Gen(ast.Ty(name), ast.Ty(field)), nil, nil, []*ast.GenericParameter{ast.GenericParam(field)}, nil, nil, false)
@@ -47,6 +56,9 @@ func RuleProbe(owner string, module *ast.Module, packages map[string]*ast.Module
 			parameter, _ := namedType(arg)
 			impl.GenericParams = append(impl.GenericParams, ast.GenericParam(parameter+ruleMark))
 			impl.InterfaceArgs = append(impl.InterfaceArgs, ast.Ty(parameter+ruleMark))
+		}
+		if rule.KindField != nil {
+			impl.KindField = ast.Str(rule.KindField.Name)
 		}
 		impl.Derived = true
 		ast.SetSpan(impl, rule.Span())

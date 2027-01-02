@@ -19,12 +19,19 @@ import (
 // OpenArrays, which boxes elements read and unboxes and checks elements
 // written (open_array_view.go).
 
-const openArraysClass = "able/prog/OpenArrays"
+const (
+	openArraysClass = "able/prog/OpenArrays"
+	arrayViewClass  = "able/prog/ArrayView" // what Array_FieldValue knows of it
+)
 
 // openArraysNeeded records that a projector calls OpenArrays, so the package
 // emits the class and the view-forwarding Array_FieldValue methods once every
 // array type is known.
 var openArraysNeeded bool
+
+// openArraysShared is set for a program that can load code. Array_FieldValue
+// then always forwards, so that it is the same class in every unit.
+var openArraysShared bool
 
 func openArrayTarget(target valType) bool {
 	return target.kind == kindArray && target.elem != nil && target.elem.kind == kindFieldValue
@@ -131,7 +138,12 @@ func (g *gen) emitOpenArraysClass(arrays map[string]valType) ([]byte, error) {
 		}
 		methods = append(methods, forward)
 	}
-	return (&classImage{name: openArraysClass, super: "java/lang/Object", access: 0x0031,
+	instances, err := emitOpenArraysInstance(pool, openClass)
+	if err != nil {
+		return nil, err
+	}
+	methods = append(methods, instances...)
+	return (&classImage{name: openArraysClass, super: arrayViewClass, access: 0x0031,
 		pool: pool, methods: methods}).bytes(), nil
 }
 
@@ -165,11 +177,54 @@ func emitOpenArrayView(a *assembler, openClass string, loadBacking func()) {
 	a.iconst(0)
 	a.invoke(0xb7, openClass, "<init>", "(I)V", true)
 	a.dup()
+	a.newObject(openArraysClass)
+	a.dup()
 	loadBacking()
-	a.putfield(openClass, "view", "Ljava/lang/Object;")
+	a.invoke(0xb7, openArraysClass, "<init>", "(Ljava/lang/Object;)V", true)
+	a.putfield(openClass, "view", "L"+arrayViewClass+";")
 }
 
-// emitOpenArraysSnapshot writes snapshot(view): a new Array_FieldValue of
+// emitOpenArraysInstance writes what makes OpenArrays an ArrayView: its
+// constructor, and for each forwarder a method on the array it holds.
+func emitOpenArraysInstance(pool *constPool, openClass string) ([]methodInfo, error) {
+	a := newAssembler(pool)
+	a.noteLocal(0, vinfo{kind: vtObject, class: openArraysClass})
+	a.noteLocal(1, vinfo{kind: vtObject, class: "java/lang/Object"})
+	a.aload(0)
+	a.aload(1)
+	a.invoke(0xb7, arrayViewClass, "<init>", "(Ljava/lang/Object;)V", true)
+	a.retV()
+	init, err := a.finish(0x0001, "<init>", "(Ljava/lang/Object;)V")
+	if err != nil {
+		return nil, err
+	}
+	methods := []methodInfo{init}
+	for _, method := range append(openArrayMethods[:len(openArrayMethods):len(openArrayMethods)], openArraySnapshot) {
+		a := newAssembler(pool)
+		a.noteLocal(0, vinfo{kind: vtObject, class: openArraysClass})
+		method.noteParams(a, 1, fieldValueType(), "java/lang/Object")
+		a.aload(0)
+		a.getfield(arrayViewClass, "array", "Ljava/lang/Object;")
+		slot := 1
+		for _, param := range method.params {
+			param.load(a, slot)
+			if param == openSelf {
+				a.checkcast(openClass)
+			}
+			slot += param.slots()
+		}
+		a.invoke(0xb8, openArraysClass, method.name, method.forwardDescriptor(openClass), false)
+		method.ret.emitReturn(a)
+		instance, err := a.finish(0x0001, method.name, method.viewDescriptor())
+		if err != nil {
+			return nil, err
+		}
+		methods = append(methods, instance)
+	}
+	return methods, nil
+}
+
+// emitOpenArraysSnapshot writes $snapshot(view): a new Array_FieldValue of
 // the view's elements, boxed.
 func emitOpenArraysSnapshot(pool *constPool, _ []string, openClass string) (methodInfo, error) {
 	a := newAssembler(pool)
@@ -202,7 +257,7 @@ func emitOpenArraysSnapshot(pool *constPool, _ []string, openClass string) (meth
 	a.label("done")
 	a.aload(2)
 	a.areturn()
-	return a.finish(0x0009, "snapshot", "(Ljava/lang/Object;)L"+openClass+";")
+	return a.finish(0x0009, openArraySnapshot.name, openArraySnapshot.forwardDescriptor(openClass))
 }
 
 // emitOpenArraysPushAll writes push_all(view, other): each element of other

@@ -42,7 +42,7 @@ func (g *gen) lambdaBodyResult(lambda *ast.LambdaExpression, typ valType) (valTy
 	definition := &ast.FunctionDefinition{ID: ast.ID("lambda argument"), Params: lambda.Params,
 		ReturnType: lambda.ReturnType, Body: block}
 	function := &fnSig{name: "lambda argument", fn: definition, params: shape.params, ret: shape.ret,
-		self: g.fn.self, subst: g.subst, home: g.fn.home, defaultIface: g.fn.defaultIface,
+		self: g.fn.self, subst: g.subst, home: g.fn.home, defaultIface: g.fn.defaultIface, defaultOwner: g.fn.defaultOwner,
 		dynImports: g.capturedDynImports(), lexicalReturns: g.localReturnContext()}
 	for _, name := range lambdaFree(lambda) {
 		if bound, found := g.lookupBinding(name); found {

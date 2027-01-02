@@ -66,6 +66,12 @@ func appendKernelArrayABI(classes map[string][]byte, arrays map[string]valType) 
 			ordered = append(ordered, name)
 		}
 	}
+	if arrays[arrayClassName(fieldValueType())].kind == kindFieldValue {
+		// The class that makes nil an element of an array of anything.
+		if packer := (&gen{structs: allStructs}).semanticPackerClass(nilType()); classes[packer+".class"] != nil {
+			ordered = append(ordered, packer)
+		}
+	}
 	for name, layout := range allUnions {
 		if _, emitted := classes[name+".class"]; emitted && kernelUnion(layout) {
 			ordered = append(ordered, name)
@@ -93,6 +99,8 @@ func kernelArrayElement(elem valType) bool {
 		return elem.elem != nil && kernelArrayElement(*elem.elem)
 	case kindUnion:
 		return kernelUnion(unionValueLayout(elem))
+	case kindFieldValue:
+		return true // anything
 	default:
 		return false
 	}

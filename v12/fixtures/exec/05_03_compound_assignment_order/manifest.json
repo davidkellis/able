@@ -1,0 +1,25 @@
+{
+  "description": "x OP= e runs in the order of x = x OP e: target parts, old value, e, operator, store; for names, captured and package variables, fields, arrays, maps and types of one's own.",
+  "expect": {
+    "stdout": [
+      "6",
+      "-4",
+      "6",
+      "ab",
+      "6",
+      "6 receiver operand ",
+      "100 7",
+      "[6, 2] key operand ",
+      "index 9 out of bounds for length 2",
+      "[6, 2] key  0",
+      "[10, 2] 1",
+      "index 5 out of bounds for length 1",
+      "6 key get operand set ",
+      "6 key get ",
+      "3 operand add ",
+      "2",
+      "6 5"
+    ],
+    "exit": 0
+  }
+}

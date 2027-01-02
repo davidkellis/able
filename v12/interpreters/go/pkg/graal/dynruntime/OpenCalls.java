@@ -48,7 +48,8 @@ public final class OpenCalls {
         return new Site(type,owner,DynReferences.openRequest(type.parameterCount()-1),false).dynamicInvoker();
     }
 
-    private static final class Site extends MutableCallSite {
+    private static final class Site extends MutableCallSite implements CallCaches.Cache {
+        final CallCaches.Met met = new CallCaches.Met();
         final MethodHandle fallback;
         final int arity;
         final Class<?> caller;
@@ -63,18 +64,25 @@ public final class OpenCalls {
             fallback = LINK.bindTo(this).asCollector(FieldValue[].class, arity).asType(type);
             setTarget(fallback);
         }
+        public CallCaches.Met met() { return met; }
+        public synchronized void forget() {
+            depth = 0;
+            setTarget(fallback);
+            MutableCallSite.syncAll(new MutableCallSite[]{this});
+        }
         /** Calls of the methods that this site found. */
         synchronized MethodHandle own() {
             if (methods == null) methods = new Site(type(),caller,request == null ? DynReferences.openRequest(arity) : request,explicit).dynamicInvoker();
             return methods;
         }
-        synchronized void publish(Object key, MethodHandle target) {
+        synchronized void publish(FieldValue callee, Object key, MethodHandle target) {
             MethodHandle previous = getTarget();
             if (depth == CACHE_LIMIT) { previous = fallback; depth = 0; }
             MethodHandle test = MATCH.bindTo(key);
             setTarget(MethodHandles.guardWithTest(test, target,previous));
             depth++;
             MutableCallSite.syncAll(new MutableCallSite[]{this});
+            CallCaches.note(this,DynReferences.classes(callee));
         }
     }
 
@@ -99,21 +107,21 @@ public final class OpenCalls {
             throw new KernelFailure("CallError", "runtime callable is not generic");
         Object key = DynReferences.callKey(callee);
         MethodHandle target = polymorphic ? PolyCalls.target(site.caller,site.type(),site.request,false,callee,
-                next -> site.publish(key,next))
+                next -> site.publish(callee,key,next))
             : reference ? DynReferences.targetForValue(site.caller,site.type(),site.request,site.explicit,false,callee)
             : view == null ? null : view.callTarget(site.arity);
         if (target == null) {
             // A value that is no function is called through its method `apply`.
             FieldValue method = callee.value == null ? null : applyOf(callee);
             if (method != null) {
-                site.publish(key,MethodHandles.filterArguments(site.own(),0,APPLY));
+                site.publish(callee,key,MethodHandles.filterArguments(site.own(),0,APPLY));
                 return (FieldValue)site.own().asSpreader(FieldValue[].class,site.arity).invokeExact(method,arguments);
             }
             throw new KernelFailure("CallError", FieldValue.mismatch(callee.value == null ? "nil is not callable" : "runtime value has no applicable callable signature", callee, null));
         }
         if (!target.type().equals(site.type()))
             throw new KernelFailure("CallError", "invalid producer callable target");
-        site.publish(key,target);
+        site.publish(callee,key,target);
         return (FieldValue)target.asSpreader(FieldValue[].class,site.arity).invokeExact(callee,arguments);
     }
 

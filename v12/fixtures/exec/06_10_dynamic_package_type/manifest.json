@@ -3,8 +3,8 @@
   "expect": {
     "stdout": [
       "value 42",
-      "error line 1: unknown function missing",
-      "line 3: unknown function missing"
+      "error lib:1:1 unknown function missing",
+      "lib:3:3 unknown function missing"
     ]
   }
 }

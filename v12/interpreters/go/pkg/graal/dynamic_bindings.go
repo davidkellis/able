@@ -66,11 +66,22 @@ func (g *gen) dynFunctionBinding(callee ast.Expression) (dynBinding, bool) {
 	return dynBinding{}, false
 }
 
+// retainedFunctionPackage says where a unit finds a function of its package
+// that stays in an earlier unit. A public one is called as from another
+// package, which can also compile it for new types; a private one is found
+// only among the package's own functions.
+func retainedFunctionPackage(name string) string {
+	if compilingUnit == nil || compilingUnit.Package == "" || slices.Contains(compilingUnit.Private, name) {
+		return dynamicLocalPackage
+	}
+	return compilingUnit.Package
+}
+
 func (g *gen) bindModuleDynImports() error {
 	if activeGlobals != nil {
 		for _, name := range activeGlobals.evalBindings {
 			if g.fns[name] == nil && g.generics[name] == nil {
-				g.dynNames[name] = dynBinding{pkg: dynamicLocalPackage, method: name}
+				g.dynNames[name] = dynBinding{pkg: retainedFunctionPackage(name), method: name}
 			}
 		}
 	}

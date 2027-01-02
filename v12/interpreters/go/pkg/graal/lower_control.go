@@ -508,7 +508,7 @@ func (g *gen) fail(node ast.Node, format string, args ...any) error {
 		err = fmt.Errorf(format, args...) // placeFailure knows where
 	}
 	if err == nil {
-		err = fmt.Errorf("%s:%d: "+format, append([]any{g.file, lineOf(node)}, args...)...)
+		err = fmt.Errorf("%s:%d: "+format, append([]any{g.failureFile(node), lineOf(node)}, args...)...)
 	}
 	if key, dynamic := g.evaluationKey(node); dynamic {
 		return &evaluationFailure{key: key, message: fmt.Sprintf(format, args...), located: err.Error()}

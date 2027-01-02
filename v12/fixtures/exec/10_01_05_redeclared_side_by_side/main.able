@@ -1,0 +1,11 @@
+interface Base for Self { fn what(self: Self) -> String { "base" } }
+interface D1 for Self : Base { fn what(self: Self) -> i32 { 1 } }
+interface D2 for Self : Base { fn what(self: Self) -> bool { true } }
+struct S {}
+impl Base for S { fn what(self: Self) -> String { "S" } }
+impl D1 for S {}
+impl D2 for S {}
+fn base(x: T) -> String where T: Base { x.what() }
+fn one(x: T) -> i32 where T: D1 { x.what() }
+fn two(x: T) -> bool where T: D2 { x.what() }
+fn main() -> void { print(base(S {})); print(one(S {})); print(two(S {})); b: Base := S {}; print(b.what()) }

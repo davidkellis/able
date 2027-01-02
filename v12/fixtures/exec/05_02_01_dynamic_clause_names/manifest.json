@@ -1,0 +1,13 @@
+{
+  "description": "The rule for capitalized names in clauses, in code compiled at run time",
+  "expect": {
+    "stdout": [
+      "signs:4:52 `Gren` names no type here; did you mean `Green`? A variable starts with a small letter",
+      "signs:5:52 `First` names no type here; to compare with the value First write `case x if x == First`. A variable starts with a small letter",
+      "go",
+      "3",
+      "stop"
+    ],
+    "exit": 0
+  }
+}

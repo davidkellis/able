@@ -29,6 +29,7 @@ namespace able.net {
             }, Stack);
             thread.Start();
             thread.Join();
+            TaskFailures.end();
             able.prog.Console.flush();
             return code & 255;
         }
@@ -46,30 +47,36 @@ namespace able.prog {
             Console.flush();
             var output = System.Console.Error;
             object value = (error as Raised)?.value;
-            string message = error switch {
-                DivideByZeroException => "division by zero",
-                OverflowException => "integer overflow",
-                _ => (value as Error)?.message().ToString(),
-            };
+            string message = Diagnostics.message(error);
             if (message == null) { output.WriteLine(error); return 1; }
             bool first = true;
             foreach (string position in Trace.positions(error)) {
                 output.WriteLine(first ? "runtime: " + position + " " + message : "note: " + position + " called from here");
-                if (first) causes(value as Error);
+                if (first) printCauses(value as Error);
                 first = false;
             }
-            if (first) { output.WriteLine("runtime: " + message); causes(value as Error); }
+            if (first) { output.WriteLine("runtime: " + message); printCauses(value as Error); }
             return value == null ? 1 : Launch.exitStatus(value);
         }
 
-        /** Prints what caused an error, the cause of that, and so on (spec 15.3). */
-        static void causes(Error error) {
+        /** What an error of Able says, or null for another. */
+        internal static string message(Exception error) => error switch {
+            DivideByZeroException => "division by zero",
+            OverflowException => "integer overflow",
+            _ => ((error as Raised)?.value as Error)?.message().ToString(),
+        };
+
+        static void printCauses(Error error) {
+            foreach (string cause in causes(error)) System.Console.Error.WriteLine("caused by: " + cause);
+        }
+        /** What caused an error, the cause of that, and so on (spec 15.3). */
+        internal static IEnumerable<string> causes(Error error) {
             var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
             while (error != null && seen.Add(error)) {
                 var cause = error.cause();
-                if (!cause.ok) return;
+                if (!cause.ok) yield break;
                 error = cause.value;
-                if (error != null && !seen.Contains(error)) System.Console.Error.WriteLine("caused by: " + error.message());
+                if (error != null && !seen.Contains(error)) yield return error.message().ToString();
             }
         }
 
@@ -86,7 +93,7 @@ namespace able.prog {
                 case Error error:
                     Console.flush();
                     System.Console.Error.WriteLine(error.message());
-                    causes(error);
+                    printCauses(error);
                     mainExitCode = Launch.exitStatus(error);
                     break;
             }

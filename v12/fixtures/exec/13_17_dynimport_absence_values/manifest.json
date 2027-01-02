@@ -21,6 +21,10 @@
       "zero true false"
     ],
     "stderr": [],
-    "exit": 0
+    "exit": 0,
+    "warnings": [
+      "warning: v12/fixtures/exec/13_17_dynimport_absence_values/main.able:17:29 '== nil' is always false here: a value of type void is never nil",
+      "warning: v12/fixtures/exec/13_17_dynimport_absence_values/main.able:17:39 '== nil' is always false here: a value of type void is never nil"
+    ]
   }
 }

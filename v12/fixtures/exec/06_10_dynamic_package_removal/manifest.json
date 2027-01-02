@@ -1,0 +1,36 @@
+{
+  "description": "remove() of a package made at run time: its name is free, what is in use goes on, the program's own packages stay",
+  "expect": {
+    "stdout": [
+      "call: 7",
+      "generic call: x",
+      "next: 6",
+      "-- removed",
+      "package: error: dyn.package: package 'plugins.dragon' not found",
+      "below: error: dyn.package: package 'plugins.dragon.tools' not found",
+      "call: raised: dynimport plugins.dragon.f is not defined",
+      "generic call: raised: dynimport plugins.dragon.same is not defined",
+      "def: error: the package plugins.dragon was removed",
+      "eval: error: the package plugins.dragon was removed",
+      "-- what is in use goes on",
+      "held function: 8",
+      "next: 7",
+      "method: 8",
+      "text: num 4",
+      "interface: 34",
+      "interface again: 54",
+      "union method: 99",
+      "-- a new package of the name",
+      "old variable: error: Undefined variable 'total'",
+      "call: 101",
+      "generic call: raised: dynimport plugins.dragon.same is not defined",
+      "old package: error: the package plugins.dragon was removed",
+      "held function: 29",
+      "method: 8",
+      "-- part of the program",
+      "own: raised: the package removal.api is part of the program and cannot be removed; what was defined in it at run time stays too",
+      "extra: 3"
+    ],
+    "exit": 0
+  }
+}

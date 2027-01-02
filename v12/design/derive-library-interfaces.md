@@ -62,6 +62,7 @@ derive rule FromJson for struct T {
   code that runs in the compiler.
 - An error names the field, as today: `cannot derive ToJson for User: field
   'socket' of type Socket does not implement ToJson`.
+- (Since 2027-01-01 unions have rules of their own, §10.2.7.)
 - Unions stay out at first: how JSON should mark the member (`"type": ...`) is
   a decision of its own.
 

@@ -60,14 +60,18 @@ func (p *callbackInputProbe) forwardedImplementationInputs(g *gen, member *ast.M
 			}
 		}
 	} else if layout := implementationOwnerLayout(selection.target, selection.dictionary, g.structs); layout != nil {
+		selected := name.Name
+		if selection.want != nil {
+			selected = methodSeenAs(selection.dictionary, selection.want, name.Name)
+		}
 		for _, method := range layout.genericImpls {
-			if method.via == selection.dictionary && method.method.name == name.Name &&
+			if method.via == selection.dictionary && method.method.name == selected &&
 				!p.forwardedQualifiedTemplate(g, &constraints, method.method, selection.target, call, index) {
 				return nil, true, false
 			}
 		}
 		for _, method := range layout.methodImpls {
-			if method.iface != selection.dictionary || method.method.name != name.Name || method.method.specialization != "" {
+			if method.iface != selection.dictionary || method.method.name != selected || method.method.specialization != "" {
 				continue
 			}
 			if !constraints.forwarded(g.closedForwardInputs(g.namedMethodAdapter(method, selection.target).params, call, index)) {

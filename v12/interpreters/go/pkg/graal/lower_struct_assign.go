@@ -351,7 +351,7 @@ func (g *gen) emitDestructureAs(expr *ast.AssignmentExpression, use destructureU
 	var staged error
 	if flow != nil {
 		staged = g.stageCondition(flow, expr, pattern.(*ast.TypedPattern), miss)
-	} else if typed, simple := pattern.(*ast.TypedPattern); simple && !compositePattern(typed.Pattern) && subject.typ.kind == kindFieldValue {
+	} else if typed, simple := pattern.(*ast.TypedPattern); simple && !compositePattern(typed.Pattern) && subject.typ.kind == kindFieldValue && !typed.Tests {
 		staged = g.stageOpenTypedAssignment(typed, subject, miss)
 		if staged == nil {
 			if stored := g.typedStorePatterns[typed]; stored != nil {

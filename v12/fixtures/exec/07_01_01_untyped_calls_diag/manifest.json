@@ -1,0 +1,24 @@
+{
+  "description": "A body that fails for the arguments of a call is reported at the call",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:12:13 typechecker: a value of type i32 can never have type String (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:13:20 typechecker: undefined identifier 'missing'",
+      "typechecker: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:16:26 typechecker: twice(true): '+' has no implementation for bool and bool",
+      "note: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:8:15 in twice, with x: bool",
+      "typechecker: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:16:46 typechecker: outer(false): '+' has no implementation for bool and bool",
+      "note: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:8:15 in twice, with x: bool",
+      "note: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:9:15 in outer, with x: bool",
+      "typechecker: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:17:39 typechecker: show(3): cannot access member 'name' on type i32",
+      "note: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:10:14 in show, with x: i32",
+      "typechecker: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:18:3 typechecker: a value of type i32 can never have type String (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:19:27 typechecker: cannot access member 'len' on type i32",
+      "typechecker: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:20:9 typechecker: P { ... }.add(1): '+' has no implementation for String and i32; write one text with the values in it: `${self.name}${n}`",
+      "note: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:14:31 in add, with n: i32",
+      "typechecker: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:21:9 typechecker: own(1): '+' has no implementation for i32 and String; write one text with the values in it: `${x}${y}`",
+      "note: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:12:29 in own, with x: i32",
+      "typechecker: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:22:45 typechecker: twice(nil): '+' has no implementation for nil and nil",
+      "note: v12/fixtures/exec/07_01_01_untyped_calls_diag/main.able:8:15 in twice, with x: nil"
+    ]
+  }
+}

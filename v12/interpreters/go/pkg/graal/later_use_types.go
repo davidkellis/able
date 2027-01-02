@@ -47,7 +47,10 @@ var checkedLaterUse struct {
 	// failures has what `!`, `!!` and `or` take for a failure in generic code
 	// (declared_failures.go); it loads with bound.
 	failures map[boundReceiverKey]failureRule
-	path     string // of the program that loadBound checks
+	// instances has the facts about functions with untyped parameters
+	// (untyped_instances.go); it loads with literals.
+	instances map[boundReceiverKey][]*untypedInstance
+	path      string // of the program that loadBound checks
 	// library answers for the files of the library packages where the whole
 	// program is not checked yet (library_facts.go).
 	library *libraryFacts
@@ -67,6 +70,7 @@ func useCheckedLaterUse(result typechecker.CheckResult) func() {
 	checkedLaterUse.bound, checkedLaterUse.loadBound = boundReceiverTable(result), nil
 	checkedLaterUse.literals, checkedLaterUse.loadLiterals = checkedTypeTable(result.Literals), nil
 	checkedLaterUse.returns = checkedTypeTable(result.Returns)
+	checkedLaterUse.instances = untypedInstanceTable(result)
 	checkedLaterUse.dropped = droppedAssignmentTable(result)
 	checkedLaterUse.failures = declaredFailureTable(result)
 	return func() { checkedLaterUse = previous }
@@ -87,7 +91,7 @@ func checkLaterUseOnDemand(path string, searchPaths []driver.SearchPath, runtime
 			return typechecker.CheckResult{}, err
 		}
 		defer loader.Close()
-		program, err := loader.LoadWithOptions(path, compilerLoadOptions())
+		program, err := loadProgram(loader, path, compilerLoadOptions())
 		if err != nil {
 			return typechecker.CheckResult{}, err
 		}
@@ -193,7 +197,11 @@ func (g *gen) laterUseContext(id *ast.Identifier) (valType, bool) {
 	}
 	expr, ok := checkedLaterUse.table[laterUseKeyOf(id)]
 	if !ok {
-		return valType{}, false
+		instance := g.untypedInstanceOf(g.fn)
+		if instance == nil || instance.laterUse[laterUseKeyOf(id)] == nil {
+			return valType{}, false
+		}
+		expr = instance.laterUse[laterUseKeyOf(id)]
 	}
 	typ, err := g.resolveFactType(expr)
 	if err != nil {

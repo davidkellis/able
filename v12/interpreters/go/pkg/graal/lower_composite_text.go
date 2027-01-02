@@ -34,7 +34,7 @@ func (g *gen) stringifyComposite(at ast.Node, typ valType) error {
 		sig = &fnSig{name: name, jvm: name, fn: def, params: []valType{typ}, ret: stringType(), subst: bound,
 			formatting: &formattingPlan{typ: typ, formatters: g.formatters}}
 		if g.fn != nil {
-			sig.home, sig.self, sig.defaultIface = g.fn.home, g.fn.self, g.fn.defaultIface
+			sig.home, sig.self, sig.defaultIface, sig.defaultOwner = g.fn.home, g.fn.self, g.fn.defaultIface, g.fn.defaultOwner
 		}
 		sig.desc = methodDesc(sig.params, sig.ret)
 		g.formatters[key] = sig

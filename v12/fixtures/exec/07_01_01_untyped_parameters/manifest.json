@@ -1,0 +1,30 @@
+{
+  "description": "Functions without parameter types: each call gives them, and function literals given to them get theirs",
+  "expect": {
+    "stdout": [
+      "2",
+      "5",
+      "nil",
+      "[1, 2, 3]",
+      "[b, a]",
+      "true",
+      "[2, 3]",
+      "[3, 2, 1]",
+      "4",
+      "120",
+      "2432902008176640000",
+      "false",
+      "<1>",
+      "<s>",
+      "7",
+      "7",
+      "6",
+      "6",
+      "6",
+      "3",
+      "3",
+      "xy"
+    ],
+    "exit": 0
+  }
+}

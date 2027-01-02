@@ -120,6 +120,12 @@ func SourcePackage(path string) (string, error) {
 	return FilePackage(abs, declared...)
 }
 
+// RootPackage is the name that the packages of a search path start with.
+func RootPackage(path SearchPath) (string, error) {
+	root, err := resolveSearchRoot(path)
+	return root.rootName, err
+}
+
 // SourceRoot returns the root directory of the package tree a source file
 // belongs to: that of the nearest package.yml, else the file's directory.
 func SourceRoot(path string) (string, error) {

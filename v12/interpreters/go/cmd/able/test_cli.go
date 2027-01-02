@@ -26,14 +26,27 @@ func runTest(args []string, execMode interpreterMode) int {
 		return 2
 	}
 
-	testFiles, err := collectTestFiles(targets)
+	runs, err := testRuns(targets)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "able test: %v\n", err)
+		return 2
+	}
+	if len(runs) != 0 {
+		options := config.Options
+		if locked {
+			options = append([]string{"--locked"}, options...)
+		}
+		return runTestsByProject(runs, options, execMode)
+	}
+
+	testFiles, projects, err := testclipkg.CollectFiles(targets)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "able test: %v\n", err)
 		return 2
 	}
 
 	if len(testFiles) == 0 {
-		message, status := config.NoTests(false)
+		message, status := config.NoTests(false, projects...)
 		fmt.Fprintln(os.Stderr, message)
 		return status
 	}
@@ -150,8 +163,7 @@ func parseTestArguments(args []string) (TestCliConfig, error) { return testclipk
 func resolveTestTargets(targets []string) ([]string, error) {
 	return testclipkg.ResolveTargets(targets)
 }
-func collectTestFiles(targets []string) ([]string, error) { return testclipkg.CollectFiles(targets) }
-func isTestFile(path string) bool                         { return testclipkg.IsTestFile(path) }
+func isTestFile(path string) bool { return testclipkg.IsTestFile(path) }
 func nextArg(args []string, index *int) string {
 	*index = *index + 1
 	if *index >= len(args) {

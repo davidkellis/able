@@ -1,0 +1,10 @@
+interface Left {fn name(self:Self)->String}
+interface Right {fn name(self:Self)->String}
+interface Both = Left + Right
+struct Item {}
+impl Left for Item {fn name(self:Self)->String {"left"}}
+impl Right for Item {fn name(self:Self)->String {"right"}}
+fn left(value: Left) { print(value.name()) }
+fn right(value: Right) { print(value.name()) }
+fn gen(x: T) where T: Both { print(Left.name(x)); print(Right.name(x)) }
+fn main() { gen(Item {}); b: Both := Item {}; print(Left.name(b)); print(Right.name(b)); left(b); right(b) }

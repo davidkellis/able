@@ -20,5 +20,5 @@ fn main() -> void {
   try_define("lambda", save + "fn each(f: i64 -> void) -> void { f(2) }\nfn run() -> String { each { n => save(n) }; \"ran\" }")
   try_define("task", save + "fn run() -> String { t := spawn { save(2)! }; t.value(); \"ran\" }")
   try_define("handled", save + "fn run() -> String { save(2) or { e => print(e.message()) }; save(2) or {}; do { save(2)!! } rescue { case e: Error => print(e.message()) }; save(1)!!; \"ran\" }")
-  try_define("allowed", save + "fn run() -> String { xs := [1]; xs[0] = 5; t := spawn { save(2)! }; t.value() or { e => print(e.message()) }; spawn { save(2)! }; \"ran\" }")
+  try_define("allowed", save + "fn run() -> String { xs := [1]; xs[0] = 5; t := spawn { save(2)! }; t.value() or { e => print(e.message()) }; spawn { save(1)! }; \"ran\" }")
 }

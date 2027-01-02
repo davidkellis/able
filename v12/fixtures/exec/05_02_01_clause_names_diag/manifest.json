@@ -1,0 +1,13 @@
+{
+  "description": "A name in a clause that starts with a capital letter and names no type is an error",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/05_02_01_clause_names_diag/main.able:14:44 typechecker: `Gren` names no type here; did you mean `Green`? A variable starts with a small letter",
+      "typechecker: v12/fixtures/exec/05_02_01_clause_names_diag/main.able:15:64 typechecker: `Purple` names no type here; the value is one of Red, Green, Circle. A variable starts with a small letter",
+      "typechecker: v12/fixtures/exec/05_02_01_clause_names_diag/main.able:16:59 typechecker: `RATE` names no type here; to compare with the value RATE write `case x if x == RATE`. A variable starts with a small letter",
+      "typechecker: v12/fixtures/exec/05_02_01_clause_names_diag/main.able:17:56 typechecker: `Gren` names no type here; did you mean `Green`? A variable starts with a small letter",
+      "typechecker: v12/fixtures/exec/05_02_01_clause_names_diag/main.able:18:43 typechecker: `HashMup` names no type here; did you mean `HashMap`? A variable starts with a small letter",
+      "typechecker: v12/fixtures/exec/05_02_01_clause_names_diag/main.able:19:51 typechecker: `ParseErrr` names no type here; did you mean `ParseError`? A variable starts with a small letter"
+    ]
+  }
+}

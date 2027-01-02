@@ -15,6 +15,7 @@ namespace able.prog {
         public static Str[] arguments() => (Str[])args.Clone();
         public static void exit(int code) {
             if (code < 0) throw new KernelFailure(Str.of("RuntimeError"), Str.of("exit code must be non-negative"));
+            TaskFailures.end();
             Console.flush();
             Environment.Exit(code);
         }

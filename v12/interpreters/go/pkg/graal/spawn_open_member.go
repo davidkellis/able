@@ -156,7 +156,7 @@ func (g *gen) emitOpenMemberSpawn(plan *openMemberSpawnPlan) error {
 			err = g.wrapDynamicSpawnResult(plan.sig.ret)
 		}
 		if err == nil {
-			g.a.invoke(0xb8, futuresClass, "start", "(Ljava/util/concurrent/Callable;)L"+futureClass+";", false)
+			g.startTask("start")
 		}
 	} else if !member.hasFallback {
 		g.load(member.receiver.slot, fieldValueType())

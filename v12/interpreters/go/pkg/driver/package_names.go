@@ -57,6 +57,13 @@ func isPackageRoot(dir string) bool {
 	return err == nil && !info.IsDir()
 }
 
+// NestedProject reports a directory below root that is a project of its own.
+// What a command does to root does not reach into it, as a module in another
+// one's directory is left out in Go.
+func NestedProject(root, dir string) bool {
+	return dir != root && isPackageRoot(dir)
+}
+
 // sourceDirectory beside a package.yml holds the project's sources: package
 // names start in it, as they do beside the manifest (spec 13.1).
 const sourceDirectory = "src"

@@ -2,6 +2,7 @@ package graal
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"able/interpreter-go/pkg/ast"
@@ -674,6 +675,7 @@ func buildSpec(tmpl *fnSig, bound map[string]valType, structs map[string]*struct
 		desc:           methodDesc(params, ret),
 		fn:             tmpl.fn,
 		subst:          copied,
+		whereEvidence:  appliedWhereEvidence(bound),
 	}, nil
 }
 
@@ -824,7 +826,7 @@ func specBase(tmpl *fnSig) string {
 func specJVM(name string, params []string, bound map[string]valType, demand *specDemand) string {
 	var b strings.Builder
 	b.WriteString(name)
-	for _, param := range params {
+	for _, param := range slices.Concat(params, appliedWhereNames(bound)) {
 		b.WriteByte('_')
 		b.WriteString(demand.key(param, bound[param]))
 	}

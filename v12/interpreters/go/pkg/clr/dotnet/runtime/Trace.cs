@@ -67,6 +67,10 @@ namespace able.net {
         public static string name(Type type, string name, IEnumerable<Type> parameters) =>
             type.FullName + "." + name + "(" + string.Join(',', parameters.Select(p => p.Name)) + ")";
 
+        /** The position of a place, without the calls around it. */
+        internal static string position(Place at) =>
+            Launch.places == null || at <= 0 ? null : Launch.places().Split('\u0002')[0].Split('\u0001')[(int)at - 1].Split('\n')[0];
+
         /** The positions, the place of the failure first, then those of the calls. */
         internal static IEnumerable<string> positions(Exception error) {
             if (Launch.places == null) yield break;

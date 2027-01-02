@@ -1,0 +1,535 @@
+package exec_10_02_derive_union_errors
+
+import able.text.string.{contains}
+
+## check defines a wrong package at run time and looks for the message.
+fn check(label: String, code: String, message: String) -> void {
+  p := dyn.def_package("wrong") match { case e: Error => { raise e }, case p => p }
+  p.def(code) match {
+    case e: Error => {
+      if e.message().contains(message) { print(label) } else { print(`${label}: ${e.message()}`) }
+    },
+    case void => print(`${label}: accepted`)
+  }
+}
+
+fn main() {
+  check("numbers", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String { self match { case each empty member => `${kind}=${member.name}`, case each member => `${kind}=${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+union U = i32 | i64
+derive Show for U", "cannot derive Show for U: members i32 and i64 would look the same, both a Number: put i64 in a struct of its own, such as `struct Other { value: i64 }`")
+  check("empty and text", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String { self match { case each empty member => `${kind}=${member.name}`, case each member => `${kind}=${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+union U = Red | String
+derive Show for U", "cannot derive Show for U: members Red and String would look the same, both a Text: put String in a struct of its own")
+  check("no implementation", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String { self match { case each empty member => `${kind}=${member.name}`, case each member => `${kind}=${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+union U = Circle | bool
+derive Show for U", "cannot derive Show for U: member bool does not implement Show")
+  check("parameter", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String { self match { case each empty member => `${kind}=${member.name}`, case each member => `${kind}=${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+union Outcome T = T | Red
+derive Show for Outcome T", "cannot derive Show for Outcome T: member T can be any type, so nothing tells it from the other members: put it in a struct, or derive for a union with a type in its place, such as Outcome i64")
+  check("interface", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String { self match { case each empty member => `${kind}=${member.name}`, case each member => `${kind}=${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+union U = Show | Red
+derive Show for U", "member Show is an interface, and a value of it does not say which type it has")
+  check("same name", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String { self match { case each empty member => `${kind}=${member.name}`, case each member => `${kind}=${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+struct Box T { v: T }
+derive Show for Box T
+union U = Box i64 | Box i32
+derive Show for U", "cannot derive Show for U: its members Box i64 and Box i32 are both called \"Box\": put one of them in a struct of its own")
+  check("same given name", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String { self match { case each empty member => `${kind}=${member.name}`, case each member => `${kind}=${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+union U = Circle | Red
+derive Show for U { Red: \"Circle\" }", "its members Circle and Red are both called \"Circle\": name them in the derive")
+  check("unknown name", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String { self match { case each empty member => `${kind}=${member.name}`, case each member => `${kind}=${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+union U = Circle | Red
+derive Show for U { Square: \"square\" }", "cannot derive Show for U: Square is not a member with a name; those are Circle, Red")
+  check("name of a number", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String { self match { case each empty member => `${kind}=${member.name}`, case each member => `${kind}=${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+union U = Circle | i64
+derive Show for U { i64: \"number\" }", "cannot derive Show for U: member i64 is not a struct, so it stands without a name")
+  check("named twice", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String { self match { case each empty member => `${kind}=${member.name}`, case each member => `${kind}=${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+union U = Circle | Red
+derive Show for U { Red: \"a\", Red: \"b\" }", "Red is named twice")
+  check("names for a struct", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String { self match { case each empty member => `${kind}=${member.name}`, case each member => `${kind}=${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+struct Dot { x: i64 }
+derive Show for Dot { Dot: \"dot\" }", "cannot derive Show for Dot: it is a struct, and only the members of a union get names or a field that tells them apart")
+  check("field taken", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String { self match { case each empty member => `${kind}=${member.name}`, case each member => `${kind}=${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+union U = Circle | Path
+derive Show for U with field \"kind\"", "cannot derive Show for U: member Path has a field \"kind\" itself: choose another name in `with field \"kind\"`")
+  check("field in a number", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String { self match { case each empty member => `${kind}=${member.name}`, case each member => `${kind}=${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+union U = Circle | i64
+derive Show for U with field \"type\"", "cannot derive Show for U: member i64 has no fields, so it cannot have the field \"type\": put it in a struct of its own")
+  check("field in a pair", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String { self match { case each empty member => `${kind}=${member.name}`, case each member => `${kind}=${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+union U = Circle | Pair
+derive Show for U with field \"type\"", "the fields of member Pair have no names, so the field \"type\" cannot stand beside them")
+  check("not field", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String { self match { case each empty member => `${kind}=${member.name}`, case each member => `${kind}=${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+union U = Circle | Red
+derive Show for U with tag \"type\"", "expected `with field`, found `with tag`")
+  check("no form with field", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+union U = Circle | Red
+derive Show for U with field \"type\"", "cannot derive Show for U: `derive rule Show` has no form `with field`")
+  check("only with field", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { s := \"\"; each f in T { s = `${s}${f.value.show()}` }; s } }
+derive rule Show for union T with field kind {
+  fn show(self: Self) -> String { self match { case each empty member => `${kind}=${member.name}`, case each member => `${kind}=${member.name} ${member.value.show()}` } }
+}
+struct Circle { r: i64 }
+struct Path { length: i64, kind: i64 }
+struct Pair { i64, i64 }
+struct Red
+derive Show for Circle
+derive Show for Path
+union U = Circle | Red
+derive Show for U", "needs a field that tells the members apart: `derive Show for U with field \"type\"`")
+  check("only for unions", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+struct Dot { x: i64 }
+derive Show for Dot", "cannot derive Show for Dot: it is a struct, and `derive rule Show` is for unions; write `impl Show for Dot`")
+  check("built in", "struct Red
+union U = Red | i64
+derive Hash for U { Red: \"red\" }", "derive Hash has no form with names or a field for the members of a union")
+  check("two rules", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+derive rule Show for union T where each member: Show, empty member: Text, one member: Text, one member: Number {
+  fn show(self: Self) -> String { self match { case each empty member => member.name, case each member => `${member.name} ${member.value.show()}` } }
+}
+", "Show has two derive rules for unions of this form")
+  check("no empty clause", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for union T { fn show(self: Self) -> String { self match { case each m => m.name } } }", "`case each m` leaves out the members without fields: add `case each empty m => ...`")
+  check("value outside a match", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for union T { fn show(self: Self) -> String { each m in T { print(m.value.show()) }; \"\" } }", "m.value is what a value of the union holds: write `self match { case each m => ... }`")
+  check("member alone", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for union T { fn show(self: Self) -> String { each m in T { print(m) }; \"\" } }", "'m' stands for a member: use m.name, m.value or m.Type")
+  check("literal", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for union T { fn show(self: Self) -> String { x := T { each m => m.value }; \"\" } }", "T is a union, which has no literal: a value of it is a value of a member")
+  check("members of a struct", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { self match { case each m => m.name } } }", "`case each m` stands for the members of a union, and this rule is for structs")
+  check("empty fields", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T { fn show(self: Self) -> String { each empty f in T { print(f.name) }; \"\" } }", "`each empty f` stands for the members of a union, and this rule is for structs")
+  check("bound of a member", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for union T where T: Show { fn show(self: Self) -> String { \"\" } }", "a derive rule can constrain the members only")
+  check("struct with field", "interface Show for T { fn show(self: Self) -> String }
+impl Show for i64 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for i32 { fn show(self: Self) -> String { `i${self}` } }
+impl Show for String { fn show(self: Self) -> String { self } }
+interface Number for T {}
+impl Number for i64 {}
+impl Number for i32 {}
+interface Text for T {}
+impl Text for String {}
+derive rule Show for struct T with field kind { fn show(self: Self) -> String { kind } }", "`with field` is for a rule for unions")
+  check("outside", "fn f(x: i64) -> String { x match { case each m => m.name } }", "`each` stands for the fields or members of the type in a `derive rule` only")
+}

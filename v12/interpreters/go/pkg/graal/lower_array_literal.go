@@ -16,7 +16,10 @@ func (g *gen) arrayLiteralType(literal *ast.ArrayLiteral) (valType, error) {
 		elem = *expectedElement
 	} else {
 		if len(literal.Elements) == 0 {
-			return valType{}, g.fail(literal, "an empty array literal needs a type annotation")
+			if g.opensEmptyArray(literal) {
+				return g.trackArray(arrayType(dynamicValueType())), nil
+			}
+			return valType{}, g.untypedArray(literal, g.fail(literal, "an empty array literal needs a type annotation"))
 		}
 		var elements []valType
 		var pending error

@@ -40,6 +40,7 @@ func (g *gen) scanTypedDestructure(expr *ast.AssignmentExpression, typed *ast.Ty
 	}
 	whole := ast.NewIdentifier("$whole")
 	probe := ast.NewTypedPattern(whole, typed.TypeAnnotation)
+	probe.Tests = typed.Tests
 	plan := &typedDestructuring{probe: probe, whole: g.allocSlot(declared)}
 	g.typedConversions[probe], g.patBind[whole] = g.allocSlot(declared), plan.whole
 	g.typedWholes[typed] = plan
@@ -48,7 +49,7 @@ func (g *gen) scanTypedDestructure(expr *ast.AssignmentExpression, typed *ast.Ty
 
 // typedWholeFacts is assignmentPatternFacts for a planned annotation.
 func (g *gen) typedWholeFacts(typed *ast.TypedPattern, plan *typedDestructuring, subject valType) (impossible, refutable bool, err error) {
-	if some, _ := g.typedPatternOverlap(subject, plan.whole.typ); !some {
+	if some, _ := g.typedPatternOverlap(subject, plan.whole.typ, typed.Tests); !some {
 		return true, true, nil
 	}
 	impossible, _, err = g.assignmentPatternFacts(typed.Pattern, plan.whole.typ)

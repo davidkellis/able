@@ -587,7 +587,14 @@ func (c *Checker) checkOverloadedFunctionCall(
 		diags = append(diags, c.checkCallObligations(env, call, best.inst, argTypes)...)
 		c.recordCallableSelection(call, best.fn.Definition)
 		c.notePooledReceiver(call, best.fn.pooled)
-		return c.applyFunctionCallSignature(call, best.inst, args, argTypes, diags)
+		diags, result := c.applyFunctionCallSignature(call, best.inst, args, argTypes, diags)
+		noteCallbackUses(best.fn, best.params, argTypes)
+		if !hasErrors(diags) {
+			var bodyDiags []Diagnostic
+			bodyDiags, result = c.checkUntypedCall(env, call, best.fn.Definition, best.params, argTypes, result)
+			diags = append(diags, bodyDiags...)
+		}
+		return diags, result
 	}
 	if partial, ok, ambiguous := c.selectPartialOverload(overloads, call, argTypes, expectedReturn, explicitTypeArgs); ok {
 		if ambiguous && c.awaitsLambdaParameter(argTypes) {

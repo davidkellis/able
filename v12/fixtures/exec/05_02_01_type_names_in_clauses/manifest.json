@@ -1,0 +1,12 @@
+{
+  "description": "The plain name of a type in a clause tests for that type",
+  "expect": {
+    "stdout": [
+      "box circle pair text array number",
+      "shape number ring other named other",
+      "number oops T pair circle other",
+      "caught"
+    ],
+    "exit": 0
+  }
+}

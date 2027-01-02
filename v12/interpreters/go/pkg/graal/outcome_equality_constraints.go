@@ -12,6 +12,8 @@ func outcomeHasStructuralEquality(got valType, class string, structs map[string]
 	members := patternAlternatives(got)
 	if got.kind == kindArray && got.elem != nil {
 		members = []valType{*got.elem}
+	} else if got.openValue {
+		members = nil // compared when it is known, at run time
 	} else if !comparisonOutcome(got) {
 		return false
 	}

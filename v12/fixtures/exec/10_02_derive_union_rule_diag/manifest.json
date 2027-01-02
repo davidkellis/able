@@ -1,0 +1,9 @@
+{
+  "description": "a mistake in a derive rule for unions is reported at the rule",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/10_02_derive_union_rule_diag/main.able:9:77 typechecker: cannot access member 'shown' on type parameter Field",
+      "typechecker: v12/fixtures/exec/10_02_derive_union_rule_diag/main.able:15:1 typechecker: the derive rule of Mark asks its members for i64, which is not an interface"
+    ]
+  }
+}

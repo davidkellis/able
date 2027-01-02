@@ -77,7 +77,7 @@ func (g *gen) emitForeignDefaultClass(class, bridge string, receiver valType, te
 	subst["Self"] = receiver
 	params := append([]valType{{kind: kindStruct, class: foreignViewClass}}, slot.params...)
 	sig := &fnSig{name: slot.name, jvm: "invoke", fn: definition, home: template.owner.home, self: receiver,
-		params: params, ret: slot.ret, subst: subst, defaultIface: allIfaces[receiver.class], desc: methodDesc(params, slot.ret)}
+		params: params, ret: slot.ret, subst: subst, defaultIface: allIfaces[receiver.class], defaultOwner: template.owner, desc: methodDesc(params, slot.ret)}
 	pool := newConstPool()
 	body, err := g.emitForeignDefaultBody(pool, sig, template, allIfaces[receiver.class])
 	if err != nil {

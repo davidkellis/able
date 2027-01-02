@@ -68,6 +68,13 @@ index := TreeMap.from(pairs)
 **Predicates.** `is_x` / `has_x` return `bool`; membership is always
 `contains`. (`ProcessStatus.success()` becomes `is_success()`.)
 
+**Types in signatures.** An exported function or method writes the types of its
+parameters and its result, although the language infers them (spec 7.1.1): they
+are its documentation, and a changed body cannot change them by accident. An error
+in a call is then reported against the signature and not inside the body. `self`
+needs no type. A method of an `impl` may leave out the types that its interface
+says; write those that help the reader. Private helpers and lambdas as you like.
+
 ## 3. Collections
 
 **Shared verbs** for mutable and persistent types. The mutable type changes

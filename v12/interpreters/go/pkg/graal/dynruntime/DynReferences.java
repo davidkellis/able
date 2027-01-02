@@ -49,6 +49,13 @@ public final class DynReferences {
         Bound binding=(Bound)value.value;
         return new BoundKey(sourceKey(binding.source()),binding.shape());
     }
+    /** The classes that a call site keeps when it links a call of this value. */
+    static Object[] classes(FieldValue value) {
+        FieldValue callee = value.operations() instanceof BoundView ? ((Bound)value.value).source() : value;
+        Class<?> caller = callee.operations() instanceof Reference reference ? reference.caller : null;
+        Class<?> owner = callee.value instanceof DynSpawns.Target target ? target.owner() : null;
+        return new Object[] {callee.value,callee.operations(),caller,owner};
+    }
     static boolean matchesKey(Object expected, FieldValue value) {
         if (expected instanceof Class<?> type) return PolyCalls.isCallable(value) && value.value.getClass()==type;
         if (!(expected instanceof BoundKey key)) return value.operations()==expected;
@@ -80,12 +87,12 @@ public final class DynReferences {
     static final String KERNEL="\nable.kernel\n";
     /** A method of the value's own package's implementation for an interface of a package in contracts, or null. */
     static FieldValue implementationMethod(FieldValue receiver, String name, String contracts) {
-        FieldValue source=Dyn.implementationMethod(receiver.value,name,contracts);
+        FieldValue source=DynMembers.implementationMethod(receiver.value,name,contracts);
         return source==null ? null : bound(new Bound(source,receiver,OPEN_RECEIVER));
     }
     /** The method that the package declaring a nominal value's type gives it, or null. */
     static FieldValue declaredMethod(FieldValue receiver, String name) {
-        FieldValue source=Dyn.declaredMethod(receiver.value,name);
+        FieldValue source=DynMembers.declaredMethod(receiver.value,name);
         return source==null ? null : bound(new Bound(source,receiver,OPEN_RECEIVER));
     }
     /**
@@ -94,7 +101,7 @@ public final class DynReferences {
      */
     public static FieldValue foreignMethod(FieldValue receiver, String name, String known, String contracts, Class<?> caller) {
         FieldValue method=nominalMethod(receiver,name,known,contracts,caller);
-        if (method!=null || receiver.declared==null || receiver.declared.startsWith(NominalClasses.packageOf(caller)+".")) return method;
+        if (method!=null || receiver.declared==null || receiver.declared.pkg().equals(NominalClasses.packageOf(caller))) return method;
         method=DeclaredUnions.method(receiver,name,contracts);
         return method==null ? null : bound(new Bound(method,receiver,OPEN_RECEIVER));
     }

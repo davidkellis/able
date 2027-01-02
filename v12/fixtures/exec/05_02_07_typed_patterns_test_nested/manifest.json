@@ -1,0 +1,15 @@
+{
+  "description": "Typed patterns as tests in fields, elements, unions, aliases, generic code and loops",
+  "expect": {
+    "stdout": [
+      "short long 1 no long 1 no long 1",
+      "short long long short short long",
+      "i32 f32 f64 u8 i32 u32",
+      "?i64 nil ?i64 3 i32 other long or text long or text",
+      "4 then 5 0 then 4 id other i32 f64 other i32 display 3 either",
+      "6",
+      "7"
+    ],
+    "exit": 0
+  }
+}

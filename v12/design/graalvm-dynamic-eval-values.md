@@ -15,11 +15,20 @@ published as a public dynamic package symbol.
 
 The declaration snapshot retains callable names separately from replacement
 groups. This lets an evaluation find retained nongeneric functions, including
-private functions, without recompiling stateful executable bodies or replaying
-their initializers. Calls use the existing package-owned local linker. New
-definitions and value/type replacements update that retained name set. The
+private functions, without replaying the initializers of variables. Calls use
+the existing package-owned local linker. New definitions and value/type
+replacements update that retained name set. The
 implicit `dyn.eval` namespace shares state across calls, and package eval uses
 its package's state and inherited source-resolution context.
+
+Functions written beside package variables are kept like all others: a later
+unit compiles them again, and they call the newest version of what they name.
+When one of them does not compile against new text (a replaced function has
+another result type), that unit links to the compiled ones instead, and the
+calls that do not fit raise when they run.
+The exception is a unit with a variable whose type is a struct that implements
+Error. Later units cannot take over such a variable, so the functions of that
+unit stay as they were compiled, and replacing one is not seen by the others.
 
 The runtime invokes the entry through a native method handle and its existing
 producer-owned semantic encoder. No scalar return descriptor is guessed. The

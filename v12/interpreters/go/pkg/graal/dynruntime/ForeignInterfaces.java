@@ -7,17 +7,19 @@ import java.lang.invoke.ConstantCallSite;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Pattern;
 import java.util.zip.ZipFile;
 
 /** Cold proof selection and linking. Generated view methods invoke exact handles. */
@@ -39,17 +41,33 @@ public final class ForeignInterfaces {
         }
     }
     private record Slot(String descriptor, String semantic, boolean self, String selfIdentity, String classes) {}
-    private record Request(String slots, Class<?> target, Class<?> caller) {}
+    private record Linked(String slots, WeakReference<Class<?>> target, WeakReference<Class<?>> caller, WeakReference<Plan> plan) {}
     private record Plan(MethodHandle[] methods, MethodHandle[] invokers, MethodHandle payload, MethodHandle carrier, MethodHandle identity) {}
     // One current executable owner per namespace declaration slot. Replacing
     // a slot releases its old owner; already captured views retain their own code.
     static record ProofHint(String carrier, String origin, String target, String owner,
                             Access access, String name, String identity, boolean unresolved,
-                            String view, Set<String> dominates, String symbol, Class<?> source) {}
+                            String view, Set<String> dominates, String symbol,
+                            WeakReference<Class<?>> type, Object program) {
+        Class<?> source() { return (Class<?>) (program instanceof WeakReference<?> reference ? reference.get() : program); }
+        /** Whether no value can ask for this proof any more. */
+        boolean gone() { return type != null && type.get() == null; }
+    }
+    // A package's changed struct is another class. The values of the old one
+    // need the proofs that the package gave it for as long as they live, and no
+    // longer: the class keeps the program, the package's list only refers to both.
+    // For the class of another package the list keeps the program.
+    private static final Pattern declared = Pattern.compile("(?:able\\.prog\\.|able_prog_)[SIU]_(?!p61626c652e)"); // not of a package able.*
+    private static final ClassValue<ConcurrentHashMap<String, Class<?>>> proving = new ClassValue<>() {
+        protected ConcurrentHashMap<String, Class<?>> computeValue(Class<?> type) { return new ConcurrentHashMap<>(); }
+    };
     private record Choice(Proof proof, ProofHint published) {}
 
-    private static final ClassValue<List<String[]>> metadata = new ClassValue<>() {
-        protected List<String[]> computeValue(Class<?> type) {
+    /** The rows of one program about its classes, by class, and all its proofs. */
+    private static final class Metadata {
+        final Map<String, List<String[]>> types = new HashMap<>();
+        final List<String[]> proofs = new ArrayList<>();
+        Metadata(Class<?> type) {
             try {
                 var source = type.getProtectionDomain().getCodeSource();
                 if (source == null) throw new IllegalStateException("missing nominal source archive");
@@ -58,15 +76,29 @@ public final class ForeignInterfaces {
                     if (entry == null) throw new IllegalStateException("missing nominal interface proof metadata");
                     try (var reader = new BufferedReader(new InputStreamReader(archive.getInputStream(entry), StandardCharsets.UTF_8))) {
                         if (!"ABLE-JVM-INTERFACE-PROOFS-5".equals(reader.readLine())) throw new IllegalStateException("invalid nominal interface proof metadata");
-                        List<String[]> rows = new ArrayList<>();
                         String line;
-                        while ((line = reader.readLine()) != null) rows.add(line.split("\t", -1));
-                        return List.copyOf(rows);
+                        while ((line = reader.readLine()) != null) {
+                            if (line.startsWith("C\t") || line.startsWith("E\t")) continue; // the class images, for NominalClasses
+                            String[] row = line.split("\t", -1);
+                            if (row.length > 1) types.computeIfAbsent(row[1], name -> new ArrayList<>()).add(row);
+                            if (row[0].equals("P") || row[0].equals("U")) proofs.add(row);
+                        }
                     }
                 }
             } catch (Exception exc) { throw new IllegalStateException(exc.getMessage(), exc); }
         }
+    }
+    // All classes of a program ask for it when they are first used, and seldom later.
+    private static final ClassValue<AtomicReference<WeakReference<Metadata>>> read = new ClassValue<>() {
+        protected AtomicReference<WeakReference<Metadata>> computeValue(Class<?> program) { return new AtomicReference<>(new WeakReference<>(null)); }
     };
+    private static Metadata metadata(Class<?> type) {
+        Class<?> owner = NominalClasses.program(type);
+        var held = read.get(owner);
+        Metadata known = held.get().get();
+        if (known == null) held.set(new WeakReference<>(known = new Metadata(owner)));
+        return known;
+    }
 
     // Read the defining archive, never a parent's resource of the same name.
     // An older producer without this optional inventory proves no defaults.
@@ -108,11 +140,9 @@ public final class ForeignInterfaces {
         final List<Proof> proofs = new ArrayList<>();
         final List<Proof> unresolved = new ArrayList<>();
         final Map<String, Slot> slots = new HashMap<>();
-        // Requests contain consumer classes from other loaders. Bound this
-        // cross-loader cache even while the producer remains reachable.
-        final Map<Request, Plan> plans = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
-            protected boolean removeEldestEntry(Map.Entry<Request, Plan> entry) { return size() > 16; }
-        });
+        // A plan lives as long as a view or a call site uses it. Its consumer
+        // can be of another loader, which this class must not keep.
+        private final ArrayDeque<Linked> plans = new ArrayDeque<>();
         final ConcurrentHashMap<String, MethodHandle> constructors = new ConcurrentHashMap<>();
         boolean nominal;
         String origin;
@@ -121,8 +151,7 @@ public final class ForeignInterfaces {
         Inventory(Class<?> type) {
             this.type = type;
             try {
-                for (String[] row : metadata.get(type)) {
-                    if (row.length < 2 || !row[1].equals(type.getName())) continue;
+                for (String[] row : metadata(type).types.getOrDefault(type.getName(), List.of())) {
                     switch (row[0]) {
                         case "N" -> { nominal = true; origin = row[2]; }
                         case "C" -> { }
@@ -158,8 +187,7 @@ public final class ForeignInterfaces {
         }
 
         Plan link(String requested, Class<?> target, Class<?> caller) throws ReflectiveOperationException {
-            Request request = new Request(requested, target, caller);
-            Plan known = plans.get(request);
+            Plan known = known(requested, target, caller);
             if (known != null) return known;
             List<MethodHandle> methods = new ArrayList<>();
             List<MethodHandle> invokers = new ArrayList<>();
@@ -218,8 +246,28 @@ public final class ForeignInterfaces {
                 lookup.findVirtual(type, "$payload", MethodType.methodType(Object.class)).asType(MethodType.methodType(Object.class, Object.class)),
                 lookup.findVirtual(type, "$carrier", MethodType.methodType(Object.class)).asType(MethodType.methodType(Object.class, Object.class)),
                 lookup.findVirtual(type, "$typeIdentity", MethodType.methodType(String.class)).asType(MethodType.methodType(String.class, Object.class)));
-            Plan prior = plans.putIfAbsent(request, plan);
-            return prior == null ? plan : prior;
+            synchronized (plans) {
+                Plan prior = known(requested, target, caller);
+                if (prior != null) return prior;
+                plans.addFirst(new Linked(requested, new WeakReference<>(target), new WeakReference<>(caller), new WeakReference<>(plan)));
+                if (plans.size() > 16) plans.removeLast();
+                return plan;
+            }
+        }
+
+        private Plan known(String requested, Class<?> target, Class<?> caller) {
+            synchronized (plans) {
+                for (var each = plans.iterator(); each.hasNext();) {
+                    Linked linked = each.next();
+                    Plan plan = linked.plan().get();
+                    if (plan == null) { each.remove(); continue; }
+                    if (linked.target().get() != target || linked.caller().get() != caller || !linked.slots().equals(requested)) continue;
+                    each.remove();
+                    plans.addFirst(linked);
+                    return plan;
+                }
+                return null;
+            }
         }
     }
 
@@ -281,12 +329,12 @@ public final class ForeignInterfaces {
     private static Set<String> visiblePackages(String scope, String own, Class<?> caller) {
         Set<String> visible = new HashSet<>();
         for (String imported : scope.split("\n", -1)) visible.add(owner(imported, caller));
-        visible.addAll(Dyn.implementationImports(own));
+        visible.addAll(Dyn.implementationImports(own, caller));
         return visible;
     }
 
     public static void importPackage(String scope, String imported, Class<?> caller) {
-        Dyn.noteImplementationImport(owner(scope, caller), imported);
+        Dyn.noteImplementationImport(owner(scope, caller), imported, caller);
     }
 
     public static CallSite bootstrapImport(MethodHandles.Lookup caller, String name, MethodType type,
@@ -296,17 +344,27 @@ public final class ForeignInterfaces {
     }
 
     static void publish(String pkg, Class<?> source) {
-        for (String[] row : metadata.get(source)) {
+        for (String[] row : metadata(source).proofs) {
             boolean unresolved = row[0].equals("U");
-            if (!unresolved && !row[0].equals("P")) continue;
             String home = owner(row[3], source);
             String origin = row[unresolved ? 6 : 9];
             String symbol = row[unresolved ? 7 : 10];
             String key = row[0] + "\n" + home + "\n" + row[1] + "\n" + symbol + "\n" + row[5];
-            Dyn.publishInterfaceProof(pkg, key, new ProofHint(row[1], origin, row[2], home,
+            Class<?> carrier = declared.matcher(row[1]).find() ? carrier(row[1], source) : null;
+            if (carrier != null && (DynSpace.home(carrier) == null || DynSpace.home(carrier) != DynSpace.home(source))) carrier = null;
+            if (carrier != null) proving.get(carrier).put(pkg + "\n" + key, source);
+            Dyn.publishInterfaceProof(source, pkg, key, new ProofHint(row[1], origin, row[2], home,
                 Access.valueOf(row[4]), row[5], unresolved ? "" : row[7], unresolved,
-                unresolved ? "" : row[6], unresolved ? Set.of() : Set.of(row[8].split(",")), symbol, unresolved ? null : source));
+                unresolved ? "" : row[6], unresolved ? Set.of() : Set.of(row[8].split(",")), symbol,
+                carrier == null ? null : new WeakReference<>(carrier), carrier == null ? source : new WeakReference<>(source)));
         }
+        Dyn.changedInterfaceProofs();
+    }
+
+    /** The class that a proof is for; the program itself when it cannot be loaded. */
+    private static Class<?> carrier(String name, Class<?> source) {
+        try { return Class.forName(name, false, source.getClassLoader()); }
+        catch (ClassNotFoundException | LinkageError absent) { return source; }
     }
 
     public static boolean captures(FieldValue value, String identity) {
@@ -375,7 +433,7 @@ public final class ForeignInterfaces {
         List<Choice> choices = new ArrayList<>();
         Set<String> existing = new HashSet<>();
         for (Proof proof : candidates) { existing.add(proof.identity()); choices.add(new Choice(proof, null)); }
-        for (ProofHint hint : Dyn.interfaceProofHints()) {
+        for (ProofHint hint : Dyn.interfaceProofHints(inventory.type)) {
             if (!hint.name().isEmpty() || !hint.origin().equals(inventory.origin)) continue;
             if (hint.unresolved()) {
                 if (!hint.target().equals("*") && !hint.target().equals(family)) continue;
@@ -399,13 +457,13 @@ public final class ForeignInterfaces {
         Set<String> visible = visiblePackages(scope, own, caller);
         Set<String> known = new HashSet<>();
         Set<String> knownSlots = new HashSet<>();
-        for (String[] row : metadata.get(caller)) {
+        for (String[] row : metadata(caller).proofs) {
             if (row[0].equals("P") && row[2].equals(identity) && row[9].equals(inventory.origin)) {
                 known.add(row[7]);
                 knownSlots.add(owner(row[3], caller) + "\n" + row[10]);
             }
         }
-        for (ProofHint hint : Dyn.interfaceProofHints()) {
+        for (ProofHint hint : Dyn.interfaceProofHints(actual)) {
             if (!hint.name().isEmpty() || !hint.origin().equals(inventory.origin)) continue;
             if (hint.unresolved() ? !hint.target().equals("*") && !hint.target().equals(family) : !hint.target().equals(identity) || known.contains(hint.identity())) continue;
             if (knownSlots.contains(hint.owner() + "\n" + hint.symbol())) return true;

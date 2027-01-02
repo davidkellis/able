@@ -542,7 +542,11 @@ func (g *gen) emitPatternOn(pat ast.Pattern, expect valType, next string, load f
 			return err
 		}
 		typ = valueType(typ)
-		if !typ.same(expect) && (typ.kind == kindOption || typ.kind == kindResult || typ.kind == kindUnion) && g.assignable(expect, typ) {
+		if p.Tests && !numberHeld(expect, typ) && (expect.numeric() || expect.kind == kindUnion && unionValueLayout(expect) == nil) {
+			g.skipArm(next)
+			return nil
+		}
+		if !typ.same(expect) && (typ.kind == kindOption || typ.kind == kindResult || typ.kind == kindUnion) && g.assignable(expect, typ) && !(p.Tests && !numberHeld(expect, typ)) {
 			return g.emitConvertedPattern(p, expect, typ, next, load)
 		}
 	}
