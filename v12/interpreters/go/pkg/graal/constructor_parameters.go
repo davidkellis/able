@@ -287,6 +287,9 @@ func (call *constructorCall) scopeConstructors(bound map[string]valType) error {
 			scope.choice = fmt.Sprintf("_%x", digest[:8])
 			constructor.scope = scope
 		}
+		if err := call.proveLoadedBounds(param.Name.Name, &constructor, bound); err != nil {
+			return err
+		}
 		if err := call.selectNamed(param.Name.Name, &constructor, bound); err != nil {
 			return err
 		}

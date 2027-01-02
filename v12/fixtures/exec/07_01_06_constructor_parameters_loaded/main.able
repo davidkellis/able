@@ -1,0 +1,43 @@
+fn main() {
+  p := dyn.def_package("p")!!
+  p.def {
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+interface Monad A for M _ : Functor A {
+  fn pure(value: A) -> M A
+  fn then<B>(self: M A, f: A -> M B) -> M B
+}
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+impl Monad A for Array {
+  fn pure(value: A) -> Array A { [value] }
+  fn then<B>(self: Array A, f: A -> Array B) -> Array B { self.flat_map(f) }
+}
+struct Box T { value: T }
+impl Functor A for Box { fn fmap<B>(self: Box A, f: A -> B) -> Box B { Box { value: f(self.value) } } }
+fn add_one(x: F i32) -> F i32 where F: Functor { x.fmap { n => n + 1 } }
+fn sum_both(x: M i32, y: M i32) -> M i32 where M: Monad { x.then { a => y.then { b => M.pure(a + b) } } }
+fn kind(x: Array A) -> String { "array" }
+fn kind(x: F A) -> String { "container" }
+fn same<F _>(a: F i32, b: F i32) -> F i32 { b }
+interface Traversable A for T _ { fn traverse<F _, B>(self: T A, f: A -> F B) -> F (T B) where F: Monad }
+impl Traversable A for Array {
+  fn traverse<F _, B>(self: Array A, f: A -> F B) -> F (Array B) where F: Monad {
+    out: F (Array B) := F.pure([])
+    for x in self { out = out.then { done => f(x).then { y => F.pure(done.concat([y])) } } }
+    out
+  }
+}
+fn hit() { add_one([1]) }
+  }!!
+  print(p.eval("hit()")!!)
+  print(p.eval("add_one([1, 2])")!!)
+  print(p.eval("add_one(Box { value: 1 }).value")!!)
+  print(p.eval("sum_both([1, 2], [10])")!!)
+  print(p.eval("kind([1])")!!)
+  print(p.eval("kind(Box { value: 1 })")!!)
+  print(p.eval("[1, 2].traverse { n => [n, 0] }")!!)
+  print(p.eval("add_one<Array>([1, 2])")!!)
+  print(p.eval("add_one(5)"))
+  print(p.eval("same([1], Box { value: 1 })"))
+  print(p.eval("sum_both(Box { value: 1 }, Box { value: 1 })"))
+}

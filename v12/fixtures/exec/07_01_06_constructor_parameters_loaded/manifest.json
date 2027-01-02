@@ -1,0 +1,19 @@
+{
+  "description": "functions with constructor parameters declared in code loaded at run time",
+  "expect": {
+    "stdout": [
+      "[2]",
+      "[2, 3]",
+      "2",
+      "[11, 12]",
+      "array",
+      "container",
+      "[[1, 2], [1, 0], [0, 2], [0, 0]]",
+      "[2, 3]",
+      "i32 has no open place for `F i32`",
+      "argument of type Array i32 does not match Box i32",
+      "p:1:1 M: Box i32 does not implement Monad"
+    ],
+    "exit": 0
+  }
+}
