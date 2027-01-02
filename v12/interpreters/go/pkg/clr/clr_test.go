@@ -117,6 +117,32 @@ func TestLoopsShareViews(t *testing.T) {
 	}
 }
 
+// What a function of the library receives as a number never is an object.
+func TestNumbersInChannels(t *testing.T) {
+	classes, _, _, err := readJar(lower(t, testdata(t, "channels.able")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := NewProgram(classes, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	receives, heard := 0, 0
+	for m, b := range p.Bodies {
+		for k := range m.Code {
+			if in := &m.Code[k]; in.Ref.Name == "receive" && "C:"+in.Ref.Class == chanType {
+				receives++
+				if p.hears(b, k) {
+					heard++
+				}
+			}
+		}
+	}
+	if heard == 0 || heard < receives {
+		t.Errorf("%d of %d receives take both words", heard, receives)
+	}
+}
+
 func TestUnknownCallsAreRefused(t *testing.T) {
 	m, err := ReadManifest("type C:able/prog/Error interface\n")
 	if err != nil {

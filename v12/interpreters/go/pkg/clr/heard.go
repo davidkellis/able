@@ -15,12 +15,11 @@ const (
 // hears reports a receive whose result is only tested for null and opened.
 func (p *Program) hears(b *Body, k int) bool {
 	in := &b.Method.Code[k]
-	return in.Op == opInvokeVirtual && "C:"+in.Ref.Class == chanType && in.Ref.Name == "receive" && p.opened(b, b.Values.Makes[k], false)
+	return in.Op == opInvokeVirtual && "C:"+in.Ref.Class == chanType && in.Ref.Name == "receive" && p.opened(b, b.Values.Makes[k])
 }
 
-// opened tells whether that is all that is done with a value; cast after it is
-// known to be a Received.
-func (p *Program) opened(b *Body, v *Value, cast bool) bool {
+// opened tells whether that is all that is done with a value.
+func (p *Program) opened(b *Body, v *Value) bool {
 	code := b.Method.Code
 	for k, takes := range b.Values.Takes {
 		for _, t := range takes {
@@ -32,9 +31,9 @@ func (p *Program) opened(b *Body, v *Value, cast bool) bool {
 			switch in := &code[k]; {
 			case in.Op >= opIload && in.Op <= opAload, in.Op >= opIstore && in.Op <= opAstore, in.Op == 0x57:
 			case in.Op == opIfNull || in.Op == opIfNonNull:
-			case cast && in.Op == opGetfield && in.Ref.Class == receivedClass && in.Ref.Name == "value":
-			case !cast && in.Op == opCheckcast && in.Ref.Class == receivedClass:
-				if m := b.Values.Makes[k]; m != v && !p.opened(b, m, true) {
+			case in.Op == opGetfield && in.Ref.Class == receivedClass && in.Ref.Name == "value":
+			case in.Op == opCheckcast && in.Ref.Class == receivedClass:
+				if m := b.Values.Makes[k]; m != v && !p.opened(b, m) {
 					return false
 				}
 			default:
