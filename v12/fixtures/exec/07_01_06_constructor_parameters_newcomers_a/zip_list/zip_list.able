@@ -1,0 +1,17 @@
+## Free-standing map2, lift, zip over own pair of containers
+import able.std
+interface Apply A for F _ { fn map2<B, C>(self: F A, other: F B, f: (A, B) -> C) -> F C }
+struct ZipList T { items: Array T }
+impl Apply A for ZipList { fn map2<B, C>(self: ZipList A, other: ZipList B, f: (A, B) -> C) -> ZipList C {
+  n := self.items.len().min(other.items.len())
+  ZipList { items: (0...n).map { i => f(self.items[i]!!, other.items[i]!!) } }
+} }
+impl Apply A for Array { fn map2<B, C>(self: Array A, other: Array B, f: (A, B) -> C) -> Array C { self.flat_map { a => other.map { b => f(a, b) } } } }
+fn map2(a: F A, b: F B, f: (A, B) -> C) -> F C where F: Apply { a.map2(b, f) }
+fn add(a: F T, b: F T) -> F T where F: Apply, T: Add T T { map2(a, b) { x, y => x + y } }
+fn run() -> void {
+  print(add([1, 2], [10, 20]))
+  print(add(ZipList { items: [1, 2] }, ZipList { items: [10, 20, 30] }).items)
+  print(map2([1, 2], ["a"]) { n, s => `${n}${s}` })
+  print(add([1.5], [2.0]))
+}

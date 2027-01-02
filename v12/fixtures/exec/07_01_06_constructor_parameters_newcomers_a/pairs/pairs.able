@@ -1,0 +1,20 @@
+## Two-parameter containers: Result with the error first, Pair as a functor in its last
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+interface Bifunctor A B for P _ _ { fn bimap<C, D>(self: P A B, f: A -> C, g: B -> D) -> P C D }
+struct Both A B { first: A, second: B }
+impl Functor B for Both A { fn fmap<C>(self: Both A B, f: B -> C) -> Both A C { Both { first: self.first, second: f(self.second) } } }
+impl Bifunctor A B for Both { fn bimap<C, D>(self: Both A B, f: A -> C, g: B -> D) -> Both C D { Both { first: f(self.first), second: g(self.second) } } }
+fn first_of(p: P A B, f: A -> C) -> P C B where P: Bifunctor { p.bimap(f) { b => b } }
+fn both_of(p: P A A, f: A -> C) -> P C C where P: Bifunctor { p.bimap(f, f) }
+fn void_out(x: F A) -> F void where F: Functor { x.fmap { _ => void } }
+fn replace(x: F A, b: B) -> F B where F: Functor { x.fmap { _ => b } }
+fn run() -> void {
+  p := Both { first: 1, second: "two" }
+  q := first_of(p) { n => n + 0.5 }
+  print(`${q.first} ${q.second}`)
+  r := both_of(Both { first: 3, second: 4 }) { n => `#${n}` }
+  print(`${r.first} ${r.second}`)
+  print(replace(p, true).second)
+  print(void_out(p).first)
+}

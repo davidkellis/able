@@ -1,0 +1,18 @@
+## Futures as a monad: when_all over any effect
+import able.std
+interface Monad A for M _ { fn pure(value: A) -> M A  fn bind<B>(self: M A, f: A -> M B) -> M B }
+struct Task T { run: () -> T }
+impl Monad A for Task {
+  fn pure(value: A) -> Task A { Task { run: { => value } } }
+  fn bind<B>(self: Task A, f: A -> Task B) -> Task B { Task { run: { => (f((self.run)()).run)() } } }
+}
+methods Task T { fn start(self: Self) -> Future T { run := self.run; spawn { run() } } }
+fn when_all(tasks: Array (Task T)) -> Task (Array T) {
+  Task { run: { => tasks.map { t => t.start() }.map { f => f.value()!! } } }
+}
+fn lift2(a: M A, b: M B, f: (A, B) -> C) -> M C where M: Monad { a.bind { x => b.bind { y => M.pure(f(x, y)) } } }
+fn run() -> void {
+  both := lift2(Task { run: { => 20 } }, Task { run: { => 22 } }) { a, b => a + b }
+  print((both.run)())
+  print((when_all([both, Task.pure(1)]).run)())
+}

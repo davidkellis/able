@@ -1,0 +1,19 @@
+## Builder for any collection through Default + Extend, and a generic group/partition
+import able.std
+import able.std.{HashSet}
+import able.collections.linked_list.{LinkedList}
+fn from(xs: Array A) -> C A where C A: Default + Extend A { acc: C A := C.default(); for x in xs { acc = acc.extend(x) }; acc }
+fn partition(xs: C A, test: A -> bool) -> Array (C A) where C A: Default + Extend A + Iterable A {
+  yes: C A := C.default()
+  no: C A := C.default()
+  for x in xs { if test(x) { yes = yes.extend(x) } else { no = no.extend(x) } }
+  [yes, no]
+}
+fn run() -> void {
+  s: HashSet i32 := from([1, 1, 2])
+  print(s.len())
+  a: Array i32 := from([3, 3])
+  print(a)
+  print(partition([1, 2, 3, 4]) { n => n > 2 })
+  print(partition(s) { n => n > 1 }.map { part => part.len() })
+}

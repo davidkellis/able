@@ -1,0 +1,21 @@
+## Natural transformations and composition
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+struct Id T { value: T }
+struct Const C T { value: C }
+impl Functor A for Id { fn fmap<B>(self: Id A, f: A -> B) -> Id B { Id { value: f(self.value) } } }
+impl Functor A for Const C { fn fmap<B>(self: Const C A, f: A -> B) -> Const C B { Const { value: self.value } } }
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+## A van Laarhoven lens for the field x
+struct Point { x: i32, y: i32 }
+fn x_lens(f: i32 -> F i32, p: Point) -> F Point where F: Functor { f(p.x).fmap { x => Point { x, y: p.y } } }
+fn over_x(p: Point, f: i32 -> i32) -> Point { x_lens({ x => Id { value: f(x) } }, p).value }
+fn view_x(p: Point) -> i32 { seen: Const i32 Point := x_lens({ x => Const { value: x } }, p); seen.value }
+fn nested(x: F (G A), f: A -> B) -> F (G B) where F: Functor, G: Functor { x.fmap { inner => inner.fmap(f) } }
+fn run() -> void {
+  p := Point { x: 1, y: 2 }
+  q := over_x(p) { x => x + 10 }
+  print(`${q.x} ${q.y} ${view_x(p)}`)
+  print(nested([Id { value: 1 }, Id { value: 2 }]) { n => n * 2 }.map { i => i.value })
+  print(nested([[1], [2, 3]]) { n => `<${n}>` })
+}

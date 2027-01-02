@@ -1,0 +1,9 @@
+import able.std
+interface Monad A for M _ { fn pure(value: A) -> M A  fn bind<B>(self: M A, f: A -> M B) -> M B }
+interface Plus A for M _ : Monad A { fn zero() -> M A }
+impl Plus A for Array {
+  fn pure(value: A) -> Array A { [value] }
+  fn bind<B>(self: Array A, f: A -> Array B) -> Array B { self.flat_map(f) }
+  fn zero() -> Array A { [] }
+}
+fn run() -> void { print([1].bind { x => [x, x] }) }

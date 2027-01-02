@@ -1,0 +1,45 @@
+import programs.tasks
+import programs.fixed_point
+import programs.alternatives
+import programs.compose
+import programs.grids
+import programs.tape
+import programs.collections
+import programs.layers
+import programs.continuation
+import programs.writer_pairs
+import programs.near_names
+import programs.derived_impl
+import programs.default_only
+import programs.static_in_callback
+
+fn main() -> void {
+  print("-- tasks")
+  tasks.run()
+  print("-- fixed_point")
+  fixed_point.run()
+  print("-- alternatives")
+  alternatives.run()
+  print("-- compose")
+  compose.run()
+  print("-- grids")
+  grids.run()
+  print("-- tape")
+  tape.run()
+  print("-- collections")
+  collections.run()
+  print("-- layers")
+  layers.run()
+  print("-- continuation")
+  continuation.run()
+  print("-- writer_pairs")
+  writer_pairs.run()
+  print("-- near_names")
+  near_names.run()
+  print("-- derived_impl")
+  derived_impl.run()
+  print("-- default_only")
+  default_only.run()
+  print("-- static_in_callback")
+  static_in_callback.run()
+}

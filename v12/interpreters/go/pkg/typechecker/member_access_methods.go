@@ -732,8 +732,8 @@ func shouldBindSelfParam(method FunctionType, subject Type) bool {
 // unifying the method's self parameter (`C A`, with C already bound to the
 // constructor) with the receiver: `Array A` against `Array i32` gives A = i32.
 func (c *Checker) bindImplementationParamsFromSelf(substitution map[string]Type, method FunctionType, object Type) {
-	if object == nil || isUnknownType(object) || len(method.Params) == 0 {
-		return
+	if object == nil || isUnknownType(object) || len(method.Params) == 0 || isExactSelfType(method.Params[0]) {
+		return // `self: Self` says nothing, and names in object are the caller's.
 	}
 	// Unknown entries mark parameters still to be solved; keep them as
 	// variables so unification with the receiver can bind them.

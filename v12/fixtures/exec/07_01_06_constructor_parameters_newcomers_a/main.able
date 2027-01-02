@@ -1,0 +1,33 @@
+import programs.validation
+import programs.parser
+import programs.state
+import programs.reader
+import programs.zip_list
+import programs.foldable
+import programs.lens
+import programs.traverse
+import programs.writer
+import programs.pairs
+
+fn main() -> void {
+  print("-- validation")
+  validation.run()
+  print("-- parser")
+  parser.run()
+  print("-- state")
+  state.run()
+  print("-- reader")
+  reader.run()
+  print("-- zip_list")
+  zip_list.run()
+  print("-- foldable")
+  foldable.run()
+  print("-- lens")
+  lens.run()
+  print("-- traverse")
+  traverse.run()
+  print("-- writer")
+  writer.run()
+  print("-- pairs")
+  pairs.run()
+}

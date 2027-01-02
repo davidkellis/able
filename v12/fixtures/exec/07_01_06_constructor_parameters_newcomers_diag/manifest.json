@@ -1,0 +1,16 @@
+{
+  "description": "what the messages say about common mistakes",
+  "expect": {
+    "typecheckDiagnostics": [
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_newcomers_diag/main.able:6:30 typechecker: cannot access member 'fmap' on type F i32: no bound of F has it",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_newcomers_diag/main.able:7:41 typechecker: function 'bad2' body returns F, expected F i32",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_newcomers_diag/main.able:8:45 typechecker: cannot access member 'len' on type F i32: no bound of F has it",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_newcomers_diag/main.able:10:11 typechecker: argument 1 has type i32, expected F i32: i32 has no open place for `F i32` (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_newcomers_diag/main.able:11:11 typechecker: argument 1 has type Array String, expected Array i32",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_newcomers_diag/main.able:13:3 typechecker: a value of type Array i32 can never have type String (spec 5.2.8)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_newcomers_diag/main.able:12:3 typechecker: fn add_one constraint on F is not satisfied: HashMap i32 does not implement Functor",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_newcomers_diag/main.able:7:33 typechecker: Functor is an interface for constructors with 1 open place, and F stands for a complete type here; apply F where it is the type of a value, like `F i32` (spec 7.1.6)",
+      "typechecker: v12/fixtures/exec/07_01_06_constructor_parameters_newcomers_diag/main.able:7:12 typechecker: F is applied in `F i32`, so it stands for a constructor and is no type of a value on its own here (spec 7.1.6)"
+    ]
+  }
+}

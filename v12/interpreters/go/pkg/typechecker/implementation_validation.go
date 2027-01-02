@@ -142,7 +142,15 @@ func buildImplementationSubstitution(c *Checker, spec ImplementationSpec, iface 
 		}
 		subst[param.Name] = replacement
 	}
-	applySelfPatternBindings(c, subst, spec, iface)
+	// Read apart: the target names the implementation's parameters, which the
+	// interface's can share their names with (`impl Functor B for Both A`).
+	constructors := map[string]Type{}
+	applySelfPatternBindings(c, constructors, spec, iface)
+	for name, constructor := range constructors {
+		if shouldOverrideSelfPatternPlaceholder(subst[name], name) {
+			subst[name] = constructor
+		}
+	}
 	return subst
 }
 

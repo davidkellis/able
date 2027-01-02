@@ -28,6 +28,7 @@ type pooledCallable struct {
 	bounds             []string
 	parameter          string // the receiver's type parameter, if that is its type
 	interfaces         []string
+	supplied           bool // by a bound of F, for a receiver `F X`
 }
 
 func (p *pooledCallable) open() bool { return isTypeParameter(p.receiver) }
@@ -58,8 +59,8 @@ func (c *Checker) checkNamedMember(env *Environment, expr *ast.MemberAccessExpre
 	}
 	useFunctions := func() Type {
 		delete(c.methodSelections, expr)
-		if parameter, ok := objectType.(TypeParameterType); ok {
-			c.noteBoundReceiver(expr, parameter.ParameterName, []string{})
+		if parameter := receiverParameter(objectType); parameter != "" {
+			c.noteBoundReceiver(expr, parameter, []string{})
 		}
 		if len(functions) == 1 {
 			return c.finalizeMemberAccessType(expr, wrapType, functions[0])
@@ -118,6 +119,16 @@ func asksForType(fn FunctionType) bool {
 	return fn.pooled == nil || !fn.pooled.open() || len(fn.pooled.bounds) != 0 || slices.ContainsFunc(fn.Params, func(param Type) bool { return !isTypeParameter(param) })
 }
 
+// receiverParameter names the type parameter that a value's type is, or whose
+// containers it is one of (`F X`, spec 7.1.6).
+func receiverParameter(object Type) string {
+	if applied, ok := object.(AppliedType); ok {
+		object = applied.Base
+	}
+	parameter, _ := object.(TypeParameterType)
+	return parameter.ParameterName
+}
+
 func poolCandidate(fn FunctionType) overloadCandidate {
 	return overloadCandidate{fn: fn, inst: fn, params: fn.Params, isGeneric: len(fn.TypeParams) != 0, specificity: signatureSpecificityScore(fn.Params)}
 }
@@ -173,7 +184,7 @@ func (c *Checker) competingFunctions(env *Environment, expr *ast.MemberAccessExp
 			instance = substituteType(instance, subst)
 		}
 		bound.pooled = &pooledCallable{near: c.functionNearness(env, free), receiver: fn.Params[0], instance: instance,
-			generic: len(fn.TypeParams) != 0, exact: sameReceiver(object, instance), parameter: parameter.ParameterName}
+			generic: len(fn.TypeParams) != 0, exact: sameReceiver(object, instance), parameter: receiverParameter(object)}
 		if bound.pooled.open() {
 			bound.pooled.bounds = parameterBounds(fn.Params[0].(TypeParameterType).ParameterName, fn.TypeParams, fn.Where)
 		}
@@ -219,6 +230,9 @@ func (c *Checker) pooledMethods(env *Environment, expr *ast.MemberAccessExpressi
 			// The bounds supply it: no function is as specific.
 			about.receiver, about.parameter = StructType{StructName: parameter.ParameterName}, parameter.ParameterName
 			about.interfaces, about.generic = c.boundReceivers[expr.Member].Interfaces, false
+		} else if parameter := receiverParameter(object); parameter != "" {
+			about.parameter, about.supplied, about.generic = parameter, true, false
+			about.interfaces = c.boundReceivers[expr.Member].Interfaces
 		} else if selected {
 			var parameters []GenericParamSpec
 			var where []WhereConstraintSpec
@@ -379,6 +393,8 @@ func compareReceivers(a, b *pooledCallable) int {
 	switch {
 	case a == nil || b == nil || a.receiver == nil || b.receiver == nil:
 		return 0
+	case a.supplied != b.supplied:
+		return order(a.supplied, b.supplied)
 	case a.open() && b.open():
 		covers := func(x, y []string) bool {
 			return !slices.ContainsFunc(y, func(bound string) bool { return !slices.Contains(x, bound) })

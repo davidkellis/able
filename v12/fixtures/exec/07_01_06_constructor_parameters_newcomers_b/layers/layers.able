@@ -1,0 +1,18 @@
+## Type-class style numbers inside containers; composition of two functors as a struct
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+struct Tagged T { tag: String, value: T }
+impl Functor A for Tagged { fn fmap<B>(self: Tagged A, f: A -> B) -> Tagged B { Tagged { tag: self.tag, value: f(self.value) } } }
+fn map_all(xs: F (G (H A)), f: A -> B) -> F (G (H B)) where F: Functor, G: Functor, H: Functor {
+  xs.fmap { g => g.fmap { h => h.fmap(f) } }
+}
+fn label_all(x: F A, name: A -> String) -> F (Tagged A) where F: Functor { x.fmap { a => Tagged { tag: name(a), value: a } } }
+fn unzip(x: F (Tagged A)) -> F A where F: Functor { x.fmap { t => t.value } }
+fn run() -> void {
+  deep := [Tagged { tag: "a", value: [1, 2] }, Tagged { tag: "b", value: [] }]
+  print(map_all(deep) { n => n * 1.5 }.map { t => `${t.tag}${t.value}` })
+  named := label_all([1, 2]) { n => `n${n}` }
+  print(named.map { t => t.tag })
+  print(unzip(named))
+}

@@ -1,0 +1,9 @@
+import able.std
+fn from(xs: Array A) -> C A where C A: Default + Extend A { acc: C A := C.default(); for x in xs { acc = acc.extend(x) }; acc }
+fn from2<C, A>(xs: Array A) -> C where C: Default + Extend A { acc: C := C.default(); for x in xs { acc = acc.extend(x) }; acc }
+fn run() -> void {
+  b: Array i32 := from2([3, 3])
+  print(b)
+  a: Array i32 := from([3, 3])
+  print(a)
+}

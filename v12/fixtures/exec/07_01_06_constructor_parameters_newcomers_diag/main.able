@@ -1,0 +1,14 @@
+## Errors a newcomer makes
+import able.std
+interface Functor A for F _ { fn fmap<B>(self: F A, f: A -> B) -> F B }
+impl Functor A for Array { fn fmap<B>(self: Array A, f: A -> B) -> Array B { self.map(f) } }
+fn add_one(x: F i32) -> F i32 where F: Functor { x.fmap { n => n + 1 } }
+fn bad1(x: F i32) -> F i32 { x.fmap { n => n + 1 } }
+fn bad2(x: F) -> F i32 where F: Functor { x }
+fn bad3(x: F i32) -> i32 where F: Functor { x.len() }
+fn main() -> void {
+  add_one(5)
+  add_one(["a"])
+  add_one(#{ 1: 2 })
+  s: String := add_one([1])
+}

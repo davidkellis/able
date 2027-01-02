@@ -1,0 +1,27 @@
+## Kleisli composition and a parser of key=value lines with Either
+import able.std
+import able.std.{parse_i32}
+interface Monad A for M _ { fn pure(value: A) -> M A  fn bind<B>(self: M A, f: A -> M B) -> M B }
+struct Err E { error: E }
+struct Ok2 T { value: T }
+union Either E T = Err E | Ok2 T
+impl Monad A for Either E {
+  fn pure(value: A) -> Either E A { Ok2 { value } }
+  fn bind<B>(self: Either E A, f: A -> Either E B) -> Either E B { self match { case e: Err E => e, case o: Ok2 A => f(o.value) } }
+}
+fn compose(f: A -> M B, g: B -> M C) -> (A -> M C) where M: Monad { { a => f(a).bind(g) } }
+fn map_m(xs: Array A, f: A -> M B) -> M (Array B) where M: Monad {
+  xs.fold(M.pure([])) { acc, x => acc.bind { ys => f(x).bind { y => M.pure(ys.concat([y])) } } }
+}
+fn split(line: String) -> Either String (Array String) {
+  parts := line.split("=")
+  if parts.len() == 2 { Ok2 { value: parts } } else { Err { error: `no '=' in '${line}'` } }
+}
+fn number(parts: Array String) -> Either String i32 { parse_i32(parts[1]!!) match { case n: i32 => Ok2 { value: n }, case _ => Err { error: `'${parts[1]!!}' is not a number` } } }
+fn show(r: Either String (Array i32)) -> String { r match { case e: Err String => e.error, case o: Ok2 (Array i32) => `${o.value}` } }
+fn run() -> void {
+  line := compose(split, number)
+  print(show(map_m(["a=1", "b=2"], line)))
+  print(show(map_m(["a=1", "b2"], line)))
+  print(show(map_m(["a=x", "b2"], line)))
+}
