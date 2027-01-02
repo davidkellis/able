@@ -1,0 +1,57 @@
+## Functions for every container. `F i32` is "an F of i32", and each call says
+## which F is meant: `add_one([1, 2])` gives an Array, `add_one(just(1))` a Maybe.
+
+fn add_one(x: F i32) -> F i32 where F: Functor { x.fmap { n => n + 1 } }
+
+## The same container, each value beside its result. (Haskell: fproduct)
+struct Pair A B { first: A, second: B }
+fn with_result(x: F A, f: A -> B) -> F (Pair A B) where F: Functor {
+  x.fmap { a => Pair { first: a, second: f(a) } }
+}
+
+## Two layers become one. (Haskell: join)
+fn flatten(nested: M (M A)) -> M A where M: Monad { nested.then { inner => inner } }
+
+## Haskell:  do { a <- x; b <- y; pure (a + b) }
+fn sum_both(x: M i32, y: M i32) -> M i32 where M: Monad {
+  x.then { a => y.then { b => M.pure(a + b) } }
+}
+
+## A container can be walked with a function that gives another one: an Array of
+## texts becomes an Either of an Array, the first error or all the numbers.
+interface Traversable A for T _ {
+  fn traverse<F _, B>(self: T A, f: A -> F B) -> F (T B) where F: Monad
+}
+impl Traversable A for Array {
+  fn traverse<F _, B>(self: Array A, f: A -> F B) -> F (Array B) where F: Monad {
+    done: F (Array B) := F.pure([])
+    for x in self { done = done.then { ys => f(x).fmap { y => ys.concat([y]) } } }
+    done
+  }
+}
+impl Traversable A for Maybe {
+  fn traverse<F _, B>(self: Maybe A, f: A -> F B) -> F (Maybe B) where F: Monad {
+    self match {
+      case Nothing => F.pure(Nothing),
+      case some: Just A => f(some.value).fmap { y => just(y) }
+    }
+  }
+}
+
+## The layers change places: an Array of Maybe becomes a Maybe of an Array.
+fn sequence(xs: T (F A)) -> F (T A) where T: Traversable, F: Monad { xs.traverse { x => x } }
+
+fn generic_examples() -> void {
+  print("-- Functions for every container")
+  print(add_one([1, 2, 3]))                                ## [2, 3, 4]
+  print(add_one(just(1)))                                  ## Just(2)
+  print(add_one(parse_age("25")))                          ## Right(26)
+  print(with_result(["a", "bcd"], { s => s.len_chars() }).map { p => p.second })   ## [1, 3]
+  print(sum_both([1, 2], [10, 20]))                        ## [11, 21, 12, 22]
+  print([2, 4].traverse(half))                             ## Just([1, 2])
+  print([2, 3].traverse(half))                             ## Nothing
+  print(["25", "40"].traverse(parse_age))                  ## Right([25, 40])
+  print(["25", "x", "y"].traverse(parse_age))              ## Left(not a number)
+  print(sequence([just(1), just(2)]))                      ## Just([1, 2])
+  print(sequence(just([1, 2])))                            ## [Just(1), Just(2)]
+}

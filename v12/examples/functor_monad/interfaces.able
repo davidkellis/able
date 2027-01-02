@@ -20,12 +20,3 @@ interface Monad A for M _ : Applicative A {
   ## Goes on with f, which gives a container again. (Haskell: >>=, "bind")
   fn then<B>(self: M A, f: A -> M B) -> M B
 }
-
-## These work for every monad. Their parameters have no types, so each call is
-## checked with the types that it has.
-
-## Two layers become one.
-fn flatten(nested) { nested.then { inner => inner } }
-
-## Haskell:  do { a <- ma; b <- mb; pure (a + b) }
-fn sum_of(ma, mb) { ma.then { a => mb.fmap { b => a + b } } }

@@ -34,6 +34,6 @@ fn maybe_examples() -> void {
   print(just(5).then(half))                                ## Nothing
   print(just(4).then { x => just(x + 1).then { y => just(x * y) } })   ## Just(20)
   print(just(4).apply(just({ n: i32 => n + 3 })))          ## Just(7)
-  print(sum_of(just(3), just(4)))                          ## Just(7)
-  print(sum_of(just(1), nothing))                          ## Nothing
+  print(sum_both(just(3), just(4)))                          ## Just(7)
+  print(sum_both(just(1), nothing))                          ## Nothing
 }

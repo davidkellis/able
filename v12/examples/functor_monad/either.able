@@ -36,5 +36,5 @@ fn either_examples() -> void {
   print(parse_age("25").then(validate_age))                ## Right(25)
   print(parse_age("7").then(validate_age))                 ## Left(too young)
   print(parse_age("old").then(validate_age))               ## Left(not a number)
-  print(sum_of(parse_age("3"), parse_age("4")))            ## Right(7)
+  print(sum_both(parse_age("3"), parse_age("4")))            ## Right(7)
 }
