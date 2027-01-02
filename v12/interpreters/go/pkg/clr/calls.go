@@ -397,6 +397,10 @@ func (e *emitter) arrayOperation(k int, in *Insn, args []item) {
 		typ = e.l.table.class(in.Ref.Class)
 	}
 	elem := element(typ)
+	if w := e.plan.pushes[k]; w != nil {
+		e.fill(w, in, args)
+		return
+	}
 	w := e.plan.at[k]
 	name := in.Ref.Name
 	test, once := e.plan.probe[k]

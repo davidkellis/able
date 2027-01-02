@@ -145,6 +145,15 @@ namespace able.net {
             var d = data; int n = size;
             if ((uint)n < (uint)d.Length) { size = n + 1; d[n] = v; } else grow(v);
         }
+        // The same in a loop that keeps storage and size in variables (fill.go).
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static T[] filling(Array<T> array, out int size) {
+            if (array == null) { size = 0; return []; } // the push will say so
+            size = array.size; return array.data;
+        }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool fits(T[] d, int size) => (uint)size < (uint)d.Length;
+        /** The place behind the last item, where there is one. */
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static ref T free(T[] d, int size) => ref item(d, size);
         [MethodImpl(MethodImplOptions.NoInlining)]
         void grow(T v) {
             int n = size;

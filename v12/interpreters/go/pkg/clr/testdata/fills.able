@@ -1,0 +1,209 @@
+package clr_fills
+
+import able.collections.array
+
+## Loops that append to arrays keep the storage and the size in variables. Here
+## something else touches the array in between: another name of it, a call, an
+## error, a task.
+struct Point { x: i32, y: i32 }
+struct Stop { why: String }
+impl Error for Stop {
+  fn message(self: Self) -> String { self.why }
+  fn cause(self: Self) -> ?Error { nil }
+}
+
+fn show(xs: Array i32) -> String {
+  sum := 0_i64
+  i := 0
+  while i < xs.len() { sum = (sum * 31_i64 + (xs.get(i)!! as i64)) % 1_000_003_i64; i += 1 }
+  `${xs.len()}:${sum}`
+}
+
+fn plain(n: i32) -> Array i32 {
+  xs: Array i32 := Array.new()
+  i := 0
+  while i < n { xs.push(i * i); i += 1 }
+  xs
+}
+
+## Two parameters that may be one array.
+fn both(a: Array i32, b: Array i32, n: i32) -> void {
+  i := 0
+  while i < n {
+    a.push(i)
+    if i % 3 == 0 { b.push(-i) }
+    i += 1
+  }
+}
+
+fn reads(a: Array i32, n: i32) -> i64 {
+  sum := 0_i64
+  a.push(1)
+  i := 0
+  while i < n {
+    a.push((a.get(i)!! * 3 + (a.len() as i32)) % 1000)
+    sum = sum + a.get(a.len() - 1)!!
+    i += 1
+  }
+  sum
+}
+
+## Reads and writes of one array and pushes to another, which may be the same.
+fn follows(from: Array i32, to: Array i32, n: i32) -> i64 {
+  sum := 0_i64
+  i := 0
+  while i < n {
+    to.push(i + 2)
+    sum = sum * 3_i64 % 1_000_003_i64 + ((from.get(i + 2) or { 1000 }) as i64)
+    from.write_slot(i, from.read_slot(i) + 1)
+    i += 1
+  }
+  sum
+}
+
+fn shorten(a: Array i32) -> void { a.pop() }
+
+fn sometimes(a: Array i32, n: i32) -> void {
+  i := 0
+  while i < n {
+    a.push(i)
+    if i % 5 == 4 { shorten(a) }
+    if i % 50 == 49 { a.clear() }
+    i += 1
+  }
+}
+
+fn nested(rows: i32, cols: i32) -> Array i32 {
+  out: Array i32 := Array.with_capacity(3)
+  r := 0
+  while r < rows {
+    c := 0
+    while c < cols { out.push(r * c); c += 1 }
+    out.push(-1)
+    r += 1
+  }
+  out
+}
+
+fn risky(a: Array i32, i: i32) -> i32 {
+  a.push(100 + i)
+  if i % 4 == 2 { raise Stop { why: `no ${i}` } }
+  i
+}
+
+## What a call did before it failed is there.
+fn rescued(a: Array i32, n: i32) -> String {
+  failed := 0
+  i := 0
+  while i < n {
+    a.push(i)
+    got := do { risky(a, i) } rescue { case _: Error => { failed += 1; -1 } }
+    a.push(got)
+    i += 1
+  }
+  `${show(a)} ${failed}`
+}
+
+fn leaves(a: Array i32, n: i32) -> void {
+  i := 0
+  while i < n {
+    a.push(i)
+    if i == 7 { raise Stop { why: "seven" } }
+    i += 1
+  }
+}
+
+fn other_array(n: i32) -> String {
+  a: Array i32 := Array.new()
+  kept := a
+  i := 0
+  while i < n {
+    a.push(i)
+    if i == 5 { a = Array.new() }
+    i += 1
+  }
+  `${show(kept)} ${show(a)}`
+}
+
+fn collatz(from: i64) -> Array i64 {
+  xs: Array i64 := Array.new()
+  n := from
+  while n != 1_i64 {
+    xs.push(n)
+    n = if n % 2_i64 == 0_i64 { n // 2_i64 } else { n * 3_i64 + 1_i64 }
+  }
+  xs
+}
+
+fn kinds(n: i32) -> String {
+  words: Array String := Array.new()
+  points: Array Point := Array.new()
+  halves: Array f64 := Array.new()
+  bytes: Array u8 := Array.new()
+  maybe: Array (?i32) := Array.new()
+  i := 0
+  while i < n {
+    words.push(`w${i}`)
+    points.push(Point { x: i, y: -i })
+    halves.push((i as f64) / 2.0)
+    bytes.push((i % 256) as u8)
+    if i % 2 == 0 { maybe.push(i) } else { maybe.push(nil) }
+    i += 1
+  }
+  last := points.get(n - 1)!!
+  nils := 0
+  for m in maybe { if m == nil { nils += 1 } }
+  `${words.len()} ${words.get(n - 1)!!} ${last.x} ${last.y} ${halves.get(n - 1)!!} ${bytes.get(n - 1)!!} ${nils}`
+}
+
+fn handed(c: Channel i32, n: i32) -> Array i32 {
+  got: Array i32 := Array.new()
+  i := 0
+  while i < n {
+    got.push(c.receive() or { -1 })
+    got.push(i)
+    i += 1
+  }
+  got
+}
+
+fn main() -> void {
+  for n in [0, 1, 4, 5, 100] {
+    print(show(plain(n)))
+    a := plain(n)
+    both(a, a, n)
+    print(show(a))
+    b := plain(3)
+    both(a, b, n)
+    print(`${show(a)} ${show(b)} ${reads(plain(0), n)}`)
+    e := plain(2)
+    print(`${follows(a, e, n)} ${follows(e, e, n)} ${show(e)} ${show(a)}`)
+    sometimes(b, n)
+    print(show(b))
+    print(show(nested(n, 7)))
+    print(rescued(plain(2), n))
+    d := plain(1)
+    print(do { leaves(d, n); "whole" } rescue { case e: Error => e.message() })
+    print(show(d))
+    print(other_array(n))
+  }
+  print(`${collatz(27_i64).len()}`)
+  print(kinds(300))
+  c: Channel i32 := Channel.new(2)
+  spawn do { for i in 0...40 { c.send(i * 7) }; c.close() }
+  print(show(handed(c, 45)))
+  ## and often enough to be compiled for speed
+  total := 0
+  round := 0
+  while round < 3000 {
+    a := plain(50)
+    both(a, a, 20)
+    sometimes(a, 60)
+    total = (total + a.len() + nested(5, 6).len()) % 100_000
+    rescued(a, 8)
+    total += follows(a, a, 30) as i32
+    total += a.len()
+    round += 1
+  }
+  print(total)
+}

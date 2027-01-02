@@ -181,6 +181,9 @@ func (e *emitter) emit() (err error) {
 	for _, w := range e.plan.entry[0] {
 		e.enter(w) // a loop that begins with the method
 	}
+	for _, w := range e.plan.fills[0] {
+		e.beginFill(w)
+	}
 	for b := range f.Blocks {
 		if f.Blocks[b].order < 0 || e.frames[b] == nil && len(e.regions.all) == 0 {
 			continue // nothing leads to it
@@ -226,6 +229,9 @@ func (e *emitter) run(b int) {
 		e.risky = e.l.program.raises(e.b, k)
 		e.step(k)
 		e.risky = false
+		for _, w := range e.plan.refill[k] {
+			e.takeFill(w)
+		}
 		if views := e.plan.refreshed(f, k); len(views) > 0 {
 			for _, w := range views {
 				e.look(w)
@@ -328,6 +334,11 @@ func (e *emitter) edge(to int) {
 	for _, w := range e.plan.entry[to] {
 		if !w.loop.Blocks[e.block] {
 			e.enter(w)
+		}
+	}
+	for _, w := range e.plan.fills[to] {
+		if !w.loop.Blocks[e.block] {
+			e.beginFill(w)
 		}
 	}
 }

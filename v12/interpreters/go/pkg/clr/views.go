@@ -86,33 +86,76 @@ type loopCheck struct {
 	l       *Loop
 	effects []*CallEffect
 	at      []int
+	pushes  map[int]*filler
 }
 
 func (c *loopCheck) why(v *Value) string {
 	if why := c.changes(v, 0); why != "" {
 		return why
 	}
-	class := classOf(v.Desc)
-	for i, e := range c.effects {
-		if e.Syncs != "" {
-			return WhySync + ": " + e.Syncs
+	for i := range c.effects {
+		if why := c.touches(i, v); why != "" {
+			return why
 		}
-		if e.Unknown != "" {
-			return WhyUnknown + ": " + e.Unknown
+	}
+	return ""
+}
+
+// onlyGrows reports an array that is there before a loop, that the loop only
+// reads and writes items of, and that nothing changes but pushes to another
+// array, which may be the same one. An index beyond the size that a view has is
+// looked for in the array itself, so more items do no harm; when the storage is
+// replaced, the push looks at the view again (fill.go).
+func (c *loopCheck) onlyGrows(v *Value) bool {
+	if !c.b.Values.outsideOf(c.l, v) {
+		return false
+	}
+	for i, k := range c.at {
+		if why := c.touches(i, v); why != "" && (c.pushes[k] == nil || c.pushes[k].array == v || !strings.HasPrefix(why, WhyAlias)) {
+			return false
 		}
-		for other, why := range e.Values {
-			if other == v {
-				return WhyGrows + ": " + why
+	}
+	code := c.b.Method.Code
+	for i := range c.b.Flow.Blocks {
+		if !c.l.Blocks[i] {
+			continue
+		}
+		for k := c.b.Flow.Blocks[i].Start; k < c.b.Flow.Blocks[i].End; k++ {
+			if !arrayUse(&code[k]) || Real(c.b.Values.Takes[k][0]) != v {
+				continue
 			}
-			if oc := classOf(other.Desc); (oc == class || !arrayClass(oc)) && c.mayBe(other, v) {
-				return WhyAlias + ": " + why
+			switch code[k].Ref.Name {
+			case "read_slot", "write_slot", "get", "set":
+			default:
+				return false
 			}
 		}
-		for changed, why := range e.Resizes {
-			// An array that the callee knew only as an object may be any.
-			if (changed == class || !arrayClass(changed)) && !c.private(v, c.at[i]) {
-				return WhyCall + ": " + why
-			}
+	}
+	return true
+}
+
+// touches says why one of the effects may give an array other storage or
+// another size; "" if it may not.
+func (c *loopCheck) touches(i int, v *Value) string {
+	e, class := c.effects[i], classOf(v.Desc)
+	if e.Syncs != "" {
+		return WhySync + ": " + e.Syncs
+	}
+	if e.Unknown != "" {
+		return WhyUnknown + ": " + e.Unknown
+	}
+	for other, why := range e.Values {
+		if other == v {
+			return WhyGrows + ": " + why
+		}
+		if oc := classOf(other.Desc); (oc == class || !arrayClass(oc)) && c.mayBe(other, v) {
+			return WhyAlias + ": " + why
+		}
+	}
+	for changed, why := range e.Resizes {
+		// An array that the callee knew only as an object may be any.
+		if (changed == class || !arrayClass(changed)) && !c.private(v, c.at[i]) {
+			return WhyCall + ": " + why
 		}
 	}
 	return ""

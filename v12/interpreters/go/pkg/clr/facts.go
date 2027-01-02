@@ -77,6 +77,11 @@ func (pl *plan) looksAgain(b *Body, w *view) bool {
 			return true
 		}
 	}
+	for k, x := range pl.pushes {
+		if x.class == w.class && b.Flow.Has(w.loop, k) {
+			return true
+		}
+	}
 	return false
 }
 

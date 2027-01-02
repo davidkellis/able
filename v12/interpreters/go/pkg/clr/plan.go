@@ -25,6 +25,10 @@ type plan struct {
 	again map[int][]string // instructions behind which arrays of these classes are looked at again
 	idle  map[int]bool     // rows that need not be loaded: only views use them
 	late  map[int]*late    // by branch: tests of rows that wait for another (defer.go)
+	// By fill.go:
+	pushes map[int]*filler   // by instruction
+	fills  map[int][]*filler // by header
+	refill map[int][]*filler // by instruction: to be taken again behind it
 	// By facts.go:
 	inside map[int]bool   // uses whose index is known to be inside
 	known  map[int]bool   // branches with one way only: whether they are taken
@@ -39,9 +43,11 @@ func (p *Program) arrays(b *Body) *plan {
 		return pl
 	}
 	f := b.Flow
+	pl.fillers(p, b)
 	checks := map[*Loop]*loopCheck{}
 	for _, l := range f.Loops {
 		checks[l] = p.check(b, l)
+		checks[l].pushes = pl.pushes
 	}
 	type key struct {
 		l *Loop
@@ -55,7 +61,7 @@ func (p *Program) arrays(b *Body) *plan {
 		slot, ok := slots[k]
 		if !ok {
 			slot = -1
-			if checks[l].why(v) == "" {
+			if checks[l].why(v) == "" || checks[l].onlyGrows(v) {
 				if b.Values.outsideOf(l, v) {
 					slot = b.Values.place(l.Header, v)
 				} else if r := b.rowOf(l, v); r != nil {
